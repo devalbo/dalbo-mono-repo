@@ -1,5 +1,4 @@
-import { chmod, mkdir, mkdtemp, readdir, stat } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { chmod, mkdir, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -24,9 +23,10 @@ import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/v1Facts.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { kindsContract } from "../../helpers/kindsContract.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
-const freshFolder = async (): Promise<EvoluFolder> =>
-  evoluFolderSchema.parse(join(await mkdtemp(join(tmpdir(), "dalbo-evolu-")), STORE_FILES.evolu));
+const freshFolder = (): Promise<EvoluFolder> =>
+  Promise.resolve(evoluFolderSchema.parse(join(tempFolder("dalbo-evolu-"), STORE_FILES.evolu)));
 
 const AGENT_A = agentSchema.parse("agent-a");
 const AGENT_B = agentSchema.parse("agent-b");
@@ -36,7 +36,7 @@ const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
 const relay: { running?: RunningRelay } = {};
 beforeAll(async () => {
   relay.running = await startRelay(
-    relayFolderSchema.parse(join(await mkdtemp(join(tmpdir(), "dalbo-relay-")), STORE_FILES.relay)),
+    relayFolderSchema.parse(join(tempFolder("dalbo-relay-"), STORE_FILES.relay)),
     0,
   );
 });

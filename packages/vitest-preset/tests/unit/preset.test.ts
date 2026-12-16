@@ -1,5 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -14,10 +13,11 @@ import {
   testKindSchema,
   testReportOf,
 } from "../../src/index.ts";
+import { tempFolder } from "../../src/tempFolders.ts";
 
 /** A package folder of its own, its package.json holding `manifest`. */
 const packageWith = (manifest: object): string => {
-  const root = mkdtempSync(join(tmpdir(), "preset-"));
+  const root = tempFolder("preset-");
   writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
   return root;
 };

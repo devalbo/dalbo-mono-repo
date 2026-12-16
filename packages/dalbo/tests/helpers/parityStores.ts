@@ -1,5 +1,3 @@
-import { mkdtemp } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Facts } from "../../src/adapters/ports.ts";
 import { copyFacts } from "../../src/commands/factsCopy.ts";
@@ -11,17 +9,18 @@ import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";
 import { configOf, VERSION_2 } from "./storeConfigs.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /** A store folder, and its two stores' places, as `DevParityStore` finds them: SQLite made. */
-export const freshStores = async () => {
-  const folder = storeFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-parity-")));
+export const freshStores = () => {
+  const folder = storeFolderSchema.parse(tempFolder("dalbo-parity-"));
   const sqliteFile = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
   makeSqliteStore(DALBO_SQLITE, sqliteFile);
-  return {
+  return Promise.resolve({
     folder,
     sqliteFile,
     evoluFolder: evoluFolderSchema.parse(join(folder, "dalbo-db-evolu")),
-  };
+  });
 };
 
 export type FreshStores = Awaited<ReturnType<typeof freshStores>>;

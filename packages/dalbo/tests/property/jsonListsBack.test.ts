@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../src/adapters/node/fileOps.ts";
@@ -17,6 +14,7 @@ import { loggedIn, rootOf } from "../helpers/jsonStoreHeld.ts";
 import { factOf } from "../helpers/kindFacts.ts";
 import { generatedAsync, type Random } from "../helpers/seeded.ts";
 import { sliceAddedFact, stateSetFact } from "../helpers/sliceFacts.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /**
  * P1 (cl-rv1's verification of slice-003a3, Done when 2): any fact of any kind, kept in a JSON
@@ -84,36 +82,32 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) =>
 describe("P1, a fact kept in a JSON store lists back the same (property)", () => {
   it("every kind, any author: the same rows under the same ids, each line canonical", async () => {
     await generatedAsync(25, async (random) => {
-      const folder = filePathSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-json-p1-")));
+      const folder = filePathSchema.parse(tempFolder("dalbo-json-p1-"));
       const said: Message[] = [];
-      try {
-        const store = await openedIn(folder, said, pick(random, AUTHORS));
-        const rows = await Promise.all(
-          Array.from({ length: 1 + random.below(12) }, async () => {
-            const fact = aFact(random);
-            const author = pick(random, AUTHORS);
-            return { id: await factId(fact, author), author, fact };
-          }),
-        );
-        await store.keep(rows);
-        const listed = [];
-        for (const type of FACT_TYPES) {
-          for (const row of await store.list(type)) listed.push(canonicalJson({ type, ...row }));
-        }
-        await store.close();
-        const kept = new Set(
-          rows.map(({ id, author, fact }) => canonicalJson({ ...fact, id, author })),
-        );
-        expect(listed.toSorted((one, other) => one.localeCompare(other))).toEqual(
-          [...kept].toSorted((one, other) => one.localeCompare(other)),
-        );
-        const logged = await loggedIn(folder);
-        expect(logged).toHaveLength(kept.size);
-        for (const each of logged) expect(each.line).toBe(canonicalJson(each.fact));
-        expect(said).toEqual([]);
-      } finally {
-        await rm(folder, { recursive: true, force: true });
+      const store = await openedIn(folder, said, pick(random, AUTHORS));
+      const rows = await Promise.all(
+        Array.from({ length: 1 + random.below(12) }, async () => {
+          const fact = aFact(random);
+          const author = pick(random, AUTHORS);
+          return { id: await factId(fact, author), author, fact };
+        }),
+      );
+      await store.keep(rows);
+      const listed = [];
+      for (const type of FACT_TYPES) {
+        for (const row of await store.list(type)) listed.push(canonicalJson({ type, ...row }));
       }
+      await store.close();
+      const kept = new Set(
+        rows.map(({ id, author, fact }) => canonicalJson({ ...fact, id, author })),
+      );
+      expect(listed.toSorted((one, other) => one.localeCompare(other))).toEqual(
+        [...kept].toSorted((one, other) => one.localeCompare(other)),
+      );
+      const logged = await loggedIn(folder);
+      expect(logged).toHaveLength(kept.size);
+      for (const each of logged) expect(each.line).toBe(canonicalJson(each.fact));
+      expect(said).toEqual([]);
     });
   });
 });

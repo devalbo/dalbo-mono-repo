@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONFIG_FILE, storeConfigSchema } from "../../src/facts/layout/config.ts";
@@ -7,6 +6,7 @@ import { writeConfig } from "../../src/facts/layout/make.ts";
 import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import { generated, generatedAsync, type Random } from "../helpers/seeded.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /**
  * P1 (cl-rv1's verification of slice-003a2c, Design 1): a config the schema takes reads back as
@@ -169,17 +169,13 @@ describe("P1, a config read back as written (property)", () => {
   });
 
   it("reads back equal each config written as init writes it, to a file", async () => {
-    const folder = storeFolderSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-p1-")));
-    try {
-      await generatedAsync(60, async (random) => {
-        const config = storeConfigSchema.parse(aConfig(random));
-        await writeConfig(folder, config);
-        const read = readConfig(await readFile(join(folder, CONFIG_FILE), "utf8"));
-        expect(read).toEqual({ is: "read", config, repoId: config.repo?.id ?? null });
-      });
-    } finally {
-      await rm(folder, { recursive: true, force: true });
-    }
+    const folder = storeFolderSchema.parse(tempFolder("dalbo-p1-"));
+    await generatedAsync(60, async (random) => {
+      const config = storeConfigSchema.parse(aConfig(random));
+      await writeConfig(folder, config);
+      const read = readConfig(await readFile(join(folder, CONFIG_FILE), "utf8"));
+      expect(read).toEqual({ is: "read", config, repoId: config.repo?.id ?? null });
+    });
   });
 
   it("refuses each with one field broken, in dalbo's words, its repo still said", () => {

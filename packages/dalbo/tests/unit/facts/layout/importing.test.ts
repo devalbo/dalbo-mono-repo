@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import {
@@ -18,9 +18,6 @@ let folder: StoreFolder;
 beforeEach(() => {
   place = scratchFolder();
   folder = storeFolderSchema.parse(place.folder);
-});
-afterEach(() => {
-  place.done();
 });
 
 describe("a store built apart by facts import (slice-003a2d, Designs 3 and 5)", () => {

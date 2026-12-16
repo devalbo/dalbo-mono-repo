@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -9,6 +8,7 @@ import {
   timingsFileOf,
   timingsSchema,
 } from "../../src/index.ts";
+import { tempFolder } from "../../src/tempFolders.ts";
 
 /** The measuring helper (src/timings.ts; slice-022a, Designs 1 and 4). */
 
@@ -62,7 +62,7 @@ describe("the timings kept", () => {
   });
 
   it("are written under the package's folder, read back as they were", () => {
-    const root = mkdtempSync(join(tmpdir(), "timings-"));
+    const root = tempFolder("timings-");
     const file = keepTimings(root, "/a/b/rebuild.test.ts", [
       { step: stepNameSchema.parse("spawn"), ms: 12.5 },
     ]);

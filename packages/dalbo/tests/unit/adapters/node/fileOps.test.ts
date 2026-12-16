@@ -1,6 +1,6 @@
 import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../../../src/adapters/node/fileOps.ts";
 import { fileTextSchema } from "../../../../src/adapters/ports.ts";
 import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
@@ -9,9 +9,6 @@ import { scratchFolder } from "../../../helpers/storeFiles.ts";
 let place: ReturnType<typeof scratchFolder>;
 beforeEach(() => {
   place = scratchFolder();
-});
-afterEach(() => {
-  place.done();
 });
 
 const at = (...parts: string[]): JsonPath => jsonPathSchema.parse(join(place.folder, ...parts));

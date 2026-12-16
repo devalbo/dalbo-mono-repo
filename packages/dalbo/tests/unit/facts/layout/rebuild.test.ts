@@ -1,28 +1,19 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { backupPathSchema } from "../../../../src/facts/layout/backup.ts";
 import { MIGRATING, rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
 import { timestampSchema } from "../../../../src/facts/kinds/brands.ts";
 import { reviewHashSchema, type Steps } from "../../../../src/facts/migrating/steps.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /** A rebuild's folder and its moves (slice-003a2a, implementation 5; G11). */
 
-const folders: string[] = [];
-
-afterEach(async () => {
-  await Promise.all(
-    folders.splice(0).map((folder) => rm(folder, { recursive: true, force: true })),
-  );
-});
-
 /** A store folder with a SQLite file, an Evolu folder and a config, beside a `backups/` to be. */
 const storeFolder = async () => {
-  const parent = await mkdtemp(join(tmpdir(), "dalbo-rebuild-"));
-  folders.push(parent);
+  const parent = tempFolder("dalbo-rebuild-");
   const folder = storeFolderSchema.parse(join(parent, "store"));
   await mkdir(join(folder, "dalbo-db-evolu", "authors"), { recursive: true });
   await writeFile(join(folder, "dalbo-db.sqlite"), "old sqlite");

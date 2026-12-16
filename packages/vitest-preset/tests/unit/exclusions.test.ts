@@ -1,13 +1,13 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { APPROVALS_FILE, approvalsIn, approvalsSchema, checkExclusions } from "../../src/index.ts";
 import type { Approval } from "../../src/index.ts";
+import { tempFolder } from "../../src/tempFolders.ts";
 
 /** A package folder with `exclusions` in its package.json and `files` under it. */
 const packageWith = (exclusions: readonly string[], files: readonly string[] = []): string => {
-  const root = mkdtempSync(join(tmpdir(), "exclusions-"));
+  const root = tempFolder("exclusions-");
   writeFileSync(
     join(root, "package.json"),
     JSON.stringify({ name: "dalbo", coverageMinimum: 100, coverageExclusions: exclusions }),
@@ -77,11 +77,11 @@ describe("coverage-exclusions-approved", () => {
 
 describe("the approvals file", () => {
   it("is none when it isn't there", () => {
-    expect(approvalsIn(mkdtempSync(join(tmpdir(), "approvals-")))).toEqual([]);
+    expect(approvalsIn(tempFolder("approvals-"))).toEqual([]);
   });
 
   it("is read by its schema when it is", () => {
-    const root = mkdtempSync(join(tmpdir(), "approvals-"));
+    const root = tempFolder("approvals-");
     writeFileSync(
       join(root, APPROVALS_FILE),
       JSON.stringify({ approved: [approvalOf("src/a.ts")] }),

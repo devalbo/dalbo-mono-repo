@@ -23,6 +23,7 @@ export {
   OWN_FOLDERS,
   packageManifestSchema,
   settingsOf,
+  TEMP_CLEANUP,
   TEST_TIMEOUT_MS,
   workspacePackageNameSchema,
 } from "./preset.ts";
@@ -40,3 +41,5 @@ export {
   timingsSchema,
 } from "./timings.ts";
 export type { StepName, Stopwatch, Timing, Timings } from "./timings.ts";
+export { removeTempFolders, tempFolder, tempPrefixSchema } from "./tempFolders.ts";
+export type { Remove, TempPrefix } from "./tempFolders.ts";

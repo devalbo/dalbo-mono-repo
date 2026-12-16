@@ -1,8 +1,7 @@
 import { spawn } from "node:child_process";
-import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { stopwatch } from "dalbo-vitest-preset";
+import { stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { afterAll, beforeAll } from "vitest";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import {
@@ -36,8 +35,8 @@ export interface RealRun {
 }
 
 /** A fresh folder that's no workspace. */
-export const freshFolder = async (): Promise<FilePath> =>
-  filePathSchema.parse(await mkdtemp(join(tmpdir(), "dalbo-bin-")));
+export const freshFolder = (): Promise<FilePath> =>
+  Promise.resolve(filePathSchema.parse(tempFolder("dalbo-bin-")));
 
 /** A workspace in a fresh folder: pnpm-workspace.yaml and a root package.json naming the repo. */
 export const freshWorkspace = async (): Promise<FilePath> => {
@@ -138,9 +137,7 @@ export const relayForTests = (): (() => readonly ["--relay", RelayAddress]) => {
   const relay: { running?: RunningRelay } = {};
   beforeAll(async () => {
     relay.running = await startRelay(
-      relayFolderSchema.parse(
-        join(await mkdtemp(join(tmpdir(), "dalbo-bin-relay-")), STORE_FILES.relay),
-      ),
+      relayFolderSchema.parse(join(tempFolder("dalbo-bin-relay-"), STORE_FILES.relay)),
       0,
     );
   });

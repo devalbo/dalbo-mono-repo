@@ -1,9 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { create } from "node:vfs";
-import { keepTimings, stopwatch } from "dalbo-vitest-preset";
+import { keepTimings, stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { backupPathSchema } from "../../../src/facts/layout/backup.ts";
 import { rebuildingIn } from "../../../src/facts/layout/rebuild.ts";
@@ -73,7 +72,7 @@ describe("slice-022a, Design 1: measured in process (kept, never asserted on)", 
       mount.mount();
       await rebuildIn(watch, "memory", join(mount.mountPoint, `home-${String(run)}`));
       mount.unmount();
-      const disk = mkdtempSync(join(tmpdir(), "dalbo-timed-"));
+      const disk = tempFolder("dalbo-timed-");
       await rebuildIn(watch, "disk", disk);
       await watch.step("sqlite: a temp file", () => {
         sqliteAt(join(disk, "timed.sqlite"));
@@ -83,7 +82,6 @@ describe("slice-022a, Design 1: measured in process (kept, never asserted on)", 
         sqliteAt(":memory:");
         return Promise.resolve();
       });
-      rmSync(disk, { recursive: true, force: true });
     }
     keepTimings(join(import.meta.dirname, "..", "..", ".."), import.meta.filename, watch.kept());
     expect(watch.kept()).toHaveLength(RUNS * 8);

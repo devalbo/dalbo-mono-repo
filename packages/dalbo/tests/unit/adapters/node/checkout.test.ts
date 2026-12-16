@@ -1,9 +1,9 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { checkoutCommit } from "../../../../src/adapters/node/checkout.ts";
 import { path } from "../../../helpers/fakeContext.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /**
  * dalbo's own commit, read from a checkout's `.git` files (slice-013a, chosen 16): laid out by hand
@@ -23,7 +23,7 @@ const put = async (at: string, text: string): Promise<void> => {
 };
 
 beforeAll(async () => {
-  scratch = await mkdtemp(join(tmpdir(), "dalbo-checkout-"));
+  scratch = tempFolder("dalbo-checkout-");
   await put("main/.git/HEAD", "ref: refs/heads/main\n");
   await put("main/.git/refs/heads/main", `${A}\n`);
   await put("main/.git/packed-refs", `# pack-refs\n${C} refs/heads/packed\n`);
@@ -34,10 +34,6 @@ beforeAll(async () => {
   await put("detached/.git/HEAD", `${B}\n`);
   await put("gone/.git/HEAD", "ref: refs/heads/nowhere\n");
   await mkdir(join(scratch, "empty/.git"), { recursive: true });
-});
-
-afterAll(async () => {
-  await rm(scratch, { recursive: true, force: true });
 });
 
 const at = (folder: string) => checkoutCommit(path(join(scratch, folder)));

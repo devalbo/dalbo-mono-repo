@@ -1,6 +1,6 @@
 import { statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../../src/facts/evoluReader.ts";
 import {
   DALBO_EVOLU,
@@ -28,9 +28,6 @@ const evolu = () => evoluFolderSchema.parse(join(place.folder, "dalbo-db-evolu")
 
 beforeEach(() => {
   place = scratchFolder();
-});
-afterEach(() => {
-  place.done();
 });
 
 /** Version 1's SQLite, all five: what these bring a store up to (slice-003a2a moved it to `v1/`). */

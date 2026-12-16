@@ -41,6 +41,10 @@ const OTHER_SIZES: DummyRuleMap = {
   "max-nested-callbacks": ["error", { max: 10 }],
 };
 
+/** Why a test can't make its own temp folder (slice-022a, A13). */
+const TEMP_FOLDER_RULE =
+  "a test's temp folder is made by dalbo-vitest-preset's tempFolder, which removes it at its file's end (slice-022a, A13)";
+
 export default defineConfig({
   ignorePatterns: [
     "archive",
@@ -243,6 +247,38 @@ export default defineConfig({
                 group: ["@evolu/*"],
                 message:
                   "Evolu stays behind its fence: only src/facts/evolu*.ts imports it (slice-003a2a, Design 8)",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ["packages/*/tests/**/*.ts"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "node:fs",
+                importNames: ["mkdtemp", "mkdtempSync"],
+                message: TEMP_FOLDER_RULE,
+              },
+              {
+                name: "node:fs/promises",
+                importNames: ["mkdtemp", "mkdtempSync"],
+                message: TEMP_FOLDER_RULE,
+              },
+              {
+                name: "fs",
+                importNames: ["mkdtemp", "mkdtempSync"],
+                message: TEMP_FOLDER_RULE,
+              },
+              {
+                name: "fs/promises",
+                importNames: ["mkdtemp", "mkdtempSync"],
+                message: TEMP_FOLDER_RULE,
               },
             ],
           },

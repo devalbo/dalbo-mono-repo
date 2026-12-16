@@ -1,5 +1,3 @@
-import { mkdtemp } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
@@ -13,26 +11,24 @@ import {
   sqliteFileSchema,
 } from "../../../src/facts/sqliteStore.ts";
 import { kindsContract } from "../../helpers/kindsContract.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /** The 36 kinds in SQLite and in the pair (slice-003a2a, part 4); in memory and Evolu, by theirs. */
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
 
-kindsContract("sqlite", async () => {
-  const file = sqliteFileSchema.parse(
-    join(await mkdtemp(join(tmpdir(), "dalbo-sqlite-")), "dalbo-db.sqlite"),
-  );
+kindsContract("sqlite", () => {
+  const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
   makeSqliteStore(DALBO_SQLITE, file);
-  return (author, lists) =>
-    Promise.resolve(openSqliteStore({ ...DALBO_SQLITE, lists }, file, author));
+  return Promise.resolve((author, lists) =>
+    Promise.resolve(openSqliteStore({ ...DALBO_SQLITE, lists }, file, author)),
+  );
 });
 
 describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
-  it("refuses, in SQLite itself, a whole number under its least, or a yes or no not 1 or 0", async () => {
-    const file = sqliteFileSchema.parse(
-      join(await mkdtemp(join(tmpdir(), "dalbo-sqlite-")), "dalbo-db.sqlite"),
-    );
+  it("refuses, in SQLite itself, a whole number under its least, or a yes or no not 1 or 0", () => {
+    const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
     makeSqliteStore(DALBO_SQLITE, file);
     const raw = new DatabaseSync(file);
     // Plain values on purpose: these rows go round the schema, straight to SQLite.
@@ -57,12 +53,12 @@ describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
   });
 });
 
-kindsContract("DevParityStore", async () => {
-  const folder = await mkdtemp(join(tmpdir(), "dalbo-pair-"));
+kindsContract("DevParityStore", () => {
+  const folder = tempFolder("dalbo-pair-");
   const file = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
   makeSqliteStore(DALBO_SQLITE, file);
   const evolu = evoluFolderSchema.parse(join(folder, "dalbo-db-evolu"));
-  return async (author, lists) =>
+  return Promise.resolve(async (author, lists) =>
     devParityStore({
       sqlite: openSqliteStore({ ...DALBO_SQLITE, lists }, file, author),
       own: await openEvoluStore(
@@ -71,5 +67,6 @@ kindsContract("DevParityStore", async () => {
       ),
       others: [],
       json: null,
-    });
+    }),
+  );
 });

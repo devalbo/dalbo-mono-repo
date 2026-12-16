@@ -1,5 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type EvoluSchema } from "../../src/facts/evoluStore.ts";
 import { evoluTableOf } from "../../src/facts/evoluTables.ts";
@@ -15,6 +14,7 @@ import {
 } from "../../src/facts/sqliteStore.ts";
 import { sqliteTableOf } from "../../src/facts/sqliteTables.ts";
 import { factTypeNameSchema } from "../../src/facts/schema.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /**
  * An invented fact, `invented`, shaped as a slice update, and the migration that makes its table:
@@ -38,7 +38,7 @@ const INVENTED_SQL = `CREATE TABLE \`invented\` (
 
 /** Version 1's migrations, the first `count` of them, and the invented one after when asked. */
 export const migrationsUpTo = (count: number, invented = false) => {
-  const folder = mkdtempSync(join(tmpdir(), "dalbo-migrations-"));
+  const folder = tempFolder("dalbo-migrations-");
   for (const name of readdirSync(DALBO_SQLITE.migrations).toSorted().slice(0, count)) {
     cpSync(join(DALBO_SQLITE.migrations, name), join(folder, name), { recursive: true });
   }
