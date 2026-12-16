@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "everyCommand": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "OptionId" }
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "OptionId" },
+          "word": { "type": "string", "pattern": "^--[a-z][a-z0-9-]*$", "brand": "OptionWord" },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-z][a-z0-9' -]*$",
+            "brand": "ValueKind"
+          },
+          "line": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^[^\\n\\r]+$",
+            "brand": "CatalogLine"
+          },
+          "more": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^\\n\\r]+$",
+              "brand": "CatalogLine"
+            }
+          },
+          "mark": { "type": "string", "enum": ["safe", "withheld"] },
+          "secret": {
+            "type": "string",
+            "enum": ["a relay address", "a login", "a private key", "a token", "a named secret"]
+          }
+        },
+        "required": ["id", "word", "kind", "line", "mark"],
+        "additionalProperties": false
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "GroupId" },
+          "word": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "CommandWord" },
+          "line": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^[^\\n\\r]+$",
+            "brand": "CatalogLine"
+          },
+          "more": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^\\n\\r]+$",
+              "brand": "CatalogLine"
+            }
+          }
+        },
+        "required": ["id", "word", "line"],
+        "additionalProperties": false
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 250,
+            "pattern": "^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*$",
+            "brand": "CommandName"
+          },
+          "group": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "GroupId" },
+          "word": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "CommandWord" },
+          "line": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^[^\\n\\r]+$",
+            "brand": "CatalogLine"
+          },
+          "more": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^\\n\\r]+$",
+              "brand": "CatalogLine"
+            }
+          },
+          "arguments": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "ArgumentId" },
+                "kind": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[a-z][a-z0-9' -]*$",
+                  "brand": "ValueKind"
+                },
+                "line": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^\\n\\r]+$",
+                  "brand": "CatalogLine"
+                },
+                "needed": { "type": "boolean" },
+                "mark": { "type": "string", "enum": ["safe", "withheld"] }
+              },
+              "required": ["id", "kind", "line", "needed", "mark"],
+              "additionalProperties": false
+            }
+          },
+          "options": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "option": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "OptionId" },
+                "needed": { "type": "boolean" }
+              },
+              "required": ["option", "needed"],
+              "additionalProperties": false
+            }
+          },
+          "reads": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^\\n\\r]+$",
+              "brand": "CatalogLine"
+            }
+          },
+          "writes": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^\\n\\r]+$",
+              "brand": "CatalogLine"
+            }
+          },
+          "refuses": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "AGENT_INVALID",
+                "AUTHOR_REQUIRED",
+                "BLOCK_NOT_FOUND",
+                "BRANCH_EXISTS",
+                "BRANCH_NOT_FOUND",
+                "CMD_LINE_REFUSED",
+                "COMMAND_TOO_LONG",
+                "MIGRATE_FAILED",
+                "MIGRATE_HALF_DONE",
+                "MIGRATE_NOT_REVIEWED",
+                "MIGRATE_NOT_STARTED",
+                "MIGRATE_ROW_INVALID",
+                "MIGRATE_STORE_CHANGED",
+                "MIGRATE_STORES_DIFFER",
+                "DALBO_UNRELEASED",
+                "EXPORT_EXISTS",
+                "IMPORT_CHECK_FAILED",
+                "IMPORT_INVALID",
+                "IMPORT_NOT_EMPTY",
+                "IMPORT_OLDER",
+                "IMPORT_WRONG_REPO",
+                "NODE_TOO_OLD",
+                "NOTHING_TO_SET",
+                "ONTO_INVALID",
+                "PLAN_EXISTS",
+                "PLAN_INVALID",
+                "PLAN_WRITE_FAILED",
+                "RELAY_SLOW",
+                "ROOT_NOT_FOUND",
+                "ROOT_REQUIRED",
+                "SLICE_INVALID",
+                "SLICE_MOVE_INVALID",
+                "SLICE_NOT_FOUND",
+                "SLICE_STARTED",
+                "STORE_CONFIG_INVALID",
+                "STORE_DIVERGED",
+                "STORE_LOCKED",
+                "STORE_MISSING",
+                "STORE_NOT_SET_UP",
+                "STORE_OLDER",
+                "STORE_PARTWAY",
+                "STORE_PARITY",
+                "STORE_REQUIRED",
+                "STORE_UNLISTED",
+                "STORE_UNREADABLE",
+                "STORE_WRITE_FAILED",
+                "STORE_WRONG_REPO",
+                "VALUE_INVALID"
+              ]
+            }
+          },
+          "concept": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^[^\\n\\r]+$",
+            "brand": "CatalogLine"
+          },
+          "contract": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*\\.feature$",
+            "brand": "Contract"
+          },
+          "status": { "type": "string", "enum": ["built", "designed", "named", "archive"] },
+          "brings": {
+            "type": "string",
+            "pattern": "^(?:slice-\\d{3}[a-z0-9]*|item \\d+)$",
+            "brand": "Brings"
+          },
+          "differs": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^\\n\\r]+$",
+              "brand": "CatalogLine"
+            }
+          },
+          "byHand": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^\\n\\r]+$",
+              "brand": "CatalogLine"
+            }
+          },
+          "aliases": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "brand": "CommandWord"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^\\n\\r]+$",
+                  "brand": "CatalogLine"
+                }
+              },
+              "required": ["word", "note"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["id", "word", "line", "status"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["everyCommand", "options", "groups", "commands"],
+  "additionalProperties": false
+}
