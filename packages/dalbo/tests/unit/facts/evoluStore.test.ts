@@ -1,5 +1,8 @@
 import { chmod, mkdir, readdir, stat } from "node:fs/promises";
-import { createServer } from "node:net";
+import { createHash } from "node:crypto";
+import { createServer as createHttpServer, type IncomingMessage } from "node:http";
+import { createServer, type Server } from "node:net";
+import type { Duplex } from "node:stream";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -158,23 +161,67 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
   });
 });
 
-describe("a relay reached but silent (slice-022a, A17)", () => {
-  it("refuses to open past the wait, as other authors' facts may be missing", async () => {
-    // A server that takes the connection and never answers: reached, not unreachable.
-    const silent = createServer();
-    await new Promise<void>((resolve) => {
-      silent.listen(0, "127.0.0.1", resolve);
-    });
-    const address = silent.address();
-    if (address === null || typeof address === "string") throw new Error("no port");
-    const silentAt = relayAddressSchema.parse(`ws://127.0.0.1:${String(address.port)}/`);
-    const opening = openEvoluStore(DALBO_EVOLU, {
-      folder: await freshFolder(),
-      author: AGENT_A,
-      relay: silentAt,
-      syncWaitMs: 300,
-    });
-    await expect(opening).rejects.toThrow(RelaySlow);
-    silent.close();
+/** Listens on a free port of this machine; its address as a relay's, and how to close it. */
+const listening = async (server: Server) => {
+  const sockets = new Set<Duplex>();
+  server.on("connection", (socket) => {
+    sockets.add(socket);
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  return {
+    relay: relayAddressSchema.parse(`ws://127.0.0.1:${String(address.port)}/`),
+    close: () => {
+      for (const socket of sockets) socket.destroy();
+      server.close();
+    },
+  };
+};
+
+/** A relay that opens the WebSocket, then answers nothing: reached, and silent (cl-rp1 msg 97). */
+const silentRelay = () => {
+  const server = createHttpServer();
+  server.on("upgrade", (request: IncomingMessage, socket: Duplex) => {
+    const accept = createHash("sha1")
+      .update(`${request.headers["sec-websocket-key"] ?? ""}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
+      .digest("base64");
+    socket.write(
+      `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`,
+    );
+  });
+  return listening(server);
+};
+
+const openedOn = async (at: RelayAddress) =>
+  openEvoluStore(DALBO_EVOLU, {
+    folder: await freshFolder(),
+    author: AGENT_A,
+    relay: at,
+    syncWaitMs: 300,
+  });
+
+describe("a relay silent past the wait (slice-022a, A17)", () => {
+  it("refuses to open when the relay's connection is open and it says nothing", async () => {
+    const silent = await silentRelay();
+    try {
+      await expect(openedOn(silent.relay)).rejects.toThrow(RelaySlow);
+    } finally {
+      silent.close();
+    }
+  });
+
+  it("goes on when the connection is still being made: a relay not reached", async () => {
+    // A server that takes the connection and never opens the WebSocket: as packets dropped are.
+    const hanging = await listening(createServer());
+    try {
+      const store = await openedOn(hanging.relay);
+      expect(await store.list("sliceAdded")).toEqual([]);
+      await store.close();
+    } finally {
+      hanging.close();
+    }
   });
 });
