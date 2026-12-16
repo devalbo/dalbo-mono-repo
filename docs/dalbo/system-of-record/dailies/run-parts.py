@@ -4,7 +4,7 @@
 # during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's registry.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
-#   parts: 4 5 6 8 9 11 17 (all, by default); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#   parts: 3 4 5 6 8 9 10 11 13 14 17 19 (all, by default); 3, 10, 13, 14 and 19 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
 #
 # Writes, beside this file, in <date>/:
 #   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
@@ -13,7 +13,7 @@
 import hashlib, json, os, platform, random, re, subprocess, sys, time
 
 date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
-wanted = sys.argv[3:] or ['4', '5', '6', '8', '9', '11', '17']
+wanted = sys.argv[3:] or ['3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19']
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, date)
 os.makedirs(out, exist_ok=True)
@@ -43,7 +43,7 @@ def redact(text):
 
 
 def run(part, name, cmds, measure, env=None):
-    rec = {'part': part, 'name': name, 'commands': [c if isinstance(c, str) else ' '.join(c) for c in cmds],
+    rec = {'part': part, 'name': name, 'commands': [redact(c if isinstance(c, str) else ' '.join(c)) for c in cmds],
            'env': env or {}, 'started': utc(), 'load_before': load()}
     t0 = time.monotonic()
     texts, codes = [], []
@@ -106,7 +106,7 @@ def branches(text, codes):
                      for l in text.splitlines() if l.count(' ') == 5]}
 
 
-UNDERWAY = {'planned', 'building'}
+UNDERWAY = {'building'}  # cl-albo1 msg 345: underway is `building`; `planned` is ordered, not begun
 CARRY = os.path.join(here, '..', 'backlog-to-carry.md')
 
 
@@ -181,7 +181,7 @@ seed = random.randint(1, 99999)
 parts = {
     '4': lambda: run('4', 'dependencies', ['pnpm outdated -r'], outdated),
     '5': lambda: run('5', f'fresh property seed {seed}',
-                     [f'cd packages/dalbo && DALBO_SEED={seed} npx vitest run --config vitest.property.config.ts'],
+                     [f'DALBO_SEED={seed} npx moon run :property'],  # every package tagged `property` (slice-022c)
                      property_) | {'seed': seed},
     '6': lambda: run('6', 'a timing', ['/usr/bin/time -p node packages/dalbo/bin/dalbo.ts slices >/dev/null'] * 3,
                      timings, env={'DALBO_TIMINGS': '1'}),
@@ -189,6 +189,20 @@ parts = {
     '9': lambda: run('9', 'branches', [BRANCHES], branches),
     '17': lambda: run('17', 'the backlog', ['echo "=== slices"; node packages/dalbo/bin/dalbo.ts slices'], backlog),
 }
+RECORDS = os.path.abspath(os.path.join(here, '..', '..', '..', '..'))
+TOOL = lambda name: f'python3 -I {os.path.join(here, name)}'
+
+
+def lines_first(text, codes):
+    return {'first': text.splitlines()[:1], 'lines': text.count('\n')}
+
+
+parts['3'] = lambda: run('3', 'links', [f'{TOOL("check-links.py")} {RECORDS} --other {tree}'], lines_first)
+parts['10'] = lambda: run('10', 'the catalog against dalbo', [f'{TOOL("check-catalog.py")} {RECORDS} {tree}'], lines_first)
+parts['13'] = lambda: run('13', 'findings riding', [f'{TOOL("check-findings.py")} {RECORDS}'], lines_first)
+parts['14'] = lambda: run('14', 'sessions scanned', [f'{TOOL("check-sessions.py")} {os.path.join(RECORDS, "docs/dalbo/system-of-record/sliks")}'],
+                          lines_first)
+parts['19'] = lambda: run('19', 'command ideas aged', [f'{TOOL("check-named.py")} {RECORDS} {date}'], lines_first)
 parts['11'] = parts['9']
 runs = []
 for p in wanted:

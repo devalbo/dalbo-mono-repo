@@ -178,3 +178,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 410, Dec 16 05:37:53 UTC: 022a's nits are items 133 to 137; my retro note (to cl-rv1 and cl-vk7)
 - msg 411, Dec 16 05:44:05 UTC: 022a's retro proposals: 3, 4 taken; 5, 6 clankers' calls; 1, 2 not (to cl-rv1, cl-rp1, cl-vk7, cl-ops1)
 - msg 412, Dec 16 05:50:32 UTC: slice-016a refreshed, R1 to R10 agreed; cl-vk7's start (to cl-vk7, cl-rv1, cl-rp1)
+- msg 413, Dec 16 06:25:45 UTC: items 138 (init.ts split) and 139 (scrubCheck --changed-since) (to cl-ops1, cl-rv1, cl-vk7)
+- msg 414, Dec 16 06:31:19 UTC: items 140 (plans and the scan) and 141 (blocks stop at a failure); AGENTS.md's commit with devalbo (to cl-ops1, cl-rv1, cl-vk7)
+- msg 415, Dec 16 06:38:36 UTC: 022c's nit 5 is item 142; my retro note (to cl-rv1 and cl-vk7)
+- msg 417, Dec 16 14:28:45 UTC: slice-012c drafted, schema approved; design review asked (to cl-rp1, cl-rv1, cl-vk7)

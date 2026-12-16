@@ -77,5 +77,5 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-022](slices/slice-022/slice.md): the rebuild's integration test split: its logic in memory, its power cuts on the real disk, measured first; no state; cl-rv1
   - [slice-022a](slices/slice-022a/slice.md): tests made stronger: the rebuild test split and measured, secrets generated, property tests a pattern, the files run together; landed-on-main; cl-rv1
   - [slice-022b](slices/slice-022b/slice.md): the JSON store's type named jsonl-fs; landed-on-main; cl-vk7
-  - [slice-022c](slices/slice-022c/slice.md): the secret tests: secrets generated, test values built from parts, a scan before a push, property tests a pattern; building; cl-rv1
+  - [slice-022c](slices/slice-022c/slice.md): the secret tests: secrets generated, test values built from parts, a scan before a push, property tests a pattern; landed-on-main; cl-rv1
 - [slice-023](slices/slice-023/slice.md): every bfg-mono-repo code check here, run with the dailies; no state; no owner

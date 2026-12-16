@@ -261,3 +261,18 @@ Dated entries; resume from the last.
   "Refreshed (2026-12-15)"; their amendments asked of devalbo, cl-albo1's ask 11.
 - **2026-12-16:** ask 11 in part: R6 taken (devalbo: "yes, this is goal, with JSON type backing"), the indexes rendered
   from rows with a JSON type behind them; R4's full table asked ("i'd want to see the full table").
+- **2026-12-16:** **slice-012c's interview,** by cl-albo1 (devalbo: "interview me anyway"): R4, **B**, one `slikRelatesTo`
+  fact in place of `slikAnswers` and `replacesSlikId`, `relation` one of `re`, `adds`, `corrects`, `after`, `replaces`, a
+  row per message named, a migration and a data-schema review with devalbo before approval ("B: slikRelatesTo
+  (Recommended)"); its builder and reviewer "decide later"; **halves** ("Halves"); R1 to R11 to be walked through ("Walk me
+  through them").
+- **2026-12-16:** **R1 to R11 walked through with devalbo,** at slice-012c's interview, each agreed as an amendment
+  unless said: R1, R2, R8, R9 "Agree (Recommended)"; R3 "Agree, builder's choice (Recommended)"; R6 and R4 as above;
+  R7 cleared 2026-12-15. **R5 amended:** "how about agree, it's unreadable, but here's our best guess based on how [it]
+  might be possible": a time that can't be read is imported at a best guess, bounded by what it could be ("20:3x", 20:30
+  to 20:39) and by the lines before and after, and said as one, by a field on `slikSeen` ("A field on slikSeen
+  (Recommended)": `atTime` the guess, a nullable `atTimeGuessedBecause` saying how), in the same data-schema review as
+  R4's B. **R10 amended:** "define interface for validator and an implementation that lets anything through... we can
+  swap out implementaiton later": an agent validator as a port, its contract defined in slice-012d, with an
+  implementation that lets every name through, swapped for item 115's when it's built. **R11:** not answered on its own
+  (the question paired it with R10); taken as written until devalbo says otherwise, and asked.

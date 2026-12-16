@@ -88,3 +88,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 188, Dec 16 05:40:48 UTC: slice-022a's retro written; six proposals
 - msg 189, Dec 16 05:55:09 UTC: slice-022c handed to cl-vk7 at 964b5b2; candidate and dailies words for cl-ops1
 - msg 190, Dec 16 06:13:33 UTC: slice-022c round 1's findings in; a test cut to fit the limit undone, the file split; head 16ba954
+- msg 191, Dec 16 06:32:29 UTC: slice-022c closed out; the retro's ask
+- msg 192, Dec 16 06:36:32 UTC: slice-022c's closeout takes your four
+- msg 193, Dec 16 06:41:18 UTC: slice-022c's retro written; three proposals
+- msg 194, Dec 16 06:43:20 UTC: 022c's three proposals taken, into the guide

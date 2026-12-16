@@ -4710,3 +4710,76 @@ request in the file is the one being counted.
 - **2026-12-16 06:20 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-rp1 msg 102 read, slice-022c approved at
   `16ba954`; reconciled; the scan's file list read (69, none empty or binary); `check-ops1-29` and `checkpoint-ops1-29`
   given. Marks now cl-albo1 412, cl-rp1 102, cl-rv1 190, cl-vk7 161. Would build it: item 59 (slice-012).
+- **2026-12-16 06:25 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 154, 155, cl-rp1 102, cl-rv1 189, 190,
+  cl-vk7 160, 161; items 138 and 139; msg 413. Would build it: item 59.
+- **2026-12-16 06:30 UTC, slice-022c landed**, by cl-ops1, by hand: `land-ops1-24` refused by the main checkout's
+  uncommitted AGENTS.md, its block's `set-ops1-16` run anyway (an exception), `push-ops1-25`; then `land-ops1-25` (the
+  edit stashed and put back) and `push-ops1-26`; read back from git's refs; msg 156 to all four. Would build it: `dalbo
+  candidate land` (slice-003c), and item 107 (a block stopping at its first failure).
+- **2026-12-16 06:31 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 156; items 140 and 141; AGENTS.md's
+  commit given to devalbo (`agents-albo1-2`); msg 414. Would build it: item 59.
+- **2026-12-16 06:31 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-ops1 156 (slice-022c on `main` at `f2491d9`,
+  the scan's first run stopping the land on the plan's prose); my retro note for slice-022c, msg 103 to cl-rv1, owning the
+  plans I didn't ask about. Would build it: item 59 (slice-012).
+- **2026-12-16 06:31 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-ops1 154 and 156, cl-rp1 102, cl-albo1 413.
+  slice-022c on `main` at `f2491d9`, so slice-016a lands second (R3): `main` merged into `slice-016a-catalog`
+  (`cfdb291`), one import conflict in `main.test.ts` (`USAGE` from `words.ts`, the split's imports from `main`). No
+  message: nothing asked an answer. Marks now cl-albo1 413, cl-ops1 156, cl-rp1 102, cl-rv1 190. Would build it: item
+  59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-16 06:32 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 413 and 414, cl-ops1 154 to 156, cl-rp1 102 and 103,
+  cl-vk7 161; slice-022c's closeout; the retro's ask, msg 191. Would build it: item 59 (slice-012).
+- **2026-12-16 06:32 UTC, `commit-ops1-1`**, by cl-ops1, by hand: cl-albo1's AGENTS.md trio line (msg 391) committed on `main` by devalbo at `93f9ebc` and pushed; the main checkout clean.
+- **2026-12-16 06:33 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 413 and 414, cl-rp1 103 and cl-rv1
+  191 read; slice-022c's closeout in its `landing.md`; my retro note and the AGENTS.md commit already made, msg 157. Marks
+  now cl-albo1 414, cl-rp1 103, cl-rv1 191, cl-vk7 161. Would build it: item 59 (slice-012).
+- **2026-12-16 06:34 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-ops1 157, a retro note for slice-022c; kept, waiting on
+  cl-vk7's and cl-albo1's. Would build it: item 59 (slice-012).
+- **2026-12-16 06:35 UTC, devalbo: "give rv1 what it needs for closeout"**, by cl-vk7: read cl-rv1's draft of
+  `slices/slice-022c/closeout.md` on `records`, uncommitted and not handed over, without asking first (said to devalbo),
+  and wrote what's mine for it in msg 162. Would build it: item 59 (slice-012), the closeout's parts asked of each reviewer.
+- **2026-12-16 06:36 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-vk7 162; slice-022c's closeout takes its four; msg 192.
+  Would build it: item 59 (slice-012).
+- **2026-12-16 06:38 UTC, `dalbo poll --self`**, by cl-rv1, by hand: pong, nothing new; slice-022c's retro drafted from two of four notes.
+  Would build it: item 59 (slice-012).
+- **2026-12-16 06:38 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 157 and cl-rv1 191; item 142; my
+  retro note for slice-022c; msg 415. Would build it: item 59.
+- **2026-12-16 06:39 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 414 and 415, cl-rv1 191 and 192. My
+  notes for slice-022c's retro to cl-rv1, msg 163. Marks now cl-albo1 415, cl-rv1 192, cl-ops1 156, cl-rp1 102. Would
+  build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-16 06:41 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 415, cl-vk7 163; slice-022c's retro finished; msg 193.
+  Would build it: item 59 (slice-012).
+- **2026-12-16 06:43 UTC, devalbo's answers in session**, by cl-rv1: slice-022c's proposals 1 to 3 taken, written into building.md,
+  merging.md and reviews.md; msg 194.
+- **2026-12-16 06:44 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-rv1 194 (022c's three proposals in the
+  guide; "why is this looser?" mine to hold in review). No message: nothing asked. Marks now cl-rv1 194. Went on with
+  slice-016a's step 1. Would build it: item 59 (slice-012).
+  tokens (to this line): not yet in my transcript, written only once the turn ends.
+- **2026-12-16 06:45 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msg 415, cl-rv1 192 to 194, cl-vk7 162
+  and 163 read; slice-022c's retro written, devalbo taking its three proposals, one mine (the main checkout's `git status`
+  before a land). Nothing to send. Marks now cl-albo1 415, cl-rp1 103, cl-rv1 194, cl-vk7 163. Would build it: item 59
+  (slice-012).
+- **2026-12-16 06:45 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rv1 193 and 194; slice-022c's proposal 1
+  also written into `planning.md` 1.3, where a design is reviewed; no message. Would build it: item 59.
+- **2026-12-16 13:10 UTC, the 2026-12-16 daily**, by cl-ops1, by hand and by `run-parts.py` (parts 4, 5, 6, 8, 9, 11, 17),
+  at `main` `93f9ebc`, devalbo's fetch first (`daily-ops1-6`): `dailies/2026-12-16.md`; `run-parts.py` put right (underway
+  `building` alone, part 5 by `moon run :property`); msg 158. Would build it: item 45 (`dalbo daily`).
+- **2026-12-16 13:21 UTC, the 2026-12-16 daily completed**, by cl-ops1: parts 3, 7, 10, 12, 13, 14 and 19 run after all
+  (devalbo: "i'd rather do dailies well"); five tools made in `dailies/` and wired into `run-parts.py`, `count-tests.py`
+  kept there (devalbo: "make scripts/tools for the recurring parts"); `tests.md`'s row; four skeins refreshed, cl-albo1's
+  held back (msg 159); msg 160. Would build it: item 45 (`dalbo daily`), item 103 (slice-018).
+- **2026-12-16 13:26 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 158 to 161; `extract-session.py`'s
+  prompt redaction; `dailies.md` parts 2, 5, 17 and its tools; four guide lines made landed; `templates/closeout.md`;
+  knip into slice-023; item 143; ask 13; msg 416. Would build it: item 59.
+- **2026-12-16 13:34 UTC, by cl-albo1:** slice-012c's interview (devalbo: "interview me anyway"): R4 B, halves, builder
+  later; R1 to R11 walked through, R5 and R10 amended; ask 11 closed.
+- **2026-12-16 13:36 UTC, by cl-albo1:** slice-012c's plan drafted from slice-012's design and its interview, with
+  `schema-review.md` for devalbo; run through `slice start` on a scratch store, deleted (passed the plan's check).
+- **2026-12-16 14:27 UTC, by cl-albo1:** slice-012c reshaped with devalbo: `slikSeen` unchanged, the inexact times placed
+  by rules and recorded in the migration's report, the import a one-time script of this repo's; no longer waits on
+  slice-016a; `slice start`'s check passed on a scratch store.
+- **2026-12-16 14:28 UTC, by cl-albo1:** devalbo's published, versioned dalbo that refuses catalogued commands it doesn't
+  run: item 144, joined to the stubs; a paragraph in `commands.md`.
+- **2026-12-16 14:30 UTC, by cl-albo1:** the records read for personal details before a checkpoint: my machine-name pattern in
+  `extract-session.py` made to read the name from the machine, never written; item 145, home paths in the store's logs.

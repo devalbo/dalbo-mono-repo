@@ -54,6 +54,11 @@ flowchart TD
 dalbo slices`, its state and owners, as a hand-off does ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1, step 0);
 what isn't so goes to the user to set right before the step goes on.
 
+**A new check runs once over the whole repo as it is** (devalbo, 2026-12-16, slice-022c's retro proposal 1: "yes, checks
+are generally good"): a check a slice adds over the repo or a push is run over everything it will meet, its result in the
+design before approval and again in the record at the build, so its exclusions are measured, not listed from memory, and
+its first stop isn't at a land (slice-022c's scan stopped its own land on its plan's prose).
+
 The build and its unit tests by the builder, on the slice's branch; the integration, e2e and property tests
 by the verifier, on the verification branch ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1).
 

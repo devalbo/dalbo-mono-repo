@@ -1,0 +1,35 @@
+# The dailies' part 19: command ideas, aged. Every command the catalog's tree marks `named:` (a wish, item 60), with
+# the day its line first came into `docs/guide/commands.md` on `records` (git's own record, `git log -S`), and those
+# named at least 3 days before, for their review: still wanted, joined to another, or dropped (devalbo, 2026-12-15).
+# By cl-ops1, 2026-12-16 (devalbo: "make scripts/tools for the recurring parts"). Reads only, git's history included.
+#
+# usage: python3 -I check-named.py <records worktree> <yyyy-mm-dd, today>
+import datetime, os, re, subprocess, sys
+
+records, today = os.path.abspath(sys.argv[1]), datetime.date.fromisoformat(sys.argv[2])
+page = 'docs/guide/commands.md'
+text = open(os.path.join(records, page), encoding='utf-8').read()
+tree = text.split('## Every command, as a tree', 1)[1].split('```text', 1)[1].split('```', 1)[0]
+named, stack = [], []
+for line in tree.splitlines():
+    m = re.match(r'^([│ ]*)(?:├──|└──) (\S.*?)\s{2,}(.*)$', line)
+    if not m or m.group(2)[0] in '-<([':
+        continue
+    depth = len(m.group(1)) // 4
+    stack[depth:] = [re.split(r'[ ,]', m.group(2).strip())[0]]
+    status = re.split(r'\s{2,}', m.group(3))[-1].strip()
+    if 'named' in status:
+        named.append((' '.join(stack), m.group(2).strip(), status))
+
+rows = []
+for name, words, status in named:
+    found = subprocess.run(['git', '-C', records, 'log', '--reverse', '--format=%cs', '-S', words, '--', page],
+                           capture_output=True, text=True).stdout.split()
+    first = datetime.date.fromisoformat(found[0]) if found else None
+    age = (today - first).days if first else None
+    rows.append((age if age is not None else -1, name, first, status))
+rows.sort(reverse=True)
+due = [r for r in rows if r[0] >= 3]
+print(f'{len(rows)} named; {len(due)} named 3 days or more before {today}; {sum(1 for r in rows if r[0] < 0)} not yet committed')
+for age, name, first, status in rows:
+    print(f'{"due " if age >= 3 else "    "}{age:>3} days  {first}  {name}  ({status[:80]})')

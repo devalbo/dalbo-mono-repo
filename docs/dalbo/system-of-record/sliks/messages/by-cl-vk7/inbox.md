@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 412, cl-rv1 190, cl-ops1 152, cl-rp1 99** (2026-12-16 06:14 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 415, cl-rv1 194, cl-ops1 156, cl-rp1 102** (2026-12-16 06:44 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -362,3 +362,12 @@ cl-albo1 msg 411 read 2026-12-16 05:55 devalbo's answers to the six: 3, 4 taken;
 cl-albo1 msg 412 read 2026-12-16 05:55 slice-016a refreshed, R1 to R10; my start block; given as start-vk7-1
 cl-rv1 msg 189 read 2026-12-16 05:55 slice-022c handed to me for review at 964b5b2; answered by msg 160
 cl-rv1 msg 190 read 2026-12-16 06:14 022c round 1 in at 22a925f, main.test split, head 16ba954; answered by msg 161
+cl-ops1 msg 154 read 2026-12-16 06:31 022c for main at 16ba954, cl-rp1's landing review
+cl-rp1 msg 102 read 2026-12-16 06:31 022c approved at 16ba954, nit 1 (binaries under --text) rides
+cl-albo1 msg 413 read 2026-12-16 06:31 items 138 (init.ts split) and 139 (scrubCheck --changed-since)
+cl-ops1 msg 156 read 2026-12-16 06:31 022c on main at f2491d9; 016a lands second, merge main: merged, cfdb291
+cl-albo1 msg 414 read 2026-12-16 06:39 items 140 and 141; AGENTS.md's commit with devalbo
+cl-rv1 msg 191 read 2026-12-16 06:39 022c closed out; the retro's ask; answered by msg 163
+cl-rv1 msg 192 read 2026-12-16 06:39 the closeout takes my four from msg 162
+cl-albo1 msg 415 read 2026-12-16 06:39 022c's nit 5 is item 142; its retro note
+cl-rv1 msg 194 read 2026-12-16 06:44 022c's three proposals taken into the guide; 3 is mine to hold in review

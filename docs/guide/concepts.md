@@ -441,7 +441,7 @@ kept, who can read it. The system of record is the default, where a kind goes wh
   call StoreType... and maybe we really want SubstorePurpose?"): **`StoreType`**, how a store is made (`sqlite`, `evolu`,
   `jsonl-fs`, and `parity` over them), and **`SubstorePurpose`**, what a substore is for (`system-of-record`, the default;
   `messages` and `documents` to begin from, the spike to settle). Each a closed list in one place, so a word that isn't on
-  it doesn't compile and is refused when read. `StoreType` is built (slice-003a3's `config.ts`, on its branch);
+  it doesn't compile and is refused when read. `StoreType` is built (slice-003a3's `config.ts`, on `main`);
   `SubstorePurpose` is a name for now. "Purpose" alone is a purpose subslice's, so it's never shortened.
 - **Not parity,** which keeps the same facts in several stores, for developing dalbo. A fact is in one substore, so "a repo has
   one store" still holds: the substores together are it.
@@ -762,7 +762,7 @@ leaves nothing behind (A13); a stop inside a command held in memory, the command
 each writing call, not by killing the binary (A15); and a test may time its own steps (`stopwatch`, `keepTimings`), kept
 in `.check/numbers/timings/` and never asserted on (item 118).
 
-**Property tests a pattern; secrets made, not placed** (slice-022c, on its branch): a package runs its property tests by
+**Property tests a pattern; secrets made, not placed** (slice-022c, on `main` at `f2491d9`): a package runs its property tests by
 the tag `property` in its `moon.yml`, one seed from `DALBO_SEED` for every package (`dalbo-vitest-preset`'s `generated`).
 The scrubber's tests make each kind of secret from its shape, at and around its thresholds, each kind seen failing with
 its shape weakened. **No value the scrubber would take is written whole** in a test or a feature: each is built from its

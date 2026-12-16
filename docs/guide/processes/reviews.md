@@ -37,6 +37,9 @@ Two weights (devalbo, 2026-12-12: "so a sniff check is a "light review" step"):
 
 ## The review
 
+0. **A check made weaker is a finding until its reason is given** (devalbo, 2026-12-16, slice-022c's retro proposal 3:
+   "i 100% agree"): an assertion loosened, a case dropped, an exact match turned to a pattern, asked "why is this looser?"
+   and held till it's answered, never passed as a nit (slice-022c's relay check, loosened to fit a line limit).
 1. **Alone.** Each reviewer writes its report without seeing the other's, as its brief says, with
    the sniff test, a light review inside the full one, among its points: a smell repeated or invited is a finding, named by its type.
 2. **Answering.** The maintainer gives each the other's report. Each answers every point: agree,

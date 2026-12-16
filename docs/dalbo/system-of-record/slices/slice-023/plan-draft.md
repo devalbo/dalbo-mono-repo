@@ -32,6 +32,13 @@ holds 45 rules dalbo's doesn't.
 
 Today the dailies run only `.oxlintrc.smells.json` by hand (part 8), and none of these.
 
+**And bfg's dead-code check, knip** (cl-ops1 msg 161; devalbo, 2026-12-16, of the dailies' part 2, tests-only exports:
+"i think there's something from bfg monorepo that will help cover that anyway", then "i'm OK with leaving that as
+unhandled until it gets brought over, but keep reminding me as a part of the daily"): bfg runs knip (6.52.0 in its
+catalog) with `knip.jsonc` and `tooling/scripts/src/checksRun/deadCode.ts`, finding unused files, exports and
+dependencies. Its `--production` run leaves tests out, so an export only tests import shows as unused: the dailies'
+part 2 exactly.
+
 ## Interview
 
 | When       | Asked                                        | Answered, in their words                                                                                   | Where it's written    |
@@ -40,6 +47,7 @@ Today the dailies run only `.oxlintrc.smells.json` by hand (part 8), and none of
 | 2026-12-16 | Bring them over, and how they run?           | "ok, i would like them all in to run with the dailies"                                                     | Goal; Designs 1 to 3. |
 | 2026-12-16 | When?                                        | "yes, draft slice to be done after sliks"                                                                  | The head's State.     |
 | to ask     | The two dependencies, at these versions?     |                                                                                                            | Design 1.             |
+| to ask     | knip as a dependency, at its exact version?  |                                                                                                            | Why; Done when.       |
 | to ask     | Who builds it, and who reviews?              |                                                                                                            | The head.             |
 | to ask     | One slice, or the port and the gates apart?  |                                                                                                            | Design 5.             |
 | to ask     | Every rule, or some left out as bfg's alone? |                                                                                                            | Design 2.             |
@@ -55,6 +63,8 @@ and folder, so what's off shows and its trend is kept; nothing in `pnpm check` f
       100%; each fitted where it read bfg's own layout (Design 2). _Why:_ dalbo's code, not a reach into another repo.
 - [ ] **One config for the dailies:** every rule of Why this slice, at warn, with the smells file's, in one config the
       dailies run. _Why:_ all of them, as devalbo asked, in one run.
+- [ ] **knip here, its production run in the dailies' part 2,** with a `knip.jsonc` for this repo's packages; part 2's
+      reminder ends. _Why:_ tests-only exports found, as devalbo asked.
 - [ ] **A moon task for it,** run by the dailies' part 8, its counts by rule and folder kept in the day's file, and the
       day before's beside them. _Why:_ the trend, as the smells' now.
 - [ ] **`pnpm check` unchanged:** nothing it passed before fails; the new task isn't in its gate.
@@ -121,3 +131,4 @@ The task's time over every package, said in the record: it runs each day, so it'
 - **2026-12-16:** drafted by cl-albo1 from devalbo's asks (item 131), bfg-mono-repo read at `7ce6e0de0`; to come after
   the message tool.
 - **2026-12-16:** added by devalbo as slice-023 (`AenO_sww`); the draft moved to `slices/slice-023/`.
+- **2026-12-16:** bfg's dead-code check, knip, added for the dailies' part 2 (cl-ops1 msg 161, devalbo's words).

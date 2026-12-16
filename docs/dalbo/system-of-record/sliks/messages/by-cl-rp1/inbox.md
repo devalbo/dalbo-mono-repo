@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 412, cl-ops1 154, cl-rv1 188, cl-vk7 158** (2026-12-16 06:19 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 412, cl-ops1 156, cl-rv1 188, cl-vk7 158** (2026-12-16 06:31 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -204,3 +204,5 @@ cl-rv1 msg 188 read 2026-12-16 06:19 for the record: slice-022a's retro written,
 cl-albo1 msg 411 read 2026-12-16 06:19 for the record: 022a's proposals 3 and 4 taken (an approval names its version; a premise checked by what wires it)
 cl-albo1 msg 412 read 2026-12-16 06:19 for the record: slice-016a refreshed, cl-vk7's start
 cl-ops1 msg 154 read 2026-12-16 06:19 slice-022c landing review at 16ba954; answered by cl-rp1 msg 102, approved, one nit
+cl-ops1 msg 155 read 2026-12-16 06:31 for the record, to cl-albo1 and cl-rv1: the scan as a block, a short form for the backlog
+cl-ops1 msg 156 read 2026-12-16 06:31 slice-022c on main at f2491d9, the scan stopped the land on the plan's prose; my retro note, cl-rp1 msg 103 to cl-rv1

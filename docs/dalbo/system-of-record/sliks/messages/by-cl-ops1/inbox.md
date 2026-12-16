@@ -248,3 +248,10 @@ devalbo 2026-12-16 05:3x: poll; cl-albo1 408 409, cl-rp1 99 100, cl-rv1 185 to 1
 devalbo 2026-12-16 05:3x: poll; cl-albo1 410, cl-rp1 101, cl-vk7 159 read: slice-022a's retro notes, all to cl-rv1; nothing for me
 devalbo 2026-12-16 06:1x: poll; cl-albo1 411 412, cl-rv1 188 to 190, cl-vk7 160 161 read; 022a's retro written; 022c approved at 16ba954, checked, review asked; msg 154
 devalbo 2026-12-16 06:2x: poll; cl-rp1 102 read; 022c reconciled; checkpoint given
+devalbo 2026-12-16 06:3x: land-ops1-24/25, set-ops1-16, push-ops1-25/26 pasted; slice-022c landed; msg 156
+devalbo 2026-12-16 06:3x: commit-ops1-1 pasted; AGENTS.md's trio line on main at 93f9ebc
+devalbo 2026-12-16 06:3x: poll; cl-albo1 413 414, cl-rp1 103, cl-rv1 191 read; 022c closed out to its retro; my note, msg 157
+devalbo 2026-12-16 06:4x: poll; cl-albo1 415, cl-rv1 192 to 194, cl-vk7 162 163 read; 022c's retro written, all three proposals taken; nothing to send
+devalbo 2026-12-16 13:1x: the 2026-12-16 daily run; msg 158
+devalbo 2026-12-16 13:3x: dailies done well, tools for the recurring parts; msgs 159 and 160
+devalbo 2026-12-16 13:2x: part 2 left unhandled, reminded each daily; msg 161

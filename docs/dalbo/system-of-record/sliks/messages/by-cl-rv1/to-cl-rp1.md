@@ -13,3 +13,6 @@
 - msg 185, Dec 16 05:29:58 UTC: slice-022c ready to start after 022a lands; devalbo's remark for 022a's retro
 - msg 187, Dec 16 05:35:08 UTC: slice-022a closed out; the retro's ask
 - msg 188, Dec 16 05:40:48 UTC: slice-022a's retro written; six proposals
+- msg 191, Dec 16 06:32:29 UTC: slice-022c closed out; the retro's ask
+- msg 193, Dec 16 06:41:18 UTC: slice-022c's retro written; three proposals
+- msg 194, Dec 16 06:43:20 UTC: 022c's three proposals taken, into the guide

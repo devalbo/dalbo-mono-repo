@@ -204,6 +204,10 @@ merger's, and the reviewers' where they give one.
 
 When the candidate's check passes, the user fast-forwards the target to it, refusing anything but a fast-forward, in two blocks (cl-ops1, its msg 51; devalbo, 2026-12-13: "ok for merging.md"):
 
+**Before the land block, the main checkout's `git status` is read** (devalbo, 2026-12-16, slice-022c's retro proposal 2:
+"ok"): anything uncommitted there is named to the user before the block is given, as an uncommitted `AGENTS.md` refused
+slice-022c's merge while the block's `slice set` ran on.
+
 **First the land, and the target's new head shown.** Onto `main`, which the main checkout always has checked out, a fast-forward there; onto a parent checked out nowhere, without a checkout:
 
 ```sh
@@ -255,7 +259,9 @@ template's line in place of one (slice-003a, 003a2, 003a2c, 014).
    what the slice's story shows that no note says (a stop, a finding that came late, a time over its estimate).
    **A change to the process it suggests goes to the user as a proposal,** never straight into a rule (P15); what the
    user takes goes into the guide, quoted and dated, as any rule does.
-3. **What rode, onto the backlog:** each finding left riding stays in `closeout.md`, as it was; the retro is what
+3. **What rode, onto the backlog:** each finding left riding stays in `closeout.md`, as it was, under its `## What rode`,
+   one line each ending `→ <where it went>` ([the template](../../dalbo/system-of-record/templates/closeout.md); cl-ops1
+   msg 160, finding 11: 17 of 43 riders in seven closeouts said nothing of where they went); the retro is what
    puts it on the backlog, a line in the retro naming the item, or saying why it isn't one (devalbo, 2026-12-14, of the retros' proposal 3: "findings should stay closeout note... retro is what gets them onto backlog").
 4. **The findings curated,** by the slice owner ([roles](roles.md#slice-owner)): each settled, joined or left to ride on
    purpose.

@@ -95,6 +95,9 @@ flowchart TD
    reach, which options take one and what's kept (backlog item 112).
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
+   **A check the design adds over the repo or a push is run once over the whole repo as it is,** its result, and so its
+   exclusions, in the design before approval ([building](building.md) 1; devalbo, 2026-12-16, slice-022c's retro proposal
+   1: "yes, checks are generally good"); slice-022c's scan, designed from a list, stopped its own land on its plan.
    **A premise put to the user is checked by what wires it,** never by a search for its name: who extends, imports,
    calls or registers the thing, read in the code, before it shapes a question the user answers (devalbo, 2026-12-16,
    of slice-022a's retro, proposal 4: taken; cl-rp1's round 1 found `FolderPorts` "used by nothing" by a grep for its

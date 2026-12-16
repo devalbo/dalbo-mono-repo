@@ -1,0 +1,50 @@
+▮▮▮▮ pnpm install
+Already up to date
+Done in 69ms using pnpm v12.25.1
+[WARN] There are cyclic workspace dependencies: ~/Projects/devalbo.com/dalbo-mono-repo/packages/brands, ~/Projects/devalbo.com/dalbo-mono-repo/packages/vitest-preset
+▮▮▮▮ pnpm dedupe
+Progress: resolved 223, reused 156, downloaded 0, added 0
+Progress: resolved 276, reused 192, downloaded 0, added 0
+Progress: resolved 286, reused 193, downloaded 0, added 0, done
+Already up to date
+
+✓ Lockfile passes supply-chain policies
+✗ 1 peer dependency has issues: oxlint-tsgolint (see "pnpm peers check")
+
+Packages awaiting approval:
+  drizzle-kit  skills
+
+Run "pnpm approve" to review the packages awaiting approval.
+Done in 2.2s using pnpm v12.25.1
+▮▮▮▮ dalbo:property (d8fe106e)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo
+
+ ✓ |property| tests/property/secrets/generated.test.ts (8 tests) 39ms
+ ✓ |property| tests/property/secrets/scrubPlaces.test.ts (14 tests) 32ms
+ ✓ |property| tests/property/secrets/scrubKeeps.test.ts (3 tests) 27ms
+ ✓ |property| tests/property/classifierAccounts.test.ts (1 test) 213ms
+ ✓ |property| tests/property/resolvedReadsBack.test.ts (2 tests) 176ms
+ ✓ |property| tests/property/secrets/scrubLeaks.test.ts (3 tests) 181ms
+ ✓ |property| tests/property/configReadBack.test.ts (4 tests) 215ms
+ ✓ |property| tests/property/importRoundTrip.test.ts (3 tests) 622ms
+ ✓ |property| tests/property/readerFollowsOptique.test.ts (14 tests) 1338ms
+ ✓ |property| tests/property/jsonListsBack.test.ts (1 test) 3061ms
+   ✓ P1, a fact kept in a JSON store lists back the same (property) (1)
+     ✓ every kind, any author: the same rows under the same ids, each line canonical 3006ms
+▮▮▮▮ dalbo:property (running for 30s)
+ ✓ |property| tests/property/rebuildKeepsFacts.test.ts (1 test) 41769ms
+   ✓ P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) (1)
+     ✓ every read gives the rows written, and each old store is aside, whole 41729ms
+
+ Test Files  11 passed (11)
+      Tests  54 passed (54)
+   Start at  08:08:57
+   Duration  42.18s (tests 95%, import 3%, transform 1%, setup 1%)
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/.check/numbers/property-tests.json
+▮▮▮▮ dalbo:property (42s 526ms, d8fe106e)
+
+Tasks: 1 completed
+ Time: 44s 946ms
+

@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 152, cl-rp1 99, cl-rv1 188, cl-vk7 158** (2026-12-16 05:41 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 161, cl-rp1 102, cl-rv1 194, cl-vk7 161** (2026-12-16 13:26 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -306,3 +306,8 @@ cl-rv1 182 read 2026-12-16 04:41 022a round 1's findings in, A16; item 132; answ
 cl-ops1 148 to 152, cl-rp1 97 to 99, cl-rv1 183 to 186, cl-vk7 156 to 158 read 2026-12-16 05:32 022a landed f268453; 022c's fold holds, two nits; 022c started from the candidate; the temp folders deleted
 cl-rv1 187 read 2026-12-16 05:37 022a closed out, the retro's ask; items 133 to 137 and my retro note, msg 410
 cl-rv1 188 read 2026-12-16 05:41 022a's retro written, six proposals; to devalbo
+cl-ops1 154, 155, cl-rp1 102, cl-rv1 189, 190, cl-vk7 160, 161 read 2026-12-16 06:25 022c approved for main; items 138, 139; answered by cl-albo1 msg 413
+cl-ops1 156 read 2026-12-16 06:31 022c on main f2491d9; items 140, 141; AGENTS.md's commit; answered by cl-albo1 msg 414
+cl-ops1 157, cl-rv1 191 read 2026-12-16 06:38 022c closed out, retro's ask; item 142, my retro note, msg 415
+cl-rv1 193, 194 read 2026-12-16 06:45 022c's retro, three proposals taken; proposal 1 also in planning.md 1.3; no message
+cl-ops1 158 to 161 read 2026-12-16 13:26 the daily's findings, the redaction, the tools, knip; answered by cl-albo1 msg 416

@@ -123,7 +123,8 @@ with how it's known cleared:
 - **The JSON store in the shared store:** **cleared 2026-12-15,** after slice-012a landed (`fc30e9d`) and its gate found 5 rows A2 withholds, no secret; devalbo: "Accept, add JSON store" (cl-ops1 msg 143).
   trigger, exit 0); devalbo's go (a trigger).
 - **slice-017's landing:** its second amendment at the landing, a folder listed twice refused (devalbo: "Fix in 017 first"), built by cl-rv1 and handed off again (a trigger); both landing reviews read again; then the records' checkpoint, the candidate and devalbo's land.
-- **slice-012c:** slice-012a and slice-016a on `main` (slices).
+- **slice-012c:** no longer waits on slice-016a (2026-12-16: its import a migration script of this repo's, not a command); its
+  schema review with devalbo, cl-rp1's design review, devalbo's approval, its builder and verifier named.
 - **slice-012e:** item 101's `status` view built (a slice, not yet added).
 - **slice-003a2b's build:** its two plans taking in Design 11 (a trigger: both handed off again, reconciled).
 - **slice-018, slice-019:** not designed or not reviewed (to monitor: a plan approved).

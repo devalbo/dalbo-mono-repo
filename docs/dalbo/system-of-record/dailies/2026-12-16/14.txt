@@ -1,0 +1,9 @@
+2026-12-10-devalbo-cl-albo1-session-1c74c4c8 17444 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-12-devalbo-cl-albo1-session-8370320f 19303 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-12-devalbo-cl-ops1-session-3e21ab09 7542 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-albo1-session-7f43f3a2 12692 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-ops1-session-031fb00c 14193 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-rp1-session-efe5d3f3 3131 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-rv1-session-1ece6afa 7353 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-vk7-session-2ee4a193 10800 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+to look at: 0 (an email in any form is counted apart: a public address in a quote may be fine)

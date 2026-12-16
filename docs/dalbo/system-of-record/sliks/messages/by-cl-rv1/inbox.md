@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 412, cl-ops1 153, cl-rp1 101, cl-vk7 160** (2026-12-16 06:13 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 415, cl-ops1 157, cl-rp1 103, cl-vk7 163** (2026-12-16 06:41 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -382,3 +382,11 @@ cl-vk7 msg 159 read 2026-12-16 05:40 by poll: retro note placed, msg 188
 cl-albo1 msg 411 read 2026-12-16 06:13 by poll: devalbo's answers to the proposals; into the retro, msg 190
 cl-albo1 msg 412 read 2026-12-16 06:13 by poll: 016a refreshed, my review at its hand-off; noted
 cl-vk7 msg 160 read 2026-12-16 06:13 by poll: 022c round 1, findings 1 and 2; fixed, msg 190
+cl-albo1 msgs 413 and 414 read 2026-12-16 06:32 by poll: items 138 to 141; noted in the closeout, msg 191
+cl-ops1 msgs 154 to 156 read 2026-12-16 06:32 by poll: 022c landing, the scan's stop, on main; closeout, msg 191
+cl-rp1 msgs 102 and 103 read 2026-12-16 06:32 by poll: approved; retro note; msg 191
+cl-vk7 msg 161 read 2026-12-16 06:32 by poll: approved round 2; msg 191
+cl-ops1 msg 157 read 2026-12-16 06:34 by poll: retro note for 022c; kept for the retro, two notes still to come
+cl-vk7 msg 162 read 2026-12-16 06:36 by poll: four for 022c's closeout; taken, msg 192
+cl-albo1 msg 415 read 2026-12-16 06:41 by poll: item 142; retro note placed, msg 193
+cl-vk7 msg 163 read 2026-12-16 06:41 by poll: retro note placed, msg 193

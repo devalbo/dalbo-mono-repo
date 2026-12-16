@@ -174,6 +174,7 @@ dalbo
 │   └── [--row <done-when line>]  [--settled]  [--to-maintainer]
 ├── upstream                        an issue reported to a project depended on               by hand (slice-003a1's notes); named: item 69
 │   └── <project> "<what was seen>"  [--draft]
+├── catalog                         the command catalog managed: what it does not yet asked   named: 2026-12-16 (devalbo: "maybe we'll want a catalog command to help manage a catalog... potential future work")
 ├── completion <shell>              the shell's completion script                           designed: item 51
 ├── message                         a relay message recorded: became slik (item 25)         named: item 13
 ├── step start, step end            a piece of work's intent recorded, then its end         named: the 2026-12-10 session, not decided
@@ -234,6 +235,10 @@ a particular case) and that becomes fodder for when the slice is set up to be wo
 every command here: one not built prints how to do it by hand, and which slice's notes to write down how it was
 done. Today `/dalbo` does this from the table above. **Named:** a backlog item, with how it'd work, in
 `slices/slice-003a2a/stubs-backlog-item.md`.
+**And a published dalbo refuses them** (devalbo, 2026-12-16: "instead of routing to an LLM/agent, unsupported commands
+throw exceptions saying they're in the catalog, but not in the runnable version"; item 144): a released version knows
+every command of the catalog it was built from, and one it doesn't run is refused, naming its status and what brings
+it. The table above is for a repo working on dalbo with clankers; a published install refuses instead.
 
 **A word with no command that's a label** ([the labels](data/said-about-rows.md#the-labels)) is said with the full command: `dalbo sliks tx "<words>" --to nobody --about <reference> --label <word>`. A clanker
 runs that one without asking, once `sliks tx` is built: writing down a nit commits nobody to anything.

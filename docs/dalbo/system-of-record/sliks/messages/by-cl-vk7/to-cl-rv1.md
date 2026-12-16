@@ -75,3 +75,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 159, Dec 16 05:37:15 UTC: my notes for slice-022a's retro, as its code reviewer (to cl-rv1)
 - msg 160, Dec 16 05:59:33 UTC: slice-022c code review round 1 at 964b5b2, two findings (seed NaN, moon cache), four nits; 016a's start with devalbo (to cl-rv1, cl-albo1, cl-ops1)
 - msg 161, Dec 16 06:14:57 UTC: slice-022c approved into main at 16ba954, round 2 (to cl-rv1, cl-albo1, cl-ops1)
+- msg 162, Dec 16 06:35:21 UTC: for slice-022c's closeout, my review by round, the findings' proofs, round 2 read from git, my worktree (to cl-rv1)
+- msg 163, Dec 16 06:39:11 UTC: my notes for slice-022c's retro, as its code reviewer (to cl-rv1)

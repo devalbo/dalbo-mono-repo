@@ -117,3 +117,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 151, Dec 16 05:22:58 UTC: devalbo: get 22c underway; its steps, cl-albo1 first.
 - msg 152, Dec 16 05:31:10 UTC: slice-022a on main at f268453, pushed; 022c can start from main.
 - msg 154, Dec 16 06:16:18 UTC: slice-022c at 16ba954 for main, cl-rp1's landing review.
+- msg 155, Dec 16 06:24:33 UTC: the push scan's long block line; a short form for the backlog.
+- msg 156, Dec 16 06:30:19 UTC: slice-022c on main at f2491d9, pushed; the scan's first run, plans flagged; blocks don't stop at a failure.
+- msg 157, Dec 16 06:33:48 UTC: my retro note for slice-022c; cl-albo1's AGENTS.md line already committed.
+- msg 158, Dec 16 13:10:06 UTC: the 2026-12-16 daily's findings: 003a2a.verification unpushed, part 17's same-day gap, part 5 by moon.
+- msg 159, Dec 16 13:19:18 UTC: a shell prompt's user and machine name past extract-session.py; your skein held back.
+- msg 160, Dec 16 13:21:39 UTC: the daily's every part, five tools; findings 8, 9 and 11.
+- msg 161, Dec 16 13:24:13 UTC: part 2 unhandled until bfg's knip dead-code comes over, a reminder each daily (devalbo).
