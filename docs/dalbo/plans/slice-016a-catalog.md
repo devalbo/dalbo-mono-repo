@@ -113,9 +113,10 @@ plan that waited: "if it's planned but in backlog, the first thing to do is refr
   TypeScript data in `src/catalog/` (`options.ts` and a file of commands a group), parsed by the schema at load and
   literal to the compiler, so a parser names an entry by an id the compiler checks. `catalog/commands.json`,
   `schemas/commands.schema.json` and the generated `words.ts` go, and with them Done when 4's check: nothing is made
-  from the catalog to fall out of step. An argument carries its word (`SLICE`). Proposed commands, free-form JSON at a
-  place `dalbo init` writes into the repo's config, are backlog item 143, not this slice; R11's guide tree holds them
-  until then.
+  from the catalog to fall out of step. An argument carries its word (`SLICE`). Proposed commands, JSON at a place `dalbo init`
+  writes into the repo's config, are backlog item 143, not this slice; R11's guide tree holds them until then. That JSON
+  is looser than the built commands' data, never schemaless (devalbo, the same day: "free form JSON should still
+  conform to schema, so not _really_ free form").
 
 ## Implementation steps
 
