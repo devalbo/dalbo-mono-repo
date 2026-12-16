@@ -1,0 +1,6 @@
+# The JSON store's working files, never committed (slice-003a3, Designs 1 and 3; the guide's records.md, Checkpoints):
+# the journal holds a write's facts while it's under way or after it stopped partway, so a checkout given it would
+# replay them; the stale pages' names are rebuilt by the next write. Beside store/, which is dalbo's alone, so this file
+# is written by people. Added 2026-12-15 (cl-ops1 msg 144: Design 1 said it was ignored, and nothing ignored it).
+store/journal.jsonl
+store/pages-stale.jsonl

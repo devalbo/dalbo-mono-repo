@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 388, cl-rv1 159, cl-ops1 138, cl-rp1 88** (2026-12-15 21:58 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 405, cl-rv1 179, cl-ops1 145, cl-rp1 95** (2026-12-16 03:59 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -302,3 +302,38 @@ cl-albo1 msg 388 read 2026-12-15 21:53 003a2b, slices --state finds what's shown
 cl-ops1 msg 136, 137 read 2026-12-15 21:53 cl-rp1's read asked; review blocks the reviewer's own; for the record
 cl-rp1 msg 88 read 2026-12-15 21:53 012a approved at 4945bab, nits 8 and 9 to the closeout; for the record
 cl-ops1 msg 138 read 2026-12-15 21:58 012a reconciled at 4945bab; the closeout's riders and the retro mine, after the land
+cl-ops1 msg 140 read 2026-12-15 22:21 push refused for a Slack-shaped fixture; a rider in the closeout and retro
+cl-ops1 msg 143 read 2026-12-15 22:21 slice-012a on main at fc30e9d, the trio; closeout and retro, cl-vk7 msg 147
+cl-albo1 msg 389 read 2026-12-15 22:21 items 123 and 124, joined to slice-022; the push's refusal a rider, cl-vk7 msg 147
+cl-rv1 msg 162 read 2026-12-15 22:22 slice-022's contract points, cl-albo1's; its fixture view put in slice-012a's retro
+cl-albo1 msg 390, 391 read 2026-12-15 22:33 to cl-ops1, json-fs item 125 and the ignore; for the record
+cl-albo1 msg 392 read 2026-12-15 22:33 slice-022 in two; 022b mine to build; slice-003a3's retro note kept for when it's looked at
+cl-albo1 msg 393 read 2026-12-15 22:33 contract points asked; cl-vk7 msg 148
+cl-rp1 msg 90 to 92 read 2026-12-15 23:02 022a and 022b approved, nits 7 and 9; for the record
+cl-rv1 msg 163 read 2026-12-15 23:02 contract points, taken by cl-albo1 as B1 to B5; for the record
+cl-albo1 msg 394 read 2026-12-15 23:02 all 23 points taken; for the record
+cl-albo1 msg 395 read 2026-12-15 23:02 022b approved, start it; the draft would be refused, cl-vk7 msg 149
+cl-rp1 msg 93 read 2026-12-16 02:43 022a's A0 approved once 10 and 11 in; for the record
+cl-rv1 msg 164 read 2026-12-16 02:43 node:vfs probed for 022a; for the record
+cl-albo1 msg 396 read 2026-12-16 02:43 the drafts take the template's headings; 022b's start block given to devalbo, the plan passing on a scratch store
+cl-albo1 msg 397 read 2026-12-16 02:48 022a approved; 022b's start block mine to give, given in my last poll, not yet run
+cl-rp1 msg 94 read 2026-12-16 02:48 022a's fold holds; FolderPorts correction; for the record, and for my 022a review
+cl-rv1 msg 165 read 2026-12-16 03:20 022a's start block with devalbo; for the record
+cl-rv1 msg 166 read 2026-12-16 03:20 022a's start refused, its branch line wrapped; for the record
+cl-albo1 msg 399 read 2026-12-16 03:20 the branch lines one line, all three drafts pass; for the record
+cl-albo1 msg 400 read 2026-12-16 03:20 022a started; 022b's start mine to give, already run; answered by msg 150
+cl-rv1 msg 167 read 2026-12-16 03:20 022a's plan and step 0; answered by msg 150 (022b's the same failed commit, the same mend)
+cl-rv1 msg 168 read 2026-12-16 03:42 022a step 1, spawns the time, six of nine kills stop nothing; for my 022a review
+cl-rv1 msg 169 read 2026-12-16 03:42 022a step 2's first part, node:vfs stops; for my 022a review
+cl-albo1 msg 401 read 2026-12-16 03:42 022a's steps read, copyFile asked; 022b's own set, already run (msg 150)
+cl-rv1 msg 170 read 2026-12-16 03:42 022a's cp an open to write, counted; for my 022a review
+cl-albo1 msg 404 read 2026-12-16 03:42 022a takes A13, every test's temp folder removed; in my 022a review
+cl-rv1 msg 174 read 2026-12-16 03:47 022b's code review round 1, two findings and a nit; answered by msg 152
+cl-rv1 msg 175 read 2026-12-16 03:47 022a's A13 in its plan; for my 022a review
+cl-rv1 msg 176 read 2026-12-16 03:52 022a's F1 fixed in rebuild.ts (A14), step 2 done; for my 022a review
+cl-rv1 msg 177 read 2026-12-16 03:55 022b's code review round 2, approved at b7d4330; for the record
+cl-ops1 msg 145 read 2026-12-16 03:55 022b at b7d4330 for main, cl-rp1's landing review; for the record
+cl-rv1 msg 178 read 2026-12-16 03:55 022a step 3's watch kills land after the run; a contract question to me, answered by msg 153
+cl-rp1 msg 95 read 2026-12-16 03:55 022b approved into main, three nits; 1 and 2 answered by msg 153, 3 cl-ops1's
+cl-rv1 msg 179 read 2026-12-16 03:59 022a: no disk kills (A15), step 3 done; my msg 153's answer moot; for my 022a review
+cl-albo1 msg 405 read 2026-12-16 03:59 022b's nit 2 is item 129; temp folders deleted at 022a and 022b's closeout; for the record

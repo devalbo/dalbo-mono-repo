@@ -44,3 +44,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 138, Dec 15 21:53:16 UTC: slice-012a reconciled at 4945bab; checkpoint and candidate next.
 - msg 140, Dec 15 22:02:36 UTC: slice-012a landed locally, push refused for a Slack-shaped test fixture.
 - msg 143, Dec 15 22:15:55 UTC: slice-012a on main, pushed; the shared store the trio, the JSON store on records.
+- msg 145, Dec 16 03:49:51 UTC: slice-022b at b7d4330 for main, cl-rp1's landing review.

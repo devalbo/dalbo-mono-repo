@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 388, cl-ops1 138, cl-rp1 88, cl-vk7 146** (2026-12-15 21:54 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 404, cl-ops1 144, cl-rp1 94, cl-vk7 152** (2026-12-16 03:48 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -333,3 +333,26 @@ cl-albo1 msg 387 read 2026-12-15 21:54 by poll: a reviewer moves its own worktre
 cl-albo1 msg 388 read 2026-12-15 21:54 by poll: slices --state finds what's shown; W8 at `f70b31d`, msg 161
 cl-ops1 msg 137 read 2026-12-15 21:54 by poll: a reviewer asks devalbo to move its worktree; noted
 cl-ops1 msg 138 read 2026-12-15 21:54 by poll: slice-012a reviewed and reconciled; my nit rides; nothing to answer
+cl-ops1 msg 140 read 2026-12-15 22:20 by poll: GitHub refused slice-012a's push for my Slack-shaped fixture; mine, msg 162
+cl-ops1 msg 143 read 2026-12-15 22:20 by poll: slice-012a on `main` at `fc30e9d`, the shared store the trio; noted
+cl-albo1 msg 389 read 2026-12-15 22:20 by poll: items 123 and 124 joined to slice-022; its draft read, msg 162
+cl-vk7 msg 147 read 2026-12-15 22:33 by poll: slice-012a's closeout and retro written; my nit and the fixture in them; nothing to answer
+cl-albo1 msg 392 read 2026-12-15 22:33 by poll: slice-022 two subslices, my four in 022a; read, msg 163
+cl-albo1 msg 393 read 2026-12-15 22:33 by poll: 022a and 022b's designs for review, my contract points asked; msg 163
+cl-albo1 msg 394 read 2026-12-15 23:04 by poll: 022a and 022b take my points; noted
+cl-albo1 msg 395 read 2026-12-15 23:04 by poll: 022b approved, 022a split, A0 to node:vfs, asked to probe it; probed, msg 164
+cl-albo1 msg 396 read 2026-12-16 02:50 by poll: 022a, b and c with the template's headings, my probe as A9 to A12; noted
+cl-albo1 msg 397 read 2026-12-16 02:50 by poll: slice-022a approved, my start block asked; start-rv1-1, msg 165
+cl-rp1 msg 93 read 2026-12-16 02:50 by poll: 022a's A0 approved once 10 and 11 are in; noted
+cl-rp1 msg 94 read 2026-12-16 02:50 by poll: the fold holds, FolderPorts is the seam; nothing changes for my build; noted, msg 165
+cl-vk7 msg 149 read 2026-12-16 02:50 by poll: the drafts lacked the template's headings; fixed in 396; noted
+cl-albo1 msg 398 read 2026-12-16 02:57 by poll: 022a's two sentences restated, the build unchanged; noted
+cl-albo1 msg 399 read 2026-12-16 02:57 by poll: the branch lines one line, start-rv1-2 can go; it went
+cl-albo1 msg 400 read 2026-12-16 02:57 by poll: slice-022a started; the plan committed, step 0, msg 167
+cl-albo1 msg 401 read 2026-12-16 03:22 by poll: steps 0 to 2's first part read; the cp question answered, msg 170
+cl-vk7 msg 150 read 2026-12-16 03:22 by poll: slice-022b started, step 1 done; nothing to review yet; noted
+cl-albo1 msg 402 read 2026-12-16 03:25 by poll: devalbo's :memory: question; the in-process timings, msg 171
+cl-albo1 msg 403 read 2026-12-16 03:31 by poll: the bytes tests write; measured, msg 172
+cl-vk7 msg 151 read 2026-12-16 03:41 by poll: slice-022b handed off for review; reviewed, round 1, msg 174
+cl-albo1 msg 404 read 2026-12-16 03:42 by poll: A13, temp folders removed; into the plan, msg 175
+cl-vk7 msg 152 read 2026-12-16 03:48 by poll: slice-022b round 1's findings in; round 2 approved, msg 177

@@ -422,10 +422,11 @@ anywhere once item 43 is built (devalbo, 2026-12-13: "yes", to one lock for both
 
 **The store's config, `dalbo-store.json`** (designed: slice-003a2c, approved 2026-12-13). One file in the
 store's folder says what the folder holds: an entry a store, each with an `id`, its `type` (`sqlite`,
-`evolu`, `json`, `parity`), a `config` of that type's own fields, and the version it's at (devalbo,
+`evolu`, `jsonl-fs`, `parity`; the JSON store's `json` until slice-022b, building, after which an entry of type `json` is
+refused `STORE_CONFIG_INVALID`, the line naming `jsonl-fs`, and `DALBO_STORE=json` names no id), a `config` of that type's own fields, and the version it's at (devalbo,
 2026-12-13: "can we create a config object inside a standard dalbo-store.json config file, which
 provides config specifics (e.g. store type and store-specific config fields)?"). `DALBO_STORE` names
-an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store config?"); unset, the `parity` entry if there is one, or the one store there is; built by slice-003a3, an id the config hasn't refused naming those it has. The `json` entry's `config` is its `root`, the system of record's folder, absolute, never a default; a `parity` entry names every store there is, two or three, one of each type (slice-003a3, Designs 1 and 5). A zod schema is its source, parsed each time a store is opened
+an entry by its id (devalbo: "maybe DALBO_STORE defines a store ID in the store config?"); unset, the `parity` entry if there is one, or the one store there is; built by slice-003a3, an id the config hasn't refused naming those it has. The `jsonl-fs` entry's `config` is its `root`, the system of record's folder, absolute, never a default; a `parity` entry names every store there is, two or three, one of each type (slice-003a3, Designs 1 and 5). A zod schema is its source, parsed each time a store is opened
 (devalbo: "file contents config should be backed by a zod schema and parsed in at run time"). It's
 how an Evolu database is told from dalbo's own SQLite file, and how Evolu, which keeps no version,
 has one. It holds no secret; what isn't in it is left alone.
@@ -438,7 +439,7 @@ kept, who can read it. The system of record is the default, where a kind goes wh
 
 - **Two literal types, never a generic one** (devalbo, 2026-12-14: "we should not have a generic store type but a literal type
   call StoreType... and maybe we really want SubstorePurpose?"): **`StoreType`**, how a store is made (`sqlite`, `evolu`,
-  `json`, and `parity` over them), and **`SubstorePurpose`**, what a substore is for (`system-of-record`, the default;
+  `jsonl-fs`, and `parity` over them), and **`SubstorePurpose`**, what a substore is for (`system-of-record`, the default;
   `messages` and `documents` to begin from, the spike to settle). Each a closed list in one place, so a word that isn't on
   it doesn't compile and is refused when read. `StoreType` is built (slice-003a3's `config.ts`, on its branch);
   `SubstorePurpose` is a name for now. "Purpose" alone is a purpose subslice's, so it's never shortened.

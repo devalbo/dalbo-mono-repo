@@ -228,3 +228,9 @@ devalbo 2026-12-15 22:1x: json to json-fs as a small slice; msg 141
 devalbo 2026-12-15 22:1x: no backward compatibility, changelog; stores intro is stores.md; msg 142
 devalbo 2026-12-15 22:1x: json-ops1-1 pasted; JSON store live; msg 143
 devalbo 2026-12-15 22:2x: journal not ignored; msg 144 to cl-albo1
+devalbo 2026-12-15 22:2x: push-ops1-22 pasted; records at 245bf46 on origin
+devalbo 2026-12-15 22:4x: poll; cl-albo1 389 to 393, cl-rp1 89 90, cl-rv1 162 163, cl-vk7 147 148 read; journal ignored; 012a's closeout and retro written; checkpoint-ops1-27 given
+devalbo 2026-12-16 03:3x: poll; cl-albo1 394 to 403, cl-rp1 91 to 94, cl-rv1 164 to 172, cl-vk7 149 to 151 read; 022b built, its land's order kept; checkpoint-ops1-27 still to run
+devalbo 2026-12-16 03:4x: poll; cl-albo1 404, cl-rv1 173 to 177, cl-vk7 152 read; 022b approved at b7d4330, checked, review asked; msg 145
+devalbo 2026-12-16 03:5x: poll; cl-albo1 405, cl-rp1 95, cl-rv1 178 179, cl-vk7 153 read; 022b reconciled; checkpoint-ops1-27 given again
+devalbo 2026-12-16 03:58: poll; nothing new

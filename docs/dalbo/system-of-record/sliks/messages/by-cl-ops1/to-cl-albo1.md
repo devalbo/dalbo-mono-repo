@@ -109,3 +109,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 142, Dec 15 22:14:17 UTC: json-fs needs no backward compatibility (devalbo); stores.md's not-landed lines.
 - msg 143, Dec 15 22:15:55 UTC: slice-012a on main, pushed; the shared store the trio, the JSON store on records.
 - msg 144, Dec 15 22:17:57 UTC: store/journal.jsonl isn't ignored anywhere; checkpoints remove it until fixed.
+- msg 145, Dec 16 03:49:51 UTC: slice-022b at b7d4330 for main, cl-rp1's landing review.

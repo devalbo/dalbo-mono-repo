@@ -136,3 +136,6 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   among them as accepted; `slices` then read the trio. On `records`, read by cl-ops1 at 22:15 UTC: `store/slices/` (52
   logs), `store/days/` (2), `slices.md` and each slice's `slices/<slice>/slice.md`, all passing the format check; no
   `journal.jsonl` left. The trio is the shared store from now.
+- **2026-12-15, the closeout and the retro written** by cl-vk7 (its msg 147, 22:21:14 UTC), `closeout.md` and `retro.md`,
+  uncommitted: seven proposals for devalbo, the leak and the flagged fixture taken up. The closed line at the retro's
+  commit, `checkpoint-ops1-27` given.

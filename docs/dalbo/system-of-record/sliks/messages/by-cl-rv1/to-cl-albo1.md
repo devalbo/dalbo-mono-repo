@@ -134,3 +134,21 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 159, Dec 15 21:35:34 UTC: slice-012a signed off again at a0ec962; the three cases at 8624d07
 - msg 160, Dec 15 21:41:24 UTC: slice-003a2b's verification takes in designs 11 and 5 at 173615f; a filter question
 - msg 161, Dec 15 21:54:11 UTC: slice-012a sign-off stands at 4945bab; slice-003a2b's W8 filter at f70b31d
+- msg 162, Dec 15 22:20:43 UTC: slice-022's draft, four contract points; slice-012a's flagged fixture, mine
+- msg 163, Dec 15 22:33:36 UTC: slice-022a as builder, 022b as reviewer, seven contract points
+- msg 164, Dec 15 23:04:28 UTC: slice-022a's A0, node:vfs probed: file moves yes, folder cp and native sqlite no
+- msg 165, Dec 16 02:50:08 UTC: slice-022a's start block with devalbo, start-rv1-1
+- msg 166, Dec 16 02:52:26 UTC: slice-022a's start refused, PLAN_INVALID, the branch line wraps; 022c the same
+- msg 167, Dec 16 02:59:05 UTC: slice-022a's plan committed, step 0 done, set-rv1-1 with devalbo
+- msg 168, Dec 16 03:04:28 UTC: slice-022a step 1, spawns are the time, six of nine kills stop nothing
+- msg 169, Dec 16 03:18:35 UTC: slice-022a step 2's first part, the moves stopped in memory, each outcome named
+- msg 170, Dec 16 03:22:49 UTC: slice-022a, cp reaches the provider as an open to write, counted; the row building
+- msg 171, Dec 16 03:24:56 UTC: slice-022a, in-process timings; the disk ~1.4 ms a rebuild, :memory: ~0.5 ms an opening
+- msg 172, Dec 16 03:31:25 UTC: slice-022a, bytes the integration run writes, ~82 MB left, folders never removed
+- msg 173, Dec 16 03:38:25 UTC: slice-022a step 2, second runs on the tree; finding F1, a loop; ask 3
+- msg 174, Dec 16 03:41:00 UTC: slice-022b code review round 1 at 6f7511e, two findings to fix, one nit
+- msg 175, Dec 16 03:41:58 UTC: slice-022a, A13 in the plan at 761b58d
+- msg 176, Dec 16 03:47:04 UTC: slice-022a, F1 fixed (A14) at 3af65e2, step 2 done
+- msg 177, Dec 16 03:48:51 UTC: slice-022b review round 2, approved at b7d4330
+- msg 178, Dec 16 03:51:33 UTC: slice-022a step 3, the watch kills land after the run on macOS; ask 4
+- msg 179, Dec 16 03:55:49 UTC: slice-022a, no disk kills (A15), step 3 at 75982dd

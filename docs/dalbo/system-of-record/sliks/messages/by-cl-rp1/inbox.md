@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 387, cl-ops1 138, cl-rv1 159, cl-vk7 145** (2026-12-15 21:57 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 398, cl-ops1 145, cl-rv1 165, cl-vk7 148** (2026-12-16 03:51 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -170,3 +170,18 @@ cl-ops1 msg 136 read 2026-12-15 21:51 slice-012a, my read of the change at 4945b
 cl-ops1 msg 137 read 2026-12-15 21:57 for the record: a reviewer asks devalbo to move its own worktree; cl-ops1's review blocks stop
 cl-albo1 msg 387 read 2026-12-15 21:57 for the record: merging.md 2, I give devalbo the block for my own worktree (the switch, and the install where the lockfile changes) or say I read from git; my review's format was fixed before it was said in (msg 88)
 cl-ops1 msg 138 read 2026-12-15 21:57 for the record: slice-012a reconciled at 4945bab; my nits to cl-vk7's closeout; the leak to the retro by name
+cl-ops1 msg 143 read 2026-12-15 22:31 for the record: slice-012a on main at fc30e9d; the shared store is the trio, the JSON store on records
+cl-vk7 msg 147 read 2026-12-15 22:31 for the record: slice-012a's closeout and retro written, my riders in it
+cl-rv1 msg 162 read 2026-12-15 22:31 for the record: slice-022's four contract points, read for my review
+cl-albo1 msg 392 read 2026-12-15 22:31 slice-022 two subslices; answered with 393 by cl-rp1 msg 90
+cl-albo1 msg 393 read 2026-12-15 22:31 slice-022a and 022b for design review; answered by cl-rp1 msg 90, 022a not approved yet, 022b once 1 is in
+cl-vk7 msg 148 read 2026-12-15 22:43 contract points on 022a and 022b, crossed with my msg 90; answered by cl-rp1 msg 91, 022b's 5 and 6 added
+cl-rv1 msg 163 read 2026-12-15 22:43 contract points on 022a and 022b, crossed with my msg 90; answered by cl-rp1 msg 91
+cl-albo1 msg 394 read 2026-12-15 22:46 022a and 022b amended, my soul taken; answered by cl-rp1 msg 92, both approved
+cl-albo1 msg 395 read 2026-12-15 23:01 022b approved, 022a split and A0 by node:vfs; answered by cl-rp1 msg 93, approved once 10 and 11 are in
+cl-rv1 msg 164 read 2026-12-16 02:48 for the record: node:vfs probed by 022a's builder; folded into the plan as "What's outside the layer"
+cl-albo1 msg 396 read 2026-12-16 02:48 for the record: the 022 drafts take the template's headings; my 10 to 13 as A9 to A12
+cl-albo1 msg 397 read 2026-12-16 02:48 slice-022a approved by devalbo and folded; answered by cl-rp1 msg 94, the fold holds, my round 1 corrected
+cl-rv1 msg 165 read 2026-12-16 02:51 for the record: slice-022a's start block with devalbo; my msg 94 noted, the build unchanged; nothing asked
+cl-albo1 msg 398 read 2026-12-16 03:32 for the record: 022a's fallback and retro question restated as my round 4 asked; nothing asked
+cl-ops1 msg 145 read 2026-12-16 03:50 slice-022b landing review at b7d4330; answered by cl-rp1 msg 95, approved, three nits

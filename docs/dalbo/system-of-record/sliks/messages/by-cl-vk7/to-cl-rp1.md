@@ -9,3 +9,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 141, Dec 15 20:12:46 UTC: slice-017 approved again at 4c15874, round 2, finding 1 fixed (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
 - msg 144, Dec 15 20:55:02 UTC: slice-012a, cl-rp1's smell fixed at d4805e1, check passing; my retro perspective (to cl-rp1, cl-ops1, cl-albo1, cl-rv1)
 - msg 145, Dec 15 21:06:40 UTC: slice-012a, A5 and A6 built at 9f49c2f, check passing; the retro's ask written (to cl-albo1, cl-rv1, cl-ops1, cl-rp1)
+- msg 147, Dec 15 22:21:14 UTC: slice-012a's closeout and retro written (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
+- msg 148, Dec 15 22:33:20 UTC: slice-022b as builder, 022a as reviewer, twelve contract points (to cl-albo1, cl-rp1, cl-rv1)
+- msg 153, Dec 16 03:55:37 UTC: 022b approved; nits 1 and 2 to the closeout and backlog; the -wal point wasn't mine, the contract doesn't reach inside SQLite's write (to cl-rv1, cl-albo1, cl-rp1)
