@@ -31,7 +31,7 @@ place, the compiler finding the rest.
 - [x] The catalog is parsed through its zod schema, and one that isn't valid is refused, saying where: a test a refinement. **Ticked:** `tests/unit/catalog/schema.test.ts`, step 1 (`b2d765f`), on TypeScript data since R12 (`c280108`).
 - [x] Every built command and option is in it, and nothing the code hasn't: a test over the catalog and `COMMANDS`, failing both ways. **Ticked:** `tests/unit/catalog/againstCode.test.ts`, step 2 (`4b941d3`), each way's fault run.
 - [x] No command's or option's word is spelled in `src/` but in what's made from the catalog: a check, with what it can't tell apart said. **Ticked:** `tests/unit/catalog/spelled.test.ts`, step 4 (`e0a964e`), what it can't tell apart in step 4's notes; its one exception, the usage, gone at step 5 (`057e383`).
-- [x] The constants and the JSON Schema are what the catalog and the zod schema make: a check, as `generateSchemas.ts` has. **Finished otherwise, by R12** (devalbo, ask 7): the built commands are TypeScript data, so the data is the constants, and there's no JSON or JSON Schema to make; the looser schema for proposed commands is item 143's.
+- [x] The constants and the JSON Schema are what the catalog and the zod schema make: a check, as `generateSchemas.ts` has. **Finished otherwise, by R12** (devalbo, ask 7): the built commands are TypeScript data, so the data is the constants, and there's no JSON or JSON Schema to make; the looser schema for proposed commands is item 146's.
 - [x] `--help` on every command and group prints the catalog's strings, as written, exits 0, and needs no store and no author: a test over the catalog, and a scenario of `dalbo slices --help`. **Ticked:** `tests/unit/cli/help.test.ts`, every command and group of the catalog (`2b5d4e6`); ALL-30 (`057e383`).
 - [x] `dalbo help` names every built command and no other: a scenario. Every other scenario passes unchanged. **Ticked, with one difference:** ALL-06 prints `texts/usage.txt`, the page made from `ROOT`, which `tests/unit/cli/commands.test.ts` holds to `COMMANDS`, each way. The scenarios that print the usage (ALL-05 to 07, ALL-17's tail, START-25) pass against the new page, as Design 6 said they'd be read again; every other passes unchanged.
 - [x] slice-012a's leak property test, cl-rv1's, passes unchanged (cl-rp1's 9). **Ticked:** `tests/property/` has no change against `main`; 54 passed at `9bf22f6`.
@@ -114,7 +114,7 @@ plan that waited: "if it's planned but in backlog, the first thing to do is refr
   literal to the compiler, so a parser names an entry by an id the compiler checks. `catalog/commands.json`,
   `schemas/commands.schema.json` and the generated `words.ts` go, and with them Done when 4's check: nothing is made
   from the catalog to fall out of step. An argument carries its word (`SLICE`). Proposed commands, JSON at a place `dalbo init`
-  writes into the repo's config, are backlog item 143, not this slice; R11's guide tree holds them until then. That JSON
+  writes into the repo's config, are backlog item 146, not this slice; R11's guide tree holds them until then. That JSON
   is looser than the built commands' data, never schemaless (devalbo, the same day: "free form JSON should still
   conform to schema, so not _really_ free form").
 
@@ -286,7 +286,7 @@ page; the `records` pages written at step 6, not with each step), and one finish
 `slice-016a-catalog`, 24 commits on its first-parent line from `80ca32d` to `9bf22f6`, where `main` was last merged; `pnpm check --force`
 passes there. No validation by hand (none required). The changes from the plan: R11 and R12, and each step's notes
 above. dalbo records the slice `planned`, owner cl-vk7, though it's been building since 2026-12-14: devalbo's
-`slice set` puts it right. **What's left:** cl-rv1's review; items 143 (the repo's proposed commands) and 138's other
+`slice set` puts it right. **What's left:** cl-rv1's review; items 146 (the repo's proposed commands) and 138's other
 half (`init.ts`' A16 doc comment); `@optique/zod` revisited if it keeps brands. **Not landed, not merged.**
 
 ## Retro

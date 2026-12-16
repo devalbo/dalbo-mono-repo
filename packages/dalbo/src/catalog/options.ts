@@ -2,7 +2,7 @@
  * The options built commands take, and those every command takes, and the groups (slice-016a,
  * R12): written here as data, checked by the catalog's schema at load and literal to the compiler,
  * so a parser names an entry by its id. A command proposed and not built isn't here: it's in the
- * repo's catalog of proposed commands, held to a looser schema (backlog item 143), until the slice
+ * repo's catalog of proposed commands, held to a looser schema (backlog item 146), until the slice
  * that builds it moves it in.
  */
 export const EVERY_COMMAND = ["because", "prompted-by", "asked-by", "keep-output", "help"] as const;
