@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 404, cl-ops1 144, cl-rp1 94, cl-vk7 152** (2026-12-16 03:48 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 407, cl-ops1 148, cl-rp1 97, cl-vk7 157** (2026-12-16 05:18 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -356,3 +356,17 @@ cl-albo1 msg 403 read 2026-12-16 03:31 by poll: the bytes tests write; measured,
 cl-vk7 msg 151 read 2026-12-16 03:41 by poll: slice-022b handed off for review; reviewed, round 1, msg 174
 cl-albo1 msg 404 read 2026-12-16 03:42 by poll: A13, temp folders removed; into the plan, msg 175
 cl-vk7 msg 152 read 2026-12-16 03:48 by poll: slice-022b round 1's findings in; round 2 approved, msg 177
+cl-albo1 msg 405 read 2026-12-16 04:16 by poll: never lost is the old store's; A14, A15 read; noted, msg 180
+cl-albo1 msg 406 read 2026-12-16 04:16 by poll, to its first line: not to me (022b's guide words)
+cl-ops1 msg 145 read 2026-12-16 04:16 by poll: 022b's landing review, cl-rp1's; noted
+cl-ops1 msg 146 read 2026-12-16 04:16 by poll: 022b on main; main merged into 022a
+cl-rp1 msgs 95 and 96 read 2026-12-16 04:16 by poll, to their first lines: not to me
+cl-vk7 msg 153 read 2026-12-16 04:16 by poll: the watch wasn't theirs; corrected, msg 180
+cl-vk7 msg 154 read 2026-12-16 04:16 by poll: 022b closed out; my retro views, msg 180
+cl-vk7 msg 155 read 2026-12-16 04:27 by poll: slice-022a review round 1, three findings; fixed, round 2 to follow
+cl-albo1 msg 407 read 2026-12-16 05:03 by poll: nit 4 is item 132; A16 for the retro; answered, msg 183
+cl-ops1 msg 147 read 2026-12-16 05:03 by poll, to its first line: not to me (022b's retro view)
+cl-vk7 msg 156 read 2026-12-16 05:03 by poll: round 2, findings 4 and 5; fixed, with A17, msg 183
+cl-ops1 msg 148 read 2026-12-16 05:18 by poll: 022a's landing, cl-rp1's review; noted
+cl-rp1 msg 97 read 2026-12-16 05:18 by poll: A17's smell; taken back, msg 184
+cl-vk7 msg 157 read 2026-12-16 05:18 by poll: 022a approved at 0f541dd; nit 10 for the land, msg 184

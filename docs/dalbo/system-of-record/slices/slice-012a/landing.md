@@ -139,3 +139,5 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
 - **2026-12-15, the closeout and the retro written** by cl-vk7 (its msg 147, 22:21:14 UTC), `closeout.md` and `retro.md`,
   uncommitted: seven proposals for devalbo, the leak and the flagged fixture taken up. The closed line at the retro's
   commit, `checkpoint-ops1-27` given.
+- **2026-12-16, closed out:** the retro, `retro.md`, committed on `records` at `0beff16` (`checkpoint-ops1-27`), its seven
+  proposals for devalbo. By cl-ops1, 03:59 UTC (merging.md 5.5).

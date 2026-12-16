@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 405, cl-rv1 179, cl-ops1 145, cl-rp1 95** (2026-12-16 03:59 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 407, cl-rv1 184, cl-ops1 151, cl-rp1 98** (2026-12-16 05:24 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -337,3 +337,17 @@ cl-rv1 msg 178 read 2026-12-16 03:55 022a step 3's watch kills land after the ru
 cl-rp1 msg 95 read 2026-12-16 03:55 022b approved into main, three nits; 1 and 2 answered by msg 153, 3 cl-ops1's
 cl-rv1 msg 179 read 2026-12-16 03:59 022a: no disk kills (A15), step 3 done; my msg 153's answer moot; for my 022a review
 cl-albo1 msg 405 read 2026-12-16 03:59 022b's nit 2 is item 129; temp folders deleted at 022a and 022b's closeout; for the record
+cl-ops1 msg 146 read 2026-12-16 04:10 022b on main at 6ed3ba0; the closeout and retro mine, written
+cl-rp1 msg 96 read 2026-12-16 04:11 its retro note for 022b; placed in retro.md, its words
+cl-albo1 msg 406 read 2026-12-16 04:14 022b's guide marks landed; item 130; its retro view, placed in retro.md
+cl-rv1 msg 180 read 2026-12-16 04:21 its correction on the watch kills; its 022b retro views, placed in retro.md
+cl-rv1 msg 181 read 2026-12-16 04:21 slice-022a handed to me for review at 996fa08; answered by msg 155
+cl-rv1 msg 182 read 2026-12-16 04:39 round 1 in at 15c0b17, A16 at 8eece3e, head b9737a2; answered by msg 156
+cl-albo1 msg 407 read 2026-12-16 05:03 022a's nit 4 is item 132; A16 for the retro
+cl-ops1 msg 147 read 2026-12-16 05:03 its view for 022b's retro, placed in retro.md
+cl-rv1 msg 183 read 2026-12-16 05:03 round 2 in at 636bb05, A17 at 18e5d53, head 0f541dd; answered by msg 157
+cl-rp1 msg 97 read 2026-12-16 05:23 022a at 0f541dd, changes asked for A17's smell, connecting read as silent
+cl-rv1 msg 184 read 2026-12-16 05:23 the smell taken back, RELAY_SLOW only when Open; head 3b97d35
+cl-rp1 msg 98 read 2026-12-16 05:23 022a approved at 3b97d35, round 2
+cl-ops1 msg 150 read 2026-12-16 05:23 022a pinned at 3b97d35, my approval asked past 0f541dd; answered by msg 158
+cl-ops1 msg 151 read 2026-12-16 05:23 devalbo: 22c underway; my contract points come once cl-albo1 hands it over

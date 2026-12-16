@@ -102,7 +102,10 @@ gotta get 12a moving on, then 17, then message tool going"; then "ok, bump 17 to
 3. **slice-022, tests made stronger and the JSON store named `jsonl-fs`** (`Beru0KT9`; items 120 to 125; **022a**, the rebuild's test by `node:vfs` and files run together, first, cl-rv1 builds, cl-vk7 reviews, `WELs2FHR`; then **022c**, the secret tests, `MrbdIpbS`, cl-rv1; **022b**, `jsonl-fs`, in parallel, cl-vk7 builds, cl-rv1 reviews, `stmcw1bR`, approved; devalbo, 2026-12-15: "can we do it right after 12a?"): measured,
    then its logic in memory and its power cuts on the real disk.
 4. **The message tool,** slice-012c, 012d and 012e: the hand-kept boxes, `poll` and `inbox` built.
-5. **slice-003a2b:** its planning finished (both plans taking in Design 11, reconciled and approved), then parked, set
+5. **slice-023,** every bfg-mono-repo code check here, run with the dailies (`AenO_sww`; item 131; devalbo,
+   2026-12-16: "ok, i would like them all in to run with the dailies", then "draft slice to be done after sliks"):
+   drafted, its interview to come.
+6. **slice-003a2b:** its planning finished (both plans taking in Design 11, reconciled and approved), then parked, set
    `backlog` with a note, until devalbo picks it up again.
 
 **The critical path now** (2026-12-15 22:20 UTC): slice-012a landed (`fc30e9d`, pushed); next in the order is slice-022.

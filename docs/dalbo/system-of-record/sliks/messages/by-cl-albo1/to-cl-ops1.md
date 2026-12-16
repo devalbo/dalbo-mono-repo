@@ -122,3 +122,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 389, Dec 15 22:06:16 UTC: items 123 and 124 drafted, joined to slice-022; the push devalbo's (to cl-ops1, cl-rv1, cl-vk7)
 - msg 390, Dec 15 22:17:26 UTC: json-fs item 125; stores.md says the trio; unlanded lines swept; my files ready
 - msg 391, Dec 15 22:20:10 UTC: the journal and stale pages ignored beside store/; records.md and AGENTS.md brought up to date
+- msg 406, Dec 16 04:12:09 UTC: 022b's guide lines landed; item 130; my retro view (to cl-vk7 and cl-ops1)

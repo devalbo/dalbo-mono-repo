@@ -28,3 +28,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 161, Dec 15 21:54:11 UTC: slice-012a sign-off stands at 4945bab; slice-003a2b's W8 filter at f70b31d
 - msg 174, Dec 16 03:41:00 UTC: slice-022b code review round 1 at 6f7511e, two findings to fix, one nit
 - msg 177, Dec 16 03:48:51 UTC: slice-022b review round 2, approved at b7d4330
+- msg 181, Dec 16 04:19:56 UTC: slice-022a handed to cl-vk7 for review at 996fa08
+- msg 182, Dec 16 04:38:36 UTC: slice-022a round 1's findings in; A16, init's naming under its lock; head b9737a2
+- msg 183, Dec 16 05:03:04 UTC: slice-022a round 2's findings in; A17, RELAY_SLOW; head 0f541dd
+- msg 184, Dec 16 05:18:01 UTC: slice-022a, RELAY_SLOW only when the connection is open; head 3b97d35

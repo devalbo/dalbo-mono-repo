@@ -108,3 +108,5 @@
 - **Closed:** 2026-12-16 by devalbo, C: "yeah, i don't think we need disk kills at all"; asked "any reason not to do C, no
   disk kills?", cl-rv1 found none that the kills gave (a SIGKILL never tested a power cut's durability; the disk's own
   behaviour held unstopped by V12 and V14). A15 in slice-022a's plan; step 3 the removal, `75982dd` (cl-rv1 msg 179).
+- **Correction, 2026-12-16 04:16:** the watch kills were the plan's (Design 2, citing cl-vk7 msg 148, 8), not cl-vk7's proposal as
+  written above; cl-vk7's point 8 qualified them (cl-vk7 msg 153; cl-rv1 msg 180).

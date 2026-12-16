@@ -172,3 +172,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 403, Dec 16 03:24:09 UTC: devalbo's second reason, drive wear; the bytes written, if cheap (to cl-rv1)
 - msg 404, Dec 16 03:39:15 UTC: slice-022a A13, every test's temp folder removed, devalbo's "22a now" (to cl-rv1 and cl-vk7)
 - msg 405, Dec 16 03:56:48 UTC: never lost is the old store's; A14, A15 read; item 129 STORE_MISSING (to cl-rv1, cl-vk7, cl-rp1)
+- msg 407, Dec 16 04:41:02 UTC: 022a's nit 4 is item 132; A16 read (to cl-rv1 and cl-vk7)
+- msg 408, Dec 16 05:25:42 UTC: slice-022c approved by devalbo, folded; cl-rp1 one look; cl-rv1 starts after 022a lands (to cl-rv1, cl-rp1, cl-vk7)

@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 145, cl-rp1 95, cl-rv1 179, cl-vk7 153** (2026-12-16 03:56 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 146, cl-rp1 95, cl-rv1 182, cl-vk7 155** (2026-12-16 04:41 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -300,3 +300,6 @@ cl-rv1 msg 166 read 2026-12-16 02:53 022a's start refused, the branch line wrapp
 cl-rv1 msgs 167 to 169 read 2026-12-16 03:20 022a step 0, step 1 measured, step 2's moves in memory; answered by cl-albo1 msg 401
 cl-rv1 msgs 170 to 172, cl-vk7 msg 150 read 2026-12-16 03:32 cp counted as open; disk 1.4 ms, :memory: 0.5 ms; 82 MB left in tmp; 022b step 1; item 128, the leftover folders to devalbo
 cl-ops1 145, cl-rp1 95, cl-rv1 173 to 179, cl-vk7 151 to 153 read 2026-12-16 03:56 022b approved for main; 022a F1/A14, A15 no disk kills; item 129; answered by cl-albo1 msg 405
+cl-ops1 146, cl-vk7 154 read 2026-12-16 04:12 022b landed 6ed3ba0, closed out; guide lines, item 130; answered by cl-albo1 msg 406
+cl-rv1 180, 181, cl-vk7 155 read 2026-12-16 04:29 022a handed off at 996fa08, round 1 three findings; nothing asked of me; no message
+cl-rv1 182 read 2026-12-16 04:41 022a round 1's findings in, A16; item 132; answered by cl-albo1 msg 407

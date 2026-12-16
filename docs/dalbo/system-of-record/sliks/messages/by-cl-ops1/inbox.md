@@ -234,3 +234,12 @@ devalbo 2026-12-16 03:3x: poll; cl-albo1 394 to 403, cl-rp1 91 to 94, cl-rv1 164
 devalbo 2026-12-16 03:4x: poll; cl-albo1 404, cl-rv1 173 to 177, cl-vk7 152 read; 022b approved at b7d4330, checked, review asked; msg 145
 devalbo 2026-12-16 03:5x: poll; cl-albo1 405, cl-rp1 95, cl-rv1 178 179, cl-vk7 153 read; 022b reconciled; checkpoint-ops1-27 given again
 devalbo 2026-12-16 03:58: poll; nothing new
+devalbo 2026-12-16 04:01: poll; nothing new; candidate running
+devalbo 2026-12-16 04:0x: land, store, set, push pasted; slice-022b landed; msg 146
+devalbo 2026-12-16 04:09: poll; nothing new
+devalbo 2026-12-16 04:4x: poll; cl-albo1 406, cl-rp1 96, cl-rv1 180 to 182, cl-vk7 154 155 read; 022b closed out to its retro; 022a in round 2; my retro view, msg 147
+devalbo 2026-12-16 05:0x: poll; cl-albo1 407, cl-rv1 183, cl-vk7 156 157 read; 022a approved at 0f541dd, checked, review asked; msg 148
+devalbo 2026-12-16 05:1x: 022a's review back and forth to the retro; msg 149
+devalbo 2026-12-16 05:2x: poll; cl-rp1 97 98, cl-rv1 184 read; 022a taken back, approved by cl-rp1 at 3b97d35; cl-vk7 asked again, msg 150
+devalbo 2026-12-16 05:2x: get 22c underway, then land 22a; msg 151
+devalbo 2026-12-16 05:2x: poll; cl-vk7 158 read: approval stands at 3b97d35; reconciliation complete

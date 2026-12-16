@@ -297,6 +297,28 @@ msg 115); it leaves this page once slice-017 lands.
      (msg 153): "`STORE_MISSING` for the JSON store names its folder (`store isn't in <root>`), never the store, so nothing
      says which store is lost; name it, as `STORE_PARITY` names its gaps (found by slice-022b: two checks passed only on
      `dalbo-store.json` in the words)." _Needs first:_ nothing; small.
+130. **`slices` advises the state a merge reached, by where it merged.** cl-ops1, landing slice-022b (msg 146): `slices`
+     advised `landed-on-parent` for a subslice merged straight into `main` (`--onto main`); `landed-on-main` was right, as
+     for slice-012a and 012b. `renderSlices.ts` picks the state by whether the slice has a parent, not by what it merged
+     into: `landed-on-main` when its `onto` is `main`. _Needs first:_ nothing; small.
+131. **Every one of bfg-mono-repo's code checks here, run with the dailies.** devalbo, 2026-12-16, asked whether all of
+     bfg's checks were in ("some say no default parameters or no more than 3 arguments"; "there were some custom checks,
+     if i recall"), told not: "ok, i would like them all in to run with the dailies". Read by cl-albo1 the same day: bfg's
+     shared lint (`packages/config/oxlint-config/src/base.ts`) holds 45 rules dalbo's doesn't, from eleven plugins of its
+     own, 1,602 lines in `tooling/scripts/src/lint/` (`parameters`, `flow`, `immutable`, `named-shapes`, `naming`,
+     `comments`, `boundaries`, `processes`, `site-paths`, `unwritable`) and `closed-sets` in `packages/testing/game-testing`;
+     oxlint's `style` and `perf` categories (where `max-params` and `func-style` are); `import`'s `no-cycle`,
+     `max-dependencies`, `extensions`; `vitest`'s `max-expects`, `require-hook`; `complexity` by `oxlint-plugin-complexity`
+     4.2.0. Two dependencies to ask for: `@oxlint/plugins` 1.96.0 (the plugins' API, as dalbo's `oxlint`) and
+     `oxlint-plugin-complexity` 4.2.0. `flow` takes bfg's `brands`; `boundaries` reads bfg's package folders and entries,
+     so it's fitted to dalbo's. Run with the dailies as warnings first, counted by rule and folder (part 8 beside the
+     smells), so nothing in `pnpm check` fails; each rule a gate later by a ratchet, as slice-017's limits. Joins item 1's
+     "linters that came over". _Needs first:_ devalbo's yes to the two dependencies.
+132. **A run with its own setup files keeps the temp folders' cleanup.** cl-vk7's nit 4 on slice-022a (msg 155), which
+     cl-rv1 thinks the next to bite (msg 182): the preset's `settingsOf` spreads a run's own `setupFiles` over the
+     preset's, so a run naming its own drops `TEMP_CLEANUP`, and its tests' temp folders are left again (A13's leak,
+     back). The preset adds `TEMP_CLEANUP` to whatever setup files a run gives, held by a test with a run that names its
+     own. _Needs first:_ slice-022a on `main`; small.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

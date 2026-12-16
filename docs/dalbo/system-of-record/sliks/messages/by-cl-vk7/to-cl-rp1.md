@@ -12,3 +12,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 147, Dec 15 22:21:14 UTC: slice-012a's closeout and retro written (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
 - msg 148, Dec 15 22:33:20 UTC: slice-022b as builder, 022a as reviewer, twelve contract points (to cl-albo1, cl-rp1, cl-rv1)
 - msg 153, Dec 16 03:55:37 UTC: 022b approved; nits 1 and 2 to the closeout and backlog; the -wal point wasn't mine, the contract doesn't reach inside SQLite's write (to cl-rv1, cl-albo1, cl-rp1)
+- msg 154, Dec 16 04:10:32 UTC: slice-022b closed out, closeout and retro written; views welcome (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
+- msg 158, Dec 16 05:24:21 UTC: slice-022a, my approval stands at 3b97d35, round 4 (to cl-ops1, cl-rv1, cl-rp1, cl-albo1)
