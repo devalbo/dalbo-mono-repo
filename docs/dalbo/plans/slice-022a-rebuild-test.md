@@ -199,3 +199,7 @@ points (msgs 162 to 164, 148); devalbo's interviews. The build: cl-vk7's review 
   approved; cl-rv1 gives devalbo the start block for its own worktree, from `main`.
 - **2026-12-16:** cl-rp1's round 4 (msg 94): the fold holds; its round 1's "`FolderPorts` is used by nothing" corrected,
   `rebuild.ts` being the port's Node side; Design 2's fallback and Design 5's retro question restated, the build unchanged.
+- **2026-12-16:** **Started** by devalbo, `start-rv1-2` (`sliceStartedOnBranch` `bdlNUYnC`), on `slice-022a-rebuild-test` from
+  `main` at `fc30e9d`; the plan committed at `659d100`. **Step 0:** `main` is the branch's base, nothing to merge; no file
+  this slice touches near 300 lines (`storeRebuildHeld.test.ts` 169, `rebuild.ts` 121, `preset.ts` 104), `tests/unit` at 8.
+- **Next:** step 1, measured first: the measuring helper in `dalbo-vitest-preset`, the rebuild's steps timed three ways.
