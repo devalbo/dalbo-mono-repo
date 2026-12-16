@@ -116,6 +116,11 @@ export const rebuildingIn = (folder: StoreFolder, rename: Rename = renameFile): 
       for (const name of OWN[store]) await moved(join(importing, name), join(folder, name));
       await rm(importing, { recursive: true, force: true });
     },
-    remove: () => rm(at, { recursive: true, force: true }),
+    // steps.json first: its going is the one moment the migration is done, so a stop in the rest of
+    // the removal leaves no store partway (slice-022a, A14; F1, a loop between --reviewed and the first run)
+    remove: async () => {
+      await rm(join(at, FILES.steps), { force: true });
+      await rm(at, { recursive: true, force: true });
+    },
   };
 };

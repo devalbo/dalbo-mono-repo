@@ -73,26 +73,6 @@ const callsOf = async (store: Store): Promise<number> => {
   return tree.provider.writes.length;
 };
 
-/**
- * Finding F1 (cl-rv1 msg 173), held as it is until it's fixed, so the fix shows here: evolu's run
- * stopped in the removal of `dalbo-store-migrating/` once `old.zip` is gone and while `steps.json`,
- * its `moving` still set, is left. Its zips can't be read, so `--reviewed` is refused
- * `MIGRATE_NOT_STARTED`, sending to the first run, which is refused `STORE_PARTWAY`, sending back to
- * `--reviewed`: a loop, with every store already new and in place. Calls 14 to 16 of 17, the
- * removal's unlinks of `new.zip`, `review.md` and `steps.json` in the order the tree lists them.
- */
-const DEAD_END: readonly number[] = [14, 15, 16];
-
-const deadEnd = async (
-  reviewedRun: () => Promise<{ readonly words: string }>,
-  firstRun: () => Promise<{ readonly words: string }>,
-): Promise<void> => {
-  expect((await reviewedRun()).words).toMatch(/^dalbo: MIGRATE_NOT_STARTED: /u);
-  expect((await firstRun()).words).toMatch(
-    /^dalbo: STORE_PARTWAY: .*\n {2}finish it: .*--reviewed /u,
-  );
-};
-
 const DONE: Record<Store, RegExp> = {
   sqlite: /^dalbo: rebuilt sqlite from the review/u,
   evolu: /\ndalbo: the migration is done: dalbo-store-migrating is removed$/u,
@@ -112,16 +92,12 @@ describe.each(["sqlite", "evolu"] as const)(
       const calls = await callsOf(store);
       expect(calls).toBeGreaterThan(10);
       for (let stop = 1; stop <= calls; stop += 1) {
-        const { tree, fake, run } = await fresh(store);
+        const { tree, run } = await fresh(store);
         tree.provider.stopAt(stop);
         await expect(run(), `stop ${String(stop)}`).rejects.toThrow(
           `stopped at writing call ${String(stop)}`,
         );
         if (store === "sqlite" || stop < calls) heldWhole(placesOf(tree, store), store);
-        if (store === "evolu" && DEAD_END.includes(stop)) {
-          await deadEnd(run, () => migrating(fake, store));
-          continue;
-        }
         expect((await run()).code, `stop ${String(stop)}, run again`).toBe(0);
         expect(placesOf(tree, store), `stop ${String(stop)}, done`).toMatchObject({
           folder: FILES[store].map(() => "new"),
