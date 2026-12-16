@@ -1,11 +1,5 @@
-import {
-  argument as optiqueArgument,
-  formatMessage,
-  option as optiqueOption,
-  optional,
-  parseSync,
-} from "@optique/core";
-import type { ArgumentOptions, NonEmptyString, Parser, ValueParser } from "@optique/core";
+import { argument as optiqueArgument, formatMessage, option as optiqueOption } from "@optique/core";
+import type { ArgumentOptions, HiddenVisibility, NonEmptyString, ValueParser } from "@optique/core";
 import {
   lineBreak,
   type Message,
@@ -28,9 +22,6 @@ import { type CliWord, quoted, type Usage } from "./words.ts";
 /** Exit codes: 0 done, 2 dalbo couldn't do what was asked. */
 export const PASSED = 0;
 export const UNABLE = 2;
-
-/** A command's handler: every word after `dalbo`, its name first, and the folder it runs in; gives the exit code. */
-export type Handler = (ctx: Context, words: readonly CliWord[], cwd: FilePath) => Promise<number>;
 
 /** What a bound command is run with: every word after `dalbo`, and the usage, for its row. */
 export interface Call {
@@ -113,6 +104,10 @@ export const value = <S extends z.ZodType>(
   mode: "sync",
   metavar,
   placeholder,
+  // A value one of a few (a state, a purpose, a store): its help names them (slice-016a, step 5).
+  ...(schema instanceof z.ZodEnum
+    ? { choices: schema.options.map((each): z.output<S> => schema.parse(each)) }
+    : {}),
   parse: (input) => {
     const parsed = schema.safeParse(input);
     return parsed.success
@@ -142,9 +137,19 @@ const refusal =
 /** Whether Optique's refusal is one of dalbo's own: a value refused by an option or argument of dalbo's. */
 export const isRefusal = (error: Message): boolean => REFUSALS.has(error);
 
-/** An option with a value, dalbo's: a value it refuses is said whole, in dalbo's words (Design 3). */
-export const option = <T>(name: `--${string}`, parser: ValueParser<"sync", T>) =>
+/**
+ * An option with a value, dalbo's: a value it refuses is said whole, in dalbo's words (Design 3);
+ * its help, the catalog's line (slice-016a, Design 2).
+ */
+export const option = <T>(
+  name: `--${string}`,
+  parser: ValueParser<"sync", T>,
+  description: Message,
+  hidden: HiddenVisibility = false,
+) =>
   optiqueOption(name, parser, {
+    description,
+    hidden,
     errors: { invalidValue: refusal(message`${optionNames([name])}`) },
   });
 
@@ -155,26 +160,23 @@ export const argument = <T>(parser: ValueParser<"sync", T>, options: ArgumentOpt
     errors: { invalidValue: refusal(message`${metavarTerm(parser.metavar)}`) },
   });
 
-/** An option with a value, given or not: `--name <METAVAR>`. */
-export const valued = <S extends z.ZodType>(
-  name: `--${string}`,
-  schema: S,
-  metavar: NonEmptyString,
-  placeholder: NoInfer<z.output<S>>,
-) => optional(option(name, value(schema, metavar, placeholder)));
-
 /** The words as typed, joined as a row keeps them, before any scrub (slice-012a, A4). */
 const lengthTyped = (words: readonly CliWord[]): number =>
   `dalbo ${words.map((word) => quoted(word)).join(" ")}`.length;
 
-/** A command past the most its row keeps: refused before it runs, never cut (A4). */
-const commandTooLong = (length: number): CommandError => ({
-  code: "COMMAND_TOO_LONG",
-  message: message`${text(`the command is ${counted(length)} characters, and the most is ${counted(mostOf(commandFreeTextSchema))}`)}${lineBreak()}nothing was run: give a shorter one, or put what's long in a file, and say where`,
-});
+/** A command past the most its row keeps: refused before it runs, never cut (A4); null when it isn't. */
+export const commandTooLong = (words: readonly CliWord[]): CommandError | null => {
+  const length = lengthTyped(words);
+  return length > mostOf(commandFreeTextSchema)
+    ? {
+        code: "COMMAND_TOO_LONG",
+        message: message`${text(`the command is ${counted(length)} characters, and the most is ${counted(mostOf(commandFreeTextSchema))}`)}${lineBreak()}nothing was run: give a shorter one, or put what's long in a file, and say where`,
+      }
+    : null;
+};
 
 /** Says why the words couldn't be read (Optique's `error`), and the usage when it's Optique's own. */
-const sayUnread = (ctx: Context, error: Message, usage: Usage): void => {
+export const sayUnread = (ctx: Context, error: Message, usage: Usage): void => {
   if (isRefusal(error)) {
     // A value it can't read is dalbo's own refusal, without the usage (Design 22).
     refuse(ctx, { code: "VALUE_INVALID", message: error });
@@ -184,48 +186,11 @@ const sayUnread = (ctx: Context, error: Message, usage: Usage): void => {
   ctx.print(shownWords(usage));
 };
 
-/**
- * A handler for the commands `parser` reads (one, or a group of them by their next word): reads the
- * words (printing why not, and `usage`, when it can't), then runs the command they name, bound to
- * what was asked (slice-013a, Design 1).
- */
-export const running =
-  (
-    parser: Parser<"sync", (ctx: Context, cwd: FilePath, call: Call) => Promise<number>>,
-    usage: Usage,
-    declared: readonly Named[],
-  ): Handler =>
-  (ctx, words, cwd) => {
-    const length = lengthTyped(words);
-    if (length > mostOf(commandFreeTextSchema)) {
-      return unread(
-        ctx,
-        cwd,
-        { words, usage },
-        (inner) => refuse(inner, commandTooLong(length)),
-        namedIn(declared, words),
-      );
-    }
-    const parsed = parseSync(parser, words.slice(1));
-    return parsed.success
-      ? parsed.value(ctx, cwd, { words, usage })
-      : unread(
-          ctx,
-          cwd,
-          { words, usage },
-          (inner) => {
-            sayUnread(inner, parsed.error, usage);
-            return UNABLE;
-          },
-          namedIn(declared, words),
-        );
-  };
-
 /** A command as the reader needs it, for words Optique refused: its name and its options. */
 export type Named = Pick<Declared, "name" | "options">;
 
 /** The command `words` name, of `declared`: the one its first words are; null when none is. */
-const namedIn = (declared: readonly Named[], words: readonly CliWord[]): Named | null =>
+export const namedIn = (declared: readonly Named[], words: readonly CliWord[]): Named | null =>
   declared.find(({ name }) => name.split(" ").every((word, at) => words[at] === word)) ?? null;
 
 /**

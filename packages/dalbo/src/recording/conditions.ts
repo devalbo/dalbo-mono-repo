@@ -35,7 +35,8 @@ export const blobOf = async (
 
 /**
  * The run's conditions (chosen 16): dalbo's commit, read from its checkout's files, forty zeros
- * under `TEST_DALBO_STORE_DIR` or in none; the catalog as the usage's SHA-256; `DALBO_MACHINE`, or
+ * under `TEST_DALBO_STORE_DIR` or in none; the catalog as the SHA-256 of the usage made from it
+ * (slice-016a, step 5); `DALBO_MACHINE`, or
  * `unnamed`.
  */
 export const conditionsOf = async (ctx: Context, usage: Usage): Promise<Conditions> => {

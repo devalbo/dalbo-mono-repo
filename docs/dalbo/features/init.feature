@@ -1,7 +1,7 @@
 Feature: dalbo init
 
   ```text
-  usage: dalbo init [--store jsonl-fs|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
+  usage: dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   ```
 
   **On `main`:** built by slice-003a2c. Sets a store up (slice-003a2c, Design 1): looks, says what it found,

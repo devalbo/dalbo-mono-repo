@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { CATALOG, CatalogInvalid, catalogFrom } from "../../../src/catalog/catalog.ts";
+import type { Catalog } from "../../../src/catalog/schema.ts";
+import { COMMANDS } from "../../../src/cli/commands.ts";
+import { differences } from "./againstCode.ts";
+
+/**
+ * slice-016a, Done when 2: every built command and option in the catalog, and nothing the code
+ * hasn't; failing both ways, each way shown.
+ */
+
+/** The catalog with its command `id` changed by `change`. */
+const changed = (id: string, change: (command: Catalog["commands"][number]) => object): Catalog =>
+  catalogFrom({
+    ...CATALOG,
+    commands: CATALOG.commands.map((command) => (command.id === id ? change(command) : command)),
+  });
+
+describe("the catalog held to the code's commands (slice-016a, Done when 2)", () => {
+  it("is valid, and every built command, option and argument is the code's, and no other", () => {
+    expect(differences(CATALOG, COMMANDS)).toEqual([]);
+  });
+
+  it("fails when the code has a command, an option or a mark the catalog hasn't", () => {
+    const fewer = catalogFrom({
+      ...CATALOG,
+      commands: CATALOG.commands.filter(({ id }) => id !== "cmd"),
+    });
+    expect(differences(fewer, COMMANDS)).toEqual(["cmd is declared, and not built in the catalog"]);
+    const noPort = changed("relay", (command) => ({ ...command, options: [] }));
+    expect(differences(noPort, COMMANDS)).toEqual([
+      "relay: its parser's --port isn't in the catalog",
+    ]);
+    const safeRelay = catalogFrom({
+      ...CATALOG,
+      options: CATALOG.options.map(({ secret: _gone, ...option }) => ({ ...option, mark: "safe" })),
+    });
+    expect(differences(safeRelay, COMMANDS)).toEqual([
+      "--relay is withheld a relay address in the code, safe in the catalog",
+    ]);
+  });
+});
+
+describe("the catalog held to the code, the other way (slice-016a, Done when 2)", () => {
+  it("fails when the catalog has a command, an option or a need the code hasn't", () => {
+    expect(
+      differences(
+        CATALOG,
+        COMMANDS.filter(({ name }) => name !== "help"),
+      ),
+    ).toEqual(["help is built in the catalog, and not declared"]);
+    const more = changed("relay", (command) => ({
+      ...command,
+      options: [...command.options, { option: "note", needed: false }],
+    }));
+    expect(differences(more, COMMANDS)).toEqual([
+      "relay: the catalog's --note isn't in its parser",
+    ]);
+    const needed = changed("relay", (command) => ({
+      ...command,
+      options: [{ option: "port", needed: true }],
+    }));
+    expect(differences(needed, COMMANDS)).toEqual(["relay: --port is not needed in its parser"]);
+    const many = changed("cmd", (command) => ({
+      ...command,
+      arguments: command.arguments.slice(0, 1),
+    }));
+    expect(differences(many, COMMANDS)).toEqual([
+      "cmd: its arguments, their words, needed and many, aren't the catalog's",
+    ]);
+  });
+
+  it("refuses a catalog that isn't valid at load, saying where", () => {
+    expect(() => catalogFrom({ ...CATALOG, everyCommand: ["nothing"] })).toThrow(CatalogInvalid);
+    expect(() => catalogFrom({ ...CATALOG, everyCommand: ["nothing"] })).toThrow(
+      "the command catalog isn't valid:\neveryCommand[0]: nothing isn't an option",
+    );
+  });
+});

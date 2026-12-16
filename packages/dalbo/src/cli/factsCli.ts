@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { command, merge, object, optional, or } from "@optique/core";
+import { merge, object, or } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
@@ -12,15 +12,15 @@ import { type Exported, exportFacts } from "../commands/store/export.ts";
 import { type Imported, importFacts } from "../commands/store/import.ts";
 import { migrate } from "../commands/store/migrate.ts";
 import { printMigrated } from "./migrateCli.ts";
-import { argument, option, PASSED, settle, value as valueOf } from "./args.ts";
+import { PASSED, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
-import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
-import { safe } from "../recording/marks.ts";
+import { argumentOf, commandOf, nameOf, valuedOf } from "../catalog/parsers.ts";
 import { printWarning } from "./slicePrint.ts";
 import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
+import { suggested } from "../catalog/said.ts";
 
 /** Why a store doesn't take a fact with no author. */
 const NOBODYS = {
@@ -42,7 +42,7 @@ const leftWords = ({
 }: CopyDone["left"][number]): Message =>
   by === null
     ? message`${rowWords(type, fact, id)} isn't in ${missingFrom}, and has no author, so ${NOBODYS[missingFrom]}${lineBreak()}start the stores again, as a store gone wrong is`
-    : message`${rowWords(type, fact, id)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(`pnpm dalbo facts copy --author ${by}`)}`;
+    : message`${rowWords(type, fact, id)} isn't in evolu, and it's ${value(by)}'s${lineBreak()}${value(by)} copies it: ${commandLine(suggested("facts copy", [["author", by]]))}`;
 
 /**
  * Rows counted by kind, naming only the kinds with rows (slice-003a2a, implementation 6: there are
@@ -96,11 +96,13 @@ const printImported = (ctx: Context, { counts, into, kind, authors }: Imported):
 };
 
 /** Where `facts export` writes: a path, as given, read from where dalbo runs. */
-const ZIP = safe(argument(valueOf(filePathSchema, "ZIP", filePathSchema.parse("facts.zip"))));
+/** The zip of command `command`, `facts export`'s to write or `facts import`'s to read. */
+const zipOf = (command: "facts export" | "facts import") =>
+  argumentOf(command, "zip", filePathSchema, filePathSchema.parse("facts.zip"));
 
 /** `dalbo facts copy` (slice-002a2, Design 5): each fact another store lacks, copied there. */
 export const FACTS_COPY = recorded(
-  commandNameSchema.parse("facts copy"),
+  nameOf("facts copy"),
   merge(object({ author, relay }), WHY),
   async (ctx, asked, cwd) =>
     settle(ctx, await copyFacts(ctx, cwd, writeOf(asked)), (done) => printCopied(ctx, done)),
@@ -108,13 +110,11 @@ export const FACTS_COPY = recorded(
 
 /** `dalbo facts migrate` (slice-003a2a, Design 5): the review's run, or a store rebuilt. */
 export const FACTS_MIGRATE = recorded(
-  commandNameSchema.parse("facts migrate"),
+  nameOf("facts migrate"),
   merge(
     object({
       author,
-      reviewed: optional(
-        safe(option("--reviewed", valueOf(givenHashSchema, "HASH", givenHashSchema.parse("0")))),
-      ),
+      reviewed: valuedOf("reviewed", givenHashSchema, "HASH", givenHashSchema.parse("0")),
     }),
     WHY,
   ),
@@ -128,8 +128,8 @@ export const FACTS_MIGRATE = recorded(
 
 /** `dalbo facts export` (slice-003a2d): every row, to a zip. */
 export const FACTS_EXPORT = recorded(
-  commandNameSchema.parse("facts export"),
-  merge(object({ zip: ZIP, author, relay }), WHY),
+  nameOf("facts export"),
+  merge(object({ zip: zipOf("facts export"), author, relay }), WHY),
   async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
     return settle(ctx, await exportFacts(ctx, cwd, writeOf(asked), zip), (done) =>
@@ -140,8 +140,8 @@ export const FACTS_EXPORT = recorded(
 
 /** `dalbo facts import` (slice-003a2d): a zip's rows, into a store new there. */
 export const FACTS_IMPORT = recorded(
-  commandNameSchema.parse("facts import"),
-  merge(object({ zip: ZIP, author, relay }), WHY),
+  nameOf("facts import"),
+  merge(object({ zip: zipOf("facts import"), author, relay }), WHY),
   async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
     return settle(ctx, await importFacts(ctx, cwd, writeOf(asked), zip), (done) =>
@@ -152,8 +152,8 @@ export const FACTS_IMPORT = recorded(
 
 /** The `facts` commands, read as one: Optique picks the one named, its words as they were. */
 export const FACTS_GROUP = or(
-  command("copy", FACTS_COPY.parser),
-  command("migrate", FACTS_MIGRATE.parser),
-  command("export", FACTS_EXPORT.parser),
-  command("import", FACTS_IMPORT.parser),
+  commandOf("facts copy", FACTS_COPY.parser),
+  commandOf("facts migrate", FACTS_MIGRATE.parser),
+  commandOf("facts export", FACTS_EXPORT.parser),
+  commandOf("facts import", FACTS_IMPORT.parser),
 );

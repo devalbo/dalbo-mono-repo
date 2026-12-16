@@ -5,13 +5,18 @@
  * and a word isn't judged by how random it looks, since dalbo's own ids and hashes would be taken.
  */
 
-/** Each kind of secret, as the table names it: the word put in its place says which. */
-export type SecretKind =
-  | "a relay address"
-  | "a login"
-  | "a private key"
-  | "a token"
-  | "a named secret";
+/**
+ * Each kind of secret, as the table names it: the word put in its place says which. A list, so the
+ * command catalog's schema can name them (slice-016a, Design 3).
+ */
+export const SECRET_KINDS = [
+  "a relay address",
+  "a login",
+  "a private key",
+  "a token",
+  "a named secret",
+] as const;
+export type SecretKind = (typeof SECRET_KINDS)[number];
 
 /** A secret found: where it starts and ends in the text, and its kind. */
 export interface Found {

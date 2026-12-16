@@ -65,6 +65,28 @@ Feature: Every dalbo command
       Then it prints the usage
       And it exits 0
 
+    # slice-016a, Design 7: a command's page, Optique's, from the catalog; no author, no store.
+    @ALL-30
+    Scenario: a command's help
+      When I run "pnpm dalbo slices --help"
+      Then it prints:
+        """
+        Usage: dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL]
+
+        every slice, a line each
+
+          --state STATE               its state: a move the repo's workflow allows (choices: planned, backlog, building, landed-on-parent, landed-on-main, dropped)
+          --owner AGENT               its owner
+          --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
+          --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --because TEXT              why it's run, kept with the run
+          --prompted-by SLIK          the slik that prompted it
+          --asked-by AGENT            who asked for it to be run
+          --keep-output               its output kept with the run, whole
+        """
+      And it exits 0
+      And nothing was written
+
   Rule: The author, from --author or DALBO_AUTHOR
 
     A command runs as `--author`'s agent, else `DALBO_AUTHOR`'s; a command it suggests carries

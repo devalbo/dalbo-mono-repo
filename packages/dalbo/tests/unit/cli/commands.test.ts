@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cliWordSchema } from "../../../src/cli/words.ts";
-import { COMMANDS, HANDLERS } from "../../../src/cli/commands.ts";
-import { USAGE } from "../../../src/cli/sliceCli.ts";
+import { formatUsage } from "@optique/core/usage";
+import { COMMANDS, ROOT, USAGE } from "../../../src/cli/commands.ts";
 
 /** Each command the usage names: the words after `dalbo` before the first option or argument. */
 const namedInUsage = (): readonly string[] => {
@@ -19,10 +18,11 @@ describe("every command, declared once (slice-013a, Design 1)", () => {
     expect(declared.toSorted()).toEqual(namedInUsage().toSorted());
   });
 
-  it("runs each declared command through the handler of its first word", () => {
-    for (const { name } of COMMANDS) {
-      const [first = ""] = name.split(" ");
-      expect(HANDLERS.has(cliWordSchema.parse(first))).toBe(true);
-    }
+  it("reads each declared command through the one parser, and no other (slice-016a, step 5)", () => {
+    const lines = formatUsage("dalbo", ROOT.usage, { expandCommands: true }).split("\n");
+    const read = lines.map((line) => /^dalbo ([a-z][a-z ]*?)(?= [[(A-Z-]|$)/u.exec(line)?.[1]);
+    expect(read.map(String).toSorted((one, other) => one.localeCompare(other))).toEqual(
+      COMMANDS.map((each) => String(each.name)).toSorted((one, other) => one.localeCompare(other)),
+    );
   });
 });

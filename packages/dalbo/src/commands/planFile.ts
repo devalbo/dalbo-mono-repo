@@ -1,8 +1,9 @@
-import { lineBreak, type Message, message, optionName, value } from "@optique/core/message";
+import { lineBreak, type Message, message, value } from "@optique/core/message";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type BranchName, type SliceId, sliceIdSchema } from "../facts/sliceSchema.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
+import { optionNamed } from "../catalog/said.ts";
 
 /**
  * A plan file read against the plan template, `docs/dalbo/plans/TEMPLATE.md` (slice-002's plan,
@@ -122,7 +123,7 @@ export const templateHeadings = (template: PlanText): readonly PlanHeading[] => 
 const TEMPLATE_AT = "docs/dalbo/plans/TEMPLATE.md";
 
 /** What to do about most refusals: write the plan from the template, or have dalbo draft it. */
-const FROM_TEMPLATE = message`write it from ${value(TEMPLATE_AT)}, or give ${optionName("--title")} for dalbo to draft it`;
+const FROM_TEMPLATE = message`write it from ${value(TEMPLATE_AT)}, or give ${optionNamed("title")} for dalbo to draft it`;
 
 /** A plan refused as not the template's: why, then what to do (Design 13). */
 const invalid = <T>(why: Message, todo: Message = FROM_TEMPLATE): CommandResult<T> =>
@@ -200,7 +201,7 @@ const readTitle = (
     ? succeeded({ slice: slice.data, title: title.data })
     : invalid(
         message`its title isn't filled in`,
-        message`put the plan's title in place of ${value("<title>")}, or give ${optionName("--title")}`,
+        message`put the plan's title in place of ${value("<title>")}, or give ${optionNamed("title")}`,
       );
 };
 
@@ -233,7 +234,7 @@ const readBranch = (
     ? succeeded({ slice: slice.data, short: short.data })
     : invalid(
         message`its branch line's short name, ${value(parts.short)}, isn't lowercase words joined by hyphens`,
-        message`write it so (${value("plan-the-start")}), or leave it ${value(SHORT_UNFILLED)} and give ${optionName("--short")}`,
+        message`write it so (${value("plan-the-start")}), or leave it ${value(SHORT_UNFILLED)} and give ${optionNamed("short")}`,
       );
 };
 

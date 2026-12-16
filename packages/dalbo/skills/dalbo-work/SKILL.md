@@ -30,6 +30,8 @@ Every rule below links to where it's set out, in dalbo's user guide and docs on
 [merging]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/dalbo/system-of-record/merging.md
 [briefs]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/dalbo/review-briefs.md
 [slash]: https://github.com/devalbo/dalbo-mono-repo/blob/main/.claude/commands/dalbo.md
+[building]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/processes/building.md
+[gherkin]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/gherkin.md
 [agents]: https://github.com/devalbo/dalbo-mono-repo/blob/main/AGENTS.md
 [readme]: https://github.com/devalbo/dalbo-mono-repo/blob/main/README.md
 
@@ -102,6 +104,12 @@ Any dalbo command may be typed, built or not, as `/dalbo <command>` in Claude Co
   by hand, and which parts were read and which judged; never write a store's facts by hand; log it.
 - **Not in the guide:** say plainly that the command doesn't exist, and ask what it should do; the
   answer becomes a backlog item, and then a slice.
+- **A new command, by default** ([building], 1; devalbo, 2026-12-16): its catalog entry first (its
+  words, line, options and their marks), its parser from the entry, then its scenarios in Gherkin,
+  each `When` the command, its `Given`s driving to the state it's tested in through dalbo's own
+  commands, as a known use case does ([gherkin], rule 12). Its integration tests are those
+  scenarios, not TypeScript ("i'd rather avoid typescript based integration tests... those can be
+  abused more easily, IMO").
 
 ## Reviews and landings
 

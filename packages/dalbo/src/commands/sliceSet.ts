@@ -1,11 +1,4 @@
-import {
-  commandLine,
-  lineBreak,
-  type Message,
-  message,
-  optionName,
-  value,
-} from "@optique/core/message";
+import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import {
@@ -30,6 +23,7 @@ import { addedIds, factsIn } from "./sliceAdd.ts";
 import { parentOf } from "./sliceIds.ts";
 import { stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
+import { optionNamed, suggested } from "../catalog/said.ts";
 
 /** What `dalbo slice set` was given: a state, an owner, a note; null leaves one as it was. */
 export interface SetAsked {
@@ -61,7 +55,7 @@ const smellOf = (
   asMe: ShownWords,
 ): Message | null =>
   from !== null && isSmelly(from, to)
-    ? message`${value(slice)} moved from ${value(from)} to ${value(to)} without being ${value("building")}: allowed, and a smell${lineBreak()}next time, when its work starts: ${commandLine(`pnpm dalbo slice set ${slice} --state building${asMe}`)}`
+    ? message`${value(slice)} moved from ${value(from)} to ${value(to)} without being ${value("building")}: allowed, and a smell${lineBreak()}next time, when its work starts: ${commandLine(suggested("slice set", [slice, ["state", "building"]], asMe))}`
     : null;
 
 /**
@@ -92,8 +86,8 @@ const stateToWrite = (
 /** Why there's nothing to set: nothing given, or a note given alone (slice-003a2a). */
 const nothingWords = (noted: boolean): Message =>
   noted
-    ? message`a note goes on a state or an owner set, not alone${lineBreak()}give it with ${optionName("--state")} or ${optionName("--owner")}`
-    : message`nothing to set${lineBreak()}give ${optionName("--state")} or ${optionName("--owner")}, with ${optionName("--note")} if there's more to say`;
+    ? message`a note goes on a state or an owner set, not alone${lineBreak()}give it with ${optionNamed("state")} or ${optionNamed("owner")}`
+    : message`nothing to set${lineBreak()}give ${optionNamed("state")} or ${optionNamed("owner")}, with ${optionNamed("note")} if there's more to say`;
 
 /**
  * The rows a set writes (slice-003a2a): a `sliceStateSet` for a state, a `sliceOwnerSet` for an
@@ -176,7 +170,7 @@ export const updateSlice = async (
       if (rows === null && asked.note !== null) {
         return failed(
           "NOTHING_TO_SET",
-          message`${value(asked.slice)} is ${value(String(now))} already, and a note goes on a state or an owner set${lineBreak()}give the note with ${optionName("--owner")}, or with the move it's about`,
+          message`${value(asked.slice)} is ${value(String(now))} already, and a note goes on a state or an owner set${lineBreak()}give the note with ${optionNamed("owner")}, or with the move it's about`,
         );
       }
       return succeeded({ facts: rows, extra });

@@ -5,20 +5,20 @@ import { type Context, filePathSchema } from "../adapters/ports.ts";
 import { initStoreSchema } from "../facts/layout/setUp.ts";
 import type { StoreEntry } from "../facts/layout/config.ts";
 import type { FoundStore } from "../facts/layout/setUp.ts";
-import { type InitSaid, init, type Named } from "../commands/store/init.ts";
-import { lineBreak, message } from "@optique/core/message";
+import { type InitSaid, init, type Named } from "../commands/store/init/init.ts";
+import { lineBreak, message, text } from "@optique/core/message";
 import { told } from "./told.ts";
 import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import { renderSigned } from "./renderSlices.ts";
-import { PASSED, settle, valued } from "./args.ts";
+import { PASSED, settle } from "./args.ts";
 import { author } from "./sliceCli.ts";
-import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
-import { safe } from "../recording/marks.ts";
+import { nameOf, valuedOf } from "../catalog/parsers.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
+import { commandWords } from "../catalog/said.ts";
 
-const store = safe(valued("--store", initStoreSchema, "STORE", JSONL_FS));
-const root = safe(valued("--root", filePathSchema, "FOLDER", filePathSchema.parse("docs")));
+const store = valuedOf("store", initStoreSchema, "STORE", JSONL_FS);
+const root = valuedOf("root", filePathSchema, "FOLDER", filePathSchema.parse("docs"));
 const initWords = merge(object({ store, root, author }), WHY);
 
 const foundWords = (found: readonly FoundStore[]): string =>
@@ -47,7 +47,7 @@ const printNamed = (ctx: Context, named: Named): void => {
     ctx.print(renderSigned(shownWords(`repo named ${named.signed.fact.repoName}:`), named.signed));
   }
   if (named.is === "refused") {
-    const why = message`the repo's name isn't written: ${named.error.code}: ${named.error.message}${lineBreak()}run dalbo init again once the store takes writes`;
+    const why = message`the repo's name isn't written: ${named.error.code}: ${named.error.message}${lineBreak()}run ${text(`dalbo ${commandWords("init")}`)} again once the store takes writes`;
     ctx.print(told(ctx.say, why, { lead: "dalbo: ", base: "", within: "trouble" }));
   }
 };
@@ -89,7 +89,7 @@ const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): numb
 };
 
 /** `dalbo init`: the store's folder set up, its config written. */
-export const INIT = recorded(commandNameSchema.parse("init"), initWords, async (ctx, asked, cwd) =>
+export const INIT = recorded(nameOf("init"), initWords, async (ctx, asked, cwd) =>
   settle(
     ctx,
     await init(ctx, cwd, {

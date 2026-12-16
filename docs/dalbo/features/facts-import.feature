@@ -1,7 +1,7 @@
 Feature: dalbo facts import
 
   ```text
-  usage: DALBO_STORE=<store> dalbo facts import <zip> [--author <agent>] [--relay <ws url>]
+  usage: DALBO_STORE=<store> dalbo facts import [--author AGENT] [--relay URL] ZIP
 
   Builds a new store from an export, in a folder with none, checked by exporting it again.
   ```

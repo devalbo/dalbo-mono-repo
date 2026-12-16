@@ -1,4 +1,4 @@
-import { lineBreak, message, optionName, value } from "@optique/core/message";
+import { lineBreak, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { join, resolve } from "node:path";
 import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
@@ -19,6 +19,7 @@ import {
 } from "./planFile.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "./result.ts";
 import type { StartAsked } from "./sliceStart.ts";
+import { optionNamed } from "../catalog/said.ts";
 
 /**
  * The plan `slice start` starts a slice with: the file `--plan-from` names, or one drafted from the
@@ -59,7 +60,7 @@ const draftOf = async (
     return /[\r\n]/u.test(title)
       ? failed(
           "PLAN_INVALID",
-          message`a plan's title is one line${lineBreak()}give ${optionName("--title")} a title with no line breaks`,
+          message`a plan's title is one line${lineBreak()}give ${optionNamed("title")} a title with no line breaks`,
         )
       : succeeded({
           text: planTextSchema.parse(
@@ -75,7 +76,7 @@ const draftOf = async (
   if (!(await ctx.files.exists(file))) {
     return failed(
       "PLAN_INVALID",
-      message`no plan at ${value(file)}${lineBreak()}give ${optionName("--plan-from")} a plan's file, or ${optionName("--title")} for dalbo to draft one`,
+      message`no plan at ${value(file)}${lineBreak()}give ${optionNamed("plan-from")} a plan's file, or ${optionNamed("title")} for dalbo to draft one`,
     );
   }
   return succeeded({
@@ -111,14 +112,14 @@ export const planFor = async (
   if (short !== null && asked.short !== null && short !== asked.short) {
     return failed(
       "PLAN_INVALID",
-      message`the plan's short name is ${value(short)}, not ${optionName("--short")} ${value(asked.short)}${lineBreak()}leave out ${optionName("--short")}, or leave the plan's short name ${value("<short>")}`,
+      message`the plan's short name is ${value(short)}, not ${optionNamed("short")} ${value(asked.short)}${lineBreak()}leave out ${optionNamed("short")}, or leave the plan's short name ${value("<short>")}`,
     );
   }
   const chosen = asked.short ?? short ?? shortFromTitle(title);
   return chosen === null
     ? failed(
         "PLAN_INVALID",
-        message`the plan's title gives no short name${lineBreak()}give ${optionName("--short")}`,
+        message`the plan's title gives no short name${lineBreak()}give ${optionNamed("short")}`,
       )
     : succeeded({ ...draft.data, short: chosen });
 };

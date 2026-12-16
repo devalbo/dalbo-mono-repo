@@ -16,6 +16,7 @@ import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed } from "../result.ts";
 import type { JudgedWhere } from "./judged.ts";
+import { suggested } from "../../catalog/said.ts";
 
 /**
  * What a store folder's refusals say (slice-003a2c, Design 1), each with what to do: the judging's
@@ -68,7 +69,7 @@ export const notSetUp = (
 ): CommandResult<never> =>
   failed(
     "STORE_NOT_SET_UP",
-    message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(`pnpm dalbo init${asMe}`)}`,
+    message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(suggested("init", [], asMe))}`,
   );
 
 /** Another dalbo held the folder's lock past the wait (choice 2). */
@@ -143,7 +144,7 @@ export const missingRefusal = (
   const lost = [folderLost, jsonLost]
     .filter((part): part is Message => part !== null)
     .reduce((sofar, part) => message`${sofar}; ${part}`);
-  const copy = commandLine(`pnpm dalbo facts copy${asMe}`);
+  const copy = commandLine(suggested("facts copy", [], asMe));
   if (storesOf(config).every((id) => stores.includes(id))) {
     return failed("STORE_MISSING", message`${lost}${lineBreak()}${backupWords(newest)}`);
   }
@@ -162,7 +163,7 @@ export const missingRefusal = (
 export const logUnreadable = (error: StoreUnreadable, asMe: string): CommandResult<never> =>
   failed(
     "STORE_UNREADABLE",
-    message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(`pnpm dalbo facts copy${asMe}`)}`,
+    message`${value(error.log)}, line ${String(error.line)}: ${error.why}${lineBreak()}put the line back from git, in ${value(error.root)}: ${commandLine(`git log -p -- ${error.log}`)}${lineBreak()}or move ${value(`${error.root}/${JSON_STORE_FILES.store}`)} aside and fill it from the others: ${commandLine(suggested("facts copy", [], asMe))}`,
   );
 
 /** What an unreleased dalbo is told to do on the shared store (Design 4). */
@@ -196,11 +197,11 @@ const olderRefusal = (
 ): CommandResult<never> => {
   const rebuilds = version.why.some((each) => each.missing.includes(REBUILDS));
   const runs = version.why.map(
-    (each) => `DALBO_STORE=${each.store} pnpm dalbo facts migrate${asMe}`,
+    (each) => `DALBO_STORE=${each.store} ${suggested("facts migrate", [], asMe)}`,
   );
   return failed(
     "STORE_OLDER",
-    message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}${rebuilds ? message`make the review its rebuild is made from, then run the command at its end: ${commandLine(`pnpm dalbo facts migrate${asMe}`)}` : message`bring it up to date, one store a run, the pair refused until both are: ${commandLine(runs.join(", then "))}`}`,
+    message`the store at ${value(folder)} was made by an older dalbo: ${olderWords(version.why)}${lineBreak()}${rebuilds ? message`make the review its rebuild is made from, then run the command at its end: ${commandLine(suggested("facts migrate", [], asMe))}` : message`bring it up to date, one store a run, the pair refused until both are: ${commandLine(runs.join(", then "))}`}`,
   );
 };
 
@@ -228,7 +229,7 @@ export const refusalFor = (
   }
   if (version.is === "unreadable") {
     const file = `${folder}/${fileOf(config, version.store)}`;
-    const aside = `mv ${quoted(file)} ${quoted(`${file}-aside-${stamp(where.now())}`)}, then pnpm dalbo facts copy${asMe}`;
+    const aside = `mv ${quoted(file)} ${quoted(`${file}-aside-${stamp(where.now())}`)}, then ${suggested("facts copy", [], asMe)}`;
     return failed(
       "STORE_UNREADABLE",
       message`${value(file)} isn't a SQLite database: ${version.why}${lineBreak()}${storesOf(config).length === 1 ? backupWords(newest) : message`move it aside and fill it from the other store: ${commandLine(aside)}`}`,

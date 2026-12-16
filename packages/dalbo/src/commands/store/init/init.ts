@@ -1,35 +1,23 @@
-import { lineBreak, message, optionName, text, value } from "@optique/core/message";
-import { shownWords } from "dalbo-brands";
-import {
-  type Answer,
-  type Choice,
-  type Context,
-  type FilePath,
-  filePathSchema,
-} from "../../adapters/ports.ts";
-import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "../../facts/json/jsonFiles.ts";
-import { jsonRootOf, type StoreConfig } from "../../facts/layout/config.ts";
-import type { JsonMade } from "../../facts/layout/make.ts";
-import { whyOf } from "../../facts/storeWriteError.ts";
-import { madeStoreOf } from "../../facts/layout/version.ts";
-import type { FoundStore, SetUp } from "../../facts/layout/setUp.ts";
-import {
-  type Asked,
-  foundIn,
-  type InitStore,
-  offersFor,
-  setUpFor,
-} from "../../facts/layout/setUp.ts";
-import type { StoreSeen } from "../../facts/layout/version.ts";
-import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
-import { type CommandError, type CommandResult, failed, succeeded } from "../result.ts";
-import { configIn, lockedRefusal } from "./judged.ts";
-import { partwayIn } from "./rebuildRefusals.ts";
-import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
-import { repoNameSchema } from "../../facts/kinds/brands.ts";
-import { newestFirst, ofRepo } from "../factRows.ts";
-import { type Signed, signAndMaybeWrite } from "../signing.ts";
-import { JSONL_FS } from "../../facts/storeWhere.ts";
+import { lineBreak, message, value } from "@optique/core/message";
+import type { Context, FilePath } from "../../../adapters/ports.ts";
+import { jsonFilesAt } from "../../../facts/json/jsonFiles.ts";
+import { jsonRootOf, type StoreConfig } from "../../../facts/layout/config.ts";
+import type { JsonMade } from "../../../facts/layout/make.ts";
+import { whyOf } from "../../../facts/storeWriteError.ts";
+import { madeStoreOf } from "../../../facts/layout/version.ts";
+import type { FoundStore, SetUp } from "../../../facts/layout/setUp.ts";
+import { type Asked, foundIn, type InitStore, setUpFor } from "../../../facts/layout/setUp.ts";
+import type { StoreSeen } from "../../../facts/layout/version.ts";
+import type { RepoId, StoreFolder } from "../../../facts/storeWhere.ts";
+import { type CommandError, type CommandResult, failed, succeeded } from "../../result.ts";
+import { configIn, lockedRefusal } from "../judged.ts";
+import { partwayIn } from "../rebuildRefusals.ts";
+import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../../storeAccess.ts";
+import { repoNameSchema } from "../../../facts/kinds/brands.ts";
+import { newestFirst, ofRepo } from "../../factRows.ts";
+import { type Signed, signAndMaybeWrite } from "../../signing.ts";
+import { optionNamed } from "../../../catalog/said.ts";
+import { askedFor } from "./asked.ts";
 
 /**
  * `dalbo init`: sets a store folder up, the store's part of backlog item 42 (slice-003a2c, Design 1;
@@ -98,100 +86,6 @@ const storeRefusal = (
       );
 };
 
-const STORE_WORDS: Readonly<Record<InitStore, string>> = {
-  [JSONL_FS]: `${JSONL_FS}: files of JSON lines in the repo's system of record, kept in git (recommended)`,
-  sqlite: "sqlite: one SQLite file",
-  evolu: "evolu: Evolu's databases, one an author",
-  parity: "parity: sqlite and evolu, kept equal, for developing dalbo",
-  trio: "trio: all three, kept equal, for developing dalbo",
-};
-
-/** The store to keep: `--store`, or asked in a terminal; neither, refused, saying the flag. */
-const storeAsked = async (
-  ctx: Context,
-  args: InitArgs,
-  found: readonly FoundStore[],
-): Promise<CommandResult<InitStore>> => {
-  if (args.store !== null) return succeeded(args.store);
-  if (!ctx.ask.inTerminal) {
-    return failed(
-      "STORE_REQUIRED",
-      message`which store to set up isn't given, and there's no terminal to ask in${lineBreak()}say it: ${optionName("--store")} ${text(JSONL_FS)}, sqlite, evolu, parity or trio`,
-    );
-  }
-  const choices: Choice<InitStore>[] = offersFor(found).map((store) => ({
-    value: store,
-    words: shownWords(STORE_WORDS[store]),
-  }));
-  return succeeded(await ctx.ask.choose(shownWords("which store should this repo keep?"), choices));
-};
-
-/**
- * The JSON store's root, absolute, its links followed: what was typed, from where dalbo was run, `~/`
- * being the home folder, as a shell would have read it, where none did.
- */
-const rootOf = async (
-  ctx: Context,
-  from: FilePath,
-  typed: FilePath | Answer,
-): Promise<CommandResult<JsonRoot>> => {
-  const whole = typed.startsWith("~/") ? `${ctx.env.home}${typed.slice(1)}` : typed;
-  const path = whole.startsWith("/") ? whole : `${from}/${whole}`;
-  const root = jsonRootSchema.safeParse(await ctx.files.realPath(filePathSchema.parse(path)));
-  return root.success
-    ? succeeded(root.data)
-    : failed(
-        "VALUE_INVALID",
-        message`${optionName("--root")}: ${value(typed)} can't be the JSON store's root${lineBreak()}give a folder in the repo, as docs/dalbo/system-of-record`,
-      );
-};
-
-/** The root: `--root`, or asked in a terminal; neither, refused: it has no default (Design 6). */
-const rootAsked = async (
-  ctx: Context,
-  from: FilePath,
-  root: FilePath | null,
-): Promise<CommandResult<JsonRoot>> => {
-  if (root !== null) return rootOf(ctx, from, root);
-  if (!ctx.ask.inTerminal) {
-    return failed(
-      "ROOT_REQUIRED",
-      message`the JSON store's root isn't given, and there's no terminal to ask in${lineBreak()}say it, the system of record's folder: ${optionName("--root")} <folder>`,
-    );
-  }
-  return rootOf(
-    ctx,
-    from,
-    await ctx.ask.text(
-      shownWords(
-        "which folder is this repo's system of record? the JSON store goes in its store/:",
-      ),
-    ),
-  );
-};
-
-/** What to keep, and the JSON store's root with it; a root given for no JSON store is refused. */
-const askedFor = async (
-  ctx: Context,
-  from: FilePath,
-  args: InitArgs,
-  found: readonly FoundStore[],
-): Promise<CommandResult<Asked>> => {
-  const asked = await storeAsked(ctx, args, found);
-  if (!asked.success) return asked;
-  const store = asked.data;
-  if (store === JSONL_FS || store === "trio") {
-    const root = await rootAsked(ctx, from, args.root);
-    return root.success ? succeeded({ store, root: root.data }) : root;
-  }
-  return args.root === null
-    ? succeeded({ store })
-    : failed(
-        "VALUE_INVALID",
-        message`${optionName("--root")}: it's the JSON store's, and ${store} keeps none${lineBreak()}leave it out, or give ${optionName("--store")} ${text(JSONL_FS)} or trio`,
-      );
-};
-
 /** The JSON store's folder made, before any other store, so a root that can't be leaves nothing made. */
 const jsonMade = async (
   ctx: Context,
@@ -205,7 +99,7 @@ const jsonMade = async (
   } catch (error) {
     return failed(
       "VALUE_INVALID",
-      message`${optionName("--root")}: ${value(jsonFilesAt(root).store)} can't be made: ${whyOf(error)}${lineBreak()}give a folder you can write in`,
+      message`${optionNamed("root")}: ${value(jsonFilesAt(root).store)} can't be made: ${whyOf(error)}${lineBreak()}give a folder you can write in`,
     );
   }
 };
@@ -251,8 +145,13 @@ const nameRepo = async (ctx: Context, from: FilePath, args: WriteArgs): Promise<
 };
 
 /**
- * The set-up, then the repo's name, under one hold of the folder's lock, so two `init`s at once never
- * both find no name and write one (slice-022a, A16); refused when another dalbo kept it past the wait.
+ * The set-up, then the repo's name, under one hold of the folder's lock (slice-022a, A16). `init`
+ * once wrote `repoNamed` after letting the lock go, and took none when it found the store set up, so
+ * two `init`s at once could each find no name and each write one: V9 failed 2 times in 48 under the
+ * check's load, a design flaw, not a timer. Now both are written under one hold, a store already set
+ * up as well as a new one, and the name's write is given the hold (`WriteArgs.held`), so the JSON
+ * store's write never takes the lock again. Refused, naming nothing, when another dalbo kept the lock
+ * past the wait (`STORE_LOCKED`).
  */
 const namedUnderLock = async (
   ctx: Context,

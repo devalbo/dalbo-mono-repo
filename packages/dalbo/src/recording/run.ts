@@ -1,5 +1,6 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
+import type { Usage } from "../cli/words.ts";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
 import { findRoot } from "../commands/repoRoot.ts";
@@ -126,14 +127,19 @@ export const runRecorded = async <T>(
   cwd: FilePath,
   ran: Ran,
   asked: T,
-  body: (ctx: Context, asked: T, cwd: FilePath) => Promise<number>,
+  body: (ctx: Context, asked: T, cwd: FilePath, usage: Usage) => Promise<number>,
 ): Promise<number> => {
   const author = authorOf(ctx, givenAuthor(asked));
-  if (!author.success) return body(ctx, asked, cwd);
+  if (!author.success) return body(ctx, asked, cwd, ran.usage);
   const run = runOf(ctx, cwd, ran, author.data);
   let code: number | null = null;
   try {
-    code = await body({ ...ctx, print: run.print, recording: run.recording }, asked, cwd);
+    code = await body(
+      { ...ctx, print: run.print, recording: run.recording },
+      asked,
+      cwd,
+      ran.usage,
+    );
     return code;
   } finally {
     await run.ended(code).catch((error: unknown) => {

@@ -4,7 +4,6 @@ import {
   lineBreak,
   message,
   metavar,
-  optionName,
   text,
   valueSet,
 } from "@optique/core/message";
@@ -13,6 +12,8 @@ import type { Context } from "../adapters/ports.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
 import { BUILT_KINDS, type Built, builtKindSchema } from "../facts/layout/setUp.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
+import { wordOf } from "../catalog/ids.ts";
+import { optionNamed } from "../catalog/said.ts";
 
 /**
  * Who a command runs as: `--author`, or else `DALBO_AUTHOR`, set once per shell (slice-002a2,
@@ -28,7 +29,7 @@ export const authorOf = (ctx: Context, given: Agent | null): CommandResult<Agent
   if (set === null) {
     return failed(
       "AUTHOR_REQUIRED",
-      message`no author: neither ${optionName("--author")} nor ${envVar("DALBO_AUTHOR")} names one${lineBreak()}set DALBO_AUTHOR for this shell: ${commandLine("export DALBO_AUTHOR=<you>")}`,
+      message`no author: neither ${optionNamed("author")} nor ${envVar("DALBO_AUTHOR")} names one${lineBreak()}set DALBO_AUTHOR for this shell: ${commandLine("export DALBO_AUTHOR=<you>")}`,
     );
   }
   const read = agentSchema.safeParse(set);
@@ -45,7 +46,7 @@ export const authorOf = (ctx: Context, given: Agent | null): CommandResult<Agent
  * nothing when `DALBO_AUTHOR` named it, as it will again (Design 2).
  */
 export const asMeOf = (given: Agent | null): ShownWords =>
-  shownWords(given === null ? "" : ` --author ${given}`);
+  shownWords(given === null ? "" : ` ${wordOf("author")} ${given}`);
 
 /**
  * Which store `facts import` builds, in a folder with no config to name one by its id: `DALBO_STORE`

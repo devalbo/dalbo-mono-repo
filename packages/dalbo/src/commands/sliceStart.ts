@@ -1,4 +1,4 @@
-import { lineBreak, type Message, message, optionName, value } from "@optique/core/message";
+import { lineBreak, type Message, message, value } from "@optique/core/message";
 import { type Context, type FilePath, fileTextSchema } from "../adapters/ports.ts";
 import {
   type BranchName,
@@ -20,6 +20,7 @@ import { finishStart, PLANS, partStarted, planFor } from "./slicePlan.ts";
 import { type Again, againOf, firstStart, parentEnded } from "./sliceStartChecks.ts";
 import type { SliceFacts } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
+import { optionNamed } from "../catalog/said.ts";
 
 /**
  * `dalbo slice start` (slice-002's plan, Design §1 and §3): run once, by the maintainer. It checks
@@ -87,7 +88,7 @@ const ontoFor = (facts: SliceFacts, asked: StartAsked): CommandResult<BranchName
     return asked.onto === null
       ? failed(
           "ONTO_INVALID",
-          message`${value(String(parent))} has no start recorded${lineBreak()}give ${optionName("--onto")} with the branch it's on`,
+          message`${value(String(parent))} has no start recorded${lineBreak()}give ${optionNamed("onto")} with the branch it's on`,
         )
       : succeeded(asked.onto);
   }
@@ -95,7 +96,7 @@ const ontoFor = (facts: SliceFacts, asked: StartAsked): CommandResult<BranchName
     ? succeeded(recorded)
     : failed(
         "ONTO_INVALID",
-        message`${value(asked.slice)} starts on ${value(recorded)}, not ${value(asked.onto)}${lineBreak()}leave out ${optionName("--onto")}`,
+        message`${value(asked.slice)} starts on ${value(recorded)}, not ${value(asked.onto)}${lineBreak()}leave out ${optionNamed("onto")}`,
       );
 };
 

@@ -1,4 +1,4 @@
-import { commandLine, lineBreak, message, optionName, value } from "@optique/core/message";
+import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import {
@@ -19,6 +19,8 @@ import { type Again, againOf, parentEnded } from "./sliceStartChecks.ts";
 import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
 import type { SliceFacts } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
+import type { OptionId } from "../catalog/ids.ts";
+import { optionNamed, suggested } from "../catalog/said.ts";
 
 /**
  * `dalbo slice start` on a purpose subslice (slice-003a2a, Design 6; devalbo, 2026-12-13: "why
@@ -40,12 +42,12 @@ export interface PurposeStartAsked {
 }
 
 /** The first of the plan's options given, which a purpose subslice's start refuses; or null. */
-const planOptionOf = ({ planFrom, title, short }: PurposeStartAsked): string | null =>
+const planOptionOf = ({ planFrom, title, short }: PurposeStartAsked): OptionId | null =>
   (
     [
-      ["--plan-from", planFrom],
-      ["--title", title],
-      ["--short", short],
+      ["plan-from", planFrom],
+      ["title", title],
+      ["short", short],
     ] as const
   ).find(([, given]) => given !== null)?.[0] ?? null;
 
@@ -64,14 +66,14 @@ const purposeOnto = (
   if (recorded === null) {
     return failed(
       "ONTO_INVALID",
-      message`${value(parent)}, which ${value(slice)} is part of, isn't started: there's no branch to start from${lineBreak()}start it first: ${commandLine(`pnpm dalbo slice start ${parent} --plan-from <plan>${asMe}`)}`,
+      message`${value(parent)}, which ${value(slice)} is part of, isn't started: there's no branch to start from${lineBreak()}start it first: ${commandLine(suggested("slice start", [parent, ["plan-from", "<plan>"]], asMe))}`,
     );
   }
   return onto === null || onto === recorded
     ? succeeded(recorded)
     : failed(
         "ONTO_INVALID",
-        message`${value(slice)} starts on ${value(recorded)}, not ${value(onto)}${lineBreak()}leave out ${optionName("--onto")}`,
+        message`${value(slice)} starts on ${value(recorded)}, not ${value(onto)}${lineBreak()}leave out ${optionNamed("onto")}`,
       );
 };
 
@@ -142,7 +144,7 @@ export const startPurpose = async (
   if (option !== null) {
     return failed(
       "VALUE_INVALID",
-      message`${value(asked.slice)} is a ${value(asked.purpose)} subslice: it writes one part of its parent's plan, so its start takes no plan${lineBreak()}leave out ${optionName(option)}`,
+      message`${value(asked.slice)} is a ${value(asked.purpose)} subslice: it writes one part of its parent's plan, so its start takes no plan${lineBreak()}leave out ${optionNamed(option)}`,
     );
   }
   const written = await signAndWriteWith(ctx, from, args, async (signing) => {
