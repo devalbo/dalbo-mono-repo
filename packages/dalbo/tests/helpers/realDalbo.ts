@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { stopwatch } from "dalbo-vitest-preset";
 import { afterAll, beforeAll } from "vitest";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import {
@@ -58,11 +59,27 @@ export const storeOf = (workspace: FilePath): FilePath =>
 const shellEnv = (): Readonly<Record<string, string | undefined>> =>
   Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== "FORCE_COLOR"));
 
+/**
+ * Every spawn's time in this test file (slice-022a, Design 4): a stopwatch per file, as vitest loads
+ * this module once a file; a file keeps them with `keepTimings` after its tests. Never asserted on.
+ */
+export const spawnTimings = stopwatch();
+
+/** The name a spawn is timed by: dalbo's command, its first two words. */
+const stepOf = (raw: readonly string[]): string => `dalbo ${raw.slice(0, 2).join(" ")}`.trim();
+
 /** Runs dalbo with `args` in `workspace`, its store in the workspace's `store`. */
-export const dalbo = async (
+export const dalbo = (
   workspace: FilePath,
   raw: readonly string[],
   more: Readonly<Record<string, string>> = {},
+): Promise<RealRun> => spawnTimings.step(stepOf(raw), () => dalboUntimed(workspace, raw, more));
+
+/** `dalbo`, not timed: what each run does. */
+const dalboUntimed = async (
+  workspace: FilePath,
+  raw: readonly string[],
+  more: Readonly<Record<string, string>>,
 ): Promise<RealRun> => {
   const args = raw.map((arg) => toolArgSchema.parse(arg));
   const child = spawn(process.execPath, [BIN, ...args], {
