@@ -51,19 +51,19 @@ files run together where they can; and the tests keep their own timings, so what
 
 ## Done when
 
-- [ ] **Measured first:** the rebuild's steps timed three ways, in process on memory, in process on the disk, and through
+- [x] **Measured first:** the rebuild's steps timed three ways, in process on memory, in process on the disk, and through
       the binary on disk; what the 96 s is spent on, the disk's share and the spawns', said in the plan's record before
       Design 2's real-disk cases are cut. _Why:_ the split rests on an inference to test.
-- [ ] **Every stop in memory:** the rebuild run under `node:vfs`, stopped at each of its writing operations in turn, each
+- [x] **Every stop in memory:** the rebuild run under `node:vfs`, stopped at each of its writing operations in turn, each
       stop's outcome named in a table by N and held; the calls counted. Unit tests, counted toward coverage at 100%. _Why:_
       every stopping point, not the few a timer happens to hit.
 - [x] **Its power cuts on the real binary and disk** (by A15: none on the disk; every stop held in memory): three kills, each no earlier than a file appearing, never after a
       time; `killedAfter(ms)` gone. _Why:_ the disk's own behaviour held, without item 88's timing flake.
-- [ ] **Every kind's files together, or listed:** each kind's `fileParallelism` set in the preset, its tests passing; a kind
+- [x] **Every kind's files together, or listed:** each kind's `fileParallelism` set in the preset, its tests passing; a kind
       that can't yet listed and approved; a flake found fixed, or a deep one taken to devalbo.
-- [ ] **The integration run's time,** `storeRebuildHeld`'s and the whole's, the wall clock, before and after, in the record.
-- [ ] **Timings kept inside the tests,** a file per test file beside the run's report, never asserted on (item 118).
-- [ ] **The docs:** the concepts' "The kinds of test, and coverage" and the style guide where they change; the plan's record.
+- [x] **The integration run's time,** `storeRebuildHeld`'s and the whole's, the wall clock, before and after, in the record.
+- [x] **Timings kept inside the tests,** a file per test file beside the run's report, never asserted on (item 118).
+- [x] **The docs:** the concepts' "The kinds of test, and coverage" and the style guide where they change; the plan's record.
 - [ ] Reviewed by cl-vk7 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
@@ -206,6 +206,7 @@ beside it, in the record.
 | 3, the disk's kills removed (A15)           | `75982dd`            | the watch tried first: `fs.watch` on the workspace, recursive, during SQLite's second run; then a kill at a named call in the binary (`node --import`, a preload); then `storeRebuildHeld.test.ts` without V15's kills, `rightOrRefused` and `lostFrom` removed as unused; it and `storeReviewHeld.test.ts` run                                                                                 | the run's file work under 30 ms, macOS's events in one batch about 20 ms after the process ended, so a watched kill lands after the run; the preload killed exactly after a named `mkdir` or `rename`, and the next `slices` refused `STORE_PARTWAY` (msg 178), not kept, by A15. After: 12 passed in 20.4 s, the rebuild file's 9 timed kills gone                                                                                                                                                                                                                                                                                                                                |
 | 4, A13: temp folders                        | `e5f744d`            | `tempFolder` in `dalbo-vitest-preset` (`tempFolders.ts`), removed at each file's end by `tempCleanup.ts`, every kind's setup file; every `mkdtemp` in `tests/` moved to it, and those that removed their own; the lint's `no-restricted-imports` on `mkdtemp` and `mkdtempSync`; every kind run with `TMPDIR` a fresh folder                                                                    | before (msg 172): the integration run alone left 189 folders, 82.4 MB. After: unit, integration, property and scenarios leave nothing of theirs (Node's `node-compile-cache` alone). Found on the way: the Evolu contract locks a folder read only, so the removal makes each folder writable first; a removal that fails fails its file, as it did here first                                                                                                                                                                                                                                                                                                                     |
 | 4, Design 3: files together                 | `c930aa9`            | `ownRunFor` without `fileParallelism: false`, so integration and property run their files together, as vitest does by default; the scenarios already did. The reasons read: temp folders each its own (`mkdtemp`, now `tempFolder`), the pending file beside each workspace's store, `TEST_DALBO_NOW` per spawn, the relay on a free port. Integration and property 3 runs each, scenarios once | integration 184 s alone, 36.4, 37.5 and 37.2 s together, 103 passed each time; property 27.2 s, then 21.1, 20.8 and 20.8 s, 46 passed; scenarios 108.3 s, 453 passed and 1 expected fail. No flake; item 88's two didn't show; no kind listed. Nothing left in `TMPDIR`                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 5, the hand-off                             | `515bb9e`            | `main` merged (`5683c02`, slice-022b); `pnpm check --force`; `storeRebuildHeld.test.ts` alone; the timings files                                                                                                                                                                                                                                                                                | 22 tasks in 2 m 29 s: unit 1396 passed and 1 expected fail, coverage 100%; integration 103 (83.4 s under moon beside the other tasks, about 37 s alone); property 46; scenarios 465 passed and 1 expected fail; `sizes` 64 folders, none past but the 9 listed; `limits` 4 packages. `storeRebuildHeld` alone 12.7 s, from 49.7 and 48.6 s at step 1. Timings files: `.check/numbers/timings/storeRebuildHeld.test.ts.json` and `timings.test.ts.json`                                                                                                                                                                                                                             |
 
 ## What went differently from the plan, and why
 
@@ -213,6 +214,23 @@ beside it, in the record.
   mount (`data.copy is not a function`), a `Buffer` or a string doesn't; the tests give the rebuild its zips as Buffers
   (`Buffer` is a `Uint8Array`), so `src/` is unchanged. And `@types/node` 26.6.11 doesn't declare `mount`, `unmount`,
   `mountPoint` or the provider's calls; `tests/unit/rebuild/vfs.d.ts` declares the few used, no cast.
+- **The stops through the command, beside the moves' table:** step 2 drove `facts migrate`'s own runs on the tree
+  (`onTheTree.ts`: the fake's ports, with `rebuild.ts`, `writeConfig` and `importing` real), not `rebuild.ts` alone, so each
+  stop's outcome is the command's: the first run's 5 calls, each second run's 17. SQLite's own writing stands as an
+  uncounted marked file. "Never lost" held for the old store alone, the new made again from `new.zip` (cl-albo1 msg 405).
+- **F1, a loop found by the test, fixed here (A14):** a stop in the removal of `dalbo-store-migrating/` left `--reviewed`
+  and the first run each sending to the other. `src/` changed for it alone, devalbo's interview, the plan's head line
+  "`src/` is unchanged" left as written.
+- **Design 2's real-disk layer dropped by measurement (A15):** a watch for a file appearing reached the test about 20 ms
+  after SQLite's second run had ended, its file work under 30 ms, so every watched kill would land after the run; a kill at
+  a named call worked, but devalbo chose none: "yeah, i don't think we need disk kills at all". The timed kills had
+  proved nothing on this machine: six of nine stopped nothing at step 1.
+- **The bytes, and the temp folders (A13):** devalbo's `:memory:` question (cl-albo1 msgs 402, 403) had a count taken at
+  step 1, which found that no test removed its temp folders; A13 took that in at step 4. The Evolu contract's read-only
+  folder failed the first removal, so the helper makes each folder writable first.
+- **`main` merged in before the hand-off,** slice-022b having landed: one conflict (`node.test.ts`'s imports), and one
+  old name in this slice's own code, `onTheTree.ts`'s `json`, now `JSONL_FS` (`515bb9e`).
+- **The scenarios already ran their files together;** only integration and property were held to one at a time.
 
 ## Closeout
 
@@ -250,4 +268,17 @@ points (msgs 162 to 164, 148); devalbo's interviews. The build: cl-vk7's review 
 - **2026-12-16:** **Started** by devalbo, `start-rv1-2` (`sliceStartedOnBranch` `bdlNUYnC`), on `slice-022a-rebuild-test` from
   `main` at `fc30e9d`; the plan committed at `659d100`. **Step 0:** `main` is the branch's base, nothing to merge; no file
   this slice touches near 300 lines (`storeRebuildHeld.test.ts` 169, `rebuild.ts` 121, `preset.ts` 104), `tests/unit` at 8.
-- **Next:** step 1, measured first: the measuring helper in `dalbo-vitest-preset`, the rebuild's steps timed three ways.
+- **2026-12-16:** devalbo set it `building` (`set-rv1-1`). **Step 1** (`91b2b9d` to `de3fd1e`, `b20d53e`, `4d36d19`): the
+  measuring helper; the binary's time is its spawns, 124 a run at 300 to 400 ms; six of nine timed kills stopped nothing;
+  in process, the disk about 1.4 ms of a rebuild, `:memory:` about 0.5 ms an SQLite opening; the integration run leaves
+  82 MB, its folders never removed (msgs 171, 172).
+- **2026-12-16:** **Step 2** (`fdac97f` to `f28a77f`): the moves' table in memory; `facts migrate`'s runs on the tree,
+  every writing call stopped; F1 found, devalbo's interview, fixed here (A14, `3af65e2`).
+- **2026-12-16:** **Step 3** (`75982dd`): the watch measured too late on macOS; devalbo: no disk kills (A15); the timed
+  kills gone.
+- **2026-12-16:** **Step 4** (`e5f744d`, `c930aa9`): A13, every test's temp folder through `tempFolder`, the lint holding
+  it, a whole run leaving nothing; integration and property files together, 184 s to about 37 s, no flake in three runs.
+- **2026-12-16:** **Step 5:** `main` merged (slice-022b landed, `5683c02`); the docs (the preset's README here; the
+  concepts and the style guide on `records`, uncommitted, for devalbo); `pnpm check --force` passed at `515bb9e`. Handed to
+  cl-vk7 for review (cl-rv1 msg 181).
+- **Next:** cl-vk7's review at the head.
