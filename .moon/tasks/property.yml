@@ -10,5 +10,13 @@ tasks:
   property:
     command: "vitest"
     args: ["run", "--config", "vitest.property.config.ts"]
+    # The seed an input, so a fresh one runs again rather than giving the cache (cl-vk7's finding 2).
     inputs:
-      ["@group(sources)", "@group(tests)", "bin/**/*", "package.json", "vitest.property.config.ts"]
+      [
+        "@group(sources)",
+        "@group(tests)",
+        "bin/**/*",
+        "package.json",
+        "vitest.property.config.ts",
+        "$DALBO_SEED",
+      ]

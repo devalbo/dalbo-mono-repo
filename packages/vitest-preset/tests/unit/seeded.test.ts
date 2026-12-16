@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { generated, generatedAsync, seededRandom } from "../../src/seeded.ts";
+import { firstSeed, generated, generatedAsync, seededRandom } from "../../src/seeded.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -43,5 +43,23 @@ describe("a seeded generator (slice-022c, Design 3)", () => {
     await expect(generatedAsync(2, () => Promise.reject(new Error("no")))).rejects.toThrow(
       "failed at seed 7 (DALBO_SEED=7 runs it first)",
     );
+  });
+});
+
+describe("the first seed (cl-vk7's finding 1 on slice-022c)", () => {
+  it("is DALBO_SEED, or 1 unset or empty, and refuses one that isn't a whole number", () => {
+    expect([firstSeed(""), firstSeed("12345")]).toEqual([1, 12345]);
+    for (const bad of ["abc", "1.5", "-3", "1e3", "12345678901"]) {
+      expect(() => firstSeed(bad), bad).toThrow(`DALBO_SEED is not a whole number: ${bad}`);
+    }
+  });
+
+  it("stops a run with such a seed before any case, where NaN would have run none and passed", () => {
+    vi.stubEnv("DALBO_SEED", "abc");
+    expect(() => {
+      generated(3, (random) => {
+        random.below(2);
+      });
+    }).toThrow("DALBO_SEED is not a whole number: abc");
   });
 });

@@ -25,6 +25,7 @@ tasks:
     inputs:
       [
         "@group(testValues)",
+        "/packages/dalbo/bin/scrubCheck.ts",
         "/packages/dalbo/src/secrets/**/*",
         "/packages/dalbo/src/recording/scrub.ts",
       ]
