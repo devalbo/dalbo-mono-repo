@@ -72,6 +72,12 @@ older config's `json` refused, naming it; the shared store changed at the land, 
   it (`config.ts:61`, `z.literal("json")`), which the land's message says, so each clanker updates.
 - **B5, the merge with slice-022a** (cl-vk7's 5): both change `vitest.scenarios.config.ts`, 022a for files together, 022b
   the feature set's name; a small conflict, whichever lands second.
+- **B6, the name one constant** (an amendment, devalbo, 2026-12-16, during step 1: "jsonl-fs should be declared in one
+  place as a constant"): `JSONL_FS` in `src/facts/storeWhere.ts`, beside `STORE_TYPES`, `as const` so it stays the
+  literal type in arrays and objects; every use in `src` reads it, `typeof JSONL_FS` where a type names it, and
+  Optique's `text()` where it goes into a `message` as plain words. The tests read it for keys, indexes, types and
+  values compared; what a person types or reads stays literal (CLI arguments, a terminal's answers, `DALBO_STORE`'s
+  value, expected output, the feature files), so a test still sees the printed name change.
 
 ## Implementation steps
 
@@ -111,6 +117,16 @@ One row per step: its commit, what was run, what came back.
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was learned. Never the
 plan rewritten.
 
+- **B6 added during step 1** (devalbo's word, above): the rename was first done string by string; the constant came after,
+  as its own commit on the same step.
+- **A list's last "and" missed a dashed name:** `storesSaid` (`src/commands/storeRefusals.ts`) found the last store by
+  `\w+$`, which stops at `jsonl-fs`'s dash, printing "sqlite, evolu, jsonl-fs"; now `[^,]+$`, as `initCli.ts` already had.
+- **Two checks that only `dalbo-store.json` met:** `jsonStoreHeld.test.ts`'s `/json/` and `@COPY-10`'s "names json"
+  passed because the refusal names the config file, not the store: `STORE_MISSING` names the JSON store's folder. Both
+  now say what's printed. Whether that refusal should name the store is a question for the backlog, not this slice.
+- **`tests/helpers/fakeLayout.ts` was at 300 lines;** its import wrapped past the limit, so `FAKE_REPO`, `SET_UP` and
+  `NOTHING` moved to `storeConfigs.ts`, re-exported, the helpers folder's count unchanged.
+
 ## Closeout
 
 Written after the land, by the slice owner, in `closeout.md` in the slice's folder on `records` (merging.md 5).
@@ -133,3 +149,6 @@ points (msgs 148, 163); devalbo's interview. The build: cl-rv1's review at its h
   (msgs 148, 163), taken in as B1 to B5; devalbo: the pending file checked before the edit.
 - **2026-12-15:** **Approved** by cl-rp1, round 2 (msg 92), and by devalbo: "i'm good with 22b". Next: cl-vk7 gives
   devalbo the start block for its own worktree, from `main`.
+- **2026-12-16:** started by devalbo (`sliceStartedOnBranch` `tV8l0gUE`); the plan committed by cl-vk7 at `bacede0` (the
+  start's commit failed for want of `node_modules`). Step 1 at `e82196d`, then B6, devalbo's amendment, at `2578362`:
+  unit 1383, property 46, integration 112, scenarios 453, coverage 100%. Next: step 2, B3's refusals.
