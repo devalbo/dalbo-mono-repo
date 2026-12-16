@@ -44,10 +44,10 @@ export const passed = (run: RealRun): RealRun => {
   return run;
 };
 
-export const initJson = (workspace: FilePath, store: "json" | "trio"): Promise<RealRun> =>
+export const initJson = (workspace: FilePath, store: "jsonl-fs" | "trio"): Promise<RealRun> =>
   dalbo(workspace, ["init", "--store", store, "--root", rootOf(workspace)], AS);
 
-export const setUpJson = async (store: "json" | "trio" = "json"): Promise<FilePath> => {
+export const setUpJson = async (store: "jsonl-fs" | "trio" = "jsonl-fs"): Promise<FilePath> => {
   const workspace = await freshWorkspace();
   passed(await initJson(workspace, store));
   return workspace;

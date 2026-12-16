@@ -43,7 +43,7 @@ Given("the store is version 1's", async (world: Scenario) => {
   await emptied(world);
   const store = setStore();
   // Version 1 was SQLite and Evolu, made before the JSON store was (slice-003a3): none to make.
-  if (store === "json") {
+  if (store === "jsonl-fs") {
     world.context.skip();
     return;
   }
@@ -54,7 +54,7 @@ Given("the store is version 1's", async (world: Scenario) => {
 // Lost, as by a person's `rm`: the set's first store, SQLite's file or Evolu's folder, or the JSON
 // store's logs, its `store/` at the root (slice-003a3).
 Given("the set's store has been lost", async (world: Scenario) => {
-  if (setStore() === "json") {
+  if (setStore() === "jsonl-fs") {
     await rm(logsOf(world.folder), { recursive: true, force: true });
     return;
   }
@@ -232,7 +232,7 @@ Given(/^the config's first store is named "(.+)"$/u, async (world: Scenario, nam
   await configChanged(world, (config) => {
     const set = setStore();
     const type = set === "parity" ? "sqlite" : set;
-    const named = { sqlite: { file: name }, evolu: { folder: name }, json: { root: name } };
+    const named = { sqlite: { file: name }, evolu: { folder: name }, "jsonl-fs": { root: name } };
     entryField(config, type, "config", named[type]);
   });
 });

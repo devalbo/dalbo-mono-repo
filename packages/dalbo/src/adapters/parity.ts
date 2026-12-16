@@ -35,7 +35,7 @@ export const parityOver = (facts: Facts): Facts => ({
     }
     const { holds } = judged;
     // The JSON store first: the one whose opening can be refused, a journal replayed as it opens.
-    const json = holds.includes("json") ? await facts.openJson(judged, choice) : null;
+    const json = holds.includes("jsonl-fs") ? await facts.openJson(judged, choice) : null;
     const sqlite = holds.includes("sqlite") ? await facts.openSqlite(judged, choice.author) : null;
     const [own = null, ...others] = holds.includes("evolu")
       ? await evolusIn(facts, judged, choice)

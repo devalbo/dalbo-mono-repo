@@ -29,7 +29,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
-      json: "absent",
+      "jsonl-fs": "absent",
     });
     mkdirSync(at(STORE_FILES.relay));
     writeFileSync(at(STORE_FILES.lock), "");
@@ -37,7 +37,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
-      json: "absent",
+      "jsonl-fs": "absent",
     });
   });
 
@@ -50,7 +50,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "read", config: configOf("parity"), repoId: "a5e9d7879587" },
       sqlite: { migrations: VERSION_1.slice(0, 3) },
       evolu: "there",
-      json: "absent",
+      "jsonl-fs": "absent",
     });
     expect(snapshot(place.folder)).toEqual(before);
   });
@@ -62,7 +62,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "invalid", lines: ["the file: isn't JSON"], repoId: null },
       sqlite: { unreadable: "file is not a database" },
       evolu: "absent",
-      json: "absent",
+      "jsonl-fs": "absent",
     });
   });
 
@@ -79,12 +79,12 @@ describe("the JSON store's folder, looked at (slice-003a3, part 4)", () => {
     const trio = {
       ...config,
       stores: config.stores.map((entry) =>
-        entry.type === "json" ? { ...entry, config: { root } } : entry,
+        entry.type === "jsonl-fs" ? { ...entry, config: { root } } : entry,
       ),
     };
     writeFileSync(at(STORE_FILES.config), JSON.stringify(trio));
-    expect((await lookAt(folder)).json).toBe("absent");
+    expect((await lookAt(folder))["jsonl-fs"]).toBe("absent");
     mkdirSync(join(root, JSON_STORE_FILES.store), { recursive: true });
-    expect((await lookAt(folder)).json).toBe("there");
+    expect((await lookAt(folder))["jsonl-fs"]).toBe("there");
   });
 });

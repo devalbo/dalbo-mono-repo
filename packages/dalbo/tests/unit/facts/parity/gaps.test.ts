@@ -23,7 +23,7 @@ const lists = (
 ): readonly ListedIn<Row>[] => [
   { store: "sqlite", rows: sqlite },
   { store: "evolu", rows: evolu },
-  { store: "json", rows: json },
+  { store: "jsonl-fs", rows: json },
 ];
 
 /** The gaps, as the id's letter and where each is missing. */
@@ -39,9 +39,9 @@ describe("gapsIn", () => {
   it("names each store a fact is missing from, whichever holds it", () => {
     expect(said(lists([row("a"), row("b")], [row("a"), row("c")], [row("a")]))).toEqual([
       "b evolu",
-      "b json",
+      "b jsonl-fs",
       "c sqlite",
-      "c json",
+      "c jsonl-fs",
     ]);
   });
 
@@ -58,7 +58,7 @@ describe("gapsIn", () => {
       missingFrom: "neither",
       heldAs: [
         { store: "sqlite", author: A },
-        { store: "json", author: null },
+        { store: "jsonl-fs", author: null },
       ],
     });
   });

@@ -14,7 +14,7 @@ import type { TestProjectInlineConfiguration } from "vitest/config";
 const SET_NAMES = {
   sqlite: "scenarios-on-sqlite-store",
   evolu: "scenarios-on-evolu-store",
-  json: "scenarios-on-json-store",
+  "jsonl-fs": "scenarios-on-jsonl-fs-store",
   parity: "scenarios-on-paired-stores",
 } as const;
 
@@ -37,5 +37,10 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
 export default settingsOf(import.meta.dirname, {
   reporters: ["default", "json"],
   outputFile: { json: testReportOf("scenarios") },
-  projects: [featureSet("sqlite"), featureSet("evolu"), featureSet("json"), featureSet("parity")],
+  projects: [
+    featureSet("sqlite"),
+    featureSet("evolu"),
+    featureSet("jsonl-fs"),
+    featureSet("parity"),
+  ],
 });

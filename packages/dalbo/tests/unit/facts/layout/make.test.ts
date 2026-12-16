@@ -105,16 +105,16 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
 describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
   it("makes it under the root the judged config names, there from then on, and again changes nothing", async () => {
     const root = jsonRootSchema.parse(join(folder, "records"));
-    const [entry] = configOf("json").stores;
-    if (entry?.type !== "json") throw new Error("a config of the JSON store has its entry");
+    const [entry] = configOf("jsonl-fs").stores;
+    if (entry?.type !== "jsonl-fs") throw new Error("a config of the JSON store has its entry");
     const config = storeConfigSchema.parse({
-      ...configOf("json"),
+      ...configOf("jsonl-fs"),
       stores: [{ ...entry, config: { root } }],
     });
     await facts.writeConfig(folder, config);
-    expect((await facts.look(folder)).json).toBe("absent");
+    expect((await facts.look(folder))["jsonl-fs"]).toBe("absent");
     expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: true });
-    expect((await facts.look(folder)).json).toBe("there");
+    expect((await facts.look(folder))["jsonl-fs"]).toBe("there");
     expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: false });
     expect(readdirSync(join(root, "store"))).toEqual([]);
   });

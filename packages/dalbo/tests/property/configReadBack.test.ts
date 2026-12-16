@@ -80,7 +80,7 @@ const aConfig = (random: Random): Config => {
   };
   const json = {
     id: jsonId,
-    type: "json",
+    type: "jsonl-fs",
     config: { root: aRoot(random) },
     version: aVersion(random),
   };
@@ -138,7 +138,7 @@ const BREAKS: readonly ((config: Config, random: Random) => unknown)[] = [
   (config) => Reflect.set(config, "relay", { folder: "elsewhere" }),
   (config, random) =>
     Reflect.set(
-      config.stores.find((entry) => entry.type === "json") ?? config.stores[0] ?? {},
+      config.stores.find((entry) => entry.type === "jsonl-fs") ?? config.stores[0] ?? {},
       "config",
       {
         root: of(random, LETTERS, 1 + random.below(8)),

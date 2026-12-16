@@ -67,11 +67,11 @@ describe("DALBO_STORE, an id of the config (V20, V43)", () => {
 });
 
 describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20)", () => {
-  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), json: "there" };
+  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), "jsonl-fs": "there" };
   it("opens the JSON store at the root its entry names, under the store folder's lock", async () => {
-    const { fake, code } = await said(TRIO, { store: "json" });
+    const { fake, code } = await said(TRIO, { store: "jsonl-fs" });
     expect(code).toBe(0);
-    expect(fake.opened.map((o) => [o.folder, o.choice.kind])).toEqual([[FOLDER, "json"]]);
+    expect(fake.opened.map((o) => [o.folder, o.choice.kind])).toEqual([[FOLDER, "jsonl-fs"]]);
   });
 
   it("opens a store by an id that isn't its type, and refuses a type that's no id there", async () => {
@@ -86,7 +86,7 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
   });
 
   it("refuses the trio with its JSON store missing, in the others' words, naming its root and facts copy", async () => {
-    const { words, fake } = await said({ ...TRIO, json: "absent" });
+    const { words, fake } = await said({ ...TRIO, "jsonl-fs": "absent" });
     expect(words).toBe(
       "dalbo: STORE_MISSING: store isn't in /records/docs/dalbo/system-of-record, and dalbo-store.json says it was made\n  fill it from the others: pnpm dalbo facts copy",
     );
@@ -94,7 +94,7 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
   });
 
   it("names the JSON store's root beside a store lost from the store folder", async () => {
-    const { words } = await said({ ...TRIO, evolu: "absent", json: "absent" });
+    const { words } = await said({ ...TRIO, evolu: "absent", "jsonl-fs": "absent" });
     expect(words).toMatch(
       /^dalbo: STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made; store isn't in \/records\/docs\/dalbo\/system-of-record, and dalbo-store.json says it was made\n/u,
     );
@@ -102,12 +102,12 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
 });
 
 describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", () => {
-  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), json: "there" };
+  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), "jsonl-fs": "there" };
   const LOG = jsonPathSchema.parse(
     "/records/docs/dalbo/system-of-record/store/agents/agents.log.jsonl",
   );
   it("refuses a line before the last that isn't a fact, naming it and what to do", async () => {
-    const fake = fakeOn(TRIO, { store: "json" });
+    const fake = fakeOn(TRIO, { store: "jsonl-fs" });
     fake.json.files.set(LOG, 'not json\n{"type":"agentAdded"}\n');
     const ran = await cli(fake, "slices");
     const [first, ...todo] = ran.printed.join("\n").split("\n");
@@ -124,7 +124,7 @@ describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", (
   });
 
   it("refuses a write while another holds the store folder's lock past the wait", async () => {
-    const fake = fakeOn(TRIO, { store: "json" });
+    const fake = fakeOn(TRIO, { store: "jsonl-fs" });
     await fake.json.lock.port.tryTake(storeFolderSchema.parse(FOLDER));
     const ran = await cli(fake, "slice", "add", "--name", "one");
     expect([ran.code, ran.printed.join("\n")]).toEqual([

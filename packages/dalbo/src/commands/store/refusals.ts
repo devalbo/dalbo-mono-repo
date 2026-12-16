@@ -104,7 +104,7 @@ export const missingRefusal = (
   newest: BackupPath | null,
 ): CommandResult<never> => {
   const root = jsonRootOf(config);
-  const json = config.stores.find((entry) => entry.type === "json")?.id;
+  const json = config.stores.find((entry) => entry.type === "jsonl-fs")?.id;
   const inFolder = stores.filter((id) => id !== json);
   const files = inFolder.map((id) => fileOf(config, id));
   // the JSON store's folder is under its root, not the store folder (slice-003a3, Design 1), and

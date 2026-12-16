@@ -44,8 +44,8 @@ describe("renderSigned", () => {
     expect(renderSigned(ADDED, signed(["sqlite", "evolu"], false))).toBe(
       `dalbo: slice-001 added ${short} to sqlite and evolu (already there)`,
     );
-    expect(renderSigned(ADDED, signed(["sqlite", "evolu", "json"], true))).toBe(
-      `dalbo: slice-001 added ${short} to sqlite, evolu and json`,
+    expect(renderSigned(ADDED, signed(["sqlite", "evolu", "jsonl-fs"], true))).toBe(
+      `dalbo: slice-001 added ${short} to sqlite, evolu and jsonl-fs`,
     );
     expect(renderSigned(ADDED, signed(["sqlite"], true))).toMatch(/ to sqlite$/u);
     expect(renderSigned(ADDED, signed(["evolu"], false))).toMatch(/ to evolu \(already there\)$/u);

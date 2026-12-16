@@ -99,7 +99,7 @@ const GOOD: Readonly<Record<string, string>> = {
   SLICE: "slice-001",
   SLIK: "0123456789abcdefghijkl",
   STATE: "building",
-  STORE: "json",
+  STORE: "jsonl-fs",
   TEXT: "on it",
   TITLE: "the store",
   URL: "ws://localhost:4398/",

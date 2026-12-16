@@ -25,7 +25,7 @@ import type { HeldStore } from "../facts/storeWhere.ts";
 const NOBODYS = {
   sqlite: "SQLite won't take it as anyone's",
   evolu: "no Evolu database takes it",
-  json: "the JSON store won't take it as anyone's",
+  "jsonl-fs": "the JSON store won't take it as anyone's",
 } as const satisfies Record<HeldStore, string>;
 
 /**

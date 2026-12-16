@@ -97,7 +97,7 @@ export const SET_UP: StoreSeen = {
   config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO))),
   sqlite: { migrations: VERSION_1 },
   evolu: "there",
-  json: "absent",
+  "jsonl-fs": "absent",
 };
 
 /** The person asked: answering what's given, in order; given none, there's no terminal. */
@@ -142,7 +142,7 @@ const fakeMakeJson =
     if (jsonRoot === null) return Promise.reject(new Error("no JSON store in the config"));
     if (options.rootRefused === true) return Promise.reject(new Error("EACCES: permission denied"));
     layout.jsonMade.push(jsonRoot);
-    layout.seen = { ...layout.seen, json: "there" };
+    layout.seen = { ...layout.seen, "jsonl-fs": "there" };
     return Promise.resolve({ root: jsonRoot, made: options.jsonThere !== true });
   };
 
@@ -295,6 +295,6 @@ export const NOTHING: StoreSeen = {
   config: { is: "none" },
   sqlite: "absent",
   evolu: "absent",
-  json: "absent",
+  "jsonl-fs": "absent",
 };
 export const asked = (words: string): ShownWords => shownWords(words);

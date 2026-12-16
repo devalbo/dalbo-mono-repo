@@ -115,14 +115,14 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
       const { ctx, opened } = fakeContext();
       const trio = configOf("trio");
       const stores = [
-        ...trio.stores.filter(({ type }) => type === beside || type === "json"),
-        { id: "parity", type: "parity", config: { stores: [beside, "json"] } },
+        ...trio.stores.filter(({ type }) => type === beside || type === "jsonl-fs"),
+        { id: "parity", type: "parity", config: { stores: [beside, "jsonl-fs"] } },
       ];
       const config = storeConfigSchema.parse({ ...trio, stores });
       const judged = judgedStoreOf(await freshFolder(), { is: "current" }, config);
       const pair = await ctx.facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
       expect(await pair.write([sliceAddedFact()])).toMatchObject({ written: 1 });
-      expect(opened.map(({ choice }) => choice.kind)).toEqual(["json", beside]);
+      expect(opened.map(({ choice }) => choice.kind)).toEqual(["jsonl-fs", beside]);
     },
   );
 });
@@ -133,12 +133,12 @@ const trioAt = (root: string): StoreConfig => {
   return storeConfigSchema.parse({
     ...config,
     stores: config.stores.map((entry) =>
-      entry.type === "json" ? { ...entry, config: { root } } : entry,
+      entry.type === "jsonl-fs" ? { ...entry, config: { root } } : entry,
     ),
   });
 };
 const JSON_CHOICE = {
-  kind: "json",
+  kind: "jsonl-fs",
   author: agentSchema.parse("agent-a"),
   relay: relayAddressSchema.parse("ws://localhost:9/"),
   held: null,
@@ -160,7 +160,7 @@ describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => 
     });
     expect(await trio.list("sliceAdded")).toHaveLength(1);
     await trio.close();
-    for (const kind of ["sqlite", "evolu", "json"] as const) {
+    for (const kind of ["sqlite", "evolu", "jsonl-fs"] as const) {
       const one = await facts.open(judged, { ...JSON_CHOICE, kind });
       expect(await one.list("sliceAdded")).toHaveLength(1);
       await one.close();

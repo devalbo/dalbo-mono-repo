@@ -58,7 +58,7 @@ export const storeEntrySchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({
     id: storeIdSchema,
-    type: z.literal("json"),
+    type: z.literal("jsonl-fs"),
     // the system of record's folder, absolute, on this machine; never a default (slice-003a3, Design 1)
     config: z.strictObject({ root: jsonRootSchema }),
     version: migrationSchema,
@@ -125,9 +125,9 @@ export const storeConfigSchema = z.strictObject({
 });
 export type StoreConfig = Inferred<typeof storeConfigSchema>;
 
-/** The JSON store's root, as the config's `json` entry names it; null with none (slice-003a3, chosen 9). */
+/** The JSON store's root, as the config's `jsonl-fs` entry names it; null with none (slice-003a3, chosen 9). */
 export const jsonRootOf = (config: StoreConfig): JsonRoot | null =>
-  config.stores.find((entry) => entry.type === "json")?.config.root ?? null;
+  config.stores.find((entry) => entry.type === "jsonl-fs")?.config.root ?? null;
 
 /**
  * The stores the config's facts are in: those its parity entry names, or the one there is. Asked

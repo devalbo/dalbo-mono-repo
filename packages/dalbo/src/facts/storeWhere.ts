@@ -69,7 +69,7 @@ export const isNamed =
  * `parity` is over two or three others at once (`DevParityStore`, slice-003a3, Design 5); a command
  * opens it, or one alone (slice-002a2, Design 1).
  */
-export const STORE_TYPES = ["sqlite", "evolu", "json", "parity"] as const;
+export const STORE_TYPES = ["sqlite", "evolu", "jsonl-fs", "parity"] as const;
 export const storeTypeSchema = z.enum(STORE_TYPES);
 export type StoreType = Inferred<typeof storeTypeSchema>;
 

@@ -86,7 +86,7 @@ export interface FakeOptions extends FakeLayoutOptions {
 export interface Opened {
   readonly folder: StoreFolder;
   /** What was chosen; SQLite and the JSON store opened for parity take no relay. */
-  readonly choice: StoreChoice | { readonly kind: "sqlite" | "json"; readonly author: Agent };
+  readonly choice: StoreChoice | { readonly kind: "sqlite" | "jsonl-fs"; readonly author: Agent };
 }
 
 export interface Fake {
@@ -177,12 +177,12 @@ const factsOver = (
     open: (judged, choice) => {
       noted(judged, choice);
       const { kind, author } = choice;
-      if (kind === "json") return jsonOpened(json, judged, choice);
+      if (kind === "jsonl-fs") return jsonOpened(json, judged, choice);
       // parityOver opens parity over these; a reader reads Evolu's rows, as every author's are here.
       return Promise.resolve(kind === "sqlite" ? sqliteAs(author) : open("evolu", author));
     },
     openJson: (judged, as) => {
-      noted(judged, { kind: "json", author: as.author });
+      noted(judged, { kind: "jsonl-fs", author: as.author });
       return jsonOpened(json, judged, as);
     },
     openSqlite: (judged, author) => {

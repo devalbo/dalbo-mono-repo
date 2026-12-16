@@ -136,10 +136,10 @@ Feature: dalbo facts copy
       And slice-001 "half written" has been added to SQLite alone
       And DALBO_STORE is unset
       When I run "pnpm dalbo slices --author devalbo"
-      Then what it prints names STORE_PARITY, evolu, json and facts copy
+      Then what it prints names STORE_PARITY, evolu, jsonl-fs and facts copy
       And it exits 2
       When I run "pnpm dalbo facts copy --author devalbo"
-      Then what it prints names copied sliceAdded slice-001, evolu and json
+      Then what it prints names copied sliceAdded slice-001, evolu and jsonl-fs
       And it exits 0
       And the stores hold 1 sliceAdded facts
       And the JSON store holds 1 sliceAdded facts
@@ -153,7 +153,7 @@ Feature: dalbo facts copy
       And the JSON store has been added to the config by hand
       And DALBO_STORE is unset
       When I run "pnpm dalbo slices --author devalbo"
-      Then what it prints names json and facts copy
+      Then what it prints names jsonl-fs and facts copy
       And it exits 2
       When I run "pnpm dalbo facts copy --author devalbo"
       Then it exits 0

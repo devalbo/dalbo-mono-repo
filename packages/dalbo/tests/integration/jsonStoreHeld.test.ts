@@ -35,10 +35,10 @@ describe("init makes a JSON store at its root (J1)", () => {
     "the logs' folder at the root, the config naming it, nothing else in the store's folder",
     async () => {
       const workspace = await freshWorkspace();
-      passed(await initJson(workspace, "json"));
+      passed(await initJson(workspace, "jsonl-fs"));
       const config = await readFile(join(storeOf(workspace), "dalbo-store.json"), "utf8");
       expect(JSON.parse(config)).toMatchObject({
-        stores: [{ type: "json", config: { root: rootOf(workspace) } }],
+        stores: [{ type: "jsonl-fs", config: { root: rootOf(workspace) } }],
       });
       expect(await besideConfig(workspace)).toEqual([]);
       // There when `<root>/store/` is (Design 6): the next command finds it.
@@ -51,7 +51,7 @@ describe("init makes a JSON store at its root (J1)", () => {
     "refused with no --root, naming it, nothing made",
     async () => {
       const workspace = await freshWorkspace();
-      const refused = await dalbo(workspace, ["init", "--store", "json"], AS);
+      const refused = await dalbo(workspace, ["init", "--store", "jsonl-fs"], AS);
       expect(refused.code, saidBy(refused)).toBe(2);
       expect(refused.stdout, saidBy(refused)).toMatch(/^dalbo: ROOT_REQUIRED: .*--root <folder>/su);
       expect(await filesUnder(rootOf(workspace))).toEqual({});

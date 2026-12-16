@@ -31,12 +31,12 @@ const LOCK_FOLDER = storeFolderSchema.parse("/home/me/.local/share/dalbo/0123456
 
 /** The pair's config with the JSON store's entry added, as Design 6's words have a person do it. */
 const added = (to: "sqlite" | "evolu" | "parity"): StoreSeen["config"] => {
-  const [entry] = configOf("json", FAKE_REPO).stores;
+  const [entry] = configOf("jsonl-fs", FAKE_REPO).stores;
   if (entry === undefined) throw new Error("a config of the JSON store has its entry");
   return readConfig(JSON.stringify(withStoreAdded(configOf(to, FAKE_REPO), entry)));
 };
-const TRIO: StoreSeen = { ...SET_UP, config: added("parity"), json: "there" };
-const JUST_ADDED: StoreSeen = { ...TRIO, json: "absent" };
+const TRIO: StoreSeen = { ...SET_UP, config: added("parity"), "jsonl-fs": "there" };
+const JUST_ADDED: StoreSeen = { ...TRIO, "jsonl-fs": "absent" };
 
 const trio = (seen: StoreSeen = TRIO, more: FakeOptions = {}): Fake =>
   fakeContext({ files: workspaceFiles(), author: ME, seen, ...more });
@@ -50,9 +50,10 @@ const putIn = async (
 ): Promise<string> => {
   const id = idOf(fact, author);
   for (const store of stores) {
-    if (store !== "json") fake.rows[store].set(id, { fact, author });
+    if (store !== "jsonl-fs") fake.rows[store].set(id, { fact, author });
   }
-  if (stores.includes("json")) await (await fake.json.open(author)).keep([{ id, author, fact }]);
+  if (stores.includes("jsonl-fs"))
+    await (await fake.json.open(author)).keep([{ id, author, fact }]);
   return id.slice(0, 8);
 };
 
@@ -65,11 +66,11 @@ const SECOND = sliceAddedFact({ sliceId: "slice-002" });
 
 describe("facts copy over the trio: what each store takes", () => {
   it.each([
-    ["sqlite", ["evolu", "json"]],
-    ["evolu", ["sqlite", "json"]],
-    ["json", ["sqlite", "evolu"]],
-    ["sqlite", ["json"]],
-    ["json", ["evolu"]],
+    ["sqlite", ["evolu", "jsonl-fs"]],
+    ["evolu", ["sqlite", "jsonl-fs"]],
+    ["jsonl-fs", ["sqlite", "evolu"]],
+    ["sqlite", ["jsonl-fs"]],
+    ["jsonl-fs", ["evolu"]],
   ] as const)("fills %s from %j, the trio current after", async (lacking, holding) => {
     const fake = trio();
     const id = await putIn(fake, holding, FIRST, ME);
@@ -82,10 +83,10 @@ describe("facts copy over the trio: what each store takes", () => {
 
   it("gives SQLite and the JSON store another author's fact, as theirs, and leaves their Evolu's gap", async () => {
     const fake = trio();
-    await putIn(fake, ["sqlite", "evolu", "json"], FIRST, ME);
+    await putIn(fake, ["sqlite", "evolu", "jsonl-fs"], FIRST, ME);
     const id = await putIn(fake, ["sqlite"], stateSetFact(), OTHER);
     expect((await cli(fake, ...COPY)).printed).toEqual([
-      `dalbo: copied sliceStateSet slice-001 ${id} to json`,
+      `dalbo: copied sliceStateSet slice-001 ${id} to jsonl-fs`,
       `dalbo: sliceStateSet slice-001 ${id} isn't in evolu, and it's cl-albo1's\n  cl-albo1 copies it: pnpm dalbo facts copy --author cl-albo1`,
     ]);
     expect(await inJson(fake, "sliceStateSet")).toEqual([
@@ -100,7 +101,7 @@ describe("facts copy over the trio: what each store takes", () => {
     const { printed } = await cli(fake, ...COPY);
     expect(printed.join("\n")).toMatch(/isn't in evolu, and has no author, so no Evolu database/u);
     expect(printed.join("\n")).toMatch(
-      /isn't in json, and has no author, so the JSON store won't/u,
+      /isn't in jsonl-fs, and has no author, so the JSON store won't/u,
     );
     expect(fake.json.files.size).toBe(0);
   });
@@ -108,25 +109,25 @@ describe("facts copy over the trio: what each store takes", () => {
 
 describe("facts copy over the JSON store and one other", () => {
   it("copies between SQLite and the JSON store, opening no Evolu database", async () => {
-    const fake = trio({ ...SET_UP, config: added("sqlite"), evolu: "absent", json: "there" });
+    const fake = trio({ ...SET_UP, config: added("sqlite"), evolu: "absent", "jsonl-fs": "there" });
     const mine = await putIn(fake, ["sqlite"], FIRST, ME);
-    const theirs = await putIn(fake, ["json"], SECOND, OTHER);
+    const theirs = await putIn(fake, ["jsonl-fs"], SECOND, OTHER);
     expect((await cli(fake, ...COPY)).printed).toEqual([
       `dalbo: copied sliceAdded slice-002 ${theirs} to sqlite`,
-      `dalbo: copied sliceAdded slice-001 ${mine} to json`,
+      `dalbo: copied sliceAdded slice-001 ${mine} to jsonl-fs`,
     ]);
     expect(new Set(fake.opened.map(({ choice }) => choice.kind))).toEqual(
-      new Set(["sqlite", "json"]),
+      new Set(["sqlite", "jsonl-fs"]),
     );
   });
 
   it("copies between Evolu and the JSON store, opening no SQLite", async () => {
-    const fake = trio({ ...SET_UP, config: added("evolu"), sqlite: "absent", json: "there" });
-    const mine = await putIn(fake, ["json"], FIRST, ME);
+    const fake = trio({ ...SET_UP, config: added("evolu"), sqlite: "absent", "jsonl-fs": "there" });
+    const mine = await putIn(fake, ["jsonl-fs"], FIRST, ME);
     const theirs = await putIn(fake, ["evolu"], SECOND, OTHER);
     expect((await cli(fake, ...COPY)).printed).toEqual([
       `dalbo: copied sliceAdded slice-001 ${mine} to evolu`,
-      `dalbo: copied sliceAdded slice-002 ${theirs} to json`,
+      `dalbo: copied sliceAdded slice-002 ${theirs} to jsonl-fs`,
     ]);
     expect(fake.opened.map(({ choice }) => choice.kind)).not.toContain("sqlite");
   });
@@ -147,8 +148,8 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
     const theirs = await putIn(fake, ["sqlite", "evolu"], SECOND, OTHER);
     expect((await cli(fake, ...COPY)).printed).toEqual([
       `dalbo: made ${STORE}, filled from the others`,
-      `dalbo: copied sliceAdded slice-001 ${mine} to json`,
-      `dalbo: copied sliceAdded slice-002 ${theirs} to json`,
+      `dalbo: copied sliceAdded slice-001 ${mine} to jsonl-fs`,
+      `dalbo: copied sliceAdded slice-002 ${theirs} to jsonl-fs`,
     ]);
     expect(fake.json.lock.tries()).toBe(1);
     const journals = fake.json.last().done.filter((op) => op.endsWith("journal.jsonl"));
@@ -177,7 +178,7 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
       "dalbo: made dalbo-db.sqlite again, filled from the others",
       `dalbo: made ${STORE}, filled from the others`,
       `dalbo: copied sliceAdded slice-001 ${id} to sqlite`,
-      `dalbo: copied sliceAdded slice-001 ${id} to json`,
+      `dalbo: copied sliceAdded slice-001 ${id} to jsonl-fs`,
     ]);
   });
 });
@@ -185,7 +186,7 @@ describe("a JSON store added to the config by hand (Design 6; Done when 5)", () 
 describe("facts copy and a JSON store it can't use", () => {
   it("is refused, STORE_UNREADABLE, for a log's line gone bad, nothing written", async () => {
     const fake = trio();
-    await putIn(fake, ["json"], FIRST, ME);
+    await putIn(fake, ["jsonl-fs"], FIRST, ME);
     const log = [...fake.json.files.keys()][0] ?? jsonPathSchema.parse("none");
     fake.json.files.set(log, `not a fact\n${fake.json.files.get(log) ?? ""}`);
     const { code, printed } = await cli(fake, ...COPY);
@@ -206,7 +207,7 @@ describe("facts copy and a JSON store it can't use", () => {
 
   it("goes on throwing what's none of these", async () => {
     const fake = trio(TRIO, { failing: "sqlite" });
-    await putIn(fake, ["json"], FIRST, ME);
+    await putIn(fake, ["jsonl-fs"], FIRST, ME);
     await expect(cli(fake, ...COPY)).rejects.toThrow("disk full");
   });
 });

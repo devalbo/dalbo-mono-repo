@@ -35,11 +35,15 @@ const sqlite = {
 };
 const evolu = { id: "evolu", type: "evolu", config: { folder: "dalbo-db-evolu" }, version: newest };
 const parity = { id: "parity", type: "parity", config: { stores: ["sqlite", "evolu"] } };
-const json = { id: "json", type: "json", config: { root: "/records/docs/dalbo/system-of-record" } };
-const trio = { ...parity, config: { stores: ["sqlite", "evolu", "json"] } };
+const json = {
+  id: "jsonl-fs",
+  type: "jsonl-fs",
+  config: { root: "/records/docs/dalbo/system-of-record" },
+};
+const trio = { ...parity, config: { stores: ["sqlite", "evolu", "jsonl-fs"] } };
 
 /** The stores a test's config holds: one, the pair, or the trio (slice-003a3, Design 5). */
-export type Held = "sqlite" | "evolu" | "json" | "parity" | "trio";
+export type Held = "sqlite" | "evolu" | "jsonl-fs" | "parity" | "trio";
 
 const THIS_REPO = { id: "a5e9d7879587", name: "dalbo-mono-repo" };
 
@@ -59,7 +63,7 @@ export const configOf = (
     stores: {
       sqlite: [{ ...sqlite, version }],
       evolu: [{ ...evolu, version }],
-      json: [{ ...json, version }],
+      "jsonl-fs": [{ ...json, version }],
       parity: [{ ...sqlite, version }, { ...evolu, version }, parity],
       trio: [{ ...sqlite, version }, { ...evolu, version }, { ...json, version }, trio],
     }[stores],

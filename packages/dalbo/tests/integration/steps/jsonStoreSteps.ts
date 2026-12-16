@@ -17,7 +17,7 @@ import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
 // type, SQLite, Evolu or the pair, and takes no root, so no JSON store; that's backlog item 98, not
 // slice-003a3's (cl-albo1's msg 317).
 Before((world: Scenario) => {
-  if (setStore() === "json" && world.info.feature.includes("dalbo facts import")) {
+  if (setStore() === "jsonl-fs" && world.info.feature.includes("dalbo facts import")) {
     world.context.skip();
   }
   return Promise.resolve();
@@ -32,7 +32,7 @@ Given("the trio has been set up", async (world: Scenario) => {
 
 When("I run init for a JSON store at its root", async (world: Scenario) => {
   await world.runAsAsked(
-    `pnpm dalbo init --store json --root ${rootOf(world.folder)} --author ${MAINTAINER}`,
+    `pnpm dalbo init --store jsonl-fs --root ${rootOf(world.folder)} --author ${MAINTAINER}`,
   );
 });
 
@@ -42,10 +42,10 @@ Given("the JSON store has been added to the config by hand", async (world: Scena
     const version = config.stores.find((entry) => entry.type === "evolu")?.version;
     const pair = config.stores.find((entry) => entry.type === "parity");
     if (version === undefined || pair === undefined) throw new Error("the config isn't the pair's");
-    pair.config.stores = [...(pair.config.stores ?? []), "json"];
+    pair.config.stores = [...(pair.config.stores ?? []), "jsonl-fs"];
     config.stores = [
       ...config.stores.filter((entry) => entry !== pair),
-      { id: "json", type: "json", config: { root: rootOf(world.folder) }, version },
+      { id: "jsonl-fs", type: "jsonl-fs", config: { root: rootOf(world.folder) }, version },
       pair,
     ];
   });

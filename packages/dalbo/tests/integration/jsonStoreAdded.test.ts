@@ -28,7 +28,12 @@ const addJson = async (workspace: FilePath): Promise<string> => {
   const version = config.stores.flatMap((each) =>
     each.type === "parity" ? [] : [each.version],
   )[0];
-  const entry = storeEntrySchema.parse({ id: "json", type: "json", config: { root }, version });
+  const entry = storeEntrySchema.parse({
+    id: "jsonl-fs",
+    type: "jsonl-fs",
+    config: { root },
+    version,
+  });
   await writeFile(file, JSON.stringify(withStoreAdded(config, entry), null, 2));
   return root;
 };

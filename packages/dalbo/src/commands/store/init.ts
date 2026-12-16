@@ -98,7 +98,8 @@ const storeRefusal = (
 };
 
 const STORE_WORDS: Readonly<Record<InitStore, string>> = {
-  json: "json: files of JSON lines in the repo's system of record, kept in git (recommended)",
+  "jsonl-fs":
+    "jsonl-fs: files of JSON lines in the repo's system of record, kept in git (recommended)",
   sqlite: "sqlite: one SQLite file",
   evolu: "evolu: Evolu's databases, one an author",
   parity: "parity: sqlite and evolu, kept equal, for developing dalbo",
@@ -115,7 +116,7 @@ const storeAsked = async (
   if (!ctx.ask.inTerminal) {
     return failed(
       "STORE_REQUIRED",
-      message`which store to set up isn't given, and there's no terminal to ask in${lineBreak()}say it: ${optionName("--store")} json, sqlite, evolu, parity or trio`,
+      message`which store to set up isn't given, and there's no terminal to ask in${lineBreak()}say it: ${optionName("--store")} jsonl-fs, sqlite, evolu, parity or trio`,
     );
   }
   const choices: Choice<InitStore>[] = offersFor(found).map((store) => ({
@@ -179,7 +180,7 @@ const askedFor = async (
   const asked = await storeAsked(ctx, args, found);
   if (!asked.success) return asked;
   const store = asked.data;
-  if (store === "json" || store === "trio") {
+  if (store === "jsonl-fs" || store === "trio") {
     const root = await rootAsked(ctx, from, args.root);
     return root.success ? succeeded({ store, root: root.data }) : root;
   }
@@ -187,7 +188,7 @@ const askedFor = async (
     ? succeeded({ store })
     : failed(
         "VALUE_INVALID",
-        message`${optionName("--root")}: it's the JSON store's, and ${store} keeps none${lineBreak()}leave it out, or give ${optionName("--store")} json or trio`,
+        message`${optionName("--root")}: it's the JSON store's, and ${store} keeps none${lineBreak()}leave it out, or give ${optionName("--store")} jsonl-fs or trio`,
       );
 };
 

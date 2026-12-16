@@ -116,7 +116,7 @@ export const factsOver = (stopper: Stopper, said: (words: Message) => void): Fac
       if (kind === "sqlite") {
         return openSqlite(judged, author);
       }
-      if (kind === "json") return openJson(judged, choice, saying);
+      if (kind === "jsonl-fs") return openJson(judged, choice, saying);
       const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
       if (kind === "reader") {
         return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });

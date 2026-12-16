@@ -34,7 +34,7 @@ const KEEPS_ANY_AUTHORS: Readonly<Record<StoreName, boolean>> = {
   sqlite: true,
   evolu: false,
   DevParityStore: false,
-  json: true,
+  "jsonl-fs": true,
 };
 
 export const keepingRows = (name: StoreName, fresh: Fresh): void => {

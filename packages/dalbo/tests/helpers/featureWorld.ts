@@ -38,7 +38,7 @@ const viaRelay = relayForTests();
  * The sets, each a store's id in the config `init` makes for it: SQLite, Evolu, the JSON store
  * (slice-003a3), and `parity`, whose entry names the three (slice-003a3, Validation 2; H2).
  */
-export const FEATURE_STORES = ["sqlite", "evolu", "json", "parity"] as const;
+export const FEATURE_STORES = ["sqlite", "evolu", "jsonl-fs", "parity"] as const;
 export const featureStoreSchema = z.enum(FEATURE_STORES);
 export type FeatureStore = Inferred<typeof featureStoreSchema>;
 
@@ -56,9 +56,12 @@ export const setStore = (): FeatureStore => {
 
 /** The set's words for where a write went: `{{store}}` within a doc string's line. */
 export const storeWords = (): string =>
-  ({ sqlite: "sqlite", evolu: "evolu", json: "json", parity: "sqlite, evolu and json" })[
-    setStore()
-  ];
+  ({
+    sqlite: "sqlite",
+    evolu: "evolu",
+    "jsonl-fs": "jsonl-fs",
+    parity: "sqlite, evolu and jsonl-fs",
+  })[setStore()];
 
 /** A scenario: its folder, what's read-only in it, what its last command did, and the stores before it. */
 export class Scenario extends QuickPickleWorld {
@@ -128,10 +131,10 @@ export class Scenario extends QuickPickleWorld {
   }
 
   /** Whether the scenario's stores include `store`: the set's, the pair's or the trio's. */
-  holds(store: "sqlite" | "evolu" | "json"): boolean {
+  holds(store: "sqlite" | "evolu" | "jsonl-fs"): boolean {
     const set = setStore();
     if (set !== "parity") return set === store;
-    return store !== "json" || !this.pairOnly;
+    return store !== "jsonl-fs" || !this.pairOnly;
   }
 
   /**
@@ -143,7 +146,7 @@ export class Scenario extends QuickPickleWorld {
     const store = setStore();
     if (store === "sqlite" || store === "evolu") return `--store ${store}`;
     if (store === "parity" && this.pairOnly) return "--store parity";
-    return `--store ${store === "json" ? "json" : "trio"} --root ${rootOf(this.folder)}`;
+    return `--store ${store === "jsonl-fs" ? "jsonl-fs" : "trio"} --root ${rootOf(this.folder)}`;
   }
 
   /** The scenario's commands run with `DALBO_STORE` empty, which dalbo reads as unset. */
@@ -170,7 +173,8 @@ export class Scenario extends QuickPickleWorld {
   expectSetStores(): void {
     const store = storeOf(this.folder);
     const kind = setStore();
-    const has = (each: "sqlite" | "evolu" | "json"): boolean => kind === each || kind === "parity";
+    const has = (each: "sqlite" | "evolu" | "jsonl-fs"): boolean =>
+      kind === each || kind === "parity";
     expect(
       {
         sqlite: existsSync(join(store, STORE_FILES.sqlite)),
@@ -180,7 +184,7 @@ export class Scenario extends QuickPickleWorld {
       `the ${kind} set opened another store, or not its own`,
     ).toMatchObject(
       Object.fromEntries(
-        (["sqlite", "evolu", "json"] as const)
+        (["sqlite", "evolu", "jsonl-fs"] as const)
           .filter((each) => !has(each))
           .map((each) => [each, false]),
       ),

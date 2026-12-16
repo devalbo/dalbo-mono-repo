@@ -26,14 +26,14 @@ export type Built = Inferred<typeof builtKindSchema>;
  * pair (`parity`) or all three (`trio`), for developing dalbo. The config has no `trio` type: its
  * `parity` entry names the three (chosen 3).
  */
-export const INIT_STORES = ["json", "sqlite", "evolu", "parity", "trio"] as const;
+export const INIT_STORES = ["jsonl-fs", "sqlite", "evolu", "parity", "trio"] as const;
 export const initStoreSchema = z.enum(INIT_STORES);
 export type InitStore = Inferred<typeof initStoreSchema>;
 
 /** What's kept, and, where the JSON store is among it, the root a person gave: never a default. */
 export type Asked =
   | { readonly store: Built }
-  | { readonly store: "json" | "trio"; readonly root: JsonRoot };
+  | { readonly store: "jsonl-fs" | "trio"; readonly root: JsonRoot };
 
 /**
  * Evolu's version when it's found with no config: version 1's newest migration, since only version
@@ -84,7 +84,7 @@ export interface SetUp {
 }
 
 const KEPT: Readonly<Record<InitStore, readonly Kept[]>> = {
-  json: [],
+  "jsonl-fs": [],
   sqlite: ["sqlite"],
   evolu: ["evolu"],
   parity: ["sqlite", "evolu"],
@@ -122,8 +122,8 @@ export const setUpFor = (
   }));
   if ("root" in asked) {
     const json = {
-      id: "json",
-      type: "json",
+      id: "jsonl-fs",
+      type: "jsonl-fs",
       config: { root: asked.root },
       version: newest,
     } as const;

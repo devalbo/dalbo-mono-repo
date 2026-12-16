@@ -13,7 +13,7 @@ describe("dalbo init --store json, the real binary (slice-003a3, Design 6)", () 
     async () => {
       const workspace = await freshWorkspace();
       const run = (...args: readonly string[]) => dalbo(workspace, args, AS);
-      const set = ["init", "--store", "json", "--root", "records"] as const;
+      const set = ["init", "--store", "jsonl-fs", "--root", "records"] as const;
       const made = await run(...set);
       expect(made).toMatchObject({ code: 0 });
       const store = join(await realpath(workspace), "records", "store");
@@ -35,7 +35,7 @@ describe("dalbo init --store json, the real binary (slice-003a3, Design 6)", () 
     "is refused, ROOT_REQUIRED, with no --root and no terminal, and writes nothing",
     async () => {
       const workspace = await freshWorkspace();
-      const refused = await dalbo(workspace, ["init", "--store", "json"], AS);
+      const refused = await dalbo(workspace, ["init", "--store", "jsonl-fs"], AS);
       expect(refused.code).toBe(2);
       expect(refused.stdout).toMatch(/^dalbo: ROOT_REQUIRED: .*\n.*--root <folder>$/mu);
       await expect(readdir(storeOf(workspace))).rejects.toThrow(/ENOENT/u);

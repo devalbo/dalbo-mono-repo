@@ -19,27 +19,27 @@ const UNCHANGED = { made: [], jsonMade: [], written: [] };
 
 /** The root the config written names. */
 const rootWritten = ({ layout }: ReturnType<typeof fakeOn>): string | undefined => {
-  const entry = layout.written[0]?.stores.find(({ type }) => type === "json");
+  const entry = layout.written[0]?.stores.find(({ type }) => type === "jsonl-fs");
   const read = storeEntrySchema.safeParse(entry);
-  return read.success && read.data.type === "json" ? read.data.config.root : undefined;
+  return read.success && read.data.type === "jsonl-fs" ? read.data.config.root : undefined;
 };
 
-describe("dalbo init --store json or trio, at --root (Done when 6)", () => {
+describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
   it("makes the JSON store alone at the root, then writes its config, and names the repo in it", async () => {
     const fake = fakeOn();
-    const { code, printed } = await cli(fake, "init", "--store", "json", "--root", ROOT);
+    const { code, printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);
     expect(code).toBe(0);
     expect(fake.layout).toMatchObject({
       made: [],
       jsonMade: [ROOT],
-      written: [configOf("json", FAKE_REPO)],
+      written: [configOf("jsonl-fs", FAKE_REPO)],
     });
     expect(printed.slice(0, 3)).toEqual([
       `dalbo: ${FOLDER} holds no store yet`,
-      `dalbo: made json, whole, at ${ROOT}/store`,
-      `dalbo: wrote ${FOLDER}/dalbo-store.json: json ${AT_NEWEST}, its root ${ROOT}`,
+      `dalbo: made jsonl-fs, whole, at ${ROOT}/store`,
+      `dalbo: wrote ${FOLDER}/dalbo-store.json: jsonl-fs ${AT_NEWEST}, its root ${ROOT}`,
     ]);
-    expect(printed[3]).toMatch(/^dalbo: repo named dalbo-mono-repo: [\w-]{8} to json$/u);
+    expect(printed[3]).toMatch(/^dalbo: repo named dalbo-mono-repo: [\w-]{8} to jsonl-fs$/u);
     expect((await cli(fake, "slices")).code).toBe(0);
   });
 
@@ -51,19 +51,19 @@ describe("dalbo init --store json or trio, at --root (Done when 6)", () => {
       jsonMade: [ROOT],
       written: [configOf("trio", FAKE_REPO)],
     });
-    expect(printed.join("\n")).toContain("; parity, the trio of sqlite, evolu and json");
-    expect(printed.at(-1)).toMatch(/to sqlite, evolu and json$/u);
+    expect(printed.join("\n")).toContain("; parity, the trio of sqlite, evolu and jsonl-fs");
+    expect(printed.at(-1)).toMatch(/to sqlite, evolu and jsonl-fs$/u);
   });
 
   it("keeps a JSON store already under the root as it is, as a clone of the repo has", async () => {
     const fake = fakeOn({ jsonThere: true });
-    const { printed } = await cli(fake, "init", "--store", "json", "--root", ROOT);
-    expect(printed).toContain(`dalbo: kept json as it is, at ${ROOT}/store`);
+    const { printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);
+    expect(printed).toContain(`dalbo: kept jsonl-fs as it is, at ${ROOT}/store`);
   });
 
   it("leaves a store it found and wasn't told to keep", async () => {
     const fake = fakeOn({ seen: { ...NOTHING, sqlite: { migrations: VERSION_1 } } });
-    const { printed } = await cli(fake, "init", "--store", "json", "--root", ROOT);
+    const { printed } = await cli(fake, "init", "--store", "jsonl-fs", "--root", ROOT);
     expect(printed.join("\n")).toMatch(/^dalbo: left sqlite as it is: /mu);
   });
 });
@@ -75,12 +75,12 @@ describe("dalbo init's root, read from where dalbo is run, as a shell would", ()
     ["/linked", "/where/it/is"],
   ])("reads %s as %s", async (typed, root) => {
     const fake = fakeOn({ links: { "/linked": "/where/it/is" } });
-    await cli(fake, "init", "--store", "json", "--root", typed);
+    await cli(fake, "init", "--store", "jsonl-fs", "--root", typed);
     expect(rootWritten(fake)).toBe(root);
   });
 
   it("asks for it in a terminal, once the JSON store is picked", async () => {
-    const fake = fakeOn({ answers: ["json", "docs/record"] });
+    const fake = fakeOn({ answers: ["jsonl-fs", "docs/record"] });
     expect((await cli(fake, "init")).code).toBe(0);
     expect(fake.layout.asked.map(({ question }) => question)).toEqual([
       "which store should this repo keep?",
@@ -91,7 +91,7 @@ describe("dalbo init's root, read from where dalbo is run, as a shell would", ()
 });
 
 describe("dalbo init's root, refused, nothing made", () => {
-  it.each(["json", "trio"])(
+  it.each(["jsonl-fs", "trio"])(
     "is refused, ROOT_REQUIRED, for %s with none and no terminal to ask in",
     async (store) => {
       const fake = fakeOn();
@@ -110,9 +110,9 @@ describe("dalbo init's root, refused, nothing made", () => {
       "given for a store that isn't the JSON store's",
       ["sqlite", ROOT],
       {},
-      /it's the JSON store's, and sqlite keeps none\n {2}leave it out, or give --store json or trio/u,
+      /it's the JSON store's, and sqlite keeps none\n {2}leave it out, or give --store jsonl-fs or trio/u,
     ],
-    ["the whole disk", ["json", "/"], {}, /--root: \/ can't be the JSON store's root/u],
+    ["the whole disk", ["jsonl-fs", "/"], {}, /--root: \/ can't be the JSON store's root/u],
     [
       "one it can't write in",
       ["trio", ROOT],

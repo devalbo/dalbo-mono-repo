@@ -42,7 +42,7 @@ export const versionOneSeen = (kind: "sqlite" | "evolu" | "parity"): StoreSeen =
   config: readConfig(JSON.stringify(configOf(kind, FAKE_REPO))),
   sqlite: kind === "evolu" ? "absent" : { migrations: VERSION_1 },
   evolu: kind === "sqlite" ? "absent" : "there",
-  json: "absent",
+  "jsonl-fs": "absent",
 });
 
 /** The fake, a dalbo of version 2 on a folder of version 1 holding `old` in each store. */

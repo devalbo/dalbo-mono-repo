@@ -196,7 +196,7 @@ describe("a run's rows over the trio (slice-003a3, part 5)", () => {
     const alone = workspace({ store: "sqlite", seen: TRIO_SEEN });
     await cli(alone, "slice", "add", "--name", "one");
     expect(pendingIn(alone)).toMatchObject([
-      { fact: { commandName: "slice add" }, missing: ["evolu", "json"] },
+      { fact: { commandName: "slice add" }, missing: ["evolu", "jsonl-fs"] },
     ]);
     const trio = workspace({ seen: TRIO_SEEN });
     trio.files.set(PENDING, alone.files.get(PENDING) ?? "");

@@ -18,7 +18,7 @@ export const TRIO_SEEN: StoreSeen = {
   config: { is: "read", repoId: null, config: configOf("trio", null) },
   sqlite: { migrations: VERSION_1 },
   evolu: "there",
-  json: "there",
+  "jsonl-fs": "there",
 };
 
 const AUTHOR = agentSchema.parse("agent-a");
@@ -55,7 +55,7 @@ const asked = <R>(run: () => void, after: () => Promise<R>): Promise<R> =>
   });
 
 export const trioOf = async ({
-  over = ["sqlite", "evolu", "json"],
+  over = ["sqlite", "evolu", "jsonl-fs"],
   failingCommit = () => false,
   atEvolu = () => {},
   atSqlite = () => {},
@@ -85,7 +85,7 @@ export const trioOf = async ({
       sqlite: over.includes("sqlite") ? sqlite : null,
       own: over.includes("evolu") ? own : null,
       others: [],
-      json: over.includes("json") ? json : null,
+      json: over.includes("jsonl-fs") ? json : null,
     }),
     sqlite: memoryStore(FACTS, sqliteRows, AUTHOR),
     evolu: alone,

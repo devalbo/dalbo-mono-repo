@@ -88,7 +88,7 @@ describe("facts export, the JSON store among them (slice-003a3, cl-rv1's verific
         });
       }
       const zips = [];
-      for (const store of ["json", "sqlite", "evolu", "parity"]) {
+      for (const store of ["jsonl-fs", "sqlite", "evolu", "parity"]) {
         const zip = `${store}.zip`;
         const exported = await dalbo(workspace, ["facts", "export", zip, ...viaRelay()], {
           ...as("devalbo"),

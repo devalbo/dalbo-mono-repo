@@ -16,7 +16,7 @@ import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
 import { safe } from "../recording/marks.ts";
 
-const store = safe(valued("--store", initStoreSchema, "STORE", "json"));
+const store = safe(valued("--store", initStoreSchema, "STORE", "jsonl-fs"));
 const root = safe(valued("--root", filePathSchema, "FOLDER", filePathSchema.parse("docs")));
 const initWords = merge(object({ store, root, author }), WHY);
 
@@ -30,7 +30,7 @@ const entryWords = (entry: StoreEntry): string => {
     return `${entry.id}, the ${over} of ${stores.join(", ").replace(/, (?=[^,]+$)/u, " and ")}`;
   }
   const at = `${entry.id} at ${entry.version.name}`;
-  return entry.type === "json" ? `${at}, its root ${entry.config.root}` : at;
+  return entry.type === "jsonl-fs" ? `${at}, its root ${entry.config.root}` : at;
 };
 
 const say = (ctx: Context, words: string): void => {
@@ -67,7 +67,7 @@ const printInit = (ctx: Context, { folder, found, done, named }: InitSaid): numb
   );
   if (done.json !== null) {
     const { store: at } = jsonFilesAt(done.json.root);
-    say(ctx, done.json.made ? `made json, whole, at ${at}` : `kept json as it is, at ${at}`);
+    say(ctx, done.json.made ? `made jsonl-fs, whole, at ${at}` : `kept jsonl-fs as it is, at ${at}`);
   }
   for (const made of done.setUp.make) say(ctx, `made ${made}, whole`);
   for (const left of done.setUp.left) {

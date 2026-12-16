@@ -30,6 +30,7 @@ export const lookAt = async (folder: StoreFolder, waitMs?: number): Promise<Stor
     config,
     sqlite: existsSync(file) ? await readMigrations(file, waitMs) : "absent",
     evolu: existsSync(join(folder, STORE_FILES.evolu)) ? "there" : "absent",
-    json: root !== null && existsSync(join(root, JSON_STORE_FILES.store)) ? "there" : "absent",
+    "jsonl-fs":
+      root !== null && existsSync(join(root, JSON_STORE_FILES.store)) ? "there" : "absent",
   };
 };

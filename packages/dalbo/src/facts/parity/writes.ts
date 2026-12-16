@@ -43,7 +43,7 @@ const saidAsItIs = (thrown: unknown): boolean =>
 const jsonRefusal = (thrown: unknown): unknown =>
   saidAsItIs(thrown)
     ? thrown
-    : new StoreWriteError("json", thrown, thrown instanceof JournalLeft ? ["json"] : []);
+    : new StoreWriteError("jsonl-fs", thrown, thrown instanceof JournalLeft ? ["jsonl-fs"] : []);
 
 /**
  * What was thrown under SQLite's hold, as the stores say it: a word off the repo's list as it is,
@@ -75,7 +75,7 @@ const leftIn = async (inJson: JsonWritten | null): Promise<readonly HeldStore[]>
     await inJson?.undo();
     return [];
   } catch {
-    return ["json"];
+    return ["jsonl-fs"];
   }
 };
 
@@ -139,7 +139,7 @@ export const writesOf = <S extends FactSchemas<S>>(
 ): Pick<FactStore<S>, "write" | "keep" | "exclusive"> => {
   const { sqlite, own, json } = parts;
   const others: readonly HeldStore[] = [
-    ...(json === null ? [] : ["json" as const]),
+    ...(json === null ? [] : ["jsonl-fs" as const]),
     ...(own === null ? [] : ["evolu" as const]),
   ];
   let inBody: readonly HeldStore[] = [];

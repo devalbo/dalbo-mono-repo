@@ -29,7 +29,7 @@ export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>):
       const lists = [
         ...(sqlite === null ? [] : [{ store: "sqlite" as const, rows: await listed([sqlite]) }]),
         ...(own === null ? [] : [{ store: "evolu" as const, rows: await listed(evolus) }]),
-        ...(json === null ? [] : [{ store: "json" as const, rows: await listed([json]) }]),
+        ...(json === null ? [] : [{ store: "jsonl-fs" as const, rows: await listed([json]) }]),
       ];
       const gaps = gapsIn(factTypeNameSchema.parse(type), lists);
       if (gaps.length > 0) {
