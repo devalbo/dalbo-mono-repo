@@ -64,18 +64,18 @@ export const isNamed =
     path.split(/[\\/]/u).at(-1) === name;
 
 /**
- * How a store is made, the type of its entry in the config: the one list of them (devalbo,
- * 2026-12-14: "we should not have a generic store type but a literal type call StoreType").
- * `parity` is over two or three others at once (`DevParityStore`, slice-003a3, Design 5); a command
- * opens it, or one alone (slice-002a2, Design 1).
- */
-/**
  * The JSON store's type, and its id in a config `dalbo init` writes: named here alone, so the name
  * it's known by is one string (slice-022b; devalbo, 2026-12-16: "jsonl-fs should be declared in one
  * place as a constant").
  */
 export const JSONL_FS = "jsonl-fs" as const;
 
+/**
+ * How a store is made, the type of its entry in the config: the one list of them (devalbo,
+ * 2026-12-14: "we should not have a generic store type but a literal type call StoreType").
+ * `parity` is over two or three others at once (`DevParityStore`, slice-003a3, Design 5); a command
+ * opens it, or one alone (slice-002a2, Design 1).
+ */
 export const STORE_TYPES = ["sqlite", "evolu", JSONL_FS, "parity"] as const;
 export const storeTypeSchema = z.enum(STORE_TYPES);
 export type StoreType = Inferred<typeof storeTypeSchema>;
