@@ -31,3 +31,12 @@ export { COVERAGE_FOLDER, testKindSchema, testReportOf } from "./reports.ts";
 export type { TestKind } from "./reports.ts";
 export { APPROVALS_FILE, approvalsIn, approvalsSchema, checkExclusions } from "./exclusions.ts";
 export type { Approval, ExclusionsReport } from "./exclusions.ts";
+export {
+  keepTimings,
+  stepNameSchema,
+  stopwatch,
+  TIMINGS_FOLDER,
+  timingsFileOf,
+  timingsSchema,
+} from "./timings.ts";
+export type { StepName, Stopwatch, Timing, Timings } from "./timings.ts";
