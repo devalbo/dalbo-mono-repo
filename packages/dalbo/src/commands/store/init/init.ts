@@ -145,8 +145,13 @@ const nameRepo = async (ctx: Context, from: FilePath, args: WriteArgs): Promise<
 };
 
 /**
- * The set-up, then the repo's name, under one hold of the folder's lock, so two `init`s at once never
- * both find no name and write one (slice-022a, A16); refused when another dalbo kept it past the wait.
+ * The set-up, then the repo's name, under one hold of the folder's lock (slice-022a, A16). `init`
+ * once wrote `repoNamed` after letting the lock go, and took none when it found the store set up, so
+ * two `init`s at once could each find no name and each write one: V9 failed 2 times in 48 under the
+ * check's load, a design flaw, not a timer. Now both are written under one hold, a store already set
+ * up as well as a new one, and the name's write is given the hold (`WriteArgs.held`), so the JSON
+ * store's write never takes the lock again. Refused, naming nothing, when another dalbo kept the lock
+ * past the wait (`STORE_LOCKED`).
  */
 const namedUnderLock = async (
   ctx: Context,

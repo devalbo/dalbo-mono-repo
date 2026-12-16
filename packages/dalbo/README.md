@@ -43,6 +43,7 @@ dalbo help
 
 every command: [--because TEXT] [--prompted-by SLIK] [--asked-by AGENT] [--keep-output]
 --help: this command's help: its usage, its options and what each is
+a command's arguments are written after its options here, and may come before them too
 ```
 
 From the repo's root: `pnpm dalbo <command>`.

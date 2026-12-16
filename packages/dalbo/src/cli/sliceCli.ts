@@ -39,7 +39,9 @@ import { optionNamed } from "../catalog/said.ts";
 const SLICE = sliceIdSchema.parse("slice-001");
 const AGENT = agentSchema.parse("devalbo");
 
-const sliceArg = argumentOf("slice", sliceIdSchema, SLICE);
+/** The slice command `command` acts on: its own entry's words, as `slice start`'s say a purpose subslice. */
+const sliceOf = (command: "slice assign" | "slice set" | "slice start") =>
+  argumentOf(command, "slice", sliceIdSchema, SLICE);
 export const author = valuedOf("author", agentSchema, "AGENT", AGENT);
 export const relay = valuedOf("relay", relayAddressSchema, "URL", DALBO_RELAY);
 const state = valuedOf("state", sliceStateSchema, "STATE", "planned");
@@ -67,15 +69,15 @@ const addWords = object({
 // The agent after the slice, or as `--owner` as `slice set` takes it: one of the two
 // (slice-002a1's plan, Design 14), said as dalbo's own refusal when not (Design 19).
 const assignWords = object({
-  slice: sliceArg,
+  slice: sliceOf("slice assign"),
   note,
   author,
   relay,
-  agent: optional(argumentOf("agent", agentSchema, AGENT)),
+  agent: optional(argumentOf("slice assign", "agent", agentSchema, AGENT)),
   owner,
 });
 
-const setWords = object({ slice: sliceArg, state, owner, note, author, relay });
+const setWords = object({ slice: sliceOf("slice set"), state, owner, note, author, relay });
 
 /** `slice start`'s plan: a file or a title, one of the two. */
 export const PLAN_WORDS = or(
@@ -98,7 +100,7 @@ export const NEITHER_WORDS = shownWords("dalbo: No matching option found.");
 // "go with A, the parser's default").
 const startWords = merge(
   object({
-    slice: sliceArg,
+    slice: sliceOf("slice start"),
     short: valuedOf("short", shortNameSchema, "NAME", shortNameSchema.parse("x")),
     onto: valuedOf("onto", branchNameSchema, "BRANCH", branchNameSchema.parse("main")),
     author,

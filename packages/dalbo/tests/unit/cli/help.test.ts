@@ -24,6 +24,31 @@ const helpRuns = async (fake: Fake) => {
   return (await rowsOf(fake, "commandRan")).filter(({ commandName }) => commandName === "help");
 };
 
+/** An option's line, when a page shows it: not `--plan`'s (hidden) nor `--help`'s (the runner's). */
+const shownLine = (id: string): readonly string[] => {
+  const option = CATALOG.options.find((each) => each.id === id);
+  return option === undefined || option.hidden || option.runner ? [] : [option.line];
+};
+
+/**
+ * Each page and the strings it should say, as the catalog writes them (cl-rv1's finding 2): a
+ * command's line, longer words, each option's and argument's line; a group's line.
+ */
+const PAGES = [
+  ...CATALOG.commands.map((command) => ({
+    words: command.id.split(" "),
+    said: [
+      command.line,
+      ...command.more,
+      ...[...command.options.map(({ option }) => option), ...CATALOG.everyCommand].flatMap((id) =>
+        shownLine(id),
+      ),
+      ...command.arguments.map(({ line }) => line),
+    ],
+  })),
+  ...CATALOG.groups.map(({ word, line }) => ({ words: [word], said: [line] })),
+];
+
 describe("--help (slice-016a, Design 7)", () => {
   it("prints a command's page from the catalog, exits 0, needing no author", async () => {
     const fake = workspace();
@@ -34,17 +59,14 @@ describe("--help (slice-016a, Design 7)", () => {
     expect(printed.join("\n")).toContain("--state STATE");
   });
 
-  it("prints each command's and group's line from the catalog, as written, exiting 0 (Done when 5)", async () => {
-    const pages = [
-      ...CATALOG.commands.map(({ id, line }) => ({ words: id.split(" "), line })),
-      ...CATALOG.groups.map(({ word, line }) => ({ words: [word], line })),
-    ];
-    for (const { words, line } of pages) {
+  it("prints every string of each command's and group's entry, as written, exiting 0 (Done when 5)", async () => {
+    for (const { words, said } of PAGES) {
       const { code, printed } = await cli(workspace(), ...words, "--help");
-      expect({ words, code, page: printed.join("\n").includes(line) }).toEqual({
+      const page = printed.join("\n");
+      expect({ words, code, missing: said.filter((line) => !page.includes(line)) }).toEqual({
         words,
         code: 0,
-        page: true,
+        missing: [],
       });
     }
   });

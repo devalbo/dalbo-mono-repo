@@ -7,8 +7,8 @@ import { type CommandName, commandNameSchema } from "../facts/kinds/brands.ts";
 import { safe, withheld } from "../recording/marks.ts";
 import { CATALOG, CatalogInvalid } from "./catalog.ts";
 import {
-  ARGUMENTS,
-  type ArgumentId,
+  argumentIn,
+  type ArgumentOf,
   type CommandId,
   commandIn,
   entryIn,
@@ -84,13 +84,17 @@ export const flagOf = (id: OptionId) =>
     }),
   );
 
-/** Argument `id`, its word and help the catalog's: an argument is never withheld (Design 8). */
-export const argumentOf = <S extends z.ZodType>(
-  id: ArgumentId,
+/**
+ * Command `ofCommand`'s argument `id`, its word and help that command's entry's: an argument is never
+ * withheld (Design 8).
+ */
+export const argumentOf = <C extends CommandId, S extends z.ZodType>(
+  ofCommand: C,
+  id: ArgumentOf<C>,
   schema: S,
   placeholder: NoInfer<z.output<S>>,
 ) => {
-  const { word, line } = entryIn(ARGUMENTS, id, "argument");
+  const { word, line } = argumentIn(ofCommand, id);
   return safe(argument(value(schema, word, placeholder), { description: helpOf(line) }));
 };
 

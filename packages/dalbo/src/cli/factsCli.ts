@@ -96,7 +96,9 @@ const printImported = (ctx: Context, { counts, into, kind, authors }: Imported):
 };
 
 /** Where `facts export` writes: a path, as given, read from where dalbo runs. */
-const ZIP = argumentOf("zip", filePathSchema, filePathSchema.parse("facts.zip"));
+/** The zip of command `command`, `facts export`'s to write or `facts import`'s to read. */
+const zipOf = (command: "facts export" | "facts import") =>
+  argumentOf(command, "zip", filePathSchema, filePathSchema.parse("facts.zip"));
 
 /** `dalbo facts copy` (slice-002a2, Design 5): each fact another store lacks, copied there. */
 export const FACTS_COPY = recorded(
@@ -127,7 +129,7 @@ export const FACTS_MIGRATE = recorded(
 /** `dalbo facts export` (slice-003a2d): every row, to a zip. */
 export const FACTS_EXPORT = recorded(
   nameOf("facts export"),
-  merge(object({ zip: ZIP, author, relay }), WHY),
+  merge(object({ zip: zipOf("facts export"), author, relay }), WHY),
   async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
     return settle(ctx, await exportFacts(ctx, cwd, writeOf(asked), zip), (done) =>
@@ -139,7 +141,7 @@ export const FACTS_EXPORT = recorded(
 /** `dalbo facts import` (slice-003a2d): a zip's rows, into a store new there. */
 export const FACTS_IMPORT = recorded(
   nameOf("facts import"),
-  merge(object({ zip: ZIP, author, relay }), WHY),
+  merge(object({ zip: zipOf("facts import"), author, relay }), WHY),
   async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
     return settle(ctx, await importFacts(ctx, cwd, writeOf(asked), zip), (done) =>

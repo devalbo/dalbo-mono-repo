@@ -51,6 +51,9 @@ export const RUN_COMMANDS = [
     id: "cmd",
     word: "cmd",
     line: "a block of dalbo and git lines, run and kept",
+    more: [
+      "its lines after --, as a block writes them: every word after it a line, one starting with - too",
+    ],
     arguments: [
       {
         id: "block",

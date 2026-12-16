@@ -52,9 +52,9 @@ export const USAGE_COMMAND = recorded(nameOf("usage"), usageWords, async (ctx, a
 
 const cmdWords = merge(
   object({
-    block: argumentOf("block", blockNameSchema, BLOCK),
+    block: argumentOf("cmd", "block", blockNameSchema, BLOCK),
     lines: multiple(
-      argumentOf("line", commandLineSchema, commandLineSchema.parse(suggested("slices"))),
+      argumentOf("cmd", "line", commandLineSchema, commandLineSchema.parse(suggested("slices"))),
       { min: 1 },
     ),
     author,

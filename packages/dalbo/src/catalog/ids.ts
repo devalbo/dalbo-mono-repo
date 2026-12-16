@@ -10,12 +10,19 @@ import type { Catalog, CatalogCommand, CatalogOption } from "./schema.ts";
 export type OptionId = (typeof OPTIONS)[number]["id"];
 export type CommandId = (typeof BUILT)[number]["id"];
 
-/** Every built command's arguments, as the data has them. */
+/** A built command's argument, as the data has it. */
 type BuiltArgument = Extract<(typeof BUILT)[number], { arguments: unknown }>["arguments"][number];
-export const ARGUMENTS = BUILT.flatMap((each): readonly BuiltArgument[] =>
-  "arguments" in each ? each.arguments : [],
-);
-export type ArgumentId = BuiltArgument["id"];
+
+/**
+ * The ids of the arguments command `C` takes: an argument is named by its command and its id, since
+ * two commands' arguments may share an id and not their words (cl-rv1's finding 1 on slice-016a).
+ */
+export type ArgumentOf<C extends CommandId> =
+  Extract<(typeof BUILT)[number], { id: C }> extends {
+    readonly arguments: readonly { readonly id: infer I extends string }[];
+  }
+    ? I
+    : never;
 
 /** The options command `C` takes: its own, and those every command takes. */
 export type OptionOf<C extends CommandId> =
@@ -44,6 +51,13 @@ export const optionIn = (catalog: Catalog, id: string): CatalogOption =>
 /** `catalog`'s command `id`. */
 export const commandIn = (catalog: Catalog, id: string): CatalogCommand =>
   entryIn(catalog.commands, id, "command");
+
+/** Command `command`'s argument `id`, its own, not another command's of the same id. */
+export const argumentIn = (command: CommandId, id: string): BuiltArgument => {
+  const entry = entryIn(BUILT, command, "command");
+  const taken: readonly BuiltArgument[] = "arguments" in entry ? entry.arguments : [];
+  return entryIn(taken, id, `argument of ${command}:`);
+};
 
 /** Option `id`'s word, literal to the compiler: `--author`. */
 export const wordOf = (id: OptionId): (typeof OPTIONS)[number]["word"] =>

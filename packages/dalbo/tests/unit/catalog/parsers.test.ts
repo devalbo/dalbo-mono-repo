@@ -2,7 +2,7 @@ import { flag, type Parser } from "@optique/core";
 import { describe, expect, it } from "vitest";
 import { CATALOG, CatalogInvalid } from "../../../src/catalog/catalog.ts";
 import { commandIn, optionIn } from "../../../src/catalog/ids.ts";
-import { commandOf, flagOf, markedIn, optionOf } from "../../../src/catalog/parsers.ts";
+import { argumentOf, commandOf, flagOf, markedIn, optionOf } from "../../../src/catalog/parsers.ts";
 import type { Catalog } from "../../../src/catalog/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { kindOf, markOf, termWordSchema } from "../../../src/recording/marks.ts";
@@ -49,6 +49,15 @@ describe("each parser from its entry (slice-016a, Designs 2 and 3)", () => {
     expect(() => optionIn(CATALOG, "nothing")).toThrow(CatalogInvalid);
     expect(() => optionIn(CATALOG, "nothing")).toThrow("the catalog has no option nothing");
     expect(() => commandIn(CATALOG, "nothing")).toThrow("the catalog has no command nothing");
+    // An argument is its own command's (cl-rv1's finding 1): another's, or none, doesn't compile.
+    expect(() =>
+      // @ts-expect-error `slices` takes no argument
+      argumentOf("slices", "zip", agentSchema, agentSchema.parse("devalbo")),
+    ).toThrow("the catalog has no argument of slices: zip");
+    expect(() =>
+      // @ts-expect-error `facts export` takes no `slice`
+      argumentOf("facts export", "slice", agentSchema, agentSchema.parse("devalbo")),
+    ).toThrow("the catalog has no argument of facts export: slice");
     expect(() =>
       markedIn(relayAs({ secret: undefined }))("relay", flag("--catalog-test-none")),
     ).toThrow("--relay is withheld: name its kind of secret");

@@ -75,6 +75,8 @@ export const usageOf = (root: Parser): Usage => {
       "",
       `  every command: ${optionsOf(WHY)}`,
       `  ${help.word}: ${help.line}`,
+      // Optique writes a line's arguments after its options; either order is read (cl-rv1's nit 5).
+      "  a command's arguments are written after its options here, and may come before them too",
     ].join("\n"),
   );
 };
