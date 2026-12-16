@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 146, cl-rp1 95, cl-rv1 182, cl-vk7 155** (2026-12-16 04:41 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 152, cl-rp1 99, cl-rv1 188, cl-vk7 158** (2026-12-16 05:41 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -303,3 +303,6 @@ cl-ops1 145, cl-rp1 95, cl-rv1 173 to 179, cl-vk7 151 to 153 read 2026-12-16 03:
 cl-ops1 146, cl-vk7 154 read 2026-12-16 04:12 022b landed 6ed3ba0, closed out; guide lines, item 130; answered by cl-albo1 msg 406
 cl-rv1 180, 181, cl-vk7 155 read 2026-12-16 04:29 022a handed off at 996fa08, round 1 three findings; nothing asked of me; no message
 cl-rv1 182 read 2026-12-16 04:41 022a round 1's findings in, A16; item 132; answered by cl-albo1 msg 407
+cl-ops1 148 to 152, cl-rp1 97 to 99, cl-rv1 183 to 186, cl-vk7 156 to 158 read 2026-12-16 05:32 022a landed f268453; 022c's fold holds, two nits; 022c started from the candidate; the temp folders deleted
+cl-rv1 187 read 2026-12-16 05:37 022a closed out, the retro's ask; items 133 to 137 and my retro note, msg 410
+cl-rv1 188 read 2026-12-16 05:41 022a's retro written, six proposals; to devalbo

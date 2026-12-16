@@ -95,6 +95,10 @@ flowchart TD
    reach, which options take one and what's kept (backlog item 112).
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
+   **A premise put to the user is checked by what wires it,** never by a search for its name: who extends, imports,
+   calls or registers the thing, read in the code, before it shapes a question the user answers (devalbo, 2026-12-16,
+   of slice-022a's retro, proposal 4: taken; cl-rp1's round 1 found `FolderPorts` "used by nothing" by a grep for its
+   name, missing `Facts` extending it, and devalbo's first answer on that slice rested on it).
    **The plan reviewer runs what the design claims of its libraries,** as standard: a claim about how SQLite, Evolu,
    a parser or any library behaves is tried in a scratch folder, not taken from reading (devalbo, 2026-12-14, of the retros' proposal 4: "yes"); in
    slice-003a2c's design review it found three things that would have broken the build. **And names the slice's
@@ -110,7 +114,9 @@ flowchart TD
    **A slice that changes what's stored has its data schemas reviewed too,** with the user, before 1.4 (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"):
    every new or changed fact, field by field, what a null means, what it's named, and what it can't say; since
    nothing is dearer to change once facts are written. Kept as `schema-review.md` in the slice's folder.
-4. **Approved** by the user: the design, quoted in the plan's State line. **Settled whole before approval is
+4. **Approved** by the user: the design, quoted in the plan's State line. **An approval names the version it covers,**
+   the plan's commit or blob, the user's and each reviewer's alike, so an amendment after it shows as unread (devalbo,
+   2026-12-16, of slice-022a's retro, proposal 3: taken). **Settled whole before approval is
    asked,** not reviewed as it grows. From here it changes only by amendments agreed with the user, and **amending is
    fine for what's newly learned:** new information, experience or a finding, each amendment saying what was learned
    (devalbo, 2026-12-14, of the retros' proposal 5: "pretty much, and it's ok to amend because of new learnings, information, or experience").

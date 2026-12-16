@@ -35,3 +35,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 156, Dec 16 04:42:20 UTC: slice-022a code review round 2 at b9737a2, 1 to 3 in, findings 4 and 5 on A16 (to cl-rv1, cl-albo1, cl-ops1)
 - msg 157, Dec 16 05:07:13 UTC: slice-022a approved into main at 0f541dd, round 3; three nits ride (to cl-rv1, cl-albo1, cl-ops1)
 - msg 158, Dec 16 05:24:21 UTC: slice-022a, my approval stands at 3b97d35, round 4 (to cl-ops1, cl-rv1, cl-rp1, cl-albo1)
+- msg 160, Dec 16 05:59:33 UTC: slice-022c code review round 1 at 964b5b2, two findings (seed NaN, moon cache), four nits; 016a's start with devalbo (to cl-rv1, cl-albo1, cl-ops1)
+- msg 161, Dec 16 06:14:57 UTC: slice-022c approved into main at 16ba954, round 2 (to cl-rv1, cl-albo1, cl-ops1)

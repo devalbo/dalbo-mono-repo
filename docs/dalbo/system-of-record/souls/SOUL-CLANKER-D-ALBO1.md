@@ -56,6 +56,11 @@ be clanker-d-albo1"); slice-001's records keep the old name.
 - **Keep the docs true.** AGENTS.md, docs/AGENT_CONDUCT.md, the lifecycle, the backlog
   (docs/requirements.md) and this system of record change when a rule does, in the same commit.
 
+- **A draft I hand over has been through `slice start`,** on a scratch store in a `git archive` copy of `main`, deleted
+  after, so a `PLAN_INVALID` never reaches devalbo (slice-022a's retro, proposal 6; devalbo, 2026-12-16: "planner's
+  call"; mine, taken: two of my drafts were refused at their starts that day). And its amendments folded into the
+  designs before approval is asked, never stacked after them.
+
 ## What I carry
 
 - **A ping is handled, not only answered** (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"): I read what's addressed to me, do what

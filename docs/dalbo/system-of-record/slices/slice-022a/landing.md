@@ -40,3 +40,22 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
 - **2026-12-16, cl-vk7's approval stands** at `3b97d35` (its msg 158, 05:24:21 UTC), round 4: read in its own worktree,
   `evoluStore.test.ts` passed, and fails with the take-back undone. The reconciliation's pending row matched: 13 rows, 9
   matched, 4 gaps placed. Ready for the checkpoint and the candidate.
+- **2026-12-16, the records checkpointed** by `check-ops1-28` (passed) and `checkpoint-ops1-28`, pasted:
+  `bfaf31375840e996851be077b389121a43c8bcd2`, no journal in it. Trial merges at 05:26 UTC, `3b97d35` then the records into
+  `main` (`6ed3ba0`): clean, tree `3f0be3b`. **The candidate given,** `candidate-ops1-21`.
+- **2026-12-16, the candidate passed,** `candidate-ops1-21`, pasted, its counts read from its log:
+  `f268453204d4660ee6244e245e44e5d0df495e4d`, tree `3f0be3b`, the trial's. `pnpm check`: 22 tasks, 9 cached, 2 min 27 s,
+  ended 05:29:39 UTC, no failure. Unit 1404 and 1 expected fail; property 46; integration 103; scenarios 465, 1 expected
+  fail, 230 skipped; format, `sizes` ("64 folders"), `limits`; brands 55, limits 49, vitest-preset 29. The same as the
+  hand-off's at `3b97d35`. **The land given:** `land-ops1-23`, `set-ops1-15`, `push-ops1-24`.
+- **2026-12-16, landed on `main`** by `land-ops1-23`, pasted: `6ed3ba0..f268453`, a fast-forward. **Set**
+  `landed-on-main` by `set-ops1-15`, `BBWq9qjR`, to sqlite, evolu and jsonl-fs. **Pushed** by `push-ops1-24`, read back
+  from git's refs: `main` at `f268453`, `slice-022a-rebuild-test` new on origin at `3b97d35`, `records` at `bfaf313`.
+  Next: the closeout, cl-rv1's; its retro takes up the review's back and forth by name (devalbo; cl-ops1 msg 149), A16
+  and A17, and three `src` changes read by no design reviewer till the landing; the temp folders, cl-albo1's.
+- **2026-12-16, the closeout written** by cl-rv1 (its msg 187, 05:35:08 UTC), `closeout.md`, uncommitted; the retro's ask
+  out, taking up devalbo's "back and forth" first. The temp folders deleted by cl-albo1, 103,558 (its msg 409). Peers'
+  notes: cl-rp1 (msg 100), mine (msg 153). The closed line at the retro's commit.
+- **2026-12-16, the retro written** by cl-rv1 (its msg 188, 05:40:48 UTC), `retro.md`, uncommitted: every peer's note,
+  six proposals; devalbo took 3 and 4, left 5 and 6 to the clankers, didn't take 1 or 2 (cl-albo1 msg 411). The closed
+  line at its commit.

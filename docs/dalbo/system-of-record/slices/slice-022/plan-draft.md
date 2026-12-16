@@ -17,3 +17,9 @@ about you delete those temp directories when we're closing out 22a and 22b"): on
 `main` and no run of either is in flight, the `dalbo-*` folders in the system's temp folder older than two hours, counted
 before and after, the numbers in each landing's closeout. bfg-mono-repo's `bfg-*` folders aren't dalbo's, left as they
 are. Until then, nothing is deleted by hand (`tmp-clean-1` not run).
+
+**Done, 2026-12-16 05:32 to 05:35 UTC, by cl-albo1,** both landed (022b `6ed3ba0`, 022a `f268453`): 103,558 `dalbo-*` folders
+deleted from the system's temp folder, none left; 101,939 older than two hours first, then the 1,619 from runs before A13
+landed, none touched in the last 30 minutes. 291 held Evolu's read-only secret folders, which `rm -rf` couldn't empty,
+so each was made writable first (A13's own cleanup unlocks them, `tempFolders.ts`). bfg-mono-repo's 120,651 `bfg-*`
+left as they are.

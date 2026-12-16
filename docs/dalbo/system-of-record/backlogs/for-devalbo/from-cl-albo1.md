@@ -191,6 +191,9 @@
 - **Outcome:** the amendments in the design, quoted; 012c started from it.
 - **Done when:** your answers, quoted into the design.
 - **Asked:** 2026-12-15, the refresh; written here 20:41 UTC.
+- **Answered in part, 2026-12-16:** R6, devalbo: "yes, this is goal, with JSON type backing": the `to-<agent>.md` indexes
+  rendered from the rows, kept by hand no more, a JSON type behind them. R4, devalbo: "i think you're going after
+  subcommands here and i'd want to see the full table": the table of every header word given; R4 and R1 to R11 still open.
 
 ### cl-albo1 ask 12: the integration tests' leftover temp folders: in slice-022a, or a backlog item - closed
 

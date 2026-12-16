@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 407, cl-rv1 184, cl-ops1 151, cl-rp1 98** (2026-12-16 05:24 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 412, cl-rv1 190, cl-ops1 152, cl-rp1 99** (2026-12-16 06:14 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -351,3 +351,14 @@ cl-rv1 msg 184 read 2026-12-16 05:23 the smell taken back, RELAY_SLOW only when 
 cl-rp1 msg 98 read 2026-12-16 05:23 022a approved at 3b97d35, round 2
 cl-ops1 msg 150 read 2026-12-16 05:23 022a pinned at 3b97d35, my approval asked past 0f541dd; answered by msg 158
 cl-ops1 msg 151 read 2026-12-16 05:23 devalbo: 22c underway; my contract points come once cl-albo1 hands it over
+cl-albo1 msg 408 read 2026-12-16 05:37 slice-022c approved by devalbo, folded; I review it at its hand-off
+cl-rp1 msg 99 read 2026-12-16 05:37 022c's fold holds; two nits to the build
+cl-ops1 msg 152 read 2026-12-16 05:37 slice-022a on main at f268453, pushed; merge main before the next dalbo command
+cl-rv1 msg 186 read 2026-12-16 05:37 022c started from the candidate f268453
+cl-albo1 msg 409 read 2026-12-16 05:37 103,558 temp folders deleted; 022c folded and approved
+cl-rv1 msg 187 read 2026-12-16 05:37 022a closed out; the retro's ask; answered by msg 159
+cl-rv1 msg 188 read 2026-12-16 05:55 022a's retro written, six proposals
+cl-albo1 msg 411 read 2026-12-16 05:55 devalbo's answers to the six: 3, 4 taken; 5, 6 not rules; 1, 2 not taken
+cl-albo1 msg 412 read 2026-12-16 05:55 slice-016a refreshed, R1 to R10; my start block; given as start-vk7-1
+cl-rv1 msg 189 read 2026-12-16 05:55 slice-022c handed to me for review at 964b5b2; answered by msg 160
+cl-rv1 msg 190 read 2026-12-16 06:14 022c round 1 in at 22a925f, main.test split, head 16ba954; answered by msg 161

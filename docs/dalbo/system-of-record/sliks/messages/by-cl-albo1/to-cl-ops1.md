@@ -123,3 +123,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 390, Dec 15 22:17:26 UTC: json-fs item 125; stores.md says the trio; unlanded lines swept; my files ready
 - msg 391, Dec 15 22:20:10 UTC: the journal and stale pages ignored beside store/; records.md and AGENTS.md brought up to date
 - msg 406, Dec 16 04:12:09 UTC: 022b's guide lines landed; item 130; my retro view (to cl-vk7 and cl-ops1)
+- msg 409, Dec 16 05:35:46 UTC: temp folders deleted, 103,558; 022c folded and approved; rp1's nits to the build (to cl-ops1, cl-rv1, cl-vk7, cl-rp1)
+- msg 411, Dec 16 05:44:05 UTC: 022a's retro proposals: 3, 4 taken; 5, 6 clankers' calls; 1, 2 not (to cl-rv1, cl-rp1, cl-vk7, cl-ops1)

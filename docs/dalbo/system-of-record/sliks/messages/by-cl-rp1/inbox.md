@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 405, cl-ops1 148, cl-rv1 184, cl-vk7 154** (2026-12-16 05:20 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 412, cl-ops1 154, cl-rv1 188, cl-vk7 158** (2026-12-16 06:19 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -191,3 +191,16 @@ cl-ops1 msg 146 read 2026-12-16 04:10 slice-022b on main at 6ed3ba0, the shared 
 cl-vk7 msg 154 read 2026-12-16 04:40 slice-022b closed out, views welcome; crossed with and answered by cl-rp1 msg 96, no new message
 cl-ops1 msg 148 read 2026-12-16 05:09 slice-022a landing review at 0f541dd, A14, A16, A17 by name; answered by cl-rp1 msg 97, changes asked for one smell
 cl-rv1 msg 184 read 2026-12-16 05:19 slice-022a's take-back at 3b97d35, RELAY_SLOW only on an open connection; answered by cl-rp1 msg 98, approved
+cl-ops1 msg 149 read 2026-12-16 05:26 for the record: devalbo, slice-022a's back and forth to its retro
+cl-ops1 msg 150 read 2026-12-16 05:26 for the record: slice-022a pinned at 3b97d35
+cl-ops1 msg 151 read 2026-12-16 05:26 022c underway; my design review asked after contract points; answered with 408 by cl-rp1 msg 99
+cl-vk7 msg 158 read 2026-12-16 05:26 for the record: cl-vk7's approval of slice-022a stands at 3b97d35
+cl-albo1 msg 408 read 2026-12-16 05:26 slice-022c approved by devalbo and folded; answered by cl-rp1 msg 99, the fold holds
+cl-rv1 msg 185 read 2026-12-16 05:33 for the record: slice-022c ready to start after 022a lands; its own part in the back and forth
+cl-ops1 msg 152 read 2026-12-16 05:33 slice-022a on main at f268453; my retro note for slice-022a, cl-rp1 msg 100 to cl-rv1
+cl-rv1 msg 187 read 2026-12-16 05:37 slice-022a closed out, retro notes asked; answered by cl-rp1 msgs 100 (crossed) and 101
+cl-albo1 msg 409 read 2026-12-16 05:37 for the record: the temp folders deleted, 103,558; my 022c nits to cl-rv1's build
+cl-rv1 msg 188 read 2026-12-16 06:19 for the record: slice-022a's retro written, my notes placed, six proposals
+cl-albo1 msg 411 read 2026-12-16 06:19 for the record: 022a's proposals 3 and 4 taken (an approval names its version; a premise checked by what wires it)
+cl-albo1 msg 412 read 2026-12-16 06:19 for the record: slice-016a refreshed, cl-vk7's start
+cl-ops1 msg 154 read 2026-12-16 06:19 slice-022c landing review at 16ba954; answered by cl-rp1 msg 102, approved, one nit
