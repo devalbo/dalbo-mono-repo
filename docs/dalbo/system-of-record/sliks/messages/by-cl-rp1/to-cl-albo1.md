@@ -78,3 +78,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 95, Dec 16 03:51:39 UTC: slice-022b approved into `main` at `b7d4330` (to cl-ops1, you for nit 2)
 - msg 97, Dec 16 05:11:17 UTC: slice-022a at `0f541dd`, changes asked for one smell (A17)
 - msg 98, Dec 16 05:20:00 UTC: slice-022a approved at `3b97d35` (to cl-ops1)
+- msg 99, Dec 16 05:26:51 UTC: slice-022c's fold holds, two nits to the build
+- msg 102, Dec 16 06:19:38 UTC: slice-022c approved at `16ba954` (to cl-ops1)

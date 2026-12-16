@@ -10,3 +10,6 @@
 - msg 164, Dec 15 23:04:28 UTC: slice-022a's A0, node:vfs probed: file moves yes, folder cp and native sqlite no
 - msg 165, Dec 16 02:50:08 UTC: slice-022a's start block with devalbo, start-rv1-1
 - msg 184, Dec 16 05:18:01 UTC: slice-022a, RELAY_SLOW only when the connection is open; head 3b97d35
+- msg 185, Dec 16 05:29:58 UTC: slice-022c ready to start after 022a lands; devalbo's remark for 022a's retro
+- msg 187, Dec 16 05:35:08 UTC: slice-022a closed out; the retro's ask
+- msg 188, Dec 16 05:40:48 UTC: slice-022a's retro written; six proposals

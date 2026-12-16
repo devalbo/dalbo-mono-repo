@@ -4,7 +4,8 @@ Branch `slice-NNN-<short>`. Built by cl-vk7, signing as `cl-vk7`. Decided by dev
 
 Affects: `packages/dalbo`: the catalog, then recording, commands and cli.
 
-**State: approved by devalbo, 2026-12-14 (slice-016's Interview), and by cl-rp1 (msg 73); built after slice-012a.**
+**State: approved by devalbo, 2026-12-14 (slice-016's Interview), and by cl-rp1 (msg 73); refreshed 2026-12-16, R1 to R10
+agreed by devalbo as amendments; to be started by cl-vk7.**
 
 ## Why this slice
 
@@ -67,8 +68,43 @@ slice-016's Designs 1 to 4 and 6 to 8, and:
 8. **The schema refuses a withheld argument,** as `marks.ts` does now (cl-rp1's 8).
 9. **`ping`** isn't here: `poll` isn't built until slice-012. The schema has the field for another word and its note, and a test uses it.
 
+**Refreshed (2026-12-16),** by cl-albo1 at devalbo's "yes" to refreshing it before cl-vk7 starts it (devalbo's rule for a
+plan that waited: "if it's planned but in backlog, the first thing to do is refresh the plan"), read against `main` at
+`f268453`. Nothing in the design is wrong; these say what it meets now. **Agreed as amendments** by devalbo, 2026-12-16: "i agree to R1 to R10 as amendments to slice-016a".
+
+- **R1, the parsers' words are dalbo's own now** (slice-012b): `option`, `argument` and `value()` in `src/cli/args.ts`,
+  one reader of a command's words in `src/recording/reader.ts` held to Optique's trace in tests. Design 2's example reads
+  `safe(valued("--author", agentSchema, "AGENT", AGENT))` today, not `given(…)`; the catalog's words go into these, and
+  the reader's test both ways stays green.
+- **R2, the marks are the scrubber's input** (slice-012a): `safe` and `withheld` in `src/recording/marks.ts`, read by
+  `src/secrets/` (A2, C7, A5: a value kept only if its option's brand parses it and no shape is in it). Design 3 holds, the
+  entry's `mark` in their place; the scrubber's tests and slice-012a's V2 and `scrubPlaces` property tests pass
+  unchanged (Done when 7, now V2 and `scrubPlaces` by name).
+- **R3, slice-022c is changing the secret tests at the same time** (cl-rv1, building): `tests/property/secrets.ts`,
+  `scrubCheck`'s `--text`, the seeded helper moved to `dalbo-vitest-preset`. Whichever lands second merges `main` and
+  says so; neither waits.
+- **R4, the folder limits** (slice-017; style guide, 12 a folder, a listed one only shrinking): `src/cli` and
+  `src/recording` are at 12, so Design 1's `src/catalog/` is the new code's place, `src` at 6. Whether
+  `packages/dalbo/catalog/commands.json` fits the package root's count is read at step 0, by the `sizes` task; if not,
+  the JSON goes in `src/catalog/` beside its schema, said in the record. `sliceCli.ts` is at 285 of 300: a file
+  near its limit split first.
+- **R5, commands built since its approval** (slice-003a3, 012a, 013a, 022b): `usage`, `cmd`, `facts copy`, `init`'s
+  `--store` and `--root`, `relay` in its own file. Design 1's "every built command" takes them; `--store`'s choices stay
+  `STORE_TYPES`' in the code (`JSONL_FS` one constant, slice-022b's B6), the catalog naming the option, not its values.
+- **R6, recording** (slice-013a): every run is a `commandRan`, a read's too; Design 7's "a `--help` is a run, recorded as
+  `help` is" holds, and `usage` shows it.
+- **R7, the tests' ways since** (slice-022a): files run together in every kind, temp folders through `tempFolder` alone
+  (the lint refuses `mkdtemp` in `tests/`), the folders' ratchet on `tests/` too.
+- **R8, Optique** still 1.4.0, the newest (`npm view @optique/core version`, 2026-12-16): Design 2's run on 1.4.0 holds.
+  `pnpm outdated -r` read at step 0, as each slice does.
+- **R9, its reviewer:** cl-rv1, as approved, who is building slice-022c; its review comes at the hand-off, after or
+  beside 022c's.
+- **R10, the template's form:** the headings and the one-line branch line pass `slice start`'s plan check (run on a
+  scratch store, 2026-12-16).
+
 ## Implementation steps
 
+0. `main` merged in; `pnpm outdated -r` read; R4's counts read, a file near its limit split first.
 1. The zod schema and its refinements; the JSON Schema made from it (Design 1).
 2. The catalog, every built command in it; the check both ways against `COMMANDS`.
 3. The constants; each parser's words and help from the entries, the marks with them (Designs 2 and 3).
@@ -132,4 +168,5 @@ here, and where its work was reviewed (with its parent, say).
 - **2026-12-14:** Added by devalbo, `fvugEBW9`; drafted by cl-albo1 from slice-016's plan.
 - **2026-12-14:** cl-rp1's round 1 (msg 72), on the three plans: 1 to 5 in, and 6 to 10; 11, the head, is the template's.
 - **2026-12-14:** **Approved** by devalbo, with slice-016 (its Interview).
-- **Next:** `slice start` once slice-012a lands.
+- **2026-12-16:** **Refreshed** by cl-albo1 (R1 to R10), against `main` at `f268453`; agreed by devalbo as
+  amendments ("i agree to R1 to R10 as amendments to slice-016a"); next, `slice start` by cl-vk7.

@@ -259,3 +259,5 @@ Dated entries; resume from the last.
 - **2026-12-15:** **Split by devalbo** into 012c (import and pages), 012d (tx, rx, poll), 012e (the reads, `status`'s message part), and the hook part, as "The split" has it; `status` one view with item 101's; added by devalbo: 012c `66JDHJOy`, 012d `4caWqBz-`, 012e `VUIyQdLW`.
 - **2026-12-15:** **Refreshed** by cl-albo1 before 012c to 012e are started (planning.md): eleven findings, R1 to R11, in
   "Refreshed (2026-12-15)"; their amendments asked of devalbo, cl-albo1's ask 11.
+- **2026-12-16:** ask 11 in part: R6 taken (devalbo: "yes, this is goal, with JSON type backing"), the indexes rendered
+  from rows with a JSON type behind them; R4's full table asked ("i'd want to see the full table").

@@ -755,12 +755,19 @@ real binary; **property**, `tests/property/`, laws over generated cases; the **s
 objective, slice-002e's. A package's **coverage minimum** is in its package.json, 100 here. A file it leaves out of coverage is an **exclusion**, and needs the user's approval, with why
 (`coverage-exclusions.approved.json`). **On a branch:** slice-014.
 
-**How they run** (slice-022a, on its branch): every kind's files together, integration and property too, one file at a
+**How they run** (slice-022a, landed 2026-12-16): every kind's files together, integration and property too, one file at a
 time until then (devalbo: "we should maybe step it up"), the integration run from about 184 s to 37 s; each test's temp
 folder made by `tempFolder` (`dalbo-vitest-preset`) and removed at its file's end, the lint refusing any other, so a run
 leaves nothing behind (A13); a stop inside a command held in memory, the command's own runs on a `node:vfs` tree stopped at
 each writing call, not by killing the binary (A15); and a test may time its own steps (`stopwatch`, `keepTimings`), kept
 in `.check/numbers/timings/` and never asserted on (item 118).
+
+**Property tests a pattern; secrets made, not placed** (slice-022c, on its branch): a package runs its property tests by
+the tag `property` in its `moon.yml`, one seed from `DALBO_SEED` for every package (`dalbo-vitest-preset`'s `generated`).
+The scrubber's tests make each kind of secret from its shape, at and around its thresholds, each kind seen failing with
+its shape weakened. **No value the scrubber would take is written whole** in a test or a feature: each is built from its
+parts as it runs (`tests/helpers/parts.ts`; a feature names one, `{{a relay address with a login}}`), held by `pnpm
+check`'s `scrub`, `scrubCheck --text` over those files, so no host's scanner refuses a push.
 
 **What each kind is for** (devalbo, 2026-12-15: "test coverage at the unit test level is more about making sure no area
 is untested via process design (have to explicitly exclude test areas)... integration is where the real interactions can
