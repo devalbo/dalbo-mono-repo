@@ -11,6 +11,7 @@ import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
+import type { LockHold } from "../facts/json/lockHeld.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
 import { type JudgedWhere, judgedFor, lockedRefusal } from "./store/judged.ts";
 import { logUnreadable } from "./store/refusals.ts";
@@ -40,6 +41,11 @@ import {
 export interface WriteArgs {
   readonly author: Agent | null;
   readonly relay: RelayAddress | null;
+  /**
+   * The folder's lock, when the write is made under it: given to the store, so the JSON store's write
+   * uses it, never taking it again (slice-022a, A16: `init` names the repo under its set-up's hold).
+   */
+  readonly held?: LockHold;
 }
 
 /** A read's options: a read has an author as a write does (Design 2). */
@@ -185,7 +191,7 @@ export const withStore = async <T>(
   ctx.recording?.placed({ repoId: writer.repoId, holds });
   try {
     return await using(
-      await ctx.facts.open(judged, { kind, author: writer.me, relay, held: null }),
+      await ctx.facts.open(judged, { kind, author: writer.me, relay, held: args.held ?? null }),
       (store) => body(store, writer),
     );
   } catch (error) {

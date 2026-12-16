@@ -250,14 +250,24 @@ const nameRepo = async (ctx: Context, from: FilePath, args: WriteArgs): Promise<
   return signed === undefined ? { is: "there" } : { is: "written", signed };
 };
 
-/** The set-up said, once the repo's name is written. */
-const namedIn = async (
+/**
+ * The set-up, then the repo's name, under one hold of the folder's lock, so two `init`s at once never
+ * both find no name and write one (slice-022a, A16); refused when another dalbo kept it past the wait.
+ */
+const namedUnderLock = async (
   ctx: Context,
+  folder: StoreFolder,
   from: FilePath,
   args: WriteArgs,
-  said: Omit<InitSaid, "named">,
-): Promise<CommandResult<InitSaid>> =>
-  succeeded({ ...said, named: await nameRepo(ctx, from, args) });
+  setUp: () => Promise<CommandResult<Omit<InitSaid, "named">>>,
+): Promise<CommandResult<InitSaid>> => {
+  const done = await ctx.facts.holdingLock(folder, async (hold) => {
+    const said = await setUp();
+    if (!said.success) return said;
+    return succeeded({ ...said.data, named: await nameRepo(ctx, from, { ...args, held: hold }) });
+  });
+  return done.held ? done.value : lockedRefusal(folder);
+};
 
 export const init = async (
   ctx: Context,
@@ -275,18 +285,16 @@ export const init = async (
   if (!config.success) return config;
   const found = foundIn(seen);
   if (config.data !== null) {
-    return namedIn(ctx, from, args, { folder, found, done: { is: "had", config: config.data } });
+    const had = succeeded({ folder, found, done: { is: "had", config: config.data } } as const);
+    return namedUnderLock(ctx, folder, from, args, () => Promise.resolve(had));
   }
   const refused = storeRefusal(ctx, seen, folder);
   if (refused !== null) return refused;
   const asked = await askedFor(ctx, from, args, found);
   if (!asked.success) return asked;
   const repo = repoId === null ? null : { id: repoId, name: place.data.repo };
-  const done = await ctx.facts.holdingLock(folder, () =>
-    setUpUnderLock(ctx, place.data, asked.data, repo),
-  );
-  if (!done.held) return lockedRefusal(folder);
-  return done.value.success
-    ? namedIn(ctx, from, args, { folder, found, done: done.value.data })
-    : done.value;
+  return namedUnderLock(ctx, folder, from, args, async () => {
+    const done = await setUpUnderLock(ctx, place.data, asked.data, repo);
+    return done.success ? succeeded({ folder, found, done: done.data }) : done;
+  });
 };

@@ -19,15 +19,21 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       const evolu = dalbo(workspace, ["init", "--store", "evolu", "--author", "cl-vk7"]);
       await held.release();
       const runs = await Promise.all([sqlite, evolu]);
-      expect(runs.map((run) => run.code)).toEqual([0, 0]);
-      // The one that made its store writes the config, then names the repo (slice-003a2a, G7).
+      // Each side's words and exit in every failure, so one can be read (the style guide; item 88).
+      const both = JSON.stringify(runs);
+      expect(
+        runs.map(({ code }) => code),
+        both,
+      ).toEqual([0, 0]);
+      // The one that made its store writes the config and names the repo, under one hold (A16).
       const said = runs.map((run) => run.stdout.split("\n").filter(Boolean));
       const wrote = said.filter((lines) => lines.some((line) => line.startsWith("dalbo: wrote ")));
-      expect(wrote).toHaveLength(1);
+      expect(wrote, both).toHaveLength(1);
       expect(wrote[0]?.at(-1)).toMatch(
         /^dalbo: repo named dalbo-mono-repo: [\w-]{8} to (?:sqlite|evolu)$/u,
       );
-      expect(said.map((lines) => lines.at(-1))).toContain("dalbo: nothing changed");
+      const lasts = said.map((lines) => lines.at(-1));
+      expect(lasts, both).toContain("dalbo: nothing changed");
       const left = (await readdir(store)).filter((name) => name !== "dalbo-store.lock").toSorted();
       expect([
         ["dalbo-db.sqlite", "dalbo-store.json"],
