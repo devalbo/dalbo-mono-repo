@@ -2,7 +2,7 @@
 # Kept: devalbo's prompts (and those sent while the agent was working), the agent's questions and
 # devalbo's answers to them, and the agent's replies. Left out: tool calls and their output,
 # system context, thinking. Personal details replaced. Not cleaned up or formatted.
-import json, sys, re
+import json, sys, re, socket
 
 src, out = sys.argv[1], sys.argv[2]
 RED = [
@@ -10,6 +10,10 @@ RED = [
     (re.compile(r'Albert Boehmler'), 'devalbo'),
     (re.compile(r'3629fb37-32a1-4d33-bab9-95aaa93fd6d7|781b1dce-815f-4116-abc7-ac6bf5137525'), '<id withheld>'),
     (re.compile(r'/Users/ajb\b'), '~'),
+    # A pasted shell prompt, `user@machine folder %` (or `$`, `#`): user and machine withheld (cl-ops1 msg 159).
+    (re.compile(r'\b[A-Za-z0-9._-]+@[A-Za-z0-9._-]+(?= \S+ [%$#](?:\s|$))'), '<user>@<host>'),
+    # The machine's own name wherever else it shows, read from the machine, never written here.
+    (re.compile(r'\b' + re.escape(socket.gethostname().split('.')[0]) + r'(?:\.local)?\b'), '<host>'),
 ]
 
 def red(t):

@@ -53,7 +53,8 @@ $ <an example run>
 
 <The schemas, as code, every object strict; the interfaces between layers, as TypeScript, with
 their signatures; the rules they hold to (what's refused, what's derived and never stored, what's
-UTC). Nothing that crosses an interface is a function.>
+UTC). Nothing that crosses an interface is a function. A ratchet or an approved list: what makes it well formed, each
+key once, what a shrink does, what a row that matches nothing does.>
 
 ## The sub-slices' contracts
 

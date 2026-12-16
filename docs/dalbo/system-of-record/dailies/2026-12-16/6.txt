@@ -1,0 +1,98 @@
+dalbo: timings, in ms, 237.5 in all:
+  git rev-list ×12  122.2
+  jsonl-fs open  0.2
+  sqlite open  0.7
+  evolu open  28.2
+  reader open ×5  9.2
+  sqlite list sliceAdded  2.1
+  evolu list sliceAdded  12.3
+  reader list sliceAdded ×5  76.1
+  jsonl-fs list sliceAdded  7.3
+  sqlite list sliceStateSet  0.6
+  evolu list sliceStateSet  7.3
+  reader list sliceStateSet ×5  45.0
+  jsonl-fs list sliceStateSet  3.2
+  sqlite list sliceOwnerSet  0.5
+  evolu list sliceOwnerSet  5.7
+  reader list sliceOwnerSet ×5  31.5
+  jsonl-fs list sliceOwnerSet  3.6
+  sqlite list sliceStartedOnBranch  0.4
+  evolu list sliceStartedOnBranch  5.8
+  reader list sliceStartedOnBranch ×5  32.1
+  jsonl-fs list sliceStartedOnBranch  3.1
+  reader close ×5  0.9
+  evolu close  0.2
+  sqlite close  0.3
+  jsonl-fs close  0.0
+  git rev-parse ×8  85.0
+  git ls-tree  10.4
+  git diff-tree ×3  27.5
+real 0.48
+user 0.53
+sys 0.17
+
+dalbo: timings, in ms, 215.9 in all:
+  git rev-list ×12  118.2
+  jsonl-fs open  0.2
+  sqlite open  0.8
+  evolu open  24.6
+  reader open ×5  6.6
+  sqlite list sliceAdded  2.0
+  evolu list sliceAdded  9.1
+  reader list sliceAdded ×5  60.2
+  jsonl-fs list sliceAdded  6.2
+  sqlite list sliceStateSet  0.5
+  evolu list sliceStateSet  5.7
+  reader list sliceStateSet ×5  37.2
+  jsonl-fs list sliceStateSet  3.2
+  sqlite list sliceOwnerSet  0.2
+  evolu list sliceOwnerSet  5.5
+  reader list sliceOwnerSet ×5  29.8
+  jsonl-fs list sliceOwnerSet  3.4
+  sqlite list sliceStartedOnBranch  0.2
+  evolu list sliceStartedOnBranch  5.5
+  reader list sliceStartedOnBranch ×5  30.2
+  jsonl-fs list sliceStartedOnBranch  3.0
+  reader close ×5  1.0
+  evolu close  0.2
+  sqlite close  0.7
+  jsonl-fs close  0.0
+  git rev-parse ×8  83.0
+  git ls-tree  10.2
+  git diff-tree ×3  26.5
+real 0.46
+user 0.53
+sys 0.16
+
+dalbo: timings, in ms, 239.8 in all:
+  git rev-list ×12  134.4
+  jsonl-fs open  0.2
+  sqlite open  0.8
+  evolu open  28.5
+  reader open ×5  8.1
+  sqlite list sliceAdded  2.2
+  reader list sliceAdded ×5  52.9
+  evolu list sliceAdded  8.6
+  jsonl-fs list sliceAdded  6.5
+  sqlite list sliceStateSet  0.4
+  evolu list sliceStateSet  4.1
+  reader list sliceStateSet ×5  29.9
+  jsonl-fs list sliceStateSet  3.2
+  sqlite list sliceOwnerSet  0.3
+  evolu list sliceOwnerSet  5.5
+  reader list sliceOwnerSet ×5  30.7
+  jsonl-fs list sliceOwnerSet  3.3
+  sqlite list sliceStartedOnBranch  0.2
+  evolu list sliceStartedOnBranch  5.4
+  reader list sliceStartedOnBranch ×5  30.2
+  jsonl-fs list sliceStartedOnBranch  3.4
+  reader close ×5  0.9
+  evolu close  0.2
+  sqlite close  0.6
+  jsonl-fs close  0.0
+  git rev-parse ×8  85.5
+  git ls-tree  11.5
+  git diff-tree ×3  32.4
+real 0.48
+user 0.55
+sys 0.18

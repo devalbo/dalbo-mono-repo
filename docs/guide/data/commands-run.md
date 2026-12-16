@@ -67,7 +67,9 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
 - **What was typed and what it came to are both kept,** so what people ask for can be set beside what they meant.
 - **It can be taken apart later** (devalbo, 2026-12-13: "the command phrase should be parseable later to understand which components were involved for each command and cost").
   `commandTyped` is whatever somebody said. `resolvedToCommand` is always a full command, every part named and in one order, so dalbo's own parser reads it back: the command, each option,
-  who it's to. `catalogBlob` says which commands it was written by, so an old one is still read rightly. The parts aren't kept as rows, since they can be worked out.
+  who it's to. `catalogBlob` says which commands it was written by, so an old one is still read rightly: the SHA-256 of
+  what `dalbo help` prints, which since slice-016a is made by Optique from the catalog's commands, so it changes when a
+  command, option or line in the catalog does. The parts aren't kept as rows, since they can be worked out.
 - **Cost is the whole command's, not a part's.** What a part costs is found by setting the uses that had it beside those that didn't. The first try at it is
   [an analysis by hand](../../dalbo/system-of-record/analyses/2026-12-13-by-hand-against-a-tool.md).
 - **The conditions it ran under are kept with it** (devalbo, 2026-12-13: "we need to capture more about the command conditions (e.g. catalog/software version) to help later analysis"):

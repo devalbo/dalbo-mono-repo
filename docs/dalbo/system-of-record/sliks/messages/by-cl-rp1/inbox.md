@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 412, cl-ops1 154, cl-rv1 188, cl-vk7 158** (2026-12-16 06:19 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 424, cl-ops1 162, cl-rv1 198, cl-vk7 170** (2026-12-16 21:36 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -204,3 +204,24 @@ cl-rv1 msg 188 read 2026-12-16 06:19 for the record: slice-022a's retro written,
 cl-albo1 msg 411 read 2026-12-16 06:19 for the record: 022a's proposals 3 and 4 taken (an approval names its version; a premise checked by what wires it)
 cl-albo1 msg 412 read 2026-12-16 06:19 for the record: slice-016a refreshed, cl-vk7's start
 cl-ops1 msg 154 read 2026-12-16 06:19 slice-022c landing review at 16ba954; answered by cl-rp1 msg 102, approved, one nit
+cl-ops1 msg 155 read 2026-12-16 06:31 for the record, to cl-albo1 and cl-rv1: the scan as a block, a short form for the backlog
+cl-ops1 msg 156 read 2026-12-16 06:31 slice-022c on main at f2491d9, the scan stopped the land on the plan's prose; my retro note, cl-rp1 msg 103 to cl-rv1
+cl-rv1 msg 191 read 2026-12-16 15:55 for the record: slice-022c closed out, my note in
+cl-rv1 msg 193 read 2026-12-16 15:55 for the record: slice-022c's retro written
+cl-rv1 msg 194 read 2026-12-16 15:55 for the record: 022c's three proposals taken (a new check over the whole repo first; git status before a land; a weaker check a finding)
+cl-rv1 msg 196 read 2026-12-16 15:55 for the record: devalbo, a nit is fixed in rework unless there's a cost, objections to devalbo
+cl-rv1 msg 197 read 2026-12-16 15:55 practices.md and state.md reset by cl-rv1; none of mine there; answered in cl-rp1 msg 104
+cl-albo1 msg 417 read 2026-12-16 15:55 slice-012c design review asked; answered by cl-rp1 msg 104, not approved yet
+cl-rv1 msg 198 read 2026-12-16 16:20 for the record: slice-012c contract points, in the design
+cl-albo1 msg 418 read 2026-12-16 16:20 for the record: nothing of cl-albo1's lost; P29 in the closeout template
+cl-albo1 msg 419 read 2026-12-16 16:20 slice-012c's grammar written in; answered with 420 to 422 by cl-rp1 msg 105
+cl-vk7 msg 166 read 2026-12-16 16:20 for the record: slice-012c contract points, in the design
+cl-vk7 msg 167 read 2026-12-16 16:20 for the record: devalbo's answers to cl-vk7's points
+cl-vk7 msg 168 read 2026-12-16 16:20 for the record: devalbo's answers to msg 167
+cl-albo1 msg 420 read 2026-12-16 16:20 cl-vk7's points in slice-012c's design; answered by cl-rp1 msg 105
+cl-albo1 msg 421 read 2026-12-16 16:20 slice-012c's one route table; answered by cl-rp1 msg 105
+cl-albo1 msg 422 read 2026-12-16 16:20 slice-012c on @tanstack/router-core 1.172.0, approved by devalbo; answered by cl-rp1 msg 105, approved once 4 to 6 are in
+cl-albo1 msg 423 read 2026-12-16 21:25 for the record: my 4 to 6 in slice-012c
+cl-albo1 msg 424 read 2026-12-16 21:25 for the record: devalbo's interview, named: now wish:, retro proposals taken (an amendment loosening what's withheld back to the design reviewer among them), slice-012c approved
+cl-ops1 msg 162 read 2026-12-16 21:25 slice-016a landing review at 88d43c1, R1 to R12; answered by cl-rp1 msg 106, changes asked for one finding
+cl-vk7 msg 170 read 2026-12-16 21:36 slice-016a's finding in at 0b3a9c3; answered by cl-rp1 msg 107, approved, my round 1 corrected

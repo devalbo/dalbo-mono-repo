@@ -416,6 +416,12 @@ it and judging the rest. That variety is how the one obvious way is found: each 
 ([knowledge grows by cases](#knowledge-grows-by-cases)), and the ways that work are seen beside those that don't. Code
 written before then fixes one guess as the way; written after, it fixes the way that was found.
 
+**The same for names: too many first, then convergence** (devalbo, 2026-12-16, reviewing thirty aged command ideas: "i
+think it's better to start out with too many terms and see if there's convergence rather than the other way, especially
+if clankers can help resolve the friction points"). A command wished for is kept as a wish, beside its near twins
+(`decide` and `settle`, `cmds` and `usage`), rather than folded early; which ones people and clankers reach for shows
+which name the thing wants, and the dailies' part 19 asks again as they age.
+
 **When it has emerged:** the same step done the same way, by different clankers, without being told; or a person tired
 of the differences, as devalbo was of each clanker's command blocks (backlog item 107, from cl-ops1's msg 105). Then it's
 a slice, and what the clankers did is its design's evidence.

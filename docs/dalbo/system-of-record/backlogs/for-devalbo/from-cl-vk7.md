@@ -79,3 +79,97 @@
 
 - **Blocks:** nothing now; the review template's first line.
 - **Answer:** taken, with more (cl-ops1 msg 113): "for 5, there might be a checklist of info to gather before sending a round, and there might need to be tooling to support getting those all at once as inputs to that message". The re-read is a line of a pre-send checklist; the tool, a backlog item of cl-albo1's.
+
+### cl-vk7 ask 6: one catalog, or two: free-form for what isn't built, a schema for what is? - done 2026-12-16 12:50
+
+- **Kind:** decide.
+- **Why:** slice-016a's catalog is one source, every command in it, built or not, through one zod schema. Step 3 makes
+  the parsers take their words from it, so the answer decides what step 3 builds.
+- **How:** read the framing; answer with an option, or another way.
+- **Outcome:** slice-016a's design says where a command not built is kept and where a built one is, amended in its plan.
+- **Done when:** your answer, quoted here and in the plan's amendments.
+- **Asked:** 2026-12-16 12:47 UTC, in cl-vk7's turn, after devalbo: "maybe we need 2 catalog sources, one the more free
+  form, unimplemented args, but as they become locked down, they can be defined in code and conform to a schema
+  structure".
+- **Framing:** step 2 (`4b941d3`) put the 14 built commands into `catalog/commands.json`. The schema also takes named
+  and designed ones (a status, `brings`, `byHand`), so naming a command would mean a structured entry, as the `catalog`
+  command named today would need.
+  1. **Two sources, the strict one JSON** (recommended): what isn't built stays free-form in the guide's tree
+     (`commands.md`), as it is now; `catalog/commands.json` holds built commands only, through the schema. A command
+     moves across in the slice that builds it. The schema loses `status`, `brings`, `byHand` and `differs` (step 1 made
+     smaller). slice-016b makes the tree's built lines from the JSON, and a check refuses a word in both. Step 3 as
+     planned: the parsers' words from the JSON.
+  2. **Two sources, the strict one code:** built commands defined in TypeScript, the parsers and their lines, and the
+     JSON and the guide's built lines made from the code. Steps 3 and 5 turn around. It costs the JSON Schema for
+     editors and a catalog any tool can read without running dalbo; cl-albo1's whole parsers from data took three casts,
+     and this keeps them out.
+  3. **One source, as now:** every command structured from the moment it's named. Naming costs an entry and its
+     fields; the guide's tree becomes made, not written.
+
+- **Blocks:** slice-016a step 3 (option 2 changes it); the schema's fields (option 1 drops four).
+- **Answer:** option 1 (devalbo, 2026-12-16): "yes, i like option 1 so we can get our check definitions in as we're
+  learning them (we can free form them for the JSON-based catalog)". slice-016a's R11, at `f0b6cf4` on
+  `slice-016a-catalog`.
+
+### cl-vk7 ask 7: the JSON catalog the free-form one, built commands in code: R11 turned around? - done 2026-12-16 13:08
+
+- **Kind:** decide.
+- **Why:** R11, as built, has it the other way, and slice-016a's steps 1 to 3 build on it; step 4 waits on the answer.
+- **How:** read the framing; answer with an option, or another way.
+- **Outcome:** R11 says which source is which, and where a repo's proposed commands are configured.
+- **Done when:** your answer, quoted here and in the plan's amendments.
+- **Asked:** 2026-12-16 13:05 UTC, in cl-vk7's turn, after devalbo: "the JSON catalog is the freeform version, and maybe
+  that location is what gets configured" (item 146 on `backlog-to-carry.md`, first numbered 143).
+- **Framing:** ask 6's option 1 read "what isn't built stays free-form in the guide's tree; `catalog/commands.json` holds
+  built commands only, through the schema", and steps 1 to 3 (`b2d765f` to `de50ea7`) built that: the strict schema
+  over the JSON, the words made from it into `src/catalog/words.ts`, the parsers from those. Your answer's "(we can free
+  form them for the JSON-based catalog)", and now this, read the JSON as the free-form one, as your first words had it:
+  "as they become locked down, they can be defined in code and conform to a schema structure".
+  1. **Turned around** (recommended): proposed commands in a JSON file, a loose schema (an id, its words, a line, notes,
+     anything else optional), at the place `dalbo init` writes into the repo's config (item 146); built commands in
+     TypeScript, `src/catalog/commands.ts`, an object checked by the strict schema at load and by the compiler. The
+     generated `words.ts` and its generator go: an `as const` object is literal to the compiler already. Steps 1 to 3
+     reworked, not undone: the schema, its refinements, the test both ways and `parsers.ts` stay; the data moves. It
+     costs the strict side's JSON Schema, which the types stand in for.
+  2. **As built:** the JSON strict, the free form in the guide's tree, the configured place pointing at that.
+  3. **Both JSON:** the loose one at the configured place, the strict one in the package as now.
+
+- **Blocks:** slice-016a step 4; item 146's field.
+- **Answer:** option 1, turned around (devalbo, 2026-12-16): "yes", to "Should built commands move into TypeScript, with
+  proposed commands in a free-form JSON file at a location `dalbo init` configures (option 1)?". slice-016a's R12.
+
+### cl-vk7 ask 8: use cases as features that string commands together, beside one `When` a scenario? - done 2026-12-16 15:45
+
+- **Kind:** decide.
+- **Why:** devalbo, 2026-12-16, after slice-016a's closeout: "one of the benefits of all this deliberate command
+  construction is that unit testing/design should be easier for new commands and integration tests should be stringing
+  together commands (using gherkin) for "known use cases"". The Gherkin guide's rule 1 says a scenario has one `When`,
+  and rule 2 that a `Given` states a situation, not the commands that make it; a use case strung from commands breaks
+  both as written.
+- **How:** read the framing; answer with an option, or another way.
+- **Outcome:** the Gherkin guide says where a use case's feature goes and which rules it keeps; a backlog item writes
+  the first ones.
+- **Done when:** your answer, quoted here, in `gherkin.md`, and in the backlog item.
+- **Asked:** 2026-12-16 15:44 UTC, in cl-vk7's turn.
+- **Framing:** today each command's feature is its contract, one behaviour a scenario (`docs/dalbo/features/*.feature`,
+  465 scenarios a store). The guide's use cases (`docs/guide/use-cases/`) are prose, followed start to finish, saying
+  what of each is built; none runs. With every command's words now from the catalog, a new command's unit tests are
+  set by its entry (held both ways, its page tested over the catalog), and what's left to show is the commands working
+  together.
+  1. **Two kinds of feature** (recommended): a command's feature stays its contract, rules 1 and 2 as they are; a
+     use-case feature (`docs/dalbo/features/use-cases/<use case>.feature`) is one known use case, its scenario a story:
+     `When`, `Then`, `When`, `Then`, each command spelled out as typed, the outcome checked after each, its set-up
+     the use case's starting point. Each prose page in `docs/guide/use-cases/` links to its feature, and says built
+     only for what runs. Rule 1 becomes "one behaviour per scenario of a command's contract"; the use cases get rules of
+     their own (what a story checks, how long one gets). Costs: a second set of features to keep, and the step set to
+     carry state from one `When` to the next (ids dalbo gives, as `slice-001`).
+  2. **One `When` kept everywhere:** a use case's earlier commands become `Given`s ("Given slice-001 has been started")
+     and only its last is a `When`. Nothing new in the rules; but the commands aren't strung together as typed, so a
+     use case isn't shown being done.
+  3. **Use cases in TypeScript:** in `tests/integration/`, not Gherkin. No rule changes; not readable by those deciding
+     what dalbo should do, which the features are for.
+
+- **Blocks:** nothing now; the first use-case features, and slice-016b's guide page if it links them.
+- **Answer:** neither option as framed (devalbo, 2026-12-16): "not necessarily 2nd kind of feature, but the part under test
+  is the when, and givens can be used to drive towards the state being tested". Rules 1 and 2 kept; rule 12 of
+  `docs/guide/gherkin.md` says so; the first ones are item 147 on `backlog-to-carry.md`.

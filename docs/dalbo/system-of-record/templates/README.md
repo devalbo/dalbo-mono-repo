@@ -13,6 +13,7 @@ Every kind of document a slice or a clanker writes has its template here (devalb
 | Decisions                 | [decisions.md](decisions.md)                                         | `slices/<slice>/decisions.md`                     |
 | The reconciliation        | [reconciliation.md](reconciliation.md)                               | `slices/<slice>/reconciliation.md`                |
 | The landing               | [landing.md](landing.md)                                             | `slices/<slice>/landing.md`                       |
+| The closeout              | [closeout.md](closeout.md)                                           | `slices/<slice>/closeout.md`                      |
 | A review                  | [reviews/review.md](reviews/review.md), with its guide in `reviews/` | `slices/<slice>/reviews/<part>/by-<reviewer>.md`  |
 | A message                 | [message.md](message.md)                                             | `sliks/messages/by-<sender>/msg-<N>.md`           |
 | A backlog item            | [backlog-item.md](backlog-item.md)                                   | `docs/requirements.md` on `main`                  |

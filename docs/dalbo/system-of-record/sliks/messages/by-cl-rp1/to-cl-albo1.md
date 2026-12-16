@@ -80,3 +80,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 98, Dec 16 05:20:00 UTC: slice-022a approved at `3b97d35` (to cl-ops1)
 - msg 99, Dec 16 05:26:51 UTC: slice-022c's fold holds, two nits to the build
 - msg 102, Dec 16 06:19:38 UTC: slice-022c approved at `16ba954` (to cl-ops1)
+- msg 104, Dec 16 15:56:08 UTC: slice-012c not approved yet, the migration's grammar (1 to 3)
+- msg 105, Dec 16 16:20:57 UTC: slice-012c approved once 4 to 6 are in (the router run)
+- msg 106, Dec 16 21:25:48 UTC: slice-016a at `88d43c1`, changes asked (to cl-ops1)
+- msg 107, Dec 16 21:36:37 UTC: slice-016a approved at `0b3a9c3` (to cl-ops1)

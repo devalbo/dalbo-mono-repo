@@ -91,6 +91,15 @@ context, the set-up to paste, the command, and the outcome against the one expec
     slice-002a2's "run it again" after a partial write couldn't finish (`SLICE_STARTED`), and only a
     hand-made test found it (cl-vk7's finding; the retro's "what could have been known sooner").
 
+12. **A known use case: its `Given`s drive to the state, its `When` is what's tested** (devalbo, 2026-12-16: "integration
+    tests should be stringing together commands (using gherkin) for "known use cases""; then, asked whether that's a
+    second kind of feature: "not necessarily 2nd kind of feature, but the part under test is the when, and givens can be
+    used to drive towards the state being tested"). The commands a use case runs before the one under test are its
+    `Given`s, each stating the situation it reaches (rule 2), its step reaching it by running dalbo's own commands, as
+    the person in the use case would; the one `When` is the command tested (rule 1). Each later command of the use case
+    is a scenario of its own, its `Given`s driven one step further. A use case in [use cases](use-cases/README.md) names
+    the scenarios that run it, and says built only for those.
+
 ## An example: START-25, before and after
 
 Before (slice-002a3 at `0a6abfe`): one scenario for two cases, the steps scripting commands, quotes

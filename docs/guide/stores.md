@@ -65,7 +65,7 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
   `~/.local/share/dalbo/<repo-id>/` (`dalbo-db.sqlite`, `dalbo-db-evolu/`; the repo id is the start
   of its first commit). `DALBO_STORE_DIR` puts them elsewhere; `TEST_DALBO_STORE_DIR` is the folder
   itself, for tests of the real binary, with no git asked.
-- **Whose a database file is, by its name** (slice-003a1, `3f70f33`, on its branch): Evolu's
+- **Whose a database file is, by its name** (slice-003a1, `3f70f33`, on `main` since `55890f5`): Evolu's
   databases are SQLite files too, so `.sqlite` is always dalbo's own and `.db` always Evolu's, in a
   folder of its own; each path's type in the code refuses the others' (devalbo, 2026-12-13: "make
   sure that we have conventions to distinguish between evolu sql file/location and non-evolu sql").

@@ -132,6 +132,7 @@ msg 115); it leaves this page once slice-017 lands.
      addressed/requested and those can be tracked". A teammate is an agent, a person; a clanker addresses a message or an
      ask to them (`ask2run` among them); devalbo carries it and brings the answer back, signed as devalbo on the
      teammate's behalf (PROV's `prov:actedOnBehalfOf`, item 37). Each has a backlog (item 63). **Asked of devalbo**
+     **Decided:** devalbo, 2026-12-16 (ask 9): a teammate added by devalbo alone ("You alone (Recommended)"); their answer theirs, devalbo its carrier ("Theirs, you the carrier (Recommended)"); writes run by devalbo alone for now ("Only you, for now (Recommended)").
      (cl-albo1's ask 9): who adds a teammate; whose words an answer is; whether a teammate may run a write. _Needs first:_
      item 63.
 115. **Agents known and available: one validator for the project, and three refusals.** devalbo, 2026-12-15, through
@@ -150,6 +151,7 @@ msg 115); it leaves this page once slice-017 lands.
      - **Agents set up by `init`,** a new store's; kept by `agent add` (slice-002d), `agent retire`, `agent status`, and
        `agents`, the list. Teammates by proxy (item 114) the same way.
      - **Available:** not retired, and its status said within the time allowed, set in the config with a default.
+       **Decided:** devalbo, 2026-12-16 (ask 10): refused only by commands giving an agent work ("Those giving it work (Recommended)"); offline after 24 hours by default ("24 hours (Recommended)"); the names already in rows added by a block devalbo runs, once ("A block you run, once (Recommended)"); rerouting suggested, made by devalbo ("Suggested; you make it (Recommended)").
 
      **Asked of devalbo** (cl-albo1's ask 10): which commands refuse retired and offline agents; the time allowed's
      default; the names already in the shared store's rows, added once before the refusal goes live; and rerouting,
@@ -335,6 +337,131 @@ msg 115); it leaves this page once slice-017 lands.
 137. **`RelaySlow.relay`, and `StoreUnreadable`'s fields, branded.** cl-vk7's nit 8 on slice-022a: A17's `RELAY_SLOW`
      carries its relay as a plain string, against AGENTS.md's "Every string is branded"; a sweep of it with
      `StoreUnreadable`'s fields. _Needs first:_ nothing; small, but a rule's breach, so soon.
+138. **`init.ts` split, and A16's doc comment written whole again.** slice-022a's retro (cl-rv1): `init.ts` reached 302 lines
+     with A16; its doc comment was shortened and a branch folded to land at 300, a squeeze devalbo has since ruled against ("Never squeezed
+     to fit", the style guide beside the 300-line rule); it's still at 300 with the trimmed comment. The file split, the
+     comment as it was. _Needs first:_ nothing; small, soon, as a rule's breach.
+139. **The scan before a push takes its files itself.** cl-ops1 (msg 155), devalbo seeing slice-022c's candidate block:
+     "what is going on with that script?": `scrubCheck` takes files only as `--text <file>`, and a plain block has no
+     `$(…)`, so the candidate's line named all 69 changed files, about 3,700 characters. `scrubCheck --changed-since
+     <ref>`: the files changed against the ref listed by `bin/scrubCheck.ts` itself (git in `bin/`, never in a test),
+     deleted, empty and binary files left out (cl-rp1's design nit 1 on slice-022c), the records' archive and `archive/`
+     too; the block one short line. Later, the scan a stage of `candidate build` (slice-003c). _Needs first:_ slice-022c on
+     `main`; small, soon, since every candidate gives it.
+140. **The scan before a push leaves plans' prose about secrets alone.** cl-ops1 (msg 156): slice-022c's land was stopped
+     once, as designed, by six lines of its own plan, prose describing the shapes (`token:`, `password=`,
+     `Bearer ${token}`, `user:password@host`), no secret; devalbo accepted them. Every plan that writes about secrets would
+     stop its land so. Either `docs/dalbo/plans/` is left out of the scan, as the records' archive is, or a plan's examples
+     are written so the scrubber doesn't take them (`tests/helpers/parts.ts`' way has no place in prose). With item 139.
+     _Needs first:_ devalbo's choice of the two.
+141. **A block stops at its first failed line.** cl-ops1 (msg 156): `land-ops1-24`'s merge was refused (an uncommitted
+     AGENTS.md in the main checkout), and the block's `slice set` ran anyway, recording `landed-on-main` minutes early. A
+     plain block run in devalbo's shell doesn't stop; `dalbo cmd` does. Until item 107's `ask2run` gives blocks a runner
+     that stops, a block's write comes after what it depends on is pasted back (cl-ops1's own hold now). With item 107.
+     _Needs first:_ item 107.
+142. **The seeded helper's loop written once.** cl-vk7's nit 5 on slice-022c: `generated` and `generatedAsync` in
+     `dalbo-vitest-preset` are one loop written twice, the seed, the cases and the failing seed named in each; one
+     loop, the sync form over the async or both over a shared core, so a fix to one (as `firstSeed`'s `NaN`) can't miss
+     the other. _Needs first:_ nothing; small.
+143. **The dailies' part 17 reads moves from the store's facts, not two snapshots.** cl-ops1 (msg 158, finding 4): a slice
+     started and landed between two dailies shows only as landed (slice-022a, 022b and 022c on 2026-12-16), since part 17
+     compares the day's `slices` with the last. Each state change is a fact with its time, so the moves since the last
+     daily are read from those: added, into underway, landed, dropped, each once. A read dalbo can give (`slices --since
+     <time>`, or `dalbo daily`'s, item 45). _Needs first:_ nothing; small.
+144. **dalbo published as a versioned, canonical tool: every catalogued command known, the unbuilt ones refused.** devalbo,
+     2026-12-16: "in theory, dalbo should be able to publish a versioned, "canonicalized" form of itself, where all known
+     commands are part of the tool and instead of routing to an LLM/agent, unsupported commands throw exceptions saying
+     they're in the catalog, but not in the runnable version". A release is a version of dalbo and the catalog it was built
+     from, together. Every command the catalog names parses in it, its words and help from the catalog (slice-016a, 016b);
+     one not built is refused, as an error of its own, naming the command, its status in the catalog (designed, named, by
+     hand, archive) and the item or slice that brings it, and saying this version doesn't run it. **Two modes of one
+     catalog:** the published tool refuses; a repo working on dalbo with clankers (this one) routes the same command to a
+     clanker by hand, as `/dalbo` does now and the stubs would (`commands.md`, "To come: a stub for each";
+     `slices/slice-003a2a/stubs-backlog-item.md`), whichever mode the install says. Joins the stubs item; with item 42's
+     `dalbo init` and installing from GitHub (AGENTS.md, Skills). _Needs first:_ slice-016a and 016b (the catalog whole),
+     and what a version is (`dalbo --version` names a release, not only a commit).
+145. **A command's record keeps a home folder as `~`.** cl-albo1, 2026-12-16, checking the records before a checkpoint:
+     the JSON store's day logs (`store/days/2026-12-15.log.jsonl`, `2026-12-16`) keep `commandTyped` with the machine's home
+     folder whole (`--plan-from /Users/<user>/…`), the user's name in every such path, committed and pushed. The scrubber
+     keeps paths (slice-012a: a path isn't a secret), so it's not a leak by its rules, but it's a personal detail the
+     transcripts already replace (`extract-session.py`: the home folder as `~`). The record keeps a path under the home
+     **Decided, an allow list** (devalbo, 2026-12-16: "should we come up with an allow list?", then "Yes, that allow
+     list"): `scan-allowed.approved.json`, a row for each match the scan may let through: the file, a hash of the exact
+     text matched (never the text), why, and devalbo's approval; each key once and a row matching nothing refused, as
+     the ratchets' lists; plans stay scanned.
+     folder as `~/…`, as written to every store. _Needs first:_ nothing; small, soon, as it's committed each checkpoint.
+
+146. **A repo's own proposed commands, where its config says.** devalbo, 2026-12-16, asked by cl-vk7 whether an
+     external project can keep its own command backlog (it can't: `catalog/commands.json` ships in the package, built
+     commands only, and the free-form side, slice-016a's R11, is this repo's guide page): "maybe where the proposed
+     commands live is a workspace configuration field established at dalbo init". `dalbo init` writes the field, the
+     place a repo keeps the commands it proposes, free-form as R11 has them; dalbo-mono-repo's own pointing at its
+     guide's tree. **Close to `dalbo wish` (item 60):** "a wish is for a command dalbo should SUPPORT for the repo
+     where it is residing" (devalbo, the same day, putting right cl-vk7's "a wish is for a command dalbo should have"), so
+     a repo's wishes are its proposed commands, and the field may be where they're kept. Beside the `catalog` command named
+     2026-12-16 in the guide's tree. Kept as JSON (slice-016a's R12, cl-vk7 ask 7), and held to a schema looser than the
+     built commands', never none: "free form JSON should still conform to schema, so not _really_ free form" (devalbo,
+     the same day). **To design:** whether the field names a file, a folder or the store, and whether wishes and proposed
+     commands are one list; the looser schema, what it needs and what it leaves to grow. **How it's written and read**
+     (devalbo, the same day: "ideally, clanker with dalbo will use wish/wishes to update the proposed commands in catalog
+     for later implementation, but until then, it's structured enough for the LLM to parse/handle/execute"): `dalbo
+     wish` (item 60) writes a proposed command into it, `dalbo wishes` reads them back, and a clanker given a command
+     that's proposed and not built does it by hand from its entry (item 35), so the schema asks for enough to work from; how dalbo reads one (a command not built handled as its entry says, item 35).
+     _Needs first:_ slice-016a landed; slice-016b, which makes the guide's built lines from the catalog; `dalbo init`
+     (item 42) for the field.
+
+147. **Known use cases as scenarios: `Given`s that drive there, the `When` tested.** devalbo, 2026-12-16, after slice-016a's
+     closeout: "one of the benefits of all this deliberate command construction is that unit testing/design should be
+     easier for new commands and integration tests should be stringing together commands (using gherkin) for "known use
+     cases""; then "not necessarily 2nd kind of feature, but the part under test is the when, and givens can be used to
+     drive towards the state being tested" (cl-vk7's ask 8; the Gherkin guide's rule 12). The use cases' pages
+     (`docs/guide/use-cases/`) each get the scenarios that run them, and say built for those alone; the step set gains
+     `Given`s that reach a use case's states through dalbo's own commands, carrying the ids dalbo gives (`slice-001`). The use cases found in what's been run and done by hand, and the first to write: [the analysis](analyses/2026-12-16-known-use-cases.md).
+
+148. **Agents' canonical names in the workspace config.** devalbo, 2026-12-16, of cl-vk7's msg 166 (slice-012c's rows
+     point across boxes, so each name must resolve to one agent): "this means we need canonical names for agents/clankers";
+     then "these should be stored in repo/workspace config, ultimately". Each agent's canonical name, the short form it
+     signs as (`cl-vk7`), with its full name (`clanker-d-albo-vk7`), in the config `dalbo init` writes, as item 146's
+     proposed commands' place is; item 115's validator reads it; another repo's agent qualified (item 97). Until then,
+     slice-012c's migration takes this repo's list as its input.
+149. **Page templates configurable per project.** devalbo, 2026-12-16, of slice-012c's templates as data: "templates
+     (long term) should be configurable per project/repo/workspace". dalbo ships its templates as data in the package, the
+     defaults; a workspace's config (where item 148 puts agents' names) may name its own for a page, checked against the
+     same placeholder types as dalbo's, so a template that asks for a field no row fills is refused at load, never at a
+     render. Since dalbo runs in browsers, a project's templates come through the config, not read from disk at render.
+     A template named by a reference, resolved by walking up (item 27), so a project's is found before dalbo's default
+     (devalbo: "design 2 can even leverage the referencability string/URL-like thing").
+     A workspace's own routes are written in TanStack Router's terms, its path syntax (`{$param}`) and params, since
+     slice-012c's table runs on `@tanstack/router-core`; exposed, said in the guide where a workspace configures them
+     (devalbo, 2026-12-16: "we might have to expose some tanstack concepts if client workspaces want template/route
+     customizability, but that's OK").
+     **And per agent** (devalbo, 2026-12-16: "oh, i like the idea of some customizability per clanker (different styles,
+     maybe) to make it easy to identify the source of a message visually"): the walk-up gains an agent's context before
+     the workspace's, so a clanker's messages and pages can carry a style of its own, a mark or a look, its source seen
+     at a glance; kept with the agent in the workspace config (item 148).
+     _Needs first:_ slice-012c (its templates and their typed placeholders), item 148 (the workspace config).
+150. **A spike: the JSON store as content collections.** devalbo, 2026-12-16, walking through slice-012c: "i feel like for
+     json files backing, we're literally doing content collections and should review those for best practices, good
+     libraries to investigate (don't interrupt current design, but should become spike slice)"; and "is one of our goals
+     for this to organize data better in json store for raw lookup/querying?". Typed collections of files with a schema
+     each (Astro's content collections, Velite, Content Collections, Nuxt Content and the like), read for how they lay out
+     files for lookup and query, validate them, render and invalidate, and which library dalbo's JSON store could take.
+     Its outcome a recommendation, written. _Needs first:_ nothing; a spike, after slice-012c.
+151. **The doc types dalbo's work generates, tracked, each a candidate for structure.** devalbo, 2026-12-16: "i feel like
+     a lot of the content in this doc itself could be structured, so we should keep track of "doc types" we generate and
+     if they could be candidates for more internally structured representation". A list of every kind of doc written
+     (plan, design, review, closeout, retro, message, inbox, landing, daily, by-hand line, backlog item, ask), each with
+     its template, its fixed parts, and how much of it could be data rendered to text, as the message boxes are
+     becoming; beside `templates/README.md`. _Needs first:_ nothing.
+152. **What was owed before the migration, worked out from the rows.** devalbo, 2026-12-16, of slice-012c's imported
+     messages: "can we retroactively work out/record what was owed or would we need to do it as part of the migration?":
+     later, from the rows, which say whom each message was to and what answered it; each owed one labelled `request`
+     after the fact, with its because, so it shows on its agent's list. _Needs first:_ slice-012c (the rows), slice-012d
+     (what's owed, as a view).
+153. **A merge commit has no body either.** devalbo, 2026-12-16, at the interview on the unanswered items, slice-017's
+     retro proposal 2: "Take it, in the hook": the `commit-msg` hook refuses a merge's body as it does any commit's, so
+     git's default merge text never lands; until it's built, a merge is made with `-m` and read before it's handed off.
+     _Needs first:_ nothing; small, soon.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

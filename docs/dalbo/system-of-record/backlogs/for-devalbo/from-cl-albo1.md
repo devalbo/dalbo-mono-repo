@@ -122,7 +122,7 @@
   own command", "let's do ask2run for now"; and "a write, but any agent could run it, in theory... right now, devalbo is
   running it because human in the loop is the trust building model". Quoted into item 107.
 
-### cl-albo1 ask 9: teammates through you: who adds one, whose words their answer is, and may they run a write - open
+### cl-albo1 ask 9: teammates through you: who adds one, whose words their answer is, and may they run a write - closed
 
 - **Kind:** decide.
 - **Framing:** you want to be "a proxy for other users on my team, so they can be addressed/requested and those can be
@@ -141,8 +141,9 @@
 - **Outcome:** item 114 says each, quoted.
 - **Done when:** your answers, quoted into item 114.
 - **Asked:** 2026-12-15, from cl-ops1's msg 117; written here 18:52 UTC.
+- **Answered, 2026-12-16,** devalbo: 1, "You alone (Recommended)"; 2, "Theirs, you the carrier (Recommended)"; 3, "Only you, for now (Recommended)". Into item 114.
 
-### cl-albo1 ask 10: agents known and available: four things item 115 needs from you - open
+### cl-albo1 ask 10: agents known and available: four things item 115 needs from you - closed
 
 - **Kind:** decide.
 - **Framing:** you've said a command naming an unknown agent is refused, `AGENT_UNKNOWN`, reads and writes both; agents
@@ -165,8 +166,9 @@
 - **Outcome:** item 115 says each, quoted.
 - **Done when:** your answers, quoted into item 115.
 - **Asked:** 2026-12-15, from cl-ops1's msgs 118 to 123; written here 18:54 UTC.
+- **Answered, 2026-12-16,** devalbo: 1, "Those giving it work (Recommended)"; 2, "24 hours (Recommended)"; 3, "A block you run, once (Recommended)"; 4, "Suggested; you make it (Recommended)". Into item 115.
 
-### cl-albo1 ask 11: the message tool's plan, refreshed: agree its amendments, and two choices - open
+### cl-albo1 ask 11: the message tool's plan, refreshed: agree its amendments, and two choices - closed
 
 - **Kind:** decide.
 - **Framing:** before slice-012c, 012d and 012e start, slice-012's design (approved 2026-12-14) was refreshed against all
@@ -194,6 +196,10 @@
 - **Answered in part, 2026-12-16:** R6, devalbo: "yes, this is goal, with JSON type backing": the `to-<agent>.md` indexes
   rendered from the rows, kept by hand no more, a JSON type behind them. R4, devalbo: "i think you're going after
   subcommands here and i'd want to see the full table": the table of every header word given; R4 and R1 to R11 still open.
+- **R4 answered, 2026-12-16,** at slice-012c's interview: "B: slikRelatesTo (Recommended)". R1 to R11 being walked
+  through ("Walk me through them").
+- **Closed, 2026-12-16,** at slice-012c's interview: R1 to R11 walked through, each agreed; R5 and R10 amended in
+  devalbo's words, R11 taken as written and confirmed separately (slice-012's story, 2026-12-16).
 
 ### cl-albo1 ask 12: the integration tests' leftover temp folders: in slice-022a, or a backlog item - closed
 
@@ -212,3 +218,46 @@
 - **Asked:** 2026-12-16, 03:34 UTC.
 - **Answered:** 2026-12-16, devalbo: "why can't we delete the leftover tmp folders now?", then, of the fix, "22a now".
   Into slice-022a as amendment A13 (cl-albo1 msg 404); the folders there now given to devalbo to delete (`tmp-clean-1`).
+
+### cl-albo1 ask 13: thirty command ideas, aged three days or more: keep, join or drop - closed
+
+- **Kind:** decide.
+- **Framing:** the dailies' part 19 (item 60, "Command ideas, aged") found 30 commands catalogued `named:` three days
+  or more ago and not reviewed since (cl-ops1 msg 160, finding 9; `dailies/2026-12-16/19.txt`). Each is still wanted,
+  joined to another, or dropped. My recommendation for each, by what it would do:
+
+  | Command(s)                                         | Named for                     | Recommended                                                                                          |
+  | -------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+  | `ask`, `asks`, `backlog`, `user-backlog`           | item 63, the per-agent asks   | **join** as `ask` (one write) and `view questions` (the read, item 109); `asks`, `user-backlog` drop |
+  | `wish`, `wishes`                                   | item 60                       | **join** into `named:` itself: a wish is a command catalogued `named:`; both drop                    |
+  | `smell`, `smells`                                  | item 62                       | **keep** `smell` (the write) and `smells` (the read): by hand each daily now (part 8)                |
+  | `agent`, `agents`                                  | items 80, 115                 | **keep**, item 115's: `agent` with its subcommands (`retire`, `status`), `agents` the read           |
+  | `message`                                          | item 13                       | **drop:** it's `sliks tx`, slice-012d                                                                |
+  | `decide`, `settle`                                 | slice-003a2a's notes          | **join** as `decide`, recording an answer that settles a question (`decision`'s label)               |
+  | `observe`, `label`, `highlight`, `block`, `attach` | slice-003a2a's notes, item 33 | **keep**, the writes of facts already in the store (`rowLabelled`, `slikHighlighted`, `rowBlocked`)  |
+  | `finding`, `findings`, `hole`, `slice attest`      | slice-003b                    | **keep**, slice-003b's: by hand in every review now                                                  |
+  | `review fresh`, `reconcile`                        | the guide's processes         | **keep:** done by hand each slice                                                                    |
+  | `upstream`                                         | item 69                       | **keep:** `upstream.md` kept by hand, read each daily (part 7)                                       |
+  | `concept`                                          | item 58                       | **keep:** `concept-store.md` by hand                                                                 |
+  | `cmds`                                             | item 71                       | **join** into `usage` (built, slice-013a), which lists what's been run                               |
+  | `catalog`                                          | devalbo, 2026-12-16           | **keep**, with slice-016a and 016b                                                                   |
+  | `facts restore`                                    | item 78                       | **keep:** the inverse of `facts migrate`'s backup                                                    |
+  | `step`                                             | the 2026-12-10 session        | **drop:** never decided, and a slice's steps are its plan's                                          |
+
+- **Blocks:** nothing; part 19 asks each daily until it's answered.
+- **How:** "as recommended", or the rows to change.
+- **Outcome:** each kept one marked reviewed in the catalog, with the date; each joined one pointing to what it joined;
+  each dropped one out of the catalog, its line in the backlog's history.
+- **Done when:** your answer, quoted, and the catalog changed.
+- **Asked:** 2026-12-16, 13:26 UTC.
+- **Answered, 2026-12-16,** walked through with devalbo, recommendations mostly not taken, on a principle: "i think it's
+  better to start out with too many terms and see if there's convergence rather than the other way, especially if
+  clankers can help resolve the friction points". Kept, each marked reviewed 2026-12-16: `ask`, `asks`, `wish`, `wishes`,
+  `decide`, `settle` (apart), `cmds` (apart from `usage`), `catalog`, `facts restore`, `smell`, `smells`, `agent status`,
+  `agents`, `finding`, `findings`, `hole`, `slice attest`, `review fresh`, `reconcile`, `upstream`, `concept store`,
+  `observe`, `highlight`, `label`, `block`, `attach`, `message` and `step start`/`step end` ("Keep both as wishes";
+  `step` was cl-albo1's proposal on 2026-12-10, not devalbo's). `backlog` is the team's shared backlog ("i don't want
+  to have agent specific backlog... maybe tasks, but backlog should be team/shared concerns"): `user-backlog` dropped,
+  `tasks <agent>` a new wish. `agent start` and `agent retire` dropped ("i might want clanker commands, and don't want to
+  start or retire them via CLI"): `clanker` a new wish. And `named:` renamed `wish:` ("i like wish better than
+  name/named, i think").

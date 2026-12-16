@@ -28,3 +28,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 97, Dec 16 05:11:17 UTC: slice-022a at `0f541dd`, changes asked for one smell (A17), approved once settled
 - msg 98, Dec 16 05:20:00 UTC: slice-022a approved into `main` at `3b97d35`, once pinned
 - msg 102, Dec 16 06:19:38 UTC: slice-022c approved into `main` at `16ba954`, one nit (binary in the push scan)
+- msg 106, Dec 16 21:25:48 UTC: slice-016a at `88d43c1`, changes asked for one finding (withheld marks pinned)
+- msg 107, Dec 16 21:36:37 UTC: slice-016a approved into `main` at `0b3a9c3`, once pinned

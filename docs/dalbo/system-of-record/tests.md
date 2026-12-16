@@ -18,6 +18,7 @@ folder: its tests call its functions directly, so counted as unit); **integratio
 | 2026-12-13 | `985df99` | 354  | 93          | 23  | 0        | 470  |
 | 2026-12-14 | `e9bb5ea` | 1073 | 211         | 28  | 10       | 1322 |
 | 2026-12-15 | `e0763d2` | 1362 | 236         | 28  | 12       | 1638 |
+| 2026-12-16 | `93f9ebc` | 1545 | 249         | 28  | 54       | 1876 |
 
 Unit: dalbo 299, brands 55. Integration: `bin.test.ts` 7, scenarios 86. The first count, so every
 test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tests on `main` then).
@@ -26,7 +27,9 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 2026-12-15: unit dalbo 1291 (1290 passed, 1 expected fail), brands 55, vitest-preset 16; integration 99 tests under `tests/integration/` and 137 scenarios; counted from `candidate-ops1-15`'s reports at `e0763d2`, as before. Since the last: 26 integration and 2 property tests by name new, no e2e; 1 name gone (`@refusals`' outline for a `DALBO_STORE` it can't read, reworded); unit +289. All from slice-003a3; slice-015 added none.
 
-## Integration, by name (236)
+2026-12-16: unit dalbo 1407 (1406 passed, 1 expected fail), brands 55, vitest-preset 34, limits 49 (new on `main` since slice-017); integration 103 tests under `tests/integration/` and 146 scenarios; counted from `candidate-ops1-22`'s reports at `f2491d9`, whose tests are `main`'s (`93f9ebc` adds AGENTS.md alone), by the scratch `tests.py`. New since the last daily: 26 integration (slice-012a's scrubbed checks, 012b's relay port, 022b's old-name refusals), 42 property (012b's reader, 012a's and 022c's secrets), no e2e. Unit counts each package's unit run, limits' new to the column.
+
+## Integration, by name (249)
 
 **`docs/dalbo/features/cmd.feature`**
 
@@ -37,6 +40,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: A push is never run > Scenario Outline: a line it won't run, refused: git p (@refusals)
 - Rule: A push is never run > Scenario Outline: a line it won't run, refused: git rebase main (@refusals)
 - Rule: How far it got > Scenario: the block's lines, by dalbo usage --block (@CMD-07)
+- Rule: How far it got > Scenario: a mistyped --relay in a block's line, read back with <withheld> in its place (@CMD-08)
 
 **`docs/dalbo/features/common.feature`**
 
@@ -56,6 +60,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused, nothing written > Scenario Outline: refused: a value that breaks its rule (@refusals)
 - Rule: Refused, nothing written > Scenario Outline: refused: a DALBO_AUTHOR that isn't an agent (@refusals)
 - Rule: Refused, nothing written > Scenario Outline: refused: a DALBO_STORE that's no id in the config (@refusals)
+- Rule: Refused, nothing written > Scenario Outline: refused: DALBO_STORE as the JSON store's old id … (@refusals)
 - Rule: Refused, nothing written > Scenario: run outside the repo (@ALL-03)
 - Rule: Refused, nothing written > Scenario: a Node older than the repo's .nvmrc asks for (@ALL-04)
 - Rule: Refused, nothing written > Scenario: a command dalbo doesn't have (@ALL-07)
@@ -77,6 +82,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused while the store isn't this dalbo's > Scenario: a store from a dalbo this one doesn't know (@ALL-23)
 - Rule: Refused while the store isn't this dalbo's > Scenario: a store its config names, lost (@ALL-24 @parity)
 - Rule: Refused while the store isn't this dalbo's > Scenario: a config dalbo can't read (@ALL-25)
+- Rule: Refused while the store isn't this dalbo's > Scenario: a config with the JSON store's old type (@ALL-25b)
 - Rule: Refused while the store isn't this dalbo's > Scenario: the one store, lost (@ALL-26 @one-store)
 - Rule: Refused while the store isn't this dalbo's > Scenario: Evolu's folder lost, with its secrets (@ALL-27 @parity)
 - Rule: Refused while the store isn't this dalbo's > Scenario: SQLite's file, not a database (@ALL-28 @parity)
@@ -123,6 +129,13 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Scenario: not in a terminal, no store named (@INIT-03)
 - Scenario: a JSON store, made at the root given, and used (@INIT-04 @parity)
 - Scenario: a JSON store with no root given (@INIT-05 @parity)
+- Scenario: the JSON store's old name (@INIT-06)
+
+**`docs/dalbo/features/relay.feature`**
+
+- Rule: Its port, read as digits > Scenario Outline: refused: a port in hex (@RELAY-01)
+- Rule: Its port, read as digits > Scenario Outline: refused: a port as a power (@RELAY-01)
+- Rule: Its port, read as digits > Scenario: refused: a port with spaces (@RELAY-01c)
 
 **`docs/dalbo/features/slice-add.feature`**
 
@@ -203,6 +216,8 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: What's been run, by command > Scenario: one command, by --command (@USAGE-02)
 - Rule: By whom, and since when > Scenario: one agent's, by --agent (@USAGE-03 @parity)
 - Rule: By whom, and since when > Scenario: nothing since a time to come (@USAGE-04)
+- Rule: What's kept of a mistyped command (slice-012a) > Scenario: a mistyped --relay refused, its row kept with <withheld> in the secret's place (@USAGE-05)
+- Rule: What's kept of a mistyped command (slice-012a) > Scenario: a mistyped option's value with no shape, kept as <withheld> (@USAGE-06)
 
 **`packages/dalbo/tests/integration/bin.test.ts`**
 
@@ -228,7 +243,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - R8: a store of the pair run alone leaves the pair level (cl-rv1's hole H2) > DALBO_STORE=sqlite slices, then the pair's slices, not refused as differing
 - R8b: a command's row in both stores of the pair, however it was run (Design 16) > run on SQLite alone, its row is in Evolu too once the pair has run
 - R9: a command with no author keeps no row (Design 18) > slices with no author, refused, then with one: one row, signed
-- R10: --relay withheld, in every field (Designs 10, 25) > a login in the relay's address never kept, <withheld> where it was
+- R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1) > a login in the relay's address refused, and never kept, its kind where it was (slice-012b, Design 10; slice-012a, Design 1)
 - R11: the relay, stopped by a signal, kept as done (Design 23) > dalbo relay served, then stopped: its row, done
 
 **`packages/dalbo/tests/integration/export.test.ts`**
@@ -257,8 +272,8 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`packages/dalbo/tests/integration/initJson.test.ts`**
 
-- dalbo init --store json, the real binary (slice-003a3, Design 6) > makes it at the root, takes writes, and is set up again from its files alone, as a clone is
-- dalbo init --store json, the real binary (slice-003a3, Design 6) > is refused, ROOT_REQUIRED, with no --root and no terminal, and writes nothing
+- dalbo init --store jsonl-fs, the real binary (slice-003a3, Design 6) > makes it at the root, takes writes, and is set up again from its files alone, as a clone is
+- dalbo init --store jsonl-fs, the real binary (slice-003a3, Design 6) > is refused, ROOT_REQUIRED, with no --root and no terminal, and writes nothing
 
 **`packages/dalbo/tests/integration/jsonPages.test.ts`**
 
@@ -308,6 +323,31 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - V30: init writes the repo's name (names.md, repoNamed) > a store brought up from version 1 has none, and init writes it
 - V31: a zip from before this release (migration.md, the way back) > given to facts import: refused, IMPORT_OLDER, no store made
 
+**`packages/dalbo/tests/integration/scrubbed/block.test.ts`**
+
+- slice-012a, V3: a block's lines, each judged as its own (Design 1) > nothing of a secret in cmd's row, the run's targetsTyped or a line's own row
+- slice-012a, V7: only the command's record is scrubbed (Design 2) > a note with a secret's shape kept as written in sliceStateSet, the commandRan of the same command scrubbed
+
+**`packages/dalbo/tests/integration/scrubbed/check.test.ts`**
+
+- slice-012a, V8: bin/scrubCheck.ts (Design 4) > rows with secrets: counted by kind and file, each named, none shown; exit 1. Clean: exit 0
+- slice-012a, V8: bin/scrubCheck.ts, empty reads (Design 4) > an empty read, or what it can't read, exits 2; an empty --pending counts 0
+- slice-012a, V8: bin/scrubCheck.ts, --text (Design 4) > --text: each message whole by scrubText, a change named by file and line; clean exits 0
+
+**`packages/dalbo/tests/integration/scrubbed/drain.test.ts`**
+
+- slice-012a, V10: the drain (Design 4) > a row in no store yet, a secret put back into it, is scrubbed as it's drained
+- slice-012a, V10: the drain (Design 4) > a row in one store of the pair, missing the other, drained into it as it is, the same id
+
+**`packages/dalbo/tests/integration/scrubbed/fields.test.ts`**
+
+- slice-012a, V1: every field a command fills, scrubbed (Done when 1) > --relay by place, read and not; --because with every kind; mistyped options; a positional
+- slice-012a, V1: a command over its most refused, never cut (Design 1, A4) > refused before it runs, COMMAND_TOO_LONG, its row as a command not read keeps it
+- slice-012a, V1: a scrub's growth (Design 1, A4, 5) > a line within its most that a scrub takes past it, kept as one not read, never cut
+- slice-012a, V1: --because near its most (Design 1) > a relay address at --because's end, near its 4,000, not kept
+- slice-012a, V1: a safe value kept only as its brand takes it (A5); a glued password (A6) > --owner given an address with a login, not read, withheld; PGPASSWORD= taken, MYTOKEN= kept
+- slice-012a, V1: A5's place, a token, a brand that takes one, a good value (cl-albo1 msg 385) > --owner given a token withheld; slice start's --onto given one, taken by shape (C12); --owner cl-vk7 kept
+
 **`packages/dalbo/tests/integration/storeNothingLost.test.ts`**
 
 - V13: nothing lost (migration.md 5) > sqlite: each store rebuilt exports as new.zip, row for row, and holds every old row's id
@@ -321,15 +361,6 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - V12, V14: a version-1 store rebuilt (migration.md 1 to 5) > parity: reviewed, then rebuilt a store at a time, each old store aside whole; every row read; then current
 - V12, V14: a version-1 store rebuilt (migration.md 1 to 5) > evolu: each author's secret new, readable by this user alone; the old ones aside
 - V12, V14: a version-1 store rebuilt (migration.md 1 to 5) > parity: each author's secret new, readable by this user alone; the old ones aside
-- V15: stopped at any moment, nothing lost, and the next run finishes > the first run killed after 400 ms: no store changed, and run again, rebuilt
-- V15: stopped at any moment, nothing lost, and the next run finishes > the first run killed after 1500 ms: no store changed, and run again, rebuilt
-- V15: stopped at any moment, nothing lost, and the next run finishes > sqlite's second run killed after 300 ms: read right or refused, nothing lost, then finished
-- V15: stopped at any moment, nothing lost, and the next run finishes > sqlite's second run killed after 600 ms: read right or refused, nothing lost, then finished
-- V15: stopped at any moment, nothing lost, and the next run finishes > sqlite's second run killed after 1200 ms: read right or refused, nothing lost, then finished
-- V15: stopped at any moment, nothing lost, and the next run finishes > evolu's second run killed after 300 ms: read right or refused, nothing lost, then finished
-- V15: stopped at any moment, nothing lost, and the next run finishes > evolu's second run killed after 600 ms: read right or refused, nothing lost, then finished
-- V15: stopped at any moment, nothing lost, and the next run finishes > evolu's second run killed after 1200 ms: read right or refused, nothing lost, then finished
-- V15: stopped at any moment, nothing lost, and the next run finishes > evolu's second run killed after 2500 ms: read right or refused, nothing lost, then finished
 
 **`packages/dalbo/tests/integration/storeRefusalsHeld.test.ts`**
 
@@ -354,7 +385,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - V28: no review yet, and a pair rebuilt from one (migration.md 3) > --reviewed with no first run: refused, nothing changed
 - V28: no review yet, and a pair rebuilt from one (migration.md 3) > a first run with DALBO_STORE set takes both; --reviewed with none is refused; a first run with one rebuilt, refused
 - V29: a pair whose two stores hold different rows > refused at the first run, MIGRATE_STORES_DIFFER, nothing changed
-- V5b: a value over its maximum, refused through a command (Design 3) > slice add with a name of 100,000 characters: VALUE_INVALID, both numbers, nothing written
+- V5b: a value over its maximum, refused through a command (Design 3) > slice add with a name of 1,000 characters: VALUE_INVALID, both numbers, nothing written (within slice-012a's command most, A4)
 - V12: a store behind version 1's last migration, rebuilt as any version-1 store (cl-vk7's 1) > SQLite at version 1's fourth: reviewed and rebuilt, every row read, the table it lacked as no rows
 
 ## E2e, by name (28)
@@ -393,7 +424,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Started, its branch read from git > Scenario: the branch it started on is gone (@SLICES-12 @e2e)
 - Rule: Started, its branch read from git > Scenario: two starts of one slice (@SLICES-14 @e2e)
 
-## Property, by name (12)
+## Property, by name (54)
 
 **`packages/dalbo/tests/property/classifierAccounts.test.ts`**
 
@@ -416,6 +447,23 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 - P1, a fact kept in a JSON store lists back the same (property) > every kind, any author: the same rows under the same ids, each line canonical
 
+**`packages/dalbo/tests/property/readerFollowsOptique.test.ts`**
+
+- the reader follows Optique (slice-012b, Design 1) > slice add: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > slice assign: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > slice set: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > slice start: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > slices: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > facts copy: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > facts migrate: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > facts export: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > facts import: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > init: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > relay: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > usage: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > cmd: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > help: each word's part is the trace's, and both readings read back
+
 **`packages/dalbo/tests/property/rebuildKeepsFacts.test.ts`**
 
 - P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) > every read gives the rows written, and each old store is aside, whole
@@ -424,3 +472,43 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 - resolvedToCommand reads back (slice-013a, chosen 4) > gives slice set's options again, from its resolved form
 - resolvedToCommand reads back (slice-013a, chosen 4) > gives slice add's options again, from its resolved form
+
+**`packages/dalbo/tests/property/secrets/generated.test.ts`**
+
+- slice-022c, Design 1: a relay address, made from its shape > is never kept at or past its threshold, and kept whole below it, its neighbours kept
+- slice-022c, Design 1: a login, made from its shape > is never kept at or past its threshold, and kept whole below it, its neighbours kept
+- slice-022c, Design 1: a private key, made from its shape > is never kept at or past its threshold, and kept whole below it, its neighbours kept
+- slice-022c, Design 1: a token, made from its shape > is never kept at or past its threshold, and kept whole below it, its neighbours kept
+- slice-022c, Design 1: a named secret, made from its shape > is never kept at or past its threshold, and kept whole below it, its neighbours kept
+- slice-022c, Design 1: near-misses and several at once > keeps a near-miss among ordinary words whole
+- slice-022c, Design 1: near-misses and several at once > keeps none of two or three secrets in a line
+- slice-022c, Design 1: near-misses and several at once > keeps none of a token or relay against a closing quote or backtick
+
+**`packages/dalbo/tests/property/secrets/scrubKeeps.test.ts`**
+
+- slice-012a, V4: nothing that isn't a secret is taken > a line of dalbo's ids, hashes, branches and paths, as a command's value it read, by scrubWords
+- slice-012a, V4: nothing that isn't a secret is taken > the same, as free text, by scrubText
+- slice-012a, V4: nothing that isn't a secret is taken > each of them alone, both ways
+
+**`packages/dalbo/tests/property/secrets/scrubLeaks.test.ts`**
+
+- slice-012a, V2: no secret is kept (cl-rv1's property test) > in a command's words, read or not, at any place, by scrubWords
+- slice-012a, V2: no secret is kept (cl-rv1's property test) > in a block's line, by scrubWords
+- slice-012a, V2: no secret is kept (cl-rv1's property test) > anywhere in free text, by scrubText
+
+**`packages/dalbo/tests/property/secrets/scrubPlaces.test.ts`**
+
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > slice add: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > slice assign: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > slice set: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > slice start: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > slices: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > facts copy: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > facts migrate: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > facts export: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > facts import: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > init: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > relay: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > usage: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > cmd: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > help: no option's value keeps a secret

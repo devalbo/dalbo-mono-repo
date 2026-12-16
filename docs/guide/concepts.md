@@ -338,7 +338,7 @@ form of attestation, too, but more of a doc version, right?"):
 
 They stay separate facts, since each is pinned to a different thing and guards a different move. A review can also
 say no, as it answers a question it was asked; the other two are only made when the answer is yes. **By
-hand;** **designed:** slice-002c (approve), slice-003b (review); **named:** attest (slice-003b's notes).
+hand;** **designed:** slice-002c (approve), slice-003b (review); **wish:** attest (slice-003b's notes).
 
 ### Review, and verdict
 
@@ -441,7 +441,7 @@ kept, who can read it. The system of record is the default, where a kind goes wh
   call StoreType... and maybe we really want SubstorePurpose?"): **`StoreType`**, how a store is made (`sqlite`, `evolu`,
   `jsonl-fs`, and `parity` over them), and **`SubstorePurpose`**, what a substore is for (`system-of-record`, the default;
   `messages` and `documents` to begin from, the spike to settle). Each a closed list in one place, so a word that isn't on
-  it doesn't compile and is refused when read. `StoreType` is built (slice-003a3's `config.ts`, on its branch);
+  it doesn't compile and is refused when read. `StoreType` is built (slice-003a3's `config.ts`, on `main`);
   `SubstorePurpose` is a name for now. "Purpose" alone is a purpose subslice's, so it's never shortened.
 - **Not parity,** which keeps the same facts in several stores, for developing dalbo. A fact is in one substore, so "a repo has
   one store" still holds: the substores together are it.
@@ -719,7 +719,7 @@ another slice, the duplicate of another, or dropped, with why. Choosing which
 is a [decision](#decision), made by whoever the finding goes up to, and recorded where the finding is settled, not on its own.
 Most decisions have no finding behind them: they answer a question asked in planning.
 
-Near it, and not it: a [smell](#smell-and-its-types) is friction to come, with nobody owing an answer; a nit is a finding entered as one, small, which rides; a hole in the tests is a finding about what isn't there. **By hand,** in each review's file; **designed:** a highlight with a label, and how it was settled
+Near it, and not it: a [smell](#smell-and-its-types) is friction to come, with nobody owing an answer; a nit is a finding entered as one, small, fixed in the rework, its next touch, unless the user lets it ride (P29); a hole in the tests is a finding about what isn't there. **By hand,** in each review's file; **designed:** a highlight with a label, and how it was settled
 ([what's said about a row](data/said-about-rows.md), slice-003a2a).
 
 ### Decision
@@ -762,7 +762,7 @@ leaves nothing behind (A13); a stop inside a command held in memory, the command
 each writing call, not by killing the binary (A15); and a test may time its own steps (`stopwatch`, `keepTimings`), kept
 in `.check/numbers/timings/` and never asserted on (item 118).
 
-**Property tests a pattern; secrets made, not placed** (slice-022c, on its branch): a package runs its property tests by
+**Property tests a pattern; secrets made, not placed** (slice-022c, on `main` at `f2491d9`): a package runs its property tests by
 the tag `property` in its `moon.yml`, one seed from `DALBO_SEED` for every package (`dalbo-vitest-preset`'s `generated`).
 The scrubber's tests make each kind of secret from its shape, at and around its thresholds, each kind seen failing with
 its shape weakened. **No value the scrubber would take is written whole** in a test or a feature: each is built from its
@@ -856,7 +856,7 @@ everything works with no issue"), so the record shows how often a design is read
 **At a merge too** ([merging](processes/merging.md), step 2; cl-ops1's msg 19, from slice-002's
 third interim landing): the hand-off and the reviews read against each other before the candidate,
 the scribe running point. One concept, two places: where two accounts of one thing, written apart,
-are made to agree before what depends on them. **By hand;** **named:** `dalbo reconcile`.
+are made to agree before what depends on them. **By hand;** **wish:** `dalbo reconcile`.
 
 ### Semantic interference
 
@@ -962,7 +962,7 @@ hand:** [`backlogs/`](../dalbo/system-of-record/backlogs/README.md) on `records`
 **designed:** `dalbo ask`, `asks`, and **`dalbo backlog [<agent>]`**, the query for an agent's
 backlog, the runner's own when none's named, `--all` every agent's (devalbo, 2026-12-12: "we'll
 also need a way to query for each agents backlog via dalbo") (backlog item 63). **The questions waiting on an agent** are its asks of kind decide, each framed whole and with what
-waits on its answer, and one can be handed to another agent to answer: `dalbo view questions` (named: backlog item
+waits on its answer, and one can be handed to another agent to answer: `dalbo view questions` (wish: backlog item
 109).
 
 ### Concept store, and sokratic

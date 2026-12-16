@@ -95,6 +95,14 @@ flowchart TD
    reach, which options take one and what's kept (backlog item 112).
 3. **Reviewed:** the design alone, by the plan reviewer, then as the user wishes, a fresh
    reader walking the user through it ([reviews](reviews.md)).
+   **A check the design adds over the repo or a push is run once over the whole repo as it is,** its result, and so its
+   exclusions, in the design before approval ([building](building.md) 1; devalbo, 2026-12-16, slice-022c's retro proposal
+   1: "yes, checks are generally good"); slice-022c's scan, designed from a list, stopped its own land on its plan.
+   **A ratchet or an approved list says what makes it well formed:** each key once, what a shrink does, what a row that
+   matches nothing does, the design review asking each by name (devalbo, 2026-12-16, at the interview on the unanswered items, slice-017's retro proposal 1: "Take it"; slice-017's
+   two amendments at its landing were these).
+   **An amendment that keeps something the design withheld goes back to the design reviewer,** and is named to the leak
+   test's author, before it's built (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposal 1: "Take it"; slice-012a's leak came from one).
    **A premise put to the user is checked by what wires it,** never by a search for its name: who extends, imports,
    calls or registers the thing, read in the code, before it shapes a question the user answers (devalbo, 2026-12-16,
    of slice-022a's retro, proposal 4: taken; cl-rp1's round 1 found `FolderPorts` "used by nothing" by a grep for its

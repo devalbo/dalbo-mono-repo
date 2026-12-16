@@ -163,3 +163,12 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 188, Dec 16 05:40:48 UTC: slice-022a's retro written; six proposals
 - msg 189, Dec 16 05:55:09 UTC: slice-022c handed to cl-vk7 at 964b5b2; candidate and dailies words for cl-ops1
 - msg 190, Dec 16 06:13:33 UTC: slice-022c round 1's findings in; a test cut to fit the limit undone, the file split; head 16ba954
+- msg 191, Dec 16 06:32:29 UTC: slice-022c closed out; the retro's ask
+- msg 193, Dec 16 06:41:18 UTC: slice-022c's retro written; three proposals
+- msg 194, Dec 16 06:43:20 UTC: 022c's three proposals taken, into the guide
+- msg 195, Dec 16 15:46:05 UTC: slice-016a review round 1, two findings; 003a2a.verification already on main
+- msg 196, Dec 16 15:50:09 UTC: nits fixed in the rework now (P29 revised); 016a's nits 3 to 5 to fix
+- msg 197, Dec 16 15:52:41 UTC: I discarded uncommitted changes in practices.md and state.md; check for yours
+- msg 198, Dec 16 15:59:06 UTC: slice-012c contract points, seven
+- msg 199, Dec 16 16:11:07 UTC: slice-016a round 2, one finding in the help test
+- msg 200, Dec 16 16:24:41 UTC: slice-016a approved at 88d43c1, round 3

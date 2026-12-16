@@ -16,6 +16,10 @@ Two weights (devalbo, 2026-12-12: "so a sniff check is a "light review" step"):
 
 ## Before it's asked
 
+**A block that runs checks in a worktree installs first** (`pnpm install --offline`, its output to a log), so every
+reviewer runs the same thing (devalbo, 2026-12-16, at the interview on the unanswered items, slice-017's retro
+proposal 4: "Everywhere"; slice-022a's and 022b's starts failed for want of it, and cl-ops1's blocks did it already).
+
 1. **The writer's sniff test, a light review** (devalbo, 2026-12-12: "all of these smells should be used as inputs
    when reviewing designs/plans, etc", then: "sniff test"). Whoever wrote the design, plan or change
    reads it against every smell seen so far ([smell](../concepts.md#smell-and-its-types), each type,
@@ -37,6 +41,12 @@ Two weights (devalbo, 2026-12-12: "so a sniff check is a "light review" step"):
 
 ## The review
 
+0. **A check made weaker is a finding until its reason is given** (devalbo, 2026-12-16, slice-022c's retro proposal 3:
+   "i 100% agree"): an assertion loosened, a case dropped, an exact match turned to a pattern, asked "why is this looser?"
+   and held till it's answered, never passed as a nit (slice-022c's relay check, loosened to fit a line limit).
+   **A finding's lookalikes are checked before the review goes** (devalbo, 2026-12-16, at the interview on the unanswered items, slice-017's retro proposal 3: "Take it"): the code
+   built the same way for a parallel job (in slice-017, the folder-size list and the limits list, one duplicate-key bug
+   in both) is read for the same fault, and said either way.
 1. **Alone.** Each reviewer writes its report without seeing the other's, as its brief says, with
    the sniff test, a light review inside the full one, among its points: a smell repeated or invited is a finding, named by its type.
 2. **Answering.** The maintainer gives each the other's report. Each answers every point: agree,
