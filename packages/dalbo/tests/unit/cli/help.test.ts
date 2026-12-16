@@ -24,30 +24,39 @@ const helpRuns = async (fake: Fake) => {
   return (await rowsOf(fake, "commandRan")).filter(({ commandName }) => commandName === "help");
 };
 
-/** An option's line, when a page shows it: not `--plan`'s (hidden) nor `--help`'s (the runner's). */
-const shownLine = (id: string): readonly string[] => {
+/** An option's row, its word and line, when a page shows it: not `--plan` (hidden) nor `--help` (the runner's). */
+const shownRow = (id: string): readonly (readonly [string, string])[] => {
   const option = CATALOG.options.find((each) => each.id === id);
-  return option === undefined || option.hidden || option.runner ? [] : [option.line];
+  return option === undefined || option.hidden || option.runner ? [] : [[option.word, option.line]];
 };
 
 /**
- * Each page and the strings it should say, as the catalog writes them (cl-rv1's finding 2): a
- * command's line, longer words, each option's and argument's line; a group's line.
+ * Each page and what it should say, as the catalog writes it (cl-rv1's findings 2 and 3): whole
+ * lines, a command's line and longer words, or a group's line; and rows, each option's and
+ * argument's line under its own word, matched whole, not as a part of a longer one.
  */
 const PAGES = [
   ...CATALOG.commands.map((command) => ({
     words: command.id.split(" "),
-    said: [
-      command.line,
-      ...command.more,
+    lines: [command.line, ...command.more],
+    rows: [
       ...[...command.options.map(({ option }) => option), ...CATALOG.everyCommand].flatMap((id) =>
-        shownLine(id),
+        shownRow(id),
       ),
-      ...command.arguments.map(({ line }) => line),
+      ...command.arguments.map(({ word, line }) => [word, line] as const),
     ],
   })),
-  ...CATALOG.groups.map(({ word, line }) => ({ words: [word], said: [line] })),
+  ...CATALOG.groups.map(({ word, line }) => ({ words: [word], lines: [line], rows: [] })),
 ];
+
+/** A page's rows, each term's first word to its help, the values one of a few takes left off. */
+const rowsIn = (page: string): ReadonlyMap<string, string> =>
+  new Map(
+    page.split("\n").flatMap((line) => {
+      const row = /^ {2}(\S+)(?: [A-Z_]+)?\s{2,}(.+?)(?: \(choices: [^)]*\))?$/u.exec(line);
+      return row?.[1] === undefined || row[2] === undefined ? [] : [[row[1], row[2]] as const];
+    }),
+  );
 
 describe("--help (slice-016a, Design 7)", () => {
   it("prints a command's page from the catalog, exits 0, needing no author", async () => {
@@ -59,15 +68,18 @@ describe("--help (slice-016a, Design 7)", () => {
     expect(printed.join("\n")).toContain("--state STATE");
   });
 
-  it("prints every string of each command's and group's entry, as written, exiting 0 (Done when 5)", async () => {
-    for (const { words, said } of PAGES) {
+  it("prints every string of each command's and group's entry, each whole, exiting 0 (Done when 5)", async () => {
+    for (const { words, lines, rows } of PAGES) {
       const { code, printed } = await cli(workspace(), ...words, "--help");
-      const page = printed.join("\n");
-      expect({ words, code, missing: said.filter((line) => !page.includes(line)) }).toEqual({
-        words,
-        code: 0,
-        missing: [],
-      });
+      const whole = new Set(printed.join("\n").split("\n"));
+      const shown = rowsIn(printed.join("\n"));
+      const missing = [
+        ...lines.filter((line) => !whole.has(line)),
+        ...rows
+          .filter(([word, line]) => shown.get(word) !== line)
+          .map(([word, line]) => `${word}: ${line}`),
+      ];
+      expect({ words, code, missing }).toEqual({ words, code: 0, missing: [] });
     }
   });
 
