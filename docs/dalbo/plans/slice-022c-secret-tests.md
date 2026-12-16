@@ -46,17 +46,17 @@ tests runs them in `pnpm check` and each daily with a fresh seed.
 
 ## Done when
 
-- [ ] **Secrets generated** (item 121): each kind from its shape's grammar, at and around its thresholds; near-misses that
+- [x] **Secrets generated** (item 121): each kind from its shape's grammar, at and around its thresholds; near-misses that
       come through unchanged; several in a line; each kind seen failing with its shape weakened, the weakening recorded
       as its diff. Property tests.
-- [ ] **No secret-shaped value written whole** (item 124): every value the scrubber would take, in `tests/` and
+- [x] **No secret-shaped value written whole** (item 124): every value the scrubber would take, in `tests/` and
       `docs/dalbo/features/`, built from parts as it runs; held by `bin/scrubCheck.ts --text` over those files, exit 0,
       in `pnpm check`.
-- [ ] **Property tests a pattern** (item 122): a `property` task any package opts into by tag; the seeded helper in
+- [x] **Property tests a pattern** (item 122): a `property` task any package opts into by tag; the seeded helper in
       `dalbo-vitest-preset`, with its own tests; cl-ops1's words for the dailies' part 5.
-- [ ] **The scan before a push:** `scrubCheck`'s text-only use, unit-tested over files given; the line for cl-ops1's
+- [x] **The scan before a push:** `scrubCheck`'s text-only use, unit-tested over files given; the line for cl-ops1's
       candidate block; its time said.
-- [ ] **The docs:** the style guide (test values from parts), the concepts' kinds of test, `scrubCheck` in the catalog if
+- [x] **The docs:** the style guide (test values from parts), the concepts' kinds of test, `scrubCheck` in the catalog if
       it's there; the plan's record.
 - [ ] Reviewed by cl-vk7 at its head and approved; `pnpm check` passes, coverage 100%.
 
@@ -133,11 +133,25 @@ One row per step: its commit, what was run, what came back.
 | 1, secrets generated                            | `d49693f` | `tests/property/secrets/generators.ts`: each kind from its shape's grammar, at, below and above each length threshold (a below one a near-miss, said); `generated.test.ts`, 300 seeds a case: each kind among ordinary words, near-misses kept whole, two or three in a line, a token or relay against a closing quote or backtick. Then each kind's shape weakened in `src/secrets/shapes.ts`, the test run, the shape restored                                                                                                                                                                                                                                                                                                         | 8 tests passed; the property run 54. **Each kind seen failing with its shape weakened,** the diffs: relay `- /wss?:\/\/\S+/giu` `+ /wss:\/\/\S+/giu` (3 tests failed); login `- [^\s/?#@]+@` `+ [^\s/?#@%]+@` in the schemed row (2); key `- -----BEGIN [A-Z0-9 ]*PRIVATE KEY` `+ -----BEGIN (?:RSA )?PRIVATE KEY` (2); token `- sk-[A-Za-z0-9]{32,}` `+ sk-[A-Za-z0-9]{33,}` (3); named `- (?<spaced>password\|passwd\|passphrase)` `+ (?<spaced>password\|passwd)` (2). `shapes.ts` restored, unchanged |
 | 2 and 3, values from parts; `scrubCheck --text` | `d13da80` | first, Design 3's seeded helper moved to `dalbo-vitest-preset` (`391a82b`), freeing `tests/helpers`' place at its ratchet for `parts.ts` (`wsAt`, `wssAt`, `joined`, `NO_RELAY`, `RELAY_WITH_LOGIN`). Every line `scrubText` would change in `packages/*/tests/` and `docs/dalbo/features/`, counted line by line as the check judges: plain relay literals by `wsAt`; other literals split by a script that tried split points until `scrubText` left the new line as it was; 11 by hand (templates, comments, three at once); the features by `{{a relay address with a login}}`, filled by the scenario runner. Then `scrubCheck` with no export, `--text <file>…`, and a root task `scrub` in `pnpm check` over `@files(testValues)` | 144 lines in 46 files before, 0 after. `scrub`: 274 files read, nothing to change, 345 ms; a file written with `api_key=` and a value fails it, naming the file and line. `scrubCheck` with nothing given exits 2, `--pending` with no export is refused. Unit 1406 and 1 expected fail, coverage 100%; `tests/integration/scrubbed` and `commandsRecorded` 23; the two scenarios 8 across the sets                                                                                                       |
 | 4, the `property` task by tag                   | `865a194` | `.moon/tasks/property.yml`, `inheritedBy: tags: ["property"]`; `packages/dalbo/moon.yml` tagged `property`, its own task removed; the seeded helper already in `dalbo-vitest-preset` (`391a82b`, with its own tests, the package at 100%); `moon query tasks`; `moon run :property`, and with `DALBO_SEED=12345`                                                                                                                                                                                                                                                                                                                                                                                                                         | `dalbo:property` alone, from the shared file: `brands`, `limits` and `vitest-preset` run none. 54 passed in 21.4 s, and 54 with the fresh seed. The dailies' words for cl-ops1 in the hand-off                                                                                                                                                                                                                                                                                                            |
+| 5, the docs and the hand-off                    | `e504e00` | the docs: AGENTS.md's `pnpm check` line, the preset's README (the seed), and on `records` the concepts and the style guide (test values from parts); `scrubCheck` isn't a dalbo command, so the catalog has none. `pnpm check --force`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 23 tasks in 2 m 23 s: `scrub` 274 files read, nothing to change; unit 1406 and 1 expected fail, coverage 100%; vitest-preset 32; property 54; integration 103; scenarios 465 and 1 expected fail; `sizes` 65 folders, `limits` 4 packages                                                                                                                                                                                                                                                                 |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was learned. Never the
 plan rewritten.
+
+- **Design 3's seeded helper moved first, at step 2:** `tests/helpers` is held at 52 by the folder ratchet, and step 2's
+  `parts.ts` needed a place there; moving `seeded.ts` to `dalbo-vitest-preset` freed one (`391a82b`).
+- **Steps 2 and 3 in one commit:** step 2's check is `scrubCheck --text`, step 3's change, so they were built together
+  (`d13da80`).
+- **The check reads a file's text, not its values:** some code read to the scrubber as a secret (`Bearer ${token}`, a
+  `user:password@host` in a comment, an object key followed by a value) and was written otherwise. The literals were
+  split by a script that tried split points until `scrubText` left the new line unchanged: where a split falls matters
+  (`"password=", "x"` still reads as one, the quote opening a value; `"password", "=x"` doesn't).
+- **The features name a value, as `{{store}}` does a set's words:** `{{a relay address with a login}}`, filled by the
+  scenario runner (`featureWorld.ts`), said in the features' README.
+- **An empty text file is refused** (slice-012a's C3, kept), so the candidate's list leaves empty files out, as Design 4
+  says; and `--pending` with no export is refused, where it would have been read as nothing.
 
 ## Closeout
 
@@ -165,4 +179,4 @@ The build: cl-vk7's review at its head, here when it's written.
   is on `main`.
 - **2026-12-16:** **Started** by devalbo, `start-rv1-3` (`sliceStartedOnBranch` `u3XUWyEA`), on `slice-022c-secret-tests`
   from `main` at `f268453`; the plan committed at `9605719`. **Step 0:** the secret tests moved to `tests/property/secrets/`,
-  the folder at its limit; outdated listed, none upgraded. Step 1 at `d49693f`: the generators, each kind seen failing with its shape weakened. Steps 2 and 3 together, the check needing the text-only use: values from parts, `scrub` in `pnpm check`. Next: step 4, the `property` task by tag.
+  the folder at its limit; outdated listed, none upgraded. Step 1 at `d49693f`: the generators, each kind seen failing with its shape weakened. Steps 2 and 3 together, the check needing the text-only use: values from parts, `scrub` in `pnpm check`. Step 4 at `865a194`, the `property` task by tag; step 5, the docs at `e504e00` and `pnpm check --force` there. Handed to cl-vk7 (cl-rv1 msg 189).
