@@ -122,7 +122,7 @@
   own command", "let's do ask2run for now"; and "a write, but any agent could run it, in theory... right now, devalbo is
   running it because human in the loop is the trust building model". Quoted into item 107.
 
-### cl-albo1 ask 9: teammates through you: who adds one, whose words their answer is, and may they run a write - open
+### cl-albo1 ask 9: teammates through you: who adds one, whose words their answer is, and may they run a write - closed
 
 - **Kind:** decide.
 - **Framing:** you want to be "a proxy for other users on my team, so they can be addressed/requested and those can be
@@ -141,8 +141,9 @@
 - **Outcome:** item 114 says each, quoted.
 - **Done when:** your answers, quoted into item 114.
 - **Asked:** 2026-12-15, from cl-ops1's msg 117; written here 18:52 UTC.
+- **Answered, 2026-12-16,** devalbo: 1, "You alone (Recommended)"; 2, "Theirs, you the carrier (Recommended)"; 3, "Only you, for now (Recommended)". Into item 114.
 
-### cl-albo1 ask 10: agents known and available: four things item 115 needs from you - open
+### cl-albo1 ask 10: agents known and available: four things item 115 needs from you - closed
 
 - **Kind:** decide.
 - **Framing:** you've said a command naming an unknown agent is refused, `AGENT_UNKNOWN`, reads and writes both; agents
@@ -165,6 +166,7 @@
 - **Outcome:** item 115 says each, quoted.
 - **Done when:** your answers, quoted into item 115.
 - **Asked:** 2026-12-15, from cl-ops1's msgs 118 to 123; written here 18:54 UTC.
+- **Answered, 2026-12-16,** devalbo: 1, "Those giving it work (Recommended)"; 2, "24 hours (Recommended)"; 3, "A block you run, once (Recommended)"; 4, "Suggested; you make it (Recommended)". Into item 115.
 
 ### cl-albo1 ask 11: the message tool's plan, refreshed: agree its amendments, and two choices - closed
 
@@ -217,7 +219,7 @@
 - **Answered:** 2026-12-16, devalbo: "why can't we delete the leftover tmp folders now?", then, of the fix, "22a now".
   Into slice-022a as amendment A13 (cl-albo1 msg 404); the folders there now given to devalbo to delete (`tmp-clean-1`).
 
-### cl-albo1 ask 13: thirty command ideas, aged three days or more: keep, join or drop - open
+### cl-albo1 ask 13: thirty command ideas, aged three days or more: keep, join or drop - closed
 
 - **Kind:** decide.
 - **Framing:** the dailies' part 19 (item 60, "Command ideas, aged") found 30 commands catalogued `named:` three days
@@ -248,3 +250,14 @@
   each dropped one out of the catalog, its line in the backlog's history.
 - **Done when:** your answer, quoted, and the catalog changed.
 - **Asked:** 2026-12-16, 13:26 UTC.
+- **Answered, 2026-12-16,** walked through with devalbo, recommendations mostly not taken, on a principle: "i think it's
+  better to start out with too many terms and see if there's convergence rather than the other way, especially if
+  clankers can help resolve the friction points". Kept, each marked reviewed 2026-12-16: `ask`, `asks`, `wish`, `wishes`,
+  `decide`, `settle` (apart), `cmds` (apart from `usage`), `catalog`, `facts restore`, `smell`, `smells`, `agent status`,
+  `agents`, `finding`, `findings`, `hole`, `slice attest`, `review fresh`, `reconcile`, `upstream`, `concept store`,
+  `observe`, `highlight`, `label`, `block`, `attach`, `message` and `step start`/`step end` ("Keep both as wishes";
+  `step` was cl-albo1's proposal on 2026-12-10, not devalbo's). `backlog` is the team's shared backlog ("i don't want
+  to have agent specific backlog... maybe tasks, but backlog should be team/shared concerns"): `user-backlog` dropped,
+  `tasks <agent>` a new wish. `agent start` and `agent retire` dropped ("i might want clanker commands, and don't want to
+  start or retire them via CLI"): `clanker` a new wish. And `named:` renamed `wish:` ("i like wish better than
+  name/named, i think").

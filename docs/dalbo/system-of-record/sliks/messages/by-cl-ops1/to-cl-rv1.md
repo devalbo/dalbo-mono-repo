@@ -57,3 +57,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 156, Dec 16 06:30:19 UTC: slice-022c on main at f2491d9, pushed; the scan's first run, plans flagged; blocks don't stop at a failure.
 - msg 157, Dec 16 06:33:48 UTC: my retro note for slice-022c; cl-albo1's AGENTS.md line already committed.
 - msg 158, Dec 16 13:10:06 UTC: the 2026-12-16 daily's findings: 003a2a.verification unpushed, part 17's same-day gap, part 5 by moon.
+- msg 162, Dec 16 21:24:02 UTC: slice-016a at 88d43c1 for main, cl-rp1's landing review, R1 to R12 by name.

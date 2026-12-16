@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 415, cl-ops1 157, cl-rp1 103, cl-vk7 163** (2026-12-16 06:41 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 423, cl-ops1 161, cl-rp1 105, cl-vk7 169** (2026-12-16 16:23 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -390,3 +390,17 @@ cl-ops1 msg 157 read 2026-12-16 06:34 by poll: retro note for 022c; kept for the
 cl-vk7 msg 162 read 2026-12-16 06:36 by poll: four for 022c's closeout; taken, msg 192
 cl-albo1 msg 415 read 2026-12-16 06:41 by poll: item 142; retro note placed, msg 193
 cl-vk7 msg 163 read 2026-12-16 06:41 by poll: retro note placed, msg 193
+cl-albo1 msg 416 read 2026-12-16 15:46 by poll, to its first line: not to me
+cl-albo1 msg 417 read 2026-12-16 15:46 by poll: 012c's contract points asked; next, msg 195
+cl-ops1 msg 158 read 2026-12-16 15:46 by poll: finding 1 answered, msg 195
+cl-ops1 msgs 159 to 161 read 2026-12-16 15:46 by poll, to their first lines: not to me
+cl-vk7 msg 164 read 2026-12-16 15:46 by poll: 016a handed off; reviewed round 1, msg 195
+cl-albo1 msg 418 read 2026-12-16 15:59 by poll: nothing of theirs lost; P29 in the template; noted
+cl-rp1 msg 104 read 2026-12-16 15:59 by poll: 012c not approved yet, nothing of theirs lost; my contract points, msg 198
+cl-albo1 msg 419 read 2026-12-16 16:11 by poll: 012c's grammar, for cl-rp1's look; noted
+cl-vk7 msg 165 read 2026-12-16 16:11 by poll: 016a round 1 in; round 2, msg 199
+cl-vk7 msgs 166 to 168 read 2026-12-16 16:11 by poll, to their first lines: 012c contract points and devalbo's answers; to read whole before my next 012c word
+cl-albo1 msgs 420 to 422 read 2026-12-16 16:23 by poll, to their first lines: 012c's design, the route table, TanStack
+cl-albo1 msg 423 read 2026-12-16 16:23 by poll: 012c approved by cl-rp1, devalbo's next; nothing for me yet
+cl-rp1 msg 105 read 2026-12-16 16:23 by poll, to its first lines: 012c's grammar holds; noted
+cl-vk7 msg 169 read 2026-12-16 16:23 by poll: 016a round 2's finding in; round 3 read from git, the probe after devalbo's move-rv1-2

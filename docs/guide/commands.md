@@ -25,10 +25,9 @@ dalbo
 ├── init                            a repo set up: its store, then its first person          the store: slice-003a2c; the rest: item 42
 │   └── --store sqlite|evolu|parity   asks nothing; else it asks, in a terminal
 ├── agent add <agent>               a person or a clanker, with its kind                    designed: slice-002d
-├── agent start <clanker>           its session's start command, from its soul              by hand (each soul); named: item 80
-├── agent retire <agent>            an agent no longer asked for work, kept in every row    named: item 115
-├── agent status <agent> "<what>"   what it's on now, and that it's there: when it was last said    named: item 115
-├── agents                          every agent: its kind, retired or not, its status's age  named: item 115
+├── agent status <agent> "<what>"   what it's on now, and that it's there: when it was last said    wish: item 115; reviewed 2026-12-16
+├── agents                          every agent: its kind, retired or not, its status's age  wish: item 115; reviewed 2026-12-16
+├── clanker                         commands for clankers, not yet said what (devalbo, 2026-12-16: "i might want clanker commands, and don't want to start or retire them via CLI")   wish: 2026-12-16
 ├── slice                           a piece of work
 │   ├── add                         a new slice; dalbo gives the id                         built
 │   │   ├── --name "<name>"           required, but with --purpose
@@ -51,9 +50,9 @@ dalbo
 │   │   └── ends with a reminder: the notes since the design's approval, to sweep          designed: planning 2
 │   │   └── --workflow <name>         required; which workflow it follows                     designed: slice-003a2b
 │   ├── plan <slice> <part> <file>  a plan part recorded at its blob, by its author         designed: slice-002c
-│   ├── refresh <slice>             a plan written a while ago swept against all since, the changes said   by hand (planning.md, "refreshed first"); named: 2026-12-15
+│   ├── refresh <slice>             a plan written a while ago swept against all since, the changes said   by hand (planning.md, "refreshed first"); wish: 2026-12-15
 │   ├── approve <slice> <part>      a plan part approved at its blob, by a peer             designed: slice-002c
-│   ├── attest <slice>              work said good at a commit, its message with it         by hand (building 1, 3); named: slice-003b
+│   ├── attest <slice>              work said good at a commit, its message with it         by hand (building 1, 3); wish: slice-003b; reviewed 2026-12-16
 │   │   └── --of build|checks|reconciled  [--message "<text>"]
 │   ├── pick-up <slice>             a ready slice taken up: to building                     designed: slice-002c
 │   ├── link, unlink <slice>        a dependency recorded, or taken back                    designed: item 36; its rows, slice-003a2a
@@ -73,23 +72,23 @@ dalbo
 │   ├── --neededby <slice>          the same as --blocking                                  by hand; designed: item 36
 │   ├── --deep                      down the graph, all the way                             designed: item 36
 │   └── <reads>
-├── decide, decisions               parked (slice-002b); a decision is a highlight labelled one   named: slice-003a2a's notes
+├── decide, decisions               parked (slice-002b); a decision is a highlight labelled one   wish: slice-003a2a's notes; reviewed 2026-12-16
 ├── facts                           the facts themselves
 │   ├── copy                        a gap between stores closed                             built
 │   ├── migrate                     a store brought to this dalbo: in place, or rebuilt      built
 │   │   ├── (first run)               every store read, a review and two zips beside them; none changed   built
 │   │   └── --reviewed <hash>         with DALBO_STORE: that store built from the review, the old aside   built
-│   ├── restore                     a backup put back, the store kept aside                 named: item 78
+│   ├── restore                     a backup put back, the store kept aside                 wish: item 78; reviewed 2026-12-16
 │   ├── export <zip>                every fact, a CSV a kind, and a manifest, in one zip      built; item 15
 │   │   └── --format prolog|datalog|souffle|prov                                            designed: item 37
 │   ├── import <zip>                a new store built from an export, checked                built; item 43
 │   └── recover --from-git          slices rebuilt from git                                 designed: item 16
 ├── daily                           the day's changelog, then its other parts               by hand (dailies/); designed: item 45
-├── finding "<what was noticed>"    parked, from anywhere, in a line                        by hand (a review's file, a message); named: slice-003b
+├── finding "<what was noticed>"    parked, from anywhere, in a line                        by hand (a review's file, a message); wish: slice-003b; reviewed 2026-12-16
 │   ├── [--about <reference>]  [--blocks]  [--new-slice]   each worked out when left out
 │   └── settle: as `settle <reference>`, below
-├── hole "<what no test holds>"    a finding entered as a hole in the tests                 by hand (planning 2.1); named: slice-003b
-├── findings                        what's been noticed and not settled                     named: slice-003b
+├── hole "<what no test holds>"    a finding entered as a hole in the tests                 by hand (planning 2.1); wish: slice-003b; reviewed 2026-12-16
+├── findings                        what's been noticed and not settled                     wish: slice-003b; reviewed 2026-12-16
 │   └── [--slice <slice>]  [--about <reference>]  [--blocks]  [--settled]
 ├── nit                             one nit: the label, with its bookkeeping done             designed: item 53
 │   ├── "<what was noticed>"  [--about <reference>]  [--blocks]: a slik, its highlight, labelled nit at entry
@@ -99,16 +98,16 @@ dalbo
 │   └── --on <thing>  --touching <slice>  --size small  --raisedby / --clearedby <agent>
 ├── log                             every invocation and its output                         designed: item 4
 ├── status                          what's going on, from the facts: each slice in the order's critical path among it   designed: item 22; the paths, item 117
-├── view <name>                     a named view, one question answered from the facts      named: item 101
-│   ├── critical-path               the steps left to the top of the order landing: who holds the next, who waits, who goes on   by hand (concepts, "The critical path"); named: item 117
-│   └── questions [--for <agent>|--all]   the questions waiting on anyone: each framed, and what waits on its answer   by hand (backlogs/, kind decide); named: item 109
+├── view <name>                     a named view, one question answered from the facts      wish: item 101
+│   ├── critical-path               the steps left to the top of the order landing: who holds the next, who waits, who goes on   by hand (concepts, "The critical path"); wish: item 117
+│   └── questions [--for <agent>|--all]   the questions waiting on anyone: each framed, and what waits on its answer   by hand (backlogs/, kind decide); wish: item 109
 ├── audit                           the process and git's practices, checked                designed: item 23
 ├── roadmap, next                   slices in order; what's next                            by hand (roadmap.md); designed: item 36
 ├── check [--all], runs, outcome    what changed, or every check with --all; a recorded run; runs --watch    designed: slice-003a4 (was all)
 ├── handoff, handoffs               a branch at a pinned head, for review                   by hand (merging.md); designed: slice-003b
 ├── review                          a verdict on a handoff                                  by hand (merging.md); designed: slice-003b
-│   └── fresh <slice>               a fresh reader's walk-through of a design               by hand (reviews.md); named: backlog
-├── retro <slice>                   the closeout's retro: each peer's note asked, then written or skipped with the user's permission   by hand (merging.md 5); named: 2026-12-14
+│   └── fresh <slice>               a fresh reader's walk-through of a design               by hand (reviews.md); wish: backlog; reviewed 2026-12-16
+├── retro <slice>                   the closeout's retro: each peer's note asked, then written or skipped with the user's permission   by hand (merging.md 5); wish: 2026-12-14
 ├── candidate                       the target's proposed next commit                       by hand (merging.md); designed: slice-003c
 │   ├── build <branch>...           build the merge, run its stages
 │   ├── show [<candidate>]          one, in full; --watch, its stages as they're reached
@@ -116,6 +115,7 @@ dalbo
 │   ├── retry <candidate>           a new attempt from the stage that failed
 │   ├── abandon <candidate>         give one up; its slices back to rework
 │   └── land <candidate>            fast-forward the target to it
+├── pages render                    every page rendered again from the rows; --check writes nothing, refuses one missing or stale   wish: slice-012c (devalbo, 2026-12-16)
 ├── records                         the records branch
 │   ├── checkpoint <paths>          its pending files committed, by name                    by hand (records.md); waits on the Checkpoint concept, item 95
 │   ├── archive                     records into main                                       by hand (records.md)
@@ -131,65 +131,66 @@ dalbo
 │   └── --unread                      every agent's not yet read, by agent; no agent needed, so the user's own shell can run it (devalbo, 2026-12-14)   by hand (cl-albo1, by-hand.md); designed: item 59
 ├── poll <agent>|--self, alias ping  the runner's new messages, its sliks first; ping being retired   by hand (/dalbo, messages.md); designed: slice-012
 ├── sliks rx <agent>|--self           new sliks whole, marked seen, the oldest request taken   by hand (poll); designed: slice-012
-├── highlight <slik>                words of a slik picked out, as what they are             by hand (observations/); named: slice-003a2a's notes
+├── highlight <slik>                words of a slik picked out, as what they are             by hand (observations/); wish: slice-003a2a's notes; reviewed 2026-12-16
 │   ├── --as observation|comment|decision  [--words "<exactly>"]  [--about <reference>]
 │   └── dispose <highlight> <disposition>  [--because "<text>"]
-├── observe "<words>"               a slik and its highlight in one; comment <reference> "<words>" the same      named: slice-003a2a's notes; item 33
+├── observe "<words>"               a slik and its highlight in one; comment <reference> "<words>" the same      wish: slice-003a2a's notes; item 33; reviewed 2026-12-16
 ├── observations                    the slik highlights that are observations               by hand (observations/); designed: item 33
-├── attach <reference> <location>   something to look at, for any row                       named: slice-003a2a's notes
-├── label <reference> <label>      one more thing it is, from the repo's list              named: slice-003a2a's notes
-├── block, unblock <reference>      [--by <reference>]  [--because "<text>"]                 named: slice-003a2a's notes
-├── settle <reference>              --fixed-in <commit> | --moved-to <slice> | --duplicates <reference> | --drop | --accept   named: slice-003a2a's notes
-├── ask <agent> "<what>"            something asked of an agent, a person or a clanker      by hand (backlogs/); named: item 63
+├── attach <reference> <location>   something to look at, for any row                       wish: slice-003a2a's notes; reviewed 2026-12-16
+├── label <reference> <label>      one more thing it is, from the repo's list              wish: slice-003a2a's notes; reviewed 2026-12-16
+├── block, unblock <reference>      [--by <reference>]  [--because "<text>"]                 wish: slice-003a2a's notes; reviewed 2026-12-16
+├── settle <reference>              --fixed-in <commit> | --moved-to <slice> | --duplicates <reference> | --drop | --accept   wish: slice-003a2a's notes; reviewed 2026-12-16
+├── ask <agent> "<what>"            something asked of an agent, a person or a clanker      by hand (backlogs/); wish: item 63; reviewed 2026-12-16
 │   ├── --kind do|decide|read|review  --why "<text>"  --how "<steps>"  --outcome "<text>"  --done-when "<text>"
-│   ├── give <ask> <agent>                                                               by hand (backlogs/, Given to); named: item 109
+│   ├── give <ask> <agent>                                                               by hand (backlogs/, Given to); wish: item 109
 │   ├── done <ask>  --by <commit|fact|output>
 │   └── drop <ask>  --note "<why>"
-├── asks                            an agent's backlog: its open asks, oldest first         by hand (backlogs/); named: item 63
+├── asks                            an agent's backlog: its open asks, oldest first         by hand (backlogs/); wish: item 63; reviewed 2026-12-16
 │   └── [--of <agent>]  [--by <agent>]  [--kind <kind>]  [--open]
-├── backlog [<agent>]               an agent's backlog: its open asks, oldest first           by hand (backlogs/for-<agent>/); named: item 63
+├── backlog                         the team's shared backlog: its items, oldest first; never one agent's     by hand (docs/requirements.md, backlog-to-carry.md); wish: item 63; reviewed 2026-12-16 (devalbo: "backlog should be team/shared concerns")
+├── tasks <agent>                   an agent's own work, its queue (devalbo, 2026-12-16: "i don't want to have agent specific backlog... maybe tasks")   wish: 2026-12-16
 │   └── [--all]  [--kind <kind>]  [--by <asker>]  [--closed]  [--json]
-├── user-backlog                    the people's backlogs: backlog for each person            named: item 63
-├── smell                           a smell recorded: friction to come, never refused       named: item 62
+├── smell                           a smell recorded: friction to come, never refused       wish: item 62; reviewed 2026-12-16
 │   ├── "<what was seen>"  [--about <reference>]  [--type process|code|brittleness]: labelled smell at entry, its type a second label
 │   ├── resolve <smell>  --in <commit>: settled, fixed
 │   └── accept <smell>  --because "<why>": settled, accepted
-├── smells                          every smell, by type; the daily reads it                by hand (daily part 8); named: item 62; archive: code only
+├── smells                          every smell, by type; the daily reads it                by hand (daily part 8); wish: item 62; archive: code only; reviewed 2026-12-16
 │   └── [--type <type>]  [--about <reference>]  [--open]  [--since <when>]
-├── concept store                   names in waiting, concepts, the conceptual backlog      by hand (concept-store.md); named: item 58
-├── wish <command> "<what it does>"  a command wished for, and what it would be           named: item 60
+├── concept store                   names in waiting, concepts, the conceptual backlog      by hand (concept-store.md); wish: item 58; reviewed 2026-12-16
+├── wish <command> "<what it does>"  a command wished for, and what it would be           wish: item 60; reviewed 2026-12-16
 │   └── [--why "<what it'd save>"]  [--like <command>]
-├── wishes                          every wish, newest first, catalogued or not             named: item 60
+├── wishes                          every wish, newest first, catalogued or not             wish: item 60; reviewed 2026-12-16
 ├── usage                           how dalbo is used: each command, by repo and agent      built
 │   ├── [--command <cmd>]  [--agent <agent>]  [--since <when>]                         built
 │   ├── [--block <id>]                                                                   built
-│   └── [--repo <name>|all]  [--by-hand]                                                 named: item 61
+│   └── [--repo <name>|all]  [--by-hand]                                                 wish: item 61
 ├── cmd <id> -- <line>…             commands given to the maintainer, run and recorded      built
-│   ├── a file of lines                                                                  named: item 71
-│   └── [--not-logged "<why>"]                                                           named: item 71
-├── ask2run <agent> <id> -- <line>…   a block asked of an agent to run, in one form, and kept   named: item 107
-├── cmds                            every cmd run, newest first, with its exit              named: item 71
+│   ├── a file of lines                                                                  wish: item 71
+│   └── [--not-logged "<why>"]                                                           wish: item 71
+├── ask2run <agent> <id> -- <line>…   a block asked of an agent to run, in one form, and kept   wish: item 107
+├── cmds                            every cmd run, newest first, with its exit              wish: item 71; reviewed 2026-12-16
 │   └── [--by <agent>]  [--since <when>]  [--failed]
-├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2, building 2); named
+├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2, building 2); named; reviewed 2026-12-16
 │   └── [--row <done-when line>]  [--settled]  [--to-maintainer]
-├── upstream                        an issue reported to a project depended on               by hand (slice-003a1's notes); named: item 69
+├── upstream                        an issue reported to a project depended on               by hand (slice-003a1's notes); wish: item 69; reviewed 2026-12-16
 │   └── <project> "<what was seen>"  [--draft]
-├── catalog                         the command catalog managed: what it does not yet asked   named: 2026-12-16 (devalbo: "maybe we'll want a catalog command to help manage a catalog... potential future work")
+├── catalog                         the command catalog managed: what it does not yet asked   wish: 2026-12-16 (devalbo: "maybe we'll want a catalog command to help manage a catalog... potential future work"); reviewed 2026-12-16
 ├── completion <shell>              the shell's completion script                           designed: item 51
-├── message                         a relay message recorded: became slik (item 25)         named: item 13
-├── step start, step end            a piece of work's intent recorded, then its end         named: the 2026-12-10 session, not decided
+├── message                         a relay message recorded: became slik (item 25)         wish: item 13; reviewed 2026-12-16
+├── step start, step end            a piece of work's intent recorded, then its end         wish: the 2026-12-10 session, not decided; reviewed 2026-12-16
 ├── relay                           the Evolu relay: stores.md                              built
 │   └── --port <port>                 4398 unless given
 └── help                            every command's usage                                   built
 
-<agent>   named in full, or --self: the agent running it, from DALBO_CLANKER, said back first ("--self is cl-albo1, from DALBO_CLANKER")      named: item 64; by hand: /dalbo step 4
+<agent>   named in full, or --self: the agent running it, from DALBO_CLANKER, said back first ("--self is cl-albo1, from DALBO_CLANKER")      wish: item 64; by hand: /dalbo step 4
           left out, refused in every session, nothing implied: "dalbo: <command> needs an agent: name one, or --self", AGENT_REQUIRED, then "did you mean: dalbo <command> --self"
           for a command acting for one agent (inbox, poll, sliks rx, backlog); poll's must be the runner; one that only filters (usage --agent) left out means every agent
-          known and available, by one validator for the project: AGENT_UNKNOWN (not an agent here: reads and writes refuse), AGENT_RETIRED, AGENT_OFFLINE (its status older than the time allowed)      named: item 115
+          known and available, by one validator for the project: AGENT_UNKNOWN (not an agent here: reads and writes refuse), AGENT_RETIRED, AGENT_OFFLINE (its status older than the time allowed)      wish: item 115
 <writes>  [--author <agent>]  [--relay <ws url>]      to the repo's stores; the author, whose act it records
 <reads>   [--author <agent>]  [--relay <ws url>]      from the repo's stores, checked equal where a pair
 <why>     [--because "<why>"] [--prompted-by <slik>] [--asked-by <agent>] [--keep-output]
           on every command, kept on its commandRan, what it prints unchanged     built
+--help    on every command and group: its page, Optique's, from the catalog; no author, no store; kept as a run of help     built: slice-016a
 <state>   the repo's workflow's states (dalbo/workflows.json): backlog, ordered-not-started,
           designing, planning-build-and-verification, plans-approved-ready-to-pick-up,
           building, merge-requested-awaiting-review, merge-reviewed-awaiting-candidate,
@@ -224,9 +225,9 @@ answers it the same way:
 | on a branch         | says so, and which branch; by hand from its design, unless the maintainer runs it from there                                  |
 | by hand (`<where>`) | does it as `<where>` says, and logs it in `by-hand.md`                                                                        |
 | designed: `<item>`  | does it by hand as the item or design says, documents only, and logs it                                                       |
-| named: `<where>`    | says it's named, not designed; does the nearest by hand if what it does is plain, else asks; what's answered goes to its item |
+| wish: `<where>`     | says it's named, not designed; does the nearest by hand if what it does is plain, else asks; what's answered goes to its item |
 | archive             | says it isn't promoted; reads the archive's code for what it did, does that by hand, never runs the archive against a store   |
-| not here            | says it doesn't exist; adds it as `named:` in the same change, with where it was asked; asks what it should do                |
+| not here            | says it doesn't exist; adds it as `wish:` in the same change, with where it was asked; asks what it should do                 |
 
 **To come: a stub for each** (devalbo, 2026-12-13: "can we stub out implementations for all of these commands with an
 instruction for the clanker to handle it as the "low cost" implementation? that way, the clanker could implement a
@@ -257,7 +258,7 @@ and gets better each time it's done, with nobody having to ask. **An entry a cla
 
 **Every command goes in here when it's first named** (devalbo, 2026-12-12: "commands should go
 into catalog at inception... trickling them down might take work, etc, but don't want to lose the
-record of them"): in chat, a message, a design or the backlog, with where it was named, `named:`
+record of them"): in chat, a message, a design or the backlog, with where it was named, `wish:`
 until it's designed; dropped ones stay, marked so.
 
 **Where `main` differs today:**
@@ -639,11 +640,21 @@ CMD-01 to 07.
 pnpm dalbo help
 ```
 
-Prints `usage:`, a line a command, then what writes, reads and states take. It works on any Node,
-so it's there even when the others refuse an older one. A command dalbo doesn't have prints the
-same, and exits 2.
+Prints `usage:`, then each built command's usage line as Optique writes it from the command's
+parser, under its group's heading (`dalbo slice: a piece of work`), then the options every command
+takes, once, and `--help` (slice-016a, Design 6). It works on any Node, so it's there even when the
+others refuse an older one. A command dalbo doesn't have prints the same, and exits 2.
 
-Contract: ALL-05 to ALL-07 in [common](../dalbo/features/README.md).
+`pnpm dalbo <command> --help` (or a group's, `pnpm dalbo slice --help`) prints that command's page,
+Optique's: its usage line, the catalog's line for it, each option's and argument's line, the values
+one of a few takes, and what its line can't say under them (Design 7). It exits 0, needs no author
+and no store, and is kept as a run of `help`. `--help` after an option that takes a value is that
+value: `slice set --note --help` sets a note.
+
+The words come from the catalog of built commands (`packages/dalbo/src/catalog/`, slice-016a), so
+what `help` prints and what dalbo parses are the same.
+
+Contract: ALL-05 to ALL-07 and ALL-30 in [common](../dalbo/features/README.md).
 
 ## `dalbo slice show`: one slice at a glance
 

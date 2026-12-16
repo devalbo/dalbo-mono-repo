@@ -78,6 +78,10 @@ builder). Once the slice is built, signed off and merged into its own branch
    with a slice, say. Carrying isn't forbidden; a commit the plan doesn't name is what the hand-off reads as out of sync,
    and follows up.
 
+   **And lists the design's amendments since its approval, and who has read each;** the landing ask names to each reader what
+   changed since they read it (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposal 5: "Take it"; with "an approval names the version it
+   covers", planning.md 1.4).
+
 1. Sees that the slice's branch is at the commit the verifier signed off, or a clean merge past it (devalbo,
    2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and `pnpm check` pass at
    the head it hands off, nothing uncommitted (slice-003a: `dalbo check`, the
@@ -143,11 +147,11 @@ scribe gives no block that moves another's worktree. Each review is written in
 naming the head: by the reviewer, or by the scribe copying the reviewer's message verbatim. An
 approval holds for that head only; a new hand-off asks again, unless the reviewer says nothing it
 read changed. Changes asked send the branch back to building. The scribe never judges a finding:
-the user answers each, with a fix, an amendment or a follow-up; a nit rides to the next touch
-([P29](../practices.md)). **But a smell isn't let in** (devalbo, 2026-12-15, of cl-vk7's finding on slice-017, a folder listed twice
+the user answers each, with a fix, an amendment or a follow-up. **A nit is fixed in the rework too:** the rework is its next touch ([P29](../practices.md)); an objection, a cost seen, goes
+to the user. **But a smell isn't let in** (devalbo, 2026-12-15, of cl-vk7's finding on slice-017, a folder listed twice
 loosening the ratchet: "that seems like a smell anyway... let's not let smells in"): a finding that is a
 [smell](../concepts.md#smell-and-its-types), friction to come in what lands, is fixed before the land, as an amendment,
-never left to ride or sent to the backlog. A nit, a wording or a style that costs nothing later, still rides.
+never left to ride or sent to the backlog; and a nit is fixed in the rework as well, its next touch, unless the user lets it ride.
 
 **Reconciled, the scribe running point** (cl-ops1's proposal, msg 19, from the first, slice-002's
 third interim landing; devalbo, 2026-12-12: "how about you act as reconciler now then?"). Once the
@@ -259,7 +263,8 @@ template's line in place of one (slice-003a, 003a2, 003a2c, 014).
    what the slice's story shows that no note says (a stop, a finding that came late, a time over its estimate).
    **A change to the process it suggests goes to the user as a proposal,** never straight into a rule (P15); what the
    user takes goes into the guide, quoted and dated, as any rule does.
-3. **What rode, onto the backlog:** each finding left riding stays in `closeout.md`, as it was, under its `## What rode`,
+3. **What rode, onto the backlog:** each finding left riding (a nit rides only where devalbo let it, P29) stays in
+   `closeout.md`, as it was, under its `## What rode`,
    one line each ending `→ <where it went>` ([the template](../../dalbo/system-of-record/templates/closeout.md); cl-ops1
    msg 160, finding 11: 17 of 43 riders in seven closeouts said nothing of where they went); the retro is what
    puts it on the backlog, a line in the retro naming the item, or saying why it isn't one (devalbo, 2026-12-14, of the retros' proposal 3: "findings should stay closeout note... retro is what gets them onto backlog").

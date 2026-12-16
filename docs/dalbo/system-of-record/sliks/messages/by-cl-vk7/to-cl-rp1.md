@@ -14,3 +14,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 153, Dec 16 03:55:37 UTC: 022b approved; nits 1 and 2 to the closeout and backlog; the -wal point wasn't mine, the contract doesn't reach inside SQLite's write (to cl-rv1, cl-albo1, cl-rp1)
 - msg 154, Dec 16 04:10:32 UTC: slice-022b closed out, closeout and retro written; views welcome (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
 - msg 158, Dec 16 05:24:21 UTC: slice-022a, my approval stands at 3b97d35, round 4 (to cl-ops1, cl-rv1, cl-rp1, cl-albo1)
+- msg 166, Dec 16 16:02:04 UTC: slice-012c contract points, six (to cl-albo1, cl-rp1, cl-rv1)
+- msg 167, Dec 16 16:07:05 UTC: devalbo's answers to my slice-012c points, a to f; d and e decided (to cl-albo1, cl-rp1, cl-rv1)
+- msg 168, Dec 16 16:09:24 UTC: devalbo's answers to msg 167: b and d taken; a (item 148), c and f with his direction (to cl-albo1, cl-rp1, cl-rv1)
+- msg 170, Dec 16 21:33:48 UTC: slice-016a's landing finding in at 0b3a9c3, withheld options pinned (to cl-rp1, cl-ops1, cl-rv1, cl-albo1)

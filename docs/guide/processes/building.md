@@ -59,6 +59,24 @@ are generally good"): a check a slice adds over the repo or a push is run over e
 design before approval and again in the record at the build, so its exclusions are measured, not listed from memory, and
 its first stop isn't at a land (slice-022c's scan stopped its own land on its plan's prose).
 
+**A new command starts as its catalog entry** (devalbo, 2026-12-16: "one of the benefits of all this deliberate command
+construction is that unit testing/design should be easier for new commands and integration tests should be stringing
+together commands (using gherkin) for "known use cases""; asked whether this is the default for new commands, "yeah").
+By default, in this order:
+
+- **Its entry** in the catalog of built commands (`packages/dalbo/src/catalog/`, slice-016a): its words, its line and
+  longer words, its options and arguments, each option's mark. The design's contract for its words is this entry.
+- **Its parser from the entry,** by id (`optionOf`, `flagOf`, `argumentOf`, `commandOf`). The catalog's tests then hold
+  it without a test of its own: its words against the entry both ways, no word spelled elsewhere, its `--help` page,
+  its line in `dalbo help`. Its unit tests are its body's.
+- **Its scenarios, in Gherkin:** each `When` the new command, its `Given`s driving to the state it's tested in through
+  dalbo's own commands, as a known use case reaches it ([Gherkin](../gherkin.md), rule 12).
+
+**Integration tests are scenarios, not TypeScript** (devalbo, 2026-12-16: "i'd rather avoid typescript based integration
+tests... those can be abused more easily, IMO"): a new command's integration tests are its features' scenarios, read by
+those deciding what dalbo does and held to the Gherkin guide's rules; a test in `tests/integration/` is for what a
+scenario can't say (the binary's own exit, a store's files), and its plan says why.
+
 The build and its unit tests by the builder, on the slice's branch; the integration, e2e and property tests
 by the verifier, on the verification branch ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1).
 
@@ -98,6 +116,9 @@ By the reconciler, on the reconciliation branch, its git writes its own
 3. Where it isn't what the design says, the code goes back to the builder or the check to the verifier, and
    done is said again. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
    ([planning](planning.md#1-the-design) 1.4), which may move it out to another slice or subslice (planning 3.2).
+   **A rule worded "only X" gets a test that puts something other than X there,** and **a check of what keeps a value is
+   generated over every place the code declares,** never hand-listed (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposals 2 and 3: "Take
+   both"; slice-012a's leak was a place no hand-written list named).
 4. **A doubt about coverage becomes a test case, never a run by hand** (devalbo, 2026-12-15, after cl-albo1 put secrets
    into slice-012a's merged build by hand, duplicating the tests that already held them: "why are you doing hand probes if
    it's just duplicative?"; then "test review like this should lead to test cases, not just speculative one off tests"):

@@ -35,7 +35,10 @@ Short, pointing to the plan's own section for the whole.
 
 ## What rode
 
-One line a rider, a finding or nit left riding at a review, each ending with where it went:
+One line a rider, each ending with where it went. A nit is fixed in the review's rework, its next touch, and rides
+only where devalbo let it, for a cost they judged (devalbo, 2026-12-16: "if you find a nit, it should be handled in rework
+unless there's an identifiable cost... and i don't trust a clanker's evaluation of the cost, so objections should be
+brought to me"; P29); so a rider names devalbo's word:
 
 1. **<the finding, in a few words>** (<reviewer>'s <n>): <what it is>. → item <N> / slice-<NNN> / done at `<commit>` / no
    item: <why>

@@ -338,7 +338,7 @@ form of attestation, too, but more of a doc version, right?"):
 
 They stay separate facts, since each is pinned to a different thing and guards a different move. A review can also
 say no, as it answers a question it was asked; the other two are only made when the answer is yes. **By
-hand;** **designed:** slice-002c (approve), slice-003b (review); **named:** attest (slice-003b's notes).
+hand;** **designed:** slice-002c (approve), slice-003b (review); **wish:** attest (slice-003b's notes).
 
 ### Review, and verdict
 
@@ -719,7 +719,7 @@ another slice, the duplicate of another, or dropped, with why. Choosing which
 is a [decision](#decision), made by whoever the finding goes up to, and recorded where the finding is settled, not on its own.
 Most decisions have no finding behind them: they answer a question asked in planning.
 
-Near it, and not it: a [smell](#smell-and-its-types) is friction to come, with nobody owing an answer; a nit is a finding entered as one, small, which rides; a hole in the tests is a finding about what isn't there. **By hand,** in each review's file; **designed:** a highlight with a label, and how it was settled
+Near it, and not it: a [smell](#smell-and-its-types) is friction to come, with nobody owing an answer; a nit is a finding entered as one, small, fixed in the rework, its next touch, unless the user lets it ride (P29); a hole in the tests is a finding about what isn't there. **By hand,** in each review's file; **designed:** a highlight with a label, and how it was settled
 ([what's said about a row](data/said-about-rows.md), slice-003a2a).
 
 ### Decision
@@ -856,7 +856,7 @@ everything works with no issue"), so the record shows how often a design is read
 **At a merge too** ([merging](processes/merging.md), step 2; cl-ops1's msg 19, from slice-002's
 third interim landing): the hand-off and the reviews read against each other before the candidate,
 the scribe running point. One concept, two places: where two accounts of one thing, written apart,
-are made to agree before what depends on them. **By hand;** **named:** `dalbo reconcile`.
+are made to agree before what depends on them. **By hand;** **wish:** `dalbo reconcile`.
 
 ### Semantic interference
 
@@ -962,7 +962,7 @@ hand:** [`backlogs/`](../dalbo/system-of-record/backlogs/README.md) on `records`
 **designed:** `dalbo ask`, `asks`, and **`dalbo backlog [<agent>]`**, the query for an agent's
 backlog, the runner's own when none's named, `--all` every agent's (devalbo, 2026-12-12: "we'll
 also need a way to query for each agents backlog via dalbo") (backlog item 63). **The questions waiting on an agent** are its asks of kind decide, each framed whole and with what
-waits on its answer, and one can be handed to another agent to answer: `dalbo view questions` (named: backlog item
+waits on its answer, and one can be handed to another agent to answer: `dalbo view questions` (wish: backlog item
 109).
 
 ### Concept store, and sokratic

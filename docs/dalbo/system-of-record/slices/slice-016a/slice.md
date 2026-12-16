@@ -4,8 +4,9 @@ Rendered by dalbo from store/slices/slice-016a/slice.log.jsonl at each write: ne
 
 - **Name:** the catalog, with dalbo's parser, code and help on it
 - **Parent:** slice-016
-- **State:** planned
+- **State:** building
 - **Owner:** cl-vk7
+- **Note:** closed out to its review at f2fb1ab, with cl-rv1
 - **Started:** 2026-12-16T06:00:32.174Z, on slice-016a-catalog from main
 - **Plan:** docs/dalbo/plans/slice-016a-catalog.md
 
@@ -15,3 +16,4 @@ Rendered by dalbo from store/slices/slice-016a/slice.log.jsonl at each write: ne
 - 2026-12-16T06:00:31.628Z, sliceOwnerSet by devalbo (`Fm5WI41X`): sliceOwner cl-vk7; note none
 - 2026-12-16T06:00:32.174Z, sliceStateSet by devalbo (`f9YBg44Y`): sliceState planned; stateReason none; atCommit none; note none
 - 2026-12-16T06:00:32.174Z, sliceStartedOnBranch by devalbo (`VTPHgn-r`): sliceBranchName slice-016a-catalog; startsFromBranchName main; docLocation docs/dalbo/plans/slice-016a-catalog.md; docBlob f4e8e9066387166295304e726826f8dbae5a32e2; planDraftedIn plan-draft.md
+- 2026-12-16T15:41:20.177Z, sliceStateSet by cl-vk7 (`3nbvdQNe`): sliceState building; stateReason none; atCommit none; note closed out to its review at f2fb1ab, with cl-rv1

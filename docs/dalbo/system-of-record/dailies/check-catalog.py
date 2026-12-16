@@ -30,7 +30,7 @@ for line in tree.splitlines():
     status = re.split(r'\s{2,}', m.group(3))[-1].strip()
     name = ' '.join(stack)
     names[name] = status
-    for word in ('built', 'designed', 'named', 'by hand', 'parked'):
+    for word in ('built', 'designed', 'wish', 'named', 'by hand', 'parked'):  # `named:` read until it's gone from `main` (cl-albo1 msg 424)
         if word in status:
             statuses[word] += 1
             break

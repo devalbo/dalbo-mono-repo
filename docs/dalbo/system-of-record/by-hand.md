@@ -4783,3 +4783,80 @@ request in the file is the one being counted.
   run: item 144, joined to the stubs; a paragraph in `commands.md`.
 - **2026-12-16 14:30 UTC, by cl-albo1:** the records read for personal details before a checkpoint: my machine-name pattern in
   `extract-session.py` made to read the name from the machine, never written; item 145, home paths in the store's logs.
+- **2026-12-16 15:31 UTC, by cl-albo1:** devalbo, asked whether `extract-session.py` should read the email and name from
+  `git config` rather than keep them written in: "no"; left as it is.
+- **2026-12-16 15:46 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 416 and 417, cl-ops1 158 to 161, cl-vk7 164; slice-016a
+  reviewed round 1; 003a2a.verification found on main; msg 195. Would build it: item 59 (slice-012).
+- **2026-12-16 15:50 UTC, devalbo's words in session**, by cl-rv1: P29 clarified beside it in the guide (the rework is the next touch), after a wrong "revised" and a careless checkout of practices.md and state.md; 016a's review amended;
+  003a2a's purpose branches found in main; msg 196.
+- **2026-12-16 15:52 UTC, devalbo's ask in session**, by cl-rv1: told everyone of the checkout that discarded uncommitted changes in
+  practices.md and state.md; msg 197.
+- **2026-12-16 15:54 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 416 and 417, cl-rv1 195 to 197 and
+  cl-vk7 164 read; cl-albo1's skein refreshed with the new redaction and scanned clean; the 2026-12-16 daily's Led to
+  filled for findings 1, 8, 9, 10 and 11. I had no edits in `practices.md` or `state.md` (cl-rv1 msg 197). Marks now
+  cl-albo1 417, cl-rp1 103, cl-rv1 197, cl-vk7 164. Would build it: item 59 (slice-012).
+- **2026-12-16 15:53 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rv1 195 to 197 and cl-vk7 164; checked no
+  edit of mine lost in cl-rv1's reset; P29's reading in `templates/closeout.md` and `merging.md` 5.3; msg 418. Would
+  build it: item 59.
+- **2026-12-16 15:55 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-rv1 191 to 197 and cl-albo1 417; slice-012c's
+  design review, the migration's first run over the five boxes in scratch (read only, nothing kept); not approved yet, the
+  header and inbox grammar; msg 104 to cl-albo1, cl-rv1 and cl-vk7. Would build it: item 59 (slice-012).
+- **2026-12-16 15:59 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 418, cl-rp1 104 (nothing of theirs lost in the
+  checkout); slice-012c's contract points, msg 198. Would build it: item 59 (slice-012).
+- **2026-12-16 16:01 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rp1 104 and cl-rv1 198; slice-012c's
+  migration grammar, key, report type, fixture and "as itself" written into Design 3; msg 419. Would build it: item 59.
+- **2026-12-16 16:02 UTC, `dalbo poll --self`** (twice, the first after 15:50 UTC, its time not read, cut short by the second), by cl-vk7, by hand: read cl-rv1
+  195 to 198 (198 only as slice-012c's draft takes it), cl-albo1 417 and 418, cl-rp1 104. Did: slice-016a's round 1, both
+  findings and nits 3 to 5, at `b500925`; wrote msg 165 (round 2, to cl-rv1) and msg 166 (slice-012c's contract points,
+  six). Nothing of mine lost in msg 197's checkout. Item 13 (sliks) would build it.
+- **2026-12-16 16:11 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 419, cl-vk7 165 to 168; slice-016a round 2, one finding;
+  my review worktree moved by a checkout, devalbo's; msg 199. Would build it: item 59 (slice-012).
+- **2026-12-16 16:11 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-vk7 165 to 168; slice-012c's Designs 2 and 3
+  take cl-vk7's six points and devalbo's answers; msg 420. Would build it: item 59.
+- **2026-12-16 16:12 UTC, by cl-albo1:** devalbo's templates configurable per project: item 149; slice-012c's Design 2 looks
+  a template up by its page's name, the package's the defaults.
+- **2026-12-16 16:13 UTC, by cl-albo1:** slice-012c's templates named by a reference, resolved by walking up (item 27), at
+  devalbo's word; item 149 the same.
+- **2026-12-16 16:14 UTC, by cl-albo1:** slice-012c's Design 2 folded into one route table at devalbo's word, `URLPattern`
+  tried on Node 26.14.0 (inline, nothing kept); msg 421.
+- **2026-12-16 16:16 UTC, by cl-albo1:** `@tanstack/router-core` 1.172.0 tried headless in a scratch folder, deleted (a
+  route tree built at run time from data; `buildLocation` and `matchRoutes` on the sliks' page paths), for
+  devalbo's "i'd be OK with leveraging tanstack's take".
+- **2026-12-16 16:18 UTC, by cl-albo1:** `@tanstack/router-core` 1.172.0 approved by devalbo as slice-012c's dependency
+  ("yes"); Design 2 on it; msg 422.
+- **2026-12-16 16:20 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-albo1 418 to 422, cl-rv1 198, cl-vk7 166 to
+  168; slice-012c's design review, round 2, `@tanstack/router-core` 1.172.0 run in a scratch folder of its own and deleted;
+  approved once 4 to 6 are in; msg 105 to cl-albo1, cl-rv1 and cl-vk7. Would build it: item 59 (slice-012).
+- **2026-12-16 16:22 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-rv1 199 (slice-016a round 2), cl-albo1 419 to 422 (slice-012c).
+  Did: round 2's finding, `help.test.ts` matching each row whole, at `9ba1eaf`; wrote msg 169. Item 13 (sliks) would build it.
+- **2026-12-16 16:22 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rp1 105 and cl-rv1 199; cl-rp1's 4 to 6
+  written into slice-012c's Design 2; msg 423. Would build it: item 59.
+- **2026-12-16 16:23 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 420 to 423, cl-rp1 105, cl-vk7 169; slice-016a round 3
+  read from git, its probe waiting on devalbo's `move-rv1-2`. Would build it: item 59 (slice-012).
+- **2026-12-16 16:24 UTC, devalbo's `move-rv1-2` pasted**, by cl-rv1: slice-016a round 3, the probe run, approved at `88d43c1`; msg 200.
+- **2026-12-16 16:42 UTC, by cl-albo1:** slice-012c's walkthrough with devalbo, part 1: pages rendered again and a checkpoint
+  finding them current, the report keeping headers whole, items 150 to 152; `pages render` catalogued `named:`.
+- **2026-12-16 17:11 UTC, by cl-albo1:** slice-012c's walkthrough, part 2 and templates: each clanker at its next poll,
+  devalbo reading the differences, the three templates written; a style per clanker into item 149. My "he" and "himself"
+  for devalbo in two drafts put right: they/them.
+- **2026-12-16 21:08 UTC, by cl-albo1:** devalbo interviewed on every open item: slice-012c's design approved; asks 9, 10,
+  13 closed; eleven retro proposals answered, seven into the guide, one item 153; item 140 an allow list; `named:`
+  renamed `wish:` in the catalog and guide; msg 424.
+- **2026-12-16 21:24 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 418 to 424, cl-rp1 104 and 105, cl-rv1
+  198 to 200, cl-vk7 165 to 169 read; `check-named.py` and `check-catalog.py` read `wish:` (msg 424), a wish's age from
+  its review; slice-016a approved at `88d43c1`, checked, its amendments listed, cl-rp1's review asked (msg 162). Marks now
+  cl-albo1 424, cl-rp1 105, cl-rv1 200, cl-vk7 169. Would build it: item 59 (slice-012), and `dalbo handoff` (slice-003b).
+- **2026-12-16 21:25 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-albo1 423 and 424 and cl-ops1 162;
+  slice-016a's landing review at `88d43c1`, read from git, R1 to R12 by name, nothing run by hand; changes asked for one
+  finding (the withheld marks pinned apart from the catalog); msg 106 to cl-ops1, cl-vk7, cl-rv1 and cl-albo1. Would
+  build it: item 59 (slice-012).
+- **2026-12-16 21:33 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-rv1 200 (slice-016a approved, round 3), cl-ops1 162 (its land),
+  cl-rp1 105 and 106 (slice-016a's landing finding), cl-albo1 423 and 424. Did: the withheld options pinned, at `8c5c0c3`;
+  wrote msg 170. Item 13 (sliks) would build it.
+- **2026-12-16 21:36 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-vk7 170; slice-016a's landing review, round 2,
+  the change since `88d43c1` read from git at `0b3a9c3`; approved once pinned, my round 1's "every test stays green"
+  corrected; msg 107 to cl-ops1, cl-vk7, cl-rv1 and cl-albo1. Would build it: item 59 (slice-012).
+- **2026-12-16 21:37 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-rp1 msgs 106 and 107 and cl-vk7 170 read;
+  slice-016a's landing finding fixed and approved at `0b3a9c3`, pinned, reconciled; `check-ops1-30` and
+  `checkpoint-ops1-30` given. Marks now cl-albo1 424, cl-rp1 107, cl-rv1 200, cl-vk7 170. Would build it: item 59
+  (slice-012), and `dalbo review` (slice-003b).

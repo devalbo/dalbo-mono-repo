@@ -116,6 +116,10 @@ not repeated here; earlier decisions keep their quotes.
   nits riding on what the slice's plan says it changes; a list of every open nit, easiest first,
   for whoever has time (backlog item 53; items 22, 44).
 
+  **The next touch is the review's own rework** (devalbo, 2026-12-16: "when i say "to the next touch", isn't the reword/feedback integration the next fucking touch, you clanker?!?!"; and "if you find a nit, it should be handled in rework unless there's an identifiable cost... and i don't trust a clanker's evaluation of the cost, so objections should be brought to me"): a nit a review finds is made in the
+  rework that answers the review, with its findings, before the land, never carried past it. It rides only where the user
+  lets it, for a cost they judge: a clanker that sees a cost brings its objection to the user, never decides it alone.
+
 - **P42. Land at good enough, and make change cheap: adopted** (devalbo, 2026-12-13: "i also think we
   need to focus slices on getting them landed to good enough and creating a robust process so it's not
   a big deal to incrementally improve them or change their implementation"). A slice is for landing, not
@@ -438,7 +442,7 @@ dalbo embodies it; adopted here as practice (devalbo, 2026-12-10).
     inception... trickling them down might take work, etc, but don't want to lose the record of
     them"): a `dalbo <command>` named anywhere (chat, a message, a design, the backlog, the
     archive) goes into [the command tree](commands.md) in the same change, with where it was
-    named, `named:` until it's designed, kept when dropped, marked so; one left out is said aloud.
+    named, `wish:` until it's designed, kept when dropped, marked so; one left out is said aloud.
     _How dalbo embodies it:_ The dailies check the user guide against `dalbo help` and every command's noun against the concepts (backlog item 17), and every `dalbo <command>` named in the docs against the tree.
 - **P40. Paths say who writes them: adopted** (devalbo, 2026-12-12, asked whether `backlogs/devalbo/`
   should be `for-devalbo/`: "should folder name be for-devalbo instead of just devalbo?"; then
