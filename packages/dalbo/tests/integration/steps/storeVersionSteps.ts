@@ -236,3 +236,13 @@ Given(/^the config's first store is named "(.+)"$/u, async (world: Scenario, nam
     entryField(config, type, "config", named[type]);
   });
 });
+
+// slice-022b, B3: a type written by hand, as the JSON store's old one, `json`.
+Given(/^the config's first store's type is "(.+)"$/u, async (world: Scenario, type: string) => {
+  await configChanged(world, (config) => {
+    const stores: unknown = config.stores;
+    const first: unknown = Array.isArray(stores) ? stores[0] : undefined;
+    expect(first, "the config has a store").toBeTypeOf("object");
+    if (typeof first === "object" && first !== null) Reflect.set(first, "type", type);
+  });
+});

@@ -233,13 +233,14 @@ Feature: Every dalbo command
       And nothing was written
 
       Examples:
-        | id      | case                                     | command                                          | says                                                                   | todo                                                                          |
-        | ALL-01a | a write with no author                   | pnpm dalbo slice add --name "first"              | AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one | set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>                    |
-        | ALL-01b | a read with no author                    | pnpm dalbo slices                                | AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one | set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>                    |
-        | ALL-08a | a value that isn't one of a list         | pnpm dalbo slices --state nonsense --author devalbo | VALUE_INVALID: --state: nonsense can't be read as STATE             | give planned, backlog, building, landed-on-parent, landed-on-main, or dropped |
-        | ALL-08b | a value that breaks its rule             | pnpm dalbo slices --author "Not An Agent"        | VALUE_INVALID: --author: Not An Agent can't be read as AGENT           | an agent is lowercase letters, digits and dashes                              |
-        | ALL-12  | a DALBO_AUTHOR that isn't an agent       | DALBO_AUTHOR="Not An Agent" pnpm dalbo slices    | VALUE_INVALID: DALBO_AUTHOR: Not An Agent can't be read as AGENT       | an agent is lowercase letters, digits and dashes                              |
-        | ALL-16  | a DALBO_STORE that's no id in the config | DALBO_STORE=postgres pnpm dalbo slices --author devalbo | VALUE_INVALID: DALBO_STORE: postgres isn't a store … names      | give …, or leave it unset                                                     |
+        | id      | case                                                    | command                                                 | says                                                                    | todo                                                                          |
+        | ALL-01a | a write with no author                                  | pnpm dalbo slice add --name "first"                     | AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one | set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>                    |
+        | ALL-01b | a read with no author                                   | pnpm dalbo slices                                       | AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one | set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>                    |
+        | ALL-08a | a value that isn't one of a list                        | pnpm dalbo slices --state nonsense --author devalbo     | VALUE_INVALID: --state: nonsense can't be read as STATE                 | give planned, backlog, building, landed-on-parent, landed-on-main, or dropped |
+        | ALL-08b | a value that breaks its rule                            | pnpm dalbo slices --author "Not An Agent"               | VALUE_INVALID: --author: Not An Agent can't be read as AGENT            | an agent is lowercase letters, digits and dashes                              |
+        | ALL-12  | a DALBO_AUTHOR that isn't an agent                      | DALBO_AUTHOR="Not An Agent" pnpm dalbo slices           | VALUE_INVALID: DALBO_AUTHOR: Not An Agent can't be read as AGENT        | an agent is lowercase letters, digits and dashes                              |
+        | ALL-16  | a DALBO_STORE that's no id in the config                | DALBO_STORE=postgres pnpm dalbo slices --author devalbo | VALUE_INVALID: DALBO_STORE: postgres isn't a store … names              | give …, or leave it unset                                                     |
+        | ALL-16b | DALBO_STORE as the JSON store's old id (slice-022b, B3) | DALBO_STORE=json pnpm dalbo slices --author devalbo     | VALUE_INVALID: DALBO_STORE: json isn't a store … names                  | give …, or leave it unset                                                     |
 
     @ALL-03
     Scenario: run outside the repo
@@ -542,6 +543,23 @@ Feature: Every dalbo command
         """
         dalbo: STORE_CONFIG_INVALID: …/dalbo-store.json isn't a store's config
           stores[0].config.…: …
+          put it right: dalbo won't change it
+        """
+      And it exits 2
+      And nothing was written
+
+    # slice-022b, B3: a config written before the JSON store's type was renamed jsonl-fs.
+    @ALL-25b
+    Scenario: a config with the JSON store's old type
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the config's first store's type is "json"
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_CONFIG_INVALID: …/dalbo-store.json isn't a store's config
+          stores[0].type: should be "jsonl-fs": "json" is the JSON store's old name
           put it right: dalbo won't change it
         """
       And it exits 2

@@ -205,3 +205,34 @@ describe("a store added to a config (slice-003a3, Design 6 and 11)", () => {
     );
   });
 });
+
+describe("the JSON store's old type, json (slice-022b, B3)", () => {
+  it("is refused as a mistake, naming the type it's become, not read as a newer dalbo's", () => {
+    expect(readConfig(JSON.stringify(changed("trio", ["stores", 2, "type"], "json")))).toEqual({
+      is: "invalid",
+      lines: ['stores[2].type: should be "jsonl-fs": "json" is the JSON store\'s old name'],
+      repoId: "a5e9d7879587",
+    });
+  });
+
+  it("says each entry of it, and only those", () => {
+    const both = JSON.stringify(configOf("trio"))
+      .replace('"type":"sqlite"', '"type":"json"')
+      .replace('"type":"jsonl-fs"', '"type":"json"');
+    expect(readConfig(both)).toMatchObject({
+      lines: [
+        'stores[0].type: should be "jsonl-fs": "json" is the JSON store\'s old name',
+        'stores[2].type: should be "jsonl-fs": "json" is the JSON store\'s old name',
+      ],
+    });
+  });
+
+  it("leaves a type no dalbo has known to be a newer dalbo's", () => {
+    expect(
+      readConfig(JSON.stringify(changed("trio", ["stores", 2, "type"], "jsonl"))),
+    ).toMatchObject({
+      is: "newer",
+      what: { storeType: "jsonl" },
+    });
+  });
+});

@@ -93,3 +93,16 @@ Feature: dalbo init
     Then what it prints names ROOT_REQUIRED and --root
     And it exits 2
     And nothing was written
+
+  # slice-022b, B3: the JSON store's old name, typed.
+  @INIT-06
+  Scenario: the JSON store's old name
+    Given the store hasn't been set up
+    When I run "pnpm dalbo init --store json --author devalbo"
+    Then it prints:
+      """
+      dalbo: VALUE_INVALID: --store: json can't be read as STORE
+        give jsonl-fs, sqlite, evolu, parity, or trio
+      """
+    And it exits 2
+    And nothing was written
