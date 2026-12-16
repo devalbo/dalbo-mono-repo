@@ -120,6 +120,26 @@ files run together where they can; and the tests keep their own timings, so what
    deterministic at an event the test reaches, item 88's two among them if they show; **a deep one,** a design flaw
    rather than a timer or a shared folder, keeps its kind listed and goes to devalbo as a question. With files together,
    a run's time is its wall clock, not a sum of file times.
+
+   **Amended, A13, 2026-12-16** (devalbo, of cl-rv1 msg 172's finding that no test removes its temp folder: "why can't we
+   delete the leftover tmp folders now?", then "22a now"; cl-albo1 msg 404): **every test's temp folder removed when it's
+   done.**
+   1. **One helper** for a test's temp folder, in `dalbo-vitest-preset` beside the timings helper, so every package
+      takes it: it makes the folder under `tmpdir()` and removes it when the test or file is done (`onTestFinished` or
+      `afterAll`, the choice said), recursive and forced, a removal that fails said, never hidden; its own tests, the
+      package at 100%.
+   2. **Every test's temp folder through it:** by `mkdtemp` with no removal beside it, dalbo's helpers `realDalbo.ts`
+      (`freshFolder`), `heldStores.ts`, `invented.ts`, `parityStores.ts`, `versionOne.ts`; dalbo's unit tests
+      `adapters/facts`, `facts/evoluStore`, `kindsStores`, `sqliteStore`, `v1`; the preset's `exclusions` and `preset`
+      tests; and those that remove their own already, so there's one way.
+   3. **Held, not hoped:** a bare `mkdtemp` in a package's `tests/` refused by the lint (`no-restricted-imports`, or what
+      oxlint has, said), the helper's own file excepted; `src/`'s two (`migrations.ts`, `readOld.ts`) are the code's and
+      already remove theirs.
+   4. **Checked:** a whole run (unit, integration, property, scenarios) with `TMPDIR` a fresh folder leaves nothing, the
+      number before and after in the record.
+      At step 4, beside this Design's reading of what's shared under `tmpdir`; past a step, a plan change. Not in it:
+      `:memory:` SQLite (item 128).
+
 4. **Timings inside the tests** (item 118): Design 1's helper, used by the rebuild's tests and open to any integration
    test, writes each step's name and milliseconds to a file of its own per test file beside the run's report
    (`.check/numbers/`), so workers running together don't collide (cl-vk7 msg 148, 11); never asserted on. The view of
@@ -139,7 +159,8 @@ files run together where they can; and the tests keep their own timings, so what
 1. Design 1: the measuring helper in `dalbo-vitest-preset`; the steps timed three ways; the record.
 2. Design 2, in memory: the provider, every stop's unit test, the table by N, the calls counted; the flag on the unit run.
 3. Design 2, on the disk: the three file-appearing kills; `killedAfter` gone.
-4. Design 3: every kind's `fileParallelism`, the reasons read and mended; a flake fixed or, when deep, to devalbo; the list.
+4. Design 3: every kind's `fileParallelism`, the reasons read and mended; a flake fixed or, when deep, to devalbo; the list;
+   A13, every test's temp folder through one helper, removed, the lint holding it.
 5. Design 4's timings files; the integration time before and after; the docs and the record; `pnpm check --force`; the
    hand-off.
 
