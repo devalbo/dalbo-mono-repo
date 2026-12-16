@@ -6,7 +6,12 @@ import { readConfig } from "../../../src/facts/layout/configRead.ts";
 import { writeConfig, importingInto } from "../../../src/facts/layout/make.ts";
 import { rebuildingIn } from "../../../src/facts/layout/rebuild.ts";
 import type { StoreSeen } from "../../../src/facts/layout/version.ts";
-import { STORE_FILES, type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import {
+  JSONL_FS,
+  STORE_FILES,
+  type StoreFolder,
+  storeFolderSchema,
+} from "../../../src/facts/storeWhere.ts";
 import type { Fake } from "../../helpers/fakeContext.ts";
 import { FAKE_REPO } from "../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1, VERSION_2 } from "../../helpers/storeConfigs.ts";
@@ -60,7 +65,7 @@ export const seenOn = ({ folder }: Tree): StoreSeen => {
     config: readConfig(markOf(join(folder, STORE_FILES.config))),
     sqlite: sqlite === null ? "absent" : { migrations: sqlite === "new" ? VERSION_2 : VERSION_1 },
     evolu: existsSync(join(folder, STORE_FILES.evolu)) ? "there" : "absent",
-    json: "absent",
+    [JSONL_FS]: "absent",
   };
 };
 
