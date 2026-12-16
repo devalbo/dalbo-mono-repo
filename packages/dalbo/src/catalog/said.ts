@@ -1,6 +1,7 @@
 import { type MessageTerm, optionName } from "@optique/core/message";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import { CATALOG } from "./catalog.ts";
+import { GROUPS } from "./options.ts";
 import { type CommandId, commandIn, entryIn, type OptionId, type OptionOf, wordOf } from "./ids.ts";
 
 /**
@@ -25,6 +26,10 @@ export const commandWords = (id: CommandId): ShownWords => {
     group === undefined ? word : `${entryIn(CATALOG.groups, group, "group").word} ${word}`,
   );
 };
+
+/** Group `id`'s word: `slice`. */
+export const groupWords = (id: (typeof GROUPS)[number]["id"]): ShownWords =>
+  shownWords(entryIn(GROUPS, id, "group").word);
 
 const partWords = (part: string | readonly [OptionId, string]): readonly string[] =>
   typeof part === "string" ? [part] : [wordOf(part[0]), part[1]];

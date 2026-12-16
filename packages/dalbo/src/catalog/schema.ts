@@ -84,6 +84,8 @@ const optionSchema = z.strictObject({
   more: linesSchema.default([]),
   mark: z.enum(MARKS),
   secret: z.enum(SECRET_KINDS).optional(),
+  /** Given by Optique's runner, not a command's parser: `--help` (slice-016a, Design 7). */
+  runner: z.boolean().default(false),
 });
 
 /** An argument a command takes, by its place. */

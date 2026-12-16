@@ -1,11 +1,25 @@
+import { or, type Parser, runParserSync } from "@optique/core";
+import { type DocPage, formatDocPage } from "@optique/core/doc";
+import type { Message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import type { Context, FilePath } from "../adapters/ports.ts";
+import { wordOf } from "../catalog/ids.ts";
+import { commandOf, groupOf, nameOf } from "../catalog/parsers.ts";
+import { commandWords, groupWords } from "../catalog/said.ts";
 import { nodeFits } from "../commands/nodeVersion.ts";
-import { nameOf } from "../catalog/parsers.ts";
-import { type Declared, recorded } from "../recording/recorded.ts";
+import { type Bound, type Declared, recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
-import { type Handler, PASSED, refuse, running, UNABLE, unread } from "./args.ts";
-import { cliWordSchema, type CliWord, USAGE } from "./words.ts";
+import {
+  type Call,
+  commandTooLong,
+  namedIn,
+  PASSED,
+  refuse,
+  sayUnread,
+  UNABLE,
+  unread,
+} from "./args.ts";
+import { type CliWord, USAGE } from "./words.ts";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
 import { RELAY } from "./relayCli.ts";
@@ -49,45 +63,126 @@ export const COMMANDS: readonly Declared[] = [
   HELP,
 ];
 
-/**
- * Each command's handler, by the word that names it: a command of one word runs its own parser; a
- * group (`slice`, `facts`) reads the next word through Optique, as before, so its words are the same.
- */
-export const HANDLERS: ReadonlyMap<CliWord, Handler> = new Map(
-  Object.entries({
-    slice: running(SLICE_GROUP, USAGE, [SLICE_ADD, SLICE_ASSIGN, SLICE_SET, SLICE_START]),
-    facts: running(FACTS_GROUP, USAGE, [FACTS_COPY, FACTS_MIGRATE, FACTS_EXPORT, FACTS_IMPORT]),
-    slices: running(SLICES.parser, USAGE, [SLICES]),
-    init: running(INIT.parser, USAGE, [INIT]),
-    relay: running(RELAY.parser, USAGE, [RELAY]),
-    usage: running(USAGE_COMMAND.parser, USAGE, [USAGE_COMMAND]),
-    cmd: running(CMD.parser, USAGE, [CMD]),
-    help: running(HELP.parser, USAGE, [HELP]),
-  }).map(([word, handler]) => [cliWordSchema.parse(word), handler]),
+// Each word a command line starts with, read by its own parser: a group, its commands under it,
+// or a command at the top, each with the catalog's line as its help.
+const SLICE_TOP = groupOf("slice", SLICE_GROUP);
+const SLICES_TOP = commandOf("slices", SLICES.parser);
+const FACTS_TOP = groupOf("facts", FACTS_GROUP);
+const INIT_TOP = commandOf("init", INIT.parser);
+const RELAY_TOP = commandOf("relay", RELAY.parser);
+const USAGE_TOP = commandOf("usage", USAGE_COMMAND.parser);
+const CMD_TOP = commandOf("cmd", CMD.parser);
+const HELP_TOP = commandOf("help", HELP.parser);
+
+/** Every command dalbo has, as one parser: what `dalbo --help` and the usage are made from. */
+export const ROOT = or(
+  SLICE_TOP,
+  SLICES_TOP,
+  FACTS_TOP,
+  INIT_TOP,
+  RELAY_TOP,
+  USAGE_TOP,
+  CMD_TOP,
+  HELP_TOP,
 );
 
 /**
- * dalbo's command line, for slice-001: the slice commands, the relay and `help`. A command that
- * isn't here prints the usage and exits 2; `help` prints it and exits 0. A command runs only on a
- * Node the repo's `.nvmrc` allows (slice-002a1's plan, Design 6).
+ * The parser a command line is read with, by its first word (slice-016a, step 5): its own, not
+ * `ROOT`'s, since Optique's `or()` gives its own refusal for the words a branch refuses, not the
+ * branch's ("Did you mean `--state`?" lost; Optique 1.4.0, `longestMatch()` the same).
+ */
+const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
+  [groupWords("slice"), SLICE_TOP],
+  [commandWords("slices"), SLICES_TOP],
+  [groupWords("facts"), FACTS_TOP],
+  [commandWords("init"), INIT_TOP],
+  [commandWords("relay"), RELAY_TOP],
+  [commandWords("usage"), USAGE_TOP],
+  [commandWords("cmd"), CMD_TOP],
+  [commandWords("help"), HELP_TOP],
+]);
+
+/** `--help` first, alone or before a command: the page of every command. */
+const HELP_OPTION: string = wordOf("help");
+
+/** `help`'s word: it runs on any Node, so its usage can always be read. */
+const HELP_WORD: string = commandWords("help");
+
+/** What Optique's runner gives but a command to run: a help page, or why the words weren't read. */
+type Read =
+  | { readonly is: "help"; readonly page: DocPage }
+  | { readonly is: "unread"; readonly error: Message };
+
+/** The program, as help and usage name it. */
+const PROGRAM = "dalbo";
+
+/** Printed by the runner: nothing, as dalbo prints its pages and refusals itself, as a run keeps them. */
+const quiet = (): void => undefined;
+
+/** `words` read by Optique's runner: the command, bound; its help page (`--help`); or why not. */
+const readOf = (parser: Parser<"sync", Bound>, words: readonly CliWord[]): Bound | Read =>
+  runParserSync(parser, PROGRAM, words, {
+    help: {
+      option: { names: [wordOf("help")] },
+      onShow: (_code: number, page: DocPage): Read => ({ is: "help", page }),
+    },
+    onError: (_code: number, error: Message): Read => ({ is: "unread", error }),
+    stdout: quiet,
+    stderr: quiet,
+    aboveError: "none",
+  });
+
+/** A command's help page, printed, kept as a run of `help` (slice-016a, Design 7). */
+const helpShown = (ctx: Context, cwd: FilePath, call: Call, page: DocPage): Promise<number> =>
+  unread(
+    ctx,
+    cwd,
+    call,
+    (inner) => {
+      inner.print(shownWords(formatDocPage(PROGRAM, page)));
+      return PASSED;
+    },
+    { name: HELP.name, options: namedIn(COMMANDS, call.words)?.options ?? HELP.options },
+  );
+
+/**
+ * dalbo's command line: words that start no command print the usage and exit 2; `help` prints it
+ * and exits 0, as `--help` prints a command's page; any other runs on a Node the repo's `.nvmrc`
+ * allows (slice-002a1's plan, Design 6), and a command past the most a row keeps is refused.
  */
 export const runCli = async (
   ctx: Context,
   args: readonly CliWord[],
   cwd: FilePath,
 ): Promise<number> => {
+  const call: Call = { words: args, usage: USAGE };
   const [name] = args;
-  const handler = name === undefined ? undefined : HANDLERS.get(name);
-  if (handler === undefined) {
+  const parser = name === HELP_OPTION ? ROOT : BY_FIRST_WORD.get(name ?? "");
+  if (name === undefined || parser === undefined) {
     // Words that name no command: the usage, kept as a run with no command's name (chosen 6).
-    return unread(ctx, cwd, { words: args, usage: USAGE }, (inner) => {
+    return unread(ctx, cwd, call, (inner) => {
       inner.print(shownWords(USAGE));
       return UNABLE;
     });
   }
-  if (name === "help") {
-    return handler(ctx, args, cwd);
+  const read = readOf(parser, args);
+  if (typeof read !== "function" && read.is === "help") return helpShown(ctx, cwd, call, read.page);
+  if (name !== HELP_WORD) {
+    const fits = await nodeFits(ctx, cwd);
+    if (!fits.success) return refuse(ctx, fits.error);
   }
-  const fits = await nodeFits(ctx, cwd);
-  return fits.success ? handler(ctx, args, cwd) : refuse(ctx, fits.error);
+  const long = commandTooLong(args);
+  const named = namedIn(COMMANDS, args);
+  if (long !== null) return unread(ctx, cwd, call, (inner) => refuse(inner, long), named);
+  if (typeof read === "function") return read(ctx, cwd, call);
+  return unread(
+    ctx,
+    cwd,
+    call,
+    (inner) => {
+      sayUnread(inner, read.error, USAGE);
+      return UNABLE;
+    },
+    named,
+  );
 };

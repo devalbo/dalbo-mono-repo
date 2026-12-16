@@ -15,7 +15,7 @@ import {
   type OptionId,
   optionIn,
 } from "./ids.ts";
-import { OPTIONS } from "./options.ts";
+import { GROUPS, OPTIONS } from "./options.ts";
 import type { Catalog } from "./schema.ts";
 
 /**
@@ -86,3 +86,9 @@ export const commandOf = <T>(id: CommandId, parser: Parser<"sync", T>) =>
   command(commandIn(CATALOG, id).word, parser, {
     description: helpOf(commandIn(CATALOG, id).line),
   });
+
+/** Group `id`, `slice` or `facts`, read by its word, its commands under it, with its line as its help. */
+export const groupOf = <T>(id: (typeof GROUPS)[number]["id"], parser: Parser<"sync", T>) => {
+  const { word, line } = entryIn(GROUPS, id, "group");
+  return command(word, parser, { description: helpOf(line) });
+};

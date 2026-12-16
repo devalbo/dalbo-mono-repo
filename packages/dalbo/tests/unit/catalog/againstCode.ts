@@ -56,13 +56,16 @@ const kindToCome = (term: never): never => {
   throw new Error(`a usage term the catalog's check doesn't read: ${JSON.stringify(term)}`);
 };
 
-/** What the catalog says `command` takes, in the code's words: its options, then the ones every command takes. */
+/**
+ * What the catalog says `command` takes, in the code's words: its options, then the ones every
+ * command takes, but the runner's (`--help`), which no parser has.
+ */
 const saidOf = (catalog: Catalog, command: CatalogCommand) => {
   const words = new Map(catalog.options.map((option) => [option.id, option]));
   const uses = [
     ...command.options,
     ...catalog.everyCommand.map((option) => ({ option, needed: false })),
-  ];
+  ].filter(({ option }) => words.get(option)?.runner !== true);
   return {
     options: uses.map(({ option, needed }) => {
       const entry = words.get(option);
