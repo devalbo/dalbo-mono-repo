@@ -1,4 +1,4 @@
-import type { Random } from "../../helpers/seeded.ts";
+import type { Random } from "dalbo-vitest-preset";
 
 /**
  * Secrets made from each shape's grammar (slice-022c, Design 1; item 121), for slice-012a's table:

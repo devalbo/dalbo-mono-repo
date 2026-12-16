@@ -5,7 +5,7 @@ import { CONFIG_FILE, storeConfigSchema } from "../../src/facts/layout/config.ts
 import { writeConfig } from "../../src/facts/layout/make.ts";
 import { JSONL_FS, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
-import { generated, generatedAsync, type Random } from "../helpers/seeded.ts";
+import { generated, generatedAsync, type Random } from "dalbo-vitest-preset";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scrubText } from "../../../src/recording/scrub.ts";
-import { generated, type Random } from "../../helpers/seeded.ts";
+import { generated, type Random } from "dalbo-vitest-preset";
 import { KINDS, type Made, NEAR_MISSES, pick, WORDS } from "./generators.ts";
 
 /**

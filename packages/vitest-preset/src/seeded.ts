@@ -1,5 +1,6 @@
 /**
- * A seeded generator for the property checks (cl-rv1's verification of slice-003a2c, P1 and P2): no
+ * A seeded generator for the property checks (cl-rv1's verification of slice-003a2c, P1 and P2), in
+ * the preset so every package's property tests take one seed alike (slice-022c, Design 3): no
  * dependency, and a failure names its seed, so it runs again the same with DALBO_SEED=<seed>.
  */
 export interface Random {

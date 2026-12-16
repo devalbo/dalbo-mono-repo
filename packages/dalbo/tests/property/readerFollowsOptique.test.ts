@@ -6,7 +6,7 @@ import { leavesOf, termWordSchema, type UsageLeaf } from "../../src/recording/ma
 import { type Part, readWords, takesValueIn } from "../../src/recording/reader.ts";
 import type { Declared } from "../../src/recording/recorded.ts";
 import { resolvedOf, splitWords, typedOf } from "../../src/recording/typed.ts";
-import { generated, type Random } from "../helpers/seeded.ts";
+import { generated, type Random } from "dalbo-vitest-preset";
 import { type TraceEntry, tracedParse } from "./optiqueTrace.ts";
 
 /**
