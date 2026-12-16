@@ -47,7 +47,7 @@ import { type IdOf, withIds } from "./factId.ts";
 import type { RepoLists } from "./kinds/lists.ts";
 import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
-import { waitFor } from "./waitFor.ts";
+import { RelaySlow, type Waited, waitFor } from "./waitFor.ts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
 export const evoluFolderSchema = defaultBranded(
@@ -132,7 +132,7 @@ const SETTLED: ReadonlySet<string> = new Set(["Synced", ...OFFLINE]);
  */
 const syncedOver =
   (evolu: FactsEvolu, deps: EvoluDeps, group: SharedOwner, url: RelayUrl, waitMs: number) =>
-  (): Promise<void> => {
+  (): Promise<Waited> => {
     const status = (state: SyncState | null) => relayStatus(state, evolu, group, url) ?? "";
     const waiting = waitFor(
       deps.syncState,
@@ -223,7 +223,11 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
     transports: [createOwnerWebSocketTransport({ url, ownerId: group.id })],
   });
   const synced = syncedOver(evolu, deps, group, url, syncWaitMs);
-  await synced();
+  // Reached and silent past the wait: refused, never read without the other authors' facts (A17).
+  if ((await synced()) === "timed out") {
+    await end();
+    throw new RelaySlow(url, syncWaitMs);
+  }
   const writeFresh = writerOver<S>(evolu, tables, group, author);
   return {
     batches: "all-or-none",

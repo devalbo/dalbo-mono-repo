@@ -187,6 +187,17 @@ describe("environmentFrom", () => {
   });
 });
 
+describe("nodeContext, TEST_DALBO_SYNC_WAIT_MS (slice-022a, A17)", () => {
+  it("reads it under TEST_DALBO_STORE_DIR alone, and refuses one that isn't whole milliseconds", () => {
+    const wait = { HOME: "/h", TEST_DALBO_STORE_DIR: "/t" };
+    expect(nodeContext({ ...wait, TEST_DALBO_SYNC_WAIT_MS: "30000" }).facts).toBeDefined();
+    expect(nodeContext({ HOME: "/h", TEST_DALBO_SYNC_WAIT_MS: "soon" }).facts).toBeDefined();
+    expect(() => nodeContext({ ...wait, TEST_DALBO_SYNC_WAIT_MS: "soon" })).toThrow(
+      "dalbo: TEST_DALBO_SYNC_WAIT_MS is not a whole number of ms, as 30000: soon",
+    );
+  });
+});
+
 describe("environmentFrom, TEST_DALBO_NOW (slice-003a3, Design 11)", () => {
   it("reads TEST_DALBO_NOW under TEST_DALBO_STORE_DIR alone, and refuses one that isn't a time", () => {
     const now = "2026-12-14T23:59:59.999Z";

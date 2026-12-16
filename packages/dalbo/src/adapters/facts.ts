@@ -83,14 +83,39 @@ const holding: Facts["holdingLock"] = async (folder, body, waitMs) => {
   }
 };
 
+/** A store opened as `choice` says, in its judged folder: `parity` is opened by `parityOver`. */
+const openerOver =
+  (saying: (words: Message) => void, syncWaitMs: number | null): Facts["open"] =>
+  (judged, choice) => {
+    const { kind, author, relay } = choice;
+    if (kind === "sqlite") {
+      return openSqlite(judged, author);
+    }
+    if (kind === JSONL_FS) return openJson(judged, choice, saying);
+    const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
+    if (kind === "reader") {
+      return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });
+    }
+    if (kind === "evolu") {
+      const waits = syncWaitMs === null ? {} : { syncWaitMs };
+      return openEvoluStore(DALBO_EVOLU, { folder: evoluFolder, author, relay, ...waits });
+    }
+    return Promise.reject(new Error("parity is opened over the stores, by parityOver"));
+  };
+
 /**
  * The stores on this machine, under one folder, each named after dalbo (storeWhere.ts): SQLite in
  * `dalbo-db.sqlite`, Evolu in `dalbo-db-evolu/` (an author's database and secret each, and the
  * group's secret), the relay in `dalbo-db-relay/`; the JSON store at the root its config names,
  * what it says of a torn line through `said`, once a command (slice-003a3, Design 3). `parity` is opened over these, by
- * `parityOver` (parity.ts), so each store is timed apart.
+ * `parityOver` (parity.ts), so each store is timed apart. `syncWaitMs`, an Evolu store's wait for
+ * its relay, is given for tests alone (slice-022a, A17).
  */
-export const factsOver = (stopper: Stopper, said: (words: Message) => void): Facts => {
+export const factsOver = (
+  stopper: Stopper,
+  said: (words: Message) => void,
+  syncWaitMs: number | null = null,
+): Facts => {
   const saying = saidOnce(said);
   return {
     known: knownMigrations(DALBO_SQLITE.migrations),
@@ -111,21 +136,7 @@ export const factsOver = (stopper: Stopper, said: (words: Message) => void): Fac
     writeConfig,
     openSqlite,
     openJson: (judged, as) => openJson(judged, as, saying),
-    open: (judged, choice) => {
-      const { kind, author, relay } = choice;
-      if (kind === "sqlite") {
-        return openSqlite(judged, author);
-      }
-      if (kind === JSONL_FS) return openJson(judged, choice, saying);
-      const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
-      if (kind === "reader") {
-        return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });
-      }
-      if (kind === "evolu") {
-        return openEvoluStore(DALBO_EVOLU, { folder: evoluFolder, author, relay });
-      }
-      return Promise.reject(new Error("parity is opened over the stores, by parityOver"));
-    },
+    open: openerOver(saying, syncWaitMs),
     authorsIn: (judged) =>
       evoluAuthorsIn(evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu))),
     serveRelay: async (folder, port, started) => {

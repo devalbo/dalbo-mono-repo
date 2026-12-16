@@ -1,4 +1,5 @@
 import { chmod, mkdir, readdir, stat } from "node:fs/promises";
+import { createServer } from "node:net";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -19,6 +20,7 @@ import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { readOnly } from "../../helpers/storeFaults.ts";
 import { v1IdOf } from "../../helpers/idOf.ts";
 import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
+import { RelaySlow } from "../../../src/facts/waitFor.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/v1Facts.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { kindsContract } from "../../helpers/kindsContract.ts";
@@ -153,5 +155,26 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
       ),
     );
     await store.close();
+  });
+});
+
+describe("a relay reached but silent (slice-022a, A17)", () => {
+  it("refuses to open past the wait, as other authors' facts may be missing", async () => {
+    // A server that takes the connection and never answers: reached, not unreachable.
+    const silent = createServer();
+    await new Promise<void>((resolve) => {
+      silent.listen(0, "127.0.0.1", resolve);
+    });
+    const address = silent.address();
+    if (address === null || typeof address === "string") throw new Error("no port");
+    const silentAt = relayAddressSchema.parse(`ws://127.0.0.1:${String(address.port)}/`);
+    const opening = openEvoluStore(DALBO_EVOLU, {
+      folder: await freshFolder(),
+      author: AGENT_A,
+      relay: silentAt,
+      syncWaitMs: 300,
+    });
+    await expect(opening).rejects.toThrow(RelaySlow);
+    silent.close();
   });
 });

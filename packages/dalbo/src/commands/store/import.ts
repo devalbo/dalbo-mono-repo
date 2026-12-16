@@ -16,6 +16,7 @@ import { together } from "./everyEvolu.ts";
 import { kindFiles, type Listing } from "./export.ts";
 import { rowsOf, type ZipRows } from "./importRows.ts";
 import { lockedRefusal } from "./judged.ts";
+import { slowRefused } from "./refusals.ts";
 
 /**
  * `dalbo facts import <zip>` (slice-003a2d, Designs 3 to 5): a new store built from an export, in a
@@ -232,7 +233,7 @@ export const importFacts = async (
   const repo = await otherRepo(ctx, building, zip, read.data.manifest);
   if (!repo.success) return repo;
   const done = await ctx.facts.holdingLock(building.folder, () =>
-    importUnderLock(ctx, building, zip, read.data),
+    slowRefused(() => importUnderLock(ctx, building, zip, read.data)),
   );
   return done.held ? done.value : lockedRefusal(building.folder);
 };

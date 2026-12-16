@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { evoluWhy, settlesBatch, type Watched, waitFor } from "../../../src/facts/waitFor.ts";
+import {
+  evoluWhy,
+  RelaySlow,
+  settlesBatch,
+  type Watched,
+  waitFor,
+} from "../../../src/facts/waitFor.ts";
 
 /** A watched number the test changes. */
 const watched = (start: number) => {
@@ -26,28 +32,40 @@ const watched = (start: number) => {
 describe("waitFor", () => {
   it("resolves at once when the value is already done, and stops listening", async () => {
     const { store, listeners } = watched(1);
-    await waitFor(store, (n) => n === 1, 10_000);
+    expect(await waitFor(store, (n) => n === 1, 10_000)).toBe("done");
     expect(listeners.size).toBe(0);
   });
 
   it("resolves when a change makes it done, not before", async () => {
     const { store, set } = watched(0);
     const done = vi.fn<() => void>();
-    const waiting = waitFor(store, (n) => n === 2, 10_000).then(() => {
+    const waiting = waitFor(store, (n) => n === 2, 10_000).then((how) => {
       done();
+      return how;
     });
     set(1);
     await Promise.resolve();
     expect(done).not.toHaveBeenCalled();
     set(2);
-    await waiting;
+    expect(await waiting).toBe("done");
     expect(done).toHaveBeenCalled();
   });
 
-  it("gives up after the wait", async () => {
+  it("gives up after the wait, saying it timed out (slice-022a, A17)", async () => {
     const { store, listeners } = watched(0);
-    await waitFor(store, () => false, 5);
+    expect(await waitFor(store, () => false, 5)).toBe("timed out");
     expect(listeners.size).toBe(0);
+  });
+});
+
+describe("a relay silent past the wait (slice-022a, A17)", () => {
+  it("names the relay and the wait", () => {
+    const slow = new RelaySlow("ws://localhost:4398/", 5000);
+    expect([slow.message, slow.relay, slow.waitMs]).toEqual([
+      "the relay at ws://localhost:4398/ didn't answer within 5000 ms",
+      "ws://localhost:4398/",
+      5000,
+    ]);
   });
 });
 

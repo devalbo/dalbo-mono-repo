@@ -127,6 +127,7 @@ type VarName =
   | "DALBO_STORE_DIR"
   | "TEST_DALBO_STORE_DIR"
   | "TEST_DALBO_NOW"
+  | "TEST_DALBO_SYNC_WAIT_MS"
   | "NO_COLOR"
   | "DALBO_TIMINGS"
   | "DALBO_AUTHOR"
@@ -152,6 +153,20 @@ const testNowOf = (value: string | null): number | null => {
   if (!timestampSchema.safeParse(value).success)
     throw new Error(`dalbo: TEST_DALBO_NOW is not a time, as 2026-12-14T09:30:00.000Z: ${value}`);
   return Date.parse(value);
+};
+
+/**
+ * `TEST_DALBO_SYNC_WAIT_MS`, how long an Evolu store waits for its relay, read under
+ * `TEST_DALBO_STORE_DIR` alone (slice-022a, A17; devalbo: "Yes, test-only wait"), so a test run
+ * under load isn't refused `RELAY_SLOW`; refused when it isn't a whole number of milliseconds.
+ */
+const syncWaitOf = (testStoreDir: string | null, value: string | null): number | null => {
+  if (testStoreDir === null || value === null) return null;
+  if (!/^[1-9]\d{0,6}$/u.test(value))
+    throw new Error(
+      `dalbo: TEST_DALBO_SYNC_WAIT_MS is not a whole number of ms, as 30000: ${value}`,
+    );
+  return Number(value);
 };
 
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
@@ -205,10 +220,15 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   );
   const timing = setIn(vars, "DALBO_TIMINGS") === null ? null : timingOn(() => performance.now());
   const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
-  const facts = factsOver(process, (words) => {
-    printError(sayError(words));
-  });
   const env = environmentFrom(vars);
+  const syncWaitMs = syncWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_SYNC_WAIT_MS"));
+  const facts = factsOver(
+    process,
+    (words) => {
+      printError(sayError(words));
+    },
+    syncWaitMs,
+  );
   return {
     processes,
     files: nodeFiles,

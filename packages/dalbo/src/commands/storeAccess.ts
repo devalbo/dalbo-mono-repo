@@ -13,6 +13,8 @@ import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
+import { RelaySlow } from "../facts/waitFor.ts";
+import { relaySlowRefusal } from "./store/refusals.ts";
 import { type JudgedWhere, judgedFor, lockedRefusal } from "./store/judged.ts";
 import { logUnreadable } from "./store/refusals.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
@@ -198,6 +200,7 @@ export const withStore = async <T>(
     if (error instanceof StoreParityError) return parityRefusal(error, writer);
     if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
     if (error instanceof StoreLocked) return lockedRefusal(judged.folder);
+    if (error instanceof RelaySlow) return relaySlowRefusal(error);
     throw error;
   }
 };

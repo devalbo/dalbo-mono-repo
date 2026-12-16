@@ -59,6 +59,20 @@ describe("factsOver", () => {
     await store.close();
   });
 
+  it("opens Evolu with a test's wait for its relay, given one (slice-022a, A17)", async () => {
+    const store = await factsOver(stopper(), SAID_NOTHING, 300).open(
+      await judgedAt(await freshFolder()),
+      {
+        kind: "evolu",
+        author: agentSchema.parse("agent-a"),
+        relay: relayAddressSchema.parse("ws://localhost:9/"),
+        held: null,
+      },
+    );
+    expect(await store.list("sliceAdded")).toEqual([]);
+    await store.close();
+  });
+
   it("opens Evolu as an author, on the relay it serves", async () => {
     const folder = await freshFolder();
     const { once, emit } = stopper();

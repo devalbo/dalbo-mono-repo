@@ -21,7 +21,8 @@ import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
-import { logUnreadable } from "./store/refusals.ts";
+import { logUnreadable, relaySlowRefusal } from "./store/refusals.ts";
+import { RelaySlow } from "../facts/waitFor.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
@@ -261,6 +262,7 @@ export const copyFacts = async (
   } catch (error) {
     if (error instanceof StoreUnreadable) return logUnreadable(error, where.asMe);
     if (error instanceof StoreLocked) return lockedRefusal(where.folder);
+    if (error instanceof RelaySlow) return relaySlowRefusal(error);
     throw error;
   }
 };

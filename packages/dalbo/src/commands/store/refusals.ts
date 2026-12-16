@@ -7,6 +7,7 @@ import {
   value,
 } from "@optique/core/message";
 import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
+import { RelaySlow } from "../../facts/waitFor.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
@@ -76,6 +77,28 @@ export const lockedRefusal = (folder: StoreFolder): CommandResult<never> =>
     "STORE_LOCKED",
     message`another dalbo is making or migrating the store at ${value(folder)}${lineBreak()}run this again once it's done`,
   );
+
+/**
+ * An Evolu store's relay reached but silent past the wait as it opened to be read: refused, as its
+ * facts may lack other authors' (slice-022a, A17; devalbo: "Refuse, with a code").
+ */
+export const relaySlowRefusal = (error: RelaySlow): CommandResult<never> =>
+  failed(
+    "RELAY_SLOW",
+    message`the relay at ${value(error.relay)} didn't answer within ${value(`${String(error.waitMs)} ms`)}, so other authors' facts may be missing${lineBreak()}nothing was written: run this again`,
+  );
+
+/** `run`, a relay silent past the wait refused as `relaySlowRefusal` says, for a command under its lock. */
+export const slowRefused = async <T>(
+  run: () => Promise<CommandResult<T>>,
+): Promise<CommandResult<T>> => {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof RelaySlow) return relaySlowRefusal(error);
+    throw error;
+  }
+};
 
 /** The config's stores, its pair left out. */
 export const storesOf = (config: StoreConfig): readonly StoreId[] =>

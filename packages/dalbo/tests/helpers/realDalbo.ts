@@ -88,6 +88,8 @@ const dalboUntimed = async (
       NO_COLOR: "1",
       DALBO_TIMINGS: "",
       TEST_DALBO_STORE_DIR: storeOf(workspace),
+      // An Evolu store's wait for the tests' relay, long enough for a loaded machine (A17).
+      TEST_DALBO_SYNC_WAIT_MS: "30000",
       // Not the running shell's: a test names its author, or has none (slice-002a2, Design 2).
       DALBO_AUTHOR: "",
       DALBO_STORE: "",
