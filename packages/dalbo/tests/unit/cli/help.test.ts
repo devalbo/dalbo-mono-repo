@@ -1,5 +1,6 @@
 import { flag, object } from "@optique/core";
 import { describe, expect, it } from "vitest";
+import { CATALOG } from "../../../src/catalog/catalog.ts";
 import { optionsOf, USAGE } from "../../../src/cli/commands.ts";
 import { type DalboFacts, FACTS, type FactType } from "../../../src/facts/schema.ts";
 import { cli } from "../../helpers/cli.ts";
@@ -31,6 +32,21 @@ describe("--help (slice-016a, Design 7)", () => {
     expect(printed.join("\n")).toMatch(/^Usage: dalbo slices /u);
     expect(printed.join("\n")).toContain("every slice, a line each");
     expect(printed.join("\n")).toContain("--state STATE");
+  });
+
+  it("prints each command's and group's line from the catalog, as written, exiting 0 (Done when 5)", async () => {
+    const pages = [
+      ...CATALOG.commands.map(({ id, line }) => ({ words: id.split(" "), line })),
+      ...CATALOG.groups.map(({ word, line }) => ({ words: [word], line })),
+    ];
+    for (const { words, line } of pages) {
+      const { code, printed } = await cli(workspace(), ...words, "--help");
+      expect({ words, code, page: printed.join("\n").includes(line) }).toEqual({
+        words,
+        code: 0,
+        page: true,
+      });
+    }
   });
 
   it("prints a group's page, and every command's, first", async () => {
