@@ -1,0 +1,201 @@
+# slice-022a: the rebuild's test split and measured, in memory by node:vfs, and every kind's test files run together
+
+Branch `slice-022a-rebuild-test`. Built by cl-rv1, signing as `cl-rv1`; reviewed by cl-vk7 (devalbo, 2026-12-15: "i'm fine with rv1/vk7 pairing"). Designed by cl-albo1. Decided by devalbo.
+
+Affects: `packages/dalbo`'s rebuild tests (`tests/integration/storeRebuildHeld.test.ts`, `tests/helpers/olderStores.ts`), new
+unit tests of the rebuild in `tests/unit/rebuild/` with a `node:vfs` provider of their own, dalbo's unit run's config;
+`packages/vitest-preset` (`fileParallelism` per kind, the measuring helper, their tests); the test files a flake shows in;
+the guide's concepts, "The kinds of test, and coverage". Nothing dalbo does or prints changes, and `src/` is unchanged
+unless Design 2's fallback is taken, which comes back to devalbo first. The secret tests, the property pattern and the
+push scan are slice-022c's.
+
+**State: approved by devalbo, 2026-12-16 ("i approve", after reading it folded), and by cl-rp1 (rounds 2 and 3, msgs 92 and 93); to be started from `main` by cl-rv1.**
+
+**Waits on:** slice-012a on `main` (landed, `fc30e9d`).
+
+## Why this slice
+
+- **One integration file is over a third of the run.** `storeRebuildHeld.test.ts`, slice-003a2c's `facts migrate` rebuild,
+  took 96 s of the integration run's 260 at slice-012a's reconciliation (14 tests, about 7 s each, the slowest 9.1 s), with
+  the files run one at a time (`fileParallelism: false`, the preset's). Its data is a small fixture in a temp folder, so the
+  time isn't data: an inference, to measure, that it's spawns, migrations, and kills after a time (`killedAfter(ms)`, 300
+  ms to 2,500 ms), which the style guide's "a test kills at a point it can reach, never after a time" is against, and item
+  88's flakes come from. devalbo: "can we make an in-memory store for that test with a virtual file system?"; then "can we
+  do it right after 12a?".
+- **The machine idles while the checks run.** Every kind of test but the unit tests runs its files one after another;
+  watching slice-012a's candidate, devalbo: "integration tests still running, but machine load is low... we should maybe
+  step it up" (cl-ops1 msg 139; item 123).
+- **Timings kept, for the trend:** "it's good to get timing measurements as part of these tests, not for accuracy, but to
+  help monitor trends and identify rough regions of time" (devalbo; item 118).
+
+## Interview
+
+| When       | Asked                                                  | Answered, in their words                                                                                                               | Where it's written    |
+| ---------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 2026-12-15 | An in-memory store for the rebuild test?               | "can we make an in-memory store for that test with a virtual file system?"                                                             | Design 2.             |
+| 2026-12-15 | When?                                                  | "can we do it right after 12a?"                                                                                                        | The roadmap's order.  |
+| 2026-12-15 | Timings in the tests?                                  | "not for accuracy, but to help monitor trends and identify rough regions"                                                              | Designs 1 and 4.      |
+| 2026-12-15 | Who builds it?                                         | "i'm fine with rv1/vk7 pairing"                                                                                                        | The head.             |
+| 2026-12-15 | Its shape?                                             | "Two subslices (Recommended)", no halves; then, of this one, "Two landings (Recommended)", "Rebuild first", "022a and a new 022c"      | The head; slice-022c. |
+| 2026-12-15 | A kind that can't run its files together yet?          | "List and approve it (Recommended)"                                                                                                    | Design 3.             |
+| 2026-12-15 | A flake that running files together shows?             | "Fixed in 022a (Recommended)"; a deep one "Back to you (Recommended)"                                                                  | Design 3.             |
+| 2026-12-15 | A RAM disk for one measuring run?                      | "i'm not sure that we can't find some virtual/in-memory fs library/utility instead... don't want to be mac specific"                   | Design 1: none.       |
+| 2026-12-15 | The rebuild moved onto a port, to be tested in memory? | "i'm intending this files port to only be for the new json store"; "isn't there a vfs type of thing i read about a little while back?" | Design 2: `node:vfs`. |
+| 2026-12-15 | SQLite's own file IO?                                  | "sqlite IO i'm happy to leave to our sqlite implementation/library selection and implementation"                                       | Design 2.             |
+| 2026-12-15 | How it got this way?                                   | "retro about how this implementation got through prior validation/verification"                                                        | Design 5.             |
+
+## Goal
+
+The rebuild test proves what it proves now, every stopping point held exactly, in a fraction of the time; every kind's test
+files run together where they can; and the tests keep their own timings, so what grows shows.
+
+## Done when
+
+- [ ] **Measured first:** the rebuild's steps timed three ways, in process on memory, in process on the disk, and through
+      the binary on disk; what the 96 s is spent on, the disk's share and the spawns', said in the plan's record before
+      Design 2's real-disk cases are cut. _Why:_ the split rests on an inference to test.
+- [ ] **Every stop in memory:** the rebuild run under `node:vfs`, stopped at each of its writing operations in turn, each
+      stop's outcome named in a table by N and held; the calls counted. Unit tests, counted toward coverage at 100%. _Why:_
+      every stopping point, not the few a timer happens to hit.
+- [ ] **Its power cuts on the real binary and disk:** three kills, each no earlier than a file appearing, never after a
+      time; `killedAfter(ms)` gone. _Why:_ the disk's own behaviour held, without item 88's timing flake.
+- [ ] **Every kind's files together, or listed:** each kind's `fileParallelism` set in the preset, its tests passing; a kind
+      that can't yet listed and approved; a flake found fixed, or a deep one taken to devalbo.
+- [ ] **The integration run's time,** `storeRebuildHeld`'s and the whole's, the wall clock, before and after, in the record.
+- [ ] **Timings kept inside the tests,** a file per test file beside the run's report, never asserted on (item 118).
+- [ ] **The docs:** the concepts' "The kinds of test, and coverage" and the style guide where they change; the plan's record.
+- [ ] Reviewed by cl-vk7 at its head and approved; `pnpm check` passes, coverage 100%.
+
+## Design and contracts
+
+1. **Measured first, three ways** (devalbo: "don't want to be mac specific"; cl-rv1 msg 163, 3; cl-rp1 msg 90, 6). The
+   rebuild's steps timed in process on memory (Design 2's layer), in process on the real disk with nothing mounted, and
+   through the binary on disk, as `storeRebuildHeld` runs it. Memory to disk is the disk's share; in process to the binary
+   is the spawns' and Node's start. No RAM disk and nothing tied to one platform. What the 96 s is spent on goes in the
+   plan's record before Design 2's real-disk cases are cut, and decides how many there are. The measuring helper goes in
+   `dalbo-vitest-preset` (cl-rv1 msg 162, 1), with its own tests, the package's coverage at 100%.
+2. **The rebuild in two layers,** what it proves unchanged: a stop leaves the old store or the new, never half, and the next
+   run finishes.
+   - **In memory, by `node:vfs`, the rebuild's code unchanged** (devalbo's three answers above). Node's own module,
+     experimental, behind `--experimental-vfs`, on our Node 26.14.0: `vfs.create()` gives an in-memory tree, and `mount()`
+     a path whose ordinary `node:fs` and `node:fs/promises` calls reach it. It reaches every file operation
+     `facts/layout/rebuild.ts` makes (lines 76 to 119): folders made, writes, reads, a file's `cp` with timestamps,
+     `rename` of a file and of a folder, `rm` recursive (cl-rp1 msg 93 and cl-rv1 msg 164, each run on scratch, nothing
+     kept). So `src/` doesn't change, and `Files` stays the JSON store's alone.
+     - **What's outside the layer** (cl-rv1 msg 164): a folder's `cp` with `recursive`, which `backup.ts` line 159 uses for
+       `facts migrate`'s backup (`ENOTDIR` under the mount), and SQLite's own writes, which build the new store in
+       `dalbo-store-importing/` (`ERR_SQLITE_ERROR` on the mount). So the layer starts at the rebuild, the backup given
+       as taken, and the new store's build is given by the fakes `FolderPorts` already takes (`fakeRebuild.ts`'s way);
+       the old store's read stays real SQLite in a temp file (devalbo: SQLite's IO is its implementation's). A stop
+       inside SQLite's write, or the backup's, is the real-disk layer's.
+     - **Stops, held exactly** (cl-vk7 msg 148, 6 and 7; cl-rp1 msg 93, 10): a provider of the test's own (a
+       `MemoryProvider` subclass) fails at its N-th writing operation, for every N the rebuild makes. It counts the
+       writing primitives at one level, `mkdir`, `open` for writing, `rename`, `rm` and `copyFile`, once each, reads
+       never, since one `fs` call reaches several provider calls. The test asserts how many it saw, at least the steps
+       named today, so a seam moved from under it fails. Each N's outcome is named in a table: the old store, the new,
+       or `STORE_PARTWAY` refused then finished on the next run; never "either is fine".
+     - **Run so** (cl-rp1 msg 93, 11 to 13; cl-rv1 msg 164, 3): the flag by `execArgv` on dalbo's unit run alone, the
+       experimental warning silenced there (`--disable-warning=ExperimentalWarning`), so these count toward coverage;
+       every other run and package without it. `mount()` takes its own path (`/dev/null/vfs/<n>`), and a rename out of
+       it is `EXDEV`, so each test's store folder sits at least one level under the mount, its `backups` beside it inside.
+       The tests and their provider go in a new `tests/unit/rebuild/` (`tests/unit` from 8 entries to 9;
+       `tests/unit/facts` and `tests/helpers` are held by the ratchet).
+     - **The fallback** if `node:vfs` proves unworkable at the build, or its API moves at a Node upgrade: a seam of
+       its own under `rebuild.ts`, the Node implementation behind `FolderPorts.rebuilding` (`adapters/facts.ts:110`), so
+       its steps can be faked below the port as the port is faked above (`fakeRebuild.ts`). A code change, so it comes
+       back to devalbo first, never worked round (restated 2026-12-16, cl-rp1 msg 94: the rebuild doesn't bypass the
+       port; it's the port's Node side).
+   - **On the real binary and disk, three kills** (cl-vk7 msg 148, 8): as the aside folder appears (between the moves), as
+     the new store's first file appears, and as SQLite's `-wal` appears, each by watching the folder (`fs.watch`) and
+     killing then. A watch is coalesced on some platforms, so each kill is "no earlier than" its file, and each test asserts
+     only what holds at any later point. For the disk's own renames and partial writes, which memory has none of.
+     `killedAfter(ms)` and its seven timed stops go.
+3. **Every kind's files run together** (devalbo: "we should maybe step it up"; cl-rp1 msg 90, 2 and 5). The switch is
+   `fileParallelism`, set per kind in the preset's `ownRunFor` (`preset.ts:103`, held by `preset.test.ts:91`), the preset
+   every package uses; vitest: "Setting this to `false` will override `maxWorkers` option to `1`", so `maxWorkers` only
+   where a kind needs a cap. First the reasons for `false` are read, anything shared under `tmpdir`, the pending file's
+   path, `TEST_DALBO_NOW`, a port (cl-ops1 saw one in use in `judged.test.ts`; cl-rv1 finds none fixed there, msg 162, 2):
+   whatever the reading finds is mended. **A kind that can't yet** is listed, with why, and approved by devalbo, as the
+   ratchets' lists are, and comes off when it can. **A flake that running together shows is fixed here,** made
+   deterministic at an event the test reaches, item 88's two among them if they show; **a deep one,** a design flaw
+   rather than a timer or a shared folder, keeps its kind listed and goes to devalbo as a question. With files together,
+   a run's time is its wall clock, not a sum of file times.
+4. **Timings inside the tests** (item 118): Design 1's helper, used by the rebuild's tests and open to any integration
+   test, writes each step's name and milliseconds to a file of its own per test file beside the run's report
+   (`.check/numbers/`), so workers running together don't collide (cl-vk7 msg 148, 11); never asserted on. The view of
+   them is item 118's, later.
+5. **For the retro, by name** (devalbo: "retro about how this implementation got through prior validation/verification"):
+   why a port's Node implementation with many steps of its own, `rebuild.ts` behind `FolderPorts.rebuilding`, was tested
+   only through the binary and timers, when the core's side of the port is faked whole with its stops (`fakeRebuild.ts`);
+   beside the principles' "hard to test is a design fault". And how a premise went to devalbo unchecked: cl-rp1's round 1
+   said the port was used by nothing, from a grep for its name, which missed `Facts` extending it; it shaped devalbo's
+   first answer on this slice ("refactor in 22a"), corrected in round 4 (cl-rp1 msg 94; restated 2026-12-16).
+6. **Not here:** the secret tests, test values from parts, the push scan and the property pattern, slice-022c's; a
+   performance test against a store the size of the shared one (item 104's, from an export); item 118's facts and view.
+
+## Implementation steps
+
+0. `main` merged in; a file at its limit split first.
+1. Design 1: the measuring helper in `dalbo-vitest-preset`; the steps timed three ways; the record.
+2. Design 2, in memory: the provider, every stop's unit test, the table by N, the calls counted; the flag on the unit run.
+3. Design 2, on the disk: the three file-appearing kills; `killedAfter` gone.
+4. Design 3: every kind's `fileParallelism`, the reasons read and mended; a flake fixed or, when deep, to devalbo; the list.
+5. Design 4's timings files; the integration time before and after; the docs and the record; `pnpm check --force`; the
+   hand-off.
+
+## Validation
+
+### 1. Automated
+
+`pnpm check`: typecheck, lint, format, coverage at 100%, every package, and the `sizes` and `limits` tasks.
+
+### 2. The scenarios
+
+None added or changed: nothing dalbo does or prints changes. Every scenario passes as before, run with the files
+together where a kind can (Design 4).
+
+## Timings
+
+Design 1's are the slice's own. `pnpm check --force` at each hand-off, the integration run's time and `storeRebuildHeld`'s
+beside it, in the record.
+
+## Verification record
+
+| Check | Commit | Run | Came back |
+| ----- | ------ | --- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+The design: cl-rp1's rounds 1 to 3 (msgs 90, 92, 93), in `reviews/design/by-cl-rp1.md`; cl-rv1's and cl-vk7's contract
+points (msgs 162 to 164, 148); devalbo's interviews. The build: cl-vk7's review at its head, here when it's written.
+
+## The story so far
+
+- **2026-12-15:** Added by devalbo, slice-022 (`Beru0KT9`), from item 120, "right after 12a"; items 121 and 122 joined to
+  it the same day. Assigned to cl-rv1, cl-vk7 reviewing (`IDGSQEK4`). Drafted by cl-albo1 from the three items.
+- **2026-12-15:** devalbo's interview: two subslices, this the tests'; a kind listed if it can't run together; no RAM
+  disk; the push scan at the candidate's end, kept short.
+- **Next:** cl-rp1's design review, with cl-rv1 and cl-vk7 on its contracts; approved; started from `main`.
+- **2026-12-15:** cl-rv1's four contract points (msg 162) taken in: the helpers' homes, the port read rather than assumed,
+  item 124's values in the Done when, the ports' seam read at step 2.
+- **2026-12-15:** cl-rp1's design review (msg 90, not approved yet, 1 to 4) and cl-rv1's and cl-vk7's contract points
+  (msgs 163, 148), taken in as A0 to A8; devalbo: the refactor in this slice, the scrubber the one judge.
+- **2026-12-15:** **Approved** by cl-rp1, round 2 (msg 92). devalbo's interview on it: two landings, this the rebuild's
+  and first ("Rebuild first"), slice-022c the secrets; A0 by `node:vfs`, not a port, `Files` the JSON store's alone; a
+  deep flake back to devalbo ("Back to you").
+- **2026-12-15:** A0 approved by cl-rp1, round 3, once 10 and 11 were in (msg 93); cl-rv1's probe (msg 164); A9 to A12;
+  the template's headings (cl-vk7 msg 149).
+- **2026-12-16:** **Folded** by cl-albo1 at devalbo's review ("let's review it", then "yes, fold it"): the amendments A0 to A12
+  written into the Goal, the Done when and Designs 1 to 6, each with its source, the stale lines gone (the `Files` port's
+  fake, "no library", `maxWorkers` as the switch, a broken sentence of mine in the parallel bullet, the secrets' parts in
+  the Goal); the meaning unchanged.
+- **2026-12-16:** **Approved** by devalbo: "i approve". Next: cl-rp1's one look that the folded text says what round 3
+  approved; cl-rv1 gives devalbo the start block for its own worktree, from `main`.
+- **2026-12-16:** cl-rp1's round 4 (msg 94): the fold holds; its round 1's "`FolderPorts` is used by nothing" corrected,
+  `rebuild.ts` being the port's Node side; Design 2's fallback and Design 5's retro question restated, the build unchanged.
