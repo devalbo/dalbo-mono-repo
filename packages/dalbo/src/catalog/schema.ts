@@ -96,6 +96,8 @@ const argumentSchema = z.strictObject({
   kind: valueKindSchema,
   line: catalogLineSchema,
   needed: z.boolean(),
+  /** Taken one or more times, the rest of the line: `cmd`'s lines. */
+  many: z.boolean().default(false),
   mark: z.enum(MARKS),
 });
 
@@ -136,6 +138,8 @@ const commandSchema = z.strictObject({
 
 /** The catalog's shape, before what `refine.ts` holds. */
 const catalogShape = z.strictObject({
+  /** Where an editor finds the JSON Schema, from the catalog's folder. */
+  $schema: defaultBranded("SchemaPath", z.string().min(1)).schema().optional(),
   everyCommand: z.array(optionIdSchema),
   options: z.array(optionSchema),
   groups: z.array(groupSchema),
