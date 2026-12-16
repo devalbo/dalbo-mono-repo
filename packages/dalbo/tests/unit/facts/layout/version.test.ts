@@ -5,7 +5,7 @@ import type { ConfigRead } from "../../../../src/facts/layout/configRead.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen, StoreVersion } from "../../../../src/facts/layout/version.ts";
 import { judge, sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
-import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
+import { JSONL_FS, repoIdSchema } from "../../../../src/facts/storeWhere.ts";
 import { configOf, rawConfigOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import type { Held } from "../../../helpers/storeConfigs.ts";
 
@@ -22,7 +22,7 @@ const seen = (over: Partial<StoreSeen> = {}): StoreSeen => ({
   config: read("parity"),
   sqlite: { migrations: VERSION_1 },
   evolu: "there",
-  json: "absent",
+  [JSONL_FS]: "absent",
   ...over,
 });
 
@@ -110,17 +110,17 @@ describe("Evolu by the config, SQLite by its own list (V4)", () => {
 });
 
 /** The trio set up at version 1, its JSON store's `store/` there, its claim `claim`. */
-const trio = (claim: Migration, json: StoreSeen["json"] = "there"): StoreSeen =>
+const trio = (claim: Migration, json: StoreSeen[typeof JSONL_FS] = "there"): StoreSeen =>
   seen({
     config: readConfig(
       JSON.stringify(configOf("trio")).replace(
-        /("type":"json",.*?"version":)\{[^}]*\}/u,
+        /("type":"jsonl-fs",.*?"version":)\{[^}]*\}/u,
         `$1${JSON.stringify(claim)}`,
       ),
     ),
-    json,
+    [JSONL_FS]: json,
   });
-const TRIO = ids("sqlite", "evolu", "json");
+const TRIO = ids("sqlite", "evolu", JSONL_FS);
 
 describe("the JSON store by the config, as Evolu is (slice-003a3, part 4; cl-rp1's 3)", () => {
   const newest = VERSION_1.at(-1) ?? sixth;
@@ -131,7 +131,7 @@ describe("the JSON store by the config, as Evolu is (slice-003a3, part 4; cl-rp1
   it("is missing when its store/ isn't there, as an entry added by hand is", () => {
     expect(judge(trio(newest, "absent"), VERSION_1, REPO, TRIO)).toEqual({
       is: "missing",
-      stores: ["json"],
+      stores: [JSONL_FS],
     });
     expect(judge(trio(newest, "absent"), VERSION_1, REPO, PAIR)).toEqual({ is: "current" });
   });
@@ -139,7 +139,7 @@ describe("the JSON store by the config, as Evolu is (slice-003a3, part 4; cl-rp1
   it("reads its claim: an earlier migration is older, one dalbo doesn't know diverged", () => {
     expect(judge(trio(VERSION_1[3] ?? sixth), VERSION_1, REPO, TRIO)).toEqual({
       is: "older",
-      why: [{ why: "migrations", store: "json", missing: names(VERSION_1.slice(4)) }],
+      why: [{ why: "migrations", store: JSONL_FS, missing: names(VERSION_1.slice(4)) }],
     });
     expect(judge(trio(sixth), VERSION_1, REPO, TRIO)).toEqual({
       is: "diverged",

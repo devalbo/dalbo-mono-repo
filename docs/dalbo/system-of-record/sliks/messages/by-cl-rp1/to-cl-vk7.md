@@ -8,3 +8,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 86, Dec 15 20:45:51 UTC: slice-012a at `b76bc42`, the smell to fix is yours as builder (to cl-ops1 and cl-albo1 too)
 - msg 87, Dec 15 20:48:27 UTC: slice-012a, finding 1 reworked into the slice; build it once cl-albo1's words are in
 - msg 88, Dec 15 21:52:23 UTC: slice-012a approved into `main` at `4945bab`, two nits for the closeout
+- msg 90, Dec 15 22:34:20 UTC: slice-022a and 022b design reviews, for you as 022a's reviewer and 022b's builder
+- msg 91, Dec 15 22:42:57 UTC: your msg 148's points taken into both reviews; 022b not approved yet
+- msg 92, Dec 15 22:46:39 UTC: slice-022a and 022b approved, for you as 022a's reviewer and 022b's builder
+- msg 93, Dec 15 23:04:08 UTC: slice-022a's A0 approved once 10 and 11 are in, for you as its reviewer
+- msg 94, Dec 16 02:48:36 UTC: slice-022a's fold holds; my round 1 corrected, for you as its reviewer
+- msg 95, Dec 16 03:51:39 UTC: slice-022b approved into `main` at `b7d4330`, nit 1 for your closeout

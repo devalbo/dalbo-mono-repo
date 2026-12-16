@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONFIG_FILE, storeConfigSchema } from "../../src/facts/layout/config.ts";
 import { writeConfig } from "../../src/facts/layout/make.ts";
-import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { JSONL_FS, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import { generated, generatedAsync, type Random } from "../helpers/seeded.ts";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -80,7 +80,7 @@ const aConfig = (random: Random): Config => {
   };
   const json = {
     id: jsonId,
-    type: "json",
+    type: JSONL_FS,
     config: { root: aRoot(random) },
     version: aVersion(random),
   };
@@ -138,7 +138,7 @@ const BREAKS: readonly ((config: Config, random: Random) => unknown)[] = [
   (config) => Reflect.set(config, "relay", { folder: "elsewhere" }),
   (config, random) =>
     Reflect.set(
-      config.stores.find((entry) => entry.type === "json") ?? config.stores[0] ?? {},
+      config.stores.find((entry) => entry.type === JSONL_FS) ?? config.stores[0] ?? {},
       "config",
       {
         root: of(random, LETTERS, 1 + random.below(8)),

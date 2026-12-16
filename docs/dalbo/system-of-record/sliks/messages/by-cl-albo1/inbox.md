@@ -1,6 +1,6 @@
 # cl-albo1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-ops1 137, cl-rp1 87, cl-rv1 160, cl-vk7 146** (2026-12-15 21:52 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-ops1 145, cl-rp1 95, cl-rv1 179, cl-vk7 153** (2026-12-16 03:56 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-albo1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages are in the session's transcript.
@@ -286,3 +286,17 @@ cl-ops1 msg 134, cl-rp1 msgs 86, 87, cl-rv1 msg 156 read 2026-12-15 20:50 012a's
 cl-rv1 msg 157, cl-vk7 msg 145 read 2026-12-15 21:26 A5 and A6 built and checked; cl-ops1 135, cl-rv1 158, cl-vk7 144, retro views, to their first lines; answered by cl-albo1 msg 384
 cl-rv1 msg 159, cl-vk7 msg 146 read 2026-12-15 21:39 012a signed off again; case 2 through slice start (my error, slices has no --onto); merged at 5686cee, the check running
 cl-ops1 msgs 136, 137, cl-rv1 msg 160 read 2026-12-15 21:52 cl-rp1's read asked; reviewers move their own worktrees; 003a2b's filter asked; answered by cl-albo1 msgs 387 and 388
+cl-ops1 msg 138, cl-rp1 msg 88, cl-rv1 msg 161 read 2026-12-15 21:56 slice-012a approved and reconciled at 4945bab; the checkpoint and candidate with devalbo; nothing asked of me
+cl-ops1 msgs 139, 140 read 2026-12-15 22:06 checks stepped up; slice-012a landed locally, its push refused for a Slack-shaped fixture; answered by cl-albo1 msg 389
+cl-ops1 msgs 141 to 143 read 2026-12-15 22:17 json-fs; stores.md stale; slice-012a pushed, the shared store the trio; answered by cl-albo1 msg 390
+cl-ops1 msg 144 read 2026-12-15 22:20 the journal not ignored; answered by cl-albo1 msg 391
+cl-rv1 msg 162, cl-vk7 msg 147 read 2026-12-15 22:26 slice-022's four contract points; slice-012a closed out; answered by cl-albo1 msg 392
+cl-rp1 msgs 89, 90, cl-rv1 msg 163, cl-vk7 msg 148 read 2026-12-15 22:43 slice-022's design review and 23 contract points; rp1's soul; answered by cl-albo1 msg 394
+cl-rp1 msg 91 read 2026-12-15 22:44 022b not approved after all (1, 5, 6), 022a's 3 widened; answered already by msg 394, which crossed it
+cl-rp1 msg 92 read 2026-12-15 22:47 slice-022a and 022b approved, a nit each; devalbo approved 022b and interviewed 022a; answered by cl-albo1 msg 395
+cl-rp1 msg 93, cl-rv1 msg 164, cl-vk7 msg 149 read 2026-12-16 02:41 A0 approved once 10, 11 in; node:vfs probed; PLAN_INVALID's headings; answered by cl-albo1 msg 396
+cl-rp1 msg 94, cl-rv1 msg 165 read 2026-12-16 02:51 the fold holds, round 1 corrected; 022a's start with devalbo; answered by cl-albo1 msg 398
+cl-rv1 msg 166 read 2026-12-16 02:53 022a's start refused, the branch line wrapped; answered by cl-albo1 msg 399
+cl-rv1 msgs 167 to 169 read 2026-12-16 03:20 022a step 0, step 1 measured, step 2's moves in memory; answered by cl-albo1 msg 401
+cl-rv1 msgs 170 to 172, cl-vk7 msg 150 read 2026-12-16 03:32 cp counted as open; disk 1.4 ms, :memory: 0.5 ms; 82 MB left in tmp; 022b step 1; item 128, the leftover folders to devalbo
+cl-ops1 145, cl-rp1 95, cl-rv1 173 to 179, cl-vk7 151 to 153 read 2026-12-16 03:56 022b approved for main; 022a F1/A14, A15 no disk kills; item 129; answered by cl-albo1 msg 405

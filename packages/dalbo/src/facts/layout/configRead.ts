@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { StoreConfig } from "./config.ts";
 import { jsonRootOf, storeConfigSchema } from "./config.ts";
 import type { JsonRoot } from "../json/jsonFiles.ts";
-import { type RepoId, STORE_TYPES, repoIdSchema } from "../storeWhere.ts";
+import { JSONL_FS, type RepoId, STORE_TYPES, repoIdSchema } from "../storeWhere.ts";
 
 /**
  * A config's text read, told apart three ways before the strict parse (implementation, choice 6):
@@ -56,6 +56,26 @@ const newerIn = (loose: Loose): Newer | null => {
     if (type.success && !known.includes(type.data)) return { storeType: type.data };
   }
   return null;
+};
+
+/**
+ * The JSON store's type before slice-022b: refused as a mistake, naming the type it's become, not
+ * read as a newer dalbo's (slice-022b, B3). The one place the old name is kept.
+ */
+const JSON_BEFORE = "json";
+
+/** Each entry still of the JSON store's old type, said as its field and the type it should be. */
+const renamedIn = (loose: Loose): readonly ConfigLine[] => {
+  const stores = looseTypesSchema.safeParse(loose.stores);
+  return (stores.success ? stores.data : []).flatMap((entry, at) =>
+    entry.type === JSON_BEFORE
+      ? [
+          configLineSchema.parse(
+            `stores[${at}].type: should be "${JSONL_FS}": "${JSON_BEFORE}" is the JSON store's old name`,
+          ),
+        ]
+      : [],
+  );
 };
 
 const repoIdIn = (loose: Loose): RepoId | null => {
@@ -136,6 +156,8 @@ export const readConfig = (text: string | null): ConfigRead => {
     return fileLine("should be an object");
   }
   const repoId = repoIdIn(loose.data);
+  const renamed = renamedIn(loose.data);
+  if (renamed.length > 0) return { is: "invalid", lines: renamed, repoId };
   const newer = newerIn(loose.data);
   if (newer !== null) return { is: "newer", what: newer, repoId };
   const strict = storeConfigSchema.safeParse(data);

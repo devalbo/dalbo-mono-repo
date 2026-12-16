@@ -250,6 +250,53 @@ msg 115); it leaves this page once slice-017 lands.
      seeded helper in `dalbo-vitest-preset`, one seed for every package's property tests and a failure naming it alike;
      part 5 running `moon run :property` with the day's fresh seed (yes: a random one each daily, kept in `runs.json`).
      slice-022's third part, beside 120 and 121; cl-rv1 builds, cl-vk7 reviews. _Needs first:_ slice-012a on `main`.
+123. **Every kind of test runs its files together, as the machine allows.** devalbo, 2026-12-15, through cl-ops1 msg 139,
+     watching slice-012a's candidate: "integration tests still running, but machine load is low... we should maybe step it
+     up". `ownRunFor` in `packages/vitest-preset/src/preset.ts` sets `fileParallelism: false` for integration, property and
+     scenarios alike (from bfg's preset, `1279cab`); on a 14-core machine the load stayed near 9, and integration alone
+     (4 min 26 s) was the whole check's length. So: each kind's files run together (`maxWorkers`), once what would stop
+     them is read and mended: a fixed port (`judged.test.ts` serving on 51720 this run, to take port 0), anything shared
+     under `tmpdir`, a test relying on another's order; a kind that can't yet is listed and approved, as the ratchets are.
+     Timings before and after in `timings.md` and the dailies' part 15; item 88's two timing tests are expected to show
+     more under load, a finding worth having. **Joined to slice-022** (its Design 2 had integration's alone), cl-rv1 builds.
+124. **Secret-shaped test values never written whole, and a scan before a push.** GitHub refused slice-012a's push to
+     `main` (cl-ops1 msg 140): push protection took cl-rv1's made-up `xoxb-…` in `tests/property/secrets.ts` for a Slack
+     token. The land was made locally at `fc30e9d` and stopped there. So: every secret-shaped value in a test built from
+     parts as it runs (`"xox" + "b-" + …`), so the scrubber sees it whole and no scanner does, for the unit tests' and the
+     property tests' alike (item 121's generated secrets are built so from the start: slice-022); and a scan before a
+     push, of what's being pushed, by `bin/scrubCheck.ts --text` over the diff or the host's own rules run locally, so a
+     land isn't refused after it's made. The scan's place (a `pre-push` hook, or the candidate's last step) is devalbo's,
+     since a hook is a repo's config. _Needs first:_ nothing; the rewrite of the values joins slice-022's Design 3.
+125. **The JSON store's type named for what and where it keeps: `jsonl-fs`.** devalbo, 2026-12-15, through cl-ops1 msgs 141
+     and 142, adding the JSON store to the shared store: "we should probably narrow down json to something like "json-fs" as
+     another small slice"; then "i'm not worried about backwards compatibility... changelog can help others keep up to date
+     without having to burden our code". The type `json` becomes `jsonl-fs` in `dalbo-store.json`, `init --store`,
+     `DALBO_STORE`'s values, the catalog, `stores.md`, the README and every test and scenario naming it, leaving room for
+     JSON kept elsewhere. **An older config's `json` is refused,** naming the new word, never read as before; the change is
+     said in the daily's changelog. The shared store's config, edited by devalbo, takes the new word with the release. A
+     store's `id` is free (`storeIdSchema`), so its entry may be named `jsonl-fs` already. **The name: `jsonl-fs`** (devalbo, asked among `json-fs`, `jsonl-files`, `files`
+     and `git-json`: "jsonl-fs?"), the type and the shared store's entry id: a line of JSON per fact, kept on a filesystem.
+     **Joined to slice-022** as its own part, since it's code, not tests (devalbo: "can we add the json-fs … to this next
+     slice?"). _Needs first:_ nothing.
+126. **`PLAN_INVALID` says which line it read.** cl-rv1, 2026-12-16 (msg 166): slice-022a's start was refused "the line after
+     its branch line doesn't begin "Affects:"", while the fault was the branch paragraph wrapping onto a second line, so the
+     line dalbo read was the branch line's own end. The refusal names the line it read, and says when the branch line
+     wraps. _Needs first:_ nothing; until item 40 lets `slice start` take the newer templates.
+127. **A slice's title set after it's added.** cl-albo1, 2026-12-16: slice-022a's row still reads "tests made stronger: the
+     rebuild test split and measured, secrets generated, property tests…", its title from `slice add` before devalbo split
+     the secrets out to slice-022c; `slice set` takes `--state`, `--owner` and `--note`, no `--title`, so a row says what a
+     slice no longer is. `slice set <slice> --title "<title>"`, a fact of its own, the title kept beside its plan's.
+     _Needs first:_ nothing.
+128. **`:memory:` SQLite where a unit test doesn't test its files.** devalbo, 2026-12-16: "could we use an in-memory
+     sqlite for the sqlite tests?", then "it would also decrease writes to disk, less wear and tear on the drive".
+     Measured by cl-rv1 in slice-022a (msgs 171, 172): an opening on `:memory:` is about 0.5 ms quicker than a temp file
+     (0.07 against 0.58), so little time; and the unit run cleans its folders up, while the drive's writes are mostly the
+     integration run's (about 82 MB a run, 88% stores), which needs real files. So a tidy, not a speed-up: a unit test
+     that opens SQLite without testing its file takes `:memory:`, the plainer fixture. _Needs first:_ nothing; low.
+129. **`STORE_MISSING` names the store that's lost.** cl-rp1's nit 2 on slice-022b's landing (msg 95), in cl-vk7's words
+     (msg 153): "`STORE_MISSING` for the JSON store names its folder (`store isn't in <root>`), never the store, so nothing
+     says which store is lost; name it, as `STORE_PARITY` names its gaps (found by slice-022b: two checks passed only on
+     `dalbo-store.json` in the words)." _Needs first:_ nothing; small.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily
@@ -288,7 +335,8 @@ commit is on `main`; until then, this is the copy to restore from if slice-012b 
     The guide's concepts, "Substore". _Needs first:_ nothing; not before slice-012.
 96. **dalbo on a plain folder of documents, no repo, every change made by hand.** devalbo, 2026-12-14: "make sure that if there is
     never a repo, dalbo can still work on just a directory of documents where stuff is tracked but all done manually". Refused
-    today, `ROOT_NOT_FOUND`. The guide's concepts, "A folder with no repo"; the style guide's "Git only behind its interface". Till then, by hand: the guide's "Bringing dalbo into a folder".
+    today, `ROOT_NOT_FOUND`; and `slice start` in a copy with no `.git` throws a raw stack trace from `adapters/git.ts`
+    (`git rev-parse … failed (exit 128)`) rather than refusing, seen 2026-12-16 by cl-albo1 checking plans on a scratch store. The guide's concepts, "A folder with no repo"; the style guide's "Git only behind its interface". Till then, by hand: the guide's "Bringing dalbo into a folder".
     _Needs first:_ item 93, the repo interface.
 97. **Several repos, or contexts: short ids within one, qualified across, as references are.** devalbo, 2026-12-14: "if we can
     handle multiple repos, we might need to have a "single repo context" so that slices per repo stay distinguished with

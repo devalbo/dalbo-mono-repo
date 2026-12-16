@@ -1,4 +1,4 @@
-import { lineBreak, message, optionName, value } from "@optique/core/message";
+import { lineBreak, message, optionName, text, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import {
   type Answer,
@@ -29,6 +29,7 @@ import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAcces
 import { repoNameSchema } from "../../facts/kinds/brands.ts";
 import { newestFirst, ofRepo } from "../factRows.ts";
 import { type Signed, signAndMaybeWrite } from "../signing.ts";
+import { JSONL_FS } from "../../facts/storeWhere.ts";
 
 /**
  * `dalbo init`: sets a store folder up, the store's part of backlog item 42 (slice-003a2c, Design 1;
@@ -98,7 +99,7 @@ const storeRefusal = (
 };
 
 const STORE_WORDS: Readonly<Record<InitStore, string>> = {
-  json: "json: files of JSON lines in the repo's system of record, kept in git (recommended)",
+  [JSONL_FS]: `${JSONL_FS}: files of JSON lines in the repo's system of record, kept in git (recommended)`,
   sqlite: "sqlite: one SQLite file",
   evolu: "evolu: Evolu's databases, one an author",
   parity: "parity: sqlite and evolu, kept equal, for developing dalbo",
@@ -115,7 +116,7 @@ const storeAsked = async (
   if (!ctx.ask.inTerminal) {
     return failed(
       "STORE_REQUIRED",
-      message`which store to set up isn't given, and there's no terminal to ask in${lineBreak()}say it: ${optionName("--store")} json, sqlite, evolu, parity or trio`,
+      message`which store to set up isn't given, and there's no terminal to ask in${lineBreak()}say it: ${optionName("--store")} ${text(JSONL_FS)}, sqlite, evolu, parity or trio`,
     );
   }
   const choices: Choice<InitStore>[] = offersFor(found).map((store) => ({
@@ -179,7 +180,7 @@ const askedFor = async (
   const asked = await storeAsked(ctx, args, found);
   if (!asked.success) return asked;
   const store = asked.data;
-  if (store === "json" || store === "trio") {
+  if (store === JSONL_FS || store === "trio") {
     const root = await rootAsked(ctx, from, args.root);
     return root.success ? succeeded({ store, root: root.data }) : root;
   }
@@ -187,7 +188,7 @@ const askedFor = async (
     ? succeeded({ store })
     : failed(
         "VALUE_INVALID",
-        message`${optionName("--root")}: it's the JSON store's, and ${store} keeps none${lineBreak()}leave it out, or give ${optionName("--store")} json or trio`,
+        message`${optionName("--root")}: it's the JSON store's, and ${store} keeps none${lineBreak()}leave it out, or give ${optionName("--store")} ${text(JSONL_FS)} or trio`,
       );
 };
 

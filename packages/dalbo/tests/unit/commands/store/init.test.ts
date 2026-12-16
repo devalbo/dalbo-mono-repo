@@ -57,7 +57,7 @@ describe("dalbo init on nothing (V46)", () => {
       {
         question: "which store should this repo keep?",
         choices: [
-          "json: files of JSON lines in the repo's system of record, kept in git (recommended)",
+          "jsonl-fs: files of JSON lines in the repo's system of record, kept in git (recommended)",
           "sqlite: one SQLite file",
           "evolu: Evolu's databases, one an author",
           "parity: sqlite and evolu, kept equal, for developing dalbo",

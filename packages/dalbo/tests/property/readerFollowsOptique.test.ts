@@ -32,7 +32,7 @@ const VALUES: Readonly<Record<string, readonly string[]>> = {
   TITLE: ["the store", "--title"],
   HASH: ["0123456789ab"],
   ZIP: ["facts.zip", "-facts.zip"],
-  STORE: ["json", "trio"],
+  STORE: ["jsonl-fs", "trio"],
   FOLDER: ["/tmp/records"],
   PORT: ["4398"],
   WHEN: ["2026-12-14"],

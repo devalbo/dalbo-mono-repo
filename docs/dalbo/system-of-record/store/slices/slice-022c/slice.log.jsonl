@@ -1,0 +1,2 @@
+{"atTime":"2026-12-15T23:00:42.559Z","author":"devalbo","id":"MrbdIpbSlbbxfOXqCtLB8Q","parentSliceId":"slice-022","repoId":"a5e9d7879587","sliceId":"slice-022c","sliceName":"the secret tests: secrets generated, test values built from parts, a scan before a push, property tests a pattern","type":"sliceAdded"}
+{"atTime":"2026-12-15T23:01:02.251Z","author":"devalbo","id":"x7EGUW2X4eHntBSLHz_TCw","note":"builds it, cl-vk7 reviews; after slice-022a","repoId":"a5e9d7879587","sliceId":"slice-022c","sliceOwner":"cl-rv1","type":"sliceOwnerSet"}

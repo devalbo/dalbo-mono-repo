@@ -1,0 +1,2 @@
+{"atTime":"2026-12-10T00:21:19.906Z","author":"devalbo","id":"RCAvjfA0v2FQ3wnxuMc4pg","parentSliceId":null,"repoId":"a5e9d7879587","sliceId":"slice-003","sliceName":"dalbo runs its own merges: checks, hand-offs, candidates","type":"sliceAdded"}
+{"atCommit":null,"atTime":"2026-12-12T17:18:19.579Z","author":"devalbo","id":"KaIdPYOKDGZ5Fj5Rz6GJ8Q","note":"its branch takes slice-002 at 3ad08ce, a dependency not yet on main (P20)","repoId":"a5e9d7879587","sliceId":"slice-003","sliceState":"building","stateReason":null,"type":"sliceStateSet"}

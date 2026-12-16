@@ -49,14 +49,14 @@ are developed").
   is named in a comment above it. From `packages/dalbo`, `npx vitest run --config vitest.scenarios.config.ts`
   runs them all, and `-t @START-07` one.
 - **Every scenario runs in each store's set** (slice-003a1, Design 1): four vitest projects,
-  `scenarios-on-sqlite-store`, `scenarios-on-evolu-store`, `scenarios-on-json-store` (slice-003a3) and
+  `scenarios-on-sqlite-store`, `scenarios-on-evolu-store`, `scenarios-on-jsonl-fs-store` (slice-003a3; slice-022b) and
   `scenarios-on-paired-stores` (named `features-sqlite`, `features-evolu` and `features-parity` until
   slice-003a2a), each running dalbo with that `DALBO_STORE`, so a failure names its store. Each feature's
   Background says so, `Given the store is the set's`, which sets the scenario's store up with `dalbo
   init --store` and the set's store (slice-003a2c): the JSON store at `records/` in the scenario's
   folder, and in the parity set the trio, SQLite, Evolu and the JSON store, but the pair for a
   scenario about it (`@parity`) or one starting from version 1, which was the pair's (slice-003a3). A
-  write's line says `to {{store}}` (`sqlite`, `evolu`, `json`, or `sqlite, evolu and json`); `the
+  write's line says `to {{store}}` (`sqlite`, `evolu`, `jsonl-fs`, or `sqlite, evolu and jsonl-fs`); `the
   stores hold N` counts the scenario's stores, and any other none; and after each scenario the store's
   folder, and the JSON store's root, hold none of the set's others, so a set whose store didn't reach
   dalbo fails. In the JSON set, a scenario that starts from version 1 is skipped, as the JSON store

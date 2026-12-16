@@ -26,3 +26,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 157, Dec 15 20:52:21 UTC: slice-012a, V2's place and V1's A5 and A6 at 69ef871, failing over b76bc42
 - msg 159, Dec 15 21:35:34 UTC: slice-012a signed off again at a0ec962; the three cases at 8624d07
 - msg 161, Dec 15 21:54:11 UTC: slice-012a sign-off stands at 4945bab; slice-003a2b's W8 filter at f70b31d
+- msg 174, Dec 16 03:41:00 UTC: slice-022b code review round 1 at 6f7511e, two findings to fix, one nit
+- msg 177, Dec 16 03:48:51 UTC: slice-022b review round 2, approved at b7d4330

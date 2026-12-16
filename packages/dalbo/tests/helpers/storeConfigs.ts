@@ -1,5 +1,8 @@
 import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
 import { migrationSchema, storeConfigSchema } from "../../src/facts/layout/config.ts";
+import { readConfig } from "../../src/facts/layout/configRead.ts";
+import type { StoreSeen } from "../../src/facts/layout/version.ts";
+import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * Version 1's five migrations, by name and hash, as drizzle reads them: what the tests judge against,
@@ -35,11 +38,15 @@ const sqlite = {
 };
 const evolu = { id: "evolu", type: "evolu", config: { folder: "dalbo-db-evolu" }, version: newest };
 const parity = { id: "parity", type: "parity", config: { stores: ["sqlite", "evolu"] } };
-const json = { id: "json", type: "json", config: { root: "/records/docs/dalbo/system-of-record" } };
-const trio = { ...parity, config: { stores: ["sqlite", "evolu", "json"] } };
+const json = {
+  id: JSONL_FS,
+  type: JSONL_FS,
+  config: { root: "/records/docs/dalbo/system-of-record" },
+};
+const trio = { ...parity, config: { stores: ["sqlite", "evolu", JSONL_FS] } };
 
 /** The stores a test's config holds: one, the pair, or the trio (slice-003a3, Design 5). */
-export type Held = "sqlite" | "evolu" | "json" | "parity" | "trio";
+export type Held = "sqlite" | "evolu" | typeof JSONL_FS | "parity" | "trio";
 
 const THIS_REPO = { id: "a5e9d7879587", name: "dalbo-mono-repo" };
 
@@ -59,7 +66,7 @@ export const configOf = (
     stores: {
       sqlite: [{ ...sqlite, version }],
       evolu: [{ ...evolu, version }],
-      json: [{ ...json, version }],
+      [JSONL_FS]: [{ ...json, version }],
       parity: [{ ...sqlite, version }, { ...evolu, version }, parity],
       trio: [{ ...sqlite, version }, { ...evolu, version }, { ...json, version }, trio],
     }[stores],
@@ -94,4 +101,23 @@ export const changed = (
   if (value === LEFT_OUT) Reflect.deleteProperty(parent, last);
   else parent[last] = value;
   return raw;
+};
+
+/** The fake repo: its first commit's start, as the fake `Code` gives it, and its package's name. */
+export const FAKE_REPO = { id: "0123456789ab", name: "dalbo-mono-repo" };
+
+/** The pair, set up at version 1 for the fake repo: what most commands' tests run on. */
+export const SET_UP: StoreSeen = {
+  config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO))),
+  sqlite: { migrations: VERSION_1 },
+  evolu: "there",
+  [JSONL_FS]: "absent",
+};
+
+/** No store folder yet: no config, no store (moved from `fakeLayout.ts` at slice-022b, its limit). */
+export const NOTHING: StoreSeen = {
+  config: { is: "none" },
+  sqlite: "absent",
+  evolu: "absent",
+  [JSONL_FS]: "absent",
 };

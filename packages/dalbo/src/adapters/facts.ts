@@ -5,7 +5,7 @@ import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../facts/evoluSt
 import { relayFolderSchema } from "../facts/relayAddress.ts";
 import { startRelay } from "../facts/evoluRelay.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
-import { STORE_FILES } from "../facts/storeWhere.ts";
+import { JSONL_FS, STORE_FILES } from "../facts/storeWhere.ts";
 import { holdingLock, StoreLocked } from "../facts/layout/lock.ts";
 import { lookAt } from "../facts/layout/look.ts";
 import {
@@ -116,7 +116,7 @@ export const factsOver = (stopper: Stopper, said: (words: Message) => void): Fac
       if (kind === "sqlite") {
         return openSqlite(judged, author);
       }
-      if (kind === "json") return openJson(judged, choice, saying);
+      if (kind === JSONL_FS) return openJson(judged, choice, saying);
       const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
       if (kind === "reader") {
         return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });

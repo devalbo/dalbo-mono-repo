@@ -24,7 +24,11 @@ rest (slice-002's record formats).
 git/FS backed, vaniall sqlite, and evolu store/service implementations"). Today the record that's
 relied on is git and files: the documents on `records`, kept by hand, and the commands' writes given
 to a person to run (safe mode, backlog item 48). SQLite and Evolu are built, written together on
-every command; the git-backed JSON store is built on slice-003a3's branch, not landed. Each is an implementation of one
+every command, and the git-backed JSON store with them (slice-003a3, on `main` since `e0763d2`). **The shared store is the
+trio,** SQLite, Evolu and the JSON store, in `parity`, the JSON store's root `records`' `docs/dalbo/system-of-record`
+(added 2026-12-15 by devalbo after slice-012a's gate, `scrubCheck` over an export: "Accept, add JSON store"; cl-ops1 msg
+143). So every dalbo write, from any worktree, writes `store/` and the pages in the records worktree, which must be there.
+Each is an implementation of one
 contract, chosen at `dalbo init` (backlog items 42, 43).
 
 **What each store is for** (devalbo, 2026-12-11: "during "manual testing" and "day to day
@@ -74,7 +78,7 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
 
   Evolu's authors' files are encrypted: read them through dalbo, not `sqlite3`.
 
-- **JSON,** **built on slice-003a3's branch, not landed:** a log per slice, per day of check runs and of
+- **JSON,** **built** (slice-003a3, on `main`), **and in the shared store since 2026-12-15:** a log per slice, per day of check runs and of
   candidates, one for agents and one a day for any other fact, under `store/` in the root its config names
   (`records`' system of record, here); beside them only the journal, `journal.jsonl`, and the stale pages'
   names, `pages-stale.jsonl`. Renderings for people, `slices.md` and each slice's `slices/<slice>/slice.md`, are
@@ -82,11 +86,11 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
 
 ## What a store requires
 
-| Store                                | Where it lives                                    | What it needs running                                                                     | Who may write, and how                                                 | Kept safe by                                                                                | Shared with                                       |
-| ------------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| SQLite                               | a file per machine, outside the repo              | nothing                                                                                   | any command, signed; one writer at a time                              | nothing yet: lost with the machine; refilled from another store (`facts copy`, slice-002a2) | no one                                            |
-| Evolu                                | a folder per machine, outside the repo            | a relay to sync through (`dalbo relay`); without one, it waits 5 s, then goes on unsynced | any command, signed                                                    | its other replicas, through the relay                                                       | the machines it syncs with                        |
-| JSON (built on slice-003a3's branch) | `store/` on the `records` branch, in one worktree | git, and the `records` worktree checked out                                               | any command, signed, under a lock, serialized; the commit is devalbo's | git: every version, pushed where devalbo pushes                                             | everyone with the repo, once archived into `main` |
+| Store                            | Where it lives                                    | What it needs running                                                                     | Who may write, and how                                                 | Kept safe by                                                                                | Shared with                                       |
+| -------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| SQLite                           | a file per machine, outside the repo              | nothing                                                                                   | any command, signed; one writer at a time                              | nothing yet: lost with the machine; refilled from another store (`facts copy`, slice-002a2) | no one                                            |
+| Evolu                            | a folder per machine, outside the repo            | a relay to sync through (`dalbo relay`); without one, it waits 5 s, then goes on unsynced | any command, signed                                                    | its other replicas, through the relay                                                       | the machines it syncs with                        |
+| JSON (built; the shared store's) | `store/` on the `records` branch, in one worktree | git, and the `records` worktree checked out                                               | any command, signed, under a lock, serialized; the commit is devalbo's | git: every version, pushed where devalbo pushes                                             | everyone with the repo, once archived into `main` |
 
 ## The relay: what Evolu needs
 

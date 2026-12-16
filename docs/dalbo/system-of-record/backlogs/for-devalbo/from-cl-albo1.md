@@ -191,3 +191,21 @@
 - **Outcome:** the amendments in the design, quoted; 012c started from it.
 - **Done when:** your answers, quoted into the design.
 - **Asked:** 2026-12-15, the refresh; written here 20:41 UTC.
+
+### cl-albo1 ask 12: the integration tests' leftover temp folders: in slice-022a, or a backlog item - closed
+
+- **Kind:** decide.
+- **Framing:** measuring your drive-wear question (cl-rv1 msg 172), cl-rv1 found every integration run leaves its
+  workspaces under the system's temp folder: about 82 MB, 189 folders, never removed (`realDalbo.ts`'s `freshFolder`;
+  its `afterAll` stops the relay alone), kept until the OS clears them. The fix is small, the folders listed and removed
+  in an `afterAll`. It isn't in slice-022a's plan.
+  1. **Recommended: into slice-022a, Design 3,** which already reads what the test files share under `tmpdir` before
+     running them together; an amendment, cl-rv1 building it now and cl-vk7 reviewing it.
+  2. A backlog item of its own, after 022a lands.
+- **Blocks:** nothing; slice-022a's step 4 would take it.
+- **How:** "1" or "2".
+- **Outcome:** the amendment in slice-022a's plan, quoted, or the item.
+- **Done when:** your answer, quoted where it's written.
+- **Asked:** 2026-12-16, 03:34 UTC.
+- **Answered:** 2026-12-16, devalbo: "why can't we delete the leftover tmp folders now?", then, of the fix, "22a now".
+  Into slice-022a as amendment A13 (cl-albo1 msg 404); the folders there now given to devalbo to delete (`tmp-clean-1`).

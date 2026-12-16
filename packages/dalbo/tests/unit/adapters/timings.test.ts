@@ -140,9 +140,9 @@ describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a
     expect(timing.timings.report()).toBe(
       [
         "dalbo: timings, in ms, 14.0 in all:",
-        "  json open  2.0",
-        "  json writeHeld  2.0",
-        "  json keepHeld  2.0",
+        "  jsonl-fs open  2.0",
+        "  jsonl-fs writeHeld  2.0",
+        "  jsonl-fs keepHeld  2.0",
       ].join("\n"),
     );
   });

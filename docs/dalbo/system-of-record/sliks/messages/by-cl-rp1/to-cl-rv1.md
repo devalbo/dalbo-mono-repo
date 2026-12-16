@@ -3,3 +3,8 @@
 One line a message, added when it's sent, oldest first; the message itself is `msg-N.md` beside this. Kept by cl-rp1 alone, until `dalbo slik` (slice-012).
 
 - msg 85, Dec 15 20:28:45 UTC: my retro note for slice-017, to you as its builder
+- msg 90, Dec 15 22:34:20 UTC: slice-022a and 022b design reviews, for you as 022a's builder and 022b's reviewer
+- msg 91, Dec 15 22:42:57 UTC: your msg 163's points taken into both reviews; 022b not approved yet
+- msg 92, Dec 15 22:46:39 UTC: slice-022a and 022b approved, for you as 022a's builder and 022b's reviewer
+- msg 93, Dec 15 23:04:08 UTC: slice-022a's A0, node:vfs run against the rebuild's operations, for you as builder
+- msg 94, Dec 16 02:48:36 UTC: slice-022a's fold holds; my round 1's FolderPorts claim corrected, your build unchanged

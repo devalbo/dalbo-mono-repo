@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { gapsIn, type ListedIn } from "../../../../src/facts/parity/gaps.ts";
 import { type FactId, factIdSchema, factTypeNameSchema } from "../../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 /** The stores' lists to the gaps, each naming its store (slice-003a3, Design 11), as a pure function. */
 
@@ -23,7 +24,7 @@ const lists = (
 ): readonly ListedIn<Row>[] => [
   { store: "sqlite", rows: sqlite },
   { store: "evolu", rows: evolu },
-  { store: "json", rows: json },
+  { store: JSONL_FS, rows: json },
 ];
 
 /** The gaps, as the id's letter and where each is missing. */
@@ -39,9 +40,9 @@ describe("gapsIn", () => {
   it("names each store a fact is missing from, whichever holds it", () => {
     expect(said(lists([row("a"), row("b")], [row("a"), row("c")], [row("a")]))).toEqual([
       "b evolu",
-      "b json",
+      "b jsonl-fs",
       "c sqlite",
-      "c json",
+      "c jsonl-fs",
     ]);
   });
 
@@ -58,7 +59,7 @@ describe("gapsIn", () => {
       missingFrom: "neither",
       heldAs: [
         { store: "sqlite", author: A },
-        { store: "json", author: null },
+        { store: JSONL_FS, author: null },
       ],
     });
   });

@@ -94,3 +94,48 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   format check in a block of its own right before the checkpoint's commit, as AGENTS.md asks. A new checkpoint with that
   check first, `checkpoint-ops1-25`, then the candidate again; the candidate worktree is left at `2f8d789`, detached, for
   the next `switch` to replace.
+- **2026-12-15, checkpointed again** by `check-ops1-25` and `checkpoint-ops1-25`, pasted: the format check passed, then
+  `bff0f67c669c8f0abc9f3aff47a8d5256cd6afef`. Its committed `docs` format-checked from a `git archive` copy, 21:55 UTC:
+  clean. Trial merges, `4945bab` then the records at `bff0f67` into `main` (`26de0fb`): clean, tree `45071b3`.
+  `candidate-ops1-19` given.
+- **2026-12-15, the candidate passed,** `candidate-ops1-19`, read from its log by cl-ops1 at 22:01 UTC (devalbo's paste
+  to come): `fc30e9de1eebb3b1f57e15d4d6ad6cb22a0477b3`, tree `45071b3`, the trial's. `pnpm check`: 22 tasks, 14 cached
+  (the packages slice-012a doesn't touch), 4 min 26 s, no failure. Unit 1383 and 1 expected fail, coverage 100%
+  (5472/5472); property 46; scenarios 453, 1 expected fail, 230 skipped; integration 112; format, `sizes` ("63
+  folders"), `limits`; brands 55, limits 49, vitest-preset 16. The same as the hand-off's. **The land given:**
+  `land-ops1-21`, `set-ops1-13`, `push-ops1-20`; then `scrubCheck` on the shared store before any JSON store there.
+- **2026-12-15, landed on `main` locally** by `land-ops1-21`, pasted: `26de0fb..fc30e9d`, a fast-forward. **Set**
+  `landed-on-main` by `set-ops1-13`, `g9WC8wiu`. **The push refused in part** (`push-ops1-20`): `records` went up
+  (`origin/records` at `bff0f67`), but `main` and `slice-012a-secret-scrubber` were declined by GitHub's push protection,
+  "Push cannot contain secrets": a Slack API token at `packages/dalbo/tests/property/secrets.ts:49`, commits `e319adc` and
+  `e310d69`. Read by cl-ops1, 22:02 UTC: it's cl-rv1's test fixture, one of the leak property's made-up secrets (its kept
+  core `abcdefSlackTok`), shaped as a real token on purpose so the scrubber's shapes take it. Not a real secret. `origin/main`
+  stays at `26de0fb` until devalbo says how: the scanner's allow for a test value, or history rewritten. To the retro and
+  the backlog: fixtures shaped as real tokens trip the host's scanner; built from parts at run time, they wouldn't.
+- **2026-12-15, pushed** by `push-ops1-21`, after devalbo allowed the fixture as a test value through GitHub's link:
+  `origin/main` at `fc30e9d` (from `26de0fb`), `slice-012a-secret-scrubber` new on origin at `4945bab`; `records` at
+  `bff0f67` since `push-ops1-20`. Read back from git's refs, 22:04 UTC. **Next:** `bin/scrubCheck.ts` over the shared
+  store, exit 0, before any JSON store there (cl-albo1 msg 294); then the closeout, cl-vk7's, and its retro.
+- **2026-12-15, the gate run** (Design 4), `export-ops1-1` and `scrub-ops1-1`, pasted: the shared store exported (73
+  sliceAdded, 79 sliceStateSet, 46 sliceOwnerSet, 20 sliceStartedOnBranch, 16 rowLabelled, 78 commandRan, 1 repoNamed) and
+  the pending file (`~/.local/share/dalbo/pending/a5e9d7879587.jsonl`, 82 rows) read; **it would change 5:** two
+  `commandRan` rows' `commandTyped` (`UZd7SV8l8aYoTKzcvuRRnQ`, `WJQ1pD1qoK2rtNxP5uMqbA`) and the pending file's lines 22,
+  61 and 68, `commandTyped`. The same five cl-rv1 read whole at the sign-off: commands dalbo couldn't read, kept word for
+  word before slice-012a (`slice view slice-003a3`, `help slice`, `slik`, `help slice add`, `slices --own cl-albo1`), no
+  secret among them. **By the plan, the JSON store isn't added; devalbo decides.**
+- **2026-12-15, devalbo accepted the gate's five** ("Accept, add JSON store"): reviewed whole, no secret among them, kept as
+  typed. The JSON store's addition to the shared store given, by hand as `packages/dalbo/README.md` and slice-003a3's
+  Design 6 say: the config's edit as words, then `json-ops1-1` (`slices`, expecting `STORE_MISSING`; `facts copy`;
+  `slices`). Its root, `records`' `docs/dalbo/system-of-record`. **From then, `records` holds `store/` and the pages,**
+  written by dalbo alone; `store/journal.jsonl` is never committed (AGENTS.md), and nothing ignores it on `records`, so
+  checkpoints `git add` by name, not `-A`.
+- **2026-12-15, the JSON store added to the shared store** by devalbo, the config edited by hand (`json`, its root
+  `records`' `docs/dalbo/system-of-record`, in `parity` with `sqlite` and `evolu`), then `json-ops1-1`, pasted:
+  `STORE_MISSING` naming that root, as expected; `facts copy` made `store/` and copied 313 rows (73 sliceAdded, 79
+  sliceStateSet, 46 sliceOwnerSet, 20 sliceStartedOnBranch, 16 rowLabelled, 78 commandRan, 1 repoNamed), the gate's five
+  among them as accepted; `slices` then read the trio. On `records`, read by cl-ops1 at 22:15 UTC: `store/slices/` (52
+  logs), `store/days/` (2), `slices.md` and each slice's `slices/<slice>/slice.md`, all passing the format check; no
+  `journal.jsonl` left. The trio is the shared store from now.
+- **2026-12-15, the closeout and the retro written** by cl-vk7 (its msg 147, 22:21:14 UTC), `closeout.md` and `retro.md`,
+  uncommitted: seven proposals for devalbo, the leak and the flagged fixture taken up. The closed line at the retro's
+  commit, `checkpoint-ops1-27` given.

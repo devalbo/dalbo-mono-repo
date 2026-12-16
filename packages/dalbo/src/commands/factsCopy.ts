@@ -22,6 +22,7 @@ import type { LockHold } from "../facts/json/lockHeld.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
 import { logUnreadable } from "./store/refusals.ts";
+import { JSONL_FS } from "../facts/storeWhere.ts";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
 export const ANY_FACT = factOfSchema(FACTS);
@@ -125,7 +126,7 @@ interface Side {
 type Open = (kind: HeldStore | "reader", author: Agent) => Promise<FactStore<DalboFacts>>;
 
 /** SQLite's side, or the JSON store's: opened to be read, and again only if there's something to keep. */
-const sideOf = async (open: Open, store: "sqlite" | "json", me: Agent): Promise<Side> => ({
+const sideOf = async (open: Open, store: "sqlite" | typeof JSONL_FS, me: Agent): Promise<Side> => ({
   store,
   rows: await using(await open(store, me), heldIn),
   keep: async (rows) => using(await open(store, me), (opened) => opened.keep(rows)),
@@ -176,7 +177,7 @@ const copyBetween = async (
   const open: Open = (kind, author) =>
     ctx.facts.open(kind === "sqlite" ? sqliteAt : judged, { kind, author, relay, held: hold });
   const sqlite = holds.includes("sqlite") ? [await sideOf(open, "sqlite", me)] : [];
-  const json = holds.includes("json") ? [await sideOf(open, "json", me)] : [];
+  const json = holds.includes(JSONL_FS) ? [await sideOf(open, JSONL_FS, me)] : [];
   if (!holds.includes("evolu")) return copyOver([...sqlite, ...json], me);
   const others = (await ctx.facts.authorsIn(judged)).filter((each) => each !== me);
   const inOthers = await Promise.all(
@@ -214,7 +215,7 @@ const filling = async (
       hold,
     });
     await fill?.done();
-    const json = missing.includes("json") ? (await ctx.facts.makeJson(judged)).root : null;
+    const json = missing.includes(JSONL_FS) ? (await ctx.facts.makeJson(judged)).root : null;
     return succeeded({ ...done, made: { sqlite: fill !== null, json }, one: false });
   });
   return held.held ? held.value : lockedRefusal(where.folder);

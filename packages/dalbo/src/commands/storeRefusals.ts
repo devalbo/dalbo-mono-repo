@@ -10,9 +10,9 @@ import type { HeldStore } from "../facts/storeWhere.ts";
 
 /** What a command says when its stores differ, or one didn't take its write, and what to do. */
 
-/** Stores as a sentence names them: `sqlite`, `sqlite and evolu`, `sqlite, evolu and json`. */
+/** Stores as a sentence names them: `sqlite`, `sqlite and evolu`, `sqlite, evolu and jsonl-fs`. */
 export const storesSaid = (stores: readonly HeldStore[]): string =>
-  stores.join(", ").replace(/, (?=\w+$)/u, " and ");
+  stores.join(", ").replace(/, (?=[^,]+$)/u, " and ");
 
 /**
  * A row as a refusal names it: its kind, its slice where it has one, and its id's start

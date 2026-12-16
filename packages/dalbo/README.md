@@ -36,7 +36,7 @@ dalbo facts migrate [--author <agent>]
 DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
 dalbo facts export <zip> <reads>
 DALBO_STORE=<store> dalbo facts import <zip> <writes>
-dalbo init [--store json|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
+dalbo init [--store jsonl-fs|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
 dalbo relay [--port 4398]
 dalbo usage [--command <name>] [--agent <agent>] [--since <when>] [--block <id>] <reads>
 dalbo cmd <id> <writes> -- <line>…
@@ -151,7 +151,7 @@ From the repo's root: `pnpm dalbo <command>`.
   hold them. A read lists SQLite, every author's Evolu database in the folder (others' read only, never
   written, with no relay) and the JSON store, and gives the first one's facts when they agree. When they don't, the command refuses, `STORE_PARITY`, naming each fact and where it's
   missing. `DALBO_STORE` names a store of the folder's config by its id, whatever its type
-  (`sqlite`, `evolu`, `json` or `parity`), one alone for tests and diagnosis; unset, the config's
+  (`sqlite`, `evolu`, `jsonl-fs` or `parity`), one alone for tests and diagnosis; unset, the config's
   `parity` entry, or its one store; an id the config hasn't is refused, naming those it has
   (slice-003a3, part 4).
 - **SQLite writes all or none** (slice-003a1, Design 3): a write is its own transaction, or, under
@@ -207,21 +207,28 @@ From the repo's root: `pnpm dalbo <command>`.
 
      ```json
      {
-       "id": "json",
-       "type": "json",
+       "id": "jsonl-fs",
+       "type": "jsonl-fs",
        "config": { "root": "/<the records worktree>/docs/dalbo/system-of-record" },
        "version": { "name": "<as the others'>", "hash": "<as the others'>" }
      }
      ```
 
-  2. Add `"json"` to the `parity` entry's `config.stores`. With one store there and no `parity` entry,
-     add one, naming both: `{ "id": "parity", "type": "parity", "config": { "stores": ["sqlite", "json"] } }`.
+  2. Add `"jsonl-fs"` to the `parity` entry's `config.stores`. With one store there and no `parity` entry,
+     add one, naming both: `{ "id": "parity", "type": "parity", "config": { "stores": ["sqlite", "jsonl-fs"] } }`.
   3. Run `pnpm dalbo facts copy`. Until then every other command is refused, `STORE_MISSING`, naming it.
      It says each fact copied, and `pnpm dalbo slices` then reads the stores current.
 
   A mistake in the edit is refused, `STORE_CONFIG_INVALID`, saying what; a wrong `root` isn't known to be
   wrong, so read the path `STORE_MISSING` names before copying. `withStoreAdded` (`src/facts/layout/config.ts`)
   is the same edit as a function, for the command to come.
+
+- **A config written before slice-022b is put right by hand** (slice-022b, B1 and B3): the JSON store was
+  `json` until then, its type and the id `init` gave it. An entry of type `json` is refused,
+  `STORE_CONFIG_INVALID`, the line `stores[N].type: should be "jsonl-fs": "json" is the JSON store's old name`;
+  with no dalbo command running, change its `type` to `"jsonl-fs"`, and its id and the `parity` entry's
+  `config.stores` too if they say `json`, as `DALBO_STORE=json` then names no store. The name is `JSONL_FS`
+  (`src/facts/storeWhere.ts`), declared there alone.
 
 - **`facts export <zip>` writes every row of the store to one zip** (slice-003a2d), a CSV a kind,
   `<kind>.csv`, its columns `id` and `author` first, then its fields as `schema.ts` names them, its rows in time
@@ -305,7 +312,7 @@ From the repo's root: `pnpm dalbo <command>`.
   by the other's trouble. Judging takes no lock, so a command beside `init` is never kept waiting.
   SQLite is opened as it is, never migrated: `makeSqliteStore` makes one.
 - **`dalbo init` sets a store folder up** (slice-003a2c, Design 1): it says what it found (nothing, or the stores an older dalbo made,
-  each at the version it reads), asks in a terminal which to keep (`json` first, then `sqlite`, `evolu`,
+  each at the version it reads), asks in a terminal which to keep (`jsonl-fs` first, then `sqlite`, `evolu`,
   and, for developing dalbo, the pair, `parity`, or all three, `trio`), or takes `--store`, and is refused
   `STORE_REQUIRED` with neither. The JSON store's root, the system of record's folder, has no default
   (slice-003a3, Design 6): it's asked too, or is `--root <folder>`, read from where dalbo is run and kept

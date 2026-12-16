@@ -8,6 +8,7 @@ import {
   withStoreAdded,
 } from "../../src/facts/layout/config.ts";
 import { dalbo, relayForTests, setUpWorkspace, storeOf } from "../helpers/realDalbo.ts";
+import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * A JSON store added to the pair by hand, as the README's words say, then `facts copy`, on real
@@ -28,7 +29,12 @@ const addJson = async (workspace: FilePath): Promise<string> => {
   const version = config.stores.flatMap((each) =>
     each.type === "parity" ? [] : [each.version],
   )[0];
-  const entry = storeEntrySchema.parse({ id: "json", type: "json", config: { root }, version });
+  const entry = storeEntrySchema.parse({
+    id: JSONL_FS,
+    type: JSONL_FS,
+    config: { root },
+    version,
+  });
   await writeFile(file, JSON.stringify(withStoreAdded(config, entry), null, 2));
   return root;
 };
@@ -54,7 +60,7 @@ describe("a JSON store added by hand, on real files", () => {
         "- **Owner:** cl-b\n",
       );
       const added = await run(workspace, "devalbo", "slice", "add", "--name", "second");
-      expect(added.stdout).toMatch(/to sqlite, evolu and json/u);
+      expect(added.stdout).toMatch(/to sqlite, evolu and jsonl-fs/u);
       expect((await run(workspace, "devalbo", "slices")).stdout).toMatch(/slice-002/u);
       expect(await readdir(join(root, "store"))).not.toContain("journal.jsonl");
     },

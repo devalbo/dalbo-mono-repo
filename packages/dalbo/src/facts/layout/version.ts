@@ -13,6 +13,7 @@ import {
 } from "./config.ts";
 import type { ConfigLine, ConfigRead, NewerStoreType } from "./configRead.ts";
 import type { HeldStore, RepoId, StoreFolder, StoreType } from "../storeWhere.ts";
+import { JSONL_FS } from "../storeWhere.ts";
 
 /**
  * A store folder's version, judged from what was read of it, changing nothing (slice-003a2c, Design
@@ -31,8 +32,8 @@ export interface StoreSeen {
     | { readonly unreadable: SqliteWords }
     | { readonly migrations: readonly Migration[] };
   readonly evolu: "absent" | "there";
-  /** The JSON store's `<root>/store/`, at the root the config's `json` entry names (slice-003a3, part 4). */
-  readonly json: "absent" | "there";
+  /** The JSON store's `<root>/store/`, at the root the config's `jsonl-fs` entry names (slice-003a3, part 4). */
+  readonly [JSONL_FS]: "absent" | "there";
 }
 
 export type OlderWhy = {
@@ -61,7 +62,7 @@ export type StoreVersion =
   // there, and not in the config
   | { readonly is: "unlisted"; readonly stores: readonly StoreType[] };
 
-type Opened = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" | "json" }>;
+type Opened = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" | typeof JSONL_FS }>;
 
 const same = (a: Migration, b: Migration): boolean => a.name === b.name && a.hash === b.hash;
 
@@ -95,7 +96,7 @@ const claimAgainst = (
 
 const judgeOne = (entry: Opened, seen: StoreSeen, known: readonly Migration[]): StoreVersion => {
   // Evolu's and the JSON store's version are the config's claim (slice-003a3, cl-rp1's 3)
-  if (entry.type === "evolu" || entry.type === "json") {
+  if (entry.type === "evolu" || entry.type === JSONL_FS) {
     return seen[entry.type] === "absent"
       ? { is: "missing", stores: [entry.id] }
       : claimAgainst(entry.id, entry.version, known);
@@ -135,7 +136,7 @@ export const storesIn = (seen: StoreSeen): readonly StoreType[] => {
   const found: StoreType[] = [];
   if (seen.sqlite !== "absent") found.push("sqlite");
   if (seen.evolu !== "absent") found.push("evolu");
-  if (seen.json !== "absent") found.push("json");
+  if (seen[JSONL_FS] !== "absent") found.push(JSONL_FS);
   return found;
 };
 
@@ -191,7 +192,7 @@ class Judged {
   }
 
   /**
-   * The JSON store's root, as the config judged names it, or null with no `json` entry: so the JSON
+   * The JSON store's root, as the config judged names it, or null with no `jsonl-fs` entry: so the JSON
    * store is never opened at a root that wasn't judged (slice-003a3, chosen 9).
    */
   get jsonRoot(): JsonRoot | null {

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sqliteFileSchema } from "../sqliteStore.ts";
 import type { StoreFolder } from "../storeWhere.ts";
-import { JSON_STORE_FILES, STORE_FILES } from "../storeWhere.ts";
+import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../storeWhere.ts";
 import { jsonRootIn, readConfig } from "./configRead.ts";
 import { readMigrations } from "./migrations.ts";
 import type { StoreSeen } from "./version.ts";
@@ -30,6 +30,7 @@ export const lookAt = async (folder: StoreFolder, waitMs?: number): Promise<Stor
     config,
     sqlite: existsSync(file) ? await readMigrations(file, waitMs) : "absent",
     evolu: existsSync(join(folder, STORE_FILES.evolu)) ? "there" : "absent",
-    json: root !== null && existsSync(join(root, JSON_STORE_FILES.store)) ? "there" : "absent",
+    [JSONL_FS]:
+      root !== null && existsSync(join(root, JSON_STORE_FILES.store)) ? "there" : "absent",
   };
 };

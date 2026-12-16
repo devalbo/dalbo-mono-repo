@@ -93,7 +93,7 @@
             "type": "object",
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "brand": "StoreId" },
-              "type": { "type": "string", "const": "json" },
+              "type": { "type": "string", "const": "jsonl-fs" },
               "config": {
                 "type": "object",
                 "properties": {

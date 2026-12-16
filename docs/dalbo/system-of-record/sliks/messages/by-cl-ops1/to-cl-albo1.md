@@ -103,3 +103,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 136, Dec 15 21:50:41 UTC: slice-012a at 4945bab, cl-rp1's read of the change.
 - msg 137, Dec 15 21:51:15 UTC: reviewers ask devalbo to move their own worktrees (devalbo); my review blocks stop.
 - msg 138, Dec 15 21:53:16 UTC: slice-012a reconciled at 4945bab; checkpoint and candidate next.
+- msg 139, Dec 15 22:01:07 UTC: the checks run a file at a time; devalbo wants them stepped up; for the backlog.
+- msg 140, Dec 15 22:02:36 UTC: slice-012a landed locally, push refused for a Slack-shaped test fixture.
+- msg 141, Dec 15 22:13:22 UTC: the JSON store's type as json-fs, a small slice (devalbo).
+- msg 142, Dec 15 22:14:17 UTC: json-fs needs no backward compatibility (devalbo); stores.md's not-landed lines.
+- msg 143, Dec 15 22:15:55 UTC: slice-012a on main, pushed; the shared store the trio, the JSON store on records.
+- msg 144, Dec 15 22:17:57 UTC: store/journal.jsonl isn't ignored anywhere; checkpoints remove it until fixed.
+- msg 145, Dec 16 03:49:51 UTC: slice-022b at b7d4330 for main, cl-rp1's landing review.
