@@ -31,37 +31,9 @@ import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { recorded } from "../recording/recorded.ts";
 import { safe, withheld } from "../recording/marks.ts";
 import { argument, option, PASSED, refuse, settle, UNABLE, value, valued } from "./args.ts";
-import { type Usage, usageSchema } from "./words.ts";
+import { USAGE } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
-import { JSONL_FS } from "../facts/storeWhere.ts";
-
-/** The usage of the slice commands and the relay (Design §4). */
-export const USAGE: Usage = usageSchema.parse(`usage:
-  dalbo slice add --name "<name>" [--parent <slice>] <writes>
-  dalbo slice add --purpose <purpose> --parent <slice> [--name "<name>"] <writes>
-  dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
-  dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
-  dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
-  dalbo slice start <slice>.<purpose> [--onto <branch>] <writes>
-  dalbo slices [--state <state>] [--owner <agent>] <reads>
-  dalbo facts copy <writes>
-  dalbo facts migrate [--author <agent>]
-  DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
-  dalbo facts export <zip> <reads>
-  DALBO_STORE=<store> dalbo facts import <zip> <writes>
-  dalbo init [--store ${JSONL_FS}|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
-  dalbo relay [--port 4398]
-  dalbo usage [--command <name>] [--agent <agent>] [--since <when>] [--block <id>] <reads>
-  dalbo cmd <id> <writes> -- <line>…
-  dalbo help
-
-  writes: [--author <agent>] [--relay <ws url>]   to every store the config names
-  reads:  [--author <agent>] [--relay <ws url>]   from each, refused when they differ
-  every command: [--because "<why>"] [--prompted-by <slik>] [--asked-by <agent>] [--keep-output]
-  author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
-  states: planned backlog building landed-on-parent landed-on-main dropped
-  purposes: implementation verification reconciliation`);
 
 /** Values Optique stands in while it reads: any of each type does. */
 const SLICE = sliceIdSchema.parse("slice-001");

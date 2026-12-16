@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cliWordSchema } from "../../../src/cli/words.ts";
 import { COMMANDS, HANDLERS } from "../../../src/cli/commands.ts";
-import { USAGE } from "../../../src/cli/sliceCli.ts";
+import { USAGE } from "../../../src/cli/words.ts";
 
 /** Each command the usage names: the words after `dalbo` before the first option or argument. */
 const namedInUsage = (): readonly string[] => {

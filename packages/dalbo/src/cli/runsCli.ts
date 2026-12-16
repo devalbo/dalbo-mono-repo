@@ -11,7 +11,8 @@ import { commandLineSchema } from "../recording/typed.ts";
 import { readUsage, renderUsage, sinceSchema } from "../recording/usage.ts";
 import { WHY } from "../recording/why.ts";
 import { argument, option, PASSED, refuse, settle, value } from "./args.ts";
-import { author, relay, USAGE, writeOf } from "./sliceCli.ts";
+import { author, relay, writeOf } from "./sliceCli.ts";
+import { USAGE } from "./words.ts";
 
 /**
  * The commands about what's been run (slice-013a, Designs 5, 6 and 21): `dalbo usage`, a line a

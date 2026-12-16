@@ -5,7 +5,7 @@ Branch `slice-016a-catalog`. Built by cl-vk7, signing as `cl-vk7`. Decided by de
 Affects: `packages/dalbo`: the catalog, then recording, commands and cli.
 
 **State: approved by devalbo, 2026-12-14 (slice-016's Interview), and by cl-rp1 (msg 73); refreshed 2026-12-16, R1 to R10
-agreed by devalbo as amendments; to be started by cl-vk7.**
+agreed by devalbo as amendments; building, cl-vk7, step 0 done.**
 
 ## Why this slice
 
@@ -136,13 +136,20 @@ dalbo's load, before and after, over nine runs interleaved, within slice-013a's 
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                             | Commit        | Verified by                                                                                                                                                                                                                                    | Came back                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0, `main`, outdated, R4's counts | (this commit) | `main` is `f268453`, the branch's base: nothing to merge. `pnpm outdated -r`. The `sizes` task, and each folder counted from `git ls-files`. `USAGE`'s text moved from `sliceCli.ts` to `words.ts`, beside `usageSchema`; `pnpm check --force` | outdated: `@moonrepo/cli` 2.6.8 (2.6.10), `@types/node` 26.6.11 (26.6.12), `oxfmt` 0.81.0 (0.83.0), `oxlint` 1.96.0 (1.98.0), `pnpm` 12.25.1 (12.29.0), `quickpickle` 1.11.2 (1.12.0), the drizzle pair at rc.6 (its "latest" an older rc); none upgraded, none asked. Counts: `src` 6, `src/cli` 12, `src/recording` 12, the package root 15. `sizes` holds only each package's `src/` and `tests/` (`limits`' `sizes.ts`, `HELD`), so `catalog/commands.json` at the root is allowed, as R4 asks; the root goes to 16. `sliceCli.ts` 285 to 258 lines, `words.ts` 60 to 87 |
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes: a requirement realized or a shortcoming discovered, why, and what was
 learned. Never the plan rewritten.
+
+- **Step 0, `sliceCli.ts` split by a move, not a new file.** `src/cli` is at 12, so a second file for `slice start` would
+  pass the limit, and a `slice/` folder of two would make an import cycle (`SLICE_GROUP` needs `SLICE_START`, which needs
+  `sliceArg`, `author`, `relay` and `writeOf`). `USAGE`'s text went to `words.ts`, beside its schema, its importers
+  pointed there; step 5 removes it, as Design 6 says. `words.ts` now imports `JSONL_FS` from `storeWhere.ts`, which
+  `src/recording` already loads.
 
 ## Closeout
 
@@ -170,3 +177,5 @@ here, and where its work was reviewed (with its parent, say).
 - **2026-12-14:** **Approved** by devalbo, with slice-016 (its Interview).
 - **2026-12-16:** **Refreshed** by cl-albo1 (R1 to R10), against `main` at `f268453`; agreed by devalbo as
   amendments ("i agree to R1 to R10 as amendments to slice-016a"); next, `slice start` by cl-vk7.
+- **2026-12-16:** **Started** by devalbo for cl-vk7 (`start-vk7-1`, `start-vk7-2`), on `slice-016a-catalog` from `main` at
+  `f268453`; the plan `80ca32d`. Step 0: outdated read, R4's counts read, `sliceCli.ts` brought to 258 lines.

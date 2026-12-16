@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { USAGE } from "../../../src/cli/sliceCli.ts";
+import { USAGE } from "../../../src/cli/words.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { commitSchema } from "../../../src/facts/sliceSchema.ts";

@@ -5,7 +5,7 @@ import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { type Declared, recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
 import { type Handler, PASSED, refuse, running, UNABLE, unread } from "./args.ts";
-import { cliWordSchema, type CliWord } from "./words.ts";
+import { cliWordSchema, type CliWord, USAGE } from "./words.ts";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
 import { RELAY } from "./relayCli.ts";
@@ -17,7 +17,6 @@ import {
   SLICE_SET,
   SLICE_START,
   SLICES,
-  USAGE,
 } from "./sliceCli.ts";
 
 /** `dalbo help`: the usage, kept as any command is (slice-013a, Design 1: reads too). */
