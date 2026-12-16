@@ -27,6 +27,7 @@ import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { JSONL_FS, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { wsAt } from "../../helpers/parts.ts";
 
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
@@ -280,7 +281,7 @@ describe("nodeContext, the JSON store's words", () => {
     const opened = await ctx.facts.open(judgedStoreOf(store, { is: "current" }, trio), {
       kind: JSONL_FS,
       author: agentSchema.parse("cl-vk7"),
-      relay: relayAddressSchema.parse("ws://localhost:9/"),
+      relay: relayAddressSchema.parse(wsAt("localhost:9/")),
       held: null,
     });
     await opened.list("agentAdded");

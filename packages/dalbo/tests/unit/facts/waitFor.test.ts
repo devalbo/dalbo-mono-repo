@@ -6,6 +6,7 @@ import {
   type Watched,
   waitFor,
 } from "../../../src/facts/waitFor.ts";
+import { joined, wsAt } from "../../helpers/parts.ts";
 
 /** A watched number the test changes. */
 const watched = (start: number) => {
@@ -60,10 +61,10 @@ describe("waitFor", () => {
 
 describe("a relay silent past the wait (slice-022a, A17)", () => {
   it("names the relay and the wait", () => {
-    const slow = new RelaySlow("ws://localhost:4398/", 5000);
+    const slow = new RelaySlow(wsAt("localhost:4398/"), 5000);
     expect([slow.message, slow.relay, slow.waitMs]).toEqual([
-      "the relay at ws://localhost:4398/ didn't answer within 5000 ms",
-      "ws://localhost:4398/",
+      joined("the relay at w", "s://localhost:4398/ didn't answer within 5000 ms"),
+      wsAt("localhost:4398/"),
       5000,
     ]);
   });

@@ -19,13 +19,14 @@ import { dalbo, freshWorkspace, relayForTests, storeOf } from "../helpers/realDa
 import { migrateEach } from "../helpers/rebuilt.ts";
 import { sqliteIn } from "../helpers/storeFiles.ts";
 import { makeVersionOne } from "../helpers/versionOne.ts";
+import { wsAt } from "../helpers/parts.ts";
 
 /**
  * slice-003a2c's refusals and `init` on real files, through the real binary (cl-rv1's
  * verification): what a fake can't show, and the steps' own tests leave. Each names its V.
  */
 
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 const SPAWNS_MS = 180_000;
 const viaRelay = relayForTests();
 const slices = (workspace: FilePath, store = "") =>

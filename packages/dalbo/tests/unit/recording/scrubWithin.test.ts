@@ -5,6 +5,7 @@ import { COMMANDS } from "../../../src/cli/commands.ts";
 import { cliWordSchema, type CliWord } from "../../../src/cli/words.ts";
 import { readWords, type Reading } from "../../../src/recording/reader.ts";
 import { WITHHELD, scrubWords } from "../../../src/recording/scrub.ts";
+import { joined } from "../../helpers/parts.ts";
 
 /** A word holding words, judged inside it: a line of cmd's as its own command (slice-012a, Design 1). */
 
@@ -27,9 +28,10 @@ describe("a key pasted bare among cmd's lines (cl-rv1's E)", () => {
   it("keeps nothing of a key pasted bare after cmd's --, its block id refused (cl-rv1's E)", () => {
     const cmd = COMMANDS.find(({ name }) => name === "cmd");
     const given = words(
-      ..."cmd -- --relay -----BEGIN RSA PRIVATE KEY----- MIIEpAIBAAKCAQEAq7Kz Lx9mQ2wR -----END RSA PRIVATE KEY----- checkpoint-1".split(
-        " ",
-      ),
+      ...joined(
+        "cmd -- --relay -",
+        "----BEGIN RSA PRIVATE KEY----- MIIEpAIBAAKCAQEAq7Kz Lx9mQ2wR -----END RSA PRIVATE KEY----- checkpoint-1",
+      ).split(" "),
       "dalbo slices",
     );
     const read = cmd !== undefined && parseSync(cmd.options, given.slice(1)).success;
@@ -58,12 +60,10 @@ describe("a word with spaces, judged inside (Design 1, In a block)", () => {
       "—relay",
       WITHHELD,
     ]);
-    expect(scrubbed(SLICES_READ, "slices", "--note", "fix -x thing --relay ws://y")).toEqual([
-      "slices",
-      "--note",
-      `fix -x thing --relay "${RELAY}"`,
-    ]);
-    const inline = scrubbed(SLICES_READ, "slices", "--note=password=hunter2 named");
+    expect(
+      scrubbed(SLICES_READ, "slices", "--note", joined("fix -x thing --relay w", "s://y")),
+    ).toEqual(["slices", "--note", `fix -x thing --relay "${RELAY}"`]);
+    const inline = scrubbed(SLICES_READ, "slices", joined("--note=p", "assword=hunter2 named"));
     expect(inline).toEqual(["slices", '--note="password=<withheld: a named secret>" named']);
     expect(scrubbed(SLICES_READ, ...inline)).toEqual(inline);
     expect(scrubbed(SLICES_READ, "slices", "--note", "a plain note")).toEqual([
@@ -71,7 +71,7 @@ describe("a word with spaces, judged inside (Design 1, In a block)", () => {
       "--note",
       "a plain note",
     ]);
-    expect(scrubbed(SLICES_READ, "slices", "--note", 'say "hi password=x')).toEqual([
+    expect(scrubbed(SLICES_READ, "slices", "--note", joined('say "hi p', "assword=x"))).toEqual([
       "slices",
       "--note",
       'say "hi password=<withheld: a named secret>',

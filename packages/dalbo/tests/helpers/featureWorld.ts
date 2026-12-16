@@ -19,6 +19,7 @@ import {
 } from "./realDalbo.ts";
 import { jsonCounts, logsOf, rootOf } from "./jsonStoreHeld.ts";
 import { type Counts, storeCounts } from "./storeCounts.ts";
+import { RELAY_WITH_LOGIN } from "./parts.ts";
 
 /**
  * The features' world (docs/dalbo/features/): a scenario's workspace and store, the commands it
@@ -159,7 +160,9 @@ export class Scenario extends QuickPickleWorld {
    * own; a slice command meets Evolu at the tests' relay.
    */
   run(command: string): Promise<RealRun> {
-    const { vars, args } = readCommand(commandSchema.parse(command));
+    // A secret-shaped value named, never written whole in a feature (slice-022c, Design 2).
+    const filled = command.replaceAll("{{a relay address with a login}}", RELAY_WITH_LOGIN);
+    const { vars, args } = readCommand(commandSchema.parse(filled));
     const relay = args[0] === "slice" || args[0] === "slices" ? viaRelay() : [];
     const store = this.storeUnset ? "" : setStore();
     return dalbo(this.folder, [...args, ...relay], { DALBO_STORE: store, ...vars });

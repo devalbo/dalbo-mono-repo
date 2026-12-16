@@ -12,6 +12,7 @@ import {
   splitWords,
   typedOf,
 } from "../../../src/recording/typed.ts";
+import { joined, wsAt } from "../../helpers/parts.ts";
 
 /** Words as the shell gives them. */
 const words = (...given: readonly string[]): readonly CliWord[] =>
@@ -33,12 +34,12 @@ describe("what's kept of what was typed (slice-013a, Design 2, chosen 4 and 7)",
 
   it("scrubs --relay's value, after it or in --relay= (slice-012a)", () => {
     const slices = { named: 1, options: SLICES.options.usage, read: true };
-    expect(typedOf(words("slices", "--relay", "ws://secret:4398"), "dalbo", slices)).toBe(
-      `dalbo slices --relay "<withheld: a relay address>"`,
-    );
-    expect(typedOf(words("slices", "--relay=ws://secret:4398"), "dalbo", slices)).toBe(
-      `dalbo slices "--relay=<withheld: a relay address>"`,
-    );
+    expect(
+      typedOf(words("slices", "--relay", wsAt(joined("s", "ecret:4398"))), "dalbo", slices),
+    ).toBe(`dalbo slices --relay "<withheld: a relay address>"`);
+    expect(
+      typedOf(words("slices", joined("--relay=w", "s://s", "ecret:4398")), "dalbo", slices),
+    ).toBe(`dalbo slices "--relay=<withheld: a relay address>"`);
     expect(
       typedOf(words("slices", "--author=cl-vk7"), "dalbo", {
         named: 1,
@@ -48,7 +49,12 @@ describe("what's kept of what was typed (slice-013a, Design 2, chosen 4 and 7)",
     ).toBe("dalbo slices --author=cl-vk7");
     expect(
       typedOf(
-        words("cmd", "blk-1", "dalbo slices --relay ws://secret:4398", "dalbo slices"),
+        words(
+          "cmd",
+          "blk-1",
+          joined("dalbo slices --relay w", "s://s", "ecret:4398"),
+          "dalbo slices",
+        ),
         "dalbo",
         {
           named: 1,
@@ -71,7 +77,7 @@ describe("what a command resolved to (slice-013a, chosen 4)", () => {
     expect(resolvedOf(SLICE_SET.name, set, SLICE_SET.options)).toBe(
       'dalbo slice set slice-001 --state building --note "on it" --author cl-vk7',
     );
-    const relayed = words("--relay", "ws://secret:4398", "--name", "x");
+    const relayed = words("--relay", wsAt(joined("s", "ecret:4398")), "--name", "x");
     expect(resolvedOf(SLICE_ADD.name, relayed, SLICE_ADD.options)).toBe(
       `dalbo slice add --name x --relay "<withheld: a relay address>"`,
     );

@@ -21,5 +21,9 @@ fails the file, saying which. The lint refuses `mkdtemp` in a package's `tests/`
 timings:** `stopwatch()` times each step it's given, and `keepTimings` writes them to `.check/numbers/timings/<file>.json`,
 a file per test file, never asserted on (slice-022a, Designs 1 and 4).
 
+**Property tests' seed:** `generated(cases, check)` runs a check a case a seed, from `DALBO_SEED` or 1, and names the seed
+that fails, so `DALBO_SEED=<seed>` runs it first; `generatedAsync` for a check that waits; `seededRandom` alone. A package
+runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/property.yml`; slice-022c, Design 3).
+
 **Where it came from:** bfg-mono-repo's `@brute-force-games/vitest-preset`, at `7ce6e0d`, copied and cut to what dalbo uses (devalbo, 2026-12-13: "i'm cool with adopting bfg monorepo patterns
 wholesale to expedite things"; "copy the preset in, you build it"): no DOM, stories, worker pool or blob reports; property tests a kind of a package's own, not a package of their own. slice-014.

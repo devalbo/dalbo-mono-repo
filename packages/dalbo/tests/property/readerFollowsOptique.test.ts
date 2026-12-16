@@ -6,8 +6,9 @@ import { leavesOf, termWordSchema, type UsageLeaf } from "../../src/recording/ma
 import { type Part, readWords, takesValueIn } from "../../src/recording/reader.ts";
 import type { Declared } from "../../src/recording/recorded.ts";
 import { resolvedOf, splitWords, typedOf } from "../../src/recording/typed.ts";
-import { generated, type Random } from "../helpers/seeded.ts";
+import { generated, type Random } from "dalbo-vitest-preset";
 import { type TraceEntry, tracedParse } from "./optiqueTrace.ts";
+import { wsAt } from "../helpers/parts.ts";
 
 /**
  * slice-012b, Design 1: what's kept of a command is what Optique read, word for word by its trace,
@@ -23,7 +24,7 @@ const VALUES: Readonly<Record<string, readonly string[]>> = {
   PURPOSE: ["implementation", "verification"],
   PATH: ["docs/dalbo/plans/x.md"],
   AGENT: ["devalbo", "cl-vk7"],
-  URL: ["ws://localhost:4398/"],
+  URL: [wsAt("localhost:4398/")],
   TEXT: ["on it", "--owner", "-", 'say "hi"', "--relay"],
   SLIK: ["0123456789abcdefghijkl"],
   STATE: ["building", "planned"],
@@ -127,8 +128,8 @@ const holds = (command: Declared, given: readonly CliWord[]): boolean => {
     // scrubbed values aside (slice-012a): `--relay`'s, a secret's shape the words happen to make,
     // and one inside a `cmd` line
     expect(resolved, given.join(" ")).toContain(SCRUBBED);
-    expect(resolved).not.toContain("ws://");
-    expect(typed).not.toContain("ws://");
+    expect(resolved).not.toContain(wsAt(""));
+    expect(typed).not.toContain(wsAt(""));
     return true;
   }
   expect(splitWords(typed)?.slice(1 + named.length), given.join(" ")).toEqual(given);

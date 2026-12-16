@@ -10,7 +10,6 @@ import { copiedOver, freshStores, type FreshStores } from "../../helpers/parityS
 import { StoreWriteError, whyOf } from "../../../src/facts/storeWriteError.ts";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU, type EvoluFolder, openEvoluStore } from "../../../src/facts/evoluStore.ts";
-import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { FACTS, type DalboFacts, type FactId } from "../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";
@@ -20,9 +19,9 @@ import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { heldOver, memoryStore, type Row } from "../../helpers/memoryStore.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { failingCommitsIn, readOnly, refusingIn } from "../../helpers/storeFaults.ts";
+import { NO_RELAY } from "../../helpers/parts.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
 const AGENT_A = agentSchema.parse("agent-a");
 const AGENT_B = agentSchema.parse("agent-b");
 

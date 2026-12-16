@@ -5,6 +5,7 @@ import { filesOf } from "../../src/facts/export/zip.ts";
 import { setUpJson } from "../helpers/jsonStoreHeld.ts";
 import { dalbo, relayForTests, setUpWorkspace } from "../helpers/realDalbo.ts";
 import { JSONL_FS } from "../../src/facts/storeWhere.ts";
+import { wsAt } from "../helpers/parts.ts";
 
 /** Four spawns to write, three to export. */
 const SPAWNS_MS = 120_000;
@@ -114,7 +115,7 @@ describe("facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's find
     "gives every author's rows from Evolu alone, though no author has synced (cl-rv1's finding 1)",
     async () => {
       const workspace = await setUpWorkspace();
-      const unsynced = ["--relay", "ws://localhost:9/"];
+      const unsynced = ["--relay", wsAt("localhost:9/")];
       for (const { author, name } of [
         { author: "devalbo", name: "one" },
         { author: "cl-x", name: "two" },

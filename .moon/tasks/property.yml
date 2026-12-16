@@ -1,0 +1,22 @@
+# The property tests, a kind a package takes by the tag `property` in its moon.yml (slice-022c,
+# Design 3; item 122): so a package with none runs none, and every package that has them runs them in
+# `pnpm check` and each daily alike, one seed from DALBO_SEED (dalbo-vitest-preset's `generated`).
+inheritedBy:
+  tags: ["property"]
+fileGroups:
+  sources: ["src/**/*"]
+  tests: ["tests/**/*"]
+tasks:
+  property:
+    command: "vitest"
+    args: ["run", "--config", "vitest.property.config.ts"]
+    # The seed an input, so a fresh one runs again rather than giving the cache (cl-vk7's finding 2).
+    inputs:
+      [
+        "@group(sources)",
+        "@group(tests)",
+        "bin/**/*",
+        "package.json",
+        "vitest.property.config.ts",
+        "$DALBO_SEED",
+      ]

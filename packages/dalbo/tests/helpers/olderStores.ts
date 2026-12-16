@@ -5,11 +5,12 @@ import { dalbo, freshWorkspace, type RealRun, storeOf } from "./realDalbo.ts";
 import type { Kind } from "./rebuilt.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "./v1Facts.ts";
 import { type Authored, makeVersionOne } from "./versionOne.ts";
+import { wsAt } from "./parts.ts";
 
 /** The version-1 stores slice-003a2a's checks bring up, and how they read a refusal (cl-rv1's). */
 
 /** Never reached: Evolu writes to its own files, with no relay. */
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 /**
  * Version 1's rows by two authors, a `sliceUpdate` with a state, one with an owner, one with both. No

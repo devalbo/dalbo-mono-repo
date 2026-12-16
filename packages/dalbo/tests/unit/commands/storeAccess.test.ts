@@ -11,9 +11,10 @@ import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts"
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { plainResult } from "../../helpers/plainError.ts";
+import { wsAt } from "../../helpers/parts.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
-const OTHER_RELAY = relayAddressSchema.parse("ws://localhost:5000/");
+const OTHER_RELAY = relayAddressSchema.parse(wsAt("localhost:5000/"));
 const OTHER = agentSchema.parse("cl-b");
 const IN_REPO = path("/repo/packages/p");
 const WRITE = { author: ME, relay: null } as const;

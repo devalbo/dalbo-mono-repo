@@ -5,6 +5,7 @@ import { checkOf, exitOf, type Given } from "../../../src/secrets/check.ts";
 import { exportedOf, textsOf, zipWith } from "../../helpers/exportZips.ts";
 import { ANY_FACT } from "../../../src/commands/factsCopy.ts";
 import { rawRowOf } from "../../helpers/kindRows.ts";
+import { joined, wsAt } from "../../helpers/parts.ts";
 
 /**
  * `bin/scrubCheck.ts`'s judging (slice-012a, Design 4, before; C3): rows read by kind and by file,
@@ -13,7 +14,7 @@ import { rawRowOf } from "../../helpers/kindRows.ts";
  */
 
 const ME = agentSchema.parse("cl-vk7");
-const SECRET = "ws://someone:a-secret@localhost:9/";
+const SECRET = wsAt(joined("someone", ":a-secret@localhost:9/"));
 
 /** A row of `kind`, `fields` over the fixture's, as `ME`'s. */
 const kept = (kind: Parameters<typeof rawRowOf>[0], fields: Record<string, unknown> = {}) => ({
@@ -54,7 +55,7 @@ describe("the check over an export (Design 4)", () => {
         commandTyped: `dalbo slices --relay ${SECRET}`,
         resolvedToCommand: `dalbo slices --relay ${SECRET}`,
       }),
-      ran({ invokedBecause: "password=hunter2" }),
+      ran({ invokedBecause: joined("p", "assword=hunter2") }),
       kept("runStarted", { targetsTyped: `blk-1 -- "dalbo slices --relay ${SECRET}"` }),
       kept("runStarted", { targetsTyped: `blk-1 -- "open ${SECRET}` }),
       kept("runStarted", { targetsTyped: 'blk-2 -- "dalbo slices"' }),
@@ -147,5 +148,32 @@ describe("a file the check refuses (C3)", () => {
       is: "refused",
       why: "/m/empty.md is empty, so nothing was looked at",
     });
+  });
+});
+
+describe("text files alone, no export (slice-022c, Design 4)", () => {
+  it("counts the files, and names each line it would change, never its words", () => {
+    const clean = checkOf(null, [], [file("/t/a.ts", "a line\nanother")]);
+    expect(clean).toEqual({
+      is: "read",
+      lines: ["1 files read", "nothing it would change"],
+      changed: 0,
+    });
+    const leaking = checkOf(null, [], [file("/t/a.ts", "a line"), file("/t/b.ts", `x\n${SECRET}`)]);
+    expect(leaking).toEqual({
+      is: "read",
+      lines: ["2 files read", "it would change 1:", "  /t/b.ts:2"],
+      changed: 1,
+    });
+    expect(exitOf(leaking)).toBe(1);
+  });
+
+  it("refuses nothing given, a pending file with no export, and a file it can't read", () => {
+    expect(checkOf(null, [], [])).toMatchObject({ is: "refused" });
+    expect(checkOf(null, [file("/p.jsonl", "")], [])).toMatchObject({
+      is: "refused",
+      why: "a pending file is read beside an export",
+    });
+    expect(checkOf(null, [], [file("/t/gone.ts", null)])).toMatchObject({ is: "refused" });
   });
 });

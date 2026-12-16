@@ -3,6 +3,8 @@ layer: "configuration"
 workspace:
   inheritedTasks:
     include: []
+fileGroups:
+  testValues: ["packages/*/tests/**/*", "docs/dalbo/features/**/*"]
 tasks:
   format:
     command: "oxfmt"
@@ -14,6 +16,19 @@ tasks:
     command: "node"
     args: ["packages/limits/bin/folderSizes.ts"]
     inputs: ["/packages/**/*", "/folder-sizes.approved.json"]
+  # No value the scrubber would take written whole in a test or a feature: each is built from parts
+  # as it runs, so no host's scanner refuses a push (slice-022c, Design 2; devalbo: "All the scrubber
+  # takes"). The scrubber is the one judge, over every file there, its text alone.
+  scrub:
+    command: "node"
+    args: ["packages/dalbo/bin/scrubCheck.ts", "--text", "@files(testValues)"]
+    inputs:
+      [
+        "@group(testValues)",
+        "/packages/dalbo/bin/scrubCheck.ts",
+        "/packages/dalbo/src/secrets/**/*",
+        "/packages/dalbo/src/recording/scrub.ts",
+      ]
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:

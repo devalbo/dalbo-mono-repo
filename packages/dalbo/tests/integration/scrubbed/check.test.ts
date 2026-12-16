@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leaked, type Secret, SECRETS } from "../../property/secrets.ts";
+import { leaked, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
 import {
   type Checked,
   fileIn,
@@ -9,6 +9,7 @@ import {
   written,
   zipWith,
 } from "./checkFixtures.ts";
+import { joined, wssAt } from "../../helpers/parts.ts";
 
 /**
  * slice-012a, V8: `bin/scrubCheck.ts` (Design 4, its use clarified at `0984d3b`, `--text` at
@@ -26,9 +27,9 @@ const secret = (word: string): Secret => {
   return found;
 };
 
-const TOKEN = secret("ghp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367");
-const NAMED = secret("AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMIK7MDENG");
-const RELAY = secret("wss://r9.example.net/sync?key=Zq81relay");
+const TOKEN = secret(joined("g", "hp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367"));
+const NAMED = secret(joined("AWS_S", "ECRET_ACCESS_KEY=wJalrXUtnFEMIK7MDENG"));
+const RELAY = secret(wssAt("r9.example.net/sync?key=Zq81relay"));
 const [TOKEN_WORD = "", NAMED_WORD = "", RELAY_WORD = ""] = [TOKEN, NAMED, RELAY].map(
   ({ words }) => words[0],
 );

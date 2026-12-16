@@ -43,7 +43,8 @@ are developed").
 - **Shared texts are named once,** in [`texts/`](texts/), one file each: a scenario says the whole
   of one (`Then it prints the usage`) or places it in a doc string on a line of its own,
   `{{git-slice-001}}`, and the step puts the text in before comparing. One name goes within a
-  line: `{{store}}`, the set's words for where a write went (below).
+  line: `{{store}}`, the set's words for where a write went (below). A value the scrubber would take is never written
+  whole in a feature: it's a name the runner fills, `{{a relay address with a login}}` (slice-022c, Design 2).
 - **The scenario is the entry's test.** quickpickle runs it in vitest, in `pnpm check`, on the real
   binary with a workspace and store of its own, never real git. A unit test that holds an entry too
   is named in a comment above it. From `packages/dalbo`, `npx vitest run --config vitest.scenarios.config.ts`

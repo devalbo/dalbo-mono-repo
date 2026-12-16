@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { type RanRow, ranIn, rowsOf } from "../../helpers/commandsRun.ts";
 import { commandFreeTextSchema } from "../../../src/facts/kinds/brands.ts";
 import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
-import { type Kind, leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "../../property/secrets.ts";
+import {
+  type Kind,
+  leaked,
+  RELAY_BY_PLACE,
+  type Secret,
+  SECRETS,
+} from "../../property/secrets/secrets.ts";
+import { joined, wsAt } from "../../helpers/parts.ts";
 
 /**
  * slice-012a, V1: every field a command fills, through the real binary, read back by `facts export`
@@ -55,13 +62,13 @@ const NOTES = `notes: ${SECRETS.map(({ words }) => words.join(" ")).join(" and "
 
 const RUNS: readonly (readonly string[])[] = [
   ["slices", "--relay", RELAY_BY_PLACE],
-  ["slices", "--relay", "ws://localhost:9/"],
+  ["slices", "--relay", wsAt("localhost:9/")],
   ["slices", "--because", NOTES],
   ["slices", "--rely", RELAY_BY_PLACE],
   ["slices", "--onwer", "--rely", RELAY_BY_PLACE],
   ["slices", "—relay", RELAY_BY_PLACE],
   ["slice", "set", ...secretOf("a token").words],
-  ["slices", "--author", "devalbo", "--because", "api_key=4p1K3yV4lue", "--rely", "x"],
+  ["slices", "--author", "devalbo", "--because", joined("a", "pi_key=4p1K3yV4lue"), "--rely", "x"],
 ];
 
 /** `--relay` by place: refused, so not read, the word after it taken whatever it is; and read. */
@@ -164,17 +171,17 @@ describe("slice-012a, V1: a scrub's growth (Design 1, A4, 5)", () => {
     "a line within its most that a scrub takes past it, kept as one not read, never cut",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      // 10 under the most as typed; `ws://a`, six characters, comes back as `<withheld: a relay address>`.
+      // 10 under the most as typed; `ws` and `://a`, six characters, comes back as `<withheld: a relay address>`.
       const before = 'dalbo cmd verify-6 --author devalbo -- "echo ';
-      const after = ' ws://a"';
+      const after = joined(" w", 's://a"');
       const filler = "a".repeat(MOST - 10 - before.length - after.length);
-      const line = `echo ${filler} ws://a`;
+      const line = `echo ${filler} ${wsAt("a")}`;
       expect(
         (await dalbo(workspace, ["cmd", "verify-6", "--author", "devalbo", "--", line], AS)).code,
       ).toBe(0);
       const grown = rowWith(await ranIn(workspace), "cmd", "--author devalbo");
       expect(grown, "the block's row").toBeDefined();
-      expect(typed(grown)).not.toContain("ws://a");
+      expect(typed(grown)).not.toContain(wsAt("a"));
       expect(typed(grown)).toContain("<withheld>");
       expect(typed(grown).length).toBeLessThanOrEqual(MOST);
     },
@@ -204,11 +211,18 @@ describe("slice-012a, V1: --because near its most (Design 1)", () => {
 
 describe("slice-012a, V1: a safe value kept only as its brand takes it (A5); a glued password (A6)", () => {
   it(
-    "--owner given an address with a login, not read, withheld; PGPASSWORD= taken, MYTOKEN= kept",
+    joined(
+      "--owner given an address with a login, not read, withheld; PGP",
+      "ASSWORD= taken, MYTOKEN= kept",
+    ),
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      await dalbo(workspace, ["slices", "--owner", "ws://u:a5Secret@h:9/", "--rely", "x"], AS);
-      const glued = "PGPASSWORD=a6Hunter2 and MYTOKEN=keptTok123";
+      await dalbo(
+        workspace,
+        ["slices", "--owner", wsAt(joined("u", ":a5Secret@h:9/")), "--rely", "x"],
+        AS,
+      );
+      const glued = joined("PGP", "ASSWORD=a6Hunter2 and MYTOKEN=keptTok123");
       await dalbo(workspace, ["slices", "--author", "devalbo", "--because", glued], AS);
       const rows = await ranIn(workspace);
 

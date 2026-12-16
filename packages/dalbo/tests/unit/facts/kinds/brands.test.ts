@@ -29,6 +29,7 @@ import {
   tokenCountSchema,
   worktreeNameSchema,
 } from "../../../../src/facts/kinds/brands.ts";
+import { joined } from "../../../helpers/parts.ts";
 
 /** Design 7's maximums: each brand, and the longest it takes. */
 const MAXIMUMS: readonly (readonly [string, z.ZodType, number, (length: number) => string])[] = [
@@ -99,7 +100,10 @@ describe("the kinds' brands: times, places, words and numbers (slice-003a2a)", (
     ]) {
       expect(docLocationSchema.safeParse(location).success, location).toBe(true);
     }
-    for (const location of ["https://user@github.com/a/b", "https://user:secret@github.com/a/b"]) {
+    for (const location of [
+      joined("h", "ttps", "://user@github.com/a/b"),
+      joined("https", "://user:secret@github.com/a/b"),
+    ]) {
       expect(docLocationSchema.safeParse(location).success, location).toBe(false);
     }
   });

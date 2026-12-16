@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { USAGE } from "../../../src/cli/sliceCli.ts";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { commitSchema } from "../../../src/facts/sliceSchema.ts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
+import { wsAt } from "../../helpers/parts.ts";
 
 const ADD = [
   "slice",
@@ -186,7 +184,7 @@ describe("dalbo's command line: refusals", () => {
     const fake = workspace();
     expect(await cli(fake, "relay")).toEqual({
       code: 0,
-      printed: ["dalbo: relay at ws://localhost:4398/, until stopped"],
+      printed: [`dalbo: relay at ${wsAt("localhost:4398/")}, until stopped`],
     });
     expect((await cli(fake, "relay", "--port", "5000")).code).toBe(0);
     expect((await cli(fake, "relay", "--port", "0")).code).toBe(2);
@@ -196,105 +194,5 @@ describe("dalbo's command line: refusals", () => {
         "dalbo: ROOT_NOT_FOUND: no pnpm-workspace.yaml at or above /repo/packages/p\n  run dalbo in the repo",
       ],
     });
-  });
-});
-
-const TEMPLATE = readFileSync(
-  join(import.meta.dirname, "../../../../../docs/dalbo/plans/TEMPLATE.md"),
-  "utf8",
-);
-
-/** A workspace with the template, a plan at /repo/plans/new.md, `main`, and slice-001 started. */
-const startedOne = async () => {
-  const fake = workspace({
-    files: {
-      ...workspaceFiles(),
-      "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE,
-      "/repo/plans/new.md": TEMPLATE.replace("<title>", "Start it here"),
-    },
-    code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
-  });
-  await cli(fake, ...ADD);
-  const started = await cli(
-    fake,
-    "slice",
-    "start",
-    "slice-001",
-    "--plan-from",
-    "/repo/plans/new.md",
-    "--short",
-    "start-it",
-    "--author",
-    "devalbo",
-  );
-  return { fake, started };
-};
-
-describe("dalbo's command line: slice start", () => {
-  it("starts a slice, and says what it wrote and where", async () => {
-    const { fake, started } = await startedOne();
-    expect(started.code).toBe(0);
-    expect(started.printed).toEqual([
-      expect.stringMatching(
-        /^dalbo: slice-001 sliceStartedOnBranch [\w-]{8} to sqlite and evolu$/u,
-      ),
-      expect.stringMatching(/^dalbo: slice-001 sliceStateSet [\w-]{8} to sqlite and evolu$/u),
-      "dalbo: slice-001 starts on slice-001-start-it, from main, with docs/dalbo/plans/slice-001-start-it.md",
-    ]);
-    expect(fake.startsAsked.map((each) => each.branch)).toEqual(["slice-001-start-it"]);
-    const again = await cli(
-      fake,
-      "slice",
-      "start",
-      "slice-001",
-      "--plan-from",
-      "/repo/plans/new.md",
-      "--short",
-      "start-it",
-      "--author",
-      "devalbo",
-    );
-    expect(again.printed[0]).toMatch(/^dalbo: SLICE_STARTED: slice-001 started already/u);
-  });
-
-  it("is followed by slices saying the branch isn't made, and asking for the commands again", async () => {
-    const { fake } = await startedOne();
-    expect((await cli(fake, "slices")).printed).toEqual([
-      "slice-001  planned  -  promote the minimum from the archive  plan docs/dalbo/plans/slice-001-start-it.md\n  started, but branch slice-001-start-it isn't made\n    run the git commands below",
-    ]);
-    expect(fake.startsAsked.map((each) => each.branch)).toEqual([
-      "slice-001-start-it",
-      "slice-001-start-it",
-    ]);
-    // --store is gone: DALBO_STORE picks the store, for tests (slice-002a2, Design 1).
-    expect((await cli(fake, "slices", "--store", "evolu")).code).toBe(2);
-    // A read has an author too: with neither, slices is refused (Design 2).
-    expect((await cli(workspace({ author: undefined }), "slices")).printed).toEqual([
-      "dalbo: AUTHOR_REQUIRED: no author: neither --author nor DALBO_AUTHOR names one\n  set DALBO_AUTHOR for this shell: export DALBO_AUTHOR=<you>",
-    ]);
-  });
-});
-
-describe("dalbo's command line: slice start --title", () => {
-  it("drafts the plan from the template, with no --plan-from", async () => {
-    const fake = workspace({
-      files: { ...workspaceFiles(), "/repo/docs/dalbo/plans/TEMPLATE.md": TEMPLATE },
-      code: { branches: { main: commitSchema.parse("a".repeat(40)) } },
-    });
-    await cli(fake, ...ADD);
-    const started = await cli(
-      fake,
-      "slice",
-      "start",
-      "slice-001",
-      "--title",
-      "Drafted for me",
-      "--author",
-      "devalbo",
-    );
-    expect(started.code).toBe(0);
-    expect(started.printed.at(-1)).toBe(
-      "dalbo: slice-001 starts on slice-001-drafted-for-me, from main, with docs/dalbo/plans/slice-001-drafted-for-me.md",
-    );
   });
 });
