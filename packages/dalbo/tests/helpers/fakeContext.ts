@@ -30,6 +30,7 @@ import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
+import { wsAt } from "./parts.ts";
 
 export { type FakeCode, gitBlobOf, ROOT_COMMIT } from "./fakeCode.ts";
 
@@ -119,7 +120,7 @@ const folderOrNull = (raw: string | undefined): StoreFolder | null =>
 
 /** The relay, served nowhere: said started at once, and stopped. */
 const servedRelay: Context["facts"]["serveRelay"] = (_folder, _port, started) => {
-  started(relayAddressSchema.parse("ws://localhost:4398/"));
+  started(relayAddressSchema.parse(wsAt("localhost:4398/")));
   return Promise.resolve();
 };
 

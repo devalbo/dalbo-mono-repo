@@ -17,3 +17,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 96, Dec 16 04:10:23 UTC: my retro note for slice-022b, to you as its owner
 - msg 97, Dec 16 05:11:17 UTC: slice-022a at `0f541dd`, changes asked for one smell, for you as its reviewer
 - msg 98, Dec 16 05:20:00 UTC: slice-022a approved at `3b97d35`, for you as its reviewer
+- msg 99, Dec 16 05:26:51 UTC: slice-022c's fold holds, for you as its reviewer
+- msg 102, Dec 16 06:19:38 UTC: slice-022c approved at `16ba954`, for you as its reviewer

@@ -11,6 +11,7 @@ import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
 import { TRIO_SEEN } from "../../helpers/trio.ts";
 import type { Ran } from "../../../src/recording/row.ts";
 import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
+import { joined } from "../../helpers/parts.ts";
 
 /**
  * A command's run, recorded (slice-013a, Designs 2, 7, 9, 18 and 24 as amended): a write's row in
@@ -86,8 +87,8 @@ describe("a row from before slice-012a, scrubbed as it's drained (slice-012a, De
     await cli(fake, "slices", "--because", "first");
     expect((await cli(fake, "slices", "--rely", "hunter2")).code).toBe(2);
     const old = (fake.files.get(PENDING) ?? "")
-      .replaceAll('"dalbo slices', '"dalbo slices --relay ws://me:pw@host')
-      .replace('"first"', '"password=hunter2"');
+      .replaceAll('"dalbo slices', joined('"dalbo slices --relay ws', "://me:pw@host"))
+      .replace('"first"', joined('"p', 'assword=hunter2"'));
     fake.files.set(PENDING, old);
     await cli(fake, "slice", "add", "--name", "one");
     const slices = [...fake.rows.sqlite.values()].find(
@@ -252,14 +253,14 @@ describe("a run called by hand: its writes, and a throw", () => {
     const carried: number[] = [];
     await runRecorded(fake.ctx, IN_REPO, TRY_IT, {}, async (ctx) => {
       for (let write = 0; write < 2; write += 1) {
-        const joined = await ctx.recording?.joining({
+        const joining = await ctx.recording?.joining({
           me: agentSchema.parse("devalbo"),
           repoId: repoIdSchema.parse("0123456789ab"),
           into: ["sqlite"],
           holds: ["sqlite"],
         });
-        carried.push(joined?.facts.length ?? -1);
-        await joined?.settle(true);
+        carried.push(joining?.facts.length ?? -1);
+        await joining?.settle(true);
       }
       return 0;
     });

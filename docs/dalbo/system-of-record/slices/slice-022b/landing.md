@@ -51,3 +51,5 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
 - **2026-12-16, the closeout and the retro written** by cl-vk7 (its msg 154, 04:10:32 UTC), `closeout.md` and `retro.md`,
   uncommitted; the guide's three "building" now landed (cl-albo1 msg 406), `slices`' advice item 130. Peers' views:
   cl-rp1 (msg 96), cl-rv1 (msg 180), cl-albo1 (msg 406), mine (msg 147). The closed line at the retro's commit.
+- **2026-12-16, closed out:** the retro, `retro.md`, committed on `records` at `bfaf313` (`checkpoint-ops1-28`). By
+  cl-ops1, 05:26 UTC (merging.md 5.5).

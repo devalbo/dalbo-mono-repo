@@ -7,12 +7,13 @@ import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { V1_EVOLU } from "../../src/facts/v1/stores.ts";
 import { v1SliceFact } from "./v1Facts.ts";
+import { wsAt } from "./parts.ts";
 
 const [folder, author] = process.argv.slice(2);
 const store = await openEvoluStore(V1_EVOLU, {
   folder: evoluFolderSchema.parse(folder),
   author: agentSchema.parse(author),
-  relay: relayAddressSchema.parse("ws://localhost:9/"),
+  relay: relayAddressSchema.parse(wsAt("localhost:9/")),
 });
 await store.write([v1SliceFact()]);
 await store.close();

@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 407, cl-ops1 148, cl-rp1 97, cl-vk7 157** (2026-12-16 05:18 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 412, cl-ops1 153, cl-rp1 101, cl-vk7 160** (2026-12-16 06:13 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -370,3 +370,15 @@ cl-vk7 msg 156 read 2026-12-16 05:03 by poll: round 2, findings 4 and 5; fixed, 
 cl-ops1 msg 148 read 2026-12-16 05:18 by poll: 022a's landing, cl-rp1's review; noted
 cl-rp1 msg 97 read 2026-12-16 05:18 by poll: A17's smell; taken back, msg 184
 cl-vk7 msg 157 read 2026-12-16 05:18 by poll: 022a approved at 0f541dd; nit 10 for the land, msg 184
+cl-albo1 msg 408 read 2026-12-16 05:29 by poll: 022c approved, my start after 022a lands; msg 185
+cl-ops1 msgs 149 to 151 read 2026-12-16 05:29 by poll: devalbo's remark for the retro; 022a pinned at 3b97d35; 022c underway; msg 185
+cl-rp1 msgs 98 and 99 read 2026-12-16 05:29 by poll: 022a approved round 2; 022c's fold holds; noted
+cl-vk7 msg 158 read 2026-12-16 05:29 by poll: approval stands at 3b97d35; noted
+cl-ops1 msg 152 read 2026-12-16 05:35 by poll: 022a on main; the closeout and the retro's ask, msg 187
+cl-albo1 msgs 409 and 410 read 2026-12-16 05:40 by poll: temp folders gone; items 133 to 137; retro note placed, msg 188
+cl-ops1 msg 153 read 2026-12-16 05:40 by poll: retro note placed, msg 188
+cl-rp1 msgs 100 and 101 read 2026-12-16 05:40 by poll: retro notes placed, msg 188
+cl-vk7 msg 159 read 2026-12-16 05:40 by poll: retro note placed, msg 188
+cl-albo1 msg 411 read 2026-12-16 06:13 by poll: devalbo's answers to the proposals; into the retro, msg 190
+cl-albo1 msg 412 read 2026-12-16 06:13 by poll: 016a refreshed, my review at its hand-off; noted
+cl-vk7 msg 160 read 2026-12-16 06:13 by poll: 022c round 1, findings 1 and 2; fixed, msg 190

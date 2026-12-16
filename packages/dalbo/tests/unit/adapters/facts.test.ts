@@ -15,6 +15,7 @@ import { type StoreConfig, storeConfigSchema } from "../../../src/facts/layout/c
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { makeVersionOne } from "../../helpers/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { wsAt } from "../../helpers/parts.ts";
 
 type Signal = "SIGINT" | "SIGTERM";
 
@@ -51,7 +52,7 @@ describe("factsOver", () => {
       {
         kind: "sqlite",
         author: agentSchema.parse("agent-a"),
-        relay: relayAddressSchema.parse("ws://localhost:9/"),
+        relay: relayAddressSchema.parse(wsAt("localhost:9/")),
         held: null,
       },
     );
@@ -65,7 +66,7 @@ describe("factsOver", () => {
       {
         kind: "evolu",
         author: agentSchema.parse("agent-a"),
-        relay: relayAddressSchema.parse("ws://localhost:9/"),
+        relay: relayAddressSchema.parse(wsAt("localhost:9/")),
         held: null,
       },
     );
@@ -98,7 +99,7 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
     const facts = parityOver(factsOver(stopper(), SAID_NOTHING));
     const choice = {
       author: agentSchema.parse("agent-a"),
-      relay: relayAddressSchema.parse("ws://localhost:9/"),
+      relay: relayAddressSchema.parse(wsAt("localhost:9/")),
       held: null,
     };
     const parity = await facts.open(await judgedAt(folder), { kind: "parity", ...choice });
@@ -154,7 +155,7 @@ const trioAt = (root: string): StoreConfig => {
 const JSON_CHOICE = {
   kind: JSONL_FS,
   author: agentSchema.parse("agent-a"),
-  relay: relayAddressSchema.parse("ws://localhost:9/"),
+  relay: relayAddressSchema.parse(wsAt("localhost:9/")),
   held: null,
 } as const;
 
@@ -228,7 +229,7 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
 describe("factsOver, for facts migrate's rebuild (slice-003a2a)", () => {
   it("reads a version-1 store by its kind, each from its own file in the folder", async () => {
     const folder = await freshFolder();
-    await makeVersionOne(folder, "parity", relayAddressSchema.parse("ws://localhost:9/"));
+    await makeVersionOne(folder, "parity", relayAddressSchema.parse(wsAt("localhost:9/")));
     const facts = factsOver(stopper(), SAID_NOTHING);
     for (const store of ["sqlite", "evolu"] as const) {
       const old = await facts.readOld(folder, store);

@@ -319,6 +319,22 @@ msg 115); it leaves this page once slice-017 lands.
      preset's, so a run naming its own drops `TEMP_CLEANUP`, and its tests' temp folders are left again (A13's leak,
      back). The preset adds `TEMP_CLEANUP` to whatever setup files a run gives, held by a test with a run that names its
      own. _Needs first:_ slice-022a on `main`; small.
+133. **The rebuild's stops halt, not fail one call.** cl-vk7's nit 1 on slice-022a (its closeout): `StoppingProvider`
+     fails the N-th writing call alone, so a stop holds as a crash only while no counted call sits in a handler that
+     writes; with A15 these are the only crash model left. A provider that fails every call after the stop; and
+     `secondRun.test.ts`'s count pinned at 17, not `> 10` (nit 2), if slice-022c hasn't. _Needs first:_ nothing; small.
+134. **The `mkdtemp` lint holds every way in.** cl-vk7's nit 4 on slice-022a: `oxlint.config.ts` refuses `mkdtemp` from
+     `node:fs`, but `promises.mkdtemp` (and `fs/promises`' default) gets past it, so A13's one way can be gone round.
+     With item 132. _Needs first:_ nothing; small.
+135. **Timings files named by the test file's path.** cl-vk7's nit 5 on slice-022a: `keepTimings` names its file by the
+     test file's base name, so two `timings.test.ts` in different folders write one file, the second over the first.
+     _Needs first:_ nothing; small.
+136. **`lockedRefusal`'s words for an `init` that only names.** cl-vk7's nit 7 on slice-022a: with A16, an `init` that
+     finds the store set up and only names the repo can be refused `STORE_LOCKED` in words written for a set-up. Words
+     for what it was doing. _Needs first:_ nothing; small.
+137. **`RelaySlow.relay`, and `StoreUnreadable`'s fields, branded.** cl-vk7's nit 8 on slice-022a: A17's `RELAY_SLOW`
+     carries its relay as a plain string, against AGENTS.md's "Every string is branded"; a sweep of it with
+     `StoreUnreadable`'s fields. _Needs first:_ nothing; small, but a rule's breach, so soon.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

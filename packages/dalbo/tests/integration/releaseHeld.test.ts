@@ -11,6 +11,7 @@ import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach } from "../helpers/rebuilt.ts";
 import { sqliteIn } from "../helpers/storeFiles.ts";
 import { makeVersionOne } from "../helpers/versionOne.ts";
+import { wsAt } from "../helpers/parts.ts";
 
 /**
  * What slice-003a2a's release changes beside `facts migrate` (cl-rv1's verification, V30, V31): the
@@ -20,7 +21,7 @@ import { makeVersionOne } from "../helpers/versionOne.ts";
 const SPAWNS_MS = 120_000;
 
 /** Never reached: Evolu writes to its own files, with no relay. */
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 const init = async (workspace: FilePath, kind: "sqlite" | "parity"): Promise<void> => {
   const run = await dalbo(workspace, ["init", "--store", kind, "--author", "devalbo"]);

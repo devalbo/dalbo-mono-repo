@@ -29,6 +29,7 @@ import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { kindsContract } from "../../helpers/kindsContract.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { wsAt } from "../../helpers/parts.ts";
 
 const freshFolder = (): Promise<EvoluFolder> =>
   Promise.resolve(evoluFolderSchema.parse(join(tempFolder("dalbo-evolu-"), STORE_FILES.evolu)));
@@ -36,7 +37,7 @@ const freshFolder = (): Promise<EvoluFolder> =>
 const AGENT_A = agentSchema.parse("agent-a");
 const AGENT_B = agentSchema.parse("agent-b");
 /** Nothing listens on port 9 (discard), so a store there is a store without a relay. */
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 const relay: { running?: RunningRelay } = {};
 beforeAll(async () => {
@@ -173,7 +174,7 @@ const listening = async (server: Server) => {
   const address = server.address();
   if (address === null || typeof address === "string") throw new Error("no port");
   return {
-    relay: relayAddressSchema.parse(`ws://127.0.0.1:${String(address.port)}/`),
+    relay: relayAddressSchema.parse(wsAt(`127.0.0.1:${String(address.port)}/`)),
     close: () => {
       for (const socket of sockets) socket.destroy();
       server.close();

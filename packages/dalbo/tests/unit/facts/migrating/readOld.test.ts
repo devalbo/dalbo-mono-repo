@@ -17,10 +17,11 @@ import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
 import { makeVersionOne, VERSION_1_FACTS } from "../../../helpers/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { wsAt } from "../../../helpers/parts.ts";
 
 /** A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of it. */
 
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 const storeFolder = (): Promise<string> => Promise.resolve(tempFolder("dalbo-v1-read-"));
 
 /** Each row's slice, by author, as a test compares them. */

@@ -12,7 +12,7 @@ import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { loggedIn, rootOf } from "../helpers/jsonStoreHeld.ts";
 import { factOf } from "../helpers/kindFacts.ts";
-import { generatedAsync, type Random } from "../helpers/seeded.ts";
+import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { sliceAddedFact, stateSetFact } from "../helpers/sliceFacts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 

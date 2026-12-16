@@ -15,6 +15,7 @@ import { fakeContext } from "../../../helpers/fakeContext.ts";
 import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
 import { idOf } from "../../../helpers/idOf.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+import { wsAt } from "../../../helpers/parts.ts";
 
 const agent = (raw: string) => agentSchema.parse(raw);
 
@@ -109,7 +110,7 @@ const opening = () => {
 const choice = (kind: "evolu" | "sqlite") => ({
   kind,
   author: agent("devalbo"),
-  relay: relayAddressSchema.parse("ws://localhost:9/"),
+  relay: relayAddressSchema.parse(wsAt("localhost:9/")),
   held: null,
 });
 

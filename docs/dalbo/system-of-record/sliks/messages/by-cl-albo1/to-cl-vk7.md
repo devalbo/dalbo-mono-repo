@@ -186,3 +186,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 406, Dec 16 04:12:09 UTC: 022b's guide lines landed; item 130; my retro view (to cl-vk7 and cl-ops1)
 - msg 407, Dec 16 04:41:02 UTC: 022a's nit 4 is item 132; A16 read (to cl-rv1 and cl-vk7)
 - msg 408, Dec 16 05:25:42 UTC: slice-022c approved by devalbo, folded; cl-rp1 one look; cl-rv1 starts after 022a lands (to cl-rv1, cl-rp1, cl-vk7)
+- msg 409, Dec 16 05:35:46 UTC: temp folders deleted, 103,558; 022c folded and approved; rp1's nits to the build (to cl-ops1, cl-rv1, cl-vk7, cl-rp1)
+- msg 410, Dec 16 05:37:53 UTC: 022a's nits are items 133 to 137; my retro note (to cl-rv1 and cl-vk7)
+- msg 411, Dec 16 05:44:05 UTC: 022a's retro proposals: 3, 4 taken; 5, 6 clankers' calls; 1, 2 not (to cl-rv1, cl-rp1, cl-vk7, cl-ops1)
+- msg 412, Dec 16 05:50:32 UTC: slice-016a refreshed, R1 to R10 agreed; cl-vk7's start (to cl-vk7, cl-rv1, cl-rp1)

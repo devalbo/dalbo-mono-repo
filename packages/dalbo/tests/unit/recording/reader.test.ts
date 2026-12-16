@@ -6,6 +6,7 @@ import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
 import { termWordSchema } from "../../../src/recording/marks.ts";
 import { type Part, type Reading, readWords, UNREAD } from "../../../src/recording/reader.ts";
 import { resolvedOf, typedOf } from "../../../src/recording/typed.ts";
+import { joined, wsAt } from "../../helpers/parts.ts";
 
 /** Words as the shell gives them. */
 const words = (...given: readonly string[]): readonly CliWord[] =>
@@ -111,7 +112,7 @@ describe("what's kept, from the one reading (slice-012b, Design 1)", () => {
 describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)", () => {
   it("withholds it in words not read, as main did", () => {
     const reading = { named: 1, options: SLICES.options.usage, read: false };
-    const login = "--relay=ws://someone:a-secret@localhost:9/";
+    const login = joined("--relay=ws", "://someone:a-secret@localhost:9/");
     expect(typedOf(words("slices", "--", login), "dalbo", reading)).toBe(
       `dalbo slices -- "--relay=<withheld: a relay address>"`,
     );
@@ -127,7 +128,7 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
   });
 
   it("withholds a lone --relay=… after -- in a command read, an argument there", () => {
-    const login = "--relay=ws://someone:a-secret@localhost:9/";
+    const login = joined("--relay=ws", "://someone:a-secret@localhost:9/");
     const reading = { named: 2, options: FACTS_EXPORT.options.usage, read: true };
     expect(typedOf(words("facts", "export", "--", login), "dalbo", reading)).toBe(
       `dalbo facts export -- "--relay=<withheld: a relay address>"`,
@@ -139,7 +140,12 @@ describe("a relay's value after --, withheld (cl-rv1's review of slice-012b, 1)"
 
   it("withholds the word after a lone --relay after -- in a command read (cl-albo1 msg 344)", () => {
     const reading = { named: 1, options: CMD.options.usage, read: true };
-    const given = words("blk-1", "--", "--relay", "ws://someone:a-secret@localhost:9/");
+    const given = words(
+      "blk-1",
+      "--",
+      "--relay",
+      wsAt(joined("someone", ":a-secret@localhost:9/")),
+    );
     expect(typedOf(words("cmd", ...given), "dalbo", reading)).toBe(
       `dalbo cmd blk-1 -- --relay "<withheld: a relay address>"`,
     );

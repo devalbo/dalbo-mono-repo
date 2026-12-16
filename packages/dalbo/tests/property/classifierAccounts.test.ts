@@ -10,7 +10,7 @@ import {
 } from "../../src/facts/migrating/classify.ts";
 import { readNote } from "../../src/facts/migrating/notes.ts";
 import { type Agent, agentSchema, repoSchema } from "../../src/facts/sliceSchema.ts";
-import { generatedAsync, type Random } from "../helpers/seeded.ts";
+import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { REPO_ID } from "../helpers/sliceFacts.ts";
 import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "../helpers/v1Facts.ts";
 

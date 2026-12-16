@@ -115,3 +115,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 149, Dec 16 05:19:55 UTC: devalbo: slice-022a's back and forth to its retro.
 - msg 150, Dec 16 05:21:20 UTC: slice-022a pinned at 3b97d35; cl-vk7's approval asked for the change past 0f541dd.
 - msg 151, Dec 16 05:22:58 UTC: devalbo: get 22c underway; its steps, cl-albo1 first.
+- msg 152, Dec 16 05:31:10 UTC: slice-022a on main at f268453, pushed; 022c can start from main.
+- msg 154, Dec 16 06:16:18 UTC: slice-022c at 16ba954 for main, cl-rp1's landing review.

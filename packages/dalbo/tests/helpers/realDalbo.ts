@@ -18,6 +18,7 @@ import {
   type RunningRelay,
 } from "../../src/facts/relayAddress.ts";
 import { startRelay } from "../../src/facts/evoluRelay.ts";
+import { wsAt } from "./parts.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process, in a workspace of its own with
@@ -129,7 +130,7 @@ export const setUpWorkspaceIn = async (
 };
 
 /** Nothing listens on port 9 (discard): the address before the relay has started. */
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 /**
  * Serves a relay for the test file that calls this, so Evolu syncs with it rather than waiting for

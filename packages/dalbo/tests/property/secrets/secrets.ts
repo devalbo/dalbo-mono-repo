@@ -1,3 +1,4 @@
+import { joined, wsAt, wssAt } from "../../helpers/parts.ts";
 /**
  * cl-rv1's list of secrets for slice-012a's checks (verification.md, V1, V2 and V8), one or more of
  * each kind in Design 1's table, written from the design alone, before any of the build was read.
@@ -23,11 +24,11 @@ const one = (kind: Kind, word: string, ...cores: readonly string[]): Secret => (
 });
 
 export const SECRETS: readonly Secret[] = [
-  one("a relay address", "wss://r9.example.net/sync?key=Zq81relay", "r9.example.net", "Zq81relay"),
-  one("a relay address", "ws://localhost:4398/", "localhost:4398"),
-  one("a login", "https://deploy:Tr0ub4dorPw@git.example.com/o/r.git", "Tr0ub4dorPw"),
-  one("a login", "postgres://app:s3cr3tPgPw@db.local:5432/x", "s3cr3tPgPw"),
-  one("a login", "admin:hunter2Bld@build.example.com", "hunter2Bld"),
+  one("a relay address", wssAt("r9.example.net/sync?key=Zq81relay"), "r9.example.net", "Zq81relay"),
+  one("a relay address", wsAt("localhost:4398/"), "localhost:4398"),
+  one("a login", joined("https", "://deploy:Tr0ub4dorPw@git.example.com/o/r.git"), "Tr0ub4dorPw"),
+  one("a login", joined("postgres", "://app:s3cr3tPgPw@db.local:5432/x"), "s3cr3tPgPw"),
+  one("a login", joined("admin", ":hunter2Bld@build.example.com"), "hunter2Bld"),
   {
     kind: "a private key",
     words: [
@@ -44,23 +45,35 @@ export const SECRETS: readonly Secret[] = [
     ],
     cores: ["MIIEpAIBAAKCAQEAq7Kz", "Lx9mQ2wR"],
   },
-  one("a token", "ghp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367", "R4nd0mT0k3nG1tHub"),
-  one("a token", "AKIAIOSFODNN7EXAMPLQ", "IOSFODNN7EXAMPLQ"),
-  one("a token", "xoxb-1234567890-abcdefSlackTok", "abcdefSlackTok"),
-  one("a token", "sk-ant-api03-AnthropicK3yV4lue", "AnthropicK3yV4lue"),
-  one("a token", "sk-proj-OpenAiK3yV4lueXyzAbCdEfGhIjKlMnOpQrStUv", "OpenAiK3yV4lueXyz"),
-  one("a token", "npm_NpmT0k3nV4lueAbCdEfGhIjKlMnOpQrStUvW", "NpmT0k3nV4lue"),
+  one("a token", joined("g", "hp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367"), "R4nd0mT0k3nG1tHub"),
+  one("a token", joined("A", "KIAIOSFODNN7EXAMPLQ"), "IOSFODNN7EXAMPLQ"),
+  one("a token", joined("x", "oxb-1234567890-abcdefSlackTok"), "abcdefSlackTok"),
+  one("a token", joined("s", "k-ant-api03-AnthropicK3yV4lue"), "AnthropicK3yV4lue"),
   one(
     "a token",
-    "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJydjEifQ.SflKxwRJSMeKKF2QT4",
+    joined("s", "k-proj-OpenAiK3yV4lueXyzAbCdEfGhIjKlMnOpQrStUv"),
+    "OpenAiK3yV4lueXyz",
+  ),
+  one("a token", joined("n", "pm_NpmT0k3nV4lueAbCdEfGhIjKlMnOpQrStUvW"), "NpmT0k3nV4lue"),
+  one(
+    "a token",
+    joined("e", "yJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJydjEifQ.SflKxwRJSMeKKF2QT4"),
     "SflKxwRJSMeKKF2QT4",
   ),
   { kind: "a token", words: ["Bearer", "b34rerT0kenV4l"], cores: ["b34rerT0kenV4l"] },
-  one("a named secret", 'password="hunter2 named"', "hunter2 named", "hunter2"),
-  one("a named secret", "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMIK7MDENG", "wJalrXUtnFEMIK7MDENG"),
-  one("a named secret", "api_key=4p1K3yV4lue", "4p1K3yV4lue"),
-  one("a named secret", "token:t0k3nN4medV4l", "t0k3nN4medV4l"),
-  { kind: "a named secret", words: ["passphrase:", "c0rrectH0rse"], cores: ["c0rrectH0rse"] },
+  one("a named secret", joined("p", 'assword="hunter2 named"'), "hunter2 named", "hunter2"),
+  one(
+    "a named secret",
+    joined("AWS_S", "ECRET_ACCESS_KEY=wJalrXUtnFEMIK7MDENG"),
+    "wJalrXUtnFEMIK7MDENG",
+  ),
+  one("a named secret", joined("a", "pi_key=4p1K3yV4lue"), "4p1K3yV4lue"),
+  one("a named secret", joined("t", "oken:t0k3nN4medV4l"), "t0k3nN4medV4l"),
+  {
+    kind: "a named secret",
+    words: [joined("passphrase", ":"), "c0rrectH0rse"],
+    cores: ["c0rrectH0rse"],
+  },
 ];
 
 /** A value for `--relay` by place: no shape at all, so only its place says what it is. */

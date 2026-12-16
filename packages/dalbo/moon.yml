@@ -1,4 +1,5 @@
-tags: ["tool"]
+# `property` takes the property tests' task (.moon/tasks/property.yml; slice-022c, Design 3).
+tags: ["tool", "property"]
 layer: "tool"
 fileGroups:
   # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, and plans are read against
@@ -20,11 +21,6 @@ tasks:
         "package.json",
         "vitest.integration.config.ts",
       ]
-  property:
-    command: "vitest"
-    args: ["run", "--config", "vitest.property.config.ts"]
-    inputs:
-      ["@group(sources)", "@group(tests)", "bin/**/*", "package.json", "vitest.property.config.ts"]
   scenarios:
     command: "vitest"
     args: ["run", "--config", "vitest.scenarios.config.ts"]

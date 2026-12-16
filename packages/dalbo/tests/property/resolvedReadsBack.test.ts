@@ -4,7 +4,7 @@ import { SLICE_ADD, SLICE_SET } from "../../src/cli/sliceCli.ts";
 import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
 import type { Declared } from "../../src/recording/recorded.ts";
 import { resolvedOf, splitWords } from "../../src/recording/typed.ts";
-import { generated, type Random } from "../helpers/seeded.ts";
+import { generated, type Random } from "dalbo-vitest-preset";
 
 /**
  * slice-013a, chosen 4: `resolvedToCommand` read back by the command's own parser gives the options

@@ -11,6 +11,7 @@ import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 import { RelaySlow } from "../../../../src/facts/waitFor.ts";
 import { slowRefused } from "../../../../src/commands/store/refusals.ts";
 import { succeeded } from "../../../../src/commands/result.ts";
+import { wsAt } from "../../../helpers/parts.ts";
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const THERE = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
@@ -53,8 +54,8 @@ describe("refusals naming the newest backup (choice 8)", () => {
   });
 });
 
-const SLOW = new RelaySlow("ws://localhost:4398/", 5000);
-const RELAY_SLOW = `dalbo: RELAY_SLOW: the relay at ws://localhost:4398/ didn't answer within 5000 ms, so other authors' facts may be missing
+const SLOW = new RelaySlow(wsAt("localhost:4398/"), 5000);
+const RELAY_SLOW = `dalbo: RELAY_SLOW: the relay at ${wsAt("localhost:4398/")} didn't answer within 5000 ms, so other authors' facts may be missing
   nothing was written: run this again`;
 
 /** A command run with every store's opening refused as a relay silent past the wait. */

@@ -79,7 +79,9 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
   package may set its own in its `package.json`'s `"limits"`, each `{ "most", "why" }`; a stricter one is free, and a
   looser one needs a row in `limits.approved.json` with devalbo's words, held by the `limits` task, one row a package's limit. The other three size
   rules `pedantic` holds are written in `oxlint.config.ts` at the values it held them by: `max-classes-per-file` 1,
-  `max-depth` 4, `max-nested-callbacks` 10. A file near 300 is split by subject before it's added to.
+  `max-depth` 4, `max-nested-callbacks` 10. A file near 300 is split by subject before it's added to. **Never squeezed to fit** (devalbo, 2026-12-16, of a
+  test's assertion cut to keep its file at 300: "shortening an assertion to cheat line count limits?!?!?!"): no check
+  shortened or loosened, no comment dropped or trimmed, no branch folded to come in under a limit; the file is split.
 - **The folder limit is a ratchet** (devalbo, 2026-12-15: "Ratchet, as bfg (Recommended)"): `folder-sizes.approved.json`
   lists each folder that was over 12 when the check came in, at its count then, nine in `packages/dalbo`. A listed
   folder may shrink, never grow, and a shrink is kept: one below its row fails until the commit that shrank it lowers the
@@ -128,6 +130,12 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
 - **`mkdtemp` and `mkdtempSync`** refused in every package's `tests/`: a test's temp folder is made by
   `dalbo-vitest-preset`'s `tempFolder`, which removes it at its file's end, so no run leaves its folders behind (slice-022a,
   A13; devalbo, of some 100,000 left in the system's temp folder: "why can't we delete the leftover tmp folders now?").
+
+**A test value the scrubber would take is built from its parts** (`scrub`, a task in `pnpm check`: `scrubCheck --text`
+over `packages/*/tests/` and `docs/dalbo/features/`; slice-022c, Design 2; devalbo: "All the scrubber takes"): a relay's
+address by `wsAt`, anything else by `joined`, split where the scrubber no longer sees it whole in the file's text, as a host's
+scanner wouldn't; a feature names one for the runner to fill. A code idiom the scrubber reads as one (`Bearer ${x}`, a
+`user:password@host` in a comment) is written otherwise.
 
 **No rule disabled in the code** (`// oxlint-disable…`): a rule that's wrong here is changed in the config, asked of
 devalbo, with this page.

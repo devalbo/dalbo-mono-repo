@@ -12,11 +12,12 @@ import {
 } from "../../../src/facts/sqliteStore.ts";
 import { kindsContract } from "../../helpers/kindsContract.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { wsAt } from "../../helpers/parts.ts";
 
 /** The 36 kinds in SQLite and in the pair (slice-003a2a, part 4); in memory and Evolu, by theirs. */
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 kindsContract("sqlite", () => {
   const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));

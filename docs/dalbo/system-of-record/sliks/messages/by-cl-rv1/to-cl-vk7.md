@@ -82,3 +82,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 182, Dec 16 04:38:36 UTC: slice-022a round 1's findings in; A16, init's naming under its lock; head b9737a2
 - msg 183, Dec 16 05:03:04 UTC: slice-022a round 2's findings in; A17, RELAY_SLOW; head 0f541dd
 - msg 184, Dec 16 05:18:01 UTC: slice-022a, RELAY_SLOW only when the connection is open; head 3b97d35
+- msg 185, Dec 16 05:29:58 UTC: slice-022c ready to start after 022a lands; devalbo's remark for 022a's retro
+- msg 186, Dec 16 05:30:56 UTC: slice-022c starts from the candidate f268453
+- msg 187, Dec 16 05:35:08 UTC: slice-022a closed out; the retro's ask
+- msg 188, Dec 16 05:40:48 UTC: slice-022a's retro written; six proposals
+- msg 189, Dec 16 05:55:09 UTC: slice-022c handed to cl-vk7 at 964b5b2; candidate and dailies words for cl-ops1
+- msg 190, Dec 16 06:13:33 UTC: slice-022c round 1's findings in; a test cut to fit the limit undone, the file split; head 16ba954
