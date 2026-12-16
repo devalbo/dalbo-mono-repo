@@ -1,4 +1,5 @@
 import type { Random } from "dalbo-vitest-preset";
+import { joined } from "../../helpers/parts.ts";
 
 /**
  * Secrets made from each shape's grammar (slice-022c, Design 1; item 121), for slice-012a's table:
@@ -89,7 +90,7 @@ const TOKEN_SHAPES: readonly ((random: Random) => Made)[] = [
   },
   (random) => {
     const token = charsOf(random, `${ALNUM}._-`, 8 + random.below(40));
-    return { text: `Bearer ${token}`, secret: token, made: "a Bearer token" };
+    return { text: joined("Bearer ", token), secret: token, made: "a token after Bearer" };
   },
 ];
 
@@ -109,7 +110,7 @@ const password = (random: Random): string =>
     random.below(5) === 0 ? pick(random, ["%40", "%3A", "%2F", "%25"]) : charsOf(random, ALNUM, 1),
   ).join("");
 
-/** A login: in an address with a scheme, or `user:password@host` with none. */
+/** A login: in an address with a scheme, or a user, a password and a host with none. */
 const login = (random: Random): Made => {
   const user = charsOf(random, LOWER, 3 + random.below(6));
   const secret = password(random);
@@ -117,7 +118,7 @@ const login = (random: Random): Made => {
   const schemed = random.below(2) === 0;
   const text = schemed
     ? `${pick(random, ["https", "postgres", "ssh", "ftp"])}://${user}:${secret}@${host}/x`
-    : `${user}:${secret}@${host}`;
+    : joined(user, ":", secret, "@", host);
   return { text, secret, made: schemed ? "a login with a scheme" : "a login with none" };
 };
 

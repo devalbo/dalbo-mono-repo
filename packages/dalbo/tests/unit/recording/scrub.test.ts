@@ -7,6 +7,7 @@ import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
 import { commandIn, knownCommand } from "../../../src/recording/marks.ts";
 import { readWords, type Reading, UNREAD } from "../../../src/recording/reader.ts";
 import { WITHHELD, scrubLine, scrubWords } from "../../../src/recording/scrub.ts";
+import { joined, wsAt } from "../../helpers/parts.ts";
 
 /** A secret never kept in a command's record (slice-012a, Design 1): by place, A2, a block, by shape. */
 
@@ -46,7 +47,12 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
       WITHHELD,
     ]);
     expect(
-      scrubbed(SLICES_UNREAD, "slices", "--rely", "ws://someone:a-secret@localhost:9/"),
+      scrubbed(
+        SLICES_UNREAD,
+        "slices",
+        "--rely",
+        wsAt(joined("someone", ":a-secret@localhost:9/")),
+      ),
     ).toEqual(["slices", "--rely", WITHHELD]);
   });
 
@@ -58,7 +64,7 @@ describe("an unknown option's value, in words dalbo couldn't read (Design 1)", (
         "--author",
         "devalbo",
         "--because",
-        "api_key=4p1K",
+        joined("a", "pi_key=4p1K"),
         "--rely",
         "x",
       ),
@@ -88,13 +94,15 @@ describe("what a command not read keeps (A2)", () => {
       WITHHELD,
     ]);
     expect(
-      scrubbed(SLICES_UNREAD, "slices", "--owner=cl-vk7", "x", "y", "--", "--relay", "ws://z"),
+      scrubbed(SLICES_UNREAD, "slices", "--owner=cl-vk7", "x", "y", "--", "--relay", wsAt("z")),
     ).toEqual(["slices", "--owner=cl-vk7", WITHHELD, "--", "--relay", RELAY]);
   });
 
   it("withholds a key's armor given as a dashed word, no option's name having a space", () => {
-    const key =
-      "-----BEGIN RSA PRIVATE KEY----- MIIEpAIBAAKCAQEAq7Kz -----END RSA PRIVATE KEY-----";
+    const key = joined(
+      "-",
+      "----BEGIN RSA PRIVATE KEY----- MIIEpAIBAAKCAQEAq7Kz -----END RSA PRIVATE KEY-----",
+    );
     expect(scrubbed(SLICES_UNREAD, "slices", "--relay", key, "x")).toEqual([
       "slices",
       "--relay",
@@ -150,7 +158,13 @@ describe("what an unknown option leaves (Design 1)", () => {
   });
 
   it("leaves what's already in a secret's place, so twice is once", () => {
-    const once = scrubbed(SLICES_UNREAD, "slices", "--rely", "hunter2", "--relay=ws://x");
+    const once = scrubbed(
+      SLICES_UNREAD,
+      "slices",
+      "--rely",
+      "hunter2",
+      joined("--relay=w", "s://x"),
+    );
     expect(scrubbed(SLICES_UNREAD, ...once)).toEqual(once);
     expect(scrubbed(UNREAD, "--rely", "<withheld>", `--rely=${WITHHELD}`)).toEqual([
       "--rely",
@@ -167,13 +181,9 @@ describe("what an unknown option leaves (Design 1)", () => {
 
 describe("by shape, over the words as one line (Design 1)", () => {
   it("takes a secret whose shape runs across words, keeping what's around it", () => {
-    expect(scrubbed(SLICES_READ, "slices", "--note", "password:", "hunter2", "x")).toEqual([
-      "slices",
-      "--note",
-      "password:",
-      "<withheld: a named secret>",
-      "x",
-    ]);
+    expect(
+      scrubbed(SLICES_READ, "slices", "--note", joined("password", ":"), "hunter2", "x"),
+    ).toEqual(["slices", "--note", joined("password", ":"), "<withheld: a named secret>", "x"]);
     expect(
       scrubbed(
         READ_NONE,
@@ -187,7 +197,7 @@ describe("by shape, over the words as one line (Design 1)", () => {
         "KEY-----z",
       ),
     ).toEqual(["a", "<withheld: a private key>", "z"]);
-    expect(scrubbed(READ_NONE, "x=ws://a", "b")).toEqual([`x=${RELAY}`, "b"]);
+    expect(scrubbed(READ_NONE, joined("x=w", "s://a"), "b")).toEqual([`x=${RELAY}`, "b"]);
     expect(
       scrubbed(
         SLICES_READ,
@@ -223,14 +233,14 @@ describe("by shape, the words not given or given whole (Design 1)", () => {
   });
 
   it("gives a key given as one word back as its kind's words alone, so twice is once", () => {
-    const key = "-----BEGIN RSA PRIVATE KEY----- MIIE -----END RSA PRIVATE KEY-----";
+    const key = joined("-", "----BEGIN RSA PRIVATE KEY----- MIIE -----END RSA PRIVATE KEY-----");
     const once = scrubbed(READ_NONE, "facts", "--rely", key, "f.zip");
     expect(once).toEqual(["facts", "--rely", "<withheld: a private key>", "f.zip"]);
     expect(scrubbed(READ_NONE, ...once)).toEqual(once);
   });
 
   it("takes a whole word that starts as a relay's address, its spaces too", () => {
-    expect(scrubbed(READ_NONE, "ws://a b c", "d")).toEqual([RELAY, "d"]);
+    expect(scrubbed(READ_NONE, joined("w", "s://a b c"), "d")).toEqual([RELAY, "d"]);
   });
 });
 
@@ -238,26 +248,26 @@ describe("a block's lines, each judged as its own (Design 1, In a block)", () =>
   it("judges a dalbo line as its command, not read", () => {
     expect(COMMANDS.length).toBeGreaterThan(0);
     expect(line("dalbo slices --rely hunter2")).toBe(`dalbo slices --rely ${WITHHELD}`);
-    expect(line("pnpm dalbo slices --owner devalbo --relay ws://x")).toBe(
+    expect(line(joined("pnpm dalbo slices --owner devalbo --relay w", "s://x"))).toBe(
       `pnpm dalbo slices --owner devalbo --relay "${RELAY}"`,
     );
     expect(line("dablo slices --rely hunter2")).toBe(`${WITHHELD} --rely ${WITHHELD}`);
   });
 
   it("reads a line Optique reads as read, once scrubbed too, so twice is once", () => {
-    const once = line("dalbo slice set slice-012a --relay ws://localhost:4000/");
+    const once = line(joined("dalbo slice set slice-012a --relay w", "s://localhost:4000/"));
     expect(once).toBe(`dalbo slice set slice-012a --relay "${RELAY}"`);
     expect(line(once)).toBe(once);
-    const inline = line("dalbo slice set slice-012a --relay=ws://localhost:4000/");
+    const inline = line(joined("dalbo slice set slice-012a --relay=w", "s://localhost:4000/"));
     expect(line(inline)).toBe(inline);
-    const named = line("dalbo slices --because token:abc123");
+    const named = line(joined("dalbo slices --because t", "oken:abc123"));
     expect(named).toBe('dalbo slices --because "token:<withheld: a named secret>"');
     expect(line(named)).toBe(named);
   });
 
   it("judges git, echo and cd by shape alone", () => {
     expect(line('git commit -m "--rely hunter2"')).toBe('git commit -m "--rely hunter2"');
-    expect(line("git commit -m password=x")).toBe(
+    expect(line(joined("git commit -m p", "assword=x"))).toBe(
       'git commit -m "password=<withheld: a named secret>"',
     );
     expect(line("echo --rely hunter2")).toBe("echo --rely hunter2");

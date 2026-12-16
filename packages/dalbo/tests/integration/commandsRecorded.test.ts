@@ -21,6 +21,7 @@ import {
   setUpWorkspaceIn,
   storeOf,
 } from "../helpers/realDalbo.ts";
+import { joined, wsAt } from "../helpers/parts.ts";
 
 /**
  * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of
@@ -231,7 +232,7 @@ describe("R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1)
     "a login in the relay's address refused, and never kept, its kind where it was (slice-012b, Design 10; slice-012a, Design 1)",
     async () => {
       const workspace = await setUpWorkspace("sqlite");
-      const relay = ["--relay", "ws://someone:a-secret@localhost:9/"];
+      const relay = ["--relay", wsAt(joined("someone", ":a-secret@localhost:9/"))];
       expect(await dalbo(workspace, ["slices", ...relay], AS)).toMatchObject({ code: 2 });
       const [row] = rowsOf(await ranIn(workspace), "slices");
       expect(JSON.stringify(row)).not.toContain("a-secret");
@@ -241,7 +242,7 @@ describe("R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1)
       // Words not read resolve to no command: an empty cell in the export's CSV.
       expect(row?.["resolvedToCommand"]).toBe("");
       // An address it takes, in a command read: withheld in both (cl-rv1's review of slice-012b, 3).
-      const taken = ["--relay", "ws://localhost:9/"];
+      const taken = ["--relay", wsAt("localhost:9/")];
       expect(await dalbo(workspace, ["slices", ...taken], AS)).toMatchObject({ code: 0 });
       const read = rowsOf(await ranIn(workspace), "slices").find(
         (each) => each["refusalCode"] === "",

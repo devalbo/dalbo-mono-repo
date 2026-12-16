@@ -16,6 +16,7 @@ import { idOf } from "../../helpers/idOf.ts";
 import { noProcesses } from "../../helpers/scriptedGit.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+import { wsAt } from "../../helpers/parts.ts";
 
 /**
  * dalbo's own timings (slice-002a1's plan, Design 1), on a clock that steps 2 ms a reading, over the
@@ -55,7 +56,7 @@ describe("dalbo's own timings", () => {
     const store = await facts.open(JUDGED, {
       kind: "sqlite",
       author: agentSchema.parse("agent-a"),
-      relay: relayAddressSchema.parse("ws://localhost:9/"),
+      relay: relayAddressSchema.parse(wsAt("localhost:9/")),
       held: null,
     });
     await store.write([sliceAddedFact()]);
@@ -67,7 +68,7 @@ describe("dalbo's own timings", () => {
     await facts.serveRelay(FOLDER, 4398, (address) => {
       started.push(address);
     });
-    expect(started).toEqual(["ws://localhost:4398/"]);
+    expect(started).toEqual([wsAt("localhost:4398/")]);
     expect(await facts.authorsIn(JUDGED)).toEqual([]);
     expect(timing.timings.report()).toBe(
       [

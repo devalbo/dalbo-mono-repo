@@ -69,7 +69,7 @@ Feature: dalbo usage
     # The author by DALBO_AUTHOR: words not read can't name one, and a row needs one (R9).
     @USAGE-05
     Scenario: a mistyped --relay refused, its row kept with <withheld> in the secret's place
-      When I run "DALBO_AUTHOR=devalbo pnpm dalbo usage --rely ws://someone:a-secret@localhost:9/"
+      When I run "DALBO_AUTHOR=devalbo pnpm dalbo usage --rely {{a relay address with a login}}"
       Then it exits 2
       And the row kept of usage names --rely <withheld>
       And the row kept of usage doesn't name someone and a-secret

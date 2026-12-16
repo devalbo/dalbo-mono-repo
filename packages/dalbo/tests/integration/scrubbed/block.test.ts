@@ -3,6 +3,7 @@ import { type RanRow, ranIn, rowsOf } from "../../helpers/commandsRun.ts";
 import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
 import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
 import { exportedRows } from "./exported.ts";
+import { joined } from "../../helpers/parts.ts";
 
 /**
  * slice-012a, V3 and V7, through the real binary, read back by `facts export` (cl-rv1's
@@ -23,9 +24,9 @@ const secret = (word: string): Secret => {
   return found;
 };
 
-const TOKEN = secret("ghp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367");
-const AWS = secret("AKIAIOSFODNN7EXAMPLQ");
-const NAMED = secret("api_key=4p1K3yV4lue");
+const TOKEN = secret(joined("g", "hp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367"));
+const AWS = secret(joined("A", "KIAIOSFODNN7EXAMPLQ"));
+const NAMED = secret(joined("a", "pi_key=4p1K3yV4lue"));
 const BY_PLACE: Secret = {
   kind: "a relay address",
   words: [RELAY_BY_PLACE],

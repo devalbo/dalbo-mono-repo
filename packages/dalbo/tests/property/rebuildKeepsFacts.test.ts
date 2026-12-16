@@ -5,6 +5,7 @@ import { migrateEach, readsExpected, readsOf } from "../helpers/rebuilt.ts";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { v1SliceFact, v1SliceUpdateFact } from "../helpers/v1Facts.ts";
 import { type Authored, makeVersionOne } from "../helpers/versionOne.ts";
+import { wsAt } from "../helpers/parts.ts";
 
 /**
  * P3 (cl-rv1's verification of slice-003a2a; migration.md 1 to 5): a version-1 store rebuilt by
@@ -20,7 +21,7 @@ const KINDS = ["sqlite", "evolu", "parity"] as const;
 const STATES = ["planned", "backlog", "building", "dropped"] as const;
 
 /** Never reached: Evolu writes to its own files, with no relay. */
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 const pick = <T>(random: Random, from: readonly T[]): T => {
   const chosen = from[random.below(from.length)];

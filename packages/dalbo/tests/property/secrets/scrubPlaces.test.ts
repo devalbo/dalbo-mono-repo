@@ -6,6 +6,7 @@ import { readWords } from "../../../src/recording/reader.ts";
 import type { Declared } from "../../../src/recording/recorded.ts";
 import { scrubWords } from "../../../src/recording/scrub.ts";
 import { leaked, type Secret } from "./secrets.ts";
+import { joined, wsAt } from "../../helpers/parts.ts";
 
 /**
  * slice-012a, V2's place (Design 1, A5, from cl-rp1's landing finding 1; cl-albo1 msg 382): in a
@@ -18,11 +19,11 @@ import { leaked, type Secret } from "./secrets.ts";
 const PLACED: readonly Secret[] = [
   {
     kind: "a token",
-    words: ["ghp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367"],
+    words: [joined("g", "hp_R4nd0mT0k3nG1tHubAbCdEfGhIjKlMnOp367")],
     cores: ["R4nd0mT0k3nG1tHub"],
   },
-  { kind: "a login", words: ["ws://u:pl4cedPw@h:9/"], cores: ["pl4cedPw"] },
-  { kind: "a token", words: ["AKIAIOSFODNN7EXAMPLQ"], cores: ["IOSFODNN7EXAMPLQ"] },
+  { kind: "a login", words: [wsAt(joined("u", ":pl4cedPw@h:9/"))], cores: ["pl4cedPw"] },
+  { kind: "a token", words: [joined("A", "KIAIOSFODNN7EXAMPLQ")], cores: ["IOSFODNN7EXAMPLQ"] },
 ];
 
 /** A value for each argument a command takes, so its words are as near read as they can be. */

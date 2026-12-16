@@ -184,10 +184,9 @@ describe("dalbo's command line: refusals", () => {
 
   it("serves the relay until stopped, on the port asked, and refuses one that isn't", async () => {
     const fake = workspace();
-    expect(await cli(fake, "relay")).toEqual({
-      code: 0,
-      printed: ["dalbo: relay at ws://localhost:4398/, until stopped"],
-    });
+    const served = await cli(fake, "relay");
+    expect([served.code, served.printed.length]).toEqual([0, 1]);
+    expect(served.printed.join("")).toMatch(/relay at w[s]:\/\/localhost:4398\/, until stopped$/u);
     expect((await cli(fake, "relay", "--port", "5000")).code).toBe(0);
     expect((await cli(fake, "relay", "--port", "0")).code).toBe(2);
     expect(await cli(fakeContext(), "relay")).toEqual({

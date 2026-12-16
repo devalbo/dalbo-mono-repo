@@ -144,13 +144,19 @@ const textRead = ({ file, text }: Given): FileRead | string => {
 /**
  * The check over an export's bytes, pending files and text files (Design 4; C3, an empty read judged
  * by what was given): an export with no row, or a file that can't be read, refused; an empty text
- * file refused; an empty pending file counted 0.
+ * file refused; an empty pending file counted 0. With no export, its text files alone, counted
+ * once (slice-022c, Design 4: before a push, over the files changed); nothing given at all, refused.
  */
 export const checkOf = (
-  zip: Uint8Array,
+  zip: Uint8Array | null,
   pending: readonly Given[],
   texts: readonly Given[],
 ): Checked => {
+  if (zip === null) {
+    return pending.length === 0
+      ? textsOnly(texts)
+      : refused("a pending file is read beside an export");
+  }
   const fromExport = exportRead(zip);
   if (typeof fromExport === "string") return refused(fromExport);
   const fromPending = pending.map((given) => pendingRead(given));
@@ -163,6 +169,24 @@ export const checkOf = (
     "rows read, by kind:",
     ...fromExport.counts,
     ...(files.length === 0 ? [] : ["by file:", ...files.map(({ count }) => count)]),
+    changes.length === 0 ? "nothing it would change" : `it would change ${String(changes.length)}:`,
+    ...changes,
+  ];
+  return { is: "read", lines: lines.map((line) => shownWords(line)), changed: changes.length };
+};
+
+/** Text files alone, no export: each changed line named by its file and line, the files counted. */
+const textsOnly = (texts: readonly Given[]): Checked => {
+  if (texts.length === 0)
+    return refused("nothing given to read: an export, or --text and its files");
+  const read = texts.map((given) => textRead(given));
+  const why = read.find((each) => typeof each === "string");
+  if (why !== undefined) return refused(why);
+  const changes = read
+    .filter((each) => typeof each !== "string")
+    .flatMap(({ changes: each }) => each);
+  const lines: readonly (ShownWords | string)[] = [
+    `${String(texts.length)} files read`,
     changes.length === 0 ? "nothing it would change" : `it would change ${String(changes.length)}:`,
     ...changes,
   ];

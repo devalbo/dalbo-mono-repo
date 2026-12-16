@@ -18,10 +18,11 @@ import { INVENTED_EVOLU, INVENTED_SQLITE, sqliteUpTo } from "../../../helpers/in
 import { v1SliceFact } from "../../../helpers/v1Facts.ts";
 import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 import { VERSION_1, VERSION_2 } from "../../../helpers/storeConfigs.ts";
+import { wsAt } from "../../../helpers/parts.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const refusing = () => Promise.reject(new Error("file is not a database"));
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 let place: ReturnType<typeof scratchFolder>;
 const evolu = () => evoluFolderSchema.parse(join(place.folder, "dalbo-db-evolu"));

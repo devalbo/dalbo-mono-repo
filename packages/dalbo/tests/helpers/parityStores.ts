@@ -10,6 +10,7 @@ import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.
 import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";
 import { configOf, VERSION_2 } from "./storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { wsAt } from "./parts.ts";
 
 /** A store folder, and its two stores' places, as `DevParityStore` finds them: SQLite made. */
 export const freshStores = () => {
@@ -34,6 +35,6 @@ export const copiedOver = async (folder: StoreFolder, facts: Facts) => {
   return copyFacts(
     { ...fakeContext({ files: workspaceFiles(), testStoreDir: folder }).ctx, facts },
     path("/repo/packages/p"),
-    { author: agentSchema.parse("agent-a"), relay: relayAddressSchema.parse("ws://localhost:9/") },
+    { author: agentSchema.parse("agent-a"), relay: relayAddressSchema.parse(wsAt("localhost:9/")) },
   );
 };

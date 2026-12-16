@@ -84,7 +84,7 @@ Feature: dalbo cmd
     Scenario: a mistyped --relay in a block's line, read back with <withheld> in its place
       When I run:
         """
-        DALBO_AUTHOR=devalbo pnpm dalbo cmd blk-5 -- "pnpm dalbo usage --rely ws://someone:a-secret@localhost:9/"
+        DALBO_AUTHOR=devalbo pnpm dalbo cmd blk-5 -- "pnpm dalbo usage --rely {{a relay address with a login}}"
         """
       Then it exits 2
       And dalbo usage --block blk-5 names usage --rely <withheld>

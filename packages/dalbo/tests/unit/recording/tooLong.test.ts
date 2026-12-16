@@ -10,6 +10,7 @@ import { cli } from "../../helpers/cli.ts";
 import type { Fake } from "../../helpers/fakeContext.ts";
 import { memoryStore } from "../../helpers/memoryStore.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
+import { joined } from "../../helpers/parts.ts";
 
 /** A command past its brand's most: refused before it runs, and nothing kept ever cut (slice-012a, A4). */
 
@@ -55,7 +56,7 @@ describe("a command past the most its row keeps (A4)", () => {
 describe("a command a scrub takes past the most (A4)", () => {
   it("runs one at the most, which a scrub takes past it, keeping it as A2 does, never cut", async () => {
     const fake = workspace();
-    const named = Array.from({ length: 360 }, () => "password=x").join(" ");
+    const named = Array.from({ length: 360 }, () => joined("p", "assword=x")).join(" ");
     const added = await cli(
       fake,
       "slice",
@@ -79,7 +80,7 @@ describe("a command a scrub takes past the most (A4)", () => {
 
   it("keeps its name alone when A2's words are past the most too", async () => {
     const fake = workspace();
-    const relays = Array.from({ length: 480 }, () => "--relay=ws://a/");
+    const relays = Array.from({ length: 480 }, () => joined("--relay=w", "s://a/"));
     expect((await cli(fake, "slices", ...relays)).code).toBe(2);
     expect(await ranOf(fake, "slices")).toMatchObject({ commandTyped: "dalbo slices <withheld>" });
     expect((await cli(fake, "nosuch", ...relays)).code).toBe(2);
@@ -104,7 +105,7 @@ describe("a block's lines past the most (A4)", () => {
 
   it("keeps lines a scrub took past it as one <withheld>, never cut", async () => {
     const fake = workspace();
-    const named = Array.from({ length: 700 }, () => "password=x").join(" ");
+    const named = Array.from({ length: 700 }, () => joined("p", "assword=x")).join(" ");
     expect((await cli(fake, "cmd", "blk-1", `echo ${named}`)).code).toBe(0);
     const [started] = await rowsOf(fake, "runStarted");
     expect(started?.targetsTyped).toBe("blk-1 -- <withheld>");

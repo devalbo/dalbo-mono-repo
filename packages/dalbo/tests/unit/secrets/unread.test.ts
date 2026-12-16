@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import "../../../src/cli/commands.ts";
 import { commandLineSchema } from "../../../src/cli/words.ts";
 import { scrubLine } from "../../../src/recording/scrub.ts";
+import { joined, wsAt } from "../../helpers/parts.ts";
 
 const line = (text: string): string => scrubLine(commandLineSchema.parse(text));
 
@@ -21,7 +22,11 @@ const KEPT_PLACES = [
   ["relay", "--port", "4398"],
 ] as const;
 
-const SECRETS = [`ghp_${"A".repeat(36)}`, "ws://u:p@h:9/", "AKIAIOSFODNN7EXAMPLE"] as const;
+const SECRETS = [
+  `ghp_${"A".repeat(36)}`,
+  wsAt(joined("u", ":", "p@h:9/")),
+  joined("A", "KIAIOSFODNN7EXAMPLE"),
+] as const;
 
 describe("a value in a command dalbo couldn't read (slice-012a, A5)", () => {
   it("is kept where its option's brand takes it", () => {

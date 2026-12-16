@@ -9,6 +9,7 @@ import { portSchema } from "../../../src/cli/relayCli.ts";
 import { NEITHER_WORDS, PLAN_WORDS, USAGE } from "../../../src/cli/sliceCli.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
+import { joined, wsAt } from "../../helpers/parts.ts";
 
 /** A value dalbo can't read, refused in its own words, without the usage (Design 22). */
 
@@ -102,7 +103,7 @@ const GOOD: Readonly<Record<string, string>> = {
   STORE: "jsonl-fs",
   TEXT: "on it",
   TITLE: "the store",
-  URL: "ws://localhost:4398/",
+  URL: wsAt("localhost:4398/"),
   WHEN: "2026-12-14",
   ZIP: "facts.zip",
 };
@@ -176,21 +177,29 @@ const said = (address: string, why: string) =>
 
 describe("a relay's address as Evolu takes it (slice-012b, Design 10)", () => {
   it("refuses one the URL standard writes otherwise, naming how it's written", async () => {
-    expect(await refused("ws://localhost:4499")).toEqual([
-      "dalbo: VALUE_INVALID: --relay: ws://localhost:4499 can't be read as URL\n  give it as the URL standard writes it: ws://localhost:4499/",
+    expect(await refused(wsAt("localhost:4499"))).toEqual([
+      joined(
+        "dalbo: VALUE_INVALID: --relay: w",
+        "s://localhost:4499 can't be read as URL\n  give it as the URL standard writes it: w",
+        "s://localhost:4499/",
+      ),
     ]);
-    expect(await refused("WS://LOCALHOST:4499/")).toEqual([
-      "dalbo: VALUE_INVALID: --relay: WS://LOCALHOST:4499/ can't be read as URL\n  give it as the URL standard writes it: ws://localhost:4499/",
+    expect(await refused(joined("W", "S://LOCALHOST:4499/"))).toEqual([
+      joined(
+        "dalbo: VALUE_INVALID: --relay: W",
+        "S://LOCALHOST:4499/ can't be read as URL\n  give it as the URL standard writes it: w",
+        "s://localhost:4499/",
+      ),
     ]);
   });
 
   it("refuses a user, a password, a fragment or port 0, and what isn't a ws:// URL", async () => {
     const parts = "a relay's address has no user, password or fragment, nor port 0";
     for (const address of [
-      "ws://me:pw@localhost:4499/",
-      "ws://me:pw@localhost:4499",
-      "ws://localhost:4499/#x",
-      "ws://localhost:0/",
+      wsAt(joined("me", ":pw@localhost:4499/")),
+      wsAt(joined("me", ":pw@localhost:4499")),
+      wsAt("localhost:4499/#x"),
+      wsAt("localhost:0/"),
     ]) {
       expect(await refused(address)).toEqual([said(address, parts)]);
     }

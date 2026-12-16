@@ -14,13 +14,14 @@ import { snapshot, sqliteIn } from "./storeFiles.ts";
 import { VERSION_1 } from "./storeConfigs.ts";
 import { makeVersionOne } from "./versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { wsAt } from "./parts.ts";
 
 /**
  * Stores on real files for slice-003a2c's checks (cl-rv1's verification): version 1's, by two
  * authors, set up by `init`, and what's in them read without changing them.
  */
 
-const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
+const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 export const AS = { DALBO_AUTHOR: "devalbo" };
 
 type Kind = "sqlite" | "evolu" | "parity";
