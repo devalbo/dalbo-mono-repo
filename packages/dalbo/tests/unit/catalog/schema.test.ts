@@ -42,9 +42,14 @@ const valid = (): CatalogInput => ({
       refuses: ["SLICE_NOT_FOUND"],
       concept: "Slices",
       contract: "slice-start.feature",
-      status: "built",
     },
-    { id: "poll", word: "poll", line: "your messages", status: "designed", brings: "slice-012" },
+    {
+      id: "slices",
+      word: "slices",
+      line: "every slice",
+      concept: "Slices",
+      contract: "slices.feature",
+    },
   ],
 });
 
@@ -82,7 +87,7 @@ const aliased = (word: string) => command(1, { aliases: [{ word, note: "its old 
 
 const ARGUMENT = { id: "slice", kind: "a slice's id", line: "the slice", needed: true } as const;
 const RELAY = { option: "relay", needed: false } as const;
-const NAMED = { line: "x", status: "named", brings: "item 1" } as const;
+const BUILT = { line: "x", concept: "Slices", contract: "x.feature" } as const;
 
 describe("the command catalog's schema (slice-016a, Design 1)", () => {
   it("reads a valid catalog, its lists given where left out", () => {
@@ -143,13 +148,13 @@ describe("the catalog's words, each once in its place (slice-016's Designs 2 and
       "groups[1]: the group slice is given twice",
       "groups[1].word: slice is taken twice at the top",
     ]);
-    expect(refused(added("commands", { ...NAMED, id: "slice start", word: "begin" }))).toEqual([
+    expect(refused(added("commands", { ...BUILT, id: "slice start", word: "begin" }))).toEqual([
       "commands[2]: the command slice start is given twice",
     ]);
-    expect(refused(added("commands", { ...NAMED, id: "slices", word: "slice" }))).toEqual([
+    expect(refused(added("commands", { ...BUILT, id: "list", word: "slice" }))).toEqual([
       "commands[2].word: slice is taken twice at the top",
     ]);
-    const inGroup = { ...NAMED, id: "slice begin", group: "slice", word: "start" };
+    const inGroup = { ...BUILT, id: "slice begin", group: "slice", word: "start" };
     expect(refused(added("commands", inGroup))).toEqual([
       "commands[2].word: start is taken twice in slice",
     ]);
@@ -193,20 +198,14 @@ describe("what each command names, there and once (slice-016a, Design 8)", () =>
   });
 });
 
-describe("where each command stands (slice-016's Design 1)", () => {
-  it("a built command's concept and contract; built, never done by hand", () => {
-    const bare = { concept: undefined, contract: undefined, byHand: ["by hand"] };
-    expect(refused(command(0, bare))).toEqual([
-      "commands[0].concept: slice start is built: name its concept",
-      "commands[0].contract: slice start is built: name its contract",
-      "commands[0].byHand: slice start is built: it isn't done by hand",
+describe("only built commands, each with its concept and contract (slice-016a, R11)", () => {
+  it("a command with no concept or contract, and one with a status, refused", () => {
+    expect(refused(command(0, { concept: undefined, contract: undefined }))).toEqual([
+      "commands[0].concept: Invalid input: expected string, received undefined",
+      "commands[0].contract: Invalid input: expected string, received undefined",
     ]);
-  });
-
-  it("what brings one that isn't built; and only a built one differs from its words", () => {
-    expect(refused(command(1, { brings: undefined, differs: ["not yet"] }))).toEqual([
-      "commands[1].brings: poll isn't built: name the slice or item that brings it",
-      "commands[1].differs: poll isn't built: only a built command differs from its words",
+    expect(refused(command(1, { status: "designed", brings: "slice-012" }))).toEqual([
+      'commands[1]: Unrecognized keys: "status", "brings"',
     ]);
   });
 });

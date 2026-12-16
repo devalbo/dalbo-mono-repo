@@ -243,34 +243,6 @@
             "pattern": "^[a-z][a-z0-9-]*\\.feature$",
             "brand": "Contract"
           },
-          "status": { "type": "string", "enum": ["built", "designed", "named", "archive"] },
-          "brings": {
-            "type": "string",
-            "pattern": "^(?:slice-\\d{3}[a-z0-9]*|item \\d+)$",
-            "brand": "Brings"
-          },
-          "differs": {
-            "default": [],
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 400,
-              "pattern": "^[^\\n\\r]+$",
-              "brand": "CatalogLine"
-            }
-          },
-          "byHand": {
-            "default": [],
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 400,
-              "pattern": "^[^\\n\\r]+$",
-              "brand": "CatalogLine"
-            }
-          },
           "aliases": {
             "default": [],
             "type": "array",
@@ -295,7 +267,7 @@
             }
           }
         },
-        "required": ["id", "word", "line", "status"],
+        "required": ["id", "word", "line", "concept", "contract"],
         "additionalProperties": false
       }
     }

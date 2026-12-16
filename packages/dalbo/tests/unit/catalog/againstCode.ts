@@ -125,7 +125,7 @@ export const differences = (
   catalog: Catalog,
   commands: readonly Declared[],
 ): readonly ShownWords[] => {
-  const built = catalog.commands.filter(({ status }) => status === "built");
+  const built = catalog.commands;
   const out: string[] = [];
   for (const command of built) {
     const code = commands.find(({ name }) => name === command.id);

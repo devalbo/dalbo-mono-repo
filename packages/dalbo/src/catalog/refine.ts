@@ -4,8 +4,7 @@ import type { CatalogShape as Refined } from "./schema.ts";
 /**
  * What the catalog's shape can't say (slice-016's Design 2): each word once among its siblings, a
  * named option there, an argument never withheld (slice-016a, Design 8), a withheld option's kind
- * of secret, and a built command's concept and contract, or what brings one that isn't. Each issue
- * says where, by its path, and names the entry.
+ * of secret. Each issue says where, by its path, and names the entry.
  */
 
 type Path = readonly (string | number)[];
@@ -116,27 +115,6 @@ const commandsHeld = (say: Say, catalog: Refined): void => {
   });
 };
 
-/** Where each command stands: built with its concept and contract, otherwise what brings it. */
-const statusHeld = (say: Say, { commands }: Refined): void => {
-  commands.forEach((command, index) => {
-    const at: Path = ["commands", index];
-    const built = command.status === "built";
-    if (built && command.concept === undefined)
-      say([...at, "concept"], `${command.id} is built: name its concept`);
-    if (built && command.contract === undefined)
-      say([...at, "contract"], `${command.id} is built: name its contract`);
-    if (!built && command.brings === undefined)
-      say([...at, "brings"], `${command.id} isn't built: name the slice or item that brings it`);
-    if (built && command.byHand.length > 0)
-      say([...at, "byHand"], `${command.id} is built: it isn't done by hand`);
-    if (!built && command.differs.length > 0)
-      say(
-        [...at, "differs"],
-        `${command.id} isn't built: only a built command differs from its words`,
-      );
-  });
-};
-
 /** The catalog's refinements, each issue at its path. */
 export const refineCatalog = (catalog: Refined, ctx: z.RefinementCtx): void => {
   const say: Say = (path, message) => {
@@ -145,5 +123,4 @@ export const refineCatalog = (catalog: Refined, ctx: z.RefinementCtx): void => {
   optionsHeld(say, catalog);
   wordsHeld(say, catalog);
   commandsHeld(say, catalog);
-  statusHeld(say, catalog);
 };

@@ -60,21 +60,11 @@ export const valueKindSchema = defaultBranded(
     .regex(/^[a-z][a-z0-9' -]*$/u, "a kind of value is lowercase words"),
 ).schema();
 
-/** The slice or backlog item that brings what isn't built: `slice-012`, `item 59`. */
-export const bringsSchema = defaultBranded(
-  "Brings",
-  z.string().regex(/^(?:slice-\d{3}[a-z0-9]*|item \d+)$/u, "a slice's id, or item and a number"),
-).schema();
-
 /** A command's contract, its feature file: `slices.feature`. */
 export const contractSchema = defaultBranded(
   "Contract",
   z.string().regex(/^[a-z][a-z0-9-]*\.feature$/u, "a feature file's name"),
 ).schema();
-
-/** Where a command stands (slice-016's Design 1): `archive`, the archive's dalbo has it. */
-export const STATUSES = ["built", "designed", "named", "archive"] as const;
-export type Status = (typeof STATUSES)[number];
 
 /** Whether a value may be kept (slice-013a's marks): a withheld one names its kind of secret. */
 export const MARKS = ["safe", "withheld"] as const;
@@ -115,7 +105,10 @@ const groupSchema = z.strictObject({
   more: linesSchema.default([]),
 });
 
-/** A command, in its group or alone. */
+/**
+ * A built command, in its group or alone. A command not built isn't here: it's in the guide's tree,
+ * free-form, until the slice that builds it moves it across (slice-016a, R11).
+ */
 const commandSchema = z.strictObject({
   id: commandNameSchema,
   group: groupIdSchema.optional(),
@@ -127,12 +120,8 @@ const commandSchema = z.strictObject({
   reads: linesSchema.default([]),
   writes: linesSchema.default([]),
   refuses: z.array(errorCodeSchema).default([]),
-  concept: catalogLineSchema.optional(),
-  contract: contractSchema.optional(),
-  status: z.enum(STATUSES),
-  brings: bringsSchema.optional(),
-  differs: linesSchema.default([]),
-  byHand: linesSchema.default([]),
+  concept: catalogLineSchema,
+  contract: contractSchema,
   aliases: z.array(aliasSchema).default([]),
 });
 

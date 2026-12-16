@@ -228,8 +228,7 @@
       ],
       "writes": ["the repo's stores"],
       "concept": "Slice",
-      "contract": "slice-add.feature",
-      "status": "built"
+      "contract": "slice-add.feature"
     },
     {
       "id": "slice assign",
@@ -273,8 +272,7 @@
       ],
       "writes": ["the repo's stores"],
       "concept": "Slice",
-      "contract": "slice-assign.feature",
-      "status": "built"
+      "contract": "slice-assign.feature"
     },
     {
       "id": "slice set",
@@ -315,8 +313,7 @@
       ],
       "writes": ["the repo's stores"],
       "concept": "Slice",
-      "contract": "slice-set.feature",
-      "status": "built"
+      "contract": "slice-set.feature"
     },
     {
       "id": "slice start",
@@ -363,8 +360,7 @@
       ],
       "writes": ["the repo's stores"],
       "concept": "Slice",
-      "contract": "slice-start.feature",
-      "status": "built"
+      "contract": "slice-start.feature"
     },
     {
       "id": "slices",
@@ -390,8 +386,7 @@
       ],
       "reads": ["the repo's stores"],
       "concept": "Slice",
-      "contract": "slices.feature",
-      "status": "built"
+      "contract": "slices.feature"
     },
     {
       "id": "facts copy",
@@ -411,8 +406,7 @@
       "reads": ["the repo's stores"],
       "writes": ["the repo's stores"],
       "concept": "Store",
-      "contract": "facts-copy.feature",
-      "status": "built"
+      "contract": "facts-copy.feature"
     },
     {
       "id": "facts migrate",
@@ -435,8 +429,7 @@
       "reads": ["the repo's stores"],
       "writes": ["the repo's stores"],
       "concept": "Store",
-      "contract": "facts-migrate.feature",
-      "status": "built"
+      "contract": "facts-migrate.feature"
     },
     {
       "id": "facts export",
@@ -464,8 +457,7 @@
       ],
       "reads": ["the repo's stores"],
       "concept": "Store",
-      "contract": "facts-export.feature",
-      "status": "built"
+      "contract": "facts-export.feature"
     },
     {
       "id": "facts import",
@@ -493,8 +485,7 @@
       ],
       "writes": ["the repo's stores"],
       "concept": "Store",
-      "contract": "facts-import.feature",
-      "status": "built"
+      "contract": "facts-import.feature"
     },
     {
       "id": "init",
@@ -516,8 +507,7 @@
       ],
       "writes": ["the repo's stores"],
       "concept": "Store",
-      "contract": "init.feature",
-      "status": "built"
+      "contract": "init.feature"
     },
     {
       "id": "relay",
@@ -530,8 +520,7 @@
         }
       ],
       "concept": "Store",
-      "contract": "relay.feature",
-      "status": "built"
+      "contract": "relay.feature"
     },
     {
       "id": "usage",
@@ -565,8 +554,7 @@
       ],
       "reads": ["the repo's stores"],
       "concept": "Run, and its stages",
-      "contract": "usage.feature",
-      "status": "built"
+      "contract": "usage.feature"
     },
     {
       "id": "cmd",
@@ -601,16 +589,14 @@
       ],
       "writes": ["the repo's stores"],
       "concept": "Run, and its stages",
-      "contract": "cmd.feature",
-      "status": "built"
+      "contract": "cmd.feature"
     },
     {
       "id": "help",
       "word": "help",
       "line": "every command's usage",
       "concept": "Run, and its stages",
-      "contract": "common.feature",
-      "status": "built"
+      "contract": "common.feature"
     }
   ]
 }
