@@ -6,6 +6,7 @@ import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
 import { MAINTAINER, type Scenario, setStore } from "../../helpers/featureWorld.ts";
 import { changed } from "../../helpers/heldStores.ts";
 import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 
 /**
  * The steps slice-003a3's scenarios add (cl-rv1's verification, W1 to W3): the JSON store at its
@@ -17,7 +18,7 @@ import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
 // type, SQLite, Evolu or the pair, and takes no root, so no JSON store; that's backlog item 98, not
 // slice-003a3's (cl-albo1's msg 317).
 Before((world: Scenario) => {
-  if (setStore() === "jsonl-fs" && world.info.feature.includes("dalbo facts import")) {
+  if (setStore() === JSONL_FS && world.info.feature.includes("dalbo facts import")) {
     world.context.skip();
   }
   return Promise.resolve();
@@ -42,10 +43,10 @@ Given("the JSON store has been added to the config by hand", async (world: Scena
     const version = config.stores.find((entry) => entry.type === "evolu")?.version;
     const pair = config.stores.find((entry) => entry.type === "parity");
     if (version === undefined || pair === undefined) throw new Error("the config isn't the pair's");
-    pair.config.stores = [...(pair.config.stores ?? []), "jsonl-fs"];
+    pair.config.stores = [...(pair.config.stores ?? []), JSONL_FS];
     config.stores = [
       ...config.stores.filter((entry) => entry !== pair),
-      { id: "jsonl-fs", type: "jsonl-fs", config: { root: rootOf(world.folder) }, version },
+      { id: JSONL_FS, type: JSONL_FS, config: { root: rootOf(world.folder) }, version },
       pair,
     ];
   });

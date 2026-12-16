@@ -69,7 +69,14 @@ export const isNamed =
  * `parity` is over two or three others at once (`DevParityStore`, slice-003a3, Design 5); a command
  * opens it, or one alone (slice-002a2, Design 1).
  */
-export const STORE_TYPES = ["sqlite", "evolu", "jsonl-fs", "parity"] as const;
+/**
+ * The JSON store's type, and its id in a config `dalbo init` writes: named here alone, so the name
+ * it's known by is one string (slice-022b; devalbo, 2026-12-16: "jsonl-fs should be declared in one
+ * place as a constant").
+ */
+export const JSONL_FS = "jsonl-fs" as const;
+
+export const STORE_TYPES = ["sqlite", "evolu", JSONL_FS, "parity"] as const;
 export const storeTypeSchema = z.enum(STORE_TYPES);
 export type StoreType = Inferred<typeof storeTypeSchema>;
 

@@ -7,8 +7,15 @@ import { madeStoreOf, type StoreSeen } from "../../src/facts/layout/version.ts";
 import { backupPathSchema } from "../../src/facts/layout/backup.ts";
 import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
-import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
-import { configOf, VERSION_1 } from "./storeConfigs.ts";
+import {
+  JSONL_FS,
+  STORE_FILES,
+  type StoreFolder,
+  storeFolderSchema,
+} from "../../src/facts/storeWhere.ts";
+import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
+
+export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
 import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
 import { memoryLock, steppedClock } from "./memoryLock.ts";
@@ -89,17 +96,6 @@ export interface FakeLayout {
   readonly rebuild: FakeRebuild;
 }
 
-/** The fake repo: its first commit's start, as the fake `Code` gives it, and its package's name. */
-export const FAKE_REPO = { id: "0123456789ab", name: "dalbo-mono-repo" };
-
-/** The pair, set up at version 1 for the fake repo: what most commands' tests run on. */
-export const SET_UP: StoreSeen = {
-  config: readConfig(JSON.stringify(configOf("parity", FAKE_REPO))),
-  sqlite: { migrations: VERSION_1 },
-  evolu: "there",
-  "jsonl-fs": "absent",
-};
-
 /** The person asked: answering what's given, in order; given none, there's no terminal. */
 const fakeAsk = (given: readonly string[] | undefined, layout: FakeLayout): Ask => {
   const answers = [...(given ?? [])];
@@ -142,7 +138,7 @@ const fakeMakeJson =
     if (jsonRoot === null) return Promise.reject(new Error("no JSON store in the config"));
     if (options.rootRefused === true) return Promise.reject(new Error("EACCES: permission denied"));
     layout.jsonMade.push(jsonRoot);
-    layout.seen = { ...layout.seen, "jsonl-fs": "there" };
+    layout.seen = { ...layout.seen, [JSONL_FS]: "there" };
     return Promise.resolve({ root: jsonRoot, made: options.jsonThere !== true });
   };
 
@@ -291,10 +287,4 @@ export const fakeLayout = (
   };
 };
 
-export const NOTHING: StoreSeen = {
-  config: { is: "none" },
-  sqlite: "absent",
-  evolu: "absent",
-  "jsonl-fs": "absent",
-};
 export const asked = (words: string): ShownWords => shownWords(words);

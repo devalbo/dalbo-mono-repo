@@ -5,12 +5,13 @@ import { type Batches, type FactStore } from "../../src/facts/store.ts";
 import { keepingRows, keepingRefused } from "./factStoreKeeping.ts";
 import { idOf } from "./idOf.ts";
 import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "./sliceFacts.ts";
+import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /** Opens the store under test as an author, on the same storage each time within one test. */
 export type OpenAs = (author: Agent) => Promise<FactStore<DalboFacts>>;
 
 /** The stores the contract is run against. */
-export type StoreName = "memory" | "sqlite" | "evolu" | "DevParityStore" | "jsonl-fs";
+export type StoreName = "memory" | "sqlite" | "evolu" | "DevParityStore" | typeof JSONL_FS;
 
 /** Makes the storage undo a refusal: what it refused, it takes again. */
 export type Lift = () => Promise<void>;
@@ -36,7 +37,7 @@ const BATCHES: Readonly<Record<StoreName, Batches>> = {
   sqlite: "all-or-none",
   evolu: "all-or-none",
   DevParityStore: "completable",
-  "jsonl-fs": "all-or-none",
+  [JSONL_FS]: "all-or-none",
 };
 
 const using = async <T>(

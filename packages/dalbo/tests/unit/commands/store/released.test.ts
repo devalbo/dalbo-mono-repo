@@ -8,6 +8,7 @@ import type { FakeOptions } from "../../../helpers/fakeContext.ts";
 import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 /** V36: an unreleased dalbo and the shared store, known by its folder (Design 4). */
 
@@ -27,7 +28,7 @@ const OLDER: StoreSeen = {
   config: readConfig(JSON.stringify(pairSqliteOlder())),
   sqlite: { migrations: VERSION_1.slice(0, 4) },
   evolu: "there",
-  "jsonl-fs": "absent",
+  [JSONL_FS]: "absent",
 };
 const BY_COMMIT: Landed = { is: "not-landed", why: "commit" };
 const BY_CHANGES: Landed = { is: "not-landed", why: "changes" };

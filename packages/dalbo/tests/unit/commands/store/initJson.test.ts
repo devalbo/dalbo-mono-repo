@@ -4,6 +4,7 @@ import { cli } from "../../../helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 /** `dalbo init` making the JSON store, alone or in the trio, at the root given (slice-003a3, Design 6). */
 
@@ -19,9 +20,9 @@ const UNCHANGED = { made: [], jsonMade: [], written: [] };
 
 /** The root the config written names. */
 const rootWritten = ({ layout }: ReturnType<typeof fakeOn>): string | undefined => {
-  const entry = layout.written[0]?.stores.find(({ type }) => type === "jsonl-fs");
+  const entry = layout.written[0]?.stores.find(({ type }) => type === JSONL_FS);
   const read = storeEntrySchema.safeParse(entry);
-  return read.success && read.data.type === "jsonl-fs" ? read.data.config.root : undefined;
+  return read.success && read.data.type === JSONL_FS ? read.data.config.root : undefined;
 };
 
 describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
@@ -32,7 +33,7 @@ describe("dalbo init --store jsonl-fs or trio, at --root (Done when 6)", () => {
     expect(fake.layout).toMatchObject({
       made: [],
       jsonMade: [ROOT],
-      written: [configOf("jsonl-fs", FAKE_REPO)],
+      written: [configOf(JSONL_FS, FAKE_REPO)],
     });
     expect(printed.slice(0, 3)).toEqual([
       `dalbo: ${FOLDER} holds no store yet`,
@@ -112,7 +113,7 @@ describe("dalbo init's root, refused, nothing made", () => {
       {},
       /it's the JSON store's, and sqlite keeps none\n {2}leave it out, or give --store jsonl-fs or trio/u,
     ],
-    ["the whole disk", ["jsonl-fs", "/"], {}, /--root: \/ can't be the JSON store's root/u],
+    ["the whole disk", [JSONL_FS, "/"], {}, /--root: \/ can't be the JSON store's root/u],
     [
       "one it can't write in",
       ["trio", ROOT],

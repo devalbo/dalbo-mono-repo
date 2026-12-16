@@ -5,6 +5,7 @@ import { lookAt } from "../../../../src/facts/layout/look.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import {
   JSON_STORE_FILES,
+  JSONL_FS,
   STORE_FILES,
   storeFolderSchema,
 } from "../../../../src/facts/storeWhere.ts";
@@ -29,7 +30,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
-      "jsonl-fs": "absent",
+      [JSONL_FS]: "absent",
     });
     mkdirSync(at(STORE_FILES.relay));
     writeFileSync(at(STORE_FILES.lock), "");
@@ -37,7 +38,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "none" },
       sqlite: "absent",
       evolu: "absent",
-      "jsonl-fs": "absent",
+      [JSONL_FS]: "absent",
     });
   });
 
@@ -50,7 +51,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "read", config: configOf("parity"), repoId: "a5e9d7879587" },
       sqlite: { migrations: VERSION_1.slice(0, 3) },
       evolu: "there",
-      "jsonl-fs": "absent",
+      [JSONL_FS]: "absent",
     });
     expect(snapshot(place.folder)).toEqual(before);
   });
@@ -62,7 +63,7 @@ describe("a store folder, looked at (Design 1)", () => {
       config: { is: "invalid", lines: ["the file: isn't JSON"], repoId: null },
       sqlite: { unreadable: "file is not a database" },
       evolu: "absent",
-      "jsonl-fs": "absent",
+      [JSONL_FS]: "absent",
     });
   });
 
@@ -79,12 +80,12 @@ describe("the JSON store's folder, looked at (slice-003a3, part 4)", () => {
     const trio = {
       ...config,
       stores: config.stores.map((entry) =>
-        entry.type === "jsonl-fs" ? { ...entry, config: { root } } : entry,
+        entry.type === JSONL_FS ? { ...entry, config: { root } } : entry,
       ),
     };
     writeFileSync(at(STORE_FILES.config), JSON.stringify(trio));
-    expect((await lookAt(folder))["jsonl-fs"]).toBe("absent");
+    expect((await lookAt(folder))[JSONL_FS]).toBe("absent");
     mkdirSync(join(root, JSON_STORE_FILES.store), { recursive: true });
-    expect((await lookAt(folder))["jsonl-fs"]).toBe("there");
+    expect((await lookAt(folder))[JSONL_FS]).toBe("there");
   });
 });

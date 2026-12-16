@@ -153,7 +153,8 @@ Feature: dalbo facts copy
       And the JSON store has been added to the config by hand
       And DALBO_STORE is unset
       When I run "pnpm dalbo slices --author devalbo"
-      Then what it prints names jsonl-fs and facts copy
+      # Until slice-022b this said json, met only by dalbo-store.json: the refusal names the folder, not the store.
+      Then what it prints names STORE_MISSING, records and facts copy
       And it exits 2
       When I run "pnpm dalbo facts copy --author devalbo"
       Then it exits 0

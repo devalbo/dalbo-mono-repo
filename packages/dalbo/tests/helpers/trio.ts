@@ -10,6 +10,7 @@ import type { MemoryFileOps } from "./memoryFileOps.ts";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
 import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import type { HeldStore } from "../../src/facts/storeWhere.ts";
+import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /** `DevParityStore` over stores in memory, two or three of them (slice-003a3, Design 5 and chosen 1). */
 
@@ -18,7 +19,7 @@ export const TRIO_SEEN: StoreSeen = {
   config: { is: "read", repoId: null, config: configOf("trio", null) },
   sqlite: { migrations: VERSION_1 },
   evolu: "there",
-  "jsonl-fs": "there",
+  [JSONL_FS]: "there",
 };
 
 const AUTHOR = agentSchema.parse("agent-a");
@@ -55,7 +56,7 @@ const asked = <R>(run: () => void, after: () => Promise<R>): Promise<R> =>
   });
 
 export const trioOf = async ({
-  over = ["sqlite", "evolu", "jsonl-fs"],
+  over = ["sqlite", "evolu", JSONL_FS],
   failingCommit = () => false,
   atEvolu = () => {},
   atSqlite = () => {},
@@ -85,7 +86,7 @@ export const trioOf = async ({
       sqlite: over.includes("sqlite") ? sqlite : null,
       own: over.includes("evolu") ? own : null,
       others: [],
-      json: over.includes("jsonl-fs") ? json : null,
+      json: over.includes(JSONL_FS) ? json : null,
     }),
     sqlite: memoryStore(FACTS, sqliteRows, AUTHOR),
     evolu: alone,

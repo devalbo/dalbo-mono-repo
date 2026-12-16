@@ -12,7 +12,7 @@ import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/c
 import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
 import { REBUILDS } from "../../facts/migrating/steps.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
-import { JSON_STORE_FILES, STORE_FILES } from "../../facts/storeWhere.ts";
+import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../../facts/storeWhere.ts";
 import { type CommandResult, failed } from "../result.ts";
 import type { JudgedWhere } from "./judged.ts";
 
@@ -104,7 +104,7 @@ export const missingRefusal = (
   newest: BackupPath | null,
 ): CommandResult<never> => {
   const root = jsonRootOf(config);
-  const json = config.stores.find((entry) => entry.type === "jsonl-fs")?.id;
+  const json = config.stores.find((entry) => entry.type === JSONL_FS)?.id;
   const inFolder = stores.filter((id) => id !== json);
   const files = inFolder.map((id) => fileOf(config, id));
   // the JSON store's folder is under its root, not the store folder (slice-003a3, Design 1), and

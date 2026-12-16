@@ -9,6 +9,7 @@ import { type Fake, fakeContext, type FakeOptions, workspaceFiles } from "./fake
 import { FAKE_REPO } from "./fakeLayout.ts";
 import { configOf, VERSION_1, VERSION_2 } from "./storeConfigs.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "./v1Facts.ts";
+import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * `facts migrate`'s two runs on the fake (slice-003a2a, implementation 5): a folder set up by
@@ -42,7 +43,7 @@ export const versionOneSeen = (kind: "sqlite" | "evolu" | "parity"): StoreSeen =
   config: readConfig(JSON.stringify(configOf(kind, FAKE_REPO))),
   sqlite: kind === "evolu" ? "absent" : { migrations: VERSION_1 },
   evolu: kind === "sqlite" ? "absent" : "there",
-  "jsonl-fs": "absent",
+  [JSONL_FS]: "absent",
 });
 
 /** The fake, a dalbo of version 2 on a folder of version 1 holding `old` in each store. */

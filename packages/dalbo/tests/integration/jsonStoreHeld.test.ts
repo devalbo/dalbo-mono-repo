@@ -18,6 +18,7 @@ import {
   withoutRan,
 } from "../helpers/jsonStoreHeld.ts";
 import { dalbo, freshWorkspace, relayForTests, storeOf } from "../helpers/realDalbo.ts";
+import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * slice-003a3's JSON store through the real binary, its files read as a person would (cl-rv1's
@@ -35,10 +36,10 @@ describe("init makes a JSON store at its root (J1)", () => {
     "the logs' folder at the root, the config naming it, nothing else in the store's folder",
     async () => {
       const workspace = await freshWorkspace();
-      passed(await initJson(workspace, "jsonl-fs"));
+      passed(await initJson(workspace, JSONL_FS));
       const config = await readFile(join(storeOf(workspace), "dalbo-store.json"), "utf8");
       expect(JSON.parse(config)).toMatchObject({
-        stores: [{ type: "jsonl-fs", config: { root: rootOf(workspace) } }],
+        stores: [{ type: JSONL_FS, config: { root: rootOf(workspace) } }],
       });
       expect(await besideConfig(workspace)).toEqual([]);
       // There when `<root>/store/` is (Design 6): the next command finds it.
@@ -137,7 +138,8 @@ describe("the trio (J4)", () => {
       await rm(logsOf(workspace), { recursive: true });
       const gap = await dalbo(workspace, ["slices", ...viaRelay()], AS);
       expect(gap.code, saidBy(gap)).toBe(2);
-      expect(gap.stdout).toMatch(/json/u);
+      // the JSON store's folder named as missing (until slice-022b, a loose /json/ that only dalbo-store.json met)
+      expect(gap.stdout).toMatch(/STORE_MISSING: store isn't in .*records/u);
       expect(gap.stdout).toMatch(/facts copy/u);
       passed(await dalbo(workspace, ["facts", "copy", ...viaRelay()], AS));
       expect(withoutRan(await loggedIn(workspace))).toEqual(before);

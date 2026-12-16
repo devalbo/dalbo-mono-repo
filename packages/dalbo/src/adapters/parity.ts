@@ -3,6 +3,7 @@ import type { JudgedStore } from "../facts/layout/version.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { Facts, StoreChoice } from "./ports.ts";
+import { JSONL_FS } from "../facts/storeWhere.ts";
 
 /** The author's own Evolu database on their relay, then every other author's to read only. */
 const evolusIn = async (
@@ -35,7 +36,7 @@ export const parityOver = (facts: Facts): Facts => ({
     }
     const { holds } = judged;
     // The JSON store first: the one whose opening can be refused, a journal replayed as it opens.
-    const json = holds.includes("jsonl-fs") ? await facts.openJson(judged, choice) : null;
+    const json = holds.includes(JSONL_FS) ? await facts.openJson(judged, choice) : null;
     const sqlite = holds.includes("sqlite") ? await facts.openSqlite(judged, choice.author) : null;
     const [own = null, ...others] = holds.includes("evolu")
       ? await evolusIn(facts, judged, choice)

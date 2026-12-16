@@ -7,6 +7,7 @@ import { z } from "zod";
 import { Scenario, setStore } from "../../helpers/featureWorld.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
+import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 
 /**
  * The features' steps about the store (slice-003a1, Design 1, implementation, chosen 8): the set's
@@ -45,7 +46,7 @@ const factTypeSchema = z.enum(FACT_TYPES);
  */
 const heldIn = async (
   world: Scenario,
-  where: "sqlite" | "evolu" | "jsonl-fs",
+  where: "sqlite" | "evolu" | typeof JSONL_FS,
   type: string,
 ): Promise<number> =>
   z.number().parse((await world.storeCounts())[`${where} ${factTypeSchema.parse(type)}`] ?? 0);
@@ -55,7 +56,7 @@ const heldIn = async (
 Then(
   /^the stores hold (\d+) (\w+) facts$/u,
   async (world: Scenario, count: string, type: string) => {
-    const stores = ["sqlite", "evolu", "jsonl-fs"] as const;
+    const stores = ["sqlite", "evolu", JSONL_FS] as const;
     // One at a time: Evolu's open changes the folder the process is in, and back.
     const held: Record<string, number> = {};
     for (const each of stores) held[each] = await heldIn(world, each, type);

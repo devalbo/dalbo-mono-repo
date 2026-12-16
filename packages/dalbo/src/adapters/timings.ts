@@ -5,6 +5,7 @@ import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { Facts, Processes, Timings } from "./ports.ts";
+import { JSONL_FS } from "../facts/storeWhere.ts";
 
 /**
  * dalbo's own timings, when asked for (slice-002a1's plan, Design 1; devalbo, at 002a's validation:
@@ -84,10 +85,10 @@ export const timingOn = (clock: Clock): Timing => {
   });
   // The JSON store's writes under the trio's hold the same; its lock's wait is in none of them.
   const jsonStore = (inner: JsonStore<DalboFacts>): JsonStore<DalboFacts> => ({
-    ...store("jsonl-fs", inner),
+    ...store(JSONL_FS, inner),
     locking: (body) => inner.locking(body),
-    writeHeld: (facts, hold) => time("jsonl-fs writeHeld", () => inner.writeHeld(facts, hold)),
-    keepHeld: (rows, hold) => time("jsonl-fs keepHeld", () => inner.keepHeld(rows, hold)),
+    writeHeld: (facts, hold) => time(`${JSONL_FS} writeHeld`, () => inner.writeHeld(facts, hold)),
+    keepHeld: (rows, hold) => time(`${JSONL_FS} keepHeld`, () => inner.keepHeld(rows, hold)),
   });
   return {
     timings: { report: () => summary(totals, clock() - began) },
@@ -96,7 +97,7 @@ export const timingOn = (clock: Clock): Timing => {
       openSqlite: async (judged, author) =>
         sqliteStore(await time("sqlite open", () => facts.openSqlite(judged, author))),
       openJson: async (judged, as) =>
-        jsonStore(await time("jsonl-fs open", () => facts.openJson(judged, as))),
+        jsonStore(await time(`${JSONL_FS} open`, () => facts.openJson(judged, as))),
       open: async (judged, choice) =>
         store(choice.kind, await time(`${choice.kind} open`, () => facts.open(judged, choice))),
     }),

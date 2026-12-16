@@ -7,7 +7,7 @@ import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import type { JudgedStore, StoreSeen } from "../../../../src/facts/layout/version.ts";
 import { judgedStoreOf, sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
-import { repoIdSchema, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { JSONL_FS, repoIdSchema, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { shownWords } from "dalbo-brands";
 import { cli } from "../../../helpers/cli.ts";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
@@ -67,11 +67,11 @@ describe("DALBO_STORE, an id of the config (V20, V43)", () => {
 });
 
 describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20)", () => {
-  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), "jsonl-fs": "there" };
+  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), [JSONL_FS]: "there" };
   it("opens the JSON store at the root its entry names, under the store folder's lock", async () => {
-    const { fake, code } = await said(TRIO, { store: "jsonl-fs" });
+    const { fake, code } = await said(TRIO, { store: JSONL_FS });
     expect(code).toBe(0);
-    expect(fake.opened.map((o) => [o.folder, o.choice.kind])).toEqual([[FOLDER, "jsonl-fs"]]);
+    expect(fake.opened.map((o) => [o.folder, o.choice.kind])).toEqual([[FOLDER, JSONL_FS]]);
   });
 
   it("opens a store by an id that isn't its type, and refuses a type that's no id there", async () => {
@@ -86,7 +86,7 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
   });
 
   it("refuses the trio with its JSON store missing, in the others' words, naming its root and facts copy", async () => {
-    const { words, fake } = await said({ ...TRIO, "jsonl-fs": "absent" });
+    const { words, fake } = await said({ ...TRIO, [JSONL_FS]: "absent" });
     expect(words).toBe(
       "dalbo: STORE_MISSING: store isn't in /records/docs/dalbo/system-of-record, and dalbo-store.json says it was made\n  fill it from the others: pnpm dalbo facts copy",
     );
@@ -94,7 +94,7 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
   });
 
   it("names the JSON store's root beside a store lost from the store folder", async () => {
-    const { words } = await said({ ...TRIO, evolu: "absent", "jsonl-fs": "absent" });
+    const { words } = await said({ ...TRIO, evolu: "absent", [JSONL_FS]: "absent" });
     expect(words).toMatch(
       /^dalbo: STORE_MISSING: dalbo-db-evolu isn't in .*, and dalbo-store.json says it was made; store isn't in \/records\/docs\/dalbo\/system-of-record, and dalbo-store.json says it was made\n/u,
     );
@@ -102,12 +102,12 @@ describe("DALBO_STORE naming the JSON store, or any id (slice-003a3, part 4; V20
 });
 
 describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", () => {
-  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), "jsonl-fs": "there" };
+  const TRIO: StoreSeen = { ...SET_UP, config: setUpAs("trio"), [JSONL_FS]: "there" };
   const LOG = jsonPathSchema.parse(
     "/records/docs/dalbo/system-of-record/store/agents/agents.log.jsonl",
   );
   it("refuses a line before the last that isn't a fact, naming it and what to do", async () => {
-    const fake = fakeOn(TRIO, { store: "jsonl-fs" });
+    const fake = fakeOn(TRIO, { store: JSONL_FS });
     fake.json.files.set(LOG, 'not json\n{"type":"agentAdded"}\n');
     const ran = await cli(fake, "slices");
     const [first, ...todo] = ran.printed.join("\n").split("\n");
@@ -124,7 +124,7 @@ describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", (
   });
 
   it("refuses a write while another holds the store folder's lock past the wait", async () => {
-    const fake = fakeOn(TRIO, { store: "jsonl-fs" });
+    const fake = fakeOn(TRIO, { store: JSONL_FS });
     await fake.json.lock.port.tryTake(storeFolderSchema.parse(FOLDER));
     const ran = await cli(fake, "slice", "add", "--name", "one");
     expect([ran.code, ran.printed.join("\n")]).toEqual([

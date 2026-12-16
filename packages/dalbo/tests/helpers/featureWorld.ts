@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
-import { STORE_FILES } from "../../src/facts/storeWhere.ts";
+import { JSONL_FS, STORE_FILES } from "../../src/facts/storeWhere.ts";
 import type { RelayAddress } from "../../src/facts/relayAddress.ts";
 import { commandSchema, readCommand } from "./featureWords.ts";
 import {
@@ -38,7 +38,7 @@ const viaRelay = relayForTests();
  * The sets, each a store's id in the config `init` makes for it: SQLite, Evolu, the JSON store
  * (slice-003a3), and `parity`, whose entry names the three (slice-003a3, Validation 2; H2).
  */
-export const FEATURE_STORES = ["sqlite", "evolu", "jsonl-fs", "parity"] as const;
+export const FEATURE_STORES = ["sqlite", "evolu", JSONL_FS, "parity"] as const;
 export const featureStoreSchema = z.enum(FEATURE_STORES);
 export type FeatureStore = Inferred<typeof featureStoreSchema>;
 
@@ -59,7 +59,7 @@ export const storeWords = (): string =>
   ({
     sqlite: "sqlite",
     evolu: "evolu",
-    "jsonl-fs": "jsonl-fs",
+    [JSONL_FS]: "jsonl-fs",
     parity: "sqlite, evolu and jsonl-fs",
   })[setStore()];
 
@@ -131,10 +131,10 @@ export class Scenario extends QuickPickleWorld {
   }
 
   /** Whether the scenario's stores include `store`: the set's, the pair's or the trio's. */
-  holds(store: "sqlite" | "evolu" | "jsonl-fs"): boolean {
+  holds(store: "sqlite" | "evolu" | typeof JSONL_FS): boolean {
     const set = setStore();
     if (set !== "parity") return set === store;
-    return store !== "jsonl-fs" || !this.pairOnly;
+    return store !== JSONL_FS || !this.pairOnly;
   }
 
   /**
@@ -146,7 +146,7 @@ export class Scenario extends QuickPickleWorld {
     const store = setStore();
     if (store === "sqlite" || store === "evolu") return `--store ${store}`;
     if (store === "parity" && this.pairOnly) return "--store parity";
-    return `--store ${store === "jsonl-fs" ? "jsonl-fs" : "trio"} --root ${rootOf(this.folder)}`;
+    return `--store ${store === JSONL_FS ? "jsonl-fs" : "trio"} --root ${rootOf(this.folder)}`;
   }
 
   /** The scenario's commands run with `DALBO_STORE` empty, which dalbo reads as unset. */
@@ -173,18 +173,18 @@ export class Scenario extends QuickPickleWorld {
   expectSetStores(): void {
     const store = storeOf(this.folder);
     const kind = setStore();
-    const has = (each: "sqlite" | "evolu" | "jsonl-fs"): boolean =>
+    const has = (each: "sqlite" | "evolu" | typeof JSONL_FS): boolean =>
       kind === each || kind === "parity";
     expect(
       {
         sqlite: existsSync(join(store, STORE_FILES.sqlite)),
         evolu: existsSync(join(store, STORE_FILES.evolu)),
-        json: existsSync(logsOf(this.folder)),
+        [JSONL_FS]: existsSync(logsOf(this.folder)),
       },
       `the ${kind} set opened another store, or not its own`,
     ).toMatchObject(
       Object.fromEntries(
-        (["sqlite", "evolu", "jsonl-fs"] as const)
+        (["sqlite", "evolu", JSONL_FS] as const)
           .filter((each) => !has(each))
           .map((each) => [each, false]),
       ),

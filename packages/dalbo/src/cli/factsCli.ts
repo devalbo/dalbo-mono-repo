@@ -20,12 +20,13 @@ import { safe } from "../recording/marks.ts";
 import { printWarning } from "./slicePrint.ts";
 import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
+import { JSONL_FS } from "../facts/storeWhere.ts";
 
 /** Why a store doesn't take a fact with no author. */
 const NOBODYS = {
   sqlite: "SQLite won't take it as anyone's",
   evolu: "no Evolu database takes it",
-  "jsonl-fs": "the JSON store won't take it as anyone's",
+  [JSONL_FS]: "the JSON store won't take it as anyone's",
 } as const satisfies Record<HeldStore, string>;
 
 /**

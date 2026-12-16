@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
+import { JSONL_FS, repoIdSchema } from "../../../src/facts/storeWhere.ts";
 import { runRecorded } from "../../../src/recording/run.ts";
 import { cli } from "../../helpers/cli.ts";
 import { type Fake, type FakeOptions, workspaceFiles } from "../../helpers/fakeContext.ts";
@@ -196,7 +196,7 @@ describe("a run's rows over the trio (slice-003a3, part 5)", () => {
     const alone = workspace({ store: "sqlite", seen: TRIO_SEEN });
     await cli(alone, "slice", "add", "--name", "one");
     expect(pendingIn(alone)).toMatchObject([
-      { fact: { commandName: "slice add" }, missing: ["evolu", "jsonl-fs"] },
+      { fact: { commandName: "slice add" }, missing: ["evolu", JSONL_FS] },
     ]);
     const trio = workspace({ seen: TRIO_SEEN });
     trio.files.set(PENDING, alone.files.get(PENDING) ?? "");

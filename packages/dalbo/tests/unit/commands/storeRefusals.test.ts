@@ -14,6 +14,7 @@ import { JSON_ROOT } from "../../helpers/jsonStores.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { TRIO_SEEN } from "../../helpers/trio.ts";
+import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 
 /** What a command says when its stores differ or refuse, over the trio (slice-003a3, part 5). */
 
@@ -101,7 +102,7 @@ describe("a write the trio refuses", () => {
 describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
   const asMe = asMeOf(ME);
   it("says the JSON store may hold them, and to make the stores the same first", () => {
-    const refused = refusalOf(new StoreWriteError("evolu", new Error("gone"), ["jsonl-fs"]), asMe);
+    const refused = refusalOf(new StoreWriteError("evolu", new Error("gone"), [JSONL_FS]), asMe);
     expect(plainResult(refused)).toEqual({
       success: false,
       error: {
@@ -127,7 +128,7 @@ describe("stores and rows as a refusal names them", () => {
   it.each([
     [["sqlite"], "sqlite"],
     [["sqlite", "evolu"], "sqlite and evolu"],
-    [["sqlite", "evolu", "jsonl-fs"], "sqlite, evolu and jsonl-fs"],
+    [["sqlite", "evolu", JSONL_FS], "sqlite, evolu and jsonl-fs"],
   ] as const)("says %j as %s", (stores, words) => {
     expect(storesSaid(stores)).toBe(words);
   });

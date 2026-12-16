@@ -7,7 +7,7 @@ import { parityOver } from "../../../src/adapters/parity.ts";
 import { factsOver, untilStopped } from "../../../src/adapters/facts.ts";
 import { type RelayAddress, relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import { JSONL_FS, type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { judgedAt, SAID_NOTHING } from "../../helpers/storeFiles.ts";
 import { fakeContext } from "../../helpers/fakeContext.ts";
@@ -115,14 +115,14 @@ describe("parityOver, over two of the three (slice-003a3, Design 5)", () => {
       const { ctx, opened } = fakeContext();
       const trio = configOf("trio");
       const stores = [
-        ...trio.stores.filter(({ type }) => type === beside || type === "jsonl-fs"),
-        { id: "parity", type: "parity", config: { stores: [beside, "jsonl-fs"] } },
+        ...trio.stores.filter(({ type }) => type === beside || type === JSONL_FS),
+        { id: "parity", type: "parity", config: { stores: [beside, JSONL_FS] } },
       ];
       const config = storeConfigSchema.parse({ ...trio, stores });
       const judged = judgedStoreOf(await freshFolder(), { is: "current" }, config);
       const pair = await ctx.facts.open(judged, { ...JSON_CHOICE, kind: "parity" });
       expect(await pair.write([sliceAddedFact()])).toMatchObject({ written: 1 });
-      expect(opened.map(({ choice }) => choice.kind)).toEqual(["jsonl-fs", beside]);
+      expect(opened.map(({ choice }) => choice.kind)).toEqual([JSONL_FS, beside]);
     },
   );
 });
@@ -133,12 +133,12 @@ const trioAt = (root: string): StoreConfig => {
   return storeConfigSchema.parse({
     ...config,
     stores: config.stores.map((entry) =>
-      entry.type === "jsonl-fs" ? { ...entry, config: { root } } : entry,
+      entry.type === JSONL_FS ? { ...entry, config: { root } } : entry,
     ),
   });
 };
 const JSON_CHOICE = {
-  kind: "jsonl-fs",
+  kind: JSONL_FS,
   author: agentSchema.parse("agent-a"),
   relay: relayAddressSchema.parse("ws://localhost:9/"),
   held: null,
@@ -160,7 +160,7 @@ describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => 
     });
     expect(await trio.list("sliceAdded")).toHaveLength(1);
     await trio.close();
-    for (const kind of ["sqlite", "evolu", "jsonl-fs"] as const) {
+    for (const kind of ["sqlite", "evolu", JSONL_FS] as const) {
       const one = await facts.open(judged, { ...JSON_CHOICE, kind });
       expect(await one.list("sliceAdded")).toHaveLength(1);
       await one.close();

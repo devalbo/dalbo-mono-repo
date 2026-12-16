@@ -7,7 +7,7 @@ import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 const SPAWNS_MS = 60_000;
 const AS = { DALBO_AUTHOR: "cl-vk7" };
 
-describe("dalbo init --store json, the real binary (slice-003a3, Design 6)", () => {
+describe("dalbo init --store jsonl-fs, the real binary (slice-003a3, Design 6)", () => {
   it(
     "makes it at the root, takes writes, and is set up again from its files alone, as a clone is",
     async () => {
@@ -17,13 +17,13 @@ describe("dalbo init --store json, the real binary (slice-003a3, Design 6)", () 
       const made = await run(...set);
       expect(made).toMatchObject({ code: 0 });
       const store = join(await realpath(workspace), "records", "store");
-      expect(made.stdout).toContain(`dalbo: made json, whole, at ${store}\n`);
+      expect(made.stdout).toContain(`dalbo: made jsonl-fs, whole, at ${store}\n`);
       expect((await run("slice", "add", "--name", "first")).stdout).toMatch(
-        /slice-001 .* to json/u,
+        /slice-001 .* to jsonl-fs/u,
       );
       expect((await readdir(storeOf(workspace))).toSorted()).not.toContain("dalbo-db.sqlite");
       await rm(storeOf(workspace), { recursive: true });
-      expect((await run(...set)).stdout).toContain(`dalbo: kept json as it is, at ${store}\n`);
+      expect((await run(...set)).stdout).toContain(`dalbo: kept jsonl-fs as it is, at ${store}\n`);
       expect((await run("slices")).stdout).toMatch(/^slice-001 .*first$/mu);
       const log = await readFile(join(store, "slices/slice-001/slice.log.jsonl"), "utf8");
       expect(log.trimEnd().split("\n")).toHaveLength(1);

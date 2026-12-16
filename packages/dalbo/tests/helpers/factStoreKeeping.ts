@@ -5,6 +5,7 @@ import type { FactStore } from "../../src/facts/store.ts";
 import type { Fresh, StoreName } from "./factStoreContract.ts";
 import { idOf } from "./idOf.ts";
 import { sliceAddedFact, stateSetFact } from "./sliceFacts.ts";
+import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * The FactStore contract's `keep` (slice-003a2a, Design 2), run with the rest of it by
@@ -34,7 +35,7 @@ const KEEPS_ANY_AUTHORS: Readonly<Record<StoreName, boolean>> = {
   sqlite: true,
   evolu: false,
   DevParityStore: false,
-  "jsonl-fs": true,
+  [JSONL_FS]: true,
 };
 
 export const keepingRows = (name: StoreName, fresh: Fresh): void => {
