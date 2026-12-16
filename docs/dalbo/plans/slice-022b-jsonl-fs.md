@@ -34,9 +34,9 @@ older config's `json` refused, naming it; the shared store changed at the land, 
 
 ## Done when
 
-- [ ] `jsonl-fs` wherever a store's type is named, `json` nowhere as a type: unit tests and the scenarios over each feature set.
-- [ ] An older config's `json` refused, `STORE_CONFIG_INVALID`, its words naming `jsonl-fs`: a scenario.
-- [ ] The catalog, `stores.md` and the README in the new word, in the same commits; the daily's changelog line given.
+- [x] `jsonl-fs` wherever a store's type is named, `json` nowhere as a type: unit tests and the scenarios over each feature set.
+- [x] An older config's `json` refused, `STORE_CONFIG_INVALID`, its words naming `jsonl-fs`: a scenario.
+- [x] The catalog, `stores.md` and the README in the new word, in the same commits; the daily's changelog line given.
 - [ ] The shared store's config changed in the land's block, devalbo's, with no dalbo running between.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
 
@@ -152,3 +152,10 @@ points (msgs 148, 163); devalbo's interview. The build: cl-rv1's review at its h
 - **2026-12-16:** started by devalbo (`sliceStartedOnBranch` `tV8l0gUE`); the plan committed by cl-vk7 at `bacede0` (the
   start's commit failed for want of `node_modules`). Step 1 at `e82196d`, then B6, devalbo's amendment, at `2578362`:
   unit 1383, property 46, integration 112, scenarios 453, coverage 100%. Next: step 2, B3's refusals.
+- **2026-12-16:** devalbo set it `building` (`KT8ey_eA`). Step 2 at `8b638cd`: an entry of type `json` refused
+  `STORE_CONFIG_INVALID` ahead of the newer-dalbo reading, its line naming `jsonl-fs` (`configRead.ts`, the old name kept
+  there alone, `JSON_BEFORE`), seen failing without it; `@ALL-25b`, `@ALL-16b` (`DALBO_STORE=json`) and `@INIT-06`
+  (`init --store json`, `VALUE_INVALID`). Step 3 at `91fd89f`: the README, its by-hand step for a config from before;
+  the catalog and concepts on `records`, for devalbo to commit; `stores.md` names no type, so needed nothing.
+  Step 4: `pnpm check --force` passed at `91fd89f`, 22 tasks: unit 1386 (coverage 100%), property 46, scenarios 465,
+  integration 112. Handed to cl-rv1 for review (msg 151); the land's words to cl-ops1 there.
