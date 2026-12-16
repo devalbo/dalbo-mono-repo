@@ -1,0 +1,80 @@
+# Slices
+
+Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never edited by hand. The order to build them in is `roadmap.md`, kept by hand.
+
+- [slice-001](slices/slice-001/slice.md): promote the minimum from the archive; landed-on-main; clanker-d-albo-1
+- [slice-002](slices/slice-002/slice.md): slice start and plan approval, with roles; building; cl-albo1
+  - [slice-002a](slices/slice-002a/slice.md): plan template and slice start; landed-on-parent; cl-vk7
+    - [slice-002a1](slices/slice-002a1/slice.md): validation fixes; landed-on-parent; cl-vk7
+    - [slice-002a2](slices/slice-002a2/slice.md): `stores in parity and dalbo_author`; landed-on-parent; cl-vk7
+    - [slice-002a3](slices/slice-002a3/slice.md): gherkin integration tests: quickpickle, the step set, the contracts as features; landed-on-parent; cl-vk7
+      - [slice-002a3a](slices/slice-002a3a/slice.md): the features rewritten to the gherkin style guide; landed-on-parent; cl-vk7
+  - [slice-002b](slices/slice-002b/slice.md): decisions, recorded and reviewed; backlog; no owner
+  - [slice-002c](slices/slice-002c/slice.md): plan approval; no state; no owner
+  - [slice-002d](slices/slice-002d/slice.md): roles; no state; no owner
+  - [slice-002e](slices/slice-002e/slice.md): the cycles tested end to end; no state; no owner
+  - [slice-002f](slices/slice-002f/slice.md): json store in git, on a records branch; dropped; no owner
+  - [slice-002g](slices/slice-002g/slice.md): retro: what happened, how problems came to light, what could have been known sooner; no state; no owner
+- [slice-003](slices/slice-003/slice.md): dalbo runs its own merges: checks, hand-offs, candidates; building; no owner
+  - [slice-003a](slices/slice-003a/slice.md): checks and their verdict: dalbo all, runs, verdict; planned; no owner
+    - [slice-003a1](slices/slice-003a1/slice.md): each store on its own: a feature set per store, all or none; landed-on-parent; cl-vk7
+      - [slice-003a1.implementation](slices/slice-003a1/slice.md): implementation: each store on its own: a feature set per store, all or none; landed-on-parent; cl-vk7
+      - [slice-003a1.verification](slices/slice-003a1/slice.md): verification: each store on its own: a feature set per store, all or none; landed-on-parent; cl-rv1
+    - [slice-003a2](slices/slice-003a2/slice.md): the format release: every fact, the stores changed once, states from workflows.json; planned; no owner
+      - [slice-003a2.reconciliation](slices/slice-003a2/slice.md): reconciliation: the format release: every fact, the stores changed once, states from workflows.json; no state; cl-albo1
+      - [slice-003a2a](slices/slice-003a2a/slice.md): the facts: every schema, bounds, purpose ids, the one migration; landed-on-parent; cl-vk7
+        - [slice-003a2a.implementation](slices/slice-003a2a/slice.md): implementation: the facts: every schema, bounds, purpose ids, the one migration; landed-on-parent; cl-vk7
+        - [slice-003a2a.reconciliation](slices/slice-003a2a/slice.md): reconciliation: the facts: every schema, bounds, purpose ids, the one migration; landed-on-parent; cl-albo1
+        - [slice-003a2a.verification](slices/slice-003a2a/slice.md): verification: the facts: every schema, bounds, purpose ids, the one migration; landed-on-parent; cl-rv1
+      - [slice-003a2b](slices/slice-003a2b/slice.md): the workflows: dalbo/workflows.json, states read from it, moves checked; planned; cl-vk7
+        - [slice-003a2b.implementation](slices/slice-003a2b/slice.md): implementation: the workflows: dalbo/workflows.json, states read from it, moves checked; planned; cl-vk7
+        - [slice-003a2b.reconciliation](slices/slice-003a2b/slice.md): reconciliation: the workflows: dalbo/workflows.json, states read from it, moves checked; planned; cl-albo1
+        - [slice-003a2b.verification](slices/slice-003a2b/slice.md): verification: the workflows: dalbo/workflows.json, states read from it, moves checked; planned; cl-rv1
+      - [slice-003a2c](slices/slice-003a2c/slice.md): the store: its config, its version, dalbo facts migrate; landed-on-parent; no owner
+        - [slice-003a2c.implementation](slices/slice-003a2c/slice.md): implementation: the store: its config, its version, dalbo facts migrate; landed-on-parent; cl-vk7
+        - [slice-003a2c.reconciliation](slices/slice-003a2c/slice.md): reconciliation: the store: its config, its version, dalbo facts migrate; landed-on-parent; cl-albo1
+        - [slice-003a2c.verification](slices/slice-003a2c/slice.md): verification: the store: its config, its version, dalbo facts migrate; landed-on-parent; cl-rv1
+      - [slice-003a2d](slices/slice-003a2d/slice.md): export and import: a store's facts out to CSVs and new stores built from them; landed-on-parent; no owner
+    - [slice-003a3](slices/slice-003a3/slice.md): the json store, a third in the pair, its renderings; landed-on-main; cl-vk7
+      - [slice-003a3.implementation](slices/slice-003a3/slice.md): implementation: the json store, a third in the pair, its renderings; landed-on-parent; cl-vk7
+      - [slice-003a3.reconciliation](slices/slice-003a3/slice.md): reconciliation: the json store, a third in the pair, its renderings; landed-on-parent; cl-albo1
+      - [slice-003a3.verification](slices/slice-003a3/slice.md): verification: the json store, a third in the pair, its renderings; landed-on-parent; cl-rv1
+    - [slice-003a4](slices/slice-003a4/slice.md): the checks verdict: dalbo all, runs, verdict; no state; no owner
+  - [slice-003b](slices/slice-003b/slice.md): hand-off and review at an exact head; no state; no owner
+  - [slice-003c](slices/slice-003c/slice.md): candidate and land; no state; no owner
+- [slice-004](slices/slice-004/slice.md): devalbo's bbn notes on consensus and hierarchy, into the principles; building; devalbo
+- [slice-005](slices/slice-005/slice.md): spike: linked data and content addressing for dalbo's facts and references; no state; devalbo
+- [slice-006](slices/slice-006/slice.md): observations: dalbo observation add, assess, observations; no state; no owner
+- [slice-007](slices/slice-007/slice.md): spike: a slice mapped one to one to another tracker's issue; no state; no owner
+- [slice-008](slices/slice-008/slice.md): the dalbo-work skill; landed-on-main; cl-albo1
+- [slice-009](slices/slice-009/slice.md): the commit-msg hook checks a subject's kind; no state; no owner
+- [slice-010](slices/slice-010/slice.md): the linters and approved-list checks, wired in as a baseline; no state; no owner
+- [slice-011](slices/slice-011/slice.md): spike: petri nets for coordinating larger slices (item 65); no state; no owner
+- [slice-012](slices/slice-012/slice.md): the message tool: dalbo slik, inbox and ping, messages as facts; no state; no owner
+  - [slice-012a](slices/slice-012a/slice.md): the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-main; cl-vk7
+    - [slice-012a.implementation](slices/slice-012a/slice.md): implementation: the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-parent; cl-vk7
+    - [slice-012a.reconciliation](slices/slice-012a/slice.md): reconciliation: the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-parent; cl-albo1
+    - [slice-012a.verification](slices/slice-012a/slice.md): verification: the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-parent; cl-rv1
+  - [slice-012b](slices/slice-012b/slice.md): one reading of a command's words, and slice-013a's riders; landed-on-main; cl-vk7
+  - [slice-012c](slices/slice-012c/slice.md): sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; no state; no owner
+  - [slice-012d](slices/slice-012d/slice.md): sliks tx, sliks rx, poll and ping: messages written and read, requests owed; no state; no owner
+  - [slice-012e](slices/slice-012e/slice.md): inbox and sliks, the reads; status's message part; no state; no owner
+- [slice-013](slices/slice-013/slice.md): every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status; no state; no owner
+  - [slice-013a](slices/slice-013a/slice.md): every command recorded: the wrapper, dalbo usage, dalbo cmd; landed-on-main; cl-vk7
+    - [slice-013a.implementation](slices/slice-013a/slice.md): implementation: every command recorded: the wrapper, dalbo usage, dalbo cmd; landed-on-parent; cl-vk7
+    - [slice-013a.reconciliation](slices/slice-013a/slice.md): reconciliation: every command recorded: the wrapper, dalbo usage, dalbo cmd; landed-on-parent; cl-albo1
+    - [slice-013a.verification](slices/slice-013a/slice.md): verification: every command recorded: the wrapper, dalbo usage, dalbo cmd; landed-on-parent; cl-rv1
+- [slice-014](slices/slice-014/slice.md): tests organized as bfg-mono-repo's, coverage from unit tests alone; landed-on-main; no owner
+- [slice-015](slices/slice-015/slice.md): `the rules of 2026-12-14 for main: halves apart, getting started, the style guide, poll and AGENT_REQUIRED, llms.txt, backlog 85 to 92`; landed-on-main; cl-albo1
+- [slice-016](slices/slice-016/slice.md): the command catalog: every command defined once as data, with help, the guide's tree and the parser's words made from it; no state; no owner
+  - [slice-016a](slices/slice-016a/slice.md): the catalog, with dalbo's parser, code and help on it; no state; no owner
+  - [slice-016b](slices/slice-016b/slice.md): the guide's commands page from the catalog, with every command not built yet; no state; no owner
+- [slice-017](slices/slice-017/slice.md): the size limits written once, the lint reading them, and folders held by a ratchet; landed-on-main; cl-rv1
+- [slice-018](slices/slice-018/slice.md): the dailies' sessions part as a tool: which sessions, whose, what withheld, nothing loaded; no state; no owner
+- [slice-019](slices/slice-019/slice.md): one home for each document, reached from anywhere by reference; no state; no owner
+- [slice-020](slices/slice-020/slice.md): why a slice can't start: the slices it needs and its blockers, to monitor or to be triggered; no state; no owner
+- [slice-021](slices/slice-021/slice.md): a VS Code plugin: status and the named views in an editor tab, for any project's setup; no state; no owner
+- [slice-022](slices/slice-022/slice.md): the rebuild's integration test split: its logic in memory, its power cuts on the real disk, measured first; no state; cl-rv1
+  - [slice-022a](slices/slice-022a/slice.md): tests made stronger: the rebuild test split and measured, secrets generated, property tests a pattern, the files run together; building; cl-rv1
+  - [slice-022b](slices/slice-022b/slice.md): the JSON store's type named jsonl-fs; building; cl-vk7
+  - [slice-022c](slices/slice-022c/slice.md): the secret tests: secrets generated, test values built from parts, a scan before a push, property tests a pattern; no state; cl-rv1

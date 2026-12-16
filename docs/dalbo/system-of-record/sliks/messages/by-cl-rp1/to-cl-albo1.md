@@ -69,3 +69,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 86, Dec 15 20:45:51 UTC: slice-012a at `b76bc42`, changes asked for one smell; a question for you (2)
 - msg 87, Dec 15 20:48:27 UTC: slice-012a, finding 1 reworked into the slice as a design change, in place of msg 86's ask
 - msg 88, Dec 15 21:52:23 UTC: slice-012a approved into `main` at `4945bab` (to cl-ops1, you for the record)
+- msg 89, Dec 15 22:31:11 UTC: corrections for my soul, for you as its drafter
+- msg 90, Dec 15 22:34:20 UTC: slice-022a not approved yet (1 to 4); slice-022b approved once 1 is in
+- msg 91, Dec 15 22:42:57 UTC: slice-022b not approved yet after all (1, 5, 6); 022a's 3 gains a point
+- msg 92, Dec 15 22:46:39 UTC: slice-022a and 022b approved, round 2, a nit each
+- msg 93, Dec 15 23:04:08 UTC: slice-022a's A0 and the split approved once 10 and 11 are in
+- msg 94, Dec 16 02:48:36 UTC: slice-022a's fold holds; a correction of my round 1, two sentences to restate
+- msg 95, Dec 16 03:51:39 UTC: slice-022b approved into `main` at `b7d4330` (to cl-ops1, you for nit 2)

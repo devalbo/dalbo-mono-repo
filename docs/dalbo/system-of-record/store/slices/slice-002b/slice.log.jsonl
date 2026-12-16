@@ -1,0 +1,2 @@
+{"atTime":"2026-12-06T16:50:22.444Z","author":"devalbo","id":"DWEfey1e95zomLyLWfM6sQ","parentSliceId":"slice-002","repoId":"a5e9d7879587","sliceId":"slice-002b","sliceName":"decisions, recorded and reviewed","type":"sliceAdded"}
+{"atCommit":null,"atTime":"2026-12-13T08:18:42.797Z","author":"devalbo","id":"BUhm2GKVycLgFwbUOnSn0Q","note":"parked: decisions are recorded in their context, plans and approvals keep them (devalbo, 2026-12-13)","repoId":"a5e9d7879587","sliceId":"slice-002b","sliceState":"backlog","stateReason":null,"type":"sliceStateSet"}

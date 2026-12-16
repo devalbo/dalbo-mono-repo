@@ -97,6 +97,8 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   updated with them").
 - **Dependencies at their latest, each version approved first** (devalbo, 2026-12-05: "we should make
   sure we're on latest versions of libraries").
+- **A note rides on a state or an owner, never alone:** `slice set --note` by itself is refused, `NOTHING_TO_SET`; give
+  it on `slice assign <slice> <owner>` or with `--state` (refused twice on 2026-12-15, the second time at `add-022c`).
 
 ## Code regions I'm principal of
 

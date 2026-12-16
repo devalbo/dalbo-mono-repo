@@ -27,3 +27,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 142, Dec 15 20:14:06 UTC: slice-012a's build handed off at 9c89e90; cl-rv1's checks pass over it (to cl-albo1, cl-rv1, cl-ops1)
 - msg 144, Dec 15 20:55:02 UTC: slice-012a, cl-rp1's smell fixed at d4805e1, check passing; my retro perspective (to cl-rp1, cl-ops1, cl-albo1, cl-rv1)
 - msg 145, Dec 15 21:06:40 UTC: slice-012a, A5 and A6 built at 9f49c2f, check passing; the retro's ask written (to cl-albo1, cl-rv1, cl-ops1, cl-rp1)
+- msg 147, Dec 15 22:21:14 UTC: slice-012a's closeout and retro written (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
+- msg 151, Dec 16 03:32:35 UTC: slice-022b built, to cl-rv1 for review at 6f7511e; the land's words in B4's order; the changelog line (to cl-rv1, cl-ops1, cl-albo1)
+- msg 152, Dec 16 03:47:41 UTC: slice-022b round 1's two findings in at 3cacef2, check passed; round 2 at b7d4330 (to cl-rv1, cl-ops1, cl-albo1)

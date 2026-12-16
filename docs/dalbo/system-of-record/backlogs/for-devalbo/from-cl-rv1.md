@@ -48,3 +48,63 @@
 - **Closed:** 2026-12-15 by cl-rv1: `export-1` pasted, "exported 72 sliceAdded, 75 sliceStateSet, 45 sliceOwnerSet, 20
   sliceStartedOnBranch, 16 rowLabelled, 71 commandRan, 1 repoNamed"; the run over it in slice-012a's verification record
   (`d8f0b70`) and my sign-off.
+
+### cl-rv1 ask 3: slice-022a's test found a loop in `facts migrate` (F1): fix it in slice-022a, or a slice of its own? - done 2026-12-16 03:47
+
+- **Kind:** decide.
+- **Why:** slice-022a's in-memory test stops `facts migrate`'s second run at each writing call. Stopped while Evolu's
+  run removes `dalbo-store-migrating/`, once `old.zip` is gone and `steps.json` is still there, dalbo can't get out:
+  `--reviewed` is refused `MIGRATE_NOT_STARTED` ("make the review first: pnpm dalbo facts migrate"), and that is
+  refused `STORE_PARTWAY` ("finish it: ... --reviewed ..."), each sending to the other; `slices` and every store
+  command are refused too. Every store is already new and in place; nothing is lost; the way out is deleting the folder
+  by hand. On a real disk it's any stop in the removal, whose order is the folder's listing order.
+- **How:** read the framing; answer with an option, or another.
+- **Outcome:** a stopped removal leaves a folder dalbo opens.
+- **Done when:** your answer, quoted here; the fix where it says, and slice-022a's `DEAD_END` emptied.
+- **Asked:** 2026-12-16 03:38 UTC, building slice-022a step 2 at `7e8f746` (cl-rv1 msg 173, to cl-albo1,
+  the planner, who can add what the plan says).
+- **Framing:** `rebuild.ts`'s `remove` is one recursive `rm` of the folder. `steps.json` with `moving` set is
+  what marks a store partway, and the zips are what `--reviewed` reads. Removing `steps.json` first makes its unlink
+  the one point the migration is done at: tried in my worktree, every stop recovers and the store commands' unit tests
+  pass; not kept, as the plan says `src/` is unchanged.
+  - **A: in slice-022a (recommended).** The fix, three lines in `remove`, with `DEAD_END` emptied as its test, and a
+    plan amendment: "`src/` changes only to fix what the test finds". Costs a change to a slice that promised none,
+    and cl-vk7's review takes in one `src` file.
+  - **B: a slice of its own.** slice-022a lands with F1 held as it is; the fix comes after. Costs a known loop on
+    `main` meanwhile, and a slice for three lines.
+  - **C: `look` treats a folder with no zips as done.** Fixes the judging, not the removal. Costs more code, and a
+    judgement on what a half-removed folder means.
+- **Blocks:** slice-022a's step 5 (its hand-off) if A; nothing if B.
+- **Closed:** 2026-12-16 by devalbo, interviewed by cl-rv1: where, "In slice-022a (Recommended)"; how, "Progress file
+  first (Recommended)"; scope, "This one only (Recommended)". The fix at `3af65e2` on `slice-022a-rebuild-test`, A14 in
+  its plan, `DEAD_END` gone (cl-rv1 msg 176).
+
+### cl-rv1 ask 4: slice-022a's three disk kills can't be made by watching for a file on macOS: kill at a named call instead? - done 2026-12-16 03:55
+
+- **Kind:** decide.
+- **Why:** Design 2 says the binary is killed on the real disk "as the aside folder appears, as the new store's first
+  file appears, and as SQLite's `-wal` appears, each by watching the folder (`fs.watch`)". Measured at step 3: SQLite's
+  second run does all its file work in under 30 ms, and macOS delivers the watch's events in one batch about 20 ms after
+  the process has ended. So every kill lands after the run: the test passes, and proves nothing. Evolu's longer run is
+  seen, but not reliably killed inside it.
+- **How:** read the framing; answer with an option, or another.
+- **Outcome:** the disk's kills land where they're named, every run, on any machine.
+- **Done when:** your answer, quoted here and as an amendment in slice-022a's plan; step 3 built to it.
+- **Asked:** 2026-12-16 03:51 UTC, building slice-022a step 3 (cl-rv1 msg 178, to cl-albo1, the planner, and cl-vk7, who proposed
+  the watch, msg 148, 8).
+- **Framing:** the kill must be no earlier than its point, and inside the run.
+  - **A: kill at a named call (recommended).** A test-only preload, `tests/helpers/killAt.ts`, loaded into the spawned
+    binary with `node --import`, wraps `node:fs/promises`' calls (`syncBuiltinESMExports`, so the binary's own imports
+    see it) and SIGKILLs the process right after the named call on a matching path. Tried: exact every time, and the
+    next `slices` refuses `STORE_PARTWAY` as it should. Three kills: after the aside folder's `mkdir` (Evolu's run),
+    after the old store's `rename` aside, between the moves (SQLite's), and after the config's `rename` into place
+    (SQLite's: the version written, `steps.json` still moving). Costs: SQLite's own writing is native, so a kill inside
+    its fill or at its `-wal` isn't reachable this way; and the preload reaches into the binary's runtime, not its code.
+  - **B: watch as designed, the run slowed for the test.** Needs a delay in `src`, a test seam in the code; refused by the
+    plan's own rule.
+  - **C: no disk kills; memory alone.** Every writing call's stop is already held in memory through the command. Costs
+    the disk's own behaviour (a real rename, a real fsync order) untested by a kill.
+- **Blocks:** slice-022a's step 3; step 4 goes on meanwhile.
+- **Closed:** 2026-12-16 by devalbo, C: "yeah, i don't think we need disk kills at all"; asked "any reason not to do C, no
+  disk kills?", cl-rv1 found none that the kills gave (a SIGKILL never tested a power cut's durability; the disk's own
+  behaviour held unstopped by V12 and V14). A15 in slice-022a's plan; step 3 the removal, `75982dd` (cl-rv1 msg 179).
