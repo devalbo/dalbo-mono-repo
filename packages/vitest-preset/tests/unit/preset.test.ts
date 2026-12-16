@@ -84,11 +84,11 @@ describe("the other kinds' runs", () => {
   it.each([
     ["integration", packageIntegrationConfig],
     ["property", packagePropertyConfig],
-  ] as const)("%s: its folder alone, one file at a time, no coverage", (kind, configOf) => {
+  ] as const)("%s: its folder alone, its files together, no coverage", (kind, configOf) => {
     const { test } = configOf(root);
     expect(test?.name).toBe(kind);
     expect(test?.include).toEqual([`${OWN_FOLDERS[kind]}/**/*.test.ts`]);
-    expect(test?.fileParallelism).toBe(false);
+    expect(test?.fileParallelism).toBeUndefined();
     expect(test?.coverage).toBeUndefined();
     expect(test?.outputFile).toEqual({ json: testReportOf(kind) });
   });

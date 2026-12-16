@@ -1,4 +1,4 @@
-import { settingsOf, testReportOf } from "dalbo-vitest-preset";
+import { settingsOf, TEMP_CLEANUP, testReportOf } from "dalbo-vitest-preset";
 import { quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
 
@@ -24,6 +24,7 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
     name: SET_NAMES[kind],
     include: ["../../docs/dalbo/features/**/*.feature"],
     setupFiles: [
+      TEMP_CLEANUP,
       "tests/integration/steps/steps.ts",
       "tests/integration/steps/storeSteps.ts",
       "tests/integration/steps/storeVersionSteps.ts",

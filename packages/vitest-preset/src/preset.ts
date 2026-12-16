@@ -96,7 +96,11 @@ export const unitFor = (root: string, manifest: PackageManifest): ViteUserConfig
     },
   });
 
-/** A package's run of one other kind: its folder's tests, one file at a time, no coverage. */
+/**
+ * A package's run of one other kind: its folder's tests, no coverage, its files together, as vitest
+ * runs them by default (slice-022a, Design 3; devalbo: "we should maybe step it up"), one at a time
+ * until then.
+ */
 export const ownRunFor =
   (kind: OwnKind) =>
   (root: string): ViteUserConfig =>
@@ -105,5 +109,4 @@ export const ownRunFor =
       include: [`${OWN_FOLDERS[kind]}/**/*.test.ts`],
       reporters: ["default", "json"],
       outputFile: { json: testReportOf(kind) },
-      fileParallelism: false,
     });
