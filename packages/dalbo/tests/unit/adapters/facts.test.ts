@@ -1,6 +1,5 @@
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { formatMessage, type Message } from "@optique/core/message";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "../../../src/adapters/parity.ts";
@@ -15,6 +14,7 @@ import { configOf } from "../../helpers/storeConfigs.ts";
 import { type StoreConfig, storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { makeVersionOne } from "../../helpers/versionOne.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 type Signal = "SIGINT" | "SIGTERM";
 
@@ -32,8 +32,8 @@ const stopper = () => {
   return { once, emit };
 };
 
-const freshFolder = async (): Promise<StoreFolder> =>
-  storeFolderSchema.parse(join(await mkdtemp(join(tmpdir(), "dalbo-facts-")), "store"));
+const freshFolder = (): Promise<StoreFolder> =>
+  Promise.resolve(storeFolderSchema.parse(join(tempFolder("dalbo-facts-"), "store")));
 
 describe("untilStopped", () => {
   it.each(["SIGINT", "SIGTERM"] as const)("resolves on %s", async (signal) => {
@@ -56,6 +56,20 @@ describe("factsOver", () => {
       },
     );
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
+    await store.close();
+  });
+
+  it("opens Evolu with a test's wait for its relay, given one (slice-022a, A17)", async () => {
+    const store = await factsOver(stopper(), SAID_NOTHING, 300).open(
+      await judgedAt(await freshFolder()),
+      {
+        kind: "evolu",
+        author: agentSchema.parse("agent-a"),
+        relay: relayAddressSchema.parse("ws://localhost:9/"),
+        held: null,
+      },
+    );
+    expect(await store.list("sliceAdded")).toEqual([]);
     await store.close();
   });
 

@@ -1,5 +1,8 @@
-import { chmod, mkdir, mkdtemp, readdir, stat } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { chmod, mkdir, readdir, stat } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { createServer as createHttpServer, type IncomingMessage } from "node:http";
+import { createServer, type Server } from "node:net";
+import type { Duplex } from "node:stream";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -20,13 +23,15 @@ import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { readOnly } from "../../helpers/storeFaults.ts";
 import { v1IdOf } from "../../helpers/idOf.ts";
 import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
+import { RelaySlow } from "../../../src/facts/waitFor.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/v1Facts.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { kindsContract } from "../../helpers/kindsContract.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
-const freshFolder = async (): Promise<EvoluFolder> =>
-  evoluFolderSchema.parse(join(await mkdtemp(join(tmpdir(), "dalbo-evolu-")), STORE_FILES.evolu));
+const freshFolder = (): Promise<EvoluFolder> =>
+  Promise.resolve(evoluFolderSchema.parse(join(tempFolder("dalbo-evolu-"), STORE_FILES.evolu)));
 
 const AGENT_A = agentSchema.parse("agent-a");
 const AGENT_B = agentSchema.parse("agent-b");
@@ -36,7 +41,7 @@ const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
 const relay: { running?: RunningRelay } = {};
 beforeAll(async () => {
   relay.running = await startRelay(
-    relayFolderSchema.parse(join(await mkdtemp(join(tmpdir(), "dalbo-relay-")), STORE_FILES.relay)),
+    relayFolderSchema.parse(join(tempFolder("dalbo-relay-"), STORE_FILES.relay)),
     0,
   );
 });
@@ -153,5 +158,70 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
       ),
     );
     await store.close();
+  });
+});
+
+/** Listens on a free port of this machine; its address as a relay's, and how to close it. */
+const listening = async (server: Server) => {
+  const sockets = new Set<Duplex>();
+  server.on("connection", (socket) => {
+    sockets.add(socket);
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  if (address === null || typeof address === "string") throw new Error("no port");
+  return {
+    relay: relayAddressSchema.parse(`ws://127.0.0.1:${String(address.port)}/`),
+    close: () => {
+      for (const socket of sockets) socket.destroy();
+      server.close();
+    },
+  };
+};
+
+/** A relay that opens the WebSocket, then answers nothing: reached, and silent (cl-rp1 msg 97). */
+const silentRelay = () => {
+  const server = createHttpServer();
+  server.on("upgrade", (request: IncomingMessage, socket: Duplex) => {
+    const accept = createHash("sha1")
+      .update(`${request.headers["sec-websocket-key"] ?? ""}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
+      .digest("base64");
+    socket.write(
+      `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`,
+    );
+  });
+  return listening(server);
+};
+
+const openedOn = async (at: RelayAddress) =>
+  openEvoluStore(DALBO_EVOLU, {
+    folder: await freshFolder(),
+    author: AGENT_A,
+    relay: at,
+    syncWaitMs: 300,
+  });
+
+describe("a relay silent past the wait (slice-022a, A17)", () => {
+  it("refuses to open when the relay's connection is open and it says nothing", async () => {
+    const silent = await silentRelay();
+    try {
+      await expect(openedOn(silent.relay)).rejects.toThrow(RelaySlow);
+    } finally {
+      silent.close();
+    }
+  });
+
+  it("goes on when the connection is still being made: a relay not reached", async () => {
+    // A server that takes the connection and never opens the WebSocket: as packets dropped are.
+    const hanging = await listening(createServer());
+    try {
+      const store = await openedOn(hanging.relay);
+      expect(await store.list("sliceAdded")).toEqual([]);
+      await store.close();
+    } finally {
+      hanging.close();
+    }
   });
 });

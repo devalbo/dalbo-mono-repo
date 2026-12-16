@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
 import { backUp } from "../../../../src/facts/layout/backup.ts";
 import { bringUpEvolu, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
@@ -21,9 +21,6 @@ const AUTHOR = agentSchema.parse("cl-rv1");
 let place: ReturnType<typeof scratchFolder>;
 beforeEach(() => {
   place = scratchFolder();
-});
-afterEach(() => {
-  place.done();
 });
 
 /** Version 1's SQLite, all five: these run on version 1's schemas since slice-003a2a. */

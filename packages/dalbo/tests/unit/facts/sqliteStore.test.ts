@@ -1,5 +1,3 @@
-import { mkdtemp } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
@@ -18,14 +16,13 @@ import { StoreWriteError } from "../../../src/facts/storeWriteError.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 import { failingCommitsIn, refusingIn } from "../../helpers/storeFaults.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /** A store's file, made as `dalbo init` makes it. */
-const freshFile = async (): Promise<SqliteFile> => {
-  const file = sqliteFileSchema.parse(
-    join(await mkdtemp(join(tmpdir(), "dalbo-sqlite-")), "dalbo-db.sqlite"),
-  );
+const freshFile = (): Promise<SqliteFile> => {
+  const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
   makeSqliteStore(DALBO_SQLITE, file);
-  return file;
+  return Promise.resolve(file);
 };
 const MEMORY = sqliteFileSchema.parse(":memory:");
 
@@ -46,9 +43,7 @@ factStoreContract("sqlite", async () => {
 
 describe("the sqlite store's migrations", () => {
   it("are run by makeSqliteStore alone: a file is opened as it is (slice-003a2c, choice 3)", async () => {
-    const file = sqliteFileSchema.parse(
-      join(await mkdtemp(join(tmpdir(), "dalbo-sqlite-")), "dalbo-db.sqlite"),
-    );
+    const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
     await openSqliteStore(DALBO_SQLITE, file, null).close();
     const raw = new DatabaseSync(file);
     expect(raw.prepare("SELECT name FROM sqlite_master").all()).toEqual([]);

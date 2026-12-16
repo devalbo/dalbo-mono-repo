@@ -8,6 +8,9 @@ import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf } from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import { RelaySlow } from "../../../../src/facts/waitFor.ts";
+import { slowRefused } from "../../../../src/commands/store/refusals.ts";
+import { succeeded } from "../../../../src/commands/result.ts";
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const THERE = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
@@ -47,5 +50,31 @@ describe("refusals naming the newest backup (choice 8)", () => {
     expect(words).toContain(
       String.raw`mv "/tmp/a\$b\"c\`d\\e/dalbo-db.sqlite" "/tmp/a\$b\"c\`d\\e/dalbo-db.sqlite-aside-19700101T000000Z"`,
     );
+  });
+});
+
+const SLOW = new RelaySlow("ws://localhost:4398/", 5000);
+const RELAY_SLOW = `dalbo: RELAY_SLOW: the relay at ws://localhost:4398/ didn't answer within 5000 ms, so other authors' facts may be missing
+  nothing was written: run this again`;
+
+/** A command run with every store's opening refused as a relay silent past the wait. */
+const slowly = (...command: readonly string[]) => {
+  const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: SET_UP });
+  const facts = { ...fake.ctx.facts, open: () => Promise.reject(SLOW) };
+  return cli({ ...fake, ctx: { ...fake.ctx, facts } }, ...command);
+};
+
+describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", () => {
+  it("refuses a read, and facts copy, naming the relay and the wait", async () => {
+    for (const command of [["slices"], ["facts", "copy"]]) {
+      const ran = await slowly(...command);
+      expect([ran.code, ran.printed.join("\n")], command.join(" ")).toEqual([2, RELAY_SLOW]);
+    }
+  });
+
+  it("refuses a command under its lock the same, and lets anything else through", async () => {
+    expect(await slowRefused(() => Promise.reject(SLOW))).toMatchObject({ success: false });
+    expect(await slowRefused(() => Promise.resolve(succeeded(1)))).toEqual(succeeded(1));
+    await expect(slowRefused(() => Promise.reject(new Error("other")))).rejects.toThrow("other");
   });
 });

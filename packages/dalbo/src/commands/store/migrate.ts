@@ -1,5 +1,5 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
-import { unreleasedRefusal } from "./refusals.ts";
+import { slowRefused, unreleasedRefusal } from "./refusals.ts";
 import { unreleasedOn } from "./released.ts";
 import { whyOf } from "../../facts/storeWriteError.ts";
 import type { Context, FilePath } from "../../adapters/ports.ts";
@@ -262,7 +262,7 @@ export const migrate = async (
   if (!place.success) return place;
   const where = await whereOf(ctx, place.data);
   const held = await ctx.facts.holdingLock(where.folder, () =>
-    underLock(ctx, place.data, where, hash),
+    slowRefused(() => underLock(ctx, place.data, where, hash)),
   );
   return held.held ? held.value : lockedRefusal(where.folder);
 };

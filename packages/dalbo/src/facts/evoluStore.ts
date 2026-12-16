@@ -47,7 +47,7 @@ import { type IdOf, withIds } from "./factId.ts";
 import type { RepoLists } from "./kinds/lists.ts";
 import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
-import { waitFor } from "./waitFor.ts";
+import { RelaySlow, type Waited, waitFor } from "./waitFor.ts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
 export const evoluFolderSchema = defaultBranded(
@@ -121,6 +121,21 @@ const relayStatus = (
     .filter(({ transport }) => transport.label === url)
     .map((relay) => relaySyncStateToStatus(relay))[0]?.type;
 
+/**
+ * Whether this relay's connection is open, `Open`, as against still `Connecting` or gone. Evolu
+ * says `Syncing` for both of the first two (`relaySyncStateToStatus`), so a wait timed out is a relay
+ * reached and silent only when its connection is open (cl-rp1 msg 97).
+ */
+const connected = (
+  state: SyncState | null,
+  evolu: FactsEvolu,
+  group: SharedOwner,
+  url: RelayUrl,
+): boolean =>
+  syncStateToRelaySyncStates(state, evolu.name, group.id)
+    .filter(({ transport }) => transport.label === url)
+    .some(({ transport }) => transport.connection.type === "Open");
+
 const OFFLINE: ReadonlySet<string> = new Set(["Disconnected", "Error"]);
 const SETTLED: ReadonlySet<string> = new Set(["Synced", ...OFFLINE]);
 
@@ -132,7 +147,7 @@ const SETTLED: ReadonlySet<string> = new Set(["Synced", ...OFFLINE]);
  */
 const syncedOver =
   (evolu: FactsEvolu, deps: EvoluDeps, group: SharedOwner, url: RelayUrl, waitMs: number) =>
-  (): Promise<void> => {
+  (): Promise<Waited> => {
     const status = (state: SyncState | null) => relayStatus(state, evolu, group, url) ?? "";
     const waiting = waitFor(
       deps.syncState,
@@ -223,7 +238,12 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
     transports: [createOwnerWebSocketTransport({ url, ownerId: group.id })],
   });
   const synced = syncedOver(evolu, deps, group, url, syncWaitMs);
-  await synced();
+  // Reached and silent past the wait: refused, never read without the other authors' facts (A17);
+  // a connection still being made is a relay not reached, and goes on as an unreachable one does.
+  if ((await synced()) === "timed out" && connected(deps.syncState.get(), evolu, group, url)) {
+    await end();
+    throw new RelaySlow(url, syncWaitMs);
+  }
   const writeFresh = writerOver<S>(evolu, tables, group, author);
   return {
     batches: "all-or-none",

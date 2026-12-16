@@ -1,5 +1,4 @@
-import { cp, mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect } from "vitest";
@@ -14,6 +13,7 @@ import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
 import { snapshot, sqliteIn } from "./storeFiles.ts";
 import { VERSION_1 } from "./storeConfigs.ts";
 import { makeVersionOne } from "./versionOne.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /**
  * Stores on real files for slice-003a2c's checks (cl-rv1's verification): version 1's, by two
@@ -97,7 +97,7 @@ export const sqliteFacts = async (folder: string) => {
 
 /** Each author's facts in Evolu, read from a copy, since opening a database changes its files. */
 export const evoluFacts = async (folder: string) => {
-  const copy = join(await mkdtemp(join(tmpdir(), "dalbo-read-")), "dalbo-db-evolu");
+  const copy = join(tempFolder("dalbo-read-"), "dalbo-db-evolu");
   await cp(join(folder, "dalbo-db-evolu"), copy, { recursive: true });
   const at = evoluFolderSchema.parse(copy);
   const facts: unknown[] = [];

@@ -1,8 +1,7 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Migration } from "../../src/facts/layout/config.ts";
@@ -13,18 +12,13 @@ import { judgedStoreOf } from "../../src/facts/layout/version.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { configOf } from "./storeConfigs.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
-/** A folder of its own for a test, inside one of its own, deleted by `done`. */
-export const scratchFolder = (): { readonly folder: string; readonly done: () => void } => {
-  const parent = mkdtempSync(join(tmpdir(), "dalbo-test-"));
-  const folder = join(parent, "store");
+/** A folder of its own for a test, inside one of its own, removed at its file's end (slice-022a, A13). */
+export const scratchFolder = (): { readonly folder: string } => {
+  const folder = join(tempFolder("dalbo-test-"), "store");
   mkdirSync(folder);
-  return {
-    folder,
-    done: () => {
-      rmSync(parent, { recursive: true, force: true });
-    },
-  };
+  return { folder };
 };
 
 export const sqliteIn = (folder: string): SqliteFile =>

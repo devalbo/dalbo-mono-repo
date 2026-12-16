@@ -1,8 +1,6 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
 import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
@@ -18,23 +16,12 @@ import { snapshotOf } from "../../../helpers/rebuilt.ts";
 import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
 import { makeVersionOne, VERSION_1_FACTS } from "../../../helpers/versionOne.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /** A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of it. */
 
 const NO_RELAY = relayAddressSchema.parse("ws://localhost:9/");
-const folders: string[] = [];
-
-afterEach(async () => {
-  await Promise.all(
-    folders.splice(0).map((folder) => rm(folder, { recursive: true, force: true })),
-  );
-});
-
-const storeFolder = async (): Promise<string> => {
-  const folder = await mkdtemp(join(tmpdir(), "dalbo-v1-read-"));
-  folders.push(folder);
-  return folder;
-};
+const storeFolder = (): Promise<string> => Promise.resolve(tempFolder("dalbo-v1-read-"));
 
 /** Each row's slice, by author, as a test compares them. */
 const slicesOf = (rows: readonly { readonly slice: string; readonly author: string | null }[]) =>

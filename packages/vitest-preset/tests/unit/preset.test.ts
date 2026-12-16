@@ -1,5 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -14,10 +13,11 @@ import {
   testKindSchema,
   testReportOf,
 } from "../../src/index.ts";
+import { tempFolder } from "../../src/tempFolders.ts";
 
 /** A package folder of its own, its package.json holding `manifest`. */
 const packageWith = (manifest: object): string => {
-  const root = mkdtempSync(join(tmpdir(), "preset-"));
+  const root = tempFolder("preset-");
   writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
   return root;
 };
@@ -84,11 +84,11 @@ describe("the other kinds' runs", () => {
   it.each([
     ["integration", packageIntegrationConfig],
     ["property", packagePropertyConfig],
-  ] as const)("%s: its folder alone, one file at a time, no coverage", (kind, configOf) => {
+  ] as const)("%s: its folder alone, its files together, no coverage", (kind, configOf) => {
     const { test } = configOf(root);
     expect(test?.name).toBe(kind);
     expect(test?.include).toEqual([`${OWN_FOLDERS[kind]}/**/*.test.ts`]);
-    expect(test?.fileParallelism).toBe(false);
+    expect(test?.fileParallelism).toBeUndefined();
     expect(test?.coverage).toBeUndefined();
     expect(test?.outputFile).toEqual({ json: testReportOf(kind) });
   });

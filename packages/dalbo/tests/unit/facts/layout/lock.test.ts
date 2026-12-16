@@ -1,7 +1,7 @@
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { holdingLock, StoreLocked } from "../../../../src/facts/layout/lock.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
@@ -12,9 +12,6 @@ let folder: StoreFolder;
 beforeEach(() => {
   place = scratchFolder();
   folder = storeFolderSchema.parse(place.folder);
-});
-afterEach(() => {
-  place.done();
 });
 
 const took = (waitMs: number): Promise<string> =>

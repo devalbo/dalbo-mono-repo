@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import {
@@ -26,6 +26,7 @@ import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { JSONL_FS, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
@@ -61,11 +62,8 @@ describe("nodeProcesses", () => {
 
 describe("nodeFiles", () => {
   let folder = "";
-  beforeAll(async () => {
-    folder = await mkdtemp(join(tmpdir(), "dalbo-files-"));
-  });
-  afterAll(async () => {
-    await rm(folder, { recursive: true, force: true });
+  beforeAll(() => {
+    folder = tempFolder("dalbo-files-");
   });
 
   it("reads a file, and says whether one is there", async () => {
@@ -104,11 +102,8 @@ describe("nodeFiles", () => {
 
 describe("nodeFiles, for the pending file (slice-013a)", () => {
   let folder = "";
-  beforeAll(async () => {
-    folder = await mkdtemp(join(tmpdir(), "dalbo-pending-"));
-  });
-  afterAll(async () => {
-    await rm(folder, { recursive: true, force: true });
+  beforeAll(() => {
+    folder = tempFolder("dalbo-pending-");
   });
 
   it("appends, making the file and its folders; renames; removes, and nothing when it's gone", async () => {
@@ -192,6 +187,17 @@ describe("environmentFrom", () => {
   });
 });
 
+describe("nodeContext, TEST_DALBO_SYNC_WAIT_MS (slice-022a, A17)", () => {
+  it("reads it under TEST_DALBO_STORE_DIR alone, and refuses one that isn't whole milliseconds", () => {
+    const wait = { HOME: "/h", TEST_DALBO_STORE_DIR: "/t" };
+    expect(nodeContext({ ...wait, TEST_DALBO_SYNC_WAIT_MS: "30000" }).facts).toBeDefined();
+    expect(nodeContext({ HOME: "/h", TEST_DALBO_SYNC_WAIT_MS: "soon" }).facts).toBeDefined();
+    expect(() => nodeContext({ ...wait, TEST_DALBO_SYNC_WAIT_MS: "soon" })).toThrow(
+      "dalbo: TEST_DALBO_SYNC_WAIT_MS is not a whole number of ms, as 30000: soon",
+    );
+  });
+});
+
 describe("environmentFrom, TEST_DALBO_NOW (slice-003a3, Design 11)", () => {
   it("reads TEST_DALBO_NOW under TEST_DALBO_STORE_DIR alone, and refuses one that isn't a time", () => {
     const now = "2026-12-14T23:59:59.999Z";
@@ -257,7 +263,7 @@ describe("nodeContext", () => {
 
 describe("nodeContext, the JSON store's words", () => {
   it("says what the JSON store says of a torn line on stderr, in dalbo's words (slice-003a3)", async () => {
-    const folder = await mkdtemp(join(tmpdir(), "dalbo-node-json-"));
+    const folder = tempFolder("dalbo-node-json-");
     const store = storeFolderSchema.parse(join(folder, "store"));
     await mkdir(store);
     await mkdir(join(folder, "records", "store", "agents"), { recursive: true });
@@ -282,6 +288,5 @@ describe("nodeContext, the JSON store's words", () => {
       "dalbo: store/agents/agents.log.jsonl: its last line was torn, a write stopped partway; dropped (1 bytes)\n",
     );
     write.mockRestore();
-    await rm(folder, { recursive: true });
   });
 });

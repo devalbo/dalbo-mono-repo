@@ -1,5 +1,4 @@
-import { cp, mkdir, mkdtemp } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { evoluFolderSchema, openEvoluStore } from "../../src/facts/evoluStore.ts";
 import type { RelayAddress } from "../../src/facts/relayAddress.ts";
@@ -15,6 +14,7 @@ import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { V1_EVOLU, v1SqliteOf } from "../../src/facts/v1/stores.ts";
 import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "./v1Facts.ts";
 import { VERSION_1 } from "./storeConfigs.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /**
  * A store as version 1 made it (cl-rv1's verification of slice-003a2c, "version 1"), by `v1/`'s
@@ -32,7 +32,7 @@ export const VERSION_1_FACTS = [
 
 /** A migrations folder holding version 1's first `count` alone, copied from dalbo's own. */
 const versionOneMigrations = async (count: number) => {
-  const folder = await mkdtemp(join(tmpdir(), "dalbo-version-1-migrations-"));
+  const folder = tempFolder("dalbo-version-1-migrations-");
   for (const { name } of VERSION_1.slice(0, count)) {
     await cp(join(DALBO_SQLITE.migrations, name), join(folder, name), { recursive: true });
   }

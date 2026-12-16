@@ -9,11 +9,17 @@ export default packageConfig(import.meta.dirname);
 ```
 
 It reads the package's package.json (`name`, `coverageMinimum`, `coverageExclusions`) and gives the **unit run**: `tests/unit/` alone, with coverage over `src/` held at the package's minimum on every
-measure, into `.check/coverage/`. **Only unit tests count toward coverage.** Every other kind runs apart, from a folder of its own, one file at a time, with none:
+measure, into `.check/coverage/`. **Only unit tests count toward coverage.** Every other kind runs apart, from a folder of its own, its files together (one at a time until slice-022a), with none:
 `packageIntegrationConfig` for `tests/integration/`, `packagePropertyConfig` for `tests/property/`. Each run writes a JSON report of its tests to `.check/numbers/<kind>-tests.json`, which the dailies
 count by kind.
 
 A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why.
+
+**A test's temp folder** is `tempFolder("<prefix>-")`: made under the system's temp folder, and removed at its file's end by
+`tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
+fails the file, saying which. The lint refuses `mkdtemp` in a package's `tests/` (slice-022a, A13). **A test's own
+timings:** `stopwatch()` times each step it's given, and `keepTimings` writes them to `.check/numbers/timings/<file>.json`,
+a file per test file, never asserted on (slice-022a, Designs 1 and 4).
 
 **Where it came from:** bfg-mono-repo's `@brute-force-games/vitest-preset`, at `7ce6e0d`, copied and cut to what dalbo uses (devalbo, 2026-12-13: "i'm cool with adopting bfg monorepo patterns
 wholesale to expedite things"; "copy the preset in, you build it"): no DOM, stories, worker pool or blob reports; property tests a kind of a package's own, not a package of their own. slice-014.

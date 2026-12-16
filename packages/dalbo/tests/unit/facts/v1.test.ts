@@ -1,6 +1,4 @@
 import { DatabaseSync } from "node:sqlite";
-import { mkdtemp } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
@@ -20,6 +18,7 @@ import { V1_SQLITE_TABLES } from "../../../src/facts/v1/sqliteTables.ts";
 import { sqliteUpTo } from "../../helpers/invented.ts";
 import { VERSION_1, VERSION_2 } from "../../helpers/storeConfigs.ts";
 import { v1SliceFact } from "../../helpers/v1Facts.ts";
+import { tempFolder } from "dalbo-vitest-preset";
 
 /**
  * What SQLite says of a table's columns: each one's name, type and whether it takes null, the
@@ -39,10 +38,8 @@ const columnsSchemaOf = (raw: DatabaseSync, table: string) =>
     }));
 
 describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
-  it("has its three facts' tables as its five migrations made them, every column and CHECK", async () => {
-    const file = sqliteFileSchema.parse(
-      join(await mkdtemp(join(tmpdir(), "dalbo-v1-")), "dalbo-db.sqlite"),
-    );
+  it("has its three facts' tables as its five migrations made them, every column and CHECK", () => {
+    const file = sqliteFileSchema.parse(join(tempFolder("dalbo-v1-"), "dalbo-db.sqlite"));
     makeSqliteStore(sqliteUpTo(5), file);
     const raw = new DatabaseSync(file);
     for (const table of Object.values(V1_SQLITE_TABLES)) {
@@ -77,9 +74,7 @@ describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
 
 /** A version-1 store's file, made at its five migrations, holding `facts` by devalbo. */
 const versionOneFile = async (facts: readonly ReturnType<typeof v1SliceFact>[]) => {
-  const file = sqliteFileSchema.parse(
-    join(await mkdtemp(join(tmpdir(), "dalbo-v1-")), "dalbo-db.sqlite"),
-  );
+  const file = sqliteFileSchema.parse(join(tempFolder("dalbo-v1-"), "dalbo-db.sqlite"));
   makeSqliteStore(sqliteUpTo(5), file);
   const store = openSqliteStore(sqliteUpTo(5), file, agentSchema.parse("devalbo"));
   await store.write(facts);

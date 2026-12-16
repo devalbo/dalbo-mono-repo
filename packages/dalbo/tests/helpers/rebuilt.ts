@@ -87,15 +87,6 @@ export const asideOf = async (workspace: FilePath, before: Snapshot): Promise<st
   return null;
 };
 
-/** The files of `before` whose bytes are nowhere under `workspace`: none, whenever a run is stopped. */
-export const lostFrom = async (
-  workspace: FilePath,
-  before: Snapshot,
-): Promise<readonly string[]> => {
-  const held = new Set((await snapshotOf(workspace)).values());
-  return [...before].filter(([, seen]) => !held.has(seen)).map(([path]) => path);
-};
-
 /**
  * The files of `before` that aren't in the store's folder as they were: none after a first run, which
  * changes no store. What it makes beside them there, its review and its zips, isn't the store's.

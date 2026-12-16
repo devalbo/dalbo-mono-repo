@@ -6,36 +6,51 @@ export interface Watched<T> {
   readonly subscribe: (listener: () => void) => () => void;
 }
 
+/** How a wait ended: the value done, or `waitMs` passed first (slice-022a, A17). */
+export type Waited = "done" | "timed out";
+
 /**
- * Resolves once the value is done after a change, or once `waitMs` passes, whichever is first. The
- * value as it is now counts only by `isDoneNow`: a value left from before the wait began may be
- * stale.
+ * Resolves once the value is done after a change, or once `waitMs` passes, whichever is first, saying
+ * which. The value as it is now counts only by `isDoneNow`: a value left from before the wait began
+ * may be stale.
  */
 export const waitFor = <T>(
   watched: Watched<T>,
   isDone: (value: T) => boolean,
   waitMs: number,
   isDoneNow: (value: T) => boolean = isDone,
-): Promise<void> =>
+): Promise<Waited> =>
   new Promise((resolve) => {
-    const finished = new AbortController();
-    finished.signal.addEventListener("abort", () => {
+    // Ending unsubscribes and clears the timer, so a wait ends once.
+    const end = (how: Waited): void => {
       clearTimeout(timer);
       unsubscribe();
-      resolve();
-    });
+      resolve(how);
+    };
     const unsubscribe = watched.subscribe(() => {
-      if (isDone(watched.get())) {
-        finished.abort();
-      }
+      if (isDone(watched.get())) end("done");
     });
     const timer = setTimeout(() => {
-      finished.abort();
+      end("timed out");
     }, waitMs);
-    if (isDoneNow(watched.get())) {
-      finished.abort();
-    }
+    if (isDoneNow(watched.get())) end("done");
   });
+
+/**
+ * A relay reached but not answering in time, as a store opens to be read (slice-022a, A17; devalbo:
+ * refused, never read without other authors' facts, "Refuse, with a code"). An unreachable relay
+ * isn't this: a store then goes on, syncing the next time it opens.
+ */
+export class RelaySlow extends Error {
+  readonly relay: string;
+  readonly waitMs: number;
+
+  constructor(relay: string, waitMs: number) {
+    super(`the relay at ${relay} didn't answer within ${String(waitMs)} ms`);
+    this.relay = relay;
+    this.waitMs = waitMs;
+  }
+}
 
 /** What a batch's mutations are told: only the last settles the batch, which Evolu stores at once. */
 export interface Settles {

@@ -1,5 +1,5 @@
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   knownMigrations,
   listOfCopy,
@@ -21,9 +21,6 @@ import {
 let place: ReturnType<typeof scratchFolder>;
 beforeEach(() => {
   place = scratchFolder();
-});
-afterEach(() => {
-  place.done();
 });
 
 const FOUR = VERSION_1.slice(0, 4);
@@ -64,14 +61,10 @@ describe("a store's list, read changing nothing in its folder (choice 1; V8)", (
 describe("a store's list, from a -wal alone, an empty file, or what isn't one", () => {
   it("reads a -wal with no -shm beside it from a copy, making neither", async () => {
     const live = scratchFolder();
-    try {
-      const held = await holdingStore(sqliteIn(live.folder), VERSION_1);
-      copyFileSync(sqliteIn(live.folder), sqliteIn(place.folder));
-      copyFileSync(`${sqliteIn(live.folder)}-wal`, `${sqliteIn(place.folder)}-wal`);
-      await held.release();
-    } finally {
-      live.done();
-    }
+    const held = await holdingStore(sqliteIn(live.folder), VERSION_1);
+    copyFileSync(sqliteIn(live.folder), sqliteIn(place.folder));
+    copyFileSync(`${sqliteIn(live.folder)}-wal`, `${sqliteIn(place.folder)}-wal`);
+    await held.release();
     const file = sqliteIn(place.folder);
     const before = snapshot(place.folder);
     expect(await readMigrations(file)).toEqual({ migrations: VERSION_1 });

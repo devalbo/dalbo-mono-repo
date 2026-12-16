@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
@@ -21,9 +21,6 @@ let folder: StoreFolder;
 beforeEach(() => {
   place = scratchFolder();
   folder = storeFolderSchema.parse(join(place.folder, "made"));
-});
-afterEach(() => {
-  place.done();
 });
 
 describe("a store made whole (choice 3)", () => {

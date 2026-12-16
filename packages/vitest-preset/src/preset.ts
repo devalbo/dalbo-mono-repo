@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defaultBranded, nonEmptyFreeText } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { configDefaults, defineConfig } from "vitest/config";
@@ -50,6 +51,9 @@ export const OWN_FOLDERS: Readonly<Record<OwnKind, string>> = {
 /** How long a test or a hook may run, in milliseconds, as Vitest takes it: three times its default. */
 export const TEST_TIMEOUT_MS = 15_000;
 
+/** The setup file every kind's run takes: each test file's temp folders removed at its end (A13). */
+export const TEMP_CLEANUP = fileURLToPath(new URL("tempCleanup.ts", import.meta.url));
+
 /** The settings every run shares, `test` laid over them. */
 export const settingsOf = (root: string, test: TestUserConfig): ViteUserConfig =>
   defineConfig({
@@ -57,6 +61,7 @@ export const settingsOf = (root: string, test: TestUserConfig): ViteUserConfig =
     test: {
       testTimeout: TEST_TIMEOUT_MS,
       hookTimeout: TEST_TIMEOUT_MS,
+      setupFiles: [TEMP_CLEANUP],
       ...test,
     },
   });
@@ -91,7 +96,11 @@ export const unitFor = (root: string, manifest: PackageManifest): ViteUserConfig
     },
   });
 
-/** A package's run of one other kind: its folder's tests, one file at a time, no coverage. */
+/**
+ * A package's run of one other kind: its folder's tests, no coverage, its files together, as vitest
+ * runs them by default (slice-022a, Design 3; devalbo: "we should maybe step it up"), one at a time
+ * until then.
+ */
 export const ownRunFor =
   (kind: OwnKind) =>
   (root: string): ViteUserConfig =>
@@ -100,5 +109,4 @@ export const ownRunFor =
       include: [`${OWN_FOLDERS[kind]}/**/*.test.ts`],
       reporters: ["default", "json"],
       outputFile: { json: testReportOf(kind) },
-      fileParallelism: false,
     });

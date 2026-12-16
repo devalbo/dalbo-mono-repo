@@ -373,7 +373,10 @@ From the repo's root: `pnpm dalbo <command>`.
   `CMD_LINE_REFUSED`, nothing run. It keeps a `command-block` run, a stage a line, with each dalbo
   line's row naming it.
 - **Evolu syncs through a relay.** `dalbo relay` serves one on port 4398; a command that opens
-  Evolu with none running waits up to 5 seconds for it, then goes on.
+  Evolu with none running goes on, its facts syncing the next time. A relay whose connection is open but
+  hasn't said it's synced within 5 seconds as a store opens is refused, `RELAY_SLOW`, naming the relay and the
+  wait, since other authors' facts may be missing; nothing is written (slice-022a, A17). Tests give
+  the wait as `TEST_DALBO_SYNC_WAIT_MS`, read under `TEST_DALBO_STORE_DIR` alone.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. Outside
   a repo, or with an `.nvmrc` that isn't a number, it runs.

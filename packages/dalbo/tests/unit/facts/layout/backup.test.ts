@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { backUp, backupsOf } from "../../../../src/facts/layout/backup.ts";
 import {
@@ -33,9 +33,6 @@ let folder: StoreFolder;
 beforeEach(() => {
   place = scratchFolder();
   folder = storeFolderSchema.parse(place.folder);
-});
-afterEach(() => {
-  place.done();
 });
 
 /** A SQLite file with `rows` rows in table `t`, closed, at mode 600. */

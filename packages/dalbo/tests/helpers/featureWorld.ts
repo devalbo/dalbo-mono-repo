@@ -1,4 +1,4 @@
-import { chmod, copyFile, mkdir, readdir, rm } from "node:fs/promises";
+import { chmod, copyFile, mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { QuickPickleWorld } from "quickpickle";
 import { expect } from "vitest";
@@ -231,6 +231,5 @@ export class Scenario extends QuickPickleWorld {
     for (const path of this.locked) {
       await chmod(path, 0o755);
     }
-    await rm(this.folder, { recursive: true, force: true });
   }
 }
