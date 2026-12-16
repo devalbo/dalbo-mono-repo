@@ -7,6 +7,7 @@ import type { FakeOptions } from "../../../helpers/fakeContext.ts";
 import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf } from "../../../helpers/storeConfigs.ts";
+import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const THERE = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
@@ -18,7 +19,7 @@ const oneSqlite = (sqlite: StoreSeen["sqlite"]): StoreSeen => ({
   config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
   sqlite,
   evolu: "absent",
-  json: "absent",
+  [JSONL_FS]: "absent",
 });
 const UNREADABLE = { unreadable: sqliteWordsSchema.parse("file is not a database") };
 

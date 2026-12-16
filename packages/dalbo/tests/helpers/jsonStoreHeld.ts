@@ -6,6 +6,7 @@ import type { Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
 import { KIND_SCHEMAS_FOLDER } from "../../src/facts/kinds/files.ts";
 import { dalbo, freshWorkspace, type RealRun, storeOf } from "./realDalbo.ts";
+import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * A JSON store on disk, read as a person would, by its files (cl-rv1's verification of slice-003a3,
@@ -44,10 +45,10 @@ export const passed = (run: RealRun): RealRun => {
   return run;
 };
 
-export const initJson = (workspace: FilePath, store: "json" | "trio"): Promise<RealRun> =>
+export const initJson = (workspace: FilePath, store: typeof JSONL_FS | "trio"): Promise<RealRun> =>
   dalbo(workspace, ["init", "--store", store, "--root", rootOf(workspace)], AS);
 
-export const setUpJson = async (store: "json" | "trio" = "json"): Promise<FilePath> => {
+export const setUpJson = async (store: typeof JSONL_FS | "trio" = JSONL_FS): Promise<FilePath> => {
   const workspace = await freshWorkspace();
   passed(await initJson(workspace, store));
   return workspace;
@@ -115,7 +116,7 @@ export const withoutRan = (logged: readonly Logged[]): readonly LogLine[] =>
 
 /**
  * What the JSON store's root holds, for "nothing was written" (H1, H3): its lines counted by kind,
- * `json <type>`, but `commandRan`'s, and every other file whole, the pages among them; none, no root.
+ * `jsonl-fs <type>`, but `commandRan`'s, and every other file whole, the pages among them; none, no root.
  */
 export const jsonCounts = async (
   workspace: FilePath,
@@ -123,7 +124,7 @@ export const jsonCounts = async (
   const counts: Record<string, number | string> = {};
   for (const { fact } of await loggedIn(workspace)) {
     if (fact.type === "commandRan") continue;
-    counts[`json ${fact.type}`] = Number(counts[`json ${fact.type}`] ?? 0) + 1;
+    counts[`${JSONL_FS} ${fact.type}`] = Number(counts[`${JSONL_FS} ${fact.type}`] ?? 0) + 1;
   }
   for (const [name, text] of Object.entries(await filesUnder(rootOf(workspace)))) {
     if (!name.endsWith(".log.jsonl")) counts[`json file ${name}`] = text;

@@ -16,6 +16,7 @@ import {
 import { idOf } from "../../helpers/idOf.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import type { HeldStore } from "../../../src/facts/storeWhere.ts";
+import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 
 const fact = sliceAddedFact();
 /** Words as they are, as on a pipe; and marked with their style, to see what's styled how. */
@@ -44,8 +45,8 @@ describe("renderSigned", () => {
     expect(renderSigned(ADDED, signed(["sqlite", "evolu"], false))).toBe(
       `dalbo: slice-001 added ${short} to sqlite and evolu (already there)`,
     );
-    expect(renderSigned(ADDED, signed(["sqlite", "evolu", "json"], true))).toBe(
-      `dalbo: slice-001 added ${short} to sqlite, evolu and json`,
+    expect(renderSigned(ADDED, signed(["sqlite", "evolu", JSONL_FS], true))).toBe(
+      `dalbo: slice-001 added ${short} to sqlite, evolu and jsonl-fs`,
     );
     expect(renderSigned(ADDED, signed(["sqlite"], true))).toMatch(/ to sqlite$/u);
     expect(renderSigned(ADDED, signed(["evolu"], false))).toMatch(/ to evolu \(already there\)$/u);

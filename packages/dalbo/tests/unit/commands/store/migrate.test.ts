@@ -8,6 +8,7 @@ import type { FakeOptions } from "../../../helpers/fakeContext.ts";
 import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 const BACKUP = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const FOURTH = VERSION_1.at(3);
@@ -31,7 +32,7 @@ const seenWith = (older: readonly ("sqlite" | "evolu")[]): StoreSeen => ({
   config: readConfig(JSON.stringify(pairWith(older))),
   sqlite: { migrations: older.includes("sqlite") ? VERSION_1.slice(0, 4) : VERSION_1 },
   evolu: "there",
-  json: "absent",
+  [JSONL_FS]: "absent",
 });
 const migrated = async (seen: StoreSeen, more: FakeOptions = {}) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
@@ -75,16 +76,16 @@ describe("facts migrate leaves the JSON store as it is (slice-003a3, chosen 9)",
   const TRIO: StoreSeen = {
     ...SET_UP,
     config: readConfig(JSON.stringify(configOf("trio", FAKE_REPO))),
-    json: "there",
+    [JSONL_FS]: "there",
   };
   it("says the JSON store, named alone, is current, and changes nothing", async () => {
-    const { fake, code, words } = await migrated(TRIO, { store: "json" });
-    expect({ code, words }).toEqual({ code: 0, words: "dalbo: json: already current" });
+    const { fake, code, words } = await migrated(TRIO, { store: JSONL_FS });
+    expect({ code, words }).toEqual({ code: 0, words: "dalbo: jsonl-fs: already current" });
     expect([fake.layout.migrated, fake.layout.written]).toEqual([[], []]);
   });
 
   it("refuses it missing as any command does, and names only SQLite's and Evolu's runs", async () => {
-    expect((await migrated({ ...TRIO, json: "absent" }, { store: "json" })).words).toMatch(
+    expect((await migrated({ ...TRIO, [JSONL_FS]: "absent" }, { store: JSONL_FS })).words).toMatch(
       /^dalbo: STORE_MISSING: store isn't in .*, and dalbo-store.json says it was made/u,
     );
     expect((await migrated(TRIO)).words).toMatch(
@@ -97,10 +98,10 @@ describe("facts migrate leaves the JSON store as it is (slice-003a3, chosen 9)",
       files: workspaceFiles(),
       author: "cl-vk7",
       seen: TRIO,
-      store: "json",
+      store: JSONL_FS,
     });
     const done = await cli(fake, "facts", "migrate", "--reviewed", "0123456789ab");
-    expect([done.code, done.printed.join("\n")]).toEqual([0, "dalbo: json: already current"]);
+    expect([done.code, done.printed.join("\n")]).toEqual([0, "dalbo: jsonl-fs: already current"]);
   });
 });
 
@@ -236,7 +237,7 @@ describe("facts migrate refused before it brings anything up (Design 1, as every
       config: readConfig(JSON.stringify(configOf("sqlite", FAKE_REPO))),
       sqlite: { migrations: VERSION_1.slice(0, 4) },
       evolu: "absent",
-      json: "absent",
+      [JSONL_FS]: "absent",
     };
     const unknown = await migrated(sqliteOnly, { store: "evolu" });
     expect(unknown.words).toMatch(/^dalbo: VALUE_INVALID: DALBO_STORE: evolu isn't a store /u);

@@ -13,7 +13,9 @@ describe("the JSON store's pages, the real binary (slice-003a3, Design 7)", () =
     async () => {
       const workspace = await freshWorkspace();
       const run = (...args: readonly string[]) => dalbo(workspace, args, AS);
-      expect(await run("init", "--store", "json", "--root", "records")).toMatchObject({ code: 0 });
+      expect(await run("init", "--store", "jsonl-fs", "--root", "records")).toMatchObject({
+        code: 0,
+      });
       const root = join(await realpath(workspace), "records");
       expect(await run("slice", "add", "--name", "first")).toMatchObject({ code: 0 });
       const page = join(root, "slices/slice-001/slice.md");

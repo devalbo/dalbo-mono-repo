@@ -84,7 +84,7 @@ export interface JsonMade {
 /**
  * The JSON store's folder made, where the judged config says (slice-003a3, Design 6): empty, the
  * store is there, and holds nothing; one there already is left as it is, whatever it holds. Thrown
- * with no `json` entry.
+ * with no `jsonl-fs` entry.
  */
 export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonMade> => {
   if (jsonRoot === null) throw new Error("the JSON store is made only at a root a config names");

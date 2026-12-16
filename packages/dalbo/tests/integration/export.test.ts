@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { filesOf } from "../../src/facts/export/zip.ts";
 import { setUpJson } from "../helpers/jsonStoreHeld.ts";
 import { dalbo, relayForTests, setUpWorkspace } from "../helpers/realDalbo.ts";
+import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /** Four spawns to write, three to export. */
 const SPAWNS_MS = 120_000;
@@ -88,7 +89,7 @@ describe("facts export, the JSON store among them (slice-003a3, cl-rv1's verific
         });
       }
       const zips = [];
-      for (const store of ["json", "sqlite", "evolu", "parity"]) {
+      for (const store of [JSONL_FS, "sqlite", "evolu", "parity"]) {
         const zip = `${store}.zip`;
         const exported = await dalbo(workspace, ["facts", "export", zip, ...viaRelay()], {
           ...as("devalbo"),

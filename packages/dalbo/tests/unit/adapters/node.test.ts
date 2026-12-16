@@ -25,7 +25,7 @@ import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import { JSONL_FS, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
@@ -266,13 +266,13 @@ describe("nodeContext, the JSON store's words", () => {
     const trio = storeConfigSchema.parse({
       ...config,
       stores: config.stores.map((entry) =>
-        entry.type === "json" ? { ...entry, config: { root: join(folder, "records") } } : entry,
+        entry.type === JSONL_FS ? { ...entry, config: { root: join(folder, "records") } } : entry,
       ),
     });
     const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);
     const ctx = nodeContext({ HOME: "/home/me", NO_COLOR: "1" });
     const opened = await ctx.facts.open(judgedStoreOf(store, { is: "current" }, trio), {
-      kind: "json",
+      kind: JSONL_FS,
       author: agentSchema.parse("cl-vk7"),
       relay: relayAddressSchema.parse("ws://localhost:9/"),
       held: null,

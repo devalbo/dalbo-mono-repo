@@ -6,7 +6,7 @@ import { configText } from "../../../../src/facts/layout/make.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
-import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { JSONL_FS, STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { configOf, VERSION_2 } from "../../../helpers/storeConfigs.ts";
 import { lockHolder, SAID_NOTHING, scratchFolder } from "../../../helpers/storeFiles.ts";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
@@ -105,16 +105,16 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
 describe("the JSON store's folder made (slice-003a3, Design 6)", () => {
   it("makes it under the root the judged config names, there from then on, and again changes nothing", async () => {
     const root = jsonRootSchema.parse(join(folder, "records"));
-    const [entry] = configOf("json").stores;
-    if (entry?.type !== "json") throw new Error("a config of the JSON store has its entry");
+    const [entry] = configOf(JSONL_FS).stores;
+    if (entry?.type !== JSONL_FS) throw new Error("a config of the JSON store has its entry");
     const config = storeConfigSchema.parse({
-      ...configOf("json"),
+      ...configOf(JSONL_FS),
       stores: [{ ...entry, config: { root } }],
     });
     await facts.writeConfig(folder, config);
-    expect((await facts.look(folder)).json).toBe("absent");
+    expect((await facts.look(folder))[JSONL_FS]).toBe("absent");
     expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: true });
-    expect((await facts.look(folder)).json).toBe("there");
+    expect((await facts.look(folder))[JSONL_FS]).toBe("there");
     expect(await facts.makeJson(madeStoreOf(folder, config))).toEqual({ root, made: false });
     expect(readdirSync(join(root, "store"))).toEqual([]);
   });

@@ -14,6 +14,7 @@ import { JSON_ROOT } from "../../helpers/jsonStores.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { TRIO_SEEN } from "../../helpers/trio.ts";
+import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 
 /** What a command says when its stores differ or refuse, over the trio (slice-003a3, part 5). */
 
@@ -49,7 +50,7 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
       success: false,
       error: {
         code: "STORE_PARITY",
-        message: `the stores differ: sliceAdded slice-001 ${idOf(FACT, THEM).slice(0, 8)} isn't in json\ncopy what each is missing: pnpm dalbo facts copy --author cl-vk7`,
+        message: `the stores differ: sliceAdded slice-001 ${idOf(FACT, THEM).slice(0, 8)} isn't in jsonl-fs\ncopy what each is missing: pnpm dalbo facts copy --author cl-vk7`,
       },
     });
   });
@@ -59,7 +60,7 @@ describe("a gap in the trio (slice-003a3, Design 5)", () => {
     fake.rows.sqlite.set(idOf(FACT, ME), { fact: FACT, author: ME });
     expect(plainResult(await listed(fake))).toMatchObject({
       error: {
-        message: `the stores differ: sliceAdded slice-001 ${SHORT} isn't in evolu; sliceAdded slice-001 ${SHORT} isn't in json\ncopy what each is missing: pnpm dalbo facts copy --author cl-vk7`,
+        message: `the stores differ: sliceAdded slice-001 ${SHORT} isn't in evolu; sliceAdded slice-001 ${SHORT} isn't in jsonl-fs\ncopy what each is missing: pnpm dalbo facts copy --author cl-vk7`,
       },
     });
   });
@@ -84,7 +85,7 @@ describe("a write the trio refuses", () => {
       error: {
         code: "STORE_WRITE_FAILED",
         message:
-          "sqlite didn't take them (disk full)\njson and evolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author cl-vk7",
+          "sqlite didn't take them (disk full)\njsonl-fs and evolu took them, so copying them to sqlite completes the write: pnpm dalbo facts copy --author cl-vk7",
       },
     });
   });
@@ -101,7 +102,7 @@ describe("a write the trio refuses", () => {
 describe("a write whose undo failed too (slice-003a3, chosen 1)", () => {
   const asMe = asMeOf(ME);
   it("says the JSON store may hold them, and to make the stores the same first", () => {
-    const refused = refusalOf(new StoreWriteError("evolu", new Error("gone"), ["json"]), asMe);
+    const refused = refusalOf(new StoreWriteError("evolu", new Error("gone"), [JSONL_FS]), asMe);
     expect(plainResult(refused)).toEqual({
       success: false,
       error: {
@@ -127,7 +128,7 @@ describe("stores and rows as a refusal names them", () => {
   it.each([
     [["sqlite"], "sqlite"],
     [["sqlite", "evolu"], "sqlite and evolu"],
-    [["sqlite", "evolu", "json"], "sqlite, evolu and json"],
+    [["sqlite", "evolu", JSONL_FS], "sqlite, evolu and jsonl-fs"],
   ] as const)("says %j as %s", (stores, words) => {
     expect(storesSaid(stores)).toBe(words);
   });

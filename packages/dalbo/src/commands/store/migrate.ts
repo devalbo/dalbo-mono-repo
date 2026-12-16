@@ -23,11 +23,12 @@ import {
 import { partway } from "./rebuildRefusals.ts";
 import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
+import { JSONL_FS } from "../../facts/storeWhere.ts";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
 export interface MigrateSaid {
   readonly folder: StoreFolder;
-  readonly store: "sqlite" | "evolu" | "json";
+  readonly store: "sqlite" | "evolu" | typeof JSONL_FS;
   readonly done:
     | { readonly is: "current" }
     | Reviewed
@@ -174,11 +175,11 @@ const inPlace = async (
  */
 const jsonLeft = (
   { ctx, where, seen, set }: Under,
-  json: Extract<StoreEntry, { readonly type: "json" }>,
+  json: Extract<StoreEntry, { readonly type: typeof JSONL_FS }>,
 ): Promise<CommandResult<MigrateSaid>> => {
   const version = judge(seen, ctx.facts.known, where.repo, [json.id]);
   return version.is === "current"
-    ? Promise.resolve(succeeded({ folder: where.folder, store: "json", done: { is: "current" } }))
+    ? Promise.resolve(succeeded({ folder: where.folder, store: JSONL_FS, done: { is: "current" } }))
     : refused(ctx, version, set, where);
 };
 
@@ -202,7 +203,7 @@ const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
     const [store = "sqlite"] = made.data.stores;
     return succeeded({ folder: where.folder, store, done: made.data });
   }
-  if (entry.type === "json") return jsonLeft(under, entry);
+  if (entry.type === JSONL_FS) return jsonLeft(under, entry);
   return entry.type === "parity" ? oneAtATime(set, where.asMe, null) : inPlace(under, entry);
 };
 
@@ -210,7 +211,7 @@ const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
 const secondRun = async (under: Under, hash: GivenHash): Promise<CommandResult<MigrateSaid>> => {
   const { ctx, place, where, seen, set, entry } = under;
   if (entry.type === "parity") return oneAtATime(set, where.asMe, hash);
-  if (entry.type === "json") return jsonLeft(under, entry);
+  if (entry.type === JSONL_FS) return jsonLeft(under, entry);
   const steps = await ctx.facts.rebuilding(where.folder).steps();
   const version = judge(seen, ctx.facts.known, where.repo, [entry.id]);
   if (steps?.moving?.store !== entry.type && !rebuildsBy(version)) return inPlace(under, entry);

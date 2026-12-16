@@ -5,6 +5,7 @@ import { cli } from "../../../helpers/cli.ts";
 import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 /**
  * The config's repo, renamed or another's (cl-rv1's V38 on slice-003a2c, Design 1). The first
@@ -16,7 +17,7 @@ const olderFor = (repo: { readonly id: string; readonly name: string }): StoreSe
   config: readConfig(JSON.stringify(configOf("sqlite", repo))),
   sqlite: { migrations: VERSION_1.slice(0, 4) },
   evolu: "absent",
-  json: "absent",
+  [JSONL_FS]: "absent",
 });
 
 const migrated = async (seen: StoreSeen) => {

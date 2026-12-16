@@ -1,7 +1,7 @@
 Feature: dalbo init
 
   ```text
-  usage: dalbo init [--store json|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
+  usage: dalbo init [--store jsonl-fs|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
   ```
 
   **On `main`:** built by slice-003a2c. Sets a store up (slice-003a2c, Design 1): looks, says what it found,
@@ -62,7 +62,7 @@ Feature: dalbo init
     Then it prints:
       """
       dalbo: STORE_REQUIRED: which store to set up isn't given, and there's no terminal to ask in
-        say it: --store json, sqlite, evolu, parity or trio
+        say it: --store jsonl-fs, sqlite, evolu, parity or trio
       """
     And it exits 2
     And nothing was written
@@ -81,7 +81,7 @@ Feature: dalbo init
       """
     Then it prints:
       """
-      dalbo: slice-001 added … to json
+      dalbo: slice-001 added … to jsonl-fs
       """
     And the JSON store holds 1 sliceAdded facts
 
@@ -89,7 +89,20 @@ Feature: dalbo init
   Scenario: a JSON store with no root given
     Given the store hasn't been set up
     And DALBO_STORE is unset
-    When I run "pnpm dalbo init --store json --author devalbo"
+    When I run "pnpm dalbo init --store jsonl-fs --author devalbo"
     Then what it prints names ROOT_REQUIRED and --root
+    And it exits 2
+    And nothing was written
+
+  # slice-022b, B3: the JSON store's old name, typed.
+  @INIT-06
+  Scenario: the JSON store's old name
+    Given the store hasn't been set up
+    When I run "pnpm dalbo init --store json --author devalbo"
+    Then it prints:
+      """
+      dalbo: VALUE_INVALID: --store: json can't be read as STORE
+        give jsonl-fs, sqlite, evolu, parity, or trio
+      """
     And it exits 2
     And nothing was written

@@ -6,6 +6,7 @@ import {
 } from "../../../../src/facts/layout/config.ts";
 import { lineOf, readConfig } from "../../../../src/facts/layout/configRead.ts";
 import { changed, configOf, LEFT_OUT, rawConfigOf } from "../../../helpers/storeConfigs.ts";
+import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 const read = (data: unknown): ReturnType<typeof readConfig> => readConfig(JSON.stringify(data));
 
@@ -41,18 +42,18 @@ const MISTAKES: readonly (readonly [unknown, string])[] = [
   [changed("sqlite", ["stores", 0, "version"], null), "stores[0].version: should be an object"],
   [
     changed("sqlite", ["stores", 0, "type"], 3),
-    "stores[0].type: should be one of sqlite, evolu, json, parity",
+    "stores[0].type: should be one of sqlite, evolu, jsonl-fs, parity",
   ],
   [changed("sqlite", ["stores"], 5), "stores: should be an array"],
   [changed("sqlite", ["repo", "name"], 5), "repo.name: should be a string"],
   [changed("sqlite", ["stores"], []), "stores: one store at least: there's no store"],
   [changed("parity", ["stores", 1, "id"], "sqlite"), "stores: an id is given once: sqlite"],
   [
-    changed("json", ["stores", 0, "config", "root"], "docs/dalbo/system-of-record"),
+    changed(JSONL_FS, ["stores", 0, "config", "root"], "docs/dalbo/system-of-record"),
     "stores[0].config.root: an absolute path, as /…/docs/dalbo/system-of-record",
   ],
   [
-    changed("json", ["stores", 0, "config"], {}),
+    changed(JSONL_FS, ["stores", 0, "config"], {}),
     "stores[0].config.root: missing, and should be a string",
   ],
   [
@@ -79,7 +80,7 @@ const MISTAKES: readonly (readonly [unknown, string])[] = [
 
 describe("a store's config, read (slice-003a2c, Design 1)", () => {
   it("takes the design's example, one store of each kind, and a repo of null", () => {
-    for (const stores of ["sqlite", "evolu", "json", "parity", "trio"] as const) {
+    for (const stores of ["sqlite", "evolu", JSONL_FS, "parity", "trio"] as const) {
       expect(read(configOf(stores))).toEqual({
         is: "read",
         config: configOf(stores),
@@ -125,8 +126,8 @@ describe("the trio's config (slice-003a3, Design 5)", () => {
   it("takes a parity entry over any two of the three, the third not there (slice-003a3, cl-rp1's 3)", () => {
     const trio = configOf("trio");
     for (const two of [
-      ["sqlite", "json"],
-      ["evolu", "json"],
+      ["sqlite", JSONL_FS],
+      ["evolu", JSONL_FS],
       ["sqlite", "evolu"],
     ]) {
       const parity = { ...trio.stores[3], config: { stores: two } };
@@ -181,7 +182,7 @@ describe("a mistake the schema can't make, in general words", () => {
   });
 });
 
-const JSON_ENTRY = storeEntrySchema.parse(configOf("json").stores[0]);
+const JSON_ENTRY = storeEntrySchema.parse(configOf(JSONL_FS).stores[0]);
 
 describe("a store added to a config (slice-003a3, Design 6 and 11)", () => {
   it("adds the JSON store to the pair, its id into the parity entry's list", () => {
@@ -190,17 +191,48 @@ describe("a store added to a config (slice-003a3, Design 6 and 11)", () => {
 
   it("makes a parity entry over a store alone and the one added", () => {
     const added = withStoreAdded(configOf("sqlite"), JSON_ENTRY);
-    expect(added.stores.map(({ id }) => id)).toEqual(["sqlite", "json", "parity"]);
+    expect(added.stores.map(({ id }) => id)).toEqual(["sqlite", JSONL_FS, "parity"]);
     expect(added.stores.at(-1)).toEqual({
       id: "parity",
       type: "parity",
-      config: { stores: ["sqlite", "json"] },
+      config: { stores: ["sqlite", JSONL_FS] },
     });
   });
 
   it("is refused by the schema, as a person's edit is, when the store is there already", () => {
     expect(() => withStoreAdded(configOf("trio"), JSON_ENTRY)).toThrow(
-      /an id is given once: json/u,
+      /an id is given once: jsonl-fs/u,
     );
+  });
+});
+
+describe("the JSON store's old type, json (slice-022b, B3)", () => {
+  it("is refused as a mistake, naming the type it's become, not read as a newer dalbo's", () => {
+    expect(readConfig(JSON.stringify(changed("trio", ["stores", 2, "type"], "json")))).toEqual({
+      is: "invalid",
+      lines: ['stores[2].type: should be "jsonl-fs": "json" is the JSON store\'s old name'],
+      repoId: "a5e9d7879587",
+    });
+  });
+
+  it("says each entry of it, and only those", () => {
+    const both = JSON.stringify(configOf("trio"))
+      .replace('"type":"sqlite"', '"type":"json"')
+      .replace('"type":"jsonl-fs"', '"type":"json"');
+    expect(readConfig(both)).toMatchObject({
+      lines: [
+        'stores[0].type: should be "jsonl-fs": "json" is the JSON store\'s old name',
+        'stores[2].type: should be "jsonl-fs": "json" is the JSON store\'s old name',
+      ],
+    });
+  });
+
+  it("leaves a type no dalbo has known to be a newer dalbo's", () => {
+    expect(
+      readConfig(JSON.stringify(changed("trio", ["stores", 2, "type"], "jsonl"))),
+    ).toMatchObject({
+      is: "newer",
+      what: { storeType: "jsonl" },
+    });
   });
 });

@@ -3,7 +3,13 @@ import { evoluFileSchema } from "../../../src/facts/evoluReader.ts";
 import { evoluFolderSchema } from "../../../src/facts/evoluStore.ts";
 import { relayFolderSchema } from "../../../src/facts/relayAddress.ts";
 import { sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
-import { repoIdSchema, STORE_FILES, storeWhereSchema } from "../../../src/facts/storeWhere.ts";
+import {
+  repoIdSchema,
+  STORE_FILES,
+  STORE_TYPES,
+  storeTypeSchema,
+  storeWhereSchema,
+} from "../../../src/facts/storeWhere.ts";
 
 describe("where a store is", () => {
   it("names a repo by the first 12 hex digits of its first commit", () => {
@@ -50,5 +56,16 @@ describe("dalbo's SQLite file and Evolu's, told apart by name (slice-003a1)", ()
 
   it("takes SQLite's :memory: as a SqliteFile, for tests", () => {
     expect(sqliteFileSchema.safeParse(":memory:").success).toBe(true);
+  });
+});
+
+describe("the store types (slice-022b, B2)", () => {
+  it("are the four, the JSON store's named jsonl-fs", () => {
+    expect(STORE_TYPES).toEqual(["sqlite", "evolu", "jsonl-fs", "parity"]);
+  });
+
+  it("refuse json, the JSON store's old name", () => {
+    expect(storeTypeSchema.safeParse("jsonl-fs").success).toBe(true);
+    expect(storeTypeSchema.safeParse("json").success).toBe(false);
   });
 });
