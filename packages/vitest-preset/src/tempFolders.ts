@@ -47,17 +47,22 @@ const removeWhole: Remove = (folder) => {
   rmSync(folder, { recursive: true, force: true });
 };
 
-/** Every folder made so far removed, the list emptied; thrown, naming each, if any couldn't be. */
+/**
+ * Every folder made so far removed, each tried; thrown, naming each, if any couldn't be. A folder not
+ * removed stays listed, so a later call tries it again.
+ */
 export const removeTempFolders = (remove: Remove = removeWhole): void => {
   const failed = made.splice(0).flatMap((folder) => {
     try {
       remove(folder);
       return [];
     } catch (error) {
-      return [`${folder}: ${String(error)}`];
+      return [{ folder, why: String(error) }];
     }
   });
+  made.push(...failed.map(({ folder }) => folder));
   if (failed.length > 0) {
-    throw new Error(`temp folders not removed:\n${failed.join("\n")}`);
+    const said = failed.map(({ folder, why }) => `${folder}: ${why}`);
+    throw new Error(`temp folders not removed:\n${said.join("\n")}`);
   }
 };

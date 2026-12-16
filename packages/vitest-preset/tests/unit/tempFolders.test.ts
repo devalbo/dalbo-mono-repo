@@ -35,7 +35,7 @@ describe("a test's temp folders (slice-022a, A13)", () => {
     expect(existsSync(folder)).toBe(false);
   });
 
-  it("says each folder it couldn't remove, after trying them all", () => {
+  it("says each folder it couldn't remove, after trying them all, and keeps them to try again", () => {
     const [first, second] = [tempFolder("temp-folders-"), tempFolder("temp-folders-")];
     const tried: string[] = [];
     expect(() => {
@@ -46,6 +46,7 @@ describe("a test's temp folders (slice-022a, A13)", () => {
     }).toThrow(`temp folders not removed:\n${first}: Error: EBUSY\n${second}: Error: EPERM`);
     expect(tried).toEqual([first, second]);
     removeTempFolders();
+    expect([existsSync(first), existsSync(second)]).toEqual([false, false]);
   });
 });
 

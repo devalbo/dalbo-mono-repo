@@ -51,10 +51,10 @@ export const OWN_FOLDERS: Readonly<Record<OwnKind, string>> = {
 /** How long a test or a hook may run, in milliseconds, as Vitest takes it: three times its default. */
 export const TEST_TIMEOUT_MS = 15_000;
 
-/** The settings every run shares, `test` laid over them. */
 /** The setup file every kind's run takes: each test file's temp folders removed at its end (A13). */
 export const TEMP_CLEANUP = fileURLToPath(new URL("tempCleanup.ts", import.meta.url));
 
+/** The settings every run shares, `test` laid over them. */
 export const settingsOf = (root: string, test: TestUserConfig): ViteUserConfig =>
   defineConfig({
     root,

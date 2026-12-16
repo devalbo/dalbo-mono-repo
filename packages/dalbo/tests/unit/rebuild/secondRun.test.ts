@@ -97,7 +97,7 @@ describe.each(["sqlite", "evolu"] as const)(
         await expect(run(), `stop ${String(stop)}`).rejects.toThrow(
           `stopped at writing call ${String(stop)}`,
         );
-        if (store === "sqlite" || stop < calls) heldWhole(placesOf(tree, store), store);
+        heldWhole(placesOf(tree, store), store);
         expect((await run()).code, `stop ${String(stop)}, run again`).toBe(0);
         expect(placesOf(tree, store), `stop ${String(stop)}, done`).toMatchObject({
           folder: FILES[store].map(() => "new"),
