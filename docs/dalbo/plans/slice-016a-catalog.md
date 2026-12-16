@@ -222,6 +222,23 @@ learned. Never the plan rewritten.
   - **`init.ts` split, outside the slice's own work.** It was at 300 (backlog item 138), and `optionNamed`'s import made 301. `store/` is at its approved 13, so `init.ts` became a folder: the asking (`--store`, `--root`, the terminal's
     questions) in `asked.ts`. Item 138's other half, A16's doc comment written whole again, isn't done.
 
+- **Before step 5, what of dalbo's own Optique does** (devalbo, 2026-12-16: "we're converting everything to be optique
+  friendly (getting rid of our own stuff where it is redundant with optique), right?"; read against Optique 1.4.0's
+  types and the Optique skill, each run where it says so):
+  - **Replaced, step 5:** the hand-written `USAGE` and `dalbo help`, by Optique's usage lines (`formatUsage`, run: every
+    command's line from one parser, the catalog's lines as help); `--help`, by the runner's help option
+    (`runParserSync`'s `help`, run: `dalbo slices --help` prints Optique's page, `slice set --note --help` reads a note);
+    the dispatch by first word (`HANDLERS`, a parse a group), by one parser over every command, as the skill says ("Do
+    not hand-write argument scanners around Optique parsers").
+  - **Kept, Optique having none:** the marks (safe, withheld; what's kept of a run); the suggestions (Optique prints a
+    usage, not a command with its values); the refusal of a value in dalbo's words (`option` and `argument` are
+    Optique's, with its `errors.invalidValue`, a hook, not a copy); a refusal printed as dalbo prints it (the runner's
+    `onError` gives the message, `stderr` given nothing, so Design 5 holds).
+  - **Kept, a question for later:** `value()`, a zod schema read so the value arrives branded. `@optique/zod` types a
+    brand as its base (slice-012b); `@optique/standard-schema` 1.4.0 may keep it, not run, and it's a dependency to ask
+    for. Optique's completion (`completion`) is item 51's; `@optique/man`'s Markdown reference could make the guide's
+    commands page (slice-016b); `@optique/testing`, a dependency, isn't needed by tests that parse with `parseSync`.
+
 ## Closeout
 
 Filled in when the slice ends, landed or not, and committed as the branch's last commit: each
