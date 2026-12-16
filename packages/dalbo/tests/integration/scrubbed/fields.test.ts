@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { type RanRow, ranIn, rowsOf } from "../../helpers/commandsRun.ts";
 import { commandFreeTextSchema } from "../../../src/facts/kinds/brands.ts";
 import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
-import { type Kind, leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "../../property/secrets.ts";
+import {
+  type Kind,
+  leaked,
+  RELAY_BY_PLACE,
+  type Secret,
+  SECRETS,
+} from "../../property/secrets/secrets.ts";
 
 /**
  * slice-012a, V1: every field a command fills, through the real binary, read back by `facts export`

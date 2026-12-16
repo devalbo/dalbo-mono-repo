@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { ranIn, rowsOf, writeIn } from "../../helpers/commandsRun.ts";
 import { dalbo, setUpWorkspace, storeOf } from "../../helpers/realDalbo.ts";
-import { leaked, type Secret, SECRETS } from "../../property/secrets.ts";
+import { leaked, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
 
 /**
  * slice-012a, V10, the drain (Design 4, after): a pending row in no store yet, `missing` null, with

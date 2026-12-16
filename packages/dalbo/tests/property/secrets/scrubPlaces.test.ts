@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { COMMANDS } from "../../src/cli/commands.ts";
-import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
-import { leavesOf, type UsageLeaf } from "../../src/recording/marks.ts";
-import { readWords } from "../../src/recording/reader.ts";
-import type { Declared } from "../../src/recording/recorded.ts";
-import { scrubWords } from "../../src/recording/scrub.ts";
+import { COMMANDS } from "../../../src/cli/commands.ts";
+import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
+import { leavesOf, type UsageLeaf } from "../../../src/recording/marks.ts";
+import { readWords } from "../../../src/recording/reader.ts";
+import type { Declared } from "../../../src/recording/recorded.ts";
+import { scrubWords } from "../../../src/recording/scrub.ts";
 import { leaked, type Secret } from "./secrets.ts";
 
 /**

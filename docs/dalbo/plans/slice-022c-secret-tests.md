@@ -127,8 +127,9 @@ time before and after the generators.
 
 One row per step: its commit, what was run, what came back.
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                    | Commit                     | Verified by                                                                                                                                                                                                                                                                      | Came back                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0, `main` and the sizes | the commit after `9605719` | started from `main` at `f268453`, slice-022a in it, nothing to merge; the files this slice touches read for their lines; `tests/property` at 12 entries, its folder limit, so the secret tests moved to `tests/property/secrets/` before step 1 adds to them; `pnpm outdated -r` | largest file 220 lines (`configReadBack.test.ts`); `tests/property` 12 to 9. Property 46 passed, `tests/integration/scrubbed` 13 passed after the move. Outdated, none upgraded (asked first, by the rule): `@moonrepo/cli` 2.6.8 to 2.6.10, `@types/node` 26.6.11 to 26.6.12, `oxfmt` 0.81.0 to 0.83.0, `oxlint` 1.96.0 to 1.98.0, `pnpm` 12.25.1 to 12.29.0, `quickpickle` 1.11.2 to 1.12.0; `drizzle-kit` and `drizzle-orm` list an older `1.0.0-rc.5` build as latest, kept at rc.6 |
 
 ## What went differently from the plan, and why
 
@@ -159,3 +160,6 @@ The build: cl-vk7's review at its head, here when it's written.
   a weakening "by hand", now its diff recorded); its own Why and Interview; the meaning unchanged.
 - **2026-12-16:** **Approved** by devalbo: "yes". Next: cl-rp1's look at the fold; cl-rv1's start block once slice-022a
   is on `main`.
+- **2026-12-16:** **Started** by devalbo, `start-rv1-3` (`sliceStartedOnBranch` `u3XUWyEA`), on `slice-022c-secret-tests`
+  from `main` at `f268453`; the plan committed at `9605719`. **Step 0:** the secret tests moved to `tests/property/secrets/`,
+  the folder at its limit; outdated listed, none upgraded. Next: step 1, the generators.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leaked, type Secret, SECRETS } from "../../property/secrets.ts";
+import { leaked, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
 import {
   type Checked,
   fileIn,

@@ -1,12 +1,12 @@
 import { parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
-import { COMMANDS } from "../../src/cli/commands.ts";
-import { type CliWord, cliWordSchema } from "../../src/cli/words.ts";
-import { leavesOf } from "../../src/recording/marks.ts";
-import { type Reading, type ReadWords, readWords, UNREAD } from "../../src/recording/reader.ts";
-import type { Declared } from "../../src/recording/recorded.ts";
-import { scrubText, scrubWords } from "../../src/recording/scrub.ts";
-import { generated, type Random } from "../helpers/seeded.ts";
+import { COMMANDS } from "../../../src/cli/commands.ts";
+import { type CliWord, cliWordSchema } from "../../../src/cli/words.ts";
+import { leavesOf } from "../../../src/recording/marks.ts";
+import { type Reading, type ReadWords, readWords, UNREAD } from "../../../src/recording/reader.ts";
+import type { Declared } from "../../../src/recording/recorded.ts";
+import { scrubText, scrubWords } from "../../../src/recording/scrub.ts";
+import { generated, type Random } from "../../helpers/seeded.ts";
 import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "./secrets.ts";
 
 /**
