@@ -30,7 +30,7 @@ import {
 import { recorded } from "../recording/recorded.ts";
 import { argumentOf, commandOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
 import { PASSED, refuse, settle, UNABLE } from "./args.ts";
-import { USAGE } from "./words.ts";
+import type { Usage } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
 import { optionNamed } from "../catalog/said.ts";
@@ -133,7 +133,12 @@ type StartWords = InferValue<typeof startWords>;
  * from a plan's file or a title, given neither refused as the parser refused it before, its words
  * then the usage (devalbo, 2026-12-11, of START-25: "go with A, the parser's default").
  */
-const runStart = async (ctx: Context, asked: StartWords, cwd: FilePath): Promise<number> => {
+const runStart = async (
+  ctx: Context,
+  asked: StartWords,
+  cwd: FilePath,
+  usage: Usage,
+): Promise<number> => {
   const write = writeOf(asked);
   const { slice, short = null, onto = null } = asked;
   const planFrom = "planFrom" in asked ? asked.planFrom : null;
@@ -152,7 +157,7 @@ const runStart = async (ctx: Context, asked: StartWords, cwd: FilePath): Promise
   if (plan === null) {
     // What the parser said of a start given neither, before it took that.
     ctx.print(NEITHER_WORDS);
-    ctx.print(shownWords(USAGE));
+    ctx.print(shownWords(usage));
     return UNABLE;
   }
   return settle(ctx, await startSlice(ctx, cwd, write, { slice, ...plan, short, onto }), show);

@@ -86,6 +86,7 @@ export const OPTIONS = [
     kind: "a path",
     line: "taken out: refused, a slice's plan recorded by its start",
     mark: "safe",
+    hidden: true,
   },
   {
     id: "note",

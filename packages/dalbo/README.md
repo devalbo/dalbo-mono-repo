@@ -24,30 +24,25 @@ that touches the stores runs as an author: `--author`, or `DALBO_AUTHOR`, set on
 (`export DALBO_AUTHOR=cl-vk7`), and refuses with neither (slice-002a2, Design 2).
 
 ```text
-dalbo slice add --name "<name>" [--parent <slice>] <writes>
-dalbo slice add --purpose <purpose> --parent <slice> [--name "<name>"] <writes>
-dalbo slice assign <slice> (<agent> | --owner <agent>) [--note "<text>"] <writes>
-dalbo slice set <slice> [--state <state>] [--owner <agent>] [--note "<text>"] <writes>
-dalbo slice start <slice> (--plan-from <file> | --title "<title>") [--short <name>] [--onto <branch>] <writes>
-dalbo slice start <slice>.<purpose> [--onto <branch>] <writes>
-dalbo slices [--state <state>] [--owner <agent>] <reads>
-dalbo facts copy <writes>
-dalbo facts migrate [--author <agent>]
-DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
-dalbo facts export <zip> <reads>
-DALBO_STORE=<store> dalbo facts import <zip> <writes>
-dalbo init [--store jsonl-fs|sqlite|evolu|parity|trio] [--root <folder>] [--author <agent>]
-dalbo relay [--port 4398]
-dalbo usage [--command <name>] [--agent <agent>] [--since <when>] [--block <id>] <reads>
-dalbo cmd <id> <writes> -- <line>…
+dalbo slice: a piece of work
+  dalbo slice add [--name NAME] [--parent SLICE] [--purpose PURPOSE] [--author AGENT] [--relay URL]
+  dalbo slice assign [--note TEXT] [--author AGENT] [--relay URL] [--owner AGENT] SLICE [AGENT]
+  dalbo slice set [--state STATE] [--owner AGENT] [--note TEXT] [--author AGENT] [--relay URL] SLICE
+  dalbo slice start [--short NAME] [--onto BRANCH] [--author AGENT] [--relay URL] [(--plan-from FILE | --title TITLE)] SLICE
+dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL]
+dalbo facts: the facts themselves
+  dalbo facts copy [--author AGENT] [--relay URL]
+  dalbo facts migrate [--author AGENT] [--reviewed HASH]
+  dalbo facts export [--author AGENT] [--relay URL] ZIP
+  dalbo facts import [--author AGENT] [--relay URL] ZIP
+dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
+dalbo relay [--port PORT]
+dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]
+dalbo cmd [--author AGENT] [--relay URL] BLOCK LINE...
 dalbo help
 
-every command: [--because "<why>"] [--prompted-by <slik>] [--asked-by <agent>] [--keep-output]
-writes: [--author <agent>] [--relay <ws url>]   to every store the config names
-reads:  [--author <agent>] [--relay <ws url>]   from each, refused when they differ
-author: --author, or DALBO_AUTHOR for the shell (export DALBO_AUTHOR=<you>); one is needed
-states: planned backlog building landed-on-parent landed-on-main dropped
-purposes: implementation verification reconciliation
+every command: [--because TEXT] [--prompted-by SLIK] [--asked-by AGENT] [--keep-output]
+--help: this command's help: its usage, its options and what each is
 ```
 
 From the repo's root: `pnpm dalbo <command>`.
@@ -380,6 +375,13 @@ From the repo's root: `pnpm dalbo <command>`.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. Outside
   a repo, or with an `.nvmrc` that isn't a number, it runs.
+- **Help from the catalog** (slice-016a, step 5): `dalbo help` is each command's usage line as Optique
+  writes it, under the catalog's groups, then the options every command takes, once (`src/cli/commands.ts`);
+  `--help` on any command or group is Optique's page of it, the catalog's line, each option's and argument's,
+  the values one of a few takes, and the command's longer words under them. Exits 0, needs no author and no
+  store, and is kept as a run of `help`. Every command line is read by Optique's runner
+  (`runParserSync`), by its first word's parser, so a mistake is said in Optique's words, its suggestion
+  kept (`or()` over every command would lose it); the usage, `ROOT`, is every command's parser as one.
 - **Exit codes:** 0 done, 2 unable. An error prints `dalbo: <CODE>: <what's wrong>`, then what to
   do on a line of its own, indented two; what's wrong, wrapped, carries on indented four, so it
   never reads as what to do (slice-002a1, Designs 13 and 17). `slices`' notes go under their

@@ -39,7 +39,7 @@ describe("bin/dalbo.ts", { timeout: SPAWNS_MS }, () => {
     const workspace = await setUpWorkspace();
     const help = await dalbo(workspace, ["help"]);
     expect(help).toMatchObject({ code: 0, stderr: "" });
-    expect(help.stdout).toMatch(/^usage:\n {2}dalbo slice add/u);
+    expect(help.stdout).toMatch(/^usage:\n {2}dalbo slice: a piece of work\n {4}dalbo slice add /u);
     const unknown = await dalbo(workspace, ["agents"]);
     expect(unknown).toMatchObject({ code: 2, stderr: "" });
     expect(unknown.stdout).toMatch(/^usage:/u);

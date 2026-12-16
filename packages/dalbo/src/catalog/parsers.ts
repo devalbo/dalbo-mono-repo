@@ -1,6 +1,6 @@
-import { command, flag, optional, type Parser } from "@optique/core";
+import { command, flag, type HiddenVisibility, optional, type Parser } from "@optique/core";
 import type { NonEmptyString } from "@optique/core";
-import { type Message, text } from "@optique/core/message";
+import { lineBreak, type Message, text } from "@optique/core/message";
 import type { z } from "zod";
 import { argument, option, value } from "../cli/args.ts";
 import { type CommandName, commandNameSchema } from "../facts/kinds/brands.ts";
@@ -37,6 +37,15 @@ export const markedIn =
 
 const marked = markedIn(CATALOG);
 
+/**
+ * Where option `id` is shown (Design 6): nowhere, when it's taken only to refuse it; on its own
+ * page and not in each usage line, when every command takes it (`dalbo help` names those once).
+ */
+const hiddenOf = (id: OptionId): HiddenVisibility => {
+  if (optionIn(CATALOG, id).hidden) return true;
+  return CATALOG.everyCommand.some((each) => each === id) ? "usage" : false;
+};
+
 /** A catalog line as Optique's help shows it. */
 const helpOf = (line: string): Message => [text(line)];
 
@@ -53,6 +62,7 @@ export const optionOf = <S extends z.ZodType>(
       entryIn(OPTIONS, id, "option").word,
       value(schema, metavar, placeholder),
       helpOf(optionIn(CATALOG, id).line),
+      hiddenOf(id),
     ),
   );
 
@@ -68,24 +78,34 @@ export const valuedOf = <S extends z.ZodType>(
 export const flagOf = (id: OptionId) =>
   marked(
     id,
-    flag(entryIn(OPTIONS, id, "option").word, { description: helpOf(optionIn(CATALOG, id).line) }),
+    flag(entryIn(OPTIONS, id, "option").word, {
+      description: helpOf(optionIn(CATALOG, id).line),
+      hidden: hiddenOf(id),
+    }),
   );
 
-/** Argument `id`, its word the catalog's: an argument is never withheld (Design 8). */
+/** Argument `id`, its word and help the catalog's: an argument is never withheld (Design 8). */
 export const argumentOf = <S extends z.ZodType>(
   id: ArgumentId,
   schema: S,
   placeholder: NoInfer<z.output<S>>,
-) => safe(argument(value(schema, entryIn(ARGUMENTS, id, "argument").word, placeholder)));
+) => {
+  const { word, line } = entryIn(ARGUMENTS, id, "argument");
+  return safe(argument(value(schema, word, placeholder), { description: helpOf(line) }));
+};
 
 /** Command `id`'s name, as dalbo keeps it. */
 export const nameOf = (id: CommandId): CommandName => commandNameSchema.parse(id);
 
-/** Command `id` in its group, read by its word, with its line as its help. */
-export const commandOf = <T>(id: CommandId, parser: Parser<"sync", T>) =>
-  command(commandIn(CATALOG, id).word, parser, {
-    description: helpOf(commandIn(CATALOG, id).line),
-  });
+/** A command's longer words, under its options on its page: what its usage line can't say (Design 6). */
+const footerOf = (more: readonly string[]): { readonly footer?: Message } =>
+  more.length === 0 ? {} : { footer: more.flatMap((each) => [lineBreak(), text(each)]).slice(1) };
+
+/** Command `id` in its group, read by its word, with its line as its help and its longer words under it. */
+export const commandOf = <T>(id: CommandId, parser: Parser<"sync", T>) => {
+  const { word, line, more } = commandIn(CATALOG, id);
+  return command(word, parser, { description: helpOf(line), ...footerOf(more) });
+};
 
 /** Group `id`, `slice` or `facts`, read by its word, its commands under it, with its line as its help. */
 export const groupOf = <T>(id: (typeof GROUPS)[number]["id"], parser: Parser<"sync", T>) => {

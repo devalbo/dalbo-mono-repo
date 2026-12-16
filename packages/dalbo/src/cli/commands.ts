@@ -3,7 +3,8 @@ import { type DocPage, formatDocPage } from "@optique/core/doc";
 import type { Message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import type { Context, FilePath } from "../adapters/ports.ts";
-import { wordOf } from "../catalog/ids.ts";
+import { CATALOG } from "../catalog/catalog.ts";
+import { optionIn, wordOf } from "../catalog/ids.ts";
 import { commandOf, groupOf, nameOf } from "../catalog/parsers.ts";
 import { commandWords, groupWords } from "../catalog/said.ts";
 import { nodeFits } from "../commands/nodeVersion.ts";
@@ -19,7 +20,8 @@ import {
   UNABLE,
   unread,
 } from "./args.ts";
-import { type CliWord, USAGE } from "./words.ts";
+import { type CliWord, type Usage, usageSchema } from "./words.ts";
+import { formatUsage, formatUsageTerm } from "@optique/core/usage";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
 import { RELAY } from "./relayCli.ts";
@@ -32,6 +34,50 @@ import {
   SLICE_START,
   SLICES,
 } from "./sliceCli.ts";
+
+/** The program, as help and usage name it. */
+const PROGRAM = "dalbo";
+
+/**
+ * What `dalbo help` prints, and every refusal of words it can't read under it (slice-016a, Design
+ * 6): each built command's usage line as Optique writes it from `root`, under the catalog's groups,
+ * then the options every command takes, once, and `--help`.
+ */
+
+/** The options `parser` takes, as their own pages show them: `[--because TEXT]`. */
+export const optionsOf = (parser: Parser): string =>
+  parser
+    .getDocFragments({ kind: "unavailable" })
+    .fragments.flatMap((fragment) => (fragment.type === "section" ? fragment.entries : [fragment]))
+    .map(({ term }) => `[${formatUsageTerm(term)}]`)
+    .join(" ");
+
+/** A usage line, under its group's heading when it has one. */
+const placed = (line: string, headed: Set<string>): readonly string[] => {
+  const group = CATALOG.groups.find(({ word }) => line.startsWith(`${PROGRAM} ${word} `));
+  if (group === undefined) return [`  ${line}`];
+  const heading = headed.has(group.word) ? [] : [`  ${PROGRAM} ${group.word}: ${group.line}`];
+  headed.add(group.word);
+  return [...heading, `    ${line}`];
+};
+
+/** `dalbo help`'s page, from `root`, every command's parser. */
+export const usageOf = (root: Parser): Usage => {
+  const headed = new Set<string>();
+  const lines = formatUsage(PROGRAM, root.usage, { expandCommands: true })
+    .split("\n")
+    .flatMap((line) => placed(line, headed));
+  const help = optionIn(CATALOG, "help");
+  return usageSchema.parse(
+    [
+      "usage:",
+      ...lines,
+      "",
+      `  every command: ${optionsOf(WHY)}`,
+      `  ${help.word}: ${help.line}`,
+    ].join("\n"),
+  );
+};
 
 /** `dalbo help`: the usage, kept as any command is (slice-013a, Design 1: reads too). */
 export const HELP = recorded(nameOf("help"), WHY, (ctx) => {
@@ -86,6 +132,9 @@ export const ROOT = or(
   HELP_TOP,
 );
 
+/** What `dalbo help` prints, made from `ROOT` (Design 6): the catalog a run's row names. */
+export const USAGE = usageOf(ROOT);
+
 /**
  * The parser a command line is read with, by its first word (slice-016a, step 5): its own, not
  * `ROOT`'s, since Optique's `or()` gives its own refusal for the words a branch refuses, not the
@@ -113,9 +162,6 @@ type Read =
   | { readonly is: "help"; readonly page: DocPage }
   | { readonly is: "unread"; readonly error: Message };
 
-/** The program, as help and usage name it. */
-const PROGRAM = "dalbo";
-
 /** Printed by the runner: nothing, as dalbo prints its pages and refusals itself, as a run keeps them. */
 const quiet = (): void => undefined;
 
@@ -139,7 +185,7 @@ const helpShown = (ctx: Context, cwd: FilePath, call: Call, page: DocPage): Prom
     cwd,
     call,
     (inner) => {
-      inner.print(shownWords(formatDocPage(PROGRAM, page)));
+      inner.print(shownWords(formatDocPage(PROGRAM, page, { showChoices: true }).trimEnd()));
       return PASSED;
     },
     { name: HELP.name, options: namedIn(COMMANDS, call.words)?.options ?? HELP.options },

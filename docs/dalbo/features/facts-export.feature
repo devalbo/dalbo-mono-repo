@@ -1,7 +1,7 @@
 Feature: dalbo facts export
 
   ```text
-  usage: dalbo facts export <zip> [--author <agent>] [--relay <ws url>]
+  usage: dalbo facts export [--author AGENT] [--relay URL] ZIP
 
   Writes every row of the store to one zip, a CSV a kind. Writes nothing to the store.
   ```

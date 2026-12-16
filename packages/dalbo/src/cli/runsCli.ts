@@ -12,7 +12,6 @@ import { readUsage, renderUsage, sinceSchema } from "../recording/usage.ts";
 import { WHY } from "../recording/why.ts";
 import { PASSED, refuse, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
-import { USAGE } from "./words.ts";
 import { suggested } from "../catalog/said.ts";
 
 /**
@@ -69,10 +68,10 @@ const cmdWords = merge(
  * through `runLine`, which is `runCli`, given by the command line that holds both.
  */
 export const cmdOf = (runLine: RunLine): Declared =>
-  recorded(nameOf("cmd"), cmdWords, async (ctx, asked, cwd) => {
+  recorded(nameOf("cmd"), cmdWords, async (ctx, asked, cwd, usage) => {
     const block = blockOf(asked.block, asked.lines);
     if (!block.success) return refuse(ctx, block.error);
-    const ran = await runBlock(ctx, cwd, block.data, writeOf(asked), { usage: USAGE, runLine });
+    const ran = await runBlock(ctx, cwd, block.data, writeOf(asked), { usage, runLine });
     return settle(ctx, ran, (stopped) => {
       if (stopped === null) return PASSED;
       ctx.printError(

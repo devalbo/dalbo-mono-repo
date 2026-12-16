@@ -1,5 +1,5 @@
 import { argument as optiqueArgument, formatMessage, option as optiqueOption } from "@optique/core";
-import type { ArgumentOptions, NonEmptyString, ValueParser } from "@optique/core";
+import type { ArgumentOptions, HiddenVisibility, NonEmptyString, ValueParser } from "@optique/core";
 import {
   lineBreak,
   type Message,
@@ -104,6 +104,10 @@ export const value = <S extends z.ZodType>(
   mode: "sync",
   metavar,
   placeholder,
+  // A value one of a few (a state, a purpose, a store): its help names them (slice-016a, step 5).
+  ...(schema instanceof z.ZodEnum
+    ? { choices: schema.options.map((each): z.output<S> => schema.parse(each)) }
+    : {}),
   parse: (input) => {
     const parsed = schema.safeParse(input);
     return parsed.success
@@ -141,9 +145,11 @@ export const option = <T>(
   name: `--${string}`,
   parser: ValueParser<"sync", T>,
   description: Message,
+  hidden: HiddenVisibility = false,
 ) =>
   optiqueOption(name, parser, {
     description,
+    hidden,
     errors: { invalidValue: refusal(message`${optionNames([name])}`) },
   });
 

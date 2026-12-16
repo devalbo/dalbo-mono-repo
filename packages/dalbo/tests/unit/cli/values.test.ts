@@ -7,7 +7,7 @@ import { leavesOf } from "../../../src/recording/marks.ts";
 import type { Declared } from "../../../src/recording/recorded.ts";
 import { portSchema } from "../../../src/cli/relayCli.ts";
 import { NEITHER_WORDS, PLAN_WORDS } from "../../../src/cli/sliceCli.ts";
-import { USAGE } from "../../../src/cli/words.ts";
+import { USAGE } from "../../../src/cli/commands.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
 import { joined, wsAt } from "../../helpers/parts.ts";

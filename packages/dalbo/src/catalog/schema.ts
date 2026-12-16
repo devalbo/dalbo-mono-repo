@@ -86,6 +86,8 @@ const optionSchema = z.strictObject({
   secret: z.enum(SECRET_KINDS).optional(),
   /** Given by Optique's runner, not a command's parser: `--help` (slice-016a, Design 7). */
   runner: z.boolean().default(false),
+  /** Taken only to refuse it, so on no page and in no usage: `--plan` (Design 6). */
+  hidden: z.boolean().default(false),
 });
 
 /** An argument a command takes, by its place. */

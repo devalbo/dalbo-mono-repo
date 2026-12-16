@@ -25,7 +25,10 @@ export const FACTS_COMMANDS = [
     group: "facts",
     word: "migrate",
     line: "a store brought to this dalbo: in place, or rebuilt from a review",
-    more: ["its first run reads every store and writes a review beside them; --reviewed runs it"],
+    more: [
+      "its first run reads every store and writes a review beside them; --reviewed runs it",
+      "DALBO_STORE names the store it brings, one a run",
+    ],
     options: [
       {
         option: "author",
@@ -75,6 +78,7 @@ export const FACTS_COMMANDS = [
     group: "facts",
     word: "import",
     line: "a new store built from an export, checked",
+    more: ["DALBO_STORE names the store it builds: the pair, unless it names one"],
     arguments: [
       {
         id: "zip",

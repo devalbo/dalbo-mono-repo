@@ -1,4 +1,6 @@
+import { flag, object } from "@optique/core";
 import { describe, expect, it } from "vitest";
+import { optionsOf, USAGE } from "../../../src/cli/commands.ts";
 import { type DalboFacts, FACTS, type FactType } from "../../../src/facts/schema.ts";
 import { cli } from "../../helpers/cli.ts";
 import type { Fake } from "../../helpers/fakeContext.ts";
@@ -54,5 +56,28 @@ describe("--help (slice-016a, Design 7)", () => {
     const { code, printed } = await cli(fake, "slice", "set", "--note", "--help");
     expect(code).toBe(2);
     expect(printed.join("\n")).not.toMatch(/^Usage:/u);
+  });
+});
+
+/** slice-016a, Design 6: `dalbo help` is each command's usage line as Optique writes it. */
+describe("dalbo help's page", () => {
+  it("heads each group with the catalog's line, once, its commands under it", () => {
+    const lines = USAGE.split("\n");
+    expect(lines.filter((line) => line === "  dalbo slice: a piece of work")).toHaveLength(1);
+    expect(lines).toContain("    dalbo facts copy [--author AGENT] [--relay URL]");
+    expect(lines).toContain("  dalbo help");
+  });
+
+  it("names the options every command takes once, not in each line, and --plan nowhere", () => {
+    expect(USAGE).toContain(
+      "  every command: [--because TEXT] [--prompted-by SLIK] [--asked-by AGENT] [--keep-output]",
+    );
+    expect(USAGE.split("--because")).toHaveLength(2);
+    expect(USAGE).not.toContain("--plan ");
+  });
+
+  it("names an option given alone, as well as in an object", () => {
+    expect(optionsOf(flag("--alone-x"))).toBe("[--alone-x]");
+    expect(optionsOf(object({}))).toBe("");
   });
 });

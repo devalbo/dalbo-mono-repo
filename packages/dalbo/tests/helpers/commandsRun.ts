@@ -96,11 +96,14 @@ export const ranIn = async (
   );
 };
 
-/** The command's words as `help` names them, each line of its usage: `slice add`, `facts copy`. */
+/**
+ * The command's words as `help` names them, each line of its usage: `slice add`, `facts copy`; a
+ * group's heading (`dalbo slice: a piece of work`) names none (slice-016a, Design 6).
+ */
 export const commandsIn = (usage: string): readonly string[] =>
   usage
     .split("\n")
-    .map((line) => /dalbo((?: [a-z][a-z-]*)+)/u.exec(line)?.[1]?.trim())
+    .map((line) => /^\s*dalbo((?: [a-z][a-z-]*)+)(?= |$)/u.exec(line)?.[1]?.trim())
     .filter((name): name is string => name !== undefined);
 
 /** The rows of the command named `name`, read as the words `help` gives it. */

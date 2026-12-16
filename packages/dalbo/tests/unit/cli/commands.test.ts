@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatUsage } from "@optique/core/usage";
-import { COMMANDS, ROOT } from "../../../src/cli/commands.ts";
-import { USAGE } from "../../../src/cli/words.ts";
+import { COMMANDS, ROOT, USAGE } from "../../../src/cli/commands.ts";
 
 /** Each command the usage names: the words after `dalbo` before the first option or argument. */
 const namedInUsage = (): readonly string[] => {

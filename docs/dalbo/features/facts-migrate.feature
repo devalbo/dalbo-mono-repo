@@ -1,8 +1,8 @@
 Feature: dalbo facts migrate
 
   ```text
-  usage: dalbo facts migrate [--author <agent>]
-         DALBO_STORE=<store> dalbo facts migrate --reviewed <hash> [--author <agent>]
+  usage: dalbo facts migrate [--author AGENT] [--reviewed HASH]
+         DALBO_STORE=<store> dalbo facts migrate --reviewed HASH [--author AGENT]
 
   Brings this repo's stores to this dalbo's format, with no other dalbo command running. A store
   that's to be rebuilt: the first run reads every store and writes a review beside them, changing
