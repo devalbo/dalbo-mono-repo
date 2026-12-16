@@ -44,3 +44,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 138, Dec 15 21:53:16 UTC: slice-012a reconciled at 4945bab; checkpoint and candidate next.
 - msg 143, Dec 15 22:15:55 UTC: slice-012a on main, pushed; the shared store the trio, the JSON store on records.
 - msg 145, Dec 16 03:49:51 UTC: slice-022b at b7d4330 for main, cl-rp1's landing review.
+- msg 146, Dec 16 04:08:01 UTC: slice-022b on main at 6ed3ba0, pushed; the shared store jsonl-fs; older dalbos refused.
+- msg 148, Dec 16 05:08:48 UTC: slice-022a at 0f541dd for main, cl-rp1's landing review, A14, A16, A17 by name.
+- msg 149, Dec 16 05:19:55 UTC: devalbo: slice-022a's back and forth to its retro.
+- msg 150, Dec 16 05:21:20 UTC: slice-022a pinned at 3b97d35; cl-vk7's approval asked for the change past 0f541dd.
+- msg 151, Dec 16 05:22:58 UTC: devalbo: get 22c underway; its steps, cl-albo1 first.

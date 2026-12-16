@@ -125,6 +125,9 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
   stores (AGENTS.md; backlog item 86).
 - **`src/facts/v1/`** imported only by the migration that rebuilds a version-1 store (slice-003a2a, chosen 11).
 - **`createdAt`, `updatedAt`** never read outside Evolu's files: dalbo reads a row's `atTime` (slice-003a2a, G1).
+- **`mkdtemp` and `mkdtempSync`** refused in every package's `tests/`: a test's temp folder is made by
+  `dalbo-vitest-preset`'s `tempFolder`, which removes it at its file's end, so no run leaves its folders behind (slice-022a,
+  A13; devalbo, of some 100,000 left in the system's temp folder: "why can't we delete the leftover tmp folders now?").
 
 **No rule disabled in the code** (`// oxlint-disable…`): a rule that's wrong here is changed in the config, asked of
 devalbo, with this page.
@@ -144,7 +147,10 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
 - **A test of things at once, or of a kill, can be read from one failure** (devalbo, 2026-12-14: "yes, add it to the style guide and template", taking slice-003a2c's retro proposal from cl-vk7's msg 103 and cl-rv1's msg 100): it prints what each
   side did, its output and exit, when it fails, from its first commit, never an assertion that cuts them; and it kills
   at a point the test can reach (a hook, a file appearing), never after a time. V9 and V15 each flaked and couldn't be
-  read from the failure (item 88). Reviews hold it.
+  read from the failure (item 88). Reviews hold it. **A stop inside a command is held in memory, not by a kill**
+  (slice-022a, A15; devalbo: "yeah, i don't think we need disk kills at all"): the command's own runs on a `node:vfs` tree,
+  stopped at each writing call; a watch for a file appearing comes after a short run has ended on macOS, and a kill never
+  tested a power cut's durability.
 - **Every string branded,** tests too (AGENTS.md, devalbo 2026-12-05): no check holds it yet; reviews do.
 - **Git only behind its interface** (devalbo, 2026-12-14: "make sure that if there is never a repo, dalbo can still work on
   just a directory of documents where stuff is tracked but all done manually"): nothing but `Code`'s implementer asks git or

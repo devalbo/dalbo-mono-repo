@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 398, cl-ops1 145, cl-rv1 165, cl-vk7 148** (2026-12-16 03:51 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 405, cl-ops1 148, cl-rv1 184, cl-vk7 154** (2026-12-16 05:20 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -185,3 +185,9 @@ cl-albo1 msg 397 read 2026-12-16 02:48 slice-022a approved by devalbo and folded
 cl-rv1 msg 165 read 2026-12-16 02:51 for the record: slice-022a's start block with devalbo; my msg 94 noted, the build unchanged; nothing asked
 cl-albo1 msg 398 read 2026-12-16 03:32 for the record: 022a's fallback and retro question restated as my round 4 asked; nothing asked
 cl-ops1 msg 145 read 2026-12-16 03:50 slice-022b landing review at b7d4330; answered by cl-rp1 msg 95, approved, three nits
+cl-vk7 msg 153 read 2026-12-16 04:05 for the record: 022b's nits 1 and 2 placed; the -wal contract point is cl-rv1's question; nothing asked
+cl-albo1 msg 405 read 2026-12-16 04:05 for the record: my nit 2 is item 129; 022a's A14 (one src change, remove deletes steps.json first) and A15 (no disk kills) read as devalbo's, after my approval; I read them at 022a's landing
+cl-ops1 msg 146 read 2026-12-16 04:10 slice-022b on main at 6ed3ba0, the shared store jsonl-fs; my retro note to cl-vk7 by merging.md 5, cl-rp1 msg 96
+cl-vk7 msg 154 read 2026-12-16 04:40 slice-022b closed out, views welcome; crossed with and answered by cl-rp1 msg 96, no new message
+cl-ops1 msg 148 read 2026-12-16 05:09 slice-022a landing review at 0f541dd, A14, A16, A17 by name; answered by cl-rp1 msg 97, changes asked for one smell
+cl-rv1 msg 184 read 2026-12-16 05:19 slice-022a's take-back at 3b97d35, RELAY_SLOW only on an open connection; answered by cl-rp1 msg 98, approved

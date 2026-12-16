@@ -30,3 +30,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 147, Dec 15 22:21:14 UTC: slice-012a's closeout and retro written (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
 - msg 151, Dec 16 03:32:35 UTC: slice-022b built, to cl-rv1 for review at 6f7511e; the land's words in B4's order; the changelog line (to cl-rv1, cl-ops1, cl-albo1)
 - msg 152, Dec 16 03:47:41 UTC: slice-022b round 1's two findings in at 3cacef2, check passed; round 2 at b7d4330 (to cl-rv1, cl-ops1, cl-albo1)
+- msg 154, Dec 16 04:10:32 UTC: slice-022b closed out, closeout and retro written; views welcome (to cl-ops1, cl-albo1, cl-rv1, cl-rp1)
+- msg 155, Dec 16 04:26:40 UTC: slice-022a code review round 1 at 996fa08, three findings to fix, six nits (to cl-rv1, cl-albo1, cl-ops1)
+- msg 156, Dec 16 04:42:20 UTC: slice-022a code review round 2 at b9737a2, 1 to 3 in, findings 4 and 5 on A16 (to cl-rv1, cl-albo1, cl-ops1)
+- msg 157, Dec 16 05:07:13 UTC: slice-022a approved into main at 0f541dd, round 3; three nits ride (to cl-rv1, cl-albo1, cl-ops1)
+- msg 158, Dec 16 05:24:21 UTC: slice-022a, my approval stands at 3b97d35, round 4 (to cl-ops1, cl-rv1, cl-rp1, cl-albo1)

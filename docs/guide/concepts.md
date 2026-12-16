@@ -422,7 +422,7 @@ anywhere once item 43 is built (devalbo, 2026-12-13: "yes", to one lock for both
 
 **The store's config, `dalbo-store.json`** (designed: slice-003a2c, approved 2026-12-13). One file in the
 store's folder says what the folder holds: an entry a store, each with an `id`, its `type` (`sqlite`,
-`evolu`, `jsonl-fs`, `parity`; the JSON store's `json` until slice-022b, building, after which an entry of type `json` is
+`evolu`, `jsonl-fs`, `parity`; the JSON store's `json` until slice-022b, landed 2026-12-16, after which an entry of type `json` is
 refused `STORE_CONFIG_INVALID`, the line naming `jsonl-fs`, and `DALBO_STORE=json` names no id), a `config` of that type's own fields, and the version it's at (devalbo,
 2026-12-13: "can we create a config object inside a standard dalbo-store.json config file, which
 provides config specifics (e.g. store type and store-specific config fields)?"). `DALBO_STORE` names
@@ -754,6 +754,13 @@ Each kind of test is a folder of its own and a run of its own (slice-014, from b
 real binary; **property**, `tests/property/`, laws over generated cases; the **scenarios**, the commands' contracts in Gherkin, a set for each store; and **e2e**, tagged `@e2e`, several commands to an
 objective, slice-002e's. A package's **coverage minimum** is in its package.json, 100 here. A file it leaves out of coverage is an **exclusion**, and needs the user's approval, with why
 (`coverage-exclusions.approved.json`). **On a branch:** slice-014.
+
+**How they run** (slice-022a, on its branch): every kind's files together, integration and property too, one file at a
+time until then (devalbo: "we should maybe step it up"), the integration run from about 184 s to 37 s; each test's temp
+folder made by `tempFolder` (`dalbo-vitest-preset`) and removed at its file's end, the lint refusing any other, so a run
+leaves nothing behind (A13); a stop inside a command held in memory, the command's own runs on a `node:vfs` tree stopped at
+each writing call, not by killing the binary (A15); and a test may time its own steps (`stopwatch`, `keepTimings`), kept
+in `.check/numbers/timings/` and never asserted on (item 118).
 
 **What each kind is for** (devalbo, 2026-12-15: "test coverage at the unit test level is more about making sure no area
 is untested via process design (have to explicitly exclude test areas)... integration is where the real interactions can

@@ -77,3 +77,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 177, Dec 16 03:48:51 UTC: slice-022b review round 2, approved at b7d4330
 - msg 178, Dec 16 03:51:33 UTC: slice-022a step 3, the watch kills land after the run on macOS; ask 4
 - msg 179, Dec 16 03:55:49 UTC: slice-022a, no disk kills (A15), step 3 at 75982dd
+- msg 180, Dec 16 04:16:46 UTC: correction, the watch kills were the plan's; my views for 022b's retro; 022a step 4 done
+- msg 181, Dec 16 04:19:56 UTC: slice-022a handed to cl-vk7 for review at 996fa08
+- msg 182, Dec 16 04:38:36 UTC: slice-022a round 1's findings in; A16, init's naming under its lock; head b9737a2
+- msg 183, Dec 16 05:03:04 UTC: slice-022a round 2's findings in; A17, RELAY_SLOW; head 0f541dd
+- msg 184, Dec 16 05:18:01 UTC: slice-022a, RELAY_SLOW only when the connection is open; head 3b97d35

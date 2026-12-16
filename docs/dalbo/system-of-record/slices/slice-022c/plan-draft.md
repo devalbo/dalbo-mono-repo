@@ -7,94 +7,105 @@ scrubber would take, `bin/scrubCheck.ts` and `src/secrets/check.ts` (a text-only
 seeded helper); the moon tasks (a `property` task by tag); the dailies' `run-parts.py` part 5 (cl-ops1's); cl-ops1's
 candidate block (the scan's line).
 
-**State: drafted by cl-albo1, 2026-12-15, from backlog items 121, 122 and 124 and slice-022a's design review; reviewed in
-slice-022a's design (cl-rp1 msg 92, approved there), its own look by cl-rp1 asked; for devalbo's approval.**
+**State: approved by devalbo, 2026-12-16 ("yes", after reading it folded); its design reviewed inside slice-022a's
+(cl-rp1 rounds 1 to 3, msgs 90, 92, 93); cl-rp1's look at the fold asked; to be started by cl-rv1 once slice-022a lands.**
 
-**Waits on:** slice-022a on `main` (devalbo: "Rebuild first").
+**Waits on:** slice-022a on `main` (devalbo: "Rebuild first"), since both change `dalbo-vitest-preset` and the property
+tests.
 
 ## Why this slice
 
-The secret tests generate where a secret sits but not what it is (item 121), GitHub refused slice-012a's push for a test
-value written whole (item 124), and property tests aren't a pattern across packages (item 122). The reasons and devalbo's
-words are slice-022a's draft's "Why", where they were first written.
+- **The secret tests generate where a secret sits, not what it is.** slice-012a's property tests place cl-rv1's twenty
+  hand-written secrets anywhere (V2, 400 seeded cases) and at every option (`scrubPlaces`), but a shape's edge (a token's
+  length, its characters, another key type) is found by a reviewer, as cl-rv1's short OpenAI key was (item 121; devalbo:
+  "join it with the one we just created").
+- **GitHub refused slice-012a's push** for a made-up Slack token written whole in `secrets.ts`; devalbo let it through by
+  hand (item 124). A test value the scrubber would take is one a host's scanner may take too.
+- **Property tests aren't a pattern yet.** The folder is the preset's (`tests/property/`), but the `property` task is in
+  dalbo's `moon.yml`, the seeded helper is dalbo's own, and the dailies' part 5 runs dalbo alone (item 122; devalbo: "it'd
+  be good to have a folder pattern for property tests and then we can be in the habit of running them as part of
+  dailies").
 
 ## Interview
 
-The rows of slice-022a's interview that bear on these parts hold here: one judge, the scrubber ("All the scrubber
-takes"); the scan at the candidate's end, for code pushes only, short ("we can do 1, but i'm worried how long it might
-add"; "Code pushes only"); the scan built here ("In 022a, with the secrets (Recommended)", before the split).
+| When       | Asked                                           | Answered, in their words                                                         | Where it's written |
+| ---------- | ----------------------------------------------- | -------------------------------------------------------------------------------- | ------------------ |
+| 2026-12-15 | The generated secrets with the rebuild's slice? | "join it with the one we just created, maybe?"                                   | Design 1.          |
+| 2026-12-15 | Property tests a pattern, in the dailies?       | "it'd be good to have a folder pattern for property tests…"                      | Design 3.          |
+| 2026-12-15 | Which values are secret-shaped, for the tests?  | "All the scrubber takes"                                                         | Design 2.          |
+| 2026-12-15 | The scan before a push, and its cost?           | "we can do 1 [the candidate's last step], but i'm worried how long it might add" | Design 4.          |
+| 2026-12-15 | The scan for `records` too?                     | "Code pushes only (Recommended)"                                                 | Design 4.          |
+| 2026-12-15 | One landing or two?                             | "Two landings (Recommended)"; "Rebuild first"; "022a and a new 022c"             | The head.          |
+| 2026-12-16 | When?                                           | "let's get 22c underway"                                                         | The head's State.  |
 
 ## Goal
 
-The secret tests find a shape's edge themselves; no test holds a value the scrubber would take whole, so no host's
-scanner refuses a push; a push is scanned before it's made, in seconds; and every package's property tests run in
-`pnpm check` and each daily with a fresh seed.
+The secret tests find a shape's edge themselves; no test holds a value the scrubber would take written whole, so no
+host's scanner refuses a push; a code push is scanned before it's made, in seconds; and every package that has property
+tests runs them in `pnpm check` and each daily with a fresh seed.
 
 ## Done when
 
-- [ ] **Secrets generated** (item 121): each kind from its shape's grammar, at and around its thresholds; near-misses for V4;
-      two or three secrets in a line, and one against a quote; each shown failing with its shape weakened. Property tests.
-- [ ] **Property tests a pattern** (item 122): the `property` task shared, run in any package with `tests/property/`; the
-      seeded helper in `dalbo-vitest-preset`; the dailies' part 5 running `moon run :property` with the day's fresh seed
-      (cl-ops1's change to `run-parts.py`).
-- [ ] **No secret-shaped value written whole in a test** (item 124; cl-rv1 msg 162, 3): every one built from parts as it
-      runs, `secrets.ts`'s first; a grep for each issuer's prefix written whole in `tests/` finds none, kept as a check
-      in `pnpm check`'s exclusions or a unit test over the test files.
-- [ ] **The scan before a push** in the candidate's last step, over the changed files alone, its time kept: a scenario
-      or test of a found value stopping the land, and of a clean diff passing (cl-ops1's candidate words with it).
+- [ ] **Secrets generated** (item 121): each kind from its shape's grammar, at and around its thresholds; near-misses that
+      come through unchanged; several in a line; each kind seen failing with its shape weakened, the weakening recorded
+      as its diff. Property tests.
+- [ ] **No secret-shaped value written whole** (item 124): every value the scrubber would take, in `tests/` and
+      `docs/dalbo/features/`, built from parts as it runs; held by `bin/scrubCheck.ts --text` over those files, exit 0,
+      in `pnpm check`.
+- [ ] **Property tests a pattern** (item 122): a `property` task any package opts into by tag; the seeded helper in
+      `dalbo-vitest-preset`, with its own tests; cl-ops1's words for the dailies' part 5.
+- [ ] **The scan before a push:** `scrubCheck`'s text-only use, unit-tested over files given; the line for cl-ops1's
+      candidate block; its time said.
+- [ ] **The docs:** the style guide (test values from parts), the concepts' kinds of test, `scrubCheck` in the catalog if
+      it's there; the plan's record.
 - [ ] Reviewed by cl-vk7 at its head and approved; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
 
-1. **Secrets generated, not only placed** (item 121). For each kind of Design 1's table in slice-012a, a generator from its
-   shape: a token's prefix and a body of its charset, at, below and above its length threshold (`sk-` at 31, 32, 33); a key's
-   `BEGIN` and `END` lines for `RSA`, `EC`, `OPENSSH`, its body across words; a login with a URL-encoded password; a named
-   secret with and without quotes, glued (A6) or separated. **Near-misses for V4:** prose with `password` or `token:`, a URL
-   with no login, `git@github.com:o/r`, an email address, generated among ordinary words: each comes through unchanged. **No secret-shaped value written whole in a test** (item 124, after GitHub refused slice-012a's push for
-   `secrets.ts`'s made-up Slack token): every one, the generated and the hand-written, the unit tests' too, built from
-   parts as it runs, so the scrubber sees it whole and a host's scanner doesn't.
-   **Several at once:** two or three secrets in a line, and one against a closing quote or backtick (cl-rv1's nit 2). **Each
-   shown failing with its shape weakened,** once, by hand in the scratch worktree, said in the record, as V2's was. A
-   generated secret below a threshold that the shape rightly doesn't take is a near-miss, not a leak: the generator says
-   which it made.
-2. **Property tests a pattern** (item 122): the `property` task in a file of its own, `.moon/tasks/property.yml`, `inheritedBy: tags:
-   ["property"]`, so only a package that opts in by the tag takes it (cl-rp1's nit 9), `packages/dalbo/moon.yml`'s own removed; the seeded helper (`generated`, `Random`) moved to
-   `dalbo-vitest-preset`, every package's property tests taking one seed from `DALBO_SEED` and naming a failing seed alike;
-   `pnpm check`'s line unchanged. The dailies' part 5 runs `moon run :property` with its fresh seed (random, kept in
-   `runs.json`): `run-parts.py` is cl-ops1's, so the change is given to cl-ops1 as words, at the landing.
-3. **A scan before a push, the candidate's last step** (item 124; devalbo: "we can do 1, but i'm worried how long it
-   might add to a check/run"): `bin/scrubCheck.ts --text` for the code's pushes alone, `main` and slice branches, not `records` (devalbo: "Code pushes only"; `records`' messages
-   quote slice-012a's made-up secrets as examples, by design), over only the files the push changes (`git diff --name-only
-   origin/<branch>`, the candidate's own git), so it's seconds, not the tree's; timed like every step (item 118), and
-   back to devalbo if it's ever slow. Found something: the land waits, and devalbo decides, as at slice-012a's gate.
-
-**From slice-022a's design review** (cl-rp1 msg 90, cl-rv1 msg 163, cl-vk7 msg 148), as written there:
-
-- **A4, property tests opted into** (cl-rp1's 4): a package takes the shared `property` task by a tag in its own
-  `moon.yml`, as moon inherits tasks by tag, so `brands`, `limits` and `vitest-preset` don't run one with no tests.
-- **A6, a weakening written down** (cl-vk7's 12; cl-rp1's 7): each "seen failing with its shape weakened" is recorded as
-  the exact change, a diff, so the reviewer can reproduce it; the helpers moved to `dalbo-vitest-preset` come with their
-  own tests, its coverage at 100%.
-- **A7, one judge for secret-shaped values** (devalbo: "All the scrubber takes"; cl-rv1's 2, cl-vk7's 9): no value
-  `scrubText` would take is written whole in `tests/` or `docs/dalbo/features/`, R10's address and `password=` among
-  them, each built from parts as it runs; held by `bin/scrubCheck.ts --text` over those files, exit 0, in `pnpm check`.
-- **A8, the scan before a push, made runnable** (cl-rp1's 3, cl-rv1's 1 and 4, cl-vk7's 10): `bin/scrubCheck.ts` gains a
-  text-only use, `--text <file>…` with no export, its empty read a run given no file at all, exit 2 (slice-012a's C3 for
-  an export unchanged). The candidate gives it the files changed against `origin/main` (a slice's own branch may not be
-  on origin yet), deleted and empty files left out, and every path but `docs/dalbo/system-of-record/` (the records'
-  archive, quoting slice-012a's examples by design) and `archive/`. Its judging is unit-tested over files given, never
-  git; the git line is the candidate block's alone.
+1. **Secrets generated, not only placed** (item 121). For each kind in slice-012a's Design 1 table, a generator from its
+   shape: a token's prefix and a body of its charset, at, below and above its length threshold (`sk-` at 31, 32, 33); a
+   key's `BEGIN` and `END` lines for `RSA`, `EC`, `OPENSSH`, its body across words; a login with a URL-encoded password;
+   a named secret with and without quotes, glued (slice-012a's A6) or separated. A generated value below a threshold that
+   the shape rightly doesn't take is a near-miss, not a leak: the generator says which it made.
+   - **Near-misses for V4,** generated among ordinary words, each coming through unchanged: prose with `password` or
+     `token:`, a URL with no login, `git@github.com:o/r`, an email address.
+   - **Several at once:** two or three secrets in a line, and one against a closing quote or backtick (cl-rv1's nit 2).
+   - **Each kind seen failing with its shape weakened** (cl-vk7 msg 148, 12; cl-rp1 msg 90, 7): the weakening recorded as
+     the exact change, a diff, in the plan's record, so the reviewer can reproduce it.
+2. **One judge for secret-shaped test values: the scrubber** (devalbo: "All the scrubber takes"; cl-rv1 msg 163, 2;
+   cl-vk7 msg 148, 9). No value `scrubText` would take is written whole in `tests/` or `docs/dalbo/features/`, R10's
+   address and `password=` among them, the generated and the hand-written, `secrets.ts`'s first: each is built from
+   parts as it runs, so the scrubber sees it whole and a host's scanner doesn't. Held by `bin/scrubCheck.ts --text` over
+   those files, exit 0, as a task in `pnpm check`.
+3. **Property tests a pattern** (item 122; cl-rp1 msg 90, 4, and nit 9). The `property` task in a file of its own,
+   `.moon/tasks/property.yml`, `inheritedBy: tags: ["property"]`, so a package takes it by a tag in its own `moon.yml`
+   and `brands`, `limits` and `vitest-preset` don't run one with no tests; `packages/dalbo/moon.yml`'s own removed. The
+   seeded helper (`generated`, `Random`) moved to `dalbo-vitest-preset` with its own tests, the package at 100%: every
+   package's property tests take one seed from `DALBO_SEED` and name a failing seed alike. `pnpm check`'s line unchanged.
+   The dailies' part 5 runs `moon run :property` with its fresh seed (random, kept in `runs.json`): `run-parts.py` is
+   cl-ops1's, so the change goes to cl-ops1 as words at the landing.
+4. **A scan before a push, the candidate's last step** (item 124; devalbo: "we can do 1, but i'm worried how long it
+   might add"; "Code pushes only"; cl-rp1 msg 90, 3; cl-rv1 msg 163, 1 and 4; cl-vk7 msg 148, 10).
+   - **`bin/scrubCheck.ts` gains a text-only use,** `--text <file>…` with no export; given no file at all, exit 2
+     (slice-012a's C3, for an export, unchanged). Its judging is unit-tested over files given, never git.
+   - **The candidate gives it the files changed against `origin/main`** (a slice's branch may not be on origin yet),
+     deleted and empty files left out, and every path but `docs/dalbo/system-of-record/` (the records, quoting
+     slice-012a's made-up secrets as examples, by design) and `archive/`. For code pushes alone, `main` and slice
+     branches, not `records`. The git line is the candidate block's, cl-ops1's, given as words.
+   - **Seconds, not the tree's:** timed like every step (item 118), and back to devalbo if it's ever slow. Found
+     something: the land waits, and devalbo decides, as at slice-012a's gate.
+5. **Not here:** the scrubber's own rules (slice-012a's); the dailies' code (cl-ops1's `run-parts.py`); a scan of
+   `records`.
 
 ## Implementation steps
 
-0. `main` merged in, slice-022a with it; a file at its limit split first.
-1. Design 1: the generators, the near-misses, several at once; each seen failing with its shape weakened, the weakening
-   recorded as its diff (A6).
-2. A7: every value the scrubber would take built from parts in `tests/` and `docs/dalbo/features/`, `secrets.ts`'s
-   first; `scrubCheck --text` over them in `pnpm check`, exit 0.
-3. A8 and Design 3: `scrubCheck`'s text-only use, unit-tested over files given; cl-ops1's candidate block's line.
-4. Design 2 and A4: the `property` task by tag, the seeded helper in `dalbo-vitest-preset`; cl-ops1's words for the
-   dailies' part 5.
+0. `main` merged in, slice-022a with it; a file at its limit split first; `pnpm outdated -r` read.
+1. Design 1: the generators, the near-misses, several at once; each kind seen failing with its shape weakened, the diff
+   recorded.
+2. Design 2: every value the scrubber would take built from parts in `tests/` and `docs/dalbo/features/`, `secrets.ts`'s
+   first; `scrubCheck --text` over them as a task in `pnpm check`, exit 0.
+3. Design 4: `scrubCheck`'s text-only use, unit-tested over files given; the candidate block's line, as words.
+4. Design 3: the `property` task by tag, the seeded helper in `dalbo-vitest-preset`; the dailies' words.
 5. The docs and the record; `pnpm check --force`; the hand-off.
 
 ## Validation
@@ -134,10 +145,17 @@ Written after the closeout, in `retro.md` beside it (merging.md 5).
 
 ## Review
 
-The design: reviewed within slice-022a's (cl-rp1's rounds 1 to 3, msgs 90, 92, 93), its own approval with devalbo's.
+The design: reviewed within slice-022a's (cl-rp1's rounds 1 to 3, msgs 90, 92, 93), folded 2026-12-16, its own approval
+with devalbo's, cl-rp1's look at the fold.
 The build: cl-vk7's review at its head, here when it's written.
 
 ## The story so far
 
 - **2026-12-15:** Split out of slice-022a by devalbo's interview, its second landing; added as slice-022c (`MrbdIpbS`),
   assigned to cl-rv1 (`x7EGUW2X`).
+- **2026-12-16:** **Folded** by cl-albo1 when devalbo asked to get it underway ("let's get 22c underway"): the review's
+  amendments A4, A6, A7, A8 written into the Goal, the Done when and Designs 1 to 5, each with its source; stale lines
+  gone (Done when's grep for prefixes, now `scrubCheck --text`; the scan against `origin/<branch>`, now `origin/main`;
+  a weakening "by hand", now its diff recorded); its own Why and Interview; the meaning unchanged.
+- **2026-12-16:** **Approved** by devalbo: "yes". Next: cl-rp1's look at the fold; cl-rv1's start block once slice-022a
+  is on `main`.

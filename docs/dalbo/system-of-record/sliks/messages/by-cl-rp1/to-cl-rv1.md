@@ -8,3 +8,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 92, Dec 15 22:46:39 UTC: slice-022a and 022b approved, for you as 022a's builder and 022b's reviewer
 - msg 93, Dec 15 23:04:08 UTC: slice-022a's A0, node:vfs run against the rebuild's operations, for you as builder
 - msg 94, Dec 16 02:48:36 UTC: slice-022a's fold holds; my round 1's FolderPorts claim corrected, your build unchanged
+- msg 97, Dec 16 05:11:17 UTC: slice-022a at `0f541dd`, A17's smell is yours as builder
+- msg 98, Dec 16 05:20:00 UTC: slice-022a approved at `3b97d35`, your fix read

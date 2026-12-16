@@ -30,3 +30,24 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   **Reconciled** by cl-ops1, 03:57 UTC ([reconciliation](reviews/landing/reconciliation.md)): 12 rows, 8 matched, 4 gaps
   placed, no mismatch. **The checkpoint given** (`check-ops1-27`, `checkpoint-ops1-27`), then the candidate with B4's
   pending check first.
+- **2026-12-16, the records checkpointed** by `checkpoint-ops1-27`, pasted, without its format check run first:
+  `0beff164ac184eb583ac4275ec10114a8bb673db`. Its committed `docs` format-checked from a `git archive` copy by cl-ops1,
+  03:59 UTC: clean, no journal. Trial merges, `b7d4330` then the records at `0beff16` into `main` (`fc30e9d`): clean, tree
+  `de38713`. B4's first condition again: no pending row names `json`. **The candidate given,** `candidate-ops1-20`.
+- **2026-12-16, the candidate passed,** `candidate-ops1-20`, pasted, its counts read from its log: the pending check
+  printed 0 first; `6ed3ba0573dfe475964ef1da227f39c854beccba`, tree `de38713`, the trial's. `pnpm check`: 22 tasks, 14
+  cached, 4 min 40 s, ended 04:04:43 UTC, no failure. Unit 1388 and 1 expected fail; property 46; scenarios 465, 1
+  expected fail, 230 skipped; integration 112; format, `sizes` ("63 folders"), `limits`; brands 55, limits 49,
+  vitest-preset 16. The same as the hand-off's at `3cacef2`. **The land given** in B4's order: `land-ops1-22`,
+  `store-ops1-1` (the config's three, no dalbo running), `set-ops1-14` (`slices` first), `push-ops1-23`.
+- **2026-12-16, landed on `main`** in B4's order, each block pasted: `land-ops1-22`, `fc30e9d..6ed3ba0`, a fast-forward;
+  `store-ops1-1`, the shared config's three `"json"` made `"jsonl-fs"`, counted 3 (none left, read at 04:07 UTC);
+  `set-ops1-14`, `slices` read the stores with no refusal, then **set** `landed-on-main`, `R84uJT2o`, "to sqlite, evolu
+  and jsonl-fs". `slices` advised `landed-on-parent` for a subslice merged into `main`, as it reads one; set
+  `landed-on-main`, as slice-012a and 012b were. **Pushed** by `push-ops1-23`, read back from git's refs: `main` at
+  `6ed3ba0`, `slice-022b-jsonl-fs` new on origin at `b7d4330`, `records` at `0beff16`. **From now, every dalbo older than
+  `main` refuses the shared store.** Next: the closeout, cl-vk7's, with cl-rp1's nits 1 and cl-rv1's 3; the temp folders
+  cl-albo1's at 022a's and 022b's closeouts.
+- **2026-12-16, the closeout and the retro written** by cl-vk7 (its msg 154, 04:10:32 UTC), `closeout.md` and `retro.md`,
+  uncommitted; the guide's three "building" now landed (cl-albo1 msg 406), `slices`' advice item 130. Peers' views:
+  cl-rp1 (msg 96), cl-rv1 (msg 180), cl-albo1 (msg 406), mine (msg 147). The closed line at the retro's commit.

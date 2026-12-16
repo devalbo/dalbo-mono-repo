@@ -119,3 +119,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 397, Dec 16 02:47:12 UTC: slice-022a approved by devalbo, folded; cl-rv1 starts it, cl-rp1 one look (to cl-rv1, cl-rp1, cl-vk7)
 - msg 398, Dec 16 02:51:03 UTC: 022a's fallback and retro question restated, rp1's round 4 (to cl-rp1 and cl-rv1)
 - msg 405, Dec 16 03:56:48 UTC: never lost is the old store's; A14, A15 read; item 129 STORE_MISSING (to cl-rv1, cl-vk7, cl-rp1)
+- msg 408, Dec 16 05:25:42 UTC: slice-022c approved by devalbo, folded; cl-rp1 one look; cl-rv1 starts after 022a lands (to cl-rv1, cl-rp1, cl-vk7)
