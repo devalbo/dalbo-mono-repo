@@ -240,10 +240,14 @@ learned. Never the plan rewritten.
     usage, not a command with its values); the refusal of a value in dalbo's words (`option` and `argument` are
     Optique's, with its `errors.invalidValue`, a hook, not a copy); a refusal printed as dalbo prints it (the runner's
     `onError` gives the message, `stderr` given nothing, so Design 5 holds).
-  - **Kept, a question for later:** `value()`, a zod schema read so the value arrives branded. `@optique/zod` types a
-    brand as its base (slice-012b); `@optique/standard-schema` 1.4.0 may keep it, not run, and it's a dependency to ask
-    for. Optique's completion (`completion`) is item 51's; `@optique/man`'s Markdown reference could make the guide's
-    commands page (slice-016b); `@optique/testing`, a dependency, isn't needed by tests that parse with `parseSync`.
+  - **Kept, with its reason** (devalbo, 2026-12-16, asked what `@optique/standard-schema` is for and whether it's
+    redundant with ours): `value()`, a zod schema read so the value arrives branded. Only its `safeParse` call, about 10
+    lines, is what `standardSchema()` does; the refusal in dalbo's words (`tooLong`, `unreadValue`) reads zod's issue
+    codes, maximums and enum options, which Standard Schema's issues (a message and a path) don't carry, and the
+    choices on a page come from the enum, which it doesn't give. `@optique/zod` gives both, but types a brand as its
+    base (slice-012b). So neither replaces it; revisited if dalbo leaves zod or `@optique/zod` keeps brands. Optique's
+    completion (`completion`) is item 51's; `@optique/man`'s Markdown reference could make the guide's commands page
+    (slice-016b); `@optique/testing`, a dependency, isn't needed by tests that parse with `parseSync`.
 
 - **Step 5:**
   - **Each command line is read by its first word's parser, not by `ROOT`** (run, Optique 1.4.0): `or()` over every command
