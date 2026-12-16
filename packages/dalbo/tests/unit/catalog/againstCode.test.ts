@@ -66,7 +66,7 @@ describe("the catalog held to the code, the other way (slice-016a, Done when 2)"
       arguments: command.arguments.slice(0, 1),
     }));
     expect(differences(many, COMMANDS)).toEqual([
-      "cmd: its arguments, needed and many, aren't the catalog's",
+      "cmd: its arguments, their words, needed and many, aren't the catalog's",
     ]);
   });
 

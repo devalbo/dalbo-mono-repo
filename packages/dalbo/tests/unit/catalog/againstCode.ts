@@ -72,9 +72,12 @@ const saidOf = (catalog: Catalog, command: CatalogCommand) => {
   };
 };
 
-/** An argument's need and count, to compare in order. */
-const shapeOf = (each: { readonly needed: boolean; readonly many: boolean }): string =>
-  `${String(each.needed)} ${String(each.many)}`;
+/** An argument's word, need and count, to compare in order. */
+const shapeOf = (each: {
+  readonly word: string;
+  readonly needed: boolean;
+  readonly many: boolean;
+}): string => `${each.word} ${String(each.needed)} ${String(each.many)}`;
 
 /** Each difference between a command as the catalog says it and as the code declares it. */
 const commandDiffers = (catalog: Catalog, command: CatalogCommand, code: Declared): string[] => {
@@ -99,7 +102,7 @@ const commandDiffers = (catalog: Catalog, command: CatalogCommand, code: Declare
     codeArguments.map((each) => shapeOf(each)).join() !==
     said.arguments.map((each) => shapeOf(each)).join()
   )
-    out.push(`${command.id}: its arguments, needed and many, aren't the catalog's`);
+    out.push(`${command.id}: its arguments, their words, needed and many, aren't the catalog's`);
   return out;
 };
 

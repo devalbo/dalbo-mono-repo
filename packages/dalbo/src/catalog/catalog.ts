@@ -1,19 +1,30 @@
-import raw from "../../catalog/commands.json" with { type: "json" };
+import { FACTS_COMMANDS } from "./factsCommands.ts";
+import { EVERY_COMMAND, GROUPS, OPTIONS } from "./options.ts";
 import { catalogOf } from "./read.ts";
+import { RUN_COMMANDS } from "./runCommands.ts";
 import type { Catalog } from "./schema.ts";
+import { SLICE_COMMANDS } from "./sliceCommands.ts";
 
 /** A catalog that isn't valid, refused at load, each fault a line (slice-016's Design 2). */
 export class CatalogInvalid extends Error {}
 
-/** The catalog from its JSON, or thrown whole, saying where: a dalbo with a broken catalog doesn't run. */
-export const catalogFrom = (json: unknown): Catalog => {
-  const read = catalogOf(json);
+/** The catalog from its data, or thrown whole, saying where: a dalbo with a broken catalog doesn't run. */
+export const catalogFrom = (data: unknown): Catalog => {
+  const read = catalogOf(data);
   if (read.is === "read") return read.catalog;
   throw new CatalogInvalid(`the command catalog isn't valid:\n${read.lines.join("\n")}`);
 };
 
+/** Every built command, as the data has it: literal to the compiler, before the schema reads it. */
+export const BUILT = [...SLICE_COMMANDS, ...FACTS_COMMANDS, ...RUN_COMMANDS] as const;
+
 /**
- * dalbo's command catalog (slice-016a, Design 1): `catalog/commands.json`, imported, not read from
- * disk, so a browser has it too, and parsed once through its schema.
+ * dalbo's command catalog, its built commands (slice-016a, R12): TypeScript data, so a browser has it
+ * too and the compiler knows each id, parsed once through its schema when dalbo loads.
  */
-export const CATALOG: Catalog = catalogFrom(raw);
+export const CATALOG: Catalog = catalogFrom({
+  everyCommand: EVERY_COMMAND,
+  options: OPTIONS,
+  groups: GROUPS,
+  commands: BUILT,
+});

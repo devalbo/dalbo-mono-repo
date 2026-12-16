@@ -2,8 +2,6 @@
 tags: ["tool", "property"]
 layer: "tool"
 fileGroups:
-  # The command catalog is code's input as `src/` is: it's imported (slice-016a, Design 1).
-  sources: ["src/**/*", "catalog/**/*"]
   # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, and plans are read against
   # the plan template by one; the commands' contracts are tests. A change to any reruns them.
   docs:

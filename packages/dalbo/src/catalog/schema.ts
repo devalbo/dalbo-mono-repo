@@ -50,6 +50,12 @@ export type GroupId = Inferred<typeof groupIdSchema>;
 /** An argument's id, never changed: `slice`. */
 export const argumentIdSchema = defaultBranded("ArgumentId", z.string().regex(WORD)).schema();
 
+/** An argument's word as the usage shows it: `SLICE`. */
+export const argumentWordSchema = defaultBranded(
+  "ArgumentWord",
+  z.string().regex(/^[A-Z][A-Z0-9_]*$/u, "an argument's word is in capitals"),
+).schema();
+
 /** What a value is, in words; its zod schema stays in the code (slice-016's Design 3): `a slice's id`. */
 export const valueKindSchema = defaultBranded(
   "ValueKind",
@@ -83,6 +89,7 @@ const optionSchema = z.strictObject({
 /** An argument a command takes, by its place. */
 const argumentSchema = z.strictObject({
   id: argumentIdSchema,
+  word: argumentWordSchema,
   kind: valueKindSchema,
   line: catalogLineSchema,
   needed: z.boolean(),
@@ -127,8 +134,6 @@ const commandSchema = z.strictObject({
 
 /** The catalog's shape, before what `refine.ts` holds. */
 const catalogShape = z.strictObject({
-  /** Where an editor finds the JSON Schema, from the catalog's folder. */
-  $schema: defaultBranded("SchemaPath", z.string().min(1)).schema().optional(),
   everyCommand: z.array(optionIdSchema),
   options: z.array(optionSchema),
   groups: z.array(groupSchema),
@@ -142,10 +147,3 @@ export type Catalog = Inferred<typeof catalogSchema>;
 export type CatalogInput = z.input<typeof catalogSchema>;
 export type CatalogCommand = Catalog["commands"][number];
 export type CatalogOption = Catalog["options"][number];
-
-/** Where the catalog's JSON Schema is written, from the package's folder. */
-export const CATALOG_JSON_SCHEMA = "schemas/commands.schema.json";
-
-/** The catalog's JSON Schema, for an editor: made from the zod schema, never written by hand. */
-export const catalogJsonSchema = (): unknown =>
-  z.toJSONSchema(catalogSchema, { io: "input", unrepresentable: "any" });

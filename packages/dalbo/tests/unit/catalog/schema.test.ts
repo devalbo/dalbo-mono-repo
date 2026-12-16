@@ -1,17 +1,10 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { catalogOf } from "../../../src/catalog/read.ts";
-import {
-  CATALOG_JSON_SCHEMA,
-  type CatalogInput,
-  catalogJsonSchema,
-} from "../../../src/catalog/schema.ts";
+import type { CatalogInput } from "../../../src/catalog/schema.ts";
 
 /**
- * slice-016a, Done when 1 and 4: the catalog parsed through its zod schema, one that isn't valid
- * refused whole, each fault a line saying where; each refinement a test; the JSON Schema file what
- * the zod schema makes.
+ * slice-016a, Done when 1: the catalog parsed through its zod schema, one that isn't valid refused
+ * whole, each fault a line saying where; each refinement a test.
  */
 
 /** A small catalog, valid: two options, one group, a command in it and one alone. */
@@ -36,7 +29,14 @@ const valid = (): CatalogInput => ({
       word: "start",
       line: "a slice's branch and plan",
       arguments: [
-        { id: "slice", kind: "a slice's id", line: "the slice", needed: true, mark: "safe" },
+        {
+          id: "slice",
+          word: "SLICE",
+          kind: "a slice's id",
+          line: "the slice",
+          needed: true,
+          mark: "safe",
+        },
       ],
       options: [{ option: "relay", needed: false }],
       refuses: ["SLICE_NOT_FOUND"],
@@ -85,7 +85,13 @@ const secretAs =
 /** The catalog with its second command answering to `word` too. */
 const aliased = (word: string) => command(1, { aliases: [{ word, note: "its old name" }] });
 
-const ARGUMENT = { id: "slice", kind: "a slice's id", line: "the slice", needed: true } as const;
+const ARGUMENT = {
+  id: "slice",
+  word: "SLICE",
+  kind: "a slice's id",
+  line: "the slice",
+  needed: true,
+} as const;
 const RELAY = { option: "relay", needed: false } as const;
 const BUILT = { line: "x", concept: "Slices", contract: "x.feature" } as const;
 
@@ -207,12 +213,5 @@ describe("only built commands, each with its concept and contract (slice-016a, R
     expect(refused(command(1, { status: "designed", brings: "slice-012" }))).toEqual([
       'commands[1]: Unrecognized keys: "status", "brings"',
     ]);
-  });
-});
-
-describe("the catalog's JSON Schema file (slice-016a, Done when 4)", () => {
-  it("is what the zod schema makes, whole: pnpm --filter dalbo schemas:generate", () => {
-    const file = readFileSync(join(import.meta.dirname, "../../..", CATALOG_JSON_SCHEMA), "utf8");
-    expect(JSON.parse(file)).toEqual(catalogJsonSchema());
   });
 });

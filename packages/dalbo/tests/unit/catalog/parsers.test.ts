@@ -1,7 +1,6 @@
 import { flag, type Parser } from "@optique/core";
 import { describe, expect, it } from "vitest";
 import { CATALOG, CatalogInvalid } from "../../../src/catalog/catalog.ts";
-import { wordsOf } from "../../../src/catalog/made.ts";
 import {
   commandIn,
   commandOf,
@@ -11,14 +10,13 @@ import {
   optionOf,
 } from "../../../src/catalog/parsers.ts";
 import type { Catalog } from "../../../src/catalog/schema.ts";
-import * as words from "../../../src/catalog/words.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { kindOf, markOf, termWordSchema } from "../../../src/recording/marks.ts";
 import { SLICES } from "../../../src/cli/sliceCli.ts";
 
 /**
- * slice-016a, Designs 1 to 3: the words the parsers are spelled with are what the catalog makes,
- * and each parser takes its help and its mark from its entry.
+ * slice-016a, Designs 2 and 3, R12: each parser takes its word, its help and its mark from its
+ * entry in the catalog's data.
  */
 
 /** The help Optique keeps for `parser`, as its text. */
@@ -33,17 +31,6 @@ const relayAs = (change: object): Catalog => ({
   options: CATALOG.options.map((option) =>
     option.id === "relay" ? { ...option, ...change } : option,
   ),
-});
-
-describe("the catalog's words, made from it (slice-016a, Done when 4)", () => {
-  it("are words.ts, whole: pnpm --filter dalbo schemas:generate", () => {
-    expect({ ...words }).toEqual(wordsOf(CATALOG));
-  });
-
-  it("differ when the catalog does, so a stale words.ts is seen", () => {
-    const changed = relayAs({ word: "--relays" });
-    expect(wordsOf(changed).OPTION_WORD).not.toEqual(words.OPTION_WORD);
-  });
 });
 
 describe("each parser from its entry (slice-016a, Designs 2 and 3)", () => {

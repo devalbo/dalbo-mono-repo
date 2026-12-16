@@ -5,26 +5,44 @@ import type { z } from "zod";
 import { argument, option, value } from "../cli/args.ts";
 import { type CommandName, commandNameSchema } from "../facts/kinds/brands.ts";
 import { safe, withheld } from "../recording/marks.ts";
-import { CATALOG, CatalogInvalid } from "./catalog.ts";
+import { BUILT, CATALOG, CatalogInvalid } from "./catalog.ts";
+import { OPTIONS } from "./options.ts";
 import type { Catalog, CatalogCommand, CatalogOption } from "./schema.ts";
-import { ARGUMENT_WORD, COMMAND_WORD, OPTION_WORD } from "./words.ts";
 
 /**
- * Each parser's words, help and mark from the catalog's entry (slice-016a, Designs 2 and 3): the
- * code names an entry by its id, typed by what's made from the catalog, and gives what types the
- * body, the value's schema and its placeholder, and whether it may be left out.
+ * Each parser's words, help and mark from the catalog's entry (slice-016a, Designs 2 and 3, R12):
+ * the code names an entry by its id, typed by the catalog's data, and gives what types the body,
+ * the value's schema and its placeholder, and whether it may be left out.
  */
 
-type OptionId = keyof typeof OPTION_WORD;
-type ArgumentId = keyof typeof ARGUMENT_WORD;
-type CommandId = keyof typeof COMMAND_WORD;
+type OptionId = (typeof OPTIONS)[number]["id"];
+type CommandId = (typeof BUILT)[number]["id"];
 
-/** `catalog`'s option `id`: thrown when it has none, which the words made from it rule out. */
-export const optionIn = (catalog: Catalog, id: string): CatalogOption => {
-  const entry = catalog.options.find((each) => each.id === id);
-  if (entry === undefined) throw new CatalogInvalid(`the catalog has no option ${id}`);
+/** Every built command's arguments, as the data has them. */
+type BuiltArgument = Extract<(typeof BUILT)[number], { arguments: unknown }>["arguments"][number];
+const ARGUMENTS = BUILT.flatMap((each): readonly BuiltArgument[] =>
+  "arguments" in each ? each.arguments : [],
+);
+type ArgumentId = BuiltArgument["id"];
+
+/** The entry `id` among `entries`: thrown when there's none, which the ids' types rule out. */
+export const entryIn = <E extends { readonly id: string }>(
+  entries: readonly E[],
+  id: string,
+  what: string,
+): E => {
+  const entry = entries.find((each) => each.id === id);
+  if (entry === undefined) throw new CatalogInvalid(`the catalog has no ${what} ${id}`);
   return entry;
 };
+
+/** `catalog`'s option `id`. */
+export const optionIn = (catalog: Catalog, id: string): CatalogOption =>
+  entryIn(catalog.options, id, "option");
+
+/** `catalog`'s command `id`. */
+export const commandIn = (catalog: Catalog, id: string): CatalogCommand =>
+  entryIn(catalog.commands, id, "command");
 
 /** `parser` marked as `catalog` marks its option `id`: safe, or withheld with its kind of secret. */
 export const markedIn =
@@ -52,7 +70,7 @@ export const optionOf = <S extends z.ZodType>(
   marked(
     id,
     option(
-      OPTION_WORD[id],
+      entryIn(OPTIONS, id, "option").word,
       value(schema, metavar, placeholder),
       helpOf(optionIn(CATALOG, id).line),
     ),
@@ -68,25 +86,23 @@ export const valuedOf = <S extends z.ZodType>(
 
 /** Option `id` with no value: given or not. */
 export const flagOf = (id: OptionId) =>
-  marked(id, flag(OPTION_WORD[id], { description: helpOf(optionIn(CATALOG, id).line) }));
+  marked(
+    id,
+    flag(entryIn(OPTIONS, id, "option").word, { description: helpOf(optionIn(CATALOG, id).line) }),
+  );
 
 /** Argument `id`, its word the catalog's: an argument is never withheld (Design 8). */
 export const argumentOf = <S extends z.ZodType>(
   id: ArgumentId,
   schema: S,
   placeholder: NoInfer<z.output<S>>,
-) => safe(argument(value(schema, ARGUMENT_WORD[id], placeholder)));
+) => safe(argument(value(schema, entryIn(ARGUMENTS, id, "argument").word, placeholder)));
 
 /** Command `id`'s name, as dalbo keeps it. */
 export const nameOf = (id: CommandId): CommandName => commandNameSchema.parse(id);
 
-/** `catalog`'s command `id`: thrown when it has none, which the words made from it rule out. */
-export const commandIn = (catalog: Catalog, id: string): CatalogCommand => {
-  const entry = catalog.commands.find((each) => each.id === id);
-  if (entry === undefined) throw new CatalogInvalid(`the catalog has no command ${id}`);
-  return entry;
-};
-
 /** Command `id` in its group, read by its word, with its line as its help. */
 export const commandOf = <T>(id: CommandId, parser: Parser<"sync", T>) =>
-  command(COMMAND_WORD[id], parser, { description: helpOf(commandIn(CATALOG, id).line) });
+  command(commandIn(CATALOG, id).word, parser, {
+    description: helpOf(commandIn(CATALOG, id).line),
+  });
