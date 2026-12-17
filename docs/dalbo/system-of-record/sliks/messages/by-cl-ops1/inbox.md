@@ -258,3 +258,5 @@ devalbo 2026-12-16 13:2x: part 2 left unhandled, reminded each daily; msg 161
 devalbo 2026-12-16 15:5x: poll; cl-albo1 416 417, cl-rv1 195 to 197, cl-vk7 164 read; albo1's skein refreshed and clean; the daily's Led to filled; nits fixed in rework now
 devalbo 2026-12-16 21:2x: poll; cl-albo1 418 to 424, cl-rp1 104 105, cl-rv1 198 to 200, cl-vk7 165 to 169 read; tools read wish:; 016a approved, checked, review asked; msg 162
 devalbo 2026-12-16 21:3x: poll; cl-rp1 106 107, cl-vk7 170 read; 016a taken back, approved at 0b3a9c3, reconciled; checkpoint given
+devalbo 2026-12-16 21:5x: 016a candidate, land, set and push done; msg 163
+devalbo 2026-12-17 11:3x: the 2026-12-17 daily run; msg 164

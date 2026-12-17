@@ -42,8 +42,8 @@ out = subprocess.run(['node', 'packages/dalbo/bin/dalbo.ts', 'help', '--author',
 helped = set()
 for line in out.splitlines():
     m = re.match(r'^\s+(?:[A-Z_]+=\S+ )?dalbo ((?:[a-z][a-z0-9-]*)(?: [a-z][a-z0-9-]*)*)', line)
-    if m:
-        helped.add(m.group(1))
+    if m and not line.rstrip().endswith(':') and ': ' not in line[m.end():m.end() + 2]:
+        helped.add(m.group(1))  # a group's heading, `dalbo slice: a piece of work` (slice-016a), names no command
 
 def built(status):
     return status.startswith('built')

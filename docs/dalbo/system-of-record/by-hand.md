@@ -4860,3 +4860,7 @@ request in the file is the one being counted.
   slice-016a's landing finding fixed and approved at `0b3a9c3`, pinned, reconciled; `check-ops1-30` and
   `checkpoint-ops1-30` given. Marks now cl-albo1 424, cl-rp1 107, cl-rv1 200, cl-vk7 170. Would build it: item 59
   (slice-012), and `dalbo review` (slice-003b).
+- **2026-12-16 21:47 UTC, slice-016a's candidate given**, by cl-ops1, by hand: the scan run ahead, five lines of prose describing shapes flagged, on `main` already; `candidate-ops1-23`.
+- **2026-12-16 21:5x UTC, slice-016a's scan accepted**, by cl-ops1, by hand: devalbo accepted the five prose lines; the scan run ahead, kept out of the candidate's block until item 139.
+- **2026-12-16 21:53 UTC, slice-016a landed**, by cl-ops1, by hand: candidate, `land-ops1-27`, `set-ops1-27` and `push-ops1-27` given and read back; msg 163. Would build it: `dalbo land` (item 107's family).
+- **2026-12-17 11:33 UTC, the 2026-12-17 daily**, by cl-ops1, by hand: "let's do our dailies"; every part run or cited, `run-parts.py` runs 1 and 2, five skeins refreshed, `tests.md`'s row; msg 164. Would build it: `dalbo daily` (item 45).

@@ -1,0 +1,31 @@
+▮▮▮▮ dalbo:property (0c47facb)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo
+
+ ✓ |property| tests/property/secrets/generated.test.ts (8 tests) 42ms
+ ✓ |property| tests/property/secrets/scrubPlaces.test.ts (14 tests) 50ms
+ ✓ |property| tests/property/secrets/scrubKeeps.test.ts (3 tests) 26ms
+ ✓ |property| tests/property/classifierAccounts.test.ts (1 test) 251ms
+ ✓ |property| tests/property/resolvedReadsBack.test.ts (2 tests) 188ms
+ ✓ |property| tests/property/secrets/scrubLeaks.test.ts (3 tests) 193ms
+ ✓ |property| tests/property/configReadBack.test.ts (4 tests) 122ms
+ ✓ |property| tests/property/importRoundTrip.test.ts (3 tests) 672ms
+ ✓ |property| tests/property/readerFollowsOptique.test.ts (14 tests) 1333ms
+ ✓ |property| tests/property/jsonListsBack.test.ts (1 test) 3026ms
+   ✓ P1, a fact kept in a JSON store lists back the same (property) (1)
+     ✓ every kind, any author: the same rows under the same ids, each line canonical 2969ms
+ ✓ |property| tests/property/rebuildKeepsFacts.test.ts (1 test) 18369ms
+   ✓ P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) (1)
+     ✓ every read gives the rows written, and each old store is aside, whole 18342ms
+
+ Test Files  11 passed (11)
+      Tests  54 passed (54)
+   Start at  06:31:09
+   Duration  18.91s (tests 87%, import 8%, transform 3%, setup 2%)
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/property-tests.json
+▮▮▮▮ dalbo:property (19s 413ms, 0c47facb)
+
+Tasks: 1 completed
+ Time: 20s 313ms
+

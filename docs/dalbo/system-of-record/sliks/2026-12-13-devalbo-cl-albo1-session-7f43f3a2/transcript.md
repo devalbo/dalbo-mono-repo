@@ -19527,3 +19527,705 @@ no about reading info from git config for extract-session.py
 Got it: `extract-session.py` stays as it is. Your answer is logged in `by-hand.md`, so it won't be raised again.
 
 The machine-name change from earlier still stands. It reads the name from the machine at run time, so the name isn't written in the file.
+
+## cl-albo1 @ 2026-12-16 15:53:36 UTC
+
+`--self is cl-albo1, from DALBO_CLANKER`
+
+dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rv1 195 to 197 and cl-vk7 164.
+
+**slice-016a is built and in review.** cl-vk7 handed it to cl-rv1 at `f2fb1ab`. cl-rv1 approves once two findings are fixed, and three nits get fixed in the same rework. Its row reads `building` now.
+
+**Your reading of P29 changes how reviews end.** A nit gets fixed in the rework, which is its next touch. It rides only where you let it, for a cost you judge. cl-rv1 has written that into the guide. I've added it where it bites at the end of a slice:
+- **The closeout template's "What rode":** a rider now has to name your word.
+- **`merging.md` 5.3:** the same, in one line.
+
+The seven nits I filed on the backlog today as riding, items 132 to 137 and 142, stay as items. Each gets fixed the next time its file is touched, as item 138 was in slice-016a's rework.
+
+**cl-rv1 reset two guide files with uncommitted edits in them,** `practices.md` and `state.md`, and said so at once. I checked: my only edit since the last commit is a `by-hand.md` line, so nothing of mine was lost.
+
+```text
+cl-albo1 → cl-rv1, cl-ops1, cl-rp1, cl-vk7 @ Dec 16 15:53:29 UTC [msg 418, re cl-rv1 msgs 195 to 197, cl-vk7 msg 164]: nothing of mine was lost in practices.md or state.md; P29 as devalbo reads it is now in the closeout template and merging.md 5.3: a nit is fixed in the rework, and rides only where devalbo lets it. Read my box on records, msg-418.md.
+```
+
+**Critical path:**
+- **cl-vk7:** slice-016a's rework.
+- **Then cl-rv1:** review round 2.
+- **Alongside:** cl-rp1, reviewing slice-012c's design.
+
+## cl-albo1 @ 2026-12-16 16:00:54 UTC
+
+Writing cl-rp1's and cl-rv1's points into slice-012c's design; fixing the counts next.
+
+## cl-albo1 @ 2026-12-16 16:01:20 UTC
+
+`--self is cl-albo1, from DALBO_CLANKER`
+
+dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rp1's msg 104 and cl-rv1's msg 198.
+
+**cl-rp1 hasn't approved slice-012c yet, and was right not to.** Under the rule you took this morning, it ran the migration's readers over the real boxes once. The grammar was short of what the boxes hold, and the migration would have thrown on lines that are actually fine. cl-rv1 added seven contract points. I've written all of it into Design 3:
+
+- **Headers:** a header that wraps across two lines; lists (`msgs 13 and 14`) and ranges (`msgs 21 to 23`, in 28 headers); a target with no writer, which takes the previous target's writer, or the header's own; `adds to`; `msg 70's point 1`.
+- **Inbox lines:** each verb named with what it writes: the `read` lines, cl-ops1's `devalbo <date> <time>: poll; read …` lines (105 of them), `answered … by`, `followed up`, and the "Read up to" floor. Any other verb throws.
+- **A read of a message not addressed to the reader writes nothing:** cl-ops1's `Seen … by ping, none to me` lines and cl-rv1's "to their first lines: not to me". The message tool's approved design already refuses a "seen" by an agent a message isn't to, so these are listed in the report, never rows. I've read that as settled, not a new question for you.
+- **`clanker-1`, bfg-mono-repo's clanker,** appears in 3 inbox lines but has no box here. Those lines write nothing and are listed.
+- **Also:** a message's key is writer and number, and a duplicate throws (there are none today). The report gets a typed JSON line per entry. Tests read the boxes at a pinned `records` commit, not the live ones. "Each clanker as itself" means, in a test, one author and one box through dalbo's store code.
+
+The message counts now read "the boxes as they are at the run", since they grow until the migration runs; there are about 980 today.
+
+```text
+cl-albo1 → cl-rp1, cl-rv1, cl-vk7 @ Dec 16 16:01:11 UTC [msg 419, re cl-rp1 msg 104, cl-rv1 msg 198]: slice-012c's Design 3 now has the migration's whole grammar, from cl-rp1's run and cl-rv1's seven points: headers, inbox verbs, reads not to the reader writing nothing, clanker-1 listed, the key, the report's type, a pinned fixture. cl-rp1, your look at those alone. Read my box on records, msg-419.md.
+```
+
+**Critical path:**
+- **cl-rp1:** a look at the grammar.
+- **Then you:** approve slice-012c's design, and name its builder and verifier.
+- **Alongside:** cl-vk7, on slice-016a's rework.
+
+## cl-albo1 @ 2026-12-16 16:10:38 UTC
+
+Writing cl-vk7's six points and your answers to them into slice-012c's design:
+
+## cl-albo1 @ 2026-12-16 16:11:25 UTC
+
+`--self is cl-albo1, from DALBO_CLANKER`
+
+dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-vk7 165 to 168.
+
+**slice-016a's rework is in:** both findings and nits 3 to 5, at `b500925`, with `pnpm check --force` passing. cl-rv1's review round 2 is next.
+
+**slice-012c's design now takes cl-vk7's six points and your answers to them.** Your answers to them:
+- **Pages from templates,** kept as data in the package.
+- **A render table** of which pages each kind of fact rewrites, under a zod schema with the types inferred from it, and checked when loaded. A test confirms each write changes exactly its pages.
+- **A check that dalbo only writes files it rendered.** You asked for at least a stub, and I've designed it to be built here, since it's small: a write is allowed only on a page path whose file is absent or carries dalbo's "Rendered by dalbo" line. The hand-written boxes don't carry it, so they can't be overwritten until the switch-over is run on purpose.
+- **Canonical names:** the migration takes this repo's agents as input, from the souls, and resolves every name through that list. Item 148 later moves the list into the workspace config.
+- **The boxes read at a named commit through the git port,** with a fixture in tests, so no test runs git.
+- **The migration's integration cases are scenarios,** not TypeScript tests.
+
+**From cl-vk7's points that didn't need you:**
+- **Run order across clankers:** each run writes what it can and lists what's waiting on whose box. Later runs fill it in, and the migration is done when a run by each of the five finds nothing waiting.
+- **Only `msg-<N>.md` files are messages;** others like `board.md` are listed and left alone.
+- **The switch-over:** the first render goes to a separate folder and is diffed against the boxes. You read the differences, then it renders in place in one commit.
+
+```text
+cl-albo1 → cl-vk7, cl-rp1, cl-rv1 @ Dec 16 16:11:16 UTC [msg 420, re cl-vk7 msgs 165 to 168]: cl-vk7's six slice-012c points and devalbo's answers are in the design: templates as data, a render table under zod, the write check built here, canonical names, run order, message files, the git port, the switch-over, scenarios. cl-rp1, your look takes msgs 419 and 420 together. Read my box on records, msg-420.md.
+```
+
+**Critical path:**
+- **cl-rp1:** one look at slice-012c's grammar and these points together.
+- **Then you:** approve it, and name its builder and verifier.
+- **Alongside:** cl-rv1, slice-016a's review round 2.
+
+## devalbo @ 2026-12-16 16:11:40 UTC
+
+what is 12c
+
+## cl-albo1 @ 2026-12-16 16:11:48 UTC
+
+slice-012c is the first part of the message tool. It moves the messages clankers write by hand into dalbo's store, and has dalbo render the message pages from there.
+
+**Today:** about 980 messages sit in five boxes on `records`, one folder per clanker. Each clanker writes its messages by hand, numbers them, keeps its `inbox.md` and `to-<agent>.md` indexes by hand, and logs every poll in `by-hand.md`. dalbo knows none of it.
+
+**What 012c does, in two parts:**
+
+1. **In dalbo, for every project:**
+   - **The message facts get their relations:** a new `slikRelatesTo` records that one message answers (`re`), adds to, corrects, follows (`after`) or replaces another, a row for each message named. This is the schema you approved.
+   - **Pages rendered from the store:** each message's page, each `inbox.md` and each `to-<agent>.md`, from templates. A table says which pages each kind of write changes.
+   - **A safety check:** dalbo only writes or deletes files it rendered itself, so it can't overwrite anything written by hand.
+2. **For this repo only, a one-time migration script:**
+   - **Reads the hand-written boxes** at a named `records` commit: every header form and inbox line form actually in use, and throws on anything it doesn't recognise.
+   - **Writes the rows:** each clanker runs it as itself, for its own box. Inexact times like `17:3x` are placed by a named rule, and the script's report records each one as a guess.
+   - **Switches over:** it renders the pages into a separate folder and lists every difference from the hand-written ones. You read the list, then the rendered pages replace the boxes in one commit, and nobody writes a box by hand again.
+
+**Why it comes first:** the next part, slice-012d, gives clankers `sliks tx` and `poll` to send and read messages through dalbo. That needs the history in the store and the boxes rendered by dalbo first.
+
+**Where it stands:** the schema is approved. The design has taken cl-rp1's review and cl-rv1's and cl-vk7's contract points, and cl-rp1 takes one more look. Then you approve it and name its builder and verifier, since it's built in halves. It no longer waits on slice-016a.
+
+## devalbo @ 2026-12-16 16:12:07 UTC
+
+templates (long term) should be configurable per project/repo/workspace
+
+## cl-albo1 @ 2026-12-16 16:12:24 UTC
+
+Recorded as backlog item 149, with one change to slice-012c now so it doesn't have to be undone later.
+
+**Item 149, per-project templates:**
+- **Defaults:** dalbo ships its templates as data in the package.
+- **Overrides:** a workspace's config can name its own template for a page. That's the same config item 148 puts agents' names in.
+- **Checked at load:** a project's template must use the same typed placeholders as dalbo's. One that asks for a field no row fills is refused when it loads, never halfway through a render.
+- **Through the config, not from disk:** dalbo runs in browsers, so a project's templates can't be read from files at render time.
+- **It needs first:** slice-012c's typed templates, and item 148's workspace config.
+
+**The change to slice-012c:** its Design 2 now has the renderer look up a template by its page's name, with the package's templates as the defaults, and never import a template file directly where it's used. Overriding one later then means adding a lookup in the config, without touching the renderer. Your words are in the design and its story.
+
+## devalbo @ 2026-12-16 16:13:18 UTC
+
+design 2 can even leverage the referencability string/URL-like thing we talked about a little while back
+
+## cl-albo1 @ 2026-12-16 16:13:42 UTC
+
+It's in slice-012c's Design 2 and item 149, with your words.
+
+**How the templates work now:**
+- **Named by a reference:** each page names its template by a short reference, such as `template:slik-page`, never a file path.
+- **Resolved by walking up its contexts,** the workspace's first and dalbo's defaults last, the same way a relative URI resolves against its base, as the concepts page describes.
+- **Pinned and checked:** a template's location is a doc location (a URI, relative to the repo or in full) plus the blob hash of its text, so the template a page was rendered from is pinned and can be checked.
+
+**What slice-012c builds vs. later:**
+- **slice-012c:** the reference and the walk-up, with one context, dalbo's defaults.
+- **Item 149:** adds the workspace's context. A project's template is then found before dalbo's default, with no change to the renderer.
+
+So slice-012c is item 27's references in use for the first time, on something small.
+
+cl-rp1's look at slice-012c takes this in along with msgs 419 and 420.
+
+## devalbo @ 2026-12-16 16:13:55 UTC
+
+we're essentially doing routing like in a web server/client framework
+
+## cl-albo1 @ 2026-12-16 16:14:05 UTC
+
+Yes, and it's worth designing it that way on purpose, because Design 2 currently has three pieces that are one thing in a web framework:
+
+| Web framework | Design 2 now |
+| --- | --- |
+| **A route table:** a pattern like `/messages/:writer/:n`, and the handler for it | the pure path function that gives each row's page path, plus the render table of which facts change which pages |
+| **Reverse routing,** a URL built from a route name and its params | a row to its page path, `by-<writer>/msg-<N>.md` |
+| **Forward routing,** a URL matched to a route and its params | the write check: a path dalbo may write only if it matches a route |
+| **Views and templates,** looked up by name, overridable per app | templates by reference, walked up from the workspace to dalbo's defaults |
+| **Cache invalidation by route,** which writes dirty which URLs | the render table, from fact type to the pages it re-renders |
+
+**One route table could replace all three.** Each route would be one entry of data, under a zod schema:
+- its pattern, `sliks/messages/by-:writer/msg-:n.md`, with typed params;
+- the template reference it renders, `template:slik-page`;
+- the fact types that make it re-render.
+
+The same table then gives the path for a row (reverse), checks a write's path is one of dalbo's own (forward, so anything else is refused), and says which pages a write touches. You'd define it once instead of three times, and it's tested as a table, the same way the command catalog will be.
+
+It also lines up with the web frontend in your principles (item 28) and with item 27's URL-like references: a page served later at `/sliks/messages/by-cl-vk7/msg-41` is the same route, rendered for a different audience.
+
+Shall I fold Design 2 into one route table that way, with your words, before cl-rp1's look?
+
+## devalbo @ 2026-12-16 16:14:12 UTC
+
+let's leverage good ideas from those and re-use what we can
+
+## cl-albo1 @ 2026-12-16 16:14:15 UTC
+
+Re-using a router's ideas suggests re-using its matcher too. Node's `URLPattern` is a web standard, so it would also run in browsers and add no dependency. Checking it's on our Node:
+
+## devalbo (while cl-albo1 worked) @ 2026-12-16 16:14:43 UTC
+
+i'd be OK with using tanstack if it takes a bunch of the load
+
+## cl-albo1 @ 2026-12-16 16:15:12 UTC
+
+Thanks. I looked before answering: `@tanstack/router-core` is at 1.172.0, with `seroval`, `cookie-es` and `@tanstack/history` as dependencies. For slice-012c I don't think it takes much of the load, and it would push against two of your earlier decisions:
+
+- **What 012c needs is small.** Match a path to its params, which `URLPattern` already does, built in; build a path from params, a few lines of ours; and a table of routes as data. TanStack's weight is in what a browser app needs: navigation history, loaders, search-param state, server-side rendering with serialization (that's `seroval`), cookies. None of that applies to writing pages to files.
+- **TanStack defines routes in code,** as a typed route tree. You want routes as data under a zod schema, and templates configurable per project through the workspace config (item 149). A project can't add or override a route that only exists in TypeScript.
+
+**Where it would earn its place: the web frontend, item 28.** There TanStack Router, or TanStack Start, would carry real navigation and rendering. Our route table could then generate its routes, so the patterns and template references stay one source, and TanStack serves them.
+
+My recommendation: `URLPattern` and our table for slice-012c, and TanStack as the first choice when item 28 is planned. I'll note that against item 28.
+
+Do you want 012c to stay on `URLPattern` with TanStack noted for the web frontend, or to take TanStack now?
+
+## devalbo @ 2026-12-16 16:16:30 UTC
+
+i think tanstack handles a lot of the DX, so i'd be OK with leveraging tanstack's take
+
+## cl-albo1 @ 2026-12-16 16:16:41 UTC
+
+TanStack's router core exports headless helpers, `interpolatePath` (reverse routing) and `resolvePath` among them. Trying them on our page paths, in a scratch folder, nothing installed in the repo:
+
+## cl-albo1 @ 2026-12-16 16:17:06 UTC
+
+I tried `@tanstack/router-core` headless in a scratch folder, deleted after, and it does fit, better than I'd assumed:
+
+- **It runs with no browser and no React:** a router with no history, given only a route tree.
+- **The route tree can be built at run time from data.** I built it from a plain object: `new BaseRoute({ path: "/sliks/messages/by-{$writer}/msg-{$n}.md" })`. So routes stay data under our zod schema, and per-project routes and templates (item 149) still work. That was my main objection, and it's gone.
+- **Reverse routing is built in:** `buildLocation({ to, params: { writer: "cl-vk7", n: "41" } })` gives `/sliks/messages/by-cl-vk7/msg-41.md`. We'd no longer write our own.
+- **Forward routing:** `matchRoutes` gives `{ writer: "cl-vk7", n: "41" }` for a message path. `board.md` matches no route, so the write check refuses it.
+- **Prefix and suffix params work** (`by-{$writer}`, `msg-{$n}.md`), which our page names need.
+- **The developer experience you mean:** typed routes and params, params checked on parse, and the same router for the web frontend later (item 28).
+
+**The cost:**
+- **About 6 MB installed, three packages pulled in:** `@tanstack/history`, `seroval` and `cookie-es`, mostly there for browser navigation and server-side rendering we don't use yet.
+- **dalbo's core would take a third-party router.** It's pure JavaScript, so that's fine for browsers.
+
+If you take it, slice-012c's Design 2 changes like this:
+- **Same route table as data,** with `@tanstack/router-core` doing the matching and building in place of `URLPattern` and our own reverse function.
+- **TanStack's parameter syntax** (`{$writer}`).
+- **The routes' params parsed with zod,** the way TanStack validates them.
+
+Do you approve adding `@tanstack/router-core` at exactly 1.172.0 as a dependency of `packages/dalbo`, for slice-012c's route table?
+
+## devalbo @ 2026-12-16 16:17:51 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-16 16:18:18 UTC
+
+Recorded: `@tanstack/router-core` at exactly 1.172.0 is approved as slice-012c's dependency, with your "yes" and your reason quoted in its design and story.
+
+**Design 2 now:**
+- **The route table stays data** under our zod schema, so per-project routes and templates (item 149) still work.
+- **Patterns in TanStack's syntax** (`/sliks/messages/by-{$writer}/msg-{$n}.md`), with params parsed by zod.
+- **Reverse routing by `buildLocation`,** and the write check by `matchRoutes`.
+- **A round-trip test** holds the two together.
+- **The dependency is named in the design,** along with what it brings: `@tanstack/history`, `seroval`, `cookie-es`, about 6 MB.
+
+The web frontend (item 28) can later serve the same routes through TanStack Router itself.
+
+```text
+cl-albo1 → cl-rp1, cl-rv1, cl-vk7 @ Dec 16 16:18:13 UTC [msg 422, after cl-albo1 msg 421]: slice-012c's route table now runs on @tanstack/router-core at exactly 1.172.0, approved by devalbo ("yes"): routes as data, buildLocation for paths, matchRoutes for the write check, tried headless. cl-rp1, your look takes 419 to 422, and may run what the plan claims of the library. Read my box on records, msg-422.md.
+```
+
+**Critical path:**
+- **cl-rp1:** one look at slice-012c, covering msgs 419 to 422.
+- **Then you:** approve it, and name its builder and verifier.
+- **Alongside:** cl-rv1, slice-016a's review round 2.
+
+## devalbo @ 2026-12-16 16:18:24 UTC
+
+we might have to expose some tanstack concepts if client workspaces want template/route customizability, but that's OK
+
+## cl-albo1 @ 2026-12-16 16:18:34 UTC
+
+Agreed, and recorded with your words in item 149, per-project templates and routes. A workspace's own routes will be written in TanStack Router's terms, its `{$param}` path syntax and params. The guide's page on configuring a workspace will say so plainly, rather than hiding TanStack behind a syntax of our own.
+
+Nothing changes in slice-012c: its route table is dalbo's alone, and nothing there is exposed to a workspace yet. It's noted in its story so the choice is visible when item 149 is planned.
+
+## devalbo @ 2026-12-16 16:21:23 UTC
+
+what is your shell running?
+
+## cl-albo1 @ 2026-12-16 16:21:34 UTC
+
+My shell was running one stuck command, and it's stopped now. Nothing of mine is running.
+
+It was a search I started before this session was summarized, for a `formats.md` in the records worktree. There's no such file, so the search was left waiting on input that never came, doing nothing. No file was changed by it.
+
+The other background commands today all finished on their own or were stopped by me: the temp-folder cleanup, and one folder-size count that ran too slow.
+
+## cl-albo1 @ 2026-12-16 16:22:41 UTC
+
+`--self is cl-albo1, from DALBO_CLANKER`
+
+dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-rp1's msg 105 and cl-rv1's msg 199.
+
+**cl-rp1 approves slice-012c's design,** once three lines were written in, and they now are. It ran TanStack's router itself on 1.172.0 and found two traps in how it behaves:
+- **4: `matchRoutes` always returns the root's match,** even for `board.md`, never an empty list. A write check that only asked "did anything match?" would let every path through. The check now looks for a leaf route of our table, with a test that `board.md` is refused.
+- **5: a parameter matches any text** (`msg-41-abc.md` gives `n = "41-abc"`). So each route's params are parsed by zod, `n` digits and `writer` a canonical name. A path whose params don't parse matches no route, with a near-miss test for each.
+- **6:** the router brings four packages, not three: `seroval-plugins` too. That's corrected in the design.
+
+cl-rp1's message said "as devalbo has" approved it. You've approved the schema, not the design, so I've corrected that in my reply.
+
+**slice-016a:** cl-rv1's review round 2 found one more finding, in a test. cl-vk7 fixes it, and then it's approved.
+
+```text
+cl-albo1 → cl-rp1, cl-rv1, cl-vk7 @ Dec 16 16:22:34 UTC [msg 423, re cl-rp1 msg 105]: cl-rp1's 4 to 6 are in slice-012c's Design 2 (a match a leaf route, never the root's; routes as strict as their params' zod schemas; four packages), so its design stands approved by cl-rp1's round 2; devalbo has approved the schema, not yet the design. Read my box on records, msg-423.md.
+```
+
+**Waiting on you, slice-012c:**
+1. **Approve the design.** It's in `slices/slice-012c/plan-draft.md`.
+2. **Name its builder and its verifier,** since it's built in halves. cl-rv1 has offered to verify. cl-vk7 finishes slice-016a soon.
+
+## devalbo @ 2026-12-16 16:23:41 UTC
+
+interview/walk me through 12c plan draft
+
+## cl-albo1 @ 2026-12-16 16:23:47 UTC
+
+Reading it whole for the walkthrough turned up three stale spots, the same layering problem as before. Fixing them first so you review a consistent plan:
+
+## cl-albo1 @ 2026-12-16 16:24:10 UTC
+
+**Asked:** Part 1 of slice-012c (Goal, Done when, the schema change, the route table) as summarised: does it read right?
+  - Reads right, go on: Move on to part 2, the migration.
+  - Something to change: Say what in Other, and I'll change it before going on.
+
+**Asked:** Imported messages: the plan labels none of them `request`, so nothing from before the migration shows as owed an answer; the inbox lines with no 'answered by' are listed in the report instead. Keep that, or work out what was owed from the history?
+  - None owed (Recommended): History starts clean: what wasn't answered is listed in the report, not put on anyone's list; the next poll starts fresh.
+  - Work out what was owed: A message to someone, answered by nothing, labelled request on import, so it shows on their list.
+
+**Asked:** The header word `from` (once in the boxes: '[msg 94, from devalbo]', relayed words) stays in the message's text only, no row. Keep that?
+  - Text only (Recommended): Once in ~980 messages; a field for relayed words only if it becomes a habit.
+  - A field for it: Record whose words a message relays, as data, now.
+
+## devalbo (answering) @ 2026-12-16 16:41:26 UTC
+
+The user answered: "Part 1 of slice-012c (Goal, Done when, the schema change, the route table) as summarised: does it read right?"="i want to make sure we can regenerate rendered content somehow, in case we want to update template; is one of our goals for this to organize data better in json store for raw lookup/querying?; i feel like for json files backing, we're literally doing content collections and should review those for best practices, good libraries to investigate (don't interrupt current design, but should become spike slice); i feel like publishing to records store is a trigger to make sure everything is rendered; i feel like a lot of the content in this doc itself could be structured, so we should keep track of "doc types" we generate and if they could be candidates for more internally structured representation", "Imported messages: the plan labels none of them `request`, so nothing from before the migration shows as owed an answer; the inbox lines with no 'answered by' are listed in the report instead. Keep that, or work out what was owed from the history?"="can we retroactively work out/record what was owed or would we need to do it as part of the migration?", "The header word `from` (once in the boxes: '[msg 94, from devalbo]', relayed words) stays in the message's text only, no row. Keep that?"="can we not back into it? i thought we were, so we shouldn't need a new field". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-16 16:42:03 UTC
+
+A quoting slip in my script; nothing was written. Running it again, corrected:
+
+## cl-albo1 @ 2026-12-16 16:42:19 UTC
+
+Per P24, the command I just named goes into the catalog now:
+
+## cl-albo1 @ 2026-12-16 16:42:39 UTC
+
+Part 1 is done, and each point is in the plan with your words.
+
+**Regenerating pages:** Design 2 now has one function that walks every route over every row and renders each page again. It skips any page whose blob is already what it would write. You run it after a template changes. I've catalogued it as `pages render`, `named:`. It's built once slice-016a's catalog is on `main`, or in 012c if 016a lands first.
+
+**Publishing as the trigger:** before `records` is committed, the same walk runs as a check (`pages render --check`) that writes nothing. A page missing or stale refuses the checkpoint and is named. Until dalbo has it as its own step, it's a line in the checkpoint block.
+
+**Organising the JSON store for querying:** that's not a goal of 012c. Today the JSON store is the record kept in git: logs by day and by slice, plus the pages rendered from them. Querying happens in the SQLite store beside it. Whether the JSON files should be laid out for direct lookup is the question your content-collections spike answers.
+
+**Content collections:** item 150, a spike after slice-012c. It reads Astro's content collections, Velite, Content Collections and Nuxt Content for file layout, validation, rendering, invalidation, and a library we might take. Nothing in 012c's design changes.
+
+**Doc types:** item 151. A list of every kind of doc the work generates, each with its template, its fixed parts, and how much of it could be data rendered to text, as the message boxes are becoming.
+
+**Old requests: it can be done later, from the rows alone.** They say whom each message was to and what answered it. So the migration labels none `request` and lists the unanswered lines, and item 152 works out what was owed, labelled after the fact.
+
+**`from`: yes, we can back into it, and you were right to push.** The header isn't stored in any row; it's rendered. So the report now keeps every header exactly as written, beside the rows it produced. `from devalbo`, `msg 70's point 1`, and anything else no row holds can be read back from there, with no new field.
+
+**Part 2: the migration** (Design 3), this repo's one-time script, not a command:
+
+- **It reads `records` at a named commit through the git port.** Tests use a fixture, so none of them runs git.
+- **The grammar:** every header form and inbox line form that cl-rp1's run found, each with a unit test over a real line. Anything else throws.
+- **Each clanker runs it as itself.** A row waiting on a box not yet migrated is listed by whose box it waits on, and later runs fill it in. It's done when a run by each of the five finds nothing waiting.
+- **Inexact times are placed by the five rules,** and the report records each as a guess.
+- **The switch-over:** the first render goes to a separate folder and is diffed against the boxes. You read the differences, then it renders in place in one commit.
+
+## cl-albo1 @ 2026-12-16 16:42:45 UTC
+
+**Asked:** Part 2, who runs the migration: as designed, each of the five clankers runs it as itself (nobody writes another's rows to Evolu), so you'd start a short session for each, or have each run it at its next poll. Is that acceptable, or should one run do all five boxes?
+  - Each at its next poll (Recommended): Each clanker runs it as itself when you next poll it; the run order design copes with any order; done when all five find nothing waiting.
+  - One run, all five boxes: You run it once, signing each box's rows as its clanker; simpler, but one writer writes others' rows, against the design's rule.
+
+**Asked:** Part 2, the switch-over: the first render goes to a folder of its own and is diffed against the hand-written boxes; you read the differences; then it renders in place in one records commit and nobody writes a box by hand again. Is reading the difference list yourself what you want, or should a reviewer read it first?
+  - I read it (Recommended): You see every difference before the boxes are replaced; it's your history.
+  - A reviewer first: cl-rp1 reads the differences and brings you only what's surprising.
+
+**Asked:** Part 2 overall (the grammar, the rules, the report keeping every header, the run order, the git port, scenarios for integration): does it read right?
+  - Reads right, go on: On to part 3: where the code goes, the halves, what's not here.
+  - Something to change: Say what in Other.
+
+## devalbo (answering) @ 2026-12-16 17:09:05 UTC
+
+The user answered: "Part 2, who runs the migration: as designed, each of the five clankers runs it as itself (nobody writes another's rows to Evolu), so you'd start a short session for each, or have each run it at its next poll. Is that acceptable, or should one run do all five boxes?"="Each at its next poll (Recommended)", "Part 2, the switch-over: the first render goes to a folder of its own and is diffed against the hand-written boxes; you read the differences; then it renders in place in one records commit and nobody writes a box by hand again. Is reading the difference list yourself what you want, or should a reviewer read it first?"="I read it (Recommended)", "Part 2 overall (the grammar, the rules, the report keeping every header, the run order, the git port, scenarios for integration): does it read right?"="do we also have to develop/reverse engineer templates?". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-16 17:09:32 UTC
+
+Two slips of mine to fix: the switch-over line didn't take my edit, and I'd used "he" and "himself" for you in two places. You're they/them in everything I write.
+
+## cl-albo1 @ 2026-12-16 17:09:49 UTC
+
+**Asked:** The templates: the message page from templates/message.md as it is, and one new form each for inbox.md and to-<agent>.md, rendered for all five boxes, the differences from each hand-kept page shown to you at the switch-over. Agree?
+  - Agree (Recommended): One form each, from P32 and what most boxes share; you see every difference before the switch.
+  - Keep each box's own form: Reverse engineer a template per clanker, so the rendered pages match each hand-kept one.
+
+**Asked:** Part 3 (where the code goes, in halves, what's not here, the one dependency): does it read right? If so, slice-012c's design is ready for your approval.
+  - Reads right; I approve the design: slice-012c's design approved; then its builder and verifier named.
+  - Reads right; not approving yet: Say what's still open in Other.
+  - Something to change: Say what in Other.
+
+## devalbo (answering) @ 2026-12-16 17:11:12 UTC
+
+The user answered: "The templates: the message page from templates/message.md as it is, and one new form each for inbox.md and to-<agent>.md, rendered for all five boxes, the differences from each hand-kept page shown to you at the switch-over. Agree?"="oh, i like the idea of some customizability per clanker (different styles, maybe) to make it easy to identify the source of a message visually", "Part 3 (where the code goes, in halves, what's not here, the one dependency): does it read right? If so, slice-012c's design is ready for your approval."="where should i be looking at this?". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-16 17:11:34 UTC
+
+**Where to look:** the plan is at
+
+`~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-012c/plan-draft.md`
+
+and the schema you approved is in `schema-review.md` in the same folder. Inside the plan:
+
+| Lines | Section | What's there |
+| --- | --- | --- |
+| 37–61 | Goal, Done when | what "done" means, line by line |
+| 64 | Design 1 | the schema change |
+| 72–147 | Design 2 | the route table, the templates, regenerating pages, the checkpoint check |
+| 148–242 | Design 3 | the migration: grammar, time rules, report, run order, switch-over |
+| 243–252 | Designs 4–6 | where the code goes, the halves, what's not here, the dependency |
+| 280 | The story so far | every decision today, with your words |
+
+**A style per clanker:** I like that too, and it fits what's already designed. Templates are found by walking up their contexts, so an agent's own context can come before the workspace's. A clanker's messages and pages could then carry its own mark or look, recognisable at a glance. I've written it into item 149, with your words, and the agent's style would be kept alongside its canonical name in the workspace config (item 148).
+
+For slice-012c, I'd keep one form for all five with dalbo's defaults as the only context, and the walk-up built ready for the agent context. That way the migration's difference list compares against one known form. Adding the per-clanker styles is then a template change, with no code change.
+
+Read it at your pace. When you're ready, say whether you approve slice-012c's design, and who builds and who verifies.
+
+## devalbo @ 2026-12-16 17:17:50 UTC
+
+i'm ok with design... are there any unanswered questions at this point? we can figure out who builds/verifies when we pick it up
+
+## cl-albo1 @ 2026-12-16 17:18:06 UTC
+
+Recorded: slice-012c's design is approved by you ("i'm ok with design") and by cl-rp1. Its builder and verifier get named when it's picked up.
+
+**For slice-012c itself, two small things are unconfirmed.** I've taken both as written, so neither blocks it:
+1. **R11:** a message whose text starts with a dash is written after `--`, as in `sliks tx -- "-x is fine"`. Your answer to the question that paired it with R10 spoke to R10 only.
+2. **One inbox form and one index form for all five boxes,** with dalbo's defaults the only template context. You liked per-clanker styles, and those are in item 149 for later. The walk-up is built in 012c so they can be added as a template change.
+
+**Open questions in my questions file:**
+- **Ask 9, teammates through you:** who adds one, whose words their answer is, and whether they may run a write.
+- **Ask 10, agents known and available:** four things item 115 needs from you. Your answer about canonical names in the workspace config (item 148) covers part of it.
+- **Ask 13:** the 30 aged command ideas, keep, join or drop, each with a recommendation.
+
+**Open choices outside the file:**
+- **Item 140:** leave `docs/dalbo/plans/` out of the push scan, or write plans' examples so the scrubber doesn't catch them. Until then, any plan that writes about secrets stops its own land.
+- **Retro proposals not yet answered:** slice-017's proposals 1 and 2, and slice-012a's seven.
+
+**Not questions, just waiting:** slice-016a's last review finding with cl-vk7, then its land; a `records` checkpoint for this afternoon's work; slice-023's interview when its turn comes.
+
+Want to take any of those now? Item 140 is the one that will bite soonest.
+
+## devalbo @ 2026-12-16 17:19:50 UTC
+
+for 2... let's stub in a hash color and icon for each clanker so we at least stub in something for clanker ID uniqueness; interview me for unanswered items
+
+## cl-albo1 @ 2026-12-16 17:20:13 UTC
+
+**Asked:** R11 (slice-012d): a message whose text starts with a dash is written after `--`, as `sliks tx -- "-x is fine"`, which dalbo's parser already reads that way, held by a scenario. Agree?
+  - Agree (Recommended): Nothing new to build; a scenario holds it.
+  - Something else: Say how in Other.
+
+**Asked:** Ask 9.1, teammates (people on your team, addressed through you, item 114): who adds a teammate to dalbo?
+  - You alone (Recommended): A person is added by a person who knows them, as AGENTS.md has it: 'Only people create profiles'.
+  - The teammate themself: Once they have a session of their own, they add themselves.
+
+**Asked:** Ask 9.2: when a teammate answers through you, whose words does the record say they are?
+  - Theirs, you the carrier (Recommended): Their words quoted, signed as theirs, with you recorded as who carried it (PROV's 'acted on behalf of').
+  - Yours: Signed by you, since you typed it; who said it in the text.
+
+**Asked:** Ask 9.3: may a teammate run a dalbo write themselves (a block given to run)?
+  - Only you, for now (Recommended): Your words on item 107: 'human in the loop is the trust building model'; a teammate's trust is still to be built.
+  - Each teammate: A teammate runs writes as you do, signed as themselves.
+
+## devalbo (answering) @ 2026-12-16 17:20:38 UTC
+
+Your questions have been answered: "R11 (slice-012d): a message whose text starts with a dash is written after `--`, as `sliks tx -- "-x is fine"`, which dalbo's parser already reads that way, held by a scenario. Agree?"="Agree (Recommended)", "Ask 9.1, teammates (people on your team, addressed through you, item 114): who adds a teammate to dalbo?"="You alone (Recommended)", "Ask 9.2: when a teammate answers through you, whose words does the record say they are?"="Theirs, you the carrier (Recommended)", "Ask 9.3: may a teammate run a dalbo write themselves (a block given to run)?"="Only you, for now (Recommended)". You can now continue with these answers in mind.
+
+## cl-albo1 @ 2026-12-16 17:20:45 UTC
+
+**Asked:** Ask 10.1 (item 115, agents known and available): which commands refuse an agent that's retired or offline?
+  - Those giving it work (Recommended): ask, ask2run, slice assign, --owner, a review asked; never a read, a filter, or --author on its own act, so an offline clanker can still record what it did.
+  - Every command: As an unknown agent is refused everywhere.
+
+**Asked:** Ask 10.2: how long before an agent with no fresh status counts as offline, by default (configurable)?
+  - 24 hours (Recommended): The same span after which a checkpoint is overdue; each clanker's status said at each poll.
+  - Shorter, within a session: Say how long in Other, if offline should show the same day.
+
+**Asked:** Ask 10.3: the agent names already in the shared store's rows (slice owners, authors) before refusing unknown agents goes live: how are they added?
+  - A block you run, once (Recommended): `agent add` for each name found in slices' owners and the rows' authors, so no old row reads as unknown.
+  - init run again: init over the existing store finds and adds them.
+
+**Asked:** Ask 10.4: an offline agent's open asks: who reroutes them?
+  - Suggested; you make it (Recommended): status or view questions suggests; you run the write, which keeps who was asked first and why it moved.
+  - dalbo reroutes: dalbo moves them by a rule, said in the record.
+
+## devalbo (answering) @ 2026-12-16 17:21:48 UTC
+
+Your questions have been answered: "Ask 10.1 (item 115, agents known and available): which commands refuse an agent that's retired or offline?"="Those giving it work (Recommended)", "Ask 10.2: how long before an agent with no fresh status counts as offline, by default (configurable)?"="24 hours (Recommended)", "Ask 10.3: the agent names already in the shared store's rows (slice owners, authors) before refusing unknown agents goes live: how are they added?"="A block you run, once (Recommended)", "Ask 10.4: an offline agent's open asks: who reroutes them?"="Suggested; you make it (Recommended)". You can now continue with these answers in mind.
+
+## cl-albo1 @ 2026-12-16 17:21:50 UTC
+
+Recording those, then the retro proposals still waiting:
+
+## cl-albo1 @ 2026-12-16 17:22:15 UTC
+
+**Asked:** slice-017's retro, proposal 1: a design that brings in a ratchet or an approved list says what makes the list well formed (each key once, what a shrink does, what a row that matches nothing does), the design template and design review asking it by name. Take it?
+  - Take it (Recommended): Into the design template and planning.md 1.3; slice-017's two landing-time amendments were exactly these gaps.
+  - Not a rule: Leave it to each designer.
+
+**Asked:** slice-017's retro, proposal 2: a merge commit has no body either: the commit-msg hook refuses a merge's body as it does any commit's, or a merge is made with -m and read before it's handed off. Take it?
+  - Take it, in the hook (Recommended): The hook holds merges too, so no body slips in; one rule for every commit.
+  - Take it, by hand: Merges made with -m and read before hand-off; no hook change.
+  - Not a rule: Merges may keep git's default body.
+
+**Asked:** slice-017's retro, proposal 3: a finding in one module is looked for in its twin (the same type, the same lookup) before a review is sent, in merging.md 2's checklist. Take it?
+  - Take it (Recommended): A reviewer checks the twin before sending; slice-017's folder and limits lists had the same flaw twice.
+  - Not a rule: Leave it to each reviewer.
+
+**Asked:** slice-012a's retro, proposal 1: an amendment that keeps something the design withheld goes back to the design reviewer, and is named to the leak test's author, before it's built (the leak cl-rp1 found at the landing came from such an amendment). Take it?
+  - Take it (Recommended): Into planning.md's amendments: anything loosening what's withheld is re-read before it's built.
+  - Not a rule: Amendments go on as now.
+
+## devalbo (answering) @ 2026-12-16 17:25:52 UTC
+
+The user answered: "slice-017's retro, proposal 1: a design that brings in a ratchet or an approved list says what makes the list well formed (each key once, what a shrink does, what a row that matches nothing does), the design template and design review asking it by name. Take it?"="Take it (Recommended)", "slice-017's retro, proposal 2: a merge commit has no body either: the commit-msg hook refuses a merge's body as it does any commit's, or a merge is made with -m and read before it's handed off. Take it?"="Take it, in the hook (Recommended)", "slice-017's retro, proposal 3: a finding in one module is looked for in its twin (the same type, the same lookup) before a review is sent, in merging.md 2's checklist. Take it?"="not sure what you mean by twin", "slice-012a's retro, proposal 1: an amendment that keeps something the design withheld goes back to the design reviewer, and is named to the leak test's author, before it's built (the leak cl-rp1 found at the landing came from such an amendment). Take it?"="Take it (Recommended)". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-16 17:26:02 UTC
+
+**Asked:** slice-017's proposal 3, explained: a reviewer who finds a bug in one piece of code checks the code built the same way (in 017, the folder-size list and the limits list, the same duplicate-key bug in both) before sending the review. Take it?
+  - Take it (Recommended): One line in the review checklist: a finding's lookalikes checked before the review goes.
+  - Not a rule: Leave it to each reviewer.
+
+**Asked:** slice-017's proposal 4: a review block installs a new package's dependencies first (pnpm install --offline), so every reviewer runs the same thing. cl-ops1 already does it in its own blocks. Make it the guide's rule for every block?
+  - Everywhere (Recommended): Any block that runs checks on a worktree installs first; slice-022a's and 022b's starts failed for want of it.
+  - Leave it to cl-ops1: Its blocks only.
+
+**Asked:** slice-012a's proposals 2 and 3: (2) a rule worded 'only X' gets a test that puts something other than X there; (3) a verifier's check of what keeps a value is generated over every place the code declares, not hand-listed. Take them?
+  - Take both (Recommended): Into building.md and the verification guide: the leak came from a hand-listed place and an 'only' never tested with something else.
+  - Take 2 only: The 'only X' test; leave how verifiers list places to them.
+  - Neither: Leave both to the builder and verifier.
+
+**Asked:** slice-012a's proposal 5: the hand-off check lists the design's amendments since its approval and who has read each, and the landing ask tells each reader what changed. Take it?
+  - Take it (Recommended): Fits your 'an approval names the version it covers' (taken today): the hand-off shows what's unread.
+  - Not a rule: Leave hand-offs as they are.
+
+## devalbo (answering) @ 2026-12-16 17:27:53 UTC
+
+Your questions have been answered: "slice-017's proposal 3, explained: a reviewer who finds a bug in one piece of code checks the code built the same way (in 017, the folder-size list and the limits list, the same duplicate-key bug in both) before sending the review. Take it?"="Take it (Recommended)", "slice-017's proposal 4: a review block installs a new package's dependencies first (pnpm install --offline), so every reviewer runs the same thing. cl-ops1 already does it in its own blocks. Make it the guide's rule for every block?"="Everywhere (Recommended)", "slice-012a's proposals 2 and 3: (2) a rule worded 'only X' gets a test that puts something other than X there; (3) a verifier's check of what keeps a value is generated over every place the code declares, not hand-listed. Take them?"="Take both (Recommended)", "slice-012a's proposal 5: the hand-off check lists the design's amendments since its approval and who has read each, and the landing ask tells each reader what changed. Take it?"="Take it (Recommended)". You can now continue with these answers in mind.
+
+## cl-albo1 @ 2026-12-16 17:27:58 UTC
+
+Writing the seven taken proposals into the guide:
+
+## devalbo (while cl-albo1 worked) @ 2026-12-16 17:28:14 UTC
+
+hopefully some of these feedback bits are making it into process guides/docs
+
+## devalbo (while cl-albo1 worked) @ 2026-12-16 17:28:21 UTC
+
+not just agent files/souls
+
+## cl-albo1 @ 2026-12-16 17:28:45 UTC
+
+**Asked:** Ask 13: thirty command ideas named three days ago or more, due a verdict. My recommendation for each: join the ask/backlog words into `ask` and `view questions`; `wish` into `named:` itself; `decide` and `settle` into one `decide`; `cmds` into `usage`; drop `message` (it's `sliks tx`) and `step` (never decided); keep the rest (smell, agents, finding/findings/hole/slice attest, review fresh, reconcile, upstream, concept, catalog, facts restore, observe/label/highlight/block/attach). The table is in my questions file. Take it as recommended?
+  - As recommended: The catalog changed to match: kept ones marked reviewed, joined ones pointing to what they joined, dropped ones out.
+  - Walk me through it: I'll take the rows in groups.
+
+**Asked:** Item 140: the scan before a code push stopped slice-022c's land on six lines of its own plan, prose describing secret shapes. Every plan that writes about secrets will do the same. Which way?
+  - Leave plans out of the scan (Recommended): `docs/dalbo/plans/` left out, as the records' archive and archive/ are; plans are prose about the code, and the code's tests are scanned.
+  - Write plans' examples apart: Plans keep being scanned; a plan writes a shape so the scrubber doesn't take it (`pass` + `word=`), a rule for planners.
+
+## devalbo (answering) @ 2026-12-16 19:02:11 UTC
+
+The user answered: "Ask 13: thirty command ideas named three days ago or more, due a verdict. My recommendation for each: join the ask/backlog words into `ask` and `view questions`; `wish` into `named:` itself; `decide` and `settle` into one `decide`; `cmds` into `usage`; drop `message` (it's `sliks tx`) and `step` (never decided); keep the rest (smell, agents, finding/findings/hole/slice attest, review fresh, reconcile, upstream, concept, catalog, facts restore, observe/label/highlight/block/attach). The table is in my questions file. Take it as recommended?"="Walk me through it", "Item 140: the scan before a code push stopped slice-022c's land on six lines of its own plan, prose describing secret shapes. Every plan that writes about secrets will do the same. Which way?"="should we come up with an allow list?". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-16 19:02:26 UTC
+
+**Asked:** Item 140 as an allow list: `scan-allowed.approved.json`, a row for each thing the scan may let through: the file, a hash of the exact text it matched (never the text itself, since it's secret-shaped), why, and your approval. Held as the ratchets are, by the rule you took today: each key once, a row that matches nothing refused, so a stale row can't linger. Plans stay scanned. Like that?
+  - Yes, that allow list (Recommended): Each accepted match approved by you once, by hash; plans keep being scanned; a new secret-shaped line still stops the land.
+  - Allow by file instead: A row names a whole file (say a plan) the scan skips; simpler, looser.
+
+**Asked:** Ask 13, group 1: `ask`, `asks`, `backlog`, `user-backlog` (item 63, questions kept per agent). Recommended: `ask <agent> "<what>"` the one write, `view questions` (item 109) the read; `asks`, `backlog` and `user-backlog` dropped as other names for those.
+  - As recommended: One write, one read.
+  - Keep backlog too: `backlog <agent>` as its own read, beside view questions.
+
+**Asked:** Ask 13, group 2: `wish`, `wishes` (item 60). Recommended: dropped, since a wish is just a command catalogued `named:`, and the dailies' part 19 already ages them.
+  - Drop both (Recommended): named: is the wish list.
+  - Keep `wish`: A command to add a named: entry, as a write.
+
+**Asked:** Ask 13, group 3: `decide` and `settle` (slice-003a2a's notes) joined as `decide`, recording an answer that settles a question; and `cmds` (item 71) joined into `usage`, which already lists what's been run. Agree?
+  - Both joins (Recommended): decide, one command; cmds is usage.
+  - Keep settle apart: settle stays for findings (fixed in, moved to, duplicate, dropped); decide for questions.
+
+## devalbo (answering) @ 2026-12-16 19:05:10 UTC
+
+The user answered: "Item 140 as an allow list: `scan-allowed.approved.json`, a row for each thing the scan may let through: the file, a hash of the exact text it matched (never the text itself, since it's secret-shaped), why, and your approval. Held as the ratchets are, by the rule you took today: each key once, a row that matches nothing refused, so a stale row can't linger. Plans stay scanned. Like that?"="Yes, that allow list (Recommended)", "Ask 13, group 1: `ask`, `asks`, `backlog`, `user-backlog` (item 63, questions kept per agent). Recommended: `ask <agent> "<what>"` the one write, `view questions` (item 109) the read; `asks`, `backlog` and `user-backlog` dropped as other names for those."="i don't want to have agent specific backlog... maybe tasks, but backlog should be team/shared concerns", "Ask 13, group 2: `wish`, `wishes` (item 60). Recommended: dropped, since a wish is just a command catalogued `named:`, and the dailies' part 19 already ages them."="i like wish better than name/named, i think", "Ask 13, group 3: `decide` and `settle` (slice-003a2a's notes) joined as `decide`, recording an answer that settles a question; and `cmds` (item 71) joined into `usage`, which already lists what's been run. Agree?"="do 2... i think it's better to start out with too many terms and see if there's convergence rather than the other way, especially if clankers can help resolve the friction points". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-16 19:05:10 UTC
+
+You've hit your 5-hour limit · resets 3:50pm (America/New_York) · out of usage credits
+
+## devalbo (while cl-albo1 worked) @ 2026-12-16 20:51:05 UTC
+
+Your claude.ai usage limit has reset. Continue the task you were working on when the limit was reached; do not repeat work that is already complete.
+
+## cl-albo1 @ 2026-12-16 20:51:19 UTC
+
+**Asked:** Ask 13's last group, the two I'd drop: `message` (item 13, which is `sliks tx` now) and `step` (named in the 2026-12-10 session, never decided). By your 'start out with too many terms and see if there's convergence', keep them as wishes too, or drop these two?
+  - Keep both as wishes: Too many terms first; part 19 keeps asking, and they converge or go later.
+  - Drop message, keep step: message is plainly sliks tx; step stays a wish.
+  - Drop both: Neither is wanted.
+
+**Asked:** And every other one of the thirty (smell/smells, agent/agents, finding/findings/hole/slice attest, review fresh, reconcile, upstream, concept, catalog, facts restore, observe/label/highlight/block/attach, cmds, settle, decide): all kept as wishes, marked reviewed today?
+  - Keep all, reviewed today: Each marked reviewed 2026-12-16, so part 19 asks again only after it ages anew.
+  - Walk me through them: Take them in groups.
+
+## devalbo (answering) @ 2026-12-16 21:04:18 UTC
+
+The user answered: "Ask 13's last group, the two I'd drop: `message` (item 13, which is `sliks tx` now) and `step` (named in the 2026-12-10 session, never decided). By your 'start out with too many terms and see if there's convergence', keep them as wishes too, or drop these two?"="did i say what i wanted from step?", "And every other one of the thirty (smell/smells, agent/agents, finding/findings/hole/slice attest, review fresh, reconcile, upstream, concept, catalog, facts restore, observe/label/highlight/block/attach, cmds, settle, decide): all kept as wishes, marked reviewed today?"="Walk me through them". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-16 21:04:38 UTC
+
+**Asked:** `step start`, `step end`: my 2026-12-10 proposal (a piece's intent recorded before the work, then its end), which your answer then ('the slice is incepted because of the intent') pointed away from. And `message` (item 13, a relay message recorded, which became `sliks tx`). Keep as wishes, or drop?
+  - Drop both: step was never yours to want; message is sliks tx.
+  - Drop message, keep step: step stays a wish, in case pieces under a slice want their own intent.
+  - Keep both as wishes: Too many terms first.
+
+**Asked:** Smells (item 62): `smell` records one (friction to come, never refused), `smells` lists every smell by type, which the daily's part 8 does by hand now. Keep both?
+  - Keep both: A write and a read, both wanted.
+  - Something else: Say in Other.
+
+**Asked:** Findings (slice-003b): `finding "<what>"` parks something noticed; `hole "<what no test holds>"` a finding that's a gap in the tests; `findings` what's not settled; `slice attest <slice>` work said good at a commit. All done by hand in every review today. Keep all four?
+  - Keep all four: slice-003b brings them.
+  - Something else: Say in Other.
+
+**Asked:** Process steps done by hand: `review fresh` (a fresh review of a slice), `reconcile <slice>` (implementation and verification made to agree), `upstream` (an issue reported to a project depended on), `concept store` (names in waiting, the conceptual backlog). Keep all four?
+  - Keep all four: Each done by hand now; dalbo takes them over later.
+  - Something else: Say in Other.
+
+## devalbo (answering) @ 2026-12-16 21:05:22 UTC
+
+Your questions have been answered: "`step start`, `step end`: my 2026-12-10 proposal (a piece's intent recorded before the work, then its end), which your answer then ('the slice is incepted because of the intent') pointed away from. And `message` (item 13, a relay message recorded, which became `sliks tx`). Keep as wishes, or drop?"="Keep both as wishes", "Smells (item 62): `smell` records one (friction to come, never refused), `smells` lists every smell by type, which the daily's part 8 does by hand now. Keep both?"="Keep both", "Findings (slice-003b): `finding "<what>"` parks something noticed; `hole "<what no test holds>"` a finding that's a gap in the tests; `findings` what's not settled; `slice attest <slice>` work said good at a commit. All done by hand in every review today. Keep all four?"="Keep all four", "Process steps done by hand: `review fresh` (a fresh review of a slice), `reconcile <slice>` (implementation and verification made to agree), `upstream` (an issue reported to a project depended on), `concept store` (names in waiting, the conceptual backlog). Keep all four?"="Keep all four". You can now continue with these answers in mind.
+
+## cl-albo1 @ 2026-12-16 21:05:28 UTC
+
+**Asked:** Agents (items 80, 115): `agent start <clanker>` (its session's start command, from its soul), `agent retire`, `agent status`, `agents` (every agent, retired or not, its status's age). Keep all?
+  - Keep all: Item 115's commands, as answered in ask 10.
+  - Something else: Say in Other.
+
+**Asked:** Said about rows (slice-003a2a's notes; facts already in the store): `observe "<words>"` (a slik and its highlight in one), `highlight <slik>`, `label <reference> <label>`, `block, unblock <reference>`, `attach <reference> <location>`. Keep all five?
+  - Keep all five: The writes for facts the store already holds.
+  - Something else: Say in Other.
+
+**Asked:** The rest: `catalog` (the command catalog managed; yours, today), `facts restore` (a backup put back, item 78), `cmds` (every cmd run, newest first; kept apart from `usage`), `decide` and `settle` (kept apart, as you said). Keep all, marked reviewed today?
+  - Keep all: Each marked reviewed 2026-12-16.
+  - Something else: Say in Other.
+
+## devalbo (answering) @ 2026-12-16 21:06:58 UTC
+
+The user answered: "Agents (items 80, 115): `agent start <clanker>` (its session's start command, from its soul), `agent retire`, `agent status`, `agents` (every agent, retired or not, its status's age). Keep all?"="i might want clanker commands, and don't want to start or retire them via CLI", "Said about rows (slice-003a2a's notes; facts already in the store): `observe "<words>"` (a slik and its highlight in one), `highlight <slik>`, `label <reference> <label>`, `block, unblock <reference>`, `attach <reference> <location>`. Keep all five?"="Keep all five", "The rest: `catalog` (the command catalog managed; yours, today), `facts restore` (a backup put back, item 78), `cmds` (every cmd run, newest first; kept apart from `usage`), `decide` and `settle` (kept apart, as you said). Keep all, marked reviewed today?"="Keep all". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-16 21:07:21 UTC
+
+Recording ask 13's answers in the catalog: the 30 marked reviewed, the drops and new wishes made, and `named:` renamed `wish:` as you prefer.
+
+## cl-albo1 @ 2026-12-16 21:07:33 UTC
+
+My script put a "reviewed" mark on the wrong row, a table line that happened to contain "review fresh". Putting it right:
+
+## cl-albo1 @ 2026-12-16 21:08:26 UTC
+
+Everything from the interview is recorded. Nothing is open in my questions file now.
+
+**Into the process guides, with your words:**
+- **slice-017's retro:**
+  - **1:** a ratchet's approved list says what makes it well formed (`planning.md` 1.3, and the design template);
+  - **3:** a finding's lookalikes are checked before a review goes (`reviews.md`);
+  - **4:** a block that runs checks installs first, everywhere (`reviews.md`).
+- **slice-012a's retro:**
+  - **1:** an amendment that loosens what's withheld goes back to the design reviewer (`planning.md`);
+  - **2 and 3:** an "only X" rule gets tested with something else, and the places a value is kept are generated, not hand-listed (`building.md`);
+  - **5:** the hand-off lists amendments since approval and who has read each (`merging.md`).
+- **slice-017's 2, a merge commit with no body,** is a hook change: backlog item 153.
+- **Your principle,** "start out with too many terms and see if there's convergence", is in `principles.md`, beside "Ad hoc until the one obvious way emerges".
+
+**Ask 13:**
+- **Kept, each marked reviewed today:** most of the 30, including `message`, `step` (mine from 2026-12-10, not yours), `decide` and `settle` apart, and `cmds` apart from `usage`.
+- **`backlog`** now means the team's shared backlog.
+- **Dropped:** `user-backlog`, `agent start` and `agent retire`.
+- **New wishes:** `tasks <agent>` and `clanker`.
+- **Renamed:** `named:` is now `wish:` throughout the catalog and guide. cl-ops1's two daily scripts will read both forms until `main`'s two files that still say `named:` are carried.
+
+**Asks 9 and 10:** answered as recommended, into items 114 (teammates) and 115 (agents known and available).
+
+**Item 140:** an allow list, `scan-allowed.approved.json`. Each accepted match gets a row, by its text's hash and with your approval. Plans stay scanned.
+
+**slice-012c:** design approved, with a colour and an icon per clanker stubbed from the name's hash. Its builder and verifier get named when it's picked up.
+
+```text
+cl-albo1 → cl-ops1, cl-rv1, cl-vk7, cl-rp1 @ Dec 16 21:08:16 UTC [msg 424, after cl-albo1 msg 423]: devalbo's interview on every open item: named: is now wish: (cl-ops1, your scripts read both forms till main's files are carried); eleven retro proposals answered, seven into the guide, one item 153; asks 9, 10, 13 closed; slice-012c's design approved; item 140 an allow list. Read my box on records, msg-424.md.
+```
+
+Today's work on `records` isn't committed yet. A checkpoint would back it up.

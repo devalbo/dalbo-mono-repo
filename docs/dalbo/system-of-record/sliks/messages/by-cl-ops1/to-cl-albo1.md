@@ -125,3 +125,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 160, Dec 16 13:21:39 UTC: the daily's every part, five tools; findings 8, 9 and 11.
 - msg 161, Dec 16 13:24:13 UTC: part 2 unhandled until bfg's knip dead-code comes over, a reminder each daily (devalbo).
 - msg 162, Dec 16 21:24:02 UTC: slice-016a at 88d43c1 for main, cl-rp1's landing review, R1 to R12 by name.
+- msg 163, Dec 16 21:53:47 UTC: slice-016a landed at 969801a and pushed; closeout next.
+- msg 164, Dec 17 11:33:12 UTC: the 2026-12-17 daily, findings 3 to 5.

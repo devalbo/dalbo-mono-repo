@@ -67,7 +67,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-014](slices/slice-014/slice.md): tests organized as bfg-mono-repo's, coverage from unit tests alone; landed-on-main; no owner
 - [slice-015](slices/slice-015/slice.md): `the rules of 2026-12-14 for main: halves apart, getting started, the style guide, poll and AGENT_REQUIRED, llms.txt, backlog 85 to 92`; landed-on-main; cl-albo1
 - [slice-016](slices/slice-016/slice.md): the command catalog: every command defined once as data, with help, the guide's tree and the parser's words made from it; no state; no owner
-  - [slice-016a](slices/slice-016a/slice.md): the catalog, with dalbo's parser, code and help on it; building; cl-vk7
+  - [slice-016a](slices/slice-016a/slice.md): the catalog, with dalbo's parser, code and help on it; landed-on-main; cl-vk7
   - [slice-016b](slices/slice-016b/slice.md): the guide's commands page from the catalog, with every command not built yet; no state; no owner
 - [slice-017](slices/slice-017/slice.md): the size limits written once, the lint reading them, and folders held by a ratchet; landed-on-main; cl-rv1
 - [slice-018](slices/slice-018/slice.md): the dailies' sessions part as a tool: which sessions, whose, what withheld, nothing loaded; no state; no owner
