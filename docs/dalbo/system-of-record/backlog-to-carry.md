@@ -389,6 +389,8 @@ msg 115); it leaves this page once slice-017 lands.
      list"): `scan-allowed.approved.json`, a row for each match the scan may let through: the file, a hash of the exact
      text matched (never the text), why, and devalbo's approval; each key once and a row matching nothing refused, as
      the ratchets' lists; plans stay scanned.
+     Seen again 2026-12-17: slice-016a went `planned`, `building` and `landed-on-main` between two dailies (cl-ops1
+     msg 164, finding 3).
      folder as `~/…`, as written to every store. _Needs first:_ nothing; small, soon, as it's committed each checkpoint.
 
 146. **A repo's own proposed commands, where its config says.** devalbo, 2026-12-16, asked by cl-vk7 whether an
@@ -537,3 +539,22 @@ commit: …": "Written after the land, by the slice owner, in `closeout.md` in t
 2026-12-15: "Closeout shouldn't really go until the land is completed into main"; merging.md 5); a slice stopped
 unlanded is closed out the same way. It holds: …" and the list as it is. **Its `## Retro`:** "Written after the
 closeout, in `retro.md` beside it (merging.md 5)."
+
+- **Item 45, amended** (cl-ops1 msg 165; devalbo, 2026-12-17): **a daily changelog is a standard feature of every
+  project that runs dalbo, not this repo's alone** (devalbo: "and this should be a standard daily/changelog reporting
+  feature for a dalbo based software project"; before it, "i'd like a single changelog per day for project subscribers
+  to be able to review and understand what's new since the previous one", and "does changelog keep track of which
+  features got added as well (as long with benefits from those features)?"). `dalbo daily` writes the day's page and its
+  index line, for any project:
+  - **from the template dalbo ships,** `templates/changelog.md`'s form (each line a feature and its benefit, by reader
+    and by kind: New, Changed, Fixed, Removed or refused), as data in the package, found by reference so a project can
+    give its own (item 149);
+  - **where the project's config says,** `docs/changelog/` the default;
+  - **its lines from the slices that landed:** each slice's landing records its changelog lines, a feature and its
+    benefit each (today written by hand in each land's message, as cl-vk7's for slice-022b), so the page is gathered
+    from the facts, not written after; a landed slice with none is named on the page;
+  - **asked by `dalbo init`** (devalbo: "maybe a dalbo init type of question?"): in a terminal, whether the project
+    keeps a daily changelog, and where (`docs/changelog/` offered first), its answer written to the project's config;
+    elsewhere a flag (`--changelog <folder>` or `--no-changelog`), so `init` never guesses; changed later in the config.
+    Said in the dalbo-work skill too (on `main`, carried with the next slice's docs), so a project taking dalbo in has
+    it from its first day.

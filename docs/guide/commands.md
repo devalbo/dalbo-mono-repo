@@ -107,7 +107,7 @@ dalbo
 ├── handoff, handoffs               a branch at a pinned head, for review                   by hand (merging.md); designed: slice-003b
 ├── review                          a verdict on a handoff                                  by hand (merging.md); designed: slice-003b
 │   └── fresh <slice>               a fresh reader's walk-through of a design               by hand (reviews.md); wish: backlog; reviewed 2026-12-16
-├── retro <slice>                   the closeout's retro: each peer's note asked, then written or skipped with the user's permission   by hand (merging.md 5); wish: 2026-12-14
+├── retro <slice>                   the closeout's retro: each peer's note asked, then written or skipped with the user's permission   by hand (merging.md 5); wish: 2026-12-14; reviewed 2026-12-17
 ├── candidate                       the target's proposed next commit                       by hand (merging.md); designed: slice-003c
 │   ├── build <branch>...           build the merge, run its stages
 │   ├── show [<candidate>]          one, in full; --watch, its stages as they're reached
@@ -165,12 +165,12 @@ dalbo
 │   ├── [--block <id>]                                                                   built
 │   └── [--repo <name>|all]  [--by-hand]                                                 wish: item 61
 ├── cmd <id> -- <line>…             commands given to the maintainer, run and recorded      built
-│   ├── a file of lines                                                                  wish: item 71
+│   ├── a file of lines                                                                  wish: item 71; reviewed 2026-12-17
 │   └── [--not-logged "<why>"]                                                           wish: item 71
 ├── ask2run <agent> <id> -- <line>…   a block asked of an agent to run, in one form, and kept   wish: item 107
 ├── cmds                            every cmd run, newest first, with its exit              wish: item 71; reviewed 2026-12-16
 │   └── [--by <agent>]  [--since <when>]  [--failed]
-├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2, building 2); named; reviewed 2026-12-16
+├── reconcile <slice>                a slice's implementation and verification made to agree   by hand (planning 3.2, building 2); wish; reviewed 2026-12-16
 │   └── [--row <done-when line>]  [--settled]  [--to-maintainer]
 ├── upstream                        an issue reported to a project depended on               by hand (slice-003a1's notes); wish: item 69; reviewed 2026-12-16
 │   └── <project> "<what was seen>"  [--draft]

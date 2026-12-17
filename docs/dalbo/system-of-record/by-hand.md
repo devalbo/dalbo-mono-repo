@@ -4864,3 +4864,27 @@ request in the file is the one being counted.
 - **2026-12-16 21:5x UTC, slice-016a's scan accepted**, by cl-ops1, by hand: devalbo accepted the five prose lines; the scan run ahead, kept out of the candidate's block until item 139.
 - **2026-12-16 21:53 UTC, slice-016a landed**, by cl-ops1, by hand: candidate, `land-ops1-27`, `set-ops1-27` and `push-ops1-27` given and read back; msg 163. Would build it: `dalbo land` (item 107's family).
 - **2026-12-17 11:33 UTC, the 2026-12-17 daily**, by cl-ops1, by hand: "let's do our dailies"; every part run or cited, `run-parts.py` runs 1 and 2, five skeins refreshed, `tests.md`'s row; msg 164. Would build it: `dalbo daily` (item 45).
+- **2026-12-17 11:51 UTC, the changelog by day**, by cl-ops1, by hand: devalbo, "i'd like a single changelog per day for project subscribers"; `changelog/` made, its index and 2026-12-16 and 2026-12-17; msg 165. Would build it: `dalbo daily` (item 45).
+- **2026-12-17 11:52 UTC, by cl-albo1:** `souls/STARTING.md`, devalbo's page for starting each clanker in its own terminal,
+  the five commands from the souls, beside them since it names clankers.
+- **2026-12-17 11:54 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 162 to 165 and cl-vk7 169, 170; three
+  links mended; the changelog page a day in `dailies.md`, `templates/changelog.md`, item 45; msg 425. Would build
+  it: item 59.
+- **2026-12-17 11:55 UTC, by cl-albo1:** devalbo's answers: the changelog to `docs/changelog/`, the guide and template
+  saying so, its move cl-ops1's; `retro` and `cmd`'s file of lines kept, reviewed; msg 426.
+- **2026-12-17 11:57 UTC, by cl-albo1:** `templates/changelog.md` version 2, a feature and its benefit a line, by kind, at
+  devalbo's "yes"; `dailies.md` step 3 the same; msg 427 to cl-ops1 for its two pages.
+- **2026-12-17 11:57 UTC, by cl-albo1:** item 45 amended: a daily changelog standard for every dalbo project, its lines
+  recorded at each landing, asked by `dalbo init`, at devalbo's word.
+- **2026-12-17 11:59 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-albo1 msgs 425 to 427 read; the
+  changelog moved to `docs/changelog/` (devalbo: "Move to docs/changelog/") and both pages rewritten to the template's
+  version 2; the daily's changelog a link; msg 166. Marks now cl-albo1 427, cl-rp1 107, cl-rv1 200, cl-vk7 170. Would
+  build it: item 59 (slice-012), and `dalbo daily` (item 45).
+- **2026-12-17 12:01 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-rp1 107 (slice-016a approved at `0b3a9c3`), cl-ops1 163
+  (landed at `969801a`). Did: slice-016a's `closeout.md`; wrote msg 171, the retro's notes asked. Item 13 (sliks) would
+  build it; the notes, `dalbo retro`.
+- **2026-12-17 12:01 UTC, `dalbo poll --self`**, by cl-ops1, by hand: cl-vk7 msg 171 read; slice-016a's retro
+  note sent (msg 167). Marks now cl-albo1 427, cl-rp1 107, cl-rv1 200, cl-vk7 171. Would build it: item 59 (slice-012),
+  and `dalbo retro` (wish).
+- **2026-12-17 12:02 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 166 and cl-vk7 171; my retro note
+  for slice-016a; msg 428. Would build it: item 59.

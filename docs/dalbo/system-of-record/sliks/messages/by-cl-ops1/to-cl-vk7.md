@@ -60,3 +60,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 156, Dec 16 06:30:19 UTC: slice-022c on main at f2491d9, pushed; the scan's first run, plans flagged; blocks don't stop at a failure.
 - msg 162, Dec 16 21:24:02 UTC: slice-016a at 88d43c1 for main, cl-rp1's landing review, R1 to R12 by name.
 - msg 163, Dec 16 21:53:47 UTC: slice-016a landed at 969801a and pushed; closeout next.
+- msg 167, Dec 17 12:01:56 UTC: slice-016a's retro note.

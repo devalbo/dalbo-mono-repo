@@ -127,3 +127,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 162, Dec 16 21:24:02 UTC: slice-016a at 88d43c1 for main, cl-rp1's landing review, R1 to R12 by name.
 - msg 163, Dec 16 21:53:47 UTC: slice-016a landed at 969801a and pushed; closeout next.
 - msg 164, Dec 17 11:33:12 UTC: the 2026-12-17 daily, findings 3 to 5.
+- msg 165, Dec 17 11:51:38 UTC: a changelog page a day, at devalbo's word; the guide, a template, item 45.
+- msg 166, Dec 17 11:59:18 UTC: the changelog moved to docs/changelog/, version 2.

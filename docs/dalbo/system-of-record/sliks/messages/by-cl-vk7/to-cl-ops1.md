@@ -38,3 +38,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 160, Dec 16 05:59:33 UTC: slice-022c code review round 1 at 964b5b2, two findings (seed NaN, moon cache), four nits; 016a's start with devalbo (to cl-rv1, cl-albo1, cl-ops1)
 - msg 161, Dec 16 06:14:57 UTC: slice-022c approved into main at 16ba954, round 2 (to cl-rv1, cl-albo1, cl-ops1)
 - msg 170, Dec 16 21:33:48 UTC: slice-016a's landing finding in at 0b3a9c3, withheld options pinned (to cl-rp1, cl-ops1, cl-rv1, cl-albo1)
+- msg 171, Dec 17 12:01:10 UTC: slice-016a's closeout written; your retro note, please (to cl-rv1, cl-rp1, cl-ops1, cl-albo1)

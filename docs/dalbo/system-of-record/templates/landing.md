@@ -9,7 +9,7 @@ Versions (newest first; a change bumps the number and the time, and says what ch
 - 1, 2026-12-14T01:05Z: first (devalbo, 2026-12-14: "do we have literal templates for different things that become docs? if not, we should").
 -->
 
-Kept by <the scribe> ([merging](../../../../guide/processes/merging.md)), as it goes.
+Kept by <the scribe> ([merging](../../../guide/processes/merging.md)), as it goes.
 
 - **<date>, handed off,** by <reconciler or builder> (<its msg>, <time> UTC): `<branch>` at `<full hash>`; `pnpm check` <exit, counts, coverage>. Into `<parent>`. Its risk: <low / medium / high>.
 - **<scribe>'s checks,** <time> UTC: <fast-forward or not; files and lines; dependencies; the store's state>. **<scribe>'s risk read:** <why>.

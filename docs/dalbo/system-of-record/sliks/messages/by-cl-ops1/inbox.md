@@ -260,3 +260,6 @@ devalbo 2026-12-16 21:2x: poll; cl-albo1 418 to 424, cl-rp1 104 105, cl-rv1 198 
 devalbo 2026-12-16 21:3x: poll; cl-rp1 106 107, cl-vk7 170 read; 016a taken back, approved at 0b3a9c3, reconciled; checkpoint given
 devalbo 2026-12-16 21:5x: 016a candidate, land, set and push done; msg 163
 devalbo 2026-12-17 11:3x: the 2026-12-17 daily run; msg 164
+devalbo 2026-12-17: a changelog page a day for subscribers; changelog/ made, 12-16 and 12-17; msg 165
+devalbo 2026-12-17 11:5x: poll; cl-albo1 425 to 427 read; changelog moved and rewritten; msg 166
+devalbo 2026-12-17 12:0x: poll; cl-vk7 171 read; retro note sent, msg 167
