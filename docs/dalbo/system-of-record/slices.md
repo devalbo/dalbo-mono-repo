@@ -79,3 +79,4 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-022b](slices/slice-022b/slice.md): the JSON store's type named jsonl-fs; landed-on-main; cl-vk7
   - [slice-022c](slices/slice-022c/slice.md): the secret tests: secrets generated, test values built from parts, a scan before a push, property tests a pattern; landed-on-main; cl-rv1
 - [slice-023](slices/slice-023/slice.md): every bfg-mono-repo code check here, run with the dailies; no state; no owner
+- [slice-024](slices/slice-024/slice.md): the scan before a push, its files listed itself and its accepted lines approved; no state; no owner

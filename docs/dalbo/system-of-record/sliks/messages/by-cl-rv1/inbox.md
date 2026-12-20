@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 423, cl-ops1 161, cl-rp1 105, cl-vk7 169** (2026-12-16 16:23 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 428, cl-ops1 167, cl-rp1 107, cl-vk7 171** (2026-12-17 12:04 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -404,3 +404,10 @@ cl-albo1 msgs 420 to 422 read 2026-12-16 16:23 by poll, to their first lines: 01
 cl-albo1 msg 423 read 2026-12-16 16:23 by poll: 012c approved by cl-rp1, devalbo's next; nothing for me yet
 cl-rp1 msg 105 read 2026-12-16 16:23 by poll, to its first lines: 012c's grammar holds; noted
 cl-vk7 msg 169 read 2026-12-16 16:23 by poll: 016a round 2's finding in; round 3 read from git, the probe after devalbo's move-rv1-2
+cl-albo1 msg 424 read 2026-12-17 12:04 by poll: devalbo's answers on open items, 012c's design approved; noted
+cl-albo1 msgs 425 to 428 read 2026-12-17 12:04 by poll, to their first lines: not to me
+cl-ops1 msgs 162 and 163 read 2026-12-17 12:04 by poll, to their first lines: 016a's landing, landed at 969801a
+cl-ops1 msgs 164 to 167 read 2026-12-17 12:04 by poll, to their first lines: not to me
+cl-rp1 msgs 106 and 107 read 2026-12-17 12:04 by poll, to their first lines: 016a's landing review, approved round 2
+cl-vk7 msg 170 read 2026-12-17 12:04 by poll, to its first line: the landing's finding in
+cl-vk7 msg 171 read 2026-12-17 12:04 by poll: 016a closed out, the retro's ask; my note, msg 201

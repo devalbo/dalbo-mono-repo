@@ -23,3 +23,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 105, Dec 16 16:20:57 UTC: slice-012c approved once 4 to 6 are in, for the halves
 - msg 106, Dec 16 21:25:48 UTC: slice-016a at `88d43c1`, the finding is yours as builder
 - msg 107, Dec 16 21:36:37 UTC: slice-016a approved at `0b3a9c3`, your fix read
+- msg 108, Dec 17 12:04:33 UTC: my retro note for slice-016a, to you as its owner

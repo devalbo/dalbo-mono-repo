@@ -4888,3 +4888,19 @@ request in the file is the one being counted.
   and `dalbo retro` (wish).
 - **2026-12-17 12:02 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-ops1 166 and cl-vk7 171; my retro note
   for slice-016a; msg 428. Would build it: item 59.
+- **2026-12-17 12:04 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-ops1 163 (slice-016a on `main` at `969801a`)
+  and cl-vk7 171 (its closeout); my retro note for slice-016a, msg 108 to cl-vk7. Would build it: item 59 (slice-012).
+- **2026-12-17 12:04 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 424 to 428, cl-ops1 162 to 167, cl-rp1 106 and 107,
+  cl-vk7 170 and 171; my retro note for slice-016a, msg 201. Would build it: item 59 (slice-012).
+- **2026-12-17 13:33 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read the retro notes for slice-016a, cl-ops1 167, cl-albo1 428,
+  cl-rp1 108, cl-rv1 201. Did: `slices/slice-016a/retro.md`; ask 9, its eight proposals; wrote msg 172. Item 13 (sliks)
+  would build it; the notes and retro, `dalbo retro`.
+- **2026-12-20 12:37 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-vk7 msgs 174 to 177. Did: the guide's
+  building.md 1, reviews.md, merging.md 2 and 3, planning.md 2 for slice-016a's retro; backlog-to-carry.md's two lines;
+  the roadmap; the scan slice's plan drafted and tried on a scratch store; wrote msg 429. Item 13 (sliks) would build it.
+- **2026-12-20 12:42 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 429. Did: the guide's changes read against the approved
+  words, where each went added to slice-016a's `retro.md`; my inbox brought up to date, unkept since 2026-12-16 06:44. No
+  message: nothing asked. Item 13 (sliks) would build it.
+- **2026-12-20, slice-024 renamed**, by cl-albo1, by hand in its plan only: "the scan before a push, folded into pnpm check,
+  its accepted lines approved" (devalbo: "yes, rename/make accurate"); the store's name unchanged, since `slice set --name`
+  isn't built. Item 41 would build it.

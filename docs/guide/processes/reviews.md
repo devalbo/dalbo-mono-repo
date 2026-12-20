@@ -41,6 +41,17 @@ proposal 4: "Everywhere"; slice-022a's and 022b's starts failed for want of it, 
 
 ## The review
 
+**A reviewer runs as well as reads** (devalbo, 2026-12-20, slice-016a's retro proposal 3, widened: "a reviewer should run
+new tests as part of review in addition to reading... they should feel OK proposing new tests for cases they feel might
+not be handled, including developing and running them themself..."; then, to cl-vk7's wording, "wording approved"): it
+runs the new tests at the pinned head, and breaks the code in the way each is meant to catch, to see it fail. Where it
+thinks a case isn't handled, it writes the test and runs it, in its own worktree, never committed to the slice's branch.
+The finding carries the test and what came back, and the builder takes it in, so `pnpm check` holds it from then on. A
+case that turns out to be handled is said so, and its test may still be offered. It's for reviews of code, landing
+reviews included; a plan or a design has nothing to run. It's the reviewer's half of
+[a check seen to fail](building.md#1-built-and-the-checks-written-apart-and-at-once) (the same day): **a finding that asks
+for a test gives the fault to try.**
+
 0. **A check made weaker is a finding until its reason is given** (devalbo, 2026-12-16, slice-022c's retro proposal 3:
    "i 100% agree"): an assertion loosened, a case dropped, an exact match turned to a pattern, asked "why is this looser?"
    and held till it's answered, never passed as a nit (slice-022c's relay check, loosened to fit a line limit).

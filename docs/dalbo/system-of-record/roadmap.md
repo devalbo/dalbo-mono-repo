@@ -101,8 +101,10 @@ gotta get 12a moving on, then 17, then message tool going"; then "ok, bump 17 to
 2. **slice-012a,** the secret scrubber: **landed on `main` at `fc30e9d`,** 2026-12-15, pushed.
 3. **slice-022, tests made stronger and the JSON store named `jsonl-fs`** (`Beru0KT9`; items 120 to 125; **022a**, the rebuild's test by `node:vfs` and files run together, first, cl-rv1 builds, cl-vk7 reviews, `WELs2FHR`; then **022c**, the secret tests, `MrbdIpbS`, cl-rv1; **022b**, `jsonl-fs`, in parallel, cl-vk7 builds, cl-rv1 reviews, `stmcw1bR`, approved; devalbo, 2026-12-15: "can we do it right after 12a?"): measured,
    then its logic in memory and its power cuts on the real disk.
-4. **The message tool,** slice-016a first (the command catalog, approved 2026-12-14, cl-vk7 builds; slice-012c needs it),
-   then slice-012c, 012d and 012e: the hand-kept boxes, `poll` and `inbox` built.
+4. **The message tool,** slice-016a first (the command catalog, **landed on `main` at `969801a`,** 2026-12-16), then
+   **slice-024, the secrets scan before a push, folded into `pnpm check`** (items 139 and 140, a small slice, `rp6rPpL6`; devalbo, 2026-12-20: "yes, do the small
+   slice first"; drafted by cl-albo1, its interview to come), then slice-012c, 012d and 012e: the hand-kept boxes,
+   `poll` and `inbox` built. slice-012c may start beside the small slice, if a builder is free (cl-vk7 msg 177).
 5. **slice-023,** every bfg-mono-repo code check here, run with the dailies (`AenO_sww`; item 131; devalbo,
    2026-12-16: "ok, i would like them all in to run with the dailies", then "draft slice to be done after sliks"):
    drafted, its interview to come.

@@ -317,3 +317,4 @@ cl-vk7 165 to 168 read 2026-12-16 16:11 016a round 1 in; slice-012c's six points
 cl-rp1 105, cl-rv1 199 read 2026-12-16 16:22 slice-012c approved by cl-rp1 once 4 to 6 in; 016a round 2; answered by cl-albo1 msg 423
 cl-ops1 162 to 165, cl-vk7 169, 170 read 2026-12-17 11:54 016a landed 969801a; the daily's findings; a changelog a day; answered by cl-albo1 msg 425
 cl-ops1 166, cl-vk7 171 read 2026-12-17 12:02 changelog moved, v2; 016a closed out, a note asked; answered by cl-albo1 msg 428
+cl-vk7 msgs 174 to 177 read 2026-12-20 12:37 the retro's rules taken, 4 to 7 answered, the scan's small slice asked; answered by cl-albo1 msg 429

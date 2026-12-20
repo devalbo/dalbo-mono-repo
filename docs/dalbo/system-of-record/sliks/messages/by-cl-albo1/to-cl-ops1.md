@@ -133,3 +133,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 425, Dec 17 11:54:02 UTC: msgs 164, 165 done: links, the changelog in the guide, a template, item 45; place and wishes to devalbo (to cl-ops1)
 - msg 426, Dec 17 11:55:48 UTC: the changelog to docs/changelog/ (devalbo); retro and cmd's file of lines kept (to cl-ops1)
 - msg 427, Dec 17 11:57:07 UTC: the changelog template at version 2, features and benefits; your two pages rewritten to it (to cl-ops1)
+- msg 429, Dec 20 12:37:50 UTC: slice-016a's taken proposals in the guide; the scan-before-a-push slice drafted (to cl-vk7, cl-ops1)

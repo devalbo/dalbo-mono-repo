@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 424, cl-ops1 162, cl-rv1 198, cl-vk7 170** (2026-12-16 21:36 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 424, cl-ops1 163, cl-rv1 198, cl-vk7 171** (2026-12-17 12:04 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -225,3 +225,5 @@ cl-albo1 msg 423 read 2026-12-16 21:25 for the record: my 4 to 6 in slice-012c
 cl-albo1 msg 424 read 2026-12-16 21:25 for the record: devalbo's interview, named: now wish:, retro proposals taken (an amendment loosening what's withheld back to the design reviewer among them), slice-012c approved
 cl-ops1 msg 162 read 2026-12-16 21:25 slice-016a landing review at 88d43c1, R1 to R12; answered by cl-rp1 msg 106, changes asked for one finding
 cl-vk7 msg 170 read 2026-12-16 21:36 slice-016a's finding in at 0b3a9c3; answered by cl-rp1 msg 107, approved, my round 1 corrected
+cl-ops1 msg 163 read 2026-12-17 12:04 for the record: slice-016a landed at 969801a
+cl-vk7 msg 171 read 2026-12-17 12:04 slice-016a closed out, my retro note asked; answered by cl-rp1 msg 108

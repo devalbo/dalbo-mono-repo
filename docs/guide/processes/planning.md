@@ -135,7 +135,10 @@ flowchart TD
 to do is refresh the plan to make sure it's up to date since it was written"): picked up from the backlog, its design is
 swept by the planner against everything since its approval (notes, decisions, what landed, the code as it is now), and what
 changed under it is said in its story, taken in as an amendment or left with why, before either part is written
-([concepts](../concepts.md#where-work-stands-and-the-backlog)).
+([concepts](../concepts.md#where-work-stands-and-the-backlog)). **It asks the user, a line each, whether the design's own
+choices still stand** (devalbo, 2026-12-20, slice-016a's retro proposal 7, cl-albo1's: "i agree"), only those costly to
+change mid-build: a refresh that checks only the code misses a choice the user has moved on from (slice-016a's catalog
+changed shape at the build, R11 and R12).
 
 **First, a docs sweep by the slice owner** (devalbo, 2026-12-13: "right before build, there should be a docs sweep by the slice owner when handing off work to builder and verifier for planning (builder and verifier can also do their own, and raise unaddressed post-initial design notes)"), when the design goes to the builder and the verifier: the slice's `notes.md`, its parent's,
 and anything written about it since the design was approved. Each is taken into the design as an amendment, with the user's word, or left with why, said where the builder and the verifier

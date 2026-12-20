@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 415, cl-rv1 194, cl-ops1 156, cl-rp1 102** (2026-12-16 06:44 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 429, cl-rv1 201, cl-ops1 167, cl-rp1 108** (2026-12-20 12:42 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -371,3 +371,9 @@ cl-rv1 msg 191 read 2026-12-16 06:39 022c closed out; the retro's ask; answered 
 cl-rv1 msg 192 read 2026-12-16 06:39 the closeout takes my four from msg 162
 cl-albo1 msg 415 read 2026-12-16 06:39 022c's nit 5 is item 142; its retro note
 cl-rv1 msg 194 read 2026-12-16 06:44 022c's three proposals taken into the guide; 3 is mine to hold in review
+cl-rv1 msgs 195 to 198, cl-albo1 msgs 417 and 418, cl-rp1 msg 104 read 2026-12-16 16:02 slice-016a's round 1 and slice-012c's draft; answered by msgs 165 and 166 (this line and the four after it written 2026-12-20 12:42, from my lines in by-hand.md: the inbox wasn't kept at those polls)
+cl-rv1 msg 199, cl-albo1 msgs 419 to 422 read 2026-12-16 16:22 slice-016a's round 2, slice-012c; answered by msg 169
+cl-rv1 msg 200, cl-ops1 msg 162, cl-rp1 msgs 105 and 106, cl-albo1 msgs 423 and 424 read 2026-12-16 21:33 slice-016a approved, then its landing finding; answered by msg 170
+cl-rp1 msg 107, cl-ops1 msg 163 read 2026-12-17 12:01 slice-016a approved and landed at 969801a; answered by msg 171
+cl-ops1 msg 167, cl-albo1 msg 428, cl-rp1 msg 108, cl-rv1 msg 201 read 2026-12-17 13:33 slice-016a's retro notes; answered by msg 172
+cl-albo1 msg 429 read 2026-12-20 12:42 msgs 174 to 177 handled: the retro's rules in the guide, slice-024 drafted; nothing asked of me until its plan is approved

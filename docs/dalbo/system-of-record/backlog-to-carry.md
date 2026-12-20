@@ -341,19 +341,24 @@ msg 115); it leaves this page once slice-017 lands.
      with A16; its doc comment was shortened and a branch folded to land at 300, a squeeze devalbo has since ruled against ("Never squeezed
      to fit", the style guide beside the 300-line rule); it's still at 300 with the trimmed comment. The file split, the
      comment as it was. _Needs first:_ nothing; small, soon, as a rule's breach.
-139. **The scan before a push takes its files itself.** cl-ops1 (msg 155), devalbo seeing slice-022c's candidate block:
+139. **The secrets scan before a push takes its files itself.** cl-ops1 (msg 155), devalbo seeing slice-022c's candidate block:
      "what is going on with that script?": `scrubCheck` takes files only as `--text <file>`, and a plain block has no
      `$(…)`, so the candidate's line named all 69 changed files, about 3,700 characters. `scrubCheck --changed-since
      <ref>`: the files changed against the ref listed by `bin/scrubCheck.ts` itself (git in `bin/`, never in a test),
      deleted, empty and binary files left out (cl-rp1's design nit 1 on slice-022c), the records' archive and `archive/`
      too; the block one short line. Later, the scan a stage of `candidate build` (slice-003c). _Needs first:_ slice-022c on
      `main`; small, soon, since every candidate gives it.
-140. **The scan before a push leaves plans' prose about secrets alone.** cl-ops1 (msg 156): slice-022c's land was stopped
+140. **The secrets scan before a push leaves plans' prose about secrets alone.** cl-ops1 (msg 156): slice-022c's land was stopped
      once, as designed, by six lines of its own plan, prose describing the shapes (`token:`, `password=`,
      `Bearer ${token}`, `user:password@host`), no secret; devalbo accepted them. Every plan that writes about secrets would
      stop its land so. Either `docs/dalbo/plans/` is left out of the scan, as the records' archive is, or a plan's examples
      are written so the scrubber doesn't take them (`tests/helpers/parts.ts`' way has no place in prose). With item 139.
      _Needs first:_ devalbo's choice of the two.
+     **Decided, an allow list** (devalbo, 2026-12-16: "should we come up with an allow list?", then "Yes, that allow
+     list"): `secrets-scan-allowed.approved.json` (named so 2026-12-20, devalbo: "there can be other types of scans"), a row for each match the scan may let through: the file, a hash of the exact
+     text matched (never the text), why, and devalbo's approval; each key once and a row matching nothing refused, as
+     the ratchets' lists; plans stay scanned. Both, 139 and 140, are slice-024 (`rp6rPpL6`), the secrets scan folded into
+     `pnpm check`.
 141. **A block stops at its first failed line.** cl-ops1 (msg 156): `land-ops1-24`'s merge was refused (an uncommitted
      AGENTS.md in the main checkout), and the block's `slice set` ran anyway, recording `landed-on-main` minutes early. A
      plain block run in devalbo's shell doesn't stop; `dalbo cmd` does. Until item 107's `ask2run` gives blocks a runner
@@ -368,6 +373,8 @@ msg 115); it leaves this page once slice-017 lands.
      compares the day's `slices` with the last. Each state change is a fact with its time, so the moves since the last
      daily are read from those: added, into underway, landed, dropped, each once. A read dalbo can give (`slices --since
      <time>`, or `dalbo daily`'s, item 45). _Needs first:_ nothing; small.
+     Seen again 2026-12-17: slice-016a went `planned`, `building` and `landed-on-main` between two dailies (cl-ops1
+     msg 164, finding 3).
 144. **dalbo published as a versioned, canonical tool: every catalogued command known, the unbuilt ones refused.** devalbo,
      2026-12-16: "in theory, dalbo should be able to publish a versioned, "canonicalized" form of itself, where all known
      commands are part of the tool and instead of routing to an LLM/agent, unsupported commands throw exceptions saying
@@ -385,12 +392,6 @@ msg 115); it leaves this page once slice-017 lands.
      folder whole (`--plan-from /Users/<user>/…`), the user's name in every such path, committed and pushed. The scrubber
      keeps paths (slice-012a: a path isn't a secret), so it's not a leak by its rules, but it's a personal detail the
      transcripts already replace (`extract-session.py`: the home folder as `~`). The record keeps a path under the home
-     **Decided, an allow list** (devalbo, 2026-12-16: "should we come up with an allow list?", then "Yes, that allow
-     list"): `scan-allowed.approved.json`, a row for each match the scan may let through: the file, a hash of the exact
-     text matched (never the text), why, and devalbo's approval; each key once and a row matching nothing refused, as
-     the ratchets' lists; plans stay scanned.
-     Seen again 2026-12-17: slice-016a went `planned`, `building` and `landed-on-main` between two dailies (cl-ops1
-     msg 164, finding 3).
      folder as `~/…`, as written to every store. _Needs first:_ nothing; small, soon, as it's committed each checkpoint.
 
 146. **A repo's own proposed commands, where its config says.** devalbo, 2026-12-16, asked by cl-vk7 whether an

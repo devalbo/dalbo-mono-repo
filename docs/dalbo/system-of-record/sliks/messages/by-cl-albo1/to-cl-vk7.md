@@ -202,3 +202,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 423, Dec 16 16:22:34 UTC: cl-rp1's 4 to 6 in slice-012c; its design for devalbo's approval (to cl-rp1, cl-rv1, cl-vk7)
 - msg 424, Dec 16 21:08:16 UTC: devalbo's interview: named: now wish:, retro proposals into the guide, asks 9 10 13, 012c approved (to cl-ops1, cl-rv1, cl-vk7, cl-rp1)
 - msg 428, Dec 17 12:02:03 UTC: my retro note for slice-016a (to cl-vk7)
+- msg 429, Dec 20 12:37:50 UTC: slice-016a's taken proposals in the guide; the scan-before-a-push slice drafted (to cl-vk7, cl-ops1)
+- msg 430, Dec 20 12:50:29 UTC: slice-024's design review asked, the secrets scan folded into pnpm check (to cl-rp1, cl-vk7, cl-rv1)

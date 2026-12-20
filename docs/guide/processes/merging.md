@@ -110,7 +110,9 @@ taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, sli
 The reviews the slice's process asks, each at the pinned head:
 
 **`pnpm check` is run once, by whoever hands off, and attested** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof (1). A reviewer reads it and needn't
-run it again; it runs it where it doubts the proof, and says why. Until `dalbo check` records the run (slice-003a),
+run it again; it runs it where it doubts the proof, and says why. That's `pnpm check` whole; the slice's new tests, and
+any the reviewer writes, it runs ([reviews](reviews.md#the-review): "A reviewer runs as well as reads", devalbo,
+2026-12-20). Until `dalbo check` records the run (slice-003a),
 the attestation is the hand-off's words.
 
 - **Into `main`:** a plan reviewer and a verifier, from their briefs, in rounds the user
@@ -191,7 +193,13 @@ any earlier try failed. **Into `main`, the tests counted by kind** (devalbo, 202
 unit, property, integration, the scenarios by store set, and e2e, each passed, expected to fail and skipped, the
 target's last check against the candidate's and the difference; the skipped by their tag (`@e2e`, `@parity`,
 `@designed`, `@by-hand`); and the test files added, changed and removed, by folder. By hand until
-`dalbo candidate build` writes it (backlog item 79). **A failure is never patched in the target:** fixed on the branch and handed
+`dalbo candidate build` writes it (backlog item 79).
+
+**The secrets scan before a push is run ahead by the scribe, until item 139 (slice-024)** (devalbo, 2026-12-20, slice-016a's retro proposal 6,
+cl-ops1's: "fine, but should we prioritize 139?", taken with cl-vk7's condition): `scrubCheck` over the files the
+candidate changes, on a copy, its result in `landing.md`, never a line in the user's block. The result names the exact
+commit scanned, and the block pushes that same commit; a head that moves is scanned again. What it would stop on goes to
+the user before the block, as slice-016a's five prose lines did. Item 139 makes it one short line, and ends this. **A failure is never patched in the target:** fixed on the branch and handed
 off again by the reconciler (the builder, with no reconciliation), or by the scribe when the fix only unblocks ([P37](../practices.md)).
 **A fix that changes what the slice or subslice does is signed off again** by the verifier
 ([building](building.md#3-signed-off)), before that hand-off (devalbo, 2026-12-13, asked of it: "yeah").
