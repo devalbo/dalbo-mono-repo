@@ -5,7 +5,10 @@ export const SLICE_COMMANDS = [
     group: "slice",
     word: "add",
     line: "a new slice; dalbo gives the id",
-    more: ["needs --name, unless --purpose: a purpose subslice is named by its parent and purpose"],
+    more: [
+      "needs --name, unless --purpose: a purpose subslice is named by its parent and purpose",
+      "--owner assigns it in the same write, as slice assign would: both kept, or neither",
+    ],
     options: [
       {
         option: "name",
@@ -17,6 +20,10 @@ export const SLICE_COMMANDS = [
       },
       {
         option: "purpose",
+        needed: false,
+      },
+      {
+        option: "owner",
         needed: false,
       },
       {

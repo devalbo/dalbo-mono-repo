@@ -1,7 +1,7 @@
 Feature: dalbo slice add
 
   ```text
-  dalbo slice add --name "<name>" [--parent <slice>] [--author <agent>]
+  dalbo slice add --name "<name>" [--parent <slice>] [--owner <agent>] [--author <agent>]
   ```
 
   **On `main`:** built by slice-001; the cases here are slice-002a's, which reach `main` when
@@ -141,6 +141,41 @@ Feature: dalbo slice add
       And it exits 2
       And nothing was written
 
+
+  Rule: Added and assigned in one write (slice-012c, item 160)
+
+    `--owner` writes the slice's owner with it, as `slice assign` would after: one write, so both are
+    kept or neither (devalbo, 2026-12-20: "Ride in 012c"). The owner is read as `slice assign` reads
+    one.
+
+    @ADD-15
+    Scenario: a slice and its owner
+      When I run:
+        """
+        pnpm dalbo slice add --name "first" --owner cl-vk7 --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-001 added … to {{store}}
+        dalbo: slice-001 assigned … to {{store}}
+        """
+      And it exits 0
+      And the stores hold 1 sliceAdded facts
+      And the stores hold 1 sliceOwnerSet facts
+
+    @ADD-16
+    Scenario: an owner that isn't an agent, refused, and no slice added
+      When I run:
+        """
+        pnpm dalbo slice add --name "first" --owner "Not An Agent" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: VALUE_INVALID: --owner: Not An Agent can't be read as AGENT
+          an agent is lowercase letters, digits and dashes
+        """
+      And it exits 2
+      And nothing was written
 
   Rule: A purpose subslice (slice-003a2a, Design 6)
 

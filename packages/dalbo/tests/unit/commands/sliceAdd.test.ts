@@ -166,3 +166,36 @@ describe("slice assign", () => {
     });
   });
 });
+
+describe("slice add --owner: added and assigned in one write (slice-012c, item 160)", () => {
+  it("writes the slice and its owner together, each store as one, and lists it owned", async () => {
+    const fake = workspace();
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ owner: CLANKER }));
+    expect(added.success && added.data.owned?.fact).toEqual({
+      type: "sliceOwnerSet",
+      repoId: REPO_ID,
+      atTime: "2026-12-05T23:00:00.000Z",
+      sliceId: "slice-001",
+      sliceOwner: CLANKER,
+      note: null,
+    });
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([2, 2]);
+    const listed = await listSlices(fake.ctx, IN_REPO, READ, ALL);
+    expect(listed.success && listed.data.map((view) => view.owner)).toEqual([CLANKER]);
+  });
+
+  it("keeps neither when a store refuses the owner's fact", async () => {
+    const fake = workspace({ failing: "evolu", failAtFact: 2 });
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ owner: CLANKER }));
+    expect(added.success).toBe(false);
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 0]);
+  });
+
+  it("assigns none when the slice is refused", async () => {
+    const fake = workspace();
+    const parent = id("slice-009");
+    const added = await defineSlice(fake.ctx, IN_REPO, WRITE, asked({ parent, owner: CLANKER }));
+    expect(sliceOf(added)).toBe("SLICE_NOT_FOUND");
+    expect([fake.rows.sqlite.size, fake.rows.evolu.size]).toEqual([0, 0]);
+  });
+});

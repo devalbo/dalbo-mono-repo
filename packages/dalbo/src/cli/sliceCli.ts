@@ -62,6 +62,7 @@ const addWords = object({
   parent: valuedOf("parent", sliceIdSchema, "SLICE", SLICE),
   purpose: valuedOf("purpose", purposeSchema, "PURPOSE", "verification"),
   plan: valuedOf("plan", planPathSchema, "PATH", planPathSchema.parse("-")),
+  owner,
   author,
   relay,
 });
@@ -175,9 +176,13 @@ export const SLICE_ADD = recorded(
       purpose: asked.purpose ?? null,
       name: asked.name ?? null,
       plan: asked.plan ?? null,
+      owner: asked.owner ?? null,
     };
     return settle(ctx, await defineSlice(ctx, cwd, writeOf(asked), given), (added) => {
       ctx.print(renderSigned(shownWords(`${idOf(ctx, added.slice)} added`), added));
+      if (added.owned !== null) {
+        ctx.print(renderSigned(shownWords(`${idOf(ctx, added.slice)} assigned`), added.owned));
+      }
       return PASSED;
     });
   },

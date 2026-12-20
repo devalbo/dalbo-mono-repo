@@ -131,3 +131,16 @@ describe("dalbo's command line: the author from DALBO_AUTHOR (slice-002a2, Desig
     ]);
   });
 });
+
+describe("dalbo's command line: slice add --owner (slice-012c, item 160)", () => {
+  it("says the slice added, then assigned, each as its own command says it", async () => {
+    const fake = fakeContext({ files: workspaceFiles(), author: "devalbo" });
+    const { code, printed } = await cli(fake, ...ADD, "--owner", "clanker-d-albo-1");
+    expect(code).toBe(0);
+    expect(printed).toEqual([
+      expect.stringMatching(/^dalbo: slice-001 added \S{8} to sqlite and evolu$/u),
+      expect.stringMatching(/^dalbo: slice-001 assigned \S{8} to sqlite and evolu$/u),
+    ]);
+    expect((await cli(fake, "slices")).printed[0]).toContain("  -  clanker-d-albo-1  ");
+  });
+});

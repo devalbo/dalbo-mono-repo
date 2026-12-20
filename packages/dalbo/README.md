@@ -25,7 +25,7 @@ that touches the stores runs as an author: `--author`, or `DALBO_AUTHOR`, set on
 
 ```text
 dalbo slice: a piece of work
-  dalbo slice add [--name NAME] [--parent SLICE] [--purpose PURPOSE] [--author AGENT] [--relay URL]
+  dalbo slice add [--name NAME] [--parent SLICE] [--purpose PURPOSE] [--owner AGENT] [--author AGENT] [--relay URL]
   dalbo slice assign [--note TEXT] [--author AGENT] [--relay URL] [--owner AGENT] SLICE [AGENT]
   dalbo slice set [--state STATE] [--owner AGENT] [--note TEXT] [--author AGENT] [--relay URL] SLICE
   dalbo slice start [--short NAME] [--onto BRANCH] [--author AGENT] [--relay URL] [(--plan-from FILE | --title TITLE)] SLICE
@@ -54,6 +54,9 @@ From the repo's root: `pnpm dalbo <command>`.
   with `--parent` its parent's next child, a letter under a number and a number under a letter
   (`slice-002a`, `slice-002a1`). It takes no plan either: a slice's plan is recorded by its start,
   and `--plan` is refused, `VALUE_INVALID`, saying so (slice-003a2a).
+- **`slice add --owner <agent>` assigns it in the same write** (slice-012c, item 160): its `sliceOwnerSet` written
+  with the `sliceAdded`, each store as one, so both are kept or neither; the owner read as `slice assign` reads one, and
+  each said as those two commands say it, `dalbo: <slice> added …` then `dalbo: <slice> assigned …`.
 - **A purpose subslice** (slice-003a2a, Design 6): `slice add --purpose implementation|verification|reconciliation
   --parent <slice>` adds the subslice its builder, verifier or reconciler writes its part of the
   plan on, `<parent>.<purpose>`, one of each under a slice, none under a purpose subslice; named

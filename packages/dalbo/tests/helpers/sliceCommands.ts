@@ -40,6 +40,7 @@ export const asked = (fields: Partial<SliceAsked> = {}): SliceAsked => ({
   purpose: null,
   name: sliceNameSchema.parse("promote the minimum from the archive"),
   plan: null,
+  owner: null,
   ...fields,
 });
 

@@ -50,6 +50,8 @@ export interface SliceAsked {
   readonly name: SliceName | null;
   /** `--plan`, taken out (slice-003a2a): given, it's refused, saying what to do. */
   readonly plan: PlanPath | null;
+  /** `--owner`: assigned in the same write (slice-012c, item 160); null for none. */
+  readonly owner: Agent | null;
 }
 
 /** Where a new slice goes, and what it's called. */
@@ -154,9 +156,10 @@ const planTakenOut = (plan: PlanPath): CommandResult<never> =>
     message`${optionNamed("plan")} is taken out: a slice's plan, ${value(plan)}, is recorded by its start${lineBreak()}add it without ${optionNamed("plan")}, then start it: ${commandLine(suggested("slice start", ["<slice>", ["plan-from", plan]]))}`,
   );
 
-/** What `dalbo slice add` wrote: the fact, and the slice's new id. */
+/** What `dalbo slice add` wrote: the fact, the slice's new id, and its owner's fact with `--owner`. */
 export interface Added extends Signed {
   readonly slice: SliceId;
+  readonly owned: Signed | null;
 }
 
 /**
@@ -164,7 +167,7 @@ export interface Added extends Signed {
  * `--plan` is refused: slice-003a2a). It takes the next id: the next number, or with `--parent`
  * the parent's next child (a letter under a number, a number under a letter), or with `--purpose`
  * too its subslice for that purpose. No id is taken from the command line, so one can't be added
- * twice.
+ * twice. With `--owner`, its `sliceOwnerSet` in the same write, both kept or neither (item 160).
  */
 export const defineSlice = async (
   ctx: Context,
@@ -181,23 +184,32 @@ export const defineSlice = async (
       return placed;
     }
     const { id, name } = placed.data;
-    return succeeded({
-      facts: [
-        {
-          type: "sliceAdded",
-          repoId,
-          atTime: at,
-          sliceId: id,
-          sliceName: name,
-          parentSliceId: parentOf(id),
-        },
-      ] as const,
-      extra: id,
-    });
+    const added = {
+      type: "sliceAdded",
+      repoId,
+      atTime: at,
+      sliceId: id,
+      sliceName: name,
+      parentSliceId: parentOf(id),
+    } as const;
+    const owned =
+      asked.owner === null
+        ? []
+        : [
+            {
+              type: "sliceOwnerSet",
+              repoId,
+              atTime: at,
+              sliceId: id,
+              sliceOwner: agentNameSchema.parse(asked.owner),
+              note: null,
+            } as const,
+          ];
+    return succeeded({ facts: [added, ...owned], extra: id });
   });
-  return signed.success
-    ? succeeded({ ...signed.data.signed[0], slice: signed.data.extra })
-    : signed;
+  if (!signed.success) return signed;
+  const [added, owned = null] = signed.data.signed;
+  return succeeded({ ...added, slice: signed.data.extra, owned });
 };
 
 /** What `dalbo slice assign` was given. */
