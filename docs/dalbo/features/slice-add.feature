@@ -267,7 +267,7 @@ Feature: dalbo slice add
     `--owner` assigns the slice as it's added, in one write; an owner `slice assign` would refuse is refused here, and no
     slice is added. Written from slice-012c's design by its verifier, `@fails` until its build is brought in.
 
-    @ADD-15 @fails
+    @ADD-15
     Scenario: a slice and its owner in one write
       When I run:
         """
@@ -286,7 +286,7 @@ Feature: dalbo slice add
         slice-001  -  cl-vk7  first
         """
 
-    @ADD-16 @fails
+    @ADD-16
     Scenario: a purpose subslice and its owner in one write
       Given these slices have been added:
         | slice     | name  |
@@ -307,7 +307,7 @@ Feature: dalbo slice add
           slice-001.verification  -  cl-rv1  verification: first  part of slice-001
         """
 
-    @ADD-17 @fails @refusals
+    @ADD-17 @refusals
     Scenario: an owner that can't be one: no slice added
       When I run:
         """

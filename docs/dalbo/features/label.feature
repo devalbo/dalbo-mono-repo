@@ -26,7 +26,7 @@ Feature: dalbo label, for a message
 
   Rule: A response by an agent the message is to
 
-    @LABEL-01 @fails
+    @LABEL-01
     Scenario: accepted
       When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
       Then it prints:
@@ -36,7 +36,7 @@ Feature: dalbo label, for a message
       And it exits 0
       And the stores hold 1 rowLabelled facts
 
-    @LABEL-01b @fails
+    @LABEL-01b
     Scenario: accepted, with the run's reason
       When I run:
         """
@@ -45,7 +45,7 @@ Feature: dalbo label, for a message
       Then it exits 0
       And the stores hold 1 rowLabelled facts
 
-    @LABEL-02 @fails
+    @LABEL-02
     Scenario: declined, with why
       When I run:
         """
@@ -54,7 +54,7 @@ Feature: dalbo label, for a message
       Then it exits 0
       And the stores hold 1 rowLabelled facts
 
-    @LABEL-03 @fails
+    @LABEL-03
     Scenario Outline: questioned, <case>
       When I run:
         """
@@ -68,7 +68,7 @@ Feature: dalbo label, for a message
         | LABEL-03a | with why    | pnpm dalbo label cl-vk7/181 questioned --reason "which head?" --author cl-rv1 |
         | LABEL-03b | without why | pnpm dalbo label cl-vk7/181 questioned --author cl-rv1                        |
 
-    @LABEL-05 @fails
+    @LABEL-05
     Scenario: a label of today's on a message, by anyone, as before
       When I run "pnpm dalbo label cl-vk7/181 observation --author cl-albo1"
       Then it exits 0
@@ -76,7 +76,7 @@ Feature: dalbo label, for a message
 
   Rule: Refused, naming the message, nothing written
 
-    @LABEL-06 @fails @refusals
+    @LABEL-06 @refusals
     Scenario Outline: refused: <case>
       When I run:
         """
@@ -95,7 +95,7 @@ Feature: dalbo label, for a message
         | LABEL-06d | by an agent it isn't to              | pnpm dalbo label cl-vk7/181 accepted --author cl-albo1                    | LABEL_NOT_YOURS  | cl-vk7/181 | LABEL_NOT_YOURS: cl-vk7/181: accepted: …                                        |
         | LABEL-06h | declined with the run's reason alone | pnpm dalbo label cl-vk7/181 declined --because "not mine" --author cl-rv1 | REASON_NEEDED    | cl-vk7/181 | REASON_NEEDED: cl-vk7/181: declined: it needs a reason: say why                 |
 
-    @LABEL-06 @fails @refusals
+    @LABEL-06 @refusals
     Scenario Outline: refused, in words of its own: <case>
       When I run:
         """
@@ -111,7 +111,7 @@ Feature: dalbo label, for a message
         | LABEL-06f | a label not on the list     | pnpm dalbo label cl-vk7/181 agreed --author cl-rv1   | LABEL_UNKNOWN     | cl-vk7/181 |
         | LABEL-06g | a reference not a message's | pnpm dalbo label slice-001 accepted --author cl-rv1  | REFERENCE_NOT_YET | slice-001  |
 
-    @LABEL-07 @fails @refusals
+    @LABEL-07 @refusals
     Scenario: the same response twice
       Given cl-rv1 has said accepted to cl-vk7/181
       When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
@@ -120,7 +120,7 @@ Feature: dalbo label, for a message
       And it exits 2
       And nothing was written
 
-    @LABEL-04 @fails @refusals
+    @LABEL-04 @refusals
     Scenario Outline: a second response, another of the three: refused, a change of mind a new message (R11)
       Given cl-rv1 has said <first> to cl-vk7/181
       When I run:
@@ -138,7 +138,7 @@ Feature: dalbo label, for a message
         | LABEL-04b | accepted   | declined   | pnpm dalbo label cl-vk7/181 declined --reason "too big" --author cl-rv1       |
         | LABEL-04c | accepted   | questioned | pnpm dalbo label cl-vk7/181 questioned --reason "which head?" --author cl-rv1 |
 
-    @LABEL-07b @fails @refusals
+    @LABEL-07b @refusals
     Scenario: the same response with the same because: already said
       Given cl-ops1 has said declined because "not mine" to cl-vk7/181
       When I run "pnpm dalbo label cl-vk7/181 declined --reason "not mine" --author cl-ops1"
@@ -146,7 +146,7 @@ Feature: dalbo label, for a message
       And it exits 2
       And nothing was written
 
-    @LABEL-07c @fails @refusals
+    @LABEL-07c @refusals
     Scenario: the same response with another reason: refused, once is once (R11)
       Given cl-ops1 has said declined because "not mine" to cl-vk7/181
       When I run "pnpm dalbo label cl-vk7/181 declined --reason "too big" --author cl-ops1"
@@ -154,7 +154,7 @@ Feature: dalbo label, for a message
       And it exits 2
       And nothing was written
 
-    @LABEL-07d @fails @refusals
+    @LABEL-07d @refusals
     Scenario: a label that stands each, by the same agent twice: already said
       Given cl-albo1 has said observation to cl-vk7/181
       When I run "pnpm dalbo label cl-vk7/181 observation --author cl-albo1"
@@ -164,14 +164,14 @@ Feature: dalbo label, for a message
 
   Rule: A status, each agent's latest standing, apart from the responses (R11)
 
-    @LABEL-08 @fails
+    @LABEL-08
     Scenario: a status changed: written, both kept
       Given cl-rv1 has said status because "reading the build" to cl-vk7/181
       When I run "pnpm dalbo label cl-vk7/181 status --reason "waiting on the reconciliation" --author cl-rv1"
       Then it exits 0
       And the stores hold 2 rowLabelled facts
 
-    @LABEL-08b @fails @refusals
+    @LABEL-08b @refusals
     Scenario: a status the same as the agent's standing: already said
       Given cl-rv1 has said status because "reading the build" to cl-vk7/181
       When I run "pnpm dalbo label cl-vk7/181 status --reason "reading the build" --author cl-rv1"
@@ -179,7 +179,7 @@ Feature: dalbo label, for a message
       And it exits 2
       And nothing was written
 
-    @LABEL-08c @fails
+    @LABEL-08c
     Scenario Outline: a status and a response, never standing for each other: <case>
       Given cl-rv1 has said <first> to cl-vk7/181
       When I run:

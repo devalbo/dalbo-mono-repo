@@ -149,7 +149,7 @@ Feature: dalbo facts migrate
     the new code can't write; the unknown kind's by hand, its fault. Written by cl-rv1, slice-012c's verifier; `@fails`
     until its build is brought in. In the JSON store's own set (`@json-store`).
 
-    @MIGRATE-J1 @fails @json-store
+    @MIGRATE-J1 @json-store
     Scenario: no old row: the claim brought up
       Given these slices have been added:
         | slice     | name  |
@@ -167,7 +167,7 @@ Feature: dalbo facts migrate
         slice-001  -  -  first
         """
 
-    @MIGRATE-J2 @fails @json-store
+    @MIGRATE-J2 @json-store
     Scenario: a slikAnswers rewritten as a slikRelatesTo of relation re
       Given these slices have been added:
         | slice     | name  |
@@ -182,7 +182,7 @@ Feature: dalbo facts migrate
       And its logs hold a slikRelatesTo of relation re, labelled migrated because "slikAnswers answ0AAAAAAAAAAAAAAAAA, rewritten by …"
       And the stores hold 1 slikRelatesTo facts
 
-    @MIGRATE-J3 @fails @json-store
+    @MIGRATE-J3 @json-store
     Scenario: a slikWritten replacing another rewritten, its relation a slikRelatesTo of relation supersedes
       Given these slices have been added:
         | slice     | name  |
@@ -199,7 +199,7 @@ Feature: dalbo facts migrate
       And the stores hold 1 slikRelatesTo facts
       And every slikWritten in its logs has a new id, labelled migrated
 
-    @MIGRATE-J4 @fails @json-store
+    @MIGRATE-J4 @json-store
     Scenario: a row of no kind any schema had: refused, naming it, nothing changed
       Given these slices have been added:
         | slice     | name  |
@@ -215,7 +215,7 @@ Feature: dalbo facts migrate
       And it exits 2
       And the JSON store still claims the version before slice-012c's
 
-    @MIGRATE-J5 @fails @json-store
+    @MIGRATE-J5 @json-store
     Scenario: a message replaced, seen and answered: every row naming a changed id rewritten, every reference read back
       Given these slices have been added:
         | slice     | name  |
@@ -235,7 +235,7 @@ Feature: dalbo facts migrate
       And its logs hold a slikRelatesTo of relation supersedes, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
       And its logs hold a slikRelatesTo of relation re, labelled migrated because "slikAnswers answ0AAAAAAAAAAAAAAAAA, rewritten by …"
 
-    @MIGRATE-J6 @fails @json-store
+    @MIGRATE-J6 @json-store
     Scenario: run again, the same: already current, nothing rewritten twice
       Given these slices have been added:
         | slice     | name  |

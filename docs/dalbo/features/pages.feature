@@ -27,7 +27,7 @@ Feature: the pages dalbo renders, and pages render
 
   Rule: A message's pages, rendered from its rows
 
-    @PAGES-01 @fails @json-store
+    @PAGES-01 @json-store
     Scenario: a message's page, and its writer's indexes
       When I run "pnpm dalbo pages render --author devalbo"
       Then it exits 0
@@ -40,7 +40,7 @@ Feature: the pages dalbo renders, and pages render
       And sliks/messages/by-cl-vk7/to-cl-ops1.md has a line with "181" and "the fix is in"
       And every page passes the formatter
 
-    @PAGES-02 @fails @json-store
+    @PAGES-02 @json-store
     Scenario: a response shows on the message's page, and touches only it
       When I run "pnpm dalbo label cl-vk7/181 declined --reason "not mine" --author cl-ops1", noting the pages
       Then it exits 0
@@ -51,7 +51,7 @@ Feature: the pages dalbo renders, and pages render
       And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-rv1: not seen"
       And every page passes the formatter
 
-    @PAGES-03 @fails @json-store
+    @PAGES-03 @json-store
     Scenario: an agent's one response stands on the page, a second refused leaving it (R11)
       Given cl-rv1 has said questioned because "which head?" to cl-vk7/181
       When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1", noting the pages
@@ -59,7 +59,7 @@ Feature: the pages dalbo renders, and pages render
       And no page changed
       And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-rv1:" and "questioned: which head?"
 
-    @PAGES-04 @fails @json-store
+    @PAGES-04 @json-store
     Scenario: a slice's write touches only the slice's pages
       When I run "pnpm dalbo slice add --name "first" --author devalbo", noting the pages
       Then it exits 0
@@ -68,7 +68,7 @@ Feature: the pages dalbo renders, and pages render
         | slices.md                 |
         | slices/slice-001/slice.md |
 
-    @PAGES-05 @fails @json-store
+    @PAGES-05 @json-store
     Scenario: a read touches no page
       Given sliks/messages/by-cl-vk7/msg-181.md is dalbo's page
       When I run "pnpm dalbo slices --author devalbo", noting the pages
@@ -77,7 +77,7 @@ Feature: the pages dalbo renders, and pages render
 
   Rule: What dalbo didn't write, it never writes
 
-    @PAGES-06 @fails @json-store
+    @PAGES-06 @json-store
     Scenario: the boxes kept by hand, where no row puts a page, untouched
       Given board.md is written by hand, holding:
         """
@@ -107,7 +107,7 @@ Feature: the pages dalbo renders, and pages render
         … current
         """
 
-    @PAGES-07 @fails @json-store
+    @PAGES-07 @json-store
     Scenario: a page's path holding a file kept by hand: the facts kept, the page not written, said
       Given sliks/messages/by-cl-vk7/to-cl-rv1.md is written by hand, holding:
         """
@@ -134,7 +134,7 @@ Feature: the pages dalbo renders, and pages render
 
   Rule: Every page rendered again from the rows
 
-    @PAGES-08 @fails @json-store
+    @PAGES-08 @json-store
     Scenario: a page missing, then one changed: checked, rendered, checked again
       Given sliks/messages/by-cl-vk7/msg-181.md is deleted
       And a line is added to sliks/messages/by-cl-vk7/to-cl-ops1.md
@@ -171,7 +171,7 @@ Feature: the pages dalbo renders, and pages render
 
   Rule: A path is a page only when its params build it back
 
-    @PAGES-09 @fails @json-store
+    @PAGES-09 @json-store
     Scenario: near-miss paths beside a message's page: never written, never named
       Given sliks/messages/by-cl-vk7/msg-0181.md is written by hand, holding:
         """
@@ -201,7 +201,7 @@ Feature: the pages dalbo renders, and pages render
 
   Rule: Only where there's a JSON store
 
-    @PAGES-10 @fails @no-json-store
+    @PAGES-10 @no-json-store
     Scenario: a store with no JSON store: refused, both ways, nothing written
       When I run "pnpm dalbo pages render --author devalbo"
       Then it refuses, JSON_STORE_REQUIRED

@@ -149,7 +149,7 @@ Feature: dalbo facts import
     does, each labelled `migrated` (R8's 24, msg 480): the 3 `slikWritten` with new ids, the `slikSeen` and `slikAddressedTo`
     naming one, and the 2 `slikRelatesTo`, 7 labels (msg 484). Written by cl-rv1, slice-012c's verifier; `@fails` until its build is brought in.
 
-    @IMPORT-R9a @fails @json-store
+    @IMPORT-R9a @json-store
     Scenario: a message's rows imported into every store of the set's
       Given the store holds these messages:
         | message    | to              | text          |
@@ -158,7 +158,7 @@ Feature: dalbo facts import
       And the stores hold 2 slikAddressedTo facts
       And sliks/messages/by-cl-vk7/msg-181.md is dalbo's page
 
-    @IMPORT-R9b @fails @trio
+    @IMPORT-R9b @trio
     Scenario: facts copy fills a trio's JSON store
       Given the store holds these messages:
         | message    | to     | text          |
@@ -168,7 +168,7 @@ Feature: dalbo facts import
       Then it exits 0
       And the JSON store's logs hold 1 slikWritten
 
-    @IMPORT-R9c @fails
+    @IMPORT-R9c
     Scenario: a root given for a store with no JSON part: refused, as init refuses it
       Given the store has been exported to base.zip
       And the scenario's stores are gone
@@ -176,7 +176,7 @@ Feature: dalbo facts import
       Then it exits 2
       And what it prints names VALUE_INVALID and --root
 
-    @IMPORT-R9d @fails @json-store
+    @IMPORT-R9d @json-store
     Scenario: a root whose store/ holds a JSON store already: refused, naming it, nothing kept
       Given these slices have been added:
         | slice     | name  |
@@ -189,7 +189,7 @@ Feature: dalbo facts import
       And what it prints names IMPORT_NOT_EMPTY and store
       And the JSON store's logs are as they were
 
-    @IMPORT-R8 @fails
+    @IMPORT-R8
     Scenario: an export older than the migration: its old rows rewritten as migrate does
       Given these slices have been added:
         | slice     | name  |
@@ -206,7 +206,7 @@ Feature: dalbo facts import
         slice-001  -  -  first
         """
 
-    @IMPORT-R8b @fails
+    @IMPORT-R8b
     Scenario: an old export imported, then facts migrate: already current, nothing rewritten twice
       Given these slices have been added:
         | slice     | name  |
@@ -217,7 +217,7 @@ Feature: dalbo facts import
       And the stores hold 3 slikWritten facts
       And the stores hold 7 rowLabelled facts
 
-    @IMPORT-R8c @fails @trio
+    @IMPORT-R8c @trio
     Scenario: an old export imported into a trio: every store the same ids
       Given these slices have been added:
         | slice     | name  |
@@ -231,7 +231,7 @@ Feature: dalbo facts import
     by `label`, never at import (cl-albo1 msg 466, B). The label's row comes from the store's own export, one cell
     changed, and the store built again from it (cl-albo1 msg 490).
 
-    @IMPORT-B1 @fails
+    @IMPORT-B1
     Scenario: a declined with no because: refused, nothing kept
       Given the store holds these messages:
         | message    | to      | text          |
@@ -242,7 +242,7 @@ Feature: dalbo facts import
       And what it prints names rowLabelled
       And the root holds no JSON store
 
-    @IMPORT-B2 @fails
+    @IMPORT-B2
     Scenario: an accepted by the message's own writer: taken, as written
       Given the store holds these messages:
         | message    | to      | text          |
