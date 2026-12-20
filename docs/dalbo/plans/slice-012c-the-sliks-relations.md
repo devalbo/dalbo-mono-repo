@@ -306,6 +306,15 @@ rendered again from the rows alone, and checked current at each checkpoint.
      stopping it halfway. **`facts import` of an export older than the migration rewrites its old rows the same way**
      (round 7, 24; devalbo, asked whether to rewrite or refuse: "Rewrite on import"), one code path, each with its
      `migrated` label; a scenario.
+     **Every slik row is rewritten, not only a replacing one** (cl-vk7, msg 198: an id hashes a fact's fields, and
+     `replacesSlikId: null` is among them, so dropping the field gives every `slikWritten` a new id, and every row
+     naming one follows; the shared store holds none, so for this repo it's tests and other repos alone). **On SQLite
+     and Evolu, in place, behind the backup** (devalbo, 2026-12-20, asked by cl-vk7 whether in place behind the
+     in-place way's backup, or rebuilt as version 1's stores were: "In place, behind backup"): SQLite's old rows read
+     before its SQL, then deleted and the rewritten written in one transaction; Evolu's marked `isDeleted`, which dalbo's
+     reads skip, the rewritten written in each author's own database and the labels in the runner's. **So a migration
+     may delete rows inside a store, behind its backup,** where until R8 a store's facts were never changed or deleted;
+     the guide's `stores.md` says so, with part 3d.
    - **Where a label's rules are checked** (cl-vk7's B): `on` and `because`, pure over the fact, in `checkFacts`, which
      every store runs at every write; `by: addressee` and `ALREADY_SAID`, which need the store's rows, in one function
      every writer of a `rowLabelled` calls before writing (`label` the one here); neither at `facts import` or `facts
@@ -540,3 +549,5 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
   No other look from cl-rp1 once these are in.
 - **2026-12-20:** cl-vk7's reading of `ALREADY_SAID` (msg 197) confirmed by cl-albo1: the same label with the same because;
   standing kept apart for each group of `latest-per-agent` labels, the three responses one, `status` another (msg 480).
+- **2026-12-20:** R8 reaches every slik row (cl-vk7, msg 198); on SQLite and Evolu in place, behind the backup (devalbo, in
+  cl-vk7's session: "In place, behind backup"; msg 199), a migration now deleting rows inside a store behind its backup.
