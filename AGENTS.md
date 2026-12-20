@@ -267,7 +267,7 @@ wanted next is in [the backlog](docs/requirements.md).
 
 ## Running things
 
-Node 26 or later (`.nvmrc`; dalbo refuses an older one, saying `nvm use`), pnpm 12
+Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version compared, saying `nvm use`), pnpm 12
 (`packageManager`).
 
 ```sh

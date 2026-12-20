@@ -387,8 +387,9 @@ From the repo's root: `pnpm dalbo <command>`.
   wait, since other authors' facts may be missing; nothing is written (slice-022a, A17). Tests give
   the wait as `TEST_DALBO_SYNC_WAIT_MS`, read under `TEST_DALBO_STORE_DIR` alone.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
-  is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. Outside
-  a repo, or with an `.nvmrc` that isn't a number, it runs.
+  is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. The
+  whole version is compared (slice-029): `.nvmrc`'s `26.15.1` refuses 26.14.0 and 26.15.0, its `26`
+  takes any 26. Outside a repo, or with an `.nvmrc` that isn't a version, it runs.
 - **Help from the catalog** (slice-016a, step 5): `dalbo help` is each command's usage line as Optique
   writes it, under the catalog's groups, then the options every command takes, once (`src/cli/commands.ts`);
   `--help` on any command or group is Optique's page of it, the catalog's line, each option's and argument's,
