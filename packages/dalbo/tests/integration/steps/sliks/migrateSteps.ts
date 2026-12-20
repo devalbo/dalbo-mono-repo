@@ -162,7 +162,9 @@ Given("an export from before slice-012c is imported", async (world: Scenario) =>
   await writeFile(world.path("old.zip"), zipOf([...kinds, manifest]));
   await rm(storeOf(world.folder), { recursive: true, force: true });
   await rm(rootOf(world.folder), { recursive: true, force: true });
-  await world.run("pnpm dalbo facts import old.zip --author devalbo");
+  const built = await world.run("pnpm dalbo facts import old.zip --author devalbo");
+  if (built.code !== 0)
+    throw new Error(`the old export wasn't imported: ${built.stderr}${built.stdout}`);
 });
 
 Then("no row in its logs carries replacesSlikId or is a slikAnswers", async (world: Scenario) => {
