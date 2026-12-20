@@ -1,0 +1,57 @@
+import { merge, object, or, withDefault } from "@optique/core";
+import { shownWords } from "dalbo-brands";
+import type { Context } from "../adapters/ports.ts";
+import { commandOf, flagOf, nameOf } from "../catalog/parsers.ts";
+import { PASSED, settle } from "../cli/args.ts";
+import { author, writeOf } from "../cli/sliceCli.ts";
+import type { PageFound } from "../facts/json/pagesWritten.ts";
+import { recorded } from "../recording/recorded.ts";
+import { WHY } from "../recording/why.ts";
+import { type Rendered, renderPages } from "./render.ts";
+
+/** `--check`'s exit when a page is missing or stale: found, not refused (Design 7). */
+const FOUND_WRONG = 1;
+
+/** The counts of each kind found among `pages`: those `always` said, the others when there are any. */
+const countsOf = (
+  pages: Rendered["pages"],
+  kinds: readonly PageFound[],
+  always: readonly PageFound[],
+): string =>
+  kinds
+    .map((kind) => [kind, pages.filter(({ found }) => found === kind).length] as const)
+    .filter(([kind, count]) => always.includes(kind) || count > 0)
+    .map(([kind, count]) => `${String(count)} ${kind}`)
+    .join(", ");
+
+/**
+ * What `pages render` prints (Design 7): a line for each page it wrote, or with `--check` each it
+ * found missing or stale, by path, then the counts; `--check` exits 1 for any, as a finding, not a refusal.
+ */
+const printRendered = (ctx: Context, { check, pages }: Rendered): number => {
+  const named: readonly PageFound[] = check ? ["missing", "stale"] : ["written"];
+  const byPath = pages.toSorted(
+    (one, other) => Number(one.page > other.page) - Number(one.page < other.page),
+  );
+  for (const { page, found } of byPath) {
+    if (named.includes(found)) ctx.print(shownWords(`  ${page}: ${found}`));
+  }
+  const kinds: readonly PageFound[] = check
+    ? ["missing", "stale", "current"]
+    : ["written", "current", "stale"];
+  ctx.print(shownWords(countsOf(pages, kinds, check ? ["current"] : ["written", "current"])));
+  return check && pages.some(({ found }) => named.includes(found)) ? FOUND_WRONG : PASSED;
+};
+
+/** `dalbo pages render` (slice-012c, R1): every page rendered again from the rows, or checked. */
+export const PAGES_RENDER = recorded(
+  nameOf("pages render"),
+  merge(object({ check: withDefault(flagOf("check"), false), author }), WHY),
+  async (ctx, asked, cwd) =>
+    settle(ctx, await renderPages(ctx, cwd, writeOf(asked), asked.check), (done) =>
+      printRendered(ctx, done),
+    ),
+);
+
+/** The `pages` commands, read as one. */
+export const PAGES_GROUP = or(commandOf("pages render", PAGES_RENDER.parser));

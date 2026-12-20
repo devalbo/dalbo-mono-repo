@@ -1,6 +1,7 @@
 import { FACTS_COMMANDS } from "./factsCommands.ts";
 import { EVERY_COMMAND, GROUPS, OPTIONS } from "./options.ts";
 import { catalogOf } from "./read.ts";
+import { PAGE_COMMANDS } from "./pageCommands.ts";
 import { RUN_COMMANDS } from "./runCommands.ts";
 import type { Catalog } from "./schema.ts";
 import { SLICE_COMMANDS } from "./sliceCommands.ts";
@@ -16,7 +17,12 @@ export const catalogFrom = (data: unknown): Catalog => {
 };
 
 /** Every built command, as the data has it: literal to the compiler, before the schema reads it. */
-export const BUILT = [...SLICE_COMMANDS, ...FACTS_COMMANDS, ...RUN_COMMANDS] as const;
+export const BUILT = [
+  ...SLICE_COMMANDS,
+  ...FACTS_COMMANDS,
+  ...PAGE_COMMANDS,
+  ...RUN_COMMANDS,
+] as const;
 
 /**
  * dalbo's command catalog, its built commands (slice-016a, R12): TypeScript data, so a browser has it

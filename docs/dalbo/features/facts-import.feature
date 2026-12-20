@@ -20,7 +20,7 @@ Feature: dalbo facts import
   `jsonl-fs` or the trio's, takes `--root` by `init`'s rules. It's built apart with the others,
   checked by export with them, then its `store/` put in `<root>/store/`, which must hold none
   (`IMPORT_NOT_EMPTY`), and its pages rendered there by `pages render`'s function (cl-albo1 msgs
-  499 and 504). Scenarios tagged `@json-import` run in the sets with a JSON store alone.
+  499 and 504). Scenarios tagged `@json-store` run in the sets with a JSON store alone.
 
   Background:
     Given the store is the set's
@@ -78,7 +78,7 @@ Feature: dalbo facts import
 
   Rule: A JSON store, at its root
 
-    @IMPORT-05 @json-import
+    @IMPORT-05 @json-store
     Scenario: the JSON store built from a zip at the root, its pages written
       Given these slices have been added:
         | slice     | name |
