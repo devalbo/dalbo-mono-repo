@@ -1,11 +1,12 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
-import { type DataTable, Given } from "quickpickle";
+import { Before, type DataTable, Given, Then } from "quickpickle";
+import { expect } from "vitest";
 import { columnsOf } from "../../../src/commands/store/export.ts";
 import { type CsvRow, csvOf } from "../../../src/facts/export/csv.ts";
 import { MANIFEST, manifestFileOf, manifestSchema } from "../../../src/facts/export/manifest.ts";
 import { filesOf, type ZipFile, zipNameSchema, zipOf } from "../../../src/facts/export/zip.ts";
 import { type DalboFacts, type FactType, fieldNameSchema } from "../../../src/facts/schema.ts";
-import type { Scenario } from "../../helpers/featureWorld.ts";
+import { type Scenario, setStore } from "../../helpers/featureWorld.ts";
 import { rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
 
@@ -99,4 +100,26 @@ Given("the store holds these messages:", async (world: Scenario, table: DataTabl
   const imported = await world.run("pnpm dalbo facts import messages.zip --author devalbo");
   if (imported.code !== 0)
     throw new Error(`the messages weren't imported: ${imported.stderr}${imported.stdout}`);
+});
+
+// A message's rows are put in by `facts import`, which builds SQLite and Evolu alone (cl-rv1 msg 213): its
+// scenarios run in those two sets until the JSON store's way is settled.
+Before((world: Scenario) => {
+  if (world.tagsMatch(["@sqlite-or-evolu"]) !== null && !["sqlite", "evolu"].includes(setStore())) {
+    world.context.skip();
+  }
+  return Promise.resolve();
+});
+
+Given(
+  /^(\S+) has said (\S+) to (\S+)$/u,
+  async (world: Scenario, agent: string, label: string, message: string) => {
+    await world.setUp(`pnpm dalbo label ${message} ${label} --author ${agent}`);
+  },
+);
+
+Then(/^it refuses, (\S+), naming (\S+)$/u, (world: Scenario, code: string, message: string) => {
+  const said = `${world.ran.stdout}${world.ran.stderr}`;
+  expect(said).toContain(code);
+  expect(said).toContain(message);
 });
