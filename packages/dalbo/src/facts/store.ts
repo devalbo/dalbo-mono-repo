@@ -80,7 +80,10 @@ export const checkFacts = <S extends FactSchemas<S>>(
   }
 };
 
-/** Each kept row checked by its kind's schema, so a store keeps only what it would write. */
+/**
+ * Each kept row checked by its kind's schema, and a `rowLabelled` by its label's `on` and `because`
+ * (slice-012c, M5), so a store keeps only what it would write.
+ */
 export const checkKept = <S extends FactSchemas<S>>(
   schemas: S,
   rows: readonly KeptOf<S>[],
@@ -90,6 +93,7 @@ export const checkKept = <S extends FactSchemas<S>>(
     const { id, fact } = refused;
     throw new Error(`${fact.type} ${id.slice(0, 8)} isn't a ${fact.type} this dalbo keeps`);
   }
+  for (const { fact } of rows) checkLabelled(fact);
 };
 
 /**

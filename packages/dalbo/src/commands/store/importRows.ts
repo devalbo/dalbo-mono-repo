@@ -18,6 +18,7 @@ import {
   fieldNameSchema,
 } from "../../facts/schema.ts";
 import type { KeptOf } from "../../facts/store.ts";
+import { labelledWhy } from "../../sliks/labelRules.ts";
 import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
 import { ANY_FACT, FACT_TYPES } from "../factsCopy.ts";
 
@@ -144,6 +145,8 @@ export const rowsOf = (files: ReadonlyMap<ZipName, Uint8Array>): RowsRead => {
   for (const { row, where } of read) {
     const fact = keptOf(row);
     if (fact === null) return refused(`${where} isn't a ${row.type} dalbo writes`);
+    const why = labelledWhy(fact.fact);
+    if (why !== null) return refused(`${where}: ${why}`);
     kept.push(fact);
   }
   return { is: "read", rows: zipRowsOf(kept), ids: new Map() };
@@ -161,7 +164,7 @@ export const olderRowsOf = async (
   const read = allIn(files, OLDER);
   if (typeof read === "string") return refused(read);
   for (const { row, where } of read) {
-    const why = rowWhy(row);
+    const why = rowWhy(row) ?? labelledWhy({ type: row.type, ...row.fields });
     if (why !== null) return refused(`${where}: ${why}`);
   }
   const rows = read.map(({ row }) => row);

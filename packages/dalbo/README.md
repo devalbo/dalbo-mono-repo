@@ -215,8 +215,9 @@ From the repo's root: `pnpm dalbo <command>`.
   measures).
 - **A `rowLabelled` is held to its label's rules** (slice-012c, Design 1a and Design 7, B): each
   label's definition has `on`, `by`, `because` and `stands` (`LabelRules`, `rulesOf`). `on` and
-  `because` are checked by every store at every write, an import's too (`checkLabelled` in
-  `checkFacts`), refused `LabelRefused` with its code (`LABEL_NOT_HERE`, `REASON_NEEDED`,
+  `because` are checked by every store at every write and every keep, an import's too (`checkLabelled`
+  in `checkFacts` and `checkKept`; an import's rows read first, the zip refused `IMPORT_INVALID`
+  naming the row, slice-012c, M5), refused `LabelRefused` with its code (`LABEL_NOT_HERE`, `REASON_NEEDED`,
   `REASON_NOT_TAKEN`, R10), the pair passing it on as it is; `by` and a label said already
   (`LABEL_NOT_YOURS`, `ALREADY_SAID`) by the writer before it writes (`writerRefusal`, over the
   message's addressees and the labels on the row; `standingOf`, each agent's latest), in
@@ -283,7 +284,8 @@ From the repo's root: `pnpm dalbo <command>`.
   `DALBO_STORE` names as a type, `sqlite`, `evolu` or `parity`, there being no config yet to name it
   by its id (the pair unless set), in the store folder, which must hold none
   (`IMPORT_NOT_EMPTY`). The zip is checked against its manifest, and must be from a dalbo this one
-  knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`), at this dalbo's version, or
+  knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`), each `rowLabelled` taken by its
+  label's `on` and `because` (`IMPORT_INVALID`, naming the row; slice-012c, M5), at this dalbo's version, or
   the one before slice-012c's: that one's rows are read with its kinds, and an older dalbo's rows
   among them rewritten as `facts migrate` rewrites a store's, each written row labelled `migrated` by
   whoever imports, each old id's new one said, and the store checked against those rows, not the zip
