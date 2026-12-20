@@ -18,10 +18,11 @@ step to the next is bigger.
 
 ## Interview
 
-| When       | Asked                                   | Answered, in their words                                       | Leads to                                         |
-| ---------- | --------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------ |
-| 2026-12-20 | the daily's finding 3, the newer list   | "pull in all updated dependencies as slice you will run immediately" | this slice, built by cl-ops1, started at once    |
-| 2026-12-20 | (AGENTS.md: each by its exact version)  | the same answer, for the list in Design 1                       | Design 1 is the approval, version by version     |
+| When       | Asked                                  | Answered, in their words                                                                              | Leads to                                                                                             |
+| ---------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 2026-12-20 | the daily's finding 3, the newer list  | "pull in all updated dependencies as slice you will run immediately"                                  | this slice, built by cl-ops1, started at once                                                        |
+| 2026-12-20 | (AGENTS.md: each by its exact version) | the same answer, for the list in Design 1                                                             | Design 1 is the approval, version by version                                                         |
+| 2026-12-20 | (my soul: code only to unblock)        | "version updates is kind of an ops duty and it'll be awhile before we need to collect 12c work items" | built by cl-ops1 as ops' own work, not an exception; words for the soul to cl-albo1, cl-ops1 msg 177 |
 
 Split: not asked; one slice, one step per group (Implementation steps), each its own commit.
 
@@ -79,8 +80,9 @@ None added or changed; all of them run under the new quickpickle in `pnpm check`
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step            | Commit      | Verified by                                | Came back                                                                                                                                                                                                                                                                                                                         |
+| --------------- | ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, pnpm 12.30.1 | this commit | cl-ops1, `pnpm check`, load 6 at its start | passed, 23 tasks in 1 m 55 s: unit 1509 (1 expected fail), brands 55, limits 52, preset 34, property 54, integration 103, scenarios 554 (1 expected fail, 485 skipped); the lockfile changed in pnpm's own entries alone. Two runs before it failed on timeouts alone, at load 310 and 457, slice-012c's checks running beside it |
 
 ## What went differently from the plan, and why
 
