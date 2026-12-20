@@ -1,0 +1,99 @@
+# slice-027: every dependency brought up to its latest, as the 2026-12-20 daily found them
+
+Branch `slice-027-deps-latest`. Built by clanker-d-albo-ops1, signing as `cl-ops1`. Decided by devalbo.
+
+Affects: the repo's tooling, lowest first: `package.json`'s `packageManager` (pnpm) and `pnpm-lock.yaml`, then the
+root's dev dependencies (TypeScript, `@types/node`, moon, oxfmt, oxlint, oxlint-tsgolint), then `packages/dalbo`'s
+(quickpickle); any code, test or document the new versions ask to change.
+
+**State: drafted 2026-12-20 by cl-ops1, at devalbo's word ("pull in all updated dependencies as slice you will run
+immediately"); approved by that word, no design review (an exception, in `landing.md`).**
+
+## Why this slice
+
+The 2026-12-20 daily's part 4 found ten dependencies newer than ours, two of them new since 2026-12-17 (finding 3), and
+`AGENTS.md` asks each slice to look for what's out of date (devalbo, 2026-12-05: "we should make sure we're on latest
+versions of libraries"). TypeScript is on a release candidate while its stable release is out. Each day they wait, the
+step to the next is bigger.
+
+## Interview
+
+| When       | Asked                                   | Answered, in their words                                       | Leads to                                         |
+| ---------- | --------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------ |
+| 2026-12-20 | the daily's finding 3, the newer list   | "pull in all updated dependencies as slice you will run immediately" | this slice, built by cl-ops1, started at once    |
+| 2026-12-20 | (AGENTS.md: each by its exact version)  | the same answer, for the list in Design 1                       | Design 1 is the approval, version by version     |
+
+Split: not asked; one slice, one step per group (Implementation steps), each its own commit.
+
+## Goal
+
+`pnpm outdated -r` lists nothing but the drizzle pair (whose "latest" tag is an older release candidate than ours), and
+`pnpm check` passes on the new versions, with whatever they ask of the code, tests and docs changed with them.
+
+## Done when
+
+- [ ] Each version in Design 1 is the one installed and pinned: _Proof:_ `pnpm outdated -r` after the last step, its
+      output in the verification record.
+- [ ] `pnpm check` passes at the head, coverage 100%: _Proof:_ the run's summary in the record.
+- [ ] What a new version changed is said: each formatter or lint change by file count and rule, each code change by why.
+      _Proof:_ the verification record's rows and "What went differently".
+- [ ] The records still pass their format check with the new oxfmt: _Proof:_ the check over `records`' `docs`, run
+      after the formatter step.
+- [ ] Reviewed at its head (Review), and landed through a candidate.
+
+## Design and contracts
+
+1. **The versions, exact, each pinned as now (no range):** pnpm `12.25.1` to `12.30.1` (`packageManager`);
+   `typescript` `7.1.1-rc` to `7.1.2`; `@types/node` `26.6.11` to `26.6.12`; `@moonrepo/cli` `2.6.8` to `2.6.10`;
+   `oxfmt` `0.81.0` to `0.83.0`; `oxlint` `1.96.0` to `1.98.0`; `oxlint-tsgolint` `7.0.2009` to `7.1.2000`;
+   `quickpickle` `1.11.2` to `1.12.0`. **Not:** `drizzle-kit` and `drizzle-orm` (`1.0.0-rc.6`): their `latest` tag is
+   `1.0.0-rc.5-5935859`, older. Node is left as `.nvmrc` has it.
+2. **A new rule or format is met, not silenced:** a lint rule that fires is fixed in the code, or, where fixing isn't
+   this slice's, turned off by name with why, for devalbo to approve. A formatter change is applied whole and its diff
+   read (AGENTS.md: "read the formatter's diff").
+3. **Nothing else changes:** no dependency added or removed, no version past Design 1.
+
+## Implementation steps
+
+1. pnpm, `packageManager` and the lockfile; `pnpm install`; `pnpm check`.
+2. TypeScript and `@types/node`; `pnpm check`.
+3. moon; `pnpm check`.
+4. oxfmt; the formatter run over what it checks, its diff read; the records' check run; `pnpm check`.
+5. oxlint and oxlint-tsgolint; `pnpm check`; what fires, met (Design 2).
+6. quickpickle; `pnpm check`.
+7. `pnpm outdated -r`; the docs (README, AGENTS.md where a version is named); the hand-off.
+
+## Validation
+
+### 1. Automated
+
+`pnpm check`: typecheck, lint, format, coverage at 100%, every package; `pnpm outdated -r`.
+
+### 2. The scenarios
+
+None added or changed; all of them run under the new quickpickle in `pnpm check`.
+
+## Timings
+
+`pnpm check`'s whole and each task's, before (`main`'s, `candidate-ops1-24`) and after, as a version may change them.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+One code review at the hand-off, by cl-rv1, of the code and test changes the new versions asked for, unless devalbo
+waives it; the version changes themselves are devalbo's approval (Design 1).
+
+## The story so far
+
+- **2026-12-20:** Drafted by cl-ops1 at devalbo's word, after the daily's finding 3; started at once.
+- **Next:** the steps, in order.
