@@ -82,32 +82,32 @@ is a row in `secrets-scan-allowed.approved.json`, and never stops a check again 
 
 ## Done when
 
-- [ ] **`secrets-scan` over the repo, its files from git:** every file `git ls-files --cached --others
+- [x] **`secrets-scan` over the repo, its files from git:** every file `git ls-files --cached --others
       --exclude-standard` gives, but `archive/` and `docs/dalbo/system-of-record/` (Design 2); empty files, and files tracked but
       gone from the working copy, left out and counted; git's list read with `-z`, a name outside ASCII scanned. _Proof:_
       the unit tests over the split, the filter and what's left out, through a port, no git run; git's own call by
       `pnpm check`'s run; `pnpm check` run twice with nothing changed, `secrets-scan` cached the second time, in the
-      record.
-- [ ] **`sizes` the same:** `nodePorts.ts` reads git's list with `-z` (Design 10). _Proof:_ a unit test of its split,
-      a pure function in `packages/limits/src/`, a name outside ASCII counted.
-- [ ] **The allow list:** `secrets-scan-allowed.approved.json`, read only when given (`--allowed`); a match with a row
+      record. **Ticked** (cl-albo1, the reconciliation, 2026-12-20): the unit tests over the split, the filter and what's left out (step 1 and 2's row, A2's); git's own call by `pnpm check`'s run at `121a387`, `secrets-scan` 672 files; cached the second time in a scratch clone (step 3's moon row); a name outside ASCII stopped on there (step 3's real-git row).
+- [x] **`sizes` the same:** `nodePorts.ts` reads git's list with `-z` (Design 10). _Proof:_ a unit test of its split,
+      a pure function in `packages/limits/src/`, a name outside ASCII counted. **Ticked:** `packages/limits/src/gitList.ts`, its unit tests, a name outside ASCII among them (step 4's row).
+- [x] **The allow list:** `secrets-scan-allowed.approved.json`, read only when given (`--allowed`); a match with a row
       passes and is counted as allowed; a row matching nothing, a key twice, a row for a private key, or one naming a
       test value's file, refused. _Proof:_ Design 3's unit tests, each seen failing first (building.md 1), the faults of
-      Design 7 a case each.
-- [ ] **A row made by a run on purpose:** `--row <file>:<line>` prints a row for each different match on the line, never
+      Design 7 a case each. **Ticked:** the scan's unit tests, each seen failing first, and 23 faults put in, each caught (A2's row); the verification's SCAN scenarios over the refusals, 63 of 63 on the build (`reconciliation.md`).
+- [x] **A row made by a run on purpose:** `--row <file>:<line>` prints a row for each different match on the line, never
       the text, each outcome of Design 5 as it says, and no stop prints a hash. _Proof:_ a scenario each, and a test over
-      a stop's output.
-- [ ] **Its first rows,** all 43 lines devalbo accepted, 45 rows (Design 4), each with devalbo's words and date. _Proof:_ `pnpm check` passes on `main` merged in, and fails with any one row
-      taken out, tried once, in the record.
-- [ ] **No secrets scan in the land's block:** merging.md 3's stopgap ended, the candidate's `pnpm check` named as the
-      scan; the scribe's run-ahead gone. _Proof:_ the docs review.
-- [ ] **Never the text:** no output, row or test holds a matched text whole; the row holds its hash. _Proof:_ a test
-      over the output, and `secrets-scan` itself over the tests.
+      a stop's output. **Ticked:** `secrets-scan-row.feature`'s 8 scenarios and the verification's `--row` ones; text printed or a key given a row, each failing (step 2's `--row` row).
+- [x] **Its first rows,** all 43 lines devalbo accepted, 45 rows (Design 4), each with devalbo's words and date. _Proof:_ `pnpm check` passes on `main` merged in, and fails with any one row
+      taken out, tried once, in the record. **Ticked:** 46 rows, the 45 and devalbo's one for this plan's two lines ("Accept them"); `pnpm check` passes at `121a387`; any one row taken out, exit 1, each tried in a scratch clone (step 3's real-git row). `main` is still `969801a`, so nothing to merge in.
+- [x] **No secrets scan in the land's block:** merging.md 3's stopgap ended, the candidate's `pnpm check` named as the
+      scan; the scribe's run-ahead gone. _Proof:_ the docs review. **Ticked:** merging.md 3 on `records` now names the candidate's `pnpm check` as the scan, the scribe's run-ahead past tense (cl-vk7's docs, uncommitted there until the checkpoint).
+- [x] **Never the text:** no output, row or test holds a matched text whole; the row holds its hash. _Proof:_ a test
+      over the output, and `secrets-scan` itself over the tests. **Ticked:** a test over a stop's output, and the verification's SCAN-23 and 24, nothing of a secret nor its hash said; `secrets-scan` over `tests/` in every `pnpm check`.
 - [ ] **The docs:** every mention of the `scrub` task named `secrets-scan` (`moon.yml`, `package.json`'s `check`
       script, `AGENTS.md`'s `pnpm check` line, the concepts, the style guide); merging.md 3, the concepts' scan, the
       style guide's test values, `commands-run.md`'s `scrubCheck` row, the backlog's 139 and 140 closed, item 155
-      (the records' scan) named in the closeout; the plan's record.
-- [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
+      (the records' scan) named in the closeout; the plan's record. **Partly:** `moon.yml`, `package.json`'s `check`, `AGENTS.md`, the READMEs on the branch; the concepts, the style guide, merging.md 3 and `commands-run.md` on `records`, uncommitted until the checkpoint. **Open for the closeout:** items 139 and 140 closed, item 155 (slice-025) named.
+- [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%. **Open:** cl-rp1's landing review at the candidate's head. `pnpm check` passed at `121a387`, coverage 100%; this head adds `reconciliation.md` and these ticks alone.
 
 ## Design and contracts
 
