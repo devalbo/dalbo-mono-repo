@@ -118,6 +118,8 @@ below marked as the unit tests' are theirs to show. Past them:
   - Its why is `--reason` (devalbo's answer to ask 15, cl-albo1 msg 513): `accepted --because`, the run's reason, is
     taken; `declined` with `--because` alone is refused `REASON_NEEDED`.
   - Latest per agent: cl-rv1 `accepted`, then `questioned`: both kept, the page showing `questioned` alone for cl-rv1.
+    Amended by R11 (contract 12): the second refused `ALREADY_SAID`, the page showing the first; `status` the label
+    whose latest stands.
   - A label of today's (`each`) on a message, by anyone, still written, its rules unchanged.
   - B: an export holding an `accepted` on its own message by its writer, a `by` the `label` command refuses: `facts
     import` takes it as written; one holding a `declined` with no because (an `on`/`because` rule): refused at the import
@@ -216,6 +218,15 @@ Asked in msg 209; answered as the contract for both halves:
 11. **`label`'s why is `--reason`** (devalbo's answer to cl-albo1's ask 15, msg 513): the codes `REASON_NEEDED` and
     `REASON_NOT_TAKEN` in place of the `BECAUSE_` two; `--because` stays every command's, the run's reason, taken with
     any label; `labels.json`'s `because` and the row's `labelledBecause` keep their names.
+12. **R11, R12 and `label`'s lines** (cl-albo1 msg 516, from devalbo's answers on slice-012d): an agent gives one of
+    the three responses once, a second of any of them `ALREADY_SAID` (`stands: once-per-agent`), a change of mind a new
+    message; `status` stays `latest-per-agent`, a change written, kept apart from the responses; a label that stands
+    `each`, the same by the same agent again, `ALREADY_SAID`. The migration's relation is `supersedes`, never
+    `replaces`. A write says `dalbo: <message> labelled <label> <id> to <stores>`; the rules' refusals
+    `<CODE>: <writer>/<number>: <label>: <why>`, `REASON_NEEDED`'s why "it needs a reason: say why",
+    `REASON_NOT_TAKEN`'s "it takes no reason: give it without one"; the others' words their own, what to do on a
+    second line. `label` runs in every set, Evolu's alone too. `slice add --owner` says `dalbo: <slice> added …` then
+    `dalbo: <slice> assigned …`, both kept or neither.
 
 **So the checks read:** C2's refusals by these codes, `accepted` with a reason by `REASON_NOT_TAKEN`; C2 adds the same label
 twice, `ALREADY_SAID`. C4 reads an agent's line as in 4, and an inbox's or index's lines by their fields alone. C5's second
@@ -231,7 +242,7 @@ On `slice-012c.verification`, as scenarios, each `@fails` until the build is mer
 | ----- | ------------------------------------------------------------------------- | ---------------- | ---------------------------------------------- |
 | C1    | the migrate scenarios from version 1, as they are                         | each             | they run the new migration with the rest       |
 | A     | `facts-migrate.feature` MIGRATE-J1, J2                                    | the JSON store's | J1 claim not moved; J2 `slikAnswers` not named |
-| C2    | `label.feature` LABEL-01 to 07, 16 scenarios                              | SQLite, Evolu    | `label` unknown                                |
+| C2    | `label.feature` LABEL-01 to 08, 25 scenarios                              | each             | `label` unknown                                |
 | C3    | `slice-add.feature` ADD-15 to 17                                          | each             | `--owner` unknown                              |
 | C4    | `pages.feature` PAGES-01 to 05                                            | the JSON store's | no message page; 04, 05 hold already           |
 | C5    | PAGES-06, 07                                                              | the JSON store's | `pages render` unknown                         |

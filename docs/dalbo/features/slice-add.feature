@@ -241,6 +241,7 @@ Feature: dalbo slice add
       Then it prints:
         """
         dalbo: slice-001 added … to {{store}}
+        dalbo: slice-001 assigned … to {{store}}
         """
       And it exits 0
       And the stores hold 1 sliceAdded facts
@@ -259,7 +260,12 @@ Feature: dalbo slice add
         """
         pnpm dalbo slice add --purpose verification --parent slice-001 --owner cl-rv1 --author devalbo
         """
-      Then it exits 0
+      Then it prints:
+        """
+        dalbo: slice-001.verification added … to {{store}}
+        dalbo: slice-001.verification assigned … to {{store}}
+        """
+      And it exits 0
       And the stores hold 1 sliceOwnerSet facts
       And slices lists:
         """

@@ -52,11 +52,12 @@ Feature: the pages dalbo renders, and pages render
       And every page passes the formatter
 
     @PAGES-03 @fails @json-pages
-    Scenario: each agent's latest response stands on the page
-      Given cl-rv1 has said questioned to cl-vk7/181
-      When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
-      Then it exits 0
-      And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-rv1:" and "accepted"
+    Scenario: an agent's one response stands on the page, a second refused leaving it (R11)
+      Given cl-rv1 has said questioned because "which head?" to cl-vk7/181
+      When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1", noting the pages
+      Then it exits 2
+      And no page changed
+      And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-rv1:" and "questioned: which head?"
 
     @PAGES-04 @fails @json-pages
     Scenario: a slice's write touches only the slice's pages

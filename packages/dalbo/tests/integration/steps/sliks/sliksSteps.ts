@@ -128,13 +128,28 @@ Given(
     world: Scenario,
     agent: string,
     label: string,
-    because: string | undefined,
+    because: string | null | undefined,
     message: string,
   ) => {
-    const why = because === undefined ? "" : ` --reason "${because}"`;
+    // A group left unmatched comes as null: with no because, no --reason at all.
+    const why = because === null || because === undefined ? "" : ` --reason "${because}"`;
     await world.setUp(`pnpm dalbo label ${message} ${label}${why} --author ${agent}`);
   },
 );
+
+// A line `label` says, on either stream, after dalbo's `dalbo: ` where it puts one (cl-albo1 msg 516); `…` is one
+// character or more within the line, as in `it prints:`.
+Then(/^it says "(.+)"$/u, (world: Scenario, said: string) => {
+  const pattern = new RegExp(
+    `^(dalbo: )?${said.replaceAll(/[\\^$.*+?()[\]{}|/]/gu, String.raw`\$&`).replaceAll("…", ".+")}$`,
+    "u",
+  );
+  const lines = `${world.ran.stdout}${world.ran.stderr}`.split("\n");
+  expect(
+    lines.some((line) => pattern.test(line)),
+    `${said}\n${lines.join("\n")}`,
+  ).toBe(true);
+});
 
 Then(/^it refuses, (\S+), naming (\S+)$/u, (world: Scenario, code: string, message: string) => {
   const said = `${world.ran.stdout}${world.ran.stderr}`;

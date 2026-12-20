@@ -83,7 +83,7 @@ Feature: dalbo facts migrate
     `facts migrate` rewrites each old row as the new schema has it, keeping its author and time, each new row
     labelled `migrated`, its because naming the old row and the migration; then moves the JSON store's claim to the
     latest. A `slikAnswers` becomes a `slikRelatesTo` of relation `re`; a `slikWritten` with `replacesSlikId` becomes
-    one without it and a `slikRelatesTo` of relation `replaces`. A row of no kind any schema had is refused, naming it,
+    one without it and a `slikRelatesTo` of relation `supersedes` (R12, cl-albo1 msg 516: the old message stands, superseded). A row of no kind any schema had is refused, naming it,
     nothing changed (cl-albo1 msgs 463, 473, 477, 478). Every row naming a changed id is rewritten too; a label's time
     is its row's, its author the runner; a rerun is the same (R8's 21 to 23, msg 480). Every `slikWritten` gets a new
     id, `replacesSlikId` among its hashed fields, and every row naming one follows (msg 484). The old rows are fixtures written by `main`'s JSON store, which
@@ -124,7 +124,7 @@ Feature: dalbo facts migrate
       And the stores hold 1 slikRelatesTo facts
 
     @MIGRATE-J3 @fails @json-store
-    Scenario: a slikWritten replacing another rewritten, its relation a slikRelatesTo of relation replaces
+    Scenario: a slikWritten replacing another rewritten, its relation a slikRelatesTo of relation supersedes
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
@@ -135,7 +135,7 @@ Feature: dalbo facts migrate
       And it says it rewrote 2 rows: slik0AAAAAAAAAAAAAAAAA, slik2AAAAAAAAAAAAAAAAA
       And the JSON store claims a version newer than the one before slice-012c's
       And no row in its logs carries replacesSlikId or is a slikAnswers
-      And its logs hold a slikRelatesTo of relation replaces, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
+      And its logs hold a slikRelatesTo of relation supersedes, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
       And the stores hold 2 slikWritten facts
       And the stores hold 1 slikRelatesTo facts
       And every slikWritten in its logs has a new id, labelled migrated
@@ -173,7 +173,7 @@ Feature: dalbo facts migrate
       And the JSON store's logs hold 2 slikRelatesTo
       And the JSON store's logs hold 1 slikSeen
       And the JSON store's logs hold 1 slikAddressedTo
-      And its logs hold a slikRelatesTo of relation replaces, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
+      And its logs hold a slikRelatesTo of relation supersedes, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
       And its logs hold a slikRelatesTo of relation re, labelled migrated because "slikAnswers answ0AAAAAAAAAAAAAAAAA, rewritten by …"
 
     @MIGRATE-J6 @fails @json-store
