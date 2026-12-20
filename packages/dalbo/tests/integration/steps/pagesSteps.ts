@@ -1,0 +1,111 @@
+import { spawnSync } from "node:child_process";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { Before, type DataTable, type DocString, Given, Then, When } from "quickpickle";
+import { expect } from "vitest";
+import { type Scenario, setStore } from "../../helpers/featureWorld.ts";
+import { filesUnder, rootOf } from "../../helpers/jsonStoreHeld.ts";
+
+/**
+ * slice-012c's verification, the pages on disk (C4 to C6): the JSON store's root read as files, a page
+ * by its path under the root, the sliks' under `sliks/messages/` as `records` keeps them (Design 2). Run
+ * in the JSON store's own set (`@json-pages`): in the trio's, `facts import` builds the pair alone, so
+ * no page is written after it (backlog item 166).
+ */
+
+Before((world: Scenario) => {
+  if (world.tagsMatch(["@json-pages"]) !== null && setStore() !== "jsonl-fs") {
+    world.context.skip();
+  }
+  return Promise.resolve();
+});
+
+/** The pages under the root before a write, the logs left out: what `only these pages changed` compares. */
+const before = new WeakMap<Scenario, Readonly<Record<string, string>>>();
+
+const pagesOf = async (world: Scenario): Promise<Readonly<Record<string, string>>> =>
+  Object.fromEntries(
+    Object.entries(await filesUnder(rootOf(world.folder))).filter(
+      ([path]) => !path.startsWith("store/"),
+    ),
+  );
+
+const pagePath = (world: Scenario, page: string): string => join(rootOf(world.folder), page);
+
+Given(
+  /^(\S+) is written by hand, holding:$/u,
+  async (world: Scenario, page: string, text: DocString) => {
+    await mkdir(dirname(pagePath(world, page)), { recursive: true });
+    await writeFile(pagePath(world, page), `${text.toString()}\n`);
+  },
+);
+
+Given(/^(\S+) is deleted$/u, async (world: Scenario, page: string) => {
+  await rm(pagePath(world, page));
+});
+
+Given(/^a line is added to (\S+)$/u, async (world: Scenario, page: string) => {
+  await writeFile(pagePath(world, page), "a line by hand\n", { flag: "a" });
+});
+
+When(/^I run "(.*)", noting the pages$/u, async (world: Scenario, command: string) => {
+  before.set(world, await pagesOf(world));
+  await world.runAsAsked(command);
+});
+
+Then("only these pages changed:", async (world: Scenario, table: DataTable) => {
+  const was = before.get(world) ?? {};
+  const now = await pagesOf(world);
+  const changed = [...new Set([...Object.keys(was), ...Object.keys(now)])]
+    .filter((path) => was[path] !== now[path])
+    .toSorted();
+  expect(changed).toEqual(
+    table
+      .raw()
+      .slice(1)
+      .map(([page = ""]) => page)
+      .toSorted(),
+  );
+});
+
+Then("no page changed", async (world: Scenario) => {
+  expect(await pagesOf(world)).toEqual(before.get(world));
+});
+
+Then(/^(\S+) is as it was written by hand$/u, async (world: Scenario, page: string) => {
+  expect(await readFile(pagePath(world, page), "utf8")).not.toContain("Rendered by dalbo");
+});
+
+Then(/^(\S+) is dalbo's page$/u, async (world: Scenario, page: string) => {
+  const text = await readFile(pagePath(world, page), "utf8");
+  expect(text).toContain("Rendered by dalbo");
+  expect(text).toContain("never edited by hand");
+});
+
+Then(/^(\S+) is there no more$/u, async (world: Scenario, page: string) => {
+  await expect(readFile(pagePath(world, page), "utf8")).rejects.toThrow(/ENOENT/u);
+});
+
+Then(/^(\S+) has a line with (.+)$/u, async (world: Scenario, page: string, words: string) => {
+  const lines = (await readFile(pagePath(world, page), "utf8")).split("\n");
+  const wanted = words.split(" and ").map((each) => each.replaceAll('"', ""));
+  expect(
+    lines.some((line) => wanted.every((each) => line.includes(each))),
+    wanted.join(", "),
+  ).toBe(true);
+});
+
+Then("every page passes the formatter", (world: Scenario) => {
+  // The repo's formatter, from the package, over the root's Markdown alone: the logs aren't its.
+  const checked = spawnSync("npx", ["oxfmt", "--check", join(rootOf(world.folder), "**/*.md")], {
+    encoding: "utf8",
+  });
+  expect(checked.status, `${checked.stdout}${checked.stderr}`).toBe(0);
+});
+
+Then(
+  /^it names (\S+) as (missing|stale|written)$/u,
+  (world: Scenario, page: string, as: string) => {
+    expect(`${world.ran.stdout}${world.ran.stderr}`).toContain(`  ${page}: ${as}`);
+  },
+);

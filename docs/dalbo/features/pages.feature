@@ -1,0 +1,137 @@
+Feature: the pages dalbo renders, and pages render
+
+  ```text
+  dalbo pages render [--check] --author <agent>
+  ```
+
+  **Designed by slice-012c (Design 2, Design 7); `@fails` until its build is brought in.** Written by cl-rv1, its
+  verifier, from the design alone. The JSON store's pages are five kinds, each rendered from the rows alone: `slices.md`,
+  each slice's `slice.md`, each message's `by-<writer>/msg-<N>.md`, each agent's `inbox.md` and each writer's
+  `to-<agent>.md`, the sliks' under `sliks/messages/`. A write renders exactly its fact type's pages; dalbo writes no
+  path that isn't one of them, nor a file there without its generated line. `pages render` renders every page again,
+  `--check` writing nothing (cl-albo1 msg 459, 5).
+
+  They run in the JSON store's own set (`@json-pages`), the messages kept through the store's own code (cl-albo1 msg
+  472); in the trio's, `facts import` builds the pair alone (backlog item 166). PAGES-04 and PAGES-05 hold already, as
+  they should: the slices' pages before the move.
+
+  Background:
+    Given the store is the set's
+    And the store holds these messages:
+      | message    | to              | text          |
+      | cl-vk7/181 | cl-rv1, cl-ops1 | the fix is in |
+
+  Rule: A message's pages, rendered from its rows
+
+    @PAGES-01 @fails @json-pages
+    Scenario: a message's page, and its writer's indexes
+      When I run "pnpm dalbo pages render --author devalbo"
+      Then it exits 0
+      And sliks/messages/by-cl-vk7/msg-181.md is dalbo's page
+      And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-vk7 → " and "msg 181" and "the fix is in"
+      And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-rv1: not seen"
+      And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-ops1: not seen"
+      And sliks/messages/by-cl-vk7/to-cl-rv1.md is dalbo's page
+      And sliks/messages/by-cl-vk7/to-cl-rv1.md has a line with "181" and "the fix is in"
+      And sliks/messages/by-cl-vk7/to-cl-ops1.md has a line with "181" and "the fix is in"
+      And every page passes the formatter
+
+    @PAGES-02 @fails @json-pages
+    Scenario: a response shows on the message's page, and touches only it
+      When I run "pnpm dalbo label cl-vk7/181 declined --because "not mine" --author cl-ops1", noting the pages
+      Then it exits 0
+      And only these pages changed:
+        | page                               |
+        | sliks/messages/by-cl-vk7/msg-181.md |
+      And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-ops1:" and "declined: not mine"
+      And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-rv1: not seen"
+      And every page passes the formatter
+
+    @PAGES-03 @fails @json-pages
+    Scenario: each agent's latest response stands on the page
+      Given cl-rv1 has said questioned to cl-vk7/181
+      When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
+      Then it exits 0
+      And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-rv1:" and "accepted"
+
+    @PAGES-04 @json-pages
+    Scenario: a slice's write touches only the slice's pages
+      When I run "pnpm dalbo slice add --name "first" --author devalbo", noting the pages
+      Then it exits 0
+      And only these pages changed:
+        | page                     |
+        | slices.md                |
+        | slices/slice-001/slice.md |
+
+    @PAGES-05 @json-pages
+    Scenario: a read touches no page
+      When I run "pnpm dalbo slices --author devalbo", noting the pages
+      Then it exits 0
+      And no page changed
+
+  Rule: What dalbo didn't write, it never writes
+
+    @PAGES-06 @fails @json-pages
+    Scenario: the boxes kept by hand, where no row puts a page, untouched
+      Given board.md is written by hand, holding:
+        """
+        # the board, kept by hand
+        """
+      And sliks/messages/by-cl-albo1/msg-400.md is written by hand, holding:
+        """
+        cl-albo1 → cl-rv1 [msg 400]: kept by hand
+        """
+      And sliks/messages/by-cl-albo1/inbox.md is written by hand, holding:
+        """
+        # cl-albo1's inbox, kept by hand
+        """
+      When I run "pnpm dalbo pages render --author devalbo", noting the pages
+      Then it exits 0
+      And board.md is as it was written by hand
+      And sliks/messages/by-cl-albo1/msg-400.md is as it was written by hand
+      And sliks/messages/by-cl-albo1/inbox.md is as it was written by hand
+      When I run "pnpm dalbo pages render --check --author devalbo"
+      Then it exits 0
+
+    @PAGES-07 @fails @json-pages
+    Scenario: a page's path holding a file kept by hand: the facts kept, the page not written, said
+      Given sliks/messages/by-cl-vk7/to-cl-rv1.md is written by hand, holding:
+        """
+        # kept by hand
+        """
+      When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
+      Then it exits 0
+      And the stores hold 1 rowLabelled facts
+      And sliks/messages/by-cl-vk7/to-cl-rv1.md is as it was written by hand
+      When I run "pnpm dalbo pages render --check --author devalbo"
+      Then it names sliks/messages/by-cl-vk7/to-cl-rv1.md as stale
+      And it exits 1
+
+  Rule: Every page rendered again from the rows
+
+    @PAGES-08 @fails @json-pages
+    Scenario: a page missing, then one changed: checked, rendered, checked again
+      Given sliks/messages/by-cl-vk7/msg-181.md is deleted
+      And a line is added to sliks/messages/by-cl-vk7/to-cl-ops1.md
+      When I run "pnpm dalbo pages render --check --author devalbo", noting the pages
+      Then it names sliks/messages/by-cl-vk7/msg-181.md as missing
+      And it names sliks/messages/by-cl-vk7/to-cl-ops1.md as stale
+      And it exits 1
+      And no page changed
+      When I run "pnpm dalbo pages render --author devalbo", noting the pages
+      Then it names sliks/messages/by-cl-vk7/msg-181.md as written
+      And it names sliks/messages/by-cl-vk7/to-cl-ops1.md as written
+      And it exits 0
+      And only these pages changed:
+        | page                                |
+        | sliks/messages/by-cl-vk7/msg-181.md  |
+        | sliks/messages/by-cl-vk7/to-cl-ops1.md |
+      When I run "pnpm dalbo pages render --author devalbo", noting the pages
+      Then it exits 0
+      And no page changed
+      And it prints:
+        """
+        0 written, … current
+        """
+      When I run "pnpm dalbo pages render --check --author devalbo"
+      Then it exits 0
