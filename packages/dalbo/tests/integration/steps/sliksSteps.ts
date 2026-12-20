@@ -5,7 +5,21 @@ import { columnsOf } from "../../../src/commands/store/export.ts";
 import { type CsvRow, csvOf } from "../../../src/facts/export/csv.ts";
 import { MANIFEST, manifestFileOf, manifestSchema } from "../../../src/facts/export/manifest.ts";
 import { filesOf, type ZipFile, zipNameSchema, zipOf } from "../../../src/facts/export/zip.ts";
-import { type DalboFacts, type FactType, fieldNameSchema } from "../../../src/facts/schema.ts";
+import { nodeFileOps } from "../../../src/adapters/node/fileOps.ts";
+import { nodeClock, nodeLock } from "../../../src/adapters/node/lock.ts";
+import { jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
+import { openJsonStore } from "../../../src/facts/json/jsonStore.ts";
+import {
+  type DalboFacts,
+  FACTS,
+  factIdSchema,
+  factOfSchema,
+  type FactType,
+  fieldNameSchema,
+} from "../../../src/facts/schema.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import type { KeptOf } from "../../../src/facts/store.ts";
+import { JSONL_FS, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { type Scenario, setStore } from "../../helpers/featureWorld.ts";
 import { rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
@@ -14,7 +28,8 @@ import { storeOf } from "../../helpers/realDalbo.ts";
  * slice-012c's verification: messages put in a scenario's store as a user would, by `facts import` of
  * an export holding them (cl-albo1 msg 459, 1), since no command here writes a slik. The store's own
  * export gives the repo, the version and its other rows; the messages' kinds are written in, each
- * kind's columns as this dalbo's schema has them; the store is emptied and built again from it.
+ * kind's columns as this dalbo's schema has them; the store is emptied and built again from it. The
+ * JSON store, which `facts import` can't build, has them kept through its own code (cl-albo1 msg 472).
  */
 
 /** A message's reference, `cl-vk7/181`: its writer and its number. */
@@ -75,8 +90,53 @@ const messageRows = (table: DataTable): { written: CsvRow[]; addressed: CsvRow[]
   return { written, addressed };
 };
 
+/**
+ * A kind's rows as the store keeps them, each field its schema names and the row doesn't left null: so
+ * a field the build takes out, or adds as nullable, follows the schema (cl-albo1 msg 472).
+ */
+const keptOf = (type: FactType<DalboFacts>, rows: readonly CsvRow[]): KeptOf<DalboFacts>[] =>
+  rows.map((row) => {
+    const given = Object.fromEntries(row);
+    const { id, author, ...fields } = given;
+    const nulls = Object.fromEntries(Object.keys(FACTS[type].shape).map((name) => [name, null]));
+    return {
+      id: factIdSchema.parse(id),
+      author: agentSchema.parse(author),
+      fact: factOfSchema(FACTS).parse({ ...nulls, ...fields, type }),
+    };
+  });
+
+/**
+ * The JSON store's rows, where `facts import` can't build one (cl-rv1 msg 213): kept through dalbo's
+ * own JSON store, on Node's files and lock, as a scratch store's are (cl-albo1 msg 472).
+ */
+const keptInJson = async (world: Scenario, rows: readonly KeptOf<DalboFacts>[]): Promise<void> => {
+  const store = await openJsonStore(
+    FACTS,
+    {
+      root: jsonRootSchema.parse(rootOf(world.folder)),
+      lockFolder: storeFolderSchema.parse(storeOf(world.folder)),
+    },
+    { ops: nodeFileOps, lock: nodeLock, clock: nodeClock, said: () => {} },
+    agentSchema.parse("devalbo"),
+    null,
+  );
+  await store.keep(rows);
+};
+
 Given("the store holds these messages:", async (world: Scenario, table: DataTable) => {
   const { written, addressed } = messageRows(table);
+  const json = [...keptOf("slikWritten", written), ...keptOf("slikAddressedTo", addressed)];
+  if (setStore() !== JSONL_FS) await imported(world, written, addressed);
+  if (setStore() === JSONL_FS || setStore() === "parity") await keptInJson(world, json);
+});
+
+/** SQLite's and Evolu's rows: the store exported, the messages written into its zip, built again from it. */
+const imported = async (
+  world: Scenario,
+  written: readonly CsvRow[],
+  addressed: readonly CsvRow[],
+): Promise<void> => {
   await world.setUp("pnpm dalbo facts export base.zip --author devalbo");
   const read = filesOf(await readFile(world.path("base.zip")));
   if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
@@ -97,10 +157,10 @@ Given("the store holds these messages:", async (world: Scenario, table: DataTabl
   await writeFile(world.path("messages.zip"), zipOf([...kinds, manifest]));
   await rm(storeOf(world.folder), { recursive: true, force: true });
   await rm(rootOf(world.folder), { recursive: true, force: true });
-  const imported = await world.run("pnpm dalbo facts import messages.zip --author devalbo");
-  if (imported.code !== 0)
-    throw new Error(`the messages weren't imported: ${imported.stderr}${imported.stdout}`);
-});
+  const built = await world.run("pnpm dalbo facts import messages.zip --author devalbo");
+  if (built.code !== 0)
+    throw new Error(`the messages weren't imported: ${built.stderr}${built.stdout}`);
+};
 
 // A message's rows are put in by `facts import`, which builds SQLite and Evolu alone (cl-rv1 msg 213): its
 // scenarios run in those two sets until the JSON store's way is settled.
