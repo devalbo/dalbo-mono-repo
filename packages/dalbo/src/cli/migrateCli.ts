@@ -52,6 +52,26 @@ const printRebuilt = (ctx: Context, done: Rebuilt, asMe: string): number => {
   return PASSED;
 };
 
+/** The JSON store's: brought up, and each old row's new id (slice-012c, Design 7, A and R8). */
+const printRead = (
+  ctx: Context,
+  store: MigrateSaid["store"],
+  done: Extract<MigrateSaid["done"], { readonly is: "read" }>,
+): number => {
+  say(
+    ctx,
+    `${store}: current, added ${done.added.join(", ")}: every row read, no backup, its history being git's`,
+  );
+  if (done.ids.size > 0) {
+    const each = [...done.ids].map(([old, now]) => `\n  ${old} is now ${now}`).join("");
+    say(
+      ctx,
+      `rewrote ${String(done.ids.size)} rows an older dalbo wrote, each written anew and labelled migrated:${each}`,
+    );
+  }
+  return PASSED;
+};
+
 /** What `facts migrate` did (Design 2): the backup, the store brought up, and any warnings. */
 export const printMigrated = (ctx: Context, { store, done }: MigrateSaid, asMe = ""): number => {
   if (done.is === "current") {
@@ -60,13 +80,7 @@ export const printMigrated = (ctx: Context, { store, done }: MigrateSaid, asMe =
   }
   if (done.is === "reviewed") return printReviewed(ctx, done, asMe);
   if (done.is === "rebuilt") return printRebuilt(ctx, done, asMe);
-  if (done.is === "read") {
-    say(
-      ctx,
-      `${store}: current, added ${done.added.join(", ")}: every row read, no backup, its history being git's`,
-    );
-    return PASSED;
-  }
+  if (done.is === "read") return printRead(ctx, store, done);
   say(ctx, `backed up ${store} to ${done.backup}`);
   const holds = store === "evolu" ? "the store's secrets" : "the store";
   ctx.print(

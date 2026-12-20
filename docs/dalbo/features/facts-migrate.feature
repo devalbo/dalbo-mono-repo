@@ -78,12 +78,14 @@ Feature: dalbo facts migrate
       And it exits 0
       And nothing was written
 
-  Rule: The JSON store brought up, every row read
+  Rule: The JSON store brought up, every row read, the old ones rewritten
 
-    slice-012c, Design 7, A: on a JSON store a migration behind, `facts migrate` reads every row in
-    its logs under this dalbo's kinds, then moves its config's claim to the newest; no backup, its
-    history being git's. A row this dalbo doesn't read is refused, naming its log and line, and the
-    claim isn't moved. Set up as the trio, in the parity set alone.
+    slice-012c, Design 7, A and R8: on a JSON store a migration behind, `facts migrate` reads every
+    row in its logs, rewrites the rows an older dalbo wrote into this dalbo's kinds through its
+    journal, each written row labelled `migrated` by the runner, and every row naming a changed id
+    with it; then moves its config's claim to the newest; no backup, its history being git's. A row
+    of no kind any dalbo had is refused, naming its log and line, and nothing is changed. Set up as
+    the trio, in the parity set alone.
 
     @MIGRATE-06 @parity
     Scenario: a JSON store a migration behind, brought up
@@ -92,25 +94,45 @@ Feature: dalbo facts migrate
       And these slices have been added:
         | slice     | name  |
         | slice-001 | first |
-      And the JSON store's claim is a migration behind
+      And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
         dalbo: jsonl-fs: current, added 20261220162356_facts: every row read, no backup, its history being git's
         """
       And it exits 0
-      And the JSON store's claim is no longer a migration behind
+      And the JSON store claims a version newer than the one before slice-012c's
 
     @MIGRATE-07 @parity
-    Scenario: a JSON store holding a row of a kind this dalbo hasn't, refused
+    Scenario Outline: an old row rewritten: <case>
       Given the store hasn't been set up
       And the trio has been set up
-      And these slices have been added:
-        | slice     | name  |
-        | slice-001 | first |
-      And the JSON store's first log holds a slikAnswers row
-      And the JSON store's claim is a migration behind
+      And the JSON store holds old messages: one replaced, addressed, seen, answered and accepted
+      And the JSON store claims the version before slice-012c's
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
-      Then what it prints names MIGRATE_ROW_INVALID, slikAnswers isn't a kind this dalbo knows and nothing was changed
+      Then what it prints names jsonl-fs: current, added 20261220162356_facts and rewrote 7 rows an older dalbo wrote, each written anew and labelled migrated
+      And it exits 0
+      And the old <old> <row> is now a <now>, labelled migrated by devalbo
+      And no row in its logs carries replacesSlikId or is a slikAnswers
+      And every id a row in its logs names is a row there
+      And the JSON store claims a version newer than the one before slice-012c's
+
+      Examples:
+        | id         | case                                    | old             | row | now                                 |
+        | MIGRATE-07 | a message, without what it replaced     | slikWritten     | A   | slikWritten                         |
+        | MIGRATE-08 | a message replacing one, its relation   | slikWritten     | B   | slikRelatesTo of relation replaces  |
+        | MIGRATE-09 | an answer, a relation                   | slikAnswers     | F   | slikRelatesTo of relation re        |
+        | MIGRATE-10 | a row naming a message, its id the new  | slikSeen        | D   | slikSeen                            |
+        | MIGRATE-11 | a label on one, its id the new          | rowLabelled     | G   | rowLabelled                         |
+
+    @MIGRATE-12 @parity
+    Scenario: a JSON store holding a row of no kind any dalbo had, refused
+      Given the store hasn't been set up
+      And the trio has been set up
+      And the JSON store holds old messages: one replaced, addressed, seen, answered and accepted
+      And the JSON store holds a row of a kind no dalbo had
+      And the JSON store claims the version before slice-012c's
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names MIGRATE_ROW_INVALID, line 8, slikAsked isn't a kind this dalbo knows and nothing was changed
       And it exits 2
-      And the JSON store's claim is still a migration behind
+      And the JSON store still claims the version before slice-012c's

@@ -1,6 +1,4 @@
 import { existsSync } from "node:fs";
-import { appendFile } from "node:fs/promises";
-import { join } from "node:path";
 import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
@@ -67,27 +65,24 @@ Then(
   },
 );
 
-// slice-012c, Design 7, A: the JSON store as a dalbo a migration behind left it, its claim the
-// sixth migration's; and a row of a kind this dalbo no longer has, `slikAnswers`, in its first log.
-Given("the JSON store's claim is a migration behind", async (world: Scenario) => {
+// slice-012c, Design 7, A: the JSON store as a dalbo before slice-012c left it, its claim the sixth
+// migration's. The sentences are cl-rv1's (msg 485, contract), defined here until the reconciliation
+// takes theirs.
+const BEFORE_012C = VERSION_2.at(-1);
+
+Given("the JSON store claims the version before slice-012c's", async (world: Scenario) => {
   await changed(world.folder, (config) => {
     for (const entry of config.stores) {
-      if (entry.type === JSONL_FS) Object.assign(entry, { version: { ...VERSION_2.at(-1) } });
+      if (entry.type === JSONL_FS) Object.assign(entry, { version: { ...BEFORE_012C } });
     }
   });
 });
 
-Given("the JSON store's first log holds a slikAnswers row", async (world: Scenario) => {
-  const [first] = await loggedIn(world.folder);
-  if (first === undefined) throw new Error("the JSON store holds no log");
-  const line = JSON.stringify({ ...first.fact, type: "slikAnswers" });
-  await appendFile(join(logsOf(world.folder), first.log), `${line}\n`);
-});
-
 Then(
-  /^the JSON store's claim is (still|no longer) a migration behind$/u,
-  async (world: Scenario, still: string) => {
+  /^the JSON store (still claims the version|claims a version newer than the one) before slice-012c's$/u,
+  async (world: Scenario, claim: string) => {
     const json = (await configOf(world.folder)).stores.find((entry) => entry.type === JSONL_FS);
-    expect(json?.version?.name === VERSION_2.at(-1)?.name).toBe(still === "still");
+    const before = json?.version?.name === BEFORE_012C?.name;
+    expect(before).toBe(claim === "still claims the version");
   },
 );

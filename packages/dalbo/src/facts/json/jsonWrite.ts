@@ -107,7 +107,10 @@ export const appendRows = async (
   };
 };
 
-/** A journal found, replayed under the lock (Design 3): whole, its rows appended where missing; torn, dropped. */
+/**
+ * A journal found, replayed under the lock (Design 3): whole, its rows appended where missing, or a
+ * rewrite's logs written whole (slice-012c, R8); torn, dropped.
+ */
 export const replayJournal = async (
   ops: FileOps,
   files: JsonFiles,
@@ -121,6 +124,10 @@ export const replayJournal = async (
   }
   for (const { log, lines } of replay.appends) {
     await ops.append(files.at(log), lines);
+    await ops.sync(files.at(log));
+  }
+  for (const { log, text } of replay.wholes) {
+    await ops.writeWhole(files.at(log), text);
     await ops.sync(files.at(log));
   }
   await ops.remove(files.journal);

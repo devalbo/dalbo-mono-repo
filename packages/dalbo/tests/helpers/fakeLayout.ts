@@ -28,6 +28,7 @@ import {
   type FakeRebuildOptions,
   stopsAt,
 } from "./fakeRebuild.ts";
+import type { FactId } from "../../src/facts/schema.ts";
 
 /**
  * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what
@@ -46,8 +47,10 @@ export interface FakeLayoutOptions {
   readonly underLock?: (layout: FakeLayout) => void;
   /** `facts migrate`'s step that fails: the backup, SQLite's migrations, an author's Evolu, the config. */
   readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
-  /** The JSON store's logs not read, or a row in them this dalbo doesn't (slice-012c, A). */
-  readonly checkJsonFails?: "read" | "row";
+  /** The JSON store's logs not read, or a row in them no dalbo had (slice-012c, A). */
+  readonly rewriteJsonFails?: "read" | "row";
+  /** The JSON store's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
+  readonly jsonRewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */
   readonly backupsThere?: readonly string[];
   /** A backup left partway already there. */
@@ -172,11 +175,25 @@ const fakeWriteConfig =
     return Promise.resolve();
   };
 
+/** The JSON store's rewrite (slice-012c, R8): refused as asked, or the ids given, said as done. */
+const fakeRewrite =
+  (options: FakeLayoutOptions, layout: FakeLayout): Facts["rewriteJson"] =>
+  (root, by) => {
+    if (options.rewriteJsonFails === "read") return Promise.reject(new Error("permission denied"));
+    if (options.rewriteJsonFails === "row") {
+      const why = "slikAsked isn't a kind";
+      return Promise.reject(new StoreUnreadable(root, "store/days/d.log.jsonl", 3, why));
+    }
+    layout.migrated.push(`rewrote the JSON store's old rows, by ${by.runner} for ${by.migration}`);
+    const ids = options.jsonRewritten ?? new Map<FactId, FactId>();
+    return Promise.resolve({ gone: [...ids.keys()], written: [], ids });
+  };
+
 /** `facts migrate`'s ports: a backup made, the store brought up, the backups listed. */
 const fakeMigrate = (
   options: FakeLayoutOptions,
   layout: FakeLayout,
-): Pick<Facts, "backUp" | "backups" | "bringUp" | "checkJson"> => {
+): Pick<Facts, "backUp" | "backups" | "bringUp" | "rewriteJson"> => {
   const times = [...(options.backupsThere ?? [])];
   return {
     backUp: (_folder, of) => {
@@ -211,14 +228,7 @@ const fakeMigrate = (
       const authors = (options.evoluAuthors ?? ["devalbo"]).map((each) => agentSchema.parse(each));
       return Promise.resolve(store === "evolu" ? authors : []);
     },
-    checkJson: (root) =>
-      options.checkJsonFails === undefined
-        ? Promise.resolve()
-        : Promise.reject(
-            options.checkJsonFails === "read"
-              ? new Error("permission denied")
-              : new StoreUnreadable(root, "store/days/d.log.jsonl", 3, "slikAnswers isn't known"),
-          ),
+    rewriteJson: fakeRewrite(options, layout),
   };
 };
 

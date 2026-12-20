@@ -34,7 +34,7 @@ import type { Agent } from "../sliceSchema.ts";
 export interface OldRow {
   readonly type: string;
   readonly id: FactId;
-  readonly author: Agent;
+  readonly author: Agent | null;
   readonly fields: Readonly<Record<string, unknown>>;
 }
 
@@ -42,7 +42,7 @@ export interface OldRow {
 export interface RewrittenRow {
   readonly fact: FactOf<DalboFacts>;
   readonly id: FactId;
-  readonly author: Agent;
+  readonly author: Agent | null;
 }
 
 /** What the rewrite did: the old rows gone, the rows written, and each old id's new one. */
@@ -79,6 +79,18 @@ const OLD_WRITTEN = z.strictObject({
   replacesSlikId: slikIdSchema.nullable(),
 });
 const factSchema = factOfSchema(FACTS);
+
+/** A row of a kind this dalbo no longer writes: a `slikAnswers`, or a `slikWritten` with `replacesSlikId`. */
+export const isOld = ({ type, fields }: Pick<OldRow, "type" | "fields">): boolean =>
+  type === "slikAnswers" || (type === "slikWritten" && "replacesSlikId" in fields);
+
+/** Why an old row can't be read as its old kind had it; null when it can. */
+export const oldWhy = ({ type, fields }: Pick<OldRow, "type" | "fields">): string | null => {
+  const parsed = (type === "slikAnswers" ? OLD_ANSWERS : OLD_WRITTEN).safeParse(fields);
+  return parsed.success
+    ? null
+    : `not a valid ${type} as an older dalbo wrote it: ${z.prettifyError(parsed.error)}`;
+};
 const ID_BRANDS: ReadonlySet<string> = new Set(["SlikId", "RowId"]);
 
 /**
@@ -190,12 +202,7 @@ export const rewriteOld = async (rows: readonly OldRow[], by: Rewriter): Promise
   const odd = rows.find(({ type }) => type !== "slikAnswers" && !Object.hasOwn(FACTS, type));
   if (odd !== undefined) throw new RowOfNoKind(odd);
   const work: Work = { ...by, gone: [], written: [], ids: new Map() };
-  const old = inOrder(
-    rows.filter(
-      ({ type, fields }) =>
-        type === "slikAnswers" || (type === "slikWritten" && "replacesSlikId" in fields),
-    ),
-  );
+  const old = inOrder(rows.filter((row) => isOld(row)));
   if (old.length === 0) return { gone: [], written: [], ids: new Map() };
   await writtenAnew(work, old);
   await relationsAnew(work, old);

@@ -1,16 +1,17 @@
-import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { slowRefused, unreleasedRefusal } from "./refusals.ts";
 import { unreleasedOn } from "./released.ts";
-import { whyOf } from "../../facts/storeWriteError.ts";
 import type { Context, FilePath } from "../../adapters/ports.ts";
 import type { BackupOf, BackupPath, Backups } from "../../facts/layout/backup.ts";
 import type { MigrationName, StoreConfig, StoreEntry } from "../../facts/layout/config.ts";
 import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
 import { judge, type StoreSeen, storesIn } from "../../facts/layout/version.ts";
-import { type GivenHash, REBUILDS } from "../../facts/migrating/steps.ts";
+import { defaultLabelsBlob } from "../../facts/kinds/files.ts";
+import type { Rewrite } from "../../facts/migrating/rewrite.ts";
+import { type GivenHash, REBUILDS, REWRITES } from "../../facts/migrating/steps.ts";
+import type { FactId } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
 import type { StoreFolder } from "../../facts/storeWhere.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
+import { type CommandResult, succeeded } from "../result.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "../storeAccess.ts";
 import {
   configIn,
@@ -20,12 +21,11 @@ import {
   notSetUp,
   refused,
 } from "./judged.ts";
-import { jsonRowInvalid, partway } from "./rebuildRefusals.ts";
+import { jsonRowInvalid, migrateFailed, oneAtATime, partway } from "./rebuildRefusals.ts";
 import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
 import { JSONL_FS } from "../../facts/storeWhere.ts";
 import { StoreUnreadable } from "../../facts/json/jsonRead.ts";
-import { suggested } from "../../catalog/said.ts";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
 export interface MigrateSaid {
@@ -35,8 +35,15 @@ export interface MigrateSaid {
     | { readonly is: "current" }
     | Reviewed
     | Rebuilt
-    /** The JSON store's: every row read, its config's claim moved, nothing backed up. */
-    | { readonly is: "read"; readonly added: readonly MigrationName[] }
+    /**
+     * The JSON store's: every row read, its old rows rewritten, each old id's new one (R8), its
+     * config's claim moved, nothing backed up.
+     */
+    | {
+        readonly is: "read";
+        readonly added: readonly MigrationName[];
+        readonly ids: ReadonlyMap<FactId, FactId>;
+      }
     | {
         readonly is: "brought-up";
         readonly backup: BackupPath;
@@ -49,35 +56,6 @@ export interface MigrateSaid {
         readonly repo: string;
       };
 }
-
-const migrateFailed = (
-  step: string,
-  error: unknown,
-  backup: BackupPath | null,
-): CommandResult<never> =>
-  failed(
-    "MIGRATE_FAILED",
-    message`${step}: ${whyOf(error)}${lineBreak()}${backup === null ? "nothing was changed: run it again" : message`nothing was lost: run it again; as it was before: ${value(backup)}`}`,
-  );
-
-/**
- * A pair, or the parity entry, refused: a run a store, each named (devalbo: "one store at a time");
- * with the hash given, each store's second run.
- */
-const oneAtATime = (
-  config: StoreConfig,
-  asMe: string,
-  hash: GivenHash | null,
-): CommandResult<never> => {
-  const reviewed = hash === null ? [] : [["reviewed", hash] as const];
-  const runs = config.stores
-    .filter((entry) => isOneStore(entry))
-    .map((entry) => `DALBO_STORE=${entry.id} ${suggested("facts migrate", reviewed, asMe)}`);
-  return failed(
-    "STORE_REQUIRED",
-    message`facts migrate brings one store up a run, and this folder's config has a pair${lineBreak()}run it for each: ${commandLine(runs.join(", then "))}`,
-  );
-};
 
 /** The config with `entry` at this dalbo's newest migration: written last (Design 2, its 6). */
 const broughtUp = (config: StoreConfig, entry: StoreEntry, ctx: Context): StoreConfig => {
@@ -180,9 +158,10 @@ const inPlace = async (
  * naming its log and line, nothing changed.
  */
 const jsonBroughtUp = async (
-  { ctx, where, seen, set }: Under,
+  under: Under,
   json: Extract<StoreEntry, { readonly type: typeof JSONL_FS }>,
 ): Promise<CommandResult<MigrateSaid>> => {
+  const { ctx, where, seen, set } = under;
   const version = judge(seen, ctx.facts.known, where.repo, [json.id]);
   if (version.is === "current") {
     return succeeded({ folder: where.folder, store: JSONL_FS, done: { is: "current" } });
@@ -190,8 +169,14 @@ const jsonBroughtUp = async (
   if (version.is !== "older") return refused(ctx, version, set, where);
   const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
   if (unreleased !== null) return unreleasedRefusal(unreleased);
+  let rewrite: Rewrite;
   try {
-    await ctx.facts.checkJson(json.config.root);
+    const by = {
+      runner: under.place.me,
+      migration: REWRITES,
+      labelsBlob: await defaultLabelsBlob(),
+    };
+    rewrite = await ctx.facts.rewriteJson(json.config.root, by);
   } catch (error) {
     return error instanceof StoreUnreadable
       ? jsonRowInvalid(error)
@@ -203,7 +188,11 @@ const jsonBroughtUp = async (
     return migrateFailed("the config", error, null);
   }
   const added = version.why.flatMap((each) => each.missing);
-  return succeeded({ folder: where.folder, store: JSONL_FS, done: { is: "read", added } });
+  return succeeded({
+    folder: where.folder,
+    store: JSONL_FS,
+    done: { is: "read", added, ids: rewrite.ids },
+  });
 };
 
 /**

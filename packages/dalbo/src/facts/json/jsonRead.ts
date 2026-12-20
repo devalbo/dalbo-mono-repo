@@ -2,7 +2,7 @@ import { type Message, message } from "@optique/core/message";
 import { z } from "zod";
 import { type FactSchema, type FactSchemas, factIdSchema, type StoredHead } from "../schema.ts";
 import { agentSchema } from "../sliceSchema.ts";
-import type { FileOps, JsonPath } from "./fileOps.ts";
+import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot } from "./jsonFiles.ts";
 import { type LogPath, type LogRead, readLog } from "./logs.ts";
 
@@ -54,7 +54,7 @@ const schemaOf = <S extends FactSchemas<S>>(schemas: S, type: string): FactSchem
   Object.entries<FactSchema>(schemas).find(([name]) => name === type)?.[1];
 
 /** A line's row checked: a kind this dalbo knows, every field as its schema has it; or why not. */
-const checked = <S extends FactSchemas<S>>(schemas: S, row: unknown): LoggedRow | string => {
+export const checked = <S extends FactSchemas<S>>(schemas: S, row: unknown): LoggedRow | string => {
   const head = headSchema.safeParse(row);
   if (!head.success) return "not a stored fact: its type, id or author is missing or wrong";
   const { type, id, author, ...fields } = head.data;
@@ -83,29 +83,22 @@ export const saidOnce = (said: (words: Message) => void): ((words: Message) => v
   };
 };
 
-/** One log read and checked, its torn line said; `STORE_UNREADABLE` on its first bad line. */
-const readOne = async <S extends FactSchemas<S>>(
-  ops: FileOps,
+/** One log's rows checked; `STORE_UNREADABLE` on its first bad line. */
+const checkedIn = <S extends FactSchemas<S>>(
   files: JsonFiles,
   schemas: S,
-  path: JsonPath,
-): Promise<{
-  readonly log: LogPath;
-  readonly read: LogRead;
-  readonly rows: readonly LoggedRow[];
-}> => {
-  const log = files.logOf(path);
-  const read = readLog((await ops.read(path)) ?? files.empty);
+  log: LogPath,
+  read: LogRead,
+): readonly LoggedRow[] => {
   if (read.bad !== null)
     throw new StoreUnreadable(files.root, files.fromRoot(log), read.bad.line, read.bad.why);
-  const rows = read.rows.map(({ line, row }) => {
+  return read.rows.map(({ line, row }) => {
     const found = checked(schemas, row);
     if (typeof found === "string") {
       throw new StoreUnreadable(files.root, files.fromRoot(log), line, found);
     }
     return found;
   });
-  return { log, read, rows };
 };
 
 /** Every log under `store/` read and checked; each torn last line said, by `said` when given. */
@@ -115,13 +108,25 @@ export const readAll = async <S extends FactSchemas<S>>(
   schemas: S,
   said: ((words: Message) => void) | null,
 ): Promise<StoreRead> => {
-  const paths = (await ops.list(files.store)).filter((path) => files.isLog(path));
-  const read = await Promise.all(paths.map((path) => readOne(ops, files, schemas, path)));
-  for (const { log, read: text } of read) {
-    if (text.torn !== null) said?.(tornWords(files.fromRoot(log), text.torn.dropped));
+  const logs = await readLogs(ops, files);
+  const rows = [...logs].flatMap(([log, read]) => checkedIn(files, schemas, log, read));
+  for (const [log, read] of logs) {
+    if (read.torn !== null) said?.(tornWords(files.fromRoot(log), read.torn.dropped));
   }
-  return {
-    logs: new Map(read.map(({ log, read: text }) => [log, text])),
-    rows: read.flatMap(({ rows }) => rows),
-  };
+  return { logs, rows };
+};
+
+/** Every log's lines, unchecked: for a journal's replay, which needs each log's ids and torn line alone. */
+export const readLogs = async (
+  ops: FileOps,
+  files: JsonFiles,
+): Promise<ReadonlyMap<LogPath, LogRead>> => {
+  const paths = (await ops.list(files.store)).filter((path) => files.isLog(path));
+  const read = await Promise.all(
+    paths.map(async (path): Promise<[LogPath, LogRead]> => [
+      files.logOf(path),
+      readLog((await ops.read(path)) ?? files.empty),
+    ]),
+  );
+  return new Map(read);
 };

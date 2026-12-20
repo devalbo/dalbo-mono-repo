@@ -1,4 +1,5 @@
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
+import type { Rewrite, Rewriter } from "../facts/migrating/rewrite.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
 import type { Filling, Importing, JsonMade } from "../facts/layout/make.ts";
 import type { Rebuilding } from "../facts/layout/rebuild.ts";
@@ -57,11 +58,12 @@ export interface FolderPorts {
    */
   readonly bringUp: (folder: StoreFolder, store: "sqlite" | "evolu") => Promise<readonly Agent[]>;
   /**
-   * Every row in the JSON store's logs at `root` read under this dalbo's schemas, before its
-   * config's claim is moved (slice-012c, Design 7, A); `StoreUnreadable` thrown at the first that
-   * doesn't read, naming its log and line. Changes nothing.
+   * The JSON store's logs at `root` read, and its old rows rewritten into this dalbo's schema
+   * through its journal, before its config's claim is moved (slice-012c, Design 7, A and R8);
+   * `StoreUnreadable` thrown at the first row that doesn't read, naming its log and line, nothing
+   * changed. Run under the folder's lock, which the caller holds.
    */
-  readonly checkJson: (root: JsonRoot) => Promise<void>;
+  readonly rewriteJson: (root: JsonRoot, by: Rewriter) => Promise<Rewrite>;
   /**
    * A version-1 store's rows, for its rebuild (slice-003a2a, implementation 5), changing none of
    * its bytes: SQLite's from a copy; Evolu's, every author's database together.

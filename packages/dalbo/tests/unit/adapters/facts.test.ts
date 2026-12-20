@@ -6,13 +6,18 @@ import { parityOver } from "../../../src/adapters/parity.ts";
 import { factsOver, untilStopped } from "../../../src/adapters/facts.ts";
 import { type RelayAddress, relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { defaultLabelsBlob } from "../../../src/facts/kinds/files.ts";
 import { JSONL_FS, type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { judgedAt, SAID_NOTHING } from "../../helpers/storeFiles.ts";
 import { fakeContext } from "../../helpers/fakeContext.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
-import { type StoreConfig, storeConfigSchema } from "../../../src/facts/layout/config.ts";
+import {
+  migrationNameSchema,
+  type StoreConfig,
+  storeConfigSchema,
+} from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { makeVersionOne } from "../../helpers/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -228,13 +233,18 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
 });
 
 describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, A)", () => {
-  it("reads every row of its logs for facts migrate, refusing one not of a kind (slice-012c, A)", async () => {
+  it("rewrites its logs' old rows for facts migrate, refusing a line not a row (slice-012c, A, R8)", async () => {
     const root = jsonRootSchema.parse(join(await freshFolder(), "records"));
     const facts = factsOver(stopper(), SAID_NOTHING);
-    await expect(facts.checkJson(root)).resolves.toBeUndefined();
+    const by = {
+      runner: agentSchema.parse("cl-vk7"),
+      migration: migrationNameSchema.parse("20261220162356_facts"),
+      labelsBlob: await defaultLabelsBlob(),
+    };
+    expect((await facts.rewriteJson(root, by)).gone).toEqual([]);
     await mkdir(join(root, "store", "agents"), { recursive: true });
     await writeFile(join(root, "store", "agents", "agents.log.jsonl"), '{"type":"slikAnswers"}\n');
-    await expect(facts.checkJson(root)).rejects.toMatchObject({
+    await expect(facts.rewriteJson(root, by)).rejects.toMatchObject({
       log: "store/agents/agents.log.jsonl",
       line: 1,
     });
