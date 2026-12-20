@@ -8,26 +8,28 @@ import { freshFolder } from "../../helpers/realDalbo.ts";
 
 /**
  * The commit-msg hook's steps (slice-029, Design 2): the message written in the scenario's folder,
- * whether a merge is in progress a stand-in git's (`rev-parse --git-path MERGE_HEAD`, answered with
- * a path in the scenario's folder, there or not), and `bin/commitMsg.ts` run there, the stand-in
+ * whether a merge, cherry-pick or revert is in progress a stand-in git's (`rev-parse --git-path`,
+ * each path asked answered in the scenario's folder, there or not), and `bin/commitMsg.ts` run there, the stand-in
  * first on its PATH, never real git.
  */
 
 const BIN = join(import.meta.dirname, "..", "..", "..", "bin", "commitMsg.ts");
 const MESSAGE = "COMMIT_EDITMSG";
 
-/** What the stand-in answers: a merge in progress, none, or git failing outside a repo. */
+/** What the stand-in answers: a merge, cherry-pick or revert in progress, none, or git failing. */
 type GitSays = "merging" | "not merging" | "fails";
 const says = new WeakMap<Scenario, GitSays>();
 
 const STAND_IN = String.raw`
 const fails = process.argv[2] === "fails";
 const args = process.argv.slice(3);
-if (fails || args.join(" ") !== "rev-parse --git-path MERGE_HEAD") {
+const paths = args.slice(1).filter((arg, at) => at % 2 === 1);
+const asked = args[0] === "rev-parse" && args.slice(1).every((arg, at) => at % 2 === 1 || arg === "--git-path");
+if (fails || !asked || paths.length === 0) {
   process.stderr.write("fatal: not a git repository\n");
   process.exit(128);
 }
-process.stdout.write(".git/MERGE_HEAD\n");
+process.stdout.write(paths.map((path) => ".git/" + path + "\n").join(""));
 `;
 
 /** A folder holding the stand-in, as `git`, answering as `gitSays`: put first on the PATH. */
@@ -47,6 +49,15 @@ Given("a merge is in progress", async (world: Scenario) => {
   says.set(world, "merging");
   await mkdir(world.path(".git"), { recursive: true });
   await writeFile(world.path(".git/MERGE_HEAD"), "1234567890abcdef1234567890abcdef12345678\n");
+});
+
+Given(/^an? (cherry-pick|revert) is in progress$/u, async (world: Scenario, what: string) => {
+  says.set(world, "merging");
+  await mkdir(world.path(".git"), { recursive: true });
+  await writeFile(
+    world.path(`.git/${what === "revert" ? "REVERT_HEAD" : "CHERRY_PICK_HEAD"}`),
+    "1234567890abcdef1234567890abcdef12345678\n",
+  );
 });
 
 Given("no merge is in progress", async (world: Scenario) => {

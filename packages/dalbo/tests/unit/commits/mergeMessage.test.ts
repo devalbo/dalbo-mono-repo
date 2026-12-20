@@ -20,13 +20,13 @@ describe("a merge's message", () => {
 
   it("refuses git's conflict lines, kept as --no-edit keeps them", () => {
     expect(refused("merge: the halves\n\n# Conflicts:\n#\tpackages/dalbo/src/x.ts\n")).toBe(
-      'a merge\'s message is its subject alone, and 2 lines follow it (git keeps "#" lines in a merge committed without an editor): commit the merge with -m "<subject>"',
+      'a message committed in a merge, cherry-pick or revert is its subject alone, and 2 lines follow it (git keeps "#" lines when it\'s committed without an editor): commit it with -m "<subject>"',
     );
   });
 
   it("refuses a body of words, as any commit's", () => {
     expect(refused("merge: the halves\n\nwhy we merged them\n")).toBe(
-      'a merge\'s message is its subject alone, and 1 line follows it (git keeps "#" lines in a merge committed without an editor): commit the merge with -m "<subject>"',
+      'a message committed in a merge, cherry-pick or revert is its subject alone, and 1 line follows it (git keeps "#" lines when it\'s committed without an editor): commit it with -m "<subject>"',
     );
   });
 });

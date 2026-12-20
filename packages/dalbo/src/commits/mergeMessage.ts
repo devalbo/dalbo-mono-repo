@@ -7,8 +7,8 @@ import type { FileText } from "../adapters/ports.ts";
  * merge body"): its subject alone, as any commit's (the `commit-msg` hook; commitlint's
  * `body-empty`). Git keeps a merge's `# Conflicts:` lines when it's committed without an editor
  * (`--no-edit`, its cleanup keeping `#` lines), and commitlint reads them as comments, so they passed
- * as no body at all: here every line after the subject counts, a `#` line among them. Outside a
- * merge the hook doesn't ask, since an edited message's `#` lines are git's help, stripped after it.
+ * as no body at all: here every line after the subject counts, a `#` line among them. A cherry-pick's
+ * and a revert's the same (cl-rp1's review, finding 1). Outside one the hook doesn't ask, since an edited message's `#` lines are git's help, stripped after it.
  */
 
 /** Why a merge's message is refused, for the hook to print. */
@@ -24,6 +24,6 @@ export const mergeBodyRefusal = (message: FileText): MergeRefusal | null => {
   return after === 0
     ? null
     : mergeRefusalSchema.parse(
-        `a merge's message is its subject alone, and ${after === 1 ? "1 line follows" : `${after} lines follow`} it (git keeps "#" lines in a merge committed without an editor): commit the merge with -m "<subject>"`,
+        `a message committed in a merge, cherry-pick or revert is its subject alone, and ${after === 1 ? "1 line follows" : `${after} lines follow`} it (git keeps "#" lines when it's committed without an editor): commit it with -m "<subject>"`,
       );
 };

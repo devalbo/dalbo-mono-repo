@@ -5,11 +5,12 @@ Feature: the commit-msg hook's merges
   ```
 
   The repo's `commit-msg` hook runs it before commitlint (slice-029, Design 2; devalbo: "Refuse any
-  merge body"). While a merge is in progress, the merge's message is its subject alone: every line
-  after it refuses it, git's `# Conflicts:` lines among them, as git keeps them in a merge committed
-  with `--no-edit` though commitlint reads them as comments. Outside a merge it takes the message,
+  merge body"). While a merge, cherry-pick or revert is in progress, the message is its subject
+  alone: every line after it refuses it, git's `# Conflicts:` lines among them, as git keeps them in
+  one committed with `--no-edit` though commitlint reads them as comments (a cherry-pick and a revert
+  since cl-rp1's review, finding 1). Outside a merge it takes the message,
   leaving it to commitlint, as an edited message's `#` lines are git's help, stripped after the hook.
-  Whether a merge is in progress is a stand-in git's here, as no test runs real git.
+  Whether one is in progress is a stand-in git's here, as no test runs real git.
 
   It opens no store, so it runs in one set alone, `@parity`.
 
@@ -39,7 +40,7 @@ Feature: the commit-msg hook's merges
       When commitMsg runs on the message
       Then it says on stderr:
         """
-        dalbo: MERGE_BODY: a merge's message is its subject alone, and 2 lines follow it (git keeps "#" lines in a merge committed without an editor): commit the merge with -m "<subject>"
+        dalbo: MERGE_BODY: a message committed in a merge, cherry-pick or revert is its subject alone, and 2 lines follow it (git keeps "#" lines when it's committed without an editor): commit it with -m "<subject>"
         """
       And it exits 1
 
@@ -55,7 +56,40 @@ Feature: the commit-msg hook's merges
       When commitMsg runs on the message
       Then it says on stderr:
         """
-        dalbo: MERGE_BODY: a merge's message is its subject alone, and 1 line follows it (git keeps "#" lines in a merge committed without an editor): commit the merge with -m "<subject>"
+        dalbo: MERGE_BODY: a message committed in a merge, cherry-pick or revert is its subject alone, and 1 line follows it (git keeps "#" lines when it's committed without an editor): commit it with -m "<subject>"
+        """
+      And it exits 1
+
+    @MSG-06 @parity
+    Scenario: a conflicted cherry-pick committed with --no-edit, git's conflict lines kept
+      Given a cherry-pick is in progress
+      And the commit's message is:
+        """
+        step 2: a merge's body refused
+
+        # Conflicts:
+        #	packages/dalbo/src/x.ts
+        """
+      When commitMsg runs on the message
+      Then it says on stderr:
+        """
+        dalbo: MERGE_BODY: a message committed in a merge, cherry-pick or revert is its subject alone, and 2 lines follow it (git keeps "#" lines when it's committed without an editor): commit it with -m "<subject>"
+        """
+      And it exits 1
+
+    @MSG-07 @parity
+    Scenario: a revert with a body of words
+      Given a revert is in progress
+      And the commit's message is:
+        """
+        revert: step 2
+
+        why it was reverted
+        """
+      When commitMsg runs on the message
+      Then it says on stderr:
+        """
+        dalbo: MERGE_BODY: a message committed in a merge, cherry-pick or revert is its subject alone, and 1 line follows it (git keeps "#" lines when it's committed without an editor): commit it with -m "<subject>"
         """
       And it exits 1
 
@@ -84,6 +118,6 @@ Feature: the commit-msg hook's merges
       When commitMsg runs on the message
       Then it says on stderr:
         """
-        dalbo: GIT_FAILED: git couldn't say whether a merge is in progress
+        dalbo: GIT_FAILED: git couldn't say whether a merge, cherry-pick or revert is in progress
         """
       And it exits 2
