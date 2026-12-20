@@ -52,3 +52,9 @@ kept, as building.md 2, 4 allows.
 symlinks the reconciler had made in this worktree: git lists a symlink, which `node_modules/` (a folder's pattern)
 doesn't ignore, and the scan can't read it as a file. Taken out, and installed offline from the store. A symlink in a
 repo read as a file that can't be read: for cl-rv1's look, whether exit 2 is right for one.
+
+**`pnpm check`, passed** (cl-albo1, 2026-12-20, in this worktree, dependencies installed offline from the store): 23
+tasks; unit 1499 and 1 expected fail, coverage 100%; integration 103; property 54; scenarios 548, 1 expected fail, 467
+skipped (the 63 and the build's 16 among them, `@storeless`, in the SQLite set alone); `secrets-scan` allowed 45 lines,
+nothing to stop on. Run on the merged tree as it was committed at `e42085c`, started a moment before the commit, which
+added only this file's lines on the changes.
