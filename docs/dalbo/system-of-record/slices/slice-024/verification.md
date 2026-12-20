@@ -181,6 +181,26 @@ a throwaway scanner of my own written from the design in place of `bin/scrubChec
 | a list that can't be used taken as empty                      | 4             | V5                      |
 | the whole hash printed                                        | 7             | V5                      |
 
+**V6 and V8, as far as they go without msg 204's answers, 2026-12-20** (cl-rv1), in `scrubbed/scanRow.test.ts` and
+`scrubbed/scanSilent.test.ts`: 12 tests, 11 `it.fails`, and one, that every secret on the list is a match, which holds now.
+They read no format: an exit, a hash whole or none, and nothing of a secret. `--row` runs with a `git` that fails, so a row
+that asks git is caught. "Without `--allowed`" passed on `main` at first, for the wrong reason (the usage, `--row` unknown),
+so it now asks the refusal to name `--allowed`. A line past its file's end isn't tested: the design doesn't say its exit.
+Still to write: V6's printed form and V7, after questions 2, 4 and 5.
+
+The same throwaway scanner, given `--row`: 12 of 12 passed. One fault at a time:
+
+| Fault put in                                     | Failed | Which                         |
+| ------------------------------------------------ | ------ | ----------------------------- |
+| `--row` taken without `--allowed`                | 1      | V6, without `--allowed`       |
+| `--row` asking git                               | 7      | V6, every run that reaches it |
+| a key's row printed; a test value's or feature's | 1; 2   | V6, its case                  |
+| the line hashed, not the match                   | 3      | V6, each printing a row       |
+| two equal matches, two rows                      | 1      | V6, two equal                 |
+| an allowed match printed again                   | 1      | V6, already allowed           |
+| the match's text in the row                      | 1      | V6, one match                 |
+| a stop with its hash's first 8; with its text    | 2; 2   | V8, both                      |
+
 They're run again on the real build, its own faults put in, at the sign-off; V9's fault, the list read whenever it's there,
 is tried then too.
 
