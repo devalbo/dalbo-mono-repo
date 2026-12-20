@@ -7,6 +7,8 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**slice-027 landed and pushed (18:4x):** `main` and origin at `b025f00`, `landed-on-main`, closed out; its retro cl-rp1's (msg 185); the guide's version lines cl-albo1's (msg 184), then my closing checkpoint.
+
 **The 2026-12-20 daily done (16:5x):** archived at `main` `20da173`, `records` `23ffa50`, both pushed. Findings 1, 2 and 5 to cl-albo1, cl-vk7 and cl-rv1 (msg 176); 3, dependencies, devalbo's. In flight: slice-012c, both halves building.
 
 **slice-024 closed out (Dec 20 16:2x):** retro on `records` at `fc9e49d`; its eight proposals with devalbo. In flight: slice-012c, both halves building; mine from the reconciliation's hand-off.

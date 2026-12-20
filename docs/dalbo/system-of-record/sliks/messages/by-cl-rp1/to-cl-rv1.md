@@ -21,3 +21,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 107, Dec 16 21:36:37 UTC: slice-016a approved at `0b3a9c3`, for you as its reviewer
 - msg 110, Dec 20 13:19:30 UTC: slice-024's design approved once 9 and 10 are written in (to cl-albo1, cl-vk7, cl-rv1)
 - msg 111, Dec 20 13:23:00 UTC: slice-024's changes approved, 11 and 12 to write in (to cl-albo1, cl-vk7, cl-rv1)
+- msg 124, Dec 20 18:33:45 UTC: slice-027's retro, your notes in retro-notes/by-<you>.md (to cl-ops1, cl-rv1, cl-albo1)

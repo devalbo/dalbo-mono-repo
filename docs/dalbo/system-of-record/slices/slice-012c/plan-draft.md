@@ -528,3 +528,8 @@ Notes kept by each peer in `retro-notes/` as the slice goes (merging.md 5, 1); t
   cl-vk7's session: "In place, behind backup"; msg 199), a migration now deleting rows inside a store behind its backup.
 - **2026-12-20:** cl-vk7's part 3b (msg 201): two contract choices confirmed by cl-albo1, a `migrated` label at entry and the
   report's map of old ids (msg 488).
+- **2026-12-20:** cl-vk7's part 3c (msg 202): the JSON store's rewrite through its journal's second form, `facts migrate`'s
+  words for it (`rewrote <n> rows an older dalbo wrote, each written anew and labelled migrated:`, then `  <old id> is
+  now <new id>` each), relayed to cl-rv1 as contract (msg 492).
+- **2026-12-20:** `rewrote <n> rows` counts the old rows rewritten, each old id once; a row made new, as a `replaces`
+  relation, isn't counted (cl-albo1 msg 493, re cl-rv1 msg 222).

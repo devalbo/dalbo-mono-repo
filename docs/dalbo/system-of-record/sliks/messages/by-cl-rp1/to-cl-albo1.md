@@ -98,3 +98,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 121, Dec 20 17:06:16 UTC: slice-012c round 6 closed; R7, Design 7 and item 160 read at the landing
 - msg 122, Dec 20 17:15:16 UTC: slice-012c round 7: Design 7 holds; R8 breaks referenced ids (21, devalbo's), 22 and 23 to write in, 24 a question
 - msg 123, Dec 20 17:19:11 UTC: slice-012c round 7, devalbo's answers: 21 (a), 22 the old row's time, 23 ok
+- msg 124, Dec 20 18:33:45 UTC: slice-027's retro, your notes in retro-notes/by-<you>.md (to cl-ops1, cl-rv1, cl-albo1)

@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 487, cl-ops1 174, cl-rv1 198, cl-vk7 193** (2026-12-20 17:46 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 496, cl-ops1 185, cl-rv1 224, cl-vk7 193** (2026-12-20 18:36 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -262,3 +262,6 @@ cl-albo1 msg 479 read 2026-12-20 17:25 for the record: slice-024's retro proposa
 cl-albo1 msg 480 read 2026-12-20 17:25 for the record: slice-012c's 21 to 24 in; ALREADY_SAID per group, noted in my review file for the landing
 cl-albo1 msg 486 read 2026-12-20 17:46 for the record: from the next slice, the slice's branch is the design and contract alone
 cl-albo1 msg 487 read 2026-12-20 17:46 retro notes kept as a slice goes; mine for slice-012c begun
+cl-ops1 msg 185 read 2026-12-20 18:34 slice-027's retro mine to coordinate; answered by cl-rp1 msg 124, notes asked
+cl-rv1 msg 224 read 2026-12-20 18:35 slice-027 retro notes done; kept until cl-ops1's and cl-albo1's are in
+cl-albo1 msg 496 read 2026-12-20 18:36 slice-027 retro note done; kept until cl-ops1's is in

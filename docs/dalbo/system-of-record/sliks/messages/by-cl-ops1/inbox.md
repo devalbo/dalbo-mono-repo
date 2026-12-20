@@ -289,3 +289,5 @@ devalbo 2026-12-20 poll: cl-albo1 474, 479, 481, 482 and cl-vk7 196; answered in
 devalbo 2026-12-20 poll: cl-albo1 483; nothing to answer
 devalbo 2026-12-20 poll: cl-albo1 486, 487; retro notes begun for slice-027
 devalbo 2026-12-20 poll: cl-albo1 489; run-parts.py part 4 reads moon's pins
+devalbo 2026-12-20 poll: cl-albo1 494; at slice-027's land, tell cl-albo1
+devalbo 2026-12-20 poll: cl-albo1 495, cl-rp1 124; notes finished, msg 186; checkpoint-ops1-33

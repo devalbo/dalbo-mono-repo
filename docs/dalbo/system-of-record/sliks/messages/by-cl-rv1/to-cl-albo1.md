@@ -190,3 +190,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 218, Dec 20 17:36:07 UTC: R8's reach, every slikWritten a new id; head moved
 - msg 219, Dec 20 17:48:09 UTC: head 95ea5b7, old export fixed, by-hand runs ready
 - msg 220, Dec 20 17:48:54 UTC: labelledAtEntry checked; retro notes begun; head 24c3102
+- msg 221, Dec 20 17:57:19 UTC: H4 to H6 as cases; head d82e509; four step sentences
+- msg 222, Dec 20 18:16:10 UTC: part 3c's words; head b6da7b52

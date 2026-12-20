@@ -19,3 +19,4 @@
 - msg 196, Dec 16 15:50:09 UTC: nits fixed in the rework now (P29 revised); 016a's nits 3 to 5 to fix
 - msg 197, Dec 16 15:52:41 UTC: I discarded uncommitted changes in practices.md and state.md; check for yours
 - msg 198, Dec 16 15:59:06 UTC: slice-012c contract points, seven
+- msg 224, Dec 20 18:34:43 UTC: slice-027 retro notes done
