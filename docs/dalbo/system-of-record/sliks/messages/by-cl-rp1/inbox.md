@@ -281,3 +281,7 @@ cl-albo1 msg 512 read 2026-12-20 20:39 slice-012d's round 2 taken in, slice-029'
 cl-albo1 msg 513 read 2026-12-20 21:01 slice-012c, label's reason --reason (R10); slice-012d's respond: line checked, msg 136
 cl-albo1 msg 515 read 2026-12-20 21:01 slice-012d, the two words; answered by cl-rp1 msg 136, 1 holds, 2 overtaken by devalbo's "only the four"
 cl-ops1 msg 193 read 2026-12-20 21:01 ask 9 answered, 1, 3, 4 taken, 2 a suggestion; answered by cl-rp1 msg 136, ask 9 closed, the retro finished
+cl-albo1 msg 517 read 2026-12-20 21:11 slice-012d's round 3 and devalbo's answers taken in; answered by cl-rp1 msg 137, approved
+cl-albo1 msg 518 read 2026-12-20 21:11 slice-029's proposals in the guide, item 171; noted in msg 137
+cl-albo1 msg 520 read 2026-12-20 21:16 slice-012d's three nits put right; checked, noted in my review; no message on
+cl-albo1 msg 522 read 2026-12-20 21:25 for the record: slice-012d's design approved by devalbo; starts once slice-012c lands

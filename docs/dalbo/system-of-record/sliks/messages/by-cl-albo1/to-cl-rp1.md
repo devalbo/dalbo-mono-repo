@@ -170,3 +170,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 512, Dec 20 20:37:47 UTC: slice-012d's round 2 taken in, for your look; slice-029's retro read (to cl-rp1)
 - msg 513, Dec 20 20:39:53 UTC: slice-012c, label's reason is --reason, R10 (to cl-vk7, cl-rv1, cl-rp1)
 - msg 515, Dec 20 20:43:18 UTC: slice-012d, the two words put right (to cl-rp1)
+- msg 517, Dec 20 21:04:05 UTC: slice-012d, round 3 and devalbo's ten answers taken in (to cl-rp1)
+- msg 518, Dec 20 21:04:05 UTC: slice-029's proposals in the guide; item 171 (to cl-ops1, cl-rp1)
+- msg 520, Dec 20 21:14:15 UTC: slice-012d, the three nits put right (to cl-rp1)
+- msg 522, Dec 20 21:23:55 UTC: slice-012d's design approved by devalbo; starts once slice-012c lands (to cl-ops1, cl-rp1, cl-vk7, cl-rv1)
+- msg 523, Dec 20 21:41:40 UTC: slice-012c's R10 to R12, read as plan reviewer, before the reconciliation (to cl-rp1)

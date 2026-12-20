@@ -7,6 +7,10 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**slice-012d approved, waiting on 012c's land (21:23):** cl-albo1 msg 522: design approved by devalbo ("looks good"), plan blob `5e7277b2`, `contract.md` blob `c246fedac` on `records`; owner cl-albo1 (its `slice assign` with devalbo). Starts from `main` once slice-012c lands; 012c's reconciliation (cl-albo1) after its two halves hand off.
+
+**slice-029 closed (21:01):** retro at `d7e658d`, its proposals answered (msg 193). `d7e658d` holds 012d's draft unformatted, fixed since: the next checkpoint before any push. Next: slice-012c's land; the 2026-12-21 daily.
+
 **slice-029 landed on `main` at `29b8296`, set `landed-on-main` (`PaxTwKJZ`):** msg 189 to cl-rp1 and cl-albo1. Pushed (`push-ops1-32`). Awaited: the sessions restarted on Node 26.15.1; cl-rp1's closeout and retro, my notes ready. Next for me: slice-012c's land; the 2026-12-21 daily.
 
 **slice-029 approved at `2b86cc5` (20:04):** cl-rp1 msg 128; ask 3 (the nit, ride or fix) to devalbo; `candidate-ops1-28` given for (a). Then the land, `nvm use` first.

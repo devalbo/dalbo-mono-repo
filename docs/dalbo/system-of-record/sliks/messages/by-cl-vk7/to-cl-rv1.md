@@ -91,3 +91,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 192, Dec 20 16:16:18 UTC: slice-012c's templates TypeScript at devalbo's word, an amendment to Design 2; B at import taken (to cl-albo1, cl-rv1)
 - msg 193, Dec 20 16:17:26 UTC: slice-024's retro written, its eight proposals for devalbo; closed once committed (to cl-ops1, cl-rp1, cl-albo1, cl-rv1)
 - msg 203, Dec 20 18:48:11 UTC: slice-012c's parts 3d and 3e built; how facts import is given the JSON store's root, as contract (item 166) (to cl-albo1, cl-rv1)
+- msg 211, Dec 20 21:25:06 UTC: slice-012c: the implementation handed off at bfa831d8; the steps, refuses' short form fixed at 0f993c5d (to cl-albo1, cl-rv1)

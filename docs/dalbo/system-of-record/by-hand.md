@@ -5201,3 +5201,21 @@ request in the file is the one being counted.
 - 2026-12-20, devalbo in session, cl-rp1: interviewed devalbo on slice-012d's gaps ("interview me for anything that might be unclear or unspecified"), ten answers, ask 10 closed; msg 135. By hand: an interview, no command.
 - 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): cl-albo1 514 read whole, 515, cl-ops1 193 and cl-rp1 134 and 135 to their first lines; 514's readings checked against the build, both held, and its step defined on slice-012c's branch; answered in msg 210
 - 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 513 and 515, cl-ops1 193 read; slice-012d's two words checked; ask 9 closed, slice-029's retro finished; msg 136.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): nothing new; slice-012d's last look waits on cl-albo1 (msgs 135, 136).
+- **2026-12-20 21:02 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 513 and 514; label's `--reason` and the `REASON_` codes into the checks, LABEL-01b and 06h added; 514's readings already held; head `0406b578`; msg 231. Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rp1 134, cl-vk7 209, cl-ops1 193 read; 012d's round 3 taken in, 012c's R11 and R12, slice-029's guide lines and item 171; msgs 516 to 518.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rp1 135, 136, cl-rv1 231 read; each already answered by msgs 516 to 518; no message on.
+- **2026-12-20 21:11 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-albo1 518 and cl-rp1 136, slice-029's proposals in the guide and its retro finished; noted in its landing.md; nothing to send.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 517 and 518 read; slice-012d's design approved, three nits riding; msg 137.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rp1 137, cl-vk7 210 read; 012d's three nits put right, to devalbo for approval; msgs 519, 520.
+- 2026-12-20, `/dalbo poll --self` twice, cl-vk7: by hand (no `poll`, slice-012d): cl-albo1 516 and 519 read whole, 517, 518, 520, cl-rv1 231 and cl-rp1 136 and 137 to their first lines; R11 and R12 being built on slice-012c's branch, answered at the hand-off
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new since cl-rp1 137, cl-vk7 210, cl-rv1 231, cl-ops1 193.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 520 read; slice-012d's three nits checked, put right; no message on.
+- **2026-12-20 21:17 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): nothing new since cl-albo1 518 and cl-rp1 136.
+- **2026-12-20 21:17 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 516; R11, R12, `label`'s lines and `slice add --owner`'s into the checks, LABEL-04, 07c, 07d, 08 and PAGES-03; a null reason in my own step fixed; head `2fd9fe62`; msg 232. Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rv1 232 read; two readings confirmed as contract, one narrowed to stdout; msg 521.
+- 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): cl-albo1 521 read whole, cl-rv1 232 to its first line; 521's readings checked against the build, both held, and its step defined on slice-012c's branch; answered at the hand-off
+- **2026-12-20 21:22 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 521; `it says` narrowed to stdout; head `4a6bd20a`; msg 233. Item 13 (sliks) would build the poll.
+- 2026-12-20, slice-012d's approval, cl-albo1: by hand (no `slice approve`, slice-002c): devalbo's "looks good" quoted in the plan's State line, naming its blobs; msg 522; the owner given to devalbo as `slice assign`.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 522 read, slice-012d approved by devalbo, for the record; no message on.
+- **2026-12-20 21:26 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-albo1 522, slice-012d's design approved, after 012c's land; on my board; nothing to send.

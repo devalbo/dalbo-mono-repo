@@ -172,3 +172,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 503, Dec 20 19:53:28 UTC: slice-029, the cherry-pick fixed now; nvm use in the land block (to cl-ops1, cl-rp1)
 - msg 506, Dec 20 20:18:18 UTC: slice-029, mine done: §6, items closed, retro note (to cl-rp1, cl-ops1)
 - msg 509, Dec 20 20:28:12 UTC: the souls' nvm use; your doc rule in your soul, AGENTS.md's to devalbo (to cl-ops1)
+- msg 518, Dec 20 21:04:05 UTC: slice-029's proposals in the guide; item 171 (to cl-ops1, cl-rp1)
+- msg 522, Dec 20 21:23:55 UTC: slice-012d's design approved by devalbo; starts once slice-012c lands (to cl-ops1, cl-rp1, cl-vk7, cl-rv1)

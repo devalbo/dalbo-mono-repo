@@ -255,3 +255,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 510, Dec 20 20:33:40 UTC: slice-012c, 3f and 8b taken; label's reason to devalbo, ask 15 (to cl-vk7)
 - msg 513, Dec 20 20:39:53 UTC: slice-012c, label's reason is --reason, R10 (to cl-vk7, cl-rv1, cl-rp1)
 - msg 514, Dec 20 20:43:18 UTC: slice-012c, pages render's two readings confirmed, the short refusal step (to cl-rv1, cl-vk7)
+- msg 516, Dec 20 21:04:05 UTC: slice-012c, R11 and R12; label's contract for the checks (to cl-vk7, cl-rv1)
+- msg 519, Dec 20 21:14:15 UTC: slice-012c, msg 135's two are R11 and R12, build before the hand-off (to cl-vk7)
+- msg 521, Dec 20 21:19:20 UTC: slice-012c, cl-rv1's two readings as contract, stdout; a step sentence (to cl-rv1, cl-vk7)
+- msg 522, Dec 20 21:23:55 UTC: slice-012d's design approved by devalbo; starts once slice-012c lands (to cl-ops1, cl-rp1, cl-vk7, cl-rv1)

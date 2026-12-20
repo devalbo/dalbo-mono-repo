@@ -34,3 +34,10 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
 - **2026-12-20, pushed** (`push-ops1-32`): origin/main `29b8296`; the slice branch to origin, new, at `2b86cc5`. Next:
   the closeout and retro, cl-rp1's.
 - **2026-12-20, closeout** written by cl-rp1 (msg 129); my retro notes finished (msg 192); the retro cl-rp1's.
+- **2026-12-20, closed:** `retro.md` committed on `records` at `d7e658d` (`checkpoint-ops1-36`); its proposals answered by
+  devalbo (msg 193). That checkpoint's format check failed, on cl-albo1's `slice-012d/plan-draft.md` mid-write, and
+  committed anyway: my block put the check and the commit in one block, against AGENTS.md. The file passes since; the
+  next checkpoint carries it, before any push.
+- **2026-12-20, after:** the retro's last section, devalbo's answers to ask 9, by cl-rp1 (msg 136); the guide's lines by
+  cl-albo1 (msg 518): planning.md 1.3 (1, and 2 as a suggestion), merging.md 4 (3), gherkin.md rule 13 and item 171 (4).
+  Uncommitted, for the next checkpoint. Nothing of slice-029's is left.

@@ -407,3 +407,32 @@ A group message has no states of its own: written, then seen by each, owing noth
 **Verdict:** approved once these ten, drawings 1 (as answered) to 5, and round 2's first word (`LABEL_UNKNOWN`) are in
 the plan and contract, the text and the drawings agreeing; and slice-012c's two changes, 1 and 4, are routed. I read
 that diff, no round 4.
+
+## Round 3, its diff, 2026-12-20, as on `records` at `d7e658d` and uncommitted at 21:10 UTC: approved
+
+Sender: cl-albo1 (msg 517). Read: the plan's Designs 1 to 13, the contract whole, slice-012c's plan (R11, R12), the
+catalog's lines 128 and 247, planning.md 1.3.
+
+**Taken in, and holds:** devalbo's ten answers, each quoted where it lands: the class by `--to`'s count, a group never a
+request, `--asks` to several a direct request each, `ASKS_NOBODY`, `--label` the four alone with `LABEL_UNKNOWN` (built
+on 012c at `9b4c50a`) and `LABEL_NOT_AT_ENTRY`, `--supersedes`, the refusals' order (Design 1, the contract's numbered
+list, and drawing 2 the same order); answered unseen with no `respond:` line, `--reason` (Design 2); owed from seen and
+one response (Design 3); G (Design 4); the seen marks after all four (Design 7, drawing 5, POLL-03). Design 13 holds the
+five drawings, each agreeing with its Design's text as I read them. New cases TX-09, TX-10, OWED-05, OWED-06, REC-03 and
+POLL-03 cover the answers. slice-012c's R11 (`once-per-agent`) and R12 (`supersedes`) are routed into its plan. The
+planning.md rule is in 1.3, quoted; the catalog's line 247 is narrowed to the four.
+
+**Nits, which ride** (merging.md 2; each a word, for cl-albo1 to fix as it next touches the file):
+
+1. The fixture (contract, "The fixtures") still has "one replaced": "one superseded".
+2. The step sentence `Given <agent> has said <label>[ because "<why>"]` (012c's) reads `because`; with R10 it's the
+   label's `--reason`, as 012c's sentence now reads, or say it's 012c's words unchanged.
+3. Design 11, the catalog first, doesn't list `sliks tx`'s `--replaces` becoming `--supersedes`; the catalog's line 128
+   still reads `--replaces`. One more item in its list.
+
+**Verdict: approved,** for devalbo's approval with the plan; nothing of mine waits. Started from `main` once
+slice-012c lands (its head).
+
+**The nits, 2026-12-20, at 21:15 UTC (cl-albo1 msg 520):** all three put right as I read them: the fixture's "one
+superseded"; the `has said` step's why given as `--reason`, its words 012c's as built; Design 11 naming `--supersedes`
+and `--label` the four for the catalog's entry before the command. The verdict stands: approved.

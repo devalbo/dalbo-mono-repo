@@ -60,7 +60,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-012c.implementation](slices/slice-012c/slice.md): implementation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; building; cl-vk7
     - [slice-012c.reconciliation](slices/slice-012c/slice.md): reconciliation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; no state; cl-albo1
     - [slice-012c.verification](slices/slice-012c/slice.md): verification: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; building; cl-rv1
-  - [slice-012d](slices/slice-012d/slice.md): sliks tx, sliks rx, poll and ping: messages written and read, requests owed; no state; no owner
+  - [slice-012d](slices/slice-012d/slice.md): sliks tx, sliks rx, poll and ping: messages written and read, requests owed; no state; cl-albo1
   - [slice-012e](slices/slice-012e/slice.md): inbox and sliks, the reads; status's message part; no state; no owner
   - [slice-012f](slices/slice-012f/slice.md): this repo's hand-written boxes migrated into rows, and the switch-over; no state; no owner
 - [slice-013](slices/slice-013/slice.md): every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status; no state; no owner

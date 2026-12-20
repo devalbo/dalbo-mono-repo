@@ -51,6 +51,8 @@ slice-012e (R6: devalbo, 2026-12-20: "i don't think migration should happen unti
 | 2026-12-20 | Design 7's codes and output?                 | "The codes are fine", "pages render's output fine", "Hand-written file rule fine", "ALREADY_SAID refusal fine"                                 | Design 7.                      |
 | 2026-12-20 | Who builds and who verifies?                 | "cl-vk7 builds, cl-rv1 verifies"                                                                                                               | The head.                      |
 | 2026-12-20 | `label`'s reason: its own option?            | "i am ok with reason required for label"; then "(a) --reason, rules as designed"                                                               | Design 7, R10.                 |
+| 2026-12-20 | A change of response? (012d's round 3)       | "isn't there a chain of messages that led to these? did responses change, or were there new messages?"; then "One response, change by message" | Designs 1a, 7, R11.            |
+| 2026-12-20 | Replacing a message? (012d's round 3)        | "...it shouldn't be replaced, but can refer to earlier message IDs/numbers it supercedes"; then "Supersedes only, no replace"                  | Designs 1, 7, R12.             |
 | 2026-12-20 | The halves' plans while 024 lands?           | "Plans now, branch after"                                                                                                                      | The story.                     |
 | 2026-12-20 | Still stand, at the refresh?                 | Halves, each clanker migrating, the icons and colours ticked; the router left out (R2)                                                         | The head, R2.                  |
 | 2026-12-20 | `pages render`, now 016a has landed?         | "Build it here"                                                                                                                                | Design 2, R1.                  |
@@ -91,8 +93,8 @@ rendered again from the rows alone, and checked current at each checkpoint.
 ## Design and contracts
 
 1. **The facts, changed once** (R4, B; `schema-review.md` for devalbo's review, field by field). `slikRelatesTo`
-   (`slikId`, `toSlikId`, `relation`: `re`, `adds`, `corrects`, `after` or `replaces`) in place of `slikAnswers`, a row
-   per message named, so "replaces msgs 47 and 48" is two; `replacesSlikId` leaves `slikWritten`. **`slikSeen` is
+   (`slikId`, `toSlikId`, `relation`: `re`, `adds`, `corrects`, `after` or `supersedes`, R12) in place of `slikAnswers`,
+   a row per message named, so "supersedes msgs 47 and 48" is two; `replacesSlikId` leaves `slikWritten`. **`slikSeen` is
    unchanged** (devalbo, 2026-12-16: "other projects shouldn't even need this schema since they'd all have sliks with real
    times"). One migration, through every store's tables (SQLite, Evolu, the JSON store); the shared store holds no slik
    rows yet, so it moves no data, said in the migration's test. What `slikAnswers` meant ("it answers, or adds to, that
@@ -116,9 +118,9 @@ rendered again from the rows alone, and checked current at each checkpoint.
    `LabelDefined` holds only `means`, `expectsAnswer` and `blocksAtEntry`, and `status`'s "latest stands" is words
    alone): `on`, the kinds of row it may be on (the three, `slikWritten`); `by`, who may give it (`anyone`, or
    `addressee`, an agent the message is to; the three, `addressee`); `because`, `none`, `optional` or `needed`
-   (`declined` needed, `questioned` optional, `accepted` none); `stands`, `each` or `latest-per-agent` (the three and
-   `status`, `latest-per-agent`; every other label `each`, as today). A change to `defaults/labels.json`'s shape, approved
-   by devalbo in `schema-review.md` ("Approve the four fields"). **Never taken off;** each agent's latest response is where it stands. On any other
+   (`declined` needed, `questioned` optional, `accepted` none); `stands`, `each`, `latest-per-agent` or
+   `once-per-agent` (R11: the three `once-per-agent`; `status` `latest-per-agent`; every other label `each`, as today). A change to `defaults/labels.json`'s shape, approved
+   by devalbo in `schema-review.md` ("Approve the four fields"). **Never taken off;** each agent's one response is where it stands (R11). On any other
    row, by its writer or another agent, or with a because missing, refused, a test each way, the codes named in
    `label`'s catalog entry (cl-rp1's 19). **The work's progress is its slice's
    state, never a message's label** (devalbo: "which is what a slice state is for anyway"); answered (a reply's `re`,
@@ -255,7 +257,8 @@ rendered again from the rows alone, and checked current at each checkpoint.
      list); `SLIK_UNKNOWN` (no such message); `REFERENCE_NOT_YET` (any reference but a message's, waiting on item 27);
      `LABEL_NOT_HERE` (its `on` doesn't take this row); `LABEL_NOT_YOURS` (its `by` is `addressee` and the agent isn't
      one the message is to); `REASON_NEEDED` (its `because` is `needed` and none given, R10); `ALREADY_SAID` (the agent's
-     standing is this label already, for `latest-per-agent`, or it gave this one before, for `each`), nothing written,
+     standing is this label already, for `latest-per-agent`; it gave one of the group already, for `once-per-agent`, R11;
+     or it gave this one before, for `each`), nothing written,
      as `slice set`'s `NOTHING_TO_SET`. Each with `slice set`'s refusals' exit.
    - **A write whose page's path holds a file without the generated line:** the facts are kept, the page isn't written,
      and the write says so, naming the page, as a page that can't be written is today; `pages render --check` then
@@ -276,11 +279,24 @@ rendered again from the rows alone, and checked current at each checkpoint.
      `labels.json`'s `because` field and the row's `labelledBecause` keep their names, being what the label holds; the
      two codes `REASON_NEEDED` and `REASON_NOT_TAKEN`, at every store's write as before. `nit drop`'s, `smell accept`'s
      and `dispose`'s designed `--because` are read the same way when they're built (cl-vk7, msg 208).
-   - **The same label by the same agent twice:** refused, `ALREADY_SAID`, above; a change of response (`questioned`, then
-     `accepted`) is written, the latest standing.
-     "The same label" is the same label with the same because (cl-vk7, msg 197): `declined: not mine` then `declined: too
-     big` is a change, written. A `latest-per-agent` label's standing is kept apart for each group: the three responses
-     one, `status` another, so a `status` never stands in place of a response.
+   - **R11, one response, change by message** (devalbo, 2026-12-20, interviewed by cl-rp1 for slice-012d, asked whether
+     a reader's mind changes: "isn't there a chain of messages that led to these? did responses change, or were there
+     new messages?"; told about 12 of 1,216 hand-written messages change a stance, each a new message chained to the
+     old: "One response, change by message"): a reader responds to a message once; `stands` takes a third value,
+     `once-per-agent`, the three responses' as a group; a second of them refused `ALREADY_SAID`. `status` stays
+     `latest-per-agent`. A change to the shape devalbo approved in `schema-review.md`, its fourth field's values, by
+     their answer.
+   - **R12, `supersedes` in place of `replaces`** (devalbo, the same interview: "keeping track of who has seen it seems
+     like potential race condition, so it shouldn't be replaced, but can refer to earlier message IDs/numbers it
+     supercedes"; then "Supersedes only, no replace"): `SLIK_RELATIONS`' `replaces` renamed `supersedes`, the old message
+     standing, shown superseded; the migration's rewrite of `replacesSlikId` writes `supersedes`. Routed here by
+     cl-albo1 (devalbo: "cl-albo1's to route"): the relation and the rules are 012c's, not landed, so renamed before any
+     row of them is kept, never by a migration after.
+   - **The same label by the same agent twice:** refused, `ALREADY_SAID`, above. **A second response, any of the three,
+     refused too, `ALREADY_SAID`** (R11): a change of mind is a new message `--re` the request, saying why (slice-012d,
+     Design 3). `status`, `latest-per-agent`, still takes a change, "the same label" there being the same label with the
+     same because (cl-vk7, msg 197). A label's standing is kept apart for each group: the three responses one, `status`
+     another, so a `status` never stands in place of a response.
    - **The migration brings every store up, and rewrites the old rows into the new schema** (cl-vk7's A, msg 189, a
      gap: the first migration since the JSON store came, and `facts migrate` left its config's claim where it was, so the
      trio would read one behind and refuse every command; R8: devalbo, 2026-12-20, asked whether to refuse a row of a
@@ -288,7 +304,7 @@ rendered again from the rows alone, and checked current at each checkpoint.
      compaitbility?", then, told both leave the schema as clean and that rewriting changes facts their authors signed,
      "Rewrite old rows"). Each old row is rewritten as the new schema has it, keeping its author and its time: a
      `slikAnswers` becomes a `slikRelatesTo` of relation `re`; a `slikWritten` with `replacesSlikId` becomes the
-     `slikWritten` without it and a `slikRelatesTo` of relation `replaces`. **On the JSON store** its logs are rewritten
+     `slikWritten` without it and a `slikRelatesTo` of relation `supersedes` (R12). **On the JSON store** its logs are rewritten
      in place, then its config's claim moved to dalbo's latest; no backup, its history being git's. **On SQLite and
      Evolu** the same rows rewritten by their migration, the old table's rows read and written anew. **Each rewritten row says it was migrated** (devalbo,
      the same review: "and if we make a note it's an old row migration in some of the text, that might help with
@@ -348,6 +364,12 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
 | ----- | ------ | ---------- | ------ |
 
 ## What went differently from the plan, and why
+
+- **R10 to R12 went to the builder before the plan reviewer read them** (cl-albo1's miss, found 2026-12-20 laying out
+  the land for devalbo): the slice is medium risk (cl-rp1's design review), and planning.md 1.3 has a design changed at
+  the build above low risk read by a plan reviewer before it's built. R10 was built at `1143b0f2` first; R11 and R12 were
+  drawn from cl-rp1's own interview of devalbo, but not read by it as 012c's amendments. Asked of cl-rp1 at once (msg
+  523), its read before the reconciliation; what it finds goes back as rework.
 
 ## Closeout
 
@@ -552,3 +574,7 @@ Notes kept by each peer in `retro-notes/` as the slice goes (merging.md 5, 1); t
 - **2026-12-20:** **R10,** `label`'s reason `--reason`, its codes `REASON_NEEDED` and `REASON_NOT_TAKEN`, `--because`
   left every command's (cl-vk7 msg 208; cl-albo1 ask 15; devalbo: "(a) --reason, rules as designed"). cl-vk7's
   `label` parser and scenarios go on; cl-rv1's checks take the two codes (cl-albo1 msg 513).
+- **2026-12-20:** **R11 and R12,** from devalbo's answers to cl-rp1's interview on slice-012d (round 3, msg 134): one
+  response a reader, a second refused `ALREADY_SAID`, `stands`' `once-per-agent`; `supersedes` in place of `replaces`.
+  Routed into 012c, not landed, by cl-albo1 (msg 516); cl-vk7 builds them before its hand-off, cl-rv1's checks take
+  them.

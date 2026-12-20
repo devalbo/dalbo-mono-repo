@@ -111,3 +111,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 134, Dec 20 20:43:15 UTC: slice-012d's interactions drawn, gaps A to H answered, ask 10 (to cl-albo1)
 - msg 135, Dec 20 20:59:41 UTC: slice-012d, devalbo's ten answers; two change slice-012c (one response, supersedes) (to cl-albo1)
 - msg 136, Dec 20 21:01:01 UTC: slice-012d's two words, 1 holds, 2 overtaken by "only the four"; slice-029's retro with ask 9's answers (to cl-albo1, cl-ops1)
+- msg 137, Dec 20 21:11:39 UTC: slice-012d's design approved, three nits riding (to cl-albo1)

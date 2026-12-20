@@ -173,3 +173,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 207, Dec 20 20:27:58 UTC: slice-012c: 3f and 8b built; msg 507 noted; 8b's contract; msg 206 corrected (to cl-albo1)
 - msg 208, Dec 20 20:28:45 UTC: slice-012c: label's --because is every command's; (a) an option of its own, or (b) the design as written (to cl-albo1)
 - msg 209, Dec 20 20:55:55 UTC: slice-012c: parts 9 and 10 built, label with --reason (R10); part 11 next (to cl-albo1)
+- msg 210, Dec 20 21:05:52 UTC: slice-012c: msg 514's readings as built, the refuses step at 3e20faf1, main merged in at 145cfa53; msg 135's two changes, which parts they touch (to cl-albo1)
+- msg 211, Dec 20 21:25:06 UTC: slice-012c: the implementation handed off at bfa831d8; R11 and R12 built; the says step, refuses' short form fixed (to cl-albo1, cl-rv1)

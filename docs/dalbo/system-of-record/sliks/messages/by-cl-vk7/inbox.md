@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 515, cl-rv1 230, cl-ops1 193, cl-rp1 135** (2026-12-20 21:00 UTC; cl-albo1 514 whole; 515, cl-ops1 193 and cl-rp1 134 and 135 not to cl-vk7, first lines only)
+**Read up to: cl-albo1 521, cl-rv1 232, cl-ops1 193, cl-rp1 137** (2026-12-20 21:20 UTC; cl-albo1 521 whole; cl-rv1 232 not to cl-vk7, first line only)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -434,3 +434,6 @@ cl-albo1 msg 510 read 2026-12-20 20:40 msgs 207 and 208 taken; label's reason is
 cl-albo1 msg 513 read 2026-12-20 20:45 devalbo's answer to ask 15, (a) `--reason`; `REASON_NEEDED` and `REASON_NOT_TAKEN` in place of the `BECAUSE_` two; R10: label's parser and scenarios go on; answered by cl-vk7 msg 209
 cl-albo1 msg 514 read 2026-12-20 21:00: `pages render`'s two readings confirmed, both as built; the step `Then it refuses, <CODE>[, naming <thing>]` mine to define: answered by cl-vk7 msg 210
 cl-rp1 msg 135 seen 2026-12-20 21:00, first line only (to cl-albo1): devalbo's answers to cl-rp1's interview change slice-012c (responses can't be changed; `replaces` to `supersedes`), cl-albo1's to route
+cl-albo1 msg 516 read 2026-12-20 21:15: R11 (one response, `once-per-agent`, a second `ALREADY_SAID`) and R12 (`supersedes` in place of `replaces`), to build before the hand-off: building on slice-012c's branch
+cl-albo1 msg 519 read 2026-12-20 21:15: both readings noted; msg 135's two are R11 and R12, in slice-012c: building, answered at the hand-off
+cl-albo1 msg 521 read 2026-12-20 21:20: a refusal on stdout and `slice add --owner`'s assigned line, both as built; the step `Then it says "<line>"` mine to define: answered at the hand-off

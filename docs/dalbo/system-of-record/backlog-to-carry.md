@@ -612,6 +612,33 @@ msg 115); it leaves this page once slice-017 lands.
      alone, so a shell on 26.14.0 runs `pnpm dalbo` without a word (`pnpm check` is safe, on moon's Node). Refuse an
      older version than `.nvmrc`'s, saying `nvm use`. _Needs first:_ nothing; small.
 
+171. **Every behaviour held end to end only by `@e2e` scenarios, found and listed.** devalbo, 2026-12-20, slice-029's
+     retro proposal 4, cl-ops1's, interviewed by cl-ops1 (msg 193): "Take both", the rule and this item. `pnpm check`
+     skips `@e2e`, so a line a command prints that only an `@e2e` scenario checks is held by nothing that runs: slice-029's
+     printed commit line was. A sweep of `docs/dalbo/features/`: each `@e2e` scenario, and whether a scenario or test
+     that `pnpm check` runs holds the same behaviour; each one held by `@e2e` alone listed, with a case to add or why
+     not. The rule is building.md's. _Needs first:_ nothing; a sweep, then a slice for what it finds.
+
+172. **`slice assign` refuses an assign that changes nothing.** devalbo, 2026-12-20: "add backlog item for refusing
+     empty/no op assignment". The same assign block run twice wrote slice-012d's owner twice (`afdzYZKf`, then
+     `FrER9AME`), the same owner and note, where `slice set` refuses a set that changes nothing (`NOTHING_TO_SET`) and
+     `label` a repeat (`ALREADY_SAID`). An assign to the owner the slice has already, with no note or the same note, is
+     refused, nothing written, the code `slice set`'s (`NOTHING_TO_SET`) unless its design finds a reason for its own; a
+     new note with the same owner is a change, written. Its catalog entry first, then its scenario beside `slice
+     assign`'s. _Needs first:_ nothing; small.
+
+173. **Slices related by what they cover: one duplicating another, or a subset of it, and disposed of for it.** devalbo,
+     2026-12-20, asked whether a slice can be tagged a duplicate: "we need a way to express slices are related, in that
+     one duplicates functionality/contents or is a subset of another, so it's being disposed of because it duplicates
+     something that already exists". Today a slice covered by another is `slice set --state dropped` with a note (as
+     slice-002f, "folded into slice-003a"), and the store can't tell it from any other drop. Wanted: a relation between
+     two slices, **duplicates** (the same work as another) or **subset of** (its work all inside another's), recorded as
+     a fact, read in `slices` and the slice's page both ways, and a drop that names it, so "dropped because slice-X
+     covers it" is the record, not a note. Its interview settles the words, whether it rides on `slice link` beside item
+     36's `--blockedby` (wished here as `--duplicates <slice>` and `--subset-of <slice>`) or on `settle --duplicates`
+     (the catalog's wish, item 27's references), and whether the relation alone drops the slice or the drop names it.
+     _Needs first:_ item 36's dependency rows, or a design that shares them.
+
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily
 to see if proposed ideas still seem valid after a little bit of time"): the dailies' part 19, each `named:` command at

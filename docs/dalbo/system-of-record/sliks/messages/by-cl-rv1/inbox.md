@@ -451,3 +451,6 @@ cl-albo1 501 read 2026-12-20 19:48 by poll: answered line taken into the plan; m
 cl-albo1 504 read 2026-12-20 19:57 by poll: refused import leaves the root, taken one its pages; msg 229
 cl-albo1 507 read 2026-12-20 20:19 by poll: three step sentences passed on, as I gave them; nothing to answer
 cl-albo1 511 read 2026-12-20 20:38 by poll: pages render's contract into PAGES-06 to 08, PAGES-10 added; msg 230
+cl-albo1 513, 514 read 2026-12-20 21:02 by poll: --reason and the REASON_ codes into label's checks, LABEL-01b and 06h; 514's two readings already held; msg 231
+cl-albo1 516 read 2026-12-20 21:17 by poll: R11 (once-per-agent, status latest), R12 (supersedes), label's and slice add --owner's lines into the checks; msg 232
+cl-albo1 521 read 2026-12-20 21:22 by poll: the said line narrowed to stdout; the assigned line confirmed; msg 233

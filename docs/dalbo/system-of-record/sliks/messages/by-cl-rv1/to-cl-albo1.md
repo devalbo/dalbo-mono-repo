@@ -198,3 +198,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 228, Dec 20 19:48:51 UTC: the answered line taken; head a32a0067
 - msg 229, Dec 20 19:57:37 UTC: msg 504's checks; head ba5c7246
 - msg 230, Dec 20 20:38:08 UTC: pages render's contract into the checks, PAGES-10; two readings; head da362238
+- msg 231, Dec 20 21:02:53 UTC: label's --reason into the checks, LABEL-01b and 06h; 514's readings held; head 0406b578
+- msg 232, Dec 20 21:17:15 UTC: R11, R12 and label's lines into the checks; has said's null reason fixed; two readings; head 2fd9fe62
+- msg 233, Dec 20 21:22:24 UTC: the said line on stdout alone; head 4a6bd20a

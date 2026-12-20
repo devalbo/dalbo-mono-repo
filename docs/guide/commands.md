@@ -36,7 +36,7 @@ dalbo
 │   │   ├── --plan <path>             taken out: refused, a slice's plan recorded by its start      built
 │   │   ├── --owner <agent>           its owner, assigned in the same write, both or neither          built on slice-012c's branch (item 160)
 │   │   └── <writes>
-│   ├── assign <slice> <agent>      an owner                                                built
+│   ├── assign <slice> <agent>      an owner                                                built; one changing nothing refused, designed: item 172
 │   │   ├── --note "<text>"
 │   │   └── <writes>
 │   ├── set <slice>                 a state, an owner, a name or a note                     built, differs
@@ -57,7 +57,8 @@ dalbo
 │   │   └── --of build|checks|reconciled  [--message "<text>"]
 │   ├── pick-up <slice>             a ready slice taken up: to building                     designed: slice-002c
 │   ├── link, unlink <slice>        a dependency recorded, or taken back                    designed: item 36; its rows, slice-003a2a
-│   │   └── --blockedby <slice>  [--because "<text>"]  [--from <reference>]
+│   │   ├── --blockedby <slice>  [--because "<text>"]  [--from <reference>]
+│   │   └── --duplicates <slice> | --subset-of <slice>  [--because "<text>"]: covered by another, and dropped for it   wish: item 173 (devalbo, 2026-12-20)
 │   ├── blockedby <slice>           what it waits on                                        by hand; designed: item 36
 │   ├── blocking <slice>            what waits on it                                        by hand; designed: item 36
 │   ├── needs <slice>               the same as blockedby                                   by hand; designed: item 36
@@ -244,8 +245,9 @@ throw exceptions saying they're in the catalog, but not in the runnable version"
 every command of the catalog it was built from, and one it doesn't run is refused, naming its status and what brings
 it. The table above is for a repo working on dalbo with clankers; a published install refuses instead.
 
-**A word with no command that's a label** ([the labels](data/said-about-rows.md#the-labels)) is said with the full command: `dalbo sliks tx "<words>" --to nobody --about <reference> --label <word>`. A clanker
-runs that one without asking, once `sliks tx` is built: writing down a nit commits nobody to anything.
+**A nit, smell, wish or finding** ([the labels](data/said-about-rows.md#the-labels)) is said with the full command: `dalbo sliks tx "<words>" --to nobody --about <reference> --label <word>`, `--label`
+taking those four alone (devalbo, 2026-12-20, slice-012d: "only the four... if there's something missing, this turns into a wish/feature request"); another is refused, `LABEL_NOT_AT_ENTRY`. A
+clanker runs that one without asking, once `sliks tx` is built: writing down a nit commits nobody to anything.
 
 **A command not built has help enough to be done by hand** (devalbo, 2026-12-13: "unimplemented commands should have help text in the catalog that a clanker can figure out what should happen and be
 able to come up with their own way to make it happen... this is an implicit constraint that i'd expect design/implementations to be able to start and improve from, even without direct effort on the
@@ -348,7 +350,7 @@ definition changed, or a command, is this table changed with it.
 
 | Command                                                                     | Writes                                                                                                    | Defined in                                  |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `slice add`                                                                 | `sliceAdded`, `sliceStateSet`; with `--owner`, `sliceOwnerSet`                                            | [slices](data/slices.md)                    |
+| `slice add`                                                                 | `sliceAdded`; with `--owner`, `sliceOwnerSet`                                                             | [slices](data/slices.md)                    |
 | `slice assign`                                                              | `sliceOwnerSet`                                                                                           | [slices](data/slices.md)                    |
 | `slice set`                                                                 | `sliceStateSet`, `sliceOwnerSet`                                                                          | [slices](data/slices.md)                    |
 | `slice start`                                                               | `sliceStartedOnBranch`, `sliceWorkflowSet`, `planPartWritten`, `sliceStateSet`                            | [slices](data/slices.md)                    |

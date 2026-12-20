@@ -382,7 +382,8 @@ Each carries the generated line, "Rendered by dalbo from … never edited by han
 kept by hand, and dalbo writes over none (the write check, [stores](stores.md)). Every page can be rendered again from
 the rows, `pages render`, and checked, `pages render --check`. A message's page shows, for each agent it's to, what
 they've seen and their **response**: `accepted`, `declined` (with a reason) or `questioned`, a label on the message
-given with `label <slik> <label> [--reason "<why>"]`, only by an agent it's to, each agent's latest standing (R10).
+given with `label <slik> <label> [--reason "<why>"]`, only by an agent it's to, once each (R10, R11: a change of mind is a new message re it). A message superseded by
+another stands, its page saying so (R12).
 
 ### Store
 

@@ -4,9 +4,9 @@ Branch `slice-NNN-<short>`. Built by clanker-d-albo-vk7, signing as `cl-vk7`; ve
 
 Affects: `packages/dalbo`: commands (`sliks tx`, `sliks rx`, `sliks owed`, `sliks receipts`, `slices --changed`, `poll`) over the rows slice-012c shapes, the JSON store's pages they render; the catalog; `.claude/commands/dalbo.md` and AGENTS.md once poll is built.
 
-**State: drafted 2026-12-20 from devalbo's interview, not approved yet; its `contract.md` (step sentences and their
-meanings, fixtures, cases by name) written beside it before approval (planning.md 2).** slice-012d (`4caWqBz-`), part
-of slice-012.
+**State: design approved 2026-12-20 by devalbo, "looks good", after cl-albo1's walk-through, covering this plan at blob
+`5e7277b2` and `contract.md` at blob `c246fedac`; approved by cl-rp1 before it (msg 137). Not started: it starts from
+`main` once slice-012c lands, the halves' plans written then.** slice-012d (`4caWqBz-`), part of slice-012.
 
 **Waits on:** slice-012c landed (its facts, responses, `label`, pages). Its commands are proven by their scenarios on
 scratch stores; used on the shared store from slice-012f's switch-over (devalbo: "Yes, by hand until 012f").
@@ -39,10 +39,10 @@ clanker needs to know about what it maintains and what it owes others, in one co
 | 2026-12-20 | A change of response? (cl-rp1, round 3)               | "isn't there a chain of messages that led to these? did responses change, or were there new messages?"; then "One response, change by message"                  | Design 3.     |
 | 2026-12-20 | A message to several? (cl-rp1, round 3)               | "i think we should have a copy of the message to each addressee..."; "what about message classes/types..."; "By --to's count"                                   | Design 1.     |
 | 2026-12-20 | A group message a request? (cl-rp1, round 3)          | "there could be status updates, like a broadcast..."; then "Never a request"                                                                                    | Design 1.     |
-| 2026-12-20 | Replacing a message? (cl-rp1, round 3)                | "...it shouldn't be replaced, but can refer to earlier message IDs/numbers it supercedes"; then "Supersedes only, no replace"                                    | Design 1.     |
+| 2026-12-20 | Replacing a message? (cl-rp1, round 3)                | "...it shouldn't be replaced, but can refer to earlier message IDs/numbers it supercedes"; then "Supersedes only, no replace"                                   | Design 1.     |
 | 2026-12-20 | `poll`'s seen marks? (cl-rp1, round 3)                | "After all four"                                                                                                                                                | Design 7.     |
 | 2026-12-20 | `--asks --to nobody`? (cl-rp1, round 3)               | "Refuse, ASKS_NOBODY"                                                                                                                                           | Design 1.     |
-| 2026-12-20 | `--label`'s words? (cl-rp1, round 3)                  | "only the four... if there's something missing, this turns into a wish/feature request"                                                                        | Design 1.     |
+| 2026-12-20 | `--label`'s words? (cl-rp1, round 3)                  | "only the four... if there's something missing, this turns into a wish/feature request"                                                                         | Design 1.     |
 | 2026-12-20 | A nit sent to somebody? (cl-rp1, round 3)             | "Yes, a request too"                                                                                                                                            | Design 1.     |
 | 2026-12-20 | Drawings? (cl-rp1, round 3)                           | "as part of this planning, we should have a flow diagram and state machine..."; "Yes, a planning.md rule"                                                       | Design 13.    |
 
@@ -157,7 +157,8 @@ still owes others, what's happened to what it sent, and what changed in the slic
 10. **In halves, the contract at design:** `contract.md` beside this plan holds each command's output and refusals'
     exact words, the step sentences with their meanings, the fixtures, and every case by name and kind (planning.md 2);
     the slice's branch holds the design and contract alone, both halves on purpose branches.
-11. **The catalog first** (round 1, 8): each entry rewritten before its command: `sliks tx` keeps `--label`; `sliks rx`
+11. **The catalog first** (round 1, 8): each entry rewritten before its command: `sliks tx` keeps `--label`, the four
+    alone, and its `--replaces` becomes `--supersedes` (round 3; cl-rp1's approval, nit 3); `sliks rx`
     takes nothing (its "the oldest request taken" goes, to slice-013b); `poll` loses "alias ping"; `inbox`'s "from the
     boxes' files" is slice-012e's to change, said there.
 12. **Not here:** `inbox`, `sliks` reads and `status` (slice-012e); the migration and switch-over (slice-012f); `slik
@@ -345,3 +346,11 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
   `receipts` and `rx` (Design 4); `poll`'s seen marks after all four (Design 7); the five drawings (Design 13).
   slice-012c's two changes routed into it, its R11 (one response) and R12 (`supersedes`). **Next:** cl-rp1's read of
   the diff, then devalbo's approval.
+- **2026-12-20:** **design approved by cl-rp1** (msg 137), its three nits put right: the fixture's "one superseded", the
+  `has said` step's why as `--reason`, Design 11's `--supersedes`. **Next:** devalbo's approval, naming this plan's and
+  the contract's version; started from `main` once slice-012c lands.
+- **2026-12-20:** **design approved by devalbo:** "looks good", asked whether they approved the plan at blob `5e7277b2`
+  and the contract at blob `c246fedac`, after cl-albo1's walk-through (the six commands, the structural Designs 6 to 10
+  and 13, and four of cl-albo1's own calls to check: `LABEL_NOT_AT_ENTRY`, the refusals' order, `--asks` to several's
+  first line, `--asks --for-the-record` a usage error). Nothing rides on it. **Next:** started from `main` once
+  slice-012c lands; cl-vk7's implementation and cl-rv1's verification plans from this design.
