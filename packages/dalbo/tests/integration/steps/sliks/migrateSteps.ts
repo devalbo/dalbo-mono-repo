@@ -209,3 +209,17 @@ Then("every slikWritten in its logs has a new id, labelled migrated", async (wor
   );
   expect(written.filter((row) => !labelled.has(row.id))).toEqual([]);
 });
+
+// Part 3c's words (cl-albo1 msg 492): after the line it said before, `rewrote <n> rows an older dalbo wrote, each
+// written anew and labelled migrated:`, then `  <old id> is now <new id>`, a line each.
+Then(/^it says it rewrote (\d+) rows: (.+)$/u, (world: Scenario, count: string, olds: string) => {
+  const said = world.ran.stdout.split("\n");
+  expect(said).toContain(
+    `dalbo: rewrote ${count} rows an older dalbo wrote, each written anew and labelled migrated:`,
+  );
+  const now = said.filter((line) => /^ {2}\S+ is now \S+$/u.test(line));
+  expect(now).toHaveLength(Number(count));
+  for (const old of olds.split(", ")) {
+    expect(now.some((line) => line.startsWith(`  ${old} is now `))).toBe(true);
+  }
+});

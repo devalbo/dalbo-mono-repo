@@ -117,6 +117,7 @@ Feature: dalbo facts migrate
       And the JSON store claims the version before slice-012c's
       When I run "pnpm dalbo facts migrate --author devalbo"
       Then it exits 0
+      And it says it rewrote 1 rows: answ0AAAAAAAAAAAAAAAAA
       And the JSON store claims a version newer than the one before slice-012c's
       And no row in its logs carries replacesSlikId or is a slikAnswers
       And its logs hold a slikRelatesTo of relation re, labelled migrated because "slikAnswers answ0AAAAAAAAAAAAAAAAA, rewritten by …"
@@ -131,6 +132,7 @@ Feature: dalbo facts migrate
       And the JSON store claims the version before slice-012c's
       When I run "pnpm dalbo facts migrate --author devalbo"
       Then it exits 0
+      And it says it rewrote 2 rows: slik0AAAAAAAAAAAAAAAAA, slik2AAAAAAAAAAAAAAAAA
       And the JSON store claims a version newer than the one before slice-012c's
       And no row in its logs carries replacesSlikId or is a slikAnswers
       And its logs hold a slikRelatesTo of relation replaces, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
@@ -163,6 +165,7 @@ Feature: dalbo facts migrate
       And the JSON store claims the version before slice-012c's
       When I run "pnpm dalbo facts migrate --author devalbo"
       Then it exits 0
+      And it says it rewrote 6 rows: slik0AAAAAAAAAAAAAAAAA, slik1AAAAAAAAAAAAAAAAA, slik2AAAAAAAAAAAAAAAAA, answ0AAAAAAAAAAAAAAAAA, seen0AAAAAAAAAAAAAAAAA, to0AAAAAAAAAAAAAAAAAAA
       And no row in its logs carries replacesSlikId or is a slikAnswers
       And every id a row in its logs names is a row there
       And every slikWritten in its logs has a new id, labelled migrated
