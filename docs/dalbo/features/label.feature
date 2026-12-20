@@ -110,5 +110,5 @@ Feature: dalbo label
     @LABEL-10
     Scenario: a label off the repo's list
       When I run "pnpm dalbo label cl-vk7/181 bogus --author cl-rv1"
-      Then it exits 2
+      Then it refuses, LABEL_UNKNOWN, naming bogus
       And nothing was written

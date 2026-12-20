@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { expect } from "vitest";
 import { z } from "zod";
 import { Scenario, setStore } from "../../helpers/featureWorld.ts";
+import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
 import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
@@ -78,3 +79,17 @@ Then(
 Then(/^(\S+) is (\S+), byte for byte$/u, async (world: Scenario, one: string, other: string) => {
   expect(await readFile(world.path(one))).toEqual(await readFile(world.path(other)));
 });
+
+// A refusal by its code (slice-012c, cl-albo1 msg 514): exit 2, its first line `dalbo: <CODE>: …`,
+// and, given `naming`, the thing it names among its words; the rest of its words the command's.
+Then(
+  /^it refuses, ([A-Z_]+)(?:, naming (.+))?$/u,
+  (world: Scenario, code: string, thing: string | undefined) => {
+    const [first = ""] = withoutCommandsRan(world.ran.stdout).split("\n");
+    expect({ code: world.ran.code, first: first.startsWith(`dalbo: ${code}: `) }).toEqual({
+      code: 2,
+      first: true,
+    });
+    if (thing !== undefined) expect(world.ran.stdout).toContain(thing);
+  },
+);
