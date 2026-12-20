@@ -20,10 +20,7 @@ Before((world: Scenario) => {
 });
 
 Before((world: Scenario) => {
-  if (
-    world.tagsMatch(["@json-store"]) !== null &&
-    !["jsonl-fs", "parity"].includes(setStore())
-  ) {
+  if (world.tagsMatch(["@json-store"]) !== null && !["jsonl-fs", "parity"].includes(setStore())) {
     world.context.skip();
   }
   return Promise.resolve();
