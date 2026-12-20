@@ -1,0 +1,190 @@
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { Given, Then } from "quickpickle";
+import { expect } from "vitest";
+import { filePathSchema } from "../../../../src/adapters/ports.ts";
+import { MANIFEST, manifestFileOf, manifestSchema } from "../../../../src/facts/export/manifest.ts";
+import { filesOf, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
+import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
+import { storeOf } from "../../../helpers/realDalbo.ts";
+
+import { migrationSchema } from "../../../../src/facts/layout/config.ts";
+
+// slice-012c, A (cl-albo1 msg 463) as R8 has it (msg 477): the JSON store's old rows rewritten by `facts migrate`
+// and its claim brought up, or refused on a row of no kind any schema had. The old rows are fixtures written by
+// `main`'s JSON store at `fddde93`, which the build's code can't write, and the unknown kind's by hand, its fault:
+// `docs/dalbo/features/texts/json-log-*-before-slice-012c.jsonl`, a case a file.
+
+/** The newest migration before slice-012c's, by name and by drizzle's hash of its SQL. */
+const BEFORE_012C = migrationSchema.parse({
+  name: "20261214020800_facts",
+  hash: "f9ac036f1c2a046de03803524fb90361a1585a034b9d84c7dc3c1275962b5952",
+});
+
+const configFile = (world: Scenario): string => join(storeOf(world.folder), "dalbo-store.json");
+
+/** The config's JSON store entry's claim, read. */
+const jsonClaim = async (world: Scenario): Promise<unknown> => {
+  const config: unknown = JSON.parse(await readFile(configFile(world), "utf8"));
+  const stores: unknown =
+    typeof config === "object" && config !== null ? Reflect.get(config, "stores") : [];
+  const entry: unknown = (Array.isArray(stores) ? stores : []).find(
+    (each: unknown) =>
+      typeof each === "object" && each !== null && Reflect.get(each, "type") === JSONL_FS,
+  );
+  return typeof entry === "object" && entry !== null ? Reflect.get(entry, "version") : undefined;
+};
+
+Given("the JSON store claims the version before slice-012c's", async (world: Scenario) => {
+  const config: unknown = JSON.parse(await readFile(configFile(world), "utf8"));
+  const stores: unknown =
+    typeof config === "object" && config !== null ? Reflect.get(config, "stores") : [];
+  for (const entry of Array.isArray(stores) ? stores : []) {
+    if (typeof entry === "object" && entry !== null && Reflect.get(entry, "type") === JSONL_FS) {
+      Reflect.set(entry, "version", BEFORE_012C);
+    }
+  }
+  await writeFile(configFile(world), `${JSON.stringify(config, null, 2)}\n`);
+});
+
+/** Each fixture by what a scenario calls it: the first two written by `main`'s store, the third by hand, its fault. */
+const FIXTURES: Readonly<Record<string, string>> = {
+  "a slikAnswers": "answers",
+  "a slikWritten replacing another": "replaces",
+  "a row of a kind no dalbo had": "unknown-kind",
+  "a message replaced, seen and answered": "chain",
+};
+
+const logOf = (world: Scenario): string =>
+  join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl");
+
+Given(
+  /^the JSON store's log holds (.+), written before slice-012c$/u,
+  async (world: Scenario, row: string) => {
+    const fixture = join(
+      "..",
+      "..",
+      "docs",
+      "dalbo",
+      "features",
+      "texts",
+      `json-log-${FIXTURES[row] ?? row}-before-slice-012c.jsonl`,
+    );
+    await mkdir(dirname(logOf(world)), { recursive: true });
+    await writeFile(logOf(world), await readFile(fixture, "utf8"), { flag: "a" });
+  },
+);
+
+/** The rows of the JSON store's logs, each line parsed. */
+const loggedRows = async (world: Scenario): Promise<readonly Record<string, unknown>[]> => {
+  const files = await filesUnder(filePathSchema.parse(join(rootOf(world.folder), "store")));
+  return Object.entries(files)
+    .filter(([path]) => path.endsWith(".log.jsonl"))
+    .flatMap(([, text]) => text.split("\n").filter((line) => line !== ""))
+    .map((line): Record<string, unknown> => {
+      const row: unknown = JSON.parse(line);
+      return typeof row === "object" && row !== null ? { ...row } : {};
+    });
+};
+
+// R8 and its label (cl-albo1 msgs 477, 478): an old row rewritten, the new one labelled `migrated`.
+Then(
+  /^its logs hold a slikRelatesTo of relation (\w+), labelled migrated because "(.+)…"$/u,
+  async (world: Scenario, relation: string, because: string) => {
+    const rows = await loggedRows(world);
+    const related = rows.find((row) => row.type === "slikRelatesTo" && row.relation === relation);
+    expect(related, `a slikRelatesTo of relation ${relation}`).toBeDefined();
+    const label = rows.find(
+      (row) =>
+        row.type === "rowLabelled" && row.aboutId === related?.id && row.label === "migrated",
+    );
+    expect(label, "its migrated label").toBeDefined();
+    // R8's 22 (cl-albo1 msg 480): the label's time the rewritten row's own, its author the runner.
+    expect(label?.atTime).toBe(related?.atTime);
+    expect(label?.author).toBe("devalbo");
+    expect(String(label?.labelledBecause)).toContain(because);
+  },
+);
+
+Then(
+  /^the JSON store's logs hold (\d+) (\w+)$/u,
+  async (world: Scenario, count: string, type: string) => {
+    expect((await loggedRows(world)).filter((row) => row.type === type)).toHaveLength(
+      Number(count),
+    );
+  },
+);
+
+// R8's 21: every row naming a changed id rewritten too, so each id a row names is a row there.
+Then("every id a row in its logs names is a row there", async (world: Scenario) => {
+  const rows = await loggedRows(world);
+  const ids = new Set(rows.map((row) => row.id));
+  const named = rows.flatMap((row) =>
+    Object.entries(row)
+      .filter(([field]) => field !== "id" && field !== "repoId" && field.endsWith("Id"))
+      .map(([field, value]) => `${String(row.type)}.${field} ${String(value)}`),
+  );
+  expect(named.filter((each) => !ids.has(each.split(" ")[1]))).toEqual([]);
+});
+
+// R8's 24: an export older than the migration, its sliks' rows in the old schema's columns, imported.
+Given("an export from before slice-012c is imported", async (world: Scenario) => {
+  const folder = join("..", "..", "docs", "dalbo", "features", "texts", "export-before-slice-012c");
+  await world.setUp("pnpm dalbo facts export base.zip --author devalbo");
+  const read = filesOf(await readFile(world.path("base.zip")));
+  if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
+  const base = manifestSchema.parse(
+    JSON.parse(new TextDecoder().decode(read.files.find(({ name }) => name === MANIFEST)?.bytes)),
+  );
+  const old = await Promise.all(
+    ["slikWritten", "slikAddressedTo", "slikSeen", "slikAnswers"].map(async (kind) => {
+      const bytes = await readFile(join(folder, `${kind}.csv`));
+      return {
+        name: zipNameSchema.parse(`${kind}.csv`),
+        bytes,
+        rows: bytes.toString().trim().split("\n").length - 1,
+      };
+    }),
+  );
+  const kinds = [
+    ...read.files
+      .filter((file) => file.name !== MANIFEST && !old.some(({ name }) => name === file.name))
+      .filter((file) => !file.name.startsWith("slikRelatesTo"))
+      .map((file) => ({
+        ...file,
+        rows: base.files.find(({ name }) => name === file.name)?.rows ?? 0,
+      })),
+    ...old,
+  ];
+  const manifest = await manifestFileOf(kinds, base.repo, BEFORE_012C);
+  await writeFile(world.path("old.zip"), zipOf([...kinds, manifest]));
+  await rm(storeOf(world.folder), { recursive: true, force: true });
+  await rm(rootOf(world.folder), { recursive: true, force: true });
+  await world.run("pnpm dalbo facts import old.zip --author devalbo");
+});
+
+Then("no row in its logs carries replacesSlikId or is a slikAnswers", async (world: Scenario) => {
+  const rows = await loggedRows(world);
+  expect(rows.filter((row) => "replacesSlikId" in row || row.type === "slikAnswers")).toEqual([]);
+});
+
+Then(
+  "the JSON store claims a version newer than the one before slice-012c's",
+  async (world: Scenario) => {
+    const claim = await jsonClaim(world);
+    const name: unknown =
+      typeof claim === "object" && claim !== null ? Reflect.get(claim, "name") : null;
+    expect(name).toMatch(/^\d{14}_/u);
+    expect(claim).not.toEqual(BEFORE_012C);
+  },
+);
+
+Then("the JSON store still claims the version before slice-012c's", async (world: Scenario) => {
+  expect(await jsonClaim(world)).toEqual(BEFORE_012C);
+});
+
+Given("facts migrate has been run", async (world: Scenario) => {
+  await world.setUp("pnpm dalbo facts migrate --author devalbo");
+});

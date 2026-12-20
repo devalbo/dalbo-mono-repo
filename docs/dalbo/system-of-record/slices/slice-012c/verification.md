@@ -149,6 +149,9 @@ below marked as the unit tests' are theirs to show. Past them:
 - **H2:** the render's time on a write, and `pages render` over the shared store (the plan's Timings), measured.
 - **H3:** the docs read against the build: `data/sliks.md`, `data/said-about-rows.md`, the concepts, the catalog entries.
 - **H4:** B at `facts import`, both ways, with an export of the build's.
+- **H6:** R8's 22 on a trio, migrated store by store, the same ids in each; 23 stopped halfway and run again; a `status`
+  label never standing in place of a response (msg 480). By hand at the sign-off, unless the reconciliation finds them
+  in the build's tests.
 - **H5:** C1 on a store at `fddde93`'s version: a copy of the shared store, migrated, `slices` the same; R8 on SQLite
   and Evolu, each kind rewritten and labelled `migrated`, by hand, since their old rows need `main`'s dalbo to write.
 - **E1:** above. Recorded in the sign-off.
@@ -200,7 +203,7 @@ On `slice-012c.verification`, as scenarios, each `@fails` until the build is mer
 | P1    | PAGES-09, near-miss paths never written or named; the law the unit tests' | the JSON store's | `pages render` unknown                         |
 
 **Messages in a scenario's store** (contract 1; R9, cl-albo1 msg 477): by `facts import` in every set, from an export
-built from the store's own with this dalbo's columns (`steps/sliksSteps.ts`); msg 472's fixture through the JSON store's
+built from the store's own with this dalbo's columns (`steps/sliks/`); msg 472's fixture through the JSON store's
 writer withdrawn. A's old rows (R8) are fixtures written by `main`'s JSON store at `fddde93`, which the build can't
 write, and the unknown kind's by hand, its fault: `docs/dalbo/features/texts/json-log-*-before-slice-012c.jsonl`, a
 case a file.

@@ -3,8 +3,8 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Before, type DataTable, type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { type Scenario, setStore } from "../../helpers/featureWorld.ts";
-import { filesUnder, rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
+import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 
 /**
  * slice-012c's verification, the pages on disk (C4 to C6): the JSON store's root read as files, a page

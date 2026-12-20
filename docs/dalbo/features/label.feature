@@ -92,3 +92,18 @@ Feature: dalbo label, for a message
       Then it refuses, ALREADY_SAID, naming cl-vk7/181
       And it exits 2
       And nothing was written
+
+    @LABEL-07b @fails @refusals
+    Scenario: the same response with the same because: already said
+      Given cl-ops1 has said declined because "not mine" to cl-vk7/181
+      When I run "pnpm dalbo label cl-vk7/181 declined --because "not mine" --author cl-ops1"
+      Then it refuses, ALREADY_SAID, naming cl-vk7/181
+      And it exits 2
+      And nothing was written
+
+    @LABEL-07c @fails
+    Scenario: the same response with another because: a change, written
+      Given cl-ops1 has said declined because "not mine" to cl-vk7/181
+      When I run "pnpm dalbo label cl-vk7/181 declined --because "too big" --author cl-ops1"
+      Then it exits 0
+      And the stores hold 2 rowLabelled facts
