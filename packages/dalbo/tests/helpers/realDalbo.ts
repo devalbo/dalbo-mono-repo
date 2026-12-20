@@ -27,6 +27,8 @@ import { wsAt } from "./parts.ts";
  */
 
 export const BIN = join(import.meta.dirname, "..", "..", "bin", "dalbo.ts");
+/** The secrets scan's own (slice-024), which the features run too. */
+export const SCRUB_CHECK = join(import.meta.dirname, "..", "..", "bin", "scrubCheck.ts");
 
 /** What a run did: how it exited, and what reached stdout and stderr. */
 export interface RealRun {
@@ -73,16 +75,21 @@ export const dalbo = (
   workspace: FilePath,
   raw: readonly string[],
   more: Readonly<Record<string, string>> = {},
-): Promise<RealRun> => spawnTimings.step(stepOf(raw), () => dalboUntimed(workspace, raw, more));
+): Promise<RealRun> => spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more));
 
-/** `dalbo`, not timed: what each run does. */
-const dalboUntimed = async (
+/** Runs `bin/scrubCheck.ts` with `args` in `folder` (slice-024, Design 5): it opens no store. */
+export const scrubCheckIn = (folder: FilePath, raw: readonly string[]): Promise<RealRun> =>
+  spawnTimings.step("scrubCheck", () => runUntimed(SCRUB_CHECK, folder, raw, {}));
+
+/** A bin run, not timed: what each run does. */
+const runUntimed = async (
+  bin: string,
   workspace: FilePath,
   raw: readonly string[],
   more: Readonly<Record<string, string>>,
 ): Promise<RealRun> => {
   const args = raw.map((arg) => toolArgSchema.parse(arg));
-  const child = spawn(process.execPath, [BIN, ...args], {
+  const child = spawn(process.execPath, [bin, ...args], {
     cwd: workspace,
     env: {
       ...shellEnv(),
