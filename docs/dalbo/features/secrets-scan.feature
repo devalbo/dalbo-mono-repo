@@ -165,6 +165,44 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       And it says why, not how it's used
       And it exits 2
 
+  Rule: A link is read as the path git commits, never followed (A4)
+
+    @SCAN-29a @fails
+    Scenario: a link to a folder passes
+      Given the repo holds:
+        | file      | holds          |
+        | README.md | nothing secret |
+      And the repo tracks guide, a link to a folder in it
+      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      Then nothing is left out
+      And it exits 0
+
+    @SCAN-29b @fails
+    Scenario: a link's target holding a secret isn't read
+      Given the repo holds:
+        | file      | holds          |
+        | README.md | nothing secret |
+      And the repo tracks held.md, a link to a file outside it holding {{the API key}}
+      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      Then nothing is left out
+      And nothing of a secret, nor of its hash, is said
+      And it exits 0
+
+    @SCAN-29c @fails
+    Scenario: a link whose own path has a secret's shape stops, its target not there
+      Given the repo holds:
+        | file      | holds          |
+        | README.md | nothing secret |
+      And the repo tracks key.md, a link to the path notes/{{the API key}}
+      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      Then it says these lines:
+        """
+          key.md:1: a named secret
+        """
+      And nothing is left out
+      And nothing of a secret, nor of its hash, is said
+      And it exits 1
+
   Rule: A match with its row passes, while what the scrubber takes out of it is unchanged
 
     @SCAN-09

@@ -208,6 +208,14 @@ Two were missed the first time and the scenarios mended: git's failure, masked b
 names git), and a key's row, which SCAN-12d had listed twice by mistake, so it was refused as a duplicate. They're run
 again on the real build, its own faults put in, at the sign-off.
 
+## A4, a link read as its path (round 2)
+
+**From A4's words alone** (devalbo, 2026-12-20: "Yes, in slice-024"; cl-albo1 msg 449): SCAN-29a, a link to a folder
+passes; SCAN-29b, a link whose target outside the repo holds a secret isn't read; SCAN-29c, a link whose own target path has
+a secret's shape stops, its target not there. On the reconciled build at `5aafac5`, before A4, each failed for its reason:
+29a exit 2 on the folder, 29b exit 1 on the target's secret, 29c counted gone. With a throwaway `lstat`-then-`readlink`
+read of mine put in that build's port, in a scratch clone deleted after, 66 of 66 passed.
+
 ## By hand, once
 
 Each in the plan's Verification record, with its output, at the reconciled head; anything made is in a scratch clone, deleted

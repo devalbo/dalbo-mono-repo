@@ -1,5 +1,6 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { freshFolder } from "../../helpers/realDalbo.ts";
 import { Before, type DataTable, type DocString, Given, When } from "quickpickle";
 import { expect } from "vitest";
 import { type Scenario, setStore } from "../../helpers/featureWorld.ts";
@@ -42,6 +43,37 @@ Given("the repo holds:", async (world: Scenario, table: DataTable) => {
     await put(world, file, holds, as === "" ? "tracked" : as);
   }
 });
+
+/** A4: a link git tracks, made in the scenario's folder pointing at `target`. */
+const linked = async (world: Scenario, file: string, target: string): Promise<void> => {
+  await symlink(target, world.path(file));
+  repoOf(world).git.tracked.push(hexOf(file));
+};
+
+Given(
+  /^the repo tracks (\S+), a link to a folder in it$/u,
+  async (world: Scenario, file: string) => {
+    await mkdir(world.path("docs/guide"), { recursive: true });
+    await writeFile(world.path("docs/guide/a.md"), "nothing secret\n");
+    await linked(world, file, "docs");
+  },
+);
+
+Given(
+  /^the repo tracks (\S+), a link to a file outside it holding (.+)$/u,
+  async (world: Scenario, file: string, holds: string) => {
+    const target = join(await freshFolder(), "held.md");
+    await writeFile(target, `${filled(holds)}\n`);
+    await linked(world, file, target);
+  },
+);
+
+Given(
+  /^the repo tracks (\S+), a link to the path (.+)$/u,
+  async (world: Scenario, file: string, path: string) => {
+    await linked(world, file, filled(path));
+  },
+);
 
 Given("the repo holds every secret on the list, a file each", async (world: Scenario) => {
   for (const [file, text] of Object.entries(EVERY_SECRET)) {
