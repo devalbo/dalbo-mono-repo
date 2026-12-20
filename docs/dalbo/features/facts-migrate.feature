@@ -120,7 +120,7 @@ Feature: dalbo facts migrate
       Examples:
         | id         | case                                    | old             | row | now                                 |
         | MIGRATE-07 | a message, without what it replaced     | slikWritten     | A   | slikWritten                         |
-        | MIGRATE-08 | a message replacing one, its relation   | slikWritten     | B   | slikRelatesTo of relation replaces  |
+        | MIGRATE-08 | a message replacing one, its relation   | slikWritten     | B   | slikRelatesTo of relation supersedes |
         | MIGRATE-09 | an answer, a relation                   | slikAnswers     | F   | slikRelatesTo of relation re        |
         | MIGRATE-10 | a row naming a message, its id the new  | slikSeen        | D   | slikSeen                            |
         | MIGRATE-11 | a label on one, its id the new          | rowLabelled     | G   | rowLabelled                         |

@@ -25,7 +25,7 @@ import type { Agent } from "../sliceSchema.ts";
  * Old rows rewritten into this dalbo's schema (slice-012c, Design 7, R8; one code path for
  * `facts migrate` on every store and `facts import` of an older export): each keeping its author
  * and time. A `slikWritten` loses `replacesSlikId`, and so gets a new id, its id hashing its
- * fields; one that had it gains a `slikRelatesTo` of `replaces`. A `slikAnswers` becomes a
+ * fields; one that had it gains a `slikRelatesTo` of `supersedes` (R12). A `slikAnswers` becomes a
  * `slikRelatesTo` of `re`. Then every row naming a changed id, by a field branded `SlikId` or
  * `RowId`, is rewritten with the new one, in time order, until none names an old id. Each row
  * written gets a `migrated` label, its time the row's, its author the migration's runner.
@@ -202,7 +202,7 @@ const relationsAnew = async (work: Work, rows: readonly OldRow[]): Promise<void>
       if (replacesSlikId === null) continue;
       const slikId = newId(work, row.id);
       const toSlikId = newId(work, replacesSlikId);
-      await write(work, row, "slikRelatesTo", { atTime, slikId, toSlikId, relation: "replaces" });
+      await write(work, row, "slikRelatesTo", { atTime, slikId, toSlikId, relation: "supersedes" });
     } else {
       const { atTime, slikId, answersSlikId } = OLD_ANSWERS.parse(row.fields);
       const relation = { slikId: newId(work, slikId), toSlikId: newId(work, answersSlikId) };

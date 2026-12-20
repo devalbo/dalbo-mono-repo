@@ -59,6 +59,7 @@ export const messagePageSchema = z.strictObject({
   relations: z.array(
     z.strictObject({ relation: z.enum(SLIK_RELATIONS), ...slikNamedSchema.shape }),
   ),
+  supersededBy: z.array(slikNamedSchema),
   firstLine: slikLineSchema,
   body: slikBodySchema,
   agents: z.array(toAgentSchema),
@@ -220,6 +221,12 @@ export const messagePageQuery = (
       .flatMap((each) => {
         const other = slikOf(rows, each.to);
         return other === undefined ? [] : [{ relation: each.relation, ...named(other) }];
+      }),
+    supersededBy: rows.relations
+      .filter((each) => each.to === message.id && each.relation === "supersedes")
+      .flatMap((each) => {
+        const other = slikOf(rows, each.from);
+        return other === undefined ? [] : [named(other)];
       }),
     ...linesOf(message.text),
     agents: to.map((agent) => toAgentOf(rows, message.id, agent)),

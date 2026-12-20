@@ -36,7 +36,13 @@ const to = (letter: string, slik: string, agent: string, minute: number) =>
   });
 const seen = (letter: string, slik: string, agent: string, minute: number) =>
   row("slikSeen", letter, agent, { slikId: idOf(slik), seenByAgent: agent, atTime: at(minute) });
-const relates = (letter: string, from: string, onto: string, relation: string, minute: number) =>
+export const relates = (
+  letter: string,
+  from: string,
+  onto: string,
+  relation: string,
+  minute: number,
+) =>
   row("slikRelatesTo", letter, "cl-vk7", {
     slikId: idOf(from),
     toSlikId: idOf(onto),

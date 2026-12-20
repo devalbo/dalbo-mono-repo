@@ -82,14 +82,22 @@ Then(/^(\S+) is (\S+), byte for byte$/u, async (world: Scenario, one: string, ot
 
 // A refusal by its code (slice-012c, cl-albo1 msg 514): exit 2, its first line `dalbo: <CODE>: …`,
 // and, given `naming`, the thing it names among its words; the rest of its words the command's.
+// Quickpickle gives an absent group as null.
 Then(
   /^it refuses, ([A-Z_]+)(?:, naming (.+))?$/u,
-  (world: Scenario, code: string, thing: string | undefined) => {
+  (world: Scenario, code: string, thing: string | null) => {
     const [first = ""] = withoutCommandsRan(world.ran.stdout).split("\n");
     expect({ code: world.ran.code, first: first.startsWith(`dalbo: ${code}: `) }).toEqual({
       code: 2,
       first: true,
     });
-    if (thing !== undefined) expect(world.ran.stdout).toContain(thing);
+    if (thing !== null) expect(world.ran.stdout).toContain(thing);
   },
 );
+
+// A line the command printed on stdout, whole, after `dalbo: ` where it has one (slice-012c,
+// cl-albo1 msg 521): among its others, the rest the command's.
+Then(/^it says "(.+)"$/u, (world: Scenario, line: string) => {
+  const lines = withoutCommandsRan(world.ran.stdout).split("\n");
+  expect(lines.filter((one) => one === line || one === `dalbo: ${line}`)).not.toEqual([]);
+});

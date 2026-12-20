@@ -75,19 +75,26 @@ describe("a label's by, and what's said already, before a writer writes (Design 
     expect(writerRefusal(onSlik("nit"), ALBO1, [], [])).toBeNull();
   });
 
-  it("refuses a response the agent stands on already; takes a change, and another agent's", () => {
-    const rows = [said("questioned", VK7), said("accepted", VK7)];
-    expect(writerRefusal(onSlik("accepted"), VK7, [VK7, RV1], rows)).toMatchObject({
+  it("refuses any second response by an agent, the same or another (R11); takes another agent's", () => {
+    const rows = [said("questioned", VK7)];
+    expect(writerRefusal(onSlik("questioned"), VK7, [VK7, RV1], rows)).toMatchObject({
       code: "ALREADY_SAID",
-      message: "accepted: cl-vk7 has said it already",
+      message: "questioned: cl-vk7 has said it already",
     });
-    expect(writerRefusal(onSlik("questioned"), VK7, [VK7, RV1], rows)).toBeNull();
-    expect(writerRefusal(onSlik("accepted"), RV1, [VK7, RV1], rows)).toBeNull();
-    const declined = [said("declined", VK7, "not mine")];
-    expect(writerRefusal(onSlik("declined", "not mine"), VK7, [VK7], declined)?.code).toBe(
+    expect(writerRefusal(onSlik("accepted"), VK7, [VK7, RV1], rows)?.code).toBe("ALREADY_SAID");
+    expect(writerRefusal(onSlik("declined", "too big"), VK7, [VK7], rows)?.code).toBe(
       "ALREADY_SAID",
     );
-    expect(writerRefusal(onSlik("declined", "too big"), VK7, [VK7], declined)).toBeNull();
+    expect(writerRefusal(onSlik("accepted"), RV1, [VK7, RV1], rows)).toBeNull();
+    expect(
+      writerRefusal(onSlik("accepted"), VK7, [VK7], [said("status", VK7, "on it")]),
+    ).toBeNull();
+  });
+
+  it("refuses a status the same as the agent's latest, and takes a change of it", () => {
+    const rows = [said("status", VK7, "reading"), said("status", VK7, "building")];
+    expect(writerRefusal(onSlik("status", "building"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
+    expect(writerRefusal(onSlik("status", "reading"), VK7, [], rows)).toBeNull();
   });
 
   it("refuses a label of each kind the agent gave already, the same words, and takes it with others", () => {

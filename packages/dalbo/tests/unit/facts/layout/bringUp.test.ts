@@ -135,7 +135,7 @@ const folder = () => storeFolderSchema.parse(place.folder);
 const BY = {
   runner: AUTHOR,
   migration: migrationNameSchema.parse("20261220162356_facts"),
-  labelsBlob: blobSchema.parse("e27b1b77e1eb66a3ac41edda4a1b1566b2dfe1da"),
+  labelsBlob: blobSchema.parse("edd4f3a3233fe20730f729e954b3c0f47a926edc"),
 };
 const NONE = { authors: [], ids: new Map() };
 

@@ -103,16 +103,16 @@ describe("label (slice-012c, Design 1 and 7)", () => {
     });
   });
 
-  it("writes a change of response, and the same reason given again refused, ALREADY_SAID", async () => {
+  it("writes an agent's one response, and refuses a second, ALREADY_SAID (R11)", async () => {
     const fake = withMessage();
     const by = as("cl-rv1");
     const said = async (label: string, reason: string | null = null) =>
       codeOf(await labelSlik(fake.ctx, IN_REPO, by, asked(label, reason)));
     expect(await said("questioned")).toBe("written");
+    const noted = asked("comment", "noted");
+    expect(codeOf(await labelSlik(fake.ctx, IN_REPO, as("cl-albo1"), noted))).toBe("written");
     expect(await said("questioned")).toBe("ALREADY_SAID");
-    expect(await said("declined", "not mine")).toBe("written");
-    expect(await said("declined", "too big")).toBe("written");
-    expect(await said("declined", "too big")).toBe("ALREADY_SAID");
+    expect(await said("declined", "not mine")).toBe("ALREADY_SAID");
   });
 
   it("takes a label anyone gives from anyone, the message to no one, one no one signed not counted", async () => {
@@ -191,7 +191,14 @@ describe("dalbo label's command line (slice-012c, R10)", () => {
       0,
       [expect.stringMatching(/^dalbo: cl-vk7\/181 labelled declined \S{8} to sqlite and evolu$/u)],
     ]);
-    const accepted = await cli(fake, "label", "cl-vk7/181", "accepted", "--author", "cl-rv1");
+    const accepted = await cli(
+      withMessage(),
+      "label",
+      "cl-vk7/181",
+      "accepted",
+      "--author",
+      "cl-rv1",
+    );
     expect(accepted.code).toBe(0);
   });
 

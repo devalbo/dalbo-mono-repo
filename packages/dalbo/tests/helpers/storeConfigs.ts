@@ -36,7 +36,7 @@ export const VERSION_3: readonly Migration[] = [
   ...VERSION_2,
   migrationSchema.parse({
     name: "20261220162356_facts",
-    hash: "797b594f0c177608f1f2ff1ddd8f7c3e9d642a8cd0ae25e15e5c665224b423dc",
+    hash: "054dc3ea86285af498a3b62a8773b4e498375eb303adf441509aaa14d24da451",
   }),
 ];
 

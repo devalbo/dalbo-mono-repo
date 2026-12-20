@@ -10,7 +10,7 @@ CREATE TABLE `slik_relates_to` (
 	CONSTRAINT "slik_relates_to_at_time" CHECK(typeof("at_time") = 'text' AND length("at_time") > 0),
 	CONSTRAINT "slik_relates_to_slik_id" CHECK(typeof("slik_id") = 'text' AND length("slik_id") > 0),
 	CONSTRAINT "slik_relates_to_to_slik_id" CHECK(typeof("to_slik_id") = 'text' AND length("to_slik_id") > 0),
-	CONSTRAINT "slik_relates_to_relation" CHECK("relation" IN ('re', 'adds', 'corrects', 'after', 'replaces'))
+	CONSTRAINT "slik_relates_to_relation" CHECK("relation" IN ('re', 'adds', 'corrects', 'after', 'supersedes'))
 );
 --> statement-breakpoint
 PRAGMA foreign_keys=OFF;--> statement-breakpoint

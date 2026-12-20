@@ -85,7 +85,7 @@ describe("a repo's words, checked at write (slice-003a2a, V3)", () => {
 
 describe("the labels' rules (slice-012c, Design 1a)", () => {
   it("gives every label its rules, the three responses theirs (slice-012c, Design 1a)", () => {
-    const response = { on: ["slikWritten"], by: "addressee", stands: "latest-per-agent" };
+    const response = { on: ["slikWritten"], by: "addressee", stands: "once-per-agent" };
     expect(owed("accepted")).toMatchObject({ ...response, because: "none" });
     expect(owed("declined")).toMatchObject({ ...response, because: "needed" });
     expect(owed("questioned")).toMatchObject({ ...response, because: "optional" });

@@ -19,7 +19,7 @@ if (VK7 === undefined || ALBO1 === undefined || OPS1 === undefined) throw new Er
 const BY = {
   runner: OPS1,
   migration: migrationNameSchema.parse("20261220162356_facts"),
-  labelsBlob: blobSchema.parse("e27b1b77e1eb66a3ac41edda4a1b1566b2dfe1da"),
+  labelsBlob: blobSchema.parse("edd4f3a3233fe20730f729e954b3c0f47a926edc"),
 };
 
 /** An old id: 22 characters, its letter repeated. */
@@ -97,7 +97,7 @@ const expectedFrom = (newOf: (id: string | undefined) => unknown) => {
       atTime: at(2),
       author: VK7,
       named: { slikId: newOf(B), toSlikId: newOf(A) },
-      relation: "replaces",
+      relation: "supersedes",
     },
     {
       type: "slikRelatesTo",

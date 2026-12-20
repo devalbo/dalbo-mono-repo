@@ -10,10 +10,11 @@ Feature: dalbo label
   writer and number (`cl-vk7/181`), after every rule its label's definition has: on the repo's list, the
   message there, who may give it (a response, only an agent the message is to), and its reason, by
   `--reason` (`declined` needs one, `questioned` may have one, `accepted` takes none; devalbo: "(a)
-  --reason, rules as designed"). `--because` is the run's, as every command's. The same label and reason
-  again is said already; a change of response is written, the latest standing. Its message's page is
-  rendered again by the write. No command writes a message yet, so each scenario's is brought in by
-  `facts import`. Written by cl-vk7, the builder, for cl-rv1's review.
+  --reason, rules as designed"). `--because` is the run's, as every command's. An agent responds once, any
+  second response said already (R11: a change of mind is a new message re it); any other label, the same
+  label and reason again. Its message's page is rendered again by the write. No command writes a message
+  yet, so each scenario's is brought in by `facts import`. Written by cl-vk7, the builder, for cl-rv1's
+  review.
 
   Background:
     Given the store is the set's
@@ -49,17 +50,18 @@ Feature: dalbo label
       And it exits 0
 
     @LABEL-03
-    Scenario: a change of response written, the same again said already
+    Scenario: one response an agent, a second refused, the same or another (R11)
       Given I run "pnpm dalbo label cl-vk7/181 questioned --author cl-rv1"
-      When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
-      Then it exits 0
       When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
       Then it prints:
         """
         dalbo: ALREADY_SAID: cl-vk7/181: accepted: cl-rv1 has said it already
         """
       And it exits 2
-      And the stores hold 2 rowLabelled facts
+      When I run "pnpm dalbo label cl-vk7/181 questioned --author cl-rv1"
+      Then it refuses, ALREADY_SAID
+      And it says "ALREADY_SAID: cl-vk7/181: questioned: cl-rv1 has said it already"
+      And the stores hold 1 rowLabelled facts
 
     @LABEL-04 @json-store
     Scenario: the message's page, rendered again, says the response

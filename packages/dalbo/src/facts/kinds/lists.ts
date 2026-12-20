@@ -116,8 +116,8 @@ export const measureSourceSchema = z.enum(["daily", "hook", "by-hand"]);
 export const labelBySchema = z.enum(["anyone", "addressee"]);
 /** A label's because: never taken, taken, or needed. */
 export const labelBecauseSchema = z.enum(["none", "optional", "needed"]);
-/** Which of a label's rows stand: each, or the latest of each agent's. */
-export const labelStandsSchema = z.enum(["each", "latest-per-agent"]);
+/** Which of a label's rows stand: each; each agent's latest; or each agent's one (R11). */
+export const labelStandsSchema = z.enum(["each", "latest-per-agent", "once-per-agent"]);
 
 /**
  * A label's rules, fields of its definition, checked wherever a `rowLabelled` is written
@@ -162,13 +162,13 @@ const label = (
   ...rules,
 });
 
-/** A receiver's response to a message it's to: on the message, its own, the latest standing. */
+/** A receiver's response to a message it's to: on the message, its own, once (R11). */
 const response = (raw: string, means: string, because: LabelRules["because"]): LabelDefined =>
   label(raw, means, false, false, {
     on: ["slikWritten"],
     by: "addressee",
     because,
-    stands: "latest-per-agent",
+    stands: "once-per-agent",
   });
 
 const MOVED =

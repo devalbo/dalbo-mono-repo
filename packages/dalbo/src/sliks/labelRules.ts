@@ -85,9 +85,9 @@ const sameAs = (said: Said, { label, labelledBecause }: Labelling): boolean =>
   said.label === label && said.labelledBecause === labelledBecause;
 
 /**
- * The labels one standing is kept over (cl-albo1 msg 480): the three responses, one group, so a
- * change of response stands in place of the last; any other `latest-per-agent` label, as `status`,
- * a group of its own, so it never stands in place of a response.
+ * The labels one standing is kept over (cl-albo1 msg 480): the three responses, one group, so an
+ * agent gives one of them once (R11); any other label, as `status`, a group of its own, so it never
+ * stands in place of a response, nor a response in place of it.
  */
 export const RESPONSES: readonly string[] = ["accepted", "declined", "questioned"];
 const groupOf = (label: Label): readonly string[] =>
@@ -104,8 +104,9 @@ export const standingOf = (said: readonly Said[], agent: Agent, label: Label): S
 
 /**
  * `by` and `ALREADY_SAID`, before a writer writes: refused if only an addressee may give it and
- * `agent` isn't one; or if it's said already, the same label and because, as `agent`'s standing
- * (`latest-per-agent`) or among its labels on the row (`each`). A change of response is written.
+ * `agent` isn't one; or if it's said already: any of its group (`once-per-agent`, R11: a change of
+ * mind is a new message re it), the same label and because as `agent`'s standing
+ * (`latest-per-agent`), or among its labels on the row (`each`).
  */
 export const writerRefusal = (
   labelling: Labelling,
@@ -123,9 +124,10 @@ export const writerRefusal = (
     );
   }
   const standing = standingOf(said, agent, label);
-  const already =
-    rules.stands === "latest-per-agent"
-      ? standing !== null && sameAs(standing, labelling)
-      : said.some((one) => one.author === agent && sameAs(one, labelling));
+  const already = {
+    "once-per-agent": standing !== null,
+    "latest-per-agent": standing !== null && sameAs(standing, labelling),
+    each: said.some((one) => one.author === agent && sameAs(one, labelling)),
+  }[rules.stands];
   return already ? new LabelRefused("ALREADY_SAID", label, `${agent} has said it already`) : null;
 };

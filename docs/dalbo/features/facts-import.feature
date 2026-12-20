@@ -73,7 +73,7 @@ Feature: dalbo facts import
       And it exits 0
       When I run "pnpm dalbo facts export again.zip --author devalbo"
       Then in again.zip, the old slikAnswers F is now a slikRelatesTo of relation re, labelled migrated by devalbo
-      And in again.zip, the old slikWritten B is now a slikRelatesTo of relation replaces, labelled migrated by devalbo
+      And in again.zip, the old slikWritten B is now a slikRelatesTo of relation supersedes, labelled migrated by devalbo
       And every id a row in again.zip names is a row there
 
   Rule: A JSON store, at its root

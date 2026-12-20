@@ -34,6 +34,9 @@ const headerOf = (page: MessagePage): string => {
     ...page.relations.map(
       ({ relation, writer, number }) => `${relation} ${writer} msg ${String(number)}`,
     ),
+    ...page.supersededBy.map(
+      ({ writer, number }) => `superseded by ${writer} msg ${String(number)}`,
+    ),
   ];
   return `${markedSaid(page.writer)} → ${to} @ ${timeSaid(page.at)} UTC [${tags.join(", ")}]: ${page.firstLine}`;
 };

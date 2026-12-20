@@ -13,7 +13,7 @@ import {
   slikRowsOf,
 } from "../../../src/pages/sliks.ts";
 import { timeSaid } from "../../../src/pages/templates/sliks.ts";
-import { SLIK_ROWS } from "./slikFixture.ts";
+import { relates, SLIK_ROWS } from "./slikFixture.ts";
 
 /**
  * The sliks' three pages (slice-012c, part 6): each query function's structure from the rows, and
@@ -39,6 +39,7 @@ describe("the sliks' query functions (slice-012c, Design 2)", () => {
       at: "2026-12-20T10:00:00.000Z",
       to: [marked("cl-rv1"), marked("cl-albo1")],
       relations: [],
+      supersededBy: [],
       firstLine: "the parent merged in: please review",
       body: "At `abc1234`, `pnpm check` passing.",
       agents: [
@@ -65,6 +66,22 @@ describe("the sliks' query functions (slice-012c, Design 2)", () => {
     expect(messagePageQuery(SLIKS, VK7, n(2))?.relations).toEqual([
       { relation: "adds", writer: "cl-vk7", number: 1 },
     ]);
+  });
+});
+
+describe("a message superseded (slice-012c, R12)", () => {
+  it("shows a message superseded by the one that supersedes it, standing (R12)", () => {
+    const rows = [
+      ...SLIK_ROWS,
+      relates("S", "C", "A", "supersedes", 30),
+      relates("T", "Z", "A", "supersedes", 31),
+    ];
+    expect(messagePageQuery(slikRowsOf(rows), VK7, n(1))?.supersededBy).toEqual([
+      { writer: "cl-vk7", number: 2 },
+    ]);
+    expect(messagePageQuery(slikRowsOf(rows), VK7, n(2))?.supersededBy).toEqual([]);
+    const page = pageText(pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md"), rows);
+    expect(page?.split("\n")[0]).toMatch(/\[msg 1, superseded by cl-vk7 msg 2\]: /u);
   });
 });
 

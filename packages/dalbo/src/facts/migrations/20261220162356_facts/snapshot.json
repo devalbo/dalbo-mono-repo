@@ -5111,7 +5111,7 @@
     {
       "table": "slik_relates_to",
       "name": "slik_relates_to_relation",
-      "value": "\"relation\" IN ('re', 'adds', 'corrects', 'after', 'replaces')",
+      "value": "\"relation\" IN ('re', 'adds', 'corrects', 'after', 'supersedes')",
       "entityType": "checks"
     },
     {

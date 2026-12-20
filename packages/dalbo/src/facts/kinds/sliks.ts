@@ -17,10 +17,11 @@ const OF_A_SLIK = { atTime: timestampSchema, slikId: slikIdSchema };
 
 /**
  * How a message relates to one it names (slice-012c, Design 1; `schema-review.md`): `re` answers
- * it, `adds` adds to it, `corrects` corrects it, `after` follows it without answering, `replaces`
- * supersedes it, which stands. A row for each message named.
+ * it, `adds` adds to it, `corrects` corrects it, `after` follows it without answering, `supersedes`
+ * supersedes it, which stands, shown superseded (R12: devalbo, "Supersedes only, no replace"). A
+ * row for each message named.
  */
-export const SLIK_RELATIONS = ["re", "adds", "corrects", "after", "replaces"] as const;
+export const SLIK_RELATIONS = ["re", "adds", "corrects", "after", "supersedes"] as const;
 
 export const SLIK_KINDS = {
   slikWritten: z.strictObject({

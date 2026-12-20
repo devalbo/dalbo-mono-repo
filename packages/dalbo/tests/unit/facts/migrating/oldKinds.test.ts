@@ -20,7 +20,7 @@ const VK7 = agentSchema.parse("cl-vk7");
 const BY = {
   runner: VK7,
   migration: migrationNameSchema.parse("20261220162356_facts"),
-  labelsBlob: blobSchema.parse("e27b1b77e1eb66a3ac41edda4a1b1566b2dfe1da"),
+  labelsBlob: blobSchema.parse("edd4f3a3233fe20730f729e954b3c0f47a926edc"),
 };
 const idOf = (letter: string) => factIdSchema.parse(letter.repeat(22));
 const at = (minute: number) => `2026-12-13T10:${String(minute).padStart(2, "0")}:00.000Z`;

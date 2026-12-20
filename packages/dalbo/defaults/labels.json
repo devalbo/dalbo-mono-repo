@@ -268,7 +268,7 @@
       "on": ["slikWritten"],
       "by": "addressee",
       "because": "none",
-      "stands": "latest-per-agent"
+      "stands": "once-per-agent"
     },
     {
       "label": "declined",
@@ -278,7 +278,7 @@
       "on": ["slikWritten"],
       "by": "addressee",
       "because": "needed",
-      "stands": "latest-per-agent"
+      "stands": "once-per-agent"
     },
     {
       "label": "questioned",
@@ -288,7 +288,7 @@
       "on": ["slikWritten"],
       "by": "addressee",
       "because": "optional",
-      "stands": "latest-per-agent"
+      "stands": "once-per-agent"
     }
   ]
 }

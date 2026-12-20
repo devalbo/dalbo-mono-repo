@@ -158,8 +158,8 @@ From the repo's root: `pnpm dalbo <command>`.
   message, named by its writer and number (`cl-vk7/181`; any other reference `REFERENCE_NOT_YET`, item 27), after
   every rule its label's definition has (`src/sliks/label.ts`): on the repo's list (`LABEL_UNKNOWN`), the message
   there (`SLIK_UNKNOWN`), who may give it (`LABEL_NOT_YOURS`: a response only by an agent the message is to), its
-  reason (`REASON_NEEDED`, `REASON_NOT_TAKEN`), and not said already (`ALREADY_SAID`, the same label and reason;
-  a change of response is written). `--reason` is the label's; `--because` stays the run's, as every command's.
+  reason (`REASON_NEEDED`, `REASON_NOT_TAKEN`), and not said already (`ALREADY_SAID`: any second response, R11, a
+  change of mind a new message re it; another label, the same label and reason). `--reason` is the label's; `--because` stays the run's, as every command's.
   Evolu alone is read with every author's database, as the pair's Evolu side is, and the message's page is
   rendered again by the write.
 
@@ -221,7 +221,7 @@ From the repo's root: `pnpm dalbo <command>`.
   (`LABEL_NOT_YOURS`, `ALREADY_SAID`) by the writer before it writes (`writerRefusal`, over the
   message's addressees and the labels on the row; `standingOf`, each agent's latest), in
   `src/sliks/labelRules.ts`. The three responses, `accepted`, `declined` and `questioned`, are on a
-  `slikWritten`, by an addressee, the latest of each agent standing.
+  `slikWritten`, by an addressee, once each (`stands: once-per-agent`, R11), a second `ALREADY_SAID`.
 - **Each store declares its batches** (`batches`, slice-003a1): `all-or-none` (SQLite, Evolu, the JSON
   store, the tests' memory store), a refused write keeping none of its facts; or `completable` (parity), a
   refused write that copying the facts over completes. Evolu measures every fact before its first
