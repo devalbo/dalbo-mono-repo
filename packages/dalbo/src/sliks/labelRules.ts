@@ -85,13 +85,22 @@ const sameAs = (said: Said, { label, labelledBecause }: Labelling): boolean =>
   said.label === label && said.labelledBecause === labelledBecause;
 
 /**
- * Where `agent` stands on the row: its latest label of those whose rules are `latest-per-agent`
- * (a response, or `status`), or null; `said` in the order written.
+ * The labels one standing is kept over (cl-albo1 msg 480): the three responses, one group, so a
+ * change of response stands in place of the last; any other `latest-per-agent` label, as `status`,
+ * a group of its own, so it never stands in place of a response.
  */
-export const standingOf = (said: readonly Said[], agent: Agent): Said | null =>
-  said.findLast(
-    (one) => one.author === agent && rulesOf(one.label).stands === "latest-per-agent",
-  ) ?? null;
+export const RESPONSES: readonly string[] = ["accepted", "declined", "questioned"];
+const groupOf = (label: Label): readonly string[] =>
+  RESPONSES.includes(label) ? RESPONSES : [label];
+
+/**
+ * Where `agent` stands on the row in `label`'s group: its latest label of that group, or null;
+ * `said` in the order written.
+ */
+export const standingOf = (said: readonly Said[], agent: Agent, label: Label): Said | null => {
+  const group = groupOf(label);
+  return said.findLast((one) => one.author === agent && group.includes(one.label)) ?? null;
+};
 
 /**
  * `by` and `ALREADY_SAID`, before a writer writes: refused if only an addressee may give it and
@@ -113,7 +122,7 @@ export const writerRefusal = (
       `only an agent the message is to gives it, and ${agent} isn't one`,
     );
   }
-  const standing = standingOf(said, agent);
+  const standing = standingOf(said, agent, label);
   const already =
     rules.stands === "latest-per-agent"
       ? standing !== null && sameAs(standing, labelling)

@@ -75,14 +75,6 @@ describe("a label's by, and what's said already, before a writer writes (Design 
     expect(writerRefusal(onSlik("nit"), ALBO1, [], [])).toBeNull();
   });
 
-  it("stands on each agent's latest response, its own alone", () => {
-    const rows = [said("questioned", VK7), said("accepted", RV1), said("accepted", VK7)];
-    expect(standingOf(rows, VK7)?.label).toBe("accepted");
-    expect(standingOf(rows, RV1)?.label).toBe("accepted");
-    expect(standingOf([said("nit", VK7)], VK7)).toBeNull();
-    expect(standingOf(rows, ALBO1)).toBeNull();
-  });
-
   it("refuses a response the agent stands on already; takes a change, and another agent's", () => {
     const rows = [said("questioned", VK7), said("accepted", VK7)];
     expect(writerRefusal(onSlik("accepted"), VK7, [VK7, RV1], rows)).toMatchObject({
@@ -103,5 +95,31 @@ describe("a label's by, and what's said already, before a writer writes (Design 
     expect(writerRefusal(onSlik("nit", "a typo"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
     expect(writerRefusal(onSlik("nit", "another"), VK7, [], rows)).toBeNull();
     expect(writerRefusal(onSlik("nit", "a typo"), ALBO1, [], rows)).toBeNull();
+  });
+});
+
+describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", () => {
+  it("stands on each agent's latest response, its own alone, a status kept apart", () => {
+    const accepted = labelSchema.parse("accepted");
+    const status = labelSchema.parse("status");
+    const rows = [
+      said("questioned", VK7),
+      said("accepted", RV1),
+      said("accepted", VK7),
+      said("status", VK7, "on part 6"),
+    ];
+    expect(standingOf(rows, VK7, accepted)?.label).toBe("accepted");
+    expect(standingOf(rows, VK7, labelSchema.parse("declined"))?.label).toBe("accepted");
+    expect(standingOf(rows, RV1, accepted)?.label).toBe("accepted");
+    expect(standingOf(rows, VK7, status)?.labelledBecause).toBe("on part 6");
+    expect(standingOf(rows, RV1, status)).toBeNull();
+    expect(standingOf(rows, ALBO1, accepted)).toBeNull();
+  });
+
+  it("refuses a status said already as the agent's standing, the same words, never a response's", () => {
+    const rows = [said("status", VK7, "on part 6"), said("accepted", VK7)];
+    expect(writerRefusal(onSlik("status", "on part 6"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
+    expect(writerRefusal(onSlik("status", "on part 7"), VK7, [], rows)).toBeNull();
+    expect(writerRefusal(onSlik("accepted"), VK7, [VK7], rows)?.code).toBe("ALREADY_SAID");
   });
 });
