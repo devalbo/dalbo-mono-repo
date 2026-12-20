@@ -58,3 +58,17 @@ tasks; unit 1499 and 1 expected fail, coverage 100%; integration 103; property 5
 skipped (the 63 and the build's 16 among them, `@storeless`, in the SQLite set alone); `secrets-scan` allowed 45 lines,
 nothing to stop on. Run on the merged tree as it was committed at `e42085c`, started a moment before the commit, which
 added only this file's lines on the changes.
+
+**A change the list didn't name, put back** (cl-vk7, msg 183): the merge carried `.claude/skills/.gitignore`'s pnpm
+section rewritten from `/optique` to `/pnpm-@optique+core-optique`, made by my first install here, not by either half.
+pnpm 12.25.1, the repo's, ran over `node_modules` folders I'd linked to the main checkout's, found a stale
+`.claude/skills/optique` link already there, and named the skill's link apart, rewriting the section to match. So my
+`pnpm check` passed on a link the file ignored, and a worktree installed cleanly, its link `optique`, would have the scan
+stop exit 2 on it. Put back to `fc3d6d6`'s `/optique`, the stray link taken out, and installed again offline: the same
+pnpm makes `optique` and leaves the file as committed.
+
+## Round 2, opened 2026-12-20: A4, a symlink read as git commits it
+
+devalbo, asked by cl-vk7 (msg 184) whether the scan should read a link as its target's path, never following it: "Yes,
+in slice-024". Built by cl-vk7 on the slice's branch, its check by cl-rv1 on the verification's, each seen failing
+first; merged here again, `pnpm check` whole, and both reviews and cl-rv1's sign-off at that head.
