@@ -1,0 +1,185 @@
+import { existsSync } from "node:fs";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { Given, Then, When } from "quickpickle";
+import { expect } from "vitest";
+import { type CsvRow, csvOf, csvRowsOf, csvTextSchema } from "../../../../src/facts/export/csv.ts";
+import {
+  type Manifest,
+  MANIFEST,
+  manifestFileOf,
+  manifestSchema,
+} from "../../../../src/facts/export/manifest.ts";
+import { filesOf, type ZipFile, zipOf } from "../../../../src/facts/export/zip.ts";
+import { fieldNameSchema } from "../../../../src/facts/schema.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
+import { storeOf } from "../../../helpers/realDalbo.ts";
+import { importOf } from "./sliksSteps.ts";
+import { filePathSchema } from "../../../../src/adapters/ports.ts";
+import { join } from "node:path";
+
+/**
+ * slice-012c's R8 and B read through each store's own `facts export`, so the checks run on SQLite and
+ * Evolu as on the JSON store (cl-albo1 msg 490: the sign-off's H4 to H6 made cases where they can be).
+ */
+
+type Row = Record<string, string | null>;
+
+/** A store's export, read: its files, each kind's rows by its header's columns, each row its kind. */
+const exported = async (
+  world: Scenario,
+): Promise<{
+  files: readonly ZipFile[];
+  rows: readonly Row[];
+  manifest: Manifest;
+}> => {
+  await world.setUp("pnpm dalbo facts export check.zip --author devalbo");
+  const read = filesOf(await readFile(world.path("check.zip")));
+  if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
+  const manifest = manifestSchema.parse(
+    JSON.parse(new TextDecoder().decode(read.files.find(({ name }) => name === MANIFEST)?.bytes)),
+  );
+  const rows = read.files
+    .filter(({ name }) => name.endsWith(".csv"))
+    .flatMap(({ name, bytes }) => {
+      const text = csvTextSchema.parse(new TextDecoder().decode(bytes));
+      const columns = (text.split("\n")[0] ?? "")
+        .split(",")
+        .map((each) => fieldNameSchema.parse(each));
+      const kind = csvRowsOf(text, columns);
+      if (kind.is !== "read") throw new Error(`${name} can't be read: ${kind.why}`);
+      return kind.rows.map((cells): Row => ({
+        ...Object.fromEntries(cells),
+        type: name.replace(/\.csv$/u, ""),
+      }));
+    });
+  return { files: read.files, rows, manifest };
+};
+
+Then("every id a row of the store's export names is a row there", async (world: Scenario) => {
+  const { rows } = await exported(world);
+  const ids = new Set(rows.map((row) => row.id));
+  const named = rows.flatMap((row) =>
+    Object.entries(row)
+      .filter(
+        ([field, value]) =>
+          field !== "id" && field !== "repoId" && field.endsWith("Id") && value !== null,
+      )
+      .map(([field, value]) => `${String(row.type)}.${field} ${String(value)}`),
+  );
+  expect(named.filter((each) => !ids.has(each.split(" ")[1] ?? ""))).toEqual([]);
+});
+
+Then(
+  "every slikWritten in the store's export has a new id, labelled migrated",
+  async (world: Scenario) => {
+    const { rows } = await exported(world);
+    const written = rows.filter((row) => row.type === "slikWritten");
+    expect(written).not.toEqual([]);
+    expect(written.filter((row) => String(row.id).startsWith("slik"))).toEqual([]);
+    const labelled = new Set(
+      rows
+        .filter((row) => row.type === "rowLabelled" && row.label === "migrated")
+        .map((row) => row.aboutId),
+    );
+    expect(written.filter((row) => !labelled.has(row.id))).toEqual([]);
+  },
+);
+
+// R8's 22: every store of a trio holds the same ids, the JSON store's logs read beside the export.
+Then("the JSON store's logs hold the export's slik ids", async (world: Scenario) => {
+  const { rows } = await exported(world);
+  const files = await filesUnder(filePathSchema.parse(join(rootOf(world.folder), "store")));
+  const logged = new Set(
+    Object.entries(files)
+      .filter(([path]) => path.endsWith(".log.jsonl"))
+      .flatMap(([, text]) => text.split("\n").filter((line) => line !== ""))
+      .map((line) => {
+        const row: unknown = JSON.parse(line);
+        return typeof row === "object" && row !== null ? String(Reflect.get(row, "id")) : "";
+      }),
+  );
+  const sliks = rows
+    .filter((row) => String(row.type).startsWith("slik"))
+    .map((row) => String(row.id));
+  expect(sliks).not.toEqual([]);
+  expect(sliks.filter((id) => !logged.has(id))).toEqual([]);
+});
+
+// B at import (H4): a label's row in an export, one cell made otherwise, the store built again from it.
+When(
+  /^the store's export is imported again, its rowLabelled's (\w+) made "(.*)"$/u,
+  async (world: Scenario, field: string, value: string) => {
+    const { files, manifest: base } = await exported(world);
+    const edited = files
+      .filter(({ name }) => name !== MANIFEST)
+      .map((file) => {
+        const text = csvTextSchema.parse(new TextDecoder().decode(file.bytes));
+        const columns = (text.split("\n")[0] ?? "")
+          .split(",")
+          .map((each) => fieldNameSchema.parse(each));
+        const read = csvRowsOf(text, columns);
+        if (read.is !== "read") throw new Error(`${file.name} can't be read: ${read.why}`);
+        const rows: CsvRow[] =
+          file.name === "rowLabelled.csv"
+            ? read.rows.map(
+                (cells) =>
+                  new Map([...cells, [fieldNameSchema.parse(field), value === "" ? null : value]]),
+              )
+            : [...read.rows];
+        return {
+          name: file.name,
+          bytes: new TextEncoder().encode(csvOf(columns, rows)),
+          rows: rows.length,
+        };
+      });
+    const manifest = await manifestFileOf(edited, base.repo, base.version);
+    await writeFile(world.path("edited.zip"), zipOf([...edited, manifest]));
+    await rm(storeOf(world.folder), { recursive: true, force: true });
+    await rm(rootOf(world.folder), { recursive: true, force: true });
+    await world.runAsAsked(importOf(world, "edited.zip"));
+  },
+);
+
+// Item 166 as (a) has it (cl-albo1 msg 499): the root's own refusals, by `init`'s rules.
+Given(/^the store has been exported to (\S+)$/u, async (world: Scenario, zip: string) => {
+  await world.setUp(`pnpm dalbo facts export ${zip} --author devalbo`);
+});
+
+Given("the scenario's stores are gone", async (world: Scenario) => {
+  await rm(storeOf(world.folder), { recursive: true, force: true });
+  await rm(rootOf(world.folder), { recursive: true, force: true });
+});
+
+Given("the store's config is gone, its JSON store's logs kept", async (world: Scenario) => {
+  await rm(storeOf(world.folder), { recursive: true, force: true });
+});
+
+When(/^(\S+) is imported into the set's store$/u, async (world: Scenario, zip: string) => {
+  await world.runAsAsked(importOf(world, zip));
+});
+
+// The import's JSON store built apart and put in place only when checked (cl-albo1 msg 504): a refused one leaves the
+// root's `store/` as it was, none made where there was none.
+const logsAt = async (world: Scenario): Promise<string> => {
+  const files = await filesUnder(filePathSchema.parse(join(rootOf(world.folder), "store")));
+  return Object.entries(files)
+    .filter(([path]) => path.endsWith(".log.jsonl"))
+    .map(([path, text]) => `${path}\n${text}`)
+    .join("\n");
+};
+
+/** Each scenario's logs as noted, read back after. */
+const noted = new WeakMap<Scenario, string>();
+
+Given("the JSON store's logs are noted", async (world: Scenario) => {
+  noted.set(world, await logsAt(world));
+});
+
+Then("the JSON store's logs are as they were", async (world: Scenario) => {
+  expect(await logsAt(world)).toBe(noted.get(world));
+});
+
+Then("the root holds no JSON store", (world: Scenario) => {
+  expect(existsSync(join(rootOf(world.folder), "store"))).toBe(false);
+});
