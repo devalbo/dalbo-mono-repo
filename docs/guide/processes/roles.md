@@ -96,7 +96,7 @@ Writes nothing but its reviews, the closeout and the retro, and never reviews wh
 
 - **Says how it stands to the code at hand** first: soul, capability, understanding ([planning](planning.md) 2.1).
 - **Writes the implementation plan,** and approves the verifier's ([planning](planning.md) 2.1, 3.3).
-- **Builds it,** with its unit tests, on the slice's branch, its docs changed with each step
+- **Builds it,** with its unit tests, on `<slice>.implementation`, the contract merged in from the slice's branch, its docs changed with each step
   ([building](building.md) 1).
 - **Frees the branch, and says it's done,** unasked ([building](building.md) 1).
 - **Fixes** what comes back, from the reconciler, the sign-off, a review or a failed candidate.

@@ -586,6 +586,12 @@ msg 115); it leaves this page once slice-017 lands.
      leaves it so. So a JSON store can't be built from an export, though it's the trio's third and the shared store's
      pages' home. slice-012c's scenarios write its logs through dalbo's own code as a fixture meanwhile. _Needs first:_
      nothing; before slice-012f, whose migration fills the shared store's three.
+167. **A read of the other half's branch before one's own hand-off, flagged.** devalbo, 2026-12-20, asked whether dalbo
+     should flag it: "Yes, a backlog item". Detection, not prevention: in a shared repo no branch is hidden, so once
+     dalbo records the git reads its commands make (item 107's `cmd`, slice-013b's hook), a read of
+     `<slice>.verification` by the builder, or `<slice>.implementation` or the slice's branch past its plans by the
+     verifier, before its own hand-off, is a "peeked" smell in the dailies, naming who and when. The structure that makes
+     peeking needless is planning.md 2's: the contract on the slice's branch. _Needs first:_ the reads recorded.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

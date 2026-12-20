@@ -187,3 +187,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 215, Dec 20 17:11:59 UTC: slice-012c's verification head da46afb; A's words, main merged
 - msg 216, Dec 20 17:25:39 UTC: R8, its label and R9 taken, head bc79d7e
 - msg 217, Dec 20 17:31:05 UTC: R8's 21 to 24, ALREADY_SAID by because; head cef0c41
+- msg 218, Dec 20 17:36:07 UTC: R8's reach, every slikWritten a new id; head moved

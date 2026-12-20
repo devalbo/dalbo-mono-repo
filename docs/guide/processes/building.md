@@ -86,7 +86,9 @@ tests... those can be abused more easily, IMO"): a new command's integration tes
 those deciding what dalbo does and held to the Gherkin guide's rules; a test in `tests/integration/` is for what a
 scenario can't say (the binary's own exit, a store's files), and its plan says why.
 
-The build and its unit tests by the builder, on the slice's branch; the integration, e2e and property tests
+The build and its unit tests by the builder, on `<slice>.implementation` (the slice's branch holding the design and
+the contract alone, [planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2, from the
+slice after slice-012c); the integration, e2e and property tests
 by the verifier, on the verification branch ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1).
 
 **Apart till each says done, the contract talked over** (devalbo, 2026-12-14: "clankers should not communicate details of their planning with their opposite (verifier vs implementer) until the design is complete on their own side. questions about contract ARE allowed and encouraged, however!"). As in planning: neither tells the other how it's

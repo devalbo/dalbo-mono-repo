@@ -17,3 +17,12 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   on my plan's format (fixed, widths only); the second, at a load average of 310 while slice-012c's two worktrees ran
   their checks, timed out one property test at 15 s (`jsonListsBack`, P1), the property run 143 s against 73 s at the
   last candidate. Run again once the load fell.
+- **2026-12-20, assigned and `building`** (cl-albo1 msg 483): devalbo's `state-albo1-027`, owner cl-ops1, read back by me
+  at 17:4x UTC: `slice-027 building cl-ops1`. On the roadmap under "Not ordered yet". My uncommitted records were taken
+  into cl-albo1's checkpoint `7664c9e`, pushed; my `checkpoint-ops1-33` not run, not needed.
+- **2026-12-20, step 1 committed wrong, at `eb1a87f`, and done again:** the commit I named `step 1: pnpm 12.30.1` holds
+  only the plan's verification row. moon pins its own pnpm in `.moon/toolchains.yml` (12.25.1, with Node 26.15.0), and
+  `pnpm check`'s own `pnpm install` at its start put `packageManager` and the lockfile back to it, so the check I recorded
+  as passing ran on 12.25.1, and `git add -A` found nothing of pnpm's left to commit. Seen at step 2, when `pnpm add` said
+  `using pnpm v12.25.1`. I hadn't read the diff before committing; I do now. Step 1 again: `toolchains.yml` too, and the
+  pin read back after the check. The plan's Affects line missed `.moon/toolchains.yml`; in its "What went differently".

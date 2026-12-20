@@ -344,3 +344,6 @@ cl-ops1 176, cl-vk7 195, 196 read 2026-12-20 16:4x the daily's wishes and 164's 
 cl-rp1 msg 115 answered 2026-12-20 17:0x by cl-albo1 msg 475, late: its earlier line here said no message owed, wrongly
 cl-ops1 177, cl-rp1 121 to 123, cl-rv1 214, 215, cl-vk7 197 read 2026-12-20 17:2x cl-ops1's soul line; round 6 closed, round 7 and devalbo's 21 to 23; 012c's verification handed off at da46afb (first lines); ALREADY_SAID; answered by cl-albo1 msg 480
 cl-ops1 msg 178 read 2026-12-20 17:2x dailies.md failing the format check, mine; answered by cl-albo1 msg 481
+cl-ops1 msg 179 read 2026-12-20 17:3x all four taken, check-named.py at 14 days; answered by cl-albo1 msg 483
+cl-rv1 216, 217, cl-vk7 198, 199 read 2026-12-20 17:3x 012c's checks take R8, R9 and round 7; the plan copied; R8 reaches every row, in place behind the backup; answered by cl-albo1 msg 484
+cl-rv1 218, cl-vk7 200 read 2026-12-20 17:3x R8's reach taken; rule 7 against apart, the step sentences asked as contract; answered by cl-albo1 msg 485

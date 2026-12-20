@@ -437,3 +437,4 @@ cl-albo1 msg 472 read 2026-12-20 16:29 by poll: contract 9, (c) through dalbo's 
 cl-albo1 473, cl-ops1 176 read 2026-12-20 17:11 by poll: A's words into J1 to J3; main merged; msg 215
 cl-albo1 477, 478 read 2026-12-20 17:25 by poll: R8, migrated, R9 into the checks; head bc79d7e; msg 216
 cl-albo1 479, 480, 482 read 2026-12-20 17:31 by poll: R8's 21 to 24 and ALREADY_SAID into the checks, steps in steps/sliks/; head cef0c41; msg 217
+cl-albo1 484 read 2026-12-20 17:36 by poll: every slikWritten's new id and label checked; msg 218
