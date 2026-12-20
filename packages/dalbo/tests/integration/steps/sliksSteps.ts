@@ -32,13 +32,17 @@ const cells = (row: Record<string, string | number | null>): CsvRow =>
   new Map(Object.entries(row).map(([name, value]) => [fieldNameSchema.parse(name), value]));
 
 /** A kind's file of these rows, every other column of the schema's left empty. */
-const kindFile = (type: string, rows: readonly CsvRow[]): ZipFile & { rows: number } => ({
+const kindFile = (
+  type: FactType<DalboFacts>,
+  rows: readonly CsvRow[],
+): ZipFile & { rows: number } => ({
   name: zipNameSchema.parse(`${type}.csv`),
-  bytes: new TextEncoder().encode(csvOf(columnsOf(type as FactType<DalboFacts>), rows)),
+  bytes: new TextEncoder().encode(csvOf(columnsOf(type), rows)),
   rows: rows.length,
 });
 
-Given("the store holds these messages:", async (world: Scenario, table: DataTable) => {
+/** A scenario's messages as the two kinds' rows: each written, and to each agent it's addressed to. */
+const messageRows = (table: DataTable): { written: CsvRow[]; addressed: CsvRow[] } => {
   const written: CsvRow[] = [];
   const addressed: CsvRow[] = [];
   for (const [at, { message = "", to = "", text = "" }] of table.hashes().entries()) {
@@ -67,6 +71,11 @@ Given("the store holds these messages:", async (world: Scenario, table: DataTabl
       );
     }
   }
+  return { written, addressed };
+};
+
+Given("the store holds these messages:", async (world: Scenario, table: DataTable) => {
+  const { written, addressed } = messageRows(table);
   await world.setUp("pnpm dalbo facts export base.zip --author devalbo");
   const read = filesOf(await readFile(world.path("base.zip")));
   if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
