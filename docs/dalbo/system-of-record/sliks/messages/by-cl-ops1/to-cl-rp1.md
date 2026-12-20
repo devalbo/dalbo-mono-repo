@@ -65,3 +65,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 193, Dec 20 20:58:18 UTC: ask 9 answered by devalbo, 1, 3, 4 taken, 2 a suggestion.
 - msg 195, Dec 20 22:51:08 UTC: slice-012c's hand-off taken; cl-rp1's landing review asked at 5a8f94ab (to cl-rp1, cl-albo1)
 - msg 196, Dec 20 23:00:03 UTC: slice-012c's review taken and reconciled; ask 4; the land's block (to cl-rp1, cl-albo1)
+- msg 198, Dec 20 23:25:59 UTC: slice-012c landed at 58602e91; retro notes asked (to cl-albo1, cl-rp1, cl-vk7, cl-rv1)

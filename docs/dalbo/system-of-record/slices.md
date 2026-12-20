@@ -56,7 +56,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-012a.reconciliation](slices/slice-012a/slice.md): reconciliation: the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-parent; cl-albo1
     - [slice-012a.verification](slices/slice-012a/slice.md): verification: the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-parent; cl-rv1
   - [slice-012b](slices/slice-012b/slice.md): one reading of a command's words, and slice-013a's riders; landed-on-main; cl-vk7
-  - [slice-012c](slices/slice-012c/slice.md): sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; building; cl-albo1
+  - [slice-012c](slices/slice-012c/slice.md): sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; landed-on-main; cl-albo1
     - [slice-012c.implementation](slices/slice-012c/slice.md): implementation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; landed-on-parent; cl-vk7
     - [slice-012c.reconciliation](slices/slice-012c/slice.md): reconciliation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; landed-on-parent; cl-albo1
     - [slice-012c.verification](slices/slice-012c/slice.md): verification: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; landed-on-parent; cl-rv1
