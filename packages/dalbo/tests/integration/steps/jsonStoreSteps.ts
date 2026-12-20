@@ -58,6 +58,16 @@ Given(/^the page (\S+) is gone$/u, async (world: Scenario, page: string) => {
   await rm(pageOf(world, page));
 });
 
+// A page's line after its agent's mark, an icon from the agent's name, among its others: the words
+// around it are the template's (Design 7).
+Then(
+  /^the page (\S+) has a line ending "(.+)"$/u,
+  async (world: Scenario, page: string, end: string) => {
+    const lines = (await readFile(pageOf(world, page), "utf8")).split("\n");
+    expect(lines.filter((line) => line.endsWith(` ${end}`))).toHaveLength(1);
+  },
+);
+
 Then(/^the page (\S+) (is|isn't) there$/u, (world: Scenario, page: string, is: string) => {
   expect(existsSync(pageOf(world, page))).toBe(is === "is");
 });
@@ -70,6 +80,13 @@ Given(/^the store has been exported to (\S+\.zip)$/u, async (world: Scenario, zi
 When(/^(\S+\.zip) is imported into the set's store$/u, async (world: Scenario, zip: string) => {
   await world.runAsAsked(world.importing(zip));
 });
+
+Given(
+  /^(\S+\.zip) has been imported into the set's store$/u,
+  async (world: Scenario, zip: string) => {
+    await world.setUp(world.importing(zip));
+  },
+);
 
 Given("the trio has been set up", async (world: Scenario) => {
   world.aboutThePair(false);

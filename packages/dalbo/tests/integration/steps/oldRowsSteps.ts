@@ -14,7 +14,8 @@ import { knownMigrations } from "../../../src/facts/layout/migrations.ts";
 import { factIdSchema } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE } from "../../../src/facts/sqliteStore.ts";
-import { olderTexts, zipWith } from "../../helpers/exportZips.ts";
+import { exportedOf, olderTexts, textsOf, zipWith } from "../../helpers/exportZips.ts";
+import { factOfSchema, FACTS } from "../../../src/facts/schema.ts";
 
 /**
  * The steps slice-012c's part 3c adds (cl-vk7's, named at the hand-off): a JSON store holding the
@@ -169,5 +170,36 @@ Then(
     );
     expect(named.length).toBeGreaterThan(0);
     expect(named.filter((id) => !held.has(id))).toEqual([]);
+  },
+);
+
+// slice-012c, part 9: a message for `label` to label, brought in by `facts import` as no command
+// writes one yet (Design 7); at this dalbo's version, for no repo in particular.
+const FACT = factOfSchema(FACTS);
+
+Given(
+  /^(\S+\.zip) is an export holding cl-vk7's msg 181, to cl-rv1$/u,
+  async (world: Scenario, zip: string) => {
+    const vk7 = agentSchema.parse("cl-vk7");
+    const message = FACT.parse({
+      type: "slikWritten",
+      ...rawRowOf("slikWritten", { slikNumber: 181, atTime: at(1) }),
+    });
+    const exported = await exportedOf([{ fact: message, author: vk7 }]);
+    const id = textsOf(exported)["slikWritten.csv"]?.split("\r\n")[1]?.split(",")[0] ?? "";
+    const to = FACT.parse({
+      type: "slikAddressedTo",
+      ...rawRowOf("slikAddressedTo", { slikId: id, toAgent: "cl-rv1", atTime: at(2) }),
+    });
+    const both = await exportedOf([
+      { fact: message, author: vk7 },
+      { fact: to, author: vk7 },
+    ]);
+    const version = knownMigrations(DALBO_SQLITE.migrations).at(-1);
+    const bytes = await zipWith(textsOf(both), {
+      repo: { id: null, name: "dalbo-mono-repo" },
+      version,
+    });
+    await writeFile(world.path(zip), bytes);
   },
 );

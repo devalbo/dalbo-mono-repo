@@ -12,6 +12,7 @@ usage:
     dalbo facts import [--root FOLDER] [--author AGENT] [--relay URL] ZIP
   dalbo pages: the pages rendered from the rows
     dalbo pages render [--check] [--author AGENT]
+  dalbo label [--reason TEXT] [--author AGENT] [--relay URL] SLIK LABEL
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   dalbo relay [--port PORT]
   dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]

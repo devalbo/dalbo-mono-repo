@@ -25,6 +25,7 @@ import { formatUsage, formatUsageTerm } from "@optique/core/usage";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
 import { PAGES_GROUP, PAGES_RENDER } from "../pages/renderCli.ts";
+import { LABEL } from "../sliks/labelCli.ts";
 import { RELAY } from "./relayCli.ts";
 import { cmdOf, USAGE_COMMAND } from "./runsCli.ts";
 import {
@@ -106,6 +107,7 @@ export const COMMANDS: readonly Declared[] = [
   FACTS_EXPORT,
   FACTS_IMPORT,
   PAGES_RENDER,
+  LABEL,
   INIT,
   RELAY,
   USAGE_COMMAND,
@@ -119,6 +121,7 @@ const SLICE_TOP = groupOf("slice", SLICE_GROUP);
 const SLICES_TOP = commandOf("slices", SLICES.parser);
 const FACTS_TOP = groupOf("facts", FACTS_GROUP);
 const PAGES_TOP = groupOf("pages", PAGES_GROUP);
+const LABEL_TOP = commandOf("label", LABEL.parser);
 const INIT_TOP = commandOf("init", INIT.parser);
 const RELAY_TOP = commandOf("relay", RELAY.parser);
 const USAGE_TOP = commandOf("usage", USAGE_COMMAND.parser);
@@ -131,6 +134,7 @@ export const ROOT = or(
   SLICES_TOP,
   FACTS_TOP,
   PAGES_TOP,
+  LABEL_TOP,
   INIT_TOP,
   RELAY_TOP,
   USAGE_TOP,
@@ -151,6 +155,7 @@ const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
   [commandWords("slices"), SLICES_TOP],
   [groupWords("facts"), FACTS_TOP],
   [groupWords("pages"), PAGES_TOP],
+  [commandWords("label"), LABEL_TOP],
   [commandWords("init"), INIT_TOP],
   [commandWords("relay"), RELAY_TOP],
   [commandWords("usage"), USAGE_TOP],

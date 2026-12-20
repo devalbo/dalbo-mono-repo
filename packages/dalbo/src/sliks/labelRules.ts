@@ -14,8 +14,8 @@ import type { Agent } from "../facts/sliceSchema.ts";
 export type LabelRefusalCode =
   | "LABEL_NOT_HERE"
   | "LABEL_NOT_YOURS"
-  | "BECAUSE_NEEDED"
-  | "BECAUSE_NOT_TAKEN"
+  | "REASON_NEEDED"
+  | "REASON_NOT_TAKEN"
   | "ALREADY_SAID";
 
 /** A `rowLabelled` its label's rules don't take: said as it is, the writer's to put right. */
@@ -59,10 +59,10 @@ export const labelRefusal = ({
     );
   }
   if (rules.because === "needed" && labelledBecause === null) {
-    return new LabelRefused("BECAUSE_NEEDED", label, "it needs a because: say why");
+    return new LabelRefused("REASON_NEEDED", label, "it needs a reason: say why");
   }
   if (rules.because === "none" && labelledBecause !== null) {
-    return new LabelRefused("BECAUSE_NOT_TAKEN", label, "it takes no because: give it without one");
+    return new LabelRefused("REASON_NOT_TAKEN", label, "it takes no reason: give it without one");
   }
   return null;
 };

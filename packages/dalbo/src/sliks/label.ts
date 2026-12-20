@@ -3,6 +3,7 @@ import type { Context, FilePath } from "../adapters/ports.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { type Signed, signAndWrite } from "../commands/signing.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";
+import { everyEvoluOver } from "../commands/store/everyEvolu.ts";
 import { defaultLabelsBlob } from "../facts/kinds/files.ts";
 import {
   rowIdSchema,
@@ -76,7 +77,9 @@ const refused = (why: LabelRefused, { writer, number }: SlikReference): CommandR
  * `dalbo label <slik> <label>` (slice-012c, Design 1 and 7): one `rowLabelled` on a message, by its
  * writer and number, after every rule its definition has: on the repo's list (`LABEL_UNKNOWN`), the
  * message there (`SLIK_UNKNOWN`), `on` and the reason (`labelRefusal`), then `by` and `ALREADY_SAID`
- * over the store's rows (`writerRefusal`). Its page is rendered again by the write.
+ * over the store's rows (`writerRefusal`). Its page is rendered again by the write. Evolu alone is
+ * read with every author's database, as the pair's Evolu side is (`everyEvoluOver`): a message is
+ * its writer's, in their database, and the runner labels it in their own.
  */
 export const labelSlik = (
   ctx: Context,
@@ -85,7 +88,7 @@ export const labelSlik = (
   asked: LabelAsked,
 ): Promise<CommandResult<Signed>> =>
   signAndWrite(
-    ctx,
+    { ...ctx, facts: everyEvoluOver(ctx.facts) },
     from,
     args,
     async ({ at, me, store }): Promise<CommandResult<FactOf<DalboFacts>>> => {

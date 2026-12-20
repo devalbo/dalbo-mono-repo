@@ -8,6 +8,7 @@ import { factOfSchema, FACTS } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { type LabelAsked, labelSlik, slikReferenceOf } from "../../../src/sliks/label.ts";
 import { seedBoth } from "../../helpers/fakeContext.ts";
+import { cli } from "../../helpers/cli.ts";
 import { defaultLabelsBlob } from "../../../src/facts/kinds/files.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { IN_REPO, WRITE, workspace } from "../../helpers/sliceCommands.ts";
@@ -161,8 +162,8 @@ describe("label refused (slice-012c, Design 7)", () => {
     const fake = withMessage();
     const cases = [
       [as("cl-albo1"), asked("accepted"), "LABEL_NOT_YOURS"],
-      [as("cl-rv1"), asked("declined"), "BECAUSE_NEEDED"],
-      [as("cl-rv1"), asked("accepted", "fine"), "BECAUSE_NOT_TAKEN"],
+      [as("cl-rv1"), asked("declined"), "REASON_NEEDED"],
+      [as("cl-rv1"), asked("accepted", "fine"), "REASON_NOT_TAKEN"],
     ] as const;
     for (const [by, given, code] of cases) {
       const refused = await labelSlik(fake.ctx, IN_REPO, by, given);
@@ -170,5 +171,35 @@ describe("label refused (slice-012c, Design 7)", () => {
       expect(saidOf(refused)?.message).toMatch(/^cl-vk7\/181: /u);
     }
     expect(fake.rows.sqlite.size).toBe(2);
+  });
+});
+
+describe("dalbo label's command line (slice-012c, R10)", () => {
+  it("labels a message, said as slice assign says its write, --reason the label's", async () => {
+    const fake = withMessage();
+    const { code, printed } = await cli(
+      fake,
+      "label",
+      "cl-vk7/181",
+      "declined",
+      "--reason",
+      "not mine",
+      "--author",
+      "cl-rv1",
+    );
+    expect([code, printed]).toEqual([
+      0,
+      [expect.stringMatching(/^dalbo: cl-vk7\/181 labelled declined \S{8} to sqlite and evolu$/u)],
+    ]);
+    const accepted = await cli(fake, "label", "cl-vk7/181", "accepted", "--author", "cl-rv1");
+    expect(accepted.code).toBe(0);
+  });
+
+  it("refuses a reference not a message's, REFERENCE_NOT_YET, exit 2", async () => {
+    const { code, printed } = await cli(withMessage(), "label", "slice-001", "accepted");
+    expect([code, printed[0]]).toEqual([
+      2,
+      "dalbo: REFERENCE_NOT_YET: slice-001 isn't a message's reference, its writer and number, as cl-vk7/181\n  a label on any other row waits on item 27: label a message",
+    ]);
   });
 });

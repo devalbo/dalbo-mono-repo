@@ -45,6 +45,13 @@ export const OPTIONS = [
     mark: "safe",
   },
   {
+    id: "reason",
+    word: "--reason",
+    kind: "text",
+    line: "the label's reason, as it takes one; --because is the run's",
+    mark: "safe",
+  },
+  {
     id: "keep-output",
     word: "--keep-output",
     kind: "no value",

@@ -159,8 +159,8 @@ const holdingLabels = (fresh: () => Promise<OpenKinds>) => {
       expect(await store.write(taken)).toMatchObject({ written: 2 });
       for (const [fields, code] of [
         [{ label: "accepted", aboutKind: "sliceAdded" }, "LABEL_NOT_HERE"],
-        [{ ...ON_A_SLIK, label: "declined" }, "BECAUSE_NEEDED"],
-        [{ ...ON_A_SLIK, label: "accepted", labelledBecause: "yes" }, "BECAUSE_NOT_TAKEN"],
+        [{ ...ON_A_SLIK, label: "declined" }, "REASON_NEEDED"],
+        [{ ...ON_A_SLIK, label: "accepted", labelledBecause: "yes" }, "REASON_NOT_TAKEN"],
       ] as const) {
         const write = store.write([factOf("agentAdded"), factOf("rowLabelled", fields)]);
         await expect(write, code).rejects.toBeInstanceOf(LabelRefused);

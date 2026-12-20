@@ -43,19 +43,19 @@ describe("a label's on and because, over the fact (slice-012c, Design 7, B)", ()
       message: "accepted: it's put on slikWritten, not a sliceAdded",
     });
     expect(labelRefusal(onSlik("declined"))).toMatchObject({
-      code: "BECAUSE_NEEDED",
-      message: "declined: it needs a because: say why",
+      code: "REASON_NEEDED",
+      message: "declined: it needs a reason: say why",
     });
     expect(labelRefusal(onSlik("accepted", "yes"))).toMatchObject({
-      code: "BECAUSE_NOT_TAKEN",
-      message: "accepted: it takes no because: give it without one",
+      code: "REASON_NOT_TAKEN",
+      message: "accepted: it takes no reason: give it without one",
     });
   });
 
   it("throws for checkFacts on a rowLabelled refused, and passes any other fact", () => {
     expect(() => {
       checkLabelled({ type: "rowLabelled", ...onSlik("declined") });
-    }).toThrow("declined: it needs a because");
+    }).toThrow("declined: it needs a reason");
     expect(() => {
       checkLabelled({ type: "sliceAdded", ...onSlik("declined") });
     }).not.toThrow();
