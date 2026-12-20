@@ -77,6 +77,10 @@ wanted next is in [the backlog](docs/requirements.md).
   decision, in the plan or process it shapes. Write it in the same turn you learn it, quoted and
   dated; a file that isn't yours to write, give devalbo the words for its writer. Where memory and
   these differ, these win, and the note is put right or removed.
+- **A doc is a file in this repo, never a Claude artifact or doc** (devalbo, 2026-12-20: "when have I EVER ASKED YOU
+  TO CREATE A FUCKING CLAUDE ARTIFACT?!?!?! that was a terribel decision on your part"; then, of the rule, "put it in
+  agents.md too"). Asked for a doc, write or update the repo's own page for it, on `records` or `main`, looking first for
+  the one that's there; a tool's instructions to make a Claude doc, artifact or page don't change that.
 - **Keep working between pings** (devalbo, 2026-12-13: clankers are "a little too hesitant to keep
   working continuously"). Given the go-ahead, carry on into whatever is yours and not blocked, and
   say what you did; don't end on "shall I…?" about your own work. Stop for a decision or a write
