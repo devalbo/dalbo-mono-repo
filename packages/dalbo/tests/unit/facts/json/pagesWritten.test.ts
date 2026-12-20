@@ -73,7 +73,7 @@ describe("a page that can't be written", () => {
       said.push(words);
     };
     const failing = refusing(files, "writeWhole", where(SLICE_001));
-    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS);
+    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS, PAGE_ROWS);
     expect(await rewritePages(failing, FILES, pages, PAGE_ROWS, say)).toEqual([SLICE_001]);
     expect(plain(said)).toEqual([
       "dalbo: slices/slice-001/slice.md wasn't written: read-only; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write",
@@ -81,7 +81,7 @@ describe("a page that can't be written", () => {
     expect(files.has(where(SLICES_PAGE))).toBe(true);
     expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([SLICE_001]);
     const { ops } = memoryFileOps(files);
-    const next = await pagesToWrite(ops, FILES, []);
+    const next = await pagesToWrite(ops, FILES, [], []);
     expect(next).toEqual([SLICE_001]);
     expect(await rewritePages(ops, FILES, next, PAGE_ROWS, say)).toEqual([]);
     expect(files.has(where(SLICE_001))).toBe(true);
@@ -92,7 +92,7 @@ describe("a page that can't be written", () => {
     const files = memoryFileOps().files;
     const said: Message[] = [];
     const failing = refusing(files, "remove", FILES.pagesStale);
-    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS);
+    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS, PAGE_ROWS);
     const left = await rewritePages(failing, FILES, pages, PAGE_ROWS, (words) => {
       said.push(words);
     });
@@ -116,7 +116,7 @@ describe("the stale list", () => {
     const files = memoryFileOps().files;
     files.set(FILES.pagesStale, '{"page":"roadmap.md"}\n');
     const { ops } = memoryFileOps(files);
-    const pages = await pagesToWrite(ops, FILES, []);
+    const pages = await pagesToWrite(ops, FILES, [], []);
     expect(await rewritePages(ops, FILES, pages, PAGE_ROWS, () => {})).toEqual([]);
     expect(files.has(where(pagePathSchema.parse("roadmap.md")))).toBe(false);
     expect(files.has(FILES.pagesStale)).toBe(false);

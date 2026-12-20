@@ -75,15 +75,17 @@ const written = async (
 
 /**
  * The pages a write's rows touch named stale, with those stale already, before its facts are
- * appended: so a write stopped anywhere after leaves them for the next. Those to write, in order.
+ * appended: so a write stopped anywhere after leaves them for the next. `held` is every row, the
+ * write's among them, so a row names a message written before it. Those to write, in order.
  */
 export const pagesToWrite = async (
   ops: FileOps,
   files: JsonFiles,
   rows: readonly PageRow[],
+  held: readonly PageRow[],
 ): Promise<readonly PagePath[]> => {
   const stale = staleIn(await ops.read(files.pagesStale));
-  const pages = [...new Set([...stale, ...pagesTouched(rows)])];
+  const pages = [...new Set([...stale, ...pagesTouched(rows, held)])];
   if (pages.length > stale.length) await named(ops, files, pages);
   return pages;
 };

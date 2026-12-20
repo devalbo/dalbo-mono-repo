@@ -89,7 +89,7 @@ export const slicesPageSchema = z.strictObject({ slices: z.array(sliceNodeSchema
 export type SlicesPage = Inferred<typeof slicesPageSchema>;
 
 /** Rows of one kind as its schema reads them, each with its id and author; others left out. */
-const ofKind = <F extends FactSchema>(
+export const ofKind = <F extends FactSchema>(
   rows: readonly PageRow[],
   kind: string,
   schema: F,

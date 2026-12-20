@@ -119,9 +119,9 @@ const keptIn = async <S extends FactSchemas<S>>(
     ({ id }, at) => !holding.has(id) && rows.findIndex((row) => row.id === id) === at,
   );
   const lines = fresh.map(({ id, author, fact }) => ({ ...fact, id, author }));
-  const pages = await pagesToWrite(ops, opened.files, lines);
-  const undo = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
   const held = [...read.rows.map(({ type, stored }) => ({ type, ...stored })), ...lines];
+  const pages = await pagesToWrite(ops, opened.files, lines, held);
+  const undo = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
   return {
     ...writtenOf(
       given,
