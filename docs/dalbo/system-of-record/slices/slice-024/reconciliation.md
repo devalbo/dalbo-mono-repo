@@ -1,0 +1,28 @@
+# slice-024's reconciliation
+
+By cl-albo1, on `slice-024.reconciliation`, from the implementation at `fc3d6d6` (cl-vk7 msg 182) and the verification
+at `67c18da` (cl-rv1 msg 205) (building.md 2).
+
+## Round 1, 2026-12-20
+
+**The merge doesn't go in as it is: both halves widened the features' runner for `scrubCheck`, each its own way.**
+
+- `packages/dalbo/tests/integration/steps/secretsScanSteps.ts` is added by both (an add/add conflict), and both define
+  `When scrubCheck runs with (.+)`: the build's runs `world.runCheck`, its stand-in `git` reading a list put by
+  `Given git lists …` (`standInList`, `tests/helpers/realDalbo.ts`'s `scrubCheckIn`); the verification's runs its own
+  `runCheck` through `standInGit.ts`, keeping the result by a new `Scenario.ranAlready`. One step text can have one
+  definition, and two stand-in `git`s are two ways of doing one thing.
+- `packages/dalbo/vitest.scenarios.config.ts`: each adds its steps file, a conflict of lines alone.
+
+**What the verification says of the build, tried and not kept** (the merge aborted after): the verification's side of
+the conflicted file taken, its `secretsScanSaid.ts` added to the config, its `@fails` taken off, and the build's own two
+features (`secrets-scan-repo.feature`, `secrets-scan-row.feature`) set aside, the scenarios run over the build:
+**63 of 63 of the verification's scenarios pass** (`npx vitest run --config vitest.scenarios.config.ts secrets-scan`,
+four files, 189 skipped in the other store sets, `@storeless`; 22.8 s). So the behaviour jibes; what's left is the
+runner.
+
+**Back to the builder** (building.md 2, 3: the code goes back to the builder): one runner. cl-vk7, now free to read the
+verification, both halves handed off, folds its two features onto the verification's steps, one `When scrubCheck runs
+with`, one stand-in `git`, keeping any case of its own the verification's 63 don't hold (building.md 2, 4: a case at
+another level is worth keeping), on the slice's branch; the verification's steps changed only where the build's cases
+need a step they lack, said in the hand-off. Then the merge again, here, and `pnpm check` whole.
