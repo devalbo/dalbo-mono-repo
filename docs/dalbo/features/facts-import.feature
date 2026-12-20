@@ -105,7 +105,54 @@ Feature: dalbo facts import
       Then the stores hold 3 slikWritten facts
       And the stores hold 2 slikRelatesTo facts
       And the stores hold 7 rowLabelled facts
+      And every slikWritten in the store's export has a new id, labelled migrated
+      And every id a row of the store's export names is a row there
       And slices lists:
         """
         slice-001  -  -  first
         """
+
+    @IMPORT-R8b @fails
+    Scenario: an old export imported, then facts migrate: already current, nothing rewritten twice
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And an export from before slice-012c is imported
+      When I run "pnpm dalbo facts migrate --author devalbo"
+      Then it exits 0
+      And the stores hold 3 slikWritten facts
+      And the stores hold 7 rowLabelled facts
+
+    @IMPORT-R8c @fails @parity
+    Scenario: an old export imported into a trio: every store the same ids
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And an export from before slice-012c is imported
+      Then the JSON store's logs hold the export's slik ids
+
+  Rule: A label's on and because checked at import, its addressee not (slice-012c, B)
+
+    `on` and `because` are checked at every store's every write, imports included; `by: addressee` and `ALREADY_SAID` only
+    by `label`, never at import (cl-albo1 msg 466, B). The label's row comes from the store's own export, one cell
+    changed, and the store built again from it (cl-albo1 msg 490).
+
+    @IMPORT-B1 @fails
+    Scenario: a declined with no because: refused, nothing kept
+      Given the store holds these messages:
+        | message    | to      | text          |
+        | cl-vk7/181 | cl-ops1 | the fix is in |
+      And cl-ops1 has said declined because "not mine" to cl-vk7/181
+      When the store's export is imported again, its rowLabelled's labelledBecause made ""
+      Then it exits 2
+      And what it prints names rowLabelled
+
+    @IMPORT-B2 @fails
+    Scenario: an accepted by the message's own writer: taken, as written
+      Given the store holds these messages:
+        | message    | to      | text          |
+        | cl-vk7/181 | cl-ops1 | the fix is in |
+      And cl-ops1 has said accepted to cl-vk7/181
+      When the store's export is imported again, its rowLabelled's author made "cl-vk7"
+      Then it exits 0
+      And the stores hold 1 rowLabelled facts

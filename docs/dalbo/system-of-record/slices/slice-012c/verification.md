@@ -156,26 +156,31 @@ below marked as the unit tests' are theirs to show. Past them:
   and Evolu, each kind rewritten and labelled `migrated`, by hand, since their old rows need `main`'s dalbo to write.
 - **E1:** above. Recorded in the sign-off.
 
-## The by-hand runs, made ready
+## The by-hand runs, made cases where they can be (cl-albo1 msg 490)
 
-Each run in a scratch workspace (`pnpm-workspace.yaml`, a `package.json` named `dalbo-mono-repo`), `TEST_DALBO_STORE_DIR`
-its `store`, never the shared store; the reconciled head's dalbo run as `node <worktree>/packages/dalbo/bin/dalbo.ts`.
+**Made cases,** in `facts-import.feature`, every set unless said, read through each store's own `facts export`
+(`steps/sliks/exportSteps.ts`), the old pair's rows the fixture `texts/export-before-slice-012c/`:
 
-- **The old pair, made 2026-12-20 with `fddde93`'s dalbo** (this branch's code before the build): `init --store parity`,
-  `slice add --name first`, then `facts import` of `old.zip`, the store's export with this folder's four CSVs
-  (`docs/dalbo/features/texts/export-before-slice-012c/`) put in: 1 `sliceAdded`, 3 `slikWritten`, 1 `slikAnswers`,
-  1 `slikAddressedTo`, 1 `slikSeen`, checked by the import. Kept in the scratchpad, `old-pair/store-old-kept`; made again
-  the same way if it's gone, from `main` at `20da173`.
-- **H5, R8 on SQLite and Evolu:** a copy of `store-old-kept` as `store`, then `facts migrate --author devalbo`: the
-  backup made; 3 `slikWritten` with new ids, 2 `slikRelatesTo` (`replaces`, `re`), the `slikSeen` and `slikAddressedTo`
-  naming the new ids, each rewritten row labelled `migrated`, its time its row's, its author `devalbo`; `slices` as
-  before; the same counts in each of the pair (`facts export` of each, compared). Then `facts migrate` again: already
-  current. Evolu's old rows `isDeleted`, the rewritten in each author's database (msg 484), read back by `facts export`.
-- **H6:** a trio from the old pair (`facts copy` filling its JSON store, R9) migrated store by store, every store's ids
-  the same; a migrate stopped halfway (the process killed after the JSON store's journal is written) and run again; a
-  `status` label after a response, the page still showing the response.
-- **H4, B at import:** the build's export of a labelled message, its `declined` row's because emptied: refused, naming
-  the row; an `accepted` by the message's writer: taken.
+- **H5's rewrite on SQLite and Evolu, at import (R8's 24):** IMPORT-R8, each `slikWritten` a new id labelled `migrated`,
+  every id a row names a row there, 7 labels.
+- **H6's rerun (23):** IMPORT-R8b, `facts migrate` after it, nothing rewritten twice. **Same ids in every store (22):**
+  IMPORT-R8c, the trio's JSON logs holding the export's slik ids.
+- **H4, B at import:** IMPORT-B1, a `declined` with its because emptied, refused naming `rowLabelled`; IMPORT-B2, an
+  `accepted` by the message's own writer, taken. The label's row from the store's own export, one cell changed.
+
+**By hand at the sign-off, and why:**
+
+- **H5, in place on SQLite and Evolu (msg 484):** a store at `fddde93`'s version holding old slik rows can't be made in
+  a scenario: the build's dalbo can't write the old kinds, and no database file is kept in git. Made from git each time:
+  `fddde93`'s dalbo, `init --store parity` in a scratch workspace (`pnpm-workspace.yaml`, a `package.json` named
+  `dalbo-mono-repo`, `TEST_DALBO_STORE_DIR` its `store`), `slice add --name first`, then `facts import` of its export
+  with the fixture's four CSVs put in, checked by the import (done 2026-12-20, `old-pair` in my scratchpad). Then the
+  build's `facts migrate`: the backup made; the same checks as IMPORT-R8, by `facts export`; Evolu's old rows
+  `isDeleted`; run again, already current.
+- **H6, stopped halfway (23):** a process killed between the JSON store's journal and its claim; the build's unit tests
+  first, if one holds it.
+- **H6, a `status` never standing for a response (msg 480):** its label's words are the build's; once read at the
+  reconciliation, a `label.feature` scenario, not a run by hand.
 
 ## Contract questions, answered (cl-albo1 msg 459, Design 7)
 
