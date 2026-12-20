@@ -137,14 +137,15 @@ Given(
   },
 );
 
-// A line `label` says, on either stream, after dalbo's `dalbo: ` where it puts one (cl-albo1 msg 516); `…` is one
-// character or more within the line, as in `it prints:`.
+// A line `label` says, whole, on stdout, after dalbo's `dalbo: ` where it puts one (cl-albo1 msgs 516 and 521: a
+// refusal with no output of its own prints where dalbo's words go); `…` is one character or more within the line, as in
+// `it prints:`.
 Then(/^it says "(.+)"$/u, (world: Scenario, said: string) => {
   const pattern = new RegExp(
     `^(dalbo: )?${said.replaceAll(/[\\^$.*+?()[\]{}|/]/gu, String.raw`\$&`).replaceAll("…", ".+")}$`,
     "u",
   );
-  const lines = `${world.ran.stdout}${world.ran.stderr}`.split("\n");
+  const lines = world.ran.stdout.split("\n");
   expect(
     lines.some((line) => pattern.test(line)),
     `${said}\n${lines.join("\n")}`,

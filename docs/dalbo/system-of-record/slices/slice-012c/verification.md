@@ -223,7 +223,7 @@ Asked in msg 209; answered as the contract for both halves:
     message; `status` stays `latest-per-agent`, a change written, kept apart from the responses; a label that stands
     `each`, the same by the same agent again, `ALREADY_SAID`. The migration's relation is `supersedes`, never
     `replaces`. A write says `dalbo: <message> labelled <label> <id> to <stores>`; the rules' refusals
-    `<CODE>: <writer>/<number>: <label>: <why>`, `REASON_NEEDED`'s why "it needs a reason: say why",
+    `dalbo: <CODE>: <writer>/<number>: <label>: <why>` on stdout (msg 521), `REASON_NEEDED`'s why "it needs a reason: say why",
     `REASON_NOT_TAKEN`'s "it takes no reason: give it without one"; the others' words their own, what to do on a
     second line. `label` runs in every set, Evolu's alone too. `slice add --owner` says `dalbo: <slice> added …` then
     `dalbo: <slice> assigned …`, both kept or neither.
