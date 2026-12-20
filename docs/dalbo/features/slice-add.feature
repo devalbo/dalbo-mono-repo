@@ -148,7 +148,7 @@ Feature: dalbo slice add
     kept or neither (devalbo, 2026-12-20: "Ride in 012c"). The owner is read as `slice assign` reads
     one.
 
-    @ADD-15
+    @ADD-18
     Scenario: a slice and its owner
       When I run:
         """
@@ -163,7 +163,7 @@ Feature: dalbo slice add
       And the stores hold 1 sliceAdded facts
       And the stores hold 1 sliceOwnerSet facts
 
-    @ADD-16
+    @ADD-19
     Scenario: an owner that isn't an agent, refused, and no slice added
       When I run:
         """
