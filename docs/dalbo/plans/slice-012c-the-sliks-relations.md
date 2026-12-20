@@ -1,0 +1,443 @@
+# slice-012c: the sliks' relations, a receiver's response, and the pages rendered from the rows
+
+Branch `slice-012c-the-sliks-relations`. Built by clanker-d-albo-vk7, signing as `cl-vk7`; verified by clanker-d-albo-rv1 (`cl-rv1`), apart, then reconciled by cl-albo1; reviewed by cl-rp1 (design). Designed by cl-albo1. Decided by devalbo.
+
+Affects: `packages/dalbo`: `slice add --owner` (item 160); the sliks' facts (`facts/kinds/sliks.ts`, `slikRelatesTo` in place of `slikAnswers` and `slikWritten.replacesSlikId`), their tables in SQLite, Evolu and the JSON store, one migration; then the pages rendered from the rows, each kind a query function and its template by reference, the fact types that re-render each, and a check that dalbo writes only the pages it renders, the five kinds (`facts/json/pages.ts` with them); `pages render`, its catalog entry and scenarios; `label` for a message, and three responses added to the labels; the guide's data pages `sliks.md` and `said-about-rows.md`, the concepts. The migration of this repo's hand-written boxes is a slice of its own, after slice-012e (R6).
+
+**State: its data schemas approved by devalbo (`schema-review.md`: "i approve schema for 12c"); its design approved by
+cl-rp1 (round 2, msg 105, once its 4 to 6 were in) and by devalbo, 2026-12-16, after walking through it ("i'm ok with
+design"); its builder and verifier named when it's picked up (devalbo: "we can figure out who builds/verifies when we
+pick it up"). Refreshed 2026-12-20 (R1 to R6, cl-rp1's rounds 3 to 6 taken in; built by cl-vk7, verified by cl-rv1):
+approved again by cl-rp1 (round 6, msg 115, once its 17 to 20 were in) and by devalbo, 2026-12-20: "i approve
+slice-012c as refreshed, with 026 and 012f riding on it": slice-012c `66JDHJOy` ([its record](../system-of-record/slices/slice-012c/slice.md)), slice-026 `cBvyrpBA` (R2) and slice-012f
+`s8zTiHcJ` (R6) riding on it; the labels' shape approved by devalbo in `schema-review.md`
+("Approve the four fields").**
+
+**Waits on:** nothing now: with the import a script, no command of this slice's is born in slice-016a's catalog.
+
+## Why this slice
+
+The message boxes are kept by hand: some 1,037 messages in five boxes (2026-12-20) on `records`, each clanker's `inbox.md` and `to-<agent>.md`
+indexes, every line written, numbered and indexed by the clanker that sends or reads it, and `by-hand.md` a line for each
+poll. slice-012 moves them into dalbo (items 13, 59), and this is its first part: the facts as every later part needs
+them, what a receiver says back, and every page rendered from the rows, so `sliks tx` and `sliks rx` (slice-012d) write
+rows whose pages are already there. This repo's boxes move into rows once the message tool is whole, in a slice after
+slice-012e (R6: devalbo, 2026-12-20: "i don't think migration should happen until sliks are complete").
+
+## Interview
+
+| When       | Asked                                        | Answered, in their words                                                                                                                       | Where it's written             |
+| ---------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 2026-12-13 | The first version of the message tool        | "As facts, with the JSON store"                                                                                                                | Design 1.                      |
+| 2026-12-13 | Threads                                      | "Replies only, threads later (Recommended)"                                                                                                    | Design 1.                      |
+| 2026-12-15 | Split slice-012                              | 012c, 012d, 012e and the hook's part (slice-012's story)                                                                                       | The head.                      |
+| 2026-12-16 | The header's relation words (R4)             | "B: slikRelatesTo (Recommended)"                                                                                                               | Design 1.                      |
+| 2026-12-16 | The `to-<agent>.md` indexes (R6)             | "yes, this is goal, with JSON type backing"                                                                                                    | Design 4.                      |
+| 2026-12-16 | An inbox line's time that can't be read (R5) | "how about agree, it's unreadable, but here's our best guess based on how [it] might be possible"; then "A field on slikSeen (Recommended)"    | Designs 1, 3.                  |
+| 2026-12-16 | Rendered pages and the formatter (R8)        | "Agree (Recommended)"                                                                                                                          | Design 4.                      |
+| 2026-12-16 | Where the code goes (R3)                     | "Agree, builder's choice (Recommended)"                                                                                                        | Design 5.                      |
+| 2026-12-16 | Halves?                                      | "Halves"                                                                                                                                       | The head.                      |
+| 2026-12-16 | Who builds and verifies?                     | "decide later"                                                                                                                                 | The head.                      |
+| 2026-12-16 | Inexact times placed how?                    | "we should implement that rather than ad hoc figure stuff out"; "ok, let's throw an exception for the unclassified cases then"                 | Design 3.                      |
+| 2026-12-16 | The guess fields in dalbo's schema?          | "other projects shouldn't even need this schema since they'd all have sliks with real times"                                                   | Design 1: none.                |
+| 2026-12-20 | The response tags' set?                      | "i think the label flow is a little weak..."; then "accepted / declined / questioned"                                                          | Design 1a, R5.                 |
+| 2026-12-20 | The migration, when?                         | "i don't think migration should happen until sliks are complete"; "Own slice after 012e"                                                       | Design 3, R6.                  |
+| 2026-12-20 | The labels' rules as fields?                 | "what is stands?"; then "Approve the four fields"                                                                                              | Design 1a; `schema-review.md`. |
+| 2026-12-20 | One slice, or split?                         | "One slice"                                                                                                                                    | The head.                      |
+| 2026-12-20 | `slice add --owner` here?                    | "Ride in 012c"                                                                                                                                 | Design 1a.                     |
+| 2026-12-20 | The per-agent lines and the icons?           | "Keep both"                                                                                                                                    | Design 2.                      |
+| 2026-12-20 | Who builds and who verifies?                 | "cl-vk7 builds, cl-rv1 verifies"                                                                                                               | The head.                      |
+| 2026-12-20 | The halves' plans while 024 lands?           | "Plans now, branch after"                                                                                                                      | The story.                     |
+| 2026-12-20 | Still stand, at the refresh?                 | Halves, each clanker migrating, the icons and colours ticked; the router left out (R2)                                                         | The head, R2.                  |
+| 2026-12-20 | `pages render`, now 016a has landed?         | "Build it here"                                                                                                                                | Design 2, R1.                  |
+| 2026-12-20 | The route table: TypeScript or JSON?         | "i want to do routes and tanstack routing all in one pass when we implement exec"; "Pages plainly now"                                         | Design 2, R2.                  |
+| 2026-12-20 | Each page kind a query function?             | "Yes, query then template"                                                                                                                     | Design 2, R2.                  |
+| 2026-12-16 | The import a command, or this repo's script? | "so with 2, we'd treat those estimated times as "official", but the migration step is the record that they're actually guesses, right?"; "yes" | Design 3.                      |
+
+## Goal
+
+Every relation a message names is a row; a receiver's response to a message, `accepted`, `declined` or `questioned`, is
+said and kept; and every page dalbo writes, the slices' two and the sliks' three, is a query function and its template,
+rendered again from the rows alone, and checked current at each checkpoint.
+
+## Done when
+
+- [ ] **The facts changed once,** `slikRelatesTo` in place of `slikAnswers` and `slikWritten.replacesSlikId`, by one
+      migration in every store, approved by devalbo in `schema-review.md`; `slikSeen` unchanged. _Why:_ every relation a
+      message names, for every project.
+- [ ] **The pages rendered, a query function and a template each:** each `msg-<N>.md`, each `inbox.md` and each
+      `to-<agent>.md` from the rows, passing `oxfmt --check`, held to golden pages; each kind's path built and parsed back
+      the same, a near-miss refused; a write changing exactly its fact type's pages, every fact type named; a path of no
+      kind, or a file without the generated line, never written; `pages render` and its `--check`. _Why:_ the boxes no one keeps by hand, and nothing else touched.
+- [ ] **The halves reconciled:** the verification's cases, written from this design apart from the build, run against
+      it; each difference settled.
+- [ ] **Responses:** `accepted`, `declined` and `questioned` added to the labels dalbo ships, only on a message and only by
+      an agent it's to; `label` for a message, its catalog entry and scenarios; each message's page showing who's seen
+      it, each agent's response, and what answered it. _Why:_ where a message stands, for each agent it's to, read off its page.
+- [ ] **`slice add --owner`:** a slice and its owner in one write, both or neither; its catalog entry and scenarios.
+      _Why:_ a slice's halves in three lines (item 160).
+- [ ] **The docs:** the guide's `data/sliks.md` (the relations), `data/said-about-rows.md` (the responses), the concepts; the plan's
+      record.
+- [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
+
+## Design and contracts
+
+1. **The facts, changed once** (R4, B; `schema-review.md` for devalbo's review, field by field). `slikRelatesTo`
+   (`slikId`, `toSlikId`, `relation`: `re`, `adds`, `corrects`, `after` or `replaces`) in place of `slikAnswers`, a row
+   per message named, so "replaces msgs 47 and 48" is two; `replacesSlikId` leaves `slikWritten`. **`slikSeen` is
+   unchanged** (devalbo, 2026-12-16: "other projects shouldn't even need this schema since they'd all have sliks with real
+   times"). One migration, through every store's tables (SQLite, Evolu, the JSON store); the shared store holds no slik
+   rows yet, so it moves no data, said in the migration's test. What `slikAnswers` meant ("it answers, or adds to, that
+   slik", `data/sliks.md`) is now the relations `re`, `adds` and `corrects`; a view's answered is one of those three
+   (slice-012d's).
+   1a. **What a receiver says back: accepted, declined or questioned** (R5, as narrowed: devalbo, 2026-12-20: "should we
+   have per agent response tags for each slik/message?"; then, of the progress tags first drafted: "i think the label
+   flow is a little weak... where it stands is a flow being processed by a receiver, which is what a slice state is for
+   anyway... the original ask was for a way to tell if an agent had seen/acknowledged a message and accepted its
+   task/premise"; asked which set, "accepted / declined / questioned"). **Seen is automatic,** a `slikSeen` when
+   `sliks rx` shows it (slice-012d; the inboxes' history brought in by slice-012f). **The response is the receiver's own word,** a
+   `rowLabelled` on the message's `slikWritten`, signed by the agent giving it, so it's per agent with no new fact:
+   - **`accepted`:** it takes the message's task or premise;
+   - **`declined`:** it won't; its because needed;
+   - **`questioned`:** something's unclear; its because optional, since a reply to it may name what (cl-rp1's round
+     6, 19).
+
+   Three labels added to the labels dalbo ships (`DEFAULT_LISTS`'s `DEFAULT_LABELS`, so `defaults/labels.json` and its
+   blob are new, the rows labelled before keeping the blob they name), none at entry. **A label's rules are fields of
+   its definition, checked wherever a `rowLabelled` is written, not in `label` alone** (cl-rp1's round 6, 17:
+   `LabelDefined` holds only `means`, `expectsAnswer` and `blocksAtEntry`, and `status`'s "latest stands" is words
+   alone): `on`, the kinds of row it may be on (the three, `slikWritten`); `by`, who may give it (`anyone`, or
+   `addressee`, an agent the message is to; the three, `addressee`); `because`, `none`, `optional` or `needed`
+   (`declined` needed, `questioned` optional, `accepted` none); `stands`, `each` or `latest-per-agent` (the three and
+   `status`, `latest-per-agent`; every other label `each`, as today). A change to `defaults/labels.json`'s shape, approved
+   by devalbo in `schema-review.md` ("Approve the four fields"). **Never taken off;** each agent's latest response is where it stands. On any other
+   row, by its writer or another agent, or with a because missing, refused, a test each way, the codes named in
+   `label`'s catalog entry (cl-rp1's 19). **The work's progress is its slice's
+   state, never a message's label** (devalbo: "which is what a slice state is for anyway"); answered (a reply's `re`,
+   `adds` or `corrects`) and owed (a `request` seen and not answered, slice-012d) stay worked out from facts.
+   - **`dalbo label <slik> <label> [--because "<why>"]`, built here** for the one reference it needs, a message by its
+     writer and number (`cl-vk7/181`): its catalog entry first (the guide's tree has `label <reference> <label>` as a
+     wish), then its parser, then its scenarios; any other kind of reference refused, saying it waits on item 27. It
+     writes one `rowLabelled`, and re-renders the message's page.
+   - **`slice add --owner <agent>`, ridden in here** (item 160; devalbo, 2026-12-20, asked whether it rides in 012c:
+     "Ride in 012c"): a slice added and its owner assigned in one write, both or neither, each store as one; the owner
+     refused as `slice assign` refuses one; its catalog entry first (a wish now), then its scenarios beside `slice add`'s.
+   - **The hand-kept boxes hold no responses,** so slice-012f brings none in; what was owed then is item 152's,
+     worked out later as labels.
+
+2. **The pages, each a query function and its template, no router yet** (R2: devalbo, 2026-12-20: "i want to do routes
+   and tanstack routing all in one pass when we implement exec and it's running through"; "commands that return query
+   results seem like routes and pages, in my head"; "Pages plainly now"; "Yes, query then template"). The JSON store's
+   pages (slice-003a3, Design 7; R6; R8) are of **five kinds**: the two dalbo writes now, `slices.md` and each
+   `slices/<slice>/slice.md` (`facts/json/pages.ts`), and three new here, each message's `by-<writer>/msg-<N>.md`, each
+   agent's `inbox.md` from its `slikSeen`s, each `to-<agent>.md` from the rows (devalbo: "with JSON type backing"); never
+   edited by hand after; every page passing `oxfmt --check` as written, held by golden pages, none in `.oxfmtignore`.
+   cl-ops1's `board.md` stays by hand until `status` (slice-012e). Design 2 as first designed, one route table on
+   TanStack's router core, is in git at `4c9ca1e` and goes on in slice-026 (`cBvyrpBA`, item 158), with read commands
+   as routes of the same router; the three new kinds move onto it then, already split as it needs. **A kind of page is:**
+   - **a query function** (the concepts' View): its params in (a writer and number, an agent; for the two there are, a
+     slice, or none), a typed structure out under a zod schema, never text; the unit tests on the structure from rows;
+   - **its template, by reference,** a renderer of that structure (devalbo: "design 2 can even leverage the
+     referencability string/URL-like thing we talked about"; item 27, `concepts.md`, "Every reference is scoped, and
+     resolved by walking up"): `template:slik-page`, resolved by walking up its contexts, the workspace's first, dalbo's
+     defaults last; a template's location a doc's (a URI, relative or in full) with the blob of its text, so what's
+     rendered from is pinned. Templates as data in the package, the defaults (devalbo: "let's use template for these
+     renders", "i am fine with templates being data"), imported, since dalbo runs in browsers; their placeholders typed
+     by the structure that fills them. Built here with one context, dalbo's; item 149 adds the workspace's (devalbo:
+     "templates (long term) should be configurable per project/repo/workspace"), with no change to the renderer. The
+     golden pages hold the render from a structure. **`slices.md` and `slice.md` are moved onto the same form** (devalbo, 2026-12-20, of the query
+     function: "the markdown file renderings could benefit from this, too"): `pages.ts`'s render split into a query
+     function for each and a template, every markdown page dalbo writes then one form, their golden pages unchanged by
+     the move, so a test shows the pages are the same before and after. **The move is its own step and commit, first,**
+     before the three new kinds (cl-rp1's round 4), so a changed page shows as the move's alone; **ahead of it, a
+     whole-page golden test** for `slices.md` and a `slice.md` from today's code, seen failing on a changed template line
+     (building.md 1), since `pages.test.ts` checks parts;
+   - **its path, both ways:** a function from its params to its path, and one from a path to its params, the params
+     parsed by zod (`n` digits, `writer` and `agent` canonical names), and **a path taken only if its params build the
+     same path back** (cl-rp1's round 3, 7: else `msg-007.md` passes as message 7), as `pageSliceOf` does already; a
+     round-trip test for each kind, and a near-miss path's for each (`msg-41-abc.md`, `by-a.b`, `%20`, `msg-007.md`).
+
+   **The write check** (devalbo: "do we have rules about how to classify a file "it did write"?", then "can we stub one
+   in for now, or at least a validator to implement later?"; cl-vk7's 3; cl-rp1's round 2, 4 and 5, and round 3, 7 and
+   8): dalbo writes or deletes a path under the JSON store's root only if it's a page of one of the five kinds, by the
+   paths above, and the file is absent or carries the "Rendered by dalbo … never edited by hand" line, the generated-file
+   marker; the logs under `store/` as now; anything else is refused, `board.md` among it, a test holding it. The
+   hand-written boxes carry no such line, so they're refused until the migration's switch-over (R6) is run on purpose. Said in
+   the guide's `stores.md`.
+
+   **A slik page exists only where a row puts it there** (cl-rp1's round 6, 18, the setting gone with R6): `pages render`
+   and its `--check` work from the rows, so the pages they expect are the ones the rows make. With no slik rows, as in
+   the shared store until slice-012f, they expect none, and neither render nor check reads or touches the 1,037
+   hand-kept files beside them; a test over a store with no slik rows and the boxes in place, nothing written and
+   `--check` passing.
+
+   **Which pages a write renders** (devalbo, of a render per write: "yes, will a schema help enforce this?"; cl-vk7 msg
+   166, 6; cl-rp1's round 3, 8): one function from a fact type to the pages it touches, **every fact type named**, those
+   with no page as having none, a fact type it doesn't name refused at load: a slice's facts its `slice.md` and
+   `slices.md`, as `pagesTouched` does now; a `slikWritten` its message's page and each `to-<agent>.md` it's addressed
+   to; a `slikSeen` the reader's `inbox.md` and the message's page; a `slikRelatesTo` the pages of both messages; a `rowLabelled` its message's page
+   when it's on a message, none otherwise, so the function takes the row, not its fact type alone (cl-rp1's round 5,
+   16); `commandRan` and the rest,
+   none. A test over each write holds that the files changed are exactly those.
+
+   **Each clanker's mark, stubbed** (devalbo, 2026-12-16: "let's stub in a hash color and icon for each clanker so we at
+   least stub in something for clanker ID uniqueness"; item 149's style per clanker, later): a pure function from an
+   agent's canonical name to a colour (its hash's hue, a hex colour) and an icon (one of a fixed set of emoji, picked by
+   the hash), in each structure as `agent.icon` and `agent.color`, the icon in each message's header line and inbox and
+   index lines, so its source shows at a glance; the colour kept for renderers that show one (the web frontend, item
+   28), since a markdown page can't. A test holds that the agents of this repo get five different icons and colours; a
+   clash, when the list grows, is said, and the workspace config (item 148) overrides either.
+
+   **The three templates, written, not reverse engineered per box** (devalbo, 2026-12-16: "do we also have to
+   develop/reverse engineer templates?"):
+   - **a message's page** from the template there is, `templates/message.md` (version 1, 2026-12-14): its header line
+     (`<sender> → <receivers> @ <time> UTC [msg N, <relations>]: <first line>`) rendered from the structure, its relations
+     now every word of `slikRelatesTo`, its body the `slikText`; the template moved into the package as data, its
+     version kept; **and below it, each agent it's to, with when it was seen, its response, and what answered it** (R5;
+     devalbo, 2026-12-20, asked whether the page shows them: "yes"): `cl-rv1: seen Dec 20 14:40; accepted; answered by
+     msg 205`, an agent with none of them shown as not seen;
+   - **an `inbox.md`** and **a `to-<agent>.md`**, which have no template: each clanker kept its own with small
+     differences (the "Read up to" line in some, its intro's words, the lines' order of facts). One form each is written
+     from practice P32 and the shape most of the five share, and rendered for all five; where a box's hand-kept page
+     differs, the switch-over's difference list says so, devalbo reading it (the migration's slice, R6). The intro's words are the
+     template's; the lines are the structure's (an inbox's from its `slikSeen`s and what answered each, a
+     `to-<agent>.md`'s from its writer's messages to that agent).
+
+   **Every page can be rendered again, from the rows alone** (devalbo, 2026-12-16: "i want to make sure we can
+   regenerate rendered content somehow, in case we want to update template"): **`pages render`** (R1: devalbo, "Build it
+   here"), its catalog entry first, then its parser from it, then its scenarios (the guide's building 1), walks every
+   kind over every row it takes and renders each page, skipping a page whose blob is already what it would write; run
+   after a template changes. **`pages render --check`** writes nothing, and refuses a page missing or stale, naming each.
+
+   **A checkpoint finds every page current** (devalbo: "i feel like publishing to records store is a trigger to make
+   sure everything is rendered"): before `records` is committed, `pages render --check`, in the checkpoint block until
+   dalbo gives it as a step of its own (`records.md`, Checkpoints).
+
+   Borrowed from the web: a page's blob as its validator, as an ETag is, so a page that hasn't changed isn't written
+   again. Later, the web frontend (item 28) serves the same structures, rendered for another audience.
+
+3. **The migration and the switch-over: slice-012f (`s8zTiHcJ`), after slice-012e** (R6: devalbo, 2026-12-20: "i don't
+   think migration should happen until sliks are complete"; asked where, "Own slice after 012e"). What this design had
+   as Design 3 (the header grammar, the time rules, the report, each clanker's run, the git port's folder at a commit,
+   the switch-over), with the setting that keeps the sliks' pages off until it and its Done when row, moves whole into
+   that slice's plan, its interview and reviews with it. Here the shared store has no slik rows, so its sliks' pages are
+   none and nothing is rendered over the hand-kept boxes; `sliks tx` and `rx` are tried on scratch stores until the
+   switch-over.
+
+4. **Where the code goes** (R3): dalbo's in `src/sliks/`, or `src/commands` regrouped first in a commit of its own; the
+   builder's choice, said in its plan.
+5. **In halves** (devalbo: "Halves"): the implementation and the verification written apart from this design, neither
+   reading the other's until its own hand-off (AGENTS.md), contract questions asked any time; then reconciled
+   (planning.md 2 and 3).
+6. **Not here:** `sliks tx`, `sliks rx`, `poll` and the agent validator's port (slice-012d; R10); `inbox`, `sliks` and
+   `status` (slice-012e); the hook's part; the migration and the switch-over (R6); the router, read commands and pages as routes of one (slice-026, R2).
+   **No dependency added** (R2: `@tanstack/router-core` 1.172.0, approved 2026-12-16, goes with the router to
+   slice-026); nothing upgraded.
+
+7. **The contract's answers** (cl-rv1's questions, msg 209, answered by cl-albo1 as the plan's owner, cl-albo1 msg 459;
+   for both halves):
+   - **A scenario's slik rows** come in by `facts import` of an export holding them, as a user would; no `Given` writes
+     rows behind dalbo's back.
+   - **`label`'s refusals,** fixed here, each saying why and naming the message: `LABEL_UNKNOWN` (not in the repo's
+     list); `SLIK_UNKNOWN` (no such message); `REFERENCE_NOT_YET` (any reference but a message's, waiting on item 27);
+     `LABEL_NOT_HERE` (its `on` doesn't take this row); `LABEL_NOT_YOURS` (its `by` is `addressee` and the agent isn't
+     one the message is to); `BECAUSE_NEEDED` (its `because` is `needed` and none given); `ALREADY_SAID` (the agent's
+     standing is this label already, for `latest-per-agent`, or it gave this one before, for `each`), nothing written,
+     as `slice set`'s `NOTHING_TO_SET`. Each with `slice set`'s refusals' exit.
+   - **A write whose page's path holds a file without the generated line:** the facts are kept, the page isn't written,
+     and the write says so, naming the page, as a page that can't be written is today; `pages render --check` then
+     refuses, naming it.
+   - **A message page's line for each agent it's to:** `<icon> <agent>: not seen`; seen, no response: `<icon> <agent>:
+     seen <time>`; with one: `…; accepted` (or `declined: <because>`, `questioned[: <because>]`); answered:
+     `…; answered by msg <N>` (another writer's, `<writer> msg <N>`).
+   - **`pages render`** prints a line for each page written, `  <path>: written`, then `<N> written, <M> current`, exit 0. **`--check`** writes nothing and prints a line for each page wrong, `  <path>: missing` or `  <path>: stale`,
+     then the counts, exit 1 if any, else `<M> current`, exit 0; a store it can't read, exit 2.
+   - **The inbox's and index's lines:** the contract is the query function's structure (its fields, under its zod
+     schema: the message's writer, number, first line, time, the agent's icon), and the generated line; the words and
+     order around them are the template's, held by the golden pages. The verification asserts on the structure and on
+     those fields in the page, never on the template's words.
+   - **A because given where its label takes none** (cl-rv1's 8, msg 210): refused, `BECAUSE_NOT_TAKEN`, nothing
+     written, never the because dropped silently.
+   - **The same label by the same agent twice:** refused, `ALREADY_SAID`, above; a change of response (`questioned`, then
+     `accepted`) is written, the latest standing.
+   - **The JSON store moved by the migration** (cl-vk7's A, msg 189, a gap: this is the first migration since the JSON
+     store came, and `facts migrate` leaves its config's claim where it is, slice-003a3's chosen 9, so the trio would read
+     one behind and refuse every command): `facts migrate`, on a JSON store, moves its config's claim to dalbo's latest
+     when every row in its logs reads under the new schema (here, none a `slikAnswers` nor carrying `replacesSlikId`),
+     and refuses when one doesn't, naming the row; no backup, its history being git's. A scenario each way.
+   - **Where a label's rules are checked** (cl-vk7's B): `on` and `because`, pure over the fact, in `checkFacts`, which
+     every store runs at every write; `by: addressee` and `ALREADY_SAID`, which need the store's rows, in one function
+     every writer of a `rowLabelled` calls before writing (`label` the one here); neither at `facts import` or `facts
+     copy`, which keep rows as written, as the repo's lists are checked at write and never at keep.
+
+## Implementation steps
+
+Written by the builder from the approved design, in `implementation.md` (planning.md 2).
+
+## Validation
+
+`pnpm check`; `pages render --check` over the shared store, the two slice kinds current and the sliks' three none; the
+golden pages of `slices.md` and `slice.md` the same before and after their move.
+
+## Timings
+
+The pages' render on a write, which every later `sliks tx` pays; `pages render` over the shared store.
+
+## Verification record
+
+| Check | Commit | Who ran it | Result |
+| ----- | ------ | ---------- | ------ |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-15:** split out of slice-012 by devalbo, added `66JDHJOy` (slice-012's story).
+- **2026-12-16:** devalbo's interview (R4 B, R5's best guess as a field, halves, the builder later); drafted by
+  cl-albo1, with `schema-review.md` for devalbo.
+- **2026-12-16:** devalbo, of `atTimeGuessedBecause`: "a branded free text, capped at 50 characters?", taken:
+  `TimeGuessedFreeText`, at most 50 (`schema-review.md`).
+- **2026-12-16:** devalbo, shown the inexact times in the inboxes: "we should implement that rather than ad hoc figure stuff
+  out": a rule each, `atTimeWrittenAs` and `atTimeGuessedBy` in place of the free text (`schema-review.md`).
+- **2026-12-16:** devalbo: "ok, let's throw an exception for the unclassified cases then": no catch-all rule; a time
+  none of the five rules reads is thrown on, and `sliks import` refuses, writing nothing.
+- **2026-12-16:** devalbo: "so we can store a short time string of 11 characters, a reason enum, and throw for stuff we
+  don't recognize": `atTimeWrittenAs` at most 11 (`schema-review.md`).
+- **2026-12-16:** **Reshaped** at devalbo's "yes": `slikSeen` unchanged, the guessed times kept in the migration's report, not
+  the schema (devalbo: "other projects shouldn't even need this schema since they'd all have sliks with real times"); the
+  import a one-time migration script of this repo's, not a command; so it no longer waits on slice-016a.
+- **2026-12-16:** the schema **approved** by devalbo: "i approve schema for 12c". Next: cl-rp1's design review.
+- **2026-12-16:** cl-rp1's design review (msg 104: not approved yet, the grammar short of what the boxes hold) and cl-rv1's
+  contract points (msg 198) taken into Design 3's grammar, key, report type, tests' fixture and "as itself"; a read of a
+  message not to its reader writes nothing, by slice-012's Design 1.
+- **2026-12-16:** cl-vk7's six contract points (msg 166) and devalbo's answers to them (cl-vk7 msgs 167, 168) taken in:
+  canonical names (item 148), run order, a message file, the git port, the switch-over, scenarios; templates as data, the
+  render table under a zod schema, the write check built here.
+- **2026-12-16:** devalbo: "templates (long term) should be configurable per project/repo/workspace": item 149; Design 2's
+  templates looked up by name, the package's the defaults.
+- **2026-12-16:** devalbo: "design 2 can even leverage the referencability string/URL-like thing we talked about": a
+  template named by a reference (item 27), resolved by walking up, defaults last; one context built here.
+- **2026-12-16:** **Design 2 folded into one route table** (devalbo: "we're essentially doing routing like in a web
+  server/client framework", then "let's leverage good ideas from those and re-use what we can"): `URLPattern` for the
+  patterns, our reverse function, templates by reference, invalidation by fact type, the write check as forward routing.
+- **2026-12-16:** **TanStack's router core** in place of `URLPattern` and our own reverse function (devalbo: "i think tanstack
+  handles a lot of the DX, so i'd be OK with leveraging tanstack's take"); `@tanstack/router-core` at exactly 1.172.0
+  approved as a dependency: "yes".
+- **2026-12-16:** devalbo: "we might have to expose some tanstack concepts if client workspaces want template/route
+  customizability, but that's OK": in item 149, for the workspace's own routes; nothing changes here, where the table is
+  dalbo's alone.
+- **2026-12-16:** cl-rp1's round 2 (msg 105), the router run on 1.172.0: a match a leaf route, never the root's (4); a
+  route as strict as its params' zod schemas (5); four packages it brings (6). Approved by cl-rp1 once these are in.
+- **2026-12-16:** the walkthrough with devalbo, part 1: every page rendered again from the rows, and a checkpoint finding
+  every page current; the report keeping every header whole, so `from` needs no field; what was owed worked out later
+  (item 152); content collections a spike (item 150); doc types tracked as candidates for structure (item 151).
+- **2026-12-16:** the walkthrough, part 2: each clanker runs the migration at its next poll; devalbo reads the switch-over's
+  differences; the three templates written (the message's from `templates/message.md`, the inbox's and the
+  index's one form each from P32), not reverse engineered per box (devalbo: "do we also have to develop/reverse
+  engineer templates?").
+- **2026-12-16:** devalbo, of one inbox and index form for all five: "oh, i like the idea of some customizability per
+  clanker (different styles, maybe) to make it easy to identify the source of a message visually": an agent's context in
+  the templates' walk-up (item 149); here, the walk-up built, dalbo's defaults its one context.
+- **2026-12-16:** **Design approved** by devalbo: "i'm ok with design"; the builder and verifier "when we pick it up".
+- **2026-12-16:** a colour and an icon for each clanker, from its name's hash, stubbed here (devalbo: "let's stub in a hash
+  color and icon for each clanker so we at least stub in something for clanker ID uniqueness").
+- **2026-12-20: refreshed** by cl-albo1 against everything since its approval (planning.md 2, "A plan written a while ago
+  is refreshed first", and its line asking devalbo whether the design's own choices still stand), for its start once
+  slice-024 lands (devalbo: "i'm ok with building one slice at a time"):
+  - **R1, `pages render` built here** (devalbo: "Build it here"): slice-016a landed first, as Design 2 allowed; its
+    catalog entry first, then its parser from it, then its scenarios (the guide's building 1); the checkpoint's "every
+    page current" runs `pages render --check`. The catalog's `named:` is `wish:` now (msg 424).
+  - **R2, no route table or TanStack here: the pages rendered plainly, routing later in one pass for read commands
+    and pages together** (devalbo, 2026-12-20: "i want to do routes and tanstack routing all in one pass when we
+    implement exec and it's running through... does that make sense?"; "commands that return query results seem like
+    routes and pages, in my head"; then, asked what 012c does meanwhile, "Pages plainly now"). Design 2 changes so:
+    - **Out:** the route table as data, TanStack's patterns, `buildLocation` and `matchRoutes`, named routes, and the
+      dependency `@tanstack/router-core` (Design 6); Design 2's "Two things the router's own behaviour asks of it" go
+      with it.
+    - **In, plainly, as query functions** (devalbo, the same day, of a "query function" concept, "whose inputs can be
+      processed both by CLI rendering and pages data/output (not raw HTML, but as structure to be consumed)"; asked
+      whether 012c's pages are built so, "Yes, query then template"; the concepts' View): each of the three page kinds
+      (a message's page, an `inbox.md`, a `to-<agent>.md`) a query function, its params in (a writer and number, an
+      agent), a typed structure out under a zod schema, never text; its template a renderer of that structure; the unit
+      tests on the structure from rows, the golden pages on the render from a structure; its path made by a function
+      from its params; **the write check kept**, as a
+      function: dalbo writes or deletes a path only if it parses as one of the three kinds' paths, its params through zod
+      (`n` digits, `writer` a canonical name), and the file is absent or carries the generated line, a near-miss path's
+      test for each and `board.md` refused; **which pages a write renders** kept, as a function from a fact type to the
+      pages, a fact type it doesn't name refused at load and a test over each write that the files changed are exactly
+      those; `pages render` and its `--check` (R1) over the three kinds.
+    - **Unchanged:** the templates as data in the package, by reference with the walk-up (item 27, 149); the icons and
+      colours; the golden pages; every page rendered again from the rows.
+    - **Later, its own slice:** read commands and rendered pages as routes of one TanStack router, built in one pass
+      (backlog item 158; slice-026, `cBvyrpBA`, added 2026-12-20), 012c's three page kinds, query functions already,
+      moved onto it then.
+  - **R3, the tests' boxes hold no secret's shape** (slice-024, approved 2026-12-20, scans `tests/` at every check, and a
+    test value's file can have no allow row): the fixtures of real headers and inbox lines are chosen with none of the
+    scrubber's shapes, each grammar form by such a line, or a made-up line where every real one has a shape; the golden
+    pages the same. The migration's report and the rendered pages are under `docs/dalbo/system-of-record/`, which
+    slice-024 leaves out and slice-025 (`K1K-pJwQ`) will scan at the records' checkpoint.
+  - **R4, the boxes now:** 1,033 messages (cl-albo1 396, cl-rv1 198, cl-ops1 168, cl-vk7 164, cl-rp1 107); every header
+    written since 2026-12-16 is of a form Design 3's grammar reads (cl-albo1, 2026-12-20). The JSON store's type is
+    `jsonl-fs` since slice-022b.
+  - **Still standing** (devalbo, 2026-12-20, ticked): halves; each clanker migrating its own box at its next poll; the
+    icons and colours. **`@tanstack/router-core` 1.172.0 not ticked:** out of this slice, R2.
+  - **The process since:** a check seen to fail first (building.md 1); a reviewer runs as well as reads (reviews.md);
+    the approval naming the slice (`66JDHJOy`) and what rides on it (planning.md 1.4), at its re-approval.
+- **2026-12-20:** cl-rp1's round 3 (msg 112): R1 to R4 right; its 7 to 12 taken into the body: a path taken only if its
+  params build it back (7); five kinds of page, `slices.md` and `slice.md` among them, and every fact type named (8);
+  the sliks' pages off until the switch-over (9); a header's `;` and what follows it (10); R1 to R4 into Affects, Done
+  when, Design 2 and Design 6, Design 2 as first designed left at `4c9ca1e` and in item 158 (11); the count (12).
+- **2026-12-20:** devalbo, of the query function: "the markdown file renderings could benefit from this, too": `slices.md`
+  and `slice.md` moved onto query functions and templates here as well, rendered the same before and after (Design 2).
+- **2026-12-20:** cl-rp1's round 4 (msg 113): approved once 13 and 14 are in, no other look needed: the setting in
+  `dalbo-store.json`, outside git, so the switch-over is one block, setting on, render, commit (13); on by default, this
+  store's set off by devalbo's block before the first migration (14); the slice pages' move its own step and commit,
+  first, a whole-page golden test from today's code ahead of it. Taken in. Next: devalbo's approval, naming `66JDHJOy`
+  and slice-026 (`cBvyrpBA`).
+- **2026-12-20:** **R5, response tags, from the start** (devalbo: "should we have per agent response tags for each
+  slik/message? ... (e.g. multiple tags instead of formal state machine)"; "shouldn't we bake it into 12c from the get
+  go?"; "if we need to add the enums, do it"; and of the page showing seen by, answered by and tags, "yes"): Design 1a,
+  the eight tags added to `DEFAULT_LABELS`, `label` built for a message; the message page's lines for each agent it's
+  to; Done when's row. cl-rp1 approved before R5 (round 4): R5 is for its look.
+- **2026-12-20:** cl-rp1's round 5 (msg 114): R5 right in shape; 15 to devalbo, answered "Two kinds": where a message
+  stands (`taken`, `working`, `waiting`, `done`), each agent's latest alone; what's true of it (`declined`, `passed-on`,
+  `needs-decision`, `fyi`), each standing; 16, a `rowLabelled` renders a page only when it's on a message, the function
+  taking the row. Approved by cl-rp1 with no other look; next, devalbo's approval.
+- **2026-12-20:** devalbo names the builder and verifier, "cl-vk7 builds, cl-rv1 verifies", and, asked whether the halves'
+  plans may start while slice-024 lands, "Plans now, branch after": each written from this design at its `records`
+  commit, apart, and committed once the slice's branch is made from `main` after slice-024 lands. Tried through `slice start` on a scratch store by cl-albo1: taken. Its branch is named from the plan's title, `slice-012c-the-sliks-relations` (tried again
+  on `main` at `e101642`; an earlier line here had it from the slice's recorded name, wrongly).
+- **2026-12-20:** its halves in dalbo: `slice-012c.implementation` (`lNOND1JS`, cl-vk7), `slice-012c.verification`
+  (`AOmxLQKb`, cl-rv1), `slice-012c.reconciliation` (`q5XuetcK`, cl-albo1); the slice's owner cl-albo1 (`qLZ3zi_0`).
+- **2026-12-20:** **R5 narrowed** (devalbo, walked through the design: "i think the label flow is a little weak... where it
+  stands is a flow being processed by a receiver, which is what a slice state is for anyway... the original ask was for
+  a way to tell if an agent had seen/acknowledged a message and accepted its task/premise"; then "accepted / declined /
+  questioned"): the eight tags and their two kinds (round 5's 15) give way to three responses, by an agent the message
+  is to, its latest standing; the work's progress its slice's state. For cl-rp1's look before devalbo's approval.
+- **2026-12-20:** **R6, the migration out, to a slice after slice-012e** (devalbo, walked through the design: "i don't
+  think migration should happen until sliks are complete"; asked where, "Own slice after 012e"): Design 3, the setting
+  that keeps the sliks' pages off, and the migration's Done when row move whole into that slice's plan; the title,
+  Affects, Why, Goal, Validation and Timings with it. For cl-rp1's look with R5's narrowing.
+- **2026-12-20:** cl-rp1's round 6 (msg 115): the narrowing right, its 15 gone; 17 to 20 taken in: a label's rules as
+  fields of its definition, checked at every write (`on`, `by`, `because`, `stands`), a line for devalbo in
+  `schema-review.md` (17); a slik page only where a row puts it, `--check` from the rows, a test with the boxes beside
+  an empty store (18); `questioned`'s because optional, the refusals' codes in the catalog entry (19); the nits (20).
+  Approved by cl-rp1 with no other look; next, devalbo's approval and their line on 17.
+- **2026-12-20:** devalbo's interview on the refreshed design: the labels' four fields approved, after "what is stands?"
+  ("Approve the four fields"); "One slice"; `slice add --owner` (item 160) "Ride in 012c"; the per-agent lines and the
+  icons, "Keep both".
+- **2026-12-20:** **Approved** by devalbo: "i approve slice-012c as refreshed, with 026 and 012f riding on it": R1 to
+  R6, the schema's two approvals in `schema-review.md`; slice-026 (`cBvyrpBA`) and slice-012f (`s8zTiHcJ`) made before
+  it and named in it (planning.md 1.4). Next: the halves' plans, from this draft at the checkpoint's commit; the branch
+  after slice-024 lands.
+- **2026-12-20:** cl-rv1's seven contract questions (msg 209) answered as Design 7, for both halves (cl-albo1 msg 459).
+- **2026-12-20:** cl-rv1's eighth contract question (msg 210): a because given to `accepted`, refused, `BECAUSE_NOT_TAKEN`
+  (Design 7; cl-albo1 msg 461).
+- **2026-12-20:** cl-vk7's two contract points (msg 189) taken into Design 7: the JSON store's claim moved by `facts migrate`
+  when its rows read under the new schema (A, a gap); where a label's rules are checked (B) (cl-albo1 msg 463).
