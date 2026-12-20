@@ -313,3 +313,34 @@
 - **Answered, 2026-12-20,** devalbo: 1, "Keep all, as recommended"; 2, "14 days". The 22 marked reviewed 2026-12-20 in
   the catalog, `label` designed in slice-012c for a message, `message` met by `sliks tx`; part 19's interval 14 days in
   `processes/dailies.md`, `check-named.py` cl-ops1's to change (cl-albo1 msg 474).
+
+### cl-albo1 ask 16: `poll` with nothing new, a code a clanker stops on without thinking - closed
+
+- **Kind:** decide.
+- **Framing:** devalbo, 2026-12-20, asked whether there's a clean, low-token answer to a poll with nothing to do: "ideally,
+  if a clanker is using the tool, the error code would let it know to not do any real inference on it". Today it's by
+  hand, `pong: nothing new since <the last message read>` (`processes/messages.md`, Receiving), and the clanker has
+  read four boxes and thought about them to say it. slice-012d's approved Design 7 says what `poll` prints, not what it
+  says when all four parts are empty. Two ways:
+  - **(a) exit 3, `NOTHING_NEW`:** one line, `dalbo: NOTHING_NEW: nothing new for <agent> since <the last message
+    seen>`, and exit 3, a third code beside 0 done and 2 unable (`commands.md`'s exit codes): "done, nothing to act on".
+    A hook, a script or `/dalbo` stops on the code without reading what's printed. The catalog's exit codes gain one.
+  - **(b) exit 0, the same line first:** no new code; whatever runs it reads the first line to know.
+  - Either way, `/dalbo poll` runs `poll` itself before the model reads anything (a Claude Code command's `!` prefill),
+    with one instruction: on `NOTHING_NEW`, its line is the whole answer, nothing more read or done.
+- **My recommendation:** (a). An exit code is what every caller can test without parsing, and 3 says something 0 can't:
+  ran fine, act on nothing. Until 012d's `poll` is built, the by-hand answer is the two lines alone (`--self is <you>, from
+  DALBO_CLANKER`, then the pong), nothing else reported.
+- **Blocks:** nothing now; 012d's build of `poll` takes it in.
+- **How:** (a) or (b), or another code.
+- **Outcome:** an amendment to slice-012d's Design 7 and its contract (a case, POLL-04), read by cl-rp1 (planning 1.3);
+  `commands.md`'s `poll` entry and exit codes; the `/dalbo` command file's poll section; `messages.md`'s pong line and
+  the command file made to say the same.
+- **Done when:** your answer, quoted, the amendment read by cl-rp1, the catalog changed.
+- **Asked:** 2026-12-20, from devalbo's question in cl-albo1's session.
+- **Answered, 2026-12-20,** devalbo: (a), "Exit 3, NOTHING_NEW (Recommended)". slice-012d's Design 7 amended and its
+  contract's POLL-04 added, for cl-rp1's read (planning 1.3); `commands.md`'s `poll` row and exit codes; `/dalbo`'s poll
+  section and `messages.md`'s pong line to follow once cl-rp1 has read it.
+- **Amended, 2026-12-20,** by cl-rp1's read (msgs 141, 142): exit 3 met `endingOf`, `cmd` and pnpm, each taking a non-zero
+  exit as a failure; devalbo: "yes, write it up with --exit-code". `poll` exits 0, its one line the whole answer with
+  nothing to do; `poll --exit-code` 0 nothing, 1 something, 2 unable. R13 rewritten so.

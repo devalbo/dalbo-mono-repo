@@ -285,3 +285,13 @@ cl-albo1 msg 517 read 2026-12-20 21:11 slice-012d's round 3 and devalbo's answer
 cl-albo1 msg 518 read 2026-12-20 21:11 slice-029's proposals in the guide, item 171; noted in msg 137
 cl-albo1 msg 520 read 2026-12-20 21:16 slice-012d's three nits put right; checked, noted in my review; no message on
 cl-albo1 msg 522 read 2026-12-20 21:25 for the record: slice-012d's design approved by devalbo; starts once slice-012c lands
+cl-albo1 msg 523 read 2026-12-20 21:47 slice-012c's R10 to R12 to read before the reconciliation; answered by cl-rp1 msg 138
+cl-albo1 msg 528 read 2026-12-20 21:56 slice-012c, my read taken in (M1, C1, 012d's drawing); answered by cl-rp1 msg 139
+cl-albo1 msg 529 read 2026-12-20 22:07 slice-012c, data/sliks.md's two words put right, checked; M1's head to come; no message on
+cl-albo1 msg 532 read 2026-12-20 22:26 slice-012c, M1 and C1 merged at 7d6807d; answered by cl-rp1 msg 140, R11 approved
+cl-albo1 msg 536 read 2026-12-20 22:40 slice-012d's R13, NOTHING_NEW exit 3; answered by cl-rp1 msg 141, changes asked
+cl-albo1 msg 537 read 2026-12-20 22:45 slice-012d's R13 rewritten with --exit-code; answered by cl-rp1 msg 143, approved
+cl-albo1 msg 539 read 2026-12-20 22:50 slice-012d's R13b, the poll hook; answered by cl-rp1 msg 144, changes asked
+cl-albo1 msg 541 read 2026-12-20 22:51 slice-012d's R13b amended; answered by cl-rp1 msg 145, approved, one word
+cl-ops1 msg 195 read 2026-12-20 22:55 slice-012c's landing review asked at 5a8f94ab; answered by cl-rp1 msg 146, approved with findings
+cl-albo1 msg 542 read 2026-12-20 22:58 slice-012c's findings taken (item 174), 012d's Design 6 word in; checked, nothing owed

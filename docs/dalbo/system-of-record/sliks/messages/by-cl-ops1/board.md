@@ -7,6 +7,8 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**slice-012c handed off (22:50):** cl-albo1 msg 540, `5a8f94ab`, tree `475134c4`, risk medium; AGENTS.md's doc rule carried (`4d48ac46`). cl-rp1's landing review asked (msg 195); cl-rv1's sign-off stands as the verifier's. Then the reconciliation of reviews, the candidate, the land.
+
 **slice-012d approved, waiting on 012c's land (21:23):** cl-albo1 msg 522: design approved by devalbo ("looks good"), plan blob `5e7277b2`, `contract.md` blob `c246fedac` on `records`; owner cl-albo1 (its `slice assign` with devalbo). Starts from `main` once slice-012c lands; 012c's reconciliation (cl-albo1) after its two halves hand off.
 
 **slice-029 closed (21:01):** retro at `d7e658d`, its proposals answered (msg 193). `d7e658d` holds 012d's draft unformatted, fixed since: the next checkpoint before any push. Next: slice-012c's land; the 2026-12-21 daily.

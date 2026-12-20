@@ -98,40 +98,46 @@ your slices`.
 
 ## The cases
 
-| Case     | Kind     | Shows                                                                                     |
-| -------- | -------- | ----------------------------------------------------------------------------------------- |
-| TX-01    | scenario | a message to one agent: numbered next, its header and lines printed, its page written     |
-| TX-02    | scenario | to two, a `poll` line each; to nobody, none                                               |
-| TX-03    | scenario | a request labelled at entry; `--for-the-record` not; `--re` not unless `--asks`           |
-| TX-04    | scenario | each refusal, nothing written                                                             |
-| TX-05    | property | numbers under concurrent sends from one writer, from many processes, unique, gapless      |
-| TX-06    | scenario | `--re` and `--supersedes` by id or `<writer>/<n>`, each a relation row; the old one stays |
-| TX-07    | scenario | a box with a message the store has no row for refused; no box, or all in, taken           |
-| TX-08    | scenario | `--label` one of the four; to one agent, a request too; `--for-the-record` not; each code |
-| TX-09    | scenario | to two, a group message, never a request; `--asks` to two, a direct request to each       |
-| TX-10    | scenario | a message wrong two ways names the first refusal of the order alone                       |
-| RX-01    | scenario | new messages whole, oldest first, then marked seen                                        |
-| RX-02    | scenario | a request's `respond:` line; none under a message that isn't one                          |
-| RX-03    | unit     | a run stopped before all are printed marks nothing                                        |
-| RX-04    | scenario | nothing new: `pong: nothing new`, nothing marked                                          |
-| RX-05    | scenario | another's name refused, `AGENT_NOT_YOU`, nothing marked                                   |
-| OWED-01  | scenario | a request seen and not answered is owed; answered, not; declined, not                     |
-| OWED-02  | scenario | accepted and questioned stay owed, shown with the response                                |
-| OWED-03  | scenario | an `re` by the reader answers; `adds` and `corrects` don't; answered unseen, never owed   |
-| OWED-04  | scenario | a superseded request stops being owed; the superseding request owed from unseen           |
-| OWED-05  | scenario | a second response refused, `ALREADY_SAID`; a change of mind by `re`, answering it         |
-| OWED-06  | scenario | a request unseen is under `rx`, not `owed`; a group message owes nothing                  |
-| REC-01   | scenario | each reader's seen, response and answer on the writer's messages since its last look      |
-| REC-02   | scenario | run twice with a look kept between, nothing repeats; a look not kept shows it again       |
-| REC-03   | scenario | a superseded message shown once under `receipts`; an answer under `receipts` and `rx`     |
-| CHG-01   | scenario | a slice's state set by another since the last poll is shown; the agent's own too          |
-| CHG-02   | scenario | a `sliks receipts` run alone leaves `--changed`'s `since`, a change before it shown       |
-| SINCE-01 | scenario | `since` the run's `startedAt`, rows at it shown; a refused run counts not; pending read   |
-| SINCE-02 | scenario | a read naming another agent leaves that agent's `since` where it was                      |
-| POLL-01  | scenario | the four parts under their headings, in order                                             |
-| POLL-02  | scenario | `--self` said first; neither given `AGENT_REQUIRED`; another's name `AGENT_NOT_YOU`       |
-| POLL-03  | unit     | a `poll` stopped in any part marks nothing seen                                           |
-| IF-01    | unit     | each query function's structure from rows, apart from any command                         |
+| Case     | Kind     | Shows                                                                                      |
+| -------- | -------- | ------------------------------------------------------------------------------------------ |
+| TX-01    | scenario | a message to one agent: numbered next, its header and lines printed, its page written      |
+| TX-02    | scenario | to two, a `poll` line each; to nobody, none                                                |
+| TX-03    | scenario | a request labelled at entry; `--for-the-record` not; `--re` not unless `--asks`            |
+| TX-04    | scenario | each refusal, nothing written                                                              |
+| TX-05    | property | numbers under concurrent sends from one writer, from many processes, unique, gapless       |
+| TX-06    | scenario | `--re` and `--supersedes` by id or `<writer>/<n>`, each a relation row; the old one stays  |
+| TX-07    | scenario | a box with a message the store has no row for refused; no box, or all in, taken            |
+| TX-08    | scenario | `--label` one of the four; to one agent, a request too; `--for-the-record` not; each code  |
+| TX-09    | scenario | to two, a group message, never a request; `--asks` to two, a direct request to each        |
+| TX-10    | scenario | a message wrong two ways names the first refusal of the order alone                        |
+| RX-01    | scenario | new messages whole, oldest first, then marked seen                                         |
+| RX-02    | scenario | a request's `respond:` line; none under a message that isn't one                           |
+| RX-03    | unit     | a run stopped before all are printed marks nothing                                         |
+| RX-04    | scenario | nothing new: `pong: nothing new`, nothing marked                                           |
+| RX-05    | scenario | another's name refused, `AGENT_NOT_YOU`, nothing marked                                    |
+| OWED-01  | scenario | a request seen and not answered is owed; answered, not; declined, not                      |
+| OWED-02  | scenario | accepted and questioned stay owed, shown with the response                                 |
+| OWED-03  | scenario | an `re` by the reader answers; `adds` and `corrects` don't; answered unseen, never owed    |
+| OWED-04  | scenario | a superseded request stops being owed; the superseding request owed from unseen            |
+| OWED-05  | scenario | a second response refused, `ALREADY_SAID`; a change of mind by `re`, answering it          |
+| OWED-06  | scenario | a request unseen is under `rx`, not `owed`; a group message owes nothing                   |
+| REC-01   | scenario | each reader's seen, response and answer on the writer's messages since its last look       |
+| REC-02   | scenario | run twice with a look kept between, nothing repeats; a look not kept shows it again        |
+| REC-03   | scenario | a superseded message shown once under `receipts`; an answer under `receipts` and `rx`      |
+| CHG-01   | scenario | a slice's state set by another since the last poll is shown; the agent's own too           |
+| CHG-02   | scenario | a `sliks receipts` run alone leaves `--changed`'s `since`, a change before it shown        |
+| SINCE-01 | scenario | `since` the run's `startedAt`, rows at it shown; a refused run counts not; pending read    |
+| SINCE-02 | scenario | a read naming another agent leaves that agent's `since` where it was                       |
+| POLL-01  | scenario | the four parts under their headings, in order                                              |
+| POLL-02  | scenario | `--self` said first; neither given `AGENT_REQUIRED`; another's name `AGENT_NOT_YOU`        |
+| POLL-03  | unit     | a `poll` stopped in any part marks nothing seen                                            |
+| POLL-04  | scenario | nothing to do: one line, `nothing new for <agent> since …`, exit 0, nothing marked (R13)   |
+| POLL-05  | scenario | `--exit-code`: 0 with nothing to do, 1 with something, 2 unable (R13)                      |
+| POLL-06  | scenario | a request owed, nothing else new: something to do, never the one line (R13)                |
+| POLL-07  | unit     | `--exit-code`'s 1 kept as `done` by `endingOf`, a look that moves `since` (R13)            |
+| POLL-08  | unit     | the poll hook: 0 blocks with `poll`'s line; 1, 2 and no `DALBO_CLANKER` let it through     |
+| POLL-09  | scenario | `poll --check` writes nothing: no seen mark, `since` unmoved; the next poll finds the news |
+| IF-01    | unit     | each query function's structure from rows, apart from any command                          |
 
 ## Changes
 

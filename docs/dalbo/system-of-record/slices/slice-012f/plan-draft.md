@@ -39,7 +39,9 @@ record, not in dalbo's schema.
       hand-written pages listed, read by devalbo before the rendered pages replace the boxes.
       _Why:_ the history in, with nothing guessed unsaid.
 - [ ] **The switch-over,** one block of devalbo's: the setting on, the render in place, the `records` commit; from then
-      no box written by hand.
+      no box written by hand. **And the poll hook on** (slice-012d's R13b; devalbo, 2026-12-20: "yes, add the hook to
+      012d and 012f and to skill content"): its `settings.json` entry put in place in the same block, so from then an
+      idle `/dalbo poll` is answered by `poll --exit-code` with no model turn.
 - [ ] **The docs:** the migration's own page; the guide's messages process, the boxes no longer kept by hand; the
       plan's record.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
@@ -186,3 +188,5 @@ The migration over the boxes as they are at the run, in the record.
 - **2026-12-20:** split out of slice-012c (its R6) by devalbo, walking through that design: "i don't think migration
   should happen until sliks are complete"; asked where, "Own slice after 012e". Added as slice-012f (`s8zTiHcJ`).
   Drafted by cl-albo1 from slice-012c's Design 3, the setting from its Design 2 (cl-rp1's round 3, 9; round 4, 13 and 14) and its Done when row, moved word for word; its history before then is slice-012c's story.
+- **2026-12-20:** the switch-over turns slice-012d's poll hook on (R13b; devalbo: "yes, add the hook to 012d and 012f and
+  to skill content").

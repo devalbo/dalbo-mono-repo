@@ -125,7 +125,11 @@ in `by-hand.md`, counted as a use of `ping`.
    every box under `sliks/messages/*/` read for what's addressed to it and not yet in its
    `inbox.md`.
 2. **Acknowledged:** its first line answers, `pong: <what it found>`, as `pong: cl-albo1 msg 67`, or
-   `pong: nothing new since <the last message read>`.
+   `pong: nothing new since <the last message read>`. **With nothing new, that line, after `--self`'s, is the whole
+   answer:** nothing else reported, no status, no next steps (devalbo, 2026-12-20: "do we have a clean, low token message
+   if a poll request comes back with nothing to do?"; then "ideally, if a clanker is using the tool, the error code would
+   let it know to not do any real inference on it"). slice-012d's `poll` prints it, `nothing new for <agent> since <the
+   last message seen>`, exit 0, and `poll --exit-code` exits 0 for a script to stop on (R13).
 3. **Handled, then sent on:** the ping is the maintainer's go-ahead for what the messages ask
    (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"; and, the same day, after a pong that asked first: "why did you ask for my go-ahead?"). The receiver:
    - **does what's asked,** in the same turn, within its role: the review, the fix, the plan, the answer;

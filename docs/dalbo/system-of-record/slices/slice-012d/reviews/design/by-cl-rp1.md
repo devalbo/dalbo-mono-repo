@@ -436,3 +436,91 @@ slice-012c lands (its head).
 **The nits, 2026-12-20, at 21:15 UTC (cl-albo1 msg 520):** all three put right as I read them: the fixture's "one
 superseded"; the `has said` step's why given as `--reason`, its words 012c's as built; Design 11 naming `--supersedes`
 and `--label` the four for the catalog's entry before the command. The verdict stands: approved.
+
+## R13, 2026-12-20, read before it's built (planning.md 1.3; cl-albo1 msg 536): changes asked
+
+`poll` with nothing new: `dalbo: NOTHING_NEW: nothing new for <agent> since <the last message seen>`, exit 3. Read:
+Design 7, POLL-04, the catalog's `poll` row and its exit codes (line 457), against `main`'s `recording/run.ts`,
+`commands/cmd/runBlock.ts` and how `pnpm dalbo` runs. The aim holds: a code a clanker stops on without inference.
+
+1. **Exit 3 is kept as a refusal** (certain). `recording/run.ts`'s `endingOf` makes every non-zero exit `refused`, the
+   code its refusal. So each idle poll is kept as refused, `usage` counts it so, and Design 6 counts only a run that
+   succeeded toward `since`. Say a `NOTHING_NEW` poll is kept as `done` (or an outcome of its own), and that it counts
+   as a look, moving `since`; a case.
+2. **`dalbo cmd` stops a block on it** (certain). `runBlock.ts` line 168 stops at any non-zero, `failed-at-a-stage`. A
+   poll in a block stops the block. Say `poll` is never a block's line, or that `cmd` takes 3 as a line that passed.
+3. **`pnpm dalbo poll` prints a failure** (certain, seen in every poll I ran today): pnpm adds `ELIFECYCLE Command
+   failed with exit code N` for any non-zero, `-s` too. The aim, a clanker not reasoning over it, meets "Command
+   failed" on every idle poll. Say how a clanker runs it: `node packages/dalbo/bin/dalbo.ts poll --self`, as
+   `/dalbo`'s page then says, or the root script made to pass 3 through.
+4. **"Nothing new" with something owed** (likely). Design 7 says "nothing new in any of the four", but `owed` holds
+   what's still owed, never new: a clanker owing a request, with no new message, would be told `NOTHING_NEW` and stop
+   with work waiting. Say: exit 3 only when all four are empty, `owed` included; owing anything, the parts as usual.
+5. **Its one line beside `--self`'s** (a question). `--self` says first `--self is <agent>, from DALBO_CLANKER`, and R13
+   says its line is "the whole answer". Both, in that order, or one? And stdout, not stderr, so a reader of the run
+   sees it; the `dalbo: <CODE>:` form is a refusal's.
+6. **"since <the last message seen>"** with none ever seen (a new clanker): its words then, in the contract.
+
+**Nit, which rides:** the catalog's exit codes (line 457) say "0 done, 2 unable", but 1 is in use already: `pages
+render --check` (slice-012c) and the commit-msg hook (slice-029). Name 1 there.
+
+**Verdict:** changes asked: 1 to 4 before it's built, 5 and 6 answered in the contract; POLL-04 and a case for 1 and 4.
+
+**R13's exit, devalbo's answer, 2026-12-20** (my ask 11): asked "should we have 0 mean "nothing to do" instead and
+repurpose other codes?", told 0 is what pnpm, moon, `cmd`, the shell and `endingOf` take as done, so repurposing it moves
+the three problems to every poll with news, and offered git's `--exit-code`: "yes, write it up with --exit-code". So:
+
+- **`poll` exits 0 whenever it's done,** news or not; with nothing to do, its whole answer is one line on stdout,
+  `nothing new for <agent> since <…>` (not a refusal's `dalbo: <CODE>:` form), after `--self`'s line where given.
+- **`poll --exit-code`,** for a script or a hook (slice-013b's): 0 nothing to do, 1 something to do, 2 unable, as
+  `git diff --exit-code`. Its 1 is kept as `done`, never `refused`, so it counts as a look; `endingOf` learns it, a case.
+- **No exit 3:** the catalog's exit codes stay 0 done, 1 something found where a command says so (`pages render
+  --check`, `poll --exit-code`, the commit-msg hook), 2 unable.
+- **Still to settle from my R13 read:** 4 (owed is something to do, so never "nothing new") and 6 (its words when no
+  message has ever been seen). 1 to 3 and 5 are answered by this.
+
+**R13 as rewritten, 2026-12-20, 22:45 UTC (cl-albo1 msg 537): approved.** Design 7 has `poll` exit 0 whenever it
+works, its one line on stdout after `--self`'s, `--exit-code` as `git diff --exit-code` with its 1 kept as `done`; owed
+is always something to do (4); `none seen yet` (6). POLL-04 to POLL-07 cover each; the catalog's exit codes read 0, 1
+(something found, where a command says so) and 2; no `NOTHING_NEW` or exit 3 is left in the plan, contract or catalog
+but the story's history.
+
+## R13b, the poll hook, 2026-12-20, read before it's built (cl-albo1 msg 539): changes asked
+
+A `UserPromptSubmit` hook catches `/dalbo poll` and runs `node packages/dalbo/bin/dalbo.ts poll --self --exit-code`: 0
+blocks the prompt, 1 and 2 let it through; built in 012d (POLL-08), on at 012f's switch-over. Read: Design 7, the Done
+when lines of 012d and 012f, POLL-08, and the repo's `.claude/` (only `commands/dalbo.md` and `skills/.gitignore` are
+in git; `settings.local.json` is ignored by devalbo's global ignore). The aim holds: an idle poll costs no model turn.
+
+1. **On 1, the hook's run uses up the news before the clanker sees it** (certain). `poll` writes its seen marks once
+   all four parts are printed (Design 7), and a succeeded run moves `receipts`' and `--changed`'s `since` (Design 6). The
+   hook's run prints all four to the hook, not to the model, then lets the prompt through; the clanker's own `/dalbo poll`
+   then finds `rx` empty and the receipts and slice changes already looked at. **The fix:** the hook's call writes
+   nothing and counts as no look: a check of `--exit-code`'s answer alone, its own flag or form (say `poll --self
+   --exit-code --check`, kept as a read that moves no `since` and marks nothing), a case each way; or, on 1, the hook
+   hands `poll`'s whole output to the model as context and the `/dalbo` page says to act on it, not run again. The first
+   keeps one poll a poll.
+2. **The hook as a script outside the package** (likely). A script under `.claude/hooks/` is held by no check: coverage
+   is `packages/dalbo`'s, and POLL-08's "unit" has nothing there to load. Put its logic in the package, a bin
+   (`bin/pollHook.ts`) over a tested function in `src/`, and let `.claude/` hold the entry alone, its path from
+   `$CLAUDE_PROJECT_DIR`, so it runs whatever folder the session's shell is in.
+3. **Which settings file** (a question). Only `.claude/settings.local.json` is here, ignored; a committed
+   `.claude/settings.json` turns the hook on for every session in the repo, devalbo's own included, and every clone. Say
+   which, and that 012f's block writes it.
+4. **What the hook sees** (a question, for the builder to check in Claude Code's hooks documentation before building):
+   that `UserPromptSubmit` gets a custom slash command's prompt as typed (`/dalbo poll --self`), not expanded, and that
+   blocking shows the reason to devalbo. The design rests on both.
+
+**Design 4 and the recording, as asked:** they hold. The hook runs `main`'s checkout's `bin/dalbo.ts`, so `main`'s dalbo;
+each run is kept as a read under the session's author, done, as any `poll`. With 1's fix, the check is kept as a read
+that marks nothing.
+
+**Verdict:** changes asked: 1 and 2 before it's built, 3 and 4 answered; POLL-08 as a case of the package's, and one for
+1 (a check leaves the news for the clanker's poll).
+
+**R13b as amended, 2026-12-20, 22:55 UTC (cl-albo1 msg 541): approved, one word to put right.** The hook runs `poll
+--self --exit-code --check`, `--check` writing nothing (POLL-09); its logic in the package behind a bin, `.claude/`
+holding the entry alone; a committed `.claude/settings.json`, inert without `DALBO_CLANKER` (POLL-08); the hooks
+documentation confirmed at the build's first step. **The word:** Design 6 takes `since` from the agent's last succeeded
+`poll` run in `commandRan`; a `poll --check` is kept as a read, so it's one of those unless Design 6 says otherwise. Say
+there a `--check` run never counts as a look; POLL-09 then holds it.

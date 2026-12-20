@@ -150,3 +150,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 190, Dec 20 20:20:44 UTC: the five souls' starting commands, nvm use before claude.
 - msg 191, Dec 20 20:21:54 UTC: a doc is a file in this repo, never a Claude artifact; AGENTS.md and my soul.
 - msg 193, Dec 20 20:58:18 UTC: slice-029's proposals answered; the guide's lines and 4's item yours.
+- msg 194, Dec 20 21:46:28 UTC: AGENTS.md's doc rule to ride on slice-012c's branch.
+- msg 195, Dec 20 22:51:08 UTC: slice-012c's hand-off taken; cl-rp1's landing review asked at 5a8f94ab (to cl-rp1, cl-albo1)
+- msg 196, Dec 20 23:00:03 UTC: slice-012c's review taken and reconciled; ask 4; the land's block (to cl-rp1, cl-albo1)
+- msg 197, Dec 20 23:01:39 UTC: ask 4 answered, item 174 before slice-012d (to cl-albo1)

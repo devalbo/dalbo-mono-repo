@@ -98,8 +98,10 @@ rendered again from the rows alone, and checked current at each checkpoint.
    unchanged** (devalbo, 2026-12-16: "other projects shouldn't even need this schema since they'd all have sliks with real
    times"). One migration, through every store's tables (SQLite, Evolu, the JSON store); the shared store holds no slik
    rows yet, so it moves no data, said in the migration's test. What `slikAnswers` meant ("it answers, or adds to, that
-   slik", `data/sliks.md`) is now the relations `re`, `adds` and `corrects`; a view's answered is one of those three
-   (slice-012d's).
+   slik", `data/sliks.md`) is now the relations `re`, `adds` and `corrects`. **A message is answered for an agent by an
+   `re` alone, written by that agent** (cl-rp1's read of R11, msg 138, after devalbo's answer for slice-012d: "A `re` by
+   the agent itself"); `adds` and `corrects` add to a message or correct it, never answer it, and one agent's `re`
+   answers it for that agent alone.
    1a. **What a receiver says back: accepted, declined or questioned** (R5, as narrowed: devalbo, 2026-12-20: "should we
    have per agent response tags for each slik/message?"; then, of the progress tags first drafted: "i think the label
    flow is a little weak... where it stands is a flow being processed by a receiver, which is what a slice state is for
@@ -123,8 +125,8 @@ rendered again from the rows alone, and checked current at each checkpoint.
    by devalbo in `schema-review.md` ("Approve the four fields"). **Never taken off;** each agent's one response is where it stands (R11). On any other
    row, by its writer or another agent, or with a because missing, refused, a test each way, the codes named in
    `label`'s catalog entry (cl-rp1's 19). **The work's progress is its slice's
-   state, never a message's label** (devalbo: "which is what a slice state is for anyway"); answered (a reply's `re`,
-   `adds` or `corrects`) and owed (a `request` seen and not answered, slice-012d) stay worked out from facts.
+   state, never a message's label** (devalbo: "which is what a slice state is for anyway"); answered (an `re` by the
+   agent itself) and owed (a `request` seen and not answered, slice-012d) stay worked out from facts.
    - **`dalbo label <slik> <label> [--reason "<why>"]`, built here** for the one reference it needs, a message by its
      writer and number (`cl-vk7/181`): its catalog entry first (the guide's tree has `label <reference> <label>` as a
      wish), then its parser, then its scenarios; any other kind of reference refused, saying it waits on item 27. It
@@ -292,6 +294,10 @@ rendered again from the rows alone, and checked current at each checkpoint.
      standing, shown superseded; the migration's rewrite of `replacesSlikId` writes `supersedes`. Routed here by
      cl-albo1 (devalbo: "cl-albo1's to route"): the relation and the rules are 012c's, not landed, so renamed before any
      row of them is kept, never by a migration after.
+   - **C1, which response stands where a store holds two** (cl-rp1's read of R11, msg 138, a question; clarified by
+     cl-albo1 as the design's owner): `facts import` and `facts copy` keep rows as written, so a store can hold two
+     responses by one agent from before R11. Under `once-per-agent` **the first stands,** by its time, the second never
+     having been a response the rules took; a unit case holds it.
    - **The same label by the same agent twice:** refused, `ALREADY_SAID`, above. **A second response, any of the three,
      refused too, `ALREADY_SAID`** (R11): a change of mind is a new message `--re` the request, saying why (slice-012d,
      Design 3). `status`, `latest-per-agent`, still takes a change, "the same label" there being the same label with the
@@ -578,3 +584,13 @@ Notes kept by each peer in `retro-notes/` as the slice goes (merging.md 5, 1); t
   response a reader, a second refused `ALREADY_SAID`, `stands`' `once-per-agent`; `supersedes` in place of `replaces`.
   Routed into 012c, not landed, by cl-albo1 (msg 516); cl-vk7 builds them before its hand-off, cl-rv1's checks take
   them.
+- **2026-12-20:** the implementation handed off at `bfa831d8` (cl-vk7, msg 211), R11 and R12 built at `0f993c5d`. The
+  reconciliation's branch `slice-012c.reconciliation` made by cl-albo1 from it, in `dalbo-mono-repo-albo1-012cr`; the
+  reconciliation itself waits on cl-rp1's read of R10 to R12 (msg 523). **Carried to land with it:** AGENTS.md's rule,
+  a doc is a file in this repo, never a Claude artifact, at `4d48ac46` (cl-ops1 msgs 191, 194; devalbo: "see if it can
+  ride in with 12c changes"); it touches AGENTS.md alone, nothing the slice's checks or reviews read.
+- **2026-12-20:** cl-rp1's read of R10 to R12 (msg 138), run at `bfa831d`: R10 and R12 approved; R11 once answered
+  means an `re` by the agent itself (Design 1, 1a; rework M1 for cl-vk7) and C1 says the first response stands where a
+  store holds two. The reconciliation, begun at `bfa831d8` with the verification at `4a6bd20a`, goes on meanwhile.
+- **2026-12-20:** R11 approved by cl-rp1 (msg 140), M1 and C1 run and broken at `7d6807d` on the reconciliation: R10,
+  R11 and R12 all approved. C1's first is the first written, by `atTime`.

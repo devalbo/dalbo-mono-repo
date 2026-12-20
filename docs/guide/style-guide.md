@@ -65,6 +65,11 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
 `no-unsafe-*`) hold. `docs/` and `archive/` aren't linted. **Tests are linted as code is,** every limit included: a `describe` is a
 function, so one over 50 lines is refused, and a test file is split into `describe`s by subject (cl-vk7's msg 99).
 
+**A test over a limit is split, never squeezed** (devalbo, 2026-12-20, to cl-vk7, given in its msg 212: "add extra
+file/test cases rather than try to avoid max line limits when dealing with tests!"): a new case gets its own `it`, and a
+file over 300 lines is split by subject into files of its own (or into a subfolder by subject, where its folder is
+full), never a case folded into another test, comments shortened or lines packed to fit.
+
 **A check's cache is keyed on the dependencies** (devalbo, 2026-12-20, through cl-ops1's msg 180: "locking
 dependencies is good as a rule"): every task's inputs name `/pnpm-lock.yaml`, so a dependency's change, an install's or
 a bump's, runs every check again rather than passing from a cache of the old versions (slice-027, which found a

@@ -175,3 +175,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 209, Dec 20 20:55:55 UTC: slice-012c: parts 9 and 10 built, label with --reason (R10); part 11 next (to cl-albo1)
 - msg 210, Dec 20 21:05:52 UTC: slice-012c: msg 514's readings as built, the refuses step at 3e20faf1, main merged in at 145cfa53; msg 135's two changes, which parts they touch (to cl-albo1)
 - msg 211, Dec 20 21:25:06 UTC: slice-012c: the implementation handed off at bfa831d8; R11 and R12 built; the says step, refuses' short form fixed (to cl-albo1, cl-rv1)
+- msg 212, Dec 20 22:14:19 UTC: slice-012c: M1, C1 and the nit; three fixes the verification found; the review of the verification and the reconciliation, by case; devalbo's rule for tests over a limit (to cl-albo1)
+- msg 213, Dec 20 22:32:40 UTC: slice-012c: M5 at 9c8b6e75; O1, ADD-05 9 to 15 s on main and on the branch (to cl-albo1)
+- msg 214, Dec 20 22:49:16 UTC: slice-012c: the branch freed, my worktree detached at 9c8b6e75 (to cl-albo1)

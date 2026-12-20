@@ -106,7 +106,7 @@ Each label's definition holds four rules beside what it means, checked wherever 
 - **`because`:** `none`, `optional` or `needed`. One needed and missing is refused, `REASON_NEEDED`; one given where none is taken, `REASON_NOT_TAKEN`, never dropped silently. `label` takes it as `--reason "<why>"`; its `--because` is the run's, as every command's (slice-012c, R10).
 - **`stands`:** `each`, every row of it standing; `latest-per-agent`, each agent's latest the one that stands; or `once-per-agent`, each agent's one, a second refused (slice-012c, R11).
 
-`on` and `because` are held by every store at every write, an import's too; `by`, and a label said already (`ALREADY_SAID`: any of its group already, for `once-per-agent`; the same label and because as the agent's
+`on` and `because` are held by every store at every write and every keep, an import's too, its zip refused `IMPORT_INVALID` naming the row (M5); `by`, and a label said already (`ALREADY_SAID`: any of its group already, for `once-per-agent`; the same label and because as the agent's
 standing, for `latest-per-agent`; or among its labels on the row, for `each`), by the command that writes it, since they need the store's rows. Every label before slice-012c's is `on: any`, `by: anyone`, `because: optional` and
 `stands: each`, but `status`, whose latest of each agent stands; a repo's own label dalbo doesn't define takes those too. `migrated`'s
 because is `needed`: `<old kind> <old id>, rewritten by <migration>`, put on each row a migration writes in place of
@@ -114,7 +114,7 @@ an older one, signed by its runner, at the row's own time (devalbo, 2026-12-20: 
 
 **A receiver's response to a message** is one of three labels on its `slikWritten`, signed by the agent giving it, so it's per agent with no new fact (devalbo, 2026-12-20, asked which
 set: "accepted / declined / questioned"): `accepted`, taking its task or premise, no because; `declined`, won't, its because needed; `questioned`, something's unclear, its because
-optional. Each is `by: addressee` and `stands: once-per-agent`, the three one group: never taken off, an agent's one response where it stands, and a second, any of the three, refused `ALREADY_SAID`; a change of mind is a new message re it, saying why (R11: devalbo, 2026-12-20, "One response, change by message"). Seen is a `slikSeen`, and
+optional. Each is `by: addressee` and `stands: once-per-agent`, the three one group: never taken off, an agent's one response where it stands (its first, where a store holds two from before R11: C1), and a second, any of the three, refused `ALREADY_SAID`, naming the one given; a change of mind is a new message re it, saying why (R11: devalbo, 2026-12-20, "One response, change by message"). Seen is a `slikSeen`, and
 the work's progress is its slice's state, never a message's label.
 
 ### A label is a reading

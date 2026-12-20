@@ -62,8 +62,13 @@ still owes others, what's happened to what it sent, and what changed in the slic
 - [ ] `slices --changed`: the slices an agent owns or has a part of whose state changed since its last poll (Design 5).
 - [ ] `poll`: the four, in order, for `--self` or a name, `AGENT_REQUIRED` with neither, seen marks once all are printed (Design 7).
 - [ ] **The contract held:** each case of `contract.md` a scenario, each seen failing first; the halves reconciled.
+- [ ] **The poll hook** (R13b, Design 7): `poll --check` writing nothing (POLL-09); the hook's function and bin in the
+      package, each of 0, 1 and 2 tested, inert without `DALBO_CLANKER` (POLL-08); its `.claude/settings.json` entry
+      written for slice-012f's switch-over to turn on; Claude Code's hooks documentation confirmed first.
 - [ ] **The docs:** each command's catalog entry first; the data page `sliks.md`; `.claude/commands/dalbo.md` and
-      AGENTS.md's poll lines, from the switch-over on (slice-012f) or as built here, said which.
+      AGENTS.md's poll lines, from the switch-over on (slice-012f) or as built here, said which; **the dalbo-work
+      skill's `/dalbo` section** (`packages/dalbo/skills/dalbo-work/SKILL.md`): `poll`'s one line the whole answer with
+      nothing to do, `--exit-code`'s codes, and the hook that answers an idle poll without a model turn.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
@@ -131,7 +136,8 @@ still owes others, what's happened to what it sent, and what changed in the slic
 6. **Each query its own `since`** (round 1, 1 to 3): `receipts` from the agent's last `poll` or `sliks receipts`,
    `changed` from its last `poll` or `slices --changed`, never one moving the other's. **`since` is that run's
    `startedAt`,** rows at or after it shown (`>=`), so a row written while a run reads is shown again, never lost; **only
-   a run that succeeded counts**. **Read from the kept `commandRan` rows and the pending file both** (`recording/pending.ts`),
+   a run that succeeded counts, and never a `--check`** (R13b; cl-rp1, msg 145: a `poll --check` is kept as a read, so
+   it would count as a look and move `since` past the news it left; POLL-09). **Read from the kept `commandRan` rows and the pending file both** (`recording/pending.ts`),
    by that author, so a poll that writes nothing doesn't repeat its news until its author's next write. **A
    `since` is the named agent's own runs alone** (round 2, 3): `owed`, `receipts` and `--changed`, reads, may name
    another agent (devalbo reading what cl-vk7 owes), and such a run moves no one's `since`.
@@ -140,7 +146,28 @@ still owes others, what's happened to what it sent, and what changed in the slic
    under a heading. `--self` from `DALBO_CLANKER`, said first; neither given, `AGENT_REQUIRED`; a name not the runner's
    refused. **Its seen marks once all four parts are printed** (devalbo: "After all four"), written by `poll`'s mount,
    so a `poll` stopped anywhere marks nothing, as `rx` stopped marks nothing. **No `ping`** (devalbo: "Drop it"). No "whom to poll next" line: `poll` sends nothing (round 1, 11). Once
-   when asked, never on its own.
+   when asked, never on its own. **With nothing to do, one line, exit 0; `--exit-code` for a script** (R13, as cl-rp1's read amended it,
+   msgs 141 and 142; devalbo, first "Exit 3, NOTHING_NEW (Recommended)", then, exit 3 meeting `endingOf`, `cmd` and
+   pnpm, each taking any non-zero exit as a failure, "yes, write it up with --exit-code"): nothing new in `rx`,
+   `receipts` and `--changed`, and nothing owed, is nothing to do, and `poll`'s whole answer is one line on stdout,
+   after `--self`'s where given, `nothing new for <agent> since <the last message seen>` (`nothing new for <agent>, none
+   seen yet` where none ever was), no headings, not a refusal's form; a request owed is always something to do. **`poll`
+   exits 0 whenever it works,** news or not. **`poll --exit-code`,** as `git diff --exit-code`: 0 nothing to do, 1
+   something to do, 2 unable; its 1 is kept as `done` and counts as a look, `endingOf` learning it. A clanker stops on
+   the one line, or a script on `--exit-code`'s 0. **Its caller, a hook, so nothing to do costs no model turn** (R13b; devalbo, 2026-12-20, asked whether 012d still saves the inference with `--exit-code` alone: "yes, add the hook to 012d and 012f and to skill content"):
+   a `UserPromptSubmit` hook catches a prompt that is `/dalbo poll` (with `--self` or the session's own name, `ping` too
+   while it's retired) and runs `poll --self --exit-code --check`, `main`'s checkout's dalbo by `node`, never `pnpm`
+   (its "Command failed" at a non-zero exit). **`--check` writes nothing** (cl-rp1's read, msg 144, 1: the hook's run
+   prints to the hook, not the model, so a poll that marked would use the news up before the clanker saw it): no seen
+   mark, no `since` moved, kept as a read, as `pages render --check` writes nothing; so the clanker's own `/dalbo poll`
+   finds the news as it was. **0:** the hook blocks the prompt, showing `poll`'s line, and the model never runs. **1 and
+   2:** the prompt goes through, the clanker running `/dalbo poll` itself, or saying the refusal and its fix. **Its
+   logic in the package** (msg 144, 2): a function, unit-tested, behind a bin in `packages/dalbo/bin/`; `.claude/`
+   holds only the settings entry, its path from `$CLAUDE_PROJECT_DIR`. **In a committed `.claude/settings.json`,
+   inert without `DALBO_CLANKER`** (msg 144, 3): a session started with no clanker, devalbo's own, passes every prompt
+   through untouched. **Confirmed first against Claude Code's hooks documentation** (msg 144, 4): that
+   `UserPromptSubmit` sees a slash command as typed and that a block shows its reason to the user; the build's first
+   step, its finding in the plan. Built and tested here; **on from slice-012f's switch-over,** when `poll` reads rows.
 8. **A clanker runs its own messaging writes, from slice-012f's switch-over** (cl-rp1's ask 8; devalbo: "(a) Yes,
    messaging writes"): `sliks tx`, `label` on a message to it, and `rx`'s seen marks, each signed by the clanker,
    `main`'s dalbo from any worktree (slice-012's Design 11). Every other dalbo write stays devalbo's. AGENTS.md's "The
@@ -182,7 +209,7 @@ still owes others, what's happened to what it sent, and what changed in the slic
         seen --> accepted: label accepted
         seen --> questioned: label questioned [--reason]
       }
-      owed --> declined: label declined --reason
+      seen --> declined: label declined --reason, its one response
       owed --> answered: sliks tx --re, by the reader (a change of mind too)
       declined --> answered: sliks tx --re, by the reader
       unseen --> superseded: the writer's sliks tx --supersedes
@@ -354,3 +381,22 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
   and 13, and four of cl-albo1's own calls to check: `LABEL_NOT_AT_ENTRY`, the refusals' order, `--asks` to several's
   first line, `--asks --for-the-record` a usage error). Nothing rides on it. **Next:** started from `main` once
   slice-012c lands; cl-vk7's implementation and cl-rv1's verification plans from this design.
+- **2026-12-20:** drawing 1 put right to Design 3's text (cl-rp1, msg 138, missed at approval by both of us): a decline
+  only from `seen`, never after an accept or a question, one response a reader; the arrow `owed --> declined` became
+  `seen --> declined`. The text unchanged, so the approval's design stands; the drawing now agrees with it.
+- **2026-12-20:** R13, `poll` with nothing new exits 3, `NOTHING_NEW` (cl-albo1's ask 16; devalbo: "Exit 3, NOTHING_NEW
+  (Recommended)"): Design 7 and POLL-04; a change to an approved design, for cl-rp1's read before it's built (planning
+  1.3).
+- **2026-12-20:** R13 amended by cl-rp1's read (msgs 141, 142): exit 3 dropped, since `endingOf` keeps every non-zero exit
+  as refused, `cmd` stops a block at one and pnpm prints "Command failed"; `poll` exits 0, its one line the whole answer
+  with nothing to do, and `--exit-code` gives 0 nothing, 1 something, 2 unable (devalbo: "yes, write it up with
+  --exit-code"). cl-rp1's 4 and 6 clarified by cl-albo1 as the design's owner: an owed request is always something to
+  do; with no message ever seen, `none seen yet`.
+- **2026-12-20:** R13b, the poll hook (devalbo: "yes, add the hook to 012d and 012f and to skill content"): a
+  `UserPromptSubmit` hook runs `poll --self --exit-code` and, at 0, blocks the prompt with `poll`'s line, so an idle poll
+  costs no model turn; built here, POLL-08, on at slice-012f's switch-over; the dalbo-work skill's `/dalbo` section among
+  the docs. For cl-rp1's read (planning 1.3).
+- **2026-12-20:** R13b amended by cl-rp1's read (msg 144), settled by cl-albo1 as the design's owner: the hook runs
+  `poll --check`, which writes nothing, so the news is left for the clanker's own poll; its logic in the package behind
+  a bin; a committed `.claude/settings.json`, inert without `DALBO_CLANKER`; the hooks documentation confirmed first.
+- **2026-12-20:** R13b approved by cl-rp1 (msg 145), with Design 6's word: a `--check` run never counts as a look.

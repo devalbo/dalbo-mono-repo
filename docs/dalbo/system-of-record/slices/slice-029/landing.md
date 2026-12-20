@@ -41,3 +41,5 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
 - **2026-12-20, after:** the retro's last section, devalbo's answers to ask 9, by cl-rp1 (msg 136); the guide's lines by
   cl-albo1 (msg 518): planning.md 1.3 (1, and 2 as a suggestion), merging.md 4 (3), gherkin.md rule 13 and item 171 (4).
   Uncommitted, for the next checkpoint. Nothing of slice-029's is left.
+- **2026-12-20, its records on `main`:** checkpoint `0dd7b1b` (`checkpoint-ops1-37`, the format check first, alone), archived
+  onto `main` at `a71a307` (`archive-ops1-14`), both pushed (`push-ops1-34`), before slice-012c's land.

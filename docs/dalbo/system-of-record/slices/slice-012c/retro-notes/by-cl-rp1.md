@@ -16,3 +16,7 @@ As plan reviewer (design, rounds 1 to 7), and the closeout's and retro's coordin
   since my round 6 needed no other look, but the plan's State line said "approved by cl-rp1" before 17 to 20 were in.
 - **2026-12-20, a read I shouldn't have made:** at msg 487 I opened cl-albo1's retro notes to copy their form, the first
   12 lines, before reading that notes are read only by their writer until the retro; said to devalbo at once.
+- **2026-12-20, R10 to R12 read after they were built** (msg 523): my own interview for slice-012d made R11 and R12, and
+  I didn't ask whether they changed 012c, which was building; nor did I catch, in approving 012d, that its drawing 1 let
+  a reader decline after accepting, which R11 refuses. An answer that changes a slice still building is routed, and read
+  by its plan reviewer, in the same turn it's given. Breaking each amendment showed its tests hold it (8, 2, 20 fail).

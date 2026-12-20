@@ -139,8 +139,10 @@ msg 115); it leaves this page once slice-017 lands.
 113. **A hand-off received, acknowledged, and what the reviews use gathered.** devalbo, 2026-12-15, through cl-ops1 msg
      115: "if there's a "receive handoff" type of acknowledgement, pre-loading that info for usage during review would be
      helpful as well". The one who takes a hand-off says so, and the acknowledgement gathers the head, the check's line,
-     the plan, the riders (merging.md 2, "A review reads what's intended"). For slice-003b's `dalbo handoff`. _Needs
-     first:_ slice-003b; beside item 110.
+     the plan, the riders (merging.md 2, "A review reads what's intended"). For slice-003b's `dalbo handoff`. **And a
+     half handed off is a state of its own** (cl-vk7, msg 211, 2026-12-20, slice-012c: "dalbo has no state for a part
+     handed off": `slices` showed `slice-012c.implementation` `building` after its hand-off, the message the only record
+     until the reconciler's merge lands it). _Needs first:_ slice-003b; beside item 110.
 114. **The people on a team, addressed and asked through devalbo, and tracked.** devalbo, 2026-12-15, through cl-ops1 msg
      117: "as far as agents, i also want to be able to be a proxy for other users on my team, so they can be
      addressed/requested and those can be tracked". A teammate is an agent, a person; a clanker addresses a message or an
@@ -638,6 +640,11 @@ msg 115); it leaves this page once slice-017 lands.
      36's `--blockedby` (wished here as `--duplicates <slice>` and `--subset-of <slice>`) or on `settle --duplicates`
      (the catalog's wish, item 27's references), and whether the relation alone drops the slice or the drop names it.
      _Needs first:_ item 36's dependency rows, or a design that shares them.
+
+174. **A plain `facts migrate`'s `STORE_REQUIRED` names every store of the config.** cl-rp1, slice-012c's landing review
+     (msg 146, 1): on a trio its advice names `DALBO_STORE=sqlite` and `DALBO_STORE=evolu` only, not `jsonl-fs`
+     (`rebuildRefusals.ts:150`), where `STORE_OLDER` names all three. Its run lines from the config's stores, a scenario
+     on the trio. Taken as an item, not reworked on slice-012c's pinned head (cl-albo1, the slice's owner, 2026-12-20).
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

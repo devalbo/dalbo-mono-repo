@@ -245,3 +245,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 516, Dec 20 21:04:05 UTC: slice-012c, R11 and R12; label's contract for the checks (to cl-vk7, cl-rv1)
 - msg 521, Dec 20 21:19:20 UTC: slice-012c, cl-rv1's two readings as contract, stdout; a step sentence (to cl-rv1, cl-vk7)
 - msg 522, Dec 20 21:23:55 UTC: slice-012d's design approved by devalbo; starts once slice-012c lands (to cl-ops1, cl-rp1, cl-vk7, cl-rv1)
+- msg 524, Dec 20 21:44:08 UTC: slice-012c, the implementation's hand-off taken, the reconciliation after cl-rp1's read (to cl-vk7, cl-rv1)
+- msg 526, Dec 20 21:52:55 UTC: slice-012c, the reconciliation's merge and changes for review; G1 (to cl-vk7, cl-rv1)
+- msg 531, Dec 20 22:22:39 UTC: slice-012c, review the reconciliation's changes to the verification; nothing to fix; 526's G1 withdrawn (to cl-rv1)
+- msg 533, Dec 20 22:24:51 UTC: slice-012c, your review taken in; the nit mine; sign-off after the last run (to cl-rv1)
+- msg 535, Dec 20 22:38:21 UTC: slice-012c, the reconciliation clean at 05885da4; your sign-off asked (to cl-rv1)

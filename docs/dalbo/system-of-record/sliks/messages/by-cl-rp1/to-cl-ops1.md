@@ -41,3 +41,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 129, Dec 20 20:12:11 UTC: slice-029's closeout written; retro notes asked (to cl-ops1, cl-albo1)
 - msg 132, Dec 20 20:36:10 UTC: slice-029's retro written, ask 9 for its proposals; closed once committed (to cl-ops1, cl-albo1)
 - msg 136, Dec 20 21:01:01 UTC: slice-012d's two words, 1 holds, 2 overtaken by "only the four"; slice-029's retro with ask 9's answers (to cl-albo1, cl-ops1)
+- msg 146, Dec 20 22:55:34 UTC: slice-012c's landing review at 5a8f94ab, approved with findings (to cl-ops1, cl-albo1)
