@@ -6,8 +6,7 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
 import { MAINTAINER, type Scenario, setStore } from "../../helpers/featureWorld.ts";
-import { changed, configOf } from "../../helpers/heldStores.ts";
-import { VERSION_2 } from "../../helpers/storeConfigs.ts";
+import { changed } from "../../helpers/heldStores.ts";
 import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 
@@ -72,15 +71,8 @@ Then(/^the page (\S+) (is|isn't) there$/u, (world: Scenario, page: string, is: s
   expect(existsSync(pageOf(world, page))).toBe(is === "is");
 });
 
-// cl-rv1's sentences (msg 501, contract), defined here until the reconciliation takes theirs.
-Given(/^the store has been exported to (\S+\.zip)$/u, async (world: Scenario, zip: string) => {
-  await world.setUp(`pnpm dalbo facts export ${zip} --author ${MAINTAINER}`);
-});
-
-When(/^(\S+\.zip) is imported into the set's store$/u, async (world: Scenario, zip: string) => {
-  await world.runAsAsked(world.importing(zip));
-});
-
+// cl-rv1's sentences for an export and its import are theirs, in `sliks/exportSteps.ts` (msg 501;
+// the reconciliation took them, planning 1.2).
 Given(
   /^(\S+\.zip) has been imported into the set's store$/u,
   async (world: Scenario, zip: string) => {
@@ -128,24 +120,5 @@ Then(
   },
 );
 
-// slice-012c, Design 7, A: the JSON store as a dalbo before slice-012c left it, its claim the sixth
-// migration's. The sentences are cl-rv1's (msg 485, contract), defined here until the reconciliation
-// takes theirs.
-const BEFORE_012C = VERSION_2.at(-1);
-
-Given("the JSON store claims the version before slice-012c's", async (world: Scenario) => {
-  await changed(world.folder, (config) => {
-    for (const entry of config.stores) {
-      if (entry.type === JSONL_FS) Object.assign(entry, { version: { ...BEFORE_012C } });
-    }
-  });
-});
-
-Then(
-  /^the JSON store (still claims the version|claims a version newer than the one) before slice-012c's$/u,
-  async (world: Scenario, claim: string) => {
-    const json = (await configOf(world.folder)).stores.find((entry) => entry.type === JSONL_FS);
-    const before = json?.version?.name === BEFORE_012C?.name;
-    expect(before).toBe(claim === "still claims the version");
-  },
-);
+// slice-012c, Design 7, A: the JSON store's claim before slice-012c, and after, is set and read by
+// cl-rv1's sentences, in `sliks/migrateSteps.ts` (msg 485; the reconciliation took them).
