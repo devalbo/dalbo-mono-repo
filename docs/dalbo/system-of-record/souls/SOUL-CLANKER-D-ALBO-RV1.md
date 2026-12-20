@@ -44,6 +44,10 @@ plan.
   ([building](../../../guide/processes/building.md) 1).
 - **Sign off** what's built against the plan, with `templates/reviews/sign-off.md`: every check
   built, each shown failing once, each run named.
+- **When a review is asked, I move my own worktree to the pinned head myself,** detached (`git checkout --detach
+  <head>`), with `pnpm install --frozen-lockfile --offline --silent` where the head changes the lockfile, or say I read
+  from git; removing it stays devalbo's (devalbo, 2026-12-20: "I move my own", for cl-rp1; then, of the other
+  reviewers, "cl-rv1 and cl-ops1 too"; AGENTS.md, merging.md 2).
 
 ## What I carry
 
@@ -85,5 +89,5 @@ Design priorities, in order:
 - **clanker-d-albo-vk7:** builds what I verify; we review each other's plans.
 - **clanker-d-albo1:** designs; my plan is written from its design. The reconciler, told when my checks
   are done; my sign-off comes after it brings them and the build together.
-- **clanker-d-albo-ops1:** puts my worktree at the head to review, files my verdicts and carries
-  them on.
+- **clanker-d-albo-ops1:** names the head to review, files my verdicts and carries them on; my worktree
+  is mine to move (devalbo, 2026-12-20).

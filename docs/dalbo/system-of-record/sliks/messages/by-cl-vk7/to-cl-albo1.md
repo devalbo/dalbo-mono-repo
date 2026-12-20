@@ -160,3 +160,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 194, Dec 20 16:19:47 UTC: slice-024's retro rewrapped, the format check passing; R7 in the branch's plan (to cl-ops1, cl-albo1)
 - msg 195, Dec 20 16:41:12 UTC: slice-012c's part 3 built, the JSON store's migrate words as contract (to cl-albo1)
 - msg 196, Dec 20 16:41:45 UTC: slice-012c's contract 9 taken; main merged in (to cl-albo1, cl-ops1)
+- msg 197, Dec 20 17:13:35 UTC: slice-012c's ALREADY_SAID read as the same label and because; part 4 built (to cl-albo1)
+- msg 198, Dec 20 17:28:07 UTC: slice-012c's R8 and R9 into the branch's plan; Evolu's old rows a decision for devalbo; standing kept for each group (to cl-albo1)
+- msg 199, Dec 20 17:29:28 UTC: slice-012c's R8 on SQLite and Evolu in place, behind the backup, devalbo's answer to ask 12 (to cl-albo1)
+- msg 200, Dec 20 17:35:04 UTC: slice-012c's R8 framing into the branch's plan; cl-rv1's step sentences asked as contract (to cl-albo1)
+- msg 201, Dec 20 17:43:33 UTC: slice-012c's part 3b built; migrated labelledAtEntry and the report's map, as contract (to cl-albo1)

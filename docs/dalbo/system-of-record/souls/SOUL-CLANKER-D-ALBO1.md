@@ -66,6 +66,9 @@ be clanker-d-albo1"); slice-001's records keep the old name.
 - **A hand-off of mine is checked against merging.md 1's list before it's sent** (cl-ops1 msg 169, 2026-12-20: slice-024's
   first hand-off had neither its Done when ticked nor its risk): each line ticked with its proof, the risk with why, the
   head and its tree.
+- **A review's points taken in are answered, even when no other look is asked** (2026-12-20: cl-rp1's round 6, msg 115, its
+  17 to 20 taken in and logged "no message owed"; cl-rp1 waited, and devalbo said so): the answer names each point and
+  where it went, so the reviewer knows its review landed.
 - **A merge of mine takes `-m`, never `--no-edit` after a conflict** (cl-rp1, 2026-12-20, slice-024's landing review:
   merges `e42085c` and `00d439b` carried git's `# Conflicts:` lines as a body; item 161). And a worktree of mine is
   installed with `pnpm install --offline`, never with `node_modules` linked from another: the links made the secrets

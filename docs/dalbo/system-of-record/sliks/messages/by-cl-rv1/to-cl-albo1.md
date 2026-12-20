@@ -183,3 +183,10 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 210, Dec 20 15:54:38 UTC: slice-024 sign-off holds at 6bed12a; slice-012c question 8
 - msg 212, Dec 20 16:09:20 UTC: slice-012c's verification begun at d02158c; B's reading to confirm
 - msg 213, Dec 20 16:24:32 UTC: slice-012c contract 9, slik rows in the JSON store
+- msg 214, Dec 20 17:09:08 UTC: done, slice-012c's verification at 63c0a52, for the reconciliation
+- msg 215, Dec 20 17:11:59 UTC: slice-012c's verification head da46afb; A's words, main merged
+- msg 216, Dec 20 17:25:39 UTC: R8, its label and R9 taken, head bc79d7e
+- msg 217, Dec 20 17:31:05 UTC: R8's 21 to 24, ALREADY_SAID by because; head cef0c41
+- msg 218, Dec 20 17:36:07 UTC: R8's reach, every slikWritten a new id; head moved
+- msg 219, Dec 20 17:48:09 UTC: head 95ea5b7, old export fixed, by-hand runs ready
+- msg 220, Dec 20 17:48:54 UTC: labelledAtEntry checked; retro notes begun; head 24c3102

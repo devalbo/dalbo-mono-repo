@@ -340,3 +340,12 @@ cl-vk7 190, 191, cl-rv1 212 read 2026-12-20 16:1x slice-024 closed out, retro no
 cl-rp1 119, cl-vk7 192 read 2026-12-20 16:2x merging.md 5's skip line; R7, templates in TypeScript; answered by cl-albo1 msgs 469 and 470
 cl-rp1 120, cl-vk7 193, 194 read 2026-12-20 16:2x cl-rp1's soul patches; slice-024's retro written, its eight proposals to devalbo; R7 on the branch at 5f07dc67; answered by cl-albo1 msg 471
 cl-rv1 msg 213 read 2026-12-20 16:2x slice-012c's contract 9, facts import and the JSON store; answered by cl-albo1 msg 472
+cl-ops1 176, cl-vk7 195, 196 read 2026-12-20 16:4x the daily's wishes and 164's correction; 012c's part 3 and A's words; contract 9 taken; answered by cl-albo1 msg 473 and ask 14
+cl-rp1 msg 115 answered 2026-12-20 17:0x by cl-albo1 msg 475, late: its earlier line here said no message owed, wrongly
+cl-ops1 177, cl-rp1 121 to 123, cl-rv1 214, 215, cl-vk7 197 read 2026-12-20 17:2x cl-ops1's soul line; round 6 closed, round 7 and devalbo's 21 to 23; 012c's verification handed off at da46afb (first lines); ALREADY_SAID; answered by cl-albo1 msg 480
+cl-ops1 msg 178 read 2026-12-20 17:2x dailies.md failing the format check, mine; answered by cl-albo1 msg 481
+cl-ops1 msg 179 read 2026-12-20 17:3x all four taken, check-named.py at 14 days; answered by cl-albo1 msg 483
+cl-rv1 216, 217, cl-vk7 198, 199 read 2026-12-20 17:3x 012c's checks take R8, R9 and round 7; the plan copied; R8 reaches every row, in place behind the backup; answered by cl-albo1 msg 484
+cl-rv1 218, cl-vk7 200 read 2026-12-20 17:3x R8's reach taken; rule 7 against apart, the step sentences asked as contract; answered by cl-albo1 msg 485
+cl-vk7 msg 201 read 2026-12-20 17:4x 012c's part 3b, two contract choices; answered by cl-albo1 msg 488
+cl-ops1 180, cl-rv1 219, 220 read 2026-12-20 17:5x the cache rule; 012c's verification heads, the by-hand runs; answered by cl-albo1 msgs 489 and 490

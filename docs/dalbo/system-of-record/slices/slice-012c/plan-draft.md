@@ -2,7 +2,7 @@
 
 Branch `slice-NNN-<short>`. Built by clanker-d-albo-vk7, signing as `cl-vk7`; verified by clanker-d-albo-rv1 (`cl-rv1`), apart, then reconciled by cl-albo1; reviewed by cl-rp1 (design). Designed by cl-albo1. Decided by devalbo.
 
-Affects: `packages/dalbo`: `slice add --owner` (item 160); the sliks' facts (`facts/kinds/sliks.ts`, `slikRelatesTo` in place of `slikAnswers` and `slikWritten.replacesSlikId`), their tables in SQLite, Evolu and the JSON store, one migration; then the pages rendered from the rows, each kind a query function and its template, a TypeScript function (R7), the fact types that re-render each, and a check that dalbo writes only the pages it renders, the five kinds (`facts/json/pages.ts` with them); `pages render`, its catalog entry and scenarios; `label` for a message, and three responses added to the labels; the guide's data pages `sliks.md` and `said-about-rows.md`, the concepts. The migration of this repo's hand-written boxes is a slice of its own, after slice-012e (R6).
+Affects: `packages/dalbo`: `slice add --owner` (item 160); `facts import` building a JSON store and `facts copy` filling a trio's (item 166, R9); `facts migrate` rewriting old rows (R8); the sliks' facts (`facts/kinds/sliks.ts`, `slikRelatesTo` in place of `slikAnswers` and `slikWritten.replacesSlikId`), their tables in SQLite, Evolu and the JSON store, one migration; then the pages rendered from the rows, each kind a query function and its template, a TypeScript function (R7), the fact types that re-render each, and a check that dalbo writes only the pages it renders, the five kinds (`facts/json/pages.ts` with them); `pages render`, its catalog entry and scenarios; `label` for a message, and three responses added to the labels; the guide's data pages `sliks.md` and `said-about-rows.md`, the concepts. The migration of this repo's hand-written boxes is a slice of its own, after slice-012e (R6).
 
 **State: its data schemas approved by devalbo (`schema-review.md`: "i approve schema for 12c"); its design approved by
 cl-rp1 (round 2, msg 105, once its 4 to 6 were in) and by devalbo, 2026-12-16, after walking through it ("i'm ok with
@@ -46,6 +46,9 @@ slice-012e (R6: devalbo, 2026-12-20: "i don't think migration should happen unti
 | 2026-12-20 | One slice, or split?                         | "One slice"                                                                                                                                    | The head.                      |
 | 2026-12-20 | `slice add --owner` here?                    | "Ride in 012c"                                                                                                                                 | Design 1a.                     |
 | 2026-12-20 | The per-agent lines and the icons?           | "Keep both"                                                                                                                                    | Design 2.                      |
+| 2026-12-20 | A: old rows at the migration?                | "does rewrite keep the schema cleaner...?"; then "Rewrite old rows"                                                                            | Design 7, R8.                  |
+| 2026-12-20 | 9: the JSON store's rows in a scenario?      | "Build item 166 in 012c"                                                                                                                       | Design 7, R9.                  |
+| 2026-12-20 | Design 7's codes and output?                 | "The codes are fine", "pages render's output fine", "Hand-written file rule fine", "ALREADY_SAID refusal fine"                                 | Design 7.                      |
 | 2026-12-20 | Who builds and who verifies?                 | "cl-vk7 builds, cl-rv1 verifies"                                                                                                               | The head.                      |
 | 2026-12-20 | The halves' plans while 024 lands?           | "Plans now, branch after"                                                                                                                      | The story.                     |
 | 2026-12-20 | Still stand, at the refresh?                 | Halves, each clanker migrating, the icons and colours ticked; the router left out (R2)                                                         | The head, R2.                  |
@@ -74,6 +77,10 @@ rendered again from the rows alone, and checked current at each checkpoint.
 - [ ] **Responses:** `accepted`, `declined` and `questioned` added to the labels dalbo ships, only on a message and only by
       an agent it's to; `label` for a message, its catalog entry and scenarios; each message's page showing who's seen
       it, each agent's response, and what answered it. _Why:_ where a message stands, for each agent it's to, read off its page.
+- [ ] **The stores brought up and filled:** `facts migrate` rewriting each old row into the new schema in every store,
+      the JSON store's claim moved (R8); `facts import` building a JSON store and a trio's third, `facts copy` filling a
+      trio's (R9); their catalog entries and scenarios. _Why:_ the trio usable after the migration, and every store's
+      rows given through a command.
 - [ ] **`slice add --owner`:** a slice and its owner in one write, both or neither; its catalog entry and scenarios.
       _Why:_ a slice's halves in three lines (item 160).
 - [ ] **The docs:** the guide's `data/sliks.md` (the relations), `data/said-about-rows.md` (the responses), the concepts; the plan's
@@ -237,12 +244,12 @@ rendered again from the rows alone, and checked current at each checkpoint.
 
 7. **The contract's answers** (cl-rv1's questions, msg 209, answered by cl-albo1 as the plan's owner, cl-albo1 msg 459;
    for both halves):
-   - **A scenario's slik rows** come in by `facts import` of an export holding them, as a user would, on SQLite and
-     Evolu. **On the JSON store** (cl-rv1's 9, msg 213: `facts import` builds SQLite, Evolu or the pair alone, and
-     `facts copy` leaves a trio's JSON store empty), a `Given` writes the store's logs as a fixture, **through dalbo's own
-     JSON store code** (its writer, called from a test helper), never by hand-typed lines, so the rows are as the store
-     keeps them and follow its schema as it changes. `facts import` into a JSON store is backlog item 166, not this
-     slice's.
+   - **A scenario's slik rows** come in by `facts import` of an export holding them, as a user would, on every store
+     (R9: devalbo, 2026-12-20, asked whether the JSON store's rows should come from a fixture through dalbo's writer,
+     cl-rv1's 9, msg 213: "Build item 166 in 012c"). So **`facts import` builds a JSON store, and a trio's third,** from
+     an export, as it builds SQLite and Evolu, and **`facts copy` fills a trio's JSON store** from its pair (item 166,
+     ridden in here); each in its catalog entry first, then its scenarios. No `Given` writes a store's rows but through a
+     command.
    - **`label`'s refusals,** fixed here, each saying why and naming the message: `LABEL_UNKNOWN` (not in the repo's
      list); `SLIK_UNKNOWN` (no such message); `REFERENCE_NOT_YET` (any reference but a message's, waiting on item 27);
      `LABEL_NOT_HERE` (its `on` doesn't take this row); `LABEL_NOT_YOURS` (its `by` is `addressee` and the agent isn't
@@ -265,11 +272,52 @@ rendered again from the rows alone, and checked current at each checkpoint.
      written, never the because dropped silently.
    - **The same label by the same agent twice:** refused, `ALREADY_SAID`, above; a change of response (`questioned`, then
      `accepted`) is written, the latest standing.
-   - **The JSON store moved by the migration** (cl-vk7's A, msg 189, a gap: this is the first migration since the JSON
-     store came, and `facts migrate` leaves its config's claim where it is, slice-003a3's chosen 9, so the trio would read
-     one behind and refuse every command): `facts migrate`, on a JSON store, moves its config's claim to dalbo's latest
-     when every row in its logs reads under the new schema (here, none a `slikAnswers` nor carrying `replacesSlikId`),
-     and refuses when one doesn't, naming the row; no backup, its history being git's. A scenario each way.
+     "The same label" is the same label with the same because (cl-vk7, msg 197): `declined: not mine` then `declined: too
+     big` is a change, written. A `latest-per-agent` label's standing is kept apart for each group: the three responses
+     one, `status` another, so a `status` never stands in place of a response.
+   - **The migration brings every store up, and rewrites the old rows into the new schema** (cl-vk7's A, msg 189, a
+     gap: the first migration since the JSON store came, and `facts migrate` left its config's claim where it was, so the
+     trio would read one behind and refuse every command; R8: devalbo, 2026-12-20, asked whether to refuse a row of a
+     kind that's gone or rewrite it: "does rewrite keep the schema cleaner since we don't worry about backwards
+     compaitbility?", then, told both leave the schema as clean and that rewriting changes facts their authors signed,
+     "Rewrite old rows"). Each old row is rewritten as the new schema has it, keeping its author and its time: a
+     `slikAnswers` becomes a `slikRelatesTo` of relation `re`; a `slikWritten` with `replacesSlikId` becomes the
+     `slikWritten` without it and a `slikRelatesTo` of relation `replaces`. **On the JSON store** its logs are rewritten
+     in place, then its config's claim moved to dalbo's latest; no backup, its history being git's. **On SQLite and
+     Evolu** the same rows rewritten by their migration, the old table's rows read and written anew. **Each rewritten row says it was migrated** (devalbo,
+     the same review: "and if we make a note it's an old row migration in some of the text, that might help with
+     understanding discrepancies in future analysis"): a `rowLabelled` on each new row, label `migrated` (added to the
+     labels dalbo ships: `on` any row, `by` anyone, `because` needed, `stands` each), signed by the migration's runner,
+     its because naming the old row's kind and id and the migration that rewrote it (`slikAnswers <id>, rewritten by
+     <migration>`), so a later reading sees which rows were written as they are and which were made from older ones.
+     A row that can't be
+     read at all, of no kind any schema had, is still refused, naming it, nothing changed. A scenario each way, and one
+     for each kind rewritten.
+     **Every row naming a changed id is rewritten too** (cl-rp1's round 7, 21: an id is the hash of a fact's type,
+     author and fields, so a `slikWritten` rewritten without `replacesSlikId` gets a new id, and every row naming the
+     old one would point at nothing; devalbo, "do (a)"): in order, each with its `migrated` label, the old ids mapped to
+     the new in the migration's report; a scenario of a message replaced, seen, answered and labelled, migrated, every
+     reference read back. **A `migrated` label's time is the rewritten row's own, its author the runner** (round 7,
+     22; devalbo, asked where its time comes from so a trio's three stores, migrated in three runs, write the same
+     label: "The old row's time"), so every store and every copy holds the same ids, a test of a trio migrated store by
+     store; so `facts migrate` now writes facts and needs an author, `--author` or `DALBO_AUTHOR`, in its catalog entry,
+     and on Evolu the rewritten row goes in its own author's database and the label in the runner's. **The JSON store's
+     rewrite goes through its journal, the claim moved last, a rerun the same** (round 7, 23; devalbo: "ok"), a test
+     stopping it halfway. **`facts import` of an export older than the migration rewrites its old rows the same way**
+     (round 7, 24; devalbo, asked whether to rewrite or refuse: "Rewrite on import"), one code path, each with its
+     `migrated` label; a scenario.
+     **Every slik row is rewritten, not only a replacing one** (cl-vk7, msg 198: an id hashes a fact's fields, and
+     `replacesSlikId: null` is among them, so dropping the field gives every `slikWritten` a new id, and every row
+     naming one follows; the shared store holds none, so for this repo it's tests and other repos alone). **On SQLite
+     and Evolu, in place, behind the backup** (devalbo, 2026-12-20, asked by cl-vk7 whether in place behind the
+     in-place way's backup, or rebuilt as version 1's stores were: "In place, behind backup"): SQLite's old rows read
+     before its SQL, then deleted and the rewritten written in one transaction; Evolu's marked `isDeleted`, which dalbo's
+     reads skip, the rewritten written in each author's own database and the labels in the runner's. **So a migration
+     may delete rows inside a store, behind its backup,** where until R8 a store's facts were never changed or deleted;
+     the guide's `stores.md` says so, with part 3d. **A `migrated` label is put on at the row's entry**
+     (`labelledAtEntry: true`; cl-vk7, msg 201), since the migration writes the row and its label together; **the
+     report maps each old id** to its new `slikWritten`, a `slikAnswers` to the `slikRelatesTo` made from it, and every
+     row naming a changed id to its rewritten self; **the same ids every run,** whatever order the rows come in.
    - **Where a label's rules are checked** (cl-vk7's B): `on` and `because`, pure over the fact, in `checkFacts`, which
      every store runs at every write; `by: addressee` and `ALREADY_SAID`, which need the store's rows, in one function
      every writer of a `rowLabelled` calls before writing (`label` the one here); neither at `facts import` or `facts
@@ -298,6 +346,8 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
 ## Closeout
 
 ## Retro
+
+Notes kept by each peer in `retro-notes/` as the slice goes (merging.md 5, 1); the retro written from them by cl-rp1.
 
 ## Review
 
@@ -456,3 +506,25 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
   walk-up and its blob go; each structure keeps its zod schema; the renderer begun was removed, never committed.
 - **2026-12-20:** cl-rv1's ninth contract question (msg 213): the JSON store's slik rows in a scenario by a fixture written
   through dalbo's JSON store code; `facts import` into a JSON store item 166 (Design 7; cl-albo1 msg 472).
+- **2026-12-20:** Design 7, the contract's answers given by cl-albo1 as the plan's owner, sent to cl-rp1 for review, round 7
+  (devalbo: "yes, ask rp1 to review design 7"; cl-albo1 msg 476); the build goes on meanwhile.
+- **2026-12-20:** devalbo's review of Design 7, before cl-rp1's: **R8,** `facts migrate` rewrites old rows into the new
+  schema, not refuse them ("Rewrite old rows"); **R9,** item 166 built here, `facts import` building a JSON store and a
+  trio's third and `facts copy` filling a trio's, so scenarios give every store its rows through a command ("Build item
+  166 in 012c"); the rest of Design 7 as answered ("The codes are fine", "pages render's output fine", "Hand-written file
+  rule fine", "ALREADY_SAID refusal fine").
+- **2026-12-20:** devalbo, of R8: "and if we make a note it's an old row migration in some of the text, that might help with
+  understanding discrepancies in future analysis": each rewritten row labelled `migrated`, its because naming the old
+  row and the migration.
+- **2026-12-20:** devalbo, asked whether the note is a label, a field or the log alone: "A `migrated` label".
+- **2026-12-20:** cl-rp1's round 7 (msgs 122, 123): Design 7 holds, R9 settles the fixture; R8's 21 to 24, devalbo's
+  answers taken in: every row naming a changed id rewritten too, the ids mapped in the report ("do (a)"); a `migrated`
+  label's time the old row's, its author the runner, `facts migrate` taking an author ("The old row's time"); the JSON
+  store's rewrite through its journal ("ok"); an old export's rows rewritten at `facts import` ("Rewrite on import").
+  No other look from cl-rp1 once these are in.
+- **2026-12-20:** cl-vk7's reading of `ALREADY_SAID` (msg 197) confirmed by cl-albo1: the same label with the same because;
+  standing kept apart for each group of `latest-per-agent` labels, the three responses one, `status` another (msg 480).
+- **2026-12-20:** R8 reaches every slik row (cl-vk7, msg 198); on SQLite and Evolu in place, behind the backup (devalbo, in
+  cl-vk7's session: "In place, behind backup"; msg 199), a migration now deleting rows inside a store behind its backup.
+- **2026-12-20:** cl-vk7's part 3b (msg 201): two contract choices confirmed by cl-albo1, a `migrated` label at entry and the
+  report's map of old ids (msg 488).

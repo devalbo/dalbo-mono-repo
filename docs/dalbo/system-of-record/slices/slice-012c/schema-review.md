@@ -79,3 +79,11 @@ by it. No fact's shape changes.
 **Approved by devalbo, 2026-12-20,** asked first "what is stands?", answered (each: every label given stays true;
 latest-per-agent: each agent's newest of the group is where it stands, the rest history), then: "Approve the four
 fields".
+
+## 2026-12-20: a `migrated` label (R8)
+
+One more label dalbo ships, `migrated`: `on` any row, `by` anyone, `because` needed, `stands` each. Put on each row
+`facts migrate` writes when it rewrites an old one, signed by the migration's runner, its because naming the old row's
+kind and id and the migration (`slikAnswers <id>, rewritten by <migration>`). No fact's shape changes. Devalbo, of R8:
+"and if we make a note it's an old row migration in some of the text, that might help with understanding discrepancies
+in future analysis"; asked whether a label, a field or the log alone: "A `migrated` label".

@@ -19,6 +19,20 @@ msg 115); it leaves this page once slice-017 lands.
      "views"", then "Named, built-in reads (Recommended)". Each view answers one question from named facts, printed in a
      terminal or written as a page, with its test; listed by `dalbo view`. `status` (item 22) the first, computed from the
      slices' states and owners; cl-ops1's `board.md` retired once it's built ("Board only"). The guide's concepts, "View".
+     **Views of interest, by what the user wants to know** (devalbo, 2026-12-20: "with the views plugin, it might be good
+     to identify "views of interest" to answer particular types of queries based on user interest/intent"): the views
+     are found from the questions actually asked, each kind of question a view, named by its intent, and offered by
+     that intent in slice-021's plugin and `dalbo view`. Asked of cl-albo1 by devalbo on 2026-12-20 alone, by hand each
+     time: where the work stands ("show me roadmap", "what's the status of 24"); what waits on me ("you had said i
+     needed to review some things"); what a slice is and how it got so ("what is 12c?", "walk me through 12c", "who/how
+     did contract get defined for 12c"); what's on the backlog ("show me items"); where a message is ("why do you think
+     the messages haven't been sent?"). The by-hand log (`by-hand.md`) and the sessions' asks are where more are found;
+     each view's test is that it answers its question as asked that day.
+     **All agents' status, then drill into one** (devalbo, the same day: "i want to see "all agents status", also...
+     then, drilling into me would be able to get to "what waits on me""): `status` (item 22) the top view, a line for
+     each agent, people and clankers alike, what it's on and what it waits on; one agent's line opens to its own view,
+     what waits on it: the decisions asked of it, the reviews and approvals it owes, the messages to it unanswered, the
+     writes given it to run. The same structure at each level, in the terminal and in slice-021's plugin.
      _Needs first:_ the slices' state and owner facts kept current as the work moves, which today they aren't.
 
 102. **Spike: a Datalog-style rules layer for views.** devalbo, 2026-12-15, of views: "this might be a good place for a
@@ -534,15 +548,18 @@ msg 115); it leaves this page once slice-017 lands.
      on a commit, not a merge. cl-albo1's doing: a conflicted merge committed with `--no-edit` keeps git's prepared
      message; its merges take `-m` from now. **To decide:** the hook refusing a merge's body too, or stripping git's
      comment lines. _Needs first:_ nothing; small.
-162. **Version control systems other than git: jujutsu and fossil named.** devalbo, 2026-12-20, through cl-ops1's msg
+162. **Version control systems other than git: jujutsu and fossil named.** Its spike is slice-028 (`aUorWhRE`), added 2026-12-20. devalbo, 2026-12-20, through cl-ops1's msg
      171: "i'd like to add integrating other vcs systems, like jujutsu and fossil, as a backlog slice". dalbo's premise is
      git's ("kept in git beside the code", AGENTS.md), and git is asked in many places: `slice start`'s branch commands,
      the purpose branches and worktrees, the `records` branch and its archive into `main`, the candidate and land
      blocks, the hooks, and since slice-024 the secrets scan's and `sizes`' file lists, through a port. Where git is
      already behind a port (`Code`, the scan's list, `nodePorts.ts`) is where another would plug in first (cl-ops1).
-     **To ask devalbo at its interview:** jujutsu colocated with git (a `.jj` beside `.git`) first, or each on its own;
-     a spike first, as slice-005 and slice-007 are; what a fossil repo keeps where `records` is a branch; whether
-     "branch", "worktree" and "commit" in dalbo's words become the VCS's own or stay git's. _Needs first:_ nothing to
+     **Interviewed, 2026-12-20,** devalbo: **jujutsu colocated with git first** (`.jj` beside `.git`, git beneath, so
+     dalbo's git calls still work and jj's view comes on top): "jujutsu colocated"; **a spike first**, as slice-005 and
+     slice-007 are, a time-boxed look at what dalbo's git use maps to in jj, written up before a slice is designed: "A
+     spike first"; **dalbo's own words,** neutral terms for a slice's line of work, a checkout and a recorded change,
+     each VCS's adapter mapping them, git's names in git's adapter alone: "dalbo's own words"; **not ordered yet**, on the
+     backlog until there's room: "Not ordered yet". fossil comes after jujutsu's spike, not yet asked. _Needs first:_ nothing to
      design; to build, the git calls behind one port (part of slice-003a2b's tests' git seam).
 163. **A block's pass or fail said in colour by dalbo itself.** devalbo, 2026-12-20, through cl-ops1's msg 172, of a format
      check's verdict line: "can we have that be green or red depending on formatting status?"; by `sed` in each block
@@ -551,7 +568,8 @@ msg 115); it leaves this page once slice-017 lands.
 164. **The scenarios organized by store set, a feature run only where it's for.** devalbo, 2026-12-20, through cl-ops1's
      msg 173: "if we're skipping 3 out of 4 checks in scenarios, should the checks be organized differently? not to fix
      now if they're working and doing their job, but as a maintenance slice". slice-024's candidate: 554 run, 485
-     skipped, 255 of them its 85 `@storeless` scenarios skipped in three of four sets; `@parity` the same the other way.
+     skipped, 255 of them its 85 scenarios skipped in three of four sets (66 `@storeless`, 19 `@parity`; cl-ops1's
+     correction, msg 176); `@parity` the same the other way.
      quickpickle's `skipTags` can't differ by project, so the skip is at run time (`vitest.scenarios.config.ts`). A way
      (cl-ops1's): each set's `include` globs choose its features, storeless and parity ones in folders of their own, so a
      skip left means a tag (`@e2e`, `@designed`, `@by-hand`); the Gherkin style guide's tags and the features' README
@@ -562,12 +580,18 @@ msg 115); it leaves this page once slice-017 lands.
      closeouts and retros going forward"). AGENTS.md sends every agent to it second. Its fix is a commit on `main`, so a
      slice's (the next to land, its docs commit) or devalbo's; or the page made a pointer to the guide's processes, one
      home for each document (slice-019). _Needs first:_ nothing.
-166. **`facts import` into a JSON store, and `facts copy` filling a trio's.** cl-rv1, 2026-12-20, building slice-012c's
+166. **`facts import` into a JSON store, and `facts copy` filling a trio's.** **Rides in slice-012c** (devalbo, 2026-12-20: "Build item 166 in 012c"; its R9). cl-rv1, 2026-12-20, building slice-012c's
      checks (msg 213): an import into the JSON store's set is refused (`VALUE_INVALID: DALBO_STORE: jsonl-fs can't be
      read as STORE`); into the trio it fills SQLite and Evolu and leaves the JSON store empty, and `facts copy` after
      leaves it so. So a JSON store can't be built from an export, though it's the trio's third and the shared store's
      pages' home. slice-012c's scenarios write its logs through dalbo's own code as a fixture meanwhile. _Needs first:_
      nothing; before slice-012f, whose migration fills the shared store's three.
+167. **A read of the other half's branch before one's own hand-off, flagged.** devalbo, 2026-12-20, asked whether dalbo
+     should flag it: "Yes, a backlog item". Detection, not prevention: in a shared repo no branch is hidden, so once
+     dalbo records the git reads its commands make (item 107's `cmd`, slice-013b's hook), a read of
+     `<slice>.verification` by the builder, or `<slice>.implementation` or the slice's branch past its plans by the
+     verifier, before its own hand-off, is a "peeked" smell in the dailies, naming who and when. The structure that makes
+     peeking needless is planning.md 2's: the contract on the slice's branch. _Needs first:_ the reads recorded.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

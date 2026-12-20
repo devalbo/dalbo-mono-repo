@@ -271,6 +271,10 @@ holds nothing of its own, so it can be changed, dropped or made again at any tim
   So a read command and a rendered page are one query function shown two ways, and a path names it as a route does
   (item 158: read commands and pages as routes of one router). The structure is what's tested; a renderer is tested
   against the structure, never the facts. **Named;** built with item 158, or first in the slice that renders a page.
+- **Views of interest: a view for each kind of question asked** (devalbo, 2026-12-20: "with the views plugin, it might
+  be good to identify "views of interest" to answer particular types of queries based on user interest/intent"): which
+  views to build is found from the questions people actually ask, grouped by what they want to know (where the work
+  stands, what waits on me, how a decision came about), each offered by that intent (item 101; slice-021).
 - **`status` is the first view made on purpose,** computed from the slices alone to start (devalbo, 2026-12-15: "i think i'd
   rather compute it from slice status info to start"): each agent from the slices and purpose subslices it owns, by state.
   So the slices' state and owner facts have to be kept as the work moves, or the view says what was, not what is.
