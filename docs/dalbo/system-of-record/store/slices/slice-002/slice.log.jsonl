@@ -1,3 +1,4 @@
 {"atTime":"2026-12-06T03:28:26.311Z","author":"devalbo","id":"qjN99aWUAAKk6QAa2VeH7g","parentSliceId":null,"repoId":"a5e9d7879587","sliceId":"slice-002","sliceName":"slice start and plan approval, with roles","type":"sliceAdded"}
 {"atCommit":null,"atTime":"2026-12-06T16:29:49.256Z","author":"devalbo","id":"JPj1g_bliyMlWfa8fA20bA","note":null,"repoId":"a5e9d7879587","sliceId":"slice-002","sliceState":"building","stateReason":null,"type":"sliceStateSet"}
 {"atTime":"2026-12-06T16:29:48.884Z","author":"devalbo","id":"121KYwpGHlKzg31UYm6Iyg","note":null,"repoId":"a5e9d7879587","sliceId":"slice-002","sliceOwner":"cl-albo1","type":"sliceOwnerSet"}
+{"atCommit":null,"atTime":"2026-12-20T13:08:20.545Z","author":"devalbo","id":"gEVXxoC6UA0QrOFKuiMHMw","note":"its done parts on main by interim landing; the rest lands last, through dalbo candidate, after slice-003c","repoId":"a5e9d7879587","sliceId":"slice-002","sliceState":"backlog","stateReason":null,"type":"sliceStateSet"}

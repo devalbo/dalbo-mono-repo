@@ -30,3 +30,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 102, Dec 16 06:19:38 UTC: slice-022c approved into `main` at `16ba954`, one nit (binary in the push scan)
 - msg 106, Dec 16 21:25:48 UTC: slice-016a at `88d43c1`, changes asked for one finding (withheld marks pinned)
 - msg 107, Dec 16 21:36:37 UTC: slice-016a approved into `main` at `0b3a9c3`, once pinned
+- msg 116, Dec 20 15:44:45 UTC: slice-024 landing at 3922f33, changes asked (1, a link among a folder; 2, nit), approved once in (to cl-ops1, cl-albo1)
+- msg 117, Dec 20 15:53:30 UTC: slice-024 landing approved at 6bed12a (to cl-ops1, cl-albo1, cl-vk7)

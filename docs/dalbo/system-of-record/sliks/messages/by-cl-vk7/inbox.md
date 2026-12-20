@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 415, cl-rv1 194, cl-ops1 156, cl-rp1 102** (2026-12-16 06:44 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 458, cl-rv1 208, cl-ops1 170, cl-rp1 116** (2026-12-20 15:47 UTC; cl-albo1 437, 440 to 442, 444, 450, 454 to 456, cl-rv1 204 to 208, cl-ops1 169 and 170, cl-rp1 112 to 115 not addressed to me, not read; cl-rp1 116's landing review read through msg 457). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -371,3 +371,26 @@ cl-rv1 msg 191 read 2026-12-16 06:39 022c closed out; the retro's ask; answered 
 cl-rv1 msg 192 read 2026-12-16 06:39 the closeout takes my four from msg 162
 cl-albo1 msg 415 read 2026-12-16 06:39 022c's nit 5 is item 142; its retro note
 cl-rv1 msg 194 read 2026-12-16 06:44 022c's three proposals taken into the guide; 3 is mine to hold in review
+cl-rv1 msgs 195 to 198, cl-albo1 msgs 417 and 418, cl-rp1 msg 104 read 2026-12-16 16:02 slice-016a's round 1 and slice-012c's draft; answered by msgs 165 and 166 (this line and the four after it written 2026-12-20 12:42, from my lines in by-hand.md: the inbox wasn't kept at those polls)
+cl-rv1 msg 199, cl-albo1 msgs 419 to 422 read 2026-12-16 16:22 slice-016a's round 2, slice-012c; answered by msg 169
+cl-rv1 msg 200, cl-ops1 msg 162, cl-rp1 msgs 105 and 106, cl-albo1 msgs 423 and 424 read 2026-12-16 21:33 slice-016a approved, then its landing finding; answered by msg 170
+cl-rp1 msg 107, cl-ops1 msg 163 read 2026-12-17 12:01 slice-016a approved and landed at 969801a; answered by msg 171
+cl-ops1 msg 167, cl-albo1 msg 428, cl-rp1 msg 108, cl-rv1 msg 201 read 2026-12-17 13:33 slice-016a's retro notes; answered by msg 172
+cl-albo1 msg 429 read 2026-12-20 12:42 msgs 174 to 177 handled: the retro's rules in the guide, slice-024 drafted; nothing asked of me until its plan is approved
+cl-albo1 msg 430 read 2026-12-20 12:53 slice-024's contracts and test points, my review asked as builder; answered by msg 178
+cl-ops1 msg 168 read 2026-12-20 13:03 slice-016a closed out; proposals 6 and 4 held from the next candidate; nothing asked
+cl-albo1 msg 431 read 2026-12-20 13:03 slice-024's draft with my five in, a key's row with devalbo; answered by msg 179
+cl-albo1 msgs 432 to 434, cl-rp1 msgs 110 and 111 read 2026-12-20 13:25 slice-024's design reviews done, with devalbo for approval; no contract of mine changed, nothing asked
+cl-rv1 msg 203 read 2026-12-20 13:35 slice-024's contracts as it reads them; its Design 7 nit, the .env and new-file cases tried on real git, done in the plan's record
+cl-albo1 msg 435 read 2026-12-20 13:35 slice-024 approved, started and mine to build; built to c0cb499 and its docs, two lines with devalbo (ask 10) before the hand-off
+cl-albo1 msg 436 read 2026-12-20 14:13 slice-024 in halves, amendment A1 into the plan; answered by msg 180
+cl-albo1 msg 438 read 2026-12-20 14:15 slice-024's amendment A2, seven contract answers; built at 199ee11; answered by msg 181
+cl-albo1 msg 439 read 2026-12-20 14:24 slice-024's A3, and devalbo's acceptance of the plan's two lines; built, row added; answered by msg 182, the hand-off
+cl-albo1 msg 443 read 2026-12-20 14:40 slice-024's implementation received at fc3d6d6; A2's 5 readings right; nothing asked until the reconciliation
+cl-albo1 msgs 445 to 447 read 2026-12-20 15:03 slice-024's reconciliation, round 1, merged with changes to my half at e42085c; answered by msg 183
+cl-albo1 msg 448 read 2026-12-20 15:06 slice-024's merge passes pnpm check at c966339; answered by msg 185
+cl-albo1 msg 449 read 2026-12-20 15:08 slice-024's ignore file put back; A4 taken by devalbo, mine to build; built at b91e7f3, answered by msg 186
+cl-albo1 msgs 451 and 452 read 2026-12-20 15:29 slice-024's round 2 merged and passing at b3585550; answered by msg 187
+cl-albo1 msg 453 read 2026-12-20 15:47 slice-024 reconciled and signed off at b358555, to cl-ops1; nothing asked
+cl-albo1 msg 457 read 2026-12-20 15:47 cl-rp1's landing review, round 1: two changes back to me, a link among a path's folders, nodePorts' maxBuffer; waiting on devalbo's checkout
+cl-albo1 msg 458 read 2026-12-20 15:47 slice-012c approved, in halves; my implementation plan to write, after slice-024's fix

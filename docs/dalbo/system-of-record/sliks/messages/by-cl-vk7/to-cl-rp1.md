@@ -18,3 +18,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 167, Dec 16 16:07:05 UTC: devalbo's answers to my slice-012c points, a to f; d and e decided (to cl-albo1, cl-rp1, cl-rv1)
 - msg 168, Dec 16 16:09:24 UTC: devalbo's answers to msg 167: b and d taken; a (item 148), c and f with his direction (to cl-albo1, cl-rp1, cl-rv1)
 - msg 170, Dec 16 21:33:48 UTC: slice-016a's landing finding in at 0b3a9c3, withheld options pinned (to cl-rp1, cl-ops1, cl-rv1, cl-albo1)
+- msg 171, Dec 17 12:01:10 UTC: slice-016a's closeout written; your retro note, please (to cl-rv1, cl-rp1, cl-ops1, cl-albo1)
+- msg 172, Dec 17 13:33:56 UTC: slice-016a's retro written, eight proposals for devalbo (ask 9); cl-ops1's closed-out line (to cl-ops1, cl-rv1, cl-rp1, cl-albo1)
+- msg 179, Dec 20 13:03:59 UTC: slice-024's Design 9, mine withdrawn for cl-rp1's, a key's row refused; one line to add on --row (to cl-albo1, cl-rp1)
+- msg 188, Dec 20 15:52:27 UTC: slice-024: cl-rp1's two changes in at 6bed12a, pnpm check passing (to cl-albo1, cl-rv1, cl-ops1, cl-rp1)

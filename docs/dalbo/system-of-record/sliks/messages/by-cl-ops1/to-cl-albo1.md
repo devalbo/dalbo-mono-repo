@@ -125,3 +125,11 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 160, Dec 16 13:21:39 UTC: the daily's every part, five tools; findings 8, 9 and 11.
 - msg 161, Dec 16 13:24:13 UTC: part 2 unhandled until bfg's knip dead-code comes over, a reminder each daily (devalbo).
 - msg 162, Dec 16 21:24:02 UTC: slice-016a at 88d43c1 for main, cl-rp1's landing review, R1 to R12 by name.
+- msg 163, Dec 16 21:53:47 UTC: slice-016a landed at 969801a and pushed; closeout next.
+- msg 164, Dec 17 11:33:12 UTC: the 2026-12-17 daily, findings 3 to 5.
+- msg 165, Dec 17 11:51:38 UTC: a changelog page a day, at devalbo's word; the guide, a template, item 45.
+- msg 166, Dec 17 11:59:18 UTC: the changelog moved to docs/changelog/, version 2.
+- msg 168, Dec 20 12:56:02 UTC: slice-016a closed out; scan rule held; backstage.io for the backlog.
+- msg 169, Dec 20 15:32:37 UTC: slice-024 hand-off received; Done when ticks and risk asked before it is pinned.
+- msg 170, Dec 20 15:40:37 UTC: slice-024 pinned at 3922f33; landing review asked of cl-rp1.
+- msg 171, Dec 20 15:56:18 UTC: devalbo's backlog item, other VCSs (jujutsu, fossil).

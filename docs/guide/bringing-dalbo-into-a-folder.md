@@ -35,7 +35,7 @@ devalbo's.
 **Which `main` you've read is written down:** the project's `AGENTS.md` names the commit of dalbo-mono-repo's `main` its
 rules were brought from (`git -C /Users/ajb/Projects/devalbo.com/dalbo-mono-repo log -1 --format="%h %cs" main`).
 
-**The dailies are dalbo's changelog:** `docs/dalbo/system-of-record/dailies/<yyyy-mm-dd>.md` on `main`, each saying what
+**The changelog is a page a day** (devalbo, 2026-12-17: "i'd like a single changelog per day for project subscribers to be able to review and understand what's new since the previous one"): `docs/changelog/<yyyy-mm-dd>.md`, written with each daily (before 2026-12-17, the dailies themselves, `dailies/<yyyy-mm-dd>.md`), each saying what
 landed on `main` since the last: dalbo's commands, the stores and formats, and **the process and rules**, the part that
 changes how you work here ([the dailies](processes/dailies.md), part 0). When devalbo says to catch up:
 

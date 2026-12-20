@@ -4,9 +4,9 @@ Rendered by dalbo from store/slices/slice-003a2b/slice.log.jsonl at each write: 
 
 - **Name:** the workflows: dalbo/workflows.json, states read from it, moves checked
 - **Parent:** slice-003a2
-- **State:** planned
+- **State:** backlog
 - **Owner:** cl-vk7
-- **Note:** built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
+- **Note:** parked, its plans agreed (devalbo, 2026-12-15: will want to park it after that); picked up again at devalbo's word
 - **Started:** 2026-12-14T04:30:11.416Z, on slice-003a2b-workflows from slice-003a2-format-release
 - **Plan:** docs/dalbo/plans/slice-003a2b-workflows.md
 
@@ -16,6 +16,7 @@ Rendered by dalbo from store/slices/slice-003a2b/slice.log.jsonl at each write: 
 - 2026-12-14T04:30:11.416Z, sliceStateSet by devalbo (`f_9VXCGW`): sliceState planned; stateReason none; atCommit none; note none
 - 2026-12-14T04:30:11.416Z, sliceStartedOnBranch by devalbo (`h8Bwd7Nf`): sliceBranchName slice-003a2b-workflows; startsFromBranchName slice-003a2-format-release; docLocation docs/dalbo/plans/slice-003a2b-workflows.md; docBlob 337613f73e5243bd00ae8f19b42bcedd4dd1f578; planDraftedIn /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-003a2b/plan-draft.md
 - 2026-12-14T04:30:37.953Z, sliceOwnerSet by cl-albo1 (`EFu2mmZD`): sliceOwner cl-vk7; note built by cl-vk7, verified by cl-rv1, reconciled by cl-albo1
+- 2026-12-20T13:08:20.008Z, sliceStateSet by devalbo (`zTvinEDH`): sliceState backlog; stateReason none; atCommit none; note parked, its plans agreed (devalbo, 2026-12-15: will want to park it after that); picked up again at devalbo's word
 
 ## slice-003a2b.implementation
 

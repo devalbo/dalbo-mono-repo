@@ -110,7 +110,9 @@ taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, sli
 The reviews the slice's process asks, each at the pinned head:
 
 **`pnpm check` is run once, by whoever hands off, and attested** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof (1). A reviewer reads it and needn't
-run it again; it runs it where it doubts the proof, and says why. Until `dalbo check` records the run (slice-003a),
+run it again; it runs it where it doubts the proof, and says why. That's `pnpm check` whole; the slice's new tests, and
+any the reviewer writes, it runs ([reviews](reviews.md#the-review): "A reviewer runs as well as reads", devalbo,
+2026-12-20). Until `dalbo check` records the run (slice-003a),
 the attestation is the hand-off's words.
 
 - **Into `main`:** a plan reviewer and a verifier, from their briefs, in rounds the user
@@ -191,7 +193,17 @@ any earlier try failed. **Into `main`, the tests counted by kind** (devalbo, 202
 unit, property, integration, the scenarios by store set, and e2e, each passed, expected to fail and skipped, the
 target's last check against the candidate's and the difference; the skipped by their tag (`@e2e`, `@parity`,
 `@designed`, `@by-hand`); and the test files added, changed and removed, by folder. By hand until
-`dalbo candidate build` writes it (backlog item 79). **A failure is never patched in the target:** fixed on the branch and handed
+`dalbo candidate build` writes it (backlog item 79).
+
+**The candidate's `pnpm check` is the secrets scan before its push** (slice-024, from its own land on:
+Designs 1 and 6): `secrets-scan` reads every file git has or would add, but the archives, so nothing is
+scanned ahead and no block has a line for it. Its line goes in `landing.md` with the check's summary, and the block pushes the
+commit that check ran at; a head that moves is checked again. What it stops on goes to devalbo by file and line before the
+block; accepted, it has its row in `secrets-scan-allowed.approved.json`. It reads the files as they are, not the commits'
+history: a secret written and taken out again on the branch is still the host's to refuse. Until then (slice-016a's retro,
+proposal 6) the scribe ran `scrubCheck` ahead over the candidate's files.
+
+**A failure is never patched in the target:** fixed on the branch and handed
 off again by the reconciler (the builder, with no reconciliation), or by the scribe when the fix only unblocks ([P37](../practices.md)).
 **A fix that changes what the slice or subslice does is signed off again** by the verifier
 ([building](building.md#3-signed-off)), before that hand-off (devalbo, 2026-12-13, asked of it: "yeah").

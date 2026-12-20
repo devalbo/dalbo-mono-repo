@@ -19,6 +19,7 @@ folder: its tests call its functions directly, so counted as unit); **integratio
 | 2026-12-14 | `e9bb5ea` | 1073 | 211         | 28  | 10       | 1322 |
 | 2026-12-15 | `e0763d2` | 1362 | 236         | 28  | 12       | 1638 |
 | 2026-12-16 | `93f9ebc` | 1545 | 249         | 28  | 54       | 1876 |
+| 2026-12-17 | `969801a` | 1575 | 250         | 28  | 54       | 1907 |
 
 Unit: dalbo 299, brands 55. Integration: `bin.test.ts` 7, scenarios 86. The first count, so every
 test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tests on `main` then).
@@ -29,7 +30,9 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 2026-12-16: unit dalbo 1407 (1406 passed, 1 expected fail), brands 55, vitest-preset 34, limits 49 (new on `main` since slice-017); integration 103 tests under `tests/integration/` and 146 scenarios; counted from `candidate-ops1-22`'s reports at `f2491d9`, whose tests are `main`'s (`93f9ebc` adds AGENTS.md alone), by the scratch `tests.py`. New since the last daily: 26 integration (slice-012a's scrubbed checks, 012b's relay port, 022b's old-name refusals), 42 property (012b's reader, 012a's and 022c's secrets), no e2e. Unit counts each package's unit run, limits' new to the column.
 
-## Integration, by name (249)
+2026-12-17: unit dalbo 1437 (1436 passed, 1 expected fail), brands 55, vitest-preset 34, limits 49; integration 103 tests under `tests/integration/` and 147 scenarios; counted from `candidate-ops1-23`'s reports at `969801a`, `main`'s head, by `dailies/count-tests.py`. New since the last daily: 1 integration (slice-016a's `Rule: Help > Scenario: a command's help`), no e2e or property; unit +30, all dalbo's (slice-016a's catalog).
+
+## Integration, by name (250)
 
 **`docs/dalbo/features/cmd.feature`**
 
@@ -46,6 +49,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 - Rule: Help > Scenario: help on an older Node (@ALL-05)
 - Rule: Help > Scenario: help (@ALL-06)
+- Rule: Help > Scenario: a command's help (@ALL-30)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: DALBO_AUTHOR names who writes (@ALL-02a)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: DALBO_AUTHOR names who reads (@ALL-02b)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: --author over DALBO_AUTHOR, kept in what it suggests (@ALL-11)

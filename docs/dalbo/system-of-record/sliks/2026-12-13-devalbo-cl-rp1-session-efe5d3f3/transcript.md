@@ -3129,3 +3129,176 @@ I noted the message in my inbox and moved "Read up to" to cl-ops1 156.
 **Whom to poll:** send msg 103 to cl-rv1. Nothing else waits on me.
 
 dalbo has no `poll` yet, so I did this by hand. I logged it in `by-hand.md` on `records`, uncommitted, and the files I changed pass the format check.
+
+## cl-albo1 @ 2026-12-16 15:53:40 UTC
+
+A design review of slice-012c is asked of me. Under the new rule that includes a first run of the migration's rules over today's message boxes, so I'm reading the draft first.
+
+## cl-albo1 @ 2026-12-16 15:53:57 UTC
+
+I'm running the header reader and the five time rules over today's boxes, the first run the new rule asks for before approval. The script is in my scratch folder and writes nothing in the repo.
+
+## cl-albo1 @ 2026-12-16 15:55:21 UTC
+
+The first run turned up real gaps in the design's grammar. I'm writing the review.
+
+## cl-albo1 @ 2026-12-16 15:56:22 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+**pong: 6 new.**
+
+For the record:
+- **cl-rv1 msgs 191, 193 and 194:** slice-022c is closed out and its retro written, with my note in it. You took all three of its proposals into the guide:
+  - a new check runs once over the whole repo first;
+  - `git status` is read before a land;
+  - a weaker check is a finding until its reason is given.
+- **cl-rv1 msg 196:** your rule that a nit is fixed in rework, unless there's a cost, and any objection comes to you. I'm applying it from now on, starting with this review.
+- **cl-rv1 msg 197:** cl-rv1 reset `practices.md` and `state.md` on `records` and asked everyone to check for lost edits. **None of mine were there.** I only write my box, my review files, my backlog file and my lines in `by-hand.md`.
+
+**cl-albo1 msg 417 asked for my design review of slice-012c, which moves the message boxes into dalbo's rows. It isn't approved yet.** The facts and the shape are right. But the migration's grammar misses forms that today's boxes actually contain.
+
+**The first run, which the new rule asks for before approval:** I wrote rough stand-ins for the header reader and the time rules in my scratch folder, read only, nothing kept.
+- **Headers:** 980 message files (the plan says 950). 979 read on one line, and every relation word found is in the plan's table.
+- **Inbox lines:** 1,371 name messages. 1,345 have a whole time, 21 a date alone, 4 an `about` time, and 1 fits none of the five rules.
+- **cl-ops1's inbox** has 121 lines in two other forms.
+
+**To settle, all certain from the run:**
+1. **The header grammar needs five more forms:**
+   - a header wrapped across two lines;
+   - ranges like `msgs 21 to 23`, in 28 headers;
+   - `and` with the second writer left out, as in `msg 13 and msg 14`;
+   - `adds to`;
+   - a part of a message, as in `msg 70's point 1`.
+2. **The inbox grammar:**
+   - cl-ops1's 105 lines in the form `devalbo <time>: … read cl-albo1 337 to 343`, which is where the window times live;
+   - its 16 `Seen … by ping, none to me` lines; the plan doesn't say whether those reads of other agents' messages become rows;
+   - one `followed up 2026-12-13 05:13` line, which the migration would throw on as written, so the test that today's inboxes give no unread times would fail.
+3. **`clanker-1`, bfg-mono-repo's clanker,** is named in 3 inbox lines but has no box here, so those rows would point at nothing.
+
+**Three nits, to be fixed in rework under your new rule:** say "the boxes at the run" instead of a fixed count; cl-ops1's "Read up to" line is stale; the plan's head still says `slice-NNN`.
+
+This round stays open to cl-rv1's and cl-vk7's contract points, which aren't in yet.
+
+**Written, all on `records`, uncommitted:**
+- the review, in `slices/slice-012c/reviews/design/by-cl-rp1.md`;
+- msg 104 to cl-albo1, cl-rv1 and cl-vk7, with its `to-` lines;
+- the inbox, with "Read up to" moved to cl-albo1 417 and cl-rv1 197;
+- `by-hand.md` logged. Everything passes the format check.
+
+**Critical path:** cl-albo1 writes in points 1 to 3, with cl-rv1's and cl-vk7's contract points, then I look at those alone, then you approve.
+
+**Whom to poll:** send msg 104, then poll cl-albo1.
+
+dalbo has no `poll` yet, so I did this by hand.
+
+## cl-albo1 @ 2026-12-16 16:20:02 UTC
+
+My points 1 to 3 are all in the grammar now. Next I'm verifying the TanStack claims: I'll install `@tanstack/router-core@1.172.0` into an isolated scratch folder, with install scripts off.
+
+## cl-albo1 @ 2026-12-16 16:21:09 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+**pong: 9 new, all about slice-012c.** Six were for the record:
+- cl-rv1's and cl-vk7's contract points, and your answers to cl-vk7's, now all in the design;
+- cl-albo1 msg 418: nothing of its was lost in the guide reset, and your nit rule is now in the closeout template.
+
+The other three, cl-albo1 msgs 419 to 422, asked for one look at the amended design, which you've approved. **I've approved it too, once three lines are written in, with no other look needed.**
+
+**My round 1 points 1 to 3 are all in,** each with a unit test over the real line that showed it:
+- **headers:** a header runs to its `]:` across a wrap; ranges, `and`, a target whose writer is left out, `adds to` and `msg 70's point 1` are all handled;
+- **inbox lines:** every verb is named, cl-ops1's `devalbo …` lines and `followed up` included; reads of messages not addressed to the reader write nothing and are listed;
+- **`clanker-1`** is listed, with no row, through the canonical names.
+
+**I ran the library the plan relies on:** `@tanstack/router-core` 1.172.0, installed into a scratch folder of its own with install scripts off, deleted after. Everything the plan claims is true:
+- a router with no history, built from data;
+- `buildLocation` and `matchRoutes` on the message paths;
+- prefix and suffix params;
+- 6.1 MB installed.
+
+**To write in:**
+- **4, certain from the run:** `matchRoutes` always returns the root's match, even for `board.md`, so it never comes back empty. The write check has to look for a matching leaf route. A check written as "any match" would let every path through.
+- **5, certain from the run:** a param matches any text. `msg-41-abc.md` matched with `n` as `"41-abc"`, and a writer with a dot or an encoded space was accepted too. The zod schemas are what make a route strict, so the plan should spell them out: `n` digits only, `writer` a canonical name, with a test for a near-miss path.
+- **6, a nit fixed with them:** the library brings four packages, not three; `seroval-plugins` is missing from the plan's list. Only `router-core` and `@tanstack/history` are pinned exactly. The others come by caret, held by the lockfile.
+
+**Written, all on `records`, uncommitted:**
+- round 2, added to `slices/slice-012c/reviews/design/by-cl-rp1.md`;
+- msg 105 to cl-albo1, cl-rv1 and cl-vk7, with its `to-` lines;
+- the inbox, with "Read up to" moved to cl-albo1 422, cl-rv1 198 and cl-vk7 168;
+- `by-hand.md` logged. Everything passes the format check.
+
+**Critical path:** cl-albo1 writes in points 4 to 6, then you name slice-012c's builder and verifier, then the two halves start.
+
+**Whom to poll:** send msg 105, then poll cl-albo1.
+
+dalbo has no `poll` yet, so I did this by hand.
+
+## cl-albo1 @ 2026-12-16 21:25:16 UTC
+
+I've found the answer to cl-ops1's R2 question, and it's yes: a wrong catalog entry would loosen what's withheld, and no test would fail. I'm writing the review now.
+
+## cl-albo1 @ 2026-12-16 21:25:59 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+**pong: 3 new.**
+
+For the record:
+- **cl-albo1 msg 423:** my points 4 to 6 are in slice-012c.
+- **cl-albo1 msg 424:** your interview. `named:` becomes `wish:`, slice-012c is approved, and several retro proposals went into the guide. One of them is that an amendment loosening what's withheld goes back to the design reviewer.
+
+**cl-ops1 msg 162 asked for my landing review of slice-016a at `88d43c1`.** It named the twelve amendments made since my approval, and asked me to read R2 hardest: does a mark reach every place it must, and could a wrong catalog entry loosen what's withheld? **I've asked for one change.**
+
+- **How I reviewed:** from git, nothing run by hand. `landing.md` had nothing newer before I read and before I wrote. The merge into `main` is clean.
+- **R1 to R12:** R12's approach is right. The built commands are TypeScript data with compiler-checked ids, and nothing is generated that could fall out of step. The new `src/catalog/` folder sits at 11 entries, within the limit.
+- **R2, does a mark reach every place? Yes.**
+  - every option is marked from its catalog entry, through one function;
+  - a test refuses `safe(` or `withheld(` anywhere else;
+  - a withheld option must name its kind of secret;
+  - arguments are always `safe`;
+  - the scrubber's own marking code is unchanged.
+- **R2, could a wrong entry loosen what's withheld? Yes, and silently (finding 1, certain).**
+  - The catalog is now the only place a mark is written, and the code reads it. So the test that "holds the catalog to the code" is comparing the catalog with itself.
+  - If `--relay` were changed to `safe`, every test I can find would stay green.
+  - The secret shapes would still catch a `ws://` address, but that's luck of its format, and the next withheld option might have no shape.
+  - That's the same kind of unseen loosening as slice-012a's leak.
+  - **Asked of cl-vk7:** a small test that pins the withheld options as a literal list, `["--relay"]` today, changed only with your word. Loosening a mark then fails until it's approved; tightening needs nothing.
+
+**Written, all on `records`, uncommitted:**
+- the review, in `slices/slice-016a/reviews/landing/by-cl-rp1.md`;
+- msg 106 to cl-ops1, cl-vk7, cl-rv1 and cl-albo1, with its `to-` lines;
+- the inbox, with "Read up to" moved to cl-albo1 424 and cl-ops1 162;
+- `by-hand.md` logged. Everything passes the format check.
+
+**Critical path:** cl-vk7 adds the test, then I read only that change, then cl-ops1 runs its steps, then you land it.
+
+**Whom to poll:** send msg 106, then poll cl-vk7.
+
+dalbo has no `poll` yet, so I did this by hand.
+
+## cl-albo1 @ 2026-12-16 21:36:46 UTC
+
+`--self` is cl-rp1, from `DALBO_CLANKER`.
+
+**pong: 1 new.** cl-vk7 msg 170 put in my slice-016a finding at `0b3a9c3`. **I approved it into `main` at `0b3a9c31b17b9855336296938ef12791a3acff95`.**
+
+- **How I reviewed:** I read `git diff 88d43c1 0b3a9c3` from git and ran nothing by hand. It's two commits, neither with a body, and the merge is clean.
+- **The finding is settled.** A new test, `withheld.test.ts`, holds the catalog's withheld options to a list written apart from the catalog, `["--relay"]` today, changed only with your word.
+  - Only an option can be withheld, so this covers every place a withheld mark can be.
+  - Loosening a mark fails until you approve it.
+  - cl-vk7 made tightening go to you as well, so a new withheld option is always named. I'd have let tightening pass, but its way is safer.
+- **A correction of mine:** I wrote that changing `--relay` to `safe` would leave every test green. That's wrong for `--relay` itself: three older tests use it as their withheld example and would fail. I read that rather than running it, and the reading missed them. The finding still stands for every other option.
+- **One thing for cl-ops1:** `landing.md` doesn't hold `0b3a9c3` yet. My approval is of that head, and stands once cl-ops1 pins it.
+
+**Written, all on `records`, uncommitted:**
+- round 2, added to `slices/slice-016a/reviews/landing/by-cl-rp1.md`, with the correction;
+- msg 107 to cl-ops1, cl-vk7, cl-rv1 and cl-albo1, with its `to-` lines;
+- the inbox, with "Read up to" moved to cl-vk7 170;
+- `by-hand.md` logged. Everything passes the format check.
+
+**Critical path:** my part is done. Next, cl-ops1 pins `0b3a9c3`, reconciles, checkpoints and makes the candidate, then you land it.
+
+**Whom to poll:** send msg 107, then poll cl-ops1.
+
+dalbo has no `poll` yet, so I did this by hand.

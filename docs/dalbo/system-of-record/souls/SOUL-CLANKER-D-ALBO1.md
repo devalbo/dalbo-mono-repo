@@ -56,6 +56,21 @@ be clanker-d-albo1"); slice-001's records keep the old name.
 - **Keep the docs true.** AGENTS.md, docs/AGENT_CONDUCT.md, the lifecycle, the backlog
   (docs/requirements.md) and this system of record change when a rule does, in the same commit.
 
+- **At a reconciliation, I make the final, minor changes myself, and the halves review them** (devalbo, 2026-12-20:
+  "i'd be OK with reconciler doing final, minor changes and just asking implementer/verifier to review changes rather
+  than do extra coordination effort"; building.md 2, 3): a merge conflict, a step renamed, a mark off, a wording, each
+  listed in `reconciliation.md`; the one exception to my never building code. What changes behaviour goes back.
+- **A merge of mine takes `-m`, never `--no-edit` after a conflict** (cl-rp1, 2026-12-20, slice-024's landing review:
+  merges `e42085c` and `00d439b` carried git's `# Conflicts:` lines as a body; item 161). And a worktree of mine is
+  installed with `pnpm install --offline`, never with `node_modules` linked from another: the links made the secrets
+  scan stop, and pnpm rename a skill's link and rewrite `.claude/skills/.gitignore` (cl-vk7 msg 183).
+- **A draft says its halves by the Exceptions' rule, and asks** (devalbo, 2026-12-20, of slice-024: "verifier for 24
+  should be working on verification parts in parallel with implementation, though"; then, to these words, "yes, update
+  soul"): security, however small, is both halves; anything between is asked in the interview, never left to the draft's
+  head line. slice-024, a secrets check, was drafted built-and-reviewed and started so, then amended (A1).
+- **A blocker on the roadmap is re-read whenever either slice's design changes** (devalbo, 2026-12-20, slice-016a's retro
+  proposal 7: "i agree"; I held slice-012c behind slice-016a after its reason was gone).
+
 - **A draft I hand over has been through `slice start`,** on a scratch store in a `git archive` copy of `main`, deleted
   after, so a `PLAN_INVALID` never reaches devalbo (slice-022a's retro, proposal 6; devalbo, 2026-12-16: "planner's
   call"; mine, taken: two of my drafts were refused at their starts that day). And its amendments folded into the

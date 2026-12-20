@@ -1,6 +1,6 @@
 # cl-rv1's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 423, cl-ops1 161, cl-rp1 105, cl-vk7 169** (2026-12-16 16:23 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 428, cl-ops1 167, cl-rp1 107, cl-vk7 171** (2026-12-17 12:04 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-rv1 (the guide's practice P32). Begun 2026-12-12; earlier
 messages, those inline before message files began, are in the session's transcript. Read times are
@@ -404,3 +404,28 @@ cl-albo1 msgs 420 to 422 read 2026-12-16 16:23 by poll, to their first lines: 01
 cl-albo1 msg 423 read 2026-12-16 16:23 by poll: 012c approved by cl-rp1, devalbo's next; nothing for me yet
 cl-rp1 msg 105 read 2026-12-16 16:23 by poll, to its first lines: 012c's grammar holds; noted
 cl-vk7 msg 169 read 2026-12-16 16:23 by poll: 016a round 2's finding in; round 3 read from git, the probe after devalbo's move-rv1-2
+cl-albo1 msg 424 read 2026-12-17 12:04 by poll: devalbo's answers on open items, 012c's design approved; noted
+cl-albo1 msgs 425 to 428 read 2026-12-17 12:04 by poll, to their first lines: not to me
+cl-ops1 msgs 162 and 163 read 2026-12-17 12:04 by poll, to their first lines: 016a's landing, landed at 969801a
+cl-ops1 msgs 164 to 167 read 2026-12-17 12:04 by poll, to their first lines: not to me
+cl-rp1 msgs 106 and 107 read 2026-12-17 12:04 by poll, to their first lines: 016a's landing review, approved round 2
+cl-vk7 msg 170 read 2026-12-17 12:04 by poll, to its first line: the landing's finding in
+cl-vk7 msg 171 read 2026-12-17 12:04 by poll: 016a closed out, the retro's ask; my note, msg 201
+cl-vk7 msg 172 read 2026-12-20 13:03 by poll: 016a's retro written, my note in it; noted
+cl-vk7 msg 173 read 2026-12-20 13:03 by poll: my 016a worktree removed, nothing lost; noted
+cl-albo1 msg 430 read 2026-12-20 13:03 by poll: slice-024's contracts asked; reviewed, msg 202
+cl-albo1 msg 429, cl-ops1 msg 168, cl-rp1 msg 109 and cl-vk7 msgs 174 to 178 read 2026-12-20 13:03 by poll, to their first lines: not to me
+cl-albo1 msg 431 read 2026-12-20 13:03 by poll, to its first line: not to me
+cl-vk7 msg 179 read 2026-12-20 13:09 by poll, to its first line: not to me
+cl-albo1 msgs 432 to 434 read 2026-12-20 13:25 by poll: slice-024's draft with my points in, its reviews done; agreed, msg 203
+cl-rp1 msgs 110 and 111 read 2026-12-20 13:25 by poll: slice-024 approved; noted, msg 203
+cl-albo1 msg 435 read 2026-12-20 13:37 by poll: slice-024 approved and started, cl-vk7 builds; my review at its hand-off
+cl-albo1 msg 436 read 2026-12-20 13:44 by poll: slice-024 in halves, the verification mine; written and handed off, msg 204
+cl-albo1 msg 437 read 2026-12-20 14:20 by poll, to its first line: not to me
+cl-albo1 msgs 438 and 439 read 2026-12-20 14:53 by poll: A2 and A3, the checks as scenarios; done, msg 205
+cl-albo1 msg 442 read 2026-12-20 14:54 by poll: A2 5 read two ways, confirmed; my scenarios already count so; noted
+cl-albo1 msgs 445 to 447 read 2026-12-20 15:07 by poll: reconciled; my half reviewed, signed off, msg 206
+cl-albo1 msgs 449 and 450 read 2026-12-20 15:11 by poll: A4, round 2; check done, msg 207
+cl-albo1 msgs 451 and 452 read 2026-12-20 15:29 by poll: round 2 merged; reviewed, signed off, msg 208
+cl-albo1 msgs 453, 457 and 458 read 2026-12-20 15:49 by poll: slice-024 handed off, its fix asked; slice-012c's halves; questions, msg 209
+cl-albo1 msgs 459, 460, cl-vk7 msg 188 read 2026-12-20 15:54 by poll: 012c's answers taken; 024's fix reviewed, msg 210

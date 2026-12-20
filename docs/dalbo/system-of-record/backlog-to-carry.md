@@ -341,19 +341,24 @@ msg 115); it leaves this page once slice-017 lands.
      with A16; its doc comment was shortened and a branch folded to land at 300, a squeeze devalbo has since ruled against ("Never squeezed
      to fit", the style guide beside the 300-line rule); it's still at 300 with the trimmed comment. The file split, the
      comment as it was. _Needs first:_ nothing; small, soon, as a rule's breach.
-139. **The scan before a push takes its files itself.** cl-ops1 (msg 155), devalbo seeing slice-022c's candidate block:
+139. **The secrets scan before a push takes its files itself.** cl-ops1 (msg 155), devalbo seeing slice-022c's candidate block:
      "what is going on with that script?": `scrubCheck` takes files only as `--text <file>`, and a plain block has no
      `$(…)`, so the candidate's line named all 69 changed files, about 3,700 characters. `scrubCheck --changed-since
      <ref>`: the files changed against the ref listed by `bin/scrubCheck.ts` itself (git in `bin/`, never in a test),
      deleted, empty and binary files left out (cl-rp1's design nit 1 on slice-022c), the records' archive and `archive/`
      too; the block one short line. Later, the scan a stage of `candidate build` (slice-003c). _Needs first:_ slice-022c on
      `main`; small, soon, since every candidate gives it.
-140. **The scan before a push leaves plans' prose about secrets alone.** cl-ops1 (msg 156): slice-022c's land was stopped
+140. **The secrets scan before a push leaves plans' prose about secrets alone.** cl-ops1 (msg 156): slice-022c's land was stopped
      once, as designed, by six lines of its own plan, prose describing the shapes (`token:`, `password=`,
      `Bearer ${token}`, `user:password@host`), no secret; devalbo accepted them. Every plan that writes about secrets would
      stop its land so. Either `docs/dalbo/plans/` is left out of the scan, as the records' archive is, or a plan's examples
      are written so the scrubber doesn't take them (`tests/helpers/parts.ts`' way has no place in prose). With item 139.
      _Needs first:_ devalbo's choice of the two.
+     **Decided, an allow list** (devalbo, 2026-12-16: "should we come up with an allow list?", then "Yes, that allow
+     list"): `secrets-scan-allowed.approved.json` (named so 2026-12-20, devalbo: "there can be other types of scans"), a row for each match the scan may let through: the file, a hash of the exact
+     text matched (never the text), why, and devalbo's approval; each key once and a row matching nothing refused, as
+     the ratchets' lists; plans stay scanned. Both, 139 and 140, are slice-024 (`rp6rPpL6`), the secrets scan folded into
+     `pnpm check`.
 141. **A block stops at its first failed line.** cl-ops1 (msg 156): `land-ops1-24`'s merge was refused (an uncommitted
      AGENTS.md in the main checkout), and the block's `slice set` ran anyway, recording `landed-on-main` minutes early. A
      plain block run in devalbo's shell doesn't stop; `dalbo cmd` does. Until item 107's `ask2run` gives blocks a runner
@@ -368,6 +373,8 @@ msg 115); it leaves this page once slice-017 lands.
      compares the day's `slices` with the last. Each state change is a fact with its time, so the moves since the last
      daily are read from those: added, into underway, landed, dropped, each once. A read dalbo can give (`slices --since
      <time>`, or `dalbo daily`'s, item 45). _Needs first:_ nothing; small.
+     Seen again 2026-12-17: slice-016a went `planned`, `building` and `landed-on-main` between two dailies (cl-ops1
+     msg 164, finding 3).
 144. **dalbo published as a versioned, canonical tool: every catalogued command known, the unbuilt ones refused.** devalbo,
      2026-12-16: "in theory, dalbo should be able to publish a versioned, "canonicalized" form of itself, where all known
      commands are part of the tool and instead of routing to an LLM/agent, unsupported commands throw exceptions saying
@@ -385,11 +392,9 @@ msg 115); it leaves this page once slice-017 lands.
      folder whole (`--plan-from /Users/<user>/…`), the user's name in every such path, committed and pushed. The scrubber
      keeps paths (slice-012a: a path isn't a secret), so it's not a leak by its rules, but it's a personal detail the
      transcripts already replace (`extract-session.py`: the home folder as `~`). The record keeps a path under the home
-     **Decided, an allow list** (devalbo, 2026-12-16: "should we come up with an allow list?", then "Yes, that allow
-     list"): `scan-allowed.approved.json`, a row for each match the scan may let through: the file, a hash of the exact
-     text matched (never the text), why, and devalbo's approval; each key once and a row matching nothing refused, as
-     the ratchets' lists; plans stay scanned.
      folder as `~/…`, as written to every store. _Needs first:_ nothing; small, soon, as it's committed each checkpoint.
+     Seen again 2026-12-20: slice-024's `slice start`, given `--plan-from` as a full path by cl-albo1, kept it whole in
+     `store/days/2026-12-20.log.jsonl`; a block gives a path relative to its `cd` until this is built.
 
 146. **A repo's own proposed commands, where its config says.** devalbo, 2026-12-16, asked by cl-vk7 whether an
      external project can keep its own command backlog (it can't: `catalog/commands.json` ships in the package, built
@@ -462,6 +467,70 @@ msg 115); it leaves this page once slice-017 lands.
      retro proposal 2: "Take it, in the hook": the `commit-msg` hook refuses a merge's body as it does any commit's, so
      git's default merge text never lands; until it's built, a merge is made with `-m` and read before it's handed off.
      _Needs first:_ nothing; small, soon.
+154. **Investigate Backstage for viewing where the work stands on the web.** devalbo, 2026-12-17, through cl-ops1 (msg 168,
+     passed on 2026-12-20): "item to investigate for "web viewing" status info - https://backstage.io/". Backstage is an
+     open-source framework for developer portals (a software catalog, docs, plugins), as cl-ops1 knew it, not read
+     yet. To read: whether dalbo's `status` and item 101's named views could show there as a plugin, beside slice-021's
+     editor tab (item 108), and what it would need from dalbo (its reads as JSON, a catalog entity per slice?). An
+     investigation, its finding a line here or a spike's slice. _Needs first:_ item 101's views, to have something to
+     show.
+155. **The secrets scan at the records' checkpoint, before its push.** slice-024's design (devalbo, 2026-12-20, asked
+     whether this item was written: "do that, then i approve"): slice-024 folds the scan before a push into `pnpm check`,
+     which never reads `docs/dalbo/system-of-record/`, the records' archive; and `records` is pushed at each checkpoint,
+     outside `pnpm check`, so a secret-shaped line there meets only the host's push protection. The checkpoint's check
+     block runs `scrubCheck` over what `records` changes (`docs/dalbo/system-of-record/`, `docs/guide/`,
+     `docs/changelog/`) with slice-024's `--allowed` list, before the commit and the push; a stop goes to devalbo, as a
+     candidate's does. It also catches a guide line before the records' archive brings it to `main`, where it would
+     stop the next builder's `pnpm check` (slice-024's Design 8, the risk devalbo took). The session transcripts kept on
+     `records` (`sliks/`) are what it would read most, and stop on most: whether they're scanned, or scanned with their
+     own rule, is this item's first question. _Needs first:_ slice-024 on `main`; small. **A slice, not only an item** (devalbo,
+     2026-12-20: "make it a slice"): slice-025 (`K1K-pJwQ`), added 2026-12-20, so slice-024's approval names it by id
+     and record.
+156. **Every unfinished slice, `slices --open`, and the backlog doc after it.** devalbo, 2026-12-20, making item 155 a
+     slice: "we might only need backog doc until we have a way to query for all incomplete slices". `slices --open`, every
+     slice whose state isn't final (`landed-on-parent`, `landed-on-main`, `dropped`, as `dalbo/workflows.json` names
+     them), a line each with its state and owner; catalogued as a wish. Then what the backlog doc holds that a slice can
+     (a want, its words and date, what it needs first) moves to slices as each is added, and the doc keeps only what
+     isn't a slice yet, or goes: which of the two is this item's question, beside item 63's `backlog` and item 101's
+     views. _Needs first:_ nothing for `--open`; small.
+157. **`slice start`'s printed commit is the repo's form.** cl-albo1, 2026-12-20, at slice-024's start: `slice start`
+     prints `git commit -m 'slice-<id> its plan'`, but AGENTS.md has a branch's commit start with its kind and carry no
+     slice id (devalbo, 2026-12-10: "with a branch being associated with a slice, i don't think it makes sense for a
+     commit to include slice ID"); devalbo ran `plan: approved` in its place (`327b3a9`). It prints `plan: approved`,
+     or the repo's own form once a repo can say it (item 42's `dalbo init`). _Needs first:_ nothing; small, with any
+     slice touching `slice start`.
+158. **Read commands and rendered pages as routes of one router, built in one pass.** slice-026 (`cBvyrpBA`), added 2026-12-20. devalbo, 2026-12-20, refreshing
+     slice-012c: "i want to do routes and tanstack routing all in one pass when we implement exec and it's running
+     through"; "commands that return query results seem like routes and pages, in my head". A read command (`slices
+     --owner cl-vk7`) and a rendered page (`by-cl-vk7/inbox.md`) are each a path and its params to rows through a template,
+     so one route table serves both: TanStack's router core (`@tanstack/router-core`, approved at 1.172.0 on 2026-12-16
+     for slice-012c, moved here), its patterns, reverse routing and matching, named routes, invalidation by fact type, the
+     write check as forward routing (slice-012c's Design 2 as first designed, before its R2). Each read command's catalog
+     entry a route, the parser and the router from one table (slice-016a's catalog; item 144); slice-012c's three page
+     kinds moved onto it; the views (item 101) and the web frontend (item 28) served from the same routes. "exec" is
+     devalbo's word for how dalbo runs a command; not a command of its own (2026-12-14, `dalbo cmd` chosen over `dalbo
+     exec` for blocks). **A route names a query function** (devalbo, the same day: "there should be a higher level "query
+     function" concept, maybe, whose inputs can be processed both by CLI rendering and pages data/output (not raw HTML,
+     but as structure to be consumed)"; the concepts' View): params in, a typed structure out, the terminal's renderer
+     and a page's template each taking it. _Needs first:_ slice-012c (its pages); slice-016b (the catalog whole).
+159. **A quick check: the unit tests and scenarios touching what a change modified.** devalbo, 2026-12-20, to cl-rv1
+     during slice-024's verification: "we might need the concept of a "quick check" which is focused on unit tests and
+     feature tests that touch code areas modified... full check is more of a post-reconciliation step". The plan
+     template's "done" already names a head's `--quick`; nothing builds it. **To design:** how a change's code areas map
+     to the tests touching them (moon's affected tasks, vitest's `--changed`, the code regions of item 19), and where
+     the full check stays required (a hand-off's head, the reconciliation, the candidate). _Needs first:_ nothing.
+160. **`slice add --owner <agent>`: a slice added and its owner assigned in one command.** devalbo, 2026-12-20, after
+     running three `slice add --purpose` and four `slice assign` lines for slice-012c's halves: "could we maybe do
+     purpose and assignment as a single command option?"; asked which form, "slice add --owner": for any slice, purpose
+     or not, so a slice's halves are three lines, `slice add --purpose implementation --parent slice-012c --owner
+     cl-vk7`. The `sliceAdded` and the owner's assignment written together, both or neither, each store as one write;
+     the owner refused as `slice assign` refuses one. In the catalog as a wish. _Needs first:_ nothing; small, its
+     scenarios beside `slice add`'s and `slice assign`'s. **Rides in slice-012c** (devalbo, 2026-12-20: "Ride in 012c").
+161. **The commit-msg hook lets a merge's body through.** cl-rp1, 2026-12-20, slice-024's landing review: merges `e42085c`
+     and `00d439b` keep git's `# Conflicts:` lines as a body, as two merges on `main` already do; the hook refuses a body
+     on a commit, not a merge. cl-albo1's doing: a conflicted merge committed with `--no-edit` keeps git's prepared
+     message; its merges take `-m` from now. **To decide:** the hook refusing a merge's body too, or stripping git's
+     comment lines. _Needs first:_ nothing; small.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily
@@ -537,3 +606,22 @@ commit: …": "Written after the land, by the slice owner, in `closeout.md` in t
 2026-12-15: "Closeout shouldn't really go until the land is completed into main"; merging.md 5); a slice stopped
 unlanded is closed out the same way. It holds: …" and the list as it is. **Its `## Retro`:** "Written after the
 closeout, in `retro.md` beside it (merging.md 5)."
+
+- **Item 45, amended** (cl-ops1 msg 165; devalbo, 2026-12-17): **a daily changelog is a standard feature of every
+  project that runs dalbo, not this repo's alone** (devalbo: "and this should be a standard daily/changelog reporting
+  feature for a dalbo based software project"; before it, "i'd like a single changelog per day for project subscribers
+  to be able to review and understand what's new since the previous one", and "does changelog keep track of which
+  features got added as well (as long with benefits from those features)?"). `dalbo daily` writes the day's page and its
+  index line, for any project:
+  - **from the template dalbo ships,** `templates/changelog.md`'s form (each line a feature and its benefit, by reader
+    and by kind: New, Changed, Fixed, Removed or refused), as data in the package, found by reference so a project can
+    give its own (item 149);
+  - **where the project's config says,** `docs/changelog/` the default;
+  - **its lines from the slices that landed:** each slice's landing records its changelog lines, a feature and its
+    benefit each (today written by hand in each land's message, as cl-vk7's for slice-022b), so the page is gathered
+    from the facts, not written after; a landed slice with none is named on the page;
+  - **asked by `dalbo init`** (devalbo: "maybe a dalbo init type of question?"): in a terminal, whether the project
+    keeps a daily changelog, and where (`docs/changelog/` offered first), its answer written to the project's config;
+    elsewhere a flag (`--changelog <folder>` or `--no-changelog`), so `init` never guesses; changed later in the config.
+    Said in the dalbo-work skill too (on `main`, carried with the next slice's docs), so a project taking dalbo in has
+    it from its first day.

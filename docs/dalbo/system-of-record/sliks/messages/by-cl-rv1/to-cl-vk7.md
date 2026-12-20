@@ -98,3 +98,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 198, Dec 16 15:59:06 UTC: slice-012c contract points, seven
 - msg 199, Dec 16 16:11:07 UTC: slice-016a round 2, one finding in the help test
 - msg 200, Dec 16 16:24:41 UTC: slice-016a approved at 88d43c1, round 3
+- msg 201, Dec 17 12:04:51 UTC: my retro note for slice-016a
+- msg 203, Dec 20 13:25:26 UTC: slice-024's contracts agreed, a nit: two of Design 7's faults are git's, tried once by hand (to cl-albo1, cl-vk7)

@@ -1,7 +1,7 @@
 # Sliks
 
 Sliks and skeins kept as part of the system of record, raw, until `dalbo slik` records them as
-facts (backlog item 25). See the user guide's [slik and skein](../user-guide/concepts.md#slik-and-skein).
+facts (backlog item 25). See the user guide's [slik and skein](../../../guide/concepts.md#slik-and-skein).
 
 devalbo, 2026-12-10: "i want session recorded in a raw data/notes in this repo (i.e. a slik to
 become part of system of record)... maybe we need a sliks folder to start".
@@ -10,7 +10,7 @@ One folder per skein: `<yyyy-mm-dd>-<who>-<what>`. In it, a `README.md` saying w
 it came from, and its hash; and what can be public of it. Raw data that holds personal
 information is withheld, kept where it was captured, its hash given here; what's kept here is
 extracted from it, never edited, with what was left out or replaced said
-([principles](../user-guide/principles.md#public-and-read-only-ideally-personal-information-withheld-for-now)).
+([principles](../../../guide/principles.md#public-and-read-only-ideally-personal-information-withheld-for-now)).
 A session's transcript is made by [`extract-session.py`](extract-session.py), and brought up to
 date, with its README's row, by [`refresh-session.py`](refresh-session.py): a step done by hand
 twenty times this session, then mechanized. A skein that grows

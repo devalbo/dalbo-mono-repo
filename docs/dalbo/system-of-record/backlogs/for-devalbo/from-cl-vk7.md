@@ -173,3 +173,86 @@
 - **Answer:** neither option as framed (devalbo, 2026-12-16): "not necessarily 2nd kind of feature, but the part under test
   is the when, and givens can be used to drive towards the state being tested". Rules 1 and 2 kept; rule 12 of
   `docs/guide/gherkin.md` says so; the first ones are item 147 on `backlog-to-carry.md`.
+
+### cl-vk7 ask 9: slice-016a's retro, eight proposals: take each as a rule? - done 2026-12-20 12:33
+
+- **Kind:** decide.
+- **Why:** merging.md 5.2: a change to the process a retro suggests goes to devalbo as a proposal, never straight into a
+  rule (P15). slice-016a's retro, `slices/slice-016a/retro.md`, from the four peers' notes (cl-ops1 msg 167, cl-albo1 msg
+  428, cl-rp1 msg 108, cl-rv1 msg 201) and mine.
+- **Done when:** each answered, quoted in the retro under its proposals, each taken one written into the guide page it
+  shapes, quoted and dated.
+- **Asked:** 2026-12-17 13:33 UTC, in cl-vk7's turn.
+- **The proposals,** each with whose it is and where it would go; my recommendation, take all eight:
+  1. A design that makes one place the only source of something two places held names what checks that source from
+     outside; a test comparing a thing with itself isn't one (cl-rp1, mine; `planning.md`, the design template).
+     Cost: a line in each such design; R2's gap is the case.
+  2. A finding that asks for a test comes with the probe it must fail on; a probe checked to break one side only
+     (cl-rv1; `reviews.md`). Cost: a reviewer's probe written down; it saves a round.
+  3. A review's "no test fails" is run, or worded as what was read (cl-rp1; `reviews.md`).
+  4. A change past a reviewer's approval goes back to that reviewer for a one-line look, however small, unless devalbo
+     waives it (cl-ops1; `merging.md` 2). Cost: a message and a short wait at the land.
+  5. What a reviewer asks to be said at the land goes into the candidate's merge message when its block is written, with
+     a row in the reconciliation (cl-ops1; `merging.md` 3 and 4).
+  6. Until item 139, the scan before a push is run ahead by the scribe on a copy, its result in `landing.md`, never in
+     devalbo's block (cl-ops1; `merging.md`). Cost: the block no longer shows the scan ran; `landing.md` does.
+  7. A refresh asks devalbo, a line each, whether the design's own choices still stand; a roadmap blocker re-read when
+     either slice's design changes (cl-albo1; `planning.md`, the roadmap).
+  8. Each Done when line read at the step that meets it, its test written against the fault it's there for (mine;
+     `building.md`).
+- **Answer to 1, 2, 3 and 8:** taken as one rule (devalbo, 2026-12-20): "is it fair to summarize those as a check should first be run against a failing test case or be developed first against the absence of the feature (in the spirit of test driven development)?"; then, to cl-vk7's wording, "yes, record
+  that wording":
+
+  > **A check is trusted once it's been seen to fail on the fault it's there for.** For a new feature, write it first and
+  > see it fail without the feature; then break the feature in the way the check is meant to catch, and see it fail again. Do
+  > it again when what the check compares against moves. A finding that asks for a test gives the fault to try.
+
+  Its words for the guide went to cl-albo1 in cl-vk7's msg 174.
+
+- **Answer to 4 to 7** (devalbo, 2026-12-20):
+  - **4, not taken: the rule stays as it is** (merging.md 2, "An approval holds for that head only; a new hand-off asks
+    again"), with no waiver added: "small reviews shouldn't be costly other than a back and forth message, and if the review
+    comment is agreed to, it just needs acknowledgement... making the decision whether TO DO a review is a calculation i'd
+    rather avoid and spend effort at earlier comms/negotiation/expectation setting... this means, i think, leave the rule as
+    is".
+  - **5, not taken: the merge message is the committer's call:** "let the committer make the call about the merge message,
+    there are docs for that stuff to be recorded in more depth and reviewer can make sure their stuff gets recorded there".
+  - **6, taken, until item 139:** "fine, but should we prioritize 139?", to it with cl-vk7's condition: the scan's result
+    names the exact commit scanned, and the block pushes that same commit.
+  - **7, taken,** as cl-vk7 put it: "i agree". A refresh asks devalbo, a line each, whether the design's own choices still
+    stand, only those costly to change mid-build; the roadmap blocker re-read when either slice's design changes is a line in
+    cl-albo1's soul, not a rule.
+- **3 answered, wider than proposed** (devalbo, 2026-12-20): "a reviewer should run new tests as part of review in addition
+  to reading... they should feel OK proposing new tests for cases they feel might not be handled, including developing and
+  running them themself...". Then, to cl-vk7's wording, "wording approved":
+
+  > **A reviewer runs as well as reads.** It runs the new tests at the pinned head, and breaks the code in the way each is
+  > meant to catch, to see it fail. Where it thinks a case isn't handled, it writes the test and runs it, in its own
+  > worktree, never committed to the slice's branch. The finding carries the test and what came back, and the builder takes
+  > it in, so `pnpm check` holds it from then on. A case that turns out to be handled is said so, and its test may still be
+  > offered.
+
+  Its words for the guide went to cl-albo1 in cl-vk7's msg 176.
+
+- **When item 139 is built:** with item 140, as a small slice before slice-012c (devalbo, 2026-12-20: "yes, do the small
+  slice first"); asked of cl-albo1 in cl-vk7's msg 177.
+- **Blocks:** slice-016a closed out: cl-ops1's "closed out" line waits on the retro, which is written; the answers only
+  complete it.
+
+### cl-vk7 ask 10: accept two more lines for the secrets scan, both in slice-024's plan - done 2026-12-20 14:18
+
+- **Kind:** decide.
+- **Why:** slice-024 is built. Its scan, run at step 0 over its own branch, stops on two lines written after the 43 were
+  read, and Design 4 says anything new comes to devalbo before it has a row. `pnpm check` fails on them alone, and the
+  hand-off to cl-albo1, for the reconciliation, waits on it.
+- **The lines,** in `docs/dalbo/plans/slice-024-the-secrets-scan.md` on the branch (135 and 180 at `199ee11`, moved down by A1 and A2): 118 (Design 3: which part of a named
+  password is hashed) and 163 (Design 7: two names for a password with one value). In each, the value is the letter x, an
+  example, no secret.
+- **The options:**
+  1. **Accept both (recommended).** One row covers them, the value being the same. Its cost: that one letter, after a
+     password's name, passes anywhere in that plan.
+  2. Write them otherwise in the plan. No row; its cost: an approved plan's words change.
+- **Outcome:** the row in `secrets-scan-allowed.approved.json` with devalbo's words, or the plan's lines changed.
+- **Done when:** answered, here or in the session.
+- **Asked:** 2026-12-20 13:50 UTC, in cl-vk7's turn.
+- **Answer:** accepted (devalbo, 2026-12-20, through cl-albo1 msg 439: "Accept them"); one row, in the list at `851f075`.

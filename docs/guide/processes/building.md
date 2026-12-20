@@ -59,6 +59,15 @@ are generally good"): a check a slice adds over the repo or a push is run over e
 design before approval and again in the record at the build, so its exclusions are measured, not listed from memory, and
 its first stop isn't at a land (slice-022c's scan stopped its own land on its plan's prose).
 
+**A check is trusted once it's been seen to fail on the fault it's there for** (devalbo, 2026-12-20, slice-016a's retro
+proposals 1, 2, 3 and 8 as one: "is it fair to summarize those as a check should first be run against a failing test case
+or be developed first against the absence of the feature (in the spirit of test driven development)?"; then, to cl-vk7's
+wording, "yes, record that wording"): for a new feature, write it first and see it fail without the feature; then break
+the feature in the way the check is meant to catch, and see it fail again. Do it again when what the check compares
+against moves. A finding that asks for a test gives the fault to try. Both halves, from slice-016a: Done when 5's
+substring match would have failed with no feature there and still passed a longer, wrong line; and the catalog's test
+was sound until the catalog became the only source of the scrubber's marks, then compared it with itself.
+
 **A new command starts as its catalog entry** (devalbo, 2026-12-16: "one of the benefits of all this deliberate command
 construction is that unit testing/design should be easier for new commands and integration tests should be stringing
 together commands (using gherkin) for "known use cases""; asked whether this is the default for new commands, "yeah").
@@ -114,7 +123,17 @@ By the reconciler, on the reconciliation branch, its git writes its own
    built, changed or replaced, and the data pages, README and features; one left behind goes back to the builder as
    code does.
 3. Where it isn't what the design says, the code goes back to the builder or the check to the verifier, and
-   done is said again. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
+   done is said again. **Each is reworked on its own branch** (devalbo, 2026-12-20: "the implementation and
+   verification branches are there for rework if necessary"; asked whether the reconciliation branch should land in
+   place of the slice's branch, "Keep the slice's branch"): the builder on the implementation's, the verifier on the
+   verification's, never with the other half merged in there; the reconciler merges the reworked head onto the
+   reconciliation branch again. **A final, minor change is the reconciler's own** (devalbo, the same day: "i'd be OK with reconciler doing final,
+   minor changes and just asking implementer/verifier to review changes rather than do extra coordination effort"): a
+   merge conflict between the halves, a step renamed, a mark taken off, a wording; made on the reconciliation branch,
+   each listed in `reconciliation.md`, and the builder and verifier each asked to review the changes to their half
+   rather than redo them. What changes behaviour, or the design, still goes back as above. **The reviews are asked while the checks
+   run** (devalbo, the same day: "you can get feedback from other clankers while checks are running, too, so if checks
+   are good and changes approved, merge can go quicker"): the reconciler commits, asks, and runs `pnpm check` at once. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
    ([planning](planning.md#1-the-design) 1.4), which may move it out to another slice or subslice (planning 3.2).
    **A rule worded "only X" gets a test that puts something other than X there,** and **a check of what keeps a value is
    generated over every place the code declares,** never hand-listed (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposals 2 and 3: "Take

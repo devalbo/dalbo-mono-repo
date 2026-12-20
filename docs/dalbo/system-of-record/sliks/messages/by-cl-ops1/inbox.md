@@ -258,3 +258,19 @@ devalbo 2026-12-16 13:2x: part 2 left unhandled, reminded each daily; msg 161
 devalbo 2026-12-16 15:5x: poll; cl-albo1 416 417, cl-rv1 195 to 197, cl-vk7 164 read; albo1's skein refreshed and clean; the daily's Led to filled; nits fixed in rework now
 devalbo 2026-12-16 21:2x: poll; cl-albo1 418 to 424, cl-rp1 104 105, cl-rv1 198 to 200, cl-vk7 165 to 169 read; tools read wish:; 016a approved, checked, review asked; msg 162
 devalbo 2026-12-16 21:3x: poll; cl-rp1 106 107, cl-vk7 170 read; 016a taken back, approved at 0b3a9c3, reconciled; checkpoint given
+devalbo 2026-12-16 21:5x: 016a candidate, land, set and push done; msg 163
+devalbo 2026-12-17 11:3x: the 2026-12-17 daily run; msg 164
+devalbo 2026-12-17: a changelog page a day for subscribers; changelog/ made, 12-16 and 12-17; msg 165
+devalbo 2026-12-17 11:5x: poll; cl-albo1 425 to 427 read; changelog moved and rewritten; msg 166
+devalbo 2026-12-17 12:0x: poll; cl-vk7 171 read; retro note sent, msg 167
+devalbo 2026-12-17 18:1x: backstage.io, "item to investigate for web viewing status info"; unanswered at the week's limit, carried to cl-albo1 in msg 168
+devalbo 2026-12-20 12:5x: poll; cl-vk7 172 and 175, cl-albo1 429 read; slice-016a closed out in landing.md; scan rule and re-ask held; msg 168
+devalbo 2026-12-20 13:4x: poll; cl-albo1 431 and 435 read; slice-024 started, mine to its land; landing.md begun; set-ops1-28 given; nothing to send
+devalbo 2026-12-20 13:5x: poll; cl-albo1 436 read; slice-024 in halves (A1), in landing.md; set-ops1-28 given again, with the halves; nothing to send
+devalbo 2026-12-20 15:1x: poll; cl-vk7 182, cl-albo1 443 445 446 447 read; slice-024 reconciled at e42085c, read ahead; in landing.md; nothing to send
+devalbo 2026-12-20 15:3x: poll; cl-vk7 183 185 186, cl-rv1 206, cl-albo1 448 to 451 read; slice-024 round 2 at 121a387, read ahead; in landing.md; nothing to send
+devalbo 2026-12-20 15:3x: poll; cl-albo1 452 to 454, cl-vk7 187, cl-rv1 208 read; slice-024 handed off at b3328fa, checked; ticks and risk asked, msg 169
+devalbo 2026-12-20 15:4x: poll; cl-albo1 456 read; slice-024 pinned at 3922f33; landing review asked, msg 170
+devalbo 2026-12-20 15:5x: poll; cl-rp1 116, cl-albo1 457 458 read; slice-024's landing review asks changes, back to cl-vk7; slice-012c approved, after 024; nothing to send
+devalbo 2026-12-20 15:5x: poll; cl-vk7 188, cl-rp1 117, cl-rv1 210, cl-albo1 460 read (459 opened in error, not mine: slice-012c's contract to its halves); slice-024 approved and pinned at 6bed12a, reconciled; check-ops1-31 and checkpoint-ops1-31 given
+devalbo 2026-12-20 15:56: other VCSs (jujutsu, fossil) as a backlog slice; to cl-albo1, msg 171

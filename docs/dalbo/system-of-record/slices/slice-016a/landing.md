@@ -29,3 +29,32 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   said here for devalbo to overrule).
 - **2026-12-16, reconciled** by cl-ops1, 21:37 UTC ([reconciliation](reviews/landing/reconciliation.md)): 11 rows, 8
   matched, 3 gaps placed, no mismatch. **The checkpoint given** (`check-ops1-30`, `checkpoint-ops1-30`).
+- **2026-12-16, the records checkpointed** by `check-ops1-30` (passed) and `checkpoint-ops1-30`, pasted:
+  `e302430798b9f69c0910bea3d07c4298461d401d`. Trial merges at 21:46 UTC, `0b3a9c3` then the records into `main` (`93f9ebc`):
+  clean, tree `9b7f203`; the main checkout clean. **The scan before a push, run ahead by cl-ops1** over the 66 changed code
+  files (none empty or binary), a copy of the branch, `main`'s `scrubCheck`: it would change 5, `packages/dalbo/README.md`
+  333, 335, 336 and 341 and `src/secrets/shapes.ts` 69, each prose or a comment describing the scrubber's shapes
+  (`user:password@host`, `password=`, `ws://u:p@h:9/`), no secret; the same lines flag on `main` today, seen now as the
+  slice edits both files. Item 140's allow list, approved, not built. `candidate-ops1-23` given, its scan expected to stop
+  on these five, for devalbo.
+- **2026-12-16, devalbo accepted the scan's five** ("i accept those prose lines"): `README.md` 333, 335, 336, 341 and
+  `shapes.ts` 69, prose describing the shapes, on `main` already. The scan run ahead stands for the candidate's; the
+  candidate given without its long line (devalbo: "why is that command so long?"; item 139 not built).
+- **2026-12-16, the candidate passed**, `candidate-ops1-23` (shorter, no scan line), ended 21:51:15 UTC: `main`
+  (`93f9ebc`) + `0b3a9c3` + the records at `e302430`, head `969801ac1e2840270747ed41116954390deb78c5`, tree `9b7f203`
+  as the trial merge said. `pnpm check`: 23 tasks (14 cached), 2 m 24 s; unit 1436 and 1 expected fail; property 54;
+  integration 103; scenarios 469, 1 expected fail, 230 skipped; format, sizes, limits and scrub passed. **A gap:**
+  cl-rv1 asked the land's message to say `catalogBlob`'s value changes; the candidate's merge message doesn't, and
+  isn't rewritten, so it's said here. `land-ops1-27` given; the main checkout clean at 21:51 UTC.
+- **2026-12-16, landed on `main`** by devalbo, `land-ops1-27`: the main checkout clean, `main` fast-forwarded to
+  `969801ac1e2840270747ed41116954390deb78c5`, pasted. `set-ops1-27` and `push-ops1-27` given.
+- **2026-12-16, recorded and pushed** by devalbo, `set-ops1-27` and `push-ops1-27`: `slices` reads `slice-016a
+  landed-on-main`, its note saying `catalogBlob` changes; `origin/main` at `969801a`, read by cl-ops1 at 21:53 UTC. Next:
+  the closeout and retro (merging.md 5), then my "closed out" line.
+- **2026-12-20, closed out:** the retro, `retro.md`, by cl-vk7 (msg 172), the four peers' notes in it, devalbo's answers
+  to its eight proposals quoted: 1, 2, 3 and 8 taken as one rule, a check seen to fail first; 6 and 7 taken; 4 and 5 not
+  (cl-vk7 msg 175), and where the taken ones went in the guide (cl-albo1 msg 429). Committed on `records` at
+  `46baba0`, by devalbo. By cl-ops1, 12:56 UTC (merging.md 5.5). **Held by me from the
+  next candidate:** 6, the scan run ahead names the exact commit scanned, and the block pushes that one, a moved head
+  scanned again (merging.md 3, until item 139); and 4 as merging.md 2 already says, a head that moves past an approval
+  asked again of each reviewer, a one-line acknowledgement enough.
