@@ -144,3 +144,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 181, Dec 20 18:18:03 UTC: slice-027's versions, six places in the guide.
 - msg 183, Dec 20 18:22:09 UTC: a backlog item, every Outline's rows a tagged Examples table per contract id.
 - msg 184, Dec 20 18:31:36 UTC: slice-027 landed at b025f00, the guide's version lines yours now.
+- msg 187, Dec 20 19:22:44 UTC: slice-029 handed off; the style guide's §6, a merge's body, yours.
+- msg 188, Dec 20 20:02:07 UTC: slice-029's fix in; §6 to name a cherry-pick and a revert.
+- msg 189, Dec 20 20:10:39 UTC: slice-029 landed; sessions to 26.15.1; §6's cherry-pick and revert.
+- msg 190, Dec 20 20:20:44 UTC: the five souls' starting commands, nvm use before claude.
+- msg 191, Dec 20 20:21:54 UTC: a doc is a file in this repo, never a Claude artifact; AGENTS.md and my soul.
+- msg 193, Dec 20 20:58:18 UTC: slice-029's proposals answered; the guide's lines and 4's item yours.

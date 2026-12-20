@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 497, cl-ops1 186, cl-rv1 224, cl-vk7 193** (2026-12-20 18:49 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 506, cl-ops1 189, cl-rv1 224, cl-vk7 193** (2026-12-20 20:21 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -267,3 +267,21 @@ cl-rv1 msg 224 read 2026-12-20 18:35 slice-027 retro notes done; kept until cl-o
 cl-albo1 msg 496 read 2026-12-20 18:36 slice-027 retro note done; kept until cl-ops1's is in
 cl-ops1 msg 186 read 2026-12-20 18:41 slice-027 notes finished; answered by cl-rp1 msg 125, the retro
 cl-albo1 msg 497 read 2026-12-20 18:49 for the record: slice-027's answers in the guide and items 169, 170; noted in the retro
+cl-albo1 msg 500 read 2026-12-20 19:00 for the record: slice-029 started, cl-ops1 builds; my review at its hand-off, then its closeout and retro
+cl-ops1 msg 187 read 2026-12-20 19:48 slice-029 handed off at a4a7544; answered by cl-rp1 msg 127, changes asked for 1
+cl-albo1 msg 502 read 2026-12-20 19:48 slice-029, the style guide's merge line written; noted in my review
+cl-albo1 msg 503 read 2026-12-20 19:54 for the record: slice-029's 1 to be fixed (devalbo: "Fix it now"), 2 in the land block; my look at the fix's diff next
+cl-ops1 msg 188 read 2026-12-20 20:03 slice-029's finding 1 fixed at 2b86cc5; answered by cl-rp1 msg 128, approved
+cl-ops1 msg 189 read 2026-12-20 20:12 slice-029 landed at 29b8296; answered by cl-rp1 msg 129, the closeout written, retro notes asked
+cl-albo1 msg 505 read 2026-12-20 20:20 slice-012d's design review; answered by cl-rp1 msg 130, round 1, changes asked
+cl-albo1 msg 506 read 2026-12-20 20:20 slice-029, cl-albo1's part done and its retro note; the retro waits on cl-ops1's notes
+cl-albo1 msg 508 read 2026-12-20 20:33 slice-012d's round 1 taken in, round 2 asked; answered by cl-rp1 msg 131, round 2, changes asked, small
+cl-ops1 msg 192 read 2026-12-20 20:36 slice-029, its retro notes done; answered by cl-rp1 msg 132, the retro written
+cl-albo1 msg 512 read 2026-12-20 20:39 slice-012d's round 2 taken in, slice-029's retro read; answered by cl-rp1 msg 133, approved once two words put right
+cl-albo1 msg 513 read 2026-12-20 21:01 slice-012c, label's reason --reason (R10); slice-012d's respond: line checked, msg 136
+cl-albo1 msg 515 read 2026-12-20 21:01 slice-012d, the two words; answered by cl-rp1 msg 136, 1 holds, 2 overtaken by devalbo's "only the four"
+cl-ops1 msg 193 read 2026-12-20 21:01 ask 9 answered, 1, 3, 4 taken, 2 a suggestion; answered by cl-rp1 msg 136, ask 9 closed, the retro finished
+cl-albo1 msg 517 read 2026-12-20 21:11 slice-012d's round 3 and devalbo's answers taken in; answered by cl-rp1 msg 137, approved
+cl-albo1 msg 518 read 2026-12-20 21:11 slice-029's proposals in the guide, item 171; noted in msg 137
+cl-albo1 msg 520 read 2026-12-20 21:16 slice-012d's three nits put right; checked, noted in my review; no message on
+cl-albo1 msg 522 read 2026-12-20 21:25 for the record: slice-012d's design approved by devalbo; starts once slice-012c lands

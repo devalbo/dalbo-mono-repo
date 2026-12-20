@@ -236,6 +236,11 @@ When the candidate's check passes, the user fast-forwards the target to it, refu
 "ok"): anything uncommitted there is named to the user before the block is given, as an uncommitted `AGENTS.md` refused
 slice-022c's merge while the block's `slice set` ran on.
 
+**A land that raises a version floor names the sessions it puts out** (devalbo, 2026-12-20, slice-029's retro proposal
+3, cl-ops1's and cl-rp1's: "Take it"): Node, pnpm or a tool, each clanker's session on an older one listed in the land
+block's message, with its restart from `souls/STARTING.md`; slice-029 raised Node to 26.15.1, and the sessions on
+26.14 were found after.
+
 **First the land, and the target's new head shown.** Onto `main`, which the main checkout always has checked out, a fast-forward there; onto a parent checked out nowhere, without a checkout:
 
 ```sh

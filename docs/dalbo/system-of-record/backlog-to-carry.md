@@ -9,7 +9,7 @@ when it has.
 **AGENTS.md's "Ask dalbo about your work before you act on it"** is carried on `slice-017-size-limits` at `e2ab35e` (cl-rv1
 msg 115); it leaves this page once slice-017 lands.
 
-100. **`slice start`'s commit in the AGENTS.md form.** It prints `git commit -m '<slice> its plan'`, a slice id in a commit
+100. ~~**`slice start`'s commit in the AGENTS.md form.**~~ **Closed by slice-029** (2026-12-20). It prints `git commit -m '<slice> its plan'`, a slice id in a commit
      on a slice branch, which AGENTS.md says never has one ("the branch names the slice"); it should print
      `plan: <the plan's title>`, as cl-vk7's commits after it are. Seen by cl-ops1 on slice-012b's `dd98ec5` (its msg 96).
      The rule stands, and the command follows it (cl-albo1 msg 333). _Needs first:_ nothing; small, with `slice start`'s
@@ -510,7 +510,7 @@ msg 115); it leaves this page once slice-017 lands.
      (a want, its words and date, what it needs first) moves to slices as each is added, and the doc keeps only what
      isn't a slice yet, or goes: which of the two is this item's question, beside item 63's `backlog` and item 101's
      views. _Needs first:_ nothing for `--open`; small.
-157. **`slice start`'s printed commit is the repo's form.** cl-albo1, 2026-12-20, at slice-024's start: `slice start`
+157. ~~**`slice start`'s printed commit is the repo's form.**~~ **Closed by slice-029** (2026-12-20). cl-albo1, 2026-12-20, at slice-024's start: `slice start`
      prints `git commit -m 'slice-<id> its plan'`, but AGENTS.md has a branch's commit start with its kind and carry no
      slice id (devalbo, 2026-12-10: "with a branch being associated with a slice, i don't think it makes sense for a
      commit to include slice ID"); devalbo ran `plan: approved` in its place (`327b3a9`). It prints `plan: approved`,
@@ -543,7 +543,7 @@ msg 115); it leaves this page once slice-017 lands.
      cl-vk7`. The `sliceAdded` and the owner's assignment written together, both or neither, each store as one write;
      the owner refused as `slice assign` refuses one. In the catalog as a wish. _Needs first:_ nothing; small, its
      scenarios beside `slice add`'s and `slice assign`'s. **Rides in slice-012c** (devalbo, 2026-12-20: "Ride in 012c").
-161. **The commit-msg hook lets a merge's body through.** cl-rp1, 2026-12-20, slice-024's landing review: merges `e42085c`
+161. ~~**The commit-msg hook lets a merge's body through.**~~ **Closed by slice-029** (2026-12-20). cl-rp1, 2026-12-20, slice-024's landing review: merges `e42085c`
      and `00d439b` keep git's `# Conflicts:` lines as a body, as two merges on `main` already do; the hook refuses a body
      on a commit, not a merge. cl-albo1's doing: a conflicted merge committed with `--no-edit` keeps git's prepared
      message; its merges take `-m` from now. **To decide:** the hook refusing a merge's body too, or stripping git's
@@ -574,7 +574,7 @@ msg 115); it leaves this page once slice-017 lands.
      (cl-ops1's): each set's `include` globs choose its features, storeless and parity ones in folders of their own, so a
      skip left means a tag (`@e2e`, `@designed`, `@by-hand`); the Gherkin style guide's tags and the features' README
      with it. **Maintenance, no halves** (planning.md, Exceptions). _Needs first:_ nothing.
-165. **`docs/dalbo/slice-lifecycle.md` on `main` brought up to the guide's processes.** It still says the closeout is "the
+165. ~~**`docs/dalbo/slice-lifecycle.md` on `main` brought up to the guide's processes.**~~ **Closed by slice-029** (2026-12-20). It still says the closeout is "the
      branch's last commit" (merging.md 5: written after the land, on `records`, since 2026-12-15) and the retro "written
      by the slice owner" (since 2026-12-20 the plan reviewer coordinates both: "let's have plan reviewer coordinate
      closeouts and retros going forward"). AGENTS.md sends every agent to it second. Its fix is a commit on `main`, so a
@@ -607,10 +607,37 @@ msg 115); it leaves this page once slice-017 lands.
      don't know that we need to coordinate by hand now". What to read there: `docs/checks/README.md`, "Every heavy run
      holds a slot of the loadlock"; its slice-183, and slice-256's core budget per lane. No rule by hand meanwhile.
      _Needs first:_ nothing.
-170. **dalbo's Node check compares the whole pinned version.** devalbo, 2026-12-20, slice-027's retro proposal 4, cl-rp1's:
+170. ~~**dalbo's Node check compares the whole pinned version.**~~ **Closed by slice-029** (2026-12-20). devalbo, 2026-12-20, slice-027's retro proposal 4, cl-rp1's:
      "Backlog item, compare whole". `.nvmrc` pins 26.15.1, a security release, but `NODE_TOO_OLD` compares the major
      alone, so a shell on 26.14.0 runs `pnpm dalbo` without a word (`pnpm check` is safe, on moon's Node). Refuse an
      older version than `.nvmrc`'s, saying `nvm use`. _Needs first:_ nothing; small.
+
+171. **Every behaviour held end to end only by `@e2e` scenarios, found and listed.** devalbo, 2026-12-20, slice-029's
+     retro proposal 4, cl-ops1's, interviewed by cl-ops1 (msg 193): "Take both", the rule and this item. `pnpm check`
+     skips `@e2e`, so a line a command prints that only an `@e2e` scenario checks is held by nothing that runs: slice-029's
+     printed commit line was. A sweep of `docs/dalbo/features/`: each `@e2e` scenario, and whether a scenario or test
+     that `pnpm check` runs holds the same behaviour; each one held by `@e2e` alone listed, with a case to add or why
+     not. The rule is building.md's. _Needs first:_ nothing; a sweep, then a slice for what it finds.
+
+172. **`slice assign` refuses an assign that changes nothing.** devalbo, 2026-12-20: "add backlog item for refusing
+     empty/no op assignment". The same assign block run twice wrote slice-012d's owner twice (`afdzYZKf`, then
+     `FrER9AME`), the same owner and note, where `slice set` refuses a set that changes nothing (`NOTHING_TO_SET`) and
+     `label` a repeat (`ALREADY_SAID`). An assign to the owner the slice has already, with no note or the same note, is
+     refused, nothing written, the code `slice set`'s (`NOTHING_TO_SET`) unless its design finds a reason for its own; a
+     new note with the same owner is a change, written. Its catalog entry first, then its scenario beside `slice
+     assign`'s. _Needs first:_ nothing; small.
+
+173. **Slices related by what they cover: one duplicating another, or a subset of it, and disposed of for it.** devalbo,
+     2026-12-20, asked whether a slice can be tagged a duplicate: "we need a way to express slices are related, in that
+     one duplicates functionality/contents or is a subset of another, so it's being disposed of because it duplicates
+     something that already exists". Today a slice covered by another is `slice set --state dropped` with a note (as
+     slice-002f, "folded into slice-003a"), and the store can't tell it from any other drop. Wanted: a relation between
+     two slices, **duplicates** (the same work as another) or **subset of** (its work all inside another's), recorded as
+     a fact, read in `slices` and the slice's page both ways, and a drop that names it, so "dropped because slice-X
+     covers it" is the record, not a note. Its interview settles the words, whether it rides on `slice link` beside item
+     36's `--blockedby` (wished here as `--duplicates <slice>` and `--subset-of <slice>`) or on `settle --duplicates`
+     (the catalog's wish, item 27's references), and whether the relation alone drops the slice or the drop names it.
+     _Needs first:_ item 36's dependency rows, or a design that shares them.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

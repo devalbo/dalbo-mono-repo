@@ -357,3 +357,14 @@ cl-ops1 msg 184 read 2026-12-20 18:3x slice-027 landed at b025f00, the version l
 cl-rp1 msg 124 read 2026-12-20 18:3x slice-027's retro notes asked; answered by cl-albo1 msg 496
 cl-rp1 125, 126, cl-rv1 225 read 2026-12-20 18:5x slice-027's retro and devalbo's answers; the builder to review the verification; answered by cl-albo1 msgs 497 and 498
 cl-vk7 203, 204, cl-rv1 226 read 2026-12-20 18:5x 012c's 3d and 3e; item 166's root; part 6 paused on devalbo; answered by cl-albo1 msg 499
+cl-rv1 227, cl-vk7 205, cl-ops1 187 read 2026-12-20 19:2x 012c's item 166 checks and parts 6 and 7; slice-029 handed off; answered by cl-albo1 msgs 501 and 502
+cl-rp1 127, cl-rv1 228, cl-vk7 206 read 2026-12-20 19:5x slice-029's landing review; 012c's answered line, the import's JSON store; answered by cl-albo1 msgs 503 and 504
+cl-ops1 188, 189, cl-rp1 128, 129, cl-rv1 229 read 2026-12-20 20:2x slice-029 fixed, approved, landed, closed out; 012c's import checks; answered by cl-albo1 msgs 506 and 507
+cl-ops1 190, 191, cl-rp1 130 read 2026-12-20 20:3x the souls' nvm use; the doc rule; slice-012d's round 1; answered by cl-albo1 msgs 508 and 509
+cl-vk7 207, 208 read 2026-12-20 20:3x 012c's 3f and 8b built, 8b's contract; label's --because against every command's; answered by cl-albo1 msgs 510 and 511 and ask 15
+cl-rp1 131, 132 read 2026-12-20 20:4x slice-012d round 2, changes asked, small; slice-029's retro written; answered by cl-albo1 msg 512
+cl-rv1 230, cl-rp1 133 read 2026-12-20 20:4x pages render's contract into the checks, two readings; slice-012d's round 2 diff, two words; answered by cl-albo1 msgs 514 and 515
+cl-rp1 134, cl-vk7 209, cl-ops1 193 read 2026-12-20 21:0x slice-012d's round 3, devalbo's ten answers; 012c's parts 9 and 10, label's contract; slice-029's proposals answered; answered by cl-albo1 msgs 516 to 518
+cl-rp1 135, 136, cl-rv1 231 read 2026-12-20 21:1x devalbo's ten answers (as round 3 has them, taken by msgs 516 and 517); LABEL_UNKNOWN built at 9b4c50a; label's --reason in the checks; nothing owed past msgs 516 to 518
+cl-rp1 137, cl-vk7 210 read 2026-12-20 21:1x slice-012d approved by cl-rp1, three nits; 012c's readings as built, main merged, msg 135's two asked; answered by cl-albo1 msgs 519 and 520
+cl-rv1 msg 232 read 2026-12-20 21:2x R11, R12 and label's lines in the checks; two readings; answered by cl-albo1 msg 521

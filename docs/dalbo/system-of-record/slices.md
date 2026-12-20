@@ -60,7 +60,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-012c.implementation](slices/slice-012c/slice.md): implementation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; building; cl-vk7
     - [slice-012c.reconciliation](slices/slice-012c/slice.md): reconciliation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; no state; cl-albo1
     - [slice-012c.verification](slices/slice-012c/slice.md): verification: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; building; cl-rv1
-  - [slice-012d](slices/slice-012d/slice.md): sliks tx, sliks rx, poll and ping: messages written and read, requests owed; no state; no owner
+  - [slice-012d](slices/slice-012d/slice.md): sliks tx, sliks rx, poll and ping: messages written and read, requests owed; no state; cl-albo1
   - [slice-012e](slices/slice-012e/slice.md): inbox and sliks, the reads; status's message part; no state; no owner
   - [slice-012f](slices/slice-012f/slice.md): this repo's hand-written boxes migrated into rows, and the switch-over; no state; no owner
 - [slice-013](slices/slice-013/slice.md): every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status; no state; no owner
@@ -91,4 +91,4 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-026](slices/slice-026/slice.md): read commands and rendered pages as routes of one TanStack router; no state; no owner
 - [slice-027](slices/slice-027/slice.md): every dependency brought up to its latest, as the 2026-12-20 daily found them; landed-on-main; cl-ops1
 - [slice-028](slices/slice-028/slice.md): spike: jujutsu colocated with git, what dalbo's git use maps to; no state; no owner
-- [slice-029](slices/slice-029/slice.md): maintenance: slice start's printed commit, merge bodies in the hook, the lifecycle page, the Node check compared whole; no state; cl-ops1
+- [slice-029](slices/slice-029/slice.md): maintenance: slice start's printed commit, merge bodies in the hook, the lifecycle page, the Node check compared whole; landed-on-main; cl-ops1

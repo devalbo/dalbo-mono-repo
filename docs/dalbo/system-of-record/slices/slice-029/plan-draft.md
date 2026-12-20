@@ -4,7 +4,7 @@ Branch `slice-NNN-<short>`. Built by clanker-d-albo-ops1, signing as `cl-ops1`. 
 
 Affects: `packages/dalbo`: `adapters/git.ts` (the commit `slice start` prints), `commands/nodeVersion.ts` (the Node check); the repo's `commit-msg` hook and `.commitlintrc.json`; `docs/dalbo/slice-lifecycle.md`, `docs/dalbo/plans/TEMPLATE.md` and `AGENTS.md` on `main`.
 
-**State: drafted 2026-12-20, not approved yet.** slice-029 (`LihpQA86`), owner cl-ops1 (`J_8sfldg`). Maintenance the
+**State: approved by devalbo, 2026-12-20: "ok for slice 29".** slice-029 (`LihpQA86`), owner cl-ops1 (`J_8sfldg`). Maintenance the
 tests already cover, so no halves (planning.md, Exceptions): built by cl-ops1, reviewed by cl-rp1.
 
 ## Why this slice
@@ -23,6 +23,7 @@ shell below the pinned security release runs dalbo without a word (item 170).
 | 2026-12-20 | 161: strip git's comment lines, or refuse a merge's body? | "Refuse any merge body"                                       | Design 2.   |
 | 2026-12-20 | 165: bring the page up to date, or make it a pointer?     | "A pointer to the guide"                                      | Design 3.   |
 | 2026-12-20 | 170: the Node check                                       | "Backlog item, compare whole" (slice-027's retro, proposal 4) | Design 4.   |
+| 2026-12-20 | Approve it?                                               | "ok for slice 29"                                             | The State.  |
 | 2026-12-20 | Split it?                                                 | One slice: four small fixes, each its own step                | The steps.  |
 
 ## Goal
@@ -109,4 +110,10 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
 
 - **2026-12-20:** added by devalbo as slice-029 (`LihpQA86`), "make a maintenance slice for those four", owner cl-ops1
   (`J_8sfldg`); checked against slice-012c's 92 changed files, none shared. Drafted by cl-albo1 from the interview.
-- **Next:** the plan approved; then started from `main` in cl-ops1's worktree.
+- **2026-12-20:** **approved** by devalbo: "ok for slice 29"; tried through `slice start` on a scratch copy of `main` by
+  cl-albo1, taken. Nothing rides on it.
+- **2026-12-20:** **started** by devalbo from `main` at `f464492`, in `dalbo-mono-repo-ops1-029`, installed offline; facts
+  `tuO62XHU` and `nL7KGHgO`; the branch `slice-029-maintenance-slice-start` at `cc259e2` (`plan: approved`).
+- **2026-12-20:** cl-rp1's landing review, round 1 (msg 127): changes asked for 1, a conflicted cherry-pick or revert
+  committed with `--no-edit` taken by the hook, which asks only for `MERGE_HEAD`; devalbo, asked whether to fix it or
+  let it ride: "Fix it now". 2, the land block to start with `nvm use`, every 26.14.0 shell refused after the land.

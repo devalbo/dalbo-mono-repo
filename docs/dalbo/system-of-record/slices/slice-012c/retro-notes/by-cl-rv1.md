@@ -22,3 +22,4 @@ Kept as the slice goes (cl-albo1 msg 487); finished when the plan reviewer asks.
 - **2026-12-20:** the steps folder reached its 12-entry limit mid-slice; the slik steps moved to `steps/sliks/`.
 - **2026-12-20 17:57:** most of H4 to H6 became cases once asked (cl-albo1 msg 490); I'd planned them by hand from the start. To keep: plan a check by hand only when a case can't be written, and say why then.
 - **2026-12-20 18:44:** devalbo asked that cl-vk7 review my checks, with what its build's own checks know (msg 225). To keep: a verification reviewed only by its reconciler misses what the builder knows of its own names and cases.
+- **2026-12-20 19:03:** two tags misread: `@parity` taken for the trio (it's the pair), and a whole feature skipped in the JSON set by a hook I hadn't read; both would have made checks fail on the build for the wrong reason. To keep: when a check is new to a set, run it in that set alone and read that it ran, not just that the totals moved.

@@ -76,3 +76,5 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   (bfg-mono-repo's loadlock, a spike) and 170 (`NODE_TOO_OLD` compares the whole pinned version). Mine from them: a
   dependency slice's design names the guide's lines that name a version, its Done when with them. **Closed** with the
   checkpoint that commits `retro.md` (`checkpoint-ops1-34`).
+- **2026-12-20, closed:** `retro.md` committed on `records` at `caf559d` (`checkpoint-ops1-34`); to `main` with the next
+  archive.

@@ -51,3 +51,23 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Answered,** devalbo, 2026-12-20 18:22 UTC, asked whether (b) would make it easier for future tests to use the
   pattern, then shown an Outline in both forms: "i think i'd rather convert the old rows if it doesn't make them harder to
   read/analyze". (b), and the 81 rows of the 22 Outlines converted: to cl-albo1 for the backlog, cl-ops1 msg 183.
+
+### cl-ops1 ask 3: slice-029's nit, a doc comment line of 161 characters: ride, or fix before the land (done 2026-12-20 20:06 UTC)
+
+- **Kind:** decide.
+- **Why:** cl-rp1 approved slice-029 at `2b86cc5` (msg 128) with one nit, not asked: `src/commits/mergeMessage.ts`'s doc
+  comment, line 11, runs 161 characters, the sentence I added for the cherry-pick not wrapped. The formatter leaves
+  comments as written, so no check holds it. A nit rides only where you let it (P29).
+- **How:** choose one of the options under Framing.
+- **Outcome:** the candidate given at `2b86cc5` (a), or at a new head (b).
+- **Done when:** devalbo's answer here, quoted.
+- **Asked:** 2026-12-20, at slice-029's approval.
+- **Framing:**
+  - **(a)** let it ride: the candidate now, at `2b86cc5`; the line wrapped in the next change to the file, a line in
+    the closeout's What rode.
+  - **(b)** fix it first: one commit wrapping the line, cl-rp1's look at it, then the candidate; a round of messages.
+  - **Recommended, (a):** it's a comment's wrapping, nothing runs differently, and (b) costs a review round.
+- **Blocks:** slice-029's candidate, given below at `2b86cc5` for (a).
+- **Answered,** devalbo, 2026-12-20 20:06 UTC, after asking whether the land would fail on formatting (it doesn't:
+  `main`'s format check passed on the two merges in a scratch clone): "let the nit ride". (a): the candidate at
+  `2b86cc5`; the line in the closeout's What rode.

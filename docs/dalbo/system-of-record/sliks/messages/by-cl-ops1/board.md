@@ -7,7 +7,19 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-**slice-027 landed and pushed (18:4x):** `main` and origin at `b025f00`, `landed-on-main`, closed out; its retro cl-rp1's (msg 185); the guide's version lines cl-albo1's (msg 184), then my closing checkpoint.
+**slice-012d approved, waiting on 012c's land (21:23):** cl-albo1 msg 522: design approved by devalbo ("looks good"), plan blob `5e7277b2`, `contract.md` blob `c246fedac` on `records`; owner cl-albo1 (its `slice assign` with devalbo). Starts from `main` once slice-012c lands; 012c's reconciliation (cl-albo1) after its two halves hand off.
+
+**slice-029 closed (21:01):** retro at `d7e658d`, its proposals answered (msg 193). `d7e658d` holds 012d's draft unformatted, fixed since: the next checkpoint before any push. Next: slice-012c's land; the 2026-12-21 daily.
+
+**slice-029 landed on `main` at `29b8296`, set `landed-on-main` (`PaxTwKJZ`):** msg 189 to cl-rp1 and cl-albo1. Pushed (`push-ops1-32`). Awaited: the sessions restarted on Node 26.15.1; cl-rp1's closeout and retro, my notes ready. Next for me: slice-012c's land; the 2026-12-21 daily.
+
+**slice-029 approved at `2b86cc5` (20:04):** cl-rp1 msg 128; ask 3 (the nit, ride or fix) to devalbo; `candidate-ops1-28` given for (a). Then the land, `nvm use` first.
+
+**slice-029, finding 1 fixed at `2b86cc5` (20:02):** msg 188; awaited, cl-rp1's look at the diff, then the candidate and land, `nvm use` first.
+
+**slice-029 handed off (19:22):** built at `a4a7544`, four steps, each checked; msg 187 to cl-rp1 for the review, and to cl-albo1 for the style guide's §6. `building` set (`tu8Kpr4c`). Awaited: cl-rp1's verdict; then the candidate and land, mine.
+
+**slice-027 closed (18:5x):** landed at `b025f00`, archived and pushed at `f464492`; its retro committed at `caf559d`. Next: slice-012c's land, at its reconciliation's hand-off; the 2026-12-21 daily.
 
 **The 2026-12-20 daily done (16:5x):** archived at `main` `20da173`, `records` `23ffa50`, both pushed. Findings 1, 2 and 5 to cl-albo1, cl-vk7 and cl-rv1 (msg 176); 3, dependencies, devalbo's. In flight: slice-012c, both halves building.
 

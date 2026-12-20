@@ -100,6 +100,12 @@ context, the set-up to paste, the command, and the outcome against the one expec
     is a scenario of its own, its `Given`s driven one step further. A use case in [use cases](use-cases/README.md) names
     the scenarios that run it, and says built only for those.
 
+13. **`@e2e` alone isn't proof** (devalbo, 2026-12-20, slice-029's retro proposal 4, cl-ops1's: "Take both"): `pnpm
+    check` skips `@e2e`, so a behaviour, a line a command prints among them, held end to end only by an `@e2e` scenario
+    is held by nothing that runs. The plan says so where it's the case, rather than counting the `@e2e` scenario as
+    proof, and a case that runs is added where one can be; slice-029's printed commit line was held so. Backlog item
+    171 finds the ones there are.
+
 ## An example: START-25, before and after
 
 Before (slice-002a3 at `0a6abfe`): one scenario for two cases, the steps scripting commands, quotes

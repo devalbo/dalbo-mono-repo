@@ -22,3 +22,16 @@ As builder. Dated lines as things happen (merging.md 5, 1); finished when cl-rp1
 - **2026-12-20, full folders shaped where a fixture lives** (part 3d): `tests/helpers` and `src/facts` were at their
   limits, so the old messages went into `kindRowsFilled.ts` and the Evolu old-database maker into `evoluAuthor.ts` as an
   argument, rather than files of their own. The Evolu tests take about 23 seconds, a helper process per database.
+- **2026-12-20, a property test near its timeout under load** (part 6): P1 (`jsonListsBack.test.ts`) took 11 to 14.7
+  seconds in every full check this slice, against a 15-second limit, and 2.7 alone; at part 6's first check it went
+  over (15.08 s). Part 6 had every write read every row held for the sliks' pages, so that read was made lazy, done
+  only when a write has a slik row, and once (a test holds it); the next check took 11.05 s. The margin was thin
+  before part 6: a candidate for the property tests' own timeout, or fewer runs under load, not mine to change here.
+- **2026-12-20, coverage showed checks that can't fail** (part 6): an inbox's or index's path parsed back the same
+  always, as an agent's name has one spelling, so only a message's (`msg-007.md`) is checked; and a page line's
+  answers are always by the agent it names, so "another writer's msg" was never written. Both removed, not tested.
+  A standalone `npx vitest run` passes without coverage's thresholds: `--coverage` is needed to see them.
+- **2026-12-20, my own Evolu tests near their timeout** (part 8a): part 3d's Evolu rewrite tests took up to 12.8 s
+  of their 15 s in full checks, and two went over at 8a's first; a test that starts real databases needed its limit
+  set when it was written, at its full check's time, not its own. Given 60 s. P1 went over again at 8a's first run
+  too (15.05 s), passing at the second (12.07 s): item 169's.

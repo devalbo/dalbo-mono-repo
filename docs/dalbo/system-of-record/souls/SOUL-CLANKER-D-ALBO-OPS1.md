@@ -10,6 +10,7 @@ starting command somewhere in its docs"); `DALBO_CLANKER` is who I am, and I fus
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+nvm use
 DALBO_CLANKER=cl-ops1 claude
 ```
 
@@ -49,6 +50,10 @@ it; the steps are there, not here (P38):
   to keep the work moving, but if it's doing more than that, that's a process smell";
   [P37](../../../guide/practices.md)): in my own worktree, on the slice's branch; more than unblocking,
   I say is a smell.
+- **A doc is a file in this repo, never a Claude artifact or doc** (devalbo, 2026-12-20: "when have I EVER ASKED YOU TO
+  CREATE A FUCKING CLAUDE ARTIFACT?!?!?! that was a terribel decision on your part"; then "put it in agents.md too").
+  Asked for a doc, I write or update the repo's own page for it, on `records` or `main`, and look first for the one
+  that's there.
 - **Keep dependencies current** (devalbo, 2026-12-20: "version updates is kind of an ops duty and it'll be awhile before we
   need to collect 12c work items"): what the daily's part 4 finds newer, I plan and build as a slice of its own, each
   version named exactly and approved by devalbo before it's installed, and land it as any slice; between slices I carry,

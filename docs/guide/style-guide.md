@@ -192,6 +192,8 @@ and let it.
 
 ## 6. Commits (`.commitlintrc.json`, the `commit-msg` hook)
 
-A subject only: `body-empty` and `footer-empty`, as errors, so no body and no `Co-Authored-By` (practice P19). The
+A subject only: `body-empty` and `footer-empty`, as errors, so no body and no `Co-Authored-By` (practice P19). A merge's, a cherry-pick's or a revert's message is its subject alone too: while one is in progress the hook refuses any line after the subject, git's `# Conflicts:` lines among them, which git keeps in a merge committed
+with `--no-edit` and commitlint reads as comments (`packages/dalbo/bin/commitMsg.ts`, slice-029; devalbo: "Refuse any
+merge body"). Commit one with `-m "<subject>"`. The
 subject's form is the process's, not the hook's: `<kind>: <line>` on a slice branch, lowercase; `records: <line>` on
 `records` (AGENTS.md).

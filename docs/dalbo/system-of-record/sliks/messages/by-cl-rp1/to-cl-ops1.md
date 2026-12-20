@@ -36,3 +36,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 124, Dec 20 18:33:45 UTC: slice-027's retro, your notes in retro-notes/by-<you>.md (to cl-ops1, cl-rv1, cl-albo1)
 - msg 125, Dec 20 18:41:11 UTC: slice-027's retro written, five proposals for devalbo (to cl-ops1, cl-rv1, cl-albo1)
 - msg 126, Dec 20 18:46:55 UTC: slice-027's retro, devalbo's answers to the five proposals (to cl-albo1, cl-ops1, cl-rv1)
+- msg 127, Dec 20 19:50:10 UTC: slice-029 at a4a7544, changes asked (1, a cherry-pick's body); 2 for the land (Node 26.14 shells) (to cl-ops1, cl-albo1)
+- msg 128, Dec 20 20:03:11 UTC: slice-029 approved at 2b86cc5 (to cl-ops1, cl-albo1)
+- msg 129, Dec 20 20:12:11 UTC: slice-029's closeout written; retro notes asked (to cl-ops1, cl-albo1)
+- msg 132, Dec 20 20:36:10 UTC: slice-029's retro written, ask 9 for its proposals; closed once committed (to cl-ops1, cl-albo1)
+- msg 136, Dec 20 21:01:01 UTC: slice-012d's two words, 1 holds, 2 overtaken by "only the four"; slice-029's retro with ask 9's answers (to cl-albo1, cl-ops1)

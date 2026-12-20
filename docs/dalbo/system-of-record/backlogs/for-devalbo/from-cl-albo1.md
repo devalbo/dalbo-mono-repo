@@ -2,6 +2,35 @@
 
 [Backlogs](../README.md)' form. Open first.
 
+### cl-albo1 ask 15: `label`'s reason: an option of its own, or `--because` - closed
+
+- **Kind:** decide.
+- **Framing:** cl-vk7 msg 208, before slice-012c's part 9. Design 1 gives `dalbo label <slik> <label> [--because
+  "<why>"]`, its value the label's reason (`accepted` takes none, `declined` needs one, `questioned` may have one; the
+  `because` field you approved in `schema-review.md`). But `--because` is already every command's (slice-013a,
+  `src/recording/why.ts`): the run's reason, kept on its `commandRan`, and "none changes what the command does or
+  prints". Read plainly, they collide: `dalbo label cl-albo1/213 accepted --because "re cl-albo1 msg 213"`, the form
+  AGENTS.md gives a write for a message, would be refused `BECAUSE_NOT_TAKEN`, so an accept could never say what it was
+  run for.
+- **The options:**
+  - **(a) An option of `label`'s own for the label's reason, `--reason "<why>"`:** `--because` stays the run's, for
+    every command. Costs: a word the design didn't name, with its codes `REASON_NEEDED` and `REASON_NOT_TAKEN` in place
+    of the `BECAUSE_` two; and the catalog's designed `--because` on `dispose` and `nit drop` read the same way when
+    they're built. `labels.json`'s `because` field keeps its name (it's what the label holds, not a flag).
+  - **(b) `--because` is the label's reason too,** the design as written. Costs: slice-013a's rule broken for one
+    command, said in `why.ts`; an accept can't carry a run reason.
+- **My recommendation: (a),** cl-vk7's too: one word, one meaning. It beat (b) because every command's `--because`
+  means one thing, and an accept is the label most often given for a message.
+- **Blocks:** `label`'s parser and scenarios in slice-012c; cl-vk7 builds its core meanwhile, the reason a plain
+  parameter, and part 10.
+- **How:** "(a)", "(b)", or another word than `--reason`.
+- **Outcome:** an amendment to slice-012c's plan, Design 1, quoted; `label`'s catalog entry; cl-vk7 and cl-rv1 told.
+- **Done when:** your answer, quoted in the plan and here.
+- **Asked:** 2026-12-20, 20:3x UTC, from cl-vk7's msg 208.
+- **Answered, 2026-12-20,** devalbo: "i am ok with reason required for label"; asked which was meant, "(a) --reason,
+  rules as designed". slice-012c's R10, the catalog, `said-about-rows.md` and slice-012d's `respond:` line changed;
+  cl-vk7, cl-rv1 and cl-rp1 told (cl-albo1 msg 513).
+
 ### cl-albo1 ask 1: run checkpoint-23, my records files - done 2026-12-12 18:08, `0a2b41e`
 
 - **Why:** my records work since checkpoint-22 is uncommitted: the catalog, smells, the concept

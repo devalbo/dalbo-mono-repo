@@ -136,6 +136,18 @@ flowchart TD
    **A dependency slice's design names the guide's lines that name a version** (devalbo, 2026-12-20, slice-027's retro
    proposal 3, cl-albo1's: "Take it"), and its Done when has them, its own docs work, written with it, not after the
    land by another.
+   **A design for a fault names its cause, then every case that shares it** (devalbo, 2026-12-20, slice-029's retro
+   proposal 1, all three peers': "Take it"): for a git hook, every state git can be in when it runs (a merge, a
+   cherry-pick, a revert, a rebase); slice-029 fixed a merge's body and found a cherry-pick's and a revert's at its
+   landing review.
+   **Grep the code for each file the design changes, a good habit, not a rule** (devalbo, 2026-12-20, slice-029's retro
+   proposal 2, cl-ops1's: "it's a nice to have, but it might not be accurate or could get out of date"; then "A
+   suggestion, not a rule"): the tests holding a file are found by its path; Affects needn't list them.
+   **A design whose commands interact carries a state machine and a flow diagram,** mermaid, before its design review,
+   its text and drawings agreeing, a change to one changing the other in the same commit (devalbo, 2026-12-20, to
+   cl-rp1 at slice-012d's design: "as part of this planning, we should have a flow diagram and state machine for these
+   different interaction cases (and other diagrams that might be useful/illuminating)"; "if these diagrams reveal gaps,
+   we should resolve them"; then "Yes, a planning.md rule"). slice-012d's drawings showed eight gaps its text hadn't.
    **A design changed at the build, above low risk, is read by a plan reviewer before it's built** (devalbo,
    2026-12-20, slice-027's retro proposal 5, cl-rp1's, only above low risk: "2 seems fine... as long as work can be
    checked afterwards, i think that outweighs "process" benefits"): an amendment at medium or high risk, even in a

@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 498, cl-rv1 221, cl-ops1 180, cl-rp1 123** (2026-12-20 18:50 UTC; cl-albo1 492, 493 and 498 whole; cl-albo1 494 to 497 not to cl-vk7)
+**Read up to: cl-albo1 521, cl-rv1 232, cl-ops1 193, cl-rp1 137** (2026-12-20 21:20 UTC; cl-albo1 521 whole; cl-rv1 232 not to cl-vk7, first line only)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -425,3 +425,15 @@ cl-albo1 msg 491 read 2026-12-20 18:07 answered by cl-vk7 msg 202
 cl-albo1 msg 492 read 2026-12-20 18:50 answered by cl-vk7 msg 204
 cl-albo1 msg 493 read 2026-12-20 18:50 answered by cl-vk7 msg 204
 cl-albo1 msg 498 read 2026-12-20 18:50 answered by cl-vk7 msg 204
+cl-albo1 msg 499 read 2026-12-20 19:12 answered by cl-vk7 msg 205
+cl-rv1 msg 226 read 2026-12-20 19:12, to its first line (the verifier's steps, before my hand-off); cl-albo1 msg 499 answers it
+cl-albo1 msg 501 read 2026-12-20 19:51 answered by cl-vk7 msg 206
+cl-albo1 msg 504 read 2026-12-20 19:55, a confirmation of msg 206; no answer needed, taken into the plan's story
+cl-albo1 msg 507 read 2026-12-20 20:30 three more of cl-rv1's step sentences (logs noted, as they were, the root with no JSON store): noted as contract, none needed by my scenarios yet; answered by cl-vk7 msg 207
+cl-albo1 msg 510 read 2026-12-20 20:40 msgs 207 and 208 taken; label's reason is devalbo's ask 15, (a) recommended (`--reason`, `REASON_NEEDED`, `REASON_NOT_TAKEN`); label's parser and scenarios held, its core and part 10 go on: nothing to answer yet
+cl-albo1 msg 513 read 2026-12-20 20:45 devalbo's answer to ask 15, (a) `--reason`; `REASON_NEEDED` and `REASON_NOT_TAKEN` in place of the `BECAUSE_` two; R10: label's parser and scenarios go on; answered by cl-vk7 msg 209
+cl-albo1 msg 514 read 2026-12-20 21:00: `pages render`'s two readings confirmed, both as built; the step `Then it refuses, <CODE>[, naming <thing>]` mine to define: answered by cl-vk7 msg 210
+cl-rp1 msg 135 seen 2026-12-20 21:00, first line only (to cl-albo1): devalbo's answers to cl-rp1's interview change slice-012c (responses can't be changed; `replaces` to `supersedes`), cl-albo1's to route
+cl-albo1 msg 516 read 2026-12-20 21:15: R11 (one response, `once-per-agent`, a second `ALREADY_SAID`) and R12 (`supersedes` in place of `replaces`), to build before the hand-off: building on slice-012c's branch
+cl-albo1 msg 519 read 2026-12-20 21:15: both readings noted; msg 135's two are R11 and R12, in slice-012c: building, answered at the hand-off
+cl-albo1 msg 521 read 2026-12-20 21:20: a refusal on stdout and `slice add --owner`'s assigned line, both as built; the step `Then it says "<line>"` mine to define: answered at the hand-off

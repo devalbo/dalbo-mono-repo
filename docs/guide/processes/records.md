@@ -59,6 +59,18 @@ going to be a thing").
    change a quoted line) and every saved session (`sliks/*-session-*/`), kept raw. A file added to it says why, in its comment; a message
    sent from now on is formatted before it's sent, so the list doesn't grow.
 
+   **And the pages found current, in the same block** (slice-012c, part 8; devalbo, 2026-12-16: "i feel like publishing
+   to records store is a trigger to make sure everything is rendered"): once `main`'s dalbo has `pages render` (when
+   slice-012c lands), the check's block runs `pages render --check` after the format check, from the main checkout, so
+   a page missing or stale is named before `records` is committed; exit 1 sends it back, as a format check's issue does,
+   and `pages render` writes them again. A page kept by hand is named stale and stays as it is. Until dalbo gives it as
+   a step of its own (`records checkpoint`).
+
+   ```sh
+   cd <main checkout>
+   pnpm dalbo pages render --check --author devalbo
+   ```
+
    **The JSON store is on `records`** (the shared store's since 2026-12-15, after slice-012a's gate; cl-ops1 msg 143): `store/`
    and the pages (`slices.md`, `slices/*/slice.md`) are committed by name, with no dalbo command running, so no write is
    caught halfway. `store/journal.jsonl` and `store/pages-stale.jsonl` are never committed: they're in

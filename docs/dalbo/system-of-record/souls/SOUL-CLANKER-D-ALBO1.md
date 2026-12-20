@@ -8,6 +8,7 @@ starting command somewhere in its docs"); `DALBO_CLANKER` is who I am, and I fus
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+nvm use
 DALBO_CLANKER=cl-albo1 claude
 ```
 
