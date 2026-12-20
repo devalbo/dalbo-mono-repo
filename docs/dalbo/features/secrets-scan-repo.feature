@@ -124,3 +124,34 @@ Feature: the secrets scan over the repo
         scrubCheck: no file to read, so nothing was looked at
         """
       And it exits 2
+
+  Rule: A link is read as git commits it, its target's path, never followed (A4)
+
+    @SCAN-19 @parity
+    Scenario: a link to a folder and one to a file outside the repo, each read as its path
+      Given notes.md's line 2 holds nothing secret
+      And skills is a link to a folder
+      And outside.md is a link to a file outside the repo holding a relay's address
+      And devalbo has accepted nothing
+      And git lists notes.md and skills and outside.md
+      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      Then it prints:
+        """
+        3 files read
+        nothing it would change
+        """
+      And it exits 0
+
+    @SCAN-20 @parity
+    Scenario: a link whose own target path has a secret's shape
+      Given relay.md is a link whose target is a relay's address
+      And devalbo has accepted nothing
+      And git lists relay.md
+      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      Then it prints:
+        """
+        1 files read
+        it would change 1:
+          relay.md:1: a relay address
+        """
+      And it exits 1

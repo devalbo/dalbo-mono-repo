@@ -26,6 +26,10 @@ Affects: `packages/limits`' file list (git's list with `-z`, its split a pure fu
 - **A3, 2, every stop names its kind,** `--text`'s as `--repo`'s: `  <file>:<line>: <kind>` (A2, 5). Where A2, 5 said a stop keeps the words it prints now, the kind is added to them.
 - **A3, 3, what's async:** `--repo` and `--row` alone, which hash; the judging of an export, pending rows and `--text` stays as it is. Design 5's "the check becomes async" means those two paths.
 
+**A4, a symlink read as git commits it** (cl-albo1 msg 449, 2026-12-20, its words; proposed by cl-vk7, msg 184, at devalbo's word):
+
+- **A4** (devalbo, 2026-12-20, asked whether to take cl-vk7's msg 184 in slice-024: "Yes, in slice-024"): to Design 2, **each listed file is looked at first without following a link (`lstat`); a link is read as its target's path (`readlink`), the text git commits, and judged like any other text, never followed.** "Gone means not found, and nothing else" holds; a link that can't be read is exit 2, as any file. The bin's read port gains this alone; the judging is unchanged.
+
 The implementation is on the slice's branch, with no purpose branch of its own; its notes are this plan's Verification
 record, Timings and "What went differently".
 
@@ -255,6 +259,7 @@ of moon's run 86 to 95 ms. `scrub` was 345 ms over 274 files when it came in (sl
 | A2                                      | this row's commit | cl-vk7             | the tests changed first, 18 failing; then the scan's 63 unit tests pass, coverage 100%; 23 faults put in the changed code, each caught; 16 scenarios, 8 of them `--repo`'s; git asked without `-z` 7 fail, without `--exclude-standard` 7, its failure passed over 1, the list not read 10                                                                                                                                                           |
 | A3, and the row                         | this row's commit | cl-vk7             | `--text`'s 2 tests changed first, failing; then pass, and fail again with its kinds taken out. The row for lines 118 and 163 (135 and 180 at `199ee11`), made by `--row`, one row; the scan then passes: 670 files, 46 rows, nothing it would change                                                                                                                                                                                                 |
 | 5, `pnpm check`                         | `851f075`         | cl-vk7             | `--force`: 22 tasks passed and `dalbo:property` failed, `jsonListsBack` timing out at 15 s under the whole run's load (this slice changes neither it nor what it tests); alone it passed in 2.8 s, 54 of 54. Then `pnpm check`: passed, 23 tasks, 2 min 21 s; unit 1499 and 1 expected fail, coverage 100%; integration 103; property 54; scenarios 485, 1 expected fail, 278 skipped; `secrets-scan` 670 files, 45 allowed, nothing it would change |
+| A4                                      | this row's commit | cl-vk7             | the read's 5 unit tests, failing with no read; 2 scenarios, a link to a folder, one to a file outside the repo holding a relay's address, and one whose target is a relay's address, failing on the bin before A4. With the read following links again: 2 unit tests and both scenarios fail. With the merge's stale `.claude/skills/.gitignore`: 673 files read, nothing to stop on                                                                 |
 
 ## What went differently from the plan, and why
 
@@ -268,16 +273,9 @@ of moon's run 86 to 95 ms. `scrub` was 345 ms over 274 files when it came in (sl
   parity set alone, the scan opening no store.
 - **The report counts the lines it prints** (A2, 5): a line of a file holding two kinds is two, one for each kind.
 - **A folder git lists as one name,** another repo inside this one not ignored, can't be read as a file, so it's exit 2,
-  as Design 2 has any failure to read but not found.
-
-## Closeout
-
-## Retro
-
-## Review
-
-## The story so far
-
+  as Design 2 has any failure to read but not found. A link to a folder is no longer one: by A4 it's read as its path.
+- **The list and `--row`'s file are read as the scan reads,** through the same port, so a link there is read as its
+  path too (A4 names the scan's files alone).
 - **2026-12-20:** drafted by cl-albo1 from backlog items 139 and 140, at devalbo's word through cl-vk7 (msg 177): "yes,
   do the small slice first", before slice-012c.
 - **2026-12-20:** added by devalbo as slice-024 (`rp6rPpL6`); the draft moved to `slices/slice-024/`.
@@ -310,3 +308,5 @@ of moon's run 86 to 95 ms. `scrub` was 345 ms over 274 files when it came in (sl
   words, the scenarios' runner widened with a stand-in `git`; `--text`'s stops put back to a file and line.
 - **2026-12-20:** amendment A3 (cl-albo1 msg 439) and devalbo's acceptance of the plan's two lines ("Accept them") written in
   and built: `--text`'s stops name their kind again; the row added, 46 in all.
+- **2026-12-20:** amendment A4 (cl-albo1 msg 449; devalbo: "Yes, in slice-024") written in and built: a link read as its target's
+  path, never followed.

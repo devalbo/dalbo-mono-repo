@@ -12,12 +12,13 @@
 // was given, or was given nothing. Run from the repo's root.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { lstat, readFile, readlink } from "node:fs/promises";
 import { type FilePath, fileTextSchema } from "../src/adapters/ports.ts";
 import { cliWordSchema } from "../src/cli/words.ts";
 import { checkOf, exitOf, type Given } from "../src/secrets/check.ts";
 import { type Asked, askedOf, USAGE } from "../src/secrets/scan/asked.ts";
-import { type GitList, gitListSchema, type ReadFile } from "../src/secrets/scan/ports.ts";
+import { type FilePorts, readAsCommitted } from "../src/secrets/scan/committed.ts";
+import { type GitList, gitListSchema } from "../src/secrets/scan/ports.ts";
 import { repoScan } from "../src/secrets/scan/repo.ts";
 import { rowsAt } from "../src/secrets/scan/row.ts";
 
@@ -35,13 +36,36 @@ const gitList = (): Promise<GitList | null> => {
 const isNotFound = (error: unknown): boolean =>
   error instanceof Error && "code" in error && error.code === "ENOENT";
 
-const read: ReadFile = async (path) => {
-  try {
-    return { is: "read", text: fileTextSchema.parse(await readFile(path, "utf8")) };
-  } catch (error) {
-    return { is: isNotFound(error) ? "gone" : "failed" };
-  }
+/** A failure as the scan reads it: gone is not found, and nothing else. */
+const failed = (error: unknown): "gone" | "failed" => (isNotFound(error) ? "gone" : "failed");
+
+/** Each read through Node, `lstat` first so a link is never followed (A4). */
+const nodeFiles: FilePorts = {
+  look: async (path) => {
+    try {
+      return (await lstat(path)).isSymbolicLink() ? "link" : "file";
+    } catch (error) {
+      return failed(error);
+    }
+  },
+  text: async (path) => {
+    try {
+      return { is: "read", text: fileTextSchema.parse(await readFile(path, "utf8")) };
+    } catch (error) {
+      return { is: failed(error) };
+    }
+  },
+  target: async (path) => {
+    try {
+      return { is: "read", text: fileTextSchema.parse(await readlink(path)) };
+    } catch (error) {
+      return { is: failed(error) };
+    }
+  },
 };
+
+/** A file read as git commits it: a link as its target's path (A4). */
+const read = readAsCommitted(nodeFiles);
 
 /** A file's text, or null when it can't be read. */
 const given = (file: FilePath): Given => {
