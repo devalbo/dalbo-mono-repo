@@ -6,6 +6,11 @@ Affects: `packages/limits`' file list (git's list with `-z`, its split a pure fu
 
 **State: slice-024 (`rp6rPpL6`, [its record](../system-of-record/slices/slice-024/slice.md)) approved 2026-12-20 by devalbo, at the draft's blob `e1ac617` (this line, its interview row and its story line aside), with what rides on it established and recorded here: slice-025 (`K1K-pJwQ`, [its record](../system-of-record/slices/slice-025/slice.md)), the secrets scan at the records' checkpoint, before its push, backlog item 155 (devalbo: "make it a slice") ("did we create backlog item for record's archive step? do that, then i approve"), after cl-rp1's design review (three rounds) and cl-vk7's and cl-rv1's contract points; drafted and interviewed by cl-albo1 the same day; to be done before slice-012c (devalbo, 2026-12-20: "yes, do the small slice first"). Added as slice-024 (`rp6rPpL6`).**
 
+**A1, in halves** (devalbo, 2026-12-20: "verifier for 24 should be working on verification parts in parallel with implementation, though"; planning.md, Exceptions: "Security, however small: both halves"): cl-vk7 writes the implementation, cl-rv1 the verification, apart and at once (planning.md 2), neither reading the other's until its own hand-off; cl-albo1 reconciles (planning.md 3, building.md 2); cl-rp1 reviews the landing as plan reviewer, with cl-rv1 as verifier (merging.md 2).
+
+The implementation is on the slice's branch, with no purpose branch of its own; its notes are this plan's Verification
+record, Timings and "What went differently".
+
 ## Why this slice
 
 Every candidate into `main` is scanned for secrets before its push, so no host's scanner refuses it. Today that scan has three faults:
@@ -277,3 +282,5 @@ of moon's run 86 to 95 ms. `scrub` was 345 ms over 274 files when it came in (sl
   slice's id and its record (devalbo: "slice ID/link should be part of approval record").
 - **2026-12-20:** started by devalbo, branch from `main` at `969801a`; built by cl-vk7, steps 0 to 4, and 5's docs. Two lines
   of this plan stop the scan, to devalbo; `pnpm check` waits on them alone.
+- **2026-12-20:** amendment A1, in halves (cl-albo1 msg 436), written in at the head; nothing in the design changed. Steps 0
+  to 5 were built before it was read, and nothing of cl-rv1's half has been read.
