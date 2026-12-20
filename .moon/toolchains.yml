@@ -4,4 +4,4 @@ javascript:
 node:
   version: "26.15.0"
 pnpm:
-  version: "12.25.1"
+  version: "12.30.1"

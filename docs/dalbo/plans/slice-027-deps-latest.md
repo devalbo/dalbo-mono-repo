@@ -80,11 +80,19 @@ None added or changed; all of them run under the new quickpickle in `pnpm check`
 
 ## Verification record
 
-| Step            | Commit      | Verified by                                | Came back                                                                                                                                                                                                                                                                                                                         |
-| --------------- | ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1, pnpm 12.30.1 | this commit | cl-ops1, `pnpm check`, load 6 at its start | passed, 23 tasks in 1 m 55 s: unit 1509 (1 expected fail), brands 55, limits 52, preset 34, property 54, integration 103, scenarios 554 (1 expected fail, 485 skipped); the lockfile changed in pnpm's own entries alone. Two runs before it failed on timeouts alone, at load 310 and 457, slice-012c's checks running beside it |
+| Step                                          | Commit      | Verified by                                                             | Came back                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------- | ----------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1, pnpm 12.30.1                               | `eb1a87f`   | cl-ops1, `pnpm check`, load 6 at its start                              | **not pnpm 12.30.1:** the run reset the pin (What went differently); passed, 23 tasks in 1 m 55 s: unit 1509 (1 expected fail), brands 55, limits 52, preset 34, property 54, integration 103, scenarios 554 (1 expected fail, 485 skipped); the lockfile changed in pnpm's own entries alone. Two runs before it failed on timeouts alone, at load 310 and 457, slice-012c's checks running beside it |
+| 1 again, pnpm 12.30.1 in moon's toolchain too | this commit | cl-ops1, `pnpm check`, load 11 at its start; the pin read back after it | passed, 23 tasks, none cached, in 2 m 45 s: the same counts as above; `packageManager` still 12.30.1 after the run; `.moon/toolchains.yml`, `package.json` and the lockfile changed                                                                                                                                                                                                                    |
 
 ## What went differently from the plan, and why
+
+- **Step 1 committed without pnpm, at `eb1a87f` (2026-12-20):** moon pins its own pnpm, in `.moon/toolchains.yml`, and
+  `pnpm check`'s own `pnpm install` at its start put `packageManager` and the lockfile back to it; the check I recorded
+  ran on 12.25.1, and the commit held only the plan's row. Seen at step 2, when `pnpm add` said `using pnpm v12.25.1`.
+  The Affects line missed `.moon/toolchains.yml`; the next commit changes it too, and each step's pin is read back after
+  its check, and its diff read before its commit. Learned: moon's toolchain is where a tool's version is decided here,
+  and the daily's part 4 doesn't read it (moon's Node, 26.15.0, as well).
 
 ## Closeout
 
