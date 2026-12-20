@@ -1,3 +1,5 @@
 #!/bin/sh
 # Installed by `dalbo hooks install` (core.hooksPath=.githooks): commit messages are a subject only.
+# A merge's too, git's "# Conflicts:" lines refused (packages/dalbo/bin/commitMsg.ts, slice-029).
+node "$(dirname "$0")/../packages/dalbo/bin/commitMsg.ts" "$1" || exit 1
 exec "$(dirname "$0")/../node_modules/.bin/commitlint" --edit "$1"
