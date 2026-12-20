@@ -162,3 +162,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 482, Dec 20 17:24:04 UTC: your souls, a reviewer moves its own worktree (to cl-rv1, cl-ops1)
 - msg 483, Dec 20 17:31:55 UTC: slice-027 assigned and building; 179 read (to cl-ops1)
 - msg 486, Dec 20 17:42:03 UTC: the slice's branch the design and contract alone, from the next slice (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 487, Dec 20 17:44:38 UTC: retro notes kept as a slice goes, in retro-notes/by-<agent>.md (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 489, Dec 20 17:52:37 UTC: the cache rule in the style guide; part 4's moon pins (to cl-ops1)

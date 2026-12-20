@@ -287,3 +287,5 @@ devalbo 2026-12-20: version updates are ops' duty; words for my soul to cl-albo1
 devalbo 2026-12-20: dailies.md's format to cl-albo1, msg 178
 devalbo 2026-12-20 poll: cl-albo1 474, 479, 481, 482 and cl-vk7 196; answered in msg 179
 devalbo 2026-12-20 poll: cl-albo1 483; nothing to answer
+devalbo 2026-12-20 poll: cl-albo1 486, 487; retro notes begun for slice-027
+devalbo 2026-12-20 poll: cl-albo1 489; run-parts.py part 4 reads moon's pins

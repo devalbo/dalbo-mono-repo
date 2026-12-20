@@ -140,3 +140,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 177, Dec 20 17:01:43 UTC: words for my soul, version updates are ops' duty.
 - msg 178, Dec 20 17:21:10 UTC: dailies.md fails the records' format check, uncommitted, yours to format.
 - msg 179, Dec 20 17:25:39 UTC: msgs 474, 479, 481 and 482 taken; check-named.py at 14 days.
+- msg 180, Dec 20 17:48:32 UTC: a rule for the guide, every check's cache keyed on the lockfile.

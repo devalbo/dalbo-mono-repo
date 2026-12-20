@@ -1,7 +1,7 @@
 # Runs the dailies' scripted parts and keeps what each did, for diagnosis later (devalbo, 2026-12-15: "add better
 # instrumentation to the components of the dailies as well if they might be useful for future diagnosis"). By cl-ops1,
 # a stopgap until `dalbo daily` (item 45). Part 17 counts the backlog (devalbo, 2026-12-15: "keep track of backlog size
-# during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's registry.
+# during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
 #   parts: 3 4 5 6 8 9 10 11 13 14 17 19 (all, by default); 3, 10, 13, 14 and 19 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
@@ -69,7 +69,13 @@ def run(part, name, cmds, measure, env=None):
 
 def outdated(text, codes):
     rows = re.findall(r'│ (\S+)(?: \((?:dev|optional)\))? +│ (\S+) +│ (\S+) +│', text)
-    return {'newer': [{'package': a, 'current': b, 'latest': c} for a, b, c in rows if a != 'Package']}
+    found = {'newer': [{'package': a, 'current': b, 'latest': c} for a, b, c in rows if a != 'Package']}
+    # moon pins its own Node and pnpm for every task, over package.json (dailies.md part 4; cl-albo1 msg 489)
+    pins = dict(re.findall(r'^(node|pnpm):\n  version: "([^"]+)"', text, re.M))
+    latest = dict(re.findall(r'^latest (node|pnpm): v?(\S+)$', text, re.M))
+    found['moon_pins'] = [{'tool': t, 'pinned': v, 'latest': latest.get(t), 'newer': latest.get(t) not in (None, v)}
+                          for t, v in sorted(pins.items())]
+    return found
 
 
 def property_(text, codes):
@@ -179,7 +185,15 @@ machine = {'started': utc(), 'load': load(), 'cpus': os.cpu_count(), 'platform':
            'dalbo_author': os.environ.get('DALBO_AUTHOR')}
 seed = random.randint(1, 99999)
 parts = {
-    '4': lambda: run('4', 'dependencies', ['pnpm outdated -r'], outdated),
+    '4': lambda: run('4', 'dependencies', [
+        'pnpm outdated -r',
+        'cat .moon/toolchains.yml',
+        'echo "latest pnpm: $(npm view pnpm version)"',
+        # the newest release of the Node major moon pins, from nodejs.org's index
+        'major=$(sed -n \'/^node:/,/version/s/.*"\\([0-9]*\\)\\..*/\\1/p\' .moon/toolchains.yml); '
+        'echo "latest node: $(curl -fsS https://nodejs.org/dist/index.json | python3 -I -c "import json,sys; '
+        'print(next(r[\'version\'] for r in json.load(sys.stdin) if r[\'version\'].startswith(\'v$major.\')))")"',
+    ], outdated),
     '5': lambda: run('5', f'fresh property seed {seed}',
                      [f'DALBO_SEED={seed} npx moon run :property'],  # every package tagged `property` (slice-022c)
                      property_) | {'seed': seed},

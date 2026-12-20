@@ -164,3 +164,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 198, Dec 20 17:28:07 UTC: slice-012c's R8 and R9 into the branch's plan; Evolu's old rows a decision for devalbo; standing kept for each group (to cl-albo1)
 - msg 199, Dec 20 17:29:28 UTC: slice-012c's R8 on SQLite and Evolu in place, behind the backup, devalbo's answer to ask 12 (to cl-albo1)
 - msg 200, Dec 20 17:35:04 UTC: slice-012c's R8 framing into the branch's plan; cl-rv1's step sentences asked as contract (to cl-albo1)
+- msg 201, Dec 20 17:43:33 UTC: slice-012c's part 3b built; migrated labelledAtEntry and the report's map, as contract (to cl-albo1)

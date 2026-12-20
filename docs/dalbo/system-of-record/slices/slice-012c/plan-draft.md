@@ -314,7 +314,10 @@ rendered again from the rows alone, and checked current at each checkpoint.
      before its SQL, then deleted and the rewritten written in one transaction; Evolu's marked `isDeleted`, which dalbo's
      reads skip, the rewritten written in each author's own database and the labels in the runner's. **So a migration
      may delete rows inside a store, behind its backup,** where until R8 a store's facts were never changed or deleted;
-     the guide's `stores.md` says so, with part 3d.
+     the guide's `stores.md` says so, with part 3d. **A `migrated` label is put on at the row's entry**
+     (`labelledAtEntry: true`; cl-vk7, msg 201), since the migration writes the row and its label together; **the
+     report maps each old id** to its new `slikWritten`, a `slikAnswers` to the `slikRelatesTo` made from it, and every
+     row naming a changed id to its rewritten self; **the same ids every run,** whatever order the rows come in.
    - **Where a label's rules are checked** (cl-vk7's B): `on` and `because`, pure over the fact, in `checkFacts`, which
      every store runs at every write; `by: addressee` and `ALREADY_SAID`, which need the store's rows, in one function
      every writer of a `rowLabelled` calls before writing (`label` the one here); neither at `facts import` or `facts
@@ -344,18 +347,7 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
 
 ## Retro
 
-**Noted for its retro, as they happen** (devalbo, 2026-12-20, of the contract's place: "but it should go into retro as
-well"), for cl-rp1, who writes it (merging.md 5):
-
-- **Rule 7 against "apart"** (cl-vk7, msg 200): the builder couldn't use the verifier's steps without reading its
-  branch; settled by passing the step sentences as contract (msg 485, planning.md 2).
-- **Where the contract lives** (devalbo: "Slice branch = design + contract"): this slice's contract reached the halves
-  by messages and by the builder copying it into its plan, and the builder built on the slice's branch; from the next
-  slice the slice's branch holds the design and `contract.md` alone, both halves on purpose branches. And a read of the
-  other half's branch to be flagged (devalbo: "Yes, a backlog item"; item 167).
-- **Design 7 decided by the plan's owner alone** until devalbo reviewed it (cl-albo1, asked "who/how did contract get
-  defined for 12c"): its A and 9 became R8 and R9; contract answers that change a command's behaviour go to devalbo
-  as amendments, not as answers.
+Notes kept by each peer in `retro-notes/` as the slice goes (merging.md 5, 1); the retro written from them by cl-rp1.
 
 ## Review
 
@@ -534,3 +526,5 @@ well"), for cl-rp1, who writes it (merging.md 5):
   standing kept apart for each group of `latest-per-agent` labels, the three responses one, `status` another (msg 480).
 - **2026-12-20:** R8 reaches every slik row (cl-vk7, msg 198); on SQLite and Evolu in place, behind the backup (devalbo, in
   cl-vk7's session: "In place, behind backup"; msg 199), a migration now deleting rows inside a store behind its backup.
+- **2026-12-20:** cl-vk7's part 3b (msg 201): two contract choices confirmed by cl-albo1, a `migrated` label at entry and the
+  report's map of old ids (msg 488).

@@ -5110,3 +5110,11 @@ request in the file is the one being counted.
 - 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): pong, nothing new; slice-012c building, my landing review when cl-ops1 asks.
 - **2026-12-20 17:36 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 484. Every `slikWritten`'s new id and `migrated` label checked in J3 and J5, IMPORT-R8's labels 7; msg 218. Item 13 (sliks) would build the poll.
 - 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rv1 218, cl-vk7 200 read; cl-rv1's step sentences relayed as contract; msg 485.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-vk7 msg 201 read; msg 488.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msgs 486 and 487 read; my retro notes for slice-012c begun; read 12 lines of cl-albo1's notes by mistake, said.
+- 2026-12-20 17:5x UTC, `/dalbo poll --self`, cl-ops1: by hand (no `poll`, slice-012d): cl-albo1 msgs 486 and 487 read; slice-027's retro notes begun.
+- **2026-12-20 17:48 UTC**, by cl-rv1, at devalbo's "go": IMPORT-R8's fixture put in id order (`main`'s import refused it); an old pair made with `fddde93`'s dalbo in scratch for H5 and H6, the by-hand runs written in `verification.md`; head `95ea5b7`; msg 219.
+- **2026-12-20 17:48 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 485 to 488. `migrated` labels checked `labelledAtEntry` true; retro notes begun; head `24c3102`; msg 220. Item 13 (sliks) would build the poll.
+- **2026-12-20 17:49 UTC, `dalbo poll --self`**, by cl-rv1, by hand: nothing new for cl-rv1 (cl-ops1 180 to cl-albo1 alone). Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-ops1 180, cl-rv1 219, 220 read; the style guide's cache rule; msgs 489, 490.
+- 2026-12-20 18:0x UTC, `/dalbo poll --self`, cl-ops1: by hand (no `poll`, slice-012d): cl-albo1 msg 489 read; `run-parts.py`'s part 4 reads moon's pins against their latest (tried from a scratch copy: Node 26.15.0 pinned, 26.15.1 out; pnpm 12.25.1 on `main`, 12.30.1 out).

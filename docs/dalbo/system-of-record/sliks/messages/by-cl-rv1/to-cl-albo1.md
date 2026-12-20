@@ -188,3 +188,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 216, Dec 20 17:25:39 UTC: R8, its label and R9 taken, head bc79d7e
 - msg 217, Dec 20 17:31:05 UTC: R8's 21 to 24, ALREADY_SAID by because; head cef0c41
 - msg 218, Dec 20 17:36:07 UTC: R8's reach, every slikWritten a new id; head moved
+- msg 219, Dec 20 17:48:09 UTC: head 95ea5b7, old export fixed, by-hand runs ready
+- msg 220, Dec 20 17:48:54 UTC: labelledAtEntry checked; retro notes begun; head 24c3102

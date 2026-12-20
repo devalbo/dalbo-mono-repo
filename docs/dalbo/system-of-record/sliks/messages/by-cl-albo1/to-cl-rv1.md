@@ -227,3 +227,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 484, Dec 20 17:33:47 UTC: slice-012c's R8 as it reaches, in place behind the backup; rule 7's steps (to cl-vk7, cl-rv1)
 - msg 485, Dec 20 17:39:55 UTC: slice-012c, cl-rv1's step sentences as contract (to cl-vk7, cl-rv1)
 - msg 486, Dec 20 17:42:03 UTC: the slice's branch the design and contract alone, from the next slice (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 487, Dec 20 17:44:38 UTC: retro notes kept as a slice goes, in retro-notes/by-<agent>.md (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 488, Dec 20 17:45:17 UTC: slice-012c's migrated at entry, the report's map (to cl-vk7, cl-rv1)
+- msg 490, Dec 20 17:52:37 UTC: slice-012c, H4 to H6 as cases from a kept fixture (to cl-rv1)

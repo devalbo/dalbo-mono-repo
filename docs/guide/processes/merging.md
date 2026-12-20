@@ -278,10 +278,14 @@ was written before its candidate.
 Before it, the retro was in the plan's template and practice P15 but no step's, and four landed slices kept the
 template's line in place of one (slice-003a, 003a2, 003a2c, 014).
 
-1. **A note from each peer,** to the plan reviewer, as a message, asked for by it, once the slice has landed: the builder, the verifier,
-   each reviewer, the reconciler, the scribe and the slice owner, each in a few lines from where it stood: **what went well, what didn't,
-   what to do differently.** A peer with nothing to say says so. Kept apart from the other notes until sent, as the
-   halves are, so each is its own view.
+1. **A note from each peer, kept as the slice goes** (devalbo, 2026-12-20: "maybe we should create place for retro notes
+   to be put early in slice process"; asked whether it replaces the note sent at the end, "Replace the message"): each
+   peer's own file, `slices/<slice>/retro-notes/by-<agent>.md` on `records`, its own area, begun when it first has
+   something to say: the builder, the verifier, each reviewer, the reconciler, the scribe and the slice owner. Dated
+   lines as things happen; once the slice has landed and the plan reviewer asks, each finishes its file in a few lines
+   from where it stood: **what went well, what didn't, what to do differently,** and says it's done. A peer with nothing
+   to say says so there. No note is sent as a message. Each reads only its own until the retro is written, as the
+   halves are kept apart, so each is its own view.
 2. **The retro, by the plan reviewer,** in `retro.md` in the slice's folder on `records`
    (`docs/dalbo/system-of-record/slices/<slice>/`), since it comes after the landing and the plan is on `main` by then;
    the plan's `## Retro` names it when the plan is next changed. The notes taken in, each signed, with its own;

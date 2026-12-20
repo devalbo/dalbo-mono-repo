@@ -65,6 +65,11 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
 `no-unsafe-*`) hold. `docs/` and `archive/` aren't linted. **Tests are linted as code is,** every limit included: a `describe` is a
 function, so one over 50 lines is refused, and a test file is split into `describe`s by subject (cl-vk7's msg 99).
 
+**A check's cache is keyed on the dependencies** (devalbo, 2026-12-20, through cl-ops1's msg 180: "locking
+dependencies is good as a rule"): every task's inputs name `/pnpm-lock.yaml`, so a dependency's change, an install's or
+a bump's, runs every check again rather than passing from a cache of the old versions (slice-027, which found a
+TypeScript bump passing in 1.8 s from cache). A new task names it too.
+
 ## 1. The lint (`oxlint.config.ts`), and the sizes
 
 **Three of oxlint's categories, as errors:** `correctness` (111 rules here), `suspicious` (44) and `pedantic` (107), counted by `npx oxlint --rules` with this config, 2026-12-14.
