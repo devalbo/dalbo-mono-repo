@@ -7,7 +7,6 @@ import {
   commitSchema,
   type PlanPath,
   planPathSchema,
-  type SliceId,
 } from "../facts/sliceSchema.ts";
 import {
   type AddedFile,
@@ -79,13 +78,16 @@ const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
   return matches.map((match) => addedMatchSchema.parse(match.groups));
 };
 
-/** The commit adding a slice's plan, written already; none for a start with no plan. */
-const planCommit = (slice: SliceId, planPath: PlanPath | null): readonly string[] =>
+/**
+ * The commit adding a slice's plan, written already; none for a start with no plan. Its message
+ * names no slice, as the branch does (AGENTS.md, a slice branch's commits; slice-029, Design 1).
+ */
+const planCommit = (planPath: PlanPath | null): readonly string[] =>
   planPath === null
     ? []
     : [
         `  git add ${quoted(toolArgSchema.parse(planPath))}`,
-        `  git commit -m ${quoted(toolArgSchema.parse(`${slice} its plan`))}`,
+        `  git commit -m ${quoted(toolArgSchema.parse("plan: approved"))}`,
       ];
 
 /**
@@ -100,7 +102,7 @@ const commandsFor = (asked: SliceStartAsked, paint: Paint): ShownWords =>
         asked.made
           ? `  git switch ${quoted(toolArgSchema.parse(asked.branch))}`
           : `  git switch -c ${quoted(toolArgSchema.parse(asked.branch))} ${asked.onto}`,
-        ...planCommit(asked.slice, asked.planPath),
+        ...planCommit(asked.planPath),
       ].map((line) => paint("command", shownWords(line))),
     ].join("\n"),
   );

@@ -75,6 +75,16 @@ refuses a Node older than the whole version `.nvmrc` pins, saying `nvm use`.
 
 Written by the builder from the approved design, a step an item, each its own commit with its record row and docs.
 
+1. **157, `slice start`'s commit:** the unit test of git's printed commands and the start's texts and features expect
+   `plan: approved`, run first on the unchanged code, seen failing; then `planCommit` prints it, its slice argument gone.
+2. **161, a merge's body:** a test of the hook over a merge message with a body, and one with git's `# Conflicts:` lines
+   as `--no-edit` keeps them, seen passing the hook first; then the hook refuses them; the style guide's commits section.
+3. **170, the Node check:** `nodeFits`'s unit tests for a whole pinned version (older patch refused, the same, a newer
+   patch, minor and major taken; a major alone as now), seen failing first; then the comparison whole, `NODE_TOO_OLD`
+   naming both versions and `nvm use`.
+4. **165, the lifecycle page:** `slice-lifecycle.md` a short map to the guide's processes; AGENTS.md's step 2 and
+   `TEMPLATE.md`'s Closeout with it; every place naming the page read; the docs review. Last, as it's docs alone.
+
 ## Validation
 
 ### 1. Automated
@@ -91,8 +101,9 @@ None new: `slice start` and the Node check as now.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                          | Commit      | Verified by                                                                                                                      | Came back                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, 157: `slice start` prints `plan: approved` | this commit | cl-ops1: the unit test and texts changed first, `git.test.ts` run on the unchanged code; then `pnpm check`, load 49 at its start | **seen failing first:** 2 of `git.test.ts`'s 17 failed on the unchanged code, passing after. `planCommit` prints `plan: approved`, its slice argument and `SliceId`'s import gone. The 7 scenarios holding the printed commit (START-04 to 07 and 32, SLICES-05 and 06) are `@e2e`, real git, run by no check: their text and the two shared texts changed with it. No living doc shows the line (the catalog's entry doesn't spell it). `pnpm check` passed, 23 tasks, none cached, 3 m 32 s, the same counts |
 
 ## What went differently from the plan, and why
 

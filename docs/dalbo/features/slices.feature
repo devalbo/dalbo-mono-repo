@@ -154,7 +154,7 @@ Feature: dalbo slices
         For the maintainer, git (from Code's by-hand implementer):
           git switch slice-001-validate-slice-start
           git add docs/dalbo/plans/slice-001-validate-slice-start.md
-          git commit -m 'slice-001 its plan'
+          git commit -m 'plan: approved'
         """
       And it exits 0
 
