@@ -42,10 +42,10 @@ Feature: the pages dalbo renders, and pages render
 
     @PAGES-02 @fails @json-pages
     Scenario: a response shows on the message's page, and touches only it
-      When I run "pnpm dalbo label cl-vk7/181 declined --because "not mine" --author cl-ops1", noting the pages
+      When I run "pnpm dalbo label cl-vk7/181 declined --reason "not mine" --author cl-ops1", noting the pages
       Then it exits 0
       And only these pages changed:
-        | page                               |
+        | page                                |
         | sliks/messages/by-cl-vk7/msg-181.md |
       And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-ops1:" and "declined: not mine"
       And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-rv1: not seen"
@@ -63,8 +63,8 @@ Feature: the pages dalbo renders, and pages render
       When I run "pnpm dalbo slice add --name "first" --author devalbo", noting the pages
       Then it exits 0
       And only these pages changed:
-        | page                     |
-        | slices.md                |
+        | page                      |
+        | slices.md                 |
         | slices/slice-001/slice.md |
 
     @PAGES-05 @fails @json-pages
@@ -155,8 +155,8 @@ Feature: the pages dalbo renders, and pages render
         """
       And it exits 0
       And only these pages changed:
-        | page                                |
-        | sliks/messages/by-cl-vk7/msg-181.md  |
+        | page                                   |
+        | sliks/messages/by-cl-vk7/msg-181.md    |
         | sliks/messages/by-cl-vk7/to-cl-ops1.md |
       When I run "pnpm dalbo pages render --author devalbo", noting the pages
       Then it exits 0

@@ -131,7 +131,7 @@ Given(
     because: string | undefined,
     message: string,
   ) => {
-    const why = because === undefined ? "" : ` --because "${because}"`;
+    const why = because === undefined ? "" : ` --reason "${because}"`;
     await world.setUp(`pnpm dalbo label ${message} ${label}${why} --author ${agent}`);
   },
 );

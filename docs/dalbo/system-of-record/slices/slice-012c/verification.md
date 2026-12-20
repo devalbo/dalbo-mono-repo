@@ -46,7 +46,7 @@ On `main` at `969801a`, `packages/dalbo`:
 | ------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
 | `slikRelatesTo` for `slikAnswers` and `replacesSlikId`, one migration (1) | kinds, migrations, part | unit (schema); integration: a store at the old version migrated, rows kept (C1)    |
 | A label's four fields, checked at every `rowLabelled` write (1a)          | none                    | unit (each rule, each way); integration through `label` (C2)                       |
-| `label <writer>/<n> <label> [--because]` (1a)                             | none                    | scenarios: written, refused, its page re-rendered (C2)                             |
+| `label <writer>/<n> <label> [--reason]` (1a, msg 513)                     | none                    | scenarios: written, refused, its page re-rendered (C2)                             |
 | `slice add --owner` (1a)                                                  | none                    | scenarios, beside `slice add`'s (C3)                                               |
 | Five page kinds, query function and template each (2)                     | slice pages, in parts   | unit (structures, golden pages); integration (pages on disk) (C4)                  |
 | The slice pages moved, unchanged (2)                                      | golden parts            | unit, the whole-page golden test before and after (builder's); C4 holds it on disk |
@@ -115,6 +115,8 @@ below marked as the unit tests' are theirs to show. Past them:
   - Refused, nothing written, each with its code from the catalog entry: `declined` without a because; `accepted` by its
     writer, cl-vk7; by cl-albo1, not an agent it's to; on a slice (`slice-001`), saying it waits on item 27; a message
     not in the store; a label not on the list; `accepted` with a because (`because: none`).
+  - Its why is `--reason` (devalbo's answer to ask 15, cl-albo1 msg 513): `accepted --because`, the run's reason, is
+    taken; `declined` with `--because` alone is refused `REASON_NEEDED`.
   - Latest per agent: cl-rv1 `accepted`, then `questioned`: both kept, the page showing `questioned` alone for cl-rv1.
   - A label of today's (`each`) on a message, by anyone, still written, its rules unchanged.
   - B: an export holding an `accepted` on its own message by its writer, a `by` the `label` command refuses: `facts
@@ -188,7 +190,7 @@ Asked in msg 209; answered as the contract for both halves:
 
 1. Slik rows come in by `facts import` of an export holding them.
 2. `label`'s refusals: `LABEL_UNKNOWN`, `SLIK_UNKNOWN`, `REFERENCE_NOT_YET`, `LABEL_NOT_HERE`, `LABEL_NOT_YOURS`,
-   `BECAUSE_NEEDED`, `ALREADY_SAID`; each says why and names the message, nothing written, `slice set`'s refusals' exit.
+   `REASON_NEEDED`, `ALREADY_SAID`; each says why and names the message, nothing written, `slice set`'s refusals' exit.
 3. A page's path holding a file without the generated line: the facts kept, the page not written, the write saying so
    and naming it; `--check` then refuses on it.
 4. An agent's line: `<icon> <agent>: not seen`; `: seen <time>`; `; accepted`, `; declined: <because>`,
@@ -203,7 +205,7 @@ Asked in msg 209; answered as the contract for both halves:
 6. Inbox and index lines: the structure's fields (writer, number, first line, time, icon) and the generated line, never
    the template's words.
 7. The same label by the same agent twice: `ALREADY_SAID`; a change is written, the latest standing.
-8. A because given where its label takes none (`accepted --because`): refused, `BECAUSE_NOT_TAKEN`, nothing written
+8. A because given where its label takes none (`accepted --reason`): refused, `REASON_NOT_TAKEN`, nothing written
    (cl-albo1 msg 461).
 9. **A, the JSON store's migration** (msg 463): `facts migrate` on a JSON store moves its config's claim to the latest
    when every row in its logs reads under the new schema, and refuses, naming the row, when one doesn't (a `slikAnswers`,
@@ -211,8 +213,11 @@ Asked in msg 209; answered as the contract for both halves:
 10. **B, where a label's rules are checked** (msg 463): `on` and `because` at every store's every write; `by: addressee`
     and `ALREADY_SAID` by every writer of a `rowLabelled` before it writes (`label` here); neither at `facts import` nor
     `facts copy`, which keep rows as written.
+11. **`label`'s why is `--reason`** (devalbo's answer to cl-albo1's ask 15, msg 513): the codes `REASON_NEEDED` and
+    `REASON_NOT_TAKEN` in place of the `BECAUSE_` two; `--because` stays every command's, the run's reason, taken with
+    any label; `labels.json`'s `because` and the row's `labelledBecause` keep their names.
 
-**So the checks read:** C2's refusals by these codes, `accepted` with a because by `BECAUSE_NOT_TAKEN`; C2 adds the same label
+**So the checks read:** C2's refusals by these codes, `accepted` with a reason by `REASON_NOT_TAKEN`; C2 adds the same label
 twice, `ALREADY_SAID`. C4 reads an agent's line as in 4, and an inbox's or index's lines by their fields alone. C5's second
 half: the write exits 0, its facts kept, the page named, `pages render` leaving it and counting it stale, and `--check`
 then exits 1 naming it. C6 reads 5's lines whole, in order, and exits; PAGES-10 its refusal where there's no JSON store.
@@ -226,7 +231,7 @@ On `slice-012c.verification`, as scenarios, each `@fails` until the build is mer
 | ----- | ------------------------------------------------------------------------- | ---------------- | ---------------------------------------------- |
 | C1    | the migrate scenarios from version 1, as they are                         | each             | they run the new migration with the rest       |
 | A     | `facts-migrate.feature` MIGRATE-J1, J2                                    | the JSON store's | J1 claim not moved; J2 `slikAnswers` not named |
-| C2    | `label.feature` LABEL-01 to 07, 14 scenarios                              | SQLite, Evolu    | `label` unknown                                |
+| C2    | `label.feature` LABEL-01 to 07, 16 scenarios                              | SQLite, Evolu    | `label` unknown                                |
 | C3    | `slice-add.feature` ADD-15 to 17                                          | each             | `--owner` unknown                              |
 | C4    | `pages.feature` PAGES-01 to 05                                            | the JSON store's | no message page; 04, 05 hold already           |
 | C5    | PAGES-06, 07                                                              | the JSON store's | `pages render` unknown                         |
