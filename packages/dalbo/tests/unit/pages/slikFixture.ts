@@ -21,7 +21,13 @@ const row = (
   fields: Record<string, unknown>,
 ): PageRow => ({ ...rawRowOf(type, fields), type, id: idOf(letter), author });
 
-const written = (letter: string, writer: string, number: number, minute: number, text: string) =>
+export const written = (
+  letter: string,
+  writer: string,
+  number: number,
+  minute: number,
+  text: string,
+) =>
   row("slikWritten", letter, writer, {
     writtenByAgent: writer,
     slikNumber: number,

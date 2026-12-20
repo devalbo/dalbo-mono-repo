@@ -79,7 +79,8 @@ describe("a label's by, and what's said already, before a writer writes (Design 
     const rows = [said("questioned", VK7)];
     expect(writerRefusal(onSlik("questioned"), VK7, [VK7, RV1], rows)).toMatchObject({
       code: "ALREADY_SAID",
-      message: "questioned: cl-vk7 has said it already",
+      message:
+        "questioned: cl-vk7 has responded already, questioned; a change of mind is a new message re it",
     });
     expect(writerRefusal(onSlik("accepted"), VK7, [VK7, RV1], rows)?.code).toBe("ALREADY_SAID");
     expect(writerRefusal(onSlik("declined", "too big"), VK7, [VK7], rows)?.code).toBe(
@@ -106,7 +107,7 @@ describe("a label's by, and what's said already, before a writer writes (Design 
 });
 
 describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", () => {
-  it("stands on each agent's latest response, its own alone, a status kept apart", () => {
+  it("stands on each agent's first response (R11, C1), its own alone, a status kept apart", () => {
     const accepted = labelSchema.parse("accepted");
     const status = labelSchema.parse("status");
     const rows = [
@@ -115,8 +116,8 @@ describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", 
       said("accepted", VK7),
       said("status", VK7, "on part 6"),
     ];
-    expect(standingOf(rows, VK7, accepted)?.label).toBe("accepted");
-    expect(standingOf(rows, VK7, labelSchema.parse("declined"))?.label).toBe("accepted");
+    expect(standingOf(rows, VK7, accepted)?.label).toBe("questioned");
+    expect(standingOf(rows, VK7, labelSchema.parse("declined"))?.label).toBe("questioned");
     expect(standingOf(rows, RV1, accepted)?.label).toBe("accepted");
     expect(standingOf(rows, VK7, status)?.labelledBecause).toBe("on part 6");
     expect(standingOf(rows, RV1, status)).toBeNull();

@@ -55,12 +55,12 @@ Feature: dalbo label
       When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
       Then it prints:
         """
-        dalbo: ALREADY_SAID: cl-vk7/181: accepted: cl-rv1 has said it already
+        dalbo: ALREADY_SAID: cl-vk7/181: accepted: cl-rv1 has responded already, questioned; a change of mind is a new message re it
         """
       And it exits 2
       When I run "pnpm dalbo label cl-vk7/181 questioned --author cl-rv1"
       Then it refuses, ALREADY_SAID
-      And it says "ALREADY_SAID: cl-vk7/181: questioned: cl-rv1 has said it already"
+      And it says "ALREADY_SAID: cl-vk7/181: questioned: cl-rv1 has responded already, questioned; a change of mind is a new message re it"
       And the stores hold 1 rowLabelled facts
 
     @LABEL-04 @json-store

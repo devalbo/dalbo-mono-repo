@@ -134,11 +134,11 @@ describe("label (slice-012c, Design 1 and 7)", () => {
 });
 
 describe("label refused (slice-012c, Design 7)", () => {
-  it("refuses a label off the repo's list, LABEL_UNKNOWN, naming the list", async () => {
+  it("refuses a label off the repo's list, LABEL_UNKNOWN, naming the message and the list", async () => {
     const refused = await labelSlik(withMessage().ctx, IN_REPO, as("cl-rv1"), asked("bogus"));
     expect(saidOf(refused)?.code).toBe("LABEL_UNKNOWN");
     expect(saidOf(refused)?.message).toMatch(
-      /^bogus isn't one of the repo's labels\ngive one of /u,
+      /^cl-vk7\/181: bogus: it isn't one of the repo's labels\ngive one of /u,
     );
   });
 
