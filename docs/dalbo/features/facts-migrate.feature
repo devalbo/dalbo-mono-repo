@@ -136,3 +136,117 @@ Feature: dalbo facts migrate
       Then what it prints names MIGRATE_ROW_INVALID, line 8, slikAsked isn't a kind this dalbo knows and nothing was changed
       And it exits 2
       And the JSON store still claims the version before slice-012c's
+
+  Rule: The JSON store's old rows rewritten, its claim brought up (slice-012c, A as R8 has it)
+
+    `facts migrate` rewrites each old row as the new schema has it, keeping its author and time, each new row
+    labelled `migrated`, its because naming the old row and the migration; then moves the JSON store's claim to the
+    latest. A `slikAnswers` becomes a `slikRelatesTo` of relation `re`; a `slikWritten` with `replacesSlikId` becomes
+    one without it and a `slikRelatesTo` of relation `supersedes` (R12, cl-albo1 msg 516: the old message stands, superseded). A row of no kind any schema had is refused, naming it,
+    nothing changed (cl-albo1 msgs 463, 473, 477, 478). Every row naming a changed id is rewritten too; a label's time
+    is its row's, its author the runner; a rerun is the same (R8's 21 to 23, msg 480). Every `slikWritten` gets a new
+    id, `replacesSlikId` among its hashed fields, and every row naming one follows (msg 484). The old rows are fixtures written by `main`'s JSON store, which
+    the new code can't write; the unknown kind's by hand, its fault. Written by cl-rv1, slice-012c's verifier; `@fails`
+    until its build is brought in. In the JSON store's own set (`@json-store`).
+
+    @MIGRATE-J1 @json-store
+    Scenario: no old row: the claim brought up
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store claims the version before slice-012c's
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then it prints:
+        """
+        dalbo: jsonl-fs: current, added …: every row read, no backup, its history being git's
+        """
+      And it exits 0
+      And the JSON store claims a version newer than the one before slice-012c's
+      And slices lists:
+        """
+        slice-001  -  -  first
+        """
+
+    @MIGRATE-J2 @json-store
+    Scenario: a slikAnswers rewritten as a slikRelatesTo of relation re
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store's log holds a slikAnswers, written before slice-012c
+      And the JSON store claims the version before slice-012c's
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then it exits 0
+      And it says it rewrote 1 rows: answ0AAAAAAAAAAAAAAAAA
+      And the JSON store claims a version newer than the one before slice-012c's
+      And no row in its logs carries replacesSlikId or is a slikAnswers
+      And its logs hold a slikRelatesTo of relation re, labelled migrated because "slikAnswers answ0AAAAAAAAAAAAAAAAA, rewritten by …"
+      And the JSON store's logs hold 1 slikRelatesTo
+
+    @MIGRATE-J3 @json-store
+    Scenario: a slikWritten replacing another rewritten, its relation a slikRelatesTo of relation supersedes
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store's log holds a slikWritten replacing another, written before slice-012c
+      And the JSON store claims the version before slice-012c's
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then it exits 0
+      And it says it rewrote 2 rows: slik0AAAAAAAAAAAAAAAAA, slik2AAAAAAAAAAAAAAAAA
+      And the JSON store claims a version newer than the one before slice-012c's
+      And no row in its logs carries replacesSlikId or is a slikAnswers
+      And its logs hold a slikRelatesTo of relation supersedes, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
+      And the JSON store's logs hold 2 slikWritten
+      And the JSON store's logs hold 1 slikRelatesTo
+      And every slikWritten in its logs has a new id, labelled migrated
+
+    @MIGRATE-J4 @json-store
+    Scenario: a row of no kind any schema had: refused, naming it, nothing changed
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store's log holds a row of a kind no dalbo had, written before slice-012c
+      And the JSON store claims the version before slice-012c's
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then it prints:
+        """
+        dalbo: MIGRATE_ROW_INVALID: store/days/2026-12-20.log.jsonl, line …, can't be migrated: …
+          nothing was changed: the JSON store can't be brought up while it holds the row
+        """
+      And it exits 2
+      And the JSON store still claims the version before slice-012c's
+
+    @MIGRATE-J5 @json-store
+    Scenario: a message replaced, seen and answered: every row naming a changed id rewritten, every reference read back
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store's log holds a message replaced, seen and answered, written before slice-012c
+      And the JSON store claims the version before slice-012c's
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then it exits 0
+      And it says it rewrote 6 rows: slik0AAAAAAAAAAAAAAAAA, slik1AAAAAAAAAAAAAAAAA, slik2AAAAAAAAAAAAAAAAA, answ0AAAAAAAAAAAAAAAAA, seen0AAAAAAAAAAAAAAAAA, to0AAAAAAAAAAAAAAAAAAA
+      And no row in its logs carries replacesSlikId or is a slikAnswers
+      And every id a row in its logs names is a row there
+      And every slikWritten in its logs has a new id, labelled migrated
+      And the JSON store's logs hold 3 slikWritten
+      And the JSON store's logs hold 2 slikRelatesTo
+      And the JSON store's logs hold 1 slikSeen
+      And the JSON store's logs hold 1 slikAddressedTo
+      And its logs hold a slikRelatesTo of relation supersedes, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
+      And its logs hold a slikRelatesTo of relation re, labelled migrated because "slikAnswers answ0AAAAAAAAAAAAAAAAA, rewritten by …"
+
+    @MIGRATE-J6 @json-store
+    Scenario: run again, the same: already current, nothing rewritten twice
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store's log holds a slikAnswers, written before slice-012c
+      And the JSON store claims the version before slice-012c's
+      And facts migrate has been run
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then it prints:
+        """
+        dalbo: jsonl-fs: already current
+        """
+      And it exits 0
+      And the JSON store's logs hold 1 slikRelatesTo

@@ -148,7 +148,7 @@ Feature: dalbo slice add
     kept or neither (devalbo, 2026-12-20: "Ride in 012c"). The owner is read as `slice assign` reads
     one.
 
-    @ADD-15
+    @ADD-18
     Scenario: a slice and its owner
       When I run:
         """
@@ -163,7 +163,7 @@ Feature: dalbo slice add
       And the stores hold 1 sliceAdded facts
       And the stores hold 1 sliceOwnerSet facts
 
-    @ADD-16
+    @ADD-19
     Scenario: an owner that isn't an agent, refused, and no slice added
       When I run:
         """
@@ -261,3 +261,63 @@ Feature: dalbo slice add
         | ADD-11 | under a slice not added | pnpm dalbo slice add --purpose verification --parent slice-009 --author devalbo        |
         | ADD-12 | under a purpose       | pnpm dalbo slice add --purpose implementation --parent slice-001.verification --author devalbo |
         | ADD-13 | that purpose there    | pnpm dalbo slice add --purpose verification --parent slice-001 --author devalbo          |
+
+  Rule: Added with its owner, both or neither (slice-012c, item 160)
+
+    `--owner` assigns the slice as it's added, in one write; an owner `slice assign` would refuse is refused here, and no
+    slice is added. Written from slice-012c's design by its verifier, `@fails` until its build is brought in.
+
+    @ADD-15
+    Scenario: a slice and its owner in one write
+      When I run:
+        """
+        pnpm dalbo slice add --name "first" --owner cl-vk7 --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-001 added … to {{store}}
+        dalbo: slice-001 assigned … to {{store}}
+        """
+      And it exits 0
+      And the stores hold 1 sliceAdded facts
+      And the stores hold 1 sliceOwnerSet facts
+      And slices lists:
+        """
+        slice-001  -  cl-vk7  first
+        """
+
+    @ADD-16
+    Scenario: a purpose subslice and its owner in one write
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run:
+        """
+        pnpm dalbo slice add --purpose verification --parent slice-001 --owner cl-rv1 --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: slice-001.verification added … to {{store}}
+        dalbo: slice-001.verification assigned … to {{store}}
+        """
+      And it exits 0
+      And the stores hold 1 sliceOwnerSet facts
+      And slices lists:
+        """
+        slice-001  -  -  first
+          slice-001.verification  -  cl-rv1  verification: first  part of slice-001
+        """
+
+    @ADD-17 @refusals
+    Scenario: an owner that can't be one: no slice added
+      When I run:
+        """
+        pnpm dalbo slice add --name "first" --owner "not an agent" --author devalbo
+        """
+      Then it prints:
+        """
+        dalbo: VALUE_INVALID: --owner: not an agent can't be read as AGENT
+          an agent is lowercase letters, digits and dashes
+        """
+      And it exits 2
+      And nothing was written
