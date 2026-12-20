@@ -60,7 +60,9 @@ describe("slice-024, V6: --row prints a row for each different match (Design 5)"
     },
     SPAWNS_MS,
   );
+});
 
+describe("slice-024, V6: --row and a match already allowed (Design 5)", () => {
   it.fails(
     "one already allowed: no row for it, its row's first 8 said; the other's row printed",
     async () => {
