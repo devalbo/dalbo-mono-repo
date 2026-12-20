@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
-import { columnsOf } from "../../../../src/commands/store/export.ts";
+import { columnsOf, kindFilesOf } from "../../../../src/commands/store/export.ts";
+import { ANY_FACT } from "../../../../src/commands/factsCopy.ts";
+import { rawRowOf } from "../../../helpers/kindRows.ts";
 import { olderRowsOf, rowsOf } from "../../../../src/commands/store/importRows.ts";
 import { type OldRow, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { type ZipName, zipNameSchema } from "../../../../src/facts/export/zip.ts";
@@ -183,5 +185,52 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
       "facts.zip",
     );
     expect([code, printed[0]]).toEqual([2, expect.stringMatching(/^dalbo: IMPORT_OLDER: /u)]);
+  });
+});
+
+/** A zip whose one row is a rowLabelled on a message, of `fields`. */
+const labelledZip = (fields: Record<string, unknown>) => {
+  const fact = ANY_FACT.parse({
+    ...rawRowOf("rowLabelled", { aboutKind: "slikWritten", ...fields }),
+    type: "rowLabelled",
+  });
+  const row = { id: idOf(fact, CLANKER), author: CLANKER, fact };
+  return new Map(kindFilesOf([row]).map(({ name, bytes }) => [name, bytes]));
+};
+
+/**
+ * A label's `on` and `because` held at import, as at every write (slice-012c, M5, cl-albo1 msg 530;
+ * msg 466, B): a row its rules refuse refuses the zip, naming the row, before anything is kept.
+ */
+describe("a zip's rowLabelled its label's rules refuse (slice-012c, M5)", () => {
+  it("refuses a declined with no reason, naming the row", () => {
+    const read = rowsOf(labelledZip({ label: "declined", labelledBecause: null }));
+    expect(read).toMatchObject({ is: "refused" });
+    expect(JSON.stringify(read)).toMatch(/rowLabelled.*declined: it needs a reason/u);
+  });
+
+  it("refuses an accepted with a reason, and one put on a row it isn't put on", () => {
+    for (const fields of [
+      { label: "accepted", labelledBecause: "yes" },
+      { label: "accepted", aboutKind: "sliceAdded" },
+    ]) {
+      expect(rowsOf(labelledZip(fields))).toMatchObject({ is: "refused" });
+    }
+  });
+
+  it("takes a declined with its reason", () => {
+    const read = rowsOf(labelledZip({ label: "declined", labelledBecause: "not mine" }));
+    expect(read).toMatchObject({ is: "read" });
+  });
+});
+
+describe("a zip from before slice-012c's, its rowLabelled its label's rules refuse (slice-012c, M5)", () => {
+  it("refuses a declined with no reason, naming the row, before anything is rewritten", async () => {
+    const [, , , , labelled] = OLD_MESSAGES;
+    if (labelled === undefined) throw new Error("the label");
+    const declined = { ...labelled, fields: { ...labelled.fields, label: "declined" } };
+    expect(await whyRefused(olderFiles([declined]))).toMatch(
+      /^rowLabelled\.csv's row 1: declined: it needs a reason/u,
+    );
   });
 });

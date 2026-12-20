@@ -12,6 +12,7 @@ import type { FactStore } from "../../src/facts/store.ts";
 import { factFrom, factOf } from "./kindFacts.ts";
 import { LabelRefused } from "../../src/sliks/labelRules.ts";
 import { emptyRawOf, fullRawOf } from "./kindRowsFilled.ts";
+import { idOf } from "./idOf.ts";
 
 /**
  * Opens a store under the kinds, as an author, with the repo's lists, on the same storage each time
@@ -167,6 +168,19 @@ const holdingLabels = (fresh: () => Promise<OpenKinds>) => {
         await expect(write, code).rejects.toMatchObject({ code });
       }
       expect(await store.list("agentAdded")).toEqual([]);
+    });
+  });
+
+  // slice-012c, M5 (cl-albo1 msg 530): a row kept with its id, as an import or a copy keeps it, is
+  // held to `on` and `because` as a write is (msg 466, B).
+  it("refuses, as it is, a row kept without the because its rules need, keeping none", async () => {
+    const open = await fresh();
+    await using(await open(AGENT, LISTS), async (store) => {
+      const fact = factOf("rowLabelled", { ...ON_A_SLIK, label: "declined" });
+      const keep = store.keep([{ id: idOf(fact, AGENT), author: AGENT, fact }]);
+      await expect(keep).rejects.toBeInstanceOf(LabelRefused);
+      await expect(keep).rejects.toMatchObject({ code: "REASON_NEEDED" });
+      expect(await store.list("rowLabelled")).toEqual([]);
     });
   });
 };

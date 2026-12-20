@@ -74,6 +74,12 @@ export const checkLabelled = (fact: object): void => {
   if (refused !== null) throw refused;
 };
 
+/** Why `fact`, a `rowLabelled`, isn't taken by its `on` or `because`, said as it is; else null. */
+export const labelledWhy = (fact: object): string | null => {
+  const labelling = labellingSchema.safeParse(fact);
+  return labelling.success ? (labelRefusal(labelling.data)?.message ?? null) : null;
+};
+
 /** One of an agent's labels already on the row, in the order written. */
 export interface Said {
   readonly label: Label;
