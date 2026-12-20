@@ -362,8 +362,6 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
 
 ## What went differently from the plan, and why
 
-- **`slice add --owner` writes two facts, not three** (cl-vk7, part 10): the implementation's part 10 says "the three facts in one write"; the plan's Done when has "a slice and its owner in one write", and `slice add` writes `sliceAdded` alone (no `sliceStateSet`, though the guide's "What each command writes" names one), so `--owner` adds its `sliceOwnerSet`: two.
-
 - **Part 1, the whole-page golden test, was there already** (cl-vk7): `tests/unit/facts/json/pages.test.ts` holds
   `slices.md` and three `slice.md` pages whole (`toBe` against `pages/*.md`), where Design 2 had it checking parts. So no test
   was added; it was seen failing on a changed template line instead (the verification record's row).
@@ -433,6 +431,7 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
   are each so branded wherever they're a field, held by a test, so the rewrite reads a row's fields by name.
 - **The tests' pinned migrations gained `VERSION_3`** (cl-vk7): `tests/helpers/storeConfigs.ts`, the seventh by name
   and hash, used wherever a real store is made at dalbo's newest; the fakes stay at version 1's.
+- **`slice add --owner` writes two facts, not three** (cl-vk7, part 10): the implementation's part 10 says "the three facts in one write"; the plan's Done when has "a slice and its owner in one write", and `slice add` writes `sliceAdded` alone (no `sliceStateSet`, though the guide's "What each command writes" names one), so `--owner` adds its `sliceOwnerSet`: two.
 
 ## Closeout
 
