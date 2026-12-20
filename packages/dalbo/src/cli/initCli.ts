@@ -18,7 +18,8 @@ import { JSONL_FS } from "../facts/storeWhere.ts";
 import { commandWords } from "../catalog/said.ts";
 
 const store = valuedOf("store", initStoreSchema, "STORE", JSONL_FS);
-const root = valuedOf("root", filePathSchema, "FOLDER", filePathSchema.parse("docs"));
+/** `--root`, the system of record's folder: `init`'s, and `facts import`'s (slice-012c, item 166). */
+export const root = valuedOf("root", filePathSchema, "FOLDER", filePathSchema.parse("docs"));
 const initWords = merge(object({ store, root, author }), WHY);
 
 const foundWords = (found: readonly FoundStore[]): string =>

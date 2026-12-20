@@ -5,10 +5,15 @@ import { olderRowsOf, rowsOf } from "../../../../src/commands/store/importRows.t
 import { type OldRow, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { type ZipName, zipNameSchema } from "../../../../src/facts/export/zip.ts";
 import { type DalboFacts, type FactType } from "../../../../src/facts/schema.ts";
-import { olderTexts } from "../../../helpers/exportZips.ts";
+import { olderTexts, ZIP, zipWith } from "../../../helpers/exportZips.ts";
+import { cli } from "../../../helpers/cli.ts";
+import { NOTHING } from "../../../helpers/fakeLayout.ts";
+import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { migrationSchema } from "../../../../src/facts/layout/config.ts";
+import { REWRITES } from "../../../../src/facts/migrating/steps.ts";
 import { idOf } from "../../../helpers/idOf.ts";
 import { OLD_MESSAGES, REWRITER } from "../../../helpers/kindRowsFilled.ts";
-import { CLANKER } from "../../../helpers/sliceCommands.ts";
+import { CLANKER, DEVALBO, workspace } from "../../../helpers/sliceCommands.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 const head = (type: FactType<DalboFacts>) => `${columnsOf(type).join(",")}\r\n`;
@@ -132,5 +137,51 @@ describe("a zip from the version before slice-012c's, its rows rewritten (R8; ro
     expect(await whyRefused(olderFiles([], { "slikAnswers.csv": "id\r\n" }))).toMatch(
       /^slikAnswers\.csv: its columns/u,
     );
+  });
+});
+
+/** A fake with no store in its folder, the zip given at `ZIP`, Evolu's authors as the zip's. */
+const into = (zip: Uint8Array, options: Parameters<typeof workspace>[0] = {}) => {
+  const fake = workspace({ seen: NOTHING, authors: [DEVALBO, CLANKER], ...options });
+  fake.bytes.set(ZIP, zip);
+  return fake;
+};
+
+const BEFORE = migrationSchema.parse({ name: "20261214020800_facts", hash: "1".repeat(64) });
+const KNOWN = [
+  ...VERSION_1,
+  BEFORE,
+  migrationSchema.parse({ name: REWRITES, hash: "2".repeat(64) }),
+];
+
+describe("facts import of a zip from the version before slice-012c's (R8; round 7, 24)", () => {
+  it("builds the store from its rows rewritten, says each old id's new one, and checks it against them", async () => {
+    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
+    const fake = into(zip, { store: "sqlite", known: KNOWN });
+    const done = await cli(fake, "facts", "import", "facts.zip");
+    expect(done.code).toBe(0);
+    const [imported, rewrote, checked] = done.printed;
+    expect(imported).toMatch(
+      /^dalbo: imported 7 rowLabelled, 2 slikWritten, 2 slikRelatesTo, 1 slikSeen into .+, for cl-vk7, devalbo, cl-albo1$/u,
+    );
+    expect(rewrote).toMatch(
+      /^dalbo: rewrote 5 rows an older dalbo wrote, each written anew and labelled migrated:\n/u,
+    );
+    expect(checked).toBe("dalbo: checked: the store exports as the zip's rows rewritten");
+    const { ids } = await rewriteOld(OLD_MESSAGES, REWRITER);
+    expect([...fake.rows.sqlite.keys()].toSorted()).toEqual(
+      expect.arrayContaining([...ids.values()].toSorted()),
+    );
+  });
+
+  it("is refused, IMPORT_OLDER, for a zip from before that", async () => {
+    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: VERSION_1.at(-1) });
+    const { code, printed } = await cli(
+      into(zip, { known: KNOWN }),
+      "facts",
+      "import",
+      "facts.zip",
+    );
+    expect([code, printed[0]]).toEqual([2, expect.stringMatching(/^dalbo: IMPORT_OLDER: /u)]);
   });
 });

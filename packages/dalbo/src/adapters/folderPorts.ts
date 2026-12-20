@@ -2,7 +2,7 @@ import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
 import type { Rewrite, Rewriter } from "../facts/migrating/rewrite.ts";
 import type { BroughtUp } from "../facts/layout/bringUp.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
-import type { Filling, Importing, JsonMade } from "../facts/layout/make.ts";
+import type { Filling, Importing, ImportingJson, JsonMade } from "../facts/layout/make.ts";
 import type { Rebuilding } from "../facts/layout/rebuild.ts";
 import type { Kept } from "../facts/layout/setUp.ts";
 import type { OldRows } from "../facts/migrating/classify.ts";
@@ -45,8 +45,12 @@ export interface FolderPorts {
   readonly fillSqlite: (folder: StoreFolder) => Promise<Filling>;
   /** The JSON store's folder, `<root>/store`, made where the judged config says, or left as it is. */
   readonly makeJson: (store: JudgedStore) => Promise<JsonMade>;
-  /** A store built apart by `facts import`, then put in place, or dropped (slice-003a2d). */
-  readonly importing: (folder: StoreFolder) => Promise<Importing>;
+  /**
+   * A store built apart by `facts import`, then put in place, or dropped (slice-003a2d); with
+   * `json`, a JSON store too, built at a root of its own there, at `json.version`, and its `store/`
+   * moved to `<json.root>/store/` once done (slice-012c, item 166; cl-albo1 msg 504).
+   */
+  readonly importing: (folder: StoreFolder, json: ImportingJson | null) => Promise<Importing>;
   /** Writes the folder's config whole, renamed over the old (choice 10). */
   readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** One store backed up under `backups/` beside the folder, `-partial` until whole (choice 8). */

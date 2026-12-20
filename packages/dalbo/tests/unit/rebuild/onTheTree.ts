@@ -82,7 +82,7 @@ export const onTree = (fake: Fake, tree: Tree): Fake => {
       return { ...real, write };
     },
     writeConfig: (_folder, config) => writeConfig(tree.folder, config),
-    importing: () => importingInto(tree.folder),
+    importing: () => importingInto(tree.folder, null),
     make: async (folder, store, author) => {
       if (!folder.endsWith(STORE_FILES.importing))
         return fake.ctx.facts.make(folder, store, author);

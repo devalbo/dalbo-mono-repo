@@ -17,7 +17,8 @@ import {
 } from "../../facts/migrating/steps.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type Place, storeWhereOf } from "../storeAccess.ts";
-import { build, differing } from "./import.ts";
+import { differing } from "./export.ts";
+import { build } from "./import.ts";
 import { rowsOf, type ZipRows } from "./importRows.ts";
 import type { JudgedWhere } from "./judged.ts";
 import { notReviewed, notStarted, storeChanged } from "./rebuildRefusals.ts";
@@ -127,7 +128,7 @@ const built = async (run: Run, newZip: Uint8Array): Promise<CommandResult<Import
   const read = await rowsIn(run, newZip);
   if (!read.success) return read;
   const place = { ...run.place, kind: run.entry.type };
-  const importing = await run.ctx.facts.importing(run.where.folder);
+  const importing = await run.ctx.facts.importing(run.where.folder, null);
   let changed;
   try {
     await build(run.ctx, place, importing, read.data.rows);

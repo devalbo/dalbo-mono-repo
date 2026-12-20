@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { cp } from "node:fs/promises";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openEvoluReader } from "../evoluReader.ts";
@@ -6,10 +7,11 @@ import { DALBO_EVOLU, evoluFolderSchema } from "../evoluStore.ts";
 import type { Agent } from "../sliceSchema.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../storeWhere.ts";
-import type { StoreConfig } from "./config.ts";
+import type { Migration, StoreConfig } from "./config.ts";
 import { storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
-import { jsonFilesAt, type JsonRoot } from "../json/jsonFiles.ts";
+import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts";
+import { JSONL_FS } from "../storeWhere.ts";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
 /**
@@ -92,6 +94,31 @@ export const makeJson = async ({ jsonRoot }: JudgedStore): Promise<JsonMade> => 
   return { root: jsonRoot, made: made !== undefined };
 };
 
+/** Where `facts import`'s JSON store goes once it's checked, and the version its config names. */
+export interface ImportingJson {
+  readonly root: JsonRoot;
+  readonly version: Migration;
+}
+
+/** A folder moved whole, copied then deleted where a rename can't, as across two disks. */
+export const moved = async (from: string, to: string, renaming = rename): Promise<void> => {
+  try {
+    await renaming(from, to);
+  } catch {
+    await cp(from, to, { recursive: true, errorOnExist: true, force: false });
+    await rm(from, { recursive: true, force: true });
+  }
+};
+
+/** The config of a store built apart whose JSON store is at `root`, at `version`. */
+export const jsonBuiltAt = (root: JsonRoot, version: Migration): StoreConfig =>
+  storeConfigSchema.parse({
+    format: 1,
+    repo: null,
+    stores: [{ id: JSONL_FS, type: JSONL_FS, config: { root }, version }],
+    relay: { folder: STORE_FILES.relay },
+  });
+
 /** A store being built by `facts import`, and how it's put in place, or dropped. */
 export interface Importing {
   readonly store: JudgedStore;
@@ -107,17 +134,22 @@ export interface Importing {
  * SQLite file and Evolu folder into place; refused, `drop` deletes it, so the folder is left as it
  * was found, but for the lock's empty file.
  */
-export const importingInto = async (folder: StoreFolder): Promise<Importing> => {
+export const importingInto = async (
+  folder: StoreFolder,
+  json: ImportingJson | null,
+): Promise<Importing> => {
   const at = storeFolderSchema.parse(join(folder, STORE_FILES.importing));
+  const built = jsonRootSchema.parse(join(at, "json"));
   const drop = () => rm(at, { recursive: true, force: true });
   await drop();
   await mkdir(at, { recursive: true });
   return {
-    store: madeStoreOf(at, null),
+    store: madeStoreOf(at, json === null ? null : jsonBuiltAt(built, json.version)),
     done: async () => {
       for (const name of [STORE_FILES.sqlite, STORE_FILES.evolu]) {
         if (existsSync(join(at, name))) await rename(join(at, name), join(folder, name));
       }
+      if (json !== null) await moved(jsonFilesAt(built).store, jsonFilesAt(json.root).store);
       await drop();
     },
     drop,

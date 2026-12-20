@@ -1,7 +1,7 @@
 Feature: dalbo facts import
 
   ```text
-  usage: DALBO_STORE=<store> dalbo facts import [--author AGENT] [--relay URL] ZIP
+  usage: DALBO_STORE=<store> dalbo facts import [--root FOLDER] [--author AGENT] [--relay URL] ZIP
 
   Builds a new store from an export, in a folder with none, checked by exporting it again.
   ```
@@ -15,6 +15,12 @@ Feature: dalbo facts import
   (`tests/property/importRoundTrip.test.ts`), and on real stores, several authors' rows
   each theirs, by `tests/integration/import.test.ts`. Written by cl-vk7, the builder, for cl-rv1's
   review (the `contracts` region's).
+
+  **On slice-012c's branch** (item 166; R9): `DALBO_STORE` takes `init`'s five, and a JSON store,
+  `jsonl-fs` or the trio's, takes `--root` by `init`'s rules. It's built apart with the others,
+  checked by export with them, then its `store/` put in `<root>/store/`, which must hold none
+  (`IMPORT_NOT_EMPTY`), and its pages rendered there by `pages render`'s function (cl-albo1 msgs
+  499 and 504). Scenarios tagged `@json-import` run in the sets with a JSON store alone.
 
   Background:
     Given the store is the set's
@@ -69,6 +75,39 @@ Feature: dalbo facts import
       Then in again.zip, the old slikAnswers F is now a slikRelatesTo of relation re, labelled migrated by devalbo
       And in again.zip, the old slikWritten B is now a slikRelatesTo of relation replaces, labelled migrated by devalbo
       And every id a row in again.zip names is a row there
+
+  Rule: A JSON store, at its root
+
+    @IMPORT-05 @json-import
+    Scenario: the JSON store built from a zip at the root, its pages written
+      Given these slices have been added:
+        | slice     | name |
+        | slice-001 | one  |
+      And the store has been exported to facts.zip
+      And the store hasn't been set up
+      When facts.zip is imported into the set's store
+      Then it prints:
+        """
+        dalbo: imported 1 sliceAdded, 1 repoNamed into …/store, as …, for devalbo
+        dalbo: checked: the store exports as the zip
+        dalbo: the JSON store in …/records/store, its pages written: 2
+        """
+      And it exits 0
+      And the JSON store holds 1 sliceAdded facts
+      When I run "pnpm dalbo facts export again.zip --author devalbo"
+      Then again.zip is facts.zip, byte for byte
+
+    @IMPORT-06
+    Scenario: a JSON store with no root, and no terminal to ask in
+      Given the store hasn't been set up
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts import facts.zip --author devalbo"
+      Then it prints:
+        """
+        dalbo: ROOT_REQUIRED: the JSON store's root isn't given, and there's no terminal to ask in
+          say it, the system of record's folder: --root <folder>
+        """
+      And it exits 2
+      And nothing was written
 
   Rule: Refused, nothing kept
 

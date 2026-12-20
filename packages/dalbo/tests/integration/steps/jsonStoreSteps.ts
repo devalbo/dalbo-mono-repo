@@ -15,14 +15,27 @@ import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
  * never writes it out (Design 11).
  */
 
-// `facts import`'s scenarios aren't in the JSON set: it builds the store `DALBO_STORE` names as a
-// type, SQLite, Evolu or the pair, and takes no root, so no JSON store; that's backlog item 98, not
-// slice-003a3's (cl-albo1's msg 317).
+// `facts import`'s scenarios weren't in the JSON set, as it took no root (cl-albo1's msg 317); with
+// `--root` (slice-012c, item 166), those tagged `@json-import` are, and run only in the sets with a
+// JSON store; the rest wait for the reconciliation to go through cl-rv1's sentences (msg 501).
 Before((world: Scenario) => {
-  if (setStore() === JSONL_FS && world.info.feature.includes("dalbo facts import")) {
+  const json = world.tagsMatch(["@json-import"]) !== null;
+  const importing = world.info.feature.includes("dalbo facts import");
+  if (
+    json ? setStore() !== JSONL_FS && setStore() !== "parity" : importing && setStore() === JSONL_FS
+  ) {
     world.context.skip();
   }
   return Promise.resolve();
+});
+
+// cl-rv1's sentences (msg 501, contract), defined here until the reconciliation takes theirs.
+Given(/^the store has been exported to (\S+\.zip)$/u, async (world: Scenario, zip: string) => {
+  await world.setUp(`pnpm dalbo facts export ${zip} --author ${MAINTAINER}`);
+});
+
+When(/^(\S+\.zip) is imported into the set's store$/u, async (world: Scenario, zip: string) => {
+  await world.runAsAsked(world.importing(zip));
 });
 
 Given("the trio has been set up", async (world: Scenario) => {

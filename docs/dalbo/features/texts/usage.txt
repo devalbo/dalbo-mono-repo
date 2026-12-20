@@ -9,7 +9,7 @@ usage:
     dalbo facts copy [--author AGENT] [--relay URL]
     dalbo facts migrate [--author AGENT] [--reviewed HASH]
     dalbo facts export [--author AGENT] [--relay URL] ZIP
-    dalbo facts import [--author AGENT] [--relay URL] ZIP
+    dalbo facts import [--root FOLDER] [--author AGENT] [--relay URL] ZIP
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   dalbo relay [--port PORT]
   dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]

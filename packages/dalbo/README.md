@@ -34,7 +34,7 @@ dalbo facts: the facts themselves
   dalbo facts copy [--author AGENT] [--relay URL]
   dalbo facts migrate [--author AGENT] [--reviewed HASH]
   dalbo facts export [--author AGENT] [--relay URL] ZIP
-  dalbo facts import [--author AGENT] [--relay URL] ZIP
+  dalbo facts import [--root FOLDER] [--author AGENT] [--relay URL] ZIP
 dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
 dalbo relay [--port PORT]
 dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]
@@ -272,7 +272,13 @@ From the repo's root: `pnpm dalbo <command>`.
   folder (Design 4's amendment; `facts copy` still writes only its runner's). It's built apart, in
   `dalbo-store-importing/`, exported again and compared with the zip, file by file, then moved into
   place with its config, as `init` writes one; one that doesn't export as the zip is dropped,
-  `IMPORT_CHECK_FAILED`, the folder left as it was but for the lock's empty file.
+  `IMPORT_CHECK_FAILED`, the folder left as it was but for the lock's empty file. **A JSON store too**
+  (slice-012c, item 166; R9): `DALBO_STORE` takes `init`'s five, and `jsonl-fs` or the trio takes
+  `--root` by `init`'s rules (asked in a terminal, `ROOT_REQUIRED` elsewhere, refused for a store with
+  none). Its JSON store is built apart with the others, at a root of its own in
+  `dalbo-store-importing/`, checked by export with them, then its `store/` moved to `<root>/store/`,
+  which must hold none (`IMPORT_NOT_EMPTY`, before and under the lock), and its pages rendered there
+  by `pages render`'s function, through the write check (cl-albo1 msgs 499 and 504).
 - **`facts migrate` brings an older store up to this dalbo's version** (slice-003a2c, Design 2),
   one store a run, the one `DALBO_STORE` names (the pair refused, `STORE_REQUIRED`, saying the run
   for each), under the folder's lock, judged again there; a current one it says is, and leaves.

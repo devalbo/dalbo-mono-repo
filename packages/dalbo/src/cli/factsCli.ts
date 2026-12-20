@@ -16,6 +16,7 @@ import { PASSED, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
 import { recorded } from "../recording/recorded.ts";
 import { argumentOf, commandOf, nameOf, valuedOf } from "../catalog/parsers.ts";
+import { root } from "./initCli.ts";
 import { printWarning } from "./slicePrint.ts";
 import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
@@ -87,13 +88,26 @@ const printExported = (ctx: Context, { to, rows }: Exported): number => {
 };
 
 /** What `facts import` built: each kind's rows, where, which store, whose; and that it's checked. */
-const printImported = (ctx: Context, { counts, into, kind, authors, ids }: Imported): number => {
+const printImported = (
+  ctx: Context,
+  { counts, into, kind, authors, ids, json }: Imported,
+): number => {
   const rows = countWords(counts);
   const whose = authors.length === 0 ? "no one's" : authors.join(", ");
   ctx.print(shownWords(`dalbo: imported ${rows} into ${into}, as ${kind}, for ${whose}`));
   sayRewritten(ctx, ids);
   const as = ids.size === 0 ? "the zip" : "the zip's rows rewritten";
   ctx.print(shownWords(`dalbo: checked: the store exports as ${as}`));
+  if (json !== null) {
+    const written = json.pages.filter(({ found }) => found === "written").length;
+    const left = json.pages.length - written;
+    const kept = left === 0 ? "" : `, ${String(left)} left as they are`;
+    ctx.print(
+      shownWords(
+        `dalbo: the JSON store in ${json.root}/store, its pages written: ${String(written)}${kept}`,
+      ),
+    );
+  }
   return PASSED;
 };
 
@@ -143,12 +157,11 @@ export const FACTS_EXPORT = recorded(
 /** `dalbo facts import` (slice-003a2d): a zip's rows, into a store new there. */
 export const FACTS_IMPORT = recorded(
   nameOf("facts import"),
-  merge(object({ zip: zipOf("facts import"), author, relay }), WHY),
+  merge(object({ zip: zipOf("facts import"), root, author, relay }), WHY),
   async (ctx, asked, cwd) => {
     const zip = filePathSchema.parse(resolve(cwd, asked.zip));
-    return settle(ctx, await importFacts(ctx, cwd, writeOf(asked), zip), (done) =>
-      printImported(ctx, done),
-    );
+    const args = { ...writeOf(asked), root: asked.root ?? null };
+    return settle(ctx, await importFacts(ctx, cwd, args, zip), (done) => printImported(ctx, done));
   },
 );
 

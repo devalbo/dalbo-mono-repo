@@ -78,7 +78,10 @@ export const FACTS_COMMANDS = [
     group: "facts",
     word: "import",
     line: "a new store built from an export, checked",
-    more: ["DALBO_STORE names the store it builds: the pair, unless it names one"],
+    more: [
+      "DALBO_STORE names the store it builds, as init's: the pair, unless it names one",
+      "a JSON store, jsonl-fs or the trio's, is built in its root's store/, as --root gives it",
+    ],
     arguments: [
       {
         id: "zip",
@@ -90,6 +93,10 @@ export const FACTS_COMMANDS = [
       },
     ],
     options: [
+      {
+        option: "root",
+        needed: false,
+      },
       {
         option: "author",
         needed: false,
