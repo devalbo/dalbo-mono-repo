@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
@@ -156,4 +157,29 @@ Given("the store's config is gone, its JSON store's logs kept", async (world: Sc
 
 When(/^(\S+) is imported into the set's store$/u, async (world: Scenario, zip: string) => {
   await world.runAsAsked(importOf(world, zip));
+});
+
+// The import's JSON store built apart and put in place only when checked (cl-albo1 msg 504): a refused one leaves the
+// root's `store/` as it was, none made where there was none.
+const logsAt = async (world: Scenario): Promise<string> => {
+  const files = await filesUnder(filePathSchema.parse(join(rootOf(world.folder), "store")));
+  return Object.entries(files)
+    .filter(([path]) => path.endsWith(".log.jsonl"))
+    .map(([path, text]) => `${path}\n${text}`)
+    .join("\n");
+};
+
+/** Each scenario's logs as noted, read back after. */
+const noted = new WeakMap<Scenario, string>();
+
+Given("the JSON store's logs are noted", async (world: Scenario) => {
+  noted.set(world, await logsAt(world));
+});
+
+Then("the JSON store's logs are as they were", async (world: Scenario) => {
+  expect(await logsAt(world)).toBe(noted.get(world));
+});
+
+Then("the root holds no JSON store", (world: Scenario) => {
+  expect(existsSync(join(rootOf(world.folder), "store"))).toBe(false);
 });

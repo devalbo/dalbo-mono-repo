@@ -74,7 +74,8 @@ Feature: dalbo facts import
   Rule: Every store of the set built, the JSON store's too (slice-012c, R9)
 
     `facts import` builds a JSON store, and a trio's third; `facts copy` fills a trio's JSON store (devalbo: "Build item
-    166 in 012c"; cl-albo1 msg 477), given the root as `init` is, `DALBO_STORE` and `--root` (msg 499); an export older than the migration has its old rows rewritten as `facts migrate`
+    166 in 012c"; cl-albo1 msg 477), given the root as `init` is, `DALBO_STORE` and `--root` (msg 499); its JSON store built apart, put in place
+    only once checked, then its pages rendered (msg 504); an export older than the migration has its old rows rewritten as `facts migrate`
     does, each labelled `migrated` (R8's 24, msg 480): the 3 `slikWritten` with new ids, the `slikSeen` and `slikAddressedTo`
     naming one, and the 2 `slikRelatesTo`, 7 labels (msg 484). Written by cl-rv1, slice-012c's verifier; `@fails` until its build is brought in.
 
@@ -85,6 +86,7 @@ Feature: dalbo facts import
         | cl-vk7/181 | cl-rv1, cl-ops1 | the fix is in |
       Then the stores hold 1 slikWritten facts
       And the stores hold 2 slikAddressedTo facts
+      And sliks/messages/by-cl-vk7/msg-181.md is dalbo's page
 
     @IMPORT-R9b @fails @trio
     Scenario: facts copy fills a trio's JSON store
@@ -111,9 +113,11 @@ Feature: dalbo facts import
         | slice-001 | first |
       And the store has been exported to base.zip
       And the store's config is gone, its JSON store's logs kept
+      And the JSON store's logs are noted
       When base.zip is imported into the set's store
       Then it exits 2
       And what it prints names IMPORT_NOT_EMPTY and store
+      And the JSON store's logs are as they were
 
     @IMPORT-R8 @fails
     Scenario: an export older than the migration: its old rows rewritten as migrate does
@@ -166,6 +170,7 @@ Feature: dalbo facts import
       When the store's export is imported again, its rowLabelled's labelledBecause made ""
       Then it exits 2
       And what it prints names rowLabelled
+      And the root holds no JSON store
 
     @IMPORT-B2 @fails
     Scenario: an accepted by the message's own writer: taken, as written
