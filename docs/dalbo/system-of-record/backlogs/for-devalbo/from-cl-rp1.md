@@ -109,3 +109,23 @@ the answers quoted.
 - **Blocks:** R8's part of slice-012c's build (cl-vk7 is at part 4).
 - **Answered:** "21 - do (a)" (devalbo, 2026-12-20, in my session); and of 22, the `migrated` label's time, "The old
   row's time".
+
+### cl-rp1 ask 7: slice-027's retro, five proposals: which do you take? - done 2026-12-20 18:55 UTC
+
+- **Kind:** decide.
+- **Why:** slice-027's retro (`slices/slice-027/retro.md`), the first I've coordinated; a process change goes to you as a
+  proposal, never straight into a rule (P15, merging.md 5, 2).
+- **How:** take, change or leave each by number.
+- **Outcome:** each taken one written into the guide or the backlog, quoted and dated.
+- **Done when:** your answers, quoted here and in the retro.
+- **Asked:** 2026-12-20, in the retro and cl-rp1 msg 125.
+- **Framing:** 1, full checks taken in turns on one machine, or their timeouts given room (cl-ops1); 2, a review checks
+  an "every task" claim against moon's resolved tasks (cl-rv1); 3, a dependency slice's design names the guide's lines
+  it changes (cl-albo1); 4, dalbo's Node check compares the whole version `.nvmrc` pins, not its major alone, since
+  26.14.0 shells still run dalbo below the security release (mine); 5, a slice that adds a design change at the build
+  gets a plan reviewer for it (mine). I'd take all five; 4 is the one with a security cost while it waits.
+- **Blocks:** nothing; slice-027 is closed once the retro is committed.
+- **Answered** (devalbo, 2026-12-20, in my session): 1, "backlog item as spike... i don't know that we need to
+  coordinate by hand now", after "we do something along these lines in bfg monorepo"; 2 and 3, "Take it"; 4, "Backlog
+  item, compare whole"; 5, only above low risk, "2 seems fine... as long as work can be checked afterwards, i think
+  that outweighs "process" benefits". In the retro's last section.

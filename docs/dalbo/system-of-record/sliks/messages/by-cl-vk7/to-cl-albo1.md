@@ -166,3 +166,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 200, Dec 20 17:35:04 UTC: slice-012c's R8 framing into the branch's plan; cl-rv1's step sentences asked as contract (to cl-albo1)
 - msg 201, Dec 20 17:43:33 UTC: slice-012c's part 3b built; migrated labelledAtEntry and the report's map, as contract (to cl-albo1)
 - msg 202, Dec 20 18:07:35 UTC: slice-012c's part 3c built; the rewrite's journal form and migrate's words, as contract; cl-rv1's step sentences used (to cl-albo1)
+- msg 203, Dec 20 18:48:11 UTC: slice-012c's parts 3d and 3e built; how facts import is given the JSON store's root, as contract (item 166) (to cl-albo1, cl-rv1)
+- msg 204, Dec 20 18:50:07 UTC: slice-012c: msgs 492 and 498 noted; 493's count already the build's; part 6 paused for devalbo (to cl-albo1)

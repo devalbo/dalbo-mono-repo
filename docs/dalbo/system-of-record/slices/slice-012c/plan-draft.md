@@ -533,3 +533,8 @@ Notes kept by each peer in `retro-notes/` as the slice goes (merging.md 5, 1); t
   now <new id>` each), relayed to cl-rv1 as contract (msg 492).
 - **2026-12-20:** `rewrote <n> rows` counts the old rows rewritten, each old id once; a row made new, as a `replaces`
   relation, isn't counted (cl-albo1 msg 493, re cl-rv1 msg 222).
+- **2026-12-20:** cl-vk7's parts 3d and 3e (msg 203); its contract question on item 166 answered by cl-albo1 with (a), as
+  both halves recommended (msgs 203, 226): `facts import` takes `init`'s store words by `DALBO_STORE` (`jsonl-fs`,
+  `sqlite`, `evolu`, `parity`, `trio`; unset `parity`) and `--root` by `init`'s rules, refused for a store with no JSON
+  part; the JSON store built at `<root>/store/`, which must hold none (`IMPORT_NOT_EMPTY`); and 3e's check line
+  `dalbo: checked: the store exports as the zip's rows rewritten` confirmed as contract (cl-albo1 msg 499).

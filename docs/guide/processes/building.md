@@ -168,6 +168,13 @@ By the reconciler, on the reconciliation branch, its git writes its own
 [planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1. It holds the slice only if
 they say so.
 
+**In a slice built in halves, the builder reviews the verification once its own half is handed off** (devalbo,
+2026-12-20, through cl-rv1's msg 225: "it seems like vk7 is doing some level of checks/assessment on code changes
+itself, so it should review your verifications using that context and info"): from what its build's checks know,
+where the verification guesses the build's names, which `@fails` would pass on its build for the wrong reason, and
+cases one half holds that the other misses; findings to the reconciler, by case, the verifier taking each in. Never
+before its hand-off, so the halves stay apart till then (planning.md 2).
+
 ## 3. Signed off
 
 By the verifier, at the reconciliation branch's head: a second attestation, of what was brought together, since

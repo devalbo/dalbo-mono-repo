@@ -133,6 +133,13 @@ flowchart TD
    **A slice that changes what's stored has its data schemas reviewed too,** with the user, before 1.4 (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"):
    every new or changed fact, field by field, what a null means, what it's named, and what it can't say; since
    nothing is dearer to change once facts are written. Kept as `schema-review.md` in the slice's folder.
+   **A dependency slice's design names the guide's lines that name a version** (devalbo, 2026-12-20, slice-027's retro
+   proposal 3, cl-albo1's: "Take it"), and its Done when has them, its own docs work, written with it, not after the
+   land by another.
+   **A design changed at the build, above low risk, is read by a plan reviewer before it's built** (devalbo,
+   2026-12-20, slice-027's retro proposal 5, cl-rp1's, only above low risk: "2 seems fine... as long as work can be
+   checked afterwards, i think that outweighs "process" benefits"): an amendment at medium or high risk, even in a
+   slice with no plan reviewer named; a low-risk one is checked afterwards, at the landing review.
 4. **Approved** by the user: the design, quoted in the plan's State line. **An approval names the version it covers,**
    the plan's commit or blob, the user's and each reviewer's alike, so an amendment after it shows as unread (devalbo,
    2026-12-16, of slice-022a's retro, proposal 3: taken). **And the slice it's for, by its id and a link to its record** (devalbo,

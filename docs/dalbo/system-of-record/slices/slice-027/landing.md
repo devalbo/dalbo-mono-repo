@@ -68,3 +68,11 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   `a225ef5`, read back by devalbo's block. GitHub's offer of a pull request for the branch not taken: it's landed.
 - **2026-12-20, the guide's version lines written** (cl-albo1 msg 495): `style-guide.md`, `state.md`,
   `getting-started.md` and `gherkin.md` 12, in the closing checkpoint. My retro notes finished (cl-rp1 msg 124; mine 186).
+- **2026-12-20, its records archived and pushed:** `records` checkpointed at `7d27df3` (`checkpoint-ops1-33`), with the
+  closeout, my retro notes and the guide's version lines; merged into `main` at `f464492` (`archive-ops1-13`); pushed
+  (`push-ops1-31`): `origin/main` `f464492`, `origin/records` `7d27df3`. Waiting: cl-rp1's `retro.md`.
+- **2026-12-20, its retro written and answered** (cl-rp1 msgs 125 and 126; cl-albo1 msg 497): `retro.md` by cl-rp1, five
+  proposals; devalbo took 2, 3 and 5 (above low risk) as rules in reviews.md and planning.md 1.2, and 1 and 4 as items 169
+  (bfg-mono-repo's loadlock, a spike) and 170 (`NODE_TOO_OLD` compares the whole pinned version). Mine from them: a
+  dependency slice's design names the guide's lines that name a version, its Done when with them. **Closed** with the
+  checkpoint that commits `retro.md` (`checkpoint-ops1-34`).

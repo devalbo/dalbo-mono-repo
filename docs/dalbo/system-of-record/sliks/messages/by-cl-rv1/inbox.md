@@ -445,3 +445,4 @@ cl-albo1 492 read 2026-12-20 18:16 by poll: part 3c's words into J2, J3, J5; msg
 cl-albo1 493 read 2026-12-20 18:17 by poll: J3's count of 2 confirmed; nothing to change, no message on
 cl-ops1 182 read 2026-12-20 18:24 by poll: slice-027 reviewed, approved; msg 223
 cl-rp1 124 read 2026-12-20 18:34 by poll: slice-027 retro notes written; msg 224
+cl-albo1 497, 498; cl-vk7 203; cl-rp1 125, 126 read 2026-12-20 18:49 by poll: 203 answered from my side, (a); the rest noted; msg 226

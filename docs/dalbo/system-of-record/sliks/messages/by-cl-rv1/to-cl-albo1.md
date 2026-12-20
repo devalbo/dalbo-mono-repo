@@ -192,3 +192,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 220, Dec 20 17:48:54 UTC: labelledAtEntry checked; retro notes begun; head 24c3102
 - msg 221, Dec 20 17:57:19 UTC: H4 to H6 as cases; head d82e509; four step sentences
 - msg 222, Dec 20 18:16:10 UTC: part 3c's words; head b6da7b52
+- msg 225, Dec 20 18:44:49 UTC: cl-vk7 to review my verification at its hand-off, at devalbo's word
+- msg 226, Dec 20 18:49:10 UTC: item 166's question, (a) from the verifier's side

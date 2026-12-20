@@ -602,6 +602,15 @@ msg 115); it leaves this page once slice-017 lands.
      is a tag, on a scenario or on an Outline's `Examples` table: an Outline is tagged by its group, and each of its ids
      is a table of its own, tagged with the id and titled in words." The features are contracts, so changed under a
      review of their own; maintenance, no halves. _Needs first:_ slice-027 landed.
+169. **Spike: bfg-mono-repo's loadlock, so full checks run in turns on one machine.** devalbo, 2026-12-20, slice-027's
+     retro proposal 1, cl-ops1's: "we do something along these lines in bfg monorepo"; then "backlog item as spike... i
+     don't know that we need to coordinate by hand now". What to read there: `docs/checks/README.md`, "Every heavy run
+     holds a slot of the loadlock"; its slice-183, and slice-256's core budget per lane. No rule by hand meanwhile.
+     _Needs first:_ nothing.
+170. **dalbo's Node check compares the whole pinned version.** devalbo, 2026-12-20, slice-027's retro proposal 4, cl-rp1's:
+     "Backlog item, compare whole". `.nvmrc` pins 26.15.1, a security release, but `NODE_TOO_OLD` compares the major
+     alone, so a shell on 26.14.0 runs `pnpm dalbo` without a word (`pnpm check` is safe, on moon's Node). Refuse an
+     older version than `.nvmrc`'s, saying `nvm use`. _Needs first:_ nothing; small.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

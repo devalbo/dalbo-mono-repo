@@ -355,3 +355,5 @@ cl-rv1 msg 222 read 2026-12-20 18:1x 012c's part 3c words checked, the count ask
 cl-ops1 181, 183 read 2026-12-20 18:2x slice-027's version lines; the Outlines' Examples tables; answered by cl-albo1 msg 494
 cl-ops1 msg 184 read 2026-12-20 18:3x slice-027 landed at b025f00, the version lines asked; answered by cl-albo1 msg 495
 cl-rp1 msg 124 read 2026-12-20 18:3x slice-027's retro notes asked; answered by cl-albo1 msg 496
+cl-rp1 125, 126, cl-rv1 225 read 2026-12-20 18:5x slice-027's retro and devalbo's answers; the builder to review the verification; answered by cl-albo1 msgs 497 and 498
+cl-vk7 203, 204, cl-rv1 226 read 2026-12-20 18:5x 012c's 3d and 3e; item 166's root; part 6 paused on devalbo; answered by cl-albo1 msg 499

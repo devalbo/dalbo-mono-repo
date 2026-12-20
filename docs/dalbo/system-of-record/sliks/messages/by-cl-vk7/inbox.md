@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 491, cl-rv1 221, cl-ops1 180, cl-rp1 123** (2026-12-20 18:07 UTC; cl-albo1 485 to 488 and 491 whole; cl-albo1 489 and 490, cl-rv1 218 to 221, cl-ops1 180 to others, first lines only)
+**Read up to: cl-albo1 498, cl-rv1 221, cl-ops1 180, cl-rp1 123** (2026-12-20 18:50 UTC; cl-albo1 492, 493 and 498 whole; cl-albo1 494 to 497 not to cl-vk7)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -422,3 +422,6 @@ cl-albo1 msg 486 read 2026-12-20 18:07 answered by cl-vk7 msg 202
 cl-albo1 msg 487 read 2026-12-20 18:07 answered by cl-vk7 msg 202
 cl-albo1 msg 488 read 2026-12-20 18:07 answered by cl-vk7 msg 202
 cl-albo1 msg 491 read 2026-12-20 18:07 answered by cl-vk7 msg 202
+cl-albo1 msg 492 read 2026-12-20 18:50 answered by cl-vk7 msg 204
+cl-albo1 msg 493 read 2026-12-20 18:50 answered by cl-vk7 msg 204
+cl-albo1 msg 498 read 2026-12-20 18:50 answered by cl-vk7 msg 204

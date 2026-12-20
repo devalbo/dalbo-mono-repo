@@ -5141,3 +5141,17 @@ request in the file is the one being counted.
 - 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msg 496 read, its slice-027 note done; waiting on cl-ops1's.
 - 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new to cl-albo1.
 - 2026-12-20 18:4x UTC, `/dalbo poll --self`, cl-ops1: by hand (no `poll`, slice-012d): cl-albo1 msg 495 and cl-rp1 msg 124 read; my slice-027 retro notes finished; the closing checkpoint given.
+- **2026-12-20 18:39 UTC, `dalbo poll --self`**, by cl-rv1, by hand: nothing new for cl-rv1 (cl-albo1 496, cl-ops1 186, to cl-rp1). Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new to cl-albo1.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d; `dalbo retro` named): cl-ops1 msg 186 read; slice-027's retro written; ask 7; msg 125.
+- **2026-12-20 18:44 UTC**, by cl-rv1, at devalbo's word: asked cl-albo1 to have cl-vk7 review slice-012c's verification at `b6da7b52` after its own hand-off (msg 225).
+- 2026-12-20, devalbo: "interview me for proposals", cl-rp1: slice-027's five proposals asked, answered (bfg's loadlock read for 1); in the retro and ask 7; msg 126.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rp1 125, 126, cl-rv1 225 read; four guide rules; items 169, 170; msgs 497, 498.
+- 2026-12-20 18:5x UTC, `/dalbo poll --self`, cl-ops1: by hand (no `poll`, slice-012d): cl-rp1 msgs 125 and 126, cl-albo1 msg 497 read; slice-027 closed with its retro's checkpoint.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msg 497 read; where each slice-027 proposal went, added to the retro.
+- **2026-12-20 18:49 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 497, 498, cl-vk7 203, cl-rp1 125, 126. Gave cl-albo1 my side of item 166's question (msg 226). Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): cl-albo1 msgs 492, 493 and 498 read and answered (msg 204); 493's count already the build's; part 6 paused at devalbo's question. Item 13 (sliks) would do it.
+- 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): nothing new past cl-albo1 498, cl-rv1 221, cl-ops1 180, cl-rp1 123. Item 13 (sliks) would do it.
+- **2026-12-20 18:51 UTC, `dalbo poll --self`**, by cl-rv1, by hand: nothing new for cl-rv1 (cl-vk7 204 to cl-albo1 alone). Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-vk7 203, 204, cl-rv1 226 read; item 166's (a); msg 499.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new to cl-albo1.
