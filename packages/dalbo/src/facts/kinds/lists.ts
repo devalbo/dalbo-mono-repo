@@ -216,6 +216,13 @@ export const DEFAULT_LABELS: readonly LabelDefined[] = [
   label("mismatch", "two plans read one line differently", true, true),
   label("wish", "a feature asked for, or a fix: something somebody wants to be so", true),
   label("upstream-issue", "a fault in something depended on", true),
+  label(
+    "migrated",
+    "a row a migration rewrote from an older one, its because naming the old row and the migration",
+    false,
+    false,
+    { because: "needed" },
+  ),
   response("accepted", "a receiver takes the message's task or premise", "none"),
   response(
     "declined",

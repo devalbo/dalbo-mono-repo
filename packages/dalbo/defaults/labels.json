@@ -251,6 +251,16 @@
       "stands": "each"
     },
     {
+      "label": "migrated",
+      "means": "a row a migration rewrote from an older one, its because naming the old row and the migration",
+      "expectsAnswer": false,
+      "blocksAtEntry": false,
+      "on": "any",
+      "by": "anyone",
+      "because": "needed",
+      "stands": "each"
+    },
+    {
       "label": "accepted",
       "means": "a receiver takes the message's task or premise",
       "expectsAnswer": false,

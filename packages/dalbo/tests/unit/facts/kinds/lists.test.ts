@@ -24,8 +24,8 @@ describe("the lists (slice-003a2a; the data's closed lists)", () => {
 
   it("ships the labels the page defines, each once, with what each is owed", () => {
     const labels = DEFAULT_LABELS.map((defined) => defined.label);
-    expect(labels).toHaveLength(28);
-    expect(new Set(labels).size).toBe(28);
+    expect(labels).toHaveLength(29);
+    expect(new Set(labels).size).toBe(29);
     expect(owed("request")).toMatchObject({ expectsAnswer: true, blocksAtEntry: false });
     expect(owed("observation")).toMatchObject({ expectsAnswer: false, blocksAtEntry: false });
     expect(
@@ -90,8 +90,9 @@ describe("the labels' rules (slice-012c, Design 1a)", () => {
     expect(owed("declined")).toMatchObject({ ...response, because: "needed" });
     expect(owed("questioned")).toMatchObject({ ...response, because: "optional" });
     expect(owed("status")).toMatchObject({ ...ANY_LABEL, stands: "latest-per-agent" });
+    expect(owed("migrated")).toMatchObject({ ...ANY_LABEL, because: "needed" });
     const others = DEFAULT_LABELS.filter(
-      ({ label }) => !["accepted", "declined", "questioned", "status"].includes(label),
+      ({ label }) => !["accepted", "declined", "questioned", "status", "migrated"].includes(label),
     );
     for (const { label, ...defined } of others) expect(defined, label).toMatchObject(ANY_LABEL);
     expect(rulesOf(labelSchema.parse("a-repos-own"))).toEqual(ANY_LABEL);
