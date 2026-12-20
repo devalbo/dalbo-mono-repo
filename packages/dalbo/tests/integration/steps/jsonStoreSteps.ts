@@ -1,10 +1,13 @@
 import { existsSync } from "node:fs";
+import { appendFile } from "node:fs/promises";
+import { join } from "node:path";
 import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
 import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
 import { MAINTAINER, type Scenario, setStore } from "../../helpers/featureWorld.ts";
-import { changed } from "../../helpers/heldStores.ts";
+import { changed, configOf } from "../../helpers/heldStores.ts";
+import { VERSION_2 } from "../../helpers/storeConfigs.ts";
 import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 
@@ -61,5 +64,30 @@ Then(
     const kind = factTypeSchema.parse(type);
     const held = (await loggedIn(world.folder)).filter(({ fact }) => fact.type === kind);
     expect(held).toHaveLength(Number(count));
+  },
+);
+
+// slice-012c, Design 7, A: the JSON store as a dalbo a migration behind left it, its claim the
+// sixth migration's; and a row of a kind this dalbo no longer has, `slikAnswers`, in its first log.
+Given("the JSON store's claim is a migration behind", async (world: Scenario) => {
+  await changed(world.folder, (config) => {
+    for (const entry of config.stores) {
+      if (entry.type === JSONL_FS) Object.assign(entry, { version: { ...VERSION_2.at(-1) } });
+    }
+  });
+});
+
+Given("the JSON store's first log holds a slikAnswers row", async (world: Scenario) => {
+  const [first] = await loggedIn(world.folder);
+  if (first === undefined) throw new Error("the JSON store holds no log");
+  const line = JSON.stringify({ ...first.fact, type: "slikAnswers" });
+  await appendFile(join(logsOf(world.folder), first.log), `${line}\n`);
+});
+
+Then(
+  /^the JSON store's claim is (still|no longer) a migration behind$/u,
+  async (world: Scenario, still: string) => {
+    const json = (await configOf(world.folder)).stores.find((entry) => entry.type === JSONL_FS);
+    expect(json?.version?.name === VERSION_2.at(-1)?.name).toBe(still === "still");
   },
 );

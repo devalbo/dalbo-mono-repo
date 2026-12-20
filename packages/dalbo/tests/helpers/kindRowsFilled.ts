@@ -48,7 +48,6 @@ const FILL: Readonly<Record<string, unknown>> = {
   savedByCacheMs: 0,
   reportLocation: "report.json",
   reportBlob: BLOB,
-  replacesSlikId: ID,
   highlightedText: "the words",
   commandName: "slice set",
   resolvedToCommand: "pnpm dalbo slice set",

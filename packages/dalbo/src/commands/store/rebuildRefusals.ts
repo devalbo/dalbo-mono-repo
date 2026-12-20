@@ -1,3 +1,4 @@
+import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../adapters/ports.ts";
 import type { MigrationName } from "../../facts/layout/config.ts";
@@ -73,6 +74,13 @@ export const rowInvalid = (id: string, why: string): CommandResult<never> =>
   failed(
     "MIGRATE_ROW_INVALID",
     message`${id} can't be migrated: ${why}${lineBreak()}nothing was changed: the store can't be rebuilt while it holds the row`,
+  );
+
+/** A JSON store's row this dalbo doesn't read: the claim isn't moved (slice-012c, Design 7, A). */
+export const jsonRowInvalid = ({ log, line, why }: StoreUnreadable): CommandResult<never> =>
+  failed(
+    "MIGRATE_ROW_INVALID",
+    message`${log}, line ${String(line)}, can't be migrated: ${why}${lineBreak()}nothing was changed: the JSON store can't be brought up while it holds the row`,
   );
 
 /** `--reviewed` with no first run. */

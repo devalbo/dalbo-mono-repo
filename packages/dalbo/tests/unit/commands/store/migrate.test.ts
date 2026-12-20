@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StoreConfig } from "../../../../src/facts/layout/config.ts";
+import type { Migration, StoreConfig } from "../../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
 import { sizeOf } from "../../../../src/cli/migrateCli.ts";
@@ -34,9 +34,9 @@ const seenWith = (older: readonly ("sqlite" | "evolu")[]): StoreSeen => ({
   evolu: "there",
   [JSONL_FS]: "absent",
 });
-const migrated = async (seen: StoreSeen, more: FakeOptions = {}) => {
+const migrated = async (seen: StoreSeen, more: FakeOptions = {}, ...args: readonly string[]) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
-  const done = await cli(fake, "facts", "migrate");
+  const done = await cli(fake, "facts", "migrate", ...args);
   return { fake, code: done.code, words: done.printed.join("\n") };
 };
 const SQLITE_OLDER = seenWith(["sqlite"]);
@@ -72,36 +72,80 @@ describe("facts migrate, one store a run (Design 2; devalbo: one store at a time
   });
 });
 
-describe("facts migrate leaves the JSON store as it is (slice-003a3, chosen 9)", () => {
-  const TRIO: StoreSeen = {
+/** The trio's config, the JSON store's claim at `version`. */
+const trioAt = (version: Migration | undefined): StoreSeen => {
+  const trio = configOf("trio", FAKE_REPO);
+  const stores = trio.stores.map((entry) =>
+    entry.type === JSONL_FS ? { ...entry, version } : entry,
+  );
+  return {
     ...SET_UP,
-    config: readConfig(JSON.stringify(configOf("trio", FAKE_REPO))),
+    config: readConfig(JSON.stringify({ ...trio, stores })),
     [JSONL_FS]: "there",
   };
+};
+const TRIO = trioAt(NEWEST);
+const OLDER = trioAt(FOURTH);
+const JSON_ALONE = { store: JSONL_FS };
+
+describe("facts migrate brings the JSON store up, every row read (slice-012c, Design 7, A)", () => {
   it("says the JSON store, named alone, is current, and changes nothing", async () => {
-    const { fake, code, words } = await migrated(TRIO, { store: JSONL_FS });
+    const { fake, code, words } = await migrated(TRIO, JSON_ALONE);
     expect({ code, words }).toEqual({ code: 0, words: "dalbo: jsonl-fs: already current" });
     expect([fake.layout.migrated, fake.layout.written]).toEqual([[], []]);
   });
 
+  it("brings an older one up: its rows read, its claim moved to the newest, nothing backed up", async () => {
+    const added = VERSION_1.slice(4).map(({ name }) => name);
+    const { fake, code, words } = await migrated(OLDER, JSON_ALONE);
+    expect({ code, words }).toEqual({
+      code: 0,
+      words: `dalbo: jsonl-fs: current, added ${added.join(", ")}: every row read, no backup, its history being git's`,
+    });
+    expect(fake.layout.migrated).toEqual([]);
+    const json = fake.layout.written.at(-1)?.stores.find((entry) => entry.type === JSONL_FS);
+    expect(json?.version).toEqual(NEWEST);
+  });
+
+  it("says it current on a second run too, a review's hash given", async () => {
+    const done = await migrated(TRIO, JSON_ALONE, "--reviewed", "0123456789ab");
+    expect([done.code, done.words]).toEqual([0, "dalbo: jsonl-fs: already current"]);
+  });
+});
+
+describe("facts migrate refuses the JSON store, its claim not moved (slice-012c, Design 7, A)", () => {
+  it("refuses one holding a row this dalbo doesn't read, MIGRATE_ROW_INVALID, naming it", async () => {
+    const { fake, code, words } = await migrated(OLDER, { ...JSON_ALONE, checkJsonFails: "row" });
+    expect({ code, words }).toEqual({
+      code: 2,
+      words:
+        "dalbo: MIGRATE_ROW_INVALID: store/days/d.log.jsonl, line 3, can't be migrated: slikAnswers isn't known\n  nothing was changed: the JSON store can't be brought up while it holds the row",
+    });
+    expect(fake.layout.written).toEqual([]);
+  });
+
+  it("says a log not read, or the config not written, MIGRATE_FAILED, nothing lost", async () => {
+    const unread = await migrated(OLDER, { ...JSON_ALONE, checkJsonFails: "read" });
+    expect(unread.words).toMatch(
+      /^dalbo: MIGRATE_FAILED: the JSON store's logs: permission denied/u,
+    );
+    const unwritten = await migrated(OLDER, { ...JSON_ALONE, migrateFails: "writeConfig" });
+    expect(unwritten.words).toMatch(/^dalbo: MIGRATE_FAILED: the config: disk full/u);
+  });
+
+  it("refuses an unreleased dalbo, DALBO_UNRELEASED, reading nothing", async () => {
+    const code = { landed: { is: "not-landed", why: "commit" } } as const;
+    const done = await migrated(OLDER, { ...JSON_ALONE, checkJsonFails: "read", code });
+    expect(done.words).toMatch(/^dalbo: DALBO_UNRELEASED: /u);
+  });
+
   it("refuses it missing as any command does, and names only SQLite's and Evolu's runs", async () => {
-    expect((await migrated({ ...TRIO, [JSONL_FS]: "absent" }, { store: JSONL_FS })).words).toMatch(
+    expect((await migrated({ ...TRIO, [JSONL_FS]: "absent" }, JSON_ALONE)).words).toMatch(
       /^dalbo: STORE_MISSING: store isn't in .*, and dalbo-store.json says it was made/u,
     );
     expect((await migrated(TRIO)).words).toMatch(
       /run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate$/u,
     );
-  });
-
-  it("says it current on a second run too, a review's hash given", async () => {
-    const fake = fakeContext({
-      files: workspaceFiles(),
-      author: "cl-vk7",
-      seen: TRIO,
-      store: JSONL_FS,
-    });
-    const done = await cli(fake, "facts", "migrate", "--reviewed", "0123456789ab");
-    expect([done.code, done.printed.join("\n")]).toEqual([0, "dalbo: jsonl-fs: already current"]);
   });
 });
 

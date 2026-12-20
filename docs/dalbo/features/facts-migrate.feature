@@ -77,3 +77,40 @@ Feature: dalbo facts migrate
         """
       And it exits 0
       And nothing was written
+
+  Rule: The JSON store brought up, every row read
+
+    slice-012c, Design 7, A: on a JSON store a migration behind, `facts migrate` reads every row in
+    its logs under this dalbo's kinds, then moves its config's claim to the newest; no backup, its
+    history being git's. A row this dalbo doesn't read is refused, naming its log and line, and the
+    claim isn't moved. Set up as the trio, in the parity set alone.
+
+    @MIGRATE-06 @parity
+    Scenario: a JSON store a migration behind, brought up
+      Given the store hasn't been set up
+      And the trio has been set up
+      And these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store's claim is a migration behind
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then it prints:
+        """
+        dalbo: jsonl-fs: current, added 20261220162356_facts: every row read, no backup, its history being git's
+        """
+      And it exits 0
+      And the JSON store's claim is no longer a migration behind
+
+    @MIGRATE-07 @parity
+    Scenario: a JSON store holding a row of a kind this dalbo hasn't, refused
+      Given the store hasn't been set up
+      And the trio has been set up
+      And these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store's first log holds a slikAnswers row
+      And the JSON store's claim is a migration behind
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names MIGRATE_ROW_INVALID, slikAnswers isn't a kind this dalbo knows and nothing was changed
+      And it exits 2
+      And the JSON store's claim is still a migration behind

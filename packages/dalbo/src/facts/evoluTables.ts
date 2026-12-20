@@ -139,7 +139,7 @@ export const EVOLU_TABLES = {
   runStageReached: evoluTableOf(FACTS.runStageReached),
   runEnded: evoluTableOf(FACTS.runEnded),
   slikWritten: evoluTableOf(FACTS.slikWritten),
-  slikAnswers: evoluTableOf(FACTS.slikAnswers),
+  slikRelatesTo: evoluTableOf(FACTS.slikRelatesTo),
   slikAddressedTo: evoluTableOf(FACTS.slikAddressedTo),
   slikSeen: evoluTableOf(FACTS.slikSeen),
   slikHighlighted: evoluTableOf(FACTS.slikHighlighted),

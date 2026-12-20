@@ -20,10 +20,11 @@ import {
   notSetUp,
   refused,
 } from "./judged.ts";
-import { partway } from "./rebuildRefusals.ts";
+import { jsonRowInvalid, partway } from "./rebuildRefusals.ts";
 import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
 import { JSONL_FS } from "../../facts/storeWhere.ts";
+import { StoreUnreadable } from "../../facts/json/jsonRead.ts";
 import { suggested } from "../../catalog/said.ts";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
@@ -34,6 +35,8 @@ export interface MigrateSaid {
     | { readonly is: "current" }
     | Reviewed
     | Rebuilt
+    /** The JSON store's: every row read, its config's claim moved, nothing backed up. */
+    | { readonly is: "read"; readonly added: readonly MigrationName[] }
     | {
         readonly is: "brought-up";
         readonly backup: BackupPath;
@@ -77,7 +80,7 @@ const oneAtATime = (
 };
 
 /** The config with `entry` at this dalbo's newest migration: written last (Design 2, its 6). */
-const broughtUp = (config: StoreConfig, entry: OneStore, ctx: Context): StoreConfig => {
+const broughtUp = (config: StoreConfig, entry: StoreEntry, ctx: Context): StoreConfig => {
   const newest = ctx.facts.known.at(-1);
   return {
     ...config,
@@ -171,17 +174,36 @@ const inPlace = async (
 };
 
 /**
- * The JSON store's entry, named alone: a migration leaves it as it is (slice-003a3, chosen 9), so
- * it's current, or refused as any command refuses it.
+ * The JSON store's entry, named alone (slice-012c, Design 7, A): current, it says so; a migration
+ * behind, every row in its logs read under this dalbo's schemas, then its config's claim moved; no
+ * backup, its history being git's. A row that doesn't read is refused, `MIGRATE_ROW_INVALID`,
+ * naming its log and line, nothing changed.
  */
-const jsonLeft = (
+const jsonBroughtUp = async (
   { ctx, where, seen, set }: Under,
   json: Extract<StoreEntry, { readonly type: typeof JSONL_FS }>,
 ): Promise<CommandResult<MigrateSaid>> => {
   const version = judge(seen, ctx.facts.known, where.repo, [json.id]);
-  return version.is === "current"
-    ? Promise.resolve(succeeded({ folder: where.folder, store: JSONL_FS, done: { is: "current" } }))
-    : refused(ctx, version, set, where);
+  if (version.is === "current") {
+    return succeeded({ folder: where.folder, store: JSONL_FS, done: { is: "current" } });
+  }
+  if (version.is !== "older") return refused(ctx, version, set, where);
+  const unreleased = await unreleasedOn(ctx, where.folder, where.repo);
+  if (unreleased !== null) return unreleasedRefusal(unreleased);
+  try {
+    await ctx.facts.checkJson(json.config.root);
+  } catch (error) {
+    return error instanceof StoreUnreadable
+      ? jsonRowInvalid(error)
+      : migrateFailed("the JSON store's logs", error, null);
+  }
+  try {
+    await ctx.facts.writeConfig(where.folder, broughtUp(set, json, ctx));
+  } catch (error) {
+    return migrateFailed("the config", error, null);
+  }
+  const added = version.why.flatMap((each) => each.missing);
+  return succeeded({ folder: where.folder, store: JSONL_FS, done: { is: "read", added } });
 };
 
 /**
@@ -204,7 +226,7 @@ const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
     const [store = "sqlite"] = made.data.stores;
     return succeeded({ folder: where.folder, store, done: made.data });
   }
-  if (entry.type === JSONL_FS) return jsonLeft(under, entry);
+  if (entry.type === JSONL_FS) return jsonBroughtUp(under, entry);
   return entry.type === "parity" ? oneAtATime(set, where.asMe, null) : inPlace(under, entry);
 };
 
@@ -212,7 +234,7 @@ const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
 const secondRun = async (under: Under, hash: GivenHash): Promise<CommandResult<MigrateSaid>> => {
   const { ctx, place, where, seen, set, entry } = under;
   if (entry.type === "parity") return oneAtATime(set, where.asMe, hash);
-  if (entry.type === JSONL_FS) return jsonLeft(under, entry);
+  if (entry.type === JSONL_FS) return jsonBroughtUp(under, entry);
   const steps = await ctx.facts.rebuilding(where.folder).steps();
   const version = judge(seen, ctx.facts.known, where.repo, [entry.id]);
   if (steps?.moving?.store !== entry.type && !rebuildsBy(version)) return inPlace(under, entry);

@@ -7,6 +7,7 @@ import { factsOver, untilStopped } from "../../../src/adapters/facts.ts";
 import { type RelayAddress, relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { JSONL_FS, type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import { jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { judgedAt, SAID_NOTHING } from "../../helpers/storeFiles.ts";
 import { fakeContext } from "../../helpers/fakeContext.ts";
@@ -223,6 +224,20 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
     await expect(factsOver(stopper(), SAID_NOTHING).open(judged, JSON_CHOICE)).rejects.toThrow(
       "the JSON store is opened only at a root its judged config names",
     );
+  });
+});
+
+describe("factsOver, for facts migrate on the JSON store (slice-012c, Design 7, A)", () => {
+  it("reads every row of its logs for facts migrate, refusing one not of a kind (slice-012c, A)", async () => {
+    const root = jsonRootSchema.parse(join(await freshFolder(), "records"));
+    const facts = factsOver(stopper(), SAID_NOTHING);
+    await expect(facts.checkJson(root)).resolves.toBeUndefined();
+    await mkdir(join(root, "store", "agents"), { recursive: true });
+    await writeFile(join(root, "store", "agents", "agents.log.jsonl"), '{"type":"slikAnswers"}\n');
+    await expect(facts.checkJson(root)).rejects.toMatchObject({
+      log: "store/agents/agents.log.jsonl",
+      line: 1,
+    });
   });
 });
 

@@ -1,4 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
+import type { FolderPorts } from "../../src/adapters/folderPorts.ts";
 import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
 import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
@@ -18,6 +19,7 @@ import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
 import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
+import { StoreUnreadable } from "../../src/facts/json/jsonRead.ts";
 import { memoryLock, steppedClock } from "./memoryLock.ts";
 import {
   type FakeRebuild,
@@ -44,6 +46,8 @@ export interface FakeLayoutOptions {
   readonly underLock?: (layout: FakeLayout) => void;
   /** `facts migrate`'s step that fails: the backup, SQLite's migrations, an author's Evolu, the config. */
   readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
+  /** The JSON store's logs not read, or a row in them this dalbo doesn't (slice-012c, A). */
+  readonly checkJsonFails?: "read" | "row";
   /** The store's backups already there, whole: their times. */
   readonly backupsThere?: readonly string[];
   /** A backup left partway already there. */
@@ -61,20 +65,7 @@ export interface FakeLayoutOptions {
 }
 
 /** The ports of `Facts` the fake folder answers. */
-export type LayoutPorts =
-  | "known"
-  | "look"
-  | "holdingLock"
-  | "make"
-  | "fillSqlite"
-  | "makeJson"
-  | "importing"
-  | "writeConfig"
-  | "backUp"
-  | "backups"
-  | "bringUp"
-  | "readOld"
-  | "rebuilding";
+export type LayoutPorts = keyof FolderPorts;
 
 /** What the fake folder did, for a test to see. */
 export interface FakeLayout {
@@ -185,7 +176,7 @@ const fakeWriteConfig =
 const fakeMigrate = (
   options: FakeLayoutOptions,
   layout: FakeLayout,
-): Pick<Facts, "backUp" | "backups" | "bringUp"> => {
+): Pick<Facts, "backUp" | "backups" | "bringUp" | "checkJson"> => {
   const times = [...(options.backupsThere ?? [])];
   return {
     backUp: (_folder, of) => {
@@ -220,6 +211,14 @@ const fakeMigrate = (
       const authors = (options.evoluAuthors ?? ["devalbo"]).map((each) => agentSchema.parse(each));
       return Promise.resolve(store === "evolu" ? authors : []);
     },
+    checkJson: (root) =>
+      options.checkJsonFails === undefined
+        ? Promise.resolve()
+        : Promise.reject(
+            options.checkJsonFails === "read"
+              ? new Error("permission denied")
+              : new StoreUnreadable(root, "store/days/d.log.jsonl", 3, "slikAnswers isn't known"),
+          ),
   };
 };
 

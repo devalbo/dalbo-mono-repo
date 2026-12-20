@@ -195,9 +195,9 @@ export const slikWritten = sqliteTableOf(
   factTypeNameSchema.parse("slikWritten"),
   FACTS.slikWritten,
 );
-export const slikAnswers = sqliteTableOf(
-  factTypeNameSchema.parse("slikAnswers"),
-  FACTS.slikAnswers,
+export const slikRelatesTo = sqliteTableOf(
+  factTypeNameSchema.parse("slikRelatesTo"),
+  FACTS.slikRelatesTo,
 );
 export const slikAddressedTo = sqliteTableOf(
   factTypeNameSchema.parse("slikAddressedTo"),
@@ -243,7 +243,7 @@ export const SQLITE_TABLES = {
   runStageReached,
   runEnded,
   slikWritten,
-  slikAnswers,
+  slikRelatesTo,
   slikAddressedTo,
   slikSeen,
   slikHighlighted,

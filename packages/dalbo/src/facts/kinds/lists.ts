@@ -45,7 +45,7 @@ export const ROW_KINDS = [
   "runStageReached",
   "runEnded",
   "slikWritten",
-  "slikAnswers",
+  "slikRelatesTo",
   "slikAddressedTo",
   "slikSeen",
   "slikHighlighted",

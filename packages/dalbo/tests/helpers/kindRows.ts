@@ -215,10 +215,9 @@ const RAW: { readonly [K in keyof Kinds]: Record<string, unknown> } = {
     atTime: AT,
     writtenByAgent: "cl-vk7",
     slikNumber: 63,
-    replacesSlikId: null,
     slikText: "the parent merged in",
   },
-  slikAnswers: { atTime: AT, slikId: ID, answersSlikId: ID },
+  slikRelatesTo: { atTime: AT, slikId: ID, toSlikId: ID, relation: "re" },
   slikAddressedTo: { atTime: AT, slikId: ID, toAgent: "cl-albo1" },
   slikSeen: { atTime: AT, slikId: ID, seenByAgent: "cl-albo1" },
   slikHighlighted: {

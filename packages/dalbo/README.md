@@ -262,6 +262,10 @@ From the repo's root: `pnpm dalbo <command>`.
   count. A whole one a stopped run left, at the version the store still has (read from the config
   copied with it), it names as the store as it was before, the one to keep. A refusal for a lost or unreadable store with none left to fill from names the newest
   backup, and the `mv` a refusal prints quotes its paths.
+- **The JSON store is brought up by reading it** (slice-012c, Design 7, A): `DALBO_STORE=jsonl-fs
+  facts migrate` reads every row in its logs under this dalbo's kinds (`checkJson`), then moves its
+  config's claim to the newest; no backup, its history being git's. A row this dalbo doesn't read is
+  refused, `MIGRATE_ROW_INVALID`, naming its log and line, and the claim is left.
 - **A store missing the migration that rebuilds is rebuilt, in two runs a person stands between**
   (slice-003a2a, implementation 5). The first, `facts migrate`, under the folder's lock, reads every
   store in the config as version 1 wrote it, SQLite from a copy, Evolu with every author's database,

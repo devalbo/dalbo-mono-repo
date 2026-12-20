@@ -48,7 +48,10 @@ export interface Rebuilt {
 
 export type OneStore = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
 
-/** An entry a migration brings up: SQLite's or Evolu's, never the JSON store's (slice-003a3, chosen 9). */
+/**
+ * An entry a migration brings up in place, backed up first: SQLite's or Evolu's. The JSON store's
+ * is read and its claim moved, by itself (slice-012c, Design 7, A).
+ */
 export const isOneStore = (entry: StoreEntry): entry is OneStore =>
   entry.type === "sqlite" || entry.type === "evolu";
 

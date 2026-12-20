@@ -21,7 +21,8 @@ import { knownMigrations } from "../facts/layout/migrations.ts";
 import { rebuildingIn } from "../facts/layout/rebuild.ts";
 import { readOldEvolu, readOldSqlite } from "../facts/migrating/readOld.ts";
 import type { Message } from "@optique/core/message";
-import { saidOnce } from "../facts/json/jsonRead.ts";
+import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
+import { readAll, saidOnce } from "../facts/json/jsonRead.ts";
 import { type JsonStore, openJsonStore } from "../facts/json/jsonStore.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { type DalboFacts, FACTS } from "../facts/schema.ts";
@@ -128,6 +129,9 @@ export const factsOver = (
     backUp,
     backups: backupsOf,
     bringUp: bringUpIn,
+    checkJson: async (root) => {
+      await readAll(nodeFileOps, jsonFilesAt(root), FACTS, null);
+    },
     readOld: (folder, store) =>
       store === "sqlite"
         ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)))

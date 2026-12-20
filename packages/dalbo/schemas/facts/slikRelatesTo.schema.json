@@ -9,8 +9,9 @@
       "brand": "Timestamp"
     },
     "slikId": { "type": "string", "pattern": "^[\\w-]{22}$", "brand": "SlikId" },
-    "answersSlikId": { "type": "string", "pattern": "^[\\w-]{22}$", "brand": "SlikId" }
+    "toSlikId": { "type": "string", "pattern": "^[\\w-]{22}$", "brand": "SlikId" },
+    "relation": { "type": "string", "enum": ["re", "adds", "corrects", "after", "replaces"] }
   },
-  "required": ["atTime", "slikId", "answersSlikId"],
+  "required": ["atTime", "slikId", "toSlikId", "relation"],
   "additionalProperties": false
 }

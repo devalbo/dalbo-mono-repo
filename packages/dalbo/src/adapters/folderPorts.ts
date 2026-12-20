@@ -7,6 +7,7 @@ import type { OldRows } from "../facts/migrating/classify.ts";
 import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen } from "../facts/layout/version.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
+import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
@@ -55,6 +56,12 @@ export interface FolderPorts {
    * each author's Evolu database opened and one fact type listed. Evolu's authors, SQLite's none.
    */
   readonly bringUp: (folder: StoreFolder, store: "sqlite" | "evolu") => Promise<readonly Agent[]>;
+  /**
+   * Every row in the JSON store's logs at `root` read under this dalbo's schemas, before its
+   * config's claim is moved (slice-012c, Design 7, A); `StoreUnreadable` thrown at the first that
+   * doesn't read, naming its log and line. Changes nothing.
+   */
+  readonly checkJson: (root: JsonRoot) => Promise<void>;
   /**
    * A version-1 store's rows, for its rebuild (slice-003a2a, implementation 5), changing none of
    * its bytes: SQLite's from a copy; Evolu's, every author's database together.

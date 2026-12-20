@@ -60,6 +60,13 @@ export const printMigrated = (ctx: Context, { store, done }: MigrateSaid, asMe =
   }
   if (done.is === "reviewed") return printReviewed(ctx, done, asMe);
   if (done.is === "rebuilt") return printRebuilt(ctx, done, asMe);
+  if (done.is === "read") {
+    say(
+      ctx,
+      `${store}: current, added ${done.added.join(", ")}: every row read, no backup, its history being git's`,
+    );
+    return PASSED;
+  }
   say(ctx, `backed up ${store} to ${done.backup}`);
   const holds = store === "evolu" ? "the store's secrets" : "the store";
   ctx.print(

@@ -20,14 +20,8 @@
       "maximum": 9007199254740991,
       "brand": "SlikNumber"
     },
-    "replacesSlikId": {
-      "anyOf": [
-        { "type": "string", "pattern": "^[\\w-]{22}$", "brand": "SlikId" },
-        { "type": "null" }
-      ]
-    },
     "slikText": { "type": "string", "minLength": 1, "maxLength": 64000, "brand": "SlikFreeText" }
   },
-  "required": ["repoId", "atTime", "writtenByAgent", "slikNumber", "replacesSlikId", "slikText"],
+  "required": ["repoId", "atTime", "writtenByAgent", "slikNumber", "slikText"],
   "additionalProperties": false
 }
