@@ -1,0 +1,93 @@
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { type DataTable, Given } from "quickpickle";
+import { columnsOf } from "../../../src/commands/store/export.ts";
+import { type CsvRow, csvOf } from "../../../src/facts/export/csv.ts";
+import { MANIFEST, manifestFileOf, manifestSchema } from "../../../src/facts/export/manifest.ts";
+import { filesOf, type ZipFile, zipNameSchema, zipOf } from "../../../src/facts/export/zip.ts";
+import { type DalboFacts, type FactType, fieldNameSchema } from "../../../src/facts/schema.ts";
+import type { Scenario } from "../../helpers/featureWorld.ts";
+import { rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { storeOf } from "../../helpers/realDalbo.ts";
+
+/**
+ * slice-012c's verification: messages put in a scenario's store as a user would, by `facts import` of
+ * an export holding them (cl-albo1 msg 459, 1), since no command here writes a slik. The store's own
+ * export gives the repo, the version and its other rows; the messages' kinds are written in, each
+ * kind's columns as this dalbo's schema has them; the store is emptied and built again from it.
+ */
+
+/** A message's reference, `cl-vk7/181`: its writer and its number. */
+const MESSAGE = /^([a-z][\w-]*)\/(\d+)$/u;
+
+/** A row id for the n-th row of a scenario: 16 bytes as base64url, as Evolu's ids are, its last digit `A`. */
+const idOf = (kind: string, n: number): string =>
+  `${`${kind}${String(n)}`.padEnd(21, "A").slice(0, 21)}A`;
+
+/** The n-th message's time: a second apart, in order. */
+const timeOf = (n: number): string => new Date(Date.UTC(2026, 11, 20, 14, 0, n)).toISOString();
+
+const REPO = "0123456789ab";
+
+const cells = (row: Record<string, string | number | null>): CsvRow =>
+  new Map(Object.entries(row).map(([name, value]) => [fieldNameSchema.parse(name), value]));
+
+/** A kind's file of these rows, every other column of the schema's left empty. */
+const kindFile = (type: string, rows: readonly CsvRow[]): ZipFile & { rows: number } => ({
+  name: zipNameSchema.parse(`${type}.csv`),
+  bytes: new TextEncoder().encode(csvOf(columnsOf(type as FactType<DalboFacts>), rows)),
+  rows: rows.length,
+});
+
+Given("the store holds these messages:", async (world: Scenario, table: DataTable) => {
+  const written: CsvRow[] = [];
+  const addressed: CsvRow[] = [];
+  for (const [at, { message = "", to = "", text = "" }] of table.hashes().entries()) {
+    const [, writer = "", number = "0"] = MESSAGE.exec(message) ?? [];
+    const slikId = idOf("slik", at);
+    written.push(
+      cells({
+        id: slikId,
+        author: writer,
+        repoId: REPO,
+        atTime: timeOf(at),
+        writtenByAgent: writer,
+        slikNumber: Number(number),
+        slikText: text,
+      }),
+    );
+    for (const [each, agent] of to.split(", ").entries()) {
+      addressed.push(
+        cells({
+          id: idOf(`to${String(at)}n`, each),
+          author: writer,
+          atTime: timeOf(at),
+          slikId,
+          toAgent: agent,
+        }),
+      );
+    }
+  }
+  await world.setUp("pnpm dalbo facts export base.zip --author devalbo");
+  const read = filesOf(await readFile(world.path("base.zip")));
+  if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
+  const base = manifestSchema.parse(
+    JSON.parse(new TextDecoder().decode(read.files.find(({ name }) => name === MANIFEST)?.bytes)),
+  );
+  const mine = [kindFile("slikWritten", written), kindFile("slikAddressedTo", addressed)];
+  const kinds = read.files
+    .filter((file) => file.name !== MANIFEST)
+    .map(
+      (file) =>
+        mine.find(({ name }) => name === file.name) ?? {
+          ...file,
+          rows: base.files.find(({ name }) => name === file.name)?.rows ?? 0,
+        },
+    );
+  const manifest = await manifestFileOf(kinds, base.repo, base.version);
+  await writeFile(world.path("messages.zip"), zipOf([...kinds, manifest]));
+  await rm(storeOf(world.folder), { recursive: true, force: true });
+  await rm(rootOf(world.folder), { recursive: true, force: true });
+  const imported = await world.run("pnpm dalbo facts import messages.zip --author devalbo");
+  if (imported.code !== 0)
+    throw new Error(`the messages weren't imported: ${imported.stderr}${imported.stdout}`);
+});
