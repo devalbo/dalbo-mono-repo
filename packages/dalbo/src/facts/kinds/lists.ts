@@ -112,8 +112,35 @@ export const turnKindSchema = z.enum(["reading", "working", "replying"]);
 export const measureUnitSchema = z.enum(["ms", "bytes", "tokens", "count"]);
 export const measureSourceSchema = z.enum(["daily", "hook", "by-hand"]);
 
-/** A label, as dalbo's list defines it: what it means, and what a row with it is owed. */
-export interface LabelDefined {
+/** Who may give a label: anyone, or only an agent the message it's on is to. */
+export const labelBySchema = z.enum(["anyone", "addressee"]);
+/** A label's because: never taken, taken, or needed. */
+export const labelBecauseSchema = z.enum(["none", "optional", "needed"]);
+/** Which of a label's rows stand: each, or the latest of each agent's. */
+export const labelStandsSchema = z.enum(["each", "latest-per-agent"]);
+
+/**
+ * A label's rules, fields of its definition, checked wherever a `rowLabelled` is written
+ * (slice-012c, Design 1a; devalbo in `schema-review.md`: "Approve the four fields"): `on`, the kinds
+ * of row it may be on, or any; `by`, who may give it; `because`; and `stands`.
+ */
+export interface LabelRules {
+  readonly on: "any" | readonly RowKind[];
+  readonly by: z.infer<typeof labelBySchema>;
+  readonly because: z.infer<typeof labelBecauseSchema>;
+  readonly stands: z.infer<typeof labelStandsSchema>;
+}
+
+/** The rules of every label before slice-012c's, and of one a repo defines with none of its own. */
+export const ANY_LABEL: LabelRules = {
+  on: "any",
+  by: "anyone",
+  because: "optional",
+  stands: "each",
+};
+
+/** A label, as dalbo's list defines it: what it means, what a row with it is owed, and its rules. */
+export interface LabelDefined extends LabelRules {
   readonly label: Label;
   readonly means: string;
   readonly expectsAnswer: boolean;
@@ -125,12 +152,24 @@ const label = (
   means: string,
   expectsAnswer: boolean,
   blocksAtEntry = false,
+  rules: Partial<LabelRules> = {},
 ): LabelDefined => ({
   label: labelSchema.parse(raw),
   means,
   expectsAnswer,
   blocksAtEntry,
+  ...ANY_LABEL,
+  ...rules,
 });
+
+/** A receiver's response to a message it's to: on the message, its own, the latest standing. */
+const response = (raw: string, means: string, because: LabelRules["because"]): LabelDefined =>
+  label(raw, means, false, false, {
+    on: ["slikWritten"],
+    by: "addressee",
+    because,
+    stands: "latest-per-agent",
+  });
 
 const MOVED =
   "why a slice moved, read from words: a migrated note's, as `StateReason` says for rows written new";
@@ -149,6 +188,8 @@ export const DEFAULT_LABELS: readonly LabelDefined[] = [
     "status",
     "what an agent is doing or waiting on, in its own words; the latest of each agent stands",
     false,
+    false,
+    { stands: "latest-per-agent" },
   ),
   label("belief", "what an agent takes to be true, for others to see", false),
   label("low-risk", RISK, false),
@@ -175,7 +216,18 @@ export const DEFAULT_LABELS: readonly LabelDefined[] = [
   label("mismatch", "two plans read one line differently", true, true),
   label("wish", "a feature asked for, or a fix: something somebody wants to be so", true),
   label("upstream-issue", "a fault in something depended on", true),
+  response("accepted", "a receiver takes the message's task or premise", "none"),
+  response(
+    "declined",
+    "a receiver won't take the message's task or premise, and says why",
+    "needed",
+  ),
+  response("questioned", "something in the message is unclear to its receiver", "optional"),
 ];
+
+/** A label's rules: dalbo's definition's, or `ANY_LABEL`'s for a label dalbo doesn't define. */
+export const rulesOf = (word: Label): LabelRules =>
+  DEFAULT_LABELS.find((defined) => defined.label === word) ?? ANY_LABEL;
 
 /** A repo's own lists: the words a row of it may take, checked when it's written. */
 export interface RepoLists {

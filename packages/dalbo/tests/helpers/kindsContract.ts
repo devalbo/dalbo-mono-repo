@@ -10,6 +10,7 @@ import {
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import type { FactStore } from "../../src/facts/store.ts";
 import { factFrom, factOf } from "./kindFacts.ts";
+import { LabelRefused } from "../../src/sliks/labelRules.ts";
 import { emptyRawOf, fullRawOf } from "./kindRowsFilled.ts";
 
 /**
@@ -144,6 +145,32 @@ const listing = (fresh: () => Promise<OpenKinds>) => {
   });
 };
 
+/** The response on a message, as its rules take it and as they don't (slice-012c, Design 7, B). */
+const ON_A_SLIK = { aboutKind: "slikWritten" } as const;
+
+const holdingLabels = (fresh: () => Promise<OpenKinds>) => {
+  it("takes a label its rules take; refuses, as it is, one on a row or with a because they don't", async () => {
+    const open = await fresh();
+    await using(await open(AGENT, LISTS), async (store) => {
+      const taken = [
+        factOf("rowLabelled", { ...ON_A_SLIK, label: "questioned" }),
+        factOf("rowLabelled", { ...ON_A_SLIK, label: "declined", labelledBecause: "not mine" }),
+      ];
+      expect(await store.write(taken)).toMatchObject({ written: 2 });
+      for (const [fields, code] of [
+        [{ label: "accepted", aboutKind: "sliceAdded" }, "LABEL_NOT_HERE"],
+        [{ ...ON_A_SLIK, label: "declined" }, "BECAUSE_NEEDED"],
+        [{ ...ON_A_SLIK, label: "accepted", labelledBecause: "yes" }, "BECAUSE_NOT_TAKEN"],
+      ] as const) {
+        const write = store.write([factOf("agentAdded"), factOf("rowLabelled", fields)]);
+        await expect(write, code).rejects.toBeInstanceOf(LabelRefused);
+        await expect(write, code).rejects.toMatchObject({ code });
+      }
+      expect(await store.list("agentAdded")).toEqual([]);
+    });
+  });
+};
+
 /**
  * What a store does under the 36 kinds (slice-003a2a, part 4): a row of each written, and listed as
  * it was written, its whole numbers, its yes or no and its nulls too; a row its schema refuses
@@ -154,5 +181,6 @@ export const kindsContract = (name: string, fresh: () => Promise<OpenKinds>): vo
     keepingEvery(fresh);
     refusingEach(fresh);
     listing(fresh);
+    holdingLabels(fresh);
   });
 };

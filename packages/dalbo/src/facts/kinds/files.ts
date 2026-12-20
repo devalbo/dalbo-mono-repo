@@ -29,9 +29,17 @@ export const LABELS_FILE = "defaults/labels.json";
 export const labelsJsonSchema = defaultBranded("LabelsJson", z.string()).schema();
 export type LabelsJson = Inferred<typeof labelsJsonSchema>;
 
-/** The labels dalbo ships, each with what it means and what it's owed, as the file holds them. */
+/** An array of words, laid out a line each by `JSON.stringify`. */
+const WORDS_ARRAY = /\[\n\s+("[^"\n]*"(?:,\n\s+"[^"\n]*")*)\n\s+\]/gu;
+
+/**
+ * The labels dalbo ships, each with what it means, what it's owed and its rules, as the file holds
+ * them: an array of words on one line, as the formatter leaves it (a label's `on`, slice-012c).
+ */
 export const labelsJson = (): LabelsJson =>
-  labelsJsonSchema.parse(`${JSON.stringify({ labels: DEFAULT_LABELS }, null, 2)}\n`);
+  labelsJsonSchema.parse(
+    `${JSON.stringify({ labels: DEFAULT_LABELS }, null, 2).replaceAll(WORDS_ARRAY, (_all, words: string) => `[${words.split(/,\n\s+/u).join(", ")}]`)}\n`,
+  );
 
 /** Bytes as lowercase hex. */
 const hexOf = (bytes: ArrayBuffer): string =>

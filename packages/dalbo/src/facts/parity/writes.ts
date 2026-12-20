@@ -5,6 +5,7 @@ import { JournalLeft } from "../json/jsonWrite.ts";
 import type { LockHold } from "../json/lockHeld.ts";
 import { StoreLocked } from "../json/storeLocked.ts";
 import { ValueUnknown } from "../kinds/lists.ts";
+import { LabelRefused } from "../../sliks/labelRules.ts";
 import type { FactId, FactSchemas } from "../schema.ts";
 import type { SqliteStore } from "../sqliteStore.ts";
 import { type FactStore, type Written, writtenOf } from "../store.ts";
@@ -32,11 +33,12 @@ export interface ParityParts<S extends FactSchemas<S>> {
 }
 
 /**
- * Said as it is, whichever store found it: a word off the repo's list, a log's line gone bad, or the
- * folder's lock held past the wait.
+ * Said as it is, whichever store found it: a word off the repo's list, a label its rules refuse, a
+ * log's line gone bad, or the folder's lock held past the wait.
  */
 const saidAsItIs = (thrown: unknown): boolean =>
   thrown instanceof ValueUnknown ||
+  thrown instanceof LabelRefused ||
   thrown instanceof StoreUnreadable ||
   thrown instanceof StoreLocked;
 
