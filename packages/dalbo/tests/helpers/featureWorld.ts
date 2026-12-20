@@ -203,6 +203,11 @@ export class Scenario extends QuickPickleWorld {
     return run;
   }
 
+  /** What a step that runs another bin than dalbo's got back, for the `Then`s to read (slice-024). */
+  ranAlready(run: RealRun): void {
+    this.last = run;
+  }
+
   /** Runs the scenario's command, the stores counted first when it says nothing's written. */
   async runAsAsked(command: string): Promise<void> {
     if (this.info.steps.includes(NOTHING_WRITTEN)) {

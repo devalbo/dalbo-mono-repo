@@ -68,7 +68,7 @@ The slice has no `notes.md`; its plan's Done when, line by line:
 The implementation brings `packages/dalbo`'s and `packages/limits`' unit tests to 100% of what it adds and changes. Design 7's
 faults are a case each there. Past them:
 
-- **Integration:** V1 to V6, V8 and V9, the real `bin/scrubCheck.ts` in a folder of its own, in
+- **Integration, as scenarios since A2 1 (below):** V1 to V6, V8 and V9, the real `bin/scrubCheck.ts` in a folder of its own, in
   `packages/dalbo/tests/integration/scrubbed/` (6 entries now, so within the folder limit; `tests/integration` itself is at
   its row, 20, and can't grow).
   - **A stand-in `git`,** an executable put first on the run's `PATH`, so no test runs real git. It prints NUL-separated
@@ -156,53 +156,57 @@ output when it fails.
 
 ## The checks built, and each seen to fail
 
-**V1 to V5 and V9, 2026-12-20** (cl-rv1), in `scrubbed/scanFiles.test.ts` and `scrubbed/scanAllowed.test.ts`, the stand-in
-`git` in `scrubbed/repoScanned.ts`: 33 tests, 32 of them `it.fails` until the build is merged in, and V9, which holds of
-`main` already. V4's and V5's lines are read loosely (a place, a word, 8 characters of a hash) until question 5 is answered,
-and a blank `why` or `approved` isn't tested until question 2 is. V6 to V8 wait for questions 2, 4 and 5.
+**As scenarios, at A2 1** (devalbo, 2026-12-20: "Scenarios, runner widened"; cl-albo1 msg 438). The TypeScript checks I
+wrote first, V1 to V6, V8 and V9 at `571b167` and `80238fb`, are taken out, their cases moved here; their fault runs, kept in
+those commits, are superseded by the ones below. V1 to V9 are now the scenarios of
+`docs/dalbo/features/secrets-scan.feature`, SCAN-01 to SCAN-28, 63 in all:
 
-**Shown able to pass, and to fail on each fault,** before any of the build was read: in a scratch clone, deleted after, with
-a throwaway scanner of my own written from the design in place of `bin/scrubCheck.ts`'s `--repo`. With none of the faults,
-33 of 33 passed. Then one fault at a time, the same 33 run:
+| Check | Scenarios             | Check | Scenarios                                   |
+| ----- | --------------------- | ----- | ------------------------------------------- |
+| V1    | SCAN-01, 02           | V6    | SCAN-15 to 19                               |
+| V2    | SCAN-03, 08 (A3 1)    | V7    | SCAN-20 to 22                               |
+| V3    | SCAN-04 to 07         | V8    | SCAN-23, 24; and each scenario that says it |
+| V4    | SCAN-09 to 11         | V9    | SCAN-25 to 28 (A2 6, A3 2)                  |
+| V5    | SCAN-12 to 14g (A2 2) |       |                                             |
 
-| Fault put in                                                  | Failed        | Which                   |
-| ------------------------------------------------------------- | ------------- | ----------------------- |
-| `-z` dropped                                                  | 3             | V2, each name           |
-| `--others` dropped                                            | 1             | V1, the new file        |
-| `--exclude-standard` dropped                                  | 1             | V1, the ignored file    |
-| nothing left out; left out by a name without its `/`          | 3; 1          | V1, V3, V5; V1          |
-| any read failure taken as gone                                | 1             | V3, the unreadable file |
-| git's exit not looked at; an empty read passed                | 1; 4          | V3                      |
-| a file with a NUL byte skipped                                | 1             | V3                      |
-| the scrubber's placeholders judged                            | 1             | V4                      |
-| the line hashed, not the match                                | 7             | V4                      |
-| a row matched by its file alone; by its hash alone            | 2; 2          | V4; V4, V5              |
-| each refusal taken out: a key, stale, twice, tests, a feature | 1, 3, 1, 1, 1 | V5, its own case        |
-| a list that can't be used taken as empty                      | 4             | V5                      |
-| the whole hash printed                                        | 7             | V5                      |
+**The runner, widened** (the verifier's, as the scenarios are): `@storeless`, a feature that opens no store, run once, in
+the SQLite set; `When scrubCheck runs with <args>`, the bin run in the scenario's folder with a stand-in git first on its PATH
+(`steps/standInGit.ts`); the files, git's list and the allow list put in place by `Given`s; and `Then`s reading A2 5's lines
+where it fixes them, and otherwise what's named or never said (`steps/secretsScanSteps.ts`, `secretsScanSaid.ts`,
+`secretsScanNames.ts`, `secretsScanRepo.ts`; `featureWorld.ts`'s `ranAlready`). Every secret is a name the runner fills.
+Where A2 leaves the words open (the count line, a refused row's or a refusal's wording) a scenario reads only what's
+fixed: the file and the hash's first 8, the list named, git named, and no usage.
 
-**V6 and V8, as far as they go without msg 204's answers, 2026-12-20** (cl-rv1), in `scrubbed/scanRow.test.ts` and
-`scrubbed/scanSilent.test.ts`: 12 tests, 11 `it.fails`, and one, that every secret on the list is a match, which holds now.
-They read no format: an exit, a hash whole or none, and nothing of a secret. `--row` runs with a `git` that fails, so a row
-that asks git is caught. "Without `--allowed`" passed on `main` at first, for the wrong reason (the usage, `--row` unknown),
-so it now asks the refusal to name `--allowed`. A line past its file's end isn't tested: the design doesn't say its exit.
-Still to write: V6's printed form and V7, after questions 2, 4 and 5.
+**On `main`,** 60 `@fails`, and three that hold already, rightly: SCAN-26 and 27 (`--text` alone, clean and missing), and
+SCAN-28 (`--allowed` beside `--text`, the usage, which A2 6 asks). Two passed at first for the wrong reason, the usage for
+`--repo` unknown, so each now says why, not how it's used.
 
-The same throwaway scanner, given `--row`: 12 of 12 passed. One fault at a time:
+**Shown able to pass, and to fail on each fault,** before any of the build was read: in a scratch copy, deleted after, a
+throwaway scanner of mine written to the design, A2 and A3, in place of `bin/scrubCheck.ts`. With none of the faults, 63 of
+63 passed. One fault at a time:
 
-| Fault put in                                     | Failed | Which                         |
-| ------------------------------------------------ | ------ | ----------------------------- |
-| `--row` taken without `--allowed`                | 1      | V6, without `--allowed`       |
-| `--row` asking git                               | 7      | V6, every run that reaches it |
-| a key's row printed; a test value's or feature's | 1; 2   | V6, its case                  |
-| the line hashed, not the match                   | 3      | V6, each printing a row       |
-| two equal matches, two rows                      | 1      | V6, two equal                 |
-| an allowed match printed again                   | 1      | V6, already allowed           |
-| the match's text in the row                      | 1      | V6, one match                 |
-| a stop with its hash's first 8; with its text    | 2; 2   | V8, both                      |
+| Fault put in                                                                             | Caught by                           |
+| ---------------------------------------------------------------------------------------- | ----------------------------------- |
+| `-z` dropped                                                                             | SCAN-03, 08                         |
+| `--others` dropped; `--exclude-standard` dropped                                         | SCAN-01; SCAN-02                    |
+| nothing left out; left out by a name without its `/`                                     | SCAN-02, 06c, 12; SCAN-01           |
+| any read failure taken as gone; a name not UTF-8 taken as gone                           | SCAN-07; SCAN-07, 08                |
+| git's exit not looked at; an empty read passed                                           | SCAN-06a; SCAN-06b, 06c             |
+| a file with a NUL byte skipped                                                           | SCAN-05                             |
+| the scrubber's placeholders judged                                                       | SCAN-10                             |
+| the line hashed, not the match, by `--repo` and `--row`                                  | SCAN-09, 11, 15 to 17, 22, 24       |
+| a row matched by its file alone; by its hash alone                                       | SCAN-11, 17; SCAN-11, 12            |
+| each refusal taken out: a key, stale, twice, tests, a feature                            | SCAN-12; 12, 22; 13; 12, 18; 12, 18 |
+| a blank `why` or `approved` taken                                                        | SCAN-14                             |
+| a refused row's whole hash printed                                                       | SCAN-12, 13, 22                     |
+| `--row` without `--allowed`; asking git                                                  | SCAN-19; SCAN-15 to 18              |
+| `--row` printing a key's row; a test value's; two equal as two; an allowed one; the text | SCAN-18; 18; 16; 17; 15 to 17       |
+| a stop with its hash's first 8; with its text                                            | 9 scenarios each, V8's among them   |
+| `--text` reading the list; `--text` without the kind                                     | SCAN-25, 28; SCAN-25                |
 
-They're run again on the real build, its own faults put in, at the sign-off; V9's fault, the list read whenever it's there,
-is tried then too.
+Two were missed the first time and the scenarios mended: git's failure, masked by the empty read's refusal (SCAN-06a now
+names git), and a key's row, which SCAN-12d had listed twice by mistake, so it was refused as a duplicate. They're run
+again on the real build, its own faults put in, at the sign-off.
 
 ## By hand, once
 

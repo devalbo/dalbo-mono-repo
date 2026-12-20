@@ -29,6 +29,8 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps/storeSteps.ts",
       "tests/integration/steps/storeVersionSteps.ts",
       "tests/integration/steps/jsonStoreSteps.ts",
+      "tests/integration/steps/secretsScanSteps.ts",
+      "tests/integration/steps/secretsScanSaid.ts",
     ],
     env: { DALBO_FEATURE_STORE: kind },
     testTimeout: 120_000,
