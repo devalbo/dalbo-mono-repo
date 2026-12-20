@@ -43,7 +43,8 @@ const exported = async (
     .filter(({ name }) => name.endsWith(".csv"))
     .flatMap(({ name, bytes }) => {
       const text = csvTextSchema.parse(new TextDecoder().decode(bytes));
-      const columns = (text.split("\n")[0] ?? "")
+      // an export's lines end `\r\n` (RFC 4180, G3)
+      const columns = (text.split("\r\n")[0] ?? "")
         .split(",")
         .map((each) => fieldNameSchema.parse(each));
       const kind = csvRowsOf(text, columns);
@@ -115,7 +116,8 @@ When(
       .filter(({ name }) => name !== MANIFEST)
       .map((file) => {
         const text = csvTextSchema.parse(new TextDecoder().decode(file.bytes));
-        const columns = (text.split("\n")[0] ?? "")
+        // an export's lines end `\r\n` (RFC 4180, G3)
+        const columns = (text.split("\r\n")[0] ?? "")
           .split(",")
           .map((each) => fieldNameSchema.parse(each));
         const read = csvRowsOf(text, columns);

@@ -155,7 +155,7 @@ Feature: dalbo facts migrate
         | slice     | name  |
         | slice-001 | first |
       And the JSON store claims the version before slice-012c's
-      When I run "pnpm dalbo facts migrate --author devalbo"
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
         dalbo: jsonl-fs: current, added …: every row read, no backup, its history being git's
@@ -174,7 +174,7 @@ Feature: dalbo facts migrate
         | slice-001 | first |
       And the JSON store's log holds a slikAnswers, written before slice-012c
       And the JSON store claims the version before slice-012c's
-      When I run "pnpm dalbo facts migrate --author devalbo"
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it exits 0
       And it says it rewrote 1 rows: answ0AAAAAAAAAAAAAAAAA
       And the JSON store claims a version newer than the one before slice-012c's
@@ -189,7 +189,7 @@ Feature: dalbo facts migrate
         | slice-001 | first |
       And the JSON store's log holds a slikWritten replacing another, written before slice-012c
       And the JSON store claims the version before slice-012c's
-      When I run "pnpm dalbo facts migrate --author devalbo"
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it exits 0
       And it says it rewrote 2 rows: slik0AAAAAAAAAAAAAAAAA, slik2AAAAAAAAAAAAAAAAA
       And the JSON store claims a version newer than the one before slice-012c's
@@ -206,7 +206,7 @@ Feature: dalbo facts migrate
         | slice-001 | first |
       And the JSON store's log holds a row of a kind no dalbo had, written before slice-012c
       And the JSON store claims the version before slice-012c's
-      When I run "pnpm dalbo facts migrate --author devalbo"
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
         dalbo: MIGRATE_ROW_INVALID: store/days/2026-12-20.log.jsonl, line …, can't be migrated: …
@@ -222,7 +222,7 @@ Feature: dalbo facts migrate
         | slice-001 | first |
       And the JSON store's log holds a message replaced, seen and answered, written before slice-012c
       And the JSON store claims the version before slice-012c's
-      When I run "pnpm dalbo facts migrate --author devalbo"
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it exits 0
       And it says it rewrote 6 rows: slik0AAAAAAAAAAAAAAAAA, slik1AAAAAAAAAAAAAAAAA, slik2AAAAAAAAAAAAAAAAA, answ0AAAAAAAAAAAAAAAAA, seen0AAAAAAAAAAAAAAAAA, to0AAAAAAAAAAAAAAAAAAA
       And no row in its logs carries replacesSlikId or is a slikAnswers
@@ -243,7 +243,7 @@ Feature: dalbo facts migrate
       And the JSON store's log holds a slikAnswers, written before slice-012c
       And the JSON store claims the version before slice-012c's
       And facts migrate has been run
-      When I run "pnpm dalbo facts migrate --author devalbo"
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
         dalbo: jsonl-fs: already current

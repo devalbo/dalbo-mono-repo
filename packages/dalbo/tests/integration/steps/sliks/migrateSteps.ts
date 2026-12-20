@@ -127,6 +127,8 @@ Then("every id a row in its logs names is a row there", async (world: Scenario) 
   const named = rows.flatMap((row) =>
     Object.entries(row)
       .filter(([field]) => field !== "id" && field !== "repoId" && field.endsWith("Id"))
+      // an id field left empty names nothing (G2: `commandRan.inRunId` is null outside a run)
+      .filter(([, value]) => typeof value === "string")
       .map(([field, value]) => `${String(row.type)}.${field} ${String(value)}`),
   );
   expect(named.filter((each) => !ids.has(each.split(" ")[1]))).toEqual([]);
@@ -191,8 +193,9 @@ Then("the JSON store still claims the version before slice-012c's", async (world
   expect(await jsonClaim(world)).toEqual(BEFORE_012C);
 });
 
+// The JSON store's run, one store a run as a pair or trio has it (G4).
 Given("facts migrate has been run", async (world: Scenario) => {
-  await world.setUp("pnpm dalbo facts migrate --author devalbo");
+  await world.setUp("DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo");
 });
 
 // R8 as it reaches (cl-albo1 msg 484): every slikWritten gets a new id, `replacesSlikId` among its hashed fields,

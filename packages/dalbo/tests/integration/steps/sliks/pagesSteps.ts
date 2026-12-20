@@ -124,10 +124,7 @@ Then(
   },
 );
 
-// A refusal that names nothing but itself, `pages render`'s with no JSON store (cl-albo1 msg 511).
-Then(/^it refuses, (\S+)$/u, (world: Scenario, code: string) => {
-  expect(`${world.ran.stdout}${world.ran.stderr}`).toContain(code);
-});
+// `it refuses, <CODE>` is `sliks/sliksSteps.ts`'s, with `naming` or without (G1).
 
 // R9: a trio's JSON store behind the other two, its logs gone, for `facts copy` to fill.
 Given("the JSON store's logs have been lost", async (world: Scenario) => {

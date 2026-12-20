@@ -1,4 +1,5 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
+import { withoutCommandsRan } from "../../../helpers/scenarioOutput.ts";
 import { type DataTable, Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import { columnsOf } from "../../../../src/commands/store/export.ts";
@@ -152,8 +153,16 @@ Then(/^it says "(.+)"$/u, (world: Scenario, said: string) => {
   ).toBe(true);
 });
 
-Then(/^it refuses, (\S+), naming (\S+)$/u, (world: Scenario, code: string, message: string) => {
-  const said = `${world.ran.stdout}${world.ran.stderr}`;
-  expect(said).toContain(code);
-  expect(said).toContain(message);
-});
+// A refusal by its code (G1, the reconciliation): exit 2, its first line `dalbo: <CODE>: …` on stdout (msg 521), and,
+// given `naming`, the thing it names among stdout's words. Quickpickle gives an absent group as null.
+Then(
+  /^it refuses, ([A-Z_]+)(?:, naming (\S+))?$/u,
+  (world: Scenario, code: string, thing: string | null) => {
+    const [first = ""] = withoutCommandsRan(world.ran.stdout).split("\n");
+    expect({ code: world.ran.code, first: first.startsWith(`dalbo: ${code}: `) }).toEqual({
+      code: 2,
+      first: true,
+    });
+    if (thing !== null) expect(world.ran.stdout).toContain(thing);
+  },
+);

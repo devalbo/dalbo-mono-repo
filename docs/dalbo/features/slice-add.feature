@@ -304,6 +304,7 @@ Feature: dalbo slice add
       And the stores hold 1 sliceOwnerSet facts
       And slices lists:
         """
+        slice-001  -  -  first
           slice-001.verification  -  cl-rv1  verification: first  part of slice-001
         """
 
@@ -315,8 +316,8 @@ Feature: dalbo slice add
         """
       Then it prints:
         """
-        dalbo: AGENT_INVALID: …
-          …
+        dalbo: VALUE_INVALID: --owner: not an agent can't be read as AGENT
+          an agent is lowercase letters, digits and dashes
         """
       And it exits 2
       And nothing was written
