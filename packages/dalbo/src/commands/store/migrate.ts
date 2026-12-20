@@ -6,7 +6,8 @@ import type { MigrationName, StoreConfig, StoreEntry } from "../../facts/layout/
 import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
 import { judge, type StoreSeen, storesIn } from "../../facts/layout/version.ts";
 import { defaultLabelsBlob } from "../../facts/kinds/files.ts";
-import type { Rewrite } from "../../facts/migrating/rewrite.ts";
+import type { Rewrite, Rewriter } from "../../facts/migrating/rewrite.ts";
+import type { BroughtUp } from "../../facts/layout/bringUp.ts";
 import { type GivenHash, REBUILDS, REWRITES } from "../../facts/migrating/steps.ts";
 import type { FactId } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
@@ -49,6 +50,8 @@ export interface MigrateSaid {
         readonly backup: BackupPath;
         readonly added: readonly MigrationName[];
         readonly authors: readonly Agent[];
+        /** Each old row's new id, its older dalbo's rows rewritten (slice-012c, R8). */
+        readonly ids: ReadonlyMap<FactId, FactId>;
         readonly backups: Backups;
         /** A whole backup a stopped run left: the store as it was before, the one to keep. */
         readonly before: BackupPath | null;
@@ -89,8 +92,11 @@ const bringingUp = async (
   { folder }: JudgedWhere,
   config: StoreConfig,
   entry: OneStore,
-  of: BackupOf,
-  added: readonly MigrationName[],
+  {
+    of,
+    added,
+    by,
+  }: { readonly of: BackupOf; readonly added: readonly MigrationName[]; readonly by: Rewriter },
 ): Promise<CommandResult<MigrateSaid>> => {
   let backup: BackupPath;
   try {
@@ -98,9 +104,9 @@ const bringingUp = async (
   } catch (error) {
     return migrateFailed("backing up", error, null);
   }
-  let authors: readonly Agent[];
+  let up: BroughtUp;
   try {
-    authors = await ctx.facts.bringUp(folder, entry.type);
+    up = await ctx.facts.bringUp(folder, entry.type, by);
   } catch (error) {
     const step =
       error instanceof EvoluBringUpFailed ? `evolu, for ${error.author}` : "sqlite's migrations";
@@ -116,9 +122,25 @@ const bringingUp = async (
   return succeeded({
     folder,
     store: entry.type,
-    done: { is: "brought-up", backup, added, authors, backups, before, repo: of.repo },
+    done: {
+      is: "brought-up",
+      backup,
+      added,
+      authors: up.authors,
+      ids: up.ids,
+      backups,
+      before,
+      repo: of.repo,
+    },
   });
 };
+
+/** Who rewrites an older dalbo's rows, for which migration, its labels naming dalbo's (R8). */
+const rewriterOf = async (place: Place): Promise<Rewriter> => ({
+  runner: place.me,
+  migration: REWRITES,
+  labelsBlob: await defaultLabelsBlob(),
+});
 
 /** Whether a verdict is older by the migration that rebuilds (slice-003a2a, implementation 5). */
 const rebuildsBy = (version: ReturnType<typeof judge>): boolean =>
@@ -148,7 +170,7 @@ const inPlace = async (
   if (unreleased !== null) return unreleasedRefusal(unreleased);
   const added = version.why.flatMap((each) => each.missing);
   const of = { repo: place.repo, id: where.repo, store: one.type };
-  return bringingUp(ctx, where, set, one, of, added);
+  return bringingUp(ctx, where, set, one, { of, added, by: await rewriterOf(place) });
 };
 
 /**
@@ -171,12 +193,7 @@ const jsonBroughtUp = async (
   if (unreleased !== null) return unreleasedRefusal(unreleased);
   let rewrite: Rewrite;
   try {
-    const by = {
-      runner: under.place.me,
-      migration: REWRITES,
-      labelsBlob: await defaultLabelsBlob(),
-    };
-    rewrite = await ctx.facts.rewriteJson(json.config.root, by);
+    rewrite = await ctx.facts.rewriteJson(json.config.root, await rewriterOf(under.place));
   } catch (error) {
     return error instanceof StoreUnreadable
       ? jsonRowInvalid(error)

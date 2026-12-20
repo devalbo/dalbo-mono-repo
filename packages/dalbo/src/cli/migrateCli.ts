@@ -53,6 +53,16 @@ const printRebuilt = (ctx: Context, done: Rebuilt, asMe: string): number => {
 };
 
 /** The JSON store's: brought up, and each old row's new id (slice-012c, Design 7, A and R8). */
+/** An older dalbo's rows rewritten, each old id's new one (slice-012c, R8); nothing, when none was. */
+const sayRewritten = (ctx: Context, ids: ReadonlyMap<string, string>): void => {
+  if (ids.size === 0) return;
+  const each = [...ids].map(([old, now]) => `\n  ${old} is now ${now}`).join("");
+  say(
+    ctx,
+    `rewrote ${String(ids.size)} rows an older dalbo wrote, each written anew and labelled migrated:${each}`,
+  );
+};
+
 const printRead = (
   ctx: Context,
   store: MigrateSaid["store"],
@@ -62,13 +72,7 @@ const printRead = (
     ctx,
     `${store}: current, added ${done.added.join(", ")}: every row read, no backup, its history being git's`,
   );
-  if (done.ids.size > 0) {
-    const each = [...done.ids].map(([old, now]) => `\n  ${old} is now ${now}`).join("");
-    say(
-      ctx,
-      `rewrote ${String(done.ids.size)} rows an older dalbo wrote, each written anew and labelled migrated:${each}`,
-    );
-  }
+  sayRewritten(ctx, done.ids);
   return PASSED;
 };
 
@@ -92,6 +96,7 @@ export const printMigrated = (ctx: Context, { store, done }: MigrateSaid, asMe =
       ? `sqlite: current, added ${done.added.join(", ")}`
       : `evolu: current, for ${done.authors.length === 0 ? "no author yet" : done.authors.join(", ")}`,
   );
+  sayRewritten(ctx, done.ids);
   if (done.before !== null) {
     printWarning(
       ctx,

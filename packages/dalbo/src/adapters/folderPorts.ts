@@ -1,5 +1,6 @@
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
 import type { Rewrite, Rewriter } from "../facts/migrating/rewrite.ts";
+import type { BroughtUp } from "../facts/layout/bringUp.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
 import type { Filling, Importing, JsonMade } from "../facts/layout/make.ts";
 import type { Rebuilding } from "../facts/layout/rebuild.ts";
@@ -56,7 +57,11 @@ export interface FolderPorts {
    * One store brought up to this dalbo's version (Design 2, its 4 and 5): SQLite's migrations run;
    * each author's Evolu database opened and one fact type listed. Evolu's authors, SQLite's none.
    */
-  readonly bringUp: (folder: StoreFolder, store: "sqlite" | "evolu") => Promise<readonly Agent[]>;
+  readonly bringUp: (
+    folder: StoreFolder,
+    store: "sqlite" | "evolu",
+    by: Rewriter,
+  ) => Promise<BroughtUp>;
   /**
    * The JSON store's logs at `root` read, and its old rows rewritten into this dalbo's schema
    * through its journal, before its config's claim is moved (slice-012c, Design 7, A and R8);

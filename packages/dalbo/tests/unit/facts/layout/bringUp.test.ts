@@ -25,7 +25,12 @@ import {
   sqliteUpTo,
 } from "../../../helpers/invented.ts";
 import { factOf } from "../../../helpers/kindFacts.ts";
-import { measureNameSchema, stageNameSchema } from "../../../../src/facts/kinds/brands.ts";
+import {
+  blobSchema,
+  measureNameSchema,
+  stageNameSchema,
+} from "../../../../src/facts/kinds/brands.ts";
+import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import { DEFAULT_LISTS } from "../../../../src/facts/kinds/lists.ts";
 import { v1SliceFact } from "../../../helpers/v1Facts.ts";
 import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
@@ -126,6 +131,14 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
 
 const folder = () => storeFolderSchema.parse(place.folder);
 
+/** Who rewrites an older dalbo's rows (slice-012c, R8), and a bring-up that rewrote none. */
+const BY = {
+  runner: AUTHOR,
+  migration: migrationNameSchema.parse("20261220162356_facts"),
+  labelsBlob: blobSchema.parse("e27b1b77e1eb66a3ac41edda4a1b1566b2dfe1da"),
+};
+const NONE = { authors: [], ids: new Map() };
+
 /** The kinds whose tables the seventh migration rebuilds, each holding a row (slice-012c, Design 1). */
 const REBUILT = [
   "slikWritten",
@@ -151,9 +164,13 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     const older = openSqliteStore(sixth, file, AUTHOR);
     await older.write(REBUILT.map((kind) => factOf(kind)));
     await older.close();
-    expect(await bringUpIn(folder(), "sqlite")).toEqual([]);
+    // Its message is an older dalbo's, `replaces_slik_id` a column at the sixth: rewritten (R8),
+    // and labelled `migrated` beside the label written.
+    expect((await bringUpIn(folder(), "sqlite", BY)).ids.size).toBe(1);
     const now = openSqliteStore(DALBO_SQLITE, file, AUTHOR);
-    for (const kind of REBUILT) expect(await now.list(kind), kind).toHaveLength(1);
+    for (const kind of REBUILT) {
+      expect(await now.list(kind), kind).toHaveLength(kind === "rowLabelled" ? 2 : 1);
+    }
     expect(await readMigrations(file)).toEqual({ migrations: VERSION_3 });
     await now.write([factOf("slikRelatesTo")]);
     expect(await now.list("slikRelatesTo")).toHaveLength(1);
@@ -164,13 +181,13 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
 describe("a store in a folder brought up, by its type (the adapter's port)", () => {
   it("brings SQLite up, no author for it; Evolu with none, none", async () => {
     makeSqliteStore(sqliteUpTo(4), sqliteIn(place.folder));
-    expect(await bringUpIn(folder(), "sqlite")).toEqual([]);
+    expect(await bringUpIn(folder(), "sqlite", BY)).toEqual(NONE);
     expect(await readMigrations(sqliteIn(place.folder))).toEqual({ migrations: VERSION_3 });
-    expect(await bringUpIn(folder(), "evolu")).toEqual([]);
+    expect(await bringUpIn(folder(), "evolu", BY)).toEqual(NONE);
   });
 
   it("rejects when SQLite can't be brought up", async () => {
     writeFileSync(sqliteIn(place.folder), "x".repeat(4096));
-    await expect(bringUpIn(folder(), "sqlite")).rejects.toThrow(/./u);
+    await expect(bringUpIn(folder(), "sqlite", BY)).rejects.toThrow(/./u);
   });
 });

@@ -181,6 +181,10 @@ export const heldOver = <S extends FactSchemas<S>>(
     writeHeld,
     keep: (kept) => keepHeld(kept, () => Promise.resolve()),
     keepHeld,
+    rewrite: async (gone, kept) => {
+      undoIn(rows, gone);
+      await store.keep(kept);
+    },
     exclusive: (body) =>
       store.exclusive(async () => {
         const written = new Set<FactId>();

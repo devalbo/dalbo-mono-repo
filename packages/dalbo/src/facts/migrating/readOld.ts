@@ -3,6 +3,11 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { z } from "zod";
+import { fieldKindsOf } from "../fieldKinds.ts";
+import { agentSchema } from "../sliceSchema.ts";
+import { FACTS, type FactSchema, factIdSchema, fieldNameSchema } from "../schema.ts";
+import { OLD_ANSWERS, OLD_WRITTEN, type OldRow, rowWhy } from "./rewrite.ts";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import type { EvoluFolder } from "../evoluStore.ts";
 import type { OldRows } from "./classify.ts";
@@ -13,7 +18,7 @@ import {
   type SqliteFile,
   sqliteFileSchema,
 } from "../sqliteStore.ts";
-import { tableNameOf } from "../sqliteTables.ts";
+import { columnNameOf, tableNameOf } from "../sqliteTables.ts";
 import { factTypeNameSchema } from "../schema.ts";
 import type { FactStore } from "../store.ts";
 import type { V1Facts } from "../v1/schemas.ts";
@@ -99,4 +104,68 @@ export const readOldEvolu = async (folder: EvoluFolder): Promise<OldRows> => {
     sliceUpdate: once(each.map((rows) => rows.sliceUpdate)),
     sliceStarted: once(each.map((rows) => rows.sliceStarted)),
   };
+};
+
+/**
+ * Every row a SQLite store holds, read from its tables as they are, before its migrations run
+ * (slice-012c, R8: in place, behind the backup): so the kinds an older dalbo wrote, `slikAnswers`
+ * and `slikWritten` with `replacesSlikId`, read as they were, for the rewrite. Each table read as
+ * its kind's, a column by its field's name, a boolean as one; a table of no kind, drizzle's own, left.
+ */
+
+/** Each kind's schema, an older dalbo's for the two this one changed. */
+const SCHEMAS: ReadonlyMap<string, FactSchema> = new Map<string, FactSchema>([
+  ...Object.entries<FactSchema>(FACTS),
+  ["slikWritten", OLD_WRITTEN],
+  ["slikAnswers", OLD_ANSWERS],
+]);
+
+/** Each table's kind and its columns' fields, by the table's name. */
+const TABLES = new Map(
+  [...SCHEMAS].map(([type, schema]) => {
+    const fields = [...fieldKindsOf(schema)].map(
+      ([name, field]) =>
+        [String(columnNameOf(fieldNameSchema.parse(name))), { name, field }] as const,
+    );
+    return [String(tableNameOf(factTypeNameSchema.parse(type))), { type, fields: new Map(fields) }];
+  }),
+);
+
+const headSchema = z.looseObject({ id: factIdSchema, author: agentSchema.nullable() });
+
+/** A row's columns as its kind's fields: a boolean read from SQLite's 0 or 1. */
+const fieldsOf = (
+  columns: Readonly<Record<string, unknown>>,
+  fields: ReadonlyMap<string, { readonly name: string; readonly field: { readonly type: string } }>,
+): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(columns).flatMap(([column, value]) => {
+      const found = fields.get(column);
+      if (found === undefined) return [];
+      return [[found.name, found.field.type === "boolean" && value !== null ? value === 1 : value]];
+    }),
+  );
+
+/** Every row the store at `file` holds, each checked as a row of its kind; a row that isn't, thrown. */
+export const sqliteRowsIn = (file: SqliteFile): readonly OldRow[] => {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const names = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
+    return names.flatMap(({ name }) => {
+      const table = TABLES.get(String(name));
+      if (table === undefined) return [];
+      return db
+        .prepare(`SELECT * FROM "${String(name)}"`)
+        .all()
+        .map((columns) => {
+          const { id, author } = headSchema.parse(columns);
+          const row = { type: table.type, id, author, fields: fieldsOf(columns, table.fields) };
+          const why = rowWhy(row);
+          if (why !== null) throw new Error(`${table.type} ${id} can't be migrated: ${why}`);
+          return row;
+        });
+    });
+  } finally {
+    db.close();
+  }
 };

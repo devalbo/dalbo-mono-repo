@@ -6,11 +6,14 @@ import {
   evoluFolderSchema,
   type EvoluSchema,
 } from "../evoluStore.ts";
-import type { FactSchemas, FactType } from "../schema.ts";
+import { sqliteRowsIn } from "../migrating/readOld.ts";
+import { type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
+import type { FactId, FactSchemas, FactType } from "../schema.ts";
 import type { Agent } from "../sliceSchema.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
+  openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
   type SqliteSchema,
@@ -61,18 +64,47 @@ export const bringUpEvolu = async <S extends FactSchemas<S>>(
   return authors;
 };
 
+/** A store brought up: the authors whose Evolu databases were opened, and each old id's new one. */
+export interface BroughtUp {
+  readonly authors: readonly Agent[];
+  readonly ids: ReadonlyMap<FactId, FactId>;
+}
+
+/**
+ * SQLite brought up, its older dalbo's rows rewritten (slice-012c, R8: in place, behind the
+ * backup the caller made): every row read before the migrations run, then each old one deleted and
+ * the rewritten kept, in one transaction.
+ */
+const sqliteRewritten = async (file: SqliteFile, by: Rewriter): Promise<BroughtUp> => {
+  const rewrite = await rewriteOld(sqliteRowsIn(file), by);
+  bringUpSqlite(DALBO_SQLITE, file);
+  if (rewrite.gone.length > 0) {
+    const store = openSqliteStore(DALBO_SQLITE, file, null);
+    try {
+      await store.rewrite(rewrite.gone, rewrite.written);
+    } finally {
+      await store.close();
+    }
+  }
+  return { authors: [], ids: rewrite.ids };
+};
+
 /**
  * The store of `store`'s type in `folder` brought up to this dalbo's version (Design 2, its 4 and
- * 5): the authors whose Evolu databases were opened, none for SQLite. SQLite's failure is a
- * rejection, as Evolu's is.
+ * 5), its older dalbo's rows rewritten (slice-012c, R8): the authors whose Evolu databases were
+ * opened, none for SQLite; each old id's new one. SQLite's failure is a rejection, as Evolu's is.
  */
-export const bringUpIn = (
+export const bringUpIn = async (
   folder: StoreFolder,
   store: "sqlite" | "evolu",
-): Promise<readonly Agent[]> =>
+  by: Rewriter,
+): Promise<BroughtUp> =>
   store === "evolu"
-    ? bringUpEvolu(DALBO_EVOLU, evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)))
-    : Promise.resolve().then(() => {
-        bringUpSqlite(DALBO_SQLITE, sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)));
-        return [];
-      });
+    ? {
+        authors: await bringUpEvolu(
+          DALBO_EVOLU,
+          evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
+        ),
+        ids: new Map(),
+      }
+    : sqliteRewritten(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), by);

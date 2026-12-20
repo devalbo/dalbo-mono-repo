@@ -54,7 +54,7 @@ const schemaOf = <S extends FactSchemas<S>>(schemas: S, type: string): FactSchem
   Object.entries<FactSchema>(schemas).find(([name]) => name === type)?.[1];
 
 /** A line's row checked: a kind this dalbo knows, every field as its schema has it; or why not. */
-export const checked = <S extends FactSchemas<S>>(schemas: S, row: unknown): LoggedRow | string => {
+const checked = <S extends FactSchemas<S>>(schemas: S, row: unknown): LoggedRow | string => {
   const head = headSchema.safeParse(row);
   if (!head.success) return "not a stored fact: its type, id or author is missing or wrong";
   const { type, id, author, ...fields } = head.data;

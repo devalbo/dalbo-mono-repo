@@ -9,6 +9,7 @@ import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import { factIdSchema } from "../../../../src/facts/schema.ts";
 
 const BACKUP = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const FOURTH = VERSION_1.at(3);
@@ -109,6 +110,19 @@ describe("facts migrate brings an older store up (Design 2, its 1 to 6)", () => 
   it("is refused, STORE_LOCKED, with the lock held past the wait", async () => {
     expect((await migrated(EVOLU_OLDER, { store: "evolu", locked: true })).words).toMatch(
       /^dalbo: STORE_LOCKED/u,
+    );
+  });
+});
+
+describe("facts migrate says what it rewrote (slice-012c, R8)", () => {
+  it("says each of an older dalbo's rows it rewrote, by its old id and new (slice-012c, R8)", async () => {
+    const [old, now] = [factIdSchema.parse("A".repeat(22)), factIdSchema.parse("B".repeat(22))];
+    const { words } = await migrated(SQLITE_OLDER, {
+      store: "sqlite",
+      rewritten: new Map([[old, now]]),
+    });
+    expect(words).toMatch(
+      /^dalbo: rewrote 1 rows an older dalbo wrote, each written anew and labelled migrated:\n {2}A{22} is now B{22}$/mu,
     );
   });
 });

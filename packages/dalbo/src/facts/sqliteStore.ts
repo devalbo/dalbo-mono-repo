@@ -8,8 +8,16 @@ import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import { z } from "zod";
 import type { Agent } from "./sliceSchema.ts";
 import type { RepoLists } from "./kinds/lists.ts";
-import { type DalboFacts, FACTS, type FactOf, type FactSchemas, parseStored } from "./schema.ts";
-import { SQLITE_TABLES, type SqliteTables } from "./sqliteTables.ts";
+import {
+  type DalboFacts,
+  FACTS,
+  type FactId,
+  type FactOf,
+  type FactSchemas,
+  factTypeNameSchema,
+  parseStored,
+} from "./schema.ts";
+import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./sqliteTables.ts";
 import type { FactStore, KeptOf, Written } from "./store.ts";
 import { heldWrites, inserterOver } from "./sqliteWrites.ts";
 import { CommitFailed } from "./commitFailed.ts";
@@ -69,6 +77,11 @@ export interface SqliteStore<S extends FactSchemas<S>> extends FactStore<S> {
   readonly writeHeld: (facts: readonly FactOf<S>[], then: () => Promise<void>) => Promise<Written>;
   /** Keeps the rows as `keep` does, held as `writeHeld` holds a write. */
   readonly keepHeld: (rows: readonly KeptOf<S>[], then: () => Promise<void>) => Promise<Written>;
+  /**
+   * The migration's rewrite of an older dalbo's rows (slice-012c, R8: in place, behind the
+   * backup): each of `gone` deleted from every table, and `rows` kept, in one transaction.
+   */
+  readonly rewrite: (gone: readonly FactId[], rows: readonly KeptOf<S>[]) => Promise<void>;
 }
 
 /** Nothing to do before a write is kept. */
@@ -200,6 +213,32 @@ export const makeSqliteStore = <S extends FactSchemas<S>>(
   }
 };
 
+/** `body` in one transaction, `held.locked` while it runs, so each write in it is a savepoint. */
+const underLockOf =
+  (transacted: Transactions["transacted"], held: { locked: boolean }) =>
+  <R>(body: () => Promise<R>): Promise<R> =>
+    transacted(async () => {
+      held.locked = true;
+      try {
+        return await body();
+      } finally {
+        held.locked = false;
+      }
+    });
+
+/** Each of `gone` deleted from every table: the migration's rewrite's (slice-012c, R8). */
+const removedFrom = <S extends FactSchemas<S>>(
+  client: DatabaseSync,
+  schema: SqliteSchema<S>,
+  gone: readonly FactId[],
+): void => {
+  for (const type of Object.keys(schema.tables)) {
+    const table = tableNameOf(factTypeNameSchema.parse(type));
+    const remove = client.prepare(`DELETE FROM "${table}" WHERE id = ?`);
+    for (const id of gone) remove.run(id);
+  }
+};
+
 /**
  * The facts in one SQLite file, through Drizzle on Node's own `node:sqlite`. Every agent on the
  * machine opens the same file: WAL lets them read while one writes, and each write is one immediate
@@ -219,17 +258,18 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   busyMs = 10_000,
 ): SqliteStore<S> => {
   const client = connectedTo(file, busyMs);
-  let locked = false;
+  const held = { locked: false };
   const db = drizzle({ client });
   if (file === MEMORY) {
     migrate(db, { migrationsFolder: schema.migrations });
   }
   const transactions = transactionsOn(client);
   const { transacted } = transactions;
+  const underLock = underLockOf(transacted, held);
   const { writeHeld, keepHeld } = heldWrites(
     schema,
     inserterOver(db, schema),
-    () => (locked ? transactions.savepointed : transacted),
+    () => (held.locked ? transactions.savepointed : transacted),
     author,
   );
   return {
@@ -242,15 +282,12 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
       const rows: readonly unknown[] = await db.select().from(schema.tables[type]);
       return rows.map((row) => parseStored(schema.facts[type], row));
     },
-    exclusive: (body) =>
-      transacted(async () => {
-        locked = true;
-        try {
-          return await body();
-        } finally {
-          locked = false;
-        }
+    rewrite: (gone, rows) =>
+      underLock(async () => {
+        removedFrom(client, schema, gone);
+        await keepHeld(rows, NOTHING);
       }),
+    exclusive: (body) => underLock(body),
     close: () => {
       client.close();
       return Promise.resolve();

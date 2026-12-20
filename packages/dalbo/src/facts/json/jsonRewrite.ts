@@ -1,18 +1,17 @@
 import { z } from "zod";
 import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
 import {
-  isOld,
   type OldRow,
-  oldWhy,
   type Rewrite,
   type Rewriter,
   rewriteOld,
+  rowWhy,
 } from "../migrating/rewrite.ts";
-import { FACTS, factIdSchema } from "../schema.ts";
+import { factIdSchema } from "../schema.ts";
 import { agentSchema } from "../sliceSchema.ts";
 import type { FileOps } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
-import { checked, readLogs, StoreUnreadable } from "./jsonRead.ts";
+import { readLogs, StoreUnreadable } from "./jsonRead.ts";
 import { rewriteJournalOf } from "./journal.ts";
 import { replayJournal } from "./jsonWrite.ts";
 import { type LogPath, type LogRead, lineOf, logOf, placedSchema } from "./logs.ts";
@@ -43,9 +42,7 @@ const rowOf = (row: unknown): OldRow | string => {
   if (!head.success) return "not a stored fact: its type, id or author is missing or wrong";
   const { type, id, author, ...fields } = head.data;
   const old = { type, id, author, fields };
-  if (isOld(old)) return oldWhy(old) ?? old;
-  const found = checked(FACTS, row);
-  return typeof found === "string" ? found : old;
+  return rowWhy(old) ?? old;
 };
 
 /** Every log's rows, each line checked; `StoreUnreadable` naming the first that isn't a row. */

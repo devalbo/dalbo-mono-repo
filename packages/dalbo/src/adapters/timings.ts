@@ -82,6 +82,7 @@ export const timingOn = (clock: Clock): Timing => {
     ...store("sqlite", inner),
     writeHeld: (facts, then) => time("sqlite writeHeld", () => inner.writeHeld(facts, then)),
     keepHeld: (rows, then) => time("sqlite keepHeld", () => inner.keepHeld(rows, then)),
+    rewrite: (gone, rows) => time("sqlite rewrite", () => inner.rewrite(gone, rows)),
   });
   // The JSON store's writes under the trio's hold the same; its lock's wait is in none of them.
   const jsonStore = (inner: JsonStore<DalboFacts>): JsonStore<DalboFacts> => ({

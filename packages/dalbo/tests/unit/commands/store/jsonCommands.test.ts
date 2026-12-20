@@ -187,7 +187,7 @@ describe("facts migrate brings the JSON store up, every row read (slice-012c, De
       [OLD_A, NEW_A],
       [OLD_B, NEW_B],
     ]);
-    const { fake, words } = await migrated(OLDER, { ...JSON_ALONE, jsonRewritten: ids });
+    const { fake, words } = await migrated(OLDER, { ...JSON_ALONE, rewritten: ids });
     expect(words).toBe(
       [
         CURRENT,

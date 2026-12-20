@@ -17,6 +17,7 @@ import {
   type FactOf,
   factOfSchema,
   FACTS,
+  type FactSchema,
 } from "../schema.ts";
 import type { Agent } from "../sliceSchema.ts";
 
@@ -42,7 +43,7 @@ export interface OldRow {
 export interface RewrittenRow {
   readonly fact: FactOf<DalboFacts>;
   readonly id: FactId;
-  readonly author: Agent | null;
+  readonly author: Agent;
 }
 
 /** What the rewrite did: the old rows gone, the rows written, and each old id's new one. */
@@ -69,12 +70,12 @@ export interface Rewriter {
   readonly labelsBlob: Blob;
 }
 
-const OLD_ANSWERS = z.strictObject({
+export const OLD_ANSWERS = z.strictObject({
   atTime: timestampSchema,
   slikId: slikIdSchema,
   answersSlikId: slikIdSchema,
 });
-const OLD_WRITTEN = z.strictObject({
+export const OLD_WRITTEN = z.strictObject({
   ...KINDS.slikWritten.shape,
   replacesSlikId: slikIdSchema.nullable(),
 });
@@ -105,6 +106,39 @@ export const NAMING: ReadonlySet<string> = new Set(
   ),
 );
 
+/** The fields that name a kind, as `aboutKind` does: each an enum of the kinds. */
+export const KIND_NAMING: ReadonlySet<string> = new Set(
+  Object.values(FACTS).flatMap((schema) =>
+    [...fieldKindsOf(schema)]
+      .filter(
+        ([, field]) =>
+          field.type === "string" && (field.enum ?? []).some((value) => value === "sliceAdded"),
+      )
+      .map(([name]) => name),
+  ),
+);
+
+/** A row's fields with each kind an older dalbo named, `slikAnswers`, named as it is now. */
+const kindsAnew = (fields: Readonly<Record<string, unknown>>): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(fields).map(([name, value]) => [
+      name,
+      KIND_NAMING.has(name) && value === "slikAnswers" ? "slikRelatesTo" : value,
+    ]),
+  );
+
+/**
+ * Why a row a store holds can't be read, as its older kind had it or as this dalbo's, a kind it
+ * names by its name now; null when it can (slice-012c, R8: one check for every store).
+ */
+export const rowWhy = (row: OldRow): string | null => {
+  if (isOld(row)) return oldWhy(row);
+  const schema = Object.entries<FactSchema>(FACTS).find(([name]) => name === row.type)?.[1];
+  if (schema === undefined) return `${row.type} isn't a kind this dalbo knows`;
+  const parsed = schema.safeParse(kindsAnew(row.fields));
+  return parsed.success ? null : `not a valid ${row.type}: ${z.prettifyError(parsed.error)}`;
+};
+
 const inOrder = (rows: readonly OldRow[]): readonly OldRow[] =>
   rows.toSorted((a, b) =>
     `${String(a.fields["atTime"])} ${a.id}` < `${String(b.fields["atTime"])} ${b.id}` ? -1 : 1,
@@ -124,9 +158,12 @@ const write = async (
   type: string,
   fields: Readonly<Record<string, unknown>>,
 ): Promise<FactId> => {
+  const { author } = from;
+  if (author === null)
+    throw new Error(`${from.type} ${from.id} has no author, so can't be rewritten`);
   const fact = factSchema.parse({ ...fields, type });
-  const id = await factId(fact, from.author);
-  work.written.push({ fact, id, author: from.author });
+  const id = await factId(fact, author);
+  work.written.push({ fact, id, author });
   const label = factSchema.parse({
     type: "rowLabelled",
     atTime: fields["atTime"],
@@ -184,8 +221,9 @@ const namingAnew = async (work: Work, rows: readonly OldRow[]): Promise<boolean>
     const naming = Object.keys(row.fields).filter(
       (name) => NAMING.has(name) && newId(work, row.fields[name]) !== row.fields[name],
     );
+    // A row naming `slikAnswers` by kind names an answer by id, which changes, so it's here.
     if (naming.length === 0) continue;
-    const fields = { ...row.fields };
+    const fields = kindsAnew(row.fields);
     for (const name of naming) fields[name] = newId(work, fields[name]);
     work.ids.set(row.id, await write(work, row, row.type, fields));
     work.gone.push(row.id);

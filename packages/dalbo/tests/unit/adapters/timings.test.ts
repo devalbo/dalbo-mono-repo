@@ -109,7 +109,7 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     );
   });
 
-  it("times its held keep beside its keep (slice-003a2a, Design 2)", async () => {
+  it("times its held keep beside its keep (slice-003a2a, Design 2), and its rewrite (slice-012c, R8)", async () => {
     const timing = timingOn(stepping());
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
     const author = agentSchema.parse("agent-a");
@@ -120,8 +120,9 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     };
     await sqlite.keepHeld([row("slice-001")], () => Promise.resolve());
     await sqlite.keep([row("slice-002")]);
+    await sqlite.rewrite([], [row("slice-003")]);
     expect(timing.timings.report()).toMatch(
-      /\n {2}sqlite keepHeld {2}2\.0\n {2}sqlite keep {2}2\.0$/u,
+      /\n {2}sqlite keepHeld {2}2\.0\n {2}sqlite keep {2}2\.0\n {2}sqlite rewrite {2}2\.0$/u,
     );
   });
 });
