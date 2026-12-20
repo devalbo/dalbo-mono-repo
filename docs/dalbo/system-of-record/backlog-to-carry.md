@@ -592,6 +592,16 @@ msg 115); it leaves this page once slice-017 lands.
      `<slice>.verification` by the builder, or `<slice>.implementation` or the slice's branch past its plans by the
      verifier, before its own hand-off, is a "peeked" smell in the dailies, naming who and when. The structure that makes
      peeking needless is planning.md 2's: the contract on the slice's branch. _Needs first:_ the reads recorded.
+168. **Every Outline's ids a tagged `Examples` table each, the 81 rows converted.** devalbo, 2026-12-20, through cl-ops1's
+     msg 183, shown START-26 to START-28 in both forms: "i think i'd rather convert the old rows if it doesn't make them
+     harder to read/analyze". quickpickle 1.12.0 (slice-027) reads each `Examples` table and its tags, which 1.11.2 didn't,
+     so the `id` column (gherkin.md 12, cl-vk7's msg 9) can go: an Outline tagged by its group (`@plan-invalid`,
+     `@refusals`), its steps unchanged, each contract id a table of its own tagged `@START-26` and titled in words
+     (`Examples: no Affects line`). Today `@START-26` runs START-27 and 28 too, and `@START-27` finds nothing. 22 Outlines,
+     81 rows; the scenario count unchanged (554), every id a tag. gherkin.md 12's words with it, cl-ops1's: "A contract id
+     is a tag, on a scenario or on an Outline's `Examples` table: an Outline is tagged by its group, and each of its ids
+     is a table of its own, tagged with the id and titled in words." The features are contracts, so changed under a
+     review of their own; maintenance, no halves. _Needs first:_ slice-027 landed.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

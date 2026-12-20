@@ -198,7 +198,20 @@ contract branch was wanted so the temptation to peek is less: "Slice branch = de
 the reconciler write it, the plan, its amendments and `contract.md` beside the plan (each answer given the halves, the
 refusals' codes, the output's words, a shared runner's step sentences). Both halves build on their purpose branches,
 never on the slice's; a contract change is one commit there, each half merging the slice's branch in to have it, so
-neither needs the other's branch to know what it builds to. From the slice after slice-012c, whose branches are left
+neither needs the other's branch to know what it builds to. **The contract holds the tests' words and data, not
+their scenarios** (devalbo, 2026-12-20, asked how much of the tests goes into it, after "as part of contract design, the
+gherkin/scenarios can be written, right, since there should be agreement on steps and data?": "Steps, data, cases"):
+the step sentences every scenario is written in, the shared fixtures and the exact output and refusal words, and each
+case named with its kind; the verifier writes the scenarios from them, apart, so two readings of the design are still
+made, and a step or case its reading finds is added to the contract, so the builder has it. **A step's meaning is contract; its implementation is the verifier's** (devalbo, the same
+day: "implementation of gherkin sentences becomes a verification item, but not the meaning of it"): each sentence in the
+contract says what it sets up, does or holds (`Given the store holds these messages:`: those rows, put in by `facts
+import`), so builder and verifier read it the same; the code behind it is written and owned by the verifier, and a
+reading of a step's meaning that two halves differ on is the contract's to settle, not either half's. **And such a difference is welcome** (devalbo, the same day: "and
+missed/conflicting expectations about implementation of gherkin steps is actually a good conversation to have"): a
+step whose implementation surprises the builder, or a meaning the two read apart, is the halves working, a gap in the
+design found before it's built around; it's raised as a contract question as soon as it's seen, never worked around
+quietly on either side. From the slice after slice-012c, whose branches are left
 as they were begun.
 
 1. **Two purpose subslices, onto the slice's branch** ([concepts: subslice](../concepts.md#subslice)),

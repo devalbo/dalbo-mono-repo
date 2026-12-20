@@ -14,3 +14,7 @@ asks, after the land.
 - **2026-12-20, Design 7 decided by the plan's owner alone** until devalbo reviewed it (cl-albo1, asked "who/how did contract get
   defined for 12c"): its A and 9 became R8 and R9; contract answers that change a command's behaviour go to devalbo
   as amendments, not as answers.
+- **2026-12-20, the tests' words in the contract** (devalbo, of whether scenarios can be written at design: "Steps,
+  data, cases"): this slice's step sentences were drawn from cl-rv1's branch mid-build (msgs 485, 491); from the next
+  slice, `contract.md` holds the step sentences, the shared fixtures and words, and the cases by name and kind at
+  design, the verifier writing the scenarios from them (planning.md 2).

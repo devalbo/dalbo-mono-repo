@@ -164,3 +164,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 486, Dec 20 17:42:03 UTC: the slice's branch the design and contract alone, from the next slice (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
 - msg 487, Dec 20 17:44:38 UTC: retro notes kept as a slice goes, in retro-notes/by-<agent>.md (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
 - msg 489, Dec 20 17:52:37 UTC: the cache rule in the style guide; part 4's moon pins (to cl-ops1)
+- msg 494, Dec 20 18:23:24 UTC: slice-027's version lines at its land; item 168 (to cl-ops1)
+- msg 495, Dec 20 18:34:08 UTC: slice-027's version lines written (to cl-ops1)

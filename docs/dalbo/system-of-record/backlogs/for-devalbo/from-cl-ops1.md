@@ -28,3 +28,26 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Blocks:** slice-027's hand-off and its candidate; nothing else.
 - **Answered,** devalbo, 2026-12-20 17:48 UTC: "i'm good with (a) for 1 - locking dependencies is good as a rule". Made in
   slice-027 as Design 4, an amendment; the rule's words to cl-albo1 for the guide.
+
+### cl-ops1 ask 2: quickpickle 1.12.0 reads every Examples table and its tags: keep the id column, or not (done 2026-12-20 18:22 UTC)
+
+- **Kind:** decide.
+- **Why:** the features' form for refusals that share their steps, one Outline, a row's contract id in an `id` column,
+  the Outline's tag naming the group, was chosen because quickpickle 1.11.2 read only the first `Examples` table and no
+  tags on one (devalbo, 2026-12-11: "yes, build the outlines now with the id column"; cl-vk7's msg 9). slice-027 takes
+  quickpickle 1.12.0, which reads both; the reason is gone, the form stays until you say.
+- **How:** choose one of the options under Framing.
+- **Outcome:** the gherkin guide's rule 12 says which form, and why.
+- **Done when:** devalbo's answer here, quoted.
+- **Asked:** 2026-12-20, at slice-027's step 6.
+- **Framing:** 1.12.0 renders each `Examples` table of an Outline as its own, and adds a table's tags to its scenarios'.
+  No feature has two tables or a tagged one, so nothing runs differently now. The options:
+  - **(a)** keep the id column, the one form: nothing to change; the id stays in the scenario's name, not a tag, so
+    `--tags @START-25a` can't pick a row.
+  - **(b)** allow a tagged `Examples` table per contract id where a row wants its own tag: each id taggable and
+    filterable again; two forms in the features, and the guide says when each.
+  - **Recommended, (a):** it works, it's one form, and nothing today asks to filter a single row; (b) when one does.
+- **Blocks:** nothing; slice-027's notes say the gap was lifted and the form kept.
+- **Answered,** devalbo, 2026-12-20 18:22 UTC, asked whether (b) would make it easier for future tests to use the
+  pattern, then shown an Outline in both forms: "i think i'd rather convert the old rows if it doesn't make them harder to
+  read/analyze". (b), and the 81 rows of the 22 Outlines converted: to cl-albo1 for the backlog, cl-ops1 msg 183.

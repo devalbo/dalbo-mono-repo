@@ -230,3 +230,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 487, Dec 20 17:44:38 UTC: retro notes kept as a slice goes, in retro-notes/by-<agent>.md (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
 - msg 488, Dec 20 17:45:17 UTC: slice-012c's migrated at entry, the report's map (to cl-vk7, cl-rv1)
 - msg 490, Dec 20 17:52:37 UTC: slice-012c, H4 to H6 as cases from a kept fixture (to cl-rv1)
+- msg 491, Dec 20 18:00:23 UTC: slice-012c, four more step sentences; the by-hand three (to cl-vk7, cl-rv1)
+- msg 492, Dec 20 18:14:26 UTC: slice-012c's part 3c words as contract (to cl-rv1, cl-vk7)
+- msg 493, Dec 20 18:17:01 UTC: slice-012c's rewrote count, old rows only; a new step sentence (to cl-vk7, cl-rv1)

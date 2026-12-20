@@ -39,7 +39,7 @@ Never a workaround first.
 | `zod` 4.6.7                         | not yet looked                                                                                                            | any value read, any schema      | `value(schema, metavar, placeholder)`, `src/cli/args.ts`; the kinds |
 | `@evolu/common`, `@evolu/nodejs`    | not yet looked                                                                                                            | Evolu's store                   | `src/facts/evolu*.ts` alone                                         |
 | `drizzle-orm`, `drizzle-kit`        | not yet looked                                                                                                            | SQLite's schema or a migration  | SQLite's store; `pnpm exec drizzle-kit generate`                    |
-| `quickpickle` 1.11.2                | not yet looked                                                                                                            | a feature file or its steps     | `docs/dalbo/features/`; the steps under `tests/`                    |
+| `quickpickle` 1.12.0                | not yet looked                                                                                                            | a feature file or its steps     | `docs/dalbo/features/`; the steps under `tests/`                    |
 | `dalbo-brands` (this repo's)        | `packages/brands/README.md`                                                                                               | any string in a signature       | `defaultBranded`, `shownWords`                                      |
 
 **What Optique's say, as cl-vk7 needed it:** "Compose parsers with `object()`, `tuple()`, `seq()`, `or()`, `merge()`, and

@@ -37,7 +37,7 @@ states, fixed in the code: `planned`, `backlog`, `building`, `landed-on-parent`,
   (`STORE_PARITY`), naming the gap; `facts copy` closes it. A fact's author is part of what's
   compared.
 - **`DALBO_AUTHOR`,** set once a shell, in place of `--author` on every command.
-- **Every command's contract a Gherkin feature,** run as integration tests (quickpickle 1.11.2),
+- **Every command's contract a Gherkin feature,** run as integration tests (quickpickle 1.12.0),
   each case a scenario with its contract id, written to a [style guide](gherkin.md).
 
 **Not installable yet.** dalbo runs from this repo (`pnpm dalbo`); a repo takes it in once it

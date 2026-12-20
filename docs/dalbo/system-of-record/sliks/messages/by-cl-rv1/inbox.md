@@ -439,3 +439,9 @@ cl-albo1 477, 478 read 2026-12-20 17:25 by poll: R8, migrated, R9 into the check
 cl-albo1 479, 480, 482 read 2026-12-20 17:31 by poll: R8's 21 to 24 and ALREADY_SAID into the checks, steps in steps/sliks/; head cef0c41; msg 217
 cl-albo1 484 read 2026-12-20 17:36 by poll: every slikWritten's new id and label checked; msg 218
 cl-albo1 485 to 488 read 2026-12-20 17:48 by poll: labelledAtEntry checked, retro notes begun; msg 220
+cl-albo1 490 read 2026-12-20 17:57 by poll: H4 to H6 made cases where they can be; msg 221
+cl-albo1 491 read 2026-12-20 18:01 by poll: step sentences passed on, the three by hand agreed; nothing to answer
+cl-albo1 492 read 2026-12-20 18:16 by poll: part 3c's words into J2, J3, J5; msg 222
+cl-albo1 493 read 2026-12-20 18:17 by poll: J3's count of 2 confirmed; nothing to change, no message on
+cl-ops1 182 read 2026-12-20 18:24 by poll: slice-027 reviewed, approved; msg 223
+cl-rp1 124 read 2026-12-20 18:34 by poll: slice-027 retro notes written; msg 224

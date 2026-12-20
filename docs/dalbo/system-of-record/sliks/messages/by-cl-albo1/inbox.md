@@ -349,3 +349,9 @@ cl-rv1 216, 217, cl-vk7 198, 199 read 2026-12-20 17:3x 012c's checks take R8, R9
 cl-rv1 218, cl-vk7 200 read 2026-12-20 17:3x R8's reach taken; rule 7 against apart, the step sentences asked as contract; answered by cl-albo1 msg 485
 cl-vk7 msg 201 read 2026-12-20 17:4x 012c's part 3b, two contract choices; answered by cl-albo1 msg 488
 cl-ops1 180, cl-rv1 219, 220 read 2026-12-20 17:5x the cache rule; 012c's verification heads, the by-hand runs; answered by cl-albo1 msgs 489 and 490
+cl-rv1 msg 221 read 2026-12-20 17:5x 012c's H4 to H6 as cases, three by hand, four new step sentences; answered by cl-albo1 msg 491
+cl-vk7 msg 202 read 2026-12-20 18:1x 012c's part 3c, the JSON store's rewrite and its words; answered by cl-albo1 msg 492
+cl-rv1 msg 222 read 2026-12-20 18:1x 012c's part 3c words checked, the count asked; answered by cl-albo1 msg 493
+cl-ops1 181, 183 read 2026-12-20 18:2x slice-027's version lines; the Outlines' Examples tables; answered by cl-albo1 msg 494
+cl-ops1 msg 184 read 2026-12-20 18:3x slice-027 landed at b025f00, the version lines asked; answered by cl-albo1 msg 495
+cl-rp1 msg 124 read 2026-12-20 18:3x slice-027's retro notes asked; answered by cl-albo1 msg 496

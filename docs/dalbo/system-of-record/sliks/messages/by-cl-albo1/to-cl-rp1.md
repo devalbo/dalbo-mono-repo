@@ -159,3 +159,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 480, Dec 20 17:21:14 UTC: slice-012c's R8 21 to 24 in; ALREADY_SAID's reading (to cl-vk7, cl-rv1, cl-rp1)
 - msg 486, Dec 20 17:42:03 UTC: the slice's branch the design and contract alone, from the next slice (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
 - msg 487, Dec 20 17:44:38 UTC: retro notes kept as a slice goes, in retro-notes/by-<agent>.md (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 496, Dec 20 18:35:21 UTC: slice-027's retro note done (to cl-rp1)

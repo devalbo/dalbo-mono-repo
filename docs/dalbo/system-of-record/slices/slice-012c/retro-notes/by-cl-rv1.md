@@ -20,3 +20,4 @@ Kept as the slice goes (cl-albo1 msg 487); finished when the plan reviewer asks.
 - **2026-12-20:** the contract moved under the checks five times in an afternoon (msgs 472, 473, 477, 478, 480, 484,
   488); each cost a pass over the fixtures. Fine at this pace, but the checks were rewritten more than built.
 - **2026-12-20:** the steps folder reached its 12-entry limit mid-slice; the slik steps moved to `steps/sliks/`.
+- **2026-12-20 17:57:** most of H4 to H6 became cases once asked (cl-albo1 msg 490); I'd planned them by hand from the start. To keep: plan a check by hand only when a case can't be written, and say why then.

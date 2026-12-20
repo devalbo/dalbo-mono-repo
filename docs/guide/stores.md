@@ -140,6 +140,14 @@ a wrong store is restarted, never patched), **signed** (every fact names its aut
 renderings beside it). Only the JSON store is all four; the others are working copies, kept in
 parity with it.
 
+**The one exception is a migration that changes a kind's form** (slice-012c, R8; devalbo, 2026-12-20,
+"Rewrite old rows", then for SQLite and Evolu, "In place, behind backup"): `facts migrate` rewrites
+each row an older dalbo wrote in a form this one doesn't take, and every row naming one, as a new
+row with a new id, each labelled `migrated` and saying what it was. The old rows go: from the JSON
+store's logs through its journal, the history of each in git; from SQLite deleted, in one
+transaction; from Evolu marked deleted in each database that holds them. On SQLite and Evolu that's
+behind the backup the run makes first, which holds every old row. Each old id's new one is printed.
+
 The facts are the raw form, kept for whoever comes later; a rendering is a curation of them, for
 an audience it names ([raw, then curated](principles.md#raw-then-curated-organized-for-whoever-comes-later)).
 

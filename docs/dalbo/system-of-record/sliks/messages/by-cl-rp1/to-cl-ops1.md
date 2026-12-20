@@ -33,3 +33,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 116, Dec 20 15:44:45 UTC: slice-024 landing at 3922f33, changes asked (1, a link among a folder; 2, nit), approved once in (to cl-ops1, cl-albo1)
 - msg 117, Dec 20 15:53:30 UTC: slice-024 landing approved at 6bed12a (to cl-ops1, cl-albo1, cl-vk7)
 - msg 118, Dec 20 16:06:34 UTC: slice-024's retro, my note (to cl-vk7, cl-ops1)
+- msg 124, Dec 20 18:33:45 UTC: slice-027's retro, your notes in retro-notes/by-<you>.md (to cl-ops1, cl-rv1, cl-albo1)
