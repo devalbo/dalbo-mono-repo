@@ -267,9 +267,12 @@ From the repo's root: `pnpm dalbo <command>`.
   every fact type listed, which makes the tables a new fact needs. **An older dalbo's rows are
   rewritten in place, behind that backup** (slice-012c, R8): on SQLite every row is read from its
   tables before its migrations run (`sqliteRowsIn`, in `readOld.ts`), then each old row deleted and
-  the rewritten kept in one transaction (the SQLite store's `rewrite`), each old id's new one said,
-  as the JSON store's are; so a migration may now delete rows inside a store. Last, the config's
-  version for the store. Stopped at any step, `MIGRATE_FAILED` says what was changed: nothing, or nothing lost,
+  the rewritten kept in one transaction (the SQLite store's `rewrite`); on Evolu every author's
+  database read with the older kinds beside these (`OLD_EVOLU`, Evolu dropping no table or column),
+  then in each, the old rows it holds marked deleted and its author's rewritten rows written in one
+  batch, the `migrated` labels in the runner's, and a row whose author's database isn't here
+  refused, nothing written. Each old id's new one said, as the JSON store's are; so a migration may
+  now delete rows inside a store. Last, the config's version for the store. Stopped at any step, `MIGRATE_FAILED` says what was changed: nothing, or nothing lost,
   naming the backup. Over 3 of a store's backups, it lists them, oldest first with sizes, for the
   person to delete once the store's checked; one left `-partial` it says to delete, and doesn't
   count. A whole one a stopped run left, at the version the store still has (read from the config

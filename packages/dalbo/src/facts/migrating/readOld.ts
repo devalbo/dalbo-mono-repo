@@ -9,7 +9,10 @@ import { agentSchema } from "../sliceSchema.ts";
 import { FACTS, type FactSchema, factIdSchema, fieldNameSchema } from "../schema.ts";
 import { OLD_ANSWERS, OLD_WRITTEN, type OldRow, rowWhy } from "./rewrite.ts";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
-import type { EvoluFolder } from "../evoluStore.ts";
+import type { EvoluFolder, EvoluSchema } from "../evoluStore.ts";
+import { EVOLU_TABLES, evoluTableOf } from "../evoluTables.ts";
+import { factId } from "../factId.ts";
+import type { Agent } from "../sliceSchema.ts";
 import type { OldRows } from "./classify.ts";
 import type { FactType, StoredHead } from "../schema.ts";
 import {
@@ -146,6 +149,13 @@ const fieldsOf = (
     }),
   );
 
+/** `row`, checked as a row of its kind; one that isn't, thrown, naming it. */
+const checkedRow = (row: OldRow): OldRow => {
+  const why = rowWhy(row);
+  if (why !== null) throw new Error(`${row.type} ${row.id} can't be migrated: ${why}`);
+  return row;
+};
+
 /** Every row the store at `file` holds, each checked as a row of its kind; a row that isn't, thrown. */
 export const sqliteRowsIn = (file: SqliteFile): readonly OldRow[] => {
   const db = new DatabaseSync(file, { readOnly: true });
@@ -159,13 +169,74 @@ export const sqliteRowsIn = (file: SqliteFile): readonly OldRow[] => {
         .all()
         .map((columns) => {
           const { id, author } = headSchema.parse(columns);
-          const row = { type: table.type, id, author, fields: fieldsOf(columns, table.fields) };
-          const why = rowWhy(row);
-          if (why !== null) throw new Error(`${table.type} ${id} can't be migrated: ${why}`);
-          return row;
+          return checkedRow({
+            type: table.type,
+            id,
+            author,
+            fields: fieldsOf(columns, table.fields),
+          });
         });
     });
   } finally {
     db.close();
   }
+};
+
+/**
+ * An older dalbo's kinds beside this one's, for Evolu, which never drops a table or a column: its
+ * databases read with both, `slikAnswers` and `replacesSlikId` as an older dalbo kept them, and
+ * written with both, so the schema a database is first opened with in a process holds every table
+ * the bring-up's open after needs (slice-012c, R8).
+ */
+const OLD_FACTS = { ...FACTS, slikWritten: OLD_WRITTEN, slikAnswers: OLD_ANSWERS };
+export const OLD_EVOLU: EvoluSchema<typeof OLD_FACTS> = {
+  facts: OLD_FACTS,
+  tables: {
+    ...EVOLU_TABLES,
+    slikWritten: evoluTableOf(OLD_WRITTEN),
+    slikAnswers: evoluTableOf(OLD_ANSWERS),
+  },
+};
+
+/**
+ * A row Evolu gives as an older dalbo's kinds, as its writer had it. A `slikWritten` whose
+ * `replacesSlikId` is null is this dalbo's, the column only left in Evolu's table, when its id is
+ * the one this dalbo makes of it without that field: so read without it, and left as it is.
+ */
+const evoluRowOf = async (type: string, stored: object & StoredHead): Promise<OldRow> => {
+  const { id, author, ...rest } = stored;
+  const fields: Readonly<Record<string, unknown>> = Object.fromEntries(Object.entries(rest));
+  if (type !== "slikWritten" || fields["replacesSlikId"] !== null)
+    return { type, id, author, fields };
+  const { replacesSlikId: _column, ...current } = fields;
+  const ours = (await factId({ type, ...current }, author)) === id;
+  return { type, id, author, fields: ours ? current : fields };
+};
+
+/**
+ * Every row in each author's Evolu database in `folder`, by author, read with an older dalbo's
+ * kinds beside this one's (slice-012c, R8); each checked as a row of its kind, one that isn't thrown.
+ */
+export const evoluRowsIn = async (
+  folder: EvoluFolder,
+): Promise<ReadonlyMap<Agent, readonly OldRow[]>> => {
+  const held = new Map<Agent, readonly OldRow[]>();
+  for (const author of await evoluAuthorsIn(folder)) {
+    const store = await openEvoluReader(OLD_EVOLU, { folder, author });
+    try {
+      const rows: OldRow[] = [];
+      for (const type of Object.keys(OLD_FACTS).filter(
+        (name): name is keyof typeof OLD_FACTS => name in OLD_FACTS,
+      )) {
+        for (const stored of await store.list(type)) rows.push(await evoluRowOf(type, stored));
+      }
+      held.set(
+        author,
+        rows.map((row) => checkedRow(row)),
+      );
+    } finally {
+      await store.close();
+    }
+  }
+  return held;
 };
