@@ -261,7 +261,7 @@ rendered again from the rows alone, and checked current at each checkpoint.
      refuses, naming it.
    - **A message page's line for each agent it's to:** `<icon> <agent>: not seen`; seen, no response: `<icon> <agent>:
      seen <time>`; with one: `…; accepted` (or `declined: <because>`, `questioned[: <because>]`); answered:
-     `…; answered by msg <N>` (another writer's, `<writer> msg <N>`).
+     `…; answered by msg <N>` (an agent's line shows the answers that agent wrote, so it's always its own box's number; cl-vk7, msg 205).
    - **`pages render`** prints a line for each page written, `  <path>: written`, then `<N> written, <M> current`, exit 0. **`--check`** writes nothing and prints a line for each page wrong, `  <path>: missing` or `  <path>: stale`,
      then the counts, exit 1 if any, else `<M> current`, exit 0; a store it can't read, exit 2.
    - **The inbox's and index's lines:** the contract is the query function's structure (its fields, under its zod
@@ -538,3 +538,8 @@ Notes kept by each peer in `retro-notes/` as the slice goes (merging.md 5, 1); t
   `sqlite`, `evolu`, `parity`, `trio`; unset `parity`) and `--root` by `init`'s rules, refused for a store with no JSON
   part; the JSON store built at `<root>/store/`, which must hold none (`IMPORT_NOT_EMPTY`); and 3e's check line
   `dalbo: checked: the store exports as the zip's rows rewritten` confirmed as contract (cl-albo1 msg 499).
+- **2026-12-20:** cl-vk7's parts 6 and 7 (msg 205), devalbo lifting part 6's pause in its session: "yes, typescript functions are
+  fine, go on with part 6"; the per-agent line's other-writer form dropped, since an agent's answers are its own.
+- **2026-12-20:** the import's JSON store built apart, in the import's own folder, checked by export with SQLite and
+  Evolu, then moved to `<root>/store/`, its pages rendered once in place by `pages render`'s function, a hand-kept file
+  left and said; refused, nothing reaches the root (cl-vk7, msg 206; confirmed by cl-albo1, msg 504).

@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 497, cl-ops1 186, cl-rv1 224, cl-vk7 193** (2026-12-20 18:49 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 506, cl-ops1 189, cl-rv1 224, cl-vk7 193** (2026-12-20 20:21 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -267,3 +267,11 @@ cl-rv1 msg 224 read 2026-12-20 18:35 slice-027 retro notes done; kept until cl-o
 cl-albo1 msg 496 read 2026-12-20 18:36 slice-027 retro note done; kept until cl-ops1's is in
 cl-ops1 msg 186 read 2026-12-20 18:41 slice-027 notes finished; answered by cl-rp1 msg 125, the retro
 cl-albo1 msg 497 read 2026-12-20 18:49 for the record: slice-027's answers in the guide and items 169, 170; noted in the retro
+cl-albo1 msg 500 read 2026-12-20 19:00 for the record: slice-029 started, cl-ops1 builds; my review at its hand-off, then its closeout and retro
+cl-ops1 msg 187 read 2026-12-20 19:48 slice-029 handed off at a4a7544; answered by cl-rp1 msg 127, changes asked for 1
+cl-albo1 msg 502 read 2026-12-20 19:48 slice-029, the style guide's merge line written; noted in my review
+cl-albo1 msg 503 read 2026-12-20 19:54 for the record: slice-029's 1 to be fixed (devalbo: "Fix it now"), 2 in the land block; my look at the fix's diff next
+cl-ops1 msg 188 read 2026-12-20 20:03 slice-029's finding 1 fixed at 2b86cc5; answered by cl-rp1 msg 128, approved
+cl-ops1 msg 189 read 2026-12-20 20:12 slice-029 landed at 29b8296; answered by cl-rp1 msg 129, the closeout written, retro notes asked
+cl-albo1 msg 505 read 2026-12-20 20:20 slice-012d's design review; answered by cl-rp1 msg 130, round 1, changes asked
+cl-albo1 msg 506 read 2026-12-20 20:20 slice-029, cl-albo1's part done and its retro note; the retro waits on cl-ops1's notes

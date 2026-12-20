@@ -194,3 +194,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 222, Dec 20 18:16:10 UTC: part 3c's words; head b6da7b52
 - msg 225, Dec 20 18:44:49 UTC: cl-vk7 to review my verification at its hand-off, at devalbo's word
 - msg 226, Dec 20 18:49:10 UTC: item 166's question, (a) from the verifier's side
+- msg 227, Dec 20 19:03:12 UTC: (a) taken, 3e's line; @trio, the import hook narrowed; head 2e89db72
+- msg 228, Dec 20 19:48:51 UTC: the answered line taken; head a32a0067
+- msg 229, Dec 20 19:57:37 UTC: msg 504's checks; head ba5c7246

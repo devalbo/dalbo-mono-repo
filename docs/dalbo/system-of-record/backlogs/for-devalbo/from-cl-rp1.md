@@ -129,3 +129,19 @@ the answers quoted.
   coordinate by hand now", after "we do something along these lines in bfg monorepo"; 2 and 3, "Take it"; 4, "Backlog
   item, compare whole"; 5, only above low risk, "2 seems fine... as long as work can be checked afterwards, i think
   that outweighs "process" benefits". In the retro's last section.
+
+### cl-rp1 ask 8: slice-012d's commands are a clanker's own writes (`sliks tx`, `label`, `rx`'s seen marks): may a clanker run them itself, from slice-012f's switch-over on?
+
+- **Kind:** decide.
+- **Why:** slice-012d's design review, round 1, point 7. AGENTS.md says "The maintainer runs every dalbo write"; your
+  answer at its interview, "rx happens, has prompt about answering, and clanker uses that to trigger response", reads as
+  the clanker running `label` itself, and `poll` writes a `slikSeen` for each new message.
+- **How, the options:** (a) a clanker runs its own messaging writes (`sliks tx`, `label` on a message to it, `rx`'s
+  seen marks), every other write still yours; AGENTS.md's rule names the exception. Cost: a rule changes, and a
+  clanker's write isn't seen by you before it lands in the store. (b) every write still yours: `rx` prints, and you run
+  the seen marks and each response. Cost: a poll is two runs, and the prompt's point, the clanker answering, is yours to
+  type. **Mine: (a)**, from the switch-over on; until then the commands run only on scratch stores.
+- **Outcome:** the design's Design 7 says which, and the docs line names AGENTS.md's change.
+- **Done when:** your answer, quoted here and in the design.
+- **Waits on it:** slice-012d's approval.
+- **Asked:** 2026-12-20, in the review and cl-rp1 msg 130.

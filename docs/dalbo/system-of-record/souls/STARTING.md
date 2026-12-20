@@ -10,6 +10,20 @@ Every session starts in the main checkout, on `main`; `DALBO_CLANKER` says who i
 worktree's files (slice-013b, Design 16), so clankers sharing a folder are each themselves. A clanker that finds it unset,
 or another's, says so before anything else (AGENTS.md, "At the start of work", step 0).
 
+## Setup, once
+
+Every session runs on the Node `.nvmrc` pins, 26.15.1: `main`'s dalbo refuses an older one, `NODE_TOO_OLD`, since
+slice-029 (`29b8296`, 2026-12-20). A session keeps the Node its terminal had when it started, so after a Node upgrade each
+clanker is ended (`/exit`) and started again. On a new machine, or for a new Node:
+
+```sh
+nvm install 26.15.1
+nvm alias default 26.15.1
+npm install --global pnpm@12.30.1
+```
+
+Done here on 2026-12-20 (`node-ops1-1`, `node-ops1-2`). Each command below runs `nvm use` first, which reads `.nvmrc`.
+
 ## The five
 
 | Terminal | Clanker               | Signs as   | Its role                                                       | Its soul                                                   |
@@ -26,6 +40,7 @@ Terminal 1, cl-albo1:
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+nvm use
 DALBO_CLANKER=cl-albo1 claude
 ```
 
@@ -33,6 +48,7 @@ Terminal 2, cl-vk7:
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+nvm use
 DALBO_CLANKER=cl-vk7 claude
 ```
 
@@ -40,6 +56,7 @@ Terminal 3, cl-rv1:
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+nvm use
 DALBO_CLANKER=cl-rv1 claude
 ```
 
@@ -47,6 +64,7 @@ Terminal 4, cl-rp1:
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+nvm use
 DALBO_CLANKER=cl-rp1 claude
 ```
 
@@ -54,8 +72,13 @@ Terminal 5, cl-ops1:
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+nvm use
 DALBO_CLANKER=cl-ops1 claude
 ```
+
+**Restarting one with its conversation:** add `--resume` to its last line and pick its session from the list, as
+`DALBO_CLANKER=cl-vk7 claude --resume`, or give the session's id after it. Never `--continue`: every session starts in
+this one folder, so the most recent here can be another clanker's.
 
 ## Then
 

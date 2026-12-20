@@ -9,7 +9,7 @@ when it has.
 **AGENTS.md's "Ask dalbo about your work before you act on it"** is carried on `slice-017-size-limits` at `e2ab35e` (cl-rv1
 msg 115); it leaves this page once slice-017 lands.
 
-100. **`slice start`'s commit in the AGENTS.md form.** It prints `git commit -m '<slice> its plan'`, a slice id in a commit
+100. ~~**`slice start`'s commit in the AGENTS.md form.**~~ **Closed by slice-029** (2026-12-20). It prints `git commit -m '<slice> its plan'`, a slice id in a commit
      on a slice branch, which AGENTS.md says never has one ("the branch names the slice"); it should print
      `plan: <the plan's title>`, as cl-vk7's commits after it are. Seen by cl-ops1 on slice-012b's `dd98ec5` (its msg 96).
      The rule stands, and the command follows it (cl-albo1 msg 333). _Needs first:_ nothing; small, with `slice start`'s
@@ -510,7 +510,7 @@ msg 115); it leaves this page once slice-017 lands.
      (a want, its words and date, what it needs first) moves to slices as each is added, and the doc keeps only what
      isn't a slice yet, or goes: which of the two is this item's question, beside item 63's `backlog` and item 101's
      views. _Needs first:_ nothing for `--open`; small.
-157. **`slice start`'s printed commit is the repo's form.** cl-albo1, 2026-12-20, at slice-024's start: `slice start`
+157. ~~**`slice start`'s printed commit is the repo's form.**~~ **Closed by slice-029** (2026-12-20). cl-albo1, 2026-12-20, at slice-024's start: `slice start`
      prints `git commit -m 'slice-<id> its plan'`, but AGENTS.md has a branch's commit start with its kind and carry no
      slice id (devalbo, 2026-12-10: "with a branch being associated with a slice, i don't think it makes sense for a
      commit to include slice ID"); devalbo ran `plan: approved` in its place (`327b3a9`). It prints `plan: approved`,
@@ -543,7 +543,7 @@ msg 115); it leaves this page once slice-017 lands.
      cl-vk7`. The `sliceAdded` and the owner's assignment written together, both or neither, each store as one write;
      the owner refused as `slice assign` refuses one. In the catalog as a wish. _Needs first:_ nothing; small, its
      scenarios beside `slice add`'s and `slice assign`'s. **Rides in slice-012c** (devalbo, 2026-12-20: "Ride in 012c").
-161. **The commit-msg hook lets a merge's body through.** cl-rp1, 2026-12-20, slice-024's landing review: merges `e42085c`
+161. ~~**The commit-msg hook lets a merge's body through.**~~ **Closed by slice-029** (2026-12-20). cl-rp1, 2026-12-20, slice-024's landing review: merges `e42085c`
      and `00d439b` keep git's `# Conflicts:` lines as a body, as two merges on `main` already do; the hook refuses a body
      on a commit, not a merge. cl-albo1's doing: a conflicted merge committed with `--no-edit` keeps git's prepared
      message; its merges take `-m` from now. **To decide:** the hook refusing a merge's body too, or stripping git's
@@ -574,7 +574,7 @@ msg 115); it leaves this page once slice-017 lands.
      (cl-ops1's): each set's `include` globs choose its features, storeless and parity ones in folders of their own, so a
      skip left means a tag (`@e2e`, `@designed`, `@by-hand`); the Gherkin style guide's tags and the features' README
      with it. **Maintenance, no halves** (planning.md, Exceptions). _Needs first:_ nothing.
-165. **`docs/dalbo/slice-lifecycle.md` on `main` brought up to the guide's processes.** It still says the closeout is "the
+165. ~~**`docs/dalbo/slice-lifecycle.md` on `main` brought up to the guide's processes.**~~ **Closed by slice-029** (2026-12-20). It still says the closeout is "the
      branch's last commit" (merging.md 5: written after the land, on `records`, since 2026-12-15) and the retro "written
      by the slice owner" (since 2026-12-20 the plan reviewer coordinates both: "let's have plan reviewer coordinate
      closeouts and retros going forward"). AGENTS.md sends every agent to it second. Its fix is a commit on `main`, so a
@@ -607,7 +607,7 @@ msg 115); it leaves this page once slice-017 lands.
      don't know that we need to coordinate by hand now". What to read there: `docs/checks/README.md`, "Every heavy run
      holds a slot of the loadlock"; its slice-183, and slice-256's core budget per lane. No rule by hand meanwhile.
      _Needs first:_ nothing.
-170. **dalbo's Node check compares the whole pinned version.** devalbo, 2026-12-20, slice-027's retro proposal 4, cl-rp1's:
+170. ~~**dalbo's Node check compares the whole pinned version.**~~ **Closed by slice-029** (2026-12-20). devalbo, 2026-12-20, slice-027's retro proposal 4, cl-rp1's:
      "Backlog item, compare whole". `.nvmrc` pins 26.15.1, a security release, but `NODE_TOO_OLD` compares the major
      alone, so a shell on 26.14.0 runs `pnpm dalbo` without a word (`pnpm check` is safe, on moon's Node). Refuse an
      older version than `.nvmrc`'s, saying `nvm use`. _Needs first:_ nothing; small.

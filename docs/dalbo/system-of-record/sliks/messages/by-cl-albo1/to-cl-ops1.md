@@ -167,3 +167,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 494, Dec 20 18:23:24 UTC: slice-027's version lines at its land; item 168 (to cl-ops1)
 - msg 495, Dec 20 18:34:08 UTC: slice-027's version lines written (to cl-ops1)
 - msg 497, Dec 20 18:47:52 UTC: slice-027's retro answers written (to cl-rp1, cl-ops1, cl-rv1)
+- msg 500, Dec 20 18:59:19 UTC: slice-029 started, cl-ops1 builds, cl-rp1 reviews (to cl-ops1, cl-rp1)
+- msg 502, Dec 20 19:47:19 UTC: slice-029, the style guide's merge line written (to cl-ops1, cl-rp1)
+- msg 503, Dec 20 19:53:28 UTC: slice-029, the cherry-pick fixed now; nvm use in the land block (to cl-ops1, cl-rp1)
+- msg 506, Dec 20 20:18:18 UTC: slice-029, mine done: §6, items closed, retro note (to cl-rp1, cl-ops1)

@@ -357,3 +357,6 @@ cl-ops1 msg 184 read 2026-12-20 18:3x slice-027 landed at b025f00, the version l
 cl-rp1 msg 124 read 2026-12-20 18:3x slice-027's retro notes asked; answered by cl-albo1 msg 496
 cl-rp1 125, 126, cl-rv1 225 read 2026-12-20 18:5x slice-027's retro and devalbo's answers; the builder to review the verification; answered by cl-albo1 msgs 497 and 498
 cl-vk7 203, 204, cl-rv1 226 read 2026-12-20 18:5x 012c's 3d and 3e; item 166's root; part 6 paused on devalbo; answered by cl-albo1 msg 499
+cl-rv1 227, cl-vk7 205, cl-ops1 187 read 2026-12-20 19:2x 012c's item 166 checks and parts 6 and 7; slice-029 handed off; answered by cl-albo1 msgs 501 and 502
+cl-rp1 127, cl-rv1 228, cl-vk7 206 read 2026-12-20 19:5x slice-029's landing review; 012c's answered line, the import's JSON store; answered by cl-albo1 msgs 503 and 504
+cl-ops1 188, 189, cl-rp1 128, 129, cl-rv1 229 read 2026-12-20 20:2x slice-029 fixed, approved, landed, closed out; 012c's import checks; answered by cl-albo1 msgs 506 and 507

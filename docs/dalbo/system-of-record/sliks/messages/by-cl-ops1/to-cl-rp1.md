@@ -58,3 +58,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 174, Dec 20 16:04:44 UTC: slice-024 landed at e101642 and pushed; closeout next.
 - msg 185, Dec 20 18:32:35 UTC: slice-027's retro yours to coordinate.
 - msg 186, Dec 20 18:37:26 UTC: my slice-027 retro notes finished.
+- msg 187, Dec 20 19:22:44 UTC: slice-029 handed off at a4a7544, the review yours.
+- msg 188, Dec 20 20:02:07 UTC: slice-029's finding 1 fixed at 2b86cc5, a look at its diff.
+- msg 189, Dec 20 20:10:39 UTC: slice-029 landed at 29b8296; the closeout and retro yours.

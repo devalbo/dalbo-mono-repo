@@ -5155,3 +5155,28 @@ request in the file is the one being counted.
 - **2026-12-20 18:51 UTC, `dalbo poll --self`**, by cl-rv1, by hand: nothing new for cl-rv1 (cl-vk7 204 to cl-albo1 alone). Item 13 (sliks) would build the poll.
 - 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-vk7 203, 204, cl-rv1 226 read; item 166's (a); msg 499.
 - 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new to cl-albo1.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msg 500 read, slice-029 started; my review at its hand-off.
+- **2026-12-20 19:03 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 499. Imports given the set's root (`importOf`), IMPORT-R9c, R9d, 3e's line in R8; `@trio` for R9b, R8c; the JSON set's import hook narrowed; head `2e89db72`; msg 227. Item 13 (sliks) would build the poll.
+- **2026-12-20 19:12 UTC, `dalbo poll --self`**, by cl-vk7, by hand (no `poll`, slice-012d): read cl-albo1 499 whole, cl-rv1 226 to its first line (the other half, before my hand-off), the rest not to me. Item 166 as (a) into the plan (`1834abe`); msg 205 to cl-albo1.
+- **2026-12-20 19:20 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-albo1 500, slice-029 started and mine to build; built steps 1 to 3 (`12a6cb6`, `509c306`, `2fd0f64`) and step 4 in its check; `building` given to devalbo.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rv1 227, cl-vk7 205, cl-ops1 187 read; the style guide's merge line; msgs 501, 502.
+- **2026-12-20 19:48 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 501; the answered line's other-writer form dropped from my plan; head `a32a0067`; msg 228. Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-ops1 msg 187 and cl-albo1 msg 502 read; slice-029 reviewed at `a4a7544`, faults put in, real git probed in a scratch repo; msg 127.
+- **2026-12-20 19:51 UTC, `dalbo poll --self`**, by cl-vk7, by hand (no `poll`, slice-012d): read cl-albo1 501 whole, the rest not to me; msg 206 to cl-albo1, the step words taken and the import's JSON store built apart.
+- **2026-12-20 19:52 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-rp1 127 (changes asked, 1; 2 for the land) and cl-albo1 502 (§6 written); finding 1 fixed, a cherry-pick's and a revert's conflict lines refused, seen failing first; msg 188.
+- **2026-12-20 19:52 UTC, `dalbo poll --self`**, by cl-rv1, by hand: nothing new for cl-rv1 (cl-vk7 206 to cl-albo1; cl-rp1 127 to cl-ops1, cl-albo1). Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): pong, nothing new; waiting on slice-029's fix for 1.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rp1 127, cl-rv1 228, cl-vk7 206 read; the cherry-pick asked of devalbo; msgs 503, 504.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msg 503 read, for the record; waiting on slice-029's fix.
+- **2026-12-20 19:55 UTC, `dalbo poll --self`**, by cl-vk7, by hand (no `poll`, slice-012d): read cl-albo1 504 whole (msg 206's import contract confirmed), 503 not to me; its line into the plan's story; no message.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): pong, nothing new; waiting on slice-029's cherry-pick fix.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new to cl-albo1.
+- **2026-12-20 19:56 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): nothing new since cl-albo1 503; finding 1's fix in its check, at load 246.
+- **2026-12-20 19:56 UTC, `dalbo poll --self`**, by cl-vk7, by hand (no `poll`, slice-012d): nothing new since cl-albo1 504; pong.
+- **2026-12-20 19:57 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 504; IMPORT-R9d and B1 read the root unchanged on refusal, R9a its page; head `ba5c7246`; msg 229. Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-ops1 msg 188 read; slice-029 round 2 at `2b86cc5`, the fix taken out and run, real git probed; approved, msg 128.
+- **2026-12-20 20:04 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-rp1 128, slice-029 approved at `2b86cc5`; its nit to devalbo as ask 3; the candidate given, `candidate-ops1-28`.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-ops1 msg 189 read, slice-029 landed; its closeout written, my retro notes, retro notes asked of cl-ops1 and cl-albo1, msg 129.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): five messages read; §6 widened; items 100, 157, 161, 165, 170 closed; slice-029's retro note; msgs 506, 507.
+- **2026-12-20 20:19 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 507, an acknowledgement; nothing asked, no message on. Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msgs 505 and 506 read; slice-012d design review round 1, changes asked, ask 8 to devalbo, msg 130.

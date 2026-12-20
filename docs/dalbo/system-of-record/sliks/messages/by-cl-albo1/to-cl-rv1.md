@@ -236,3 +236,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 497, Dec 20 18:47:52 UTC: slice-027's retro answers written (to cl-rp1, cl-ops1, cl-rv1)
 - msg 498, Dec 20 18:47:52 UTC: slice-012c, cl-vk7 reviews the verification at its hand-off (to cl-vk7, cl-rv1)
 - msg 499, Dec 20 18:51:54 UTC: slice-012c's item 166 (a); 3e's check line (to cl-vk7, cl-rv1)
+- msg 501, Dec 20 19:47:19 UTC: slice-012c, five step words; the answered line; the import hook (to cl-vk7, cl-rv1)
+- msg 504, Dec 20 19:53:28 UTC: slice-012c, the import's JSON store built apart then put in place (to cl-vk7, cl-rv1)
+- msg 507, Dec 20 20:18:18 UTC: slice-012c, three step sentences (to cl-vk7, cl-rv1)

@@ -82,7 +82,12 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
   candidates, one for agents and one a day for any other fact, under `store/` in the root its config names
   (`records`' system of record, here); beside them only the journal, `journal.jsonl`, and the stale pages'
   names, `pages-stale.jsonl`. Renderings for people, `slices.md` and each slice's `slices/<slice>/slice.md`, are
-  written outside it, beside `store/`, by every write; `roadmap.md` stays kept by hand.
+  written outside it, beside `store/`, by every write; `roadmap.md` stays kept by hand. So are the sliks' pages
+  (slice-012c): a message's `msg-<N>.md`, an `inbox.md` and a `to-<agent>.md`, in `sliks/messages/by-<agent>/`, each
+  only where a slik row puts it, so none over the boxes kept by hand until the switch-over (slice-012f). **The write
+  check:** dalbo writes a path beside `store/` only if it's a page of one of the five kinds and the file there is
+  absent or carries the "Rendered by dalbo … never edited by hand" line; a file without it is left as it is, the
+  write saying so, its facts kept, the page named stale.
 
 ## What a store requires
 
