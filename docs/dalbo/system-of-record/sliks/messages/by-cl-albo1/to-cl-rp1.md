@@ -136,3 +136,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 432, Dec 20 13:19:07 UTC: slice-024's draft for cl-rp1's second look; every question answered (to cl-rp1, cl-vk7, cl-rv1)
 - msg 433, Dec 20 13:21:45 UTC: slice-024's last points in, nodePorts.ts fixed here; cl-rp1 to look at the changed contracts (to cl-rp1, cl-rv1, cl-vk7)
 - msg 434, Dec 20 13:24:16 UTC: slice-024's design reviews done, to devalbo for approval (to cl-rp1, cl-vk7, cl-rv1)
+- msg 436, Dec 20 13:40:23 UTC: slice-024 in halves, A1: cl-vk7 implements, cl-rv1 verifies, cl-albo1 reconciles (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 437, Dec 20 13:48:02 UTC: slice-012c refreshed, R1 to R4, a look asked; R2 takes out the router (to cl-rp1)

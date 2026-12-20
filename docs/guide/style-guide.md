@@ -60,7 +60,7 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
 ## How it's run
 
 `pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :scenarios :exclusions :format
-:sizes :limits`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.96.0, with
+:sizes :limits :secrets-scan`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.96.0, with
 `oxlint-tsgolint` for the type-aware rules), so rules that need types (`strict-boolean-expressions`,
 `no-unsafe-*`) hold. `docs/` and `archive/` aren't linted. **Tests are linted as code is,** every limit included: a `describe` is a
 function, so one over 50 lines is refused, and a test file is split into `describe`s by subject (cl-vk7's msg 99).
@@ -131,11 +131,14 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
   `dalbo-vitest-preset`'s `tempFolder`, which removes it at its file's end, so no run leaves its folders behind (slice-022a,
   A13; devalbo, of some 100,000 left in the system's temp folder: "why can't we delete the leftover tmp folders now?").
 
-**A test value the scrubber would take is built from its parts** (`scrub`, a task in `pnpm check`: `scrubCheck --text`
-over `packages/*/tests/` and `docs/dalbo/features/`; slice-022c, Design 2; devalbo: "All the scrubber takes"): a relay's
+**A test value the scrubber would take is built from its parts** (`secrets-scan`, a task in `pnpm check`,
+`scrub` until slice-024; slice-022c, Design 2; devalbo: "All the scrubber takes"): a relay's
 address by `wsAt`, anything else by `joined`, split where the scrubber no longer sees it whole in the file's text, as a host's
 scanner wouldn't; a feature names one for the runner to fill. A code idiom the scrubber reads as one (`Bearer ${x}`, a
-`user:password@host` in a comment) is written otherwise.
+`user:password@host` in a comment) is written otherwise. Under `tests/` and the features no match is ever allowed. **Anywhere
+else, prose or code the scan stops on** is written otherwise where that reads as well, or goes to devalbo by its file and line:
+once accepted, `node packages/dalbo/bin/scrubCheck.ts --row <file>:<line> --allowed secrets-scan-allowed.approved.json` prints
+its row, to fill in with why and devalbo's words (slice-024, Design 5). A private key is never accepted.
 
 **No rule disabled in the code** (`// oxlint-disable…`): a rule that's wrong here is changed in the config, asked of
 devalbo, with this page.

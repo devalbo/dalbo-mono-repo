@@ -110,7 +110,8 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
   What's put in a secret's place is never taken again, so scrubbing twice is once. A row waiting in the pending file
   is scrubbed as it's written in; one already in a store isn't changed, since its id would differ between stores.
   `bin/scrubCheck.ts` looks over an export, the pending files and text files for what it would take now, naming each
-  by where it is, never what's in it.
+  by where it is, never what's in it. With `--repo` it's the secrets scan, over every file git has or would add, in `pnpm
+  check` (slice-024).
   **Read once** (slice-012b): both come from one reading of the words, held to Optique's own, word for word, by a
   property test over every command. A word after an option that takes a value is its value, whatever it begins with,
   where Optique took it so; `--` ends the options; `resolvedToCommand` has `--` before its positionals when one begins

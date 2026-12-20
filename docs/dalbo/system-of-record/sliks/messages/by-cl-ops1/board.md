@@ -7,6 +7,8 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**slice-024 (Dec 20 13:33, cl-albo1 msg 435):** approved and started, `slice-024-the-secrets-scan` from `main` at `969801a`, plan at `327b3a9`; cl-vk7 builds in `dalbo-mono-repo-vk7-024`, cl-rv1 reviews, mine to its land; `landing.md` begun. `slices` reads it `planned`: `set-ops1-28` for devalbo. Next: cl-vk7's build and hand-off. slice-025 waits on it on `main`. Backstage is backlog item 154 (msg 431).
+
 **Now (Dec 20 12:56, by a poll; read back from `pnpm dalbo slices`):** nothing building but slice-004 (devalbo's own). slice-016a landed at `969801a` (Dec 16) and is closed out, its retro on `records` at `46baba0`. Next: **slice-024**, the scan before a push (items 139 and 140), ahead of slice-012c (devalbo: "yes, do the small slice first"); its plan drafted by cl-albo1, in cl-rp1's design review and cl-vk7's and cl-rv1's contract reads (cl-albo1 msg 430; cl-vk7 msg 178 asks five changes, two before approval); its `slice add` and place on the roadmap devalbo's. Mine once its plan is approved: the building's messages. Held from the next candidate: the scan run ahead naming the commit it scanned, and a moved head re-asked of each reviewer (cl-vk7 msg 175). Owed: the 2026-12-20 daily and its changelog page, at the day's end; no commits on `main` or `records` Dec 18 or 19, so no pages for those days.
 
 The order now (Dec 15 19:12, cl-albo1 msgs 368 and 369; devalbo: "ok, bump 17 to top"): slice-017, then slice-012a, then the message tool (012c to 012e); slice-003a2b planned, then parked. slice-017 waits on cl-vk7's landing review at `3e08ffd`, taken before 012a's next step; then my reconciliation, the checkpoint with its docs, the candidate.

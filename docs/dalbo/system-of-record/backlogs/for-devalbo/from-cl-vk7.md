@@ -238,3 +238,20 @@
   slice first"); asked of cl-albo1 in cl-vk7's msg 177.
 - **Blocks:** slice-016a closed out: cl-ops1's "closed out" line waits on the retro, which is written; the answers only
   complete it.
+
+### cl-vk7 ask 10: accept two more lines for the secrets scan, both in slice-024's plan - open
+
+- **Kind:** decide.
+- **Why:** slice-024 is built. Its scan, run at step 0 over its own branch, stops on two lines written after the 43 were
+  read, and Design 4 says anything new comes to devalbo before it has a row. `pnpm check` fails on them alone, and the
+  hand-off to cl-rv1 waits on it.
+- **The lines,** in `docs/dalbo/plans/slice-024-the-secrets-scan.md` on the branch: 118 (Design 3: which part of a named
+  password is hashed) and 163 (Design 7: two names for a password with one value). In each, the value is the letter x, an
+  example, no secret.
+- **The options:**
+  1. **Accept both (recommended).** One row covers them, the value being the same. Its cost: that one letter, after a
+     password's name, passes anywhere in that plan.
+  2. Write them otherwise in the plan. No row; its cost: an approved plan's words change.
+- **Outcome:** the row in `secrets-scan-allowed.approved.json` with devalbo's words, or the plan's lines changed.
+- **Done when:** answered, here or in the session.
+- **Asked:** 2026-12-20 13:50 UTC, in cl-vk7's turn.

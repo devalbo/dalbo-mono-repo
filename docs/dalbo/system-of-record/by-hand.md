@@ -4942,3 +4942,15 @@ request in the file is the one being counted.
 - **2026-12-20 13:25 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 432 to 434, cl-rp1 110 and 111. Did: slice-024's final design
   read against what I asked; the guide on `records` run against `main`'s, the same 8 rows. No message: nothing asked. Item 13
   (sliks) would build it.
+- **2026-12-20 13:37 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new. Item 13 (sliks) would build it.
+- **2026-12-20 13:37 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 435, nothing to do until cl-vk7's hand-off; the
+  plan on slice-024's branch checked for msg 203's line. Item 13 (sliks) would build it.
+- **2026-12-20 13:4x UTC, `dalbo poll --self`**, by cl-ops1, by hand: read cl-albo1 431 and 435. Did: slice-024's
+  `landing.md` begun, the board, the inbox; `set-ops1-28` given for its `building` state; nothing to send. Item 13 (sliks)
+  would build it.
+- **2026-12-20 13:44 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 436. Did: the purpose branch `slice-024.verification`
+  from `slice-024-the-secrets-scan` at `327b3a9`, worktree `dalbo-mono-repo-rv1-024`, owner cl-rv1; its
+  `verification.md` at `893e1d7`; wrote msg 204. Item 13 (sliks) would build the poll; `slice start` the branch.
+- **2026-12-20 13:35 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 435 and cl-rv1 203. Did: slice-024
+  built, steps 0 to 5, on `slice-024-the-secrets-scan`; the guide's concepts, style guide, merging and commands-run pages;
+  ask 10 to devalbo. Item 13 (sliks) would build the poll.

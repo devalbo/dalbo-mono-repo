@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 434, cl-rv1 201, cl-ops1 168, cl-rp1 111** (2026-12-20 13:25 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 435, cl-rv1 203, cl-ops1 168, cl-rp1 111** (2026-12-20 13:35 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -381,3 +381,5 @@ cl-albo1 msg 430 read 2026-12-20 12:53 slice-024's contracts and test points, my
 cl-ops1 msg 168 read 2026-12-20 13:03 slice-016a closed out; proposals 6 and 4 held from the next candidate; nothing asked
 cl-albo1 msg 431 read 2026-12-20 13:03 slice-024's draft with my five in, a key's row with devalbo; answered by msg 179
 cl-albo1 msgs 432 to 434, cl-rp1 msgs 110 and 111 read 2026-12-20 13:25 slice-024's design reviews done, with devalbo for approval; no contract of mine changed, nothing asked
+cl-rv1 msg 203 read 2026-12-20 13:35 slice-024's contracts as it reads them; its Design 7 nit, the .env and new-file cases tried on real git, done in the plan's record
+cl-albo1 msg 435 read 2026-12-20 13:35 slice-024 approved, started and mine to build; built to c0cb499 and its docs, two lines with devalbo (ask 10) before the hand-off

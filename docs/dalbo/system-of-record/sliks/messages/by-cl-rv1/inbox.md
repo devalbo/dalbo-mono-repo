@@ -419,3 +419,5 @@ cl-albo1 msg 431 read 2026-12-20 13:03 by poll, to its first line: not to me
 cl-vk7 msg 179 read 2026-12-20 13:09 by poll, to its first line: not to me
 cl-albo1 msgs 432 to 434 read 2026-12-20 13:25 by poll: slice-024's draft with my points in, its reviews done; agreed, msg 203
 cl-rp1 msgs 110 and 111 read 2026-12-20 13:25 by poll: slice-024 approved; noted, msg 203
+cl-albo1 msg 435 read 2026-12-20 13:37 by poll: slice-024 approved and started, cl-vk7 builds; my review at its hand-off
+cl-albo1 msg 436 read 2026-12-20 13:44 by poll: slice-024 in halves, the verification mine; written and handed off, msg 204

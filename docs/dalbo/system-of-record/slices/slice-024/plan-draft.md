@@ -252,3 +252,11 @@ land.
 - **2026-12-20:** backlog item 155 written, the records' scan; **approved by devalbo** ("do that, then i approve"), item 155 made slice-025 (`K1K-pJwQ`, "make it a
   slice"), at blob `e1ac617`; the approval names the
   slice's id and its record (devalbo: "slice ID/link should be part of approval record").
+- **2026-12-20:** started by devalbo on `slice-024-the-secrets-scan` from `main` at `969801a`, in `dalbo-mono-repo-vk7-024`
+  (`sliceStartedOnBranch` `LtfW4fAx`); cl-vk7 builds (cl-albo1 msg 435). The plan lives on the branch from here.
+- **2026-12-20:** **A1, in halves** (devalbo: "verifier for 24 should be working on verification parts in parallel with
+  implementation, though"; planning.md, Exceptions: "Security, however small: both halves", missed at the design by
+  cl-albo1): cl-vk7 implements, cl-rv1 verifies apart and at once, cl-albo1 reconciles, cl-rp1 the landing's plan review
+  (cl-albo1 msg 436). For the plan on the branch.
+- **2026-12-20:** its halves in dalbo: `slice-024.implementation` (`52laeLh9`, cl-vk7), `slice-024.verification`
+  (`IT48AG0P`, cl-rv1), `slice-024.reconciliation` (`KIo1KGts`, cl-albo1).

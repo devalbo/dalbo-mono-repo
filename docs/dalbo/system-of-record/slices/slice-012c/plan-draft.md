@@ -339,3 +339,45 @@ The migration over the boxes as they are at the run, in the record; the pages' r
 - **2026-12-16:** **Design approved** by devalbo: "i'm ok with design"; the builder and verifier "when we pick it up".
 - **2026-12-16:** a colour and an icon for each clanker, from its name's hash, stubbed here (devalbo: "let's stub in a hash
   color and icon for each clanker so we at least stub in something for clanker ID uniqueness").
+- **2026-12-20: refreshed** by cl-albo1 against everything since its approval (planning.md 2, "A plan written a while ago
+  is refreshed first", and its line asking devalbo whether the design's own choices still stand), for its start once
+  slice-024 lands (devalbo: "i'm ok with building one slice at a time"):
+  - **R1, `pages render` built here** (devalbo: "Build it here"): slice-016a landed first, as Design 2 allowed; its
+    catalog entry first, then its parser from it, then its scenarios (the guide's building 1); the checkpoint's "every
+    page current" runs `pages render --check`. The catalog's `named:` is `wish:` now (msg 424).
+  - **R2, no route table or TanStack here: the pages rendered plainly, routing later in one pass for read commands
+    and pages together** (devalbo, 2026-12-20: "i want to do routes and tanstack routing all in one pass when we
+    implement exec and it's running through... does that make sense?"; "commands that return query results seem like
+    routes and pages, in my head"; then, asked what 012c does meanwhile, "Pages plainly now"). Design 2 changes so:
+    - **Out:** the route table as data, TanStack's patterns, `buildLocation` and `matchRoutes`, named routes, and the
+      dependency `@tanstack/router-core` (Design 6); Design 2's "Two things the router's own behaviour asks of it" go
+      with it.
+    - **In, plainly, as query functions** (devalbo, the same day, of a "query function" concept, "whose inputs can be
+      processed both by CLI rendering and pages data/output (not raw HTML, but as structure to be consumed)"; asked
+      whether 012c's pages are built so, "Yes, query then template"; the concepts' View): each of the three page kinds
+      (a message's page, an `inbox.md`, a `to-<agent>.md`) a query function, its params in (a writer and number, an
+      agent), a typed structure out under a zod schema, never text; its template a renderer of that structure; the unit
+      tests on the structure from rows, the golden pages on the render from a structure; its path made by a function
+      from its params; **the write check kept**, as a
+      function: dalbo writes or deletes a path only if it parses as one of the three kinds' paths, its params through zod
+      (`n` digits, `writer` a canonical name), and the file is absent or carries the generated line, a near-miss path's
+      test for each and `board.md` refused; **which pages a write renders** kept, as a function from a fact type to the
+      pages, a fact type it doesn't name refused at load and a test over each write that the files changed are exactly
+      those; `pages render` and its `--check` (R1) over the three kinds.
+    - **Unchanged:** the templates as data in the package, by reference with the walk-up (item 27, 149); the icons and
+      colours; the golden pages; every page rendered again from the rows.
+    - **Later, its own slice:** read commands and rendered pages as routes of one TanStack router, built in one pass
+      (backlog item 158; slice-026, `cBvyrpBA`, added 2026-12-20), 012c's three page kinds, query functions already,
+      moved onto it then.
+  - **R3, the tests' boxes hold no secret's shape** (slice-024, approved 2026-12-20, scans `tests/` at every check, and a
+    test value's file can have no allow row): the fixtures of real headers and inbox lines are chosen with none of the
+    scrubber's shapes, each grammar form by such a line, or a made-up line where every real one has a shape; the golden
+    pages the same. The migration's report and the rendered pages are under `docs/dalbo/system-of-record/`, which
+    slice-024 leaves out and slice-025 (`K1K-pJwQ`) will scan at the records' checkpoint.
+  - **R4, the boxes now:** 1,033 messages (cl-albo1 396, cl-rv1 198, cl-ops1 168, cl-vk7 164, cl-rp1 107); every header
+    written since 2026-12-16 is of a form Design 3's grammar reads (cl-albo1, 2026-12-20). The JSON store's type is
+    `jsonl-fs` since slice-022b.
+  - **Still standing** (devalbo, 2026-12-20, ticked): halves; each clanker migrating its own box at its next poll; the
+    icons and colours. **`@tanstack/router-core` 1.172.0 not ticked:** out of this slice, R2.
+  - **The process since:** a check seen to fail first (building.md 1); a reviewer runs as well as reads (reviews.md);
+    the approval naming the slice (`66JDHJOy`) and what rides on it (planning.md 1.4), at its re-approval.

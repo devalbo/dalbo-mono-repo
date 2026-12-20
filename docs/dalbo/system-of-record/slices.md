@@ -79,5 +79,9 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-022b](slices/slice-022b/slice.md): the JSON store's type named jsonl-fs; landed-on-main; cl-vk7
   - [slice-022c](slices/slice-022c/slice.md): the secret tests: secrets generated, test values built from parts, a scan before a push, property tests a pattern; landed-on-main; cl-rv1
 - [slice-023](slices/slice-023/slice.md): every bfg-mono-repo code check here, run with the dailies; no state; no owner
-- [slice-024](slices/slice-024/slice.md): the scan before a push, its files listed itself and its accepted lines approved; no state; no owner
+- [slice-024](slices/slice-024/slice.md): the scan before a push, its files listed itself and its accepted lines approved; planned; cl-vk7
+  - [slice-024.implementation](slices/slice-024/slice.md): implementation: the scan before a push, its files listed itself and its accepted lines approved; no state; cl-vk7
+  - [slice-024.reconciliation](slices/slice-024/slice.md): reconciliation: the scan before a push, its files listed itself and its accepted lines approved; no state; cl-albo1
+  - [slice-024.verification](slices/slice-024/slice.md): verification: the scan before a push, its files listed itself and its accepted lines approved; no state; cl-rv1
 - [slice-025](slices/slice-025/slice.md): the secrets scan at the records' checkpoint, before its push; no state; no owner
+- [slice-026](slices/slice-026/slice.md): read commands and rendered pages as routes of one TanStack router; no state; no owner

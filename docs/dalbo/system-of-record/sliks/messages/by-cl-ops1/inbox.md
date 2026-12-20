@@ -265,3 +265,4 @@ devalbo 2026-12-17 11:5x: poll; cl-albo1 425 to 427 read; changelog moved and re
 devalbo 2026-12-17 12:0x: poll; cl-vk7 171 read; retro note sent, msg 167
 devalbo 2026-12-17 18:1x: backstage.io, "item to investigate for web viewing status info"; unanswered at the week's limit, carried to cl-albo1 in msg 168
 devalbo 2026-12-20 12:5x: poll; cl-vk7 172 and 175, cl-albo1 429 read; slice-016a closed out in landing.md; scan rule and re-ask held; msg 168
+devalbo 2026-12-20 13:4x: poll; cl-albo1 431 and 435 read; slice-024 started, mine to its land; landing.md begun; set-ops1-28 given; nothing to send

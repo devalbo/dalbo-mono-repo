@@ -393,6 +393,8 @@ msg 115); it leaves this page once slice-017 lands.
      keeps paths (slice-012a: a path isn't a secret), so it's not a leak by its rules, but it's a personal detail the
      transcripts already replace (`extract-session.py`: the home folder as `~`). The record keeps a path under the home
      folder as `~/…`, as written to every store. _Needs first:_ nothing; small, soon, as it's committed each checkpoint.
+     Seen again 2026-12-20: slice-024's `slice start`, given `--plan-from` as a full path by cl-albo1, kept it whole in
+     `store/days/2026-12-20.log.jsonl`; a block gives a path relative to its `cd` until this is built.
 
 146. **A repo's own proposed commands, where its config says.** devalbo, 2026-12-16, asked by cl-vk7 whether an
      external project can keep its own command backlog (it can't: `catalog/commands.json` ships in the package, built
@@ -491,6 +493,26 @@ msg 115); it leaves this page once slice-017 lands.
      (a want, its words and date, what it needs first) moves to slices as each is added, and the doc keeps only what
      isn't a slice yet, or goes: which of the two is this item's question, beside item 63's `backlog` and item 101's
      views. _Needs first:_ nothing for `--open`; small.
+157. **`slice start`'s printed commit is the repo's form.** cl-albo1, 2026-12-20, at slice-024's start: `slice start`
+     prints `git commit -m 'slice-<id> its plan'`, but AGENTS.md has a branch's commit start with its kind and carry no
+     slice id (devalbo, 2026-12-10: "with a branch being associated with a slice, i don't think it makes sense for a
+     commit to include slice ID"); devalbo ran `plan: approved` in its place (`327b3a9`). It prints `plan: approved`,
+     or the repo's own form once a repo can say it (item 42's `dalbo init`). _Needs first:_ nothing; small, with any
+     slice touching `slice start`.
+158. **Read commands and rendered pages as routes of one router, built in one pass.** slice-026 (`cBvyrpBA`), added 2026-12-20. devalbo, 2026-12-20, refreshing
+     slice-012c: "i want to do routes and tanstack routing all in one pass when we implement exec and it's running
+     through"; "commands that return query results seem like routes and pages, in my head". A read command (`slices
+     --owner cl-vk7`) and a rendered page (`by-cl-vk7/inbox.md`) are each a path and its params to rows through a template,
+     so one route table serves both: TanStack's router core (`@tanstack/router-core`, approved at 1.172.0 on 2026-12-16
+     for slice-012c, moved here), its patterns, reverse routing and matching, named routes, invalidation by fact type, the
+     write check as forward routing (slice-012c's Design 2 as first designed, before its R2). Each read command's catalog
+     entry a route, the parser and the router from one table (slice-016a's catalog; item 144); slice-012c's three page
+     kinds moved onto it; the views (item 101) and the web frontend (item 28) served from the same routes. "exec" is
+     devalbo's word for how dalbo runs a command; not a command of its own (2026-12-14, `dalbo cmd` chosen over `dalbo
+     exec` for blocks). **A route names a query function** (devalbo, the same day: "there should be a higher level "query
+     function" concept, maybe, whose inputs can be processed both by CLI rendering and pages data/output (not raw HTML,
+     but as structure to be consumed)"; the concepts' View): params in, a typed structure out, the terminal's renderer
+     and a page's template each taking it. _Needs first:_ slice-012c (its pages); slice-016b (the catalog whole).
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

@@ -264,6 +264,13 @@ holds nothing of its own, so it can be changed, dropped or made again at any tim
   reads (Recommended)"): a view is one dalbo ships, `dalbo view <name>`, each answering one question from named facts, and
   the same view printed in a terminal or written as a page where a store renders pages (slice-003a3's `slice.md` and
   `slices.md` are views written so). Not a repo's or a person's own queries, yet.
+- **A view is a query function, and what shows it a renderer** (devalbo, 2026-12-20: "there should be a higher level
+  "query function" concept, maybe, whose inputs can be processed both by CLI rendering and pages data/output (not raw
+  HTML, but as structure to be consumed)"): its params in (a slice, an agent, a time), a structure out, typed, never
+  text; the terminal's renderer, a page's template, and later the web frontend (item 28) each take the same structure.
+  So a read command and a rendered page are one query function shown two ways, and a path names it as a route does
+  (item 158: read commands and pages as routes of one router). The structure is what's tested; a renderer is tested
+  against the structure, never the facts. **Named;** built with item 158, or first in the slice that renders a page.
 - **`status` is the first view made on purpose,** computed from the slices alone to start (devalbo, 2026-12-15: "i think i'd
   rather compute it from slice status info to start"): each agent from the slices and purpose subslices it owns, by state.
   So the slices' state and owner facts have to be kept as the work moves, or the view says what was, not what is.
@@ -767,7 +774,10 @@ the tag `property` in its `moon.yml`, one seed from `DALBO_SEED` for every packa
 The scrubber's tests make each kind of secret from its shape, at and around its thresholds, each kind seen failing with
 its shape weakened. **No value the scrubber would take is written whole** in a test or a feature: each is built from its
 parts as it runs (`tests/helpers/parts.ts`; a feature names one, `{{a relay address with a login}}`), held by `pnpm
-check`'s `scrub`, `scrubCheck --text` over those files, so no host's scanner refuses a push.
+check`'s `secrets-scan`, so no host's scanner refuses a push. **The secrets scan** (slice-024; `scrub`, over the tests and
+features alone, before it) reads every file git has or would add, but `archive/` and `docs/dalbo/system-of-record/`. A match
+devalbo has accepted as no secret has a row in `secrets-scan-allowed.approved.json`, by its file and the SHA-256 of the text
+matched, never the text; a private key or a test value never has one.
 
 **What each kind is for** (devalbo, 2026-12-15: "test coverage at the unit test level is more about making sure no area
 is untested via process design (have to explicitly exclude test areas)... integration is where the real interactions can

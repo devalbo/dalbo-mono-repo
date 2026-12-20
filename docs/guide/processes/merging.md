@@ -195,11 +195,15 @@ target's last check against the candidate's and the difference; the skipped by t
 `@designed`, `@by-hand`); and the test files added, changed and removed, by folder. By hand until
 `dalbo candidate build` writes it (backlog item 79).
 
-**The secrets scan before a push is run ahead by the scribe, until item 139 (slice-024)** (devalbo, 2026-12-20, slice-016a's retro proposal 6,
-cl-ops1's: "fine, but should we prioritize 139?", taken with cl-vk7's condition): `scrubCheck` over the files the
-candidate changes, on a copy, its result in `landing.md`, never a line in the user's block. The result names the exact
-commit scanned, and the block pushes that same commit; a head that moves is scanned again. What it would stop on goes to
-the user before the block, as slice-016a's five prose lines did. Item 139 makes it one short line, and ends this. **A failure is never patched in the target:** fixed on the branch and handed
+**The candidate's `pnpm check` is the secrets scan before its push** (slice-024, from its own land on:
+Designs 1 and 6): `secrets-scan` reads every file git has or would add, but the archives, so nothing is
+scanned ahead and no block has a line for it. Its line goes in `landing.md` with the check's summary, and the block pushes the
+commit that check ran at; a head that moves is checked again. What it stops on goes to devalbo by file and line before the
+block; accepted, it has its row in `secrets-scan-allowed.approved.json`. It reads the files as they are, not the commits'
+history: a secret written and taken out again on the branch is still the host's to refuse. Until then (slice-016a's retro,
+proposal 6) the scribe ran `scrubCheck` ahead over the candidate's files.
+
+**A failure is never patched in the target:** fixed on the branch and handed
 off again by the reconciler (the builder, with no reconciliation), or by the scribe when the fix only unblocks ([P37](../practices.md)).
 **A fix that changes what the slice or subslice does is signed off again** by the verifier
 ([building](building.md#3-signed-off)), before that hand-off (devalbo, 2026-12-13, asked of it: "yeah").
