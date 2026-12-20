@@ -1,8 +1,15 @@
-import { exportFacts } from "../../src/commands/store/export.ts";
+import { csvRowOf, exportFacts } from "../../src/commands/store/export.ts";
+import { csvOf } from "../../src/facts/export/csv.ts";
+import { OLD_FACTS, type OldRow } from "../../src/facts/migrating/rewrite.ts";
 import { manifestFileOf } from "../../src/facts/export/manifest.ts";
 import { filesOf, zipNameSchema, zipOf } from "../../src/facts/export/zip.ts";
 import type { Migration } from "../../src/facts/layout/config.ts";
-import type { DalboFacts, FactOf } from "../../src/facts/schema.ts";
+import {
+  type DalboFacts,
+  type FactOf,
+  type FactSchema,
+  fieldNameSchema,
+} from "../../src/facts/schema.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
 import { path, seedBoth } from "./fakeContext.ts";
 import { FAKE_REPO } from "./fakeLayout.ts";
@@ -57,3 +64,28 @@ export const zipWith = async (
   }));
   return zipOf([...files, await manifestFileOf(files, repo, version)]);
 };
+
+/**
+ * The texts of an export from the version before slice-012c's (R8; round 7, 24): each of its kinds'
+ * files, `slikAnswers` and `slikWritten` with `replacesSlikId` among them, holding `rows`, or the
+ * text `more` gives a file.
+ */
+export const olderTexts = (
+  rows: readonly OldRow[],
+  more: Readonly<Record<string, string>> = {},
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries<FactSchema>(OLD_FACTS)
+      .filter(([type]) => type !== "slikRelatesTo")
+      .map(([type, schema]) => {
+        const columns = ["id", "author", ...Object.keys(schema.shape)];
+        const theirs = rows
+          .filter((row) => row.type === type)
+          .map(({ id, author, fields }) => csvRowOf({ id, author, ...fields }));
+        const text = csvOf(
+          columns.map((raw) => fieldNameSchema.parse(raw)),
+          theirs,
+        );
+        return [`${type}.csv`, more[`${type}.csv`] ?? text];
+      }),
+  );

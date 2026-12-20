@@ -11,7 +11,7 @@ import { givenHashSchema } from "../facts/migrating/steps.ts";
 import { type Exported, exportFacts } from "../commands/store/export.ts";
 import { type Imported, importFacts } from "../commands/store/import.ts";
 import { migrate } from "../commands/store/migrate.ts";
-import { printMigrated } from "./migrateCli.ts";
+import { printMigrated, sayRewritten } from "./migrateCli.ts";
 import { PASSED, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
 import { recorded } from "../recording/recorded.ts";
@@ -87,11 +87,13 @@ const printExported = (ctx: Context, { to, rows }: Exported): number => {
 };
 
 /** What `facts import` built: each kind's rows, where, which store, whose; and that it's checked. */
-const printImported = (ctx: Context, { counts, into, kind, authors }: Imported): number => {
+const printImported = (ctx: Context, { counts, into, kind, authors, ids }: Imported): number => {
   const rows = countWords(counts);
   const whose = authors.length === 0 ? "no one's" : authors.join(", ");
   ctx.print(shownWords(`dalbo: imported ${rows} into ${into}, as ${kind}, for ${whose}`));
-  ctx.print(shownWords("dalbo: checked: the store exports as the zip"));
+  sayRewritten(ctx, ids);
+  const as = ids.size === 0 ? "the zip" : "the zip's rows rewritten";
+  ctx.print(shownWords(`dalbo: checked: the store exports as ${as}`));
   return PASSED;
 };
 

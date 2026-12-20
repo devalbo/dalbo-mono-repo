@@ -248,9 +248,13 @@ From the repo's root: `pnpm dalbo <command>`.
   `DALBO_STORE` names as a type, `sqlite`, `evolu` or `parity`, there being no config yet to name it
   by its id (the pair unless set), in the store folder, which must hold none
   (`IMPORT_NOT_EMPTY`). The zip is checked against its manifest, and must be from a dalbo this one
-  knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`), at this dalbo's version: an
-  older dalbo's zip is refused `IMPORT_OLDER`, naming its migration, to be imported by a dalbo at it
-  and brought up with `facts migrate`. Each author's rows are kept
+  knows and from this repo (`IMPORT_INVALID`, `IMPORT_WRONG_REPO`), at this dalbo's version, or
+  the one before slice-012c's: that one's rows are read with its kinds, and an older dalbo's rows
+  among them rewritten as `facts migrate` rewrites a store's, each written row labelled `migrated` by
+  whoever imports, each old id's new one said, and the store checked against those rows, not the zip
+  (slice-012c, R8; round 7, 24: "Rewrite on import"). An older dalbo's zip still is refused
+  `IMPORT_OLDER`, naming its migration, to be imported by a dalbo at it and brought up with `facts
+  migrate`. Each author's rows are kept
   as theirs, with the ids the zip gives (`keep`, slice-003a2a, Design 2), Evolu's in each author's own database, its secret made new: a rebuild only, into a new
   folder (Design 4's amendment; `facts copy` still writes only its runner's). It's built apart, in
   `dalbo-store-importing/`, exported again and compared with the zip, file by file, then moved into

@@ -12,7 +12,7 @@ import {
   fieldNameSchema,
 } from "../../facts/schema.ts";
 import { timestampSchema } from "../../facts/kinds/brands.ts";
-import type { FactStore } from "../../facts/store.ts";
+import type { FactStore, KeptOf } from "../../facts/store.ts";
 import { FACT_TYPES } from "../factsCopy.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type ReadArgs, storeWhereOf, withStore } from "../storeAccess.ts";
@@ -29,6 +29,15 @@ const storedRowSchema = z.record(
   fieldNameSchema,
   z.union([z.string(), z.number(), z.boolean()]).nullable(),
 );
+
+/** A stored row as a CSV's row, its id, author and fields each a cell. */
+export const csvRowOf = (stored: unknown): CsvRow =>
+  new Map(
+    Object.entries(storedRowSchema.parse(stored)).map(([raw, cell]) => [
+      fieldNameSchema.parse(raw),
+      cell,
+    ]),
+  );
 
 /** A kind's columns: `id` and `author` first, then its fields, in its schema's order. */
 export const columnsOf = (type: FactType<DalboFacts>): readonly FieldName[] =>
@@ -56,17 +65,13 @@ const inOrder = (rows: readonly CsvRow[]): readonly CsvRow[] => {
 export type Listing = Pick<FactStore<DalboFacts>, "list">;
 
 /** A kind's file: every row the store lists, as a CSV. */
-const kindFile = async (store: Listing, type: FactType<DalboFacts>): Promise<Counted> => {
+const kindFile = async (store: Listing, type: FactType<DalboFacts>): Promise<Counted> =>
+  fileOf(type, await store.list(type));
+
+/** A kind's file of `stored`, its rows as a store gives them, as a CSV. */
+const fileOf = (type: FactType<DalboFacts>, stored: readonly unknown[]): Counted => {
   const columns = columnsOf(type);
-  const rows = (await store.list(type)).map(
-    (stored): CsvRow =>
-      new Map(
-        Object.entries(storedRowSchema.parse(stored)).map(([raw, cell]) => [
-          fieldNameSchema.parse(raw),
-          cell,
-        ]),
-      ),
-  );
+  const rows = stored.map((each) => csvRowOf(each));
   return {
     name: zipNameSchema.parse(`${type}.csv`),
     bytes: new TextEncoder().encode(csvOf(columns, inOrder(rows))),
@@ -87,6 +92,21 @@ export const kindFiles = async (store: Listing): Promise<readonly KindFile[]> =>
   }
   return kinds;
 };
+
+/**
+ * Every kind's file of `rows`, as a store holding them alone exports them: what `facts import`
+ * checks a store it built from an older export against, its rows rewritten (slice-012c, R8).
+ */
+export const kindFilesOf = (rows: readonly KeptOf<DalboFacts>[]): readonly KindFile[] =>
+  FACT_TYPES.map((type) => ({
+    type,
+    ...fileOf(
+      type,
+      rows
+        .filter(({ fact }) => fact.type === type)
+        .map(({ id, author, fact: { type: _type, ...fields } }) => ({ ...fields, id, author })),
+    ),
+  }));
 
 /**
  * `dalbo facts export <zip>` (slice-003a2d): every row of the store the command opens, read as

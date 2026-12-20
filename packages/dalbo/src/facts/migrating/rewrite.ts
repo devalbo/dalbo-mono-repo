@@ -79,6 +79,8 @@ export const OLD_WRITTEN = z.strictObject({
   ...KINDS.slikWritten.shape,
   replacesSlikId: slikIdSchema.nullable(),
 });
+/** This dalbo's kinds, with an older dalbo's two beside them: what an older store or export is read with. */
+export const OLD_FACTS = { ...FACTS, slikWritten: OLD_WRITTEN, slikAnswers: OLD_ANSWERS };
 const factSchema = factOfSchema(FACTS);
 
 /** A row of a kind this dalbo no longer writes: a `slikAnswers`, or a `slikWritten` with `replacesSlikId`. */

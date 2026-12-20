@@ -1,4 +1,4 @@
-import { appendFile, mkdir } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Given, Then } from "quickpickle";
 import { expect } from "vitest";
@@ -6,6 +6,15 @@ import type { Scenario } from "../../helpers/featureWorld.ts";
 import { loggedIn, logsOf } from "../../helpers/jsonStoreHeld.ts";
 import { rawRowOf } from "../../helpers/kindRows.ts";
 import { NAMING } from "../../../src/facts/migrating/rewrite.ts";
+import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
+import { columnsOf } from "../../../src/commands/store/export.ts";
+import { csvRowsOf, csvTextSchema } from "../../../src/facts/export/csv.ts";
+import { filesOf } from "../../../src/facts/export/zip.ts";
+import { knownMigrations } from "../../../src/facts/layout/migrations.ts";
+import { factIdSchema } from "../../../src/facts/schema.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { DALBO_SQLITE } from "../../../src/facts/sqliteStore.ts";
+import { olderTexts, zipWith } from "../../helpers/exportZips.ts";
 
 /**
  * The steps slice-012c's part 3c adds (cl-vk7's, named at the hand-off): a JSON store holding the
@@ -66,15 +75,64 @@ Given(
   },
 );
 
+/**
+ * An export as the dalbo before slice-012c wrote one, holding the old messages (R8; round 7, 24): its
+ * kinds' files, at the version before slice-012c's, for no repo in particular.
+ */
+Given(
+  /^(\S+\.zip) is an export from the version before slice-012c's, holding old messages: one replaced, addressed, seen, answered and accepted$/u,
+  async (world: Scenario, zip: string) => {
+    const known = knownMigrations(DALBO_SQLITE.migrations);
+    const version = known.at(known.findIndex(({ name }) => name === MIGRATION) - 1);
+    const rows = OLD.map(([type, letter, author, fields]) => ({
+      type,
+      id: factIdSchema.parse(idOf(letter)),
+      author: agentSchema.parse(author),
+      fields,
+    }));
+    const bytes = await zipWith(olderTexts(rows), {
+      repo: { id: null, name: "dalbo-mono-repo" },
+      version,
+    });
+    await writeFile(world.path(zip), bytes);
+  },
+);
+
 Given("the JSON store holds a row of a kind no dalbo had", async (world: Scenario) => {
   const row = { ...rawRowOf("slikSeen", { atTime: at(9) }), type: "slikAsked" };
   await appended(world, [{ ...row, id: idOf("H"), author: "cl-vk7" }]);
 });
 
+/** Every row a zip holds, each with its kind: its cells, as its CSV gives them. */
+const zipped = async (file: string): Promise<readonly Readonly<Record<string, unknown>>[]> => {
+  const read = filesOf(await readFile(file));
+  if (read.is === "refused") throw new Error(read.why);
+  return read.files.flatMap(({ name, bytes }) => {
+    const type = FACT_TYPES.find((each) => `${each}.csv` === name);
+    if (type === undefined) return [];
+    const rows = csvRowsOf(csvTextSchema.parse(new TextDecoder().decode(bytes)), columnsOf(type));
+    if (rows.is === "refused") throw new Error(rows.why);
+    return rows.rows.map((cells) => ({ ...Object.fromEntries(cells), type }));
+  });
+};
+
+/** The rows the step reads: a zip's, named, or the JSON store's logs'. */
+const factsOf = async (world: Scenario, zip: string | undefined) =>
+  (zip ?? "") === ""
+    ? (await loggedIn(world.folder)).map(({ fact }) => fact)
+    : zipped(world.path(zip ?? ""));
+
 Then(
-  /^the old (\w+) (\w) is now a (\w+)(?: of relation (\w+))?, labelled migrated by devalbo$/u,
-  async (world: Scenario, kind: string, letter: string, now: string, relation?: string) => {
-    const facts = (await loggedIn(world.folder)).map(({ fact }) => fact);
+  /^(?:in (\S+\.zip), )?the old (\w+) (\w) is now a (\w+)(?: of relation (\w+))?, labelled migrated by devalbo$/u,
+  async (
+    world: Scenario,
+    zip: string | undefined,
+    kind: string,
+    letter: string,
+    now: string,
+    relation?: string,
+  ) => {
+    const facts = await factsOf(world, zip);
     const because = `${kind} ${idOf(letter)}, rewritten by ${MIGRATION}`;
     const labels = facts.filter(
       (fact) =>
@@ -101,12 +159,15 @@ Then("no row in its logs carries replacesSlikId or is a slikAnswers", async (wor
   expect(old).toEqual([]);
 });
 
-Then("every id a row in its logs names is a row there", async (world: Scenario) => {
-  const facts = (await loggedIn(world.folder)).map(({ fact }) => fact);
-  const held = new Set(facts.map(({ id }) => id));
-  const named = facts.flatMap((fact) =>
-    [...NAMING].flatMap((name) => (typeof fact[name] === "string" ? [fact[name]] : [])),
-  );
-  expect(named.length).toBeGreaterThan(0);
-  expect(named.filter((id) => !held.has(id))).toEqual([]);
-});
+Then(
+  /^every id a row in (?:its logs|(\S+\.zip)) names is a row there$/u,
+  async (world: Scenario, zip?: string) => {
+    const facts = await factsOf(world, zip);
+    const held = new Set(facts.map(({ id }) => id));
+    const named = facts.flatMap((fact) =>
+      [...NAMING].flatMap((name) => (typeof fact[name] === "string" ? [fact[name]] : [])),
+    );
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.filter((id) => !held.has(id))).toEqual([]);
+  },
+);

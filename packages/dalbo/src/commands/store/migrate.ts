@@ -136,7 +136,7 @@ const bringingUp = async (
 };
 
 /** Who rewrites an older dalbo's rows, for which migration, its labels naming dalbo's (R8). */
-const rewriterOf = async (place: Place): Promise<Rewriter> => ({
+export const rewriterOf = async (place: Place): Promise<Rewriter> => ({
   runner: place.me,
   migration: REWRITES,
   labelsBlob: await defaultLabelsBlob(),

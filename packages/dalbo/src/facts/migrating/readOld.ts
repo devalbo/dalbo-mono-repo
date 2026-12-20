@@ -7,7 +7,7 @@ import { z } from "zod";
 import { fieldKindsOf } from "../fieldKinds.ts";
 import { agentSchema } from "../sliceSchema.ts";
 import { FACTS, type FactSchema, factIdSchema, fieldNameSchema } from "../schema.ts";
-import { OLD_ANSWERS, OLD_WRITTEN, type OldRow, rowWhy } from "./rewrite.ts";
+import { OLD_ANSWERS, OLD_FACTS, OLD_WRITTEN, type OldRow, rowWhy } from "./rewrite.ts";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import type { EvoluFolder, EvoluSchema } from "../evoluStore.ts";
 import { EVOLU_TABLES, evoluTableOf } from "../evoluTables.ts";
@@ -188,7 +188,6 @@ export const sqliteRowsIn = (file: SqliteFile): readonly OldRow[] => {
  * written with both, so the schema a database is first opened with in a process holds every table
  * the bring-up's open after needs (slice-012c, R8).
  */
-const OLD_FACTS = { ...FACTS, slikWritten: OLD_WRITTEN, slikAnswers: OLD_ANSWERS };
 export const OLD_EVOLU: EvoluSchema<typeof OLD_FACTS> = {
   facts: OLD_FACTS,
   tables: {

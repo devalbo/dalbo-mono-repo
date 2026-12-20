@@ -54,7 +54,7 @@ const printRebuilt = (ctx: Context, done: Rebuilt, asMe: string): number => {
 
 /** The JSON store's: brought up, and each old row's new id (slice-012c, Design 7, A and R8). */
 /** An older dalbo's rows rewritten, each old id's new one (slice-012c, R8); nothing, when none was. */
-const sayRewritten = (ctx: Context, ids: ReadonlyMap<string, string>): void => {
+export const sayRewritten = (ctx: Context, ids: ReadonlyMap<string, string>): void => {
   if (ids.size === 0) return;
   const each = [...ids].map(([old, now]) => `\n  ${old} is now ${now}`).join("");
   say(

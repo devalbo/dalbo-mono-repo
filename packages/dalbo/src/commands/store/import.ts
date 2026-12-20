@@ -5,7 +5,7 @@ import type { ZipName } from "../../facts/export/zip.ts";
 import type { Importing } from "../../facts/layout/make.ts";
 import { type Built, type Kept, keptBy, setUpFor } from "../../facts/layout/setUp.ts";
 import type { StoreSeen } from "../../facts/layout/version.ts";
-import type { DalboFacts } from "../../facts/schema.ts";
+import type { DalboFacts, FactId } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
 import type { FactStore } from "../../facts/store.ts";
 import type { StoreFolder } from "../../facts/storeWhere.ts";
@@ -13,8 +13,10 @@ import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
 import { builtKindOf } from "../storeChoice.ts";
 import { together } from "./everyEvolu.ts";
-import { kindFiles, type Listing } from "./export.ts";
-import { rowsOf, type ZipRows } from "./importRows.ts";
+import { kindFiles, kindFilesOf, type Listing } from "./export.ts";
+import { olderRowsOf, rowsOf, type RowsRead, type ZipRows } from "./importRows.ts";
+import { rewriterOf } from "./migrate.ts";
+import { REWRITES } from "../../facts/migrating/steps.ts";
 import { lockedRefusal } from "./judged.ts";
 import { slowRefused } from "./refusals.ts";
 import { suggested } from "../../catalog/said.ts";
@@ -33,6 +35,8 @@ export interface Imported {
   readonly kind: Built;
   readonly authors: readonly Agent[];
   readonly counts: ZipRows["counts"];
+  /** Each old id's new one, of an older dalbo's zip's rows rewritten (slice-012c, R8). */
+  readonly ids: ReadonlyMap<FactId, FactId>;
 }
 
 /** Where `import` builds, and which store: `DALBO_STORE` read as a type, as there's no config yet. */
@@ -59,15 +63,41 @@ const notEmpty = async (ctx: Context, folder: StoreFolder): Promise<CommandResul
       );
 };
 
-/** A zip read: its manifest, its kinds' files, and their rows. */
+/**
+ * A zip read: its manifest, its rows, and the files the store built from them is to export: the
+ * zip's own, or for an older dalbo's, its rows rewritten's; and each old id's new one.
+ */
 interface ZipRead {
   readonly manifest: Manifest;
   readonly rows: ZipRows;
   readonly files: ReadonlyMap<ZipName, Uint8Array>;
+  readonly ids: ReadonlyMap<FactId, FactId>;
 }
 
+/**
+ * The zip's rows, by the version it was exported at: this dalbo's, read; the one before slice-012c's
+ * migration, read with its kinds and rewritten (slice-012c, R8; round 7, 24: "Rewrite on import");
+ * null for any older.
+ */
+const rowsAt = async (
+  ctx: Context,
+  place: Place,
+  checked: { readonly manifest: Manifest; readonly files: ReadonlyMap<ZipName, Uint8Array> },
+): Promise<RowsRead | null> => {
+  const known = ctx.facts.known.map(({ name }) => name);
+  const after = known.slice(known.indexOf(checked.manifest.version.name) + 1);
+  if (after.length === 0) return rowsOf(checked.files);
+  return after.length === 1 && after[0] === REWRITES
+    ? olderRowsOf(checked.files, await rewriterOf(place))
+    : null;
+};
+
 /** The zip read, checked against its manifest, and its rows; or why it's refused. */
-const zipOf = async (ctx: Context, zip: FilePath): Promise<CommandResult<ZipRead>> => {
+const zipOf = async (
+  ctx: Context,
+  place: Place,
+  zip: FilePath,
+): Promise<CommandResult<ZipRead>> => {
   const refused = (why: string): CommandResult<never> =>
     failed(
       "IMPORT_INVALID",
@@ -76,16 +106,22 @@ const zipOf = async (ctx: Context, zip: FilePath): Promise<CommandResult<ZipRead
   if (!(await ctx.files.exists(zip))) return refused("it isn't there");
   const checked = await checkedZip(await ctx.files.readBytes(zip), ctx.facts.known);
   if (checked.is === "refused") return refused(checked.why);
-  const at = checked.manifest.version.name;
-  if (at !== ctx.facts.known.at(-1)?.name) {
+  const read = await rowsAt(ctx, place, checked);
+  if (read === null) {
     return failed(
       "IMPORT_OLDER",
-      message`${value(zip)} was exported by an older dalbo, at ${at}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine(suggested("facts migrate"))}`,
+      message`${value(zip)} was exported by an older dalbo, at ${checked.manifest.version.name}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine(suggested("facts migrate"))}`,
     );
   }
-  const read = rowsOf(checked.files);
   if (read.is === "refused") return refused(read.why);
-  return succeeded({ manifest: checked.manifest, rows: read.rows, files: checked.files });
+  const { rows, ids } = read;
+  const files =
+    ids.size === 0
+      ? checked.files
+      : new Map(
+          kindFilesOf([...rows.byAuthor.values()].flat()).map((file) => [file.name, file.bytes]),
+        );
+  return succeeded({ manifest: checked.manifest, rows, files, ids });
 };
 
 /** Each store kept made in the folder it's built in, then each author's rows kept as theirs. */
@@ -196,6 +232,7 @@ const importUnderLock = async (
     kind: place.kind,
     authors: [...read.rows.byAuthor.keys()],
     counts: read.rows.counts,
+    ids: read.ids,
   });
 };
 
@@ -229,7 +266,7 @@ export const importFacts = async (
   const building = { ...place.data, kind: kind.data };
   const empty = await notEmpty(ctx, building.folder);
   if (!empty.success) return empty;
-  const read = await zipOf(ctx, zip);
+  const read = await zipOf(ctx, building, zip);
   if (!read.success) return read;
   const repo = await otherRepo(ctx, building, zip, read.data.manifest);
   if (!repo.success) return repo;

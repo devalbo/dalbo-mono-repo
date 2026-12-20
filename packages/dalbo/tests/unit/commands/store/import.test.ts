@@ -7,7 +7,10 @@ import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
 import { setUpFor } from "../../../../src/facts/layout/setUp.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { cli } from "../../../helpers/cli.ts";
-import { exportedOf, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.ts";
+import { OLD_MESSAGES, REWRITER } from "../../../helpers/kindRowsFilled.ts";
+import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
+import { REWRITES } from "../../../../src/facts/migrating/steps.ts";
+import { exportedOf, olderTexts, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.ts";
 import { path } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { CLANKER, DEVALBO, IN_REPO, WRITE, workspace } from "../../../helpers/sliceCommands.ts";
@@ -238,5 +241,39 @@ describe("facts import's check (Design 5)", () => {
     await expect(importFacts(fake.ctx, IN_REPO, WRITE, path(ZIP))).rejects.toThrow("disk full");
     expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
     expect(fake.layout.written).toEqual([]);
+  });
+});
+
+/** This dalbo's versions as a fake knows them: version 1's, the one before slice-012c's, then its. */
+const BEFORE = migrationSchema.parse({ name: "20261214020800_facts", hash: "1".repeat(64) });
+const KNOWN = [
+  ...VERSION_1,
+  BEFORE,
+  migrationSchema.parse({ name: REWRITES, hash: "2".repeat(64) }),
+];
+
+describe("facts import of a zip from the version before slice-012c's (R8; round 7, 24)", () => {
+  it("builds the store from its rows rewritten, says each old id's new one, and checks it against them", async () => {
+    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
+    const fake = into(zip, { store: "sqlite", known: KNOWN });
+    const done = await cli(fake, "facts", "import", "facts.zip");
+    expect(done.code).toBe(0);
+    const [imported, rewrote, checked] = done.printed;
+    expect(imported).toMatch(
+      /^dalbo: imported 7 rowLabelled, 2 slikWritten, 2 slikRelatesTo, 1 slikSeen into .+, for cl-vk7, devalbo, cl-albo1$/u,
+    );
+    expect(rewrote).toMatch(
+      /^dalbo: rewrote 5 rows an older dalbo wrote, each written anew and labelled migrated:\n/u,
+    );
+    expect(checked).toBe("dalbo: checked: the store exports as the zip's rows rewritten");
+    const { ids } = await rewriteOld(OLD_MESSAGES, REWRITER);
+    expect([...fake.rows.sqlite.keys()].toSorted()).toEqual(
+      expect.arrayContaining([...ids.values()].toSorted()),
+    );
+  });
+
+  it("is refused, IMPORT_OLDER, for a zip from before that", async () => {
+    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: VERSION_1.at(-1) });
+    expect(await refusal(into(zip, { known: KNOWN }))).toMatch(/^dalbo: IMPORT_OLDER: /u);
   });
 });

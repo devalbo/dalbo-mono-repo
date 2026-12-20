@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
 import { columnsOf } from "../../../../src/commands/store/export.ts";
-import { rowsOf } from "../../../../src/commands/store/importRows.ts";
+import { olderRowsOf, rowsOf } from "../../../../src/commands/store/importRows.ts";
+import { type OldRow, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { type ZipName, zipNameSchema } from "../../../../src/facts/export/zip.ts";
-import type { FactType, DalboFacts } from "../../../../src/facts/schema.ts";
+import { type DalboFacts, type FactType } from "../../../../src/facts/schema.ts";
+import { olderTexts } from "../../../helpers/exportZips.ts";
 import { idOf } from "../../../helpers/idOf.ts";
+import { OLD_MESSAGES, REWRITER } from "../../../helpers/kindRowsFilled.ts";
 import { CLANKER } from "../../../helpers/sliceCommands.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
@@ -45,6 +48,7 @@ describe("a zip's rows read back (slice-003a2d)", () => {
         ]),
         counts: FACT_TYPES.map((type) => ({ type, count: type === "sliceAdded" ? 1 : 0 })),
       },
+      ids: new Map(),
     });
   });
 
@@ -79,5 +83,54 @@ describe("a zip's rows read back (slice-003a2d)", () => {
     const all = new Map(files());
     all.delete(zipNameSchema.parse("sliceStateSet.csv"));
     expect(rowsOf(all)).toEqual({ is: "refused", why: "it has no sliceStateSet.csv" });
+  });
+});
+
+/** A zip's files as the dalbo before slice-012c exported them, holding `rows` and `more`. */
+const olderFiles = (rows: readonly OldRow[], more: Readonly<Record<string, string>> = {}) =>
+  new Map(
+    Object.entries(olderTexts(rows, more)).map(([name, text]) => [
+      zipNameSchema.parse(name),
+      new TextEncoder().encode(text),
+    ]),
+  );
+
+/** Why an older zip's files are refused; thrown when they're read. */
+const whyRefused = async (given: ReturnType<typeof olderFiles>): Promise<string> => {
+  const read = await olderRowsOf(given, REWRITER);
+  if (read.is === "read") throw new Error("read, not refused");
+  return read.why;
+};
+
+describe("a zip from the version before slice-012c's, its rows rewritten (R8; round 7, 24)", () => {
+  it("rewrites its old rows as facts migrate does, every other row kept as it was", async () => {
+    const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
+    const read = await olderRowsOf(
+      olderFiles(OLD_MESSAGES, { "sliceAdded.csv": sliceLine(CLANKER) }),
+      REWRITER,
+    );
+    if (read.is !== "read") throw new Error(read.why);
+    expect(read.ids).toEqual(expected.ids);
+    const held = [...read.rows.byAuthor.values()].flat().map(({ id }) => id);
+    expect(held.toSorted()).toEqual(
+      [...expected.written.map(({ id }) => id), idOf(sliceAddedFact(), CLANKER)].toSorted(),
+    );
+    const count = (type: string) => read.rows.counts.find((each) => each.type === type)?.count;
+    expect([count("slikRelatesTo"), count("rowLabelled"), count("sliceAdded")]).toEqual([2, 7, 1]);
+  });
+
+  it("refuses a row an older dalbo didn't write, naming it, before anything is rewritten", async () => {
+    const [, , , answer] = OLD_MESSAGES;
+    if (answer === undefined) throw new Error("the answer");
+    const odd = { ...answer, fields: { ...answer.fields, answersSlikId: "nine" } };
+    expect(await whyRefused(olderFiles([odd]))).toMatch(
+      /^slikAnswers\.csv's row 1: not a valid slikAnswers as an older dalbo wrote it/u,
+    );
+  });
+
+  it("refuses its files as this dalbo's are refused: its kinds' files, each read", async () => {
+    expect(await whyRefused(olderFiles([], { "slikAnswers.csv": "id\r\n" }))).toMatch(
+      /^slikAnswers\.csv: its columns/u,
+    );
   });
 });

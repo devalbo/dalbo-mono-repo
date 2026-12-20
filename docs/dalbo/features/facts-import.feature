@@ -39,6 +39,37 @@ Feature: dalbo facts import
       When I run "pnpm dalbo facts export again.zip --author devalbo"
       Then again.zip is facts.zip, byte for byte
 
+  Rule: An export from the version before slice-012c's, its old rows rewritten
+
+    The rows a dalbo before slice-012c wrote (a `slikAnswers`, a `slikWritten` with `replacesSlikId`)
+    are rewritten as `facts migrate` rewrites a store's, one code path, every row naming one too, each
+    written row labelled `migrated` by whoever imports (slice-012c, R8; round 7, 24: "Rewrite on
+    import"). The store built is checked against its rows rewritten, not the zip.
+
+    @IMPORT-04
+    Scenario: an older dalbo's messages, rewritten on import
+      Given the store hasn't been set up
+      And old.zip is an export from the version before slice-012c's, holding old messages: one replaced, addressed, seen, answered and accepted
+      When I run "pnpm dalbo facts import old.zip --author devalbo"
+      Then it prints:
+        """
+        dalbo: imported 9 rowLabelled, 3 slikWritten, 2 slikRelatesTo, 1 slikAddressedTo, 1 slikSeen into …/store, as …, for cl-vk7, devalbo, cl-albo1
+        dalbo: rewrote 7 rows an older dalbo wrote, each written anew and labelled migrated:
+          AAAAAAAAAAAAAAAAAAAAAA is now gAznF_QeUknQ5Kv_3CGOuQ
+          BBBBBBBBBBBBBBBBBBBBBB is now f9vcPoewgww39aSpyaQtZg
+          EEEEEEEEEEEEEEEEEEEEEE is now VxeTBiQgubVA9Rx-Dm_wQg
+          FFFFFFFFFFFFFFFFFFFFFF is now E74Mx7b-TRGL9tGeplihFg
+          CCCCCCCCCCCCCCCCCCCCCC is now Ckfj9FIQAY1kxJU1NeItBA
+          DDDDDDDDDDDDDDDDDDDDDD is now ty40MqKb8kXNDHQmVyhidw
+          GGGGGGGGGGGGGGGGGGGGGG is now 1OGxBR8Hbi59etGVgrA9Xg
+        dalbo: checked: the store exports as the zip's rows rewritten
+        """
+      And it exits 0
+      When I run "pnpm dalbo facts export again.zip --author devalbo"
+      Then in again.zip, the old slikAnswers F is now a slikRelatesTo of relation re, labelled migrated by devalbo
+      And in again.zip, the old slikWritten B is now a slikRelatesTo of relation replaces, labelled migrated by devalbo
+      And every id a row in again.zip names is a row there
+
   Rule: Refused, nothing kept
 
     @IMPORT-02
