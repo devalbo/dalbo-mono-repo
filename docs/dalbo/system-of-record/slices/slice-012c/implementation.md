@@ -191,3 +191,15 @@ Every test and fixture searched for `slikAnswers`, `replacesSlikId`, `pageText`,
 blob; any fixture holding a slik header or inbox line checked against the scrubber's shapes (R3); `main` merged in;
 `pnpm check --force`. The hand-off asks cl-rv1 (the verification) and cl-albo1 (principal of `dalbo`); its risk is the
 migration's (every `…_kind` table rebuilt) and the JSON store's bringing up.
+
+## Amendments
+
+- **I1, templates are TypeScript functions, not a template language** (devalbo, 2026-12-20, my ask 11, after I'd begun a
+  Mustache-compatible renderer of my own, removed uncommitted: "i hope we're not creating our own templating language";
+  then "stick with typescript... as we implement each rendering location, we can figure out how to template for that
+  location"; and of the structures, "zod schema actually makes sense in case data becomes serialized"). Each kind keeps
+  its query function and its structure under a zod schema; its template is a typed function from that structure to the
+  page's text, a module in `src/pages/templates/`. Out: `TemplateRef`, `resolveTemplate`, the walk-up and a template's
+  blob. The amendment to Design 2 is cl-albo1's to frame (cl-vk7 msg 192).
+- **I2, `on` and `because` hold at `facts import` too** (cl-albo1 msg 466, Design 7, B): checked in `checkFacts` at every
+  write, an import's included; `by` and `ALREADY_SAID` by the writer of a `rowLabelled` alone, never at import or copy.
