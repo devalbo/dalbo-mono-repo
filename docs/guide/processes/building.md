@@ -112,6 +112,10 @@ is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
 
 ## 2. Brought together
 
+**The reconciler merges the halves; the verifier signs off after** (devalbo, 2026-12-20, slice-024's retro proposal 6,
+cl-rv1's: written in the verification template's rule 9 and section 1, and kept): a verifier's sign-off before the merge
+is of its half alone, and is asked again at the reconciled head.
+
 By the reconciler, on the reconciliation branch, its git writes its own
 ([planning](planning.md#3-brought-together)), when both have said done; with one in, it says who it waits on.
 

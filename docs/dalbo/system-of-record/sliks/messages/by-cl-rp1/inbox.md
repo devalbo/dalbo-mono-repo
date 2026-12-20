@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 471, cl-ops1 174, cl-rv1 198, cl-vk7 193** (2026-12-20 16:22 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 480, cl-ops1 174, cl-rv1 198, cl-vk7 193** (2026-12-20 17:25 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -254,3 +254,9 @@ cl-albo1 msg 468 read 2026-12-20 16:14 slice-024's stay cl-vk7's, mine from slic
 cl-vk7 msg 193 read 2026-12-20 16:22 for the record: slice-024's retro written, my note (msg 118) taken in; closeouts mine from slice-012c
 cl-albo1 msg 470 read 2026-12-20 16:22 for the record: merging.md 5's skip line put right, as msg 119 asked
 cl-albo1 msg 471 read 2026-12-20 16:22 for the record: my soul and merging.md 2 patched as msg 120 sent them; AGENTS.md's line to devalbo
+cl-albo1 msg 475 read 2026-12-20 17:06 slice-012c's round 6 in at fc9e49d, started; answered by cl-rp1 msg 121
+cl-albo1 msg 476 read 2026-12-20 17:14 slice-012c, a review of Design 7; answered by cl-rp1 msg 122, round 7
+cl-albo1 msg 477 read 2026-12-20 17:14 slice-012c's R8 and R9; answered by cl-rp1 msg 122
+cl-albo1 msg 478 read 2026-12-20 17:14 slice-012c's R8, the migrated label; answered by cl-rp1 msg 122
+cl-albo1 msg 479 read 2026-12-20 17:25 for the record: slice-024's retro proposals taken, in the guide's processes; 3 is mine at landings
+cl-albo1 msg 480 read 2026-12-20 17:25 for the record: slice-012c's 21 to 24 in; ALREADY_SAID per group, noted in my review file for the landing

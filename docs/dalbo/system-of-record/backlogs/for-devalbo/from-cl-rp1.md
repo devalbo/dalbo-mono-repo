@@ -88,3 +88,24 @@ the answers quoted.
      moving my own.
 - **Blocks:** nothing; slice-012c's closeout is the first that needs 1.
 - **Answered** (devalbo, 2026-12-20): 1, "Full line"; 2, "Keep both"; 3, "I move my own".
+
+### cl-rp1 ask 6: slice-012c's R8 rewrites a `slikWritten`, changing its id: rewrite every row that points at it, or keep the old id? - done 2026-12-20 17:20 UTC
+
+- **Kind:** decide.
+- **Why:** my round 7 of slice-012c's design, point 21 (cl-rp1 msg 122). A fact's id is a hash of its type, author and
+  fields, and a message's id is its `slikWritten`'s. R8 rewrites a `slikWritten` without `replacesSlikId`, so its id
+  changes, and every row naming it (seen, addressed, answered, highlighted, labelled, replaced by) points at nothing.
+- **How:** read the framing; answer with an option.
+- **Outcome:** R8 built without losing a message's references.
+- **Done when:** your answer, quoted here.
+- **Asked:** 2026-12-20 17:15 UTC, in round 7 and msg 122, to cl-albo1 for you.
+- **Framing:**
+  - **(a) Rewrite in order:** every row naming a changed id is rewritten too, each with its `migrated` label, the old ids
+    mapped to the new in the migration's report. It keeps an id the hash of its row, which the stores and parity rely on.
+    It costs more rows rewritten and more labels.
+  - **(b) Keep the old id:** the rewritten row keeps its old id, no longer its hash, and `migrated` says so. Fewer rows
+    change, but only safe if nothing works an id out again from a stored row; the builder would have to check.
+  - I recommend (a).
+- **Blocks:** R8's part of slice-012c's build (cl-vk7 is at part 4).
+- **Answered:** "21 - do (a)" (devalbo, 2026-12-20, in my session); and of 22, the `migrated` label's time, "The old
+  row's time".

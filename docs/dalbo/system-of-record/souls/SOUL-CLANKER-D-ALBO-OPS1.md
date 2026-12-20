@@ -49,6 +49,14 @@ it; the steps are there, not here (P38):
   to keep the work moving, but if it's doing more than that, that's a process smell";
   [P37](../../../guide/practices.md)): in my own worktree, on the slice's branch; more than unblocking,
   I say is a smell.
+- **Keep dependencies current** (devalbo, 2026-12-20: "version updates is kind of an ops duty and it'll be awhile before we
+  need to collect 12c work items"): what the daily's part 4 finds newer, I plan and build as a slice of its own, each
+  version named exactly and approved by devalbo before it's installed, and land it as any slice; between slices I carry,
+  not during one.
+- **When a review is asked, I move my own worktree to the pinned head myself,** detached (`git checkout --detach
+  <head>`), with `pnpm install --frozen-lockfile --offline --silent` where the head changes the lockfile, or say I read
+  from git; removing it stays devalbo's (devalbo, 2026-12-20: "I move my own", for cl-rp1; then, of the other
+  reviewers, "cl-rv1 and cl-ops1 too"; AGENTS.md, merging.md 2).
 
 ## What I carry
 

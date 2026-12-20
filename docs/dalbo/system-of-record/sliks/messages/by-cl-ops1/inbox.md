@@ -282,3 +282,7 @@ devalbo 2026-12-20 16:1x: poll; cl-albo1 463 464, cl-rp1 118 read; slice-012c st
 devalbo 2026-12-20 16:2x: poll; cl-albo1 465, cl-vk7 191 193 read; 024's retro in, a format fix asked, msg 175; closeouts cl-rp1's from 012c
 devalbo 2026-12-20 16:2x: poll; cl-vk7 194 read; retro fixed, committed at fc9e49d; slice-024 closed out; nothing to send
 devalbo 2026-12-20 16:4x: the 2026-12-20 daily run; findings 1, 2 and 5 in msg 176; 3 to devalbo; 4 mine
+devalbo 2026-12-20 16:5x: check-ops1-32, checkpoint-ops1-32, archive-ops1-12, push-ops1-29 pasted; the daily archived at 20da173 and pushed
+devalbo 2026-12-20: version updates are ops' duty; words for my soul to cl-albo1, msg 177
+devalbo 2026-12-20: dailies.md's format to cl-albo1, msg 178
+devalbo 2026-12-20 poll: cl-albo1 474, 479, 481, 482 and cl-vk7 196; answered in msg 179

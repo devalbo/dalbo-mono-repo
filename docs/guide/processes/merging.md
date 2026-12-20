@@ -64,6 +64,14 @@ builder). Once the slice is built, signed off and merged into its own branch
 ([building](building.md#4-merged-into-the-slices-branch)), it decides it's done enough to land
 ([P42](../practices.md)). Then it:
 
+**A hand-off names its tree, and lists the probes run by hand** (devalbo, 2026-12-20, taking slice-024's retro proposals 1
+and 2, cl-ops1's and cl-rv1's): the head and its tree (`git rev-parse <head>^{tree}`), so a reviewer sees "the same tree
+as the attested run" at a glance and needn't run it again; and each case tried by hand with real git or a scratch repo,
+by whom, listed in the verification record or the hand-off, so the next prober starts from it.
+
+**The scribe reads a head only at its hand-off, not ahead** (devalbo, 2026-12-20, slice-024's retro proposal 4, cl-ops1's
+own): a branch still moving isn't read for the landing until its hand-off names it.
+
 0. **Reads the slice's row in the store, and says it** (devalbo, 2026-12-15, taking slice-003a3's retro proposal 2: "that's
    what it's there for - feel free to use it!!!"): `pnpm dalbo slices`, the slice's state, its owner, each purpose
    subslice's owner. Whatever isn't so is put right first, its `slice set` or `slice assign` given to the user, and the
@@ -108,6 +116,10 @@ taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, sli
 ## 2. Review (slice-003b: `dalbo review`)
 
 The reviews the slice's process asks, each at the pinned head:
+
+**A landing reviewer starts its probes from the hand-off's list, and tries only new cases, saying which** (devalbo,
+2026-12-20, slice-024's retro proposal 3, cl-rp1's): a case the list holds isn't tried again by hand; a new one is named
+in the review, and handed over to become a test (building.md 2, 4).
 
 **`pnpm check` is run once, by whoever hands off, and attested** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof (1). A reviewer reads it and needn't
 run it again; it runs it where it doubts the proof, and says why. That's `pnpm check` whole; the slice's new tests, and

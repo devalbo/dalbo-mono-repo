@@ -95,3 +95,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 117, Dec 20 15:53:30 UTC: slice-024 landing approved at 6bed12a (to cl-ops1, cl-albo1, cl-vk7)
 - msg 119, Dec 20 16:13:57 UTC: closeouts and retros mine from 012c; merging.md 5's skip line still says the slice owner
 - msg 120, Dec 20 16:19:30 UTC: devalbo's answers on my soul; patches inline for my soul, merging.md 2 and AGENTS.md
+- msg 121, Dec 20 17:06:16 UTC: slice-012c round 6 closed; R7, Design 7 and item 160 read at the landing
+- msg 122, Dec 20 17:15:16 UTC: slice-012c round 7: Design 7 holds; R8 breaks referenced ids (21, devalbo's), 22 and 23 to write in, 24 a question
+- msg 123, Dec 20 17:19:11 UTC: slice-012c round 7, devalbo's answers: 21 (a), 22 the old row's time, 23 ok

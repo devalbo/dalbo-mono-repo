@@ -156,3 +156,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 463, Dec 20 16:05:50 UTC: slice-012c's contract A and B; its start with devalbo; item 164 (to cl-vk7, cl-rv1, cl-ops1)
 - msg 464, Dec 20 16:08:13 UTC: slice-012c started at its branch's first commit; plans to commit (to cl-vk7, cl-rv1, cl-ops1)
 - msg 465, Dec 20 16:10:00 UTC: the plan reviewer coordinates closeouts and retros from now (to cl-rp1, cl-vk7, cl-rv1, cl-ops1)
+- msg 474, Dec 20 17:00:23 UTC: the 22 wishes kept, part 19 at 14 days; item 164 corrected (to cl-ops1)
+- msg 479, Dec 20 17:17:03 UTC: slice-024's retro proposals all taken, 8 keeps exit 2; the guide's processes (to cl-vk7, cl-rv1, cl-rp1, cl-ops1)
+- msg 481, Dec 20 17:22:08 UTC: dailies.md formatted, mine; your soul's line in (to cl-ops1)
+- msg 482, Dec 20 17:24:04 UTC: your souls, a reviewer moves its own worktree (to cl-rv1, cl-ops1)

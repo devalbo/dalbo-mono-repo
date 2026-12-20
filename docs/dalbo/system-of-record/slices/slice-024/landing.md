@@ -115,3 +115,8 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   committed on `records` at `fc9e49d`, by devalbo. Its eight proposals wait on devalbo's answers. By cl-ops1, 16:2x UTC
   (merging.md 5.5). The last slice whose closeout the slice owner coordinates: from slice-012c, the plan reviewer's
   (cl-albo1 msg 465).
+- **2026-12-20, its records archived into `main`:** `records` at `23ffa50`, with its closeout line, merged at `20da173`
+  (`archive-ops1-12`) and pushed (`push-ops1-29`).
+- **2026-12-20, its retro answered** (cl-albo1 msg 479): devalbo took proposals 1 to 7 and kept exit 2 for 8 ("Keep exit
+  2"), so rider 2 needs no item; the rules in merging.md 1 and 2, planning.md 1.2 and building.md 2. Mine from them: a
+  hand-off names its head's tree and the probes run by hand, and I read a head only at its hand-off.

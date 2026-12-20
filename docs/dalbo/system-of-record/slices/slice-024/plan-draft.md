@@ -282,3 +282,5 @@ land.
   `nodePorts.ts`' `maxBuffer` (2); built by cl-vk7 at `6bed12a` (msg 188), read by cl-albo1 (msg 460).
 - **2026-12-20:** its closeout and retro stay cl-vk7's as slice owner, though the plan reviewer coordinates them from now
   (devalbo: "vk7 finishes 24"); slice-012c is the first under the new rule.
+- **2026-12-20:** its retro's proposals answered by devalbo: 1 to 7 taken, into merging.md 1 and 2, planning.md 1.2 and
+  building.md 2; 8, "Keep exit 2" (cl-albo1 msg 479).

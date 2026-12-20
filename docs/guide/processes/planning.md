@@ -81,6 +81,13 @@ flowchart TD
    ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
    slice-003a3's retro proposal 3: "this can't hurt"): "once a command", "each write", "per read", never "once" alone;
    slice-003a3's Design 3 said a torn line "once a read", and one `slices` said it four times.
+   **The design names each check's kind** (devalbo, 2026-12-20, slice-024's retro proposal 5, cl-rv1's): for each case
+   the verification will hold, whether it's a scenario, a unit test, a property test or by hand, before the verifier
+   builds; slice-024's `--row` cases were "a scenario each" for a bin no scenario could run, and the runner had to grow.
+   **A shared test runner widened is the verifier's, by the contract** (devalbo, 2026-12-20, slice-024's retro proposal
+   7, cl-rv1's): where both halves' cases need a step the runner lacks, the verifier writes it, as its scenarios are its
+   own, and the build's scenarios use its steps, named in the contract; slice-024's halves each widened it their own
+   way, two run steps and two stand-in gits to reconcile.
    **And what it waits on, asked as early as it's known** (devalbo, 2026-12-15: "whenever we start a slice or planning via
    interview, we should try to track it ASAP"): each slice it needs, and each blocker, to monitor or to be triggered, with
    how it's known cleared ([concepts](../concepts.md#slice), "Why a slice can't start"). Written in the plan's "Waits on",

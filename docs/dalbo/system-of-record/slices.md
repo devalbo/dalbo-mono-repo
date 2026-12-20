@@ -89,3 +89,5 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-024.verification](slices/slice-024/slice.md): verification: the scan before a push, its files listed itself and its accepted lines approved; landed-on-parent; cl-rv1
 - [slice-025](slices/slice-025/slice.md): the secrets scan at the records' checkpoint, before its push; no state; no owner
 - [slice-026](slices/slice-026/slice.md): read commands and rendered pages as routes of one TanStack router; no state; no owner
+- [slice-027](slices/slice-027/slice.md): every dependency brought up to its latest, as the 2026-12-20 daily found them; building; cl-ops1
+- [slice-028](slices/slice-028/slice.md): spike: jujutsu colocated with git, what dalbo's git use maps to; no state; no owner

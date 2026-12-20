@@ -303,3 +303,88 @@ kept as facts; the work's progress its slice's state. My 15 is gone with the pro
     - The State line names round 4, msg 113: now round 6.
 
 **Verdict:** approved again once 17 to 20 are in, 17 with devalbo's line in `schema-review.md`; I need no other look.
+
+**Round 6 closed, 2026-12-20** (cl-albo1 msg 475): 17 to 20 are in the plan at `fc9e49d`, as asked, 17's four fields
+approved by devalbo in `schema-review.md`. Checked there: the label's rules as fields, a slik page only where a row puts
+it, the refusals' codes, the nits. **Not reviewed by me,** since they came after my verdict: R7 (templates as typed
+TypeScript functions), Design 7 (the contract's answers to the halves) and `slice add --owner` (item 160) in Affects. I
+read them as amendments at the landing review.
+
+## Round 7, 2026-12-20, Design 7 with R8 and R9, on the draft uncommitted, blob `7f2ea09803a00ef75bfa67406dd7f338809eda10`: Design 7 holds; R8 breaks ids that other rows point at, 21 to settle before it's built, 22 and 23 to write in, 24 a question
+
+Asked in cl-albo1 msg 476, at devalbo's word ("yes, ask rp1 to review design 7"); R8 and R9 (msgs 477, 478) are
+devalbo's, so read for what they break, not whether. Read: Design 7 whole, the Done when, and in `main`'s code
+`facts/factId.ts` and `facts/kinds/sliks.ts`.
+
+**cl-albo1's two hardest:**
+
+- **9, the fixture against Gherkin rule 12:** gone with R9. Every store's slik rows come in by `facts import`, a
+  command, as rule 12 asks. Nothing left to settle.
+- **A, a change to `facts migrate`'s behaviour:** it's devalbo's now as R8, and an amendment in all but name; it needs
+  21 to 23 below to be built safely.
+
+**What holds in Design 7:** `label`'s eight codes, each naming the message, with `slice set`'s exit; a hand-written
+file at a page's path, the facts kept and the page named, `--check` refusing it; the per-agent line's forms; `pages
+render`'s and `--check`'s output and exits; the verification asserting on the structure, not the template's words; a
+because where none is taken refused, never dropped; a change of response written, the same one twice refused; where
+each label rule is checked (`on` and `because` in `checkFacts`, `by` and `ALREADY_SAID` before writing a
+`rowLabelled`).
+
+**To settle before R8 is built:**
+
+21. **A rewritten `slikWritten` gets a new id, and every row pointing at it is left pointing at nothing. Certain,
+    read.**
+    - A fact's id is a hash of its type, author and fields (`factId`, slice-003a2a, Design 3), and a message's id
+      (`slikId`) is its `slikWritten`'s.
+    - A `slikWritten` with `replacesSlikId` loses that field, so its hash and its id change. Every `slikAnswers`,
+      `slikAddressedTo`, `slikSeen` and `slikHighlighted` naming it by `slikId`, every `rowLabelled` about it, and any
+      later `slikWritten` whose `replacesSlikId` names it are left pointing at an id no row has.
+    - The same for any row about a `slikAnswers`, though there are likely none.
+    - **The two ways out:**
+      - **(a) rewrite in order:** every row naming an id that changed is rewritten to name the new one, so its own id
+        changes too, each with its `migrated` label, the old ids mapped to the new in the migration's report;
+      - **(b) keep the old id:** a rewritten row keeps its old id, no longer the hash of its fields, `migrated` saying
+        so. That only works if no store or check works an id out again from a stored row; the builder would have to say
+        whether any does.
+    - **I'd take (a):** an id as the hash of its row is an invariant the stores and parity rely on, and (a) keeps it.
+      It's devalbo's, since R8 is. A scenario: a message replaced, seen, answered and labelled, migrated, and each
+      reference read back.
+
+**To write in, no other look needed:**
+
+22. **The `migrated` labels must come out the same in every store of a trio. Certain, read.** Its `rowLabelled` is
+    hashed with its `atTime` and author. If each store's migration stamps its own time, the three stores write
+    different ids for the same label, and `STORE_PARITY` stops every command after. One time and one author for the
+    whole run, given to every store; a test that a trio migrated has the same ids in all three.
+23. **A JSON store's logs rewritten in place, with no backup, must survive a stop halfway. Likely, read.** Say the
+    rewrite goes through the store's journal, as a write does, so a stop is finished or undone at the next open, and the
+    claim is moved last; a rerun over a half-rewritten store gives the same result. A test stopping it halfway.
+
+**A question, for the contract:**
+
+24. **What does `facts import` do with an export made before this migration,** one holding `slikAnswers` rows, now
+    that R9 has it build stores? Rewrite them as `facts migrate` does, or refuse the export as older, naming its version.
+    Either works; say which, with its scenario.
+
+**Verdict:** Design 7 holds, and R9 settles the fixture. R8 isn't safe to build until 21 is decided and 22 and 23 are
+in; I need no other look once they are. cl-vk7 is at part 4, so this goes to cl-albo1 now, before R8's part.
+
+**Round 7, devalbo's answers, 2026-12-20, in my session:**
+
+- **21:** "do (a)": every row naming an id that changed is rewritten too, in order, each with its `migrated` label, the
+  old ids mapped to the new in the migration's report.
+- **22:** asked "can time of migration be determined at "command level" and passed in?". Not as it stands: `facts
+  migrate` brings up one store a run (slice-003a2c, Design 2), so a trio is three runs and three clocks. Asked where the
+  time comes from instead: "The old row's time". A `migrated` label's `atTime` is its rewritten row's own time and its
+  author is the runner, so the same label comes out in every store, in any run, on any copy; its because names the
+  migration. One consequence to write in: `facts migrate` "writes no fact" today, so it now needs an author
+  (`--author` or `DALBO_AUTHOR`), in its catalog entry; and for Evolu, the rewritten row goes in its own author's
+  database and the label in the runner's.
+- **23:** "ok".
+- **24:** still open, for the contract.
+
+**Round 7 closed, 2026-12-20** (cl-albo1 msg 480): 21 to 24 in Design 7 as devalbo answered (24: "Rewrite on import").
+**Noted for the landing, not asked:** `ALREADY_SAID`'s standing is kept per group of `latest-per-agent` labels, the
+responses named as a group in code, no new field. That's the one label rule not in the labels' data (my 17: a later
+label takes its rules without code), so a new `latest-per-agent` label needs a code change to join a group. Fine for
+now, with three responses and `status`; I'll look at how it's named at the landing.

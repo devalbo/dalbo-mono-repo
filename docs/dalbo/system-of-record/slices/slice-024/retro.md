@@ -86,8 +86,13 @@ msg 467), all in. Landed on `main` at `e101642` (cl-ops1 msg 174).
 8. **A tracked folder made a plain file exits 2** (cl-rp1's landing review, row 11, a rider): keep it as Design 2 has
    it, or make it "gone" as a link among the folders now is? Mine: keep it, since git itself refuses that tree.
 
+**devalbo's answers, 2026-12-20** (cl-albo1 msg 479): all taken. 1 to 4: "1, hand-off names its tree", "2, hand probes
+listed", "3, reviewer tries new cases", "4, scribe reads at hand-off"; 5 to 7: "5, design names check kinds", "6,
+reconciler merges first", "7, runner is the verifier's"; 8: "Keep exit 2". Where each is now, on `records`: merging.md 1
+(1, 2 and 4), merging.md 2 (3), planning.md 1.2 (5 and 7), building.md 2 (6).
+
 ## Onto the backlog (merging.md 5.3)
 
 - **Merge bodies with `# Conflicts:` lines** (the closeout's rider 1): item 161, there already.
-- **A tracked folder made a plain file** (rider 2): no item until devalbo answers proposal 8.
+- **A tracked folder made a plain file** (rider 2): no item, devalbo keeping exit 2 (proposal 8).
 - Items 139 and 140 closed by this slice (cl-albo1 msg 467); item 155 open, as slice-025.

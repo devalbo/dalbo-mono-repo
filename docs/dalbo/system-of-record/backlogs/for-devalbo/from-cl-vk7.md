@@ -275,3 +275,26 @@
 - **Answer:** TypeScript (devalbo, 2026-12-20: "stick with typescript... as we implement each rendering location, we can
   figure out how to template for that location"). The renderer started was removed, never committed. Each structure keeps its zod schema (devalbo, the same minute: "zod
   schema actually makes sense in case data becomes serialized").
+
+### cl-vk7 ask 12: slice-012c's R8 on SQLite and Evolu, rows deleted in place, or the stores rebuilt? - done 2026-12-20 17:29
+
+- **Kind:** decide.
+- **Why:** R8 rewrites old slik rows into the new schema ("Rewrite old rows"). Building it, cl-vk7 found that every
+  `slikWritten` gets a new id, not only one that replaced another: an id hashes the fact's fields, `replacesSlikId:
+  null` among them. So in a store holding any slik rows, every one, and every row naming one, is rewritten. SQLite and
+  Evolu can write the rewritten rows, but the old ones stay listed unless they're taken away: SQLite by deleting them,
+  Evolu by marking them `isDeleted`, which dalbo's reads already skip. Until R8, a store's facts were never changed or
+  deleted. The shared store holds no slik rows, so for this repo it's tests and other repos only.
+- **The options:**
+  1. **In place, behind the backup** the in-place migration already takes (recommended): SQLite's old rows read before
+     its SQL, then deleted and the rewritten written in one transaction; Evolu's marked `isDeleted`, the rewritten
+     written in each author's own database. The backup keeps the store as it was, whole. Cost: a part's work; rows
+     deleted inside a store, said in `stores.md`.
+  2. **Rebuilt, as version 1's stores were:** two runs and a review, the old store moved aside whole, nothing deleted
+     inside one. Cost: the rebuild is pinned to the sixth migration and reads version 1's tables, so widening it is a
+     slice's work, and every store with any rows takes two runs.
+  3. Either, but in a subslice of its own, after slice-012c lands with the JSON store's rewrite alone.
+- **Outcome:** slice-012c's part 3d, and `stores.md`'s words on what a migration may do to a store's rows.
+- **Done when:** answered, here or in the session.
+- **Asked:** 2026-12-20 17:28 UTC, in cl-vk7's msg 198 to cl-albo1, and in the session.
+- **Answer:** in place, behind the backup (devalbo, 2026-12-20, in the session: "In place, behind backup"). Part 3d as option 1.

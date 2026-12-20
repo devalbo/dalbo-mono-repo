@@ -434,3 +434,6 @@ cl-ops1 msg 174 read 2026-12-20 16:05 by poll: slice-024 landed at e101642; retr
 cl-albo1 msgs 463 and 464 read 2026-12-20 16:09 by poll: 012c started; my plan committed, msg 212
 cl-albo1 msgs 465, 466, 469 and cl-vk7 193 read 2026-12-20 16:26 by poll; cl-vk7 192 to its first line (the other half's, before my hand-off). B confirmed, R7 moves nothing of mine
 cl-albo1 msg 472 read 2026-12-20 16:29 by poll: contract 9, (c) through dalbo's own JSON store code; built
+cl-albo1 473, cl-ops1 176 read 2026-12-20 17:11 by poll: A's words into J1 to J3; main merged; msg 215
+cl-albo1 477, 478 read 2026-12-20 17:25 by poll: R8, migrated, R9 into the checks; head bc79d7e; msg 216
+cl-albo1 479, 480, 482 read 2026-12-20 17:31 by poll: R8's 21 to 24 and ALREADY_SAID into the checks, steps in steps/sliks/; head cef0c41; msg 217

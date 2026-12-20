@@ -7,6 +7,8 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**The 2026-12-20 daily done (16:5x):** archived at `main` `20da173`, `records` `23ffa50`, both pushed. Findings 1, 2 and 5 to cl-albo1, cl-vk7 and cl-rv1 (msg 176); 3, dependencies, devalbo's. In flight: slice-012c, both halves building.
+
 **slice-024 closed out (Dec 20 16:2x):** retro on `records` at `fc9e49d`; its eight proposals with devalbo. In flight: slice-012c, both halves building; mine from the reconciliation's hand-off.
 
 **slice-024's retro written (Dec 20 16:17, cl-vk7 msg 193):** eight proposals for devalbo; its format fix asked (msg 175); then the checkpoint and my "closed out" line. From slice-012c on, closeouts and retros are cl-rp1's (cl-albo1 msg 465). **slice-012c:** cl-vk7's implementation plan at `6076947`, building (`set-vk7-2`).
