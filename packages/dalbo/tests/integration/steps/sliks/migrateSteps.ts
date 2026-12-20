@@ -1,11 +1,13 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { Given, Then } from "quickpickle";
+import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { filePathSchema } from "../../../../src/adapters/ports.ts";
 import { MANIFEST, manifestFileOf, manifestSchema } from "../../../../src/facts/export/manifest.ts";
 import { filesOf, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
+import { setStore } from "../../../helpers/featureWorld.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { importOf } from "./sliksSteps.ts";
@@ -126,9 +128,9 @@ Then("every id a row in its logs names is a row there", async (world: Scenario) 
   const ids = new Set(rows.map((row) => row.id));
   const named = rows.flatMap((row) =>
     Object.entries(row)
-      .filter(([field]) => field !== "id" && field !== "repoId" && field.endsWith("Id"))
-      // an id field left empty names nothing (G2: `commandRan.inRunId` is null outside a run)
-      .filter(([, value]) => typeof value === "string")
+      // a row's id is a field the build's NAMING lists, a fact's id brand, never a slice's name or a repo's (G2,
+      // G2b); one left empty names nothing (`commandRan.inRunId` is null outside a run)
+      .filter(([field, value]) => NAMING.has(field) && typeof value === "string")
       .map(([field, value]) => `${String(row.type)}.${field} ${String(value)}`),
   );
   expect(named.filter((each) => !ids.has(each.split(" ")[1]))).toEqual([]);
@@ -191,6 +193,16 @@ Then(
 
 Then("the JSON store still claims the version before slice-012c's", async (world: Scenario) => {
   expect(await jsonClaim(world)).toEqual(BEFORE_012C);
+});
+
+// Each of the set's stores brought up, one a run as a pair or trio has it, stopping at the first refused (G9).
+When("facts migrate is run on each of the set's stores", async (world: Scenario) => {
+  const set = setStore();
+  const stores = set === "parity" ? ["sqlite", "evolu", JSONL_FS] : [set];
+  for (const store of stores) {
+    await world.runAsAsked(`DALBO_STORE=${store} pnpm dalbo facts migrate --author devalbo`);
+    if (world.ran.code !== 0) return;
+  }
 });
 
 // The JSON store's run, one store a run as a pair or trio has it (G4).

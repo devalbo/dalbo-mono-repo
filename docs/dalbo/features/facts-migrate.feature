@@ -180,7 +180,7 @@ Feature: dalbo facts migrate
       And the JSON store claims a version newer than the one before slice-012c's
       And no row in its logs carries replacesSlikId or is a slikAnswers
       And its logs hold a slikRelatesTo of relation re, labelled migrated because "slikAnswers answ0AAAAAAAAAAAAAAAAA, rewritten by …"
-      And the stores hold 1 slikRelatesTo facts
+      And the JSON store's logs hold 1 slikRelatesTo
 
     @MIGRATE-J3 @json-store
     Scenario: a slikWritten replacing another rewritten, its relation a slikRelatesTo of relation supersedes
@@ -195,8 +195,8 @@ Feature: dalbo facts migrate
       And the JSON store claims a version newer than the one before slice-012c's
       And no row in its logs carries replacesSlikId or is a slikAnswers
       And its logs hold a slikRelatesTo of relation supersedes, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
-      And the stores hold 2 slikWritten facts
-      And the stores hold 1 slikRelatesTo facts
+      And the JSON store's logs hold 2 slikWritten
+      And the JSON store's logs hold 1 slikRelatesTo
       And every slikWritten in its logs has a new id, labelled migrated
 
     @MIGRATE-J4 @json-store

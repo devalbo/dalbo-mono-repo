@@ -212,7 +212,7 @@ Feature: dalbo facts import
         | slice     | name  |
         | slice-001 | first |
       And an export from before slice-012c is imported
-      When I run "pnpm dalbo facts migrate --author devalbo"
+      When facts migrate is run on each of the set's stores
       Then it exits 0
       And the stores hold 3 slikWritten facts
       And the stores hold 7 rowLabelled facts

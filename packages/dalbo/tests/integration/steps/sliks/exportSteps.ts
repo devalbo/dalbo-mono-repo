@@ -33,6 +33,8 @@ const exported = async (
   rows: readonly Row[];
   manifest: Manifest;
 }> => {
+  // export refuses a zip already there, and a scenario may read its export twice (G7)
+  await rm(world.path("check.zip"), { force: true });
   await world.setUp("pnpm dalbo facts export check.zip --author devalbo");
   const read = filesOf(await readFile(world.path("check.zip")));
   if (read.is !== "read") throw new Error(`the store's export can't be read: ${read.why}`);
