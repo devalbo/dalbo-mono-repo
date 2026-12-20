@@ -285,9 +285,9 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
 
 ## Verification record
 
-| Check | Commit | Who ran it | Result |
-| ----- | ------ | ---------- | ------ |
-| Part 1: the whole-page goldens of `slices.md` and `slice.md`, seen failing on a changed template line | `6076947` | cl-vk7 | 6 of 9 in `pages.test.ts` failed with each page's "Rendered by dalbo" line changed (`slice.md`'s `:` to `,`; `slices.md`'s `.` to `!`); 9 of 9 passed with it put back |
+| Check                                                                                                 | Commit    | Who ran it | Result                                                                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------- | --------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Part 1: the whole-page goldens of `slices.md` and `slice.md`, seen failing on a changed template line | `6076947` | cl-vk7     | 6 of 9 in `pages.test.ts` failed with each page's "Rendered by dalbo" line changed (`slice.md`'s `:` to `,`; `slices.md`'s `.` to `!`); 9 of 9 passed with it put back |
 
 ## What went differently from the plan, and why
 
