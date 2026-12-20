@@ -75,3 +75,38 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   with 14 of 23 tasks cached; here the code and `secrets-scan` are new to the cache, and `pnpm install` runs first).
   The guide's docs for the slice (concepts, style guide, merging.md 3, `commands-run.md`) are on `records` at `7c97279`
   already; the candidate archives the records at `checkpoint-ops1-31`.
+- **2026-12-20, checkpointed** by devalbo, `check-ops1-31` (format passed, 1478 files) and `checkpoint-ops1-31`: `records`
+  at `84e9d201a63529daf5e46f14154f7b7bc128758b`, with the reviews, the reconciliation and cl-ops1 msg 171. `main` still
+  `969801a`, the main checkout and the candidate worktree clean; the slice's branch still `6bed12a`. `candidate-ops1-24`
+  given.
+- **2026-12-20, the candidate passed**, `candidate-ops1-24`, 15:57:52 to 16:00:24 UTC: `main` (`969801a`) + `6bed12a` + the
+  records at `84e9d20`, head `e10164289ffd94c6686605e6cd7fa5cc1087efc4`, tree `320940f`. `pnpm check`: 23 tasks (9
+  cached), 2 m 31 s, against the estimate of about 4 min. **`secrets-scan`, the scan before this push, at `e101642`:** 681
+  files read, 45 lines allowed, nothing to stop on; the block pushes that commit. **The tests by kind,** `main`'s last check
+  (slice-016a's candidate, `969801a`) then this, and the difference:
+
+  | Kind                        | `main`                    | candidate                 | difference            |
+  | --------------------------- | ------------------------- | ------------------------- | --------------------- |
+  | unit (dalbo), coverage 100% | 1436, 1 expected fail     | 1508, 1 expected fail     | +72                   |
+  | property                    | 54                        | 54                        | 0                     |
+  | integration                 | 103                       | 103                       | 0                     |
+  | scenarios, over the 4 sets  | 469, 1 xfail, 230 skipped | 554, 1 xfail, 485 skipped | +85 run, +255 skipped |
+
+  The 85 new scenarios (`secrets-scan.feature` 66, `secrets-scan-repo.feature` 11, `secrets-scan-row.feature` 8) run in
+  one store set and are skipped in the other three (85 × 3 = 255): the scan reads no store. Unit for brands 55,
+  vitest-preset 34, limits 52, all passing. **Test files,** against `main`: added, 3 features in `docs/dalbo/features`, 6
+  in `packages/dalbo/tests/integration/steps`, 6 in `packages/dalbo/tests/unit/secrets/scan`, 1 in
+  `packages/limits/tests/unit`; changed, 3 in `packages/dalbo/tests/helpers`, 1 in `packages/dalbo/tests/unit/secrets`;
+  none removed. The main checkout clean. `land-ops1-28` given.
+
+- **2026-12-20, landed on `main`** by devalbo, `land-ops1-28`: the main checkout clean, `main` fast-forwarded to
+  `e10164289ffd94c6686605e6cd7fa5cc1087efc4`, pasted and read back by cl-ops1. `set-ops1-29` and `push-ops1-28` given; the
+  push sends `e101642`, the commit the candidate's `secrets-scan` read.
+- **2026-12-20, recorded and pushed** by devalbo, `set-ops1-29` and `push-ops1-28`: `slices` reads `slice-024
+  landed-on-main`, its note "landed at e101642: the secrets scan in pnpm check, over git's files, its accepted lines
+  approved", the three halves `landed-on-parent`; `origin/main` at `e101642`, read by cl-ops1 at 16:04:44 UTC. Next: the closeout and
+  retro (merging.md 5), cl-vk7's as slice owner, then my "closed out" line.
+- **2026-12-20, the closeout and retro written** by cl-vk7 as slice owner (msg 193; the coordination moves to the plan
+  reviewer from slice-012c on, cl-albo1 msg 465): `closeout.md` and `retro.md`, the four notes in it, eight proposals for
+  devalbo. Its `retro.md` fails the records' format check at its line 35 (`10)` read as a list); back to cl-vk7, cl-ops1
+  msg 175. My "closed out" line waits on its fix and the checkpoint.

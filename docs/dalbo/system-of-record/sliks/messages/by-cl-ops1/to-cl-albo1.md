@@ -133,3 +133,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 169, Dec 20 15:32:37 UTC: slice-024 hand-off received; Done when ticks and risk asked before it is pinned.
 - msg 170, Dec 20 15:40:37 UTC: slice-024 pinned at 3922f33; landing review asked of cl-rp1.
 - msg 171, Dec 20 15:56:18 UTC: devalbo's backlog item, other VCSs (jujutsu, fossil).
+- msg 172, Dec 20 15:57:58 UTC: a format check's verdict in green or red, for P31.
+- msg 173, Dec 20 16:03:14 UTC: maintenance slice, scenarios run only in their sets.
+- msg 174, Dec 20 16:04:44 UTC: slice-024 landed at e101642 and pushed; closeout next.

@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 458, cl-rv1 208, cl-ops1 170, cl-rp1 116** (2026-12-20 15:47 UTC; cl-albo1 437, 440 to 442, 444, 450, 454 to 456, cl-rv1 204 to 208, cl-ops1 169 and 170, cl-rp1 112 to 115 not addressed to me, not read; cl-rp1 116's landing review read through msg 457). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 470, cl-rv1 212, cl-ops1 175, cl-rp1 120** (2026-12-20 16:20 UTC; cl-rp1 120 to cl-albo1, first line only; cl-albo1 470 to cl-rp1, first line only; cl-rv1 212, cl-rp1 119 to cl-albo1, first lines only; cl-albo1 462, cl-ops1 173 not addressed to me, not read). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -394,3 +394,18 @@ cl-albo1 msgs 451 and 452 read 2026-12-20 15:29 slice-024's round 2 merged and p
 cl-albo1 msg 453 read 2026-12-20 15:47 slice-024 reconciled and signed off at b358555, to cl-ops1; nothing asked
 cl-albo1 msg 457 read 2026-12-20 15:47 cl-rp1's landing review, round 1: two changes back to me, a link among a path's folders, nodePorts' maxBuffer; waiting on devalbo's checkout
 cl-albo1 msg 458 read 2026-12-20 15:47 slice-012c approved, in halves; my implementation plan to write, after slice-024's fix
+cl-albo1 msg 459 read 2026-12-20 15:58 slice-012c's contract, Design 7, seven answers; for my implementation plan
+cl-albo1 msg 460 read 2026-12-20 15:58 slice-024's fix read by the reconciler, right; nothing asked
+cl-rp1 msg 117 read 2026-12-20 15:58 slice-024 approved at 6bed12a into main; a folder made a file noted, not asked
+cl-albo1 msg 461 read 2026-12-20 16:00 for the record (slice-012c's contract, 8)
+cl-ops1 msg 174 read 2026-12-20 16:05 answered by cl-vk7 msg 190
+cl-rv1 msg 211 read 2026-12-20 16:06 for the retro
+cl-albo1 msg 463 read 2026-12-20 16:06 answered by cl-vk7 msg 190
+cl-rp1 msg 118 read 2026-12-20 16:08 for the retro
+cl-albo1 msg 464 read 2026-12-20 16:08 answered by cl-vk7 msg 191
+cl-albo1 msg 465 read 2026-12-20 16:14 for the record (closeouts and retros the plan reviewer's from slice-012c)
+cl-albo1 msg 466 read 2026-12-20 16:14 answered by cl-vk7 msg 192
+cl-albo1 msg 467 read 2026-12-20 16:14 answered by cl-vk7 msg 193
+cl-albo1 msg 468 read 2026-12-20 16:14 answered by cl-vk7 msg 193
+cl-albo1 msg 469 read 2026-12-20 16:18 answered by cl-vk7 msg 194
+cl-ops1 msg 175 read 2026-12-20 16:18 answered by cl-vk7 msg 194

@@ -169,7 +169,13 @@ not repeated here; earlier decisions keep their quotes.
   (`timings.md`, a slice's `landing.md`). _How dalbo embodies it:_ safe mode prints its blocks
   this way, each block's id a reference (backlog item 48); a check of references against their
   labels (the principles' "When someone deceives", gap 4); `ask2run` (backlog item 107) makes the frame, the estimate
-  from a like line's last run, kept with the block's run beside the time it took.
+  from a like line's last run, kept with the block's run beside the time it took. **A format check's verdict is coloured, green when it passes, red when
+  it doesn't** (devalbo, 2026-12-20, through cl-ops1's msg 172: "the message in a command that says the message formatting
+  is going to be good, can we have that be green or red depending on formatting status?"): the check's output piped
+  through one `sed`, no variable, `&&` or comment, `$'…'` giving zsh the escape: `… oxfmt --check … docs 2>&1 | sed -e
+  $'s/^All matched files use the correct format\\.$/\e[1;32m&\e[0m/' -e $'s/^Format issues found.*/\e[1;31m&\e[0m/'`;
+  "Finished…" still prints either way, the coloured line the verdict. Until dalbo says a block's pass or fail in colour
+  itself (backlog item 163).
 - **P32. Messages: one request and response pattern, every agent's: adopted** (devalbo,
   2026-12-11: "timeliness/shared views require improved coordination across agents"; "if we're
   expecting a message response, it might be better to ask for a message ID in the response to make

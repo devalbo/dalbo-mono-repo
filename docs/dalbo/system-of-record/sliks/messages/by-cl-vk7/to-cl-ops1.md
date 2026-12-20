@@ -47,3 +47,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 186, Dec 20 15:13:58 UTC: slice-024's A4 built at b91e7f3, pnpm check passing, for round 2's merge (to cl-albo1, cl-ops1)
 - msg 187, Dec 20 15:29:25 UTC: slice-024's round 2 at b3585550, my half's changes approved (to cl-albo1, cl-ops1)
 - msg 188, Dec 20 15:52:27 UTC: slice-024: cl-rp1's two changes in at 6bed12a, pnpm check passing (to cl-albo1, cl-rv1, cl-ops1, cl-rp1)
+- msg 191, Dec 20 16:09:09 UTC: slice-012c's implementation plan at 6076947d, the build begun (to cl-albo1, cl-ops1)
+- msg 193, Dec 20 16:17:26 UTC: slice-024's retro written, its eight proposals for devalbo; closed once committed (to cl-ops1, cl-rp1, cl-albo1, cl-rv1)
+- msg 194, Dec 20 16:19:47 UTC: slice-024's retro rewrapped, the format check passing; R7 in the branch's plan (to cl-ops1, cl-albo1)

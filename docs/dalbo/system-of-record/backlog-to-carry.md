@@ -341,14 +341,17 @@ msg 115); it leaves this page once slice-017 lands.
      with A16; its doc comment was shortened and a branch folded to land at 300, a squeeze devalbo has since ruled against ("Never squeezed
      to fit", the style guide beside the 300-line rule); it's still at 300 with the trimmed comment. The file split, the
      comment as it was. _Needs first:_ nothing; small, soon, as a rule's breach.
-139. **The secrets scan before a push takes its files itself.** cl-ops1 (msg 155), devalbo seeing slice-022c's candidate block:
+139. ~~**The secrets scan before a push takes its files itself.**~~ **Closed by slice-024** (2026-12-20): `scrubCheck
+     --repo` asks git for its files (`git ls-files -z --cached --others --exclude-standard`), the scan a task of `pnpm
+     check`, so the candidate's run is the push's scan, and a block names no files. cl-ops1 (msg 155), devalbo seeing slice-022c's candidate block:
      "what is going on with that script?": `scrubCheck` takes files only as `--text <file>`, and a plain block has no
      `$(…)`, so the candidate's line named all 69 changed files, about 3,700 characters. `scrubCheck --changed-since
      <ref>`: the files changed against the ref listed by `bin/scrubCheck.ts` itself (git in `bin/`, never in a test),
      deleted, empty and binary files left out (cl-rp1's design nit 1 on slice-022c), the records' archive and `archive/`
      too; the block one short line. Later, the scan a stage of `candidate build` (slice-003c). _Needs first:_ slice-022c on
      `main`; small, soon, since every candidate gives it.
-140. **The secrets scan before a push leaves plans' prose about secrets alone.** cl-ops1 (msg 156): slice-022c's land was stopped
+140. ~~**The secrets scan before a push leaves plans' prose about secrets alone.**~~ **Closed by slice-024**
+     (2026-12-20): the allow list, `secrets-scan-allowed.approved.json`, 46 rows; plans stay scanned. cl-ops1 (msg 156): slice-022c's land was stopped
      once, as designed, by six lines of its own plan, prose describing the shapes (`token:`, `password=`,
      `Bearer ${token}`, `user:password@host`), no secret; devalbo accepted them. Every plan that writes about secrets would
      stop its land so. Either `docs/dalbo/plans/` is left out of the scan, as the records' archive is, or a plan's examples
@@ -531,6 +534,34 @@ msg 115); it leaves this page once slice-017 lands.
      on a commit, not a merge. cl-albo1's doing: a conflicted merge committed with `--no-edit` keeps git's prepared
      message; its merges take `-m` from now. **To decide:** the hook refusing a merge's body too, or stripping git's
      comment lines. _Needs first:_ nothing; small.
+162. **Version control systems other than git: jujutsu and fossil named.** devalbo, 2026-12-20, through cl-ops1's msg
+     171: "i'd like to add integrating other vcs systems, like jujutsu and fossil, as a backlog slice". dalbo's premise is
+     git's ("kept in git beside the code", AGENTS.md), and git is asked in many places: `slice start`'s branch commands,
+     the purpose branches and worktrees, the `records` branch and its archive into `main`, the candidate and land
+     blocks, the hooks, and since slice-024 the secrets scan's and `sizes`' file lists, through a port. Where git is
+     already behind a port (`Code`, the scan's list, `nodePorts.ts`) is where another would plug in first (cl-ops1).
+     **To ask devalbo at its interview:** jujutsu colocated with git (a `.jj` beside `.git`) first, or each on its own;
+     a spike first, as slice-005 and slice-007 are; what a fossil repo keeps where `records` is a branch; whether
+     "branch", "worktree" and "commit" in dalbo's words become the VCS's own or stay git's. _Needs first:_ nothing to
+     design; to build, the git calls behind one port (part of slice-003a2b's tests' git seam).
+163. **A block's pass or fail said in colour by dalbo itself.** devalbo, 2026-12-20, through cl-ops1's msg 172, of a format
+     check's verdict line: "can we have that be green or red depending on formatting status?"; by `sed` in each block
+     for now (P31), and from `dalbo cmd` (item 107's `cmd give`) once blocks are run through it: each line's outcome and
+     the block's, green or red. _Needs first:_ item 107.
+164. **The scenarios organized by store set, a feature run only where it's for.** devalbo, 2026-12-20, through cl-ops1's
+     msg 173: "if we're skipping 3 out of 4 checks in scenarios, should the checks be organized differently? not to fix
+     now if they're working and doing their job, but as a maintenance slice". slice-024's candidate: 554 run, 485
+     skipped, 255 of them its 85 `@storeless` scenarios skipped in three of four sets; `@parity` the same the other way.
+     quickpickle's `skipTags` can't differ by project, so the skip is at run time (`vitest.scenarios.config.ts`). A way
+     (cl-ops1's): each set's `include` globs choose its features, storeless and parity ones in folders of their own, so a
+     skip left means a tag (`@e2e`, `@designed`, `@by-hand`); the Gherkin style guide's tags and the features' README
+     with it. **Maintenance, no halves** (planning.md, Exceptions). _Needs first:_ nothing.
+165. **`docs/dalbo/slice-lifecycle.md` on `main` brought up to the guide's processes.** It still says the closeout is "the
+     branch's last commit" (merging.md 5: written after the land, on `records`, since 2026-12-15) and the retro "written
+     by the slice owner" (since 2026-12-20 the plan reviewer coordinates both: "let's have plan reviewer coordinate
+     closeouts and retros going forward"). AGENTS.md sends every agent to it second. Its fix is a commit on `main`, so a
+     slice's (the next to land, its docs commit) or devalbo's; or the page made a pointer to the guide's processes, one
+     home for each document (slice-019). _Needs first:_ nothing.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

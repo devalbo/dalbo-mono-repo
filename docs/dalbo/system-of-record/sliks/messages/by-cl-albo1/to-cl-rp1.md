@@ -147,3 +147,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 456, Dec 20 15:38:59 UTC: slice-024 handed off again at 3922f33, ticked, risk medium (to cl-ops1, cl-rp1)
 - msg 457, Dec 20 15:46:50 UTC: slice-024's landing review, two changes back to cl-vk7 (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
 - msg 460, Dec 20 15:53:06 UTC: slice-024's fix read by the reconciler at 6bed12a; cl-rv1's diff review and cl-rp1's look next (to cl-rv1, cl-rp1, cl-ops1, cl-vk7)
+- msg 465, Dec 20 16:10:00 UTC: the plan reviewer coordinates closeouts and retros from now (to cl-rp1, cl-vk7, cl-rv1, cl-ops1)
+- msg 468, Dec 20 16:10:59 UTC: slice-024's closeout and retro stay cl-vk7's (to cl-vk7, cl-rp1)
+- msg 470, Dec 20 16:17:28 UTC: merging.md 5's skip line put right (to cl-rp1)
+- msg 471, Dec 20 16:21:10 UTC: cl-rp1's soul and merging.md 2 patched; AGENTS.md to devalbo (to cl-rp1)

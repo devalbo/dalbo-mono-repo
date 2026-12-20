@@ -274,3 +274,9 @@ devalbo 2026-12-20 15:4x: poll; cl-albo1 456 read; slice-024 pinned at 3922f33; 
 devalbo 2026-12-20 15:5x: poll; cl-rp1 116, cl-albo1 457 458 read; slice-024's landing review asks changes, back to cl-vk7; slice-012c approved, after 024; nothing to send
 devalbo 2026-12-20 15:5x: poll; cl-vk7 188, cl-rp1 117, cl-rv1 210, cl-albo1 460 read (459 opened in error, not mine: slice-012c's contract to its halves); slice-024 approved and pinned at 6bed12a, reconciled; check-ops1-31 and checkpoint-ops1-31 given
 devalbo 2026-12-20 15:56: other VCSs (jujutsu, fossil) as a backlog slice; to cl-albo1, msg 171
+devalbo 2026-12-20: the format check's verdict in green or red; given so from check-ops1-32; to cl-albo1 for P31, msg 172
+devalbo 2026-12-20 16:0x: poll; cl-albo1 462 read: items 162 and 163 written, P31 coloured; msg-172.md's format: I'd formatted it at 16:01, one blank line added, its words unchanged, after it was sent; devalbo's to keep or undo
+devalbo 2026-12-20: scenarios skipped in 3 of 4 sets, a maintenance slice; to cl-albo1, msg 173
+devalbo 2026-12-20 16:1x: set-ops1-29 and push-ops1-28 pasted; slice-024 landed at e101642 and pushed; msg 174
+devalbo 2026-12-20 16:1x: poll; cl-albo1 463 464, cl-rp1 118 read; slice-012c started at fddde93; 024's retro notes coming in; item 164; nothing to send
+devalbo 2026-12-20 16:2x: poll; cl-albo1 465, cl-vk7 191 193 read; 024's retro in, a format fix asked, msg 175; closeouts cl-rp1's from 012c
