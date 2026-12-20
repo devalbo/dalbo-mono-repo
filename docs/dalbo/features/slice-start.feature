@@ -544,7 +544,7 @@ Feature: dalbo slice start
 
     # Both or neither is refused by the parser, as every other argument mistake is: its words, then
     # the usage (devalbo, 2026-12-11: "go with A, the parser's default"). A row each, its id in the
-    # table, since quickpickle 1.11.2 reads no tags on Examples.
+    # table, as quickpickle read no tags on Examples until 1.12.0 (slice-027).
     @START-25
     Scenario Outline: refused when given <given>
       Given these slices have been added:

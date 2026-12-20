@@ -20,6 +20,7 @@ tasks:
         "bin/**/*",
         "package.json",
         "vitest.integration.config.ts",
+        "/pnpm-lock.yaml",
       ]
   scenarios:
     command: "vitest"
@@ -32,4 +33,5 @@ tasks:
         "bin/**/*",
         "package.json",
         "vitest.scenarios.config.ts",
+        "/pnpm-lock.yaml",
       ]

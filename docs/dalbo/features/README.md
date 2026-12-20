@@ -43,7 +43,8 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
   numbering still traces.
 - **A command's refusals that share every step are one `Scenario Outline`,** a row each, its id in
   the table's first column, `id`, the Outline's tag naming the group (`@refusals`, or `@START-25`
-  for START-25a and START-25b): quickpickle 1.11.2 reads no tags on `Examples`. A refusal that
+  for START-25a and START-25b): quickpickle read no tags on `Examples` until 1.12.0, and that's how
+  they're written still (slice-027). A refusal that
   needs steps of its own, `@e2e` or `@fails`, stays a scenario.
 - **Shared texts are named once,** in [`texts/`](texts/), one file each: a scenario says the whole
   of one (`Then it prints the usage`) or places it in a doc string on a line of its own,

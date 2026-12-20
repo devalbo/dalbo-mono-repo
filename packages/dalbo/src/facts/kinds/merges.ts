@@ -52,6 +52,6 @@ export const MERGE_KINDS = {
       note: noteFreeTextSchema.nullable(),
     })
     .refine((row) => bothOrNeither(row.docLocation, row.docBlob), {
-      message: "a review's document has both its location and its blob, or neither",
+      error: "a review's document has both its location and its blob, or neither",
     }),
 } as const;

@@ -19,4 +19,5 @@ tasks:
         "package.json",
         "vitest.property.config.ts",
         "$DALBO_SEED",
+        "/pnpm-lock.yaml",
       ]
