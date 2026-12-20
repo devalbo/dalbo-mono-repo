@@ -82,3 +82,7 @@ verification's at `b003138` (cl-rv1 msg 207). The reconciler's changes, for each
   `b91e7f3`'s: the run step's name alone); its two new scenarios' `scrubCheck runs with` renamed `is run with`, as it
   asked.
 - **The verification's:** SCAN-29a to 29c's `@fails` taken off.
+
+**`pnpm check` at `121a387`, passed** (cl-albo1, 2026-12-20): 23 tasks (14 cached); unit 1504 and 1 expected fail,
+coverage 100%; integration 103; property 54; scenarios 553, 1 expected fail, A4's SCAN-29a to 29c and SCAN-19 and 20
+among them; `secrets-scan` 45 lines allowed, nothing to stop on.
