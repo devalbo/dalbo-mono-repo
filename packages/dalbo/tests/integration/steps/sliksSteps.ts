@@ -1,36 +1,24 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { Before, type DataTable, Given, Then } from "quickpickle";
+import { type DataTable, Given, Then } from "quickpickle";
 import { expect } from "vitest";
+import { filePathSchema } from "../../../src/adapters/ports.ts";
 import { columnsOf } from "../../../src/commands/store/export.ts";
 import { type CsvRow, csvOf } from "../../../src/facts/export/csv.ts";
 import { MANIFEST, manifestFileOf, manifestSchema } from "../../../src/facts/export/manifest.ts";
 import { filesOf, type ZipFile, zipNameSchema, zipOf } from "../../../src/facts/export/zip.ts";
-import { nodeFileOps } from "../../../src/adapters/node/fileOps.ts";
-import { nodeClock, nodeLock } from "../../../src/adapters/node/lock.ts";
-import { jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
-import { openJsonStore } from "../../../src/facts/json/jsonStore.ts";
-import {
-  type DalboFacts,
-  FACTS,
-  factIdSchema,
-  factOfSchema,
-  type FactType,
-  fieldNameSchema,
-} from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import type { KeptOf } from "../../../src/facts/store.ts";
-import { JSONL_FS, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
-import { type Scenario, setStore } from "../../helpers/featureWorld.ts";
-import { rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { type DalboFacts, type FactType, fieldNameSchema } from "../../../src/facts/schema.ts";
+import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
+import type { Scenario } from "../../helpers/featureWorld.ts";
+import { filesUnder, rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
 
 /**
  * slice-012c's verification: messages put in a scenario's store as a user would, by `facts import` of
  * an export holding them (cl-albo1 msg 459, 1), since no command here writes a slik. The store's own
  * export gives the repo, the version and its other rows; the messages' kinds are written in, each
- * kind's columns as this dalbo's schema has them; the store is emptied and built again from it. The
- * JSON store, which `facts import` can't build, has them kept through its own code (cl-albo1 msg 472).
+ * kind's columns as this dalbo's schema has them; the store is emptied and built again from it, every
+ * store of the set's, the JSON store's too (R9, cl-albo1 msg 477).
  */
 
 /** A message's reference, `cl-vk7/181`: its writer and its number. */
@@ -91,45 +79,9 @@ const messageRows = (table: DataTable): { written: CsvRow[]; addressed: CsvRow[]
   return { written, addressed };
 };
 
-/**
- * A kind's rows as the store keeps them, each field its schema names and the row doesn't left null: so
- * a field the build takes out, or adds as nullable, follows the schema (cl-albo1 msg 472).
- */
-const keptOf = (type: FactType<DalboFacts>, rows: readonly CsvRow[]): KeptOf<DalboFacts>[] =>
-  rows.map((row) => {
-    const given = Object.fromEntries(row);
-    const { id, author, ...fields } = given;
-    const nulls = Object.fromEntries(Object.keys(FACTS[type].shape).map((name) => [name, null]));
-    return {
-      id: factIdSchema.parse(id),
-      author: agentSchema.parse(author),
-      fact: factOfSchema(FACTS).parse({ ...nulls, ...fields, type }),
-    };
-  });
-
-/**
- * The JSON store's rows, where `facts import` can't build one (cl-rv1 msg 213): kept through dalbo's
- * own JSON store, on Node's files and lock, as a scratch store's are (cl-albo1 msg 472).
- */
-const keptInJson = async (world: Scenario, rows: readonly KeptOf<DalboFacts>[]): Promise<void> => {
-  const store = await openJsonStore(
-    FACTS,
-    {
-      root: jsonRootSchema.parse(rootOf(world.folder)),
-      lockFolder: storeFolderSchema.parse(storeOf(world.folder)),
-    },
-    { ops: nodeFileOps, lock: nodeLock, clock: nodeClock, said: () => {} },
-    agentSchema.parse("devalbo"),
-    null,
-  );
-  await store.keep(rows);
-};
-
 Given("the store holds these messages:", async (world: Scenario, table: DataTable) => {
   const { written, addressed } = messageRows(table);
-  const json = [...keptOf("slikWritten", written), ...keptOf("slikAddressedTo", addressed)];
-  if (setStore() !== JSONL_FS) await imported(world, written, addressed);
-  if (setStore() === JSONL_FS || setStore() === "parity") await keptInJson(world, json);
+  await imported(world, written, addressed);
 });
 
 /** SQLite's and Evolu's rows: the store exported, the messages written into its zip, built again from it. */
@@ -163,15 +115,6 @@ const imported = async (
     throw new Error(`the messages weren't imported: ${built.stderr}${built.stdout}`);
 };
 
-// A message's rows are put in by `facts import`, which builds SQLite and Evolu alone (cl-rv1 msg 213): its
-// scenarios run in those two sets until the JSON store's way is settled.
-Before((world: Scenario) => {
-  if (world.tagsMatch(["@sqlite-or-evolu"]) !== null && !["sqlite", "evolu"].includes(setStore())) {
-    world.context.skip();
-  }
-  return Promise.resolve();
-});
-
 Given(
   /^(\S+) has said (\S+) to (\S+)$/u,
   async (world: Scenario, agent: string, label: string, message: string) => {
@@ -185,9 +128,10 @@ Then(/^it refuses, (\S+), naming (\S+)$/u, (world: Scenario, code: string, messa
   expect(said).toContain(message);
 });
 
-// slice-012c, A (cl-albo1 msg 463): the JSON store's claim brought up by `facts migrate`, or refused on a row the
-// new schema can't read. Its old rows are a fixture written by `main`'s JSON store at `fddde93`, which the build's
-// code can't write: `docs/dalbo/features/texts/json-log-*-before-slice-012c.jsonl`, a row a file.
+// slice-012c, A (cl-albo1 msg 463) as R8 has it (msg 477): the JSON store's old rows rewritten by `facts migrate`
+// and its claim brought up, or refused on a row of no kind any schema had. The old rows are fixtures written by
+// `main`'s JSON store at `fddde93`, which the build's code can't write, and the unknown kind's by hand, its fault:
+// `docs/dalbo/features/texts/json-log-*-before-slice-012c.jsonl`, a case a file.
 
 /** The newest migration before slice-012c's, by name and by drizzle's hash of its SQL. */
 const BEFORE_012C = {
@@ -221,10 +165,19 @@ Given("the JSON store claims the version before slice-012c's", async (world: Sce
   await writeFile(configFile(world), `${JSON.stringify(config, null, 2)}\n`);
 });
 
+/** Each fixture by what a scenario calls it: the first two written by `main`'s store, the third by hand, its fault. */
+const FIXTURES: Readonly<Record<string, string>> = {
+  "a slikAnswers": "answers",
+  "a slikWritten replacing another": "replaces",
+  "a row of a kind no dalbo had": "unknown-kind",
+};
+
+const logOf = (world: Scenario): string =>
+  join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl");
+
 Given(
-  /^the JSON store's log holds (a slikAnswers|a slikWritten with replacesSlikId), written before slice-012c$/u,
+  /^the JSON store's log holds (.+), written before slice-012c$/u,
   async (world: Scenario, row: string) => {
-    const name = row === "a slikAnswers" ? "answers" : "replaces";
     const fixture = join(
       "..",
       "..",
@@ -232,13 +185,54 @@ Given(
       "dalbo",
       "features",
       "texts",
-      `json-log-${name}-before-slice-012c.jsonl`,
+      `json-log-${FIXTURES[row] ?? row}-before-slice-012c.jsonl`,
     );
-    const log = join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl");
-    await mkdir(dirname(log), { recursive: true });
-    await writeFile(log, await readFile(fixture, "utf8"), { flag: "a" });
+    await mkdir(dirname(logOf(world)), { recursive: true });
+    await writeFile(logOf(world), await readFile(fixture, "utf8"), { flag: "a" });
   },
 );
+
+/** The rows of the JSON store's logs, each line parsed. */
+const loggedRows = async (world: Scenario): Promise<readonly Record<string, unknown>[]> => {
+  const files = await filesUnder(filePathSchema.parse(join(rootOf(world.folder), "store")));
+  return Object.entries(files)
+    .filter(([path]) => path.endsWith(".log.jsonl"))
+    .flatMap(([, text]) => text.split("\n").filter((line) => line !== ""))
+    .map((line): Record<string, unknown> => {
+      const row: unknown = JSON.parse(line);
+      return typeof row === "object" && row !== null ? { ...row } : {};
+    });
+};
+
+// R8 and its label (cl-albo1 msgs 477, 478): an old row rewritten, the new one labelled `migrated`.
+Then(
+  /^its logs hold a slikRelatesTo of relation (\w+), labelled migrated because "(.+)…"$/u,
+  async (world: Scenario, relation: string, because: string) => {
+    const rows = await loggedRows(world);
+    const related = rows.find((row) => row.type === "slikRelatesTo" && row.relation === relation);
+    expect(related, `a slikRelatesTo of relation ${relation}`).toBeDefined();
+    const label = rows.find(
+      (row) =>
+        row.type === "rowLabelled" && row.aboutId === related?.id && row.label === "migrated",
+    );
+    expect(label, "its migrated label").toBeDefined();
+    expect(String(label?.labelledBecause)).toContain(because);
+  },
+);
+
+Then(
+  /^the JSON store's logs hold (\d+) (\w+)$/u,
+  async (world: Scenario, count: string, type: string) => {
+    expect((await loggedRows(world)).filter((row) => row.type === type)).toHaveLength(
+      Number(count),
+    );
+  },
+);
+
+Then("no row in its logs carries replacesSlikId or is a slikAnswers", async (world: Scenario) => {
+  const rows = await loggedRows(world);
+  expect(rows.filter((row) => "replacesSlikId" in row || row.type === "slikAnswers")).toEqual([]);
+});
 
 Then(
   "the JSON store claims a version newer than the one before slice-012c's",

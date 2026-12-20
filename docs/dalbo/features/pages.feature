@@ -11,9 +11,9 @@ Feature: the pages dalbo renders, and pages render
   path that isn't one of them, nor a file there without its generated line. `pages render` renders every page again,
   `--check` writing nothing (cl-albo1 msg 459, 5).
 
-  They run in the JSON store's own set (`@json-pages`), the messages kept through the store's own code (cl-albo1 msg
-  472); in the trio's, `facts import` builds the pair alone (backlog item 166). PAGES-04 and PAGES-05 hold already, as
-  they should: the slices' pages before the move.
+  They run where there's a JSON store, its own set and the trio's (`@json-pages`), the messages put in by `facts import`
+  (R9, cl-albo1 msg 477). PAGES-04 and PAGES-05 fail today only at the messages' import, the JSON store's
+  being R9's; 05 first sees the message's page there, so it can't hold with nothing to look at.
 
   Background:
     Given the store is the set's
@@ -54,7 +54,7 @@ Feature: the pages dalbo renders, and pages render
       Then it exits 0
       And sliks/messages/by-cl-vk7/msg-181.md has a line with "cl-rv1:" and "accepted"
 
-    @PAGES-04 @json-pages
+    @PAGES-04 @fails @json-pages
     Scenario: a slice's write touches only the slice's pages
       When I run "pnpm dalbo slice add --name "first" --author devalbo", noting the pages
       Then it exits 0
@@ -63,8 +63,9 @@ Feature: the pages dalbo renders, and pages render
         | slices.md                |
         | slices/slice-001/slice.md |
 
-    @PAGES-05 @json-pages
+    @PAGES-05 @fails @json-pages
     Scenario: a read touches no page
+      Given sliks/messages/by-cl-vk7/msg-181.md is dalbo's page
       When I run "pnpm dalbo slices --author devalbo", noting the pages
       Then it exits 0
       And no page changed

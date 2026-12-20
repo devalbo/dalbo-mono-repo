@@ -10,8 +10,8 @@ Feature: dalbo label, for a message
   one, `declined` needs a because, `accepted` takes none, and each agent's latest stands. Its refusals are the
   contract's codes (cl-albo1 msgs 459 and 461), each naming the message, nothing written, exit 2.
 
-  The message is put in the store by `facts import` (contract 1), which builds SQLite and Evolu alone: these run in those
-  two sets (`@sqlite-or-evolu`). What a message's page shows of each agent is `pages`'s (C4).
+  The message is put in each store of the set's by `facts import` (contract 1; R9, cl-albo1 msg 477). What a
+  message's page shows of each agent is `pages.feature`'s (C4).
 
   Background:
     Given the store is the set's
@@ -21,13 +21,13 @@ Feature: dalbo label, for a message
 
   Rule: A response by an agent the message is to
 
-    @LABEL-01 @fails @sqlite-or-evolu
+    @LABEL-01 @fails
     Scenario: accepted
       When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
       Then it exits 0
       And the stores hold 1 rowLabelled facts
 
-    @LABEL-02 @fails @sqlite-or-evolu
+    @LABEL-02 @fails
     Scenario: declined, with why
       When I run:
         """
@@ -36,7 +36,7 @@ Feature: dalbo label, for a message
       Then it exits 0
       And the stores hold 1 rowLabelled facts
 
-    @LABEL-03 @fails @sqlite-or-evolu
+    @LABEL-03 @fails
     Scenario Outline: questioned, <case>
       When I run:
         """
@@ -50,14 +50,14 @@ Feature: dalbo label, for a message
         | LABEL-03a | with why    | pnpm dalbo label cl-vk7/181 questioned --because "which head?" --author cl-rv1 |
         | LABEL-03b | without why | pnpm dalbo label cl-vk7/181 questioned --author cl-rv1                           |
 
-    @LABEL-04 @fails @sqlite-or-evolu
+    @LABEL-04 @fails
     Scenario: a change of mind is written, both kept
       Given cl-rv1 has said questioned to cl-vk7/181
       When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
       Then it exits 0
       And the stores hold 2 rowLabelled facts
 
-    @LABEL-05 @fails @sqlite-or-evolu
+    @LABEL-05 @fails
     Scenario: a label of today's on a message, by anyone, as before
       When I run "pnpm dalbo label cl-vk7/181 observation --author cl-albo1"
       Then it exits 0
@@ -65,7 +65,7 @@ Feature: dalbo label, for a message
 
   Rule: Refused, naming the message, nothing written
 
-    @LABEL-06 @fails @sqlite-or-evolu @refusals
+    @LABEL-06 @fails @refusals
     Scenario Outline: refused: <case>
       When I run:
         """
@@ -85,7 +85,7 @@ Feature: dalbo label, for a message
         | LABEL-06f | a label not on the list      | pnpm dalbo label cl-vk7/181 agreed --author cl-rv1                             | LABEL_UNKNOWN     | cl-vk7/181 |
         | LABEL-06g | a reference not a message's  | pnpm dalbo label slice-001 accepted --author cl-rv1                            | REFERENCE_NOT_YET | slice-001  |
 
-    @LABEL-07 @fails @sqlite-or-evolu @refusals
+    @LABEL-07 @fails @refusals
     Scenario: the same response twice
       Given cl-rv1 has said accepted to cl-vk7/181
       When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"

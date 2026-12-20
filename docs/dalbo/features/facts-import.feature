@@ -70,3 +70,26 @@ Feature: dalbo facts import
           import takes a zip as facts export wrote it, by this dalbo: name another, or export the store again
         """
       And it exits 2
+
+  Rule: Every store of the set built, the JSON store's too (slice-012c, R9)
+
+    `facts import` builds a JSON store, and a trio's third; `facts copy` fills a trio's JSON store (devalbo: "Build item
+    166 in 012c"; cl-albo1 msg 477). Written by cl-rv1, slice-012c's verifier; `@fails` until its build is brought in.
+
+    @IMPORT-R9a @fails @json-pages
+    Scenario: a message's rows imported into every store of the set's
+      Given the store holds these messages:
+        | message    | to              | text          |
+        | cl-vk7/181 | cl-rv1, cl-ops1 | the fix is in |
+      Then the stores hold 1 slikWritten facts
+      And the stores hold 2 slikAddressedTo facts
+
+    @IMPORT-R9b @fails @parity
+    Scenario: facts copy fills a trio's JSON store
+      Given the store holds these messages:
+        | message    | to     | text          |
+        | cl-vk7/181 | cl-rv1 | the fix is in |
+      And the JSON store's logs have been lost
+      When I run "pnpm dalbo facts copy --author devalbo"
+      Then it exits 0
+      And the JSON store's logs hold 1 slikWritten

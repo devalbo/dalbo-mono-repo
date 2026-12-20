@@ -9,12 +9,15 @@ import { filesUnder, rootOf } from "../../helpers/jsonStoreHeld.ts";
 /**
  * slice-012c's verification, the pages on disk (C4 to C6): the JSON store's root read as files, a page
  * by its path under the root, the sliks' under `sliks/messages/` as `records` keeps them (Design 2). Run
- * in the JSON store's own set (`@json-pages`): in the trio's, `facts import` builds the pair alone, so
- * no page is written after it (backlog item 166).
+ * where there's a JSON store, its own set and the trio's (`@json-pages`), the messages put in by
+ * `facts import` (R9).
  */
 
 Before((world: Scenario) => {
-  if (world.tagsMatch(["@json-pages", "@json-store"]) !== null && setStore() !== "jsonl-fs") {
+  if (
+    world.tagsMatch(["@json-pages", "@json-store"]) !== null &&
+    !["jsonl-fs", "parity"].includes(setStore())
+  ) {
     world.context.skip();
   }
   return Promise.resolve();
@@ -109,3 +112,8 @@ Then(
     expect(`${world.ran.stdout}${world.ran.stderr}`).toContain(`  ${page}: ${as}`);
   },
 );
+
+// R9: a trio's JSON store behind the other two, its logs gone, for `facts copy` to fill.
+Given("the JSON store's logs have been lost", async (world: Scenario) => {
+  await rm(join(rootOf(world.folder), "store"), { recursive: true, force: true });
+});
