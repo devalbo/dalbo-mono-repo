@@ -130,7 +130,7 @@ describe("the check over pending files and text files (Design 4; C3)", () => {
         "  /m/msg-9.md: 4 lines",
         "  /m/msg-8.md: 1 lines",
         "it would change 1:",
-        "  /m/msg-9.md:3",
+        "  /m/msg-9.md:3: a relay address",
       ],
     });
   });
@@ -162,7 +162,7 @@ describe("text files alone, no export (slice-022c, Design 4)", () => {
     const leaking = checkOf(null, [], [file("/t/a.ts", "a line"), file("/t/b.ts", `x\n${SECRET}`)]);
     expect(leaking).toEqual({
       is: "read",
-      lines: ["2 files read", "it would change 1:", "  /t/b.ts:2"],
+      lines: ["2 files read", "it would change 1:", "  /t/b.ts:2: a relay address"],
       changed: 1,
     });
     expect(exitOf(leaking)).toBe(1);

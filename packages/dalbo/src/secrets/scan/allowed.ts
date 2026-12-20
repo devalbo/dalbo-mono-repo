@@ -1,0 +1,95 @@
+import { type Inferred, nonEmptyFreeText } from "dalbo-brands";
+import { z } from "zod";
+import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { sha256Schema } from "../../facts/export/manifest.ts";
+import { holdsTestValues } from "./files.ts";
+import type { Match } from "./matches.ts";
+import type { ReadFile } from "./ports.ts";
+
+/**
+ * The matches devalbo has accepted, `secrets-scan-allowed.approved.json` (slice-024, Design 3): a row
+ * for each, by its file and the SHA-256 of the text matched, never the text.
+ */
+
+const rowSchema = z.strictObject({
+  file: filePathSchema,
+  sha256: sha256Schema,
+  why: nonEmptyFreeText("why a match the secrets scan would stop on is no secret"),
+  approved: nonEmptyFreeText("devalbo's words accepting a match of the secrets scan, and when"),
+});
+export type AllowedRow = Inferred<typeof rowSchema>;
+
+const listSchema = z.array(rowSchema);
+
+/** The list read, or why it can't be used. */
+export type ListRead =
+  | { readonly is: "read"; readonly rows: readonly AllowedRow[] }
+  | { readonly is: "unusable"; readonly why: string };
+
+const jsonOf = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+};
+
+/** The rows of the list at `path`. */
+export const allowedAt = async (read: ReadFile, path: FilePath): Promise<ListRead> => {
+  const file = await read(path);
+  if (file.is !== "read") return { is: "unusable", why: `${path} can't be read` };
+  const json = jsonOf(file.text);
+  if (json === undefined) return { is: "unusable", why: `${path} isn't JSON` };
+  const rows = listSchema.safeParse(json);
+  if (rows.success) return { is: "read", rows: rows.data };
+  const issues = rows.error.issues.map(({ path: at, message }) => `${at.join(".")} ${message}`);
+  return { is: "unusable", why: `${path} isn't a list of accepted matches: ${issues.join("; ")}` };
+};
+
+/** What a row and a match are paired by. */
+type Keyed = Pick<AllowedRow, "file" | "sha256">;
+
+export const isFor = (one: Keyed, other: Keyed): boolean =>
+  one.file === other.file && one.sha256 === other.sha256;
+
+/** A row's hash as it's shown: enough to find the row by. */
+export const shortOf = ({ sha256 }: Keyed): string => sha256.slice(0, 8);
+
+/** Whether no row can ever allow a match: a key's is its BEGIN line alone, any key's (Design 9). */
+export const neverAllowed = ({ file, kind }: Pick<Match, "file" | "kind">): string | null => {
+  if (holdsTestValues(file)) return "a test value is built from its parts, never allowed";
+  return kind === "a private key" ? "a private key is never allowed" : null;
+};
+
+/** Why a row is refused, the first reason that holds, or null when it's good. */
+const refusalOf = (
+  row: AllowedRow,
+  at: number,
+  rows: readonly AllowedRow[],
+  matches: readonly Match[],
+): string | null => {
+  if (rows.findIndex((other) => isFor(other, row)) !== at) return "it's listed twice";
+  const match = matches.find((each) => isFor(each, row));
+  if (match === undefined) return "it matches nothing there now, so take it out";
+  return neverAllowed(match);
+};
+
+/** The matches judged by the rows: those allowed, those it stops on, and the rows refused, each said. */
+export interface Judged {
+  readonly allowed: readonly Match[];
+  readonly stopped: readonly Match[];
+  readonly refused: readonly string[];
+}
+
+export const judged = (matches: readonly Match[], rows: readonly AllowedRow[]): Judged => {
+  const isAllowed = (match: Match): boolean =>
+    neverAllowed(match) === null && rows.some((row) => isFor(row, match));
+  return {
+    allowed: matches.filter((match) => isAllowed(match)),
+    stopped: matches.filter((match) => !isAllowed(match)),
+    refused: rows.flatMap((row, at) => {
+      const why = refusalOf(row, at, rows, matches);
+      return why === null ? [] : [`  ${row.file} ${shortOf(row)}: ${why}`];
+    }),
+  };
+};
