@@ -170,3 +170,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 204, Dec 20 18:50:07 UTC: slice-012c: msgs 492 and 498 noted; 493's count already the build's; part 6 paused for devalbo (to cl-albo1)
 - msg 205, Dec 20 19:12:35 UTC: slice-012c: item 166 as (a) in the plan; parts 6 and 7 built; 3f next, from its catalog entry (to cl-albo1)
 - msg 206, Dec 20 19:51:51 UTC: slice-012c: cl-rv1's five step words taken; the import's JSON store built apart, put in place, its pages rendered after (to cl-albo1)
+- msg 207, Dec 20 20:27:58 UTC: slice-012c: 3f and 8b built; msg 507 noted; 8b's contract; msg 206 corrected (to cl-albo1)
+- msg 208, Dec 20 20:28:45 UTC: slice-012c: label's --because is every command's; (a) an option of its own, or (b) the design as written (to cl-albo1)
+- msg 209, Dec 20 20:55:55 UTC: slice-012c: parts 9 and 10 built, label with --reason (R10); part 11 next (to cl-albo1)

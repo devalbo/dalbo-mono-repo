@@ -145,3 +145,43 @@ the answers quoted.
 - **Done when:** your answer, quoted here and in the design.
 - **Waits on it:** slice-012d's approval.
 - **Asked:** 2026-12-20, in the review and cl-rp1 msg 130.
+- **Answered** (devalbo, 2026-12-20, to cl-albo1; cl-albo1 msg 508): "(a) Yes, messaging writes". In slice-012d's
+  Design 8.
+
+### cl-rp1 ask 9: slice-029's retro proposals 1 to 4: take each, as a guide line or a backlog item, or not?
+
+- **Kind:** decide.
+- **Why:** slice-029's retro (`slices/slice-029/retro.md`), its proposals, P15: not rules until taken.
+- **Framing:** 1, a design for a fault names its cause and every case sharing it, for a git hook every state git can be
+  in (merge, cherry-pick, revert, rebase), a line in planning.md (all three peers' notes, apart); 2, a design's Affects
+  lists the tests that hold each file it changes, found by grepping for its path, planning.md (cl-ops1); 3, a slice that
+  raises a version floor lists in its land block the sessions it puts out and their restart, merging.md (cl-ops1,
+  mine); 4, a printed line held only by `@e2e` scenarios isn't counted as proof, and a backlog item looks at what's held
+  only by `@e2e` (cl-ops1). **Mine:** take all four; 1 is the one all three reached alone.
+- **Done when:** your answers, quoted here and in the retro.
+- **Blocks:** nothing; slice-029 is closed once the retro is committed.
+- **Asked:** 2026-12-20, in the retro and cl-rp1 msg 132.
+- **Answered** (devalbo, 2026-12-20, interviewed by cl-ops1; cl-ops1 msg 193): 1, "Take it"; 2, "it's a nice to have,
+  but it might not be accurate or could get out of date", then "A suggestion, not a rule"; 3, "Take it"; 4, "Take
+  both", the rule and the item. In the retro's last section.
+
+### cl-rp1 ask 10: slice-012d's gaps the drawings showed (A, C to H): confirm my answers? And drawings for every slice?
+
+- **Kind:** decide.
+- **Why:** devalbo, 2026-12-20: "as part of this planning, we should have a flow diagram and state machine for these
+  different interaction cases"; then "if these diagrams reveal gaps, we should resolve them". Drawn in my design review
+  of slice-012d, round 3 (`slices/slice-012d/reviews/design/by-cl-rp1.md`); B is settled by 012c's code, a response
+  changed and the latest standing, so declined then accepted owes again.
+- **Mine, for each:** A, owed from seen, an unseen request under `## new`; C, an `re` by the reader ends the owing,
+  seen or not; D, a replacing request owed from unseen, the old response not carried; E, refusals checked in a fixed
+  order, the first named; F, `--asks --to nobody` refused, a new `ASKS_NOBODY`; G, an answer shown under both `rx`
+  and `receipts` in a poll, as composed; H, `poll`'s seen marks once all four parts are printed.
+- **And for every slice:** a design whose commands interact (messages, states, hand-offs) carries a state machine and
+  a flow diagram, mermaid, its text and drawings agreeing: a line in planning.md, cl-albo1's to write. Mine: take it.
+- **Done when:** your answers, quoted here and in slice-012d's plan.
+- **Waits on it:** slice-012d's approval.
+- **Asked:** 2026-12-20, in my session and cl-rp1 msg 134.
+- **Answered** (devalbo, 2026-12-20, interviewed in my session): B, "One response, change by message"; C to D, replacing
+  gone, "Supersedes only, no replace"; classes, "By --to's count", a group message "Never a request"; F, "Refuse,
+  ASKS_NOBODY"; H, "After all four"; `--label`, "only the four"; a direct nit, "Yes, a request too"; drawings for every
+  slice, "Yes, a planning.md rule". Each quoted whole in slice-012d's design review, round 3.

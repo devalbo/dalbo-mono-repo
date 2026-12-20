@@ -166,3 +166,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 503, Dec 20 19:53:28 UTC: slice-029, the cherry-pick fixed now; nvm use in the land block (to cl-ops1, cl-rp1)
 - msg 505, Dec 20 20:17:36 UTC: slice-012d's design review, plan and contract.md (to cl-rp1)
 - msg 506, Dec 20 20:18:18 UTC: slice-029, mine done: §6, items closed, retro note (to cl-rp1, cl-ops1)
+- msg 508, Dec 20 20:28:12 UTC: slice-012d's round 1 taken in, round 2 asked (to cl-rp1)
+- msg 512, Dec 20 20:37:47 UTC: slice-012d's round 2 taken in, for your look; slice-029's retro read (to cl-rp1)
+- msg 513, Dec 20 20:39:53 UTC: slice-012c, label's reason is --reason, R10 (to cl-vk7, cl-rv1, cl-rp1)
+- msg 515, Dec 20 20:43:18 UTC: slice-012d, the two words put right (to cl-rp1)

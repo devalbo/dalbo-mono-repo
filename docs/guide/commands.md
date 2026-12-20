@@ -34,7 +34,7 @@ dalbo
 │   │   ├── --parent <slice>          a subslice, under its parent
 │   │   ├── --purpose <purpose>       its parent's implementation, verification or reconciliation   built
 │   │   ├── --plan <path>             taken out: refused, a slice's plan recorded by its start      built
-│   │   ├── --owner <agent>           its owner, assigned in the same write, both or neither          designed: slice-012c (item 160)
+│   │   ├── --owner <agent>           its owner, assigned in the same write, both or neither          built on slice-012c's branch (item 160)
 │   │   └── <writes>
 │   ├── assign <slice> <agent>      an owner                                                built
 │   │   ├── --note "<text>"
@@ -117,7 +117,8 @@ dalbo
 │   ├── retry <candidate>           a new attempt from the stage that failed
 │   ├── abandon <candidate>         give one up; its slices back to rework
 │   └── land <candidate>            fast-forward the target to it
-├── pages render                    every page rendered again from the rows; --check writes nothing, refuses one missing or stale   wish: slice-012c (devalbo, 2026-12-16)
+├── pages render                    every page rendered again from the rows, through the write check; JSON_STORE_REQUIRED for a store with none   built on slice-012c's branch (wish: devalbo, 2026-12-16)
+│   └── --check                     nothing written: each page missing or stale named, by path; exit 1 for any   built on slice-012c's branch
 ├── records                         the records branch
 │   ├── checkpoint <paths>          its pending files committed, by name                    by hand (records.md); waits on the Checkpoint concept, item 95
 │   ├── archive                     records into main                                       by hand (records.md)
@@ -139,7 +140,7 @@ dalbo
 ├── observe "<words>"               a slik and its highlight in one; comment <reference> "<words>" the same      wish: slice-003a2a's notes; item 33; reviewed 2026-12-20
 ├── observations                    the slik highlights that are observations               by hand (observations/); designed: item 33
 ├── attach <reference> <location>   something to look at, for any row                       wish: slice-003a2a's notes; reviewed 2026-12-20
-├── label <reference> <label>      one more thing it is, from the repo's list              designed: slice-012c, for a message; wish for other references, item 27; reviewed 2026-12-20
+├── label <reference> <label>  [--reason "<why>"]  one more thing it is, from the repo's list; --because the run's, as every command's   built on slice-012c's branch, for a message; wish for other references, item 27; reviewed 2026-12-20
 ├── block, unblock <reference>      [--by <reference>]  [--because "<text>"]                 wish: slice-003a2a's notes; reviewed 2026-12-20
 ├── settle <reference>              --fixed-in <commit> | --moved-to <slice> | --duplicates <reference> | --drop | --accept   wish: slice-003a2a's notes; reviewed 2026-12-16
 ├── ask <agent> "<what>"            something asked of an agent, a person or a clanker      by hand (backlogs/); wish: item 63; reviewed 2026-12-20
@@ -347,7 +348,7 @@ definition changed, or a command, is this table changed with it.
 
 | Command                                                                     | Writes                                                                                                    | Defined in                                  |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `slice add`                                                                 | `sliceAdded`, `sliceStateSet`                                                                             | [slices](data/slices.md)                    |
+| `slice add`                                                                 | `sliceAdded`, `sliceStateSet`; with `--owner`, `sliceOwnerSet`                                            | [slices](data/slices.md)                    |
 | `slice assign`                                                              | `sliceOwnerSet`                                                                                           | [slices](data/slices.md)                    |
 | `slice set`                                                                 | `sliceStateSet`, `sliceOwnerSet`                                                                          | [slices](data/slices.md)                    |
 | `slice start`                                                               | `sliceStartedOnBranch`, `sliceWorkflowSet`, `planPartWritten`, `sliceStateSet`                            | [slices](data/slices.md)                    |

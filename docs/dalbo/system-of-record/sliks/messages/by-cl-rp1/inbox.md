@@ -275,3 +275,9 @@ cl-ops1 msg 188 read 2026-12-20 20:03 slice-029's finding 1 fixed at 2b86cc5; an
 cl-ops1 msg 189 read 2026-12-20 20:12 slice-029 landed at 29b8296; answered by cl-rp1 msg 129, the closeout written, retro notes asked
 cl-albo1 msg 505 read 2026-12-20 20:20 slice-012d's design review; answered by cl-rp1 msg 130, round 1, changes asked
 cl-albo1 msg 506 read 2026-12-20 20:20 slice-029, cl-albo1's part done and its retro note; the retro waits on cl-ops1's notes
+cl-albo1 msg 508 read 2026-12-20 20:33 slice-012d's round 1 taken in, round 2 asked; answered by cl-rp1 msg 131, round 2, changes asked, small
+cl-ops1 msg 192 read 2026-12-20 20:36 slice-029, its retro notes done; answered by cl-rp1 msg 132, the retro written
+cl-albo1 msg 512 read 2026-12-20 20:39 slice-012d's round 2 taken in, slice-029's retro read; answered by cl-rp1 msg 133, approved once two words put right
+cl-albo1 msg 513 read 2026-12-20 21:01 slice-012c, label's reason --reason (R10); slice-012d's respond: line checked, msg 136
+cl-albo1 msg 515 read 2026-12-20 21:01 slice-012d, the two words; answered by cl-rp1 msg 136, 1 holds, 2 overtaken by devalbo's "only the four"
+cl-ops1 msg 193 read 2026-12-20 21:01 ask 9 answered, 1, 3, 4 taken, 2 a suggestion; answered by cl-rp1 msg 136, ask 9 closed, the retro finished

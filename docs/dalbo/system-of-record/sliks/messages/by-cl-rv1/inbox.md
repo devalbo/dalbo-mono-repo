@@ -450,3 +450,4 @@ cl-albo1 499 read 2026-12-20 19:03 by poll: (a) and 3e's line into the checks; m
 cl-albo1 501 read 2026-12-20 19:48 by poll: answered line taken into the plan; msg 228
 cl-albo1 504 read 2026-12-20 19:57 by poll: refused import leaves the root, taken one its pages; msg 229
 cl-albo1 507 read 2026-12-20 20:19 by poll: three step sentences passed on, as I gave them; nothing to answer
+cl-albo1 511 read 2026-12-20 20:38 by poll: pages render's contract into PAGES-06 to 08, PAGES-10 added; msg 230

@@ -61,3 +61,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 187, Dec 20 19:22:44 UTC: slice-029 handed off at a4a7544, the review yours.
 - msg 188, Dec 20 20:02:07 UTC: slice-029's finding 1 fixed at 2b86cc5, a look at its diff.
 - msg 189, Dec 20 20:10:39 UTC: slice-029 landed at 29b8296; the closeout and retro yours.
+- msg 192, Dec 20 20:33:11 UTC: my slice-029 retro notes done; your 012d review's format.
+- msg 193, Dec 20 20:58:18 UTC: ask 9 answered by devalbo, 1, 3, 4 taken, 2 a suggestion.

@@ -15,3 +15,19 @@ Dated lines as things happen ([merging](../../../../../guide/processes/merging.m
 - **2026-12-20, cl-rp1's finding 1:** I tried the hook on a merge alone, the case the item named; a cherry-pick and a
   revert keep their conflict lines the same way, and the bin asked only for `MERGE_HEAD`. A fix to one of git's
   operations might list its siblings (merge, cherry-pick, revert, rebase) before it's tried.
+- **2026-12-20, at the land:** the slice's own change put every 26.14.0 session out of dalbo, mine among them; I'd said
+  mine was on 26.15.1 without checking, and found it wasn't only when devalbo asked how to restart. I also gave a block
+  whose read lacked `--author` (`set-ops1-31`).
+
+## Finished (2026-12-20)
+
+- **What went well:** a step an item, each seen failing first where code changed and checked whole; a real-git try by
+  hand found what the stand-in couldn't show, and cl-rp1's run found the one case I missed; review to land in about an
+  hour, the fix asked and made in one round.
+- **What didn't:** the design missed the test on the lifecycle page, and I missed the cherry-pick, each found late;
+  157's scenarios are `@e2e`, so no check runs them; I claimed this session's Node without checking it.
+- **What to do differently:** a design's Affects greps the code for every file it changes; a fix to one git operation
+  lists its siblings first; a slice that raises a version floor says, before its land, which sessions it puts out and
+  checks each, mine first; a read in a block carries `--author`.
+
+Done.

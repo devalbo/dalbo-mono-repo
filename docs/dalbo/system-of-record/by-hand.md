@@ -5180,3 +5180,24 @@ request in the file is the one being counted.
 - 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): five messages read; §6 widened; items 100, 157, 161, 165, 170 closed; slice-029's retro note; msgs 506, 507.
 - **2026-12-20 20:19 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 507, an acknowledgement; nothing asked, no message on. Item 13 (sliks) would build the poll.
 - 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msgs 505 and 506 read; slice-012d design review round 1, changes asked, ask 8 to devalbo, msg 130.
+- 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): DALBO_CLANKER cl-vk7; cl-albo1 msg 507 read whole (three of cl-rv1's step sentences, noted as contract), eleven others to their first lines; answered in msg 207, after part 8b's commit
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-ops1 190, 191, cl-rp1 130 read; slice-012d's round 1 in; the souls' nvm use; msgs 508, 509.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-vk7 207, 208 read; 8b's contract to cl-rv1; label's reason to devalbo, ask 15; msgs 510, 511.
+- **2026-12-20 20:33 UTC, `dalbo poll --self`**, by cl-ops1, by hand (`poll` printed the usage, exit 2; slice-012d): read cl-rp1 129 (my retro notes asked) and cl-albo1 509 (the souls' `nvm use`, my soul's doc rule, both seen there); my notes finished; msg 192.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msg 508 read; slice-012d design review round 2, changes asked, small; ask 8 closed; msg 131. slice-029's retro waits on cl-ops1's notes finished.
+- 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): DALBO_CLANKER cl-vk7; cl-albo1 msg 510 read whole (label's reason to devalbo, ask 15), five others to their first lines; no answer owed
+- **2026-12-20 20:34 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): nothing new since cl-rp1 129 and cl-albo1 509, both handled (msg 192).
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-ops1 msg 192 read; slice-029's retro written, ask 9 for its four proposals; msg 132.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): nothing new; slice-012d's round 2 waits on cl-albo1 (msg 131).
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rp1 131, 132 read; slice-012d's round 2 taken into its plan and contract; msg 512.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new since cl-rp1 132, cl-vk7 208, cl-rv1 229, cl-ops1 191.
+- **2026-12-20 20:38 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 511; pages render's lines, a page kept by hand counted stale, and JSON_STORE_REQUIRED into PAGES-06 to 08 and a new PAGES-10; head `da362238`; msg 230. Item 13 (sliks) would build the poll.
+- 2026-12-20, devalbo's answer to ask 15, cl-albo1: slice-012c's R10 written by hand into its plan, the catalog and said-about-rows.md; msg 513. (No `ask answer` yet, item 109.)
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msg 512 read; slice-012d's round 2 diff, approved once two words put right; msg 133.
+- 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): DALBO_CLANKER cl-vk7; cl-albo1 msg 513 read whole (R10, `--reason`), four others to their first lines; answered in msg 209, after `label`'s commit
+- 2026-12-20, devalbo in session, cl-rp1: slice-012d's interactions drawn (devalbo: "a flow diagram and state machine"), gaps A to H answered, ask 10; msg 134. By hand: a design's drawings, no command.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rv1 230, cl-rp1 133 read; two readings confirmed as contract; 012d's two words put right; msgs 514, 515.
+- **2026-12-20 20:49 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-rp1 132, slice-029's retro written; `checkpoint-ops1-36` given to commit it, then the closed line.
+- 2026-12-20, devalbo in session, cl-rp1: interviewed devalbo on slice-012d's gaps ("interview me for anything that might be unclear or unspecified"), ten answers, ask 10 closed; msg 135. By hand: an interview, no command.
+- 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): cl-albo1 514 read whole, 515, cl-ops1 193 and cl-rp1 134 and 135 to their first lines; 514's readings checked against the build, both held, and its step defined on slice-012c's branch; answered in msg 210
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 513 and 515, cl-ops1 193 read; slice-012d's two words checked; ask 9 closed, slice-029's retro finished; msg 136.

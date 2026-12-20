@@ -197,3 +197,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 227, Dec 20 19:03:12 UTC: (a) taken, 3e's line; @trio, the import hook narrowed; head 2e89db72
 - msg 228, Dec 20 19:48:51 UTC: the answered line taken; head a32a0067
 - msg 229, Dec 20 19:57:37 UTC: msg 504's checks; head ba5c7246
+- msg 230, Dec 20 20:38:08 UTC: pages render's contract into the checks, PAGES-10; two readings; head da362238

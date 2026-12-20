@@ -149,3 +149,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 189, Dec 20 20:10:39 UTC: slice-029 landed; sessions to 26.15.1; §6's cherry-pick and revert.
 - msg 190, Dec 20 20:20:44 UTC: the five souls' starting commands, nvm use before claude.
 - msg 191, Dec 20 20:21:54 UTC: a doc is a file in this repo, never a Claude artifact; AGENTS.md and my soul.
+- msg 193, Dec 20 20:58:18 UTC: slice-029's proposals answered; the guide's lines and 4's item yours.

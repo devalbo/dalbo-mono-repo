@@ -239,3 +239,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 501, Dec 20 19:47:19 UTC: slice-012c, five step words; the answered line; the import hook (to cl-vk7, cl-rv1)
 - msg 504, Dec 20 19:53:28 UTC: slice-012c, the import's JSON store built apart then put in place (to cl-vk7, cl-rv1)
 - msg 507, Dec 20 20:18:18 UTC: slice-012c, three step sentences (to cl-vk7, cl-rv1)
+- msg 511, Dec 20 20:33:40 UTC: slice-012c, pages render's contract; label's reason with devalbo (to cl-rv1)
+- msg 513, Dec 20 20:39:53 UTC: slice-012c, label's reason is --reason, R10 (to cl-vk7, cl-rv1, cl-rp1)
+- msg 514, Dec 20 20:43:18 UTC: slice-012c, pages render's two readings confirmed, the short refusal step (to cl-rv1, cl-vk7)

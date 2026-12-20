@@ -103,7 +103,7 @@ Each label's definition holds four rules beside what it means, checked wherever 
 
 - **`on`:** the kinds of row it may be on, or `any`. A label on another kind is refused, `LABEL_NOT_HERE`.
 - **`by`:** who may give it: `anyone`, or `addressee`, an agent the message it's on is to. Anyone else is refused, `LABEL_NOT_YOURS`.
-- **`because`:** `none`, `optional` or `needed`. One needed and missing is refused, `BECAUSE_NEEDED`; one given where none is taken, `BECAUSE_NOT_TAKEN`, never dropped silently.
+- **`because`:** `none`, `optional` or `needed`. One needed and missing is refused, `REASON_NEEDED`; one given where none is taken, `REASON_NOT_TAKEN`, never dropped silently. `label` takes it as `--reason "<why>"`; its `--because` is the run's, as every command's (slice-012c, R10).
 - **`stands`:** `each`, every row of it standing, or `latest-per-agent`, each agent's latest the one that stands.
 
 `on` and `because` are held by every store at every write, an import's too; `by`, and a label said already (`ALREADY_SAID`: the same label and because as the agent's standing, or

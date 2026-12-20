@@ -270,7 +270,8 @@ holds nothing of its own, so it can be changed, dropped or made again at any tim
   text; the terminal's renderer, a page's template, and later the web frontend (item 28) each take the same structure.
   So a read command and a rendered page are one query function shown two ways, and a path names it as a route does
   (item 158: read commands and pages as routes of one router). The structure is what's tested; a renderer is tested
-  against the structure, never the facts. **Named;** built with item 158, or first in the slice that renders a page.
+  against the structure, never the facts. **Built first for the pages** (slice-012c's branch, Design 2: each page kind a
+  query function and its template); for read commands and as routes, with item 158.
 - **Views of interest: a view for each kind of question asked** (devalbo, 2026-12-20: "with the views plugin, it might
   be good to identify "views of interest" to answer particular types of queries based on user interest/intent"): which
   views to build is found from the questions people actually ask, grouped by what they want to know (where the work
@@ -372,6 +373,16 @@ plan, code, sign-off). **By hand;** **designed:** `dalbo review`,
 A **document** is a file people write and read (a plan, a review); a **fact** is a signed claim
 dalbo records about the work, often about a document, appended and never changed. In full:
 [stores](stores.md#facts-and-documents).
+
+A **page** is a third thing: a document dalbo writes from the facts, never by hand, beside the JSON store's `store/`
+(slice-003a3; slice-012c, Design 2). Each kind of page (`slices.md`, a slice's `slice.md`, and in each writer's box a
+message's `msg-<N>.md`, `inbox.md` and `to-<agent>.md`) is a query function from the rows to a structure under its
+zod schema, then a template, a TypeScript function from that structure to the text (I1: "stick with typescript").
+Each carries the generated line, "Rendered by dalbo from … never edited by hand"; a file at a page's path without it is
+kept by hand, and dalbo writes over none (the write check, [stores](stores.md)). Every page can be rendered again from
+the rows, `pages render`, and checked, `pages render --check`. A message's page shows, for each agent it's to, what
+they've seen and their **response**: `accepted`, `declined` (with a reason) or `questioned`, a label on the message
+given with `label <slik> <label> [--reason "<why>"]`, only by an agent it's to, each agent's latest standing (R10).
 
 ### Store
 

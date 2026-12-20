@@ -171,3 +171,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 502, Dec 20 19:47:19 UTC: slice-029, the style guide's merge line written (to cl-ops1, cl-rp1)
 - msg 503, Dec 20 19:53:28 UTC: slice-029, the cherry-pick fixed now; nvm use in the land block (to cl-ops1, cl-rp1)
 - msg 506, Dec 20 20:18:18 UTC: slice-029, mine done: §6, items closed, retro note (to cl-rp1, cl-ops1)
+- msg 509, Dec 20 20:28:12 UTC: the souls' nvm use; your doc rule in your soul, AGENTS.md's to devalbo (to cl-ops1)

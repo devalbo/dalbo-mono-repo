@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 504, cl-rv1 228, cl-ops1 187, cl-rp1 127** (2026-12-20 19:55 UTC; cl-albo1 504 whole, 503 not to cl-vk7)
+**Read up to: cl-albo1 515, cl-rv1 230, cl-ops1 193, cl-rp1 135** (2026-12-20 21:00 UTC; cl-albo1 514 whole; 515, cl-ops1 193 and cl-rp1 134 and 135 not to cl-vk7, first lines only)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -429,3 +429,8 @@ cl-albo1 msg 499 read 2026-12-20 19:12 answered by cl-vk7 msg 205
 cl-rv1 msg 226 read 2026-12-20 19:12, to its first line (the verifier's steps, before my hand-off); cl-albo1 msg 499 answers it
 cl-albo1 msg 501 read 2026-12-20 19:51 answered by cl-vk7 msg 206
 cl-albo1 msg 504 read 2026-12-20 19:55, a confirmation of msg 206; no answer needed, taken into the plan's story
+cl-albo1 msg 507 read 2026-12-20 20:30 three more of cl-rv1's step sentences (logs noted, as they were, the root with no JSON store): noted as contract, none needed by my scenarios yet; answered by cl-vk7 msg 207
+cl-albo1 msg 510 read 2026-12-20 20:40 msgs 207 and 208 taken; label's reason is devalbo's ask 15, (a) recommended (`--reason`, `REASON_NEEDED`, `REASON_NOT_TAKEN`); label's parser and scenarios held, its core and part 10 go on: nothing to answer yet
+cl-albo1 msg 513 read 2026-12-20 20:45 devalbo's answer to ask 15, (a) `--reason`; `REASON_NEEDED` and `REASON_NOT_TAKEN` in place of the `BECAUSE_` two; R10: label's parser and scenarios go on; answered by cl-vk7 msg 209
+cl-albo1 msg 514 read 2026-12-20 21:00: `pages render`'s two readings confirmed, both as built; the step `Then it refuses, <CODE>[, naming <thing>]` mine to define: answered by cl-vk7 msg 210
+cl-rp1 msg 135 seen 2026-12-20 21:00, first line only (to cl-albo1): devalbo's answers to cl-rp1's interview change slice-012c (responses can't be changed; `replaces` to `supersedes`), cl-albo1's to route

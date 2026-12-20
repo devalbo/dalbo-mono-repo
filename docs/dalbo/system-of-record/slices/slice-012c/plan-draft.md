@@ -50,6 +50,7 @@ slice-012e (R6: devalbo, 2026-12-20: "i don't think migration should happen unti
 | 2026-12-20 | 9: the JSON store's rows in a scenario?      | "Build item 166 in 012c"                                                                                                                       | Design 7, R9.                  |
 | 2026-12-20 | Design 7's codes and output?                 | "The codes are fine", "pages render's output fine", "Hand-written file rule fine", "ALREADY_SAID refusal fine"                                 | Design 7.                      |
 | 2026-12-20 | Who builds and who verifies?                 | "cl-vk7 builds, cl-rv1 verifies"                                                                                                               | The head.                      |
+| 2026-12-20 | `label`'s reason: its own option?            | "i am ok with reason required for label"; then "(a) --reason, rules as designed"                                                               | Design 7, R10.                 |
 | 2026-12-20 | The halves' plans while 024 lands?           | "Plans now, branch after"                                                                                                                      | The story.                     |
 | 2026-12-20 | Still stand, at the refresh?                 | Halves, each clanker migrating, the icons and colours ticked; the router left out (R2)                                                         | The head, R2.                  |
 | 2026-12-20 | `pages render`, now 016a has landed?         | "Build it here"                                                                                                                                | Design 2, R1.                  |
@@ -122,7 +123,7 @@ rendered again from the rows alone, and checked current at each checkpoint.
    `label`'s catalog entry (cl-rp1's 19). **The work's progress is its slice's
    state, never a message's label** (devalbo: "which is what a slice state is for anyway"); answered (a reply's `re`,
    `adds` or `corrects`) and owed (a `request` seen and not answered, slice-012d) stay worked out from facts.
-   - **`dalbo label <slik> <label> [--because "<why>"]`, built here** for the one reference it needs, a message by its
+   - **`dalbo label <slik> <label> [--reason "<why>"]`, built here** for the one reference it needs, a message by its
      writer and number (`cl-vk7/181`): its catalog entry first (the guide's tree has `label <reference> <label>` as a
      wish), then its parser, then its scenarios; any other kind of reference refused, saying it waits on item 27. It
      writes one `rowLabelled`, and re-renders the message's page.
@@ -253,7 +254,7 @@ rendered again from the rows alone, and checked current at each checkpoint.
    - **`label`'s refusals,** fixed here, each saying why and naming the message: `LABEL_UNKNOWN` (not in the repo's
      list); `SLIK_UNKNOWN` (no such message); `REFERENCE_NOT_YET` (any reference but a message's, waiting on item 27);
      `LABEL_NOT_HERE` (its `on` doesn't take this row); `LABEL_NOT_YOURS` (its `by` is `addressee` and the agent isn't
-     one the message is to); `BECAUSE_NEEDED` (its `because` is `needed` and none given); `ALREADY_SAID` (the agent's
+     one the message is to); `REASON_NEEDED` (its `because` is `needed` and none given, R10); `ALREADY_SAID` (the agent's
      standing is this label already, for `latest-per-agent`, or it gave this one before, for `each`), nothing written,
      as `slice set`'s `NOTHING_TO_SET`. Each with `slice set`'s refusals' exit.
    - **A write whose page's path holds a file without the generated line:** the facts are kept, the page isn't written,
@@ -268,8 +269,13 @@ rendered again from the rows alone, and checked current at each checkpoint.
      schema: the message's writer, number, first line, time, the agent's icon), and the generated line; the words and
      order around them are the template's, held by the golden pages. The verification asserts on the structure and on
      those fields in the page, never on the template's words.
-   - **A because given where its label takes none** (cl-rv1's 8, msg 210): refused, `BECAUSE_NOT_TAKEN`, nothing
+   - **A because given where its label takes none** (cl-rv1's 8, msg 210): refused, `REASON_NOT_TAKEN` (R10), nothing
      written, never the because dropped silently.
+   - **`label`'s reason is `--reason`, never `--because`** (R10: devalbo, 2026-12-20, cl-albo1 ask 15, asked whether `label`'s reason is an option of its own or `--because`: "i am ok with reason required for label", then, asked which: "(a) --reason, rules as designed"): `--because` stays every command's, the run's reason
+     on its `commandRan` (slice-013a), so `dalbo label cl-albo1/213 accepted --because "re cl-albo1 msg 213"` is taken;
+     `labels.json`'s `because` field and the row's `labelledBecause` keep their names, being what the label holds; the
+     two codes `REASON_NEEDED` and `REASON_NOT_TAKEN`, at every store's write as before. `nit drop`'s, `smell accept`'s
+     and `dispose`'s designed `--because` are read the same way when they're built (cl-vk7, msg 208).
    - **The same label by the same agent twice:** refused, `ALREADY_SAID`, above; a change of response (`questioned`, then
      `accepted`) is written, the latest standing.
      "The same label" is the same label with the same because (cl-vk7, msg 197): `declined: not mine` then `declined: too
@@ -543,3 +549,6 @@ Notes kept by each peer in `retro-notes/` as the slice goes (merging.md 5, 1); t
 - **2026-12-20:** the import's JSON store built apart, in the import's own folder, checked by export with SQLite and
   Evolu, then moved to `<root>/store/`, its pages rendered once in place by `pages render`'s function, a hand-kept file
   left and said; refused, nothing reaches the root (cl-vk7, msg 206; confirmed by cl-albo1, msg 504).
+- **2026-12-20:** **R10,** `label`'s reason `--reason`, its codes `REASON_NEEDED` and `REASON_NOT_TAKEN`, `--because`
+  left every command's (cl-vk7 msg 208; cl-albo1 ask 15; devalbo: "(a) --reason, rules as designed"). cl-vk7's
+  `label` parser and scenarios go on; cl-rv1's checks take the two codes (cl-albo1 msg 513).
