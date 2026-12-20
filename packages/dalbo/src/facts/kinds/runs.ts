@@ -37,10 +37,10 @@ export const RUN_KINDS = {
       worktreeName: worktreeNameSchema,
     })
     .refine((row) => bothOrNeither(row.aboutKind, row.aboutId), {
-      message: "a run is about a row by its kind and its id, or about none",
+      error: "a run is about a row by its kind and its id, or about none",
     })
     .refine((row) => bothOrNeither(row.stagesLocation, row.stagesBlob), {
-      message: "a run's stages have both their location and their blob, or neither",
+      error: "a run's stages have both their location and their blob, or neither",
     }),
   runStageReached: z.strictObject({
     atTime: timestampSchema,
@@ -61,9 +61,9 @@ export const RUN_KINDS = {
       reportBlob: blobSchema.nullable(),
     })
     .refine((row) => setWhen(row.failedAtStage, row.runOutcome === "failed-at-a-stage"), {
-      message: "a run names the stage it failed at when, and only when, it failed at a stage",
+      error: "a run names the stage it failed at when, and only when, it failed at a stage",
     })
     .refine((row) => bothOrNeither(row.reportLocation, row.reportBlob), {
-      message: "a run's report has both its location and its blob, or neither",
+      error: "a run's report has both its location and its blob, or neither",
     }),
 } as const;

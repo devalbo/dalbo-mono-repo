@@ -51,7 +51,7 @@ export const SLICE_KINDS = {
       planDraftedIn: planSourceSchema.nullable(),
     })
     .refine((row) => bothOrNeither(row.docLocation, row.docBlob), {
-      message: "a start's plan has both its location and its blob, or neither",
+      error: "a start's plan has both its location and its blob, or neither",
     }),
   sliceWorkflowSet: z.strictObject({
     ...OF_A_SLICE,

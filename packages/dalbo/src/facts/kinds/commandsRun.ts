@@ -65,10 +65,10 @@ export const COMMANDS_RUN_KINDS = {
     .refine(
       (row) =>
         allOrNone([row.tokensIn, row.tokensCacheWritten, row.tokensCacheRead, row.tokensOut]),
-      { message: "a command's four token counts are all set, or none" },
+      { error: "a command's four token counts are all set, or none" },
     )
     .refine((row) => bothOrNeither(row.outputLocation, row.outputBlob), {
-      message: "a command's output has both its location and its blob, or neither",
+      error: "a command's output has both its location and its blob, or neither",
     }),
   workSpent: z.strictObject({
     ...IN_A_REPO,
@@ -96,6 +96,6 @@ export const COMMANDS_RUN_KINDS = {
       fromSlikNamed: slikNameSchema.nullable(),
     })
     .refine((row) => bothOrNeither(row.aboutKind, row.aboutId), {
-      message: "a measure is about a row by its kind and its id, or about none",
+      error: "a measure is about a row by its kind and its id, or about none",
     }),
 } as const;
