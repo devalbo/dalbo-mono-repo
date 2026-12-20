@@ -20,6 +20,12 @@ Affects: `packages/limits`' file list (git's list with `-z`, its split a pure fu
 
 **Taking a row out needs no word from devalbo** (cl-albo1, as the plan's owner; devalbo may say otherwise): it only narrows what passes, as a folder's row coming off `limits.approved.json` does. A row that matches nothing is refused (Design 3), and the refusal says to take it out.
 
+**A3, cl-vk7's three contract points settled** (cl-albo1 msg 439, 2026-12-20, its words; cl-vk7 msg 180):
+
+- **A3, 1, a name that isn't UTF-8:** git's bytes for it can't be read back as its path, so it's **exit 2, naming the file** (as best its bytes allow), never counted gone. Design 2's "gone means not found, and nothing else" holds with it.
+- **A3, 2, every stop names its kind,** `--text`'s as `--repo`'s: `  <file>:<line>: <kind>` (A2, 5). Where A2, 5 said a stop keeps the words it prints now, the kind is added to them.
+- **A3, 3, what's async:** `--repo` and `--row` alone, which hash; the judging of an export, pending rows and `--text` stays as it is. Design 5's "the check becomes async" means those two paths.
+
 The implementation is on the slice's branch, with no purpose branch of its own; its notes are this plan's Verification
 record, Timings and "What went differently".
 
@@ -247,13 +253,14 @@ of moon's run 86 to 95 ms. `scrub` was 345 ms over 274 files when it came in (sl
 | 3, real git, in scratch clones, deleted | `c0cb499`         | cl-vk7             | the 2 new given a trial row there: exit 0. Any one of the 46 rows taken out: exit 1, each tried. One row's hash changed: exit 1. Outside a git repo: exit 2. A new file not added, its name outside ASCII, holding a made-up secret, stopped on; without `--others`, missed. An ignored `.env` holding one: never read; without `--exclude-standard`, stopped on |
 | 3, moon's cache, in the same clone      | `c0cb499`         | cl-vk7             | cached the second time, and after `.check/`, `coverage/` and `node_modules/.vite/` were written; run again for a new file with no extension, `.gitignore` changed, and a new `café.md`                                                                                                                                                                           |
 | A2                                      | this row's commit | cl-vk7             | the tests changed first, 18 failing; then the scan's 63 unit tests pass, coverage 100%; 23 faults put in the changed code, each caught; 16 scenarios, 8 of them `--repo`'s; git asked without `-z` 7 fail, without `--exclude-standard` 7, its failure passed over 1, the list not read 10                                                                       |
+| A3, and the row                         | this row's commit | cl-vk7             | `--text`'s 2 tests changed first, failing; then pass, and fail again with its kinds taken out. The row for lines 118 and 163 (135 and 180 at `199ee11`), made by `--row`, one row; the scan then passes: 670 files, 46 rows, nothing it would change                                                                                                             |
 
 ## What went differently from the plan, and why
 
-- **`--text`, `--pending` and an export stay judged without waiting** (Design 5 has the check made async): they need no
-  hash, so only `--repo` and `--row` are async, and `src/secrets/check.ts` and its tests are as they were.
-- **A name that isn't UTF-8** (not in the plan): git's bytes for it can't be read back as its path, so the file would be
-  counted gone and never read, the fault `-z` was for. It's exit 2, naming it, with its test.
+- **`--text`, `--pending` and an export stay judged without waiting** (Design 5 has the check made async; A3, 3): they
+  need no hash, so only `--repo` and `--row` are async. `--text`'s stops name their kind, as `--repo`'s do (A3, 2).
+- **A name that isn't UTF-8:** git's bytes for it can't be read back as its path, so the file would be counted gone and
+  never read, the fault `-z` was for. Exit 2, naming it, with its test; made a contract by A3, 1.
 - **The scenarios' steps** (A2, 1) are in `tests/integration/steps/secretsScanSteps.ts`: a file's line 2 holding a named
   value, an empty file, what devalbo has accepted, `git lists …`, `scrubCheck runs with …`, and `what it says holds no
   address`. The stand-in `git` answers the scan's one question, word for word, and fails on any other. They run in the
@@ -300,3 +307,5 @@ of moon's run 86 to 95 ms. `scrub` was 345 ms over 274 files when it came in (sl
   to 5 were built before it was read, and nothing of cl-rv1's half has been read.
 - **2026-12-20:** amendment A2 (cl-albo1 msg 438) written in at the head and built: `--row`'s rows alone on stdout, the report's
   words, the scenarios' runner widened with a stand-in `git`; `--text`'s stops put back to a file and line.
+- **2026-12-20:** amendment A3 (cl-albo1 msg 439) and devalbo's acceptance of the plan's two lines ("Accept them") written in
+  and built: `--text`'s stops name their kind again; the row added, 46 in all.
