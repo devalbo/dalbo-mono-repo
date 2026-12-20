@@ -1,9 +1,9 @@
-import type { Inferred } from "dalbo-brands";
+import { type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
 import { type AllowedRow, allowedAt, isFor, neverAllowed, shortOf } from "./allowed.ts";
 import { type Match, matchesIn } from "./matches.ts";
-import { type ReadFile, said, type Scanned, type ScanPorts, unread } from "./ports.ts";
+import type { ReadFile, ScanPorts } from "./ports.ts";
 
 /**
  * `scrubCheck --row <file>:<line> --allowed <list>` (slice-024, Design 5): the row to fill in for each
@@ -24,19 +24,42 @@ export const placeSchema = z
   });
 export type Place = Inferred<typeof placeSchema>;
 
+/** The rows printed, alone on stdout, and every other word, on stderr (A2, 4). */
+export interface RowsMade {
+  readonly rows: readonly ShownWords[];
+  readonly words: readonly ShownWords[];
+  readonly exit: 0 | 1 | 2;
+}
+
+/** No row, and why. */
+const noRow = (why: string, exit: 1 | 2): RowsMade => ({
+  rows: [],
+  words: [shownWords(why)],
+  exit,
+});
+
 /** What's said of one match: its row, or why it has none, and whether that's as asked. */
 const answerTo = (
   match: Match,
   rows: readonly AllowedRow[],
-): { readonly line: string; readonly good: boolean } => {
+): Omit<RowsMade, "exit"> & { readonly good: boolean } => {
   const { file, sha256, kind } = match;
   const where = `${file}:${String(match.line)}`;
   const never = neverAllowed(match);
-  if (never !== null) return { line: `${where}: ${never}, so no row`, good: false };
+  if (never !== null)
+    return { rows: [], words: [shownWords(`${where}: ${never}, so no row`)], good: false };
   const row = rows.find((each) => isFor(each, match));
   return row === undefined
-    ? { line: JSON.stringify({ file, sha256, why: "", approved: "" }), good: true }
-    : { line: `${where}: ${kind} is allowed already, by the row ${shortOf(row)}`, good: true };
+    ? {
+        rows: [shownWords(JSON.stringify({ file, sha256, why: "", approved: "" }))],
+        words: [],
+        good: true,
+      }
+    : {
+        rows: [],
+        words: [shownWords(`${where}: ${kind} is allowed already, by the row ${shortOf(row)}`)],
+        good: true,
+      };
 };
 
 /** The matches on `place`'s line, or null when its file can't be read. */
@@ -51,20 +74,21 @@ export const rowsAt = async (
   { read }: Pick<ScanPorts, "read">,
   place: Place,
   list: FilePath,
-): Promise<Scanned> => {
+): Promise<RowsMade> => {
   const allowed = await allowedAt(read, list);
-  if (allowed.is === "unusable") return unread(allowed.why);
+  if (allowed.is === "unusable") return noRow(`scrubCheck: ${allowed.why}`, 2);
   const matches = await matchesAt(read, place);
-  if (matches === null) return unread(`${place.file} can't be read`);
+  if (matches === null) return noRow(`scrubCheck: ${place.file} can't be read`, 2);
   if (matches.length === 0) {
-    return said([`${place.file}:${String(place.line)}: nothing the scan would stop on`], 1);
+    return noRow(`${place.file}:${String(place.line)}: nothing the scan would stop on`, 1);
   }
   const different = matches.filter(
     (match, at) => matches.findIndex((other) => isFor(other, match)) === at,
   );
   const answers = different.map((match) => answerTo(match, allowed.rows));
-  return said(
-    [...new Set(answers.map(({ line }) => line))],
-    answers.every(({ good }) => good) ? 0 : 1,
-  );
+  return {
+    rows: answers.flatMap(({ rows }) => rows),
+    words: [...new Set(answers.flatMap(({ words }) => words))],
+    exit: answers.every(({ good }) => good) ? 0 : 1,
+  };
 };

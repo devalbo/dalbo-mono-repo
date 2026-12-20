@@ -6,12 +6,13 @@ import { z } from "zod";
 import { filePathSchema, fileTextSchema } from "../../../src/adapters/ports.ts";
 import { matchesIn } from "../../../src/secrets/scan/matches.ts";
 import type { Scenario } from "../../helpers/featureWorld.ts";
+import { standInList } from "../../helpers/realDalbo.ts";
 import { joined, wsAt } from "../../helpers/parts.ts";
 
 /**
- * The steps of the secrets scan's `--row` (docs/dalbo/features/secrets-scan-row.feature; slice-024,
- * Design 5). A value the scan stops on is named in the feature and built here from its parts, so
- * neither file holds one (slice-022c, Design 2). `--repo` has none: it asks git, which no test runs.
+ * The steps of the secrets scan, `--repo` and `--row` (docs/dalbo/features/secrets-scan-*.feature;
+ * slice-024, Design 5 and A2). A value the scan stops on is named in the feature and built here from
+ * its parts, so neither file holds one (slice-022c, Design 2).
  */
 
 /** The values a scenario names, each what the scan would stop on. */
@@ -56,7 +57,24 @@ Given(/^devalbo has accepted (nothing|.+ in \S+)$/u, async (world: Scenario, acc
   await writeFile(world.path(ACCEPTED), JSON.stringify(rows));
 });
 
-When(/^I ask scrubCheck "(.*)"$/u, async (world: Scenario, args: string) => {
+// Git's list, by a stand-in `git` on the check's PATH, never real git (A2, 1).
+Given(/^git lists (\S+(?: and \S+)*)$/u, async (world: Scenario, names: string) => {
+  const list = standInList(world.folder);
+  await mkdir(dirname(list), { recursive: true });
+  await writeFile(
+    list,
+    names
+      .split(" and ")
+      .map((name) => `${name}\0`)
+      .join(""),
+  );
+});
+
+Given(/^(\S+) is an empty file$/u, async (world: Scenario, path: string) => {
+  await writeFile(world.path(path), "");
+});
+
+When(/^scrubCheck runs with (.+)$/u, async (world: Scenario, args: string) => {
   await world.runCheck(args.split(" "));
 });
 

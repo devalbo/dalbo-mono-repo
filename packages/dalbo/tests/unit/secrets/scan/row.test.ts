@@ -19,20 +19,26 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
   it("prints a row for each different match on the line, its words left to fill in", async () => {
     const said = await asked({ "a.md": `x\n${RELAY} ${OTHER} ${RELAY}` }, "a.md:2");
     expect(said).toEqual({
-      lines: [await rowLine("a.md", RELAY), await rowLine("a.md", OTHER)],
+      rows: [await rowLine("a.md", RELAY), await rowLine("a.md", OTHER)],
+      words: [],
       exit: 0,
     });
-    expect(said.lines.join("\n")).not.toContain("localhost");
+    expect(said.rows.join("\n")).not.toContain("localhost");
   });
 
   it("says a match is allowed already, with its row's start, and prints only what's new", async () => {
     const list = listOf(await rowOf("a.md", RELAY));
     const already = `a.md:1: a relay address is allowed already, by the row ${(await hashOf(RELAY)).slice(0, 8)}`;
     expect(await asked({ "a.md": `${RELAY} ${OTHER}` }, "a.md:1", list)).toEqual({
-      lines: [already, await rowLine("a.md", OTHER)],
+      rows: [await rowLine("a.md", OTHER)],
+      words: [already],
       exit: 0,
     });
-    expect(await asked({ "a.md": RELAY }, "a.md:1", list)).toEqual({ lines: [already], exit: 0 });
+    expect(await asked({ "a.md": RELAY }, "a.md:1", list)).toEqual({
+      rows: [],
+      words: [already],
+      exit: 0,
+    });
   });
 
   it("takes a path with a colon in it, the line after the last", () => {
@@ -47,14 +53,16 @@ describe("rowsAt, a row for each different match (Design 5)", () => {
 describe("rowsAt, no row (Design 5)", () => {
   it.each(["a.md:1", "a.md:9"])("exits 1 with no match on the line: %s", async (place) => {
     expect(await asked({ "a.md": `clean\n${RELAY}` }, place)).toEqual({
-      lines: [`${place}: nothing the scan would stop on`],
+      rows: [],
+      words: [`${place}: nothing the scan would stop on`],
       exit: 1,
     });
   });
 
   it("exits 1 for a private key, beside a row for what else is on its line", async () => {
     expect(await asked({ "a.md": `${RELAY} ${KEY}` }, "a.md:1")).toEqual({
-      lines: [await rowLine("a.md", RELAY), "a.md:1: a private key is never allowed, so no row"],
+      rows: [await rowLine("a.md", RELAY)],
+      words: ["a.md:1: a private key is never allowed, so no row"],
       exit: 1,
     });
   });
@@ -62,14 +70,16 @@ describe("rowsAt, no row (Design 5)", () => {
   it("exits 1 for a test value's file", async () => {
     const file = "packages/dalbo/tests/a.test.ts";
     expect(await asked({ [file]: RELAY }, `${file}:1`)).toEqual({
-      lines: [`${file}:1: a test value is built from its parts, never allowed, so no row`],
+      rows: [],
+      words: [`${file}:1: a test value is built from its parts, never allowed, so no row`],
       exit: 1,
     });
   });
 
   it("exits 2 for a file it can't read, one not there, and a list it can't use", async () => {
     expect(await asked({ "a.md": null }, "a.md:1")).toEqual({
-      lines: ["scrubCheck: a.md can't be read"],
+      rows: [],
+      words: ["scrubCheck: a.md can't be read"],
       exit: 2,
     });
     expect((await asked({}, "gone.md:1")).exit).toBe(2);

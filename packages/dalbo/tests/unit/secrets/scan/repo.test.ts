@@ -17,7 +17,7 @@ const BEGIN = joined("-----BEGIN ", "PRIVATE KEY-----");
 describe("repoScan, the files read (Design 2)", () => {
   it("counts the files read, with nothing to stop on, and exits 0", async () => {
     expect(await repoScan(fakeScan({ "a.ts": "a line", "b.ts": "another" }), null)).toEqual({
-      lines: ["2 files read", "nothing it would stop on"],
+      lines: ["2 files read", "nothing it would change"],
       exit: 0,
     });
   });
@@ -25,7 +25,7 @@ describe("repoScan, the files read (Design 2)", () => {
   it("leaves out and counts an empty file and one gone from the working copy", async () => {
     const ports = fakeScan({ "a.ts": "a line", "empty.ts": "" }, ["a.ts", "empty.ts", "gone.ts"]);
     expect(await repoScan(ports, null)).toEqual({
-      lines: ["1 files read, left out: 1 empty, 1 gone", "nothing it would stop on"],
+      lines: ["1 files read", "left out: 1 empty, 1 gone", "nothing it would change"],
       exit: 0,
     });
   });
@@ -33,15 +33,20 @@ describe("repoScan, the files read (Design 2)", () => {
   it("stops on a secret in a file whose name is outside ASCII, never counting it gone", async () => {
     const scan = await repoScan(fakeScan({ "café.txt": `see ${RELAY}` }), null);
     expect(scan).toEqual({
-      lines: ["1 files read", "it stops on 1:", "  café.txt:1: a relay address"],
+      lines: ["1 files read", "it would change 1:", "  café.txt:1: a relay address"],
       exit: 1,
     });
   });
 
-  it("names a stop by file, line and kind, each kind once, never its text or its hash", async () => {
+  it("names a stop by file, line and kind, a line each, never its text or its hash", async () => {
     const text = `clean\n${RELAY} and ${OTHER}, ${NAMED}`;
     const scan = await repoScan(fakeScan({ "a.md": text }), null);
-    expect(scan.lines).toContain("  a.md:2: a relay address, a named secret");
+    expect(scan.lines).toEqual([
+      "1 files read",
+      "it would change 2:",
+      "  a.md:2: a relay address",
+      "  a.md:2: a named secret",
+    ]);
     const said = scan.lines.join("\n");
     expect(said).not.toContain("localhost");
     expect(said).not.toContain((await hashOf(RELAY)).slice(0, 8));
@@ -77,12 +82,7 @@ describe("repoScan, a match accepted (Design 3)", () => {
   it("passes a match with a row, counted as allowed by file and line", async () => {
     const list = listOf(await rowOf("a.md", RELAY));
     expect(await repoScan(fakeScan({ "a.md": `x\n${RELAY}`, [LIST]: list }), LIST)).toEqual({
-      lines: [
-        "2 files read",
-        `1 allowed by ${LIST}:`,
-        "  a.md:2: a relay address",
-        "nothing it would stop on",
-      ],
+      lines: ["2 files read", "allowed 1:", "  a.md:2: a relay address", "nothing it would change"],
       exit: 0,
     });
   });
@@ -116,14 +116,14 @@ describe("repoScan, what a row doesn't accept (Design 3)", () => {
     const list = listOf(await rowOf("a.md", RELAY));
     const scan = await repoScan(fakeScan({ "a.md": `${RELAY} ${OTHER}`, [LIST]: list }), LIST);
     expect(scan).toMatchObject({ exit: 1 });
-    expect(scan.lines).toContain("it stops on 1:");
+    expect(scan.lines).toContain("it would change 1:");
   });
 
   it("stops on the same text in another file", async () => {
     const list = listOf(await rowOf("a.md", RELAY));
     const files = { "a.md": RELAY, "b.md": RELAY, [LIST]: list };
     const scan = await repoScan(fakeScan(files), LIST);
-    expect(scan.lines.slice(-2)).toEqual(["it stops on 1:", "  b.md:1: a relay address"]);
+    expect(scan.lines.slice(-2)).toEqual(["it would change 1:", "  b.md:1: a relay address"]);
   });
 });
 
@@ -140,7 +140,7 @@ describe("repoScan, a row refused (Designs 3 and 9)", () => {
         "2 files read",
         `1 row of ${LIST} refused:`,
         await refusedLine("a.md", RELAY, "it matches nothing there now, so take it out"),
-        "it stops on 1:",
+        "it would change 1:",
         "  a.md:1: a relay address",
       ],
       exit: 1,
@@ -176,7 +176,7 @@ describe("repoScan, what no row can allow (Designs 3 and 9)", () => {
         "2 files read",
         `1 row of ${LIST} refused:`,
         await refusedLine("a.md", BEGIN, "a private key is never allowed"),
-        "it stops on 2:",
+        "it would change 2:",
         "  a.md:1: a private key",
         "  a.md:4: a private key",
       ],
@@ -210,9 +210,12 @@ describe("repoScan, a list it can't use (Design 3)", () => {
     expect(scan.lines.join("\n")).toContain(`${LIST} ${why}`);
   });
 
-  it("exits 2 for a row with no words of approval, as --row leaves it to fill in", async () => {
-    const row = { ...(await rowOf("a.md", RELAY)), approved: "" };
-    const scan = await repoScan(fakeScan({ "a.md": RELAY, [LIST]: listOf(row) }), LIST);
-    expect(scan.exit).toBe(2);
-  });
+  it.each([{ approved: "" }, { why: "" }, { approved: "  " }, { why: "  " }])(
+    "exits 2 for a row not filled in, as --row leaves it (A2, 2): %j",
+    async (blank) => {
+      const row = { ...(await rowOf("a.md", RELAY)), ...blank };
+      const scan = await repoScan(fakeScan({ "a.md": RELAY, [LIST]: listOf(row) }), LIST);
+      expect(scan.exit).toBe(2);
+    },
+  );
 });

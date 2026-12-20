@@ -61,9 +61,14 @@ const zipAt = (path: FilePath): Uint8Array | null => {
   }
 };
 
+/** The lines on a stream, or nothing at all for none. */
+const write = (stream: NodeJS.WritableStream, lines: readonly string[]): void => {
+  if (lines.length > 0) stream.write(`${lines.join("\n")}\n`);
+};
+
 /** What it says, on stdout, or on stderr when it couldn't look; and its exit. */
 const answer = (lines: readonly string[], exit: 0 | 1 | 2): void => {
-  (exit === 2 ? process.stderr : process.stdout).write(`${lines.join("\n")}\n`);
+  write(exit === 2 ? process.stderr : process.stdout, lines);
   process.exitCode = exit;
 };
 
@@ -89,10 +94,13 @@ if (asked.is === "files") {
   files(asked);
 } else if (asked.is === "wrong") {
   answer([USAGE], 2);
-} else {
-  const ports = { gitList, read };
-  const { lines, exit } = await (asked.is === "repo"
-    ? repoScan(ports, asked.list)
-    : rowsAt(ports, asked.place, asked.list));
+} else if (asked.is === "repo") {
+  const { lines, exit } = await repoScan({ gitList, read }, asked.list);
   answer(lines, exit);
+} else {
+  // The rows alone on stdout, to paste or pipe; every other word on stderr (A2, 4).
+  const { rows, words, exit } = await rowsAt({ read }, asked.place, asked.list);
+  write(process.stdout, rows);
+  write(process.stderr, words);
+  process.exitCode = exit;
 }

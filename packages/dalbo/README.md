@@ -365,7 +365,8 @@ From the repo's root: `pnpm dalbo <command>`.
   row listed twice, a private key's, and one for a file under `tests/` or the features fail the check.
   **To add one,** once devalbo has accepted the line: `node packages/dalbo/bin/scrubCheck.ts --row
   <file>:<line> --allowed secrets-scan-allowed.approved.json` prints a row for each different match on
-  it, its `why` and `approved` left to fill in ([its contract](../../docs/dalbo/features/secrets-scan-row.feature)).
+  it, alone on stdout, its `why` and `approved` left to fill in; left blank, the list is refused. The
+  contracts: [the scan](../../docs/dalbo/features/secrets-scan-repo.feature), [a row](../../docs/dalbo/features/secrets-scan-row.feature).
 - **Why, and who asked, on every command:** `--because "<why>"`, `--prompted-by <slik>` and
   `--asked-by <agent>` are kept on the run's row and change nothing it does; `--keep-output` keeps
   what it printed as a file under dalbo's folder, its place and git blob on the row.

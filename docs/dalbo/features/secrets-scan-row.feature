@@ -6,8 +6,8 @@ Feature: the secrets scan's row for a line devalbo has accepted
 
   The secrets scan, a task in `pnpm check`, stops on a file, line and kind. Once devalbo has read the
   line and accepted it as no secret, this prints the row to add to the list, its `why` and `approved`
-  left for the words: a row for each different match on the line, and never the text matched
-  (slice-024, Design 5). Not a dalbo command: a check's own, run in this repo.
+  left for the words: a row for each different match on the line, alone on stdout, and never the text
+  matched; every other word is on stderr (slice-024, Design 5 and A2). Not a dalbo command: a check's own, run in this repo.
 
   It opens no store, so it runs in one set alone, `@parity`.
 
@@ -17,7 +17,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
     Scenario: one match, one row to fill in
       Given notes.md's line 2 holds a relay's address
       And devalbo has accepted nothing
-      When I ask scrubCheck "--row notes.md:2 --allowed secrets-scan-allowed.approved.json"
+      When scrubCheck runs with --row notes.md:2 --allowed secrets-scan-allowed.approved.json
       Then it prints:
         """
         {"file":"notes.md","sha256":"…","why":"","approved":""}
@@ -28,7 +28,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
     Scenario: two different matches, two rows
       Given notes.md's line 2 holds a relay's address and another relay's address
       And devalbo has accepted nothing
-      When I ask scrubCheck "--row notes.md:2 --allowed secrets-scan-allowed.approved.json"
+      When scrubCheck runs with --row notes.md:2 --allowed secrets-scan-allowed.approved.json
       Then it prints:
         """
         {"file":"notes.md","sha256":"…","why":"","approved":""}
@@ -41,8 +41,9 @@ Feature: the secrets scan's row for a line devalbo has accepted
     Scenario: a match accepted already, said by its row
       Given notes.md's line 2 holds a relay's address
       And devalbo has accepted a relay's address in notes.md
-      When I ask scrubCheck "--row notes.md:2 --allowed secrets-scan-allowed.approved.json"
-      Then it prints:
+      When scrubCheck runs with --row notes.md:2 --allowed secrets-scan-allowed.approved.json
+      Then it prints nothing
+      And it says on stderr:
         """
         notes.md:2: a relay address is allowed already, by the row …
         """
@@ -54,8 +55,9 @@ Feature: the secrets scan's row for a line devalbo has accepted
     Scenario: nothing on the line the scan would stop on
       Given notes.md's line 2 holds nothing secret
       And devalbo has accepted nothing
-      When I ask scrubCheck "--row notes.md:2 --allowed secrets-scan-allowed.approved.json"
-      Then it prints:
+      When scrubCheck runs with --row notes.md:2 --allowed secrets-scan-allowed.approved.json
+      Then it prints nothing
+      And it says on stderr:
         """
         notes.md:2: nothing the scan would stop on
         """
@@ -65,8 +67,9 @@ Feature: the secrets scan's row for a line devalbo has accepted
     Scenario: a private key, never allowed
       Given notes.md's line 2 holds a private key's first line
       And devalbo has accepted nothing
-      When I ask scrubCheck "--row notes.md:2 --allowed secrets-scan-allowed.approved.json"
-      Then it prints:
+      When scrubCheck runs with --row notes.md:2 --allowed secrets-scan-allowed.approved.json
+      Then it prints nothing
+      And it says on stderr:
         """
         notes.md:2: a private key is never allowed, so no row
         """
@@ -76,8 +79,9 @@ Feature: the secrets scan's row for a line devalbo has accepted
     Scenario: a test value's file, never allowed
       Given tests/notes.md's line 2 holds a relay's address
       And devalbo has accepted nothing
-      When I ask scrubCheck "--row tests/notes.md:2 --allowed secrets-scan-allowed.approved.json"
-      Then it prints:
+      When scrubCheck runs with --row tests/notes.md:2 --allowed secrets-scan-allowed.approved.json
+      Then it prints nothing
+      And it says on stderr:
         """
         tests/notes.md:2: a test value is built from its parts, never allowed, so no row
         """
@@ -88,7 +92,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
     @SCAN-07 @parity
     Scenario: a file that isn't there
       Given devalbo has accepted nothing
-      When I ask scrubCheck "--row gone.md:2 --allowed secrets-scan-allowed.approved.json"
+      When scrubCheck runs with --row gone.md:2 --allowed secrets-scan-allowed.approved.json
       Then it prints nothing
       And it says on stderr:
         """
@@ -100,7 +104,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
     @SCAN-08 @parity
     Scenario: without the list
       Given notes.md's line 2 holds a relay's address
-      When I ask scrubCheck "--row notes.md:2"
+      When scrubCheck runs with --row notes.md:2
       Then it prints nothing
       And it says on stderr:
         """

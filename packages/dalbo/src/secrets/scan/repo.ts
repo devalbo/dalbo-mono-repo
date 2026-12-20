@@ -1,7 +1,7 @@
 import type { FilePath } from "../../adapters/ports.ts";
 import { type AllowedRow, allowedAt, type Judged, judged } from "./allowed.ts";
 import { pathsIn } from "./files.ts";
-import { type Match, matchesIn, shownByLine } from "./matches.ts";
+import { type Match, matchesIn, shown } from "./matches.ts";
 import { type FileRead, said, type Scanned, type ScanPorts, unread } from "./ports.ts";
 
 /**
@@ -49,13 +49,13 @@ const filesRead = async (
 };
 
 /** How many files were read, and how many left out, by why. */
-const countLine = ({ read, empty, gone }: FilesRead): string => {
+const countLines = ({ read, empty, gone }: FilesRead): readonly string[] => {
   const left = [
     ...(empty === 0 ? [] : [`${String(empty)} empty`]),
     ...(gone === 0 ? [] : [`${String(gone)} gone`]),
   ];
   const files = `${String(read)} files read`;
-  return left.length === 0 ? files : `${files}, left out: ${left.join(", ")}`;
+  return left.length === 0 ? [files] : [files, `left out: ${left.join(", ")}`];
 };
 
 /** A heading with its lines under it, or nothing when there are none. */
@@ -66,13 +66,13 @@ const judgedLines = (
   { allowed, stopped, refused }: Judged,
   list: FilePath | null,
 ): readonly string[] => {
-  const passed = shownByLine(allowed);
-  const stops = shownByLine(stopped);
+  const passed = shown(allowed);
+  const stops = shown(stopped);
   const rows = refused.length === 1 ? "row" : "rows";
   return [
-    ...under(`${String(passed.length)} allowed by ${list ?? ""}:`, passed),
+    ...under(`allowed ${String(passed.length)}:`, passed),
     ...under(`${String(refused.length)} ${rows} of ${list ?? ""} refused:`, refused),
-    stops.length === 0 ? "nothing it would stop on" : `it stops on ${String(stops.length)}:`,
+    stops.length === 0 ? "nothing it would change" : `it would change ${String(stops.length)}:`,
     ...stops,
   ];
 };
@@ -92,5 +92,5 @@ export const repoScan = async (ports: ScanPorts, list: FilePath | null): Promise
   }
   const verdict = judged(files.matches, rows);
   const passes = verdict.stopped.length === 0 && verdict.refused.length === 0;
-  return said([countLine(files), ...judgedLines(verdict, list)], passes ? 0 : 1);
+  return said([...countLines(files), ...judgedLines(verdict, list)], passes ? 0 : 1);
 };

@@ -22,9 +22,10 @@ are developed").
 | `dalbo facts import`  | [facts-import.feature](facts-import.feature)                                        | built (slice-003a2d)                                       |
 | `dalbo relay`         | [relay.feature](relay.feature)                                                      | built (slice-001); its port's refusals slice-012b's        |
 
-`dalbo help` has none yet. One contract is a check's own, not dalbo's: `scrubCheck.ts --row`,
-[secrets-scan-row.feature](secrets-scan-row.feature) (slice-024). It opens no store, so it runs in the
-parity set alone.
+`dalbo help` has none yet. Two contracts are a check's own, not dalbo's, the secrets scan's
+(slice-024): [secrets-scan-repo.feature](secrets-scan-repo.feature), `scrubCheck.ts --repo`, and
+[secrets-scan-row.feature](secrets-scan-row.feature), `--row`. They open no store, so they run in the
+parity set alone, and a stand-in answers what the scan asks of git.
 
 ## How a contract is kept
 

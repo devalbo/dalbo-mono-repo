@@ -8,7 +8,6 @@ import { type DalboFacts, type FieldName, fieldNameSchema } from "../facts/schem
 import type { KeptOf } from "../facts/store.ts";
 import { pendingRowOf } from "../recording/pending.ts";
 import { scrubLine, scrubText } from "../recording/scrub.ts";
-import { linesOf, shownByLine, spansIn } from "./scan/matches.ts";
 // Every command registered by name, as dalbo is when it runs, so a line is judged as its command.
 import "../cli/commands.ts";
 
@@ -130,12 +129,16 @@ const pendingRead = ({ file, text }: Given): FileRead | string => {
   return { count: shownWords(`  ${file}: ${String(rows)} rows`), changes };
 };
 
-/** A text file (a message on `records`), judged by shape: counted by file, a change by line and kind. */
+/** A text file (a message on `records`), judged whole by shape: counted by file, a change by line. */
 const textRead = ({ file, text }: Given): FileRead | string => {
   if (text === null) return `${file} can't be read`;
   if (text === "") return `${file} is empty, so nothing was looked at`;
-  const changes = shownByLine(spansIn(file, text)).map((line) => shownWords(line));
-  return { count: shownWords(`  ${file}: ${String(linesOf(text).length)} lines`), changes };
+  // A last newline ends the last line; it doesn't start one.
+  const lines = text.replace(/\n$/u, "").split("\n");
+  const changes = lines.flatMap((line, at) =>
+    scrubText(line) === line ? [] : [shownWords(`  ${file}:${String(at + 1)}`)],
+  );
+  return { count: shownWords(`  ${file}: ${String(lines.length)} lines`), changes };
 };
 
 /**

@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
-import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { afterAll, beforeAll } from "vitest";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
@@ -77,9 +77,33 @@ export const dalbo = (
   more: Readonly<Record<string, string>> = {},
 ): Promise<RealRun> => spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more));
 
-/** Runs `bin/scrubCheck.ts` with `args` in `folder` (slice-024, Design 5): it opens no store. */
-export const scrubCheckIn = (folder: FilePath, raw: readonly string[]): Promise<RealRun> =>
-  spawnTimings.step("scrubCheck", () => runUntimed(SCRUB_CHECK, folder, raw, {}));
+/** Where a folder's stand-in `git` is, first on the `PATH` its check runs with. */
+export const standInGit = (folder: FilePath): FilePath =>
+  filePathSchema.parse(join(folder, "stand-in", "git"));
+
+/** What the stand-in prints, NUL after each name; with no such file it fails, as git does. */
+export const standInList = (folder: FilePath): FilePath =>
+  filePathSchema.parse(join(folder, "stand-in", "listed"));
+
+// The one thing the scan asks of git, word for word; asked anything else, it fails.
+const STAND_IN = `#!/bin/sh
+[ "$*" = "ls-files -z --cached --others --exclude-standard -- ." ] || exit 1
+exec cat "$(dirname "$0")/listed"
+`;
+
+/**
+ * Runs `bin/scrubCheck.ts` with `args` in `folder` (slice-024, A2): it opens no store, and what it
+ * asks of git a stand-in answers, always there, so no test reaches real git.
+ */
+export const scrubCheckIn = async (folder: FilePath, raw: readonly string[]): Promise<RealRun> => {
+  const git = standInGit(folder);
+  await mkdir(dirname(git), { recursive: true });
+  await writeFile(git, STAND_IN, { mode: 0o755 });
+  const path = `${dirname(git)}:${process.env["PATH"] ?? ""}`;
+  return spawnTimings.step("scrubCheck", () =>
+    runUntimed(SCRUB_CHECK, folder, raw, { PATH: path }),
+  );
+};
 
 /** A bin run, not timed: what each run does. */
 const runUntimed = async (

@@ -16,39 +16,22 @@ export interface Match {
 }
 
 /** The text's lines: a last newline ends the last line; it doesn't start one. */
-export const linesOf = (text: FileText): readonly string[] => text.replace(/\n$/u, "").split("\n");
-
-/** Where a match is and its kind, with its text's bytes, for its hash alone. */
-interface Span extends Pick<Match, "file" | "line" | "kind"> {
-  readonly bytes: Uint8Array;
-}
+const linesOf = (text: FileText): readonly string[] => text.replace(/\n$/u, "").split("\n");
 
 /** Each match in `text`, each line judged alone, as `scrubText` judges it. */
-export const spansIn = (file: FilePath, text: FileText): readonly Span[] =>
-  linesOf(text).flatMap((line, at) =>
-    secretsIn(line, placeholdersIn(line)).map(({ start, end, kind }) => ({
-      file,
-      line: at + 1,
-      kind,
-      bytes: new TextEncoder().encode(line.slice(start, end)),
-    })),
-  );
-
-/** Each match in `text`, hashed. */
 export const matchesIn = (file: FilePath, text: FileText): Promise<readonly Match[]> =>
   Promise.all(
-    spansIn(file, text).map(async ({ bytes, ...match }) => ({
-      ...match,
-      sha256: await sha256Of(bytes),
-    })),
+    linesOf(text).flatMap((line, at) =>
+      secretsIn(line, placeholdersIn(line)).map(async ({ start, end, kind }) => ({
+        file,
+        line: at + 1,
+        kind,
+        sha256: await sha256Of(new TextEncoder().encode(line.slice(start, end))),
+      })),
+    ),
   );
 
-/** The matches as lines: one for each line of a file, naming each kind on it once. */
-export const shownByLine = (matches: readonly Omit<Match, "sha256">[]): readonly string[] => {
-  const kinds = new Map<string, Set<SecretKind>>();
-  for (const { file, line, kind } of matches) {
-    const where = `${file}:${String(line)}`;
-    kinds.set(where, (kinds.get(where) ?? new Set()).add(kind));
-  }
-  return [...kinds].map(([where, each]) => `  ${where}: ${[...each].join(", ")}`);
-};
+/** The matches as lines, `  <file>:<line>: <kind>`: each kind on a line said once (A2, 5). */
+export const shown = (matches: readonly Match[]): readonly string[] => [
+  ...new Set(matches.map(({ file, line, kind }) => `  ${file}:${String(line)}: ${kind}`)),
+];
