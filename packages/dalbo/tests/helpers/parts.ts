@@ -3,7 +3,7 @@ import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 /**
  * Test values the scrubber would take, built from their parts as a test runs (slice-022c, Design 2;
  * devalbo: "All the scrubber takes"): the scrubber sees each whole, and no file's own text holds one
- * for a host's scanner or `scrubCheck --text` to find.
+ * for a host's scanner or the secrets scan to find.
  */
 
 /** A relay's address: `ws`, `://` and the rest. */

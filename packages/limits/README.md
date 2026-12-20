@@ -29,4 +29,4 @@ its row is taken off. The check never writes the list: the commit that shrinks a
 is listed once: a list with two rows for one folder is refused whole, naming it and both counts.
 
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
-and runs `git ls-files` (`bin/nodePorts.ts`). The package has no `node:*` in `src/`, as dalbo's core hasn't.
+and runs `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.

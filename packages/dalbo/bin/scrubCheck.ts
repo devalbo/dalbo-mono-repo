@@ -1,51 +1,130 @@
 #!/usr/bin/env node
-// Looks for secrets kept the old way (slice-012a, Design 4, before), in the files it's named and
-// nothing else: `node packages/dalbo/bin/scrubCheck.ts [<export zip>] [--pending <file>…] [--text
-// <file>…]`. It prints the rows read by kind and by file, and each row it would change, by where it
-// is and never by what's in it; with text files alone, no export, the files counted (slice-022c,
-// Design 4: test values and a push's changed files). Exits 0 when it read and would change nothing,
-// 1 when it would change some, 2 when it can't read what it was given, or was given nothing.
+// Looks for secrets where one might be kept, three ways (its judging is in src/secrets/). It prints
+// where each is and its kind, never what it holds:
+//
+// - `--repo [--allowed <list>]`, the secrets scan, a task in `pnpm check` (slice-024): every file git
+//   has or would add, but the archives, stopping on each match no row of the list allows.
+// - `--row <file>:<line> --allowed <list>`: the row to fill in, once devalbo has accepted the line.
+// - `[<export zip>] [--pending <file>…] [--text <file>…]` (slice-012a, Design 4): the files it's named
+//   and nothing else; the rows read by kind and by file, and each the scrubber would change.
+//
+// Exits 0 when it read and has nothing to say against it, 1 when it has, 2 when it can't read what it
+// was given, or was given nothing. Run from the repo's root.
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { filePathSchema, fileTextSchema } from "../src/adapters/ports.ts";
+import { lstat, readFile, readlink } from "node:fs/promises";
+import { type FilePath, fileTextSchema } from "../src/adapters/ports.ts";
+import { cliWordSchema } from "../src/cli/words.ts";
 import { checkOf, exitOf, type Given } from "../src/secrets/check.ts";
+import { type Asked, askedOf, USAGE } from "../src/secrets/scan/asked.ts";
+import { type FilePorts, readAsCommitted } from "../src/secrets/scan/committed.ts";
+import { type GitList, gitListSchema } from "../src/secrets/scan/ports.ts";
+import { repoScan } from "../src/secrets/scan/repo.ts";
+import { rowsAt } from "../src/secrets/scan/row.ts";
 
-const USAGE = "usage: scrubCheck.ts [<export zip>] [--pending <file>…] [--text <file>…]";
+/** Git's list, whole: a repo's names pass spawnSync's 1 MB unless it's told otherwise. */
+const gitList = (): Promise<GitList | null> => {
+  const listed = spawnSync(
+    "git",
+    ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "."],
+    { encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY },
+  );
+  return Promise.resolve(listed.status === 0 ? gitListSchema.parse(listed.stdout) : null);
+};
+
+/** Gone is not found, and nothing else. */
+const isNotFound = (error: unknown): boolean =>
+  error instanceof Error && "code" in error && error.code === "ENOENT";
+
+/** A failure as the scan reads it: gone is not found, and nothing else. */
+const failed = (error: unknown): "gone" | "failed" => (isNotFound(error) ? "gone" : "failed");
+
+/** Each read through Node, `lstat` first so a link is never followed (A4). */
+const nodeFiles: FilePorts = {
+  look: async (path) => {
+    try {
+      return (await lstat(path)).isSymbolicLink() ? "link" : "file";
+    } catch (error) {
+      return failed(error);
+    }
+  },
+  text: async (path) => {
+    try {
+      return { is: "read", text: fileTextSchema.parse(await readFile(path, "utf8")) };
+    } catch (error) {
+      return { is: failed(error) };
+    }
+  },
+  target: async (path) => {
+    try {
+      return { is: "read", text: fileTextSchema.parse(await readlink(path)) };
+    } catch (error) {
+      return { is: failed(error) };
+    }
+  },
+};
+
+/** A file read as git commits it: a link as its target's path (A4). */
+const read = readAsCommitted(nodeFiles);
 
 /** A file's text, or null when it can't be read. */
-const given = (path: string): Given => {
-  const file = filePathSchema.parse(path);
+const given = (file: FilePath): Given => {
   try {
-    return { file, text: fileTextSchema.parse(readFileSync(path, "utf8")) };
+    return { file, text: fileTextSchema.parse(readFileSync(file, "utf8")) };
   } catch {
     return { file, text: null };
   }
 };
 
-const pending: Given[] = [];
-const texts: Given[] = [];
-let zipPath: string | null = null;
-let into: Given[] | null = null;
-let wrong = false;
-for (const [at, arg] of process.argv.slice(2).entries()) {
-  if (arg === "--pending" || arg === "--text") into = arg === "--pending" ? pending : texts;
-  else if (arg.startsWith("-")) wrong = true;
-  else if (into !== null) into.push(given(arg));
-  else if (at === 0) zipPath = arg;
-  else wrong = true;
-}
-if (wrong || (zipPath === null && pending.length === 0 && texts.length === 0)) {
-  console.error(USAGE);
-  process.exit(2);
-}
+/** An export's bytes, or null when it can't be read. */
+const zipAt = (path: FilePath): Uint8Array | null => {
+  try {
+    return readFileSync(path);
+  } catch {
+    return null;
+  }
+};
 
-let zip: Uint8Array | null = null;
-try {
-  if (zipPath !== null) zip = readFileSync(zipPath);
-} catch {
-  console.error(`scrubCheck: ${zipPath ?? ""} can't be read`);
-  process.exit(2);
+/** The lines on a stream, or nothing at all for none. */
+const write = (stream: NodeJS.WritableStream, lines: readonly string[]): void => {
+  if (lines.length > 0) stream.write(`${lines.join("\n")}\n`);
+};
+
+/** What it says, on stdout, or on stderr when it couldn't look; and its exit. */
+const answer = (lines: readonly string[], exit: 0 | 1 | 2): void => {
+  write(exit === 2 ? process.stderr : process.stdout, lines);
+  process.exitCode = exit;
+};
+
+const files = ({ zip, pending, texts }: Extract<Asked, { is: "files" }>): void => {
+  const bytes = zip === null ? null : zipAt(zip);
+  if (zip !== null && bytes === null) {
+    answer([`scrubCheck: ${zip} can't be read`], 2);
+    return;
+  }
+  const checked = checkOf(
+    bytes,
+    pending.map((file) => given(file)),
+    texts.map((file) => given(file)),
+  );
+  answer(
+    checked.is === "refused" ? [`scrubCheck: ${checked.why}`] : checked.lines,
+    exitOf(checked),
+  );
+};
+
+const asked = askedOf(process.argv.slice(2).map((word) => cliWordSchema.parse(word)));
+if (asked.is === "files") {
+  files(asked);
+} else if (asked.is === "wrong") {
+  answer([USAGE], 2);
+} else if (asked.is === "repo") {
+  const { lines, exit } = await repoScan({ gitList, read }, asked.list);
+  answer(lines, exit);
+} else {
+  // The rows alone on stdout, to paste or pipe; every other word on stderr (A2, 4).
+  const { rows, words, exit } = await rowsAt({ read }, asked.place, asked.list);
+  write(process.stdout, rows);
+  write(process.stderr, words);
+  process.exitCode = exit;
 }
-const checked = checkOf(zip, pending, texts);
-if (checked.is === "refused") console.error(`scrubCheck: ${checked.why}`);
-else console.log(checked.lines.join("\n"));
-process.exit(exitOf(checked));

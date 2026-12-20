@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { placeSchema, rowsAt } from "../../../../src/secrets/scan/row.ts";
+import { joined, wsAt } from "../../../helpers/parts.ts";
+import { fakeScan, hashOf, LIST, listOf, rowOf } from "./fakeScan.ts";
+
+/** `--row <file>:<line>`: the row to fill in once devalbo has accepted a line (slice-024, Design 5). */
+
+const RELAY = wsAt("localhost:4000/");
+const OTHER = wsAt("localhost:5000/");
+const KEY = joined("-----BEGIN ", "PRIVATE KEY-----");
+
+const asked = (files: Readonly<Record<string, string | null>>, place: string, list = "[]") =>
+  rowsAt(fakeScan({ [LIST]: list, ...files }), placeSchema.parse(place), LIST);
+
+const rowLine = async (file: string, text: string) =>
+  JSON.stringify({ file, sha256: await hashOf(text), why: "", approved: "" });
+
+describe("rowsAt, a row for each different match (Design 5)", () => {
+  it("prints a row for each different match on the line, its words left to fill in", async () => {
+    const said = await asked({ "a.md": `x\n${RELAY} ${OTHER} ${RELAY}` }, "a.md:2");
+    expect(said).toEqual({
+      rows: [await rowLine("a.md", RELAY), await rowLine("a.md", OTHER)],
+      words: [],
+      exit: 0,
+    });
+    expect(said.rows.join("\n")).not.toContain("localhost");
+  });
+
+  it("says a match is allowed already, with its row's start, and prints only what's new", async () => {
+    const list = listOf(await rowOf("a.md", RELAY));
+    const already = `a.md:1: a relay address is allowed already, by the row ${(await hashOf(RELAY)).slice(0, 8)}`;
+    expect(await asked({ "a.md": `${RELAY} ${OTHER}` }, "a.md:1", list)).toEqual({
+      rows: [await rowLine("a.md", OTHER)],
+      words: [already],
+      exit: 0,
+    });
+    expect(await asked({ "a.md": RELAY }, "a.md:1", list)).toEqual({
+      rows: [],
+      words: [already],
+      exit: 0,
+    });
+  });
+
+  it("takes a path with a colon in it, the line after the last", () => {
+    expect(placeSchema.parse("a:1.md:12")).toEqual({ file: "a:1.md", line: 12 });
+  });
+
+  it.each(["a.md", "a.md:", "a.md:0", "a.md:x", ":3"])("refuses %s as a place", (place) => {
+    expect(placeSchema.safeParse(place).success).toBe(false);
+  });
+});
+
+describe("rowsAt, no row (Design 5)", () => {
+  it.each(["a.md:1", "a.md:9"])("exits 1 with no match on the line: %s", async (place) => {
+    expect(await asked({ "a.md": `clean\n${RELAY}` }, place)).toEqual({
+      rows: [],
+      words: [`${place}: nothing the scan would stop on`],
+      exit: 1,
+    });
+  });
+
+  it("exits 1 for a private key, beside a row for what else is on its line", async () => {
+    expect(await asked({ "a.md": `${RELAY} ${KEY}` }, "a.md:1")).toEqual({
+      rows: [await rowLine("a.md", RELAY)],
+      words: ["a.md:1: a private key is never allowed, so no row"],
+      exit: 1,
+    });
+  });
+
+  it("exits 1 for a test value's file", async () => {
+    const file = "packages/dalbo/tests/a.test.ts";
+    expect(await asked({ [file]: RELAY }, `${file}:1`)).toEqual({
+      rows: [],
+      words: [`${file}:1: a test value is built from its parts, never allowed, so no row`],
+      exit: 1,
+    });
+  });
+
+  it("exits 2 for a file it can't read, one not there, and a list it can't use", async () => {
+    expect(await asked({ "a.md": null }, "a.md:1")).toEqual({
+      rows: [],
+      words: ["scrubCheck: a.md can't be read"],
+      exit: 2,
+    });
+    expect((await asked({}, "gone.md:1")).exit).toBe(2);
+    expect((await asked({ "a.md": RELAY }, "a.md:1", "{")).exit).toBe(2);
+  });
+});

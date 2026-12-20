@@ -15,6 +15,7 @@ import {
   freshWorkspace,
   type RealRun,
   relayForTests,
+  scrubCheckIn,
   storeOf,
 } from "./realDalbo.ts";
 import { jsonCounts, logsOf, rootOf } from "./jsonStoreHeld.ts";
@@ -203,12 +204,22 @@ export class Scenario extends QuickPickleWorld {
     return run;
   }
 
+  /** What a step that runs another bin than dalbo's got back, for the `Then`s to read (slice-024). */
+  ranAlready(run: RealRun): void {
+    this.last = run;
+  }
+
   /** Runs the scenario's command, the stores counted first when it says nothing's written. */
   async runAsAsked(command: string): Promise<void> {
     if (this.info.steps.includes(NOTHING_WRITTEN)) {
       this.before = await this.storeCounts();
     }
     this.last = await this.run(command);
+  }
+
+  /** Runs the scenario's `scrubCheck` in its folder (slice-024, Design 5). */
+  async runCheck(args: readonly string[]): Promise<void> {
+    this.last = await scrubCheckIn(this.folder, args);
   }
 
   /** Every fact type's count in each store, as `storeCounts` reads them, and the JSON store's root. */
