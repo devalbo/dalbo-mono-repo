@@ -136,3 +136,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 172, Dec 20 15:57:58 UTC: a format check's verdict in green or red, for P31.
 - msg 173, Dec 20 16:03:14 UTC: maintenance slice, scenarios run only in their sets.
 - msg 174, Dec 20 16:04:44 UTC: slice-024 landed at e101642 and pushed; closeout next.
+- msg 176, Dec 20 16:32:19 UTC: the 2026-12-20 daily's findings.

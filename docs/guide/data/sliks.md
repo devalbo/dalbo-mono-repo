@@ -5,27 +5,26 @@ The words somebody wrote, and what they are taken to be.
 Part of [the data](README.md), which has the rules, the fixed lists and the types.
 
 - **`slikWritten`:** Words, as written.
-- **`slikAnswers`:** it answers, or adds to, that slik; as many as there are (cl-rp1's 6; devalbo, 2026-12-13, of cl-rp1's second review: "i agree with your recommendations for 2, 5 and 6").
+- **`slikRelatesTo`:** How it relates to a slik it names: `re`, it answers it; `adds`, it adds to it; `corrects`, it corrects it; `after`, it follows it without answering; `replaces`, it supersedes it. A row for each slik named, so "replaces msgs 47 and 48" is two (slice-012c, Design 1, in place of `slikAnswers` and `slikWritten.replacesSlikId`; devalbo, 2026-12-16, R4: "B: slikRelatesTo (Recommended)"). Answered is one of `re`, `adds` and `corrects`.
 - **`slikAddressedTo`:** It is to this agent; a slik may be to nobody.
 - **`slikSeen`:** This agent has read it.
 - **`slikHighlighted`:** These words matter, and are about that row.
 
 ```mermaid
 erDiagram
-  slikWritten ||--o{ slikAnswers : "answers"
+  slikWritten ||--o{ slikRelatesTo : "relates to"
   slikWritten ||--o{ slikAddressedTo : "to"
   slikWritten ||--o{ slikSeen : "read by"
-  slikWritten |o--o{ slikWritten : "replaced by"
   slikWritten ||--o{ slikHighlighted : "words picked out"
   slikWritten {
     AgentName writtenByAgent
     SlikNumber slikNumber "the writer's next, from 1"
-    SlikId replacesSlikId "or none"
     SlikFreeText slikText
   }
-  slikAnswers {
+  slikRelatesTo {
     SlikId slikId
-    SlikId answersSlikId "one row each slik it answers or adds to"
+    SlikId toSlikId "one row each slik it names"
+    SlikRelation relation "re, adds, corrects, after or replaces"
   }
   slikAddressedTo {
     SlikId slikId

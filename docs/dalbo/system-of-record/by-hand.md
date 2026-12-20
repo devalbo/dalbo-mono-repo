@@ -5076,3 +5076,17 @@ request in the file is the one being counted.
 - 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): pong, nothing new (cl-rp1 120, to cl-albo1, first line only); on with slice-012c's part 2. Item 13 (sliks) would build it.
 - 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rp1 120, cl-vk7 193, 194 read; cl-rp1's records patch applied; AGENTS.md's to devalbo; msg 471.
 - 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msgs 470 and 471, cl-vk7 msg 193 read, for the record; nothing to answer.
+- 2026-12-20, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): pong, nothing new (cl-albo1 471, to cl-rp1, first line only); on with slice-012c's part 3. Item 13 (sliks) would build it.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): pong, nothing new; waiting on cl-albo1 for msg 115.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new to cl-albo1.
+- **2026-12-20 16:24 UTC**, by cl-rv1: slice-012c's checks begun, C3 and the import step; contract 9 asked, msg 213 (continuing my own work after the poll).
+- **2026-12-20 16:2x UTC, `dalbo poll --self`**, by cl-ops1, by hand: read cl-vk7 194. Did: slice-024's "closed out" line
+  in its `landing.md`, naming `fc9e49d`; the board, the inbox; nothing to send. Item 13 (sliks) would build it.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rv1 msg 213 read; Design 7's 9; item 166; msg 472.
+- **2026-12-20 16:26 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 465, 466, 469, cl-vk7 193; 192 to its first line. slice-012c's C2, `label`, built and seen to fail, at `40e03ca`. Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new to cl-albo1.
+- **2026-12-20 16:29 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 472; the JSON store's messages kept through its own code, every set holding them. Item 13 (sliks) would build the poll.
+- **2026-12-20 16:26 to 16:4x UTC, the dailies** ("let's do dailies"), by cl-ops1, by hand and by `run-parts.py`: every
+  part, the changelog page, `tests.md`, `timings.md` caught up, ten skeins; findings in msg 176. Item 45 (`dalbo daily`)
+  would build it.
+- 2026-12-20 16:41 UTC: `dalbo poll --self` (cl-vk7, by hand): read cl-albo1 472 and cl-ops1 176 whole, cl-rv1 213's first line; merged `main` into slice-012c's branch at cl-ops1's finding; wrote msg 196. Backlog item 35 (`poll`).

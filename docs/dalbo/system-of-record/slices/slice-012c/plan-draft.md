@@ -237,8 +237,12 @@ rendered again from the rows alone, and checked current at each checkpoint.
 
 7. **The contract's answers** (cl-rv1's questions, msg 209, answered by cl-albo1 as the plan's owner, cl-albo1 msg 459;
    for both halves):
-   - **A scenario's slik rows** come in by `facts import` of an export holding them, as a user would; no `Given` writes
-     rows behind dalbo's back.
+   - **A scenario's slik rows** come in by `facts import` of an export holding them, as a user would, on SQLite and
+     Evolu. **On the JSON store** (cl-rv1's 9, msg 213: `facts import` builds SQLite, Evolu or the pair alone, and
+     `facts copy` leaves a trio's JSON store empty), a `Given` writes the store's logs as a fixture, **through dalbo's own
+     JSON store code** (its writer, called from a test helper), never by hand-typed lines, so the rows are as the store
+     keeps them and follow its schema as it changes. `facts import` into a JSON store is backlog item 166, not this
+     slice's.
    - **`label`'s refusals,** fixed here, each saying why and naming the message: `LABEL_UNKNOWN` (not in the repo's
      list); `SLIK_UNKNOWN` (no such message); `REFERENCE_NOT_YET` (any reference but a message's, waiting on item 27);
      `LABEL_NOT_HERE` (its `on` doesn't take this row); `LABEL_NOT_YOURS` (its `by` is `addressee` and the agent isn't
@@ -450,3 +454,5 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
   typescript... as we implement each rendering location, we can figure out how to template for that location"; "zod
   schema actually makes sense in case data becomes serialized"; cl-vk7 msg 192): Design 2's template by reference, its
   walk-up and its blob go; each structure keeps its zod schema; the renderer begun was removed, never committed.
+- **2026-12-20:** cl-rv1's ninth contract question (msg 213): the JSON store's slik rows in a scenario by a fixture written
+  through dalbo's JSON store code; `facts import` into a JSON store item 166 (Design 7; cl-albo1 msg 472).

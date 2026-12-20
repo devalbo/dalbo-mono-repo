@@ -1,0 +1,10 @@
+slice-003a3: 4 riders, 2 placed; not said: ["1. **The plan's record lags its state:** the State line, Closeout, Retro and Review are th", "3. **`init` makes a mistyped root:** should `init --root` refuse a root whose parent isn't"]
+slice-012a: 4 riders, 2 placed; not said: ["- **cl-rp1's nits** (msgs 86 and 88): 3, the plan's Verification record, What went differe", "- **cl-rv1's nit 2:** a relay address in free text takes a closing backtick or quote with "]
+slice-012b: 5 riders, 3 placed; not said: ["1. **No `pnpm outdated -r` in the plan:** it was in cl-vk7's msg 121, and is above.", '2. **AGENTS.md and the template ride on this branch** (`1c76aeb`), not named in the plan: ']
+slice-016a: 0 riders, 0 placed
+slice-017: 7 riders, 3 placed; not said: ['1. **The plan\'s State line** still says "drafted by cl-albo1, 2026-12-15, from devalbo\'s i', "2. **`e2ab35e` rides unnamed in the plan:** landed with it, devalbo's answer; the retro ta", '3. **The ratchet kept no shrink:** the first amendment, built.', "5. **The merge `3e08ffd` has a body,** git's `# Conflicts: AGENTS.md` lines: the retro tak"]
+slice-022a: 14 riders, 9 placed; not said: ['6. **`concepts.md`\'s "on its branch"** (6): now "landed 2026-12-16", with `commands.md`\'s ', "10. **A17 seen by people** (10): in the land's message (cl-ops1 msg 152).", "11. **The catalog's `init` row and `STORE_LOCKED`** (cl-rp1's 2): written at round 2, on `", "12. **Twelve `src` files where the plan said none** (cl-rp1's 3): to the retro.", '- **devalbo:** remove `dalbo-mono-repo-rv1-022a`, `-rv1-022b` (my 022b review worktree) an']
+slice-022b: 3 riders, 3 placed
+slice-022c: 6 riders, 4 placed; not said: ["- **devalbo:** remove `dalbo-mono-repo-rv1-022c`, and cl-vk7's review worktree `dalbo-mono", "- **cl-albo1:** nit 1, if you'd place it."]
+slice-024: 2 riders, 1 placed; not said: ["2. **A tracked folder made a plain file exits 2** (cl-rp1's landing review, row 11): noted"]
+45 riders in all, 27 placed, 18 saying nothing of where they went

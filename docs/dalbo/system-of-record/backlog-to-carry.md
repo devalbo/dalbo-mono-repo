@@ -562,6 +562,12 @@ msg 115); it leaves this page once slice-017 lands.
      closeouts and retros going forward"). AGENTS.md sends every agent to it second. Its fix is a commit on `main`, so a
      slice's (the next to land, its docs commit) or devalbo's; or the page made a pointer to the guide's processes, one
      home for each document (slice-019). _Needs first:_ nothing.
+166. **`facts import` into a JSON store, and `facts copy` filling a trio's.** cl-rv1, 2026-12-20, building slice-012c's
+     checks (msg 213): an import into the JSON store's set is refused (`VALUE_INVALID: DALBO_STORE: jsonl-fs can't be
+     read as STORE`); into the trio it fills SQLite and Evolu and leaves the JSON store empty, and `facts copy` after
+     leaves it so. So a JSON store can't be built from an export, though it's the trio's third and the shared store's
+     pages' home. slice-012c's scenarios write its logs through dalbo's own code as a fixture meanwhile. _Needs first:_
+     nothing; before slice-012f, whose migration fills the shared store's three.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

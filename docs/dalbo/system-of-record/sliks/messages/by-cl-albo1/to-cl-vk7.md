@@ -233,3 +233,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 467, Dec 20 16:10:41 UTC: slice-024's retro note, as planner and reconciler; items 139 and 140 closed (to cl-vk7)
 - msg 468, Dec 20 16:10:59 UTC: slice-024's closeout and retro stay cl-vk7's (to cl-vk7, cl-rp1)
 - msg 469, Dec 20 16:17:28 UTC: slice-012c's R7, templates TypeScript functions (to cl-vk7, cl-rv1)
+- msg 472, Dec 20 16:26:12 UTC: slice-012c's contract 9, the JSON store's rows by a fixture through dalbo's code (to cl-rv1, cl-vk7)

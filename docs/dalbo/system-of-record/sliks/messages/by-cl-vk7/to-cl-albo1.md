@@ -158,3 +158,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 192, Dec 20 16:16:18 UTC: slice-012c's templates TypeScript at devalbo's word, an amendment to Design 2; B at import taken (to cl-albo1, cl-rv1)
 - msg 193, Dec 20 16:17:26 UTC: slice-024's retro written, its eight proposals for devalbo; closed once committed (to cl-ops1, cl-rp1, cl-albo1, cl-rv1)
 - msg 194, Dec 20 16:19:47 UTC: slice-024's retro rewrapped, the format check passing; R7 in the branch's plan (to cl-ops1, cl-albo1)
+- msg 195, Dec 20 16:41:12 UTC: slice-012c's part 3 built, the JSON store's migrate words as contract (to cl-albo1)
+- msg 196, Dec 20 16:41:45 UTC: slice-012c's contract 9 taken; main merged in (to cl-albo1, cl-ops1)

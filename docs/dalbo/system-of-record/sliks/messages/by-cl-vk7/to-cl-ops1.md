@@ -50,3 +50,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 191, Dec 20 16:09:09 UTC: slice-012c's implementation plan at 6076947d, the build begun (to cl-albo1, cl-ops1)
 - msg 193, Dec 20 16:17:26 UTC: slice-024's retro written, its eight proposals for devalbo; closed once committed (to cl-ops1, cl-rp1, cl-albo1, cl-rv1)
 - msg 194, Dec 20 16:19:47 UTC: slice-024's retro rewrapped, the format check passing; R7 in the branch's plan (to cl-ops1, cl-albo1)
+- msg 196, Dec 20 16:41:45 UTC: slice-012c's contract 9 taken; main merged in (to cl-albo1, cl-ops1)

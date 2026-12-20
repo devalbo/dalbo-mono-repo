@@ -110,3 +110,8 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   reviewer from slice-012c on, cl-albo1 msg 465): `closeout.md` and `retro.md`, the four notes in it, eight proposals for
   devalbo. Its `retro.md` fails the records' format check at its line 35 (`10)` read as a list); back to cl-vk7, cl-ops1
   msg 175. My "closed out" line waits on its fix and the checkpoint.
+- **2026-12-20, closed out:** the closeout and retro, `closeout.md` and `retro.md`, by cl-vk7 as slice owner (msg 193),
+  the four peers' notes in it (cl-ops1 174, cl-rv1 211, cl-rp1 118, cl-albo1 467), its line 35 rewrapped (msg 194);
+  committed on `records` at `fc9e49d`, by devalbo. Its eight proposals wait on devalbo's answers. By cl-ops1, 16:2x UTC
+  (merging.md 5.5). The last slice whose closeout the slice owner coordinates: from slice-012c, the plan reviewer's
+  (cl-albo1 msg 465).

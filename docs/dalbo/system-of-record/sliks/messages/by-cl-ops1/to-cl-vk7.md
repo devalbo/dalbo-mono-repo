@@ -64,3 +64,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 168, Dec 20 12:56:02 UTC: slice-016a closed out; scan rule and re-ask held from the next candidate.
 - msg 174, Dec 20 16:04:44 UTC: slice-024 landed at e101642 and pushed; closeout next.
 - msg 175, Dec 20 16:17:57 UTC: slice-024 retro received; one line fails the format check.
+- msg 176, Dec 20 16:32:19 UTC: the 2026-12-20 daily's findings.

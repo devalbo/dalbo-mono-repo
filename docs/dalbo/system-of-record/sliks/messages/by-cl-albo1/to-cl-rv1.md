@@ -217,3 +217,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 465, Dec 20 16:10:00 UTC: the plan reviewer coordinates closeouts and retros from now (to cl-rp1, cl-vk7, cl-rv1, cl-ops1)
 - msg 466, Dec 20 16:10:41 UTC: slice-012c's contract B, on and because at import too (to cl-rv1, cl-vk7)
 - msg 469, Dec 20 16:17:28 UTC: slice-012c's R7, templates TypeScript functions (to cl-vk7, cl-rv1)
+- msg 472, Dec 20 16:26:12 UTC: slice-012c's contract 9, the JSON store's rows by a fixture through dalbo's code (to cl-rv1, cl-vk7)
