@@ -188,3 +188,17 @@ Then("the JSON store still claims the version before slice-012c's", async (world
 Given("facts migrate has been run", async (world: Scenario) => {
   await world.setUp("pnpm dalbo facts migrate --author devalbo");
 });
+
+// R8 as it reaches (cl-albo1 msg 484): every slikWritten gets a new id, `replacesSlikId` among its hashed fields,
+// and each is labelled `migrated`; the fixtures' old ids start `slik`.
+Then("every slikWritten in its logs has a new id, labelled migrated", async (world: Scenario) => {
+  const rows = await loggedRows(world);
+  const written = rows.filter((row) => row.type === "slikWritten");
+  expect(written.filter((row) => String(row.id).startsWith("slik"))).toEqual([]);
+  const labelled = new Set(
+    rows
+      .filter((row) => row.type === "rowLabelled" && row.label === "migrated")
+      .map((row) => row.aboutId),
+  );
+  expect(written.filter((row) => !labelled.has(row.id))).toEqual([]);
+});

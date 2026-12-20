@@ -75,7 +75,8 @@ Feature: dalbo facts import
 
     `facts import` builds a JSON store, and a trio's third; `facts copy` fills a trio's JSON store (devalbo: "Build item
     166 in 012c"; cl-albo1 msg 477); an export older than the migration has its old rows rewritten as `facts migrate`
-    does, each labelled `migrated` (R8's 24, msg 480). Written by cl-rv1, slice-012c's verifier; `@fails` until its build is brought in.
+    does, each labelled `migrated` (R8's 24, msg 480): the 3 `slikWritten` with new ids, the `slikSeen` and `slikAddressedTo`
+    naming one, and the 2 `slikRelatesTo`, 7 labels (msg 484). Written by cl-rv1, slice-012c's verifier; `@fails` until its build is brought in.
 
     @IMPORT-R9a @fails @json-pages
     Scenario: a message's rows imported into every store of the set's
@@ -103,7 +104,7 @@ Feature: dalbo facts import
       And an export from before slice-012c is imported
       Then the stores hold 3 slikWritten facts
       And the stores hold 2 slikRelatesTo facts
-      And the stores hold 2 rowLabelled facts
+      And the stores hold 7 rowLabelled facts
       And slices lists:
         """
         slice-001  -  -  first

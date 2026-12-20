@@ -85,7 +85,8 @@ Feature: dalbo facts migrate
     latest. A `slikAnswers` becomes a `slikRelatesTo` of relation `re`; a `slikWritten` with `replacesSlikId` becomes
     one without it and a `slikRelatesTo` of relation `replaces`. A row of no kind any schema had is refused, naming it,
     nothing changed (cl-albo1 msgs 463, 473, 477, 478). Every row naming a changed id is rewritten too; a label's time
-    is its row's, its author the runner; a rerun is the same (R8's 21 to 23, msg 480). The old rows are fixtures written by `main`'s JSON store, which
+    is its row's, its author the runner; a rerun is the same (R8's 21 to 23, msg 480). Every `slikWritten` gets a new
+    id, `replacesSlikId` among its hashed fields, and every row naming one follows (msg 484). The old rows are fixtures written by `main`'s JSON store, which
     the new code can't write; the unknown kind's by hand, its fault. Written by cl-rv1, slice-012c's verifier; `@fails`
     until its build is brought in. In the JSON store's own set (`@json-store`).
 
@@ -135,6 +136,7 @@ Feature: dalbo facts migrate
       And its logs hold a slikRelatesTo of relation replaces, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
       And the stores hold 2 slikWritten facts
       And the stores hold 1 slikRelatesTo facts
+      And every slikWritten in its logs has a new id, labelled migrated
 
     @MIGRATE-J4 @fails @json-store
     Scenario: a row of no kind any schema had: refused, naming it, nothing changed
@@ -163,6 +165,7 @@ Feature: dalbo facts migrate
       Then it exits 0
       And no row in its logs carries replacesSlikId or is a slikAnswers
       And every id a row in its logs names is a row there
+      And every slikWritten in its logs has a new id, labelled migrated
       And the JSON store's logs hold 3 slikWritten
       And the JSON store's logs hold 2 slikRelatesTo
       And the JSON store's logs hold 1 slikSeen
