@@ -154,6 +154,36 @@ output when it fails.
   a stop, exit 1; a clean file, exit 0; `--allowed` beside it: question 6. slice-012a's V8 passes unchanged. _Fault:_ the
   list read whenever it's there.
 
+## The checks built, and each seen to fail
+
+**V1 to V5 and V9, 2026-12-20** (cl-rv1), in `scrubbed/scanFiles.test.ts` and `scrubbed/scanAllowed.test.ts`, the stand-in
+`git` in `scrubbed/repoScanned.ts`: 33 tests, 32 of them `it.fails` until the build is merged in, and V9, which holds of
+`main` already. V4's and V5's lines are read loosely (a place, a word, 8 characters of a hash) until question 5 is answered,
+and a blank `why` or `approved` isn't tested until question 2 is. V6 to V8 wait for questions 2, 4 and 5.
+
+**Shown able to pass, and to fail on each fault,** before any of the build was read: in a scratch clone, deleted after, with
+a throwaway scanner of my own written from the design in place of `bin/scrubCheck.ts`'s `--repo`. With none of the faults,
+33 of 33 passed. Then one fault at a time, the same 33 run:
+
+| Fault put in                                                  | Failed        | Which                   |
+| ------------------------------------------------------------- | ------------- | ----------------------- |
+| `-z` dropped                                                  | 3             | V2, each name           |
+| `--others` dropped                                            | 1             | V1, the new file        |
+| `--exclude-standard` dropped                                  | 1             | V1, the ignored file    |
+| nothing left out; left out by a name without its `/`          | 3; 1          | V1, V3, V5; V1          |
+| any read failure taken as gone                                | 1             | V3, the unreadable file |
+| git's exit not looked at; an empty read passed                | 1; 4          | V3                      |
+| a file with a NUL byte skipped                                | 1             | V3                      |
+| the scrubber's placeholders judged                            | 1             | V4                      |
+| the line hashed, not the match                                | 7             | V4                      |
+| a row matched by its file alone; by its hash alone            | 2; 2          | V4; V4, V5              |
+| each refusal taken out: a key, stale, twice, tests, a feature | 1, 3, 1, 1, 1 | V5, its own case        |
+| a list that can't be used taken as empty                      | 4             | V5                      |
+| the whole hash printed                                        | 7             | V5                      |
+
+They're run again on the real build, its own faults put in, at the sign-off; V9's fault, the list read whenever it's there,
+is tried then too.
+
 ## By hand, once
 
 Each in the plan's Verification record, with its output, at the reconciled head; anything made is in a scratch clone, deleted

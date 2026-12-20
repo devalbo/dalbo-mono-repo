@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { expect } from "vitest";
 import { type FilePath, filePathSchema, toolArgSchema } from "../../../src/adapters/ports.ts";
 import { filesOf, zipNameSchema, zipOf } from "../../../src/facts/export/zip.ts";
@@ -89,10 +89,21 @@ export interface Checked {
   readonly said: string;
 }
 
+/** Where a run is, and which `git` it finds first on its `PATH` (slice-024): this process's, unless said. */
+export interface RunIn {
+  readonly folder: FilePath;
+  readonly gitIn: FilePath;
+}
+
 /** `node bin/scrubCheck.ts <args>`: how it exited, and everything it printed. */
-export const scrubCheck = async (args: readonly string[]): Promise<Checked> => {
+export const scrubCheck = async (
+  args: readonly string[],
+  runIn: RunIn | null = null,
+): Promise<Checked> => {
+  const path = runIn === null ? "" : `${runIn.gitIn}${delimiter}`;
   const child = spawn(process.execPath, [CHECK, ...args.map((arg) => toolArgSchema.parse(arg))], {
-    env: { ...process.env, NO_COLOR: "1" },
+    ...(runIn === null ? {} : { cwd: runIn.folder }),
+    env: { ...process.env, NO_COLOR: "1", PATH: `${path}${process.env["PATH"] ?? ""}` },
   });
   let said = "";
   child.stdout.on("data", (chunk: Buffer) => {
