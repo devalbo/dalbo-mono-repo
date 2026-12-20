@@ -203,3 +203,31 @@ migration's (every `…_kind` table rebuilt) and the JSON store's bringing up.
   blob. The amendment to Design 2 is cl-albo1's to frame (cl-vk7 msg 192).
 - **I2, `on` and `because` hold at `facts import` too** (cl-albo1 msg 466, Design 7, B): checked in `checkFacts` at every
   write, an import's included; `by` and `ALREADY_SAID` by the writer of a `rowLabelled` alone, never at import or copy.
+- **I3, R8 and R9: old rows rewritten, and item 166** (devalbo, 2026-12-20, through cl-albo1 msgs 477, 478 and 480; the
+  plan's Design 7 as copied at `17d76c2`). Part 3's refusal of a `slikAnswers` row gives way to its rewrite; the refusal
+  stays for a row of no kind any schema had. **Every `slikWritten` gets a new id, not only one that replaced another:**
+  an id hashes the fact's fields, `replacesSlikId: null` among them, so dropping the field changes it; so every slik row,
+  and every row naming one, is rewritten in a store that holds any. The shared store holds none. New parts, before part 6:
+  - **3b, the rewrite, one code path** (`src/facts/migrating/rewrite.ts`): pure, from the old rows to the new facts,
+    each keeping its author and time; a `slikAnswers` to a `slikRelatesTo` of `re`; a `slikWritten` to the same without
+    `replacesSlikId`, and a `slikRelatesTo` of `replaces` where it had one; then every row with a field naming a changed
+    id rewritten with the new id, in time order, until none names an old one; each new row with its `migrated` label
+    (time the row's, author the runner, because `<old kind> <old id>, rewritten by <migration>`); the old ids mapped to
+    the new, for the report. `migrated` added to the labels dalbo ships (`on` any, `by` anyone, `because` needed,
+    `stands` each), `labels.json` and its blob new again. Unit tests over each kind rewritten and a message replaced,
+    seen, answered and labelled.
+  - **3c, the JSON store's rewrite** through its journal, the claim moved last, a rerun the same, a test stopping it
+    halfway; `facts migrate` taking an author (`--author` or `DALBO_AUTHOR`); `MIGRATE-07` become the rewrite, a
+    scenario for each kind rewritten, and one refusing a row of no kind.
+  - **3d, SQLite and Evolu in place**, behind the backup the in-place way already makes: before SQLite's SQL migration,
+    its old rows read (`slik_answers`, `slik_written`'s `replaces_slik_id`, and every row naming a slik), then in the
+    same transaction the old rows deleted and the rewritten written. On Evolu the old table's rows read and the rewritten
+    written in each author's own database, the labels in the runner's, and the old rows marked `isDeleted`, which
+    dalbo's reads already skip. **Waiting on cl-albo1's answer** (msg 198): this deletes rows in a store, where the
+    rebuild path would move the old store aside whole; the rebuild is pinned to the sixth migration and reads version
+    1's tables, so it would need widening.
+  - **3e, `facts import` of an older export** rewrites its rows by 3b's code path, each labelled; a scenario.
+  - **3f, item 166:** `facts import` building a JSON store, and a trio's third; `facts copy` filling a trio's JSON store
+    from its pair; their catalog entries first, then their scenarios.
+- **I4, standing kept for each group** (cl-albo1 msg 480): the three responses one group (`RESPONSES`), any other
+  `latest-per-agent` label its own, so a `status` never stands in place of a response. Built at `17d76c2`.
