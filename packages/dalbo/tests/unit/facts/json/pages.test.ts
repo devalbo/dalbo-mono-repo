@@ -1,18 +1,26 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import type { SliceId } from "../../../../src/facts/kinds/brands.ts";
+import { pagesTouched, pageText } from "../../../../src/pages/kinds.ts";
 import {
+  type PageRow,
   pagePathSchema,
   pageSliceOf,
-  pagesTouched,
-  pageText,
   SLICES_PAGE,
-  slicePage,
   slicePageOf,
-  slicesPage,
-} from "../../../../src/facts/json/pages.ts";
+} from "../../../../src/pages/paths.ts";
+import { slicePageQuery, slicesPageQuery } from "../../../../src/pages/slices.ts";
+import { slicePageText, slicesPageText } from "../../../../src/pages/templates/slices.ts";
 import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
 import { PAGE_ROWS } from "../../../helpers/pageRows.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+
+/** A slice's page as `pages.ts` rendered it before slice-012c's part 2: its query, then its template. */
+const slicePage = (slice: SliceId, rows: readonly PageRow[]): string =>
+  slicePageText(slicePageQuery(rows, slice));
+
+/** `slices.md` the same. */
+const slicesPage = (rows: readonly PageRow[]): string => slicesPageText(slicesPageQuery(rows));
 
 /**
  * Design 7, chosen 4 and 5: the pages rendered from the rows, each equal to its golden page, which

@@ -8,7 +8,7 @@ import {
   pagePathSchema,
   SLICES_PAGE,
   slicePageOf,
-} from "../../../../src/facts/json/pages.ts";
+} from "../../../../src/pages/paths.ts";
 import { pagesToWrite, rewritePages, staleIn } from "../../../../src/facts/json/pagesWritten.ts";
 import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";

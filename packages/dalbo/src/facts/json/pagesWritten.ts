@@ -5,7 +5,8 @@ import { canonicalJson } from "../factId.ts";
 import { whyOf } from "../storeWriteError.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
-import { type PagePath, pagePathSchema, type PageRow, pagesTouched, pageText } from "./pages.ts";
+import { pagesTouched, pageText } from "../../pages/kinds.ts";
+import { type PagePath, pagePathSchema, type PageRow } from "../../pages/paths.ts";
 
 /**
  * The pages written, after a write's facts, under its lock (slice-003a3, Design 7, cl-rp1's 5): the
