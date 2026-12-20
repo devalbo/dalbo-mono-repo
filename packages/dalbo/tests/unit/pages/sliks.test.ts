@@ -46,7 +46,7 @@ describe("the sliks' query functions (slice-012c, Design 2)", () => {
         {
           agent: marked("cl-rv1"),
           seen: "2026-12-20T10:05:00.000Z",
-          response: { label: "accepted", because: null },
+          response: { label: "questioned", because: "why two?" },
           answeredBy: [
             { writer: "cl-rv1", number: 5 },
             { writer: "cl-rv1", number: 7 },

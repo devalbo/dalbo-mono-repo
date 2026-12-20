@@ -94,13 +94,19 @@ const groupOf = (label: Label): readonly string[] =>
   RESPONSES.includes(label) ? RESPONSES : [label];
 
 /**
- * Where `agent` stands on the row in `label`'s group: its latest label of that group, or null;
- * `said` in the order written.
+ * Where `agent` stands on the row in `label`'s group, `said` in the order written: its first of a
+ * `once-per-agent` group, as a store holding two from before R11 has it (C1, cl-albo1 msg 527); its
+ * latest of any other; or null.
  */
 export const standingOf = (said: readonly Said[], agent: Agent, label: Label): Said | null => {
   const group = groupOf(label);
-  return said.findLast((one) => one.author === agent && group.includes(one.label)) ?? null;
+  const theirs = said.filter((one) => one.author === agent && group.includes(one.label));
+  return (rulesOf(label).stands === "once-per-agent" ? theirs[0] : theirs.at(-1)) ?? null;
 };
+
+/** A second response's words: the one given, its reason, and the way on (R11; msg 527's nit). */
+const respondedAlready = (agent: Agent, { label, labelledBecause }: Said): string =>
+  `${agent} has responded already, ${labelledBecause === null ? label : `${label}: ${labelledBecause}`}; a change of mind is a new message re it`;
 
 /**
  * `by` and `ALREADY_SAID`, before a writer writes: refused if only an addressee may give it and
@@ -124,8 +130,11 @@ export const writerRefusal = (
     );
   }
   const standing = standingOf(said, agent, label);
+  if (rules.stands === "once-per-agent" && standing !== null) {
+    return new LabelRefused("ALREADY_SAID", label, respondedAlready(agent, standing));
+  }
   const already = {
-    "once-per-agent": standing !== null,
+    "once-per-agent": false,
     "latest-per-agent": standing !== null && sameAs(standing, labelling),
     each: said.some((one) => one.author === agent && sameAs(one, labelling)),
   }[rules.stands];
