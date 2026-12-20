@@ -187,7 +187,7 @@ wanted next is in [the backlog](docs/requirements.md).
   between steps, with nothing uncommitted, never a rebase. You may also make a worktree of your own, a folder
   beside the main checkout named for you (`dalbo-mono-repo-rv1-013a`), and a purpose branch of a slice
   you're given a part of (`<slice>.implementation`, `.verification`, `.reconciliation`), from the slice's
-  branch, and commit on it (devalbo, 2026-12-14: "yes, clankers can make their own worktrees and purpose branches"); removing either stays the
+  branch, and commit on it (devalbo, 2026-12-14: "yes, clankers can make their own worktrees and purpose branches"); a reviewer moves its own worktree to the head it reviews, `git checkout --detach <head>` there (devalbo, 2026-12-20: "I move my own"); removing either stays the
   maintainer's. Any other git write (push, checkout,
   branch, any other merge, config, a commit on another branch) is the trigger to give the
   maintainer the command instead, in a block to copy and paste. Reading git is fine.
