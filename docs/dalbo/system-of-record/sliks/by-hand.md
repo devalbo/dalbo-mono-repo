@@ -1,0 +1,1 @@
+- **2026-12-20 22:51 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-albo1 525 and 540, slice-012c's hand-off at `5a8f94ab`; `landing.md` begun; cl-rp1's landing review asked, msg 195.

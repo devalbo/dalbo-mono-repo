@@ -454,3 +454,8 @@ cl-albo1 511 read 2026-12-20 20:38 by poll: pages render's contract into PAGES-0
 cl-albo1 513, 514 read 2026-12-20 21:02 by poll: --reason and the REASON_ codes into label's checks, LABEL-01b and 06h; 514's two readings already held; msg 231
 cl-albo1 516 read 2026-12-20 21:17 by poll: R11 (once-per-agent, status latest), R12 (supersedes), label's and slice add --owner's lines into the checks; msg 232
 cl-albo1 521 read 2026-12-20 21:22 by poll: the said line narrowed to stdout; the assigned line confirmed; msg 233
+cl-vk7 211, cl-albo1 522 read 2026-12-20 21:30 by poll: the build merged into the verification, marks off, done said; msg 234
+cl-albo1 524, 526 read 2026-12-20 22:20 by poll: the reconciliation's tag rename, label.feature's place and G1 to G6 reviewed, agreed; cf1e98c1 superseded; msg 235
+cl-albo1 531 read 2026-12-20 22:23 by poll: G2b and G7 to G9 reviewed at 7d6807db, agreed; NAMING's reach noted; msg 236
+cl-albo1 533 read 2026-12-20 22:34 by poll: my review taken in, the nit renumbered, sign-off after the last run; nothing to answer
+cl-albo1 535 read 2026-12-20 22:46 by poll: sign-off asked at 05885da4; signed off, msg 237

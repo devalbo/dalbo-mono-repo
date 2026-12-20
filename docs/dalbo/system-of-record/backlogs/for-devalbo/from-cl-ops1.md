@@ -71,3 +71,25 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Answered,** devalbo, 2026-12-20 20:06 UTC, after asking whether the land would fail on formatting (it doesn't:
   `main`'s format check passed on the two merges in a scratch clone): "let the nit ride". (a): the candidate at
   `2b86cc5`; the line in the closeout's What rode.
+
+### cl-ops1 ask 4: slice-012c's finding 1, `STORE_REQUIRED`'s advice leaving out the JSON store: ride as item 174, or fix before the land (done 2026-12-20 23:01 UTC)
+
+- **Kind:** decide.
+- **Why:** cl-rp1 approved slice-012c at `5a8f94ab` (msg 146) with three findings, none blocking. Finding 1: a plain
+  `facts migrate` on the trio is refused `STORE_REQUIRED`, as designed, but its advice names two runs,
+  `DALBO_STORE=sqlite` then `evolu`, not `jsonl-fs` (`commands/store/rebuildRefusals.ts:150`). `STORE_OLDER`, what the
+  land meets first, names all three. cl-albo1, the slice's owner, made it backlog item 174 and keeps the head pinned
+  (msg 542). The scribe doesn't judge a finding; whether one rides is yours (merging.md 2; P29).
+- **How:** choose one of the options under Framing.
+- **Outcome:** the candidate given at `5a8f94ab` (a), or at a new head (b).
+- **Done when:** devalbo's answer here, quoted.
+- **Asked:** 2026-12-20, at slice-012c's approval.
+- **Framing:**
+  - **(a)** let it ride as item 174, cl-albo1's call: the candidate now. The land's block runs all three migrations by
+    name, so this land never meets the advice.
+  - **(b)** fix it first: a commit and its case, a new hand-off, `pnpm check`, cl-rv1's sign-off and cl-rp1's look
+    again; some rounds of messages.
+  - **Recommended, (a):** advice text on a refusal no one in this land reaches, its fix written down as item 174.
+- **Blocks:** slice-012c's candidate.
+- **Answered,** devalbo, 2026-12-20 23:01 UTC: "can we fix before next chunk of work?" (a) for this land: the candidate
+  at `5a8f94ab`; item 174 fixed before slice-012d starts, a small slice of its own after this land.

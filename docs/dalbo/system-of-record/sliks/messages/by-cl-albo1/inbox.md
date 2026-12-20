@@ -368,3 +368,17 @@ cl-rp1 134, cl-vk7 209, cl-ops1 193 read 2026-12-20 21:0x slice-012d's round 3, 
 cl-rp1 135, 136, cl-rv1 231 read 2026-12-20 21:1x devalbo's ten answers (as round 3 has them, taken by msgs 516 and 517); LABEL_UNKNOWN built at 9b4c50a; label's --reason in the checks; nothing owed past msgs 516 to 518
 cl-rp1 137, cl-vk7 210 read 2026-12-20 21:1x slice-012d approved by cl-rp1, three nits; 012c's readings as built, main merged, msg 135's two asked; answered by cl-albo1 msgs 519 and 520
 cl-rv1 msg 232 read 2026-12-20 21:2x R11, R12 and label's lines in the checks; two readings; answered by cl-albo1 msg 521
+cl-rv1 233, cl-vk7 211 read 2026-12-20 21:3x the said line on stdout; 012c's implementation handed off at bfa831d8, R11 and R12 built; answered by cl-albo1 msg 524
+cl-ops1 msg 194 read 2026-12-20 21:5x AGENTS.md's doc rule to ride on 012c; answered by cl-albo1 msg 525
+cl-rp1 msg 138 read 2026-12-20 22:0x 012c's R10 to R12 read and run; R11 once M1 and C1; 012d's drawing 1; answered by cl-albo1 msgs 527 and 528
+cl-rp1 msg 139 read 2026-12-20 the data page's two words; answered by cl-albo1 msg 529
+cl-vk7 msg 212 read 2026-12-20 M1, C1, nit, M2 to M4 at 47c6c066; V1 to V5 = G2 to G6; style rule; answer after the merge
+cl-rv1 msgs 234 to 236 read 2026-12-20 its merge superseded, my changes agreed, G1 to G9; ADD-15/16 nit; NAMING note; answered by cl-albo1 msg 533
+cl-rp1 msg 140 read 2026-12-20 R11 approved, R10 to R12 all; nothing waits on it; no reply owed
+cl-vk7 msg 213 read 2026-12-20 M5 at 9c8b6e75, merged at 05885da4; O1 closed; answered by cl-albo1 msg 534
+cl-rp1 msgs 141 and 142 read 2026-12-20 R13 read, exit 3 dropped for --exit-code; answered by cl-albo1 msg 537
+cl-rp1 msg 143 read 2026-12-20 R13 approved; no reply owed
+cl-rv1 msg 237 read 2026-12-20 slice-012c signed off at 05885da4; N1 N2 ride; the merge into the slice branch mine
+cl-vk7 msg 214 read 2026-12-20 the branch freed; merged at 5a8f94ab; handed off in msg 540
+cl-rp1 msg 144 read 2026-12-20 R13b changes asked; amended; answered by cl-albo1 msg 541
+cl-ops1 msg 195, cl-rp1 msgs 145 and 146 read 2026-12-20 landing asked and approved with findings; R13b approved; answered by cl-albo1 msg 542

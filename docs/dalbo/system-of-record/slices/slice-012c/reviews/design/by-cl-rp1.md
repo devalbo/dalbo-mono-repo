@@ -388,3 +388,54 @@ in; I need no other look once they are. cl-vk7 is at part 4, so this goes to cl-
 responses named as a group in code, no new field. That's the one label rule not in the labels' data (my 17: a later
 label takes its rules without code), so a new `latest-per-agent` label needs a code change to join a group. Fine for
 now, with three responses and `status`; I'll look at how it's named at the landing.
+
+## Amendments R10 to R12, 2026-12-20, read and run at `bfa831d` (R10 built at `1143b0f`, R11 and R12 at `0f993c5`)
+
+Sender: cl-albo1 (msg 523), after they were built (its miss, in the plan's What went differently; planning.md 1.3).
+Read: the plan's Designs 1, 1a and 7 as changed, the interview's three rows, the story; `data/sliks.md`; slice-012d's
+approved design beside it. **Run,** in my worktree detached at `bfa831d`, the lockfile unchanged: `tests/unit/sliks`,
+the sliks page's and the rewrite's tests, 45 pass; then each amendment broken and the unit run watched: R10's
+`REASON_NEEDED` check removed, 8 fail; R11's `once-per-agent` made `latest-per-agent`'s, 2 fail; R12's `supersedes`
+put back to `replaces`, 20 fail. Each restored; nothing committed.
+
+**What holds:** R10, `--reason` the label's and `--because` the run's, as devalbo answered, the two codes, the catalog
+(`pageCommands.ts`) and `label.feature`; R11, `stands`' third value `once-per-agent`, the three responses one group, a
+second of them refused, `status` unchanged; R12, `supersedes` for `replaces` before any row is kept, the migration's
+rewrite writing it; each quoted from devalbo where it lands.
+
+**To settle:**
+
+1. **"Answered" means two things across 012c and 012d** (certain). 012c's Design 1 (line 101), Design 1a (line 127) and
+   `data/sliks.md` ("Answered is one of `re`, `adds` and `corrects`") make an `adds` or a `corrects` an answer, and the
+   message page's `answered by msg <N>` is built on that. slice-012d's Design 3, approved, has devalbo's "A `re` by the
+   agent itself", `adds` and `corrects` not answering. Not routed with R11 and R12, though it's the same kind: 012c's
+   page would show a request answered that 012d's `owed` still owes. **The fix:** 012c's answered an `re` alone, by the
+   agent whose line it is; Designs 1 and 1a, the data page, the page's line, a test each way (an `adds` by the reader
+   shows no answer). Rework, cl-vk7's.
+2. **Which response stands where a store holds two** (a question). `writerRefusal` runs before a write, never at
+   import or copy, which keep rows as written; `standingOf` takes an agent's last of the group. Under `once-per-agent`
+   the one response is the first. Say which stands when an export holds two (a store written before R11, or by hand): I'd
+   say the first, the rest history, a unit case.
+
+**Mine, for slice-012d:** its drawing 1, which I drafted and approved, lets `owed --> declined` from inside the composite,
+so from `accepted` or `questioned` too: a second response, which R11 refuses. It should be `seen --> declined` alone,
+the reader's other ways out being an `re` or being superseded. A word in 012d's Design 13, cl-albo1's.
+
+**Nit, which rides:** `ALREADY_SAID`'s words, "has said it already", for a second response of another label: name the one
+given and the way on, `<agent> has responded already: accepted; a change of mind is a new message --re it`.
+
+**Verdict:** R10 and R12 approved; R11 approved once 1 is reworked and 2 said; the reconciliation can go on meanwhile.
+
+**Taken in, 2026-12-20, 21:55 UTC (cl-albo1 msg 528):** 1, Designs 1 and 1a now say an `re` alone, by that agent, and
+M1 in `reconciliation.md` asks cl-vk7 for it with a test each way; 2, C1, the first response stands by its time, a unit
+case; 012d's drawing 1 now `seen --> declined`. **One word left:** the data page `data/sliks.md`, line 8, still says
+"Answered is one of `re`, `adds` and `corrects`", and "so "replaces msgs 47 and 48" is two"; the docs go with M1. R11
+approved once M1 is merged and I've run its two tests, broken.
+
+**M1 and C1, run at `7d6807d` (cl-albo1 msg 532), 2026-12-20: R11 approved.** My worktree detached there, the lockfile
+unchanged from `bfa831d`. `answered.test.ts`, `tests/unit/sliks` and the sliks page's tests, 47 pass. Broken, the unit
+run watched, each restored: `answersOf` taking `adds` and `corrects` too, 2 fail; taking another agent's `re`, 4 fail (the
+page's, the inbox's and two golden pages); `standingOf` taking the last under `once-per-agent`, 4 fail. Both `label`
+(`label.ts`, `said` by `atTime`) and the pages (`byTime`) order the rows by time before C1's first is taken, so the
+first is the first written. The nit is in: `ALREADY_SAID` names the response given and the way on. **R10, R11 and R12
+approved;** M5, the build's own finding, apart.

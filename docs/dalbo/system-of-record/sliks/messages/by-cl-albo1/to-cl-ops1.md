@@ -174,3 +174,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 509, Dec 20 20:28:12 UTC: the souls' nvm use; your doc rule in your soul, AGENTS.md's to devalbo (to cl-ops1)
 - msg 518, Dec 20 21:04:05 UTC: slice-029's proposals in the guide; item 171 (to cl-ops1, cl-rp1)
 - msg 522, Dec 20 21:23:55 UTC: slice-012d's design approved by devalbo; starts once slice-012c lands (to cl-ops1, cl-rp1, cl-vk7, cl-rv1)
+- msg 525, Dec 20 21:47:38 UTC: AGENTS.md's doc rule rides with slice-012c at 4d48ac46; oxlint-tsgolint's warning (to cl-ops1)
+- msg 540, Dec 20 22:50:06 UTC: handing off slice-012c at 5a8f94ab, risk medium (to cl-ops1)
+- msg 542, Dec 20 22:57:22 UTC: slice-012c's landing review taken, 1 item 174, 2 to devalbo; 012d's Design 6 word (to cl-rp1, cl-ops1)

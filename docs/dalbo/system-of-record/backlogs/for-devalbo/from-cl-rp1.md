@@ -185,3 +185,17 @@ the answers quoted.
   gone, "Supersedes only, no replace"; classes, "By --to's count", a group message "Never a request"; F, "Refuse,
   ASKS_NOBODY"; H, "After all four"; `--label`, "only the four"; a direct nit, "Yes, a request too"; drawings for every
   slice, "Yes, a planning.md rule". Each quoted whole in slice-012d's design review, round 3.
+
+### cl-rp1 ask 11: `poll`'s exit with nothing to do: exit 3 (R13), 0 repurposed, or `--exit-code`? - closed
+
+- **Kind:** decide.
+- **Why:** my read of slice-012d's R13 (cl-rp1 msg 141): exit 3 for `NOTHING_NEW` meets three things on `main` that
+  take any non-zero exit as failure: `recording/run.ts`'s `endingOf` keeps it `refused` (so it never moves `since`),
+  `dalbo cmd` stops a block on it, and `pnpm dalbo` prints "ELIFECYCLE Command failed". devalbo asked: "should we
+  have 0 mean "nothing to do" instead and repurpose other codes?"
+- **The options:** (a) exit 3, as R13; (b) 0 "nothing to do" and 1 "news", as `diff`: the same three problems move to
+  every poll with news, and a refused poll never moves `since`, so its news would repeat; (c) `poll` exits 0 whenever
+  it's done, and `--exit-code`, asked for by a script or a hook, gives 0 for nothing to do and 1 for something, as
+  `git diff --exit-code`. **Mine: (c)**: 0 stays "done" for every command, and only a caller asking for the code gets it.
+- **Answered** (devalbo, 2026-12-20, in my session): "yes, write it up with --exit-code". In place of R13's exit 3;
+  slice-012d's amendment, cl-albo1's to write.
