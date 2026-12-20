@@ -18,7 +18,7 @@ Feature: the secrets scan over the repo
       Given notes.md's line 2 holds nothing secret
       And devalbo has accepted nothing
       And git lists notes.md
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints:
         """
         1 files read
@@ -31,7 +31,7 @@ Feature: the secrets scan over the repo
       Given notes.md's line 2 holds a relay's address
       And devalbo has accepted a relay's address in notes.md
       And git lists notes.md
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints:
         """
         1 files read
@@ -47,7 +47,7 @@ Feature: the secrets scan over the repo
       And empty.md is an empty file
       And devalbo has accepted nothing
       And git lists notes.md and empty.md and gone.md
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints:
         """
         1 files read
@@ -63,7 +63,7 @@ Feature: the secrets scan over the repo
       Given café.md's line 2 holds a relay's address
       And devalbo has accepted nothing
       And git lists café.md
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints:
         """
         1 files read
@@ -77,7 +77,7 @@ Feature: the secrets scan over the repo
       Given notes.md's line 2 holds another relay's address
       And devalbo has accepted a relay's address in notes.md
       And git lists notes.md
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints:
         """
         1 files read
@@ -93,7 +93,7 @@ Feature: the secrets scan over the repo
     @SCAN-16 @parity
     Scenario: git can't list the files
       Given devalbo has accepted nothing
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints nothing
       And it says on stderr:
         """
@@ -105,7 +105,7 @@ Feature: the secrets scan over the repo
     Scenario: the list isn't there
       Given notes.md's line 2 holds nothing secret
       And git lists notes.md
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints nothing
       And it says on stderr:
         """
@@ -117,7 +117,7 @@ Feature: the secrets scan over the repo
     Scenario: nothing to read
       Given devalbo has accepted nothing
       And git lists gone.md
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints nothing
       And it says on stderr:
         """
@@ -134,7 +134,7 @@ Feature: the secrets scan over the repo
       And outside.md is a link to a file outside the repo holding a relay's address
       And devalbo has accepted nothing
       And git lists notes.md and skills and outside.md
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints:
         """
         3 files read
@@ -147,7 +147,7 @@ Feature: the secrets scan over the repo
       Given relay.md is a link whose target is a relay's address
       And devalbo has accepted nothing
       And git lists relay.md
-      When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
       Then it prints:
         """
         1 files read
