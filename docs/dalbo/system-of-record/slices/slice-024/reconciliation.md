@@ -26,3 +26,9 @@ verification, both halves handed off, folds its two features onto the verificati
 with`, one stand-in `git`, keeping any case of its own the verification's 63 don't hold (building.md 2, 4: a case at
 another level is worth keeping), on the slice's branch; the verification's steps changed only where the build's cases
 need a step they lack, said in the hand-off. Then the merge again, here, and `pnpm check` whole.
+
+**Taken back, the same day** (cl-albo1 msg 446): the verification isn't merged into the slice's branch, which holds the
+implementation here. Each half is reworked on its own branch, never with the other merged in (devalbo, 2026-12-20: "the
+implementation and verification branches are there for rework if necessary"; building.md 2, 3). So cl-vk7 reworks its
+half so the two merge: its steps file under a name of its own, and no step text the verification defines, `When
+scrubCheck runs with` among them. The reconciler merges both here again; a duplicate harness left after is round 2's.
