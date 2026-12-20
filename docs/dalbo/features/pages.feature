@@ -9,7 +9,11 @@ Feature: the pages dalbo renders, and pages render
   each slice's `slice.md`, each message's `by-<writer>/msg-<N>.md`, each agent's `inbox.md` and each writer's
   `to-<agent>.md`, the sliks' under `sliks/messages/`. A write renders exactly its fact type's pages; dalbo writes no
   path that isn't one of them, nor a file there without its generated line. `pages render` renders every page again,
-  `--check` writing nothing (cl-albo1 msg 459, 5).
+  `--check` writing nothing (cl-albo1 msg 459, 5). Its lines are each page written, or with `--check` each missing or
+  stale, `  <path>: <found>`, sorted by path; then the counts: `<N> written, <M> current`, with `, <K> stale` where a
+  page kept by hand was left; with `--check`, the missing and stale counts where there are any, then `<M> current`,
+  exit 1 for any missing or stale. A store with no JSON store is refused, `JSON_STORE_REQUIRED`, exit 2 (cl-albo1
+  msg 511).
 
   They run where there's a JSON store, its own set and the trio's (`@json-pages`), the messages put in by `facts import`
   (R9, cl-albo1 msg 477). PAGES-04 and PAGES-05 fail today only at the messages' import, the JSON store's
@@ -88,11 +92,19 @@ Feature: the pages dalbo renders, and pages render
         """
       When I run "pnpm dalbo pages render --author devalbo", noting the pages
       Then it exits 0
+      And it prints:
+        """
+        0 written, … current
+        """
       And board.md is as it was written by hand
       And sliks/messages/by-cl-albo1/msg-400.md is as it was written by hand
       And sliks/messages/by-cl-albo1/inbox.md is as it was written by hand
       When I run "pnpm dalbo pages render --check --author devalbo"
       Then it exits 0
+      And it prints:
+        """
+        … current
+        """
 
     @PAGES-07 @fails @json-pages
     Scenario: a page's path holding a file kept by hand: the facts kept, the page not written, said
@@ -104,8 +116,19 @@ Feature: the pages dalbo renders, and pages render
       Then it exits 0
       And the stores hold 1 rowLabelled facts
       And sliks/messages/by-cl-vk7/to-cl-rv1.md is as it was written by hand
+      When I run "pnpm dalbo pages render --author devalbo", noting the pages
+      Then it exits 0
+      And it prints:
+        """
+        0 written, … current, 1 stale
+        """
+      And no page changed
       When I run "pnpm dalbo pages render --check --author devalbo"
-      Then it names sliks/messages/by-cl-vk7/to-cl-rv1.md as stale
+      Then it prints:
+        """
+          sliks/messages/by-cl-vk7/to-cl-rv1.md: stale
+        1 stale, … current
+        """
       And it exits 1
 
   Rule: Every page rendered again from the rows
@@ -115,13 +138,21 @@ Feature: the pages dalbo renders, and pages render
       Given sliks/messages/by-cl-vk7/msg-181.md is deleted
       And a line is added to sliks/messages/by-cl-vk7/to-cl-ops1.md
       When I run "pnpm dalbo pages render --check --author devalbo", noting the pages
-      Then it names sliks/messages/by-cl-vk7/msg-181.md as missing
-      And it names sliks/messages/by-cl-vk7/to-cl-ops1.md as stale
+      Then it prints:
+        """
+          sliks/messages/by-cl-vk7/msg-181.md: missing
+          sliks/messages/by-cl-vk7/to-cl-ops1.md: stale
+        1 missing, 1 stale, … current
+        """
       And it exits 1
       And no page changed
       When I run "pnpm dalbo pages render --author devalbo", noting the pages
-      Then it names sliks/messages/by-cl-vk7/msg-181.md as written
-      And it names sliks/messages/by-cl-vk7/to-cl-ops1.md as written
+      Then it prints:
+        """
+          sliks/messages/by-cl-vk7/msg-181.md: written
+          sliks/messages/by-cl-vk7/to-cl-ops1.md: written
+        2 written, … current
+        """
       And it exits 0
       And only these pages changed:
         | page                                |
@@ -166,3 +197,16 @@ Feature: the pages dalbo renders, and pages render
       And sliks/messages/by-cl.vk7/msg-181.md is as it was written by hand
       When I run "pnpm dalbo pages render --check --author devalbo"
       Then it exits 0
+
+  Rule: Only where there's a JSON store
+
+    @PAGES-10 @fails @no-json-store
+    Scenario: a store with no JSON store: refused, both ways, nothing written
+      When I run "pnpm dalbo pages render --author devalbo"
+      Then it refuses, JSON_STORE_REQUIRED
+      And it exits 2
+      And nothing was written
+      When I run "pnpm dalbo pages render --check --author devalbo"
+      Then it refuses, JSON_STORE_REQUIRED
+      And it exits 2
+      And nothing was written

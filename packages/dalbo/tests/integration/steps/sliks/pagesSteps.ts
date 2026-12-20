@@ -29,6 +29,14 @@ Before((world: Scenario) => {
   return Promise.resolve();
 });
 
+// A store with no JSON store (cl-albo1 msg 511): SQLite's set and Evolu's, the others holding one.
+Before((world: Scenario) => {
+  if (world.tagsMatch(["@no-json-store"]) !== null && !["sqlite", "evolu"].includes(setStore())) {
+    world.context.skip();
+  }
+  return Promise.resolve();
+});
+
 /** The pages under the root before a write, the logs left out: what `only these pages changed` compares. */
 const before = new WeakMap<Scenario, Readonly<Record<string, string>>>();
 
@@ -118,6 +126,11 @@ Then(
     expect(`${world.ran.stdout}${world.ran.stderr}`).toContain(`  ${page}: ${as}`);
   },
 );
+
+// A refusal that names nothing but itself, `pages render`'s with no JSON store (cl-albo1 msg 511).
+Then(/^it refuses, (\S+)$/u, (world: Scenario, code: string) => {
+  expect(`${world.ran.stdout}${world.ran.stderr}`).toContain(code);
+});
 
 // R9: a trio's JSON store behind the other two, its logs gone, for `facts copy` to fill.
 Given("the JSON store's logs have been lost", async (world: Scenario) => {

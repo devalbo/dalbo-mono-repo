@@ -196,7 +196,10 @@ Asked in msg 209; answered as the contract for both halves:
    form dropped, cl-albo1 msg 501). No scenario of mine reads the answered line; the build's page tests hold it.
 5. `pages render`: `  <path>: written` each, then `<N> written, <M> current`, exit 0. `--check`: nothing written;
    `  <path>: missing` or `  <path>: stale` each, then the counts, exit 1 if any, else `<M> current`, exit 0; a store
-   it can't read, exit 2.
+   it can't read, exit 2. Made exact by cl-albo1 msg 511: the lines sorted by path; `, <K> stale` after the counts where
+   `pages render` left a page kept by hand, which it counts stale and `--check` names stale; `--check`'s counts the
+   missing and stale where there are any, then `<M> current`; a store with no JSON store refused, `JSON_STORE_REQUIRED`,
+   exit 2.
 6. Inbox and index lines: the structure's fields (writer, number, first line, time, icon) and the generated line, never
    the template's words.
 7. The same label by the same agent twice: `ALREADY_SAID`; a change is written, the latest standing.
@@ -211,7 +214,8 @@ Asked in msg 209; answered as the contract for both halves:
 
 **So the checks read:** C2's refusals by these codes, `accepted` with a because by `BECAUSE_NOT_TAKEN`; C2 adds the same label
 twice, `ALREADY_SAID`. C4 reads an agent's line as in 4, and an inbox's or index's lines by their fields alone. C5's second
-half: the write exits 0, its facts kept, the page named, and `--check` then exits 1 naming it. C6 reads 5's lines and exits.
+half: the write exits 0, its facts kept, the page named, `pages render` leaving it and counting it stale, and `--check`
+then exits 1 naming it. C6 reads 5's lines whole, in order, and exits; PAGES-10 its refusal where there's no JSON store.
 
 ## The checks built, each seen to fail
 
@@ -227,6 +231,7 @@ On `slice-012c.verification`, as scenarios, each `@fails` until the build is mer
 | C4    | `pages.feature` PAGES-01 to 05                                            | the JSON store's | no message page; 04, 05 hold already           |
 | C5    | PAGES-06, 07                                                              | the JSON store's | `pages render` unknown                         |
 | C6    | PAGES-08                                                                  | the JSON store's | no page to delete                              |
+| C6    | PAGES-10, no JSON store refused (msg 511)                                 | SQLite, Evolu    | `pages render` unknown                         |
 | P1    | PAGES-09, near-miss paths never written or named; the law the unit tests' | the JSON store's | `pages render` unknown                         |
 
 **Messages in a scenario's store** (contract 1; R9, cl-albo1 msg 477): by `facts import` in every set, from an export
