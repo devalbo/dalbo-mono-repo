@@ -49,7 +49,7 @@ took no part in the work. You're
 reviewing <slice id>, "<slice name>", on branch <branch>, at <commit>, before it merges into
 <main, or its parent's branch>.
 
-Read, in order: AGENTS.md; docs/dalbo/slice-lifecycle.md; docs/dalbo/review-briefs.md (the rules
+Read, in order: AGENTS.md; the guide's merging and reviews processes (docs/guide/processes/merging.md and reviews.md, on records); docs/dalbo/review-briefs.md (the rules
 for both reviewers, which bind you); the slice's plan, <plan path>, whole (and its parent's plan,
 <parent plan path>, where the design lives, if it's a part); then as much of the branch's change
 as you need (git diff <base>..<commit>).

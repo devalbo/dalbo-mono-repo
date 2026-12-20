@@ -107,7 +107,8 @@ learned. Never the plan rewritten.
 
 ## Closeout
 
-Written after the land, by the slice owner, in `closeout.md` in the slice's folder on `records` (devalbo,
+Written after the land, by the plan reviewer, who coordinates the closeout and the retro (devalbo, 2026-12-20: "let's
+have plan reviewer coordinate closeouts and retros going forward"), in `closeout.md` in the slice's folder on `records` (devalbo,
 2026-12-15: "Closeout shouldn't really go until the land is completed into main"; merging.md 5); a slice stopped
 unlanded is closed out the same way. It holds: each
 "Done when" criterion ticked against its proof (or finished, or moved to a named follow-up), the
@@ -117,7 +118,8 @@ becomes subslices).
 
 ## Retro
 
-Written after the closeout, in `retro.md` beside it (merging.md 5).
+Written after the closeout by the plan reviewer, in `retro.md` beside it, from each peer's notes, kept as the slice goes
+in `retro-notes/by-<agent>.md` in the slice's folder on `records` (merging.md 5).
 
 ## Review
 
