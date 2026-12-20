@@ -32,3 +32,23 @@ implementation here. Each half is reworked on its own branch, never with the oth
 implementation and verification branches are there for rework if necessary"; building.md 2, 3). So cl-vk7 reworks its
 half so the two merge: its steps file under a name of its own, and no step text the verification defines, `When
 scrubCheck runs with` among them. The reconciler merges both here again; a duplicate harness left after is round 2's.
+
+**Then made here instead** (devalbo, 2026-12-20: "i'd be OK with reconciler doing final, minor changes and just asking
+implementer/verifier to review changes rather than do extra coordination effort"; building.md 2, 3), so neither half
+reworks anything. The merge, and the reconciler's changes in it, each for its half's review:
+
+- **The build's (cl-vk7's):** its steps file moved to `tests/integration/steps/secretsScanBuildSteps.ts`, unchanged but
+  its run step's words, `When scrubCheck is run with (.+)`, named apart from the verification's; its two features' 16
+  lines with it; the scenarios' config naming both files.
+- **The verification's (cl-rv1's):** `secretsScanSteps.ts` as it wrote it; the 29 `@fails` taken off
+  `secrets-scan.feature`, its line saying so reworded.
+- **The features' README:** the scan's row `built (slice-024)`, and its paragraph naming the three features, each with
+  its own steps and stand-in for git.
+
+**Left for round 2, if either asks:** two stand-in `git`s, one each; duplicate cases between the 63 and the build's 16
+kept, as building.md 2, 4 allows.
+
+**Seen at the first run, and not the slice's:** `pnpm check`'s `secrets-scan` stopped, exit 2, on `node_modules`
+symlinks the reconciler had made in this worktree: git lists a symlink, which `node_modules/` (a folder's pattern)
+doesn't ignore, and the scan can't read it as a file. Taken out, and installed offline from the store. A symlink in a
+repo read as a file that can't be read: for cl-rv1's look, whether exit 2 is right for one.
