@@ -357,7 +357,7 @@ From the repo's root: `pnpm dalbo <command>`.
 - **The secrets scan** (slice-024), `secrets-scan` in `pnpm check`: `scrubCheck.ts --repo --allowed
   secrets-scan-allowed.approved.json` reads every file git has or would add (new files before they're
   added, ignored ones never), but `archive/` and `docs/dalbo/system-of-record/`, and stops on each
-  match of the scrubber's, by file, line and kind, never its text or a hash of it. Empty files and
+  match of the scrubber's (a link read as git commits it, its target's path, never followed), by file, line and kind, never its text or a hash of it. Empty files and
   ones gone from the working copy are counted; a file it can't read, git failing, or nothing to read
   exits 2. **A match devalbo has accepted as no secret has a row** in that list, at the repo's root:
   its file, the SHA-256 of the text matched, why, and devalbo's words. The same text in the same file

@@ -1,5 +1,6 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { mkdir, symlink, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { tempFolder } from "dalbo-vitest-preset";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
@@ -73,6 +74,30 @@ Given(/^git lists (\S+(?: and \S+)*)$/u, async (world: Scenario, names: string) 
 Given(/^(\S+) is an empty file$/u, async (world: Scenario, path: string) => {
   await writeFile(world.path(path), "");
 });
+
+// A link, as an install leaves one (A4): to a folder in the scenario's own.
+Given(/^(\S+) is a link to a folder$/u, async (world: Scenario, path: string) => {
+  await mkdir(world.path("a-folder"), { recursive: true });
+  await symlink("a-folder", world.path(path));
+});
+
+// To a file in a folder of its own, outside the scenario's, holding what the scan would stop on.
+Given(
+  /^(\S+) is a link to a file outside the repo holding a relay's address$/u,
+  async (world: Scenario, path: string) => {
+    const outside = join(tempFolder("dalbo-outside-"), "secrets.md");
+    await writeFile(outside, `${VALUES["a relay's address"]}\n`);
+    await symlink(outside, world.path(path));
+  },
+);
+
+// Its target is the text git commits, here a value the scan stops on, and nothing is there.
+Given(
+  /^(\S+) is a link whose target is a relay's address$/u,
+  async (world: Scenario, path: string) => {
+    await symlink(VALUES["a relay's address"], world.path(path));
+  },
+);
 
 // Named apart from the verification's `scrubCheck runs with`, its own stand-in `git` (the reconciliation, round 1).
 When(/^scrubCheck is run with (.+)$/u, async (world: Scenario, args: string) => {
