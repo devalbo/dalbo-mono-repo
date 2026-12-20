@@ -20,6 +20,8 @@ are developed").
 | `dalbo facts migrate` | [facts-migrate.feature](facts-migrate.feature)                                       | built (slice-003a2c)                                       |
 | `dalbo facts export`  | [facts-export.feature](facts-export.feature)                                         | built (slice-003a2d)                                       |
 | `dalbo facts import`  | [facts-import.feature](facts-import.feature)                                         | built (slice-003a2d)                                       |
+| `dalbo pages render`  | [pages-render.feature](pages-render.feature): `@json-store` and `@no-json-store`     | **built on slice-012c's branch**                           |
+| `dalbo label`         | [label.feature](label.feature): its messages by `facts import`                       | **built on slice-012c's branch**                           |
 | `dalbo relay`         | [relay.feature](relay.feature)                                                       | built (slice-001); its port's refusals slice-012b's        |
 | `bin/scrubCheck.ts`   | [secrets-scan.feature](secrets-scan.feature): the secrets scan, `--repo` and `--row` | built (slice-024)                                          |
 
