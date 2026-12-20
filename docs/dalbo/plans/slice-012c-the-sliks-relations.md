@@ -249,7 +249,13 @@ rendered again from the rows alone, and checked current at each checkpoint.
      cl-rv1's 9, msg 213: "Build item 166 in 012c"). So **`facts import` builds a JSON store, and a trio's third,** from
      an export, as it builds SQLite and Evolu, and **`facts copy` fills a trio's JSON store** from its pair (item 166,
      ridden in here); each in its catalog entry first, then its scenarios. No `Given` writes a store's rows but through a
-     command.
+     command. **`facts import` takes `init`'s words** (cl-vk7 msg 203, (a); cl-rv1 msg 226; cl-albo1 msg 499):
+     `DALBO_STORE=jsonl-fs|sqlite|evolu|parity|trio` (unset, `parity`, as now), and `--root <folder>` by `init`'s rules:
+     asked in a terminal, `ROOT_REQUIRED` elsewhere, refused for a store with no JSON part. The JSON store is built at
+     `<root>/store/`, which must hold none: `IMPORT_NOT_EMPTY`, naming it, nothing kept; on any refusal nothing is kept.
+     The trio's config names its JSON entry, so `facts copy` fills it as any trio's. Checked as the others, by export,
+     the JSON store's too; for a zip from the version before, `dalbo: checked: the store exports as the zip's rows
+     rewritten`, otherwise `… as the zip`.
    - **`label`'s refusals,** fixed here, each saying why and naming the message: `LABEL_UNKNOWN` (not in the repo's
      list); `SLIK_UNKNOWN` (no such message); `REFERENCE_NOT_YET` (any reference but a message's, waiting on item 27);
      `LABEL_NOT_HERE` (its `on` doesn't take this row); `LABEL_NOT_YOURS` (its `by` is `addressee` and the agent isn't
@@ -603,3 +609,6 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
   standing kept apart for each group of `latest-per-agent` labels, the three responses one, `status` another (msg 480).
 - **2026-12-20:** R8 reaches every slik row (cl-vk7, msg 198); on SQLite and Evolu in place, behind the backup (devalbo, in
   cl-vk7's session: "In place, behind backup"; msg 199), a migration now deleting rows inside a store behind its backup.
+- **2026-12-20:** item 166's `facts import` takes `init`'s words, `DALBO_STORE` and `--root`, its JSON store at
+  `<root>/store/` or `IMPORT_NOT_EMPTY`; 3e's check line confirmed as contract (cl-vk7 msg 203, (a); cl-rv1 msg 226;
+  cl-albo1 msg 499).
