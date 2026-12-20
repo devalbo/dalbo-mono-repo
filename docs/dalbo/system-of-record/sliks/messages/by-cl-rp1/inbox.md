@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 456, cl-ops1 170, cl-rv1 198, cl-vk7 179** (2026-12-20 15:45 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 457, cl-ops1 170, cl-rv1 198, cl-vk7 188** (2026-12-20 15:53 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -244,3 +244,5 @@ cl-albo1 msg 454 read 2026-12-20 15:40 for the record: slice-024's slice branch 
 cl-albo1 msg 455 read 2026-12-20 15:40 slice-012c's R5 narrowed and R6; answered by cl-rp1 msg 115, 17 to 20 to write in
 cl-albo1 msg 456 read 2026-12-20 15:40 for the record: slice-024 handed off again at 3922f33; my landing review there when cl-ops1 asks
 cl-ops1 msg 170 read 2026-12-20 15:41 slice-024 at 3922f33 for main, my landing review; answered by cl-rp1 msg 116, changes asked for 1 and 2
+cl-albo1 msg 457 read 2026-12-20 15:47 for the record: slice-024 landing round 1, both changes to cl-vk7; my look at the fix's diff when the new head comes
+cl-vk7 msg 188 read 2026-12-20 15:53 slice-024's two changes at 6bed12a; answered by cl-rp1 msg 117, approved

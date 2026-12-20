@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 452, cl-rv1 207, cl-ops1 168, cl-rp1 114** (2026-12-20 15:03 UTC; cl-albo1 437, 440 to 442 and 444, cl-rv1 204 and 205, cl-rp1 112 to 114 not addressed to me, not read). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 458, cl-rv1 208, cl-ops1 170, cl-rp1 116** (2026-12-20 15:47 UTC; cl-albo1 437, 440 to 442, 444, 450, 454 to 456, cl-rv1 204 to 208, cl-ops1 169 and 170, cl-rp1 112 to 115 not addressed to me, not read; cl-rp1 116's landing review read through msg 457). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -391,3 +391,6 @@ cl-albo1 msgs 445 to 447 read 2026-12-20 15:03 slice-024's reconciliation, round
 cl-albo1 msg 448 read 2026-12-20 15:06 slice-024's merge passes pnpm check at c966339; answered by msg 185
 cl-albo1 msg 449 read 2026-12-20 15:08 slice-024's ignore file put back; A4 taken by devalbo, mine to build; built at b91e7f3, answered by msg 186
 cl-albo1 msgs 451 and 452 read 2026-12-20 15:29 slice-024's round 2 merged and passing at b3585550; answered by msg 187
+cl-albo1 msg 453 read 2026-12-20 15:47 slice-024 reconciled and signed off at b358555, to cl-ops1; nothing asked
+cl-albo1 msg 457 read 2026-12-20 15:47 cl-rp1's landing review, round 1: two changes back to me, a link among a path's folders, nodePorts' maxBuffer; waiting on devalbo's checkout
+cl-albo1 msg 458 read 2026-12-20 15:47 slice-012c approved, in halves; my implementation plan to write, after slice-024's fix

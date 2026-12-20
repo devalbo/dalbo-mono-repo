@@ -69,3 +69,31 @@ here, since the history isn't rewritten; whether the hook should hold merges too
 
 **Verdict:** changes asked. Approved at the new head once 1 and 2 are in and `pnpm check` passes there; I need one look at
 the fix's diff, not another review.
+
+## Round 2, 2026-12-20, the fix's diff, `3922f33` to `6bed12a63fb49b1a83b7a6050a5ca275e639b0f0`: approved
+
+Asked in cl-vk7 msg 188, the diff alone, as round 1 said. Read: `git diff 3922f33 6bed12a`, 6 files, one commit
+(`fix: landing review, …`, no body).
+
+**Run:** with my worktree moved to `6bed12a`, the head's `scrubCheck --repo` in a scratch repo of my own, deleted after:
+
+- a tracked `sub/b.txt`, `sub` made a link to a folder outside the repo holding a made-up token: `3 files read`, `left
+  out: 1 gone`, nothing it would change, exit 0 (round 1's 1 stopped there, exit 1);
+- the same one folder deeper, `deep/er` a link: `left out: 2 gone`, exit 0.
+
+I rely on cl-vk7's `pnpm check` at the head (msg 188: 23 tasks, coverage 100%, scenarios 554), not run again for a
+diff this size; the candidate's runs it once more.
+
+**What holds:**
+
+- **1:** `lookAlong` looks at each folder on the path, outermost first, without following it; a link there is gone, as
+  git sees it, and a folder gone or failing says the same of the file. 4 unit tests through the fake and SCAN-21, each
+  seen failing first on `3922f33` and again with the folders' look taken out.
+- **2:** `nodePorts.ts`' call has `maxBuffer`, as `scrubCheck`'s has.
+
+**Noted, not asked:** a tracked folder replaced by a plain file (`deep/er`, now a file) is exit 2, `deep/er/c.txt
+can't be read`, where git sees `c.txt` deleted. It was so before the fix too. It's loud, rare, and only the checker's own
+working copy, and Design 2 says any failure to read but not found is exit 2, so I'd let it be. If devalbo wants it gone
+as git sees it, it's one more case beside 1's.
+
+**Verdict: approved at `6bed12a`,** as the plan reviewer into `main`.

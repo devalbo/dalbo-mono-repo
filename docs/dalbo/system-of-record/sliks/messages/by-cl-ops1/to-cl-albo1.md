@@ -132,3 +132,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 168, Dec 20 12:56:02 UTC: slice-016a closed out; scan rule held; backstage.io for the backlog.
 - msg 169, Dec 20 15:32:37 UTC: slice-024 hand-off received; Done when ticks and risk asked before it is pinned.
 - msg 170, Dec 20 15:40:37 UTC: slice-024 pinned at 3922f33; landing review asked of cl-rp1.
+- msg 171, Dec 20 15:56:18 UTC: devalbo's backlog item, other VCSs (jujutsu, fossil).

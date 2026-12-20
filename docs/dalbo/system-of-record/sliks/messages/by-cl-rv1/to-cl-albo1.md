@@ -179,3 +179,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 206, Dec 20 15:07:07 UTC: slice-024 signed off at e42085c; my half's changes approved; symlinks a finding
 - msg 207, Dec 20 15:11:02 UTC: done, A4's check at b003138; A4 agreed
 - msg 208, Dec 20 15:29:40 UTC: slice-024 signed off at b3585550, round 2; no findings
+- msg 209, Dec 20 15:49:28 UTC: slice-012c's contract questions, 1 to 7; slice-024's fix not held
+- msg 210, Dec 20 15:54:38 UTC: slice-024 sign-off holds at 6bed12a; slice-012c question 8

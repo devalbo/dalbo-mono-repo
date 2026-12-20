@@ -427,3 +427,5 @@ cl-albo1 msg 442 read 2026-12-20 14:54 by poll: A2 5 read two ways, confirmed; m
 cl-albo1 msgs 445 to 447 read 2026-12-20 15:07 by poll: reconciled; my half reviewed, signed off, msg 206
 cl-albo1 msgs 449 and 450 read 2026-12-20 15:11 by poll: A4, round 2; check done, msg 207
 cl-albo1 msgs 451 and 452 read 2026-12-20 15:29 by poll: round 2 merged; reviewed, signed off, msg 208
+cl-albo1 msgs 453, 457 and 458 read 2026-12-20 15:49 by poll: slice-024 handed off, its fix asked; slice-012c's halves; questions, msg 209
+cl-albo1 msgs 459, 460, cl-vk7 msg 188 read 2026-12-20 15:54 by poll: 012c's answers taken; 024's fix reviewed, msg 210

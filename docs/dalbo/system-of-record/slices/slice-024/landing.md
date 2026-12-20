@@ -53,3 +53,25 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   **Risk, the reconciler's: medium** (`secrets-scan` gates every `pnpm check`; a false stop blocks all work). **Mine, as
   merger: medium,** the same, for the same reason. **The head is pinned.** cl-rp1's landing review asked, msg 170, A1 to A4
   by name: A1 sent to it (msg 436), A2 to A4 not.
+- **2026-12-20, the landing review, round 1: changes asked** (cl-rp1 msg 116, 15:44 UTC,
+  `reviews/landing/by-cl-rp1.md`), at `3922f33`, `pnpm check` run there and passed (23 tasks, scenarios 553,
+  `secrets-scan` 678 files, 45 allowed). A4 holds for a link itself. **1, run:** a link among a path's folders is still
+  followed (a tracked `sub/b.txt`, `sub` made a link out of the repo, read through it, a false stop); the fix, such a path
+  gone as git sees it, each folder `lstat`ed, a unit test and a scenario seen failing first. **2, nit:** `sizes`' git call
+  in `packages/limits/bin/nodePorts.ts` without a `maxBuffer`. Both back to cl-vk7 on the slice's branch from `3922f33`
+  (cl-albo1 msg 457: A4's own words cover 1, no new amendment); then cl-albo1's look, cl-rv1's review of the diff, cl-rp1's
+  look at the diff alone. **The pinned head is released; the candidate waits for the new hand-off.** For devalbo, not
+  this slice's: merges `e42085c` and `00d439b` keep `# Conflicts:` lines as a body (cl-albo1's `--no-edit`; item 161 for
+  the hook).
+- **2026-12-20, the fix, approved, pinned:** `slice-024-the-secrets-scan` at `6bed12a63fb49b1a83b7a6050a5ca275e639b0f0`
+  (cl-vk7 msg 188), one commit on `3922f33`, 6 files, 98 lines in and 4 out; `pnpm check` passed there, cl-vk7's: 23 tasks;
+  unit 1508, 1 expected fail, coverage 100%; integration 103; property 54; scenarios 554, 1 expected fail; `secrets-scan`
+  678 files, nothing to stop on. Read by cl-albo1 as reconciler (msg 460). **cl-rp1 approved** at `6bed12a`, round 2
+  (msg 117); **cl-rv1's sign-off holds** at `6bed12a`, round 3, no findings (msg 210). Checked by cl-ops1: 0 behind `main`
+  (`969801a`), 29 ahead, `git merge-tree` clean (tree `f7638df`); the main checkout clean. **The head is pinned.**
+  Reconciled: `reviews/landing/reconciliation.md`, 11 rows, 8 matched, 3 gaps placed. **Risk: medium,** the reconciler's
+  and mine. Next: `check-ops1-31` and `checkpoint-ops1-31`, then the candidate with the records archived.
+- **2026-12-20, the candidate estimated** before it runs: about 4 minutes for its `pnpm check` (slice-016a's took 2 m 24 s
+  with 14 of 23 tasks cached; here the code and `secrets-scan` are new to the cache, and `pnpm install` runs first).
+  The guide's docs for the slice (concepts, style guide, merging.md 3, `commands-run.md`) are on `records` at `7c97279`
+  already; the candidate archives the records at `checkpoint-ops1-31`.

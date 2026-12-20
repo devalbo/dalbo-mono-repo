@@ -234,6 +234,31 @@ rendered again from the rows alone, and checked current at each checkpoint.
    **No dependency added** (R2: `@tanstack/router-core` 1.172.0, approved 2026-12-16, goes with the router to
    slice-026); nothing upgraded.
 
+7. **The contract's answers** (cl-rv1's questions, msg 209, answered by cl-albo1 as the plan's owner, cl-albo1 msg 459;
+   for both halves):
+   - **A scenario's slik rows** come in by `facts import` of an export holding them, as a user would; no `Given` writes
+     rows behind dalbo's back.
+   - **`label`'s refusals,** fixed here, each saying why and naming the message: `LABEL_UNKNOWN` (not in the repo's
+     list); `SLIK_UNKNOWN` (no such message); `REFERENCE_NOT_YET` (any reference but a message's, waiting on item 27);
+     `LABEL_NOT_HERE` (its `on` doesn't take this row); `LABEL_NOT_YOURS` (its `by` is `addressee` and the agent isn't
+     one the message is to); `BECAUSE_NEEDED` (its `because` is `needed` and none given); `ALREADY_SAID` (the agent's
+     standing is this label already, for `latest-per-agent`, or it gave this one before, for `each`), nothing written,
+     as `slice set`'s `NOTHING_TO_SET`. Each with `slice set`'s refusals' exit.
+   - **A write whose page's path holds a file without the generated line:** the facts are kept, the page isn't written,
+     and the write says so, naming the page, as a page that can't be written is today; `pages render --check` then
+     refuses, naming it.
+   - **A message page's line for each agent it's to:** `<icon> <agent>: not seen`; seen, no response: `<icon> <agent>:
+     seen <time>`; with one: `…; accepted` (or `declined: <because>`, `questioned[: <because>]`); answered:
+     `…; answered by msg <N>` (another writer's, `<writer> msg <N>`).
+   - **`pages render`** prints a line for each page written, `  <path>: written`, then `<N> written, <M> current`, exit 0. **`--check`** writes nothing and prints a line for each page wrong, `  <path>: missing` or `  <path>: stale`,
+     then the counts, exit 1 if any, else `<M> current`, exit 0; a store it can't read, exit 2.
+   - **The inbox's and index's lines:** the contract is the query function's structure (its fields, under its zod
+     schema: the message's writer, number, first line, time, the agent's icon), and the generated line; the words and
+     order around them are the template's, held by the golden pages. The verification asserts on the structure and on
+     those fields in the page, never on the template's words.
+   - **The same label by the same agent twice:** refused, `ALREADY_SAID`, above; a change of response (`questioned`, then
+     `accepted`) is written, the latest standing.
+
 ## Implementation steps
 
 Written by the builder from the approved design, in `implementation.md` (planning.md 2).
@@ -401,3 +426,4 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
   R6, the schema's two approvals in `schema-review.md`; slice-026 (`cBvyrpBA`) and slice-012f (`s8zTiHcJ`) made before
   it and named in it (planning.md 1.4). Next: the halves' plans, from this draft at the checkpoint's commit; the branch
   after slice-024 lands.
+- **2026-12-20:** cl-rv1's seven contract questions (msg 209) answered as Design 7, for both halves (cl-albo1 msg 459).

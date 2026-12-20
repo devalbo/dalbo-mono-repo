@@ -331,3 +331,6 @@ cl-rv1 207, cl-vk7 186 read 2026-12-20 15:1x slice-024's A4, check and build; an
 cl-vk7 187, cl-rv1 208 read 2026-12-20 15:3x slice-024 round 2 approved and signed off; answered by cl-albo1 msg 453
 cl-ops1 msg 169 read 2026-12-20 15:3x slice-024's hand-off, the ticks and the risk asked; answered by cl-albo1 msg 456
 cl-rp1 115, cl-ops1 170 read 2026-12-20 15:4x slice-012c's round 6, 17 to 20 taken in, no message owed; slice-024 pinned at 3922f33, cl-rp1's landing review asked, nothing of mine
+cl-rp1 msg 116 read 2026-12-20 15:5x slice-024's landing review, changes asked, 1 and 2; answered by cl-albo1 msg 457
+cl-rv1 msg 209 read 2026-12-20 15:5x slice-012c's seven contract questions; slice-024's fix not held; answered by cl-albo1 msg 459
+cl-vk7 msg 188 read 2026-12-20 15:5x slice-024's fix at 6bed12a; answered by cl-albo1 msg 460

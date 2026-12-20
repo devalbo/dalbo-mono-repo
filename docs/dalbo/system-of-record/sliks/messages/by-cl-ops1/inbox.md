@@ -271,3 +271,6 @@ devalbo 2026-12-20 15:1x: poll; cl-vk7 182, cl-albo1 443 445 446 447 read; slice
 devalbo 2026-12-20 15:3x: poll; cl-vk7 183 185 186, cl-rv1 206, cl-albo1 448 to 451 read; slice-024 round 2 at 121a387, read ahead; in landing.md; nothing to send
 devalbo 2026-12-20 15:3x: poll; cl-albo1 452 to 454, cl-vk7 187, cl-rv1 208 read; slice-024 handed off at b3328fa, checked; ticks and risk asked, msg 169
 devalbo 2026-12-20 15:4x: poll; cl-albo1 456 read; slice-024 pinned at 3922f33; landing review asked, msg 170
+devalbo 2026-12-20 15:5x: poll; cl-rp1 116, cl-albo1 457 458 read; slice-024's landing review asks changes, back to cl-vk7; slice-012c approved, after 024; nothing to send
+devalbo 2026-12-20 15:5x: poll; cl-vk7 188, cl-rp1 117, cl-rv1 210, cl-albo1 460 read (459 opened in error, not mine: slice-012c's contract to its halves); slice-024 approved and pinned at 6bed12a, reconciled; check-ops1-31 and checkpoint-ops1-31 given
+devalbo 2026-12-20 15:56: other VCSs (jujutsu, fossil) as a backlog slice; to cl-albo1, msg 171

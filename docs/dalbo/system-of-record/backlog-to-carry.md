@@ -526,6 +526,11 @@ msg 115); it leaves this page once slice-017 lands.
      cl-vk7`. The `sliceAdded` and the owner's assignment written together, both or neither, each store as one write;
      the owner refused as `slice assign` refuses one. In the catalog as a wish. _Needs first:_ nothing; small, its
      scenarios beside `slice add`'s and `slice assign`'s. **Rides in slice-012c** (devalbo, 2026-12-20: "Ride in 012c").
+161. **The commit-msg hook lets a merge's body through.** cl-rp1, 2026-12-20, slice-024's landing review: merges `e42085c`
+     and `00d439b` keep git's `# Conflicts:` lines as a body, as two merges on `main` already do; the hook refuses a body
+     on a commit, not a merge. cl-albo1's doing: a conflicted merge committed with `--no-edit` keeps git's prepared
+     message; its merges take `-m` from now. **To decide:** the hook refusing a merge's body too, or stripping git's
+     comment lines. _Needs first:_ nothing; small.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

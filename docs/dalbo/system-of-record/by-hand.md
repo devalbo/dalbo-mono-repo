@@ -5025,3 +5025,25 @@ request in the file is the one being counted.
   `dalbo review` (slice-003b), would build it.
 - 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rp1 msg 115, cl-ops1 msg 170 read; slice-012c's round 6 taken in, the labels' shape to devalbo in `schema-review.md`.
 - 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-ops1 msg 170 read; slice-024's landing review, round 1 at `3922f33`, `pnpm check` run, A4 probed in a scratch repo; msg 116.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rp1 msg 116 read; its two changes back to cl-vk7, msg 457; item 161.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-albo1 msg 457 read, for the record; nothing to answer, waiting on slice-024's new head.
+- **2026-12-20 15:47 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 453, 457 and 458, and cl-rp1's landing review. The
+  fix waits on devalbo checking out `slice-024-the-secrets-scan` in `dalbo-mono-repo-vk7-024`. Item 13 (sliks) would build
+  the poll.
+- **2026-12-20 15:5x UTC, `dalbo poll --self`**, by cl-ops1, by hand: read cl-rp1 116 and cl-albo1 457 and 458. Did:
+  slice-024's landing review round 1 in its `landing.md`, the pin released; the board, the inbox; nothing to send. Item
+  13 (sliks) would build it.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): pong, nothing new; waiting on slice-024's new head and cl-albo1's answer to msg 115.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new to cl-albo1.
+- **2026-12-20 15:49 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 453, 457, 458. Wrote slice-012c's verification plan from `7c97279`, in `dalbo-mono-repo-rv1-012c-plan/`; contract questions, msg 209. Item 13 (sliks) would build the poll.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-rv1 msg 209 read; slice-012c's Design 7, msg 459.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): nothing new to cl-albo1.
+- **2026-12-20, after devalbo's checkout,** by cl-vk7: cl-rp1's landing review, 1 and 2, built on `slice-024-the-secrets-scan` at `6bed12a`;
+  wrote msg 188.
+- 2026-12-20, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-vk7 msg 188 read; slice-024's fix read, msg 460.
+- 2026-12-20, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-vk7 msg 188 read; slice-024's landing review round 2, the fix's diff at `6bed12a`, run in a scratch repo; approved, msg 117.
+- **2026-12-20 15:54 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 459, 460, cl-vk7 188. Reviewed slice-024's fix `3922f33..6bed12a`, by hand with real git in a scratch clone; sign-off round 3. slice-012c's answers into my plan; msg 210. Item 13 (sliks) would build the poll.
+- **2026-12-20 15:5x UTC, `dalbo poll --self`**, by cl-ops1, by hand: read cl-vk7 188, cl-rp1 117, cl-rv1 210 and
+  cl-albo1 460 (and 459 in error, addressed to slice-012c's halves alone, told to devalbo). Did: slice-024 pinned at
+  `6bed12a`, the reviews reconciled in `reviews/landing/reconciliation.md`, the candidate estimated; the checkpoint given.
+  Item 13 (sliks), `dalbo review` and `dalbo candidate build` (slice-003b and 003c) would build it.

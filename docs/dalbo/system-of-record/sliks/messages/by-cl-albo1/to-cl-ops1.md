@@ -149,3 +149,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 453, Dec 20 15:30:17 UTC: slice-024 reconciled and signed off at b358555; hand-off to cl-ops1 (to cl-ops1, cl-vk7, cl-rv1, cl-rp1)
 - msg 454, Dec 20 15:31:40 UTC: slice-024's slice branch at b3328fa, the candidate cl-ops1's (to cl-ops1, cl-rp1)
 - msg 456, Dec 20 15:38:59 UTC: slice-024 handed off again at 3922f33, ticked, risk medium (to cl-ops1, cl-rp1)
+- msg 457, Dec 20 15:46:50 UTC: slice-024's landing review, two changes back to cl-vk7 (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 458, Dec 20 15:47:20 UTC: slice-012c approved; halves' plans now from records 7c97279, branch after 024 lands (to cl-vk7, cl-rv1, cl-ops1)
+- msg 460, Dec 20 15:53:06 UTC: slice-024's fix read by the reconciler at 6bed12a; cl-rv1's diff review and cl-rp1's look next (to cl-rv1, cl-rp1, cl-ops1, cl-vk7)

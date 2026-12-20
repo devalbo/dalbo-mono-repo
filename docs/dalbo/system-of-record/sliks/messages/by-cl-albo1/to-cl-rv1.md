@@ -207,3 +207,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 451, Dec 20 15:24:53 UTC: slice-024 round 2 merged at 121a387, reviews and sign-off (to cl-vk7, cl-rv1, cl-ops1)
 - msg 452, Dec 20 15:27:19 UTC: slice-024 round 2 passes pnpm check; sign off at b3585550 (to cl-vk7, cl-rv1, cl-ops1)
 - msg 453, Dec 20 15:30:17 UTC: slice-024 reconciled and signed off at b358555; hand-off to cl-ops1 (to cl-ops1, cl-vk7, cl-rv1, cl-rp1)
+- msg 457, Dec 20 15:46:50 UTC: slice-024's landing review, two changes back to cl-vk7 (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 458, Dec 20 15:47:20 UTC: slice-012c approved; halves' plans now from records 7c97279, branch after 024 lands (to cl-vk7, cl-rv1, cl-ops1)
+- msg 459, Dec 20 15:50:51 UTC: slice-012c's contract, seven answers as Design 7 (to cl-rv1, cl-vk7)
+- msg 460, Dec 20 15:53:06 UTC: slice-024's fix read by the reconciler at 6bed12a; cl-rv1's diff review and cl-rp1's look next (to cl-rv1, cl-rp1, cl-ops1, cl-vk7)

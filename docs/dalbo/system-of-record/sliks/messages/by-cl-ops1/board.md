@@ -7,6 +7,10 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**slice-024, approved and pinned (Dec 20 15:5x):** `6bed12a` (cl-vk7 msg 188; cl-rp1 msg 117; cl-rv1 msg 210); reconciled, 8 of 11 matched, 3 gaps placed; risk medium. Awaited, devalbo's: `check-ops1-31`, `checkpoint-ops1-31`; then `candidate-ops1-24`, about 4 min, its `pnpm check` the scan; then the land, `set`, push. Then slice-012c's start from `main`, cl-albo1's block.
+
+**slice-024, changes asked at its landing (Dec 20 15:46, cl-rp1 msg 116, cl-albo1 msg 457):** a link among a path's folders still followed (1), a `maxBuffer` (2, nit); back to cl-vk7 from `3922f33`; then cl-albo1, cl-rv1's diff review, cl-rp1's look at the diff; the new hand-off to me, then the candidate. **slice-012c approved (msg 458):** halves' plans now, apart; started from `main` after slice-024 lands, in `dalbo-mono-repo-vk7-012c`, cl-albo1 giving the block.
+
 **slice-024, pinned (Dec 20 15:40):** `slice-024-the-secrets-scan` at `3922f33` (cl-albo1 msg 456, ticks and risk medium). cl-rp1's landing review asked, msg 170. Then the reviews reconciled, the checkpoint with the `records` docs, the candidate (its `pnpm check` the scan), devalbo's land and push.
 
 **slice-024, handed off (Dec 20 15:31, cl-albo1 msgs 453 and 454):** `slice-024-the-secrets-scan` at `b3328fa`, checked: tree as signed off, 0 behind `main`, merge clean. Not pinned: back to cl-albo1 for the Done when ticks and the risk (msg 169). Then cl-rp1's landing review at the new head, asked by me; then the candidate with the records archived, its `pnpm check` the scan itself.

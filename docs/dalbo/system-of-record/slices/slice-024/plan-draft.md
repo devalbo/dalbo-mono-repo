@@ -278,3 +278,5 @@ land.
   minor changes"), `pnpm check` passing; cl-vk7 approves its half once `.claude/skills/.gitignore`, rewritten by
   cl-albo1's install, is put back (msg 183): put back at `5aafac5`. **A4** (cl-vk7 msg 184, devalbo: "Yes, in slice-024"):
   a symlink read as its target's path, never followed; round 2 (cl-albo1 msg 449).
+- **2026-12-20:** cl-rp1's landing review (msg 116): changes asked, a link among a path's folders still followed (1),
+  `nodePorts.ts`' `maxBuffer` (2); built by cl-vk7 at `6bed12a` (msg 188), read by cl-albo1 (msg 460).

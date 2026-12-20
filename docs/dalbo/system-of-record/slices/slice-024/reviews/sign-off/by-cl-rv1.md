@@ -47,3 +47,16 @@ against `b003138`, its `@fails` off and nothing else changed. Not run again: `pn
   and a named secret. Exit 1, `it would change 1:`, `  linkpath:1: a named secret` alone, the value nowhere in the output.
 
 No findings.
+
+## Round 3, 2026-12-20, on `6bed12a`: signed off
+
+**Read:** `git diff 3922f33 6bed12a` (cl-vk7 msg 188, cl-albo1 msg 460), 6 files: `committed.ts`' `lookAlong`, its 4 unit
+tests, SCAN-21 in `secrets-scan-repo.feature` and its step, `nodePorts.ts`' `maxBuffer`, the plan's row. My half
+unchanged. `pnpm check` cl-vk7's at `6bed12a`, taken, not run again.
+
+**What holds:** each folder on a path looked at outermost first, never followed; a link among them makes the file gone,
+as git sees it; a folder gone or failing the same. By hand, real git, a scratch clone deleted after: a tracked
+`sub/b.md` whose `sub` became a link to a folder outside holding a named secret: exit 0, `left out: 1 gone`, git
+saying `D sub/b.md`, the value nowhere in the output. `nodePorts.ts` as `scrubCheck`'s call.
+
+No findings.
