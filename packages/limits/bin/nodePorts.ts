@@ -20,7 +20,8 @@ export const nodePortsAt: PortsAt = (given) => {
       const listed = spawnSync(
         "git",
         ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "."],
-        { cwd: root, encoding: "utf8" },
+        // A repo's names pass spawnSync's 1 MB unless it's told otherwise, as scrubCheck's call has it.
+        { cwd: root, encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY },
       );
       if (listed.status !== 0) return null;
       return pathsIn(gitListSchema.parse(listed.stdout)).filter((path) =>

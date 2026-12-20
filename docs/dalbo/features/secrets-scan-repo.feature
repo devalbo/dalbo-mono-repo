@@ -155,3 +155,18 @@ Feature: the secrets scan over the repo
           relay.md:1: a relay address
         """
       And it exits 1
+
+    # cl-rp1's landing review, 1: git sees such a file as deleted, so the scan doesn't follow the link to it.
+    @SCAN-21 @parity
+    Scenario: a file under a folder that's become a link, gone as git sees it
+      Given sub is a link to a folder outside the repo whose b.md holds a relay's address
+      And devalbo has accepted nothing
+      And git lists sub and sub/b.md
+      When scrubCheck is run with --repo --allowed secrets-scan-allowed.approved.json
+      Then it prints:
+        """
+        1 files read
+        left out: 1 gone
+        nothing it would change
+        """
+      And it exits 0

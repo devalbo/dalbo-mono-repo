@@ -26,6 +26,48 @@ const portsOf = (look: Awaited<ReturnType<FilePorts["look"]>>, target: FileRead 
   return { files, asked };
 };
 
+/** Ports whose `look` says each path's kind from `kinds`, a file otherwise, every path asked kept. */
+const lookedOf = (kinds: Readonly<Record<string, "link" | "gone" | "failed">>) => {
+  const looked: string[] = [];
+  const asked: string[] = [];
+  const files: FilePorts = {
+    look: (path) => {
+      looked.push(path);
+      return Promise.resolve(kinds[path] ?? "file");
+    },
+    text: (path) => {
+      asked.push(`text ${path}`);
+      return Promise.resolve(read("x"));
+    },
+    target: (path) => {
+      asked.push(`target ${path}`);
+      return Promise.resolve(read("x"));
+    },
+  };
+  return { files, looked, asked };
+};
+
+describe("readAsCommitted, a path's folders (A4; cl-rp1's landing review, 1)", () => {
+  it("looks at each folder on the path, then the file, and reads it", async () => {
+    const { files, looked, asked } = lookedOf({});
+    expect(await readAsCommitted(files)(pathOf("a/b/c.md"))).toEqual(read("x"));
+    expect(looked).toEqual(["a", "a/b", "a/b/c.md"]);
+    expect(asked).toEqual(["text a/b/c.md"]);
+  });
+
+  it("says a file under a folder that's a link is gone, as git sees it, and reads nothing", async () => {
+    const { files, asked } = lookedOf({ sub: "link" });
+    expect(await readAsCommitted(files)(pathOf("sub/b.txt"))).toEqual({ is: "gone" });
+    expect(asked).toEqual([]);
+  });
+
+  it.each(["gone", "failed"] as const)("says a file whose folder is %s is too", async (kind) => {
+    const { files, asked } = lookedOf({ "a/b": kind });
+    expect(await readAsCommitted(files)(pathOf("a/b/c.md"))).toEqual({ is: kind });
+    expect(asked).toEqual([]);
+  });
+});
+
 describe("readAsCommitted (A4)", () => {
   it("reads a file's text", async () => {
     const { files, asked } = portsOf("file");

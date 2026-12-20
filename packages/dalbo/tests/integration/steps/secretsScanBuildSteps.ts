@@ -91,6 +91,17 @@ Given(
   },
 );
 
+// A folder outside the scenario's, its file holding what the scan would stop on, linked to where a
+// tracked folder was (cl-rp1's landing review, 1).
+Given(
+  /^(\S+) is a link to a folder outside the repo whose (\S+) holds a relay's address$/u,
+  async (world: Scenario, path: string, file: string) => {
+    const outside = tempFolder("dalbo-outside-");
+    await writeFile(join(outside, file), `${VALUES["a relay's address"]}\n`);
+    await symlink(outside, world.path(path));
+  },
+);
+
 // Its target is the text git commits, here a value the scan stops on, and nothing is there.
 Given(
   /^(\S+) is a link whose target is a relay's address$/u,

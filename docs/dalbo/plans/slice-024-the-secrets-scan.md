@@ -260,6 +260,7 @@ of moon's run 86 to 95 ms. `scrub` was 345 ms over 274 files when it came in (sl
 | A3, and the row                         | this row's commit | cl-vk7             | `--text`'s 2 tests changed first, failing; then pass, and fail again with its kinds taken out. The row for lines 118 and 163 (135 and 180 at `199ee11`), made by `--row`, one row; the scan then passes: 670 files, 46 rows, nothing it would change                                                                                                                                                                                                 |
 | 5, `pnpm check`                         | `851f075`         | cl-vk7             | `--force`: 22 tasks passed and `dalbo:property` failed, `jsonListsBack` timing out at 15 s under the whole run's load (this slice changes neither it nor what it tests); alone it passed in 2.8 s, 54 of 54. Then `pnpm check`: passed, 23 tasks, 2 min 21 s; unit 1499 and 1 expected fail, coverage 100%; integration 103; property 54; scenarios 485, 1 expected fail, 278 skipped; `secrets-scan` 670 files, 45 allowed, nothing it would change |
 | A4                                      | this row's commit | cl-vk7             | the read's 5 unit tests, failing with no read; 2 scenarios, a link to a folder, one to a file outside the repo holding a relay's address, and one whose target is a relay's address, failing on the bin before A4. With the read following links again: 2 unit tests and both scenarios fail. With the merge's stale `.claude/skills/.gitignore`: 673 files read, nothing to stop on                                                                 |
+| cl-rp1's landing review, 1 and 2        | this row's commit | cl-vk7             | 1: a file under a folder that's become a link is gone, as git sees it, each folder on its path looked at without following a link. 4 unit tests and SCAN-21 (`sub` a link to a folder outside the repo whose `b.md` holds a relay's address), failing first on `3922f33`; with the folders' look taken out again, the 4 and SCAN-21 fail. 2: `packages/limits/bin/nodePorts.ts`' git call given `maxBuffer`, as `scrubCheck`'s has                   |
 
 ## What went differently from the plan, and why
 
@@ -310,3 +311,5 @@ of moon's run 86 to 95 ms. `scrub` was 345 ms over 274 files when it came in (sl
   and built: `--text`'s stops name their kind again; the row added, 46 in all.
 - **2026-12-20:** amendment A4 (cl-albo1 msg 449; devalbo: "Yes, in slice-024") written in and built: a link read as its target's
   path, never followed.
+- **2026-12-20:** cl-rp1's landing review, round 1 (msg 116, through cl-albo1 msg 457): a link among a path's folders no longer
+  followed, and `nodePorts.ts`' `maxBuffer`; built by cl-vk7 from `3922f33`.

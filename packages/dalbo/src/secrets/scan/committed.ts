@@ -1,4 +1,4 @@
-import type { FilePath } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
 import type { ReadFile } from "./ports.ts";
 
 /**
@@ -8,7 +8,7 @@ import type { ReadFile } from "./ports.ts";
  */
 
 export interface FilePorts {
-  /** What's at `path`, not following a link: gone is not found, and nothing else. */
+  /** What's at `path`, a file or folder, or a link, not following it: gone is not found, and nothing else. */
   readonly look: (path: FilePath) => Promise<"file" | "link" | "gone" | "failed">;
   /** A file's text. */
   readonly text: ReadFile;
@@ -16,10 +16,32 @@ export interface FilePorts {
   readonly target: ReadFile;
 }
 
+/** The folders on `path`, outermost first: `a/b/c.md` has `a` and `a/b`. */
+const foldersOn = (path: FilePath): readonly FilePath[] =>
+  path
+    .split("/")
+    .slice(0, -1)
+    .map((_, at, parts) => filePathSchema.parse(parts.slice(0, at + 1).join("/")));
+
+/**
+ * What's at `path`, a link among its folders counted: git sees a file under a folder that's become a
+ * link as deleted, so it's gone, never read through the link (cl-rp1's landing review, 1).
+ */
+const lookAlong = async (
+  files: FilePorts,
+  path: FilePath,
+): Promise<Awaited<ReturnType<FilePorts["look"]>>> => {
+  for (const folder of foldersOn(path)) {
+    const look = await files.look(folder);
+    if (look !== "file") return look === "link" ? "gone" : look;
+  }
+  return files.look(path);
+};
+
 export const readAsCommitted =
   (files: FilePorts): ReadFile =>
   async (path) => {
-    const look = await files.look(path);
+    const look = await lookAlong(files, path);
     if (look === "gone" || look === "failed") return { is: look };
     return look === "link" ? files.target(path) : files.text(path);
   };
