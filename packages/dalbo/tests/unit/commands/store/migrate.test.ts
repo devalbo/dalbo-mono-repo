@@ -73,6 +73,30 @@ describe("facts migrate, one store a run (Design 2; devalbo: one store at a time
   });
 });
 
+describe("facts migrate on the trio, one store a run (slice-030, Design 1: item 174)", () => {
+  it("refuses the trio, naming a run for each of its three stores, the JSON store's too (slice-030, Design 1)", async () => {
+    const trio = configOf("trio", FAKE_REPO);
+    const behind: StoreConfig = {
+      ...trio,
+      stores: trio.stores.map((entry) =>
+        entry.type === JSONL_FS && FOURTH !== undefined ? { ...entry, version: FOURTH } : entry,
+      ),
+    };
+    const seen: StoreSeen = {
+      config: readConfig(JSON.stringify(behind)),
+      sqlite: { migrations: VERSION_1 },
+      evolu: "there",
+      [JSONL_FS]: "there",
+    };
+    const { fake, code, words } = await migrated(seen);
+    expect(code).toBe(2);
+    expect(words).toBe(
+      "dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has a pair\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate",
+    );
+    expect(fake.layout.migrated).toEqual([]);
+  });
+});
+
 describe("facts migrate brings an older store up (Design 2, its 1 to 6)", () => {
   it("backs SQLite up, adds its migrations, then writes its version alone", async () => {
     const { fake, code, words } = await migrated(SQLITE_OLDER, { store: "sqlite" });

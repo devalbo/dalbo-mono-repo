@@ -51,6 +51,22 @@ Feature: dalbo facts migrate
       And it exits 2
       And nothing was written
 
+    # slice-030, Design 1 (item 174): the trio refused as the pair is, its advice a run for every
+    # store the config holds, the JSON store's included, in the config's order.
+    @MIGRATE-13 @parity
+    Scenario: the trio, refused, naming a run for each of its three stores
+      Given the store hasn't been set up
+      And the trio has been set up
+      And the JSON store claims the version before slice-012c's
+      When I run "pnpm dalbo facts migrate --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has a pair
+          run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo, then DALBO_STORE=evolu pnpm dalbo facts migrate --author devalbo, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo
+        """
+      And it exits 2
+      And the JSON store claims the version before slice-012c's
+
     # S10: as every command, the author first.
     @MIGRATE-04
     Scenario: no author

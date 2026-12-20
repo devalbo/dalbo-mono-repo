@@ -91,10 +91,15 @@ None new: an Evolu read alone opens as many databases as a parity read does.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                                             | Commit      | Verified by                                                                                                                         | Came back |
+| ---------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1, item 174: `oneAtATime` names every single store of the config | this commit | cl-ops1: MIGRATE-13 and the unit case seen failing first (two runs named, not three); `pnpm check` exit 0, unit 1689, scenarios 802 | -         |
 
 ## What went differently from the plan, and why
+
+- **Step 1 changed a test slice-012c wrote** (`tests/unit/commands/store/json/migrate.test.ts`, "names only SQLite's and
+  Evolu's runs"): it held the advice item 174 corrects, written when `oneAtATime` moved (`acc7cad5`), no design behind
+  it; its expectation is now three runs, as Design 1 has it.
 
 ## Closeout
 
