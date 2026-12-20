@@ -104,6 +104,8 @@ Then(
     // R8's 22 (cl-albo1 msg 480): the label's time the rewritten row's own, its author the runner.
     expect(label?.atTime).toBe(related?.atTime);
     expect(label?.author).toBe("devalbo");
+    // Written with its row, so put on at the row's entry (cl-albo1 msg 488).
+    expect(label?.labelledAtEntry).toBe(true);
     expect(String(label?.labelledBecause)).toContain(because);
   },
 );
@@ -199,7 +201,10 @@ Then("every slikWritten in its logs has a new id, labelled migrated", async (wor
   expect(written.filter((row) => String(row.id).startsWith("slik"))).toEqual([]);
   const labelled = new Set(
     rows
-      .filter((row) => row.type === "rowLabelled" && row.label === "migrated")
+      .filter(
+        (row) =>
+          row.type === "rowLabelled" && row.label === "migrated" && row.labelledAtEntry === true,
+      )
       .map((row) => row.aboutId),
   );
   expect(written.filter((row) => !labelled.has(row.id))).toEqual([]);
