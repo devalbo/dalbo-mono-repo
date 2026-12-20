@@ -11,6 +11,7 @@ import {
 } from "../../../../src/facts/export/manifest.ts";
 import { filesOf, type ZipFile, zipOf } from "../../../../src/facts/export/zip.ts";
 import { fieldNameSchema } from "../../../../src/facts/schema.ts";
+import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
@@ -64,10 +65,8 @@ Then("every id a row of the store's export names is a row there", async (world: 
   const ids = new Set(rows.map((row) => row.id));
   const named = rows.flatMap((row) =>
     Object.entries(row)
-      .filter(
-        ([field, value]) =>
-          field !== "id" && field !== "repoId" && field.endsWith("Id") && value !== null,
-      )
+      // a row's id is a field the build's NAMING lists, never a slice's name or a repo's (G2b)
+      .filter(([field, value]) => NAMING.has(field) && typeof value === "string")
       .map(([field, value]) => `${String(row.type)}.${field} ${String(value)}`),
   );
   expect(named.filter((each) => !ids.has(each.split(" ")[1] ?? ""))).toEqual([]);
