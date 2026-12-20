@@ -93,7 +93,11 @@ Feature: dalbo facts migrate
         | slice-001 | first |
       And the JSON store claims the version before slice-012c's
       When I run "pnpm dalbo facts migrate --author devalbo"
-      Then it exits 0
+      Then it prints:
+        """
+        dalbo: jsonl-fs: current, added …: every row read, no backup, its history being git's
+        """
+      And it exits 0
       And the JSON store claims a version newer than the one before slice-012c's
       And slices lists:
         """
@@ -101,10 +105,33 @@ Feature: dalbo facts migrate
         """
 
     @MIGRATE-J2 @fails @json-store
-    Scenario: a row the new schema can't read: refused, naming it, the claim as it was
-      Given the JSON store's log holds rows written before slice-012c
+    Scenario: a slikAnswers row: refused, naming it, the claim as it was
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store's log holds a slikAnswers, written before slice-012c
       And the JSON store claims the version before slice-012c's
       When I run "pnpm dalbo facts migrate --author devalbo"
-      Then what it prints names slikAnswers
+      Then it prints:
+        """
+        dalbo: MIGRATE_ROW_INVALID: store/days/2026-12-20.log.jsonl, line …, can't be migrated: slikAnswers isn't a kind this dalbo knows
+          nothing was changed: the JSON store can't be brought up while it holds the row
+        """
+      And it exits 2
+      And the JSON store still claims the version before slice-012c's
+
+    @MIGRATE-J3 @fails @json-store
+    Scenario: a slikWritten carrying replacesSlikId: refused, naming it, the claim as it was
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store's log holds a slikWritten with replacesSlikId, written before slice-012c
+      And the JSON store claims the version before slice-012c's
+      When I run "pnpm dalbo facts migrate --author devalbo"
+      Then it prints:
+        """
+        dalbo: MIGRATE_ROW_INVALID: store/days/2026-12-20.log.jsonl, line …, can't be migrated: …
+          nothing was changed: the JSON store can't be brought up while it holds the row
+        """
       And it exits 2
       And the JSON store still claims the version before slice-012c's

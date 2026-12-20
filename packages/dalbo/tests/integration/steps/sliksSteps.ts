@@ -187,7 +187,7 @@ Then(/^it refuses, (\S+), naming (\S+)$/u, (world: Scenario, code: string, messa
 
 // slice-012c, A (cl-albo1 msg 463): the JSON store's claim brought up by `facts migrate`, or refused on a row the
 // new schema can't read. Its old rows are a fixture written by `main`'s JSON store at `fddde93`, which the build's
-// code can't write: `docs/dalbo/features/texts/json-log-before-slice-012c.jsonl`.
+// code can't write: `docs/dalbo/features/texts/json-log-*-before-slice-012c.jsonl`, a row a file.
 
 /** The newest migration before slice-012c's, by name and by drizzle's hash of its SQL. */
 const BEFORE_012C = {
@@ -221,20 +221,24 @@ Given("the JSON store claims the version before slice-012c's", async (world: Sce
   await writeFile(configFile(world), `${JSON.stringify(config, null, 2)}\n`);
 });
 
-Given("the JSON store's log holds rows written before slice-012c", async (world: Scenario) => {
-  const fixture = join(
-    "..",
-    "..",
-    "docs",
-    "dalbo",
-    "features",
-    "texts",
-    "json-log-before-slice-012c.jsonl",
-  );
-  const log = join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl");
-  await mkdir(dirname(log), { recursive: true });
-  await writeFile(log, await readFile(fixture, "utf8"), { flag: "a" });
-});
+Given(
+  /^the JSON store's log holds (a slikAnswers|a slikWritten with replacesSlikId), written before slice-012c$/u,
+  async (world: Scenario, row: string) => {
+    const name = row === "a slikAnswers" ? "answers" : "replaces";
+    const fixture = join(
+      "..",
+      "..",
+      "docs",
+      "dalbo",
+      "features",
+      "texts",
+      `json-log-${name}-before-slice-012c.jsonl`,
+    );
+    const log = join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl");
+    await mkdir(dirname(log), { recursive: true });
+    await writeFile(log, await readFile(fixture, "utf8"), { flag: "a" });
+  },
+);
 
 Then(
   "the JSON store claims a version newer than the one before slice-012c's",

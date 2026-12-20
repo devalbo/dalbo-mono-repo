@@ -202,7 +202,7 @@ On `slice-012c.verification`, as scenarios, each `@fails` until the build is mer
 them, built from the store's own export with this dalbo's columns; the JSON store's kept through its own code
 (`steps/sliksSteps.ts`). In the trio's set the import builds the pair alone, so the pages run in the JSON store's set
 (backlog item 166). A's old rows are a fixture written by `main`'s JSON store, which the build can't write:
-`docs/dalbo/features/texts/json-log-before-slice-012c.jsonl`.
+`docs/dalbo/features/texts/json-log-answers-before-slice-012c.jsonl` and `json-log-replaces-…`, a row a file.
 
 **Changed from the plan, and why:**
 
