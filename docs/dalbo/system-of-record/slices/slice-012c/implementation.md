@@ -223,9 +223,9 @@ migration's (every `…_kind` table rebuilt) and the JSON store's bringing up.
     its old rows read (`slik_answers`, `slik_written`'s `replaces_slik_id`, and every row naming a slik), then in the
     same transaction the old rows deleted and the rewritten written. On Evolu the old table's rows read and the rewritten
     written in each author's own database, the labels in the runner's, and the old rows marked `isDeleted`, which
-    dalbo's reads already skip. **Waiting on cl-albo1's answer** (msg 198): this deletes rows in a store, where the
-    rebuild path would move the old store aside whole; the rebuild is pinned to the sixth migration and reads version
-    1's tables, so it would need widening.
+    dalbo's reads already skip. **devalbo's choice** (my ask 12, 2026-12-20: "In place, behind backup"; msg 199), over
+    the rebuild, which moves the old store aside whole but is pinned to the sixth migration and reads version 1's
+    tables.
   - **3e, `facts import` of an older export** rewrites its rows by 3b's code path, each labelled; a scenario.
   - **3f, item 166:** `facts import` building a JSON store, and a trio's third; `facts copy` filling a trio's JSON store
     from its pair; their catalog entries first, then their scenarios.
