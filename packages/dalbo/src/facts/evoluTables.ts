@@ -42,7 +42,7 @@ const rowSchema = z.record(z.string(), z.unknown());
  */
 const evoluValueOf = (field: z.ZodType<FieldValue>): z.ZodType<EvoluValue> =>
   evoluValueSchema.refine((value) => field.safeParse(value).success, {
-    message: "a value its field's schema refuses",
+    error: "a value its field's schema refuses",
   });
 
 /** Who wrote a row: an agent, or no one said. */

@@ -55,14 +55,14 @@ export const SAID_ABOUT_ROWS_KINDS = {
         setWhen(row.movedToSliceId, row.settledHow === "moved-to-a-slice") &&
         setWhen(row.duplicatesId, row.settledHow === "duplicate"),
       {
-        message: "a row settled names the commit, slice or row of how it was settled, and no other",
+        error: "a row settled names the commit, slice or row of how it was settled, and no other",
       },
     )
     .refine(
       (row) =>
         !(row.settledHow === "dropped" || row.settledHow === "accepted") ||
         row.settledBecause !== null,
-      { message: "a row dropped or accepted says why" },
+      { error: "a row dropped or accepted says why" },
     ),
   referenceAttached: z.strictObject({
     ...ABOUT,

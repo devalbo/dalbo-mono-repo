@@ -13,7 +13,7 @@ tasks:
   sizes:
     command: "node"
     args: ["packages/limits/bin/folderSizes.ts"]
-    inputs: ["/packages/**/*", "/folder-sizes.approved.json"]
+    inputs: ["/packages/**/*", "/folder-sizes.approved.json", "/pnpm-lock.yaml"]
   # The secrets scan (slice-024; the tests and features alone before, slice-022c): nothing the
   # scrubber would take in any file git has or would add, but the archives, so no host's scanner
   # refuses a push. The bin asks git which files; a match devalbo has accepted has its row. The
@@ -40,4 +40,4 @@ tasks:
   limits:
     command: "node"
     args: ["packages/limits/bin/limitsApproved.ts"]
-    inputs: ["/packages/*/package.json", "/limits.approved.json"]
+    inputs: ["/packages/*/package.json", "/limits.approved.json", "/pnpm-lock.yaml"]

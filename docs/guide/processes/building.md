@@ -86,7 +86,9 @@ tests... those can be abused more easily, IMO"): a new command's integration tes
 those deciding what dalbo does and held to the Gherkin guide's rules; a test in `tests/integration/` is for what a
 scenario can't say (the binary's own exit, a store's files), and its plan says why.
 
-The build and its unit tests by the builder, on the slice's branch; the integration, e2e and property tests
+The build and its unit tests by the builder, on `<slice>.implementation` (the slice's branch holding the design and
+the contract alone, [planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2, from the
+slice after slice-012c); the integration, e2e and property tests
 by the verifier, on the verification branch ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1).
 
 **Apart till each says done, the contract talked over** (devalbo, 2026-12-14: "clankers should not communicate details of their planning with their opposite (verifier vs implementer) until the design is complete on their own side. questions about contract ARE allowed and encouraged, however!"). As in planning: neither tells the other how it's
@@ -111,6 +113,10 @@ is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
   with why.
 
 ## 2. Brought together
+
+**The reconciler merges the halves; the verifier signs off after** (devalbo, 2026-12-20, slice-024's retro proposal 6,
+cl-rv1's: written in the verification template's rule 9 and section 1, and kept): a verifier's sign-off before the merge
+is of its half alone, and is asked again at the reconciled head.
 
 By the reconciler, on the reconciliation branch, its git writes its own
 ([planning](planning.md#3-brought-together)), when both have said done; with one in, it says who it waits on.
@@ -161,6 +167,13 @@ By the reconciler, on the reconciliation branch, its git writes its own
 **A hole in the existing tests noticed while building** is a decision of its own, the slice owner's or who it goes up to, as in
 [planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2.1. It holds the slice only if
 they say so.
+
+**In a slice built in halves, the builder reviews the verification once its own half is handed off** (devalbo,
+2026-12-20, through cl-rv1's msg 225: "it seems like vk7 is doing some level of checks/assessment on code changes
+itself, so it should review your verifications using that context and info"): from what its build's checks know,
+where the verification guesses the build's names, which `@fails` would pass on its build for the wrong reason, and
+cases one half holds that the other misses; findings to the reconciler, by case, the verifier taking each in. Never
+before its hand-off, so the halves stay apart till then (planning.md 2).
 
 ## 3. Signed off
 

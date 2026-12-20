@@ -429,3 +429,20 @@ cl-albo1 msgs 449 and 450 read 2026-12-20 15:11 by poll: A4, round 2; check done
 cl-albo1 msgs 451 and 452 read 2026-12-20 15:29 by poll: round 2 merged; reviewed, signed off, msg 208
 cl-albo1 msgs 453, 457 and 458 read 2026-12-20 15:49 by poll: slice-024 handed off, its fix asked; slice-012c's halves; questions, msg 209
 cl-albo1 msgs 459, 460, cl-vk7 msg 188 read 2026-12-20 15:54 by poll: 012c's answers taken; 024's fix reviewed, msg 210
+cl-albo1 msg 461 read 2026-12-20 16:01 by poll: 012c's 8, BECAUSE_NOT_TAKEN, taken into my plan; no answer owed
+cl-ops1 msg 174 read 2026-12-20 16:05 by poll: slice-024 landed at e101642; retro note to cl-vk7, msg 211
+cl-albo1 msgs 463 and 464 read 2026-12-20 16:09 by poll: 012c started; my plan committed, msg 212
+cl-albo1 msgs 465, 466, 469 and cl-vk7 193 read 2026-12-20 16:26 by poll; cl-vk7 192 to its first line (the other half's, before my hand-off). B confirmed, R7 moves nothing of mine
+cl-albo1 msg 472 read 2026-12-20 16:29 by poll: contract 9, (c) through dalbo's own JSON store code; built
+cl-albo1 473, cl-ops1 176 read 2026-12-20 17:11 by poll: A's words into J1 to J3; main merged; msg 215
+cl-albo1 477, 478 read 2026-12-20 17:25 by poll: R8, migrated, R9 into the checks; head bc79d7e; msg 216
+cl-albo1 479, 480, 482 read 2026-12-20 17:31 by poll: R8's 21 to 24 and ALREADY_SAID into the checks, steps in steps/sliks/; head cef0c41; msg 217
+cl-albo1 484 read 2026-12-20 17:36 by poll: every slikWritten's new id and label checked; msg 218
+cl-albo1 485 to 488 read 2026-12-20 17:48 by poll: labelledAtEntry checked, retro notes begun; msg 220
+cl-albo1 490 read 2026-12-20 17:57 by poll: H4 to H6 made cases where they can be; msg 221
+cl-albo1 491 read 2026-12-20 18:01 by poll: step sentences passed on, the three by hand agreed; nothing to answer
+cl-albo1 492 read 2026-12-20 18:16 by poll: part 3c's words into J2, J3, J5; msg 222
+cl-albo1 493 read 2026-12-20 18:17 by poll: J3's count of 2 confirmed; nothing to change, no message on
+cl-ops1 182 read 2026-12-20 18:24 by poll: slice-027 reviewed, approved; msg 223
+cl-rp1 124 read 2026-12-20 18:34 by poll: slice-027 retro notes written; msg 224
+cl-albo1 497, 498; cl-vk7 203; cl-rp1 125, 126 read 2026-12-20 18:49 by poll: 203 answered from my side, (a); the rest noted; msg 226

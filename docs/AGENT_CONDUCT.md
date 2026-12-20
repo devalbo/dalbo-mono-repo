@@ -236,8 +236,8 @@ dalbo's store**, so the maintainer can see — and correct — the picture the a
 - **Every piece of work is a slice, with its branch and its plan** (`docs/dalbo/plans/slice-NNN-<short>.md`;
   since 2026-12-10, `docs/dalbo/system-of-record/slices/<slice>/plan.md`; until backlog item 40, `slice start` takes `docs/dalbo/plans/TEMPLATE.md`'s form only, and writes the plan to `docs/dalbo/plans/`).
   The maintainer adds slices and runs every dalbo write; ids are read back from dalbo, never
-  guessed or given (`slice add` takes none). How a slice goes, start to end:
-  [slice-lifecycle.md](dalbo/slice-lifecycle.md).
+  guessed or given (`slice add` takes none). How a slice goes, start to end: the guide's
+  processes ([the processes' index](guide/processes/README.md)), mapped by [slice-lifecycle.md](dalbo/slice-lifecycle.md).
 - **A plan comes from interviewing the maintainer** (goal, scope, done-when, open choices), with
   their answers quoted and dated, and is approved before work starts.
 - **The interview asks whether the slice should be split** (the maintainer, 2026-12-05: "as

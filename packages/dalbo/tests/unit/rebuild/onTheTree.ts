@@ -83,14 +83,14 @@ export const onTree = (fake: Fake, tree: Tree): Fake => {
     },
     writeConfig: (_folder, config) => writeConfig(tree.folder, config),
     importing: () => importingInto(tree.folder, null),
-    make: async (folder, store, author) => {
+    make: (folder, store, author) => {
       if (!folder.endsWith(STORE_FILES.importing))
         return fake.ctx.facts.make(folder, store, author);
       const at = join(tree.folder, STORE_FILES.importing);
       tree.provider.uncounted(() => {
         storesIn(at, "new", store);
       });
-      await fake.ctx.facts.make(folder, store, author);
+      return fake.ctx.facts.make(folder, store, author);
     },
   };
   return { ...fake, ctx: { ...fake.ctx, facts } };

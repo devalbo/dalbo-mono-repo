@@ -65,3 +65,67 @@ the answers quoted.
   I recommended the brand rule.
 - **Blocks:** slice-012a's land.
 - **Answered:** "we should probably go back and rework this in to the slice" (devalbo, 2026-12-15).
+
+### cl-rp1 ask 5: my soul's lines for the closeout and retro, the review that runs, and my worktree: which words? - done 2026-12-20 16:18 UTC
+
+- **Kind:** decide.
+- **Why:** cl-albo1 msg 465 makes closeouts and retros the plan reviewer's from slice-012c on, and says my soul's words
+  are devalbo's to change. Reading the soul for that line, two more were out of step: its coverage line against
+  reviews.md's "A reviewer runs as well as reads" (2026-12-20), and its worktree block against what I did this session.
+- **How:** devalbo asked me to ask ("ask me about soul line"); three questions, each with options.
+- **Outcome:** the soul's words, given to devalbo for its writer.
+- **Done when:** your answers, quoted here.
+- **Asked:** 2026-12-20 16:16 UTC, in my session.
+- **Framing:**
+  1. The closeout and retro line: a full line with the steps, or a short line pointing to merging.md 5; either way
+     `closeout.md` and `retro.md` added to my own areas. I recommended the full line.
+  2. The soul's "a doubt about coverage is named as a test case for the verifier, never settled by a run by hand"
+     (cl-rp1 msg 89, 2026-12-15) against reviews.md's newer rule: replace it, or keep both, the newer winning where they
+     differ. I recommended replacing it.
+  3. The soul's "I give devalbo the block for my own worktree", where at cl-ops1's word (msg 170: "Your worktree is
+     yours to move") I moved `dalbo-mono-repo-rp1` myself, detached at `3922f33` and `6bed12a`, though AGENTS.md has a
+     checkout as the maintainer's: I move my own, or I give the block and this session's was a slip. I recommended
+     moving my own.
+- **Blocks:** nothing; slice-012c's closeout is the first that needs 1.
+- **Answered** (devalbo, 2026-12-20): 1, "Full line"; 2, "Keep both"; 3, "I move my own".
+
+### cl-rp1 ask 6: slice-012c's R8 rewrites a `slikWritten`, changing its id: rewrite every row that points at it, or keep the old id? - done 2026-12-20 17:20 UTC
+
+- **Kind:** decide.
+- **Why:** my round 7 of slice-012c's design, point 21 (cl-rp1 msg 122). A fact's id is a hash of its type, author and
+  fields, and a message's id is its `slikWritten`'s. R8 rewrites a `slikWritten` without `replacesSlikId`, so its id
+  changes, and every row naming it (seen, addressed, answered, highlighted, labelled, replaced by) points at nothing.
+- **How:** read the framing; answer with an option.
+- **Outcome:** R8 built without losing a message's references.
+- **Done when:** your answer, quoted here.
+- **Asked:** 2026-12-20 17:15 UTC, in round 7 and msg 122, to cl-albo1 for you.
+- **Framing:**
+  - **(a) Rewrite in order:** every row naming a changed id is rewritten too, each with its `migrated` label, the old ids
+    mapped to the new in the migration's report. It keeps an id the hash of its row, which the stores and parity rely on.
+    It costs more rows rewritten and more labels.
+  - **(b) Keep the old id:** the rewritten row keeps its old id, no longer its hash, and `migrated` says so. Fewer rows
+    change, but only safe if nothing works an id out again from a stored row; the builder would have to check.
+  - I recommend (a).
+- **Blocks:** R8's part of slice-012c's build (cl-vk7 is at part 4).
+- **Answered:** "21 - do (a)" (devalbo, 2026-12-20, in my session); and of 22, the `migrated` label's time, "The old
+  row's time".
+
+### cl-rp1 ask 7: slice-027's retro, five proposals: which do you take? - done 2026-12-20 18:55 UTC
+
+- **Kind:** decide.
+- **Why:** slice-027's retro (`slices/slice-027/retro.md`), the first I've coordinated; a process change goes to you as a
+  proposal, never straight into a rule (P15, merging.md 5, 2).
+- **How:** take, change or leave each by number.
+- **Outcome:** each taken one written into the guide or the backlog, quoted and dated.
+- **Done when:** your answers, quoted here and in the retro.
+- **Asked:** 2026-12-20, in the retro and cl-rp1 msg 125.
+- **Framing:** 1, full checks taken in turns on one machine, or their timeouts given room (cl-ops1); 2, a review checks
+  an "every task" claim against moon's resolved tasks (cl-rv1); 3, a dependency slice's design names the guide's lines
+  it changes (cl-albo1); 4, dalbo's Node check compares the whole version `.nvmrc` pins, not its major alone, since
+  26.14.0 shells still run dalbo below the security release (mine); 5, a slice that adds a design change at the build
+  gets a plan reviewer for it (mine). I'd take all five; 4 is the one with a security cost while it waits.
+- **Blocks:** nothing; slice-027 is closed once the retro is committed.
+- **Answered** (devalbo, 2026-12-20, in my session): 1, "backlog item as spike... i don't know that we need to
+  coordinate by hand now", after "we do something along these lines in bfg monorepo"; 2 and 3, "Take it"; 4, "Backlog
+  item, compare whole"; 5, only above low risk, "2 seems fine... as long as work can be checked afterwards, i think
+  that outweighs "process" benefits". In the retro's last section.

@@ -85,12 +85,37 @@ this one. A label not in it is refused, with those that are. A word added is a l
 | `mismatch`                                                                              | two plans read one line differently                                                                                                                                                                                              | yes               | yes              |
 | `wish`                                                                                  | a feature asked for, or a fix: something somebody wants to be so                                                                                                                                                                 | yes               | no               |
 | `upstream-issue`                                                                        | a fault in something depended on                                                                                                                                                                                                 | yes               | no               |
+| `migrated`                                                                              | a row a migration rewrote from an older one, its because naming the old row and the migration (slice-012c, R8)                                                                                                                   | no                | no               |
+| `accepted`                                                                              | a receiver takes the message's task or premise                                                                                                                                                                                   | no                | no               |
+| `declined`                                                                              | a receiver won't take the message's task or premise, and says why                                                                                                                                                                | no                | no               |
+| `questioned`                                                                            | something in the message is unclear to its receiver                                                                                                                                                                              | no                | no               |
 
 - **A command is a label with its bookkeeping done:** `dalbo nit "<words>"` writes the slik, its highlight about the slice, and the label, with `labelledAtEntry` yes. A label somebody
   adds later has it no. So what was entered as a nit can be told from what was later judged one.
 - **One thing may have several labels,** a hole that's also a smell. A nit about a smell is another highlight, about the first. If settling one settles the other, it's one thing with two
   labels; if not, it's two.
 - **A label that comes to need fields of its own gets a table then,** designed from the real ones there are.
+
+### A label's rules
+
+Each label's definition holds four rules beside what it means, checked wherever a `rowLabelled` is written, not in one command alone (slice-012c, Design 1a; devalbo in
+`schema-review.md`: "Approve the four fields"):
+
+- **`on`:** the kinds of row it may be on, or `any`. A label on another kind is refused, `LABEL_NOT_HERE`.
+- **`by`:** who may give it: `anyone`, or `addressee`, an agent the message it's on is to. Anyone else is refused, `LABEL_NOT_YOURS`.
+- **`because`:** `none`, `optional` or `needed`. One needed and missing is refused, `BECAUSE_NEEDED`; one given where none is taken, `BECAUSE_NOT_TAKEN`, never dropped silently.
+- **`stands`:** `each`, every row of it standing, or `latest-per-agent`, each agent's latest the one that stands.
+
+`on` and `because` are held by every store at every write, an import's too; `by`, and a label said already (`ALREADY_SAID`: the same label and because as the agent's standing, or
+among its labels on the row), by the command that writes it, since they need the store's rows. Every label before slice-012c's is `on: any`, `by: anyone`, `because: optional` and
+`stands: each`, but `status`, whose latest of each agent stands; a repo's own label dalbo doesn't define takes those too. `migrated`'s
+because is `needed`: `<old kind> <old id>, rewritten by <migration>`, put on each row a migration writes in place of
+an older one, signed by its runner, at the row's own time (devalbo, 2026-12-20: "A `migrated` label").
+
+**A receiver's response to a message** is one of three labels on its `slikWritten`, signed by the agent giving it, so it's per agent with no new fact (devalbo, 2026-12-20, asked which
+set: "accepted / declined / questioned"): `accepted`, taking its task or premise, no because; `declined`, won't, its because needed; `questioned`, something's unclear, its because
+optional. Each is `by: addressee` and `stands: latest-per-agent`: never taken off, a change written as a new one, and the latest is where the agent stands. Seen is a `slikSeen`, and
+the work's progress is its slice's state, never a message's label.
 
 ### A label is a reading
 

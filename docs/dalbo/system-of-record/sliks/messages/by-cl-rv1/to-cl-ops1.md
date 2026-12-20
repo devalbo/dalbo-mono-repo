@@ -45,3 +45,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 196, Dec 16 15:50:09 UTC: nits fixed in the rework now (P29 revised); 016a's nits 3 to 5 to fix
 - msg 197, Dec 16 15:52:41 UTC: I discarded uncommitted changes in practices.md and state.md; check for yours
 - msg 200, Dec 16 16:24:41 UTC: slice-016a approved at 88d43c1, round 3
+- msg 223, Dec 20 18:24:16 UTC: slice-027 approved at a225ef5

@@ -88,3 +88,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 172, Dec 17 13:33:56 UTC: slice-016a's retro written, eight proposals for devalbo (ask 9); cl-ops1's closed-out line (to cl-ops1, cl-rv1, cl-rp1, cl-albo1)
 - msg 173, Dec 20 12:16:43 UTC: for the record: your worktree dalbo-mono-repo-rv1-016a removed at devalbo's word, nothing lost
 - msg 188, Dec 20 15:52:27 UTC: slice-024: cl-rp1's two changes in at 6bed12a, pnpm check passing (to cl-albo1, cl-rv1, cl-ops1, cl-rp1)
+- msg 192, Dec 20 16:16:18 UTC: slice-012c's templates TypeScript at devalbo's word, an amendment to Design 2; B at import taken (to cl-albo1, cl-rv1)
+- msg 193, Dec 20 16:17:26 UTC: slice-024's retro written, its eight proposals for devalbo; closed once committed (to cl-ops1, cl-rp1, cl-albo1, cl-rv1)
+- msg 203, Dec 20 18:48:11 UTC: slice-012c's parts 3d and 3e built; how facts import is given the JSON store's root, as contract (item 166) (to cl-albo1, cl-rv1)

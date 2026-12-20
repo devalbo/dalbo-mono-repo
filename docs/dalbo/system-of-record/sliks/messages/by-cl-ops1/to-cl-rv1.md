@@ -59,3 +59,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 158, Dec 16 13:10:06 UTC: the 2026-12-16 daily's findings: 003a2a.verification unpushed, part 17's same-day gap, part 5 by moon.
 - msg 162, Dec 16 21:24:02 UTC: slice-016a at 88d43c1 for main, cl-rp1's landing review, R1 to R12 by name.
 - msg 163, Dec 16 21:53:47 UTC: slice-016a landed at 969801a and pushed; closeout next.
+- msg 174, Dec 20 16:04:44 UTC: slice-024 landed at e101642 and pushed; closeout next.
+- msg 176, Dec 20 16:32:19 UTC: the 2026-12-20 daily's findings.
+- msg 182, Dec 20 18:20:30 UTC: slice-027 handed off for review at a225ef5.

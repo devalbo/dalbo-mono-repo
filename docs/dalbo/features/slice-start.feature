@@ -176,7 +176,7 @@ Feature: dalbo slice start
         For the maintainer, git (from Code's by-hand implementer):
           git switch -c slice-001b-another-part …
           git add docs/dalbo/plans/slice-001b-another-part.md
-          git commit -m 'slice-001b its plan'
+          git commit -m 'plan: approved'
         dalbo: slice-001b sliceStartedOnBranch … to {{store}}
         dalbo: slice-001b sliceStateSet … to {{store}}
         dalbo: slice-001b starts on slice-001b-another-part, from slice-001-validate-slice-start, with docs/dalbo/plans/slice-001b-another-part.md
@@ -544,7 +544,7 @@ Feature: dalbo slice start
 
     # Both or neither is refused by the parser, as every other argument mistake is: its words, then
     # the usage (devalbo, 2026-12-11: "go with A, the parser's default"). A row each, its id in the
-    # table, since quickpickle 1.11.2 reads no tags on Examples.
+    # table, as quickpickle read no tags on Examples until 1.12.0 (slice-027).
     @START-25
     Scenario Outline: refused when given <given>
       Given these slices have been added:

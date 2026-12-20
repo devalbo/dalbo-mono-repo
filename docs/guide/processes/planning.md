@@ -81,6 +81,17 @@ flowchart TD
    ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
    slice-003a3's retro proposal 3: "this can't hurt"): "once a command", "each write", "per read", never "once" alone;
    slice-003a3's Design 3 said a torn line "once a read", and one `slices` said it four times.
+   **The design names each check's kind** (devalbo, 2026-12-20, slice-024's retro proposal 5, cl-rv1's): for each case
+   the verification will hold, whether it's a scenario, a unit test, a property test or by hand, before the verifier
+   builds; slice-024's `--row` cases were "a scenario each" for a bin no scenario could run, and the runner had to grow.
+   **A shared test runner widened is the verifier's, by the contract** (devalbo, 2026-12-20, slice-024's retro proposal
+   7, cl-rv1's): where both halves' cases need a step the runner lacks, the verifier writes it, as its scenarios are its
+   own, and the build's scenarios use its steps, named in the contract; slice-024's halves each widened it their own
+   way, two run steps and two stand-in gits to reconcile.
+   **Its step sentences are contract, its code isn't** (cl-vk7, 2026-12-20, msg 200, finding rule 7 against "apart": to
+   use the verifier's steps, the builder has to know what they say): the reconciler passes the builder each step's
+   words and what it takes, never its code or the scenarios that use it; a step the verifier adds or rewords is said to
+   the reconciler and passed on.
    **And what it waits on, asked as early as it's known** (devalbo, 2026-12-15: "whenever we start a slice or planning via
    interview, we should try to track it ASAP"): each slice it needs, and each blocker, to monitor or to be triggered, with
    how it's known cleared ([concepts](../concepts.md#slice), "Why a slice can't start"). Written in the plan's "Waits on",
@@ -122,6 +133,13 @@ flowchart TD
    **A slice that changes what's stored has its data schemas reviewed too,** with the user, before 1.4 (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"):
    every new or changed fact, field by field, what a null means, what it's named, and what it can't say; since
    nothing is dearer to change once facts are written. Kept as `schema-review.md` in the slice's folder.
+   **A dependency slice's design names the guide's lines that name a version** (devalbo, 2026-12-20, slice-027's retro
+   proposal 3, cl-albo1's: "Take it"), and its Done when has them, its own docs work, written with it, not after the
+   land by another.
+   **A design changed at the build, above low risk, is read by a plan reviewer before it's built** (devalbo,
+   2026-12-20, slice-027's retro proposal 5, cl-rp1's, only above low risk: "2 seems fine... as long as work can be
+   checked afterwards, i think that outweighs "process" benefits"): an amendment at medium or high risk, even in a
+   slice with no plan reviewer named; a low-risk one is checked afterwards, at the landing review.
 4. **Approved** by the user: the design, quoted in the plan's State line. **An approval names the version it covers,**
    the plan's commit or blob, the user's and each reviewer's alike, so an amendment after it shows as unread (devalbo,
    2026-12-16, of slice-022a's retro, proposal 3: taken). **And the slice it's for, by its id and a link to its record** (devalbo,
@@ -181,6 +199,27 @@ a builder or verifier with nothing of its own waiting writes its plan for a slic
 approved, while the slices before it are built or land. The slice owner names which, in the roadmap's order, and sends
 it as at any other start. Only the plans go ahead: a build still waits for what its slice needs first, and its plan is
 read again against that code before the build begins.
+
+**The slice's branch holds the design and the contract, and nothing built** (devalbo, 2026-12-20, asked whether a
+contract branch was wanted so the temptation to peek is less: "Slice branch = design + contract"): only the planner and
+the reconciler write it, the plan, its amendments and `contract.md` beside the plan (each answer given the halves, the
+refusals' codes, the output's words, a shared runner's step sentences). Both halves build on their purpose branches,
+never on the slice's; a contract change is one commit there, each half merging the slice's branch in to have it, so
+neither needs the other's branch to know what it builds to. **The contract holds the tests' words and data, not
+their scenarios** (devalbo, 2026-12-20, asked how much of the tests goes into it, after "as part of contract design, the
+gherkin/scenarios can be written, right, since there should be agreement on steps and data?": "Steps, data, cases"):
+the step sentences every scenario is written in, the shared fixtures and the exact output and refusal words, and each
+case named with its kind; the verifier writes the scenarios from them, apart, so two readings of the design are still
+made, and a step or case its reading finds is added to the contract, so the builder has it. **A step's meaning is contract; its implementation is the verifier's** (devalbo, the same
+day: "implementation of gherkin sentences becomes a verification item, but not the meaning of it"): each sentence in the
+contract says what it sets up, does or holds (`Given the store holds these messages:`: those rows, put in by `facts
+import`), so builder and verifier read it the same; the code behind it is written and owned by the verifier, and a
+reading of a step's meaning that two halves differ on is the contract's to settle, not either half's. **And such a difference is welcome** (devalbo, the same day: "and
+missed/conflicting expectations about implementation of gherkin steps is actually a good conversation to have"): a
+step whose implementation surprises the builder, or a meaning the two read apart, is the halves working, a gap in the
+design found before it's built around; it's raised as a contract question as soon as it's seen, never worked around
+quietly on either side. From the slice after slice-012c, whose branches are left
+as they were begun.
 
 1. **Two purpose subslices, onto the slice's branch** ([concepts: subslice](../concepts.md#subslice)),
    each its own branch, one writer, one file:

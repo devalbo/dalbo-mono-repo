@@ -43,8 +43,10 @@ wanted next is in [the backlog](docs/requirements.md).
 
 1. **[docs/AGENT_CONDUCT.md](docs/AGENT_CONDUCT.md)**, whole: how agents work here. Its git rules
    (§3), dependency rule (§10) and slices and plans (§13) are the ones most often needed.
-2. **[docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)**: how a slice goes, from the
-   backlog to merged or stopped, who does each part, and what's by hand until dalbo does it.
+2. **The guide's processes** (`docs/guide/processes/` on `records`; its README lists them): how a slice goes, from
+   the backlog to landed or stopped, who does each part (`roles.md`), and what's by hand until dalbo does it; planning,
+   building and merging the three a slice goes through. [docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)
+   maps them, and draws the states `slice set` moves a slice through.
    **Then, before your first code change, getting started from the tech side and the style guide** (`docs/guide/processes/getting-started.md`
    and `docs/guide/style-guide.md` on `records`): each library from its own docs and files for agents, the repo's
    technical rules, and every rule the checks hold, in words, with why (devalbo, 2026-12-14).
@@ -267,7 +269,7 @@ wanted next is in [the backlog](docs/requirements.md).
 
 ## Running things
 
-Node 26 or later (`.nvmrc`; dalbo refuses an older one, saying `nvm use`), pnpm 12
+Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version compared, saying `nvm use`), pnpm 12
 (`packageManager`).
 
 ```sh

@@ -41,6 +41,10 @@ proposal 4: "Everywhere"; slice-022a's and 022b's starts failed for want of it, 
 
 ## The review
 
+**A claim about every moon task is checked against moon's resolved tasks** (devalbo, 2026-12-20, slice-027's retro
+proposal 2, cl-rv1's: "Take it"): `moon task <id> --json` for each, what moon will run, not the `moon.yml` files read
+by eye; slice-027's "every task's inputs name `/pnpm-lock.yaml`" was read off the files.
+
 **A reviewer runs as well as reads** (devalbo, 2026-12-20, slice-016a's retro proposal 3, widened: "a reviewer should run
 new tests as part of review in addition to reading... they should feel OK proposing new tests for cases they feel might
 not be handled, including developing and running them themself..."; then, to cl-vk7's wording, "wording approved"): it

@@ -45,6 +45,6 @@ export const SLIK_KINDS = {
       aboutId: rowIdSchema.nullable(),
     })
     .refine((row) => bothOrNeither(row.aboutKind, row.aboutId), {
-      message: "a highlight is about a row by its kind and its id, or about none",
+      error: "a highlight is about a row by its kind and its id, or about none",
     }),
 } as const;

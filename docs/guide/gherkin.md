@@ -76,10 +76,10 @@ context, the set-up to paste, the command, and the outcome against the one expec
    command designed and not built, `@by-hand` for one done by hand (both skipped until the code is
    there); `@fails`, with a comment saying why and who decides, for what the code doesn't yet do.
    **In an Outline, a row's id is a column** (devalbo, 2026-12-11: "yes, build the outlines now
-   with the id column"): quickpickle 1.11.2 reads only an Outline's first `Examples` table and
-   ignores tags on `Examples` (cl-vk7's msg 9), so a row carries its contract id in a column named
+   with the id column"): quickpickle read only an Outline's first `Examples` table and no
+   tags on one until 1.12.0 (cl-vk7's msg 9; slice-027), so a row carries its contract id in a column named
    `id`, the table's first, and the Outline's own tag names the group (`@START-25` on an Outline
-   whose rows are `START-25a` and `START-25b`). One `Examples` table an Outline. A row that needs
+   whose rows are `START-25a` and `START-25b`). One `Examples` table an Outline; the form kept since, until item 168 converts it. A row that needs
    `@e2e` or `@fails` can't carry it, so it stays a scenario of its own.
 10. **Written before the code, when it can be** (devalbo, 2026-12-11: "we can start with
     gherkin/feature files, even if we don't have code to back it up"): a command's scenarios are

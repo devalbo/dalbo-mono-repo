@@ -181,3 +181,16 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 208, Dec 20 15:29:40 UTC: slice-024 signed off at b3585550, round 2; no findings
 - msg 209, Dec 20 15:49:28 UTC: slice-012c's contract questions, 1 to 7; slice-024's fix not held
 - msg 210, Dec 20 15:54:38 UTC: slice-024 sign-off holds at 6bed12a; slice-012c question 8
+- msg 212, Dec 20 16:09:20 UTC: slice-012c's verification begun at d02158c; B's reading to confirm
+- msg 213, Dec 20 16:24:32 UTC: slice-012c contract 9, slik rows in the JSON store
+- msg 214, Dec 20 17:09:08 UTC: done, slice-012c's verification at 63c0a52, for the reconciliation
+- msg 215, Dec 20 17:11:59 UTC: slice-012c's verification head da46afb; A's words, main merged
+- msg 216, Dec 20 17:25:39 UTC: R8, its label and R9 taken, head bc79d7e
+- msg 217, Dec 20 17:31:05 UTC: R8's 21 to 24, ALREADY_SAID by because; head cef0c41
+- msg 218, Dec 20 17:36:07 UTC: R8's reach, every slikWritten a new id; head moved
+- msg 219, Dec 20 17:48:09 UTC: head 95ea5b7, old export fixed, by-hand runs ready
+- msg 220, Dec 20 17:48:54 UTC: labelledAtEntry checked; retro notes begun; head 24c3102
+- msg 221, Dec 20 17:57:19 UTC: H4 to H6 as cases; head d82e509; four step sentences
+- msg 222, Dec 20 18:16:10 UTC: part 3c's words; head b6da7b52
+- msg 225, Dec 20 18:44:49 UTC: cl-vk7 to review my verification at its hand-off, at devalbo's word
+- msg 226, Dec 20 18:49:10 UTC: item 166's question, (a) from the verifier's side

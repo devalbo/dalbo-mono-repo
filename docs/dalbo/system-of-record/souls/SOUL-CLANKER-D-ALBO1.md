@@ -60,6 +60,21 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   "i'd be OK with reconciler doing final, minor changes and just asking implementer/verifier to review changes rather
   than do extra coordination effort"; building.md 2, 3): a merge conflict, a step renamed, a mark off, a wording, each
   listed in `reconciliation.md`; the one exception to my never building code. What changes behaviour goes back.
+- **A draft's trial through `slice start` is the slice's real shape** (2026-12-20: slice-012c's trial ran it as a top
+  slice, and its start was refused `ONTO_INVALID`, its parent slice-012 never started): a subslice tried as a subslice,
+  its parent as the store has it, with the `--onto` it will need.
+- **A hand-off of mine is checked against merging.md 1's list before it's sent** (cl-ops1 msg 169, 2026-12-20: slice-024's
+  first hand-off had neither its Done when ticked nor its risk): each line ticked with its proof, the risk with why, the
+  head and its tree.
+- **A review's points taken in are answered, even when no other look is asked** (2026-12-20: cl-rp1's round 6, msg 115, its
+  17 to 20 taken in and logged "no message owed"; cl-rp1 waited, and devalbo said so): the answer names each point and
+  where it went, so the reviewer knows its review landed.
+- **A format check of mine reads its verdict line, never the last line** (2026-12-20: msgs 485 and 491 and
+  `dailies.md` passed my checks and failed the records', each piped to `tail -1`, which kept "Finished…", the same either way,
+  and made the pipe's exit `tail`'s 0, though `oxfmt --check` itself exits 1 (tried, devalbo asking "does the formatting
+  check not throw an error?"); cl-ops1 found each, and the third held its checkpoint an hour): each file I write is formatted as written,
+  then checked bare, or kept to its verdict line (`grep -E "correct format|issues found"`) or P31's coloured verdict,
+  never cut to its last line.
 - **A merge of mine takes `-m`, never `--no-edit` after a conflict** (cl-rp1, 2026-12-20, slice-024's landing review:
   merges `e42085c` and `00d439b` carried git's `# Conflicts:` lines as a body; item 161). And a worktree of mine is
   installed with `pnpm install --offline`, never with `node_modules` linked from another: the links made the secrets

@@ -23,3 +23,17 @@ devalbo, 2026-12-13: "i'd really like to pack up that check/expectation as a dal
 
 **From slice-003a2a's data:** a run is `runStarted`, `runStageReached`, `runEnded`; the stages expected are the repo's, by blob (`docs/guide/data/runs.md`). Its rows come with slice-003a2a, so this slice
 lands after it.
+
+## A check's verdict read from its exit, never its text
+
+devalbo, 2026-12-20, after cl-albo1's format checks passed files the records' check failed (msgs 485 and 491,
+`dailies.md`): each was piped to `tail -1`, which kept oxfmt's "Finished…", the same either way, and made the pipe's
+exit `tail`'s 0, though `oxfmt --check` exits 1. Asked whether the check's message should change, devalbo: "how does
+bfg monorepo handle it... i don't know that it ever had this issue"; then, shown bfg's way, "Note it toward 003a4".
+
+- **bfg-mono-repo's way:** no one reads a tool's text for its verdict. `format:check` runs as a turbo task, and
+  `tooling/scripts/checksReport/` records each task's exit and says `format` passed or failed; `pnpm hand-off` runs
+  `oxfmt --check` itself and says `2. Check: docs-only: oxfmt --check ✓ on its changed files`, or ✗ with what to do.
+- **For `dalbo check`'s verdict:** each check judged by its exit code, its own words a ✓ or ✗ a line, the tool's output
+  kept for the failures alone; the same for a block's lines once `dalbo cmd` runs them (item 163). Until then, a check's
+  output is read by its verdict line, never cut to its last (cl-albo1's soul, 2026-12-20).

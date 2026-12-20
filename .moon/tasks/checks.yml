@@ -1,6 +1,9 @@
 # The checks every kind gets. A kind is a moon tag; a package opts out or extends in its moon.yml.
 # Each task calls its tool directly and fails when the tool does: until dalbo's checks are promoted
 # there's no dalbo verdict, so moon's own result is the check (slice-001's plan, Design §6).
+# Every task names /pnpm-lock.yaml, so a dependency's change runs it again rather than passing from
+# a cache of the old versions (devalbo, 2026-12-20: "locking dependencies is good as a rule";
+# slice-027, Design 4).
 inheritedBy:
   tags: ["tool", "library"]
 fileGroups:
@@ -10,7 +13,15 @@ tasks:
   typecheck:
     command: "tsc"
     args: ["--noEmit", "-p", "."]
-    inputs: ["@group(sources)", "@group(tests)", "bin/**/*", "tsconfig.json", "/tsconfig.base.json"]
+    inputs:
+      [
+        "@group(sources)",
+        "@group(tests)",
+        "bin/**/*",
+        "tsconfig.json",
+        "/tsconfig.base.json",
+        "/pnpm-lock.yaml",
+      ]
   lint:
     command: "oxlint"
     args: ["--type-aware", "-c", "$workspaceRoot/oxlint.config.ts", "."]
@@ -23,13 +34,22 @@ tasks:
         "/packages/limits/src/**/*",
         "/pnpm-workspace.yaml",
         "/packages/*/package.json",
+        "/pnpm-lock.yaml",
       ]
   coverage:
     command: "vitest"
     args: ["run", "--coverage"]
-    inputs: ["@group(sources)", "@group(tests)", "bin/**/*", "package.json", "vitest.config.ts"]
+    inputs:
+      [
+        "@group(sources)",
+        "@group(tests)",
+        "bin/**/*",
+        "package.json",
+        "vitest.config.ts",
+        "/pnpm-lock.yaml",
+      ]
   # A file left out of coverage has devalbo's approval (slice-014, bfg-mono-repo's check).
   exclusions:
     command: "node"
     args: ["$workspaceRoot/packages/vitest-preset/bin/coverageExclusions.ts"]
-    inputs: ["package.json", "/coverage-exclusions.approved.json"]
+    inputs: ["package.json", "/coverage-exclusions.approved.json", "/pnpm-lock.yaml"]

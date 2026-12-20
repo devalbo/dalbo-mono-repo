@@ -271,6 +271,10 @@ holds nothing of its own, so it can be changed, dropped or made again at any tim
   So a read command and a rendered page are one query function shown two ways, and a path names it as a route does
   (item 158: read commands and pages as routes of one router). The structure is what's tested; a renderer is tested
   against the structure, never the facts. **Named;** built with item 158, or first in the slice that renders a page.
+- **Views of interest: a view for each kind of question asked** (devalbo, 2026-12-20: "with the views plugin, it might
+  be good to identify "views of interest" to answer particular types of queries based on user interest/intent"): which
+  views to build is found from the questions people actually ask, grouped by what they want to know (where the work
+  stands, what waits on me, how a decision came about), each offered by that intent (item 101; slice-021).
 - **`status` is the first view made on purpose,** computed from the slices alone to start (devalbo, 2026-12-15: "i think i'd
   rather compute it from slice status info to start"): each agent from the slices and purpose subslices it owns, by state.
   So the slices' state and owner facts have to be kept as the work moves, or the view says what was, not what is.
@@ -805,7 +809,7 @@ probably an industry term for it, actually)"):
 - **Time to first response:** from a slik written to the receiver's first that answers it.
 - **Turnaround:** from a slik written to what it asked being done.
 
-Each is worked out, never stored: from `slikWritten`, `slikSeen` and `slikAnswers` (slice-012); turnaround from what marks the thing done (a `workDone`, a review, a slice landed). Not to be mixed up
+Each is worked out, never stored: from `slikWritten`, `slikSeen` and `slikRelatesTo`'s `re`, `adds` and `corrects` (slice-012; slice-012c in place of `slikAnswers`); turnaround from what marks the thing done (a `workDone`, a review, a slice landed). Not to be mixed up
 with a model's **time to first token**, how long one API call takes to begin. **By hand:** the message headers and each `inbox.md`; the first measure, 2026-12-13:
 [message response times](../dalbo/system-of-record/analyses/2026-12-13-message-response-times.md), typically 3 minutes waiting and 7 to the first answer.
 

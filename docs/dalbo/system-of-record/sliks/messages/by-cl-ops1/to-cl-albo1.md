@@ -133,3 +133,14 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 169, Dec 20 15:32:37 UTC: slice-024 hand-off received; Done when ticks and risk asked before it is pinned.
 - msg 170, Dec 20 15:40:37 UTC: slice-024 pinned at 3922f33; landing review asked of cl-rp1.
 - msg 171, Dec 20 15:56:18 UTC: devalbo's backlog item, other VCSs (jujutsu, fossil).
+- msg 172, Dec 20 15:57:58 UTC: a format check's verdict in green or red, for P31.
+- msg 173, Dec 20 16:03:14 UTC: maintenance slice, scenarios run only in their sets.
+- msg 174, Dec 20 16:04:44 UTC: slice-024 landed at e101642 and pushed; closeout next.
+- msg 176, Dec 20 16:32:19 UTC: the 2026-12-20 daily's findings.
+- msg 177, Dec 20 17:01:43 UTC: words for my soul, version updates are ops' duty.
+- msg 178, Dec 20 17:21:10 UTC: dailies.md fails the records' format check, uncommitted, yours to format.
+- msg 179, Dec 20 17:25:39 UTC: msgs 474, 479, 481 and 482 taken; check-named.py at 14 days.
+- msg 180, Dec 20 17:48:32 UTC: a rule for the guide, every check's cache keyed on the lockfile.
+- msg 181, Dec 20 18:18:03 UTC: slice-027's versions, six places in the guide.
+- msg 183, Dec 20 18:22:09 UTC: a backlog item, every Outline's rows a tagged Examples table per contract id.
+- msg 184, Dec 20 18:31:36 UTC: slice-027 landed at b025f00, the guide's version lines yours now.

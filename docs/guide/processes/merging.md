@@ -51,8 +51,8 @@ flowchart TD
   again -->|"a new hand-off, a new head pinned"| asked
   check -->|"yes"| land["4. Landed: fast-forward, the slice's state set<br/>(user)"]
   land --> recorded["4. Recorded in landing.md<br/>(scribe)"]
-  recorded --> notes["5. A retro note from each peer<br/>(builder, verifier, reviewers, reconciler, scribe)"]
-  notes --> retro{"5. Retro written, or skipped<br/>with the user's permission?<br/>(slice owner)"}
+  recorded --> notes["5. A retro note from each peer<br/>(builder, verifier, reviewers, reconciler, scribe, slice owner)"]
+  notes --> retro{"5. Retro written, or skipped<br/>with the user's permission?<br/>(plan reviewer)"}
   retro -->|"written, or skipped and said"| closed(["Closed out"])
 ```
 
@@ -63,6 +63,14 @@ they have all the information to make decision about whether it's "done (enough)
 builder). Once the slice is built, signed off and merged into its own branch
 ([building](building.md#4-merged-into-the-slices-branch)), it decides it's done enough to land
 ([P42](../practices.md)). Then it:
+
+**A hand-off names its tree, and lists the probes run by hand** (devalbo, 2026-12-20, taking slice-024's retro proposals 1
+and 2, cl-ops1's and cl-rv1's): the head and its tree (`git rev-parse <head>^{tree}`), so a reviewer sees "the same tree
+as the attested run" at a glance and needn't run it again; and each case tried by hand with real git or a scratch repo,
+by whom, listed in the verification record or the hand-off, so the next prober starts from it.
+
+**The scribe reads a head only at its hand-off, not ahead** (devalbo, 2026-12-20, slice-024's retro proposal 4, cl-ops1's
+own): a branch still moving isn't read for the landing until its hand-off names it.
 
 0. **Reads the slice's row in the store, and says it** (devalbo, 2026-12-15, taking slice-003a3's retro proposal 2: "that's
    what it's there for - feel free to use it!!!"): `pnpm dalbo slices`, the slice's state, its owner, each purpose
@@ -109,6 +117,10 @@ taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, sli
 
 The reviews the slice's process asks, each at the pinned head:
 
+**A landing reviewer starts its probes from the hand-off's list, and tries only new cases, saying which** (devalbo,
+2026-12-20, slice-024's retro proposal 3, cl-rp1's): a case the list holds isn't tried again by hand; a new one is named
+in the review, and handed over to become a test (building.md 2, 4).
+
 **`pnpm check` is run once, by whoever hands off, and attested** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof (1). A reviewer reads it and needn't
 run it again; it runs it where it doubts the proof, and says why. That's `pnpm check` whole; the slice's new tests, and
 any the reviewer writes, it runs ([reviews](reviews.md#the-review): "A reviewer runs as well as reads", devalbo,
@@ -141,8 +153,8 @@ use (item 113).
 The scribe asks each review, naming the full pinned head and what to read, with the reviewer's brief. **The reviewer
 moves its own worktree** (devalbo, 2026-12-15, through cl-ops1's msg 137: "shouldn't rp1 ask me to move its head rather
 than you assume to do it?"): a worktree is its clanker's own area, and only it knows what's there, uncommitted work, a
-package to install, or that it reads from git instead. So the reviewer gives the user the block for its own worktree, the
-switch to the pinned head and, where the head changes `pnpm-lock.yaml` or adds a package,
+package to install, or that it reads from git instead. So the reviewer moves its own worktree itself, detached at the pinned
+head (devalbo, 2026-12-20: "I move my own"), and runs, where the head changes `pnpm-lock.yaml` or adds a package,
 `pnpm install --frozen-lockfile --offline --silent` after it ([P31](../practices.md)), or says it reads from git; the
 scribe gives no block that moves another's worktree. Each review is written in
 `slices/<slice>/reviews/<part>/by-<reviewer>.md` from `templates/reviews/review.md`, its verdict
@@ -253,7 +265,8 @@ state. The closeout follows (5).
 ## 5. Close out: the closeout and the retro
 
 **The closeout is written after the land** (devalbo, 2026-12-15: "Closeout shouldn't really go until the land is
-completed into main"), by the slice owner, in `closeout.md` in the slice's folder on `records`, beside `landing.md` and
+completed into main"), by the plan reviewer, who coordinates the closeout and the retro (devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and retros going forward"; until then the
+slice owner), in `closeout.md` in the slice's folder on `records`, beside `landing.md` and
 `retro.md`, since the plan is on `main` by then and isn't changed for it. It holds what the plan's Closeout section
 names: each Done when line and its proof (ticked at the hand-off, 1), the branch and its commits, the final `pnpm
 check` (the candidate's), the merge and the landing, the slice's facts from the store, the docs, `pnpm outdated -r`,
@@ -265,13 +278,17 @@ was written before its candidate.
 Before it, the retro was in the plan's template and practice P15 but no step's, and four landed slices kept the
 template's line in place of one (slice-003a, 003a2, 003a2c, 014).
 
-1. **A note from each peer,** to the slice owner, as a message, once the slice has landed: the builder, the verifier,
-   each reviewer, the reconciler and the scribe, each in a few lines from where it stood: **what went well, what didn't,
-   what to do differently.** A peer with nothing to say says so. Kept apart from the other notes until sent, as the
-   halves are, so each is its own view.
-2. **The retro, by the slice owner,** in `retro.md` in the slice's folder on `records`
+1. **A note from each peer, kept as the slice goes** (devalbo, 2026-12-20: "maybe we should create place for retro notes
+   to be put early in slice process"; asked whether it replaces the note sent at the end, "Replace the message"): each
+   peer's own file, `slices/<slice>/retro-notes/by-<agent>.md` on `records`, its own area, begun when it first has
+   something to say: the builder, the verifier, each reviewer, the reconciler, the scribe and the slice owner. Dated
+   lines as things happen; once the slice has landed and the plan reviewer asks, each finishes its file in a few lines
+   from where it stood: **what went well, what didn't, what to do differently,** and says it's done. A peer with nothing
+   to say says so there. No note is sent as a message. Each reads only its own until the retro is written, as the
+   halves are kept apart, so each is its own view.
+2. **The retro, by the plan reviewer,** in `retro.md` in the slice's folder on `records`
    (`docs/dalbo/system-of-record/slices/<slice>/`), since it comes after the landing and the plan is on `main` by then;
-   the plan's `## Retro` names it when the plan is next changed. The notes taken in, each signed, with the owner's own;
+   the plan's `## Retro` names it when the plan is next changed. The notes taken in, each signed, with its own;
    what the slice's story shows that no note says (a stop, a finding that came late, a time over its estimate).
    **A change to the process it suggests goes to the user as a proposal,** never straight into a rule (P15); what the
    user takes goes into the guide, quoted and dated, as any rule does.
@@ -284,7 +301,8 @@ template's line in place of one (slice-003a, 003a2, 003a2c, 014).
    purpose.
 5. **Closed:** the scribe notes it in the slice's `landing.md`, with the retro's commit on `records`.
 
-**Skipping it:** only with the user's permission, asked by the slice owner with why (a slice too small to learn
+**Skipping it:** only with the user's permission, asked by the plan reviewer with why (devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and
+retros going forward") (a slice too small to learn
 from, say), and said in `retro.md` with the user's words and date, in place of the retro. Never skipped by
 leaving it unwritten. **The dailies** flag a landed slice with no `retro.md`, neither written nor skipped.
 

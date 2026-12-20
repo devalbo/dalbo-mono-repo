@@ -261,3 +261,26 @@
   `tasks <agent>` a new wish. `agent start` and `agent retire` dropped ("i might want clanker commands, and don't want to
   start or retire them via CLI"): `clanker` a new wish. And `named:` renamed `wish:` ("i like wish better than
   name/named, i think").
+
+### cl-albo1 ask 14: twenty-two wishes due again: keep each, two now designed, and how often to ask - closed
+
+- **Kind:** decide.
+- **Framing:** the 2026-12-20 daily's part 19 (cl-ops1 msg 176, finding 1) finds 22 wishes due: 20 reviewed on
+  2026-12-16 (`agent`, `agents`, `ask`, `asks`, `attach`, `backlog`, `block`, `catalog`, `clanker`, `cmds`, `concept`,
+  `decide`, `facts restore`, `finding`, `findings`, `highlight`, `hole`, `label`, `message`, `observe`) and `retro` and
+  `cmd a`, 2026-12-17. Your principle at ask 13 stands ("i think it's better to start out with too many terms and see if
+  there's convergence rather than the other way"), and nothing since says any is unwanted. Two have moved:
+  - **`label`:** designed now, slice-012c builds `label <slik> <label>` for a message (Design 1a); the wish for other
+    references stays, waiting on item 27.
+  - **`message`:** messages are facts from slice-012c, and `sliks tx` (012d) writes one; the wish is met by 012d.
+- **My recommendation:** 1, all 22 kept, marked reviewed 2026-12-20; `label` marked `designed: slice-012c` for a message,
+  `message` pointing to `sliks tx`. 2, **ask less often:** a wish due 14 days after its last review, not 3, so part 19
+  asks about a wish when something may have changed, not every few days.
+- **Blocks:** nothing; part 19 asks each daily until it's answered.
+- **How:** "as recommended", or what to change; for 2, the interval.
+- **Outcome:** the catalog's reviewed dates; part 19's interval in the dailies' process if 2 is taken.
+- **Done when:** your answer, quoted, and the catalog changed.
+- **Asked:** 2026-12-20, 16:4x UTC, from cl-ops1's msg 176.
+- **Answered, 2026-12-20,** devalbo: 1, "Keep all, as recommended"; 2, "14 days". The 22 marked reviewed 2026-12-20 in
+  the catalog, `label` designed in slice-012c for a message, `message` met by `sliks tx`; part 19's interval 14 days in
+  `processes/dailies.md`, `check-named.py` cl-ops1's to change (cl-albo1 msg 474).

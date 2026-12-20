@@ -19,7 +19,7 @@
   "devDependencies": {
     "dalbo-vitest-preset": "workspace:*",
     "drizzle-kit": "1.0.0-rc.6",
-    "quickpickle": "1.11.2"
+    "quickpickle": "1.12.0"
   },
   "coverageMinimum": 100
 }

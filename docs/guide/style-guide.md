@@ -60,10 +60,15 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
 ## How it's run
 
 `pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :scenarios :exclusions :format
-:sizes :limits :secrets-scan`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.96.0, with
-`oxlint-tsgolint` for the type-aware rules), so rules that need types (`strict-boolean-expressions`,
+:sizes :limits :secrets-scan`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.98.0, with
+`oxlint-tsgolint` 7.1.2000 for the type-aware rules, which reads deprecations too), so rules that need types (`strict-boolean-expressions`,
 `no-unsafe-*`) hold. `docs/` and `archive/` aren't linted. **Tests are linted as code is,** every limit included: a `describe` is a
 function, so one over 50 lines is refused, and a test file is split into `describe`s by subject (cl-vk7's msg 99).
+
+**A check's cache is keyed on the dependencies** (devalbo, 2026-12-20, through cl-ops1's msg 180: "locking
+dependencies is good as a rule"): every task's inputs name `/pnpm-lock.yaml`, so a dependency's change, an install's or
+a bump's, runs every check again rather than passing from a cache of the old versions (slice-027, which found a
+TypeScript bump passing in 1.8 s from cache). A new task names it too.
 
 ## 1. The lint (`oxlint.config.ts`), and the sizes
 
@@ -175,11 +180,11 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
 
 `strict`, with `noUncheckedIndexedAccess` (an index read may be `undefined`), `noUnusedLocals`,
 `noUnusedParameters`, `noFallthroughCasesInSwitch` and `verbatimModuleSyntax` (a type imported as `import type`).
-`ES2024`, ES modules, `Bundler` resolution. TypeScript 7.1.1-rc.
+`ES2024`, ES modules, `Bundler` resolution. TypeScript 7.1.2.
 
 ## 5. The format (`.oxfmtrc.json`)
 
-oxfmt 0.81.0, at its defaults, nothing set but the schema. `pnpm check`'s `:format` checks it; `pnpm format` writes it.
+oxfmt 0.83.0, at its defaults, nothing set but the schema. `pnpm check`'s `:format` checks it; `pnpm format` writes it.
 Check before formatting, and read the formatter's diff: it "fixes" a broken fence by rewriting what follows (AGENTS.md).
 Never over all of `tests/`: `tests/fixtures/` is built to fail. On `records`, with `--config
 ../dalbo-mono-repo/.oxfmtrc.json`, naming only the files changed. Markdown tables are padded by it; write them unpadded

@@ -15,7 +15,7 @@ said in the slice that changed it.
 | [What's said about a row](said-about-rows.md)                      | `rowLabelled`, `rowBlocked`, `rowUnblocked`, `rowSettled`, `referenceAttached`                                      |
 | [Candidates](candidates.md)                                        | `candidateProposed`, `candidateIncluded`, `candidateReadyToLand`, `candidateAbandoned`, `candidateLandingTried`     |
 | [Runs](runs.md)                                                    | `runStarted`, `runStageReached`, `runEnded`                                                                         |
-| [Sliks](sliks.md)                                                  | `slikWritten`, `slikAnswers`, `slikAddressedTo`, `slikSeen`, `slikHighlighted`                                      |
+| [Sliks](sliks.md)                                                  | `slikWritten`, `slikRelatesTo`, `slikAddressedTo`, `slikSeen`, `slikHighlighted`                                    |
 | [Commands run, work spent, and what was measured](commands-run.md) | `commandRan`, `workSpent`, `measured`                                                                               |
 | [Repos and agents](names.md)                                       | `repoNamed`, `agentAdded`                                                                                           |
 
@@ -81,6 +81,7 @@ At any point beside it: `sliceStateSet`, `branchMergedIntoSlice`, anything label
 | `TurnKind`         | `reading`, `working`, `replying`                                                                   |
 | `MeasureUnit`      | `ms`, `bytes`, `tokens`, `count`                                                                   |
 | `MeasureSource`    | `daily`, `hook`, `by-hand`                                                                         |
+| `SlikRelation`     | `re`, `adds`, `corrects`, `after`, `replaces` (slice-012c)                                         |
 | `RowKind`          | any kind of row on this page                                                                       |
 
 `SliceState`, `StageName` and `Label` are the repo's own lists, in its `dalbo/workflows.json`, `dalbo/stages.json` and `dalbo/labels.json`. A list may grow with no migration.

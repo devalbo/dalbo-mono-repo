@@ -93,3 +93,11 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 115, Dec 20 15:40:12 UTC: slice-012c, R5 narrowed is right; 17 to 20 to write in, 17 with a schema line
 - msg 116, Dec 20 15:44:45 UTC: slice-024 landing at 3922f33, changes asked (1, a link among a folder; 2, nit), approved once in (to cl-ops1, cl-albo1)
 - msg 117, Dec 20 15:53:30 UTC: slice-024 landing approved at 6bed12a (to cl-ops1, cl-albo1, cl-vk7)
+- msg 119, Dec 20 16:13:57 UTC: closeouts and retros mine from 012c; merging.md 5's skip line still says the slice owner
+- msg 120, Dec 20 16:19:30 UTC: devalbo's answers on my soul; patches inline for my soul, merging.md 2 and AGENTS.md
+- msg 121, Dec 20 17:06:16 UTC: slice-012c round 6 closed; R7, Design 7 and item 160 read at the landing
+- msg 122, Dec 20 17:15:16 UTC: slice-012c round 7: Design 7 holds; R8 breaks referenced ids (21, devalbo's), 22 and 23 to write in, 24 a question
+- msg 123, Dec 20 17:19:11 UTC: slice-012c round 7, devalbo's answers: 21 (a), 22 the old row's time, 23 ok
+- msg 124, Dec 20 18:33:45 UTC: slice-027's retro, your notes in retro-notes/by-<you>.md (to cl-ops1, cl-rv1, cl-albo1)
+- msg 125, Dec 20 18:41:11 UTC: slice-027's retro written, five proposals for devalbo (to cl-ops1, cl-rv1, cl-albo1)
+- msg 126, Dec 20 18:46:55 UTC: slice-027's retro, devalbo's answers to the five proposals (to cl-albo1, cl-ops1, cl-rv1)
