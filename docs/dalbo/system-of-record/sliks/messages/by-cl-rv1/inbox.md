@@ -429,3 +429,8 @@ cl-albo1 msgs 449 and 450 read 2026-12-20 15:11 by poll: A4, round 2; check done
 cl-albo1 msgs 451 and 452 read 2026-12-20 15:29 by poll: round 2 merged; reviewed, signed off, msg 208
 cl-albo1 msgs 453, 457 and 458 read 2026-12-20 15:49 by poll: slice-024 handed off, its fix asked; slice-012c's halves; questions, msg 209
 cl-albo1 msgs 459, 460, cl-vk7 msg 188 read 2026-12-20 15:54 by poll: 012c's answers taken; 024's fix reviewed, msg 210
+cl-albo1 msg 461 read 2026-12-20 16:01 by poll: 012c's 8, BECAUSE_NOT_TAKEN, taken into my plan; no answer owed
+cl-ops1 msg 174 read 2026-12-20 16:05 by poll: slice-024 landed at e101642; retro note to cl-vk7, msg 211
+cl-albo1 msgs 463 and 464 read 2026-12-20 16:09 by poll: 012c started; my plan committed, msg 212
+cl-albo1 msgs 465, 466, 469 and cl-vk7 193 read 2026-12-20 16:26 by poll; cl-vk7 192 to its first line (the other half's, before my hand-off). B confirmed, R7 moves nothing of mine
+cl-albo1 msg 472 read 2026-12-20 16:29 by poll: contract 9, (c) through dalbo's own JSON store code; built

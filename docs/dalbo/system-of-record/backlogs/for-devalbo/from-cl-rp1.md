@@ -65,3 +65,26 @@ the answers quoted.
   I recommended the brand rule.
 - **Blocks:** slice-012a's land.
 - **Answered:** "we should probably go back and rework this in to the slice" (devalbo, 2026-12-15).
+
+### cl-rp1 ask 5: my soul's lines for the closeout and retro, the review that runs, and my worktree: which words? - done 2026-12-20 16:18 UTC
+
+- **Kind:** decide.
+- **Why:** cl-albo1 msg 465 makes closeouts and retros the plan reviewer's from slice-012c on, and says my soul's words
+  are devalbo's to change. Reading the soul for that line, two more were out of step: its coverage line against
+  reviews.md's "A reviewer runs as well as reads" (2026-12-20), and its worktree block against what I did this session.
+- **How:** devalbo asked me to ask ("ask me about soul line"); three questions, each with options.
+- **Outcome:** the soul's words, given to devalbo for its writer.
+- **Done when:** your answers, quoted here.
+- **Asked:** 2026-12-20 16:16 UTC, in my session.
+- **Framing:**
+  1. The closeout and retro line: a full line with the steps, or a short line pointing to merging.md 5; either way
+     `closeout.md` and `retro.md` added to my own areas. I recommended the full line.
+  2. The soul's "a doubt about coverage is named as a test case for the verifier, never settled by a run by hand"
+     (cl-rp1 msg 89, 2026-12-15) against reviews.md's newer rule: replace it, or keep both, the newer winning where they
+     differ. I recommended replacing it.
+  3. The soul's "I give devalbo the block for my own worktree", where at cl-ops1's word (msg 170: "Your worktree is
+     yours to move") I moved `dalbo-mono-repo-rp1` myself, detached at `3922f33` and `6bed12a`, though AGENTS.md has a
+     checkout as the maintainer's: I move my own, or I give the block and this session's was a slip. I recommended
+     moving my own.
+- **Blocks:** nothing; slice-012c's closeout is the first that needs 1.
+- **Answered** (devalbo, 2026-12-20): 1, "Full line"; 2, "Keep both"; 3, "I move my own".

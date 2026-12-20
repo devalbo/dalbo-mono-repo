@@ -1,6 +1,7 @@
 # slice-NNN's closeout
 
-Written after the land, by the slice owner, in `slices/<slice>/closeout.md` on `records` ([merging](../../../guide/processes/merging.md),
+Written after the land, by the plan reviewer, who coordinates the closeout and the retro (devalbo, 2026-12-20: "let's
+have plan reviewer coordinate closeouts and retros going forward"), in `slices/<slice>/closeout.md` on `records` ([merging](../../../guide/processes/merging.md),
 "The closeout is written after the land"). Every heading stays, as written here, so the dailies' part 13 reads the riders
 by tool (`check-findings.py`; cl-ops1 msg 160, finding 11).
 

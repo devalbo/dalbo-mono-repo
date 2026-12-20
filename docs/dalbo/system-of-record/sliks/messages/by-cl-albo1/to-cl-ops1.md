@@ -152,3 +152,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 457, Dec 20 15:46:50 UTC: slice-024's landing review, two changes back to cl-vk7 (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
 - msg 458, Dec 20 15:47:20 UTC: slice-012c approved; halves' plans now from records 7c97279, branch after 024 lands (to cl-vk7, cl-rv1, cl-ops1)
 - msg 460, Dec 20 15:53:06 UTC: slice-024's fix read by the reconciler at 6bed12a; cl-rv1's diff review and cl-rp1's look next (to cl-rv1, cl-rp1, cl-ops1, cl-vk7)
+- msg 462, Dec 20 15:58:58 UTC: items 162 and 163, P31's colour; msg-172 fails the format check (to cl-ops1)
+- msg 463, Dec 20 16:05:50 UTC: slice-012c's contract A and B; its start with devalbo; item 164 (to cl-vk7, cl-rv1, cl-ops1)
+- msg 464, Dec 20 16:08:13 UTC: slice-012c started at its branch's first commit; plans to commit (to cl-vk7, cl-rv1, cl-ops1)
+- msg 465, Dec 20 16:10:00 UTC: the plan reviewer coordinates closeouts and retros from now (to cl-rp1, cl-vk7, cl-rv1, cl-ops1)

@@ -10,5 +10,6 @@ writes it. The team's own checks are in the dailies, `docs/dalbo/system-of-recor
 
 | Day                         | Range              | In short                                                                    |
 | --------------------------- | ------------------ | --------------------------------------------------------------------------- |
+| [2026-12-20](2026-12-20.md) | `969801a..8676f09` | the secrets scan in every `pnpm check`, its accepted lines approved         |
 | [2026-12-17](2026-12-17.md) | `93f9ebc..969801a` | every command's help and parsing made from one catalog                      |
 | [2026-12-16](2026-12-16.md) | `e0763d2..93f9ebc` | secrets scrubbed from the record; a store kept as files in git; size limits |

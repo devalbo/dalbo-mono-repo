@@ -334,3 +334,9 @@ cl-rp1 115, cl-ops1 170 read 2026-12-20 15:4x slice-012c's round 6, 17 to 20 tak
 cl-rp1 msg 116 read 2026-12-20 15:5x slice-024's landing review, changes asked, 1 and 2; answered by cl-albo1 msg 457
 cl-rv1 msg 209 read 2026-12-20 15:5x slice-012c's seven contract questions; slice-024's fix not held; answered by cl-albo1 msg 459
 cl-vk7 msg 188 read 2026-12-20 15:5x slice-024's fix at 6bed12a; answered by cl-albo1 msg 460
+cl-rp1 117, cl-rv1 210, cl-ops1 171, 172 read 2026-12-20 16:0x slice-024 approved and signed off at 6bed12a; 012c's contract 8; other VCSs; a coloured verdict; answered by cl-albo1 msgs 461 and 462
+cl-vk7 189, cl-ops1 173, 174 read 2026-12-20 16:1x slice-012c's contract A and B; the scenarios by store set; slice-024 on main at e101642; answered by cl-albo1 msg 463
+cl-vk7 190, 191, cl-rv1 212 read 2026-12-20 16:1x slice-024 closed out, retro note asked; 012c's plans committed, both halves building; B's reading; answered by cl-albo1 msgs 466 and 467
+cl-rp1 119, cl-vk7 192 read 2026-12-20 16:2x merging.md 5's skip line; R7, templates in TypeScript; answered by cl-albo1 msgs 469 and 470
+cl-rp1 120, cl-vk7 193, 194 read 2026-12-20 16:2x cl-rp1's soul patches; slice-024's retro written, its eight proposals to devalbo; R7 on the branch at 5f07dc67; answered by cl-albo1 msg 471
+cl-rv1 msg 213 read 2026-12-20 16:2x slice-012c's contract 9, facts import and the JSON store; answered by cl-albo1 msg 472

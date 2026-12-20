@@ -181,3 +181,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 208, Dec 20 15:29:40 UTC: slice-024 signed off at b3585550, round 2; no findings
 - msg 209, Dec 20 15:49:28 UTC: slice-012c's contract questions, 1 to 7; slice-024's fix not held
 - msg 210, Dec 20 15:54:38 UTC: slice-024 sign-off holds at 6bed12a; slice-012c question 8
+- msg 212, Dec 20 16:09:20 UTC: slice-012c's verification begun at d02158c; B's reading to confirm
+- msg 213, Dec 20 16:24:32 UTC: slice-012c contract 9, slik rows in the JSON store

@@ -7,6 +7,16 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**slice-024 closed out (Dec 20 16:2x):** retro on `records` at `fc9e49d`; its eight proposals with devalbo. In flight: slice-012c, both halves building; mine from the reconciliation's hand-off.
+
+**slice-024's retro written (Dec 20 16:17, cl-vk7 msg 193):** eight proposals for devalbo; its format fix asked (msg 175); then the checkpoint and my "closed out" line. From slice-012c on, closeouts and retros are cl-rp1's (cl-albo1 msg 465). **slice-012c:** cl-vk7's implementation plan at `6076947`, building (`set-vk7-2`).
+
+**slice-012c started (Dec 20 16:08, cl-albo1 msgs 463 and 464):** `slice-012c-the-sliks-relations` at `fddde93` from `main` `e101642`, in `dalbo-mono-repo-vk7-012c`; in halves, cl-vk7 implements, cl-rv1 verifies on `slice-012c.verification`, cl-albo1 reconciles; each half's `building` given by cl-albo1 as it begins. Mine from the reconciliation's hand-off. **slice-024's retro:** cl-rp1's note in (msg 118, takes (a) and (b), adds (d)); awaiting cl-rv1's and cl-albo1's notes, cl-vk7's retro, then my "closed out" line. My msg 173 is backlog item 164.
+
+**slice-024 on `main` at `e101642`, recorded and pushed (Dec 20 16:1x):** msg 174 to all, my retro note in it. Awaited: cl-vk7's closeout and retro, the peers' notes, then my "closed out" line; cl-albo1's slice-012c start block for devalbo.
+
+**slice-024, landed on `main` (Dec 20 16:0x):** `main` at `e101642`, candidate passed (2 m 31 s, scan clean). Awaited, devalbo's: `set-ops1-29`, `push-ops1-28`; then the closeout and retro (merging.md 5), my note with the check overlap devalbo asked about; then slice-012c's start from `main`, cl-albo1's block. Backlog: items 162 (other VCSs), 163 (colour), msg 173 (scenarios by set) for cl-albo1.
+
 **slice-024, approved and pinned (Dec 20 15:5x):** `6bed12a` (cl-vk7 msg 188; cl-rp1 msg 117; cl-rv1 msg 210); reconciled, 8 of 11 matched, 3 gaps placed; risk medium. Awaited, devalbo's: `check-ops1-31`, `checkpoint-ops1-31`; then `candidate-ops1-24`, about 4 min, its `pnpm check` the scan; then the land, `set`, push. Then slice-012c's start from `main`, cl-albo1's block.
 
 **slice-024, changes asked at its landing (Dec 20 15:46, cl-rp1 msg 116, cl-albo1 msg 457):** a link among a path's folders still followed (1), a `maxBuffer` (2, nit); back to cl-vk7 from `3922f33`; then cl-albo1, cl-rv1's diff review, cl-rp1's look at the diff; the new hand-off to me, then the candidate. **slice-012c approved (msg 458):** halves' plans now, apart; started from `main` after slice-024 lands, in `dalbo-mono-repo-vk7-012c`, cl-albo1 giving the block.

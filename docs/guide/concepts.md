@@ -805,7 +805,7 @@ probably an industry term for it, actually)"):
 - **Time to first response:** from a slik written to the receiver's first that answers it.
 - **Turnaround:** from a slik written to what it asked being done.
 
-Each is worked out, never stored: from `slikWritten`, `slikSeen` and `slikAnswers` (slice-012); turnaround from what marks the thing done (a `workDone`, a review, a slice landed). Not to be mixed up
+Each is worked out, never stored: from `slikWritten`, `slikSeen` and `slikRelatesTo`'s `re`, `adds` and `corrects` (slice-012; slice-012c in place of `slikAnswers`); turnaround from what marks the thing done (a `workDone`, a review, a slice landed). Not to be mixed up
 with a model's **time to first token**, how long one API call takes to begin. **By hand:** the message headers and each `inbox.md`; the first measure, 2026-12-13:
 [message response times](../dalbo/system-of-record/analyses/2026-12-13-message-response-times.md), typically 3 minutes waiting and 7 to the first answer.
 

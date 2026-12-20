@@ -21,6 +21,10 @@ before today.
 | `candidate-ops1-13` | slice-013a, into `main`             | 2026-12-14 16:52  | 8.23           | 46.14    | 79.91     | 178.62      | 2 m 59 s | 7               |
 | `candidate-ops1-14` | slice-015, into `main`              | 2026-12-14 20:45  | 7.46           | cached   | 99.36     | cached      | 1 m 40 s | 3               |
 | `candidate-ops1-15` | slice-003a3, into `main`            | 2026-12-15 12:27  | 10.78          | 58.81    | 113.52    | 236.86      | 3 m 58 s | 7               |
+| `candidate-ops1-21` | slice-022a, into `main`             | 2026-12-16 05:29  | 24.52          | 71.26    | 145.00    | 81.19       | 2 m 27 s | 13 of 22        |
+| `candidate-ops1-22` | slice-022c, into `main`             | 2026-12-16 06:26  | 21.25          | 73.83    | 147.59    | 82.62       | 2 m 29 s | 12 of 23        |
+| `candidate-ops1-23` | slice-016a, into `main`             | 2026-12-16 21:51  | 21.46          | 71.21    | 142.22    | 79.82       | 2 m 24 s | 9 of 23         |
+| `candidate-ops1-24` | slice-024, into `main`              | 2026-12-20 16:00  | 21.32          | 73.04    | 148.62    | 81.52       | 2 m 31 s | 14 of 23        |
 
 The slices for 9 to 12 are from their `landing.md` files, which name each candidate; the times are the logs' own.
 **Where the two differ, a log may be a later run's:** `landing.md` has 11 taking 2 m 35 s, where its log is a cached
@@ -28,6 +32,11 @@ replay of 0.13 s, and 12 with integration run again, where its log has it cached
 writes over its log, which may be it. The table is what the files hold now.
 Integration, run whole three times, went 86.9 s, 178.6 s, 236.9 s: as slice-013a and slice-003a3 added integration
 tests (78 to 99 under `tests/integration/` from 13 to 15). The load at 15 was 36 to 60.
+
+**16 to 20 not kept:** their logs were in a scratch folder since cleared, and no daily took their times (part 15
+lapsed from 2026-12-16; put right at the 2026-12-20 daily, by cl-ops1). 21 to 23 from logs still there, their times the
+logs' own, the hour UTC from each log's last write. From 21 on, `pnpm check` has 22 then 23 tasks (moon), not 16;
+integration is about 81 s again since slice-022a split the rebuild's test (236.9 s at 15). No load was kept for 21 to 24.
 
 ## Every task, the last run
 

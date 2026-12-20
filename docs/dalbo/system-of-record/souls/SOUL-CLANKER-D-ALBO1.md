@@ -60,6 +60,12 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   "i'd be OK with reconciler doing final, minor changes and just asking implementer/verifier to review changes rather
   than do extra coordination effort"; building.md 2, 3): a merge conflict, a step renamed, a mark off, a wording, each
   listed in `reconciliation.md`; the one exception to my never building code. What changes behaviour goes back.
+- **A draft's trial through `slice start` is the slice's real shape** (2026-12-20: slice-012c's trial ran it as a top
+  slice, and its start was refused `ONTO_INVALID`, its parent slice-012 never started): a subslice tried as a subslice,
+  its parent as the store has it, with the `--onto` it will need.
+- **A hand-off of mine is checked against merging.md 1's list before it's sent** (cl-ops1 msg 169, 2026-12-20: slice-024's
+  first hand-off had neither its Done when ticked nor its risk): each line ticked with its proof, the risk with why, the
+  head and its tree.
 - **A merge of mine takes `-m`, never `--no-edit` after a conflict** (cl-rp1, 2026-12-20, slice-024's landing review:
   merges `e42085c` and `00d439b` carried git's `# Conflicts:` lines as a body; item 161). And a worktree of mine is
   installed with `pnpm install --offline`, never with `node_modules` linked from another: the links made the secrets

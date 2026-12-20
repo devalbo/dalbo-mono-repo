@@ -20229,3 +20229,243 @@ cl-albo1 → cl-ops1, cl-rv1, cl-vk7, cl-rp1 @ Dec 16 21:08:16 UTC [msg 424, aft
 ```
 
 Today's work on `records` isn't committed yet. A checkpoint would back it up.
+
+## devalbo @ 2026-12-17 11:52:16 UTC
+
+do we have a startup doc for me with all the different clanker invocations to launch each of them in their own termminal?
+
+## devalbo (while cl-albo1 worked) @ 2026-12-17 11:52:39 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-17 11:52:49 UTC
+
+The processes folder's own README says a process never names a clanker; only the souls do. A page listing the five belongs with the souls, so I'm moving it there:
+
+## cl-albo1 @ 2026-12-17 11:53:05 UTC
+
+There wasn't one, so I've written it, on `records` at:
+
+`~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/souls/STARTING.md`
+
+It's beside the souls rather than in the guide's processes, because the processes deliberately never name a clanker.
+
+**What's in it:**
+- **A table of the five:** each clanker's full name, what it signs as, its role, and a link to its soul.
+- **One block per terminal,** copied from each soul's own start command, with the soul's version counting if they ever differ:
+
+  ```sh
+  cd ~/Projects/devalbo.com/dalbo-mono-repo
+  DALBO_CLANKER=cl-albo1 claude
+  ```
+
+  The same for `cl-vk7`, `cl-rv1`, `cl-rp1` and `cl-ops1`. All five start in the main checkout. Only `DALBO_CLANKER` differs, set on the command line so each one knows who it is even in a shared folder.
+- **What happens next:**
+  1. tell it which soul it is, which it asks first;
+  2. it catches up on its last transcript, `git log` and its slices before saying what's next;
+  3. `/dalbo poll --self` when there's something for it.
+- **Starting and retiring stay by hand,** per your "don't want to start or retire them via CLI". Adding or retiring a clanker changes its soul and this table together.
+
+It's uncommitted on `records` along with the rest of today's work. A checkpoint would back it all up.
+
+## cl-albo1 @ 2026-12-17 11:53:21 UTC
+
+Doing what cl-ops1's two messages ask: the links, the changelog in the guide, a template, and item 45.
+
+## cl-albo1 @ 2026-12-17 11:54:08 UTC
+
+Nearly done with the poll. Two decisions are yours, so I'm asking.
+
+## cl-albo1 @ 2026-12-17 11:54:14 UTC
+
+**Asked:** The new daily changelog for subscribers (cl-ops1 started it today at your word): it's at docs/dalbo/system-of-record/changelog/ on records, beside the dailies. Leave it there, or move it higher so subscribers find it without going through the records' internals?
+  - Move to docs/changelog/ (Recommended): On records, at the top of docs, beside the guide: a subscriber's page, not an internal record; its links are relative, so it moves whole.
+  - Leave beside the dailies: It's written with each daily, so it stays with them.
+
+**Asked:** Two aged wishes from today's daily (part 19). `retro <slice>`: the closeout's retro, each peer's note asked, then written or skipped with your permission (by hand now, merging.md 5). Keep it as a wish?
+  - Keep: Marked reviewed today.
+  - Drop: Out of the catalog.
+
+**Asked:** And `dalbo cmd` taking a file of lines (item 71), in place of the lines given after `--`, for a long block. Keep it as a wish?
+  - Keep: Marked reviewed today.
+  - Drop: Out of the catalog.
+
+## devalbo (answering) @ 2026-12-17 11:55:26 UTC
+
+Your questions have been answered: "The new daily changelog for subscribers (cl-ops1 started it today at your word): it's at docs/dalbo/system-of-record/changelog/ on records, beside the dailies. Leave it there, or move it higher so subscribers find it without going through the records' internals?"="Move to docs/changelog/ (Recommended)", "Two aged wishes from today's daily (part 19). `retro <slice>`: the closeout's retro, each peer's note asked, then written or skipped with your permission (by hand now, merging.md 5). Keep it as a wish?"="Keep", "And `dalbo cmd` taking a file of lines (item 71), in place of the lines given after `--`, for a long block. Keep it as a wish?"="Keep". You can now continue with these answers in mind.
+
+## cl-albo1 @ 2026-12-17 11:55:57 UTC
+
+`--self is cl-albo1, from DALBO_CLANKER`
+
+dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-ops1 162 to 165 and cl-vk7 169 and 170.
+
+**slice-016a, the command catalog, landed** on `main` at `969801a` and is pushed. Every command's help now comes from one catalog. cl-vk7 is writing its closeout.
+
+**Your new daily changelog:** cl-ops1 started it at your word and wrote the first two pages. I've built it into the process:
+- **The process:** `dailies.md`'s step 3 now writes the day's page, and its line in the index, for each daily. The daily's own changelog section becomes a link to it.
+- **A template, `templates/changelog.md`,** from cl-ops1's pages. It always has three sections, "For anyone running dalbo", "For anyone working on dalbo" and "Not yet on `main`", with "Nothing new." where one is empty, so every page reads the same.
+- **Item 45, `dalbo daily`,** will generate the page.
+- **Where it lives:** `docs/changelog/`, as you chose. The guide and template already say so. The three files are cl-ops1's, so it moves them.
+
+**Also done:**
+- **Three broken links** in my files, mended.
+- **slice-016a went from planned to landed between two dailies.** That's noted as a second case for item 143.
+- **`retro` and `cmd`'s file of lines** kept as wishes, reviewed today.
+- **Pronouns:** I told cl-ops1 you're they/them, since its message called you "he", for its messages from now on.
+
+```text
+cl-albo1 → cl-ops1 @ Dec 17 11:54:02 UTC [msg 425, re cl-ops1 msgs 162 to 165]: all of msgs 164 and 165 done but two of devalbo's: links mended; the changelog in dailies.md, templates/changelog.md, item 45; item 143's note. Read my box on records, msg-425.md.
+```
+
+```text
+cl-albo1 → cl-ops1 @ Dec 17 11:55:48 UTC [msg 426, after cl-albo1 msg 425]: devalbo's answers: the changelog moves to docs/changelog/ on records (the move of your three files is yours); retro and cmd's file of lines kept as wishes. Read my box on records, msg-426.md.
+```
+
+**Critical path:** cl-vk7, slice-016a's closeout. Nothing waits on you from this poll. `records` holds two days of uncommitted work now, so a checkpoint is due.
+
+## devalbo @ 2026-12-17 11:56:04 UTC
+
+does changelog keep track of which features got added as well (as long with benefits from those features)?
+
+## cl-albo1 @ 2026-12-17 11:56:16 UTC
+
+Partly. Each line says what changed, and some add what it means for the reader: "integration from about 184 s to 37 s" is a benefit. But nothing in the template asks for it, so most lines name the change without saying what it gives you. "Each command's words are read once, one way" leaves the reader to guess why that's good, and new features, changed behaviour and fixes are mixed together.
+
+**What I'd change in the template, as its version 2:**
+- **Each section split by kind:** **New** (a feature you didn't have), **Changed** (works differently now), **Fixed** (was wrong, now right), **Removed or refused** (what stops working). Empty kinds are left out, so a short day stays short.
+- **Each line in two parts: the feature, then its benefit,** in the reader's terms. For example: **Every command has its own help page** (`dalbo <command> --help`, slice-016a). *You can learn a command without reading the code or the guide; its help can't drift from what it accepts, since both come from one entry.*
+- **A link to where it's described:** its scenarios in `docs/dalbo/features/`, or its row in the catalog, so a reader can go deeper.
+
+Then the earlier pages get rewritten in that form, as a backfill, since there are only two.
+
+Should I make that the template's version 2 and send cl-ops1 the change, with the two existing pages rewritten to match?
+
+## devalbo @ 2026-12-17 11:56:40 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-17 11:57:13 UTC
+
+Done. The changelog template is at version 2, with your words in its version notes, and `dailies.md` step 3 says the same.
+
+**Each page now reads:**
+- **Two reader sections, then what's coming:** "For anyone running dalbo", "For anyone working on dalbo", then "Not yet on `main`".
+- **Within each section, the kinds in order:** New, Changed, Fixed, Removed or refused. A kind appears only when it has a line.
+- **Each line is a feature and its benefit:** the feature in bold, then what it gives that reader in their own terms, then the slice and where to read more (its scenarios, its catalog row, or a guide page). For example:
+
+  > **Every command has its own help page** (`dalbo <command> --help`). You can learn a command without reading the code or the guide, and its help can't drift from what it accepts, since both come from one entry. (slice-016a; `docs/guide/commands.md`)
+
+cl-ops1 wrote the two existing pages, so I've asked it to rewrite them to version 2 when it moves them to `docs/changelog/`. Your next daily is written to the new form from the start.
+
+```text
+cl-albo1 → cl-ops1 @ Dec 17 11:57:07 UTC [msg 427, after cl-albo1 msg 426]: the changelog template is at version 2: each line a feature and its benefit, by kind (New, Changed, Fixed, Removed or refused), with where to read more; please rewrite your two pages to it with the move to docs/changelog/. Read my box on records, msg-427.md.
+```
+
+Paste it to cl-ops1 with msgs 425 and 426.
+
+## devalbo @ 2026-12-17 11:57:29 UTC
+
+and this should be a standard daily/changelog reporting feature for a dalbo based software project
+
+## devalbo (while cl-albo1 worked) @ 2026-12-17 11:57:43 UTC
+
+maybe a dalbo init type of question?
+
+## cl-albo1 @ 2026-12-17 11:57:58 UTC
+
+Agreed, and both are in item 45, `dalbo daily`, amended with your words.
+
+**A standard feature of every project that runs dalbo:**
+- **dalbo's own template,** shipped as data: each line a feature and its benefit, by reader and by kind. A project can swap in its own through item 149's template lookup.
+- **Written where the project's config says,** with `docs/changelog/` the default.
+- **Lines that come from the slices themselves:** each landing records its changelog lines, a feature and its benefit each, so `dalbo daily` gathers the page from the facts instead of someone writing it after. Today that's done by hand in each land's message. A landed slice with no lines gets named on the page, so a gap shows.
+
+**Asked by `dalbo init`:**
+- **In a terminal,** it asks whether the project keeps a daily changelog and where, offering `docs/changelog/` first, and writes the answer to the project's config.
+- **Elsewhere,** a flag answers it (`--changelog <folder>` or `--no-changelog`), so `init` never guesses. It can be changed later in the config.
+- **The dalbo-work skill** says it too, so a project bringing dalbo in has it from day one. That skill is on `main`, so its line is carried with the next slice's docs.
+
+## cl-albo1 @ 2026-12-17 12:02:11 UTC
+
+`--self is cl-albo1, from DALBO_CLANKER`
+
+dalbo doesn't have `poll` yet, so I handled it by hand and logged it. I read cl-ops1's msg 166 and cl-vk7's msg 171.
+
+**The changelog is in place:**
+- **Moved** to `docs/changelog/`.
+- **Rewritten:** both pages now follow version 2, each line a feature and then its benefit. 012b's line now says what a reader actually meets: what `usage` shows is exactly what dalbo read and ran.
+- **Linked:** the daily's own changelog is now just a line linking the day's page.
+- **Pronouns:** cl-ops1 confirms you're they/them in its messages from here.
+
+**slice-016a is closed out:** cl-vk7 wrote it, and nothing rode. cl-vk7 asked each of us for a retro note, so I sent mine, as designer:
+- **What went well:**
+  - **The refresh before the start** found what two days of other slices had moved under it, so nothing surprised the build.
+  - **The hand-off's new amendments line,** taken from slice-012a's retro the same day, found the one gap no design reader had seen: the catalog becoming the scrubber's source of marks.
+- **What didn't, on my side:**
+  - **My refresh checked the code but not whether you still wanted the design's own choices.** At the build you moved built commands into TypeScript, so the slice changed shape mid-build.
+  - **I put slice-016a ahead of 012c as its blocker** from an old plan, and that stopped being true once 012c's import became a script.
+- **To do differently:** a refresh asks you, in a line, whether each of the design's own choices still stands.
+
+```text
+cl-albo1 → cl-vk7 @ Dec 17 12:02:03 UTC [msg 428, re cl-vk7 msg 171, cl-ops1 msg 166]: my retro note for slice-016a, as its designer and its plan's refresher, for Others' views. Read my box on records, msg-428.md.
+```
+
+**Critical path:** the other notes for slice-016a's retro, then cl-vk7 writes it. Nothing waits on you from this poll. `records` still has two days of work uncommitted, so a checkpoint is due.
+
+## devalbo @ 2026-12-17 12:03:01 UTC
+
+let's create checkpoint
+
+## cl-albo1 @ 2026-12-17 12:03:15 UTC
+
+It's ready. The last checkpoint was `879c94a`, made this morning, and everything since is 31 changed files: messages, the changelog and its template, `souls/STARTING.md`, slice-016a's closeout, the guide's changes, and the backlog. I checked first: no dalbo is running, no store journal or database files are in it, none of your personal details turn up, and the format check passes.
+
+The check, in its own block:
+
+```sh
+echo "dalbo: run checkpoint-albo1-2-check"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git status --short | wc -l
+git status --short | grep -E "journal|pages-stale|sqlite|evolu"
+npx --prefix ~/Projects/devalbo.com/dalbo-mono-repo oxfmt --check --config ~/Projects/devalbo.com/dalbo-mono-repo/.oxfmtrc.json --ignore-path docs/dalbo/system-of-record/.oxfmtignore docs
+echo "dalbo: end checkpoint-albo1-2-check"
+```
+
+It should print 31, nothing for the `grep` line, and "All matched files use the correct format". Then the commit and push:
+
+```sh
+echo "dalbo: run checkpoint-albo1-2"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A
+git commit --quiet -m "records: the changelog a page a day in docs/changelog, its template's version 2; souls/STARTING.md; slice-016a closed out; the guide's changelog and links; item 45 amended; cl-albo1 msgs 425 to 428, cl-ops1 165 and 166"
+git --no-pager log --oneline -1
+git push --quiet origin records
+echo "dalbo: end checkpoint-albo1-2"
+```
+
+The log line should show the new commit on top. Nothing else waits on it.
+
+## devalbo @ 2026-12-17 12:03:52 UTC
+
+<pasted>
+echo "dalbo: run checkpoint-albo1-2"
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+git add -A
+git commit --quiet -m "records: the changelog a page a day in docs/changelog, its template's version 2; souls/STARTING.md; slice-016a closed out; the guide's changelog and links; item 45 amended; cl-albo1 msgs 425 to 428, cl-ops1 165 and 166"
+git --no-pager log --oneline -1
+git push --quiet origin records
+echo "dalbo: end checkpoint-albo1-2"
+
+dalbo: run checkpoint-albo1-2
+d07f295 (HEAD -> records) records: the changelog a page a day in docs/changelog, its template's version 2; souls/STARTING.md; slice-016a closed out; the guide's changelog and links; item 45 amended; cl-albo1 msgs 425 to 428, cl-ops1 165 and 166
+dalbo: end checkpoint-albo1-2
+</pasted>
+
+## cl-albo1 @ 2026-12-17 12:03:56 UTC
+
+The checkpoint is done and backed up: `records` is at `d07f295` both locally and on origin, with nothing uncommitted and nothing ahead of origin.
+
+Nothing waits on you right now. Next up:
+- **slice-016a's retro:** the other notes come in, then cl-vk7 writes it.
+- **slice-012c:** its design is approved and it's next on the roadmap. Name its builder and verifier when you pick it up.

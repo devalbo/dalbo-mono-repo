@@ -2,7 +2,7 @@
 
 Branch `slice-NNN-<short>`. Built by clanker-d-albo-vk7, signing as `cl-vk7`; verified by clanker-d-albo-rv1 (`cl-rv1`), apart, then reconciled by cl-albo1; reviewed by cl-rp1 (design). Designed by cl-albo1. Decided by devalbo.
 
-Affects: `packages/dalbo`: `slice add --owner` (item 160); the sliks' facts (`facts/kinds/sliks.ts`, `slikRelatesTo` in place of `slikAnswers` and `slikWritten.replacesSlikId`), their tables in SQLite, Evolu and the JSON store, one migration; then the pages rendered from the rows, each kind a query function and its template by reference, the fact types that re-render each, and a check that dalbo writes only the pages it renders, the five kinds (`facts/json/pages.ts` with them); `pages render`, its catalog entry and scenarios; `label` for a message, and three responses added to the labels; the guide's data pages `sliks.md` and `said-about-rows.md`, the concepts. The migration of this repo's hand-written boxes is a slice of its own, after slice-012e (R6).
+Affects: `packages/dalbo`: `slice add --owner` (item 160); the sliks' facts (`facts/kinds/sliks.ts`, `slikRelatesTo` in place of `slikAnswers` and `slikWritten.replacesSlikId`), their tables in SQLite, Evolu and the JSON store, one migration; then the pages rendered from the rows, each kind a query function and its template, a TypeScript function (R7), the fact types that re-render each, and a check that dalbo writes only the pages it renders, the five kinds (`facts/json/pages.ts` with them); `pages render`, its catalog entry and scenarios; `label` for a message, and three responses added to the labels; the guide's data pages `sliks.md` and `said-about-rows.md`, the concepts. The migration of this repo's hand-written boxes is a slice of its own, after slice-012e (R6).
 
 **State: its data schemas approved by devalbo (`schema-review.md`: "i approve schema for 12c"); its design approved by
 cl-rp1 (round 2, msg 105, once its 4 to 6 were in) and by devalbo, 2026-12-16, after walking through it ("i'm ok with
@@ -137,15 +137,16 @@ rendered again from the rows alone, and checked current at each checkpoint.
    as routes of the same router; the three new kinds move onto it then, already split as it needs. **A kind of page is:**
    - **a query function** (the concepts' View): its params in (a writer and number, an agent; for the two there are, a
      slice, or none), a typed structure out under a zod schema, never text; the unit tests on the structure from rows;
-   - **its template, by reference,** a renderer of that structure (devalbo: "design 2 can even leverage the
-     referencability string/URL-like thing we talked about"; item 27, `concepts.md`, "Every reference is scoped, and
-     resolved by walking up"): `template:slik-page`, resolved by walking up its contexts, the workspace's first, dalbo's
-     defaults last; a template's location a doc's (a URI, relative or in full) with the blob of its text, so what's
-     rendered from is pinned. Templates as data in the package, the defaults (devalbo: "let's use template for these
-     renders", "i am fine with templates being data"), imported, since dalbo runs in browsers; their placeholders typed
-     by the structure that fills them. Built here with one context, dalbo's; item 149 adds the workspace's (devalbo:
-     "templates (long term) should be configurable per project/repo/workspace"), with no change to the renderer. The
-     golden pages hold the render from a structure. **`slices.md` and `slice.md` are moved onto the same form** (devalbo, 2026-12-20, of the query
+   - **its template, a typed TypeScript function** from that structure to the page's text, in the package (R7:
+     devalbo, 2026-12-20, when a renderer of our own was begun for templates as text: "i hope we're not creating our own
+     templating language"; asked how instead, "stick with typescript... as we implement each rendering location, we can
+     figure out how to template for that location"; cl-vk7's ask 11, msg 192). No template language, no template as
+     text, no reference to one (`template:slik-page`), no walk-up of contexts and no blob of a template: what Design 2
+     had as "its template, by reference" (devalbo, 2026-12-16: "design 2 can even leverage the referencability
+     string/URL-like thing we talked about"; "i am fine with templates being data") goes, each page's own form worked out
+     where it's rendered. **The structure stays the contract,** under its zod schema (devalbo, the same minute: "zod schema
+     actually makes sense in case data becomes serialized"); the golden pages hold the render from a structure. Item 149's
+     per-workspace templates are to be worked out the same way, where each is rendered. **`slices.md` and `slice.md` are moved onto the same form** (devalbo, 2026-12-20, of the query
      function: "the markdown file renderings could benefit from this, too"): `pages.ts`'s render split into a query
      function for each and a template, every markdown page dalbo writes then one form, their golden pages unchanged by
      the move, so a test shows the pages are the same before and after. **The move is its own step and commit, first,**
@@ -192,8 +193,8 @@ rendered again from the rows alone, and checked current at each checkpoint.
    develop/reverse engineer templates?"):
    - **a message's page** from the template there is, `templates/message.md` (version 1, 2026-12-14): its header line
      (`<sender> → <receivers> @ <time> UTC [msg N, <relations>]: <first line>`) rendered from the structure, its relations
-     now every word of `slikRelatesTo`, its body the `slikText`; the template moved into the package as data, its
-     version kept; **and below it, each agent it's to, with when it was seen, its response, and what answered it** (R5;
+     now every word of `slikRelatesTo`, its body the `slikText`; the template written as a TypeScript function in the package (R7), the
+     template's version 1 its form; **and below it, each agent it's to, with when it was seen, its response, and what answered it** (R5;
      devalbo, 2026-12-20, asked whether the page shows them: "yes"): `cl-rv1: seen Dec 20 14:40; accepted; answered by
      msg 205`, an agent with none of them shown as not seen;
    - **an `inbox.md`** and **a `to-<agent>.md`**, which have no template: each clanker kept its own with small
@@ -236,8 +237,12 @@ rendered again from the rows alone, and checked current at each checkpoint.
 
 7. **The contract's answers** (cl-rv1's questions, msg 209, answered by cl-albo1 as the plan's owner, cl-albo1 msg 459;
    for both halves):
-   - **A scenario's slik rows** come in by `facts import` of an export holding them, as a user would; no `Given` writes
-     rows behind dalbo's back.
+   - **A scenario's slik rows** come in by `facts import` of an export holding them, as a user would, on SQLite and
+     Evolu. **On the JSON store** (cl-rv1's 9, msg 213: `facts import` builds SQLite, Evolu or the pair alone, and
+     `facts copy` leaves a trio's JSON store empty), a `Given` writes the store's logs as a fixture, **through dalbo's own
+     JSON store code** (its writer, called from a test helper), never by hand-typed lines, so the rows are as the store
+     keeps them and follow its schema as it changes. `facts import` into a JSON store is backlog item 166, not this
+     slice's.
    - **`label`'s refusals,** fixed here, each saying why and naming the message: `LABEL_UNKNOWN` (not in the repo's
      list); `SLIK_UNKNOWN` (no such message); `REFERENCE_NOT_YET` (any reference but a message's, waiting on item 27);
      `LABEL_NOT_HERE` (its `on` doesn't take this row); `LABEL_NOT_YOURS` (its `by` is `addressee` and the agent isn't
@@ -256,8 +261,19 @@ rendered again from the rows alone, and checked current at each checkpoint.
      schema: the message's writer, number, first line, time, the agent's icon), and the generated line; the words and
      order around them are the template's, held by the golden pages. The verification asserts on the structure and on
      those fields in the page, never on the template's words.
+   - **A because given where its label takes none** (cl-rv1's 8, msg 210): refused, `BECAUSE_NOT_TAKEN`, nothing
+     written, never the because dropped silently.
    - **The same label by the same agent twice:** refused, `ALREADY_SAID`, above; a change of response (`questioned`, then
      `accepted`) is written, the latest standing.
+   - **The JSON store moved by the migration** (cl-vk7's A, msg 189, a gap: this is the first migration since the JSON
+     store came, and `facts migrate` leaves its config's claim where it is, slice-003a3's chosen 9, so the trio would read
+     one behind and refuse every command): `facts migrate`, on a JSON store, moves its config's claim to dalbo's latest
+     when every row in its logs reads under the new schema (here, none a `slikAnswers` nor carrying `replacesSlikId`),
+     and refuses when one doesn't, naming the row; no backup, its history being git's. A scenario each way.
+   - **Where a label's rules are checked** (cl-vk7's B): `on` and `because`, pure over the fact, in `checkFacts`, which
+     every store runs at every write; `by: addressee` and `ALREADY_SAID`, which need the store's rows, in one function
+     every writer of a `rowLabelled` calls before writing (`label` the one here); neither at `facts import` or `facts
+     copy`, which keep rows as written, as the repo's lists are checked at write and never at keep.
 
 ## Implementation steps
 
@@ -400,9 +416,8 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
   taking the row. Approved by cl-rp1 with no other look; next, devalbo's approval.
 - **2026-12-20:** devalbo names the builder and verifier, "cl-vk7 builds, cl-rv1 verifies", and, asked whether the halves'
   plans may start while slice-024 lands, "Plans now, branch after": each written from this design at its `records`
-  commit, apart, and committed once the slice's branch is made from `main` after slice-024 lands. Tried through `slice start` on a scratch store by cl-albo1: taken. The branch's name comes from the slice's
-  recorded name, still "sliks import: …" from before the reshape, so it will be `slice-012c-sliks-import-…`; renaming it
-  waits on `slice set --name` (item 41).
+  commit, apart, and committed once the slice's branch is made from `main` after slice-024 lands. Tried through `slice start` on a scratch store by cl-albo1: taken. Its branch is named from the plan's title, `slice-012c-the-sliks-relations` (tried again
+  on `main` at `e101642`; an earlier line here had it from the slice's recorded name, wrongly).
 - **2026-12-20:** its halves in dalbo: `slice-012c.implementation` (`lNOND1JS`, cl-vk7), `slice-012c.verification`
   (`AOmxLQKb`, cl-rv1), `slice-012c.reconciliation` (`q5XuetcK`, cl-albo1); the slice's owner cl-albo1 (`qLZ3zi_0`).
 - **2026-12-20:** **R5 narrowed** (devalbo, walked through the design: "i think the label flow is a little weak... where it
@@ -427,3 +442,17 @@ The pages' render on a write, which every later `sliks tx` pays; `pages render` 
   it and named in it (planning.md 1.4). Next: the halves' plans, from this draft at the checkpoint's commit; the branch
   after slice-024 lands.
 - **2026-12-20:** cl-rv1's seven contract questions (msg 209) answered as Design 7, for both halves (cl-albo1 msg 459).
+- **2026-12-20:** cl-rv1's eighth contract question (msg 210): a because given to `accepted`, refused, `BECAUSE_NOT_TAKEN`
+  (Design 7; cl-albo1 msg 461).
+- **2026-12-20:** cl-vk7's two contract points (msg 189) taken into Design 7: the JSON store's claim moved by `facts migrate`
+  when its rows read under the new schema (A, a gap); where a label's rules are checked (B) (cl-albo1 msg 463).
+- **2026-12-20:** **started** by devalbo from `main` at `e101642`, in `dalbo-mono-repo-vk7-012c`, on
+  `slice-012c-the-sliks-relations` (`--onto main`, its parent slice-012 never started; the first try refused
+  `ONTO_INVALID`), facts `Nlfwe-wj` and `GaNn5j-l`.
+- **2026-12-20:** **R7, the templates TypeScript functions, no template language** (devalbo, when cl-vk7 had begun a
+  renderer of its own for templates as text: "i hope we're not creating our own templating language"; then "stick with
+  typescript... as we implement each rendering location, we can figure out how to template for that location"; "zod
+  schema actually makes sense in case data becomes serialized"; cl-vk7 msg 192): Design 2's template by reference, its
+  walk-up and its blob go; each structure keeps its zod schema; the renderer begun was removed, never committed.
+- **2026-12-20:** cl-rv1's ninth contract question (msg 213): the JSON store's slik rows in a scenario by a fixture written
+  through dalbo's JSON store code; `facts import` into a JSON store item 166 (Design 7; cl-albo1 msg 472).

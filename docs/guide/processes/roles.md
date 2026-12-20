@@ -48,7 +48,7 @@ unblocked"). Every slice and subslice has one: who dalbo's `slices --owner` name
   early, and who writes it instead ([planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once) 2).
 - **Takes up what it can't settle,** with what's asked, what it would do, and what waits on it; and brings the
   answer back to whoever's waiting.
-- **Writes the closeout after the land,** in `closeout.md` on `records` ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5). **Writes the retro at the closeout,** from each peer's note, or asks the user's permission to skip it, and says so in the plan ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5).
+- **Sends its retro note** to the plan reviewer, who writes the closeout and the retro ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5; devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and retros going forward").
 - **Curates its findings** (devalbo, 2026-12-13: "part of good discipline/maintenance becomes to review/curate/clean up findings"): when the slice is picked up, at its closeout, and when the daily says they've piled up.
   Each is settled, joined to another that says the same, or left to ride on purpose; none is left only because nobody looked.
 - **Sweeps the docs** before the plans are written: every note about the slice since its design was approved, taken in or left with why ([planning](planning.md) 2).
@@ -86,8 +86,11 @@ other's before both are handed off; answers questions about the design's contrac
 - **Reviews the design** before it's approved ([planning](planning.md#1-the-design) 1.3, [reviews](reviews.md)).
 - **Reviews a slice going into `main`,** whole ([merging](merging.md) 2).
 - **Says of each finding** whether it holds the landing, and why, or rides ([P42](../practices.md)).
+- **Coordinates the closeout and the retro** once the slice has landed (devalbo, 2026-12-20: "let's have plan reviewer coordinate closeouts and retros going forward"): asks each peer for its note,
+  writes `closeout.md` and `retro.md` in the slice's folder on `records`, or asks the user's permission to skip the
+  retro and says so ([merging](merging.md#5-close-out-the-closeout-and-the-retro) 5).
 
-Writes nothing but its reviews, and never reviews what it wrote.
+Writes nothing but its reviews, the closeout and the retro, and never reviews what it wrote.
 
 ## Builder
 

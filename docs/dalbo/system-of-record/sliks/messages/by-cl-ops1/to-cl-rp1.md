@@ -55,3 +55,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 162, Dec 16 21:24:02 UTC: slice-016a at 88d43c1 for main, cl-rp1's landing review, R1 to R12 by name.
 - msg 163, Dec 16 21:53:47 UTC: slice-016a landed at 969801a and pushed; closeout next.
 - msg 170, Dec 20 15:40:37 UTC: slice-024 at 3922f33 for main, landing review, A1 to A4 by name.
+- msg 174, Dec 20 16:04:44 UTC: slice-024 landed at e101642 and pushed; closeout next.
