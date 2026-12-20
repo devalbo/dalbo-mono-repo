@@ -775,7 +775,8 @@ The scrubber's tests make each kind of secret from its shape, at and around its 
 its shape weakened. **No value the scrubber would take is written whole** in a test or a feature: each is built from its
 parts as it runs (`tests/helpers/parts.ts`; a feature names one, `{{a relay address with a login}}`), held by `pnpm
 check`'s `secrets-scan`, so no host's scanner refuses a push. **The secrets scan** (slice-024; `scrub`, over the tests and
-features alone, before it) reads every file git has or would add, but `archive/` and `docs/dalbo/system-of-record/`. A match
+features alone, before it) reads every file git has or would add, but `archive/` and `docs/dalbo/system-of-record/`, a link as git commits it, its
+target's path, never followed. A match
 devalbo has accepted as no secret has a row in `secrets-scan-allowed.approved.json`, by its file and the SHA-256 of the text
 matched, never the text; a private key or a test value never has one.
 

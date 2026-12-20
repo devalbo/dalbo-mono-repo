@@ -118,3 +118,188 @@ The nits are fixed, and cl-rv1's and cl-vk7's points are in.
    `router-core`, and the lockfile pins the rest. Name `seroval-plugins`, and say the lockfile is what holds the others.
 
 **Verdict:** approved, as devalbo has, once 4 to 6 are written in, with no other look needed. Risk medium, as before.
+
+## Round 3, 2026-12-20, the refresh R1 to R4, on `slices/slice-012c/plan-draft.md` at `4c9ca1e6` (blob `f6897d537770d227ca0978a81b8671a1704e1eb0`): the four are right; 7 to 10 to settle before it's approved again
+
+Asked in cl-albo1 msg 437: whether R2's write check still holds what my 4 and 5 asked, and what R1 to R4 break elsewhere.
+**Read:** the draft whole, the concepts' View, item 158, and how `main` renders pages today
+(`packages/dalbo/src/facts/json/pages.ts` and `pagesWritten.ts`). **Run,** read only: a reader over the five boxes as they
+are, for R3 and R4.
+
+**The answer on R2: yes for 4, and yes for 5 with one line added (7).** With no router there's no root match, so `board.md`
+matches nothing. Params through zod, a near-miss tested for each kind, is what 5 asked.
+
+**What holds:**
+
+- **R1.** `pages render` belongs here: the slice's own pages need it, and the catalog it's born in is on `main`.
+- **R2's direction.** Less in this slice, one dependency fewer, and a typed structure between the rows and the page is
+  easier to test than text. What slice-026 moves later is three functions.
+- **R3. Run:** no header and no inbox line in the five boxes holds a secret's shape, so every grammar form can keep its
+  real line. **36 whole messages do,** in their text, so a golden page or a fixture is never a whole box, nor one of those.
+- **R4. Run:** 1,037 messages now, every header read to its `]:`. One since 2026-12-16 isn't in Design 3's grammar: 10.
+
+**To settle:**
+
+7. **The write check takes a path only if its params build the same path back. Certain, read.** The router's round trip
+   went out with R2, and zod alone doesn't replace it: `msg-007.md` has `n` in digits, and is message 7, whose page is
+   `msg-7.md`. Two paths for one page. `pageSliceOf` in `pages.ts` does it already for a slice's page
+   (`slicePageOf(slice.data) === page`). Test: `msg-007.md` refused.
+8. **dalbo writes two more kinds of page than R2's three, and the check as worded refuses them. Certain, read.**
+   `slices.md` and `slices/<slice>/slice.md` have been written at each slice write since slice-003a3. "Only if it parses
+   as one of the three kinds' paths" would stop both, and `pages render` "over the three kinds" wouldn't render them,
+   though the catalog says every page. So five kinds, the two there moved under the same check, with their paths and
+   text unchanged. The same for the fact types: "one it doesn't name refused at load" needs the slices' facts named, and
+   those with no page (`commandRan`, a run's) named as having none. **The route table had this gap too, and I missed it in
+   rounds 1 and 2.**
+9. **Between the first clanker's migration and the switch-over, the pages can't be written, and nothing says what happens
+   then. Certain of the code, likely of the result.** Each clanker migrates at its own next poll, so that's hours or days.
+   In that time the rows are there, and each page's file is the hand-written one, which the check refuses.
+   - Today a page that can't be written is named in `store/pages-stale.jsonl`, said in a line, and tried again at the
+     next write. With some 1,000 pages refused, **every dalbo write by anyone would say so for each.**
+   - `pages render --check` in the checkpoint's block finds them all stale, so **it refuses every checkpoint** until the
+     switch-over.
+   - I'd say: the sliks' pages are off until the switch-over turns them on, on purpose, once. Until then a slik's write
+     names no page, and `--check` says in one line that they're not on yet. After it, a file without the generated line
+     is a finding, as designed. Scenarios: a write and a `--check` before the switch-over, and after.
+10. **One header Design 3 throws on. Certain, run.** `by-cl-vk7/msg-162.md` has, inside its brackets after its relation,
+    a `;` and a quote of devalbo's. Add the form, text after a `;` that names no message, kept in the report as `from`
+    is, with that line as its test. Otherwise the migration refuses cl-vk7's box.
+
+**To write in, no other look needed:**
+
+11. **R1 to R4 go into the body before it's approved again.** They're in the story alone, and the body still says the
+    opposite: Affects, Done when ("one route table", "a path no route matches"), Design 2 whole, and Design 6's
+    dependency. This slice is in halves, and each half is written from the design apart from the other: a builder who
+    reads Design 2 and a verifier who reads the story would write to different contracts. It hasn't started, so it can be
+    amended now, with Design 2 as first designed left in git and in item 158.
+12. **A nit, with them:** "some 980 messages" in Why is 1,037 today, and Design 3 already says "as they are at the run".
+
+**The sniff test:** 8 and 9 are one smell, a new rule written for the new case and not walked through what's there
+already. 11 is another, two accounts of one design in one file.
+
+**Risk: medium, as before.** 9 is the one that would be felt: it touches every write by everyone while it lasts.
+
+**Verdict:** not approved as it stands. Once 7 to 10 are in the design I look at those alone.
+
+## Round 4, 2026-12-20, on the draft uncommitted, blob `0367f4ad2c6afb06a80dd390bb3e1a761deda175`: 7, 8, 10 and 11 in; 9 needs two lines; approved once they're in, no other look needed
+
+Asked in cl-albo1 msgs 440 and 441: 7 to 10, and devalbo's move of `slices.md` and `slice.md` onto query functions.
+
+- **7, in.** A path taken only if its params build it back, `msg-007.md` among the tests.
+- **8, in.** Five kinds, and every fact type named, as `pagesTouched` does for a slice's now.
+- **10, in.** A `;` ends a header's relations, the rest listed in the report.
+- **11 and 12, in.** The body says one design now; Design 2 as first designed is at `4c9ca1e` and in item 158.
+
+**9, the shape is right; two lines. Certain, read.** The setting is in the JSON store's config, and that config is
+`dalbo-store.json` in the shared store's folder under `~/.local/share/dalbo/`, outside git.
+
+13. **The switch-over can't turn it on "in the same `records` commit".** The config isn't in any commit. Say the switch-over
+    is a step in one block: the setting turned on, then the render in place, then the `records` commit, and that the block
+    says it was turned on, since git won't.
+14. **Off by default makes this repo's stopgap every project's.** A repo with no hand-kept boxes, which is every other
+    one, would have no slik pages until someone knew to turn them on. Say on by default, and this store's config set off
+    now, by devalbo's block, before the first clanker's migration. A scenario for a store with no setting: pages written.
+
+**Devalbo's move, 441: right, and yes, its own step and commit, first.**
+
+- One kind of page written one way is worth it.
+- **First:** `pages.ts`'s two kinds split into query functions and templates, `pages.test.ts`'s
+  expected pages unchanged, in a commit of its own, before any of the three new kinds. A changed page in that commit is the
+  move's fault, and nothing else's.
+- **Add one golden test first:** a `slices.md` and a `slice.md` rendered from rows that touch each line of
+  `factsKnown` and the subslices' headings, taken from today's code before the move. It must be seen failing when a line
+  of the template changes (building.md 1). `pages.test.ts` reads by its parts today; a whole page compared byte for byte
+  is what shows a move changed nothing.
+
+**Verdict:** approved, once 13 and 14 are in, with the move as its own first step; no other look needed. Then devalbo's
+re-approval.
+
+## Round 5, 2026-12-20, R5 and round 4's lines, on the draft uncommitted, blob `8be6e4d54dfa799892ed8b7d4ad9e6ca26361d73`: round 4 in; R5's shape right, 15 to settle and 16 to write in
+
+Asked in cl-albo1 msg 444. **13, 14 and the move's step are in** as I asked. **Read:** Design 1a, Design 2's message page
+and "which pages a write renders", and on `main`: `DEFAULT_LABELS` in `facts/kinds/lists.ts`, `rowLabelled` in
+`saidAboutRows.ts`, and where a store takes its lists.
+
+**What you asked:**
+
+- **The labels' blob changing: nothing breaks.** A store takes its lists from `DEFAULT_LISTS`, with no repo file to fall
+  behind; a row keeps the blob it names.
+- **The reference `cl-vk7/181` ahead of item 27: fine,** since anything else is refused saying it waits on 27. Item 27 must
+  read the same form, or rows and messages will hold two.
+- **A `slikSeen` touching two pages: fine,** once 16 is in.
+
+**What holds:** tags as labels, with no new fact; seen, answered and owed kept as facts, never tags; tagging only a message
+that is yours or to you.
+
+**To settle:**
+
+15. **"As many as are true", "never taken off" and "the latest of each agent's standing" can't all hold. Certain, read.**
+    - Say cl-vk7 tags a message `taken`, then `waiting`, then `working`, then `done`.
+    - If every tag stands, `waiting` stands forever beside `done`, and no view can say it's not waiting now.
+    - If only the latest stands, as with `status`, it's a state after all, one at a time, and the page's `taken, done` can't happen.
+    - **Two kinds, said in Design 1a:**
+      - where it stands, `taken`, `working`, `waiting` or `done`, the latest one alone;
+      - what's true of it, `declined`, `passed-on`, `needs-decision` or `fyi`, each standing as long as nothing later says otherwise.
+    - devalbo's to choose, since they asked for "progression" and "multiple tags" together. A test of the page for the four
+      above, in that order.
+
+**To write in, no other look needed:**
+
+16. **"Which pages a write renders" can't be from a fact type alone now.** A `rowLabelled` on a message renders its
+    page, and on a slice or anything else, none. The function takes the row, and what it's about. Keep "every fact type
+    named", with `rowLabelled` listed as by its row.
+
+**Verdict:** approved again once 15 is decided and in, with 16; I need no other look.
+
+## Round 6, 2026-12-20, R5 narrowed and R6, on the draft uncommitted, blob `66460bf0efb5d4e3e49b41fd980879d3e3f672e4`: the narrowing is right and 15 is gone; 17 to 20 to write in, 17 with devalbo's schema line
+
+**What you asked:**
+
+- **What this breaks: nothing, once 17 and 18 are in.** 16 is in as I asked.
+- **"Only by an agent it's to": right, and narrower is better.** A writer's own progress is its slice's state, and a
+  writer who changes its mind sends a `corrects` or `replaces`. A message `--to nobody` can't be responded to, which is
+  as it should be; say so in the catalog entry.
+- **What still leans on Design 3:** the setting that kept the sliks' pages off (18), and two lines of 1a (20).
+
+**What holds:** three responses as labels, signed by the receiver, the latest of each agent's standing; seen and answered
+kept as facts; the work's progress its slice's state. My 15 is gone with the progress tags.
+
+**To write in:**
+
+17. **The label rules have nowhere to live yet. Certain, read.** `LabelDefined` (`src/facts/kinds/lists.ts`) holds
+    `means`, `expectsAnswer` and `blocksAtEntry`, nothing else; `status`'s "the latest of each agent stands" is in its
+    words only, with no code holding it.
+    - 1a needs four rules: only on a `slikWritten`, only by an agent it's to, `declined` refused without a because, and
+      the latest of each agent's standing.
+    - **I'd make them fields of `LabelDefined`,** as `expectsAnswer` is, so the rules are the list's data and a later
+      label takes them without code: what row it can go on, who can give it, whether a because is needed, and whether
+      the latest of each agent stands (`status` then says so in data too).
+    - That changes the shape of `defaults/labels.json`, a data schema: a line in `schema-review.md` for devalbo's
+      approval, beside 1's.
+    - **Checked where every `rowLabelled` is written, not in `label` alone,** so `sliks tx --label accepted` (slice-012d)
+      can't go round it. A test each way, per rule.
+
+18. **Nothing now keeps the sliks' pages off the hand-kept boxes. Likely, read.** Design 3's setting did; with it moved
+    out, Design 2 has to say it.
+    - A slik page exists only when a row puts it there: an `inbox.md` only for an agent with a `slikSeen`, a
+      `to-<agent>.md` only for an agent a `slikWritten` is to, a message's page only for its `slikWritten`. Never one
+      for each agent dalbo knows.
+    - **`pages render --check` works from the rows,** never by listing files at a kind's paths. Otherwise it finds the
+      1,037 hand-kept messages stale at every checkpoint, or `pages render` tries `by-cl-rp1/inbox.md`, the write check
+      refuses it, and the render fails.
+    - **A test:** a store with no slik rows beside hand-kept boxes; `pages render` writes nothing there and `--check`
+      passes. The Validation line ("the sliks' three none") then has something holding it.
+
+19. **The responses' errors, in the catalog entry. Certain, read.** "`questioned`: its because, or a reply to it" can't
+    be checked when the label is written, since the reply comes later. Say: a because optional for `questioned`, needed
+    for `declined`. Name the codes for each refusal: no because on `declined`, not a message, not an agent it's to, a
+    reference of another kind (waits on item 27), and a message not in the store (the shared store's case until the
+    migration).
+
+20. **Nits.**
+    - 1a: "migrated here from the inboxes" is the migration's slice now (R6).
+    - 1a's "Not migrated" bullet belongs in that slice's plan.
+    - The Interview has no rows for 2026-12-20's "accepted / declined / questioned" or "Own slice after 012e".
+    - The State line names round 4, msg 113: now round 6.
+
+**Verdict:** approved again once 17 to 20 are in, 17 with devalbo's line in `schema-review.md`; I need no other look.

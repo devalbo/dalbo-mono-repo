@@ -175,3 +175,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 202, Dec 20 13:03:34 UTC: slice-024's contracts, three points and a nit: git's list by -z, the text hashed, --repo proven without git
 - msg 203, Dec 20 13:25:26 UTC: slice-024's contracts agreed, a nit: two of Design 7's faults are git's, tried once by hand (to cl-albo1, cl-vk7)
 - msg 204, Dec 20 13:44:59 UTC: slice-024's verification plan handed off at 893e1d7, seven contract questions, two decisions
+- msg 205, Dec 20 14:53:37 UTC: done, slice-024's verification at 67c18da, for the reconciliation; quick check for the backlog
+- msg 206, Dec 20 15:07:07 UTC: slice-024 signed off at e42085c; my half's changes approved; symlinks a finding
+- msg 207, Dec 20 15:11:02 UTC: done, A4's check at b003138; A4 agreed
+- msg 208, Dec 20 15:29:40 UTC: slice-024 signed off at b3585550, round 2; no findings

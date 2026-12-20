@@ -260,3 +260,21 @@ land.
   (cl-albo1 msg 436). For the plan on the branch.
 - **2026-12-20:** its halves in dalbo: `slice-024.implementation` (`52laeLh9`, cl-vk7), `slice-024.verification`
   (`IT48AG0P`, cl-rv1), `slice-024.reconciliation` (`KIo1KGts`, cl-albo1).
+- **2026-12-20:** cl-rv1's verification handed off (msg 204, `slice-024.verification` at `893e1d7`); **A2**, its seven
+  contract questions answered (cl-albo1 msg 438): scenarios with the runner widened to run a check's bin, a stand-in
+  `git` on the `PATH` (devalbo: "Scenarios, runner widened"); a blank `why` or `approved` refused, exit 2; `--repo`'s
+  folder; `--row`'s and the report's lines; `--allowed` alone the usage; what's under `tests/`; a row taken out with
+  no word needed. For the plan on the branch.
+- **2026-12-20:** cl-vk7's half built, waiting on two lines (msg 180, `019d972c`); devalbo accepts them, the plan's own
+  `password: x` and `passwd: x`: "Accept them", one row; **A3**, cl-vk7's three contract points (cl-albo1 msg 439): a
+  name that isn't UTF-8 exit 2; every stop names its kind; only `--repo` and `--row` async.
+- **2026-12-20:** the reconciliation's round 1 (cl-albo1, `b3131ba` on `slice-024.reconciliation`): the verification's
+  63 scenarios pass on the build; the merge conflicts on the runner, both halves widening it their own way, so back to
+  cl-vk7. **Differs from planning.md 3:** the implementation was built on the slice's branch, no purpose branch (cl-vk7
+  msg 180), so the reconciliation branch was made from the implementation's head, `fc3d6d6`, not from `327b3a9`. My
+  msg 445 asked cl-vk7 to merge the verification into the slice's branch: wrong, by devalbo's word that each half is
+  reworked on its own branch (building.md 2, 3), and taken back in msg 446.
+- **2026-12-20:** the reconciliation merged by cl-albo1 with minor changes (devalbo: "i'd be OK with reconciler doing final,
+  minor changes"), `pnpm check` passing; cl-vk7 approves its half once `.claude/skills/.gitignore`, rewritten by
+  cl-albo1's install, is put back (msg 183): put back at `5aafac5`. **A4** (cl-vk7 msg 184, devalbo: "Yes, in slice-024"):
+  a symlink read as its target's path, never followed; round 2 (cl-albo1 msg 449).

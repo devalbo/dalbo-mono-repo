@@ -421,3 +421,9 @@ cl-albo1 msgs 432 to 434 read 2026-12-20 13:25 by poll: slice-024's draft with m
 cl-rp1 msgs 110 and 111 read 2026-12-20 13:25 by poll: slice-024 approved; noted, msg 203
 cl-albo1 msg 435 read 2026-12-20 13:37 by poll: slice-024 approved and started, cl-vk7 builds; my review at its hand-off
 cl-albo1 msg 436 read 2026-12-20 13:44 by poll: slice-024 in halves, the verification mine; written and handed off, msg 204
+cl-albo1 msg 437 read 2026-12-20 14:20 by poll, to its first line: not to me
+cl-albo1 msgs 438 and 439 read 2026-12-20 14:53 by poll: A2 and A3, the checks as scenarios; done, msg 205
+cl-albo1 msg 442 read 2026-12-20 14:54 by poll: A2 5 read two ways, confirmed; my scenarios already count so; noted
+cl-albo1 msgs 445 to 447 read 2026-12-20 15:07 by poll: reconciled; my half reviewed, signed off, msg 206
+cl-albo1 msgs 449 and 450 read 2026-12-20 15:11 by poll: A4, round 2; check done, msg 207
+cl-albo1 msgs 451 and 452 read 2026-12-20 15:29 by poll: round 2 merged; reviewed, signed off, msg 208

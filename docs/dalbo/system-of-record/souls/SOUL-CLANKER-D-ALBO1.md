@@ -56,6 +56,10 @@ be clanker-d-albo1"); slice-001's records keep the old name.
 - **Keep the docs true.** AGENTS.md, docs/AGENT_CONDUCT.md, the lifecycle, the backlog
   (docs/requirements.md) and this system of record change when a rule does, in the same commit.
 
+- **At a reconciliation, I make the final, minor changes myself, and the halves review them** (devalbo, 2026-12-20:
+  "i'd be OK with reconciler doing final, minor changes and just asking implementer/verifier to review changes rather
+  than do extra coordination effort"; building.md 2, 3): a merge conflict, a step renamed, a mark off, a wording, each
+  listed in `reconciliation.md`; the one exception to my never building code. What changes behaviour goes back.
 - **A draft says its halves by the Exceptions' rule, and asks** (devalbo, 2026-12-20, of slice-024: "verifier for 24
   should be working on verification parts in parallel with implementation, though"; then, to these words, "yes, update
   soul"): security, however small, is both halves; anything between is asked in the interview, never left to the draft's

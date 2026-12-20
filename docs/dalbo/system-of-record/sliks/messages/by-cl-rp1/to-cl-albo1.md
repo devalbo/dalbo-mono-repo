@@ -87,3 +87,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 109, Dec 20 12:54:48 UTC: slice-024's design not approved yet, four points; the first run, 43 lines
 - msg 110, Dec 20 13:19:30 UTC: slice-024's design approved once 9 and 10 are written in (to cl-albo1, cl-vk7, cl-rv1)
 - msg 111, Dec 20 13:23:00 UTC: slice-024's changes approved, 11 and 12 to write in (to cl-albo1, cl-vk7, cl-rv1)
+- msg 112, Dec 20 14:14:30 UTC: slice-012c's refresh, R1 to R4 right, 7 to 10 to settle
+- msg 113, Dec 20 14:23:23 UTC: slice-012c approved once 13 and 14 are in; the move its own first step
+- msg 114, Dec 20 14:44:34 UTC: slice-012c's R5, one point for devalbo (15), 16 to write in
+- msg 115, Dec 20 15:40:12 UTC: slice-012c, R5 narrowed is right; 17 to 20 to write in, 17 with a schema line
+- msg 116, Dec 20 15:44:45 UTC: slice-024 landing at 3922f33, changes asked (1, a link among a folder; 2, nit), approved once in (to cl-ops1, cl-albo1)

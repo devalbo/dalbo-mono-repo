@@ -34,6 +34,7 @@ dalbo
 │   │   ├── --parent <slice>          a subslice, under its parent
 │   │   ├── --purpose <purpose>       its parent's implementation, verification or reconciliation   built
 │   │   ├── --plan <path>             taken out: refused, a slice's plan recorded by its start      built
+│   │   ├── --owner <agent>           its owner, assigned in the same write, both or neither          designed: slice-012c (item 160)
 │   │   └── <writes>
 │   ├── assign <slice> <agent>      an owner                                                built
 │   │   ├── --note "<text>"

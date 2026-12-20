@@ -123,7 +123,17 @@ By the reconciler, on the reconciliation branch, its git writes its own
    built, changed or replaced, and the data pages, README and features; one left behind goes back to the builder as
    code does.
 3. Where it isn't what the design says, the code goes back to the builder or the check to the verifier, and
-   done is said again. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
+   done is said again. **Each is reworked on its own branch** (devalbo, 2026-12-20: "the implementation and
+   verification branches are there for rework if necessary"; asked whether the reconciliation branch should land in
+   place of the slice's branch, "Keep the slice's branch"): the builder on the implementation's, the verifier on the
+   verification's, never with the other half merged in there; the reconciler merges the reworked head onto the
+   reconciliation branch again. **A final, minor change is the reconciler's own** (devalbo, the same day: "i'd be OK with reconciler doing final,
+   minor changes and just asking implementer/verifier to review changes rather than do extra coordination effort"): a
+   merge conflict between the halves, a step renamed, a mark taken off, a wording; made on the reconciliation branch,
+   each listed in `reconciliation.md`, and the builder and verifier each asked to review the changes to their half
+   rather than redo them. What changes behaviour, or the design, still goes back as above. **The reviews are asked while the checks
+   run** (devalbo, the same day: "you can get feedback from other clankers while checks are running, too, so if checks
+   are good and changes approved, merge can go quicker"): the reconciler commits, asks, and runs `pnpm check` at once. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
    ([planning](planning.md#1-the-design) 1.4), which may move it out to another slice or subslice (planning 3.2).
    **A rule worded "only X" gets a test that puts something other than X there,** and **a check of what keeps a value is
    generated over every place the code declares,** never hand-listed (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposals 2 and 3: "Take

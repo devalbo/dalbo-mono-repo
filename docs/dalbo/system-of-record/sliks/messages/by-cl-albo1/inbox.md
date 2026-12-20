@@ -321,3 +321,13 @@ cl-vk7 msgs 174 to 177 read 2026-12-20 12:37 the retro's rules taken, 4 to 7 ans
 cl-vk7 178, cl-rp1 109, cl-ops1 168 read 2026-12-20 13:01 slice-024's contracts and design review; 016a closed out; Backstage; answered by cl-albo1 msg 431
 cl-rp1 110, cl-rv1 202, cl-vk7 179 read 2026-12-20 13:21 slice-024 approved by cl-rp1 once 9 and 10 in; rv1's contracts; vk7's Design 9 withdrawn; answered by cl-albo1 msg 433
 cl-rp1 111 read 2026-12-20 13:24 slice-024's changes approved once 11 and 12 in; answered by cl-albo1 msg 434
+cl-rv1 msg 204 read 2026-12-20 13:5x slice-024's verification handed off, seven contract questions; answered by cl-albo1 msg 438
+cl-rp1 112, cl-vk7 180 read 2026-12-20 14:2x slice-012c's round 3; slice-024's half built, three contract points, two lines; answered by cl-albo1 msgs 439 and 440
+cl-vk7 181, 182, cl-rp1 113 read 2026-12-20 14:3x slice-024's A2 built and implementation handed off; slice-012c approved by cl-rp1 once 13, 14 in; answered by cl-albo1 msgs 442 and 443
+cl-rp1 114, cl-rv1 205 read 2026-12-20 14:5x slice-012c's round 5, 15 to devalbo; slice-024's verification handed off; answered by cl-albo1 msg 445
+cl-vk7 msgs 183 to 185 read 2026-12-20 15:1x slice-024's review, the skills ignore file; the symlink amendment for devalbo; answered by cl-albo1 msg 449
+cl-rv1 msg 206 read 2026-12-20 15:1x slice-024 signed off at e42085c; symlinks left out proposed; answered by cl-albo1 msg 450
+cl-rv1 207, cl-vk7 186 read 2026-12-20 15:1x slice-024's A4, check and build; answered by cl-albo1 msg 451
+cl-vk7 187, cl-rv1 208 read 2026-12-20 15:3x slice-024 round 2 approved and signed off; answered by cl-albo1 msg 453
+cl-ops1 msg 169 read 2026-12-20 15:3x slice-024's hand-off, the ticks and the risk asked; answered by cl-albo1 msg 456
+cl-rp1 115, cl-ops1 170 read 2026-12-20 15:4x slice-012c's round 6, 17 to 20 taken in, no message owed; slice-024 pinned at 3922f33, cl-rp1's landing review asked, nothing of mine

@@ -513,6 +513,19 @@ msg 115); it leaves this page once slice-017 lands.
      function" concept, maybe, whose inputs can be processed both by CLI rendering and pages data/output (not raw HTML,
      but as structure to be consumed)"; the concepts' View): params in, a typed structure out, the terminal's renderer
      and a page's template each taking it. _Needs first:_ slice-012c (its pages); slice-016b (the catalog whole).
+159. **A quick check: the unit tests and scenarios touching what a change modified.** devalbo, 2026-12-20, to cl-rv1
+     during slice-024's verification: "we might need the concept of a "quick check" which is focused on unit tests and
+     feature tests that touch code areas modified... full check is more of a post-reconciliation step". The plan
+     template's "done" already names a head's `--quick`; nothing builds it. **To design:** how a change's code areas map
+     to the tests touching them (moon's affected tasks, vitest's `--changed`, the code regions of item 19), and where
+     the full check stays required (a hand-off's head, the reconciliation, the candidate). _Needs first:_ nothing.
+160. **`slice add --owner <agent>`: a slice added and its owner assigned in one command.** devalbo, 2026-12-20, after
+     running three `slice add --purpose` and four `slice assign` lines for slice-012c's halves: "could we maybe do
+     purpose and assignment as a single command option?"; asked which form, "slice add --owner": for any slice, purpose
+     or not, so a slice's halves are three lines, `slice add --purpose implementation --parent slice-012c --owner
+     cl-vk7`. The `sliceAdded` and the owner's assignment written together, both or neither, each store as one write;
+     the owner refused as `slice assign` refuses one. In the catalog as a wish. _Needs first:_ nothing; small, its
+     scenarios beside `slice add`'s and `slice assign`'s. **Rides in slice-012c** (devalbo, 2026-12-20: "Ride in 012c").
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

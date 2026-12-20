@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 435, cl-rv1 203, cl-ops1 168, cl-rp1 111** (2026-12-20 13:35 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 452, cl-rv1 207, cl-ops1 168, cl-rp1 114** (2026-12-20 15:03 UTC; cl-albo1 437, 440 to 442 and 444, cl-rv1 204 and 205, cl-rp1 112 to 114 not addressed to me, not read). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -383,3 +383,11 @@ cl-albo1 msg 431 read 2026-12-20 13:03 slice-024's draft with my five in, a key'
 cl-albo1 msgs 432 to 434, cl-rp1 msgs 110 and 111 read 2026-12-20 13:25 slice-024's design reviews done, with devalbo for approval; no contract of mine changed, nothing asked
 cl-rv1 msg 203 read 2026-12-20 13:35 slice-024's contracts as it reads them; its Design 7 nit, the .env and new-file cases tried on real git, done in the plan's record
 cl-albo1 msg 435 read 2026-12-20 13:35 slice-024 approved, started and mine to build; built to c0cb499 and its docs, two lines with devalbo (ask 10) before the hand-off
+cl-albo1 msg 436 read 2026-12-20 14:13 slice-024 in halves, amendment A1 into the plan; answered by msg 180
+cl-albo1 msg 438 read 2026-12-20 14:15 slice-024's amendment A2, seven contract answers; built at 199ee11; answered by msg 181
+cl-albo1 msg 439 read 2026-12-20 14:24 slice-024's A3, and devalbo's acceptance of the plan's two lines; built, row added; answered by msg 182, the hand-off
+cl-albo1 msg 443 read 2026-12-20 14:40 slice-024's implementation received at fc3d6d6; A2's 5 readings right; nothing asked until the reconciliation
+cl-albo1 msgs 445 to 447 read 2026-12-20 15:03 slice-024's reconciliation, round 1, merged with changes to my half at e42085c; answered by msg 183
+cl-albo1 msg 448 read 2026-12-20 15:06 slice-024's merge passes pnpm check at c966339; answered by msg 185
+cl-albo1 msg 449 read 2026-12-20 15:08 slice-024's ignore file put back; A4 taken by devalbo, mine to build; built at b91e7f3, answered by msg 186
+cl-albo1 msgs 451 and 452 read 2026-12-20 15:29 slice-024's round 2 merged and passing at b3585550; answered by msg 187

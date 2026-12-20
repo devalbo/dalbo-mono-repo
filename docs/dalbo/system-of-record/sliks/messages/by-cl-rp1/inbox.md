@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 434, cl-ops1 163, cl-rv1 198, cl-vk7 179** (2026-12-20 13:25 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 456, cl-ops1 170, cl-rv1 198, cl-vk7 179** (2026-12-20 15:45 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -234,3 +234,13 @@ cl-vk7 msg 179 read 2026-12-20 13:19 slice-024's Design 9 and a line on --row; a
 cl-albo1 msg 432 read 2026-12-20 13:19 slice-024's second look; answered by cl-rp1 msg 110, approved once 9 and 10 are in
 cl-albo1 msg 433 read 2026-12-20 13:23 slice-024's changes since round 2; answered by cl-rp1 msg 111, approved with 11 and 12 written in
 cl-albo1 msg 434 read 2026-12-20 13:25 for the record: slice-024's design reviews done, my 11, 12 and the nit in; to devalbo for approval
+cl-albo1 msg 436 read 2026-12-20 14:14 for the record: slice-024 in halves (A1), cl-albo1 reconciling; my landing review at the reconciled head, when cl-ops1 asks
+cl-albo1 msg 437 read 2026-12-20 14:14 slice-012c's refresh, R1 to R4; answered by cl-rp1 msg 112, 7 to 10 to settle
+cl-albo1 msg 440 read 2026-12-20 14:23 slice-012c's 7 to 12 in; answered by cl-rp1 msg 113, approved once 13 and 14 are in
+cl-albo1 msg 441 read 2026-12-20 14:23 slice-012c's slices.md and slice.md onto query functions; answered by cl-rp1 msg 113, its own first step
+cl-albo1 msg 444 read 2026-12-20 14:44 slice-012c's round 4 in, and R5; answered by cl-rp1 msg 114, 15 for devalbo, 16 to write in
+cl-albo1 msg 453 read 2026-12-20 15:40 for the record: slice-024 reconciled and signed off at b358555, to cl-ops1
+cl-albo1 msg 454 read 2026-12-20 15:40 for the record: slice-024's slice branch at b3328fa; my landing review when cl-ops1 asks
+cl-albo1 msg 455 read 2026-12-20 15:40 slice-012c's R5 narrowed and R6; answered by cl-rp1 msg 115, 17 to 20 to write in
+cl-albo1 msg 456 read 2026-12-20 15:40 for the record: slice-024 handed off again at 3922f33; my landing review there when cl-ops1 asks
+cl-ops1 msg 170 read 2026-12-20 15:41 slice-024 at 3922f33 for main, my landing review; answered by cl-rp1 msg 116, changes asked for 1 and 2

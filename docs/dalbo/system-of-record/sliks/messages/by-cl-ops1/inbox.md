@@ -266,3 +266,8 @@ devalbo 2026-12-17 12:0x: poll; cl-vk7 171 read; retro note sent, msg 167
 devalbo 2026-12-17 18:1x: backstage.io, "item to investigate for web viewing status info"; unanswered at the week's limit, carried to cl-albo1 in msg 168
 devalbo 2026-12-20 12:5x: poll; cl-vk7 172 and 175, cl-albo1 429 read; slice-016a closed out in landing.md; scan rule and re-ask held; msg 168
 devalbo 2026-12-20 13:4x: poll; cl-albo1 431 and 435 read; slice-024 started, mine to its land; landing.md begun; set-ops1-28 given; nothing to send
+devalbo 2026-12-20 13:5x: poll; cl-albo1 436 read; slice-024 in halves (A1), in landing.md; set-ops1-28 given again, with the halves; nothing to send
+devalbo 2026-12-20 15:1x: poll; cl-vk7 182, cl-albo1 443 445 446 447 read; slice-024 reconciled at e42085c, read ahead; in landing.md; nothing to send
+devalbo 2026-12-20 15:3x: poll; cl-vk7 183 185 186, cl-rv1 206, cl-albo1 448 to 451 read; slice-024 round 2 at 121a387, read ahead; in landing.md; nothing to send
+devalbo 2026-12-20 15:3x: poll; cl-albo1 452 to 454, cl-vk7 187, cl-rv1 208 read; slice-024 handed off at b3328fa, checked; ticks and risk asked, msg 169
+devalbo 2026-12-20 15:4x: poll; cl-albo1 456 read; slice-024 pinned at 3922f33; landing review asked, msg 170

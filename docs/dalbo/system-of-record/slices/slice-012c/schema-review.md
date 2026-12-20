@@ -60,3 +60,22 @@ slikSeen: /* unchanged */,
 
 **Approved by devalbo, 2026-12-16:** "i approve schema for 12c": `slikRelatesTo` with its five relations in place of
 `slikAnswers` and `slikWritten.replacesSlikId`; `slikSeen` unchanged.
+
+## 2026-12-20: a label's rules as fields of its definition (R5; cl-rp1's round 6, 17)
+
+`LabelDefined`, what each entry of `defaults/labels.json` holds, gains four fields, so a label's rules are checked
+wherever a `rowLabelled` is written, not by one command:
+
+| Field     | Values                                      | Today's labels          | The three responses                                       |
+| --------- | ------------------------------------------- | ----------------------- | --------------------------------------------------------- |
+| `on`      | the kinds of row it may be on, or any       | any                     | `slikWritten`                                             |
+| `by`      | `anyone`, or `addressee` (an agent it's to) | `anyone`                | `addressee`                                               |
+| `because` | `none`, `optional` or `needed`              | `optional`              | `accepted` none, `declined` needed, `questioned` optional |
+| `stands`  | `each`, or `latest-per-agent`               | `each`; `status` latest | `latest-per-agent`                                        |
+
+`defaults/labels.json`'s shape changes, so its blob does; a `rowLabelled` written before names the old blob, and is read
+by it. No fact's shape changes.
+
+**Approved by devalbo, 2026-12-20,** asked first "what is stands?", answered (each: every label given stays true;
+latest-per-agent: each agent's newest of the group is where it stands, the rest history), then: "Approve the four
+fields".
