@@ -1,0 +1,212 @@
+import { describe, expect, it } from "vitest";
+import {
+  referenceFreeTextSchema,
+  labelSchema,
+  slikNumberSchema,
+} from "../../../src/facts/kinds/brands.ts";
+import { factOfSchema, FACTS } from "../../../src/facts/schema.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { type LabelAsked, labelSlik, slikReferenceOf } from "../../../src/sliks/label.ts";
+import { seedBoth } from "../../helpers/fakeContext.ts";
+import { cli } from "../../helpers/cli.ts";
+import { defaultLabelsBlob } from "../../../src/facts/kinds/files.ts";
+import { idOf } from "../../helpers/idOf.ts";
+import { IN_REPO, WRITE, workspace } from "../../helpers/sliceCommands.ts";
+import { REPO_ID } from "../../helpers/sliceFacts.ts";
+import { plainResult } from "../../helpers/plainError.ts";
+
+/**
+ * `label`'s core (slice-012c, Design 1 and 7): one `rowLabelled` on a message by its writer and
+ * number, after every rule its definition has; the reason a plain value until ask 15 names its option.
+ */
+
+const VK7 = agentSchema.parse("cl-vk7");
+const RV1 = agentSchema.parse("cl-rv1");
+const AT = "2026-12-05T22:00:00.000Z";
+
+const FACT = factOfSchema(FACTS);
+
+const MESSAGE = FACT.parse({
+  type: "slikWritten",
+  repoId: REPO_ID,
+  atTime: AT,
+  writtenByAgent: VK7,
+  slikNumber: 181,
+  slikText: "a message",
+});
+const MESSAGE_ID = idOf(MESSAGE, VK7);
+
+/** cl-vk7's msg 181, to cl-rv1; `devalbo` runs the commands, so is no addressee unless `to` says. */
+const withMessage = (to = [RV1]) => {
+  const fake = workspace();
+  seedBoth(fake.rows, MESSAGE, VK7);
+  for (const agent of to) {
+    const address = { type: "slikAddressedTo", atTime: AT, slikId: MESSAGE_ID, toAgent: agent };
+    seedBoth(fake.rows, FACT.parse(address), VK7);
+  }
+  return fake;
+};
+
+const asked = (label: string, reason: string | null = null): LabelAsked => ({
+  reference: { writer: VK7, number: slikNumberSchema.parse(181) },
+  label: labelSchema.parse(label),
+  reason,
+});
+
+const as = (author: string) => ({ ...WRITE, author: agentSchema.parse(author) });
+
+const codeOf = (result: Awaited<ReturnType<typeof labelSlik>>) =>
+  result.success ? "written" : result.error.code;
+
+/** A reference read from its words. */
+const read = (text: string) => slikReferenceOf(referenceFreeTextSchema.parse(text));
+
+/** A refusal's code and its message's first words. */
+const saidOf = (result: Awaited<ReturnType<typeof labelSlik>>) => {
+  const plain = plainResult(result);
+  return plain.success ? null : { code: plain.error.code, message: plain.error.message };
+};
+
+describe("a message's reference (slice-012c, Design 1)", () => {
+  it("reads a writer and number, and refuses any other reference, REFERENCE_NOT_YET", () => {
+    expect(read("cl-vk7/181")).toEqual({ success: true, data: { writer: VK7, number: 181 } });
+    expect(plainResult(read("slice-001"))).toMatchObject({
+      success: false,
+      error: {
+        code: "REFERENCE_NOT_YET",
+        message:
+          "slice-001 isn't a message's reference, its writer and number, as cl-vk7/181\na label on any other row waits on item 27: label a message",
+      },
+    });
+    for (const text of ["cl-vk7/0", "Cl VK7/3", "cl-vk7/3/4"]) {
+      expect(read(text).success).toBe(false);
+    }
+  });
+});
+
+describe("label (slice-012c, Design 1 and 7)", () => {
+  it("writes one rowLabelled on the message, a response by an agent it's to", async () => {
+    const fake = withMessage();
+    const labelled = await labelSlik(
+      fake.ctx,
+      IN_REPO,
+      as("cl-rv1"),
+      asked("declined", "not mine"),
+    );
+    expect(labelled.success && labelled.data.fact).toMatchObject({
+      type: "rowLabelled",
+      aboutKind: "slikWritten",
+      aboutId: MESSAGE_ID,
+      label: "declined",
+      labelledAtEntry: false,
+      labelledBecause: "not mine",
+    });
+  });
+
+  it("writes an agent's one response, and refuses a second, ALREADY_SAID (R11)", async () => {
+    const fake = withMessage();
+    const by = as("cl-rv1");
+    const said = async (label: string, reason: string | null = null) =>
+      codeOf(await labelSlik(fake.ctx, IN_REPO, by, asked(label, reason)));
+    expect(await said("questioned")).toBe("written");
+    const noted = asked("comment", "noted");
+    expect(codeOf(await labelSlik(fake.ctx, IN_REPO, as("cl-albo1"), noted))).toBe("written");
+    expect(await said("questioned")).toBe("ALREADY_SAID");
+    expect(await said("declined", "not mine")).toBe("ALREADY_SAID");
+  });
+
+  it("takes a label anyone gives from anyone, the message to no one, one no one signed not counted", async () => {
+    const fake = withMessage([]);
+    const unsigned = {
+      type: "rowLabelled",
+      atTime: AT,
+      aboutKind: "slikWritten",
+      aboutId: MESSAGE_ID,
+      label: "comment",
+      labelsBlob: await defaultLabelsBlob(),
+      labelledAtEntry: false,
+      labelledBecause: "noted",
+    };
+    seedBoth(fake.rows, FACT.parse(unsigned), null);
+    const labelled = await labelSlik(fake.ctx, IN_REPO, WRITE, asked("comment", "noted"));
+    expect(codeOf(labelled)).toBe("written");
+  });
+});
+
+describe("label refused (slice-012c, Design 7)", () => {
+  it("refuses a label off the repo's list, LABEL_UNKNOWN, naming the message and the list", async () => {
+    const refused = await labelSlik(withMessage().ctx, IN_REPO, as("cl-rv1"), asked("bogus"));
+    expect(saidOf(refused)?.code).toBe("LABEL_UNKNOWN");
+    expect(saidOf(refused)?.message).toMatch(
+      /^cl-vk7\/181: bogus: it isn't one of the repo's labels\ngive one of /u,
+    );
+  });
+
+  it("refuses a message not in the store, its writer's others there, SLIK_UNKNOWN", async () => {
+    const other = {
+      ...asked("accepted"),
+      reference: { writer: VK7, number: slikNumberSchema.parse(182) },
+    };
+    const refused = await labelSlik(withMessage().ctx, IN_REPO, as("cl-rv1"), other);
+    expect(plainResult(refused)).toMatchObject({
+      success: false,
+      error: {
+        code: "SLIK_UNKNOWN",
+        message:
+          "no message cl-vk7/182 in the store\nname one by its writer and number, as its page does",
+      },
+    });
+  });
+
+  it("refuses each of its rules' refusals, naming the message, nothing written", async () => {
+    const fake = withMessage();
+    const cases = [
+      [as("cl-albo1"), asked("accepted"), "LABEL_NOT_YOURS"],
+      [as("cl-rv1"), asked("declined"), "REASON_NEEDED"],
+      [as("cl-rv1"), asked("accepted", "fine"), "REASON_NOT_TAKEN"],
+    ] as const;
+    for (const [by, given, code] of cases) {
+      const refused = await labelSlik(fake.ctx, IN_REPO, by, given);
+      expect(saidOf(refused)?.code).toBe(code);
+      expect(saidOf(refused)?.message).toMatch(/^cl-vk7\/181: /u);
+    }
+    expect(fake.rows.sqlite.size).toBe(2);
+  });
+});
+
+describe("dalbo label's command line (slice-012c, R10)", () => {
+  it("labels a message, said as slice assign says its write, --reason the label's", async () => {
+    const fake = withMessage();
+    const { code, printed } = await cli(
+      fake,
+      "label",
+      "cl-vk7/181",
+      "declined",
+      "--reason",
+      "not mine",
+      "--author",
+      "cl-rv1",
+    );
+    expect([code, printed]).toEqual([
+      0,
+      [expect.stringMatching(/^dalbo: cl-vk7\/181 labelled declined \S{8} to sqlite and evolu$/u)],
+    ]);
+    const accepted = await cli(
+      withMessage(),
+      "label",
+      "cl-vk7/181",
+      "accepted",
+      "--author",
+      "cl-rv1",
+    );
+    expect(accepted.code).toBe(0);
+  });
+
+  it("refuses a reference not a message's, REFERENCE_NOT_YET, exit 2", async () => {
+    const { code, printed } = await cli(withMessage(), "label", "slice-001", "accepted");
+    expect([code, printed[0]]).toEqual([
+      2,
+      "dalbo: REFERENCE_NOT_YET: slice-001 isn't a message's reference, its writer and number, as cl-vk7/181\n  a label on any other row waits on item 27: label a message",
+    ]);
+  });
+});

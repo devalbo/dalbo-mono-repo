@@ -9,6 +9,7 @@ import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import { factIdSchema } from "../../../../src/facts/schema.ts";
 
 const BACKUP = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const FOURTH = VERSION_1.at(3);
@@ -34,9 +35,9 @@ const seenWith = (older: readonly ("sqlite" | "evolu")[]): StoreSeen => ({
   evolu: "there",
   [JSONL_FS]: "absent",
 });
-const migrated = async (seen: StoreSeen, more: FakeOptions = {}) => {
+const migrated = async (seen: StoreSeen, more: FakeOptions = {}, ...args: readonly string[]) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
-  const done = await cli(fake, "facts", "migrate");
+  const done = await cli(fake, "facts", "migrate", ...args);
   return { fake, code: done.code, words: done.printed.join("\n") };
 };
 const SQLITE_OLDER = seenWith(["sqlite"]);
@@ -69,39 +70,6 @@ describe("facts migrate, one store a run (Design 2; devalbo: one store at a time
     );
     const missing = { ...SQLITE_OLDER, sqlite: "absent" } as const;
     expect((await migrated(missing, { store: "sqlite" })).words).toMatch(/^dalbo: STORE_MISSING/u);
-  });
-});
-
-describe("facts migrate leaves the JSON store as it is (slice-003a3, chosen 9)", () => {
-  const TRIO: StoreSeen = {
-    ...SET_UP,
-    config: readConfig(JSON.stringify(configOf("trio", FAKE_REPO))),
-    [JSONL_FS]: "there",
-  };
-  it("says the JSON store, named alone, is current, and changes nothing", async () => {
-    const { fake, code, words } = await migrated(TRIO, { store: JSONL_FS });
-    expect({ code, words }).toEqual({ code: 0, words: "dalbo: jsonl-fs: already current" });
-    expect([fake.layout.migrated, fake.layout.written]).toEqual([[], []]);
-  });
-
-  it("refuses it missing as any command does, and names only SQLite's and Evolu's runs", async () => {
-    expect((await migrated({ ...TRIO, [JSONL_FS]: "absent" }, { store: JSONL_FS })).words).toMatch(
-      /^dalbo: STORE_MISSING: store isn't in .*, and dalbo-store.json says it was made/u,
-    );
-    expect((await migrated(TRIO)).words).toMatch(
-      /run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate$/u,
-    );
-  });
-
-  it("says it current on a second run too, a review's hash given", async () => {
-    const fake = fakeContext({
-      files: workspaceFiles(),
-      author: "cl-vk7",
-      seen: TRIO,
-      store: JSONL_FS,
-    });
-    const done = await cli(fake, "facts", "migrate", "--reviewed", "0123456789ab");
-    expect([done.code, done.printed.join("\n")]).toEqual([0, "dalbo: jsonl-fs: already current"]);
   });
 });
 
@@ -142,6 +110,19 @@ describe("facts migrate brings an older store up (Design 2, its 1 to 6)", () => 
   it("is refused, STORE_LOCKED, with the lock held past the wait", async () => {
     expect((await migrated(EVOLU_OLDER, { store: "evolu", locked: true })).words).toMatch(
       /^dalbo: STORE_LOCKED/u,
+    );
+  });
+});
+
+describe("facts migrate says what it rewrote (slice-012c, R8)", () => {
+  it("says each of an older dalbo's rows it rewrote, by its old id and new (slice-012c, R8)", async () => {
+    const [old, now] = [factIdSchema.parse("A".repeat(22)), factIdSchema.parse("B".repeat(22))];
+    const { words } = await migrated(SQLITE_OLDER, {
+      store: "sqlite",
+      rewritten: new Map([[old, now]]),
+    });
+    expect(words).toMatch(
+      /^dalbo: rewrote 1 rows an older dalbo wrote, each written anew and labelled migrated:\n {2}A{22} is now B{22}$/mu,
     );
   });
 });

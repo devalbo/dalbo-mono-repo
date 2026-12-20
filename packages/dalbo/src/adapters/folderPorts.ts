@@ -1,12 +1,15 @@
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
+import type { Rewrite, Rewriter } from "../facts/migrating/rewrite.ts";
+import type { BroughtUp } from "../facts/layout/bringUp.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
-import type { Filling, Importing, JsonMade } from "../facts/layout/make.ts";
+import type { Filling, Importing, ImportingJson, JsonMade } from "../facts/layout/make.ts";
 import type { Rebuilding } from "../facts/layout/rebuild.ts";
 import type { Kept } from "../facts/layout/setUp.ts";
 import type { OldRows } from "../facts/migrating/classify.ts";
 import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen } from "../facts/layout/version.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
+import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
@@ -42,8 +45,12 @@ export interface FolderPorts {
   readonly fillSqlite: (folder: StoreFolder) => Promise<Filling>;
   /** The JSON store's folder, `<root>/store`, made where the judged config says, or left as it is. */
   readonly makeJson: (store: JudgedStore) => Promise<JsonMade>;
-  /** A store built apart by `facts import`, then put in place, or dropped (slice-003a2d). */
-  readonly importing: (folder: StoreFolder) => Promise<Importing>;
+  /**
+   * A store built apart by `facts import`, then put in place, or dropped (slice-003a2d); with
+   * `json`, a JSON store too, built at a root of its own there, at `json.version`, and its `store/`
+   * moved to `<json.root>/store/` once done (slice-012c, item 166; cl-albo1 msg 504).
+   */
+  readonly importing: (folder: StoreFolder, json: ImportingJson | null) => Promise<Importing>;
   /** Writes the folder's config whole, renamed over the old (choice 10). */
   readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** One store backed up under `backups/` beside the folder, `-partial` until whole (choice 8). */
@@ -54,7 +61,18 @@ export interface FolderPorts {
    * One store brought up to this dalbo's version (Design 2, its 4 and 5): SQLite's migrations run;
    * each author's Evolu database opened and one fact type listed. Evolu's authors, SQLite's none.
    */
-  readonly bringUp: (folder: StoreFolder, store: "sqlite" | "evolu") => Promise<readonly Agent[]>;
+  readonly bringUp: (
+    folder: StoreFolder,
+    store: "sqlite" | "evolu",
+    by: Rewriter,
+  ) => Promise<BroughtUp>;
+  /**
+   * The JSON store's logs at `root` read, and its old rows rewritten into this dalbo's schema
+   * through its journal, before its config's claim is moved (slice-012c, Design 7, A and R8);
+   * `StoreUnreadable` thrown at the first row that doesn't read, naming its log and line, nothing
+   * changed. Run under the folder's lock, which the caller holds.
+   */
+  readonly rewriteJson: (root: JsonRoot, by: Rewriter) => Promise<Rewrite>;
   /**
    * A version-1 store's rows, for its rebuild (slice-003a2a, implementation 5), changing none of
    * its bytes: SQLite's from a copy; Evolu's, every author's database together.

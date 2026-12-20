@@ -1,0 +1,80 @@
+import { defaultBranded } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
+import { z } from "zod";
+import type { Agent } from "../facts/sliceSchema.ts";
+
+/**
+ * Each agent's mark, stubbed (slice-012c, Design 2; devalbo, 2026-12-16: "let's stub in a hash
+ * color and icon for each clanker so we at least stub in something for clanker ID uniqueness"): an
+ * icon and a colour from its canonical name's hash, so a page shows a message's source at a glance.
+ * The colour is for a renderer that shows one (item 28); a markdown page shows the icon. A clash,
+ * when the agents grow, is said by the test over this repo's, and the workspace config (item 148)
+ * will override either.
+ */
+
+export const agentIconSchema = defaultBranded("AgentIcon", z.string()).schema();
+export type AgentIcon = Inferred<typeof agentIconSchema>;
+export const hexColorSchema = defaultBranded(
+  "HexColor",
+  z.string().regex(/^#[0-9a-f]{6}$/u, "a colour is # and six lowercase hex digits"),
+).schema();
+export type HexColor = Inferred<typeof hexColorSchema>;
+
+/** An agent's mark: its icon and its colour. */
+export const markSchema = z.strictObject({ icon: agentIconSchema, color: hexColorSchema });
+export type Mark = z.infer<typeof markSchema>;
+
+/** The icons an agent's mark is picked from, by its name's hash. */
+const ICONS = [
+  "🦊",
+  "🐙",
+  "🦉",
+  "🐝",
+  "🦀",
+  "🐢",
+  "🦋",
+  "🐳",
+  "🦔",
+  "🐧",
+  "🦜",
+  "🐞",
+  "🦎",
+  "🐌",
+  "🦩",
+  "🐿️",
+  "🦭",
+  "🐠",
+  "🦡",
+] as const;
+
+/** FNV-1a's 32 bits over the name's UTF-8: the same in a browser and in Node, no crypto needed. */
+const hashOf = (name: string): number => {
+  let hash = 0x81_1c_9d_c5;
+  for (const byte of new TextEncoder().encode(name)) {
+    hash = Math.imul(hash ^ byte, 0x01_00_01_93) >>> 0;
+  }
+  return hash;
+};
+
+/** A hue's colour, at a saturation and lightness either a light or a dark page shows (HSL to RGB). */
+const colorOf = (hue: number): HexColor => {
+  const [saturation, lightness] = [0.6, 0.45];
+  const reach = saturation * Math.min(lightness, 1 - lightness);
+  const channel = (n: number): string => {
+    const k = (n + hue / 30) % 12;
+    const value = lightness - reach * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(value * 255)
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return hexColorSchema.parse(`#${channel(0)}${channel(8)}${channel(4)}`);
+};
+
+/** An agent's mark, from its canonical name: the icon its hash picks, and its hash's hue. */
+export const markOf = (agent: Agent): Mark => {
+  const hash = hashOf(agent);
+  return {
+    icon: agentIconSchema.parse(ICONS[hash % ICONS.length]),
+    color: colorOf(hash % 360),
+  };
+};

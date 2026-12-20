@@ -8,13 +8,21 @@ import {
   pagePathSchema,
   SLICES_PAGE,
   slicePageOf,
-} from "../../../../src/facts/json/pages.ts";
-import { pagesToWrite, rewritePages, staleIn } from "../../../../src/facts/json/pagesWritten.ts";
+} from "../../../../src/pages/paths.ts";
+import {
+  everyPage,
+  pagesToWrite,
+  rewritePages,
+  staleIn,
+} from "../../../../src/facts/json/pagesWritten.ts";
 import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { JSON_ROOT, jsonStorage } from "../../../helpers/jsonStores.ts";
 import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
 import { PAGE_ROWS } from "../../../helpers/pageRows.ts";
+import { mayWrite } from "../../../../src/pages/kinds.ts";
+import { SLIK_GENERATED } from "../../../../src/pages/templates/sliks.ts";
+import { SLIK_ROWS } from "../../pages/slikFixture.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 
 /**
@@ -73,7 +81,7 @@ describe("a page that can't be written", () => {
       said.push(words);
     };
     const failing = refusing(files, "writeWhole", where(SLICE_001));
-    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS);
+    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS, PAGE_ROWS);
     expect(await rewritePages(failing, FILES, pages, PAGE_ROWS, say)).toEqual([SLICE_001]);
     expect(plain(said)).toEqual([
       "dalbo: slices/slice-001/slice.md wasn't written: read-only; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write",
@@ -81,7 +89,7 @@ describe("a page that can't be written", () => {
     expect(files.has(where(SLICES_PAGE))).toBe(true);
     expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([SLICE_001]);
     const { ops } = memoryFileOps(files);
-    const next = await pagesToWrite(ops, FILES, []);
+    const next = await pagesToWrite(ops, FILES, [], []);
     expect(next).toEqual([SLICE_001]);
     expect(await rewritePages(ops, FILES, next, PAGE_ROWS, say)).toEqual([]);
     expect(files.has(where(SLICE_001))).toBe(true);
@@ -92,7 +100,7 @@ describe("a page that can't be written", () => {
     const files = memoryFileOps().files;
     const said: Message[] = [];
     const failing = refusing(files, "remove", FILES.pagesStale);
-    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS);
+    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS, PAGE_ROWS);
     const left = await rewritePages(failing, FILES, pages, PAGE_ROWS, (words) => {
       said.push(words);
     });
@@ -116,9 +124,102 @@ describe("the stale list", () => {
     const files = memoryFileOps().files;
     files.set(FILES.pagesStale, '{"page":"roadmap.md"}\n');
     const { ops } = memoryFileOps(files);
-    const pages = await pagesToWrite(ops, FILES, []);
+    const pages = await pagesToWrite(ops, FILES, [], []);
     expect(await rewritePages(ops, FILES, pages, PAGE_ROWS, () => {})).toEqual([]);
     expect(files.has(where(pagePathSchema.parse("roadmap.md")))).toBe(false);
     expect(files.has(FILES.pagesStale)).toBe(false);
+  });
+});
+
+const MESSAGE_1 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md");
+const HAND_KEPT = "🐠 cl-vk7 → cl-rv1 @ Dec 20 10:00:00 UTC [msg 1]: kept by hand\n";
+
+describe("the write check (slice-012c, Design 2)", () => {
+  it("leaves a file at a page's path with no generated line as it is, says so, and names it stale", async () => {
+    const files = memoryFileOps().files;
+    files.set(where(MESSAGE_1), HAND_KEPT);
+    const said: Message[] = [];
+    const { ops } = memoryFileOps(files);
+    const left = await rewritePages(ops, FILES, [MESSAGE_1], SLIK_ROWS, (words) => {
+      said.push(words);
+    });
+    expect([left, files.get(where(MESSAGE_1))]).toEqual([[MESSAGE_1], HAND_KEPT]);
+    expect(plain(said)).toEqual([
+      `dalbo: ${MESSAGE_1} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`,
+    ]);
+    expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([MESSAGE_1]);
+  });
+
+  it("writes over a page dalbo wrote, its generated line there", async () => {
+    const files = memoryFileOps().files;
+    files.set(where(MESSAGE_1), `old\n\n${SLIK_GENERATED}\n`);
+    const { ops } = memoryFileOps(files);
+    expect(await rewritePages(ops, FILES, [MESSAGE_1], SLIK_ROWS, () => {})).toEqual([]);
+    expect(files.get(where(MESSAGE_1))).toContain("[msg 1]: the parent merged in");
+  });
+
+  it.each([
+    ["sliks/messages/by-cl-vk7/msg-1.md", null, true],
+    ["sliks/messages/by-cl-vk7/inbox.md", `# inbox\n\n${SLIK_GENERATED}\n`, true],
+    [
+      "slices/slice-001/slice.md",
+      "Rendered by dalbo from `x` at each write: never edited by hand.\n",
+      true,
+    ],
+    ["sliks/messages/by-cl-vk7/to-cl-rv1.md", "- msg 1: kept by hand\n", false],
+    [
+      "sliks/messages/by-cl-vk7/msg-1.md",
+      "a line: Rendered by dalbo from x, never edited by hand.\n",
+      false,
+    ],
+    ["sliks/messages/by-cl-vk7/board.md", null, false],
+    ["sliks/messages/by-cl-vk7/msg-007.md", null, false],
+    ["roadmap.md", null, false],
+  ])("lets dalbo write %s over %o: %s", (page, present, may) => {
+    expect(mayWrite(pagePathSchema.parse(page), present)).toBe(may);
+  });
+});
+
+const EVERY_ROW = [...PAGE_ROWS, ...SLIK_ROWS];
+const MSG_6 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-6.md");
+
+describe("every page rendered again (slice-012c, part 8: pages render)", () => {
+  it("writes each page the rows put there, then finds each current, a page with no text left out", async () => {
+    const { ops, files } = memoryFileOps();
+    const first = await everyPage(ops, FILES, EVERY_ROW, false, () => {});
+    expect(new Set(first.map(({ found }) => found))).toEqual(new Set(["written"]));
+    expect(first.map(({ page }) => page)).toContain(MSG_6);
+    expect(first.map(({ page }) => page)).not.toContain("sliks/messages/by-cl-albo1/msg-9.md");
+    expect(files.get(where(MSG_6))).toContain("[msg 6]: for the record");
+    const again = await everyPage(ops, FILES, EVERY_ROW, false, () => {});
+    expect(again.map(({ found }) => found)).toEqual(first.map(() => "current"));
+  });
+
+  it("checked, writes nothing, naming each page missing or stale", async () => {
+    const { ops, files } = memoryFileOps();
+    await everyPage(ops, FILES, EVERY_ROW, false, () => {});
+    files.delete(where(MSG_6));
+    files.set(where(MESSAGE_1), `changed\n\n${SLIK_GENERATED}\n`);
+    const before = new Map(files);
+    const checked = await everyPage(ops, FILES, EVERY_ROW, true, () => {});
+    expect(checked.filter(({ found }) => found !== "current")).toEqual([
+      { page: MESSAGE_1, found: "stale" },
+      { page: MSG_6, found: "missing" },
+    ]);
+    expect(files).toEqual(before);
+  });
+
+  it("leaves a page kept by hand, says so, finds it stale and names it so", async () => {
+    const { ops, files } = memoryFileOps();
+    files.set(where(MESSAGE_1), HAND_KEPT);
+    const said: Message[] = [];
+    const found = await everyPage(ops, FILES, SLIK_ROWS, false, (words) => {
+      said.push(words);
+    });
+    expect(found.filter(({ found: each }) => each !== "written")).toEqual([
+      { page: MESSAGE_1, found: "stale" },
+    ]);
+    expect([files.get(where(MESSAGE_1)), plain(said).length]).toEqual([HAND_KEPT, 1]);
+    expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([MESSAGE_1]);
   });
 });

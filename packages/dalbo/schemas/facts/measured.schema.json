@@ -41,7 +41,7 @@
             "runStageReached",
             "runEnded",
             "slikWritten",
-            "slikAnswers",
+            "slikRelatesTo",
             "slikAddressedTo",
             "slikSeen",
             "slikHighlighted",

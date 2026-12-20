@@ -1,4 +1,4 @@
-import type { PageRow } from "../../src/facts/json/pages.ts";
+import type { PageRow } from "../../src/pages/paths.ts";
 import { idOf } from "./idOf.ts";
 import {
   ownerSetFact,

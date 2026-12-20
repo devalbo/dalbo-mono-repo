@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
+import { cli } from "../../helpers/cli.ts";
+import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { NOTHING } from "../../helpers/fakeLayout.ts";
+
+/**
+ * `pages render` (slice-012c, part 8; Design 7): every page the JSON store's rows make written again
+ * where it isn't what they'd write; with `--check`, none written, each missing or stale named, and
+ * exit 1 for any; a store with no JSON store refused.
+ */
+
+const ROOT = "/records/docs/dalbo/system-of-record";
+const SLICES = jsonPathSchema.parse(`${ROOT}/slices.md`);
+const SLICE = jsonPathSchema.parse(`${ROOT}/slices/slice-001/slice.md`);
+
+/** A JSON store at `ROOT` holding one slice, its two pages written by the write. */
+const withSlice = async (store = "jsonl-fs") => {
+  const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: NOTHING });
+  await cli(fake, "init", "--store", store, "--root", ROOT);
+  await cli(fake, "slice", "add", "--name", "one");
+  return fake;
+};
+
+describe("pages render (slice-012c, R1)", () => {
+  it("finds every page current, writing none, when the rows' writes made them", async () => {
+    const fake = await withSlice();
+    const before = fake.json.files.get(SLICES);
+    expect(await cli(fake, "pages", "render")).toMatchObject({
+      code: 0,
+      printed: ["0 written, 2 current"],
+    });
+    expect(fake.json.files.get(SLICES)).toBe(before);
+  });
+
+  it("writes a page gone again, naming it, and the trio's the same", async () => {
+    for (const store of ["jsonl-fs", "trio"]) {
+      const fake = await withSlice(store);
+      const before = fake.json.files.get(SLICE);
+      fake.json.files.delete(SLICE);
+      const { code, printed } = await cli(fake, "pages", "render");
+      expect([code, printed]).toEqual([
+        0,
+        ["  slices/slice-001/slice.md: written", "1 written, 1 current"],
+      ]);
+      expect(fake.json.files.get(SLICE)).toBe(before);
+    }
+  });
+
+  it("writes over a rendered page changed, and leaves one kept by hand, counting it", async () => {
+    const fake = await withSlice();
+    const before = fake.json.files.get(SLICES) ?? "";
+    fake.json.files.set(SLICES, `${before}a line more\n`);
+    fake.json.files.set(SLICE, "kept by hand\n");
+    const { code, printed } = await cli(fake, "pages", "render");
+    expect([code, printed]).toEqual([0, ["  slices.md: written", "1 written, 0 current, 1 stale"]]);
+    expect([fake.json.files.get(SLICES), fake.json.files.get(SLICE)]).toEqual([
+      before,
+      "kept by hand\n",
+    ]);
+  });
+});
+
+describe("pages render --check: nothing written (slice-012c, Design 7)", () => {
+  it("names each page missing or stale, and exits 1", async () => {
+    const fake = await withSlice();
+    const before = fake.json.files.get(SLICES) ?? "";
+    fake.json.files.set(SLICES, `${before}a line more\n`);
+    fake.json.files.delete(SLICE);
+    const { code, printed } = await cli(fake, "pages", "render", "--check");
+    expect([code, printed]).toEqual([
+      1,
+      [
+        "  slices.md: stale",
+        "  slices/slice-001/slice.md: missing",
+        "1 missing, 1 stale, 0 current",
+      ],
+    ]);
+    expect([fake.json.files.get(SLICES), fake.json.files.has(SLICE)]).toEqual([
+      `${before}a line more\n`,
+      false,
+    ]);
+  });
+
+  it("says only how many are current, and exits 0, when every page is", async () => {
+    const fake = await withSlice();
+    expect(await cli(fake, "pages", "render", "--check")).toMatchObject({
+      code: 0,
+      printed: ["2 current"],
+    });
+  });
+
+  it("names a page kept by hand stale", async () => {
+    const fake = await withSlice();
+    fake.json.files.set(SLICE, "kept by hand\n");
+    const { code, printed } = await cli(fake, "pages", "render", "--check");
+    expect([code, printed[0]]).toEqual([1, "  slices/slice-001/slice.md: stale"]);
+  });
+});
+
+describe("pages render refused (slice-012c, Design 7)", () => {
+  it("is refused, JSON_STORE_REQUIRED, for a store with no JSON store, exit 2", async () => {
+    const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: NOTHING });
+    await cli(fake, "init", "--store", "sqlite");
+    const { code, printed } = await cli(fake, "pages", "render", "--check");
+    expect([code, printed]).toEqual([
+      2,
+      [
+        "dalbo: JSON_STORE_REQUIRED: this store keeps no JSON store, and the pages are rendered from its rows\n  set one up with init --root, jsonl-fs or the trio, or run it where one is",
+      ],
+    ]);
+  });
+});

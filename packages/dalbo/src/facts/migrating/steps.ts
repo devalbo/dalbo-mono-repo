@@ -35,6 +35,9 @@ export type RebuiltStore = Inferred<typeof rebuiltStoreSchema>;
  */
 export const REBUILDS = migrationNameSchema.parse("20261214020800_facts");
 
+/** The migration that rewrites the old sliks' rows into the new schema (slice-012c, R8). */
+export const REWRITES = migrationNameSchema.parse("20261220162356_facts");
+
 /** A hash as a person gives it to `--reviewed`: any hex, held against the review's own. */
 export const givenHashSchema = defaultBranded(
   "GivenHash",

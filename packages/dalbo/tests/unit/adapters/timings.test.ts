@@ -109,7 +109,7 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     );
   });
 
-  it("times its held keep beside its keep (slice-003a2a, Design 2)", async () => {
+  it("times its held keep beside its keep (slice-003a2a, Design 2), and its rewrite (slice-012c, R8)", async () => {
     const timing = timingOn(stepping());
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
     const author = agentSchema.parse("agent-a");
@@ -120,14 +120,15 @@ describe("dalbo's own timings of SQLite as the pair opens it (slice-003a1, B1)",
     };
     await sqlite.keepHeld([row("slice-001")], () => Promise.resolve());
     await sqlite.keep([row("slice-002")]);
+    await sqlite.rewrite([], [row("slice-003")]);
     expect(timing.timings.report()).toMatch(
-      /\n {2}sqlite keepHeld {2}2\.0\n {2}sqlite keep {2}2\.0$/u,
+      /\n {2}sqlite keepHeld {2}2\.0\n {2}sqlite keep {2}2\.0\n {2}sqlite rewrite {2}2\.0$/u,
     );
   });
 });
 
 describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a3)", () => {
-  it("times its open, its writes under the hold, and not the lock's", async () => {
+  it("times its open, its writes under the hold, not the lock's, and its every page", async () => {
     const timing = timingOn(stepping());
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
     const author = agentSchema.parse("agent-a");
@@ -138,12 +139,14 @@ describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a
       await json.writeHeld([sliceAddedFact()], hold);
       await json.keepHeld([{ id: idOf(kept, author), author, fact: kept }], hold);
     });
+    await json.everyPage(true);
     expect(timing.timings.report()).toBe(
       [
-        "dalbo: timings, in ms, 14.0 in all:",
+        "dalbo: timings, in ms, 18.0 in all:",
         "  jsonl-fs open  2.0",
         "  jsonl-fs writeHeld  2.0",
         "  jsonl-fs keepHeld  2.0",
+        "  jsonl-fs everyPage  2.0",
       ].join("\n"),
     );
   });

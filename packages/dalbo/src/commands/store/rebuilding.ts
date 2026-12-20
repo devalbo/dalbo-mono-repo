@@ -17,7 +17,8 @@ import {
 } from "../../facts/migrating/steps.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type Place, storeWhereOf } from "../storeAccess.ts";
-import { build, differing } from "./import.ts";
+import { differing } from "./export.ts";
+import { build } from "./import.ts";
 import { rowsOf, type ZipRows } from "./importRows.ts";
 import type { JudgedWhere } from "./judged.ts";
 import { notReviewed, notStarted, storeChanged } from "./rebuildRefusals.ts";
@@ -48,7 +49,10 @@ export interface Rebuilt {
 
 export type OneStore = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
 
-/** An entry a migration brings up: SQLite's or Evolu's, never the JSON store's (slice-003a3, chosen 9). */
+/**
+ * An entry a migration brings up in place, backed up first: SQLite's or Evolu's. The JSON store's
+ * is read and its claim moved, by itself (slice-012c, Design 7, A).
+ */
 export const isOneStore = (entry: StoreEntry): entry is OneStore =>
   entry.type === "sqlite" || entry.type === "evolu";
 
@@ -124,7 +128,7 @@ const built = async (run: Run, newZip: Uint8Array): Promise<CommandResult<Import
   const read = await rowsIn(run, newZip);
   if (!read.success) return read;
   const place = { ...run.place, kind: run.entry.type };
-  const importing = await run.ctx.facts.importing(run.where.folder);
+  const importing = await run.ctx.facts.importing(run.where.folder, null);
   let changed;
   try {
     await build(run.ctx, place, importing, read.data.rows);

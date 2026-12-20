@@ -52,6 +52,30 @@ const printRebuilt = (ctx: Context, done: Rebuilt, asMe: string): number => {
   return PASSED;
 };
 
+/** The JSON store's: brought up, and each old row's new id (slice-012c, Design 7, A and R8). */
+/** An older dalbo's rows rewritten, each old id's new one (slice-012c, R8); nothing, when none was. */
+export const sayRewritten = (ctx: Context, ids: ReadonlyMap<string, string>): void => {
+  if (ids.size === 0) return;
+  const each = [...ids].map(([old, now]) => `\n  ${old} is now ${now}`).join("");
+  say(
+    ctx,
+    `rewrote ${String(ids.size)} rows an older dalbo wrote, each written anew and labelled migrated:${each}`,
+  );
+};
+
+const printRead = (
+  ctx: Context,
+  store: MigrateSaid["store"],
+  done: Extract<MigrateSaid["done"], { readonly is: "read" }>,
+): number => {
+  say(
+    ctx,
+    `${store}: current, added ${done.added.join(", ")}: every row read, no backup, its history being git's`,
+  );
+  sayRewritten(ctx, done.ids);
+  return PASSED;
+};
+
 /** What `facts migrate` did (Design 2): the backup, the store brought up, and any warnings. */
 export const printMigrated = (ctx: Context, { store, done }: MigrateSaid, asMe = ""): number => {
   if (done.is === "current") {
@@ -60,6 +84,7 @@ export const printMigrated = (ctx: Context, { store, done }: MigrateSaid, asMe =
   }
   if (done.is === "reviewed") return printReviewed(ctx, done, asMe);
   if (done.is === "rebuilt") return printRebuilt(ctx, done, asMe);
+  if (done.is === "read") return printRead(ctx, store, done);
   say(ctx, `backed up ${store} to ${done.backup}`);
   const holds = store === "evolu" ? "the store's secrets" : "the store";
   ctx.print(
@@ -71,6 +96,7 @@ export const printMigrated = (ctx: Context, { store, done }: MigrateSaid, asMe =
       ? `sqlite: current, added ${done.added.join(", ")}`
       : `evolu: current, for ${done.authors.length === 0 ? "no author yet" : done.authors.join(", ")}`,
   );
+  sayRewritten(ctx, done.ids);
   if (done.before !== null) {
     printWarning(
       ctx,

@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
-import { Before, Given, Then, When } from "quickpickle";
+import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { Before, type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
 import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
@@ -14,15 +16,69 @@ import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
  * never writes it out (Design 11).
  */
 
-// `facts import`'s scenarios aren't in the JSON set: it builds the store `DALBO_STORE` names as a
-// type, SQLite, Evolu or the pair, and takes no root, so no JSON store; that's backlog item 98, not
-// slice-003a3's (cl-albo1's msg 317).
+// `facts import`'s scenarios weren't in the JSON set, as it took no root (cl-albo1's msg 317); with
+// `--root` (slice-012c, item 166) a scenario about a JSON store is tagged `@json-store`, and runs only
+// in the sets with one; `@no-json-store`, only in those without. The import's others wait in the
+// JSON set for the reconciliation to go through cl-rv1's sentences (msg 501).
+const WITH_JSON = new Set<string>([JSONL_FS, "parity"]);
+
 Before((world: Scenario) => {
-  if (setStore() === JSONL_FS && world.info.feature.includes("dalbo facts import")) {
-    world.context.skip();
-  }
+  const json = WITH_JSON.has(setStore());
+  const importing = world.info.feature.includes("dalbo facts import");
+  const wanted = world.tagsMatch(["@json-store"]) === null ? null : true;
+  const unwanted = world.tagsMatch(["@no-json-store"]) === null ? wanted : false;
+  const skipped = unwanted === null ? importing && setStore() === JSONL_FS : json !== unwanted;
+  if (skipped) world.context.skip();
   return Promise.resolve();
 });
+
+// A page under the JSON store's root, named by its path there, never the root's (Design 11):
+// written, changed as a template's change would leave it, or taken away (slice-012c, part 8).
+const pageOf = (world: Scenario, page: string): string => join(rootOf(world.folder), page);
+
+Given(/^the page (\S+) holds:$/u, async (world: Scenario, page: string, text: DocString) => {
+  const file = pageOf(world, page);
+  if (world.hasRun) {
+    expect(await readFile(file, "utf8")).toBe(`${text.toString()}\n`);
+    return;
+  }
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, `${text.toString()}\n`);
+});
+
+Given(
+  /^the page (\S+) is as an older template wrote it$/u,
+  async (world: Scenario, page: string) => {
+    await appendFile(pageOf(world, page), "a line the template no longer writes\n");
+  },
+);
+
+Given(/^the page (\S+) is gone$/u, async (world: Scenario, page: string) => {
+  await rm(pageOf(world, page));
+});
+
+// A page's line after its agent's mark, an icon from the agent's name, among its others: the words
+// around it are the template's (Design 7).
+Then(
+  /^the page (\S+) has a line ending "(.+)"$/u,
+  async (world: Scenario, page: string, end: string) => {
+    const lines = (await readFile(pageOf(world, page), "utf8")).split("\n");
+    expect(lines.filter((line) => line.endsWith(` ${end}`))).toHaveLength(1);
+  },
+);
+
+Then(/^the page (\S+) (is|isn't) there$/u, (world: Scenario, page: string, is: string) => {
+  expect(existsSync(pageOf(world, page))).toBe(is === "is");
+});
+
+// cl-rv1's sentences for an export and its import are theirs, in `sliks/exportSteps.ts` (msg 501;
+// the reconciliation took them, planning 1.2).
+Given(
+  /^(\S+\.zip) has been imported into the set's store$/u,
+  async (world: Scenario, zip: string) => {
+    await world.setUp(world.importing(zip));
+  },
+);
 
 Given("the trio has been set up", async (world: Scenario) => {
   world.aboutThePair(false);
@@ -63,3 +119,6 @@ Then(
     expect(held).toHaveLength(Number(count));
   },
 );
+
+// slice-012c, Design 7, A: the JSON store's claim before slice-012c, and after, is set and read by
+// cl-rv1's sentences, in `sliks/migrateSteps.ts` (msg 485; the reconciliation took them).

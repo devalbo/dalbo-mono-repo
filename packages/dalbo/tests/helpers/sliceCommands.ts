@@ -16,6 +16,8 @@ export const CLANKER = agentSchema.parse("clanker-d-albo-1");
 export const IN_REPO = path("/repo/packages/p");
 
 export const WRITE = { author: DEVALBO, relay: null } as const;
+/** `facts import`'s: a write's, and no `--root`. */
+export const IMPORT_ARGS = { ...WRITE, root: null } as const;
 export const READ = { author: null, relay: null } as const;
 export const ALL = { state: null, owner: null } as const;
 
@@ -38,6 +40,7 @@ export const asked = (fields: Partial<SliceAsked> = {}): SliceAsked => ({
   purpose: null,
   name: sliceNameSchema.parse("promote the minimum from the archive"),
   plan: null,
+  owner: null,
   ...fields,
 });
 

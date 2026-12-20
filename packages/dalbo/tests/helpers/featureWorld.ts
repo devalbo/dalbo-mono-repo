@@ -145,10 +145,26 @@ export class Scenario extends QuickPickleWorld {
    * pair, in the parity set, for a scenario about it.
    */
   initStore(): string {
+    const { store, root } = this.setsUp();
+    return root === null ? `--store ${store}` : `--store ${store} --root ${root}`;
+  }
+
+  /**
+   * `facts import` of `zip` into the set's store, as `init` makes it: `DALBO_STORE` as its type, and
+   * the JSON store's root where it has one (slice-012c, item 166; cl-rv1's sentence, msg 501).
+   */
+  importing(zip: string): string {
+    const { store, root } = this.setsUp();
+    const at = root === null ? "" : ` --root ${root}`;
+    return `DALBO_STORE=${store} pnpm dalbo facts import ${zip}${at} --author ${MAINTAINER}`;
+  }
+
+  /** The store the set sets up, by `init`'s name for it, and the JSON store's root with it. */
+  private setsUp(): { readonly store: string; readonly root: FilePath | null } {
     const store = setStore();
-    if (store === "sqlite" || store === "evolu") return `--store ${store}`;
-    if (store === "parity" && this.pairOnly) return "--store parity";
-    return `--store ${store === JSONL_FS ? "jsonl-fs" : "trio"} --root ${rootOf(this.folder)}`;
+    if (store === "sqlite" || store === "evolu") return { store, root: null };
+    if (store === "parity" && this.pairOnly) return { store: "parity", root: null };
+    return { store: store === JSONL_FS ? "jsonl-fs" : "trio", root: rootOf(this.folder) };
   }
 
   /** The scenario's commands run with `DALBO_STORE` empty, which dalbo reads as unset. */

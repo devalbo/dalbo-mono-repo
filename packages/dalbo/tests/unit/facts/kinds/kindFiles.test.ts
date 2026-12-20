@@ -44,6 +44,6 @@ describe("a file's git blob (slice-003a2a, G5)", () => {
     expect(await gitBlobOf(new TextEncoder().encode("hello\n"))).toBe(
       "ce013625030ba8dba906f756967f9e9ca394464a",
     );
-    expect(await defaultLabelsBlob()).toBe("f2c5c38910bb31222ef4d1b1947b7dc205b4d97b");
+    expect(await defaultLabelsBlob()).toBe("edd4f3a3233fe20730f729e954b3c0f47a926edc");
   });
 });

@@ -1,6 +1,6 @@
 usage:
   dalbo slice: a piece of work
-    dalbo slice add [--name NAME] [--parent SLICE] [--purpose PURPOSE] [--author AGENT] [--relay URL]
+    dalbo slice add [--name NAME] [--parent SLICE] [--purpose PURPOSE] [--owner AGENT] [--author AGENT] [--relay URL]
     dalbo slice assign [--note TEXT] [--author AGENT] [--relay URL] [--owner AGENT] SLICE [AGENT]
     dalbo slice set [--state STATE] [--owner AGENT] [--note TEXT] [--author AGENT] [--relay URL] SLICE
     dalbo slice start [--short NAME] [--onto BRANCH] [--author AGENT] [--relay URL] [(--plan-from FILE | --title TITLE)] SLICE
@@ -9,7 +9,10 @@ usage:
     dalbo facts copy [--author AGENT] [--relay URL]
     dalbo facts migrate [--author AGENT] [--reviewed HASH]
     dalbo facts export [--author AGENT] [--relay URL] ZIP
-    dalbo facts import [--author AGENT] [--relay URL] ZIP
+    dalbo facts import [--root FOLDER] [--author AGENT] [--relay URL] ZIP
+  dalbo pages: the pages rendered from the rows
+    dalbo pages render [--check] [--author AGENT]
+  dalbo label [--reason TEXT] [--author AGENT] [--relay URL] SLIK LABEL
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   dalbo relay [--port PORT]
   dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]

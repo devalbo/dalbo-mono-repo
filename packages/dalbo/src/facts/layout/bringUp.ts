@@ -1,16 +1,27 @@
 import { join } from "node:path";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import {
+  appIn,
   DALBO_EVOLU,
   type EvoluFolder,
   evoluFolderSchema,
   type EvoluSchema,
 } from "../evoluStore.ts";
-import type { FactSchemas, FactType } from "../schema.ts";
+import { evoluRowsIn, OLD_EVOLU, sqliteRowsIn } from "../migrating/readOld.ts";
+import { type OldRow, type RewrittenRow, type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
+import { type GoneRow, rewriterOver } from "../evoluWriter.ts";
+import {
+  type DalboFacts,
+  type FactId,
+  type FactSchemas,
+  type FactType,
+  factTypeNameSchema,
+} from "../schema.ts";
 import type { Agent } from "../sliceSchema.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
+  openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
   type SqliteSchema,
@@ -61,18 +72,111 @@ export const bringUpEvolu = async <S extends FactSchemas<S>>(
   return authors;
 };
 
+/** A store brought up: the authors whose Evolu databases were opened, and each old id's new one. */
+export interface BroughtUp {
+  readonly authors: readonly Agent[];
+  readonly ids: ReadonlyMap<FactId, FactId>;
+}
+
+/**
+ * SQLite brought up, its older dalbo's rows rewritten (slice-012c, R8: in place, behind the
+ * backup the caller made): every row read before the migrations run, then each old one deleted and
+ * the rewritten kept, in one transaction.
+ */
+const sqliteRewritten = async (file: SqliteFile, by: Rewriter): Promise<BroughtUp> => {
+  const rewrite = await rewriteOld(sqliteRowsIn(file), by);
+  bringUpSqlite(DALBO_SQLITE, file);
+  if (rewrite.gone.length > 0) {
+    const store = openSqliteStore(DALBO_SQLITE, file, null);
+    try {
+      await store.rewrite(rewrite.gone, rewrite.written);
+    } finally {
+      await store.close();
+    }
+  }
+  return { authors: [], ids: rewrite.ids };
+};
+
+/** Every row of `held` once, by its id: the same row in two authors' databases, synced, read once. */
+const onceEach = (held: ReadonlyMap<Agent, readonly OldRow[]>): readonly OldRow[] => [
+  ...new Map([...held.values()].flat().map((row) => [row.id, row])).values(),
+];
+
+/**
+ * Each of `rows`' authors whose Evolu database isn't in the folder, but the runner: their rows are
+ * written in their own database alone, so a rewrite that needs one is refused, nothing written.
+ */
+const checkAuthorsHere = (
+  held: ReadonlyMap<Agent, readonly OldRow[]>,
+  rows: readonly RewrittenRow[],
+  runner: Agent,
+): void => {
+  const away = rows.find(({ author }) => author !== runner && !held.has(author));
+  if (away !== undefined) {
+    throw new Error(
+      `${away.fact.type} ${away.id} is ${away.author}'s, whose Evolu database isn't here to write it in`,
+    );
+  }
+};
+
+/** In `author`'s Evolu database, `gone` marked deleted and `rows` written, in one batch. */
+const rewrittenIn = async (
+  folder: EvoluFolder,
+  author: Agent,
+  gone: readonly GoneRow[],
+  rows: readonly RewrittenRow[],
+): Promise<void> => {
+  const { evolu, group, end } = await appIn(OLD_EVOLU.tables, folder, author);
+  try {
+    const ids = new Map(rows.map(({ id, fact }) => [id, fact]));
+    await rewriterOver<DalboFacts>(evolu, OLD_EVOLU.tables, group, author)(gone, ids);
+  } finally {
+    await end();
+  }
+};
+
+/**
+ * Evolu's older dalbo's rows rewritten (slice-012c, R8: in place, behind the backup the caller
+ * made): every author's database read, then in each, the old rows it holds marked deleted and its
+ * author's rewritten rows written, in one batch; the `migrated` labels in the runner's. Each old
+ * id's new one. A run stopped between two databases is run again to the same end: the rows are
+ * read from every database again, and the ids are their content.
+ */
+const evoluRewritten = async (
+  folder: EvoluFolder,
+  by: Rewriter,
+): Promise<ReadonlyMap<FactId, FactId>> => {
+  const held = await evoluRowsIn(folder);
+  const rewrite = await rewriteOld(onceEach(held), by);
+  if (rewrite.gone.length === 0) return rewrite.ids;
+  checkAuthorsHere(held, rewrite.written, by.runner);
+  const gone = new Set(rewrite.gone);
+  for (const author of new Set([...held.keys(), by.runner])) {
+    const goneHere = (held.get(author) ?? []).filter(({ id }) => gone.has(id));
+    await rewrittenIn(
+      folder,
+      author,
+      goneHere.map(({ type, id }) => ({ type: factTypeNameSchema.parse(type), id })),
+      rewrite.written.filter((row) => row.author === author),
+    );
+  }
+  return rewrite.ids;
+};
+
 /**
  * The store of `store`'s type in `folder` brought up to this dalbo's version (Design 2, its 4 and
- * 5): the authors whose Evolu databases were opened, none for SQLite. SQLite's failure is a
- * rejection, as Evolu's is.
+ * 5), its older dalbo's rows rewritten (slice-012c, R8): the authors whose Evolu databases were
+ * opened, none for SQLite; each old id's new one. SQLite's failure is a rejection, as Evolu's is.
  */
-export const bringUpIn = (
+export const bringUpIn = async (
   folder: StoreFolder,
   store: "sqlite" | "evolu",
-): Promise<readonly Agent[]> =>
-  store === "evolu"
-    ? bringUpEvolu(DALBO_EVOLU, evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)))
-    : Promise.resolve().then(() => {
-        bringUpSqlite(DALBO_SQLITE, sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)));
-        return [];
-      });
+  by: Rewriter,
+): Promise<BroughtUp> => {
+  if (store === "sqlite") {
+    return sqliteRewritten(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), by);
+  }
+  const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
+  const ids = await evoluRewritten(evolu, by);
+  return { authors: await bringUpEvolu(DALBO_EVOLU, evolu), ids };
+};

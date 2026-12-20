@@ -14,9 +14,9 @@ import {
 import type { StoreFolder } from "../storeWhere.ts";
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
-import { readAll } from "./jsonRead.ts";
+import { readAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
-import { pagesToWrite, rewritePages } from "./pagesWritten.ts";
+import { everyPageIn, type PageOf, pagesToWrite, rewritePages } from "./pagesWritten.ts";
 import { type Clock, holdLock, type LockHold, type LockPort } from "./lockHeld.ts";
 
 /**
@@ -57,6 +57,11 @@ export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S> {
    * `exclusive`'s, or the lock taken for it. The trio takes it before SQLite's write opens.
    */
   readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
+  /**
+   * Every page it holds rendered again, or with `check` only looked at (slice-012c, R1: `pages
+   * render`), under its lock: each page and what was found.
+   */
+  readonly everyPage: (check: boolean) => Promise<readonly PageOf[]>;
 }
 
 /** Nothing written, so nothing to undo. */
@@ -94,13 +99,15 @@ const lockedIn =
     return holdLock(lock, clock, opened.place.lockFolder, body);
   };
 
-/** A journal left, replayed (under the lock); its own read says nothing, the read after it says each torn line. */
+/**
+ * A journal left, replayed (under the lock): its logs read unchecked, since a rewrite's may hold rows
+ * of an older kind (slice-012c, R8); saying nothing, the read after it says each torn line.
+ */
 const replayedIn = async <S extends FactSchemas<S>>(opened: Opened<S>): Promise<void> => {
   const { ops } = opened.ports;
   const journal = await ops.read(opened.files.journal);
   if (journal === null) return;
-  const read = await readAll(ops, opened.files, opened.schemas, null);
-  await replayJournal(ops, opened.files, journal, read.logs);
+  await replayJournal(ops, opened.files, journal, await readLogs(ops, opened.files));
 };
 
 /** The rows a log hasn't got, each id once, appended all or none (under the lock). */
@@ -117,9 +124,9 @@ const keptIn = async <S extends FactSchemas<S>>(
     ({ id }, at) => !holding.has(id) && rows.findIndex((row) => row.id === id) === at,
   );
   const lines = fresh.map(({ id, author, fact }) => ({ ...fact, id, author }));
-  const pages = await pagesToWrite(ops, opened.files, lines);
-  const undo = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
   const held = [...read.rows.map(({ type, stored }) => ({ type, ...stored })), ...lines];
+  const pages = await pagesToWrite(ops, opened.files, lines, held);
+  const undo = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
   return {
     ...writtenOf(
       given,
@@ -204,6 +211,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
           opened.inside = null;
         }
       }),
+    everyPage: (check) => locked(() => everyPageIn(ports.ops, files, check, ports.said)),
     close: () => Promise.resolve(),
   };
 };

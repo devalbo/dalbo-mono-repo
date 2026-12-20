@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { slikNumberSchema } from "../../../src/facts/kinds/brands.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { messagePageQuery, slikRowsOf } from "../../../src/pages/sliks.ts";
+import { relates, SLIK_ROWS, written } from "./slikFixture.ts";
+
+/**
+ * Answered, on a message's page (slice-012c, rework M1, cl-albo1 msg 527; devalbo for 012d: "A `re`
+ * by the agent itself"): a message answers one for an agent only as an `re`, written by that agent.
+ * `adds`, `corrects` and the rest never answer, nor another agent's `re`.
+ */
+
+const VK7 = agentSchema.parse("cl-vk7");
+const FIRST = slikNumberSchema.parse(1);
+
+/** What answered message 1 for `agent`, by number, among the fixture's rows and `more`. */
+const answeredFor = (agent: string, ...more: typeof SLIK_ROWS) =>
+  messagePageQuery(slikRowsOf([...SLIK_ROWS, ...more]), VK7, FIRST)
+    ?.agents.find((one) => one.agent.agent === agent)
+    ?.answeredBy.map(({ number }) => number);
+
+describe("answered, an re by the agent itself (slice-012c, M1)", () => {
+  it("counts each re cl-rv1 wrote to it, and no other", () => {
+    expect(answeredFor("cl-rv1")).toEqual([5, 7]);
+  });
+
+  it.each(["adds", "corrects", "after", "supersedes"])(
+    "never counts an agent's message that %s it",
+    (relation) => {
+      const more = [written("X", "cl-rv1", 8, 40, "more"), relates("x", "X", "A", relation, 40)];
+      expect(answeredFor("cl-rv1", ...more)).toEqual([5, 7]);
+    },
+  );
+
+  it("never counts another agent's re for this one: cl-albo1's msg 4 is cl-albo1's alone", () => {
+    expect(answeredFor("cl-albo1")).toEqual([4]);
+    expect(answeredFor("cl-rv1")).not.toContain(4);
+  });
+});

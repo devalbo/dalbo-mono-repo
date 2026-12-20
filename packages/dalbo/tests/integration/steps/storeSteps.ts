@@ -78,3 +78,6 @@ Then(
 Then(/^(\S+) is (\S+), byte for byte$/u, async (world: Scenario, one: string, other: string) => {
   expect(await readFile(world.path(one))).toEqual(await readFile(world.path(other)));
 });
+
+// `it refuses, <CODE>[, naming <thing>]` and `it says "<line>"` are cl-rv1's, in `sliks/` (the
+// reconciliation took them, planning 1.2).

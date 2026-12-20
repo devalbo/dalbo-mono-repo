@@ -9,8 +9,16 @@ import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { exportedOf, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.ts";
 import { path } from "../../../helpers/fakeContext.ts";
+import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
+import { LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
-import { CLANKER, DEVALBO, IN_REPO, WRITE, workspace } from "../../../helpers/sliceCommands.ts";
+import {
+  CLANKER,
+  DEVALBO,
+  IN_REPO,
+  IMPORT_ARGS,
+  workspace,
+} from "../../../helpers/sliceCommands.ts";
 import {
   sliceAddedFact,
   sliceStartedOnBranchFact,
@@ -208,7 +216,7 @@ describe("facts import, refused for another repo's zip", () => {
   it("reads DALBO_STORE as the store to build, there being no config to name it (slice-003a3)", async () => {
     const fake = into(await exportedOf(FACTS), { store: "main" });
     expect(await refusal(fake)).toBe(
-      "dalbo: VALUE_INVALID: DALBO_STORE: main can't be read as STORE\n  give sqlite, evolu, or parity, or leave it unset for parity",
+      "dalbo: VALUE_INVALID: DALBO_STORE: main can't be read as STORE\n  give jsonl-fs, sqlite, evolu, parity, or trio, or leave it unset for parity",
     );
   });
 });
@@ -227,6 +235,20 @@ describe("facts import's check (Design 5)", () => {
     expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
   });
 
+  it("is refused when the JSON store built doesn't export as the zip, its root left (item 166)", async () => {
+    const fake = into(await exportedOf(FACTS), { store: "jsonl-fs" });
+    const built = jsonRootSchema.parse(
+      "/home/me/.local/share/dalbo/0123456789ab/dalbo-store-importing/json",
+    );
+    const extra = sliceAddedFact({ sliceId: "slice-009" });
+    await (
+      await fake.json.open(DEVALBO, { at: { root: built, lockFolder: LOCK_FOLDER } })
+    ).write([extra]);
+    const { printed } = await cli(fake, "facts", "import", "facts.zip", "--root", "/records");
+    expect(printed[0]).toContain("jsonl-fs's sliceAdded.csv differs");
+    expect([...fake.json.files.keys()].filter((at) => at.startsWith("/records/"))).toEqual([]);
+  });
+
   it("is refused when Evolu's authors together don't hold what was written", async () => {
     const fake = into(await exportedOf(FACTS), { store: "evolu", authors: [] });
     expect(await refusal(fake)).toContain("evolu's sliceAdded.csv differs");
@@ -235,8 +257,12 @@ describe("facts import's check (Design 5)", () => {
 
   it("drops what it built when a write fails, and says why", async () => {
     const fake = into(await exportedOf(FACTS), { store: "sqlite", failing: "sqlite" });
-    await expect(importFacts(fake.ctx, IN_REPO, WRITE, path(ZIP))).rejects.toThrow("disk full");
+    await expect(importFacts(fake.ctx, IN_REPO, IMPORT_ARGS, path(ZIP))).rejects.toThrow(
+      "disk full",
+    );
     expect(fake.layout.imported).toEqual(["begun", "made sqlite", "dropped"]);
     expect(fake.layout.written).toEqual([]);
   });
 });
+
+/** This dalbo's versions as a fake knows them: version 1's, the one before slice-012c's, then its. */

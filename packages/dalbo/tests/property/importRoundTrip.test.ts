@@ -6,7 +6,7 @@ import { type Agent, agentSchema, SLICE_STATES } from "../../src/facts/sliceSche
 import { exportedOf, ZIP } from "../helpers/exportZips.ts";
 import { path } from "../helpers/fakeContext.ts";
 import { NOTHING } from "../helpers/fakeLayout.ts";
-import { IN_REPO, READ, WRITE, workspace } from "../helpers/sliceCommands.ts";
+import { IN_REPO, READ, IMPORT_ARGS, workspace } from "../helpers/sliceCommands.ts";
 import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "../helpers/sliceFacts.ts";
 import { factOf } from "../helpers/kindFacts.ts";
 import { FACT_TYPES } from "../../src/commands/factsCopy.ts";
@@ -77,7 +77,7 @@ describe("facts import, then facts export, gives back the zip (done-when 2)", ()
       const zip = await exportedOf(generated(seed));
       const fake = workspace({ seen: NOTHING, authors: AUTHORS, store });
       fake.bytes.set(ZIP, zip);
-      const imported = await importFacts(fake.ctx, IN_REPO, WRITE, path(ZIP));
+      const imported = await importFacts(fake.ctx, IN_REPO, IMPORT_ARGS, path(ZIP));
       expect(imported, `seed ${String(seed)}`).toMatchObject({ success: true });
       await exportFacts(fake.ctx, IN_REPO, READ, path(AGAIN));
       expect(fake.bytes.get(AGAIN), `seed ${String(seed)}`).toEqual(zip);

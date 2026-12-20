@@ -1,4 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
+import type { FolderPorts } from "../../src/adapters/folderPorts.ts";
 import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
 import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
@@ -18,6 +19,7 @@ import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
 import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
+import { StoreUnreadable } from "../../src/facts/json/jsonRead.ts";
 import { memoryLock, steppedClock } from "./memoryLock.ts";
 import {
   type FakeRebuild,
@@ -26,6 +28,7 @@ import {
   type FakeRebuildOptions,
   stopsAt,
 } from "./fakeRebuild.ts";
+import type { FactId } from "../../src/facts/schema.ts";
 
 /**
  * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what
@@ -44,6 +47,10 @@ export interface FakeLayoutOptions {
   readonly underLock?: (layout: FakeLayout) => void;
   /** `facts migrate`'s step that fails: the backup, SQLite's migrations, an author's Evolu, the config. */
   readonly migrateFails?: "backUp" | "sqlite" | "evolu" | "writeConfig";
+  /** The JSON store's logs not read, or a row in them no dalbo had (slice-012c, A). */
+  readonly rewriteJsonFails?: "read" | "row";
+  /** A store's old rows, the ids each was rewritten to (slice-012c, R8): none, unless given. */
+  readonly rewritten?: ReadonlyMap<FactId, FactId>;
   /** The store's backups already there, whole: their times. */
   readonly backupsThere?: readonly string[];
   /** A backup left partway already there. */
@@ -61,20 +68,7 @@ export interface FakeLayoutOptions {
 }
 
 /** The ports of `Facts` the fake folder answers. */
-export type LayoutPorts =
-  | "known"
-  | "look"
-  | "holdingLock"
-  | "make"
-  | "fillSqlite"
-  | "makeJson"
-  | "importing"
-  | "writeConfig"
-  | "backUp"
-  | "backups"
-  | "bringUp"
-  | "readOld"
-  | "rebuilding";
+export type LayoutPorts = keyof FolderPorts;
 
 /** What the fake folder did, for a test to see. */
 export interface FakeLayout {
@@ -181,11 +175,25 @@ const fakeWriteConfig =
     return Promise.resolve();
   };
 
+/** The JSON store's rewrite (slice-012c, R8): refused as asked, or the ids given, said as done. */
+const fakeRewrite =
+  (options: FakeLayoutOptions, layout: FakeLayout): Facts["rewriteJson"] =>
+  (root, by) => {
+    if (options.rewriteJsonFails === "read") return Promise.reject(new Error("permission denied"));
+    if (options.rewriteJsonFails === "row") {
+      const why = "slikAsked isn't a kind";
+      return Promise.reject(new StoreUnreadable(root, "store/days/d.log.jsonl", 3, why));
+    }
+    layout.migrated.push(`rewrote the JSON store's old rows, by ${by.runner} for ${by.migration}`);
+    const ids = options.rewritten ?? new Map<FactId, FactId>();
+    return Promise.resolve({ gone: [...ids.keys()], written: [], ids });
+  };
+
 /** `facts migrate`'s ports: a backup made, the store brought up, the backups listed. */
 const fakeMigrate = (
   options: FakeLayoutOptions,
   layout: FakeLayout,
-): Pick<Facts, "backUp" | "backups" | "bringUp"> => {
+): Pick<Facts, "backUp" | "backups" | "bringUp" | "rewriteJson"> => {
   const times = [...(options.backupsThere ?? [])];
   return {
     backUp: (_folder, of) => {
@@ -218,8 +226,10 @@ const fakeMigrate = (
       layout.seen =
         store === "sqlite" ? { ...layout.seen, sqlite: { migrations: VERSION_1 } } : layout.seen;
       const authors = (options.evoluAuthors ?? ["devalbo"]).map((each) => agentSchema.parse(each));
-      return Promise.resolve(store === "evolu" ? authors : []);
+      const ids = options.rewritten ?? new Map<FactId, FactId>();
+      return Promise.resolve({ authors: store === "evolu" ? authors : [], ids });
     },
+    rewriteJson: fakeRewrite(options, layout),
   };
 };
 

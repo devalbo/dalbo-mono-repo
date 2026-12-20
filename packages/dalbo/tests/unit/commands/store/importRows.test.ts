@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
-import { columnsOf } from "../../../../src/commands/store/export.ts";
-import { rowsOf } from "../../../../src/commands/store/importRows.ts";
+import { columnsOf, kindFilesOf } from "../../../../src/commands/store/export.ts";
+import { ANY_FACT } from "../../../../src/commands/factsCopy.ts";
+import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { olderRowsOf, rowsOf } from "../../../../src/commands/store/importRows.ts";
+import { type OldRow, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { type ZipName, zipNameSchema } from "../../../../src/facts/export/zip.ts";
-import type { FactType, DalboFacts } from "../../../../src/facts/schema.ts";
+import { type DalboFacts, type FactType } from "../../../../src/facts/schema.ts";
+import { olderTexts, ZIP, zipWith } from "../../../helpers/exportZips.ts";
+import { cli } from "../../../helpers/cli.ts";
+import { NOTHING } from "../../../helpers/fakeLayout.ts";
+import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
+import { migrationSchema } from "../../../../src/facts/layout/config.ts";
+import { REWRITES } from "../../../../src/facts/migrating/steps.ts";
 import { idOf } from "../../../helpers/idOf.ts";
-import { CLANKER } from "../../../helpers/sliceCommands.ts";
+import { OLD_MESSAGES, REWRITER } from "../../../helpers/kindRowsFilled.ts";
+import { CLANKER, DEVALBO, workspace } from "../../../helpers/sliceCommands.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 const head = (type: FactType<DalboFacts>) => `${columnsOf(type).join(",")}\r\n`;
@@ -45,6 +55,7 @@ describe("a zip's rows read back (slice-003a2d)", () => {
         ]),
         counts: FACT_TYPES.map((type) => ({ type, count: type === "sliceAdded" ? 1 : 0 })),
       },
+      ids: new Map(),
     });
   });
 
@@ -79,5 +90,147 @@ describe("a zip's rows read back (slice-003a2d)", () => {
     const all = new Map(files());
     all.delete(zipNameSchema.parse("sliceStateSet.csv"));
     expect(rowsOf(all)).toEqual({ is: "refused", why: "it has no sliceStateSet.csv" });
+  });
+});
+
+/** A zip's files as the dalbo before slice-012c exported them, holding `rows` and `more`. */
+const olderFiles = (rows: readonly OldRow[], more: Readonly<Record<string, string>> = {}) =>
+  new Map(
+    Object.entries(olderTexts(rows, more)).map(([name, text]) => [
+      zipNameSchema.parse(name),
+      new TextEncoder().encode(text),
+    ]),
+  );
+
+/** Why an older zip's files are refused; thrown when they're read. */
+const whyRefused = async (given: ReturnType<typeof olderFiles>): Promise<string> => {
+  const read = await olderRowsOf(given, REWRITER);
+  if (read.is === "read") throw new Error("read, not refused");
+  return read.why;
+};
+
+describe("a zip from the version before slice-012c's, its rows rewritten (R8; round 7, 24)", () => {
+  it("rewrites its old rows as facts migrate does, every other row kept as it was", async () => {
+    const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
+    const read = await olderRowsOf(
+      olderFiles(OLD_MESSAGES, { "sliceAdded.csv": sliceLine(CLANKER) }),
+      REWRITER,
+    );
+    if (read.is !== "read") throw new Error(read.why);
+    expect(read.ids).toEqual(expected.ids);
+    const held = [...read.rows.byAuthor.values()].flat().map(({ id }) => id);
+    expect(held.toSorted()).toEqual(
+      [...expected.written.map(({ id }) => id), idOf(sliceAddedFact(), CLANKER)].toSorted(),
+    );
+    const count = (type: string) => read.rows.counts.find((each) => each.type === type)?.count;
+    expect([count("slikRelatesTo"), count("rowLabelled"), count("sliceAdded")]).toEqual([2, 7, 1]);
+  });
+
+  it("refuses a row an older dalbo didn't write, naming it, before anything is rewritten", async () => {
+    const [, , , answer] = OLD_MESSAGES;
+    if (answer === undefined) throw new Error("the answer");
+    const odd = { ...answer, fields: { ...answer.fields, answersSlikId: "nine" } };
+    expect(await whyRefused(olderFiles([odd]))).toMatch(
+      /^slikAnswers\.csv's row 1: not a valid slikAnswers as an older dalbo wrote it/u,
+    );
+  });
+
+  it("refuses its files as this dalbo's are refused: its kinds' files, each read", async () => {
+    expect(await whyRefused(olderFiles([], { "slikAnswers.csv": "id\r\n" }))).toMatch(
+      /^slikAnswers\.csv: its columns/u,
+    );
+  });
+});
+
+/** A fake with no store in its folder, the zip given at `ZIP`, Evolu's authors as the zip's. */
+const into = (zip: Uint8Array, options: Parameters<typeof workspace>[0] = {}) => {
+  const fake = workspace({ seen: NOTHING, authors: [DEVALBO, CLANKER], ...options });
+  fake.bytes.set(ZIP, zip);
+  return fake;
+};
+
+const BEFORE = migrationSchema.parse({ name: "20261214020800_facts", hash: "1".repeat(64) });
+const KNOWN = [
+  ...VERSION_1,
+  BEFORE,
+  migrationSchema.parse({ name: REWRITES, hash: "2".repeat(64) }),
+];
+
+describe("facts import of a zip from the version before slice-012c's (R8; round 7, 24)", () => {
+  it("builds the store from its rows rewritten, says each old id's new one, and checks it against them", async () => {
+    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
+    const fake = into(zip, { store: "sqlite", known: KNOWN });
+    const done = await cli(fake, "facts", "import", "facts.zip");
+    expect(done.code).toBe(0);
+    const [imported, rewrote, checked] = done.printed;
+    expect(imported).toMatch(
+      /^dalbo: imported 7 rowLabelled, 2 slikWritten, 2 slikRelatesTo, 1 slikSeen into .+, for cl-vk7, devalbo, cl-albo1$/u,
+    );
+    expect(rewrote).toMatch(
+      /^dalbo: rewrote 5 rows an older dalbo wrote, each written anew and labelled migrated:\n/u,
+    );
+    expect(checked).toBe("dalbo: checked: the store exports as the zip's rows rewritten");
+    const { ids } = await rewriteOld(OLD_MESSAGES, REWRITER);
+    expect([...fake.rows.sqlite.keys()].toSorted()).toEqual(
+      expect.arrayContaining([...ids.values()].toSorted()),
+    );
+  });
+
+  it("is refused, IMPORT_OLDER, for a zip from before that", async () => {
+    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: VERSION_1.at(-1) });
+    const { code, printed } = await cli(
+      into(zip, { known: KNOWN }),
+      "facts",
+      "import",
+      "facts.zip",
+    );
+    expect([code, printed[0]]).toEqual([2, expect.stringMatching(/^dalbo: IMPORT_OLDER: /u)]);
+  });
+});
+
+/** A zip whose one row is a rowLabelled on a message, of `fields`. */
+const labelledZip = (fields: Record<string, unknown>) => {
+  const fact = ANY_FACT.parse({
+    ...rawRowOf("rowLabelled", { aboutKind: "slikWritten", ...fields }),
+    type: "rowLabelled",
+  });
+  const row = { id: idOf(fact, CLANKER), author: CLANKER, fact };
+  return new Map(kindFilesOf([row]).map(({ name, bytes }) => [name, bytes]));
+};
+
+/**
+ * A label's `on` and `because` held at import, as at every write (slice-012c, M5, cl-albo1 msg 530;
+ * msg 466, B): a row its rules refuse refuses the zip, naming the row, before anything is kept.
+ */
+describe("a zip's rowLabelled its label's rules refuse (slice-012c, M5)", () => {
+  it("refuses a declined with no reason, naming the row", () => {
+    const read = rowsOf(labelledZip({ label: "declined", labelledBecause: null }));
+    expect(read).toMatchObject({ is: "refused" });
+    expect(JSON.stringify(read)).toMatch(/rowLabelled.*declined: it needs a reason/u);
+  });
+
+  it("refuses an accepted with a reason, and one put on a row it isn't put on", () => {
+    for (const fields of [
+      { label: "accepted", labelledBecause: "yes" },
+      { label: "accepted", aboutKind: "sliceAdded" },
+    ]) {
+      expect(rowsOf(labelledZip(fields))).toMatchObject({ is: "refused" });
+    }
+  });
+
+  it("takes a declined with its reason", () => {
+    const read = rowsOf(labelledZip({ label: "declined", labelledBecause: "not mine" }));
+    expect(read).toMatchObject({ is: "read" });
+  });
+});
+
+describe("a zip from before slice-012c's, its rowLabelled its label's rules refuse (slice-012c, M5)", () => {
+  it("refuses a declined with no reason, naming the row, before anything is rewritten", async () => {
+    const [, , , , labelled] = OLD_MESSAGES;
+    if (labelled === undefined) throw new Error("the label");
+    const declined = { ...labelled, fields: { ...labelled.fields, label: "declined" } };
+    expect(await whyRefused(olderFiles([declined]))).toMatch(
+      /^rowLabelled\.csv's row 1: declined: it needs a reason/u,
+    );
   });
 });

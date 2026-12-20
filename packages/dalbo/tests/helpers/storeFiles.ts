@@ -104,6 +104,18 @@ export const evoluAuthorMade = async (folder: string, author: string): Promise<v
   await (await started("evoluAuthor.ts", [folder, author])).release();
 };
 
+/**
+ * The author's Evolu database as an older dalbo left it (slice-012c, R8), holding their own old
+ * messages, or with `synced`, every author's.
+ */
+export const evoluOldAuthorMade = async (
+  folder: string,
+  author: string,
+  holds: "old" | "synced" = "old",
+): Promise<void> => {
+  await (await started("evoluAuthor.ts", [folder, author, holds])).release();
+};
+
 /** A second process holding the folder's lock until it's released or killed. */
 export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
   started("holdLock.ts", [folder]);

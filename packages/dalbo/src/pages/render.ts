@@ -1,0 +1,40 @@
+import { lineBreak, message, text } from "@optique/core/message";
+import type { Context, FilePath } from "../adapters/ports.ts";
+import { commandWords, optionNamed } from "../catalog/said.ts";
+import { type CommandResult, failed, succeeded } from "../commands/result.ts";
+import { type WriteArgs, withOpened } from "../commands/storeAccess.ts";
+import type { JsonStore } from "../facts/json/jsonStore.ts";
+import type { PageOf } from "../facts/json/pagesWritten.ts";
+import type { DalboFacts } from "../facts/schema.ts";
+import { JSONL_FS } from "../facts/storeWhere.ts";
+
+/** What `pages render` found of each page, and whether it only looked (`--check`). */
+export interface Rendered {
+  readonly check: boolean;
+  readonly pages: readonly PageOf[];
+}
+
+/**
+ * `pages render` (slice-012c, Design 2, R1): every page the JSON store's rows make rendered again,
+ * through the write check, a page already what it would write left; with `check`, none written,
+ * each missing or stale found. The JSON store opened alone, as its writer, under its lock; a store
+ * with none is refused, as it has no pages.
+ */
+export const renderPages = (
+  ctx: Context,
+  from: FilePath,
+  args: WriteArgs,
+  check: boolean,
+): Promise<CommandResult<Rendered>> =>
+  withOpened<JsonStore<DalboFacts>, Rendered>(
+    ctx,
+    { from, args },
+    async (judged, choice, writer) =>
+      writer.holds.includes(JSONL_FS)
+        ? succeeded(await ctx.facts.openJson(judged, choice))
+        : failed(
+            "JSON_STORE_REQUIRED",
+            message`this store keeps no JSON store, and the pages are rendered from its rows${lineBreak()}set one up with ${text(commandWords("init"))} ${optionNamed("root")}, jsonl-fs or the trio, or run it where one is`,
+          ),
+    async (store) => succeeded({ check, pages: await store.everyPage(check) }),
+  );

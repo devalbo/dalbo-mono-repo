@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fileTextSchema } from "../../../../src/adapters/ports.ts";
-import { journalOf, replayOf } from "../../../../src/facts/json/journal.ts";
+import { journalOf, replayOf, rewriteJournalOf } from "../../../../src/facts/json/journal.ts";
 import {
   type LogPath,
   type LogRead,
@@ -54,6 +54,7 @@ describe("replayOf, a whole journal (Design 3)", () => {
         { log: SLICE_LOG, lines: `${lineOf(added)}${lineOf(owner)}` },
         { log: DAY_LOG, lines: lineOf(named) },
       ],
+      wholes: [],
     });
   });
 
@@ -66,6 +67,7 @@ describe("replayOf, a whole journal (Design 3)", () => {
       whole: true,
       cuts: [],
       appends: [],
+      wholes: [],
     });
   });
 
@@ -88,7 +90,7 @@ describe("replayOf, a journal torn (Design 3)", () => {
 
   it("keeps nothing of a journal stopped at any byte, even at a line's end", () => {
     for (let bytes = 0; bytes < whole.length; bytes += 1) {
-      expect(tornAt(bytes)).toEqual({ whole: false, cuts: [], appends: [] });
+      expect(tornAt(bytes)).toEqual({ whole: false, cuts: [], appends: [], wholes: [] });
     }
   });
 
@@ -98,5 +100,37 @@ describe("replayOf, a journal torn (Design 3)", () => {
     expect(replayOf(counted('{"type":"sliceAdded"}\n', 1), logs([])).whole).toBe(false);
     expect(replayOf(counted('{"no":"place"}\n', 1), logs([])).whole).toBe(false);
     expect(replayOf(text(`not json\n{"rows":0}\n`), logs([])).whole).toBe(false);
+  });
+});
+
+describe("a rewrite's journal: each log's whole text (slice-012c, R8; round 7, 23)", () => {
+  const texts = new Map([
+    [SLICE_LOG, text(`${lineOf(added)}${lineOf(owner)}`)],
+    [DAY_LOG, text("")],
+  ]);
+  const journal = rewriteJournalOf(texts);
+
+  it("is each log and its text, a line each, then their count; replayed by writing each whole", () => {
+    expect(journal).toBe(
+      `${lineOf({ log: SLICE_LOG, text: texts.get(SLICE_LOG) })}${lineOf({ log: DAY_LOG, text: "" })}{"logs":2}\n`,
+    );
+    const held = logs([[SLICE_LOG, `${lineOf(named)}{"torn`]]);
+    expect(replayOf(journal, held)).toEqual({
+      whole: true,
+      cuts: [],
+      appends: [],
+      wholes: [...texts].map(([path, words]) => ({ log: path, text: words })),
+    });
+  });
+
+  it("keeps nothing of one stopped at any byte, whose count isn't its logs', or whose line isn't one", () => {
+    for (let bytes = 0; bytes < journal.length; bytes += 1) {
+      expect(replayOf(text(journal.slice(0, bytes)), logs([])).whole).toBe(false);
+    }
+    const counted = (lines: string, count: number) => text(`${lines}{"logs":${String(count)}}\n`);
+    const one = lineOf({ log: DAY_LOG, text: "" });
+    expect(replayOf(counted(one, 2), logs([])).whole).toBe(false);
+    expect(replayOf(counted('{"log":"days/x.log.jsonl"}\n', 1), logs([])).whole).toBe(false);
+    expect(replayOf(text(`not json\n{"logs":0}\n`), logs([])).whole).toBe(false);
   });
 });

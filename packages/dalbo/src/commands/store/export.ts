@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Context, FilePath } from "../../adapters/ports.ts";
 import { csvOf, type CsvRow } from "../../facts/export/csv.ts";
 import { type Counted, manifestFileOf } from "../../facts/export/manifest.ts";
-import { zipNameSchema, zipOf } from "../../facts/export/zip.ts";
+import { type ZipName, zipNameSchema, zipOf } from "../../facts/export/zip.ts";
 import {
   type DalboFacts,
   FACTS,
@@ -12,11 +12,14 @@ import {
   fieldNameSchema,
 } from "../../facts/schema.ts";
 import { timestampSchema } from "../../facts/kinds/brands.ts";
-import type { FactStore } from "../../facts/store.ts";
+import type { FactStore, KeptOf } from "../../facts/store.ts";
 import { FACT_TYPES } from "../factsCopy.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
-import { type ReadArgs, storeWhereOf, withStore } from "../storeAccess.ts";
-import { everyEvoluOver } from "./everyEvolu.ts";
+import { type Place, type ReadArgs, storeWhereOf, withStore } from "../storeAccess.ts";
+import { everyEvoluOver, together } from "./everyEvolu.ts";
+import type { Importing } from "../../facts/layout/make.ts";
+import { type InitStore, type Kept, keptBy } from "../../facts/layout/setUp.ts";
+import { JSONL_FS } from "../../facts/storeWhere.ts";
 
 /** What `facts export` wrote: the zip, and each kind's rows. */
 export interface Exported {
@@ -29,6 +32,15 @@ const storedRowSchema = z.record(
   fieldNameSchema,
   z.union([z.string(), z.number(), z.boolean()]).nullable(),
 );
+
+/** A stored row as a CSV's row, its id, author and fields each a cell. */
+export const csvRowOf = (stored: unknown): CsvRow =>
+  new Map(
+    Object.entries(storedRowSchema.parse(stored)).map(([raw, cell]) => [
+      fieldNameSchema.parse(raw),
+      cell,
+    ]),
+  );
 
 /** A kind's columns: `id` and `author` first, then its fields, in its schema's order. */
 export const columnsOf = (type: FactType<DalboFacts>): readonly FieldName[] =>
@@ -56,17 +68,13 @@ const inOrder = (rows: readonly CsvRow[]): readonly CsvRow[] => {
 export type Listing = Pick<FactStore<DalboFacts>, "list">;
 
 /** A kind's file: every row the store lists, as a CSV. */
-const kindFile = async (store: Listing, type: FactType<DalboFacts>): Promise<Counted> => {
+const kindFile = async (store: Listing, type: FactType<DalboFacts>): Promise<Counted> =>
+  fileOf(type, await store.list(type));
+
+/** A kind's file of `stored`, its rows as a store gives them, as a CSV. */
+const fileOf = (type: FactType<DalboFacts>, stored: readonly unknown[]): Counted => {
   const columns = columnsOf(type);
-  const rows = (await store.list(type)).map(
-    (stored): CsvRow =>
-      new Map(
-        Object.entries(storedRowSchema.parse(stored)).map(([raw, cell]) => [
-          fieldNameSchema.parse(raw),
-          cell,
-        ]),
-      ),
-  );
+  const rows = stored.map((each) => csvRowOf(each));
   return {
     name: zipNameSchema.parse(`${type}.csv`),
     bytes: new TextEncoder().encode(csvOf(columns, inOrder(rows))),
@@ -87,6 +95,21 @@ export const kindFiles = async (store: Listing): Promise<readonly KindFile[]> =>
   }
   return kinds;
 };
+
+/**
+ * Every kind's file of `rows`, as a store holding them alone exports them: what `facts import`
+ * checks a store it built from an older export against, its rows rewritten (slice-012c, R8).
+ */
+export const kindFilesOf = (rows: readonly KeptOf<DalboFacts>[]): readonly KindFile[] =>
+  FACT_TYPES.map((type) => ({
+    type,
+    ...fileOf(
+      type,
+      rows
+        .filter(({ fact }) => fact.type === type)
+        .map(({ id, author, fact: { type: _type, ...fields } }) => ({ ...fields, id, author })),
+    ),
+  }));
 
 /**
  * `dalbo facts export <zip>` (slice-003a2d): every row of the store the command opens, read as
@@ -118,3 +141,62 @@ export const exportFacts = (
     await ctx.files.writeBytes(to, zipOf([...kinds, manifest]));
     return succeeded({ to, rows: kinds.map(({ type, rows }) => ({ type, count: rows })) });
   });
+
+/** Where `facts import` and a rebuild build, and which stores: those kept, by what was asked. */
+export type Building = Place & { readonly kind: InitStore };
+
+/** Every row of `stores` once, by its id: what every author's Evolu databases hold together. */
+const listingOf = (stores: readonly FactStore<DalboFacts>[]): Listing => ({
+  list: async (type) => together(await Promise.all(stores.map((store) => store.list(type)))),
+});
+
+/**
+ * A store built, read as an export reads it: SQLite; every author's Evolu database, together; the
+ * JSON store, as the runner.
+ */
+const openedToCheck = async (
+  ctx: Context,
+  place: Building,
+  importing: Importing,
+  store: Kept | typeof JSONL_FS,
+): Promise<readonly FactStore<DalboFacts>[]> => {
+  const { me, relay } = place;
+  if (store === JSONL_FS) {
+    return [
+      await ctx.facts.open(importing.store, { kind: JSONL_FS, author: me, relay, held: null }),
+    ];
+  }
+  const authors = store === "sqlite" ? [me] : await ctx.facts.authorsIn(importing.store);
+  const kind = store === "sqlite" ? "sqlite" : "reader";
+  return Promise.all(
+    authors.map((author) => ctx.facts.open(importing.store, { kind, author, relay, held: null })),
+  );
+};
+
+/** Whether two files are the same, byte for byte. */
+const same = (a: Uint8Array, b: Uint8Array | undefined): boolean =>
+  b !== undefined && a.length === b.length && a.every((byte, at) => byte === b[at]);
+
+/**
+ * The first file a store built exports that isn't the zip's (slice-003a2d, Design 5), its JSON
+ * store's too when it has one (slice-012c, item 166): its store and name.
+ */
+export const differing = async (
+  ctx: Context,
+  place: Building,
+  importing: Importing,
+  files: ReadonlyMap<ZipName, Uint8Array>,
+): Promise<string | null> => {
+  const json = importing.store.jsonRoot === null ? [] : [JSONL_FS];
+  for (const store of [...keptBy(place.kind), ...json]) {
+    const opened = await openedToCheck(ctx, place, importing, store);
+    try {
+      const again = await kindFiles(listingOf(opened));
+      const changed = again.find(({ name, bytes }) => !same(bytes, files.get(name)));
+      if (changed !== undefined) return `${store}'s ${changed.name}`;
+    } finally {
+      await Promise.all(opened.map((each) => each.close()));
+    }
+  }
+  return null;
+};

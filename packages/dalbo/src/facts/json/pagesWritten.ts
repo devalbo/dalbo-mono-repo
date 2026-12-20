@@ -5,7 +5,11 @@ import { canonicalJson } from "../factId.ts";
 import { whyOf } from "../storeWriteError.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
-import { type PagePath, pagePathSchema, type PageRow, pagesTouched, pageText } from "./pages.ts";
+import { readAll, readLogs } from "./jsonRead.ts";
+import { replayJournal } from "./jsonWrite.ts";
+import { FACTS } from "../schema.ts";
+import { mayWrite, pagesTouched, pageText } from "../../pages/kinds.ts";
+import { type PagePath, pagePathSchema, type PageRow } from "../../pages/paths.ts";
 
 /**
  * The pages written, after a write's facts, under its lock (slice-003a3, Design 7, cl-rp1's 5): the
@@ -52,7 +56,14 @@ const named = async (ops: FileOps, files: JsonFiles, pages: readonly PagePath[])
   await ops.sync(files.pagesStale);
 };
 
-/** One page rendered and written, synced; said by `said` and false, when it isn't. */
+/** A page with a file there that dalbo didn't write, said: left as it is, and named stale. */
+export const keptWords = (page: PagePath): Message =>
+  message`dalbo: ${page} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`;
+
+/**
+ * One page rendered and written, synced, if the write check lets it be (`mayWrite`); said by
+ * `said` and false, when it isn't.
+ */
 const written = async (
   ops: FileOps,
   files: JsonFiles,
@@ -63,6 +74,10 @@ const written = async (
   const text = pageText(page, rows);
   if (text === null) return true;
   try {
+    if (!mayWrite(page, await ops.read(pageAt(files, page)))) {
+      said(keptWords(page));
+      return false;
+    }
     await ops.writeWhole(pageAt(files, page), text);
     await ops.sync(pageAt(files, page));
     return true;
@@ -74,15 +89,17 @@ const written = async (
 
 /**
  * The pages a write's rows touch named stale, with those stale already, before its facts are
- * appended: so a write stopped anywhere after leaves them for the next. Those to write, in order.
+ * appended: so a write stopped anywhere after leaves them for the next. `held` is every row, the
+ * write's among them, so a row names a message written before it. Those to write, in order.
  */
 export const pagesToWrite = async (
   ops: FileOps,
   files: JsonFiles,
   rows: readonly PageRow[],
+  held: readonly PageRow[],
 ): Promise<readonly PagePath[]> => {
   const stale = staleIn(await ops.read(files.pagesStale));
-  const pages = [...new Set([...stale, ...pagesTouched(rows)])];
+  const pages = [...new Set([...stale, ...pagesTouched(rows, held)])];
   if (pages.length > stale.length) await named(ops, files, pages);
   return pages;
 };
@@ -111,4 +128,64 @@ export const rewritePages = async (
     );
   }
   return left;
+};
+
+/** A page as `pages render` finds it: written, already current, or, checked, missing or stale. */
+export type PageFound = "written" | "current" | "missing" | "stale";
+
+/** A page, and what `pages render` found of it. */
+export interface PageOf {
+  readonly page: PagePath;
+  readonly found: PageFound;
+}
+
+/**
+ * Every page the rows put there rendered again (slice-012c, Design 2, R1: `pages render`), a page
+ * a row touches but puts nothing on left out: each one
+ * not already what it would write written, by the write check; with `check`, none written, each
+ * not current named missing or stale. A page the write check refuses is said, named stale, and
+ * found stale. The pages in order, each with what was found.
+ */
+export const everyPage = async (
+  ops: FileOps,
+  files: JsonFiles,
+  rows: readonly PageRow[],
+  check: boolean,
+  said: (words: Message) => void,
+): Promise<readonly PageOf[]> => {
+  const found: PageOf[] = [];
+  const left: PagePath[] = [];
+  const pages = pagesTouched(rows, rows).filter((page) => pageText(page, rows) !== null);
+  for (const page of pages) {
+    const present = await ops.read(pageAt(files, page));
+    if (present === pageText(page, rows)) {
+      found.push({ page, found: "current" });
+    } else if (check) {
+      found.push({ page, found: present === null ? "missing" : "stale" });
+    } else if (await written(ops, files, page, rows, said)) {
+      found.push({ page, found: "written" });
+    } else {
+      left.push(page);
+      found.push({ page, found: "stale" });
+    }
+  }
+  if (!check) await named(ops, files, left);
+  return found;
+};
+
+/**
+ * Every page of the JSON store at `files` rendered again from all it holds, or checked, as
+ * `everyPage`: a journal a stopped write left replayed first. Run under the store's lock.
+ */
+export const everyPageIn = async (
+  ops: FileOps,
+  files: JsonFiles,
+  check: boolean,
+  said: (words: Message) => void,
+): Promise<readonly PageOf[]> => {
+  const journal = await ops.read(files.journal);
+  if (journal !== null) await replayJournal(ops, files, journal, await readLogs(ops, files));
+  const read = await readAll(ops, files, FACTS, said);
+  const rows = read.rows.map(({ type, stored }) => ({ type, ...stored }));
+  return everyPage(ops, files, rows, check, said);
 };

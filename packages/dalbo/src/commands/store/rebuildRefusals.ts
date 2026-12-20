@@ -1,5 +1,11 @@
+import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../adapters/ports.ts";
+import type { BackupPath } from "../../facts/layout/backup.ts";
+import type { StoreConfig } from "../../facts/layout/config.ts";
+import type { GivenHash } from "../../facts/migrating/steps.ts";
+import { whyOf } from "../../facts/storeWriteError.ts";
+import { isOneStore } from "./rebuilding.ts";
 import type { MigrationName } from "../../facts/layout/config.ts";
 import type { RebuiltStore, Steps } from "../../facts/migrating/steps.ts";
 import type { StoreFolder } from "../../facts/storeWhere.ts";
@@ -75,6 +81,13 @@ export const rowInvalid = (id: string, why: string): CommandResult<never> =>
     message`${id} can't be migrated: ${why}${lineBreak()}nothing was changed: the store can't be rebuilt while it holds the row`,
   );
 
+/** A JSON store's row this dalbo doesn't read: the claim isn't moved (slice-012c, Design 7, A). */
+export const jsonRowInvalid = ({ log, line, why }: StoreUnreadable): CommandResult<never> =>
+  failed(
+    "MIGRATE_ROW_INVALID",
+    message`${log}, line ${String(line)}, can't be migrated: ${why}${lineBreak()}nothing was changed: the JSON store can't be brought up while it holds the row`,
+  );
+
 /** `--reviewed` with no first run. */
 export const notStarted = (folder: StoreFolder, asMe: string): CommandResult<never> =>
   failed(
@@ -105,5 +118,35 @@ export const storeChanged = (
   return failed(
     "MIGRATE_STORE_CHANGED",
     message`${store} was written to since the review made at ${steps.madeAt}: ${String(rows)} rows${lineBreak()}${other === undefined ? message`make the review again: ${reviewCommand(asMe)}` : message`${other.store} is rebuilt already: put its backup back, ${value(other.aside)}, then make the review again`}`,
+  );
+};
+
+/** A step of the migration failed, named, with the backup that holds the store as it was. */
+export const migrateFailed = (
+  step: string,
+  error: unknown,
+  backup: BackupPath | null,
+): CommandResult<never> =>
+  failed(
+    "MIGRATE_FAILED",
+    message`${step}: ${whyOf(error)}${lineBreak()}${backup === null ? "nothing was changed: run it again" : message`nothing was lost: run it again; as it was before: ${value(backup)}`}`,
+  );
+
+/**
+ * A pair, or the parity entry, refused: a run a store, each named (devalbo: "one store at a time");
+ * with the hash given, each store's second run.
+ */
+export const oneAtATime = (
+  config: StoreConfig,
+  asMe: string,
+  hash: GivenHash | null,
+): CommandResult<never> => {
+  const reviewed = hash === null ? [] : [["reviewed", hash] as const];
+  const runs = config.stores
+    .filter((entry) => isOneStore(entry))
+    .map((entry) => `DALBO_STORE=${entry.id} ${suggested("facts migrate", reviewed, asMe)}`);
+  return failed(
+    "STORE_REQUIRED",
+    message`facts migrate brings one store up a run, and this folder's config has a pair${lineBreak()}run it for each: ${commandLine(runs.join(", then "))}`,
   );
 };

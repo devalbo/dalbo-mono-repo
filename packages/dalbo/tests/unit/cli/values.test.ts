@@ -83,6 +83,7 @@ const BASE: Readonly<Record<string, readonly string[]>> = {
   "facts export": ["facts.zip"],
   "facts import": ["facts.zip"],
   cmd: ["checkpoint-1", "dalbo slices"],
+  label: ["0123456789abcdefghijkl", "accepted"],
 };
 
 /** A value each metavar takes. */
@@ -93,6 +94,7 @@ const GOOD: Readonly<Record<string, string>> = {
   FILE: "plans/new.md",
   FOLDER: "/tmp/records",
   HASH: "0123456789ab",
+  LABEL: "accepted",
   LINE: "dalbo slices",
   NAME: "short-x",
   PATH: "docs/dalbo/plans/x.md",

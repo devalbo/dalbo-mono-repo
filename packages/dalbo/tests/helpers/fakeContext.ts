@@ -25,7 +25,7 @@ import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { noProcesses } from "./scriptedGit.ts";
 import { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
-import { type JsonStorage, jsonStorage } from "./jsonStores.ts";
+import { importingIn, type JsonStorage, jsonStorage } from "./jsonStores.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
@@ -226,8 +226,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const say = sayOver(options);
   const files = new Map(Object.entries(options.files ?? {}));
   const bytes = new Map<string, Uint8Array>();
-  const printed: ShownWords[] = [];
-  const printedError: ShownWords[] = [];
+  const [printed, printedError]: [ShownWords[], ShownWords[]] = [[], []];
   const opened: Opened[] = [];
   const rows = {
     sqlite: new Map<FactId, Row<DalboFacts>>(),
@@ -241,7 +240,10 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     processes: noProcesses(options.running),
     files: filesOver(files, options.readOnly, options.links, bytes),
     code: codeOver(options.code ?? {}, startsAsked),
-    facts: parityOver({ ...factsOver(options, { rows, json }, opened), ...folder.facts }),
+    facts: parityOver({
+      ...factsOver(options, { rows, json }, opened),
+      ...importingIn(folder.facts, json),
+    }),
     now: () => (clock.length > 1 ? (clock.shift() ?? 0) : (clock[0] ?? 0)),
     env: envOf(options),
     print: (words) => {

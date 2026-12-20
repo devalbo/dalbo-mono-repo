@@ -1,7 +1,13 @@
-import { createQueryBuilder, maxMutationSize, type SharedOwner } from "@evolu/common";
+import { createQueryBuilder, maxMutationSize, type SharedOwner, sqliteTrue } from "@evolu/common";
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu, toEvolu } from "./evoluTables.ts";
 import type { Agent } from "./sliceSchema.ts";
-import { type FactId, type FactOf, type FactSchemas, factTypeNameSchema } from "./schema.ts";
+import {
+  type FactId,
+  type FactOf,
+  type FactSchemas,
+  type FactTypeName,
+  factTypeNameSchema,
+} from "./schema.ts";
 import { settlesBatch } from "./waitFor.ts";
 
 /**
@@ -62,6 +68,54 @@ const checkSizes = <S extends FactSchemas<S>>(
   }
 };
 
+/** A row to mark deleted: its kind, whose table it's in, and its id. */
+export interface GoneRow {
+  readonly type: FactTypeName;
+  readonly id: FactId;
+}
+
+/**
+ * Marks `gone` deleted, then writes the facts the group doesn't hold yet, by the ids given, worked
+ * out or kept, in one Evolu batch, all or none; gives the ids it wrote. A migration's rewrite marks
+ * an older dalbo's rows deleted (slice-012c, R8: in place, behind the backup); a write marks none.
+ */
+export const rewriterOver =
+  <S extends FactSchemas<S>>(
+    evolu: FactsEvolu,
+    tables: AnyTables,
+    group: SharedOwner,
+    author: Agent,
+  ) =>
+  async (
+    gone: readonly GoneRow[],
+    ids: ReadonlyMap<FactId, FactOf<S>>,
+  ): Promise<readonly FactId[]> => {
+    const held = await heldIds(evolu, tables, group, ids);
+    const fresh = [...ids].filter(([id]) => !held.has(id));
+    checkSizes(evolu, fresh, author);
+    const count = gone.length + fresh.length;
+    await new Promise<void>((resolve, reject) => {
+      if (count === 0) {
+        resolve();
+      }
+      gone.forEach(({ type, id }, index) => {
+        evolu.update(
+          type,
+          { id: FACT_ROW_ID.orThrow(id), isDeleted: sqliteTrue },
+          { owner: group, ...settlesBatch(index, count, resolve, reject) },
+        );
+      });
+      fresh.forEach(([id, { type, ...fields }], index) => {
+        evolu.upsert(
+          type,
+          { ...toEvolu(fields), id: FACT_ROW_ID.orThrow(id), author },
+          { owner: group, ...settlesBatch(gone.length + index, count, resolve, reject) },
+        );
+      });
+    });
+    return fresh.map(([id]) => id);
+  };
+
 /**
  * Writes the facts the group doesn't hold yet, by the ids given, worked out or kept, in one Evolu
  * batch, all or none; gives the ids it wrote.
@@ -73,21 +127,5 @@ export const writerOver =
     group: SharedOwner,
     author: Agent,
   ) =>
-  async (ids: ReadonlyMap<FactId, FactOf<S>>): Promise<readonly FactId[]> => {
-    const held = await heldIds(evolu, tables, group, ids);
-    const fresh = [...ids].filter(([id]) => !held.has(id));
-    checkSizes(evolu, fresh, author);
-    await new Promise<void>((resolve, reject) => {
-      if (fresh.length === 0) {
-        resolve();
-      }
-      fresh.forEach(([id, { type, ...fields }], index) => {
-        evolu.upsert(
-          type,
-          { ...toEvolu(fields), id: FACT_ROW_ID.orThrow(id), author },
-          { owner: group, ...settlesBatch(index, fresh.length, resolve, reject) },
-        );
-      });
-    });
-    return fresh.map(([id]) => id);
-  };
+  (ids: ReadonlyMap<FactId, FactOf<S>>): Promise<readonly FactId[]> =>
+    rewriterOver<S>(evolu, tables, group, author)([], ids);

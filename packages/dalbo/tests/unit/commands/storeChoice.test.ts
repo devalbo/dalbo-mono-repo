@@ -51,13 +51,13 @@ describe("the store import builds (slice-002a2, Design 1; slice-003a3, part 4)",
     expect(builtKindOf(inWorkspace({ store: "evolu" }).ctx)).toEqual(succeeded("evolu"));
   });
 
-  it("refuses a DALBO_STORE it can't read, naming the three", () => {
+  it("refuses a DALBO_STORE it can't read, naming the five", () => {
     expect(plainResult(builtKindOf(inWorkspace({ store: "postgres" }).ctx))).toEqual({
       success: false,
       error: {
         code: "VALUE_INVALID",
         message:
-          "DALBO_STORE: postgres can't be read as STORE\ngive sqlite, evolu, or parity, or leave it unset for parity",
+          "DALBO_STORE: postgres can't be read as STORE\ngive jsonl-fs, sqlite, evolu, parity, or trio, or leave it unset for parity",
       },
     });
   });

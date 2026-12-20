@@ -1,7 +1,9 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
+import type { StoreChoice } from "../adapters/folderPorts.ts";
 import type { Context, FilePath } from "../adapters/ports.ts";
+import type { JudgedStore } from "../facts/layout/version.ts";
 import { StoreParityError } from "../facts/parity/gaps.ts";
 import { DALBO_RELAY, type RelayAddress } from "../facts/relayAddress.ts";
 import type { DalboFacts, FactOf } from "../facts/schema.ts";
@@ -98,9 +100,9 @@ const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FileP
 };
 
 /** Runs `body` on an open store, and closes it however `body` ends. */
-export const using = async <T>(
-  store: FactStore<DalboFacts>,
-  body: (store: FactStore<DalboFacts>) => Promise<T>,
+export const using = async <S extends Pick<FactStore<DalboFacts>, "close">, T>(
+  store: S,
+  body: (store: S) => Promise<T>,
 ): Promise<T> => {
   try {
     return await body(store);
@@ -173,11 +175,32 @@ export const whereOf = async (ctx: Context, place: Place): Promise<JudgedWhere> 
  * and closes it. Every command that touches the stores says who runs it, so one without an author
  * is refused; stores that differ refuse it too (`STORE_PARITY`).
  */
-export const withStore = async <T>(
+export const withStore = <T>(
   ctx: Context,
   from: FilePath,
   args: WriteArgs,
   body: (store: FactStore<DalboFacts>, writer: Writer) => Promise<CommandResult<T>>,
+): Promise<CommandResult<T>> =>
+  withOpened(
+    ctx,
+    { from, args },
+    async (judged, choice) => succeeded(await ctx.facts.open(judged, choice)),
+    body,
+  );
+
+/** How a command opens its judged store, as its writer: the store, or why not. */
+export type Opening<S> = (
+  judged: JudgedStore,
+  choice: StoreChoice,
+  writer: Writer,
+) => Promise<CommandResult<S>>;
+
+/** `withStore`, the store opened by `open`: the JSON store alone, for `pages render` (slice-012c). */
+export const withOpened = async <S extends Pick<FactStore<DalboFacts>, "close">, T>(
+  ctx: Context,
+  { from, args }: { readonly from: FilePath; readonly args: WriteArgs },
+  open: Opening<S>,
+  body: (store: S, writer: Writer) => Promise<CommandResult<T>>,
 ): Promise<CommandResult<T>> => {
   const place = await placeOf(ctx, from, args);
   if (!place.success) {
@@ -192,10 +215,12 @@ export const withStore = async <T>(
   const writer = { ...rest, kind, holds };
   ctx.recording?.placed({ repoId: writer.repoId, holds });
   try {
-    return await using(
-      await ctx.facts.open(judged, { kind, author: writer.me, relay, held: args.held ?? null }),
-      (store) => body(store, writer),
+    const opened = await open(
+      judged,
+      { kind, author: writer.me, relay, held: args.held ?? null },
+      writer,
     );
+    return opened.success ? await using(opened.data, (store) => body(store, writer)) : opened;
   } catch (error) {
     if (error instanceof StoreParityError) return parityRefusal(error, writer);
     if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);

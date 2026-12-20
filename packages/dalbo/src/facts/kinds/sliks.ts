@@ -11,9 +11,17 @@ import {
 import { rowKindSchema } from "./lists.ts";
 import { bothOrNeither } from "./rules.ts";
 
-/** Sliks: words written, to whom, answering what, seen, and what's highlighted in them (`data/sliks.md`). */
+/** Sliks: words written, to whom, what each relates to, seen, and what's highlighted in them (`data/sliks.md`). */
 
 const OF_A_SLIK = { atTime: timestampSchema, slikId: slikIdSchema };
+
+/**
+ * How a message relates to one it names (slice-012c, Design 1; `schema-review.md`): `re` answers
+ * it, `adds` adds to it, `corrects` corrects it, `after` follows it without answering, `supersedes`
+ * supersedes it, which stands, shown superseded (R12: devalbo, "Supersedes only, no replace"). A
+ * row for each message named.
+ */
+export const SLIK_RELATIONS = ["re", "adds", "corrects", "after", "supersedes"] as const;
 
 export const SLIK_KINDS = {
   slikWritten: z.strictObject({
@@ -21,10 +29,13 @@ export const SLIK_KINDS = {
     atTime: timestampSchema,
     writtenByAgent: agentNameSchema,
     slikNumber: slikNumberSchema,
-    replacesSlikId: slikIdSchema.nullable(),
     slikText: slikFreeTextSchema,
   }),
-  slikAnswers: z.strictObject({ ...OF_A_SLIK, answersSlikId: slikIdSchema }),
+  slikRelatesTo: z.strictObject({
+    ...OF_A_SLIK,
+    toSlikId: slikIdSchema,
+    relation: z.enum(SLIK_RELATIONS),
+  }),
   slikAddressedTo: z.strictObject({ ...OF_A_SLIK, toAgent: agentNameSchema }),
   slikSeen: z.strictObject({ ...OF_A_SLIK, seenByAgent: agentNameSchema }),
   slikHighlighted: z

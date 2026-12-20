@@ -38,6 +38,20 @@ export const OPTIONS = [
     mark: "safe",
   },
   {
+    id: "check",
+    word: "--check",
+    kind: "no value",
+    line: "nothing written: each page missing or stale named, and exit 1 for any",
+    mark: "safe",
+  },
+  {
+    id: "reason",
+    word: "--reason",
+    kind: "text",
+    line: "the label's reason, as it takes one; --because is the run's",
+    mark: "safe",
+  },
+  {
     id: "keep-output",
     word: "--keep-output",
     kind: "no value",
@@ -205,5 +219,10 @@ export const GROUPS = [
     id: "facts",
     word: "facts",
     line: "the facts themselves",
+  },
+  {
+    id: "pages",
+    word: "pages",
+    line: "the pages rendered from the rows",
   },
 ] as const;
