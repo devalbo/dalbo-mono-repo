@@ -8,6 +8,7 @@ import { filesOf, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
+import { importOf } from "./sliksSteps.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
 
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
@@ -164,9 +165,10 @@ Given("an export from before slice-012c is imported", async (world: Scenario) =>
   await writeFile(world.path("old.zip"), zipOf([...kinds, manifest]));
   await rm(storeOf(world.folder), { recursive: true, force: true });
   await rm(rootOf(world.folder), { recursive: true, force: true });
-  const built = await world.run("pnpm dalbo facts import old.zip --author devalbo");
-  if (built.code !== 0)
-    throw new Error(`the old export wasn't imported: ${built.stderr}${built.stdout}`);
+  // Run as a When is, so what it prints is read after (3e's check line, cl-albo1 msg 499).
+  await world.runAsAsked(importOf(world, "old.zip"));
+  if (world.ran.code !== 0)
+    throw new Error(`the old export wasn't imported: ${world.ran.stderr}${world.ran.stdout}`);
 });
 
 Then("no row in its logs carries replacesSlikId or is a slikAnswers", async (world: Scenario) => {

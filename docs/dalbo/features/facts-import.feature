@@ -74,7 +74,7 @@ Feature: dalbo facts import
   Rule: Every store of the set built, the JSON store's too (slice-012c, R9)
 
     `facts import` builds a JSON store, and a trio's third; `facts copy` fills a trio's JSON store (devalbo: "Build item
-    166 in 012c"; cl-albo1 msg 477); an export older than the migration has its old rows rewritten as `facts migrate`
+    166 in 012c"; cl-albo1 msg 477), given the root as `init` is, `DALBO_STORE` and `--root` (msg 499); an export older than the migration has its old rows rewritten as `facts migrate`
     does, each labelled `migrated` (R8's 24, msg 480): the 3 `slikWritten` with new ids, the `slikSeen` and `slikAddressedTo`
     naming one, and the 2 `slikRelatesTo`, 7 labels (msg 484). Written by cl-rv1, slice-012c's verifier; `@fails` until its build is brought in.
 
@@ -86,7 +86,7 @@ Feature: dalbo facts import
       Then the stores hold 1 slikWritten facts
       And the stores hold 2 slikAddressedTo facts
 
-    @IMPORT-R9b @fails @parity
+    @IMPORT-R9b @fails @trio
     Scenario: facts copy fills a trio's JSON store
       Given the store holds these messages:
         | message    | to     | text          |
@@ -96,13 +96,33 @@ Feature: dalbo facts import
       Then it exits 0
       And the JSON store's logs hold 1 slikWritten
 
+    @IMPORT-R9c @fails
+    Scenario: a root given for a store with no JSON part: refused, as init refuses it
+      Given the store has been exported to base.zip
+      And the scenario's stores are gone
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts import base.zip --root elsewhere --author devalbo"
+      Then it exits 2
+      And what it prints names VALUE_INVALID and --root
+
+    @IMPORT-R9d @fails @json-pages
+    Scenario: a root whose store/ holds a JSON store already: refused, naming it, nothing kept
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the store has been exported to base.zip
+      And the store's config is gone, its JSON store's logs kept
+      When base.zip is imported into the set's store
+      Then it exits 2
+      And what it prints names IMPORT_NOT_EMPTY and store
+
     @IMPORT-R8 @fails
     Scenario: an export older than the migration: its old rows rewritten as migrate does
       Given these slices have been added:
         | slice     | name  |
         | slice-001 | first |
       And an export from before slice-012c is imported
-      Then the stores hold 3 slikWritten facts
+      Then what it prints names dalbo: checked: the store exports as the zip's rows rewritten
+      And the stores hold 3 slikWritten facts
       And the stores hold 2 slikRelatesTo facts
       And the stores hold 7 rowLabelled facts
       And every slikWritten in the store's export has a new id, labelled migrated
@@ -123,7 +143,7 @@ Feature: dalbo facts import
       And the stores hold 3 slikWritten facts
       And the stores hold 7 rowLabelled facts
 
-    @IMPORT-R8c @fails @parity
+    @IMPORT-R8c @fails @trio
     Scenario: an old export imported into a trio: every store the same ids
       Given these slices have been added:
         | slice     | name  |

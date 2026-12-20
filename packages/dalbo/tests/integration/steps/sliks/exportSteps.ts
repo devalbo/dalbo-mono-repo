@@ -1,5 +1,5 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
-import { Then, When } from "quickpickle";
+import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { type CsvRow, csvOf, csvRowsOf, csvTextSchema } from "../../../../src/facts/export/csv.ts";
 import {
@@ -13,6 +13,7 @@ import { fieldNameSchema } from "../../../../src/facts/schema.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
+import { importOf } from "./sliksSteps.ts";
 import { filePathSchema } from "../../../../src/adapters/ports.ts";
 import { join } from "node:path";
 
@@ -135,6 +136,24 @@ When(
     await writeFile(world.path("edited.zip"), zipOf([...edited, manifest]));
     await rm(storeOf(world.folder), { recursive: true, force: true });
     await rm(rootOf(world.folder), { recursive: true, force: true });
-    await world.runAsAsked("pnpm dalbo facts import edited.zip --author devalbo");
+    await world.runAsAsked(importOf(world, "edited.zip"));
   },
 );
+
+// Item 166 as (a) has it (cl-albo1 msg 499): the root's own refusals, by `init`'s rules.
+Given(/^the store has been exported to (\S+)$/u, async (world: Scenario, zip: string) => {
+  await world.setUp(`pnpm dalbo facts export ${zip} --author devalbo`);
+});
+
+Given("the scenario's stores are gone", async (world: Scenario) => {
+  await rm(storeOf(world.folder), { recursive: true, force: true });
+  await rm(rootOf(world.folder), { recursive: true, force: true });
+});
+
+Given("the store's config is gone, its JSON store's logs kept", async (world: Scenario) => {
+  await rm(storeOf(world.folder), { recursive: true, force: true });
+});
+
+When(/^(\S+) is imported into the set's store$/u, async (world: Scenario, zip: string) => {
+  await world.runAsAsked(importOf(world, zip));
+});

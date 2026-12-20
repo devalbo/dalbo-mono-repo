@@ -18,7 +18,13 @@ import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 // type, SQLite, Evolu or the pair, and takes no root, so no JSON store; that's backlog item 98, not
 // slice-003a3's (cl-albo1's msg 317).
 Before((world: Scenario) => {
-  if (setStore() === JSONL_FS && world.info.feature.includes("dalbo facts import")) {
+  // Slice-012c's R9 has import build a JSON store: its own scenarios (`@json-pages`) run here; the rest join them
+  // once the build is in, and this hook goes (cl-rv1 msg 227).
+  if (
+    setStore() === JSONL_FS &&
+    world.info.feature.includes("dalbo facts import") &&
+    world.tagsMatch(["@json-pages"]) === null
+  ) {
     world.context.skip();
   }
   return Promise.resolve();

@@ -13,6 +13,12 @@ import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
  * `facts import` (R9).
  */
 
+// The trio alone (slice-012c, R8's 22 and R9): the paired set, whose scenarios are the trio's but `@parity`'s.
+Before((world: Scenario) => {
+  if (world.tagsMatch(["@trio"]) !== null && setStore() !== "parity") world.context.skip();
+  return Promise.resolve();
+});
+
 Before((world: Scenario) => {
   if (
     world.tagsMatch(["@json-pages", "@json-store"]) !== null &&

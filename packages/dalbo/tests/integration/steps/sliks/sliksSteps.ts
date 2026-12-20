@@ -81,6 +81,16 @@ Given("the store holds these messages:", async (world: Scenario, table: DataTabl
   await imported(world, written, addressed);
 });
 
+/**
+ * `facts import` of `zip` into the set's store, given as `init` is given it: `DALBO_STORE` its word, and the JSON
+ * store's root where it has one (item 166, (a); cl-albo1 msg 499).
+ */
+export const importOf = (world: Scenario, zip: string): string => {
+  const [, store = "", , root] = world.initStore().split(" ");
+  const where = root === undefined ? "" : ` --root ${root}`;
+  return `DALBO_STORE=${store} pnpm dalbo facts import ${zip}${where} --author devalbo`;
+};
+
 /** SQLite's and Evolu's rows: the store exported, the messages written into its zip, built again from it. */
 const imported = async (
   world: Scenario,
@@ -107,7 +117,7 @@ const imported = async (
   await writeFile(world.path("messages.zip"), zipOf([...kinds, manifest]));
   await rm(storeOf(world.folder), { recursive: true, force: true });
   await rm(rootOf(world.folder), { recursive: true, force: true });
-  const built = await world.run("pnpm dalbo facts import messages.zip --author devalbo");
+  const built = await world.run(importOf(world, "messages.zip"));
   if (built.code !== 0)
     throw new Error(`the messages weren't imported: ${built.stderr}${built.stdout}`);
 };
