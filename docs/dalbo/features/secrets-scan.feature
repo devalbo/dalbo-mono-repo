@@ -167,7 +167,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: A link is read as the path git commits, never followed (A4)
 
-    @SCAN-29a @fails
+    @SCAN-29a
     Scenario: a link to a folder passes
       Given the repo holds:
         | file      | holds          |
@@ -177,7 +177,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       Then nothing is left out
       And it exits 0
 
-    @SCAN-29b @fails
+    @SCAN-29b
     Scenario: a link's target holding a secret isn't read
       Given the repo holds:
         | file      | holds          |
@@ -188,7 +188,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       And nothing of a secret, nor of its hash, is said
       And it exits 0
 
-    @SCAN-29c @fails
+    @SCAN-29c
     Scenario: a link whose own path has a secret's shape stops, its target not there
       Given the repo holds:
         | file      | holds          |

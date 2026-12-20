@@ -72,3 +72,13 @@ pnpm makes `optique` and leaves the file as committed.
 devalbo, asked by cl-vk7 (msg 184) whether the scan should read a link as its target's path, never following it: "Yes,
 in slice-024". Built by cl-vk7 on the slice's branch, its check by cl-rv1 on the verification's, each seen failing
 first; merged here again, `pnpm check` whole, and both reviews and cl-rv1's sign-off at that head.
+
+**Round 2, merged** (cl-albo1, 2026-12-20): the implementation's A4 at `b91e7f3` (cl-vk7 msg 186) and the
+verification's at `b003138` (cl-rv1 msg 207). The reconciler's changes, for each half's review:
+
+- **The build's:** its A4 steps (`… is a link to a folder`, `… a link to a file outside the repo holding a relay's
+  address`, `… a link whose target is a relay's address`) carried from its `secretsScanSteps.ts` into
+  `secretsScanBuildSteps.ts`, where its steps have lived since round 1, the file otherwise as its own (`diff` against
+  `b91e7f3`'s: the run step's name alone); its two new scenarios' `scrubCheck runs with` renamed `is run with`, as it
+  asked.
+- **The verification's:** SCAN-29a to 29c's `@fails` taken off.
