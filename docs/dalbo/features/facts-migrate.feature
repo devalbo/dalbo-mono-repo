@@ -80,6 +80,32 @@ Feature: dalbo facts migrate
 
   Rule: Brought up, a store at a time
 
+    # slice-030, Design 1 (devalbo: "we're making sure all 3 migrations work, right?"): each run the
+    # advice names, run in its order, works, and the trio reads as before.
+    @MIGRATE-14 @parity
+    Scenario: the trio's three runs, as the advice names them, each run in turn
+      Given the store hasn't been set up
+      And the trio has been set up
+      And these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store claims the version before slice-012c's
+      When I run "DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo"
+      Then it exits 0
+      When I run "DALBO_STORE=evolu pnpm dalbo facts migrate --author devalbo"
+      Then it exits 0
+      When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
+      Then it prints:
+        """
+        dalbo: jsonl-fs: current, added 20261220162356_facts: every row read, no backup, its history being git's
+        """
+      And it exits 0
+      And the JSON store claims a version newer than the one before slice-012c's
+      And slices lists:
+        """
+        slice-001  -  -  first
+        """
+
     # S7: current, so nothing is copied or changed.
     @MIGRATE-05 @parity
     Scenario: a store that's current

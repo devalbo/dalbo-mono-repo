@@ -91,9 +91,10 @@ None new: an Evolu read alone opens as many databases as a parity read does.
 
 ## Verification record
 
-| Step                                                             | Commit      | Verified by                                                                                                                         | Came back |
-| ---------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 1, item 174: `oneAtATime` names every single store of the config | this commit | cl-ops1: MIGRATE-13 and the unit case seen failing first (two runs named, not three); `pnpm check` exit 0, unit 1689, scenarios 802 | -         |
+| Step                                                                                                                                                     | Commit      | Verified by                                                                                                                         | Came back |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1, item 174: `oneAtATime` names every single store of the config                                                                                         | `39c3248a`  | cl-ops1: MIGRATE-13 and the unit case seen failing first (two runs named, not three); `pnpm check` exit 0, unit 1689, scenarios 802 | -         |
+| 1b: MIGRATE-14, the advice's three runs run in turn, each exit 0, the JSON store brought up (devalbo: "we're making sure all 3 migrations work, right?") | this commit | cl-ops1: seen failing with the JSON store's run left out; `pnpm check` exit 0, scenarios 803                                        | -         |
 
 ## What went differently from the plan, and why
 
