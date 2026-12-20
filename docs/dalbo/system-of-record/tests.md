@@ -20,6 +20,7 @@ folder: its tests call its functions directly, so counted as unit); **integratio
 | 2026-12-15 | `e0763d2` | 1362 | 236         | 28  | 12       | 1638 |
 | 2026-12-16 | `93f9ebc` | 1545 | 249         | 28  | 54       | 1876 |
 | 2026-12-17 | `969801a` | 1575 | 250         | 28  | 54       | 1907 |
+| 2026-12-20 | `8676f09` | 1650 | 335         | 28  | 54       | 2067 |
 
 Unit: dalbo 299, brands 55. Integration: `bin.test.ts` 7, scenarios 86. The first count, so every
 test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tests on `main` then).
@@ -32,7 +33,9 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 2026-12-17: unit dalbo 1437 (1436 passed, 1 expected fail), brands 55, vitest-preset 34, limits 49; integration 103 tests under `tests/integration/` and 147 scenarios; counted from `candidate-ops1-23`'s reports at `969801a`, `main`'s head, by `dailies/count-tests.py`. New since the last daily: 1 integration (slice-016a's `Rule: Help > Scenario: a command's help`), no e2e or property; unit +30, all dalbo's (slice-016a's catalog).
 
-## Integration, by name (250)
+2026-12-20: unit dalbo 1509 (1508 passed, 1 expected fail), brands 55, vitest-preset 34, limits 52; integration 103 tests under `tests/integration/` and 232 scenarios; counted from `pnpm check`'s reports at `8676f09`, `main`'s head (20 of 23 tasks cached from `candidate-ops1-24` at `e101642`, the same code), by `dailies/count-tests.py`. New since the last daily: 85 integration, all slice-024's (`secrets-scan.feature` 66, `secrets-scan-repo.feature` 11, `secrets-scan-row.feature` 8), no e2e or property; unit +75 (dalbo +72, limits +3). No daily on 2026-12-18 or 12-19: nothing landed.
+
+## Integration, by name (335)
 
 **`docs/dalbo/features/cmd.feature`**
 
@@ -140,6 +143,100 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Its port, read as digits > Scenario Outline: refused: a port in hex (@RELAY-01)
 - Rule: Its port, read as digits > Scenario Outline: refused: a port as a power (@RELAY-01)
 - Rule: Its port, read as digits > Scenario: refused: a port with spaces (@RELAY-01c)
+
+**`docs/dalbo/features/secrets-scan-repo.feature`**
+
+- Rule: It passes when there's nothing left to stop on > Scenario: nothing a scanner would take (@SCAN-11 @parity)
+- Rule: It passes when there's nothing left to stop on > Scenario: a match devalbo has accepted (@SCAN-12 @parity)
+- Rule: It passes when there's nothing left to stop on > Scenario: an empty file and one gone, left out and counted (@SCAN-13 @parity)
+- Rule: It stops, exit 1 > Scenario: a match in a file whose name is outside ASCII (@SCAN-14 @parity)
+- Rule: It stops, exit 1 > Scenario: the accepted match changed, its row refused and the new one stopped on (@SCAN-15 @parity)
+- Rule: Refused, when it can't look, exit 2 > Scenario: git can't list the files (@SCAN-16 @parity)
+- Rule: Refused, when it can't look, exit 2 > Scenario: the list isn't there (@SCAN-17 @parity)
+- Rule: Refused, when it can't look, exit 2 > Scenario: nothing to read (@SCAN-18 @parity)
+- Rule: A link is read as git commits it, its target's path, never followed (A4) > Scenario: a link to a folder and one to a file outside the repo, each read as its path (@SCAN-19 @parity)
+- Rule: A link is read as git commits it, its target's path, never followed (A4) > Scenario: a link whose own target path has a secret's shape (@SCAN-20 @parity)
+- Rule: A link is read as git commits it, its target's path, never followed (A4) > Scenario: a file under a folder that's become a link, gone as git sees it (@SCAN-21 @parity)
+
+**`docs/dalbo/features/secrets-scan-row.feature`**
+
+- Rule: A row for each different match on the line > Scenario: one match, one row to fill in (@SCAN-01 @parity)
+- Rule: A row for each different match on the line > Scenario: two different matches, two rows (@SCAN-02 @parity)
+- Rule: A row for each different match on the line > Scenario: a match accepted already, said by its row (@SCAN-03 @parity)
+- Rule: No row, saying why > Scenario: nothing on the line the scan would stop on (@SCAN-04 @parity)
+- Rule: No row, saying why > Scenario: a private key, never allowed (@SCAN-05 @parity)
+- Rule: No row, saying why > Scenario: a test value's file, never allowed (@SCAN-06 @parity)
+- Rule: Refused, when it can't look > Scenario: a file that isn't there (@SCAN-07 @parity)
+- Rule: Refused, when it can't look > Scenario: without the list (@SCAN-08 @parity)
+
+**`docs/dalbo/features/secrets-scan.feature`**
+
+- Rule: It reads every file git tracks or would add, but the two archives > Scenario: a stop in each file read, by its file, line and kind (@storeless @SCAN-01)
+- Rule: It reads every file git tracks or would add, but the two archives > Scenario: neither archive, nor a file git ignores (@storeless @SCAN-02)
+- Rule: It reads every file git tracks or would add, but the two archives > Scenario Outline: a name git would quote is read: an accent (@storeless @SCAN-03)
+- Rule: It reads every file git tracks or would add, but the two archives > Scenario Outline: a name git would quote is read: its own quotes (@storeless @SCAN-03)
+- Rule: It reads every file git tracks or would add, but the two archives > Scenario Outline: a name git would quote is read: in its folders (@storeless @SCAN-03)
+- Rule: What it leaves out it counts, and an empty read is never a pass > Scenario: an empty file and one gone, left out and counted (@storeless @SCAN-04)
+- Rule: What it leaves out it counts, and an empty read is never a pass > Scenario: bytes that aren't text are read as text (@storeless @SCAN-05)
+- Rule: What it leaves out it counts, and an empty read is never a pass > Scenario: refused when git can't list the files (@storeless @SCAN-06a)
+- Rule: What it leaves out it counts, and an empty read is never a pass > Scenario: refused when git lists nothing (@storeless @SCAN-06b)
+- Rule: What it leaves out it counts, and an empty read is never a pass > Scenario: refused when every file is empty, gone or left out (@storeless @SCAN-06c)
+- Rule: What it leaves out it counts, and an empty read is never a pass > Scenario: refused when a file is there and can't be read, by its name (@storeless @SCAN-07)
+- Rule: What it leaves out it counts, and an empty read is never a pass > Scenario: refused when git lists a name that isn't UTF-8, never counted gone (@storeless @SCAN-08)
+- Rule: A link is read as the path git commits, never followed (A4) > Scenario: a link to a folder passes (@storeless @SCAN-29a)
+- Rule: A link is read as the path git commits, never followed (A4) > Scenario: a link's target holding a secret isn't read (@storeless @SCAN-29b)
+- Rule: A link is read as the path git commits, never followed (A4) > Scenario: a link whose own path has a secret's shape stops, its target not there (@storeless @SCAN-29c)
+- Rule: A match with its row passes, while what the scrubber takes out of it is unchanged > Scenario Outline: allowed: where it was accepted (@storeless @SCAN-09)
+- Rule: A match with its row passes, while what the scrubber takes out of it is unchanged > Scenario Outline: allowed: its line moved, the rest of it changed (@storeless @SCAN-09)
+- Rule: A match with its row passes, while what the scrubber takes out of it is unchanged > Scenario Outline: allowed: twice in its file (@storeless @SCAN-09)
+- Rule: A match with its row passes, while what the scrubber takes out of it is unchanged > Scenario Outline: allowed: after another name (@storeless @SCAN-09)
+- Rule: A match with its row passes, while what the scrubber takes out of it is unchanged > Scenario: the scrubber's own words for a secret are no match (@storeless @SCAN-10)
+- Rule: A match with its row passes, while what the scrubber takes out of it is unchanged > Scenario Outline: a row passes its own match alone: its text changed by a character (@storeless @SCAN-11)
+- Rule: A match with its row passes, while what the scrubber takes out of it is unchanged > Scenario Outline: a row passes its own match alone: in another file (@storeless @SCAN-11)
+- Rule: A match with its row passes, while what the scrubber takes out of it is unchanged > Scenario Outline: a row passes its own match alone: another on its line (@storeless @SCAN-11)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: refused: its match gone (@storeless @SCAN-12)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: refused: its file gone (@storeless @SCAN-12)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: refused: its file left out (@storeless @SCAN-12)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: refused: two private keys, one line (@storeless @SCAN-12)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: refused: a test value's (@storeless @SCAN-12)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: refused: a feature's (@storeless @SCAN-12)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario: refused when listed twice (@storeless @SCAN-13)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: a list that can't be used: not JSON (@storeless @SCAN-14)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: a list that can't be used: not a list of rows (@storeless @SCAN-14)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: a list that can't be used: its why blank (@storeless @SCAN-14)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: a list that can't be used: its approval blank (@storeless @SCAN-14)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: a list that can't be used: no approval (@storeless @SCAN-14)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario Outline: a list that can't be used: a hash that isn't one (@storeless @SCAN-14)
+- Rule: A row the list may not hold is refused, by its file and its hash's first 8 > Scenario: refused when the list isn't there (@storeless @SCAN-14g)
+- Rule: --row prints a row for each different match on the line, and asks git nothing > Scenario Outline: rows printed: two different (@storeless @SCAN-15)
+- Rule: --row prints a row for each different match on the line, and asks git nothing > Scenario: two equal matches on the line, one row (@storeless @SCAN-16)
+- Rule: --row prints a row for each different match on the line, and asks git nothing > Scenario: a match already allowed: no row for it, its row's first 8 said; the other's printed (@storeless @SCAN-17)
+- Rule: --row prints a row for each different match on the line, and asks git nothing > Scenario Outline: no row: no match on the line (@storeless @SCAN-18)
+- Rule: --row prints a row for each different match on the line, and asks git nothing > Scenario Outline: no row: a private key (@storeless @SCAN-18)
+- Rule: --row prints a row for each different match on the line, and asks git nothing > Scenario Outline: no row: a test value's file (@storeless @SCAN-18)
+- Rule: --row prints a row for each different match on the line, and asks git nothing > Scenario Outline: no row: a feature's file (@storeless @SCAN-18)
+- Rule: --row prints a row for each different match on the line, and asks git nothing > Scenario Outline: no row: a file that isn't there (@storeless @SCAN-18)
+- Rule: --row prints a row for each different match on the line, and asks git nothing > Scenario: refused without --allowed, saying so (@storeless @SCAN-19)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: a stop names its place and kind: a relay address (@storeless @SCAN-20)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: a stop names its place and kind: a login (@storeless @SCAN-20)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: a stop names its place and kind: a token (@storeless @SCAN-20)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: a stop names its place and kind: a bearer's token (@storeless @SCAN-20)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: a stop names its place and kind: the API key (@storeless @SCAN-20)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: a stop names its place and kind: a private key (@storeless @SCAN-20)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: its row, as --row prints it and filled in, lets it pass: a relay address (@storeless @SCAN-21)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: its row, as --row prints it and filled in, lets it pass: a login (@storeless @SCAN-21)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: its row, as --row prints it and filled in, lets it pass: a token (@storeless @SCAN-21)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: its row, as --row prints it and filled in, lets it pass: a bearer's token (@storeless @SCAN-21)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: its row, as --row prints it and filled in, lets it pass: the API key (@storeless @SCAN-21)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: the secret taken out, its row is refused: a relay address (@storeless @SCAN-22)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: the secret taken out, its row is refused: a token (@storeless @SCAN-22)
+- Rule: A line accepted, from its stop to its pass, and taken back > Scenario Outline: the secret taken out, its row is refused: the API key (@storeless @SCAN-22)
+- Rule: Never the text, nor a hash but a refused row's first 8 > Scenario: every secret on the list a stop (@storeless @SCAN-23)
+- Rule: Never the text, nor a hash but a refused row's first 8 > Scenario: every secret on the list allowed, but a private key, still a stop (@storeless @SCAN-24)
+- Rule: Run by hand over a file, it reads no list > Scenario: a stop, though the list there allows it (@storeless @SCAN-25)
+- Rule: Run by hand over a file, it reads no list > Scenario: a clean file (@storeless @SCAN-26)
+- Rule: Run by hand over a file, it reads no list > Scenario: refused when the file isn't there (@storeless @SCAN-27)
+- Rule: Run by hand over a file, it reads no list > Scenario: --allowed beside --text, refused with the usage (@storeless @SCAN-28)
 
 **`docs/dalbo/features/slice-add.feature`**
 

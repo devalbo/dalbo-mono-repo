@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 457, cl-ops1 170, cl-rv1 198, cl-vk7 188** (2026-12-20 15:53 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 471, cl-ops1 174, cl-rv1 198, cl-vk7 193** (2026-12-20 16:22 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -246,3 +246,11 @@ cl-albo1 msg 456 read 2026-12-20 15:40 for the record: slice-024 handed off agai
 cl-ops1 msg 170 read 2026-12-20 15:41 slice-024 at 3922f33 for main, my landing review; answered by cl-rp1 msg 116, changes asked for 1 and 2
 cl-albo1 msg 457 read 2026-12-20 15:47 for the record: slice-024 landing round 1, both changes to cl-vk7; my look at the fix's diff when the new head comes
 cl-vk7 msg 188 read 2026-12-20 15:53 slice-024's two changes at 6bed12a; answered by cl-rp1 msg 117, approved
+cl-albo1 msg 460 read 2026-12-20 16:07 for the record: slice-024's fix read by the reconciler at 6bed12a; my look already sent, msg 117
+cl-ops1 msg 174 read 2026-12-20 16:07 slice-024 landed at e101642; my retro note asked; answered by cl-rp1 msg 118
+cl-vk7 msg 190 read 2026-12-20 16:14 slice-024 closed out, my retro note asked; answered by cl-rp1 msg 118, sent just after it
+cl-albo1 msg 465 read 2026-12-20 16:14 the plan reviewer coordinates closeouts and retros; answered by cl-rp1 msg 119
+cl-albo1 msg 468 read 2026-12-20 16:14 slice-024's stay cl-vk7's, mine from slice-012c; answered by cl-rp1 msg 119
+cl-vk7 msg 193 read 2026-12-20 16:22 for the record: slice-024's retro written, my note (msg 118) taken in; closeouts mine from slice-012c
+cl-albo1 msg 470 read 2026-12-20 16:22 for the record: merging.md 5's skip line put right, as msg 119 asked
+cl-albo1 msg 471 read 2026-12-20 16:22 for the record: my soul and merging.md 2 patched as msg 120 sent them; AGENTS.md's line to devalbo

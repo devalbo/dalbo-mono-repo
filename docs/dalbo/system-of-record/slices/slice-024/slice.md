@@ -4,9 +4,9 @@ Rendered by dalbo from store/slices/slice-024/slice.log.jsonl at each write: nev
 
 - **Name:** the scan before a push, its files listed itself and its accepted lines approved
 - **Parent:** none
-- **State:** building
+- **State:** landed-on-main
 - **Owner:** cl-vk7
-- **Note:** builds it; cl-rv1 reviews; cl-ops1 carries it to its land
+- **Note:** landed at e101642: the secrets scan in pnpm check, over git's files, its accepted lines approved
 - **Started:** 2026-12-20T13:33:06.315Z, on slice-024-the-secrets-scan from main
 - **Plan:** docs/dalbo/plans/slice-024-the-secrets-scan.md
 
@@ -17,6 +17,7 @@ Rendered by dalbo from store/slices/slice-024/slice.log.jsonl at each write: nev
 - 2026-12-20T13:33:06.315Z, sliceStateSet by devalbo (`mohFzI_1`): sliceState planned; stateReason none; atCommit none; note none
 - 2026-12-20T13:34:30.485Z, sliceOwnerSet by devalbo (`i5DkMQky`): sliceOwner cl-vk7; note builds it; cl-rv1 reviews; cl-ops1 carries it to its land
 - 2026-12-20T14:34:14.515Z, sliceStateSet by devalbo (`_KTjSYR8`): sliceState building; stateReason none; atCommit none; note none
+- 2026-12-20T16:03:53.272Z, sliceStateSet by devalbo (`6e-qfaLu`): sliceState landed-on-main; stateReason none; atCommit none; note landed at e101642: the secrets scan in pnpm check, over git's files, its accepted lines approved
 
 ## slice-024.implementation
 

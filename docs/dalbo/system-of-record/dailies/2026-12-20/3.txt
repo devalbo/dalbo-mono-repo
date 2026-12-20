@@ -1,0 +1,4 @@
+929 relative links; 3 broken; 19 resolving on the other branch only; 30 in plan drafts left out
+docs/dalbo/system-of-record/slices/slice-003a2/store-plan-draft.md:472: ../review-briefs.md
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-38.md:12: planning.md
+docs/dalbo/system-of-record/sliks/messages/by-cl-ops1/msg-38.md:13: ../practices.md

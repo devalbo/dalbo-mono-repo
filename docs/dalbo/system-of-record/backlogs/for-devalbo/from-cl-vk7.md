@@ -256,3 +256,22 @@
 - **Done when:** answered, here or in the session.
 - **Asked:** 2026-12-20 13:50 UTC, in cl-vk7's turn.
 - **Answer:** accepted (devalbo, 2026-12-20, through cl-albo1 msg 439: "Accept them"); one row, in the list at `851f075`.
+
+### cl-vk7 ask 11: slice-012c's page templates, rendered how? - done 2026-12-20 16:16
+
+- **Kind:** decide.
+- **Why:** slice-012c's Design 2 has the pages' templates as data, by reference, pinned by a blob, their placeholders
+  typed by the structure that fills them. Building part 2, cl-vk7 started a Mustache-compatible renderer of its own (a
+  parser and a renderer, some 150 lines, never committed); devalbo: "i hope we're not creating our own templating
+  language".
+- **The options:**
+  1. **mustache 4.2.0** (recommended then), and `@types/mustache` 4.2.6: templates stay text; a dependency.
+  2. **TypeScript functions:** each template a typed function from its structure to the page; no dependency; templates
+     not text, so item 149's per-workspace templates would be code.
+  3. Another library, named by devalbo.
+- **Outcome:** how parts 2 and 6 render; an amendment to Design 2 for the plan's owner.
+- **Done when:** answered, here or in the session.
+- **Asked:** 2026-12-20 16:15 UTC, in the session.
+- **Answer:** TypeScript (devalbo, 2026-12-20: "stick with typescript... as we implement each rendering location, we can
+  figure out how to template for that location"). The renderer started was removed, never committed. Each structure keeps its zod schema (devalbo, the same minute: "zod
+  schema actually makes sense in case data becomes serialized").

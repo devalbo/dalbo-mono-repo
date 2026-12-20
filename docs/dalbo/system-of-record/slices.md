@@ -56,10 +56,10 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-012a.reconciliation](slices/slice-012a/slice.md): reconciliation: the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-parent; cl-albo1
     - [slice-012a.verification](slices/slice-012a/slice.md): verification: the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-parent; cl-rv1
   - [slice-012b](slices/slice-012b/slice.md): one reading of a command's words, and slice-013a's riders; landed-on-main; cl-vk7
-  - [slice-012c](slices/slice-012c/slice.md): sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; no state; cl-albo1
-    - [slice-012c.implementation](slices/slice-012c/slice.md): implementation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; no state; cl-vk7
+  - [slice-012c](slices/slice-012c/slice.md): sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; building; cl-albo1
+    - [slice-012c.implementation](slices/slice-012c/slice.md): implementation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; building; cl-vk7
     - [slice-012c.reconciliation](slices/slice-012c/slice.md): reconciliation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; no state; cl-albo1
-    - [slice-012c.verification](slices/slice-012c/slice.md): verification: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; no state; cl-rv1
+    - [slice-012c.verification](slices/slice-012c/slice.md): verification: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; building; cl-rv1
   - [slice-012d](slices/slice-012d/slice.md): sliks tx, sliks rx, poll and ping: messages written and read, requests owed; no state; no owner
   - [slice-012e](slices/slice-012e/slice.md): inbox and sliks, the reads; status's message part; no state; no owner
   - [slice-012f](slices/slice-012f/slice.md): this repo's hand-written boxes migrated into rows, and the switch-over; no state; no owner
@@ -83,7 +83,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-022b](slices/slice-022b/slice.md): the JSON store's type named jsonl-fs; landed-on-main; cl-vk7
   - [slice-022c](slices/slice-022c/slice.md): the secret tests: secrets generated, test values built from parts, a scan before a push, property tests a pattern; landed-on-main; cl-rv1
 - [slice-023](slices/slice-023/slice.md): every bfg-mono-repo code check here, run with the dailies; no state; no owner
-- [slice-024](slices/slice-024/slice.md): the scan before a push, its files listed itself and its accepted lines approved; building; cl-vk7
+- [slice-024](slices/slice-024/slice.md): the scan before a push, its files listed itself and its accepted lines approved; landed-on-main; cl-vk7
   - [slice-024.implementation](slices/slice-024/slice.md): implementation: the scan before a push, its files listed itself and its accepted lines approved; landed-on-parent; cl-vk7
   - [slice-024.reconciliation](slices/slice-024/slice.md): reconciliation: the scan before a push, its files listed itself and its accepted lines approved; landed-on-parent; cl-albo1
   - [slice-024.verification](slices/slice-024/slice.md): verification: the scan before a push, its files listed itself and its accepted lines approved; landed-on-parent; cl-rv1
