@@ -143,6 +143,11 @@ From the repo's root: `pnpm dalbo <command>`.
   write renders is one function, every fact type named (`src/pages/touched.ts`), reading every row held, so a seen
   or an answer names a message written before it.
 
+  **The write check** (slice-012c, Design 2): dalbo writes a path beside `store/` only if it's a page of one of the
+  five kinds, and the file there is absent or carries the "Rendered by dalbo … never edited by hand" line
+  (`mayWrite`, `src/pages/kinds.ts`). A file without it, a box kept by hand, is left as it is: the write says so,
+  the facts kept, and the page named in `store/pages-stale.jsonl`.
+
   `.sqlite` is never Evolu's, and `.db` always is, in a folder of Evolu's own. Each type refuses the
   others' paths. Evolu's authors' files are encrypted: read them through dalbo, not `sqlite3`.
 

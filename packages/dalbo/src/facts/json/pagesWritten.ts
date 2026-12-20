@@ -5,7 +5,7 @@ import { canonicalJson } from "../factId.ts";
 import { whyOf } from "../storeWriteError.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
-import { pagesTouched, pageText } from "../../pages/kinds.ts";
+import { mayWrite, pagesTouched, pageText } from "../../pages/kinds.ts";
 import { type PagePath, pagePathSchema, type PageRow } from "../../pages/paths.ts";
 
 /**
@@ -53,7 +53,14 @@ const named = async (ops: FileOps, files: JsonFiles, pages: readonly PagePath[])
   await ops.sync(files.pagesStale);
 };
 
-/** One page rendered and written, synced; said by `said` and false, when it isn't. */
+/** A page with a file there that dalbo didn't write, said: left as it is, and named stale. */
+export const keptWords = (page: PagePath): Message =>
+  message`dalbo: ${page} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`;
+
+/**
+ * One page rendered and written, synced, if the write check lets it be (`mayWrite`); said by
+ * `said` and false, when it isn't.
+ */
 const written = async (
   ops: FileOps,
   files: JsonFiles,
@@ -64,6 +71,10 @@ const written = async (
   const text = pageText(page, rows);
   if (text === null) return true;
   try {
+    if (!mayWrite(page, await ops.read(pageAt(files, page)))) {
+      said(keptWords(page));
+      return false;
+    }
     await ops.writeWhole(pageAt(files, page), text);
     await ops.sync(pageAt(files, page));
     return true;

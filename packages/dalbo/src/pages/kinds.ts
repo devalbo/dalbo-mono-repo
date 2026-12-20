@@ -48,6 +48,24 @@ export const pageText = (page: PagePath, rows: readonly PageRow[]): FileText | n
     : slicePageText(slicePageQuery(rows, slice));
 };
 
+/** The line every page dalbo renders carries, its generated-file marker: what it's from, and never edited by hand. */
+const GENERATED = /^Rendered by dalbo from .+ never edited by hand\./mu;
+
+/**
+ * The write check (slice-012c, Design 2; cl-rp1's round 2, 4 and 5, round 3, 7 and 8): dalbo
+ * writes a path under the JSON store's root, beside its logs, only if it's a page of one of the
+ * five kinds, and the file there is absent or carries the generated line. So a box kept by hand,
+ * with no such line, is never written over, and `board.md`, of no kind, never written.
+ */
+export const mayWrite = (page: PagePath, present: string | null): boolean => {
+  const kind =
+    pageSliceOf(page) !== undefined ||
+    messageOfPage(page) !== undefined ||
+    inboxOfPage(page) !== undefined ||
+    indexOfPage(page) !== undefined;
+  return kind && (present === null || GENERATED.test(present));
+};
+
 /** The pages a write's `rows` touch, with every row `held` (the write's among them) to name by. */
 export const pagesTouched = (
   rows: readonly PageRow[],

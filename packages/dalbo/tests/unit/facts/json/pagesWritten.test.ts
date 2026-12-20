@@ -15,6 +15,9 @@ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { JSON_ROOT, jsonStorage } from "../../../helpers/jsonStores.ts";
 import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
 import { PAGE_ROWS } from "../../../helpers/pageRows.ts";
+import { mayWrite } from "../../../../src/pages/kinds.ts";
+import { SLIK_GENERATED } from "../../../../src/pages/templates/sliks.ts";
+import { SLIK_ROWS } from "../../pages/slikFixture.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 
 /**
@@ -120,5 +123,54 @@ describe("the stale list", () => {
     expect(await rewritePages(ops, FILES, pages, PAGE_ROWS, () => {})).toEqual([]);
     expect(files.has(where(pagePathSchema.parse("roadmap.md")))).toBe(false);
     expect(files.has(FILES.pagesStale)).toBe(false);
+  });
+});
+
+const MESSAGE_1 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-1.md");
+const HAND_KEPT = "🐠 cl-vk7 → cl-rv1 @ Dec 20 10:00:00 UTC [msg 1]: kept by hand\n";
+
+describe("the write check (slice-012c, Design 2)", () => {
+  it("leaves a file at a page's path with no generated line as it is, says so, and names it stale", async () => {
+    const files = memoryFileOps().files;
+    files.set(where(MESSAGE_1), HAND_KEPT);
+    const said: Message[] = [];
+    const { ops } = memoryFileOps(files);
+    const left = await rewritePages(ops, FILES, [MESSAGE_1], SLIK_ROWS, (words) => {
+      said.push(words);
+    });
+    expect([left, files.get(where(MESSAGE_1))]).toEqual([[MESSAGE_1], HAND_KEPT]);
+    expect(plain(said)).toEqual([
+      `dalbo: ${MESSAGE_1} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`,
+    ]);
+    expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([MESSAGE_1]);
+  });
+
+  it("writes over a page dalbo wrote, its generated line there", async () => {
+    const files = memoryFileOps().files;
+    files.set(where(MESSAGE_1), `old\n\n${SLIK_GENERATED}\n`);
+    const { ops } = memoryFileOps(files);
+    expect(await rewritePages(ops, FILES, [MESSAGE_1], SLIK_ROWS, () => {})).toEqual([]);
+    expect(files.get(where(MESSAGE_1))).toContain("[msg 1]: the parent merged in");
+  });
+
+  it.each([
+    ["sliks/messages/by-cl-vk7/msg-1.md", null, true],
+    ["sliks/messages/by-cl-vk7/inbox.md", `# inbox\n\n${SLIK_GENERATED}\n`, true],
+    [
+      "slices/slice-001/slice.md",
+      "Rendered by dalbo from `x` at each write: never edited by hand.\n",
+      true,
+    ],
+    ["sliks/messages/by-cl-vk7/to-cl-rv1.md", "- msg 1: kept by hand\n", false],
+    [
+      "sliks/messages/by-cl-vk7/msg-1.md",
+      "a line: Rendered by dalbo from x, never edited by hand.\n",
+      false,
+    ],
+    ["sliks/messages/by-cl-vk7/board.md", null, false],
+    ["sliks/messages/by-cl-vk7/msg-007.md", null, false],
+    ["roadmap.md", null, false],
+  ])("lets dalbo write %s over %o: %s", (page, present, may) => {
+    expect(mayWrite(pagePathSchema.parse(page), present)).toBe(may);
   });
 });
