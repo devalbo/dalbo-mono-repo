@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { blobSchema } from "../../../../src/facts/kinds/brands.ts";
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import {
+  OLD_WRITTEN,
   KIND_NAMING,
   type OldRow,
   rewriteOld,
@@ -89,5 +90,18 @@ describe("rowWhy, the one check of a row a store holds (slice-012c, R8)", () => 
     expect(
       rowWhy(row("rowLabelled", "E", { ...ON_ANSWER.fields, aboutKind: "slikAsked" })),
     ).toMatch(/^not a valid rowLabelled: /u);
+  });
+});
+
+describe("an older dalbo's slikWritten, its columns in that dalbo's order (cl-vk7's review, IMPORT-R8)", () => {
+  it("has main's fields at 29b82963 in main's order, so an export main wrote is read", () => {
+    expect(Object.keys(OLD_WRITTEN.shape)).toEqual([
+      "repoId",
+      "atTime",
+      "writtenByAgent",
+      "slikNumber",
+      "replacesSlikId",
+      "slikText",
+    ]);
   });
 });

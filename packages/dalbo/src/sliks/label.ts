@@ -97,7 +97,7 @@ export const labelSlik = (
       if (!DEFAULT_LISTS.labels.includes(label)) {
         return failed(
           "LABEL_UNKNOWN",
-          message`${value(label)} isn't one of the repo's labels${lineBreak()}give one of ${DEFAULT_LISTS.labels.join(", ")}`,
+          message`${value(named)}: ${value(label)}: it isn't one of the repo's labels${lineBreak()}give one of ${DEFAULT_LISTS.labels.join(", ")}`,
         );
       }
       const slik = await messageIn(store, reference);

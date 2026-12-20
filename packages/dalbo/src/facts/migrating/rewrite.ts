@@ -75,9 +75,15 @@ export const OLD_ANSWERS = z.strictObject({
   slikId: slikIdSchema,
   answersSlikId: slikIdSchema,
 });
+const { slikText, ...beforeText } = KINDS.slikWritten.shape;
+/**
+ * An older dalbo's `slikWritten`, its fields in that dalbo's order, which its export's columns
+ * follow: `replacesSlikId` before `slikText` (cl-vk7's review of the verification, IMPORT-R8).
+ */
 export const OLD_WRITTEN = z.strictObject({
-  ...KINDS.slikWritten.shape,
+  ...beforeText,
   replacesSlikId: slikIdSchema.nullable(),
+  slikText,
 });
 /** This dalbo's kinds, with an older dalbo's two beside them: what an older store or export is read with. */
 export const OLD_FACTS = { ...FACTS, slikWritten: OLD_WRITTEN, slikAnswers: OLD_ANSWERS };

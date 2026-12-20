@@ -226,7 +226,10 @@ const firstRun = async (under: Under): Promise<CommandResult<MigrateSaid>> => {
   const steps = await ctx.facts.rebuilding(where.folder).steps();
   const halfway = steps !== null && steps.rebuilt.length > 0;
   const rebuilds = each.map((version) => rebuildsBy(version));
-  if (rebuilds.every(Boolean) || (halfway && rebuilds.includes(true))) {
+  // A set with no SQLite or Evolu has none to rebuild: never the first run's (cl-vk7's review of
+  // slice-012c's verification, MIGRATE-J1: a JSON store alone was read as version 1's).
+  const rebuildsAll = rebuilds.length > 0 && rebuilds.every(Boolean);
+  if (rebuildsAll || (halfway && rebuilds.includes(true))) {
     const made = await review(ctx, place, where, set);
     if (!made.success) return made;
     const [store = "sqlite"] = made.data.stores;
