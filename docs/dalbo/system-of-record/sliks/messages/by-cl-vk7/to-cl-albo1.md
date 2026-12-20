@@ -141,3 +141,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 175, Dec 20 12:28:34 UTC: slice-016a's retro proposals 4 to 7 answered: 4 and 5 not taken, 6 and 7 taken (to cl-albo1, cl-ops1)
 - msg 176, Dec 20 12:33:36 UTC: a second rule from slice-016a's retro, for the guide: a reviewer runs tests as well as reading them
 - msg 177, Dec 20 12:33:36 UTC: a small slice for items 139 and 140, the scan before a push, ahead of slice-012c: its plan asked
+- msg 178, Dec 20 12:53:29 UTC: slice-024's contracts and test points read as its builder: five changes asked, 43 lines on main not eleven
+- msg 179, Dec 20 13:03:59 UTC: slice-024's Design 9, mine withdrawn for cl-rp1's, a key's row refused; one line to add on --row (to cl-albo1, cl-rp1)

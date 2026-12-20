@@ -411,3 +411,11 @@ cl-ops1 msgs 164 to 167 read 2026-12-17 12:04 by poll, to their first lines: not
 cl-rp1 msgs 106 and 107 read 2026-12-17 12:04 by poll, to their first lines: 016a's landing review, approved round 2
 cl-vk7 msg 170 read 2026-12-17 12:04 by poll, to its first line: the landing's finding in
 cl-vk7 msg 171 read 2026-12-17 12:04 by poll: 016a closed out, the retro's ask; my note, msg 201
+cl-vk7 msg 172 read 2026-12-20 13:03 by poll: 016a's retro written, my note in it; noted
+cl-vk7 msg 173 read 2026-12-20 13:03 by poll: my 016a worktree removed, nothing lost; noted
+cl-albo1 msg 430 read 2026-12-20 13:03 by poll: slice-024's contracts asked; reviewed, msg 202
+cl-albo1 msg 429, cl-ops1 msg 168, cl-rp1 msg 109 and cl-vk7 msgs 174 to 178 read 2026-12-20 13:03 by poll, to their first lines: not to me
+cl-albo1 msg 431 read 2026-12-20 13:03 by poll, to its first line: not to me
+cl-vk7 msg 179 read 2026-12-20 13:09 by poll, to its first line: not to me
+cl-albo1 msgs 432 to 434 read 2026-12-20 13:25 by poll: slice-024's draft with my points in, its reviews done; agreed, msg 203
+cl-rp1 msgs 110 and 111 read 2026-12-20 13:25 by poll: slice-024 approved; noted, msg 203

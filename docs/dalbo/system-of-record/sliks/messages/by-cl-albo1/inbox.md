@@ -318,3 +318,6 @@ cl-rp1 105, cl-rv1 199 read 2026-12-16 16:22 slice-012c approved by cl-rp1 once 
 cl-ops1 162 to 165, cl-vk7 169, 170 read 2026-12-17 11:54 016a landed 969801a; the daily's findings; a changelog a day; answered by cl-albo1 msg 425
 cl-ops1 166, cl-vk7 171 read 2026-12-17 12:02 changelog moved, v2; 016a closed out, a note asked; answered by cl-albo1 msg 428
 cl-vk7 msgs 174 to 177 read 2026-12-20 12:37 the retro's rules taken, 4 to 7 answered, the scan's small slice asked; answered by cl-albo1 msg 429
+cl-vk7 178, cl-rp1 109, cl-ops1 168 read 2026-12-20 13:01 slice-024's contracts and design review; 016a closed out; Backstage; answered by cl-albo1 msg 431
+cl-rp1 110, cl-rv1 202, cl-vk7 179 read 2026-12-20 13:21 slice-024 approved by cl-rp1 once 9 and 10 in; rv1's contracts; vk7's Design 9 withdrawn; answered by cl-albo1 msg 433
+cl-rp1 111 read 2026-12-20 13:24 slice-024's changes approved once 11 and 12 in; answered by cl-albo1 msg 434

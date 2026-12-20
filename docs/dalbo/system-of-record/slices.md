@@ -3,7 +3,7 @@
 Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never edited by hand. The order to build them in is `roadmap.md`, kept by hand.
 
 - [slice-001](slices/slice-001/slice.md): promote the minimum from the archive; landed-on-main; clanker-d-albo-1
-- [slice-002](slices/slice-002/slice.md): slice start and plan approval, with roles; building; cl-albo1
+- [slice-002](slices/slice-002/slice.md): slice start and plan approval, with roles; backlog; cl-albo1
   - [slice-002a](slices/slice-002a/slice.md): plan template and slice start; landed-on-parent; cl-vk7
     - [slice-002a1](slices/slice-002a1/slice.md): validation fixes; landed-on-parent; cl-vk7
     - [slice-002a2](slices/slice-002a2/slice.md): `stores in parity and dalbo_author`; landed-on-parent; cl-vk7
@@ -26,7 +26,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
         - [slice-003a2a.implementation](slices/slice-003a2a/slice.md): implementation: the facts: every schema, bounds, purpose ids, the one migration; landed-on-parent; cl-vk7
         - [slice-003a2a.reconciliation](slices/slice-003a2a/slice.md): reconciliation: the facts: every schema, bounds, purpose ids, the one migration; landed-on-parent; cl-albo1
         - [slice-003a2a.verification](slices/slice-003a2a/slice.md): verification: the facts: every schema, bounds, purpose ids, the one migration; landed-on-parent; cl-rv1
-      - [slice-003a2b](slices/slice-003a2b/slice.md): the workflows: dalbo/workflows.json, states read from it, moves checked; planned; cl-vk7
+      - [slice-003a2b](slices/slice-003a2b/slice.md): the workflows: dalbo/workflows.json, states read from it, moves checked; backlog; cl-vk7
         - [slice-003a2b.implementation](slices/slice-003a2b/slice.md): implementation: the workflows: dalbo/workflows.json, states read from it, moves checked; planned; cl-vk7
         - [slice-003a2b.reconciliation](slices/slice-003a2b/slice.md): reconciliation: the workflows: dalbo/workflows.json, states read from it, moves checked; planned; cl-albo1
         - [slice-003a2b.verification](slices/slice-003a2b/slice.md): verification: the workflows: dalbo/workflows.json, states read from it, moves checked; planned; cl-rv1
@@ -74,9 +74,10 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-019](slices/slice-019/slice.md): one home for each document, reached from anywhere by reference; no state; no owner
 - [slice-020](slices/slice-020/slice.md): why a slice can't start: the slices it needs and its blockers, to monitor or to be triggered; no state; no owner
 - [slice-021](slices/slice-021/slice.md): a VS Code plugin: status and the named views in an editor tab, for any project's setup; no state; no owner
-- [slice-022](slices/slice-022/slice.md): the rebuild's integration test split: its logic in memory, its power cuts on the real disk, measured first; no state; cl-rv1
+- [slice-022](slices/slice-022/slice.md): the rebuild's integration test split: its logic in memory, its power cuts on the real disk, measured first; landed-on-main; cl-rv1
   - [slice-022a](slices/slice-022a/slice.md): tests made stronger: the rebuild test split and measured, secrets generated, property tests a pattern, the files run together; landed-on-main; cl-rv1
   - [slice-022b](slices/slice-022b/slice.md): the JSON store's type named jsonl-fs; landed-on-main; cl-vk7
   - [slice-022c](slices/slice-022c/slice.md): the secret tests: secrets generated, test values built from parts, a scan before a push, property tests a pattern; landed-on-main; cl-rv1
 - [slice-023](slices/slice-023/slice.md): every bfg-mono-repo code check here, run with the dailies; no state; no owner
 - [slice-024](slices/slice-024/slice.md): the scan before a push, its files listed itself and its accepted lines approved; no state; no owner
+- [slice-025](slices/slice-025/slice.md): the secrets scan at the records' checkpoint, before its push; no state; no owner

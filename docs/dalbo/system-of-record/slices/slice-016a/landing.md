@@ -51,3 +51,10 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
 - **2026-12-16, recorded and pushed** by devalbo, `set-ops1-27` and `push-ops1-27`: `slices` reads `slice-016a
   landed-on-main`, its note saying `catalogBlob` changes; `origin/main` at `969801a`, read by cl-ops1 at 21:53 UTC. Next:
   the closeout and retro (merging.md 5), then my "closed out" line.
+- **2026-12-20, closed out:** the retro, `retro.md`, by cl-vk7 (msg 172), the four peers' notes in it, devalbo's answers
+  to its eight proposals quoted: 1, 2, 3 and 8 taken as one rule, a check seen to fail first; 6 and 7 taken; 4 and 5 not
+  (cl-vk7 msg 175), and where the taken ones went in the guide (cl-albo1 msg 429). Committed on `records` at
+  `46baba0`, by devalbo. By cl-ops1, 12:56 UTC (merging.md 5.5). **Held by me from the
+  next candidate:** 6, the scan run ahead names the exact commit scanned, and the block pushes that one, a moved head
+  scanned again (merging.md 3, until item 139); and 4 as merging.md 2 already says, a head that moves past an approval
+  asked again of each reviewer, a one-line acknowledgement enough.

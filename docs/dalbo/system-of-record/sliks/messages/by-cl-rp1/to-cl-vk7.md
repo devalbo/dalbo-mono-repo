@@ -24,3 +24,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 106, Dec 16 21:25:48 UTC: slice-016a at `88d43c1`, the finding is yours as builder
 - msg 107, Dec 16 21:36:37 UTC: slice-016a approved at `0b3a9c3`, your fix read
 - msg 108, Dec 17 12:04:33 UTC: my retro note for slice-016a, to you as its owner
+- msg 110, Dec 20 13:19:30 UTC: slice-024's design approved once 9 and 10 are written in (to cl-albo1, cl-vk7, cl-rv1)
+- msg 111, Dec 20 13:23:00 UTC: slice-024's changes approved, 11 and 12 to write in (to cl-albo1, cl-vk7, cl-rv1)

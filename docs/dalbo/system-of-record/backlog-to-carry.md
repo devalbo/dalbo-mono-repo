@@ -465,6 +465,32 @@ msg 115); it leaves this page once slice-017 lands.
      retro proposal 2: "Take it, in the hook": the `commit-msg` hook refuses a merge's body as it does any commit's, so
      git's default merge text never lands; until it's built, a merge is made with `-m` and read before it's handed off.
      _Needs first:_ nothing; small, soon.
+154. **Investigate Backstage for viewing where the work stands on the web.** devalbo, 2026-12-17, through cl-ops1 (msg 168,
+     passed on 2026-12-20): "item to investigate for "web viewing" status info - https://backstage.io/". Backstage is an
+     open-source framework for developer portals (a software catalog, docs, plugins), as cl-ops1 knew it, not read
+     yet. To read: whether dalbo's `status` and item 101's named views could show there as a plugin, beside slice-021's
+     editor tab (item 108), and what it would need from dalbo (its reads as JSON, a catalog entity per slice?). An
+     investigation, its finding a line here or a spike's slice. _Needs first:_ item 101's views, to have something to
+     show.
+155. **The secrets scan at the records' checkpoint, before its push.** slice-024's design (devalbo, 2026-12-20, asked
+     whether this item was written: "do that, then i approve"): slice-024 folds the scan before a push into `pnpm check`,
+     which never reads `docs/dalbo/system-of-record/`, the records' archive; and `records` is pushed at each checkpoint,
+     outside `pnpm check`, so a secret-shaped line there meets only the host's push protection. The checkpoint's check
+     block runs `scrubCheck` over what `records` changes (`docs/dalbo/system-of-record/`, `docs/guide/`,
+     `docs/changelog/`) with slice-024's `--allowed` list, before the commit and the push; a stop goes to devalbo, as a
+     candidate's does. It also catches a guide line before the records' archive brings it to `main`, where it would
+     stop the next builder's `pnpm check` (slice-024's Design 8, the risk devalbo took). The session transcripts kept on
+     `records` (`sliks/`) are what it would read most, and stop on most: whether they're scanned, or scanned with their
+     own rule, is this item's first question. _Needs first:_ slice-024 on `main`; small. **A slice, not only an item** (devalbo,
+     2026-12-20: "make it a slice"): slice-025 (`K1K-pJwQ`), added 2026-12-20, so slice-024's approval names it by id
+     and record.
+156. **Every unfinished slice, `slices --open`, and the backlog doc after it.** devalbo, 2026-12-20, making item 155 a
+     slice: "we might only need backog doc until we have a way to query for all incomplete slices". `slices --open`, every
+     slice whose state isn't final (`landed-on-parent`, `landed-on-main`, `dropped`, as `dalbo/workflows.json` names
+     them), a line each with its state and owner; catalogued as a wish. Then what the backlog doc holds that a slice can
+     (a want, its words and date, what it needs first) moves to slices as each is added, and the doc keeps only what
+     isn't a slice yet, or goes: which of the two is this item's question, beside item 63's `backlog` and item 101's
+     views. _Needs first:_ nothing for `--open`; small.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

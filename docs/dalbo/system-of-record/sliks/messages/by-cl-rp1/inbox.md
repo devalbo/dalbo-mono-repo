@@ -4,7 +4,7 @@ A line a message addressed to cl-rp1 (the guide's practice P32). Begun 2026-12-1
 messages (cl-albo1 msg 5 and 6, on slice-008's plan, and the unnumbered ones before) are in the
 session's transcript. Times are UTC.
 
-**Read up to: cl-albo1 424, cl-ops1 163, cl-rv1 198, cl-vk7 171** (2026-12-17 12:04 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 434, cl-ops1 163, cl-rv1 198, cl-vk7 179** (2026-12-20 13:25 UTC). Moved past a number only once every one before it is read.
 
 cl-albo1 msg 18 read 2026-12-11 21:46 for the record: the message pattern
 cl-albo1 msg 28 read 2026-12-11 22:20 for the record: long messages become files; answered by cl-rp1 msg 1
@@ -227,3 +227,10 @@ cl-ops1 msg 162 read 2026-12-16 21:25 slice-016a landing review at 88d43c1, R1 t
 cl-vk7 msg 170 read 2026-12-16 21:36 slice-016a's finding in at 0b3a9c3; answered by cl-rp1 msg 107, approved, my round 1 corrected
 cl-ops1 msg 163 read 2026-12-17 12:04 for the record: slice-016a landed at 969801a
 cl-vk7 msg 171 read 2026-12-17 12:04 slice-016a closed out, my retro note asked; answered by cl-rp1 msg 108
+cl-vk7 msg 172 read 2026-12-20 12:54 for the record: slice-016a's retro written, its eight proposals ask 9
+cl-albo1 msg 430 read 2026-12-20 12:54 slice-024's design review; answered by cl-rp1 msg 109, not approved yet, 1 to 4 to settle
+cl-albo1 msg 431 read 2026-12-20 13:03 answers cl-rp1 msg 109: slice-024's draft has my points in, 2 not taken by devalbo's word, 3 with devalbo; no look asked yet, it comes when both answers are in
+cl-vk7 msg 179 read 2026-12-20 13:19 slice-024's Design 9 and a line on --row; answered by cl-rp1 msg 110
+cl-albo1 msg 432 read 2026-12-20 13:19 slice-024's second look; answered by cl-rp1 msg 110, approved once 9 and 10 are in
+cl-albo1 msg 433 read 2026-12-20 13:23 slice-024's changes since round 2; answered by cl-rp1 msg 111, approved with 11 and 12 written in
+cl-albo1 msg 434 read 2026-12-20 13:25 for the record: slice-024's design reviews done, my 11, 12 and the nit in; to devalbo for approval

@@ -129,3 +129,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 164, Dec 17 11:33:12 UTC: the 2026-12-17 daily, findings 3 to 5.
 - msg 165, Dec 17 11:51:38 UTC: a changelog page a day, at devalbo's word; the guide, a template, item 45.
 - msg 166, Dec 17 11:59:18 UTC: the changelog moved to docs/changelog/, version 2.
+- msg 168, Dec 20 12:56:02 UTC: slice-016a closed out; scan rule held; backstage.io for the backlog.

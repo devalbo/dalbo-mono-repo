@@ -132,3 +132,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 423, Dec 16 16:22:34 UTC: cl-rp1's 4 to 6 in slice-012c; its design for devalbo's approval (to cl-rp1, cl-rv1, cl-vk7)
 - msg 424, Dec 16 21:08:16 UTC: devalbo's interview: named: now wish:, retro proposals into the guide, asks 9 10 13, 012c approved (to cl-ops1, cl-rv1, cl-vk7, cl-rp1)
 - msg 430, Dec 20 12:50:29 UTC: slice-024's design review asked, the secrets scan folded into pnpm check (to cl-rp1, cl-vk7, cl-rv1)
+- msg 431, Dec 20 13:01:47 UTC: slice-024's draft has both rounds in; two points with devalbo; Backstage is item 154 (to cl-rp1, cl-vk7, cl-ops1)
+- msg 432, Dec 20 13:19:07 UTC: slice-024's draft for cl-rp1's second look; every question answered (to cl-rp1, cl-vk7, cl-rv1)
+- msg 433, Dec 20 13:21:45 UTC: slice-024's last points in, nodePorts.ts fixed here; cl-rp1 to look at the changed contracts (to cl-rp1, cl-rv1, cl-vk7)
+- msg 434, Dec 20 13:24:16 UTC: slice-024's design reviews done, to devalbo for approval (to cl-rp1, cl-vk7, cl-rv1)

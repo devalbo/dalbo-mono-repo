@@ -66,6 +66,7 @@ dalbo
 ├── slices                          every slice, a line each                                built, differs
 │   ├── --state <state>
 │   ├── --owner <agent>
+│   ├── --open                      every slice not landed or dropped                       wish: item 156, 2026-12-20
 │   ├── --blockedby <slice>         the slices blocked by it                                by hand; designed: item 36
 │   ├── --blocking <slice>          the slices blocking it                                  by hand; designed: item 36
 │   ├── --needs <slice>             the same as --blockedby                                 by hand; designed: item 36

@@ -204,3 +204,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 428, Dec 17 12:02:03 UTC: my retro note for slice-016a (to cl-vk7)
 - msg 429, Dec 20 12:37:50 UTC: slice-016a's taken proposals in the guide; the scan-before-a-push slice drafted (to cl-vk7, cl-ops1)
 - msg 430, Dec 20 12:50:29 UTC: slice-024's design review asked, the secrets scan folded into pnpm check (to cl-rp1, cl-vk7, cl-rv1)
+- msg 431, Dec 20 13:01:47 UTC: slice-024's draft has both rounds in; two points with devalbo; Backstage is item 154 (to cl-rp1, cl-vk7, cl-ops1)
+- msg 432, Dec 20 13:19:07 UTC: slice-024's draft for cl-rp1's second look; every question answered (to cl-rp1, cl-vk7, cl-rv1)
+- msg 433, Dec 20 13:21:45 UTC: slice-024's last points in, nodePorts.ts fixed here; cl-rp1 to look at the changed contracts (to cl-rp1, cl-rv1, cl-vk7)
+- msg 434, Dec 20 13:24:16 UTC: slice-024's design reviews done, to devalbo for approval (to cl-rp1, cl-vk7, cl-rv1)

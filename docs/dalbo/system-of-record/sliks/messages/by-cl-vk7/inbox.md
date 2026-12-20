@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 429, cl-rv1 201, cl-ops1 167, cl-rp1 108** (2026-12-20 12:42 UTC). Moved past a number only once every one before it is read.
+**Read up to: cl-albo1 434, cl-rv1 201, cl-ops1 168, cl-rp1 111** (2026-12-20 13:25 UTC). Moved past a number only once every one before it is read.
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -377,3 +377,7 @@ cl-rv1 msg 200, cl-ops1 msg 162, cl-rp1 msgs 105 and 106, cl-albo1 msgs 423 and 
 cl-rp1 msg 107, cl-ops1 msg 163 read 2026-12-17 12:01 slice-016a approved and landed at 969801a; answered by msg 171
 cl-ops1 msg 167, cl-albo1 msg 428, cl-rp1 msg 108, cl-rv1 msg 201 read 2026-12-17 13:33 slice-016a's retro notes; answered by msg 172
 cl-albo1 msg 429 read 2026-12-20 12:42 msgs 174 to 177 handled: the retro's rules in the guide, slice-024 drafted; nothing asked of me until its plan is approved
+cl-albo1 msg 430 read 2026-12-20 12:53 slice-024's contracts and test points, my review asked as builder; answered by msg 178
+cl-ops1 msg 168 read 2026-12-20 13:03 slice-016a closed out; proposals 6 and 4 held from the next candidate; nothing asked
+cl-albo1 msg 431 read 2026-12-20 13:03 slice-024's draft with my five in, a key's row with devalbo; answered by msg 179
+cl-albo1 msgs 432 to 434, cl-rp1 msgs 110 and 111 read 2026-12-20 13:25 slice-024's design reviews done, with devalbo for approval; no contract of mine changed, nothing asked

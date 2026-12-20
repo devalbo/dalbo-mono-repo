@@ -2,9 +2,9 @@
 
 Branch `slice-NNN-<short>`. Built by cl-vk7, signing as `cl-vk7`; reviewed by cl-rv1. Designed by cl-albo1. Decided by devalbo.
 
-Affects: `packages/dalbo`'s secrets check (`src/secrets/check.ts`) and its bin (`bin/scrubCheck.ts`); a new approved list at the root, `secrets-scan-allowed.approved.json`; moon's `secrets-scan` task and its file group, widened to the whole repo; the guide's merging process, concepts and style guide. `pnpm check`'s gate holds everything it holds today, and more.
+Affects: `packages/limits`' file list (git's list with `-z`, its split a pure function in `src/`); `packages/dalbo`'s secrets check (`src/secrets/check.ts`) and its bin (`bin/scrubCheck.ts`); a new approved list at the root, `secrets-scan-allowed.approved.json`; moon's `scrub` task, renamed `secrets-scan`, its files from git and its inputs widened to the whole repo; the guide's merging process, concepts and style guide. `pnpm check`'s gate holds everything it holds today, and more.
 
-**State: drafted 2026-12-20 by cl-albo1, interviewed the same day, not approved yet; to be done before slice-012c (devalbo, 2026-12-20: "yes, do the small slice first"). Added as slice-024 (`rp6rPpL6`).**
+**State: slice-024 (`rp6rPpL6`, [its record](../system-of-record/slices/slice-024/slice.md)) approved 2026-12-20 by devalbo, at the draft's blob `e1ac617` (this line, its interview row and its story line aside), with what rides on it established and recorded here: slice-025 (`K1K-pJwQ`, [its record](../system-of-record/slices/slice-025/slice.md)), the secrets scan at the records' checkpoint, before its push, backlog item 155 (devalbo: "make it a slice") ("did we create backlog item for record's archive step? do that, then i approve"), after cl-rp1's design review (three rounds) and cl-vk7's and cl-rv1's contract points; drafted and interviewed by cl-albo1 the same day; to be done before slice-012c (devalbo, 2026-12-20: "yes, do the small slice first"). Added as slice-024 (`rp6rPpL6`).**
 
 ## Why this slice
 
@@ -27,107 +27,191 @@ Every candidate into `main` is scanned for secrets before its push, so no host's
 
 ## Interview
 
-| When       | Asked                                                                    | Answered, in their words                                                                                                                           | Leads to                                      |
-| ---------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| 2026-12-16 | Plans' prose about secrets: leave plans out, or write around it?         | "should we come up with an allow list?", then "Yes, that allow list"                                                                               | Design 3.                                     |
-| 2026-12-20 | The scan run ahead by the scribe until item 139?                         | "fine, but should we prioritize 139?"                                                                                                              | Why; Design 5.                                |
-| 2026-12-20 | A small slice for 139 and 140 before slice-012c?                         | "yes, do the small slice first"                                                                                                                    | The head's State.                             |
-| 2026-12-20 | slice-016a's five lines and slice-022c's six the list's first rows?      | "Yes, all eleven"                                                                                                                                  | Design 4.                                     |
-| 2026-12-20 | The list read by `pnpm check`'s `scrub` too, or only the push's scan?    | "are we duplicating the pnpm check scrub task?"                                                                                                    | Why; Design 1.                                |
-| 2026-12-20 | One scan, `scrub` widened to the whole repo, or two as first drafted?    | "i think we'd be fine doing this at check time, not landing... or am i missing something?"                                                         | Designs 1, 5; Not covered.                    |
-| 2026-12-20 | A binary file: left out by a NUL byte, by its extension, or not skipped? | "Don't skip them"                                                                                                                                  | Design 2.                                     |
-| 2026-12-20 | Who builds it, and who reviews?                                          | "cl-vk7 builds, cl-rv1 reviews"                                                                                                                    | The head.                                     |
-| 2026-12-20 | One slice, or 139 and 140 apart?                                         | "single slice"                                                                                                                                     | Design 6.                                     |
-| 2026-12-20 | The scan's names: the list, the task, the process?                       | "let's better qualify that \"scan-allowed\" with \"secrets-scan-allowed\" and other scan filenames/processes... there can be other types of scans" | Designs 1, 3, 5; the title.                   |
-| 2026-12-20 | The name, now the design's changed?                                      | "yes, rename/make accurate"                                                                                                                        | The title; the store's name waits on item 41. |
+| When       | Asked                                                                                               | Answered, in their words                                                                                                                           | Leads to                                      |
+| ---------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 2026-12-16 | Plans' prose about secrets: leave plans out, or write around it?                                    | "should we come up with an allow list?", then "Yes, that allow list"                                                                               | Design 3.                                     |
+| 2026-12-20 | The scan run ahead by the scribe until item 139?                                                    | "fine, but should we prioritize 139?"                                                                                                              | Why; Design 5.                                |
+| 2026-12-20 | A small slice for 139 and 140 before slice-012c?                                                    | "yes, do the small slice first"                                                                                                                    | The head's State.                             |
+| 2026-12-20 | slice-016a's five lines and slice-022c's six the list's first rows?                                 | "Yes, all eleven"                                                                                                                                  | Design 4.                                     |
+| 2026-12-20 | The list read by `pnpm check`'s `scrub` too, or only the push's scan?                               | "are we duplicating the pnpm check scrub task?"                                                                                                    | Why; Design 1.                                |
+| 2026-12-20 | One scan, `scrub` widened to the whole repo, or two as first drafted?                               | "i think we'd be fine doing this at check time, not landing... or am i missing something?"                                                         | Designs 1, 5; Not covered.                    |
+| 2026-12-20 | A binary file: left out by a NUL byte, by its extension, or not skipped?                            | "Don't skip them"                                                                                                                                  | Design 2.                                     |
+| 2026-12-20 | Who builds it, and who reviews?                                                                     | "cl-vk7 builds, cl-rv1 reviews"                                                                                                                    | The head.                                     |
+| 2026-12-20 | One slice, or 139 and 140 apart?                                                                    | "single slice"                                                                                                                                     | Design 6.                                     |
+| 2026-12-20 | The scan's names: the list, the task, the process?                                                  | "let's better qualify that \"scan-allowed\" with \"secrets-scan-allowed\" and other scan filenames/processes... there can be other types of scans" | Designs 1, 3, 5; the title.                   |
+| 2026-12-20 | Leave what `records` holds out of the scan, scanned at its checkpoint?                              | "Scan them in pnpm check"                                                                                                                          | Design 8.                                     |
+| 2026-12-20 | The 32 other lines on `main`: accept them all as prose?                                             | "I'll go through them"; then "i reviewed 32 lines at end of [cl-rp1's review] and am OK with them"                                                 | Design 4.                                     |
+| 2026-12-20 | A private key's row: refused outright, or a key matched whole?                                      | "yes, never allow a key is good"                                                                                                                   | Design 9.                                     |
+| 2026-12-20 | `nodePorts.ts`'s same fault: here, or a backlog item?                                               | "Fix it in slice-024"                                                                                                                              | Design 10.                                    |
+| 2026-12-20 | Approve slice-024's plan (`rp6rPpL6`, [its record](../system-of-record/slices/slice-024/slice.md))? | "did we create backlog item for record's archive step? do that, then i approve" (item 155 written)                                                 | The head's State.                             |
+| 2026-12-20 | The name, now the design's changed?                                                                 | "yes, rename/make accurate"                                                                                                                        | The title; the store's name waits on item 41. |
 
 ## Goal
 
-There's no secrets scan before a push of its own any more: `pnpm check`'s `secrets-scan` reads every file in the repo but the archives,
-and stops only on what nobody has approved. The candidate's `pnpm check` is the push's secrets scan, at the commit pushed, and the
-block has no line for it. A line devalbo accepts once is a row in `secrets-scan-allowed.approved.json`, and never stops a check
-again while its text is unchanged.
+There's no secrets scan before a push of its own any more: `pnpm check`'s `secrets-scan` reads every file git has or
+would add, but `archive/` and the records' archive, and stops only on what nobody has approved. The candidate's `pnpm
+check` is the push's secrets scan, at the commit pushed, and the block has no line for it. A match devalbo accepts once
+is a row in `secrets-scan-allowed.approved.json`, and never stops a check again while its text is unchanged.
 
 ## Done when
 
-- [ ] **`secrets-scan` over the whole repo:** its file group every file but `archive/`, `docs/dalbo/system-of-record/` and what
-      git ignores; empty files left out and counted. _Proof:_ the group's count against `git ls-files`, by hand once at
-      step 0, in the record; the scenarios of Design 2.
-- [ ] **The allow list:** `secrets-scan-allowed.approved.json`, a row a match, read by the check; a match with a row passes and
-      is counted as allowed; a row matching nothing, or a key twice, refused. _Proof:_ Design 3's unit tests, each seen
-      failing first (building.md 1).
-- [ ] **Its first rows,** the eleven, each with devalbo's words and date (Design 4). _Proof:_ `pnpm check` passes on
-      `main` merged in, and fails with any one row taken out, tried once, in the record.
-- [ ] **No secrets scan in the land's block:** merging.md 3's stopgap ended, the candidate's `pnpm check` named as the scan; the
-      scribe's run-ahead gone. _Proof:_ the docs review.
+- [ ] **`secrets-scan` over the repo, its files from git:** every file `git ls-files --cached --others
+      --exclude-standard` gives, but `archive/` and `docs/dalbo/system-of-record/` (Design 2); empty files, and files tracked but
+      gone from the working copy, left out and counted; git's list read with `-z`, a name outside ASCII scanned. _Proof:_
+      the unit tests over the split, the filter and what's left out, through a port, no git run; git's own call by
+      `pnpm check`'s run; `pnpm check` run twice with nothing changed, `secrets-scan` cached the second time, in the
+      record.
+- [ ] **`sizes` the same:** `nodePorts.ts` reads git's list with `-z` (Design 10). _Proof:_ a unit test of its split,
+      a pure function in `packages/limits/src/`, a name outside ASCII counted.
+- [ ] **The allow list:** `secrets-scan-allowed.approved.json`, read only when given (`--allowed`); a match with a row
+      passes and is counted as allowed; a row matching nothing, a key twice, a row for a private key, or one naming a
+      test value's file, refused. _Proof:_ Design 3's unit tests, each seen failing first (building.md 1), the faults of
+      Design 7 a case each.
+- [ ] **A row made by a run on purpose:** `--row <file>:<line>` prints a row for each different match on the line, never
+      the text, each outcome of Design 5 as it says, and no stop prints a hash. _Proof:_ a scenario each, and a test over
+      a stop's output.
+- [ ] **Its first rows,** all 43 lines devalbo accepted, 45 rows (Design 4), each with devalbo's words and date. _Proof:_ `pnpm check` passes on `main` merged in, and fails with any one row
+      taken out, tried once, in the record.
+- [ ] **No secrets scan in the land's block:** merging.md 3's stopgap ended, the candidate's `pnpm check` named as the
+      scan; the scribe's run-ahead gone. _Proof:_ the docs review.
 - [ ] **Never the text:** no output, row or test holds a matched text whole; the row holds its hash. _Proof:_ a test
       over the output, and `secrets-scan` itself over the tests.
-- [ ] **The docs:** every mention of the `scrub` task named `secrets-scan` (`moon.yml`, the concepts, the style
-      guide); merging.md 3, the concepts' scan, the style guide's test values, `commands-run.md`'s `scrubCheck`
-      row, the backlog's 139 and 140 closed; the plan's record.
+- [ ] **The docs:** every mention of the `scrub` task named `secrets-scan` (`moon.yml`, `package.json`'s `check`
+      script, `AGENTS.md`'s `pnpm check` line, the concepts, the style guide); merging.md 3, the concepts' scan, the
+      style guide's test values, `commands-run.md`'s `scrubCheck` row, the backlog's 139 and 140 closed, item 155
+      (the records' scan) named in the closeout; the plan's record.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
 
-1. **One secrets scan, in `pnpm check`.** moon's `scrub` task, **renamed `secrets-scan`** (devalbo, 2026-12-20: "let's better qualify that "scan-allowed" with
-   "secrets-scan-allowed" and other scan filenames/processes... there can be other types of scans"), keeps its command, `scrubCheck --text @files(<group>)`, over a
-   file group widened from the tests and features to every file in the repo (Design 2), and reads the allow list
-   (Design 3). No `--changed-since`, no git in the bin: moon lists the files, and caches the task by them, so it reruns
-   only when a file changes. The candidate runs `pnpm check` (merging.md 3), so the push's secrets scan is that run, at the
-   candidate's commit, the one the block pushes (slice-016a's retro proposal 6, cl-vk7's condition, met without a line
-   for it).
-2. **What's read, and what isn't.** Every file but `archive/` (the snapshot, never changed) and
-   `docs/dalbo/system-of-record/` (the records' archive), and what git ignores (`node_modules`, `.check`). Empty files
-   are left out, since the check refuses one, and counted on the summary (`left out: 3 empty`). **Binary files are read
-   as text, as now** (devalbo, 2026-12-20: "Don't skip them"): random bytes that match a shape stop the check, and are
-   approved as a row like any other match. The group is globs (moon's file groups can't ask git), so at step 0 the
-   builder counts it against `git ls-files` by hand, and says any difference in the record.
+1. **One secrets scan, in `pnpm check`.** moon's `scrub` task, **renamed `secrets-scan`** (devalbo, 2026-12-20: "let's
+   better qualify that "scan-allowed" with "secrets-scan-allowed" and other scan filenames/processes... there can be
+   other types of scans"), runs `scrubCheck --repo --allowed secrets-scan-allowed.approved.json` over the files of
+   Design 2 and reads the allow list (Design 3). The candidate runs `pnpm check` (merging.md 3), so the push's secrets
+   scan is that run, at the candidate's commit, the one the block pushes (slice-016a's retro proposal 6, cl-vk7's
+   condition, met without a line for it), for everything the candidate brings (Design 2 says what it doesn't).
+2. **Its files, from git** (cl-rp1's design point 1, cl-vk7's contract point 3: moon's globs read what git ignores, its
+   own cache included, so the task was never cached, and a developer's `.env` would stop their check). `--repo` has the
+   bin ask git, `git ls-files -z --cached --others --exclude-standard`, as `packages/limits/bin/nodePorts.ts` does for
+   `sizes` but with `-z` (cl-rp1's 9, cl-rv1's 1: without it git quotes a name outside ASCII, `café.txt` as
+   `"caf\303\251.txt"`, so the file would be counted gone and never read, with exit 0), split on NUL by a pure function: new files read before they're added, ignored ones never, what's ignored said once, in `.gitignore`. The
+   list comes into the check through a port, as in `packages/limits`, so no test runs git. **Where each is proven**
+   (cl-rv1's 3): the split, the filter, what's left out and the judging, by unit tests through the port; git's own call,
+   one thin adapter in `bin/`, by `pnpm check`'s run, since tests never run real git. **Gone means not found, and nothing
+   else:** any other failure to read a file is exit 2; git failing, or a list with no file to read, is exit 2, so an
+   empty read can't pass for a clean one. Left out: `archive/` (the
+   snapshot, never changed) and `docs/dalbo/system-of-record/` (the records' archive); `docs/guide/` and `docs/changelog/`
+   are read (Design 8). Empty files, and a file tracked but gone
+   from the working copy, are left out and counted on the summary (`left out: 1 empty, 2 gone`); the empty case's proof
+   is a test, since none is empty today (cl-rp1's nit 8). **Binary files are read as text, as now** (devalbo,
+   2026-12-20: "Don't skip them"): none is binary today; random bytes that match a shape stop the check, and are
+   approved as a row like any other match. moon's `inputs` stay globs, for its cache alone, with `.moon/cache/`,
+   `.check/`, `node_modules/` at any depth (vitest's cache is in `packages/dalbo/node_modules/`) and
+   `packages/*/coverage/` left out by name; cl-rv1 tried such globs in a scratch clone, cached when nothing changed, run
+   again for a changed dotfile, a new file, one with no extension and one with a name outside ASCII.
 3. **`secrets-scan-allowed.approved.json`,** at the root beside the other approved lists: `[{ "file", "sha256", "why",
-   "approved" }]`, `approved` devalbo's words and date. A match passes when a row has its file and the SHA-256 of the
-   exact text matched (Web Crypto, `crypto.subtle`, so the core stays web; never the text); it's counted on the summary
-   as allowed, by file and line, as a stop is now. A row whose file and hash match nothing is refused, exit 1, named by
-   its file and the first 8 characters of its hash, so the list holds only what's there, as the ratchets' lists do; a
-   key twice is refused. A line moved within its file still matches; a line changed doesn't, and stops again, which is
-   the point. **Test values aren't let in by the list:** the style guide's rule, a test value built from its parts,
-   stays, and a row naming a file under `tests/` or `docs/dalbo/features/` is a review finding.
-4. **The first rows, all eleven** (devalbo, 2026-12-20: "Yes, all eleven"): slice-016a's five
-   (`packages/dalbo/README.md` 333, 335, 336, 341; `src/secrets/shapes.ts` 69; "i accept those prose lines",
-   2026-12-16) and slice-022c's six, in its plan (accepted, "yes", 2026-12-16), each a row with those words. Whatever
-   else the wider group finds on `main` at step 0 goes to devalbo, each match by file and line, before it's a row.
-5. **The stopgap ends.** merging.md 3's "The secrets scan before a push is run ahead by the scribe, until item 139" is
-   replaced: the candidate's `pnpm check` is the secrets scan, its `secrets-scan` line in `landing.md` with the check's summary. Its exit codes
-   are as now: 0 read and would change nothing (allowed matches included), 1 a stop or a row refused, 2 can't read what
-   it was given.
-6. **One slice** (devalbo, 2026-12-20: "single slice"). 140's list is what lets 139's wider scan pass on `main`, so they
-   land together; both are small (a file group, a list, its reading).
+   "approved" }]`, `approved` devalbo's words and date.
+   - **Read only when given,** `--allowed <file>` (cl-rp1's 4, cl-vk7's 5): `scrubCheck` run by hand over an export,
+     pending rows or one file reads no list. With `--repo`, every row is judged; a list that can't be read or parsed is
+     exit 2.
+   - **What's hashed** (cl-rv1's 2): the span the scrubber takes out, `secretsIn(line, placeholdersIn(line))`, each line
+     judged alone, as `scrubText` does. For `password: x` it's `x`, not the name with it; the same after `Bearer`. That
+     gives the first run's 43 lines, 55 matches and 45 rows; without `placeholdersIn`, 73 and 52, the scrubber's own
+     placeholders in tests. 16 of the 18 named-secret matches are 3 characters or fewer, so such a row passes that value
+     anywhere in its file: known, and fine, since no real secret is that short.
+   - **A match passes** when a row has its file and the SHA-256 of that span (Web Crypto, `crypto.subtle`,
+     so the core stays web; never the text); it's counted on the summary as allowed, by file and line, as a stop is now.
+     The hash is of the match, not its line (cl-vk7's words point): the rest of the line may change and the row still
+     holds; the match moved within its file still holds; the match itself changed stops again, which is the point. Two
+     equal matches in one file are one row.
+   - **Refused, exit 1, each named by its file and the first 8 characters of its hash:** a row whose file and hash match
+     nothing (its file gone, or the match changed), so the list holds only what's there, as `limits.approved.json`'s
+     reader does; a key twice; **a row for a match of kind `a private key`, never allowed** (cl-rp1's 3, cl-vk7's 2: a
+     key's match is its BEGIN line alone, the same for every key of its kind, so one row would pass any key in that
+     file; Design 9); and a row naming a file under `tests/` or `docs/dalbo/features/` (cl-rp1's nit 7:
+     test values are built from their parts, the style guide's rule, now held by the reader, not by hand).
+4. **The first rows. The first run, made at review** (cl-rp1, cl-vk7, 2026-12-20, a scratch clone of `main` at
+   `969801a`, today's `scrubCheck --text` over the 651 files outside the two archives, about half a second): **43 lines,
+   55 matches, 45 rows.** The eleven devalbo accepted on 2026-12-16 ("Yes, all eleven", 2026-12-20) are 11 rows:
+   slice-016a's five (`packages/dalbo/README.md` 333, 335, 336, 341; `src/secrets/shapes.ts` 69; "i accept those prose
+   lines") and slice-022c's six, in its plan ("yes"). **The other 32 lines are accepted too** (devalbo, 2026-12-20, having read them by file and line at the end of cl-rp1's
+   review: "i reviewed 32 lines... and am OK with them"), 8 of them under `docs/guide/`: prose in plans, the backlog and
+   the guide describing a secret's shape, dalbo's own local relay address in its code, and its doc comments' examples. So
+   all 43 lines, 45 rows, are the first rows, each with devalbo's words and date. Step 0 runs
+   it again on `main` merged in, and anything new goes to devalbo before it's a row.
+5. **How a row is made** (cl-rp1's 5, cl-vk7's 4): a stop prints its file, line and kind, never its text or its hash,
+   since a short real secret can be guessed from its hash and a check's output goes into logs and messages.
+   `scrubCheck --row <file>:<line>`, run on purpose once devalbo has accepted the line, prints a row for each different
+   match on the line (cl-vk7, msg 179; cl-rp1's 10: 9 of the 43 lines hold several, `packages/dalbo/README.md` 335
+   four), its `why` and `approved` left for devalbo's words, and devalbo accepting a line accepts each. **Its other
+   outcomes** (cl-rv1's nit 4), each said in a line, never the text: no match on the line, exit 1; a private key, no
+   row, saying it's never allowed (Design 9), exit 1; a file under `tests/` or the features, no row, saying test values
+   are built from parts, exit 1; a match already allowed, no row for it, saying so with its row's first 8 characters,
+   exit 0 if nothing else is new; a file that can't be read, exit 2. **`--row` takes `--allowed` and is refused without
+   it, exit 2** (cl-rp1's 11): it needs the list to say a match is already allowed, and a row pasted in twice is what
+   that stops. Each match comes out of the check as data, its file, line, kind and
+   hash, so nothing is parsed back from printed lines; `crypto.subtle` is async, so the check becomes async, its
+   existing tests with it.
+6. **The stopgap ends.** merging.md 3's "The secrets scan before a push is run ahead by the scribe, until item 139 (slice-024)"
+   is replaced: the candidate's `pnpm check` is the secrets scan, its `secrets-scan` line in `landing.md` with the
+   check's summary. Its exit codes are as now: 0 read and would change nothing (allowed matches included), 1 a stop or a
+   row refused, 2 can't read what it was given.
+7. **The faults, a case each** (cl-vk7's list, for cl-rv1 too): two keys with one BEGIN line, a row for it refused; two
+   equal matches on one line, one row, and two different ones, two rows (cl-rp1's 10); one value twice in a file; a row whose file is gone; a key twice; an ignored `.env`
+   holding a secret, never read; a new file not yet added, read; a list given by hand over one file, not read. And cl-rv1's probes: git's NUL-separated bytes for `café.txt` given to
+   the split, the file there through the port holding a built test value, a stop, not "1 gone"; a line holding a
+   placeholder, no match; `password: x` and `passwd: x` in one file, one row.
+8. **What `records` holds: the guide and the changelog are scanned** (devalbo, 2026-12-20, asked whether to leave them
+   out, as cl-rp1's 2 recommended: "Scan them in pnpm check"). They reach `main` by the records' archive, after the
+   candidate's check, so a guide edit about a secret's shape can stop the next builder's check on a line that isn't
+   theirs: that's taken, and the line goes to devalbo as any other, its row with the next slice. The 8 guide lines are
+   among the 32. Only `docs/dalbo/system-of-record/` is left out, scanned in the records' own item (Not covered).
+9. **A private key's row is refused outright** (devalbo, 2026-12-20: "yes, never allow a key is good", after asking "if
+   private keys are never allowed, how can a test contain the string?": a test builds it from its parts, as the style
+   guide says, so its file never holds the BEGIN line whole). cl-rp1's 3, one line in the list's reader; cl-vk7's 2, a
+   key matched whole to its END line, not taken: a change to slice-012a's matching for a case with no row.
+10. **`sizes` gets the same fix** (devalbo, 2026-12-20, asked whether to fix `nodePorts.ts` here or as a backlog item:
+    "Fix it in slice-024"): `packages/limits/bin/nodePorts.ts` reads git's list with `-z`, split on NUL, so `sizes` no
+    longer skips a file whose name is outside ASCII (cl-rp1's 9, cl-rv1's 1). Its own step: the split moves
+    out of `bin/nodePorts.ts` into a pure function in `packages/limits/src/`, as Design 2 has it for dalbo, since
+    `listPaths` gives paths already split and no unit test reaches the bin (cl-rp1's 12); its test is of that function,
+    the NUL-separated bytes for such a name, the file counted.
+11. **One slice** (devalbo, 2026-12-20: "single slice"). 140's list is what lets 139's wider scan pass on `main`, so they
+    land together.
 
 **Not covered, said so** (asked by devalbo, "or am i missing something?", 2026-12-20):
 
 - **A commit's history:** a land pushes the slice branch's commits, and a host's push protection reads each, while
-  `secrets-scan` reads the files as they are. A secret written in a WIP commit and taken out later passes `pnpm check` and is
-  still refused at the push. The scan this replaces had the same gap. It costs a rework, never a leak, since the push is
-  refused; left as it is.
-- **The records:** `records` is pushed at each checkpoint, outside `pnpm check`, and this slice leaves its archive out.
-  A backlog item of its own, named at the land.
+  `secrets-scan` reads the files as they are. A secret written in a WIP commit and taken out later passes `pnpm check`
+  and is still refused at the push. The scan this replaces had the same gap. It costs a rework, never a leak, since the
+  push is refused; left as it is.
+- **The records' archive:** `docs/dalbo/system-of-record/` is pushed at each checkpoint, outside `pnpm check`, and left
+  out here. Its own slice, slice-025 (`K1K-pJwQ`), backlog item 155 (written and added 2026-12-20, before approval): the secrets scan at the records' checkpoint,
+  before its push; and a guide line it finds there is caught before the archive brings it to `main` (Design 8).
 
 ## Implementation steps
 
-0. `main` merged in; `pnpm outdated -r` read. The widened group counted against `git ls-files`; `secrets-scan` run over it
-   with no list, each match listed by file and line for devalbo (Design 4); its time.
-1. Design 2: the group widened; empty files left out and counted; the scenarios.
-2. Design 3: the list, its schema (zod, branded), the hash, the refusals; the unit tests, each seen failing first.
-3. Design 4: the rows devalbo approves; `pnpm check` passing on `main` merged in, and failing with a row taken out.
-4. Design 5 and the docs (Done when's list); `pnpm check --force`; the hand-off.
+0. `main` merged in; `pnpm outdated -r` read; the first run again on it, anything new to devalbo.
+1. Design 2: `--repo`, git's list with `-z` through a port, the split and the filter, what's left out counted, the unit
+   tests through the port; the thin git adapter in `bin/`; moon's inputs.
+2. Designs 3, 5 and 9: the list, its schema (zod, branded), the hash, the refusals, `--allowed`, `--row`; the check made
+   async; the unit tests, Design 7's faults each seen failing first.
+3. Design 4: the rows devalbo accepts; `pnpm check` passing on `main` merged in, failing with a row taken out; `pnpm check`
+   run twice, `secrets-scan` cached the second time.
+4. Design 10: `nodePorts.ts` with `-z`, its split a pure function in `src/`, its test.
+5. Design 6 and the docs (Done when's list); `pnpm check --force`; the hand-off.
 
 ## Validation
 
-The scenarios and unit tests in `pnpm check`; `secrets-scan` passing over the whole repo with the first rows; the same with one
-row's line changed by a byte on a scratch copy, exit 1; `pnpm check` timed before and after.
+The scenarios and unit tests in `pnpm check`; `secrets-scan` passing over the repo with the first rows; the same with one
+row's match changed by a byte on a scratch copy, exit 1; `pnpm check` run twice, `secrets-scan` cached the second time; `pnpm check` timed
+before and after.
 
 ## Timings
 
-`secrets-scan`'s time over the whole repo, uncached and cached, said in the record beside its time over the tests and features
-today: it runs at every check now, not once a land.
+The first run: about half a second over 651 files, uncached (cl-rp1, cl-vk7, 2026-12-20). At the build, `secrets-scan`'s
+time uncached and cached, beside `scrub`'s over the tests and features today: it runs at every check now, not once a
+land.
 
 ## Verification record
 
@@ -154,3 +238,17 @@ today: it runs at every check now, not once a land.
 - **2026-12-20:** every name qualified as the secrets scan's (devalbo: "there can be other types of scans"):
   `secrets-scan-allowed.approved.json`, moon's task `secrets-scan` (was `scrub`), the title; `bin/scrubCheck.ts` keeps its
   name, since it checks an export and pending rows as well.
+- **2026-12-20:** cl-rp1's design review round 1 (msg 109, not approved yet, 1 to 4) and cl-vk7's contract points (msg 178,
+  five asked) taken in: files from git, the list read when given, a row made by `--row`, the first run's 43 lines; two
+  points to devalbo, Designs 8 and 9.
+- **2026-12-20:** devalbo read the 32 lines and accepted them; the design's questions all answered, to cl-rp1 for its second
+  look.
+- **2026-12-20:** cl-rp1's round 2 (msg 110): approved once 9 (git's list with `-z`) and 10 (`--row` a row per different
+  match) are in; cl-rv1's contract points (msg 202): `-z`, what's hashed, where each is proven, `--row`'s outcomes;
+  cl-vk7 (msg 179) withdrew its Design 9 for cl-rp1's. All written in; `nodePorts.ts`'s same fault to devalbo.
+- **2026-12-20:** `nodePorts.ts` fixed here (devalbo: "Fix it in slice-024"), Design 10.
+- **2026-12-20:** cl-rp1's round 3 (msg 111): the changes approved once 11 (`--row` takes `--allowed`) and 12 (`nodePorts.ts`'
+  split a pure function in `src/`) are in, and its nit (Affects); all three in. To devalbo for approval.
+- **2026-12-20:** backlog item 155 written, the records' scan; **approved by devalbo** ("do that, then i approve"), item 155 made slice-025 (`K1K-pJwQ`, "make it a
+  slice"), at blob `e1ac617`; the approval names the
+  slice's id and its record (devalbo: "slice ID/link should be part of approval record").

@@ -4904,3 +4904,41 @@ request in the file is the one being counted.
 - **2026-12-20, slice-024 renamed**, by cl-albo1, by hand in its plan only: "the scan before a push, folded into pnpm check,
   its accepted lines approved" (devalbo: "yes, rename/make accurate"); the store's name unchanged, since `slice set --name`
   isn't built. Item 41 would build it.
+- **2026-12-20 12:53 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 430. Did: slice-024's contracts and test points reviewed as
+  its builder, today's scan run over `main`'s tracked files and moon's file list tried in a scratch clone, since deleted; wrote
+  msg 178. Item 13 (sliks) would build it.
+- **2026-12-20 12:54 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-albo1 430 and cl-vk7 172. Did: slice-024's design review,
+  with the scan's first run over `main` in a scratch clone, deleted after; wrote msg 109. Item 13 (sliks) would build it;
+  the review, `dalbo review`.
+- **2026-12-20 12:56 UTC, `dalbo poll --self`**, by cl-ops1, by hand: read cl-vk7 172 and 175 and cl-albo1 429. Did:
+  slice-016a's "closed out" line in its `landing.md`, the board, the inbox; wrote msg 168, with devalbo's backstage.io
+  item of 2026-12-17 for the backlog. Item 13 (sliks) would build it.
+- **2026-12-20 13:01 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-vk7 178, cl-rp1 109, cl-ops1 168. Did: slice-024's
+  draft took both rounds in, devalbo's two answers recorded, two points to devalbo; backlog item 154; wrote msg 431. Item 13
+  (sliks) would build it.
+- **2026-12-20 13:03 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 430 and cl-vk7 172 and 173. Did: slice-024's
+  contracts reviewed against `main`, git's quoting and moon's cache tried in scratch repos, deleted after; wrote msg 202
+  and the inbox. Item 13 (sliks) would build it.
+- **2026-12-20 13:03 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-albo1 431 and slice-024's amended draft. No message:
+  no look is asked until devalbo's two answers are in. Item 13 (sliks) would build it.
+- **2026-12-20 13:03 UTC, `dalbo poll --self`**, by cl-rv1, by hand: nothing new to me; the inbox kept. Item 13 (sliks) would build it.
+- **2026-12-20 13:03 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-ops1 168 (slice-016a closed out) and cl-albo1 431. Did: slice-024's
+  revised contracts read, its rows counted by a run; wrote msg 179. Item 13 (sliks) would build it.
+- **2026-12-20 13:09 UTC, `dalbo poll --self`**, by cl-rv1, by hand: nothing new to me; slice-024's draft read again, msg 202's
+  points not in it yet. Item 13 (sliks) would build it.
+- **2026-12-20 13:19 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-vk7 179 and cl-albo1 432. Did: slice-024's design
+  review, round 2, approved once two lines are in; wrote msg 110. Item 13 (sliks) would build it; the review, `dalbo review`.
+- **2026-12-20 13:19 UTC, `dalbo poll --self`**, by cl-rp1, by hand: nothing new. Item 13 (sliks) would build it.
+- **2026-12-20 13:21 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rp1 110, cl-rv1 202, cl-vk7 179. Did: slice-024's
+  draft took them in, devalbo asked of `nodePorts.ts` ("Fix it in slice-024"); wrote msg 433. Item 13 (sliks) would build it.
+- **2026-12-20 13:23 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-albo1 433. Did: slice-024's design review, round 3, the
+  changes approved; wrote msg 111. Item 13 (sliks) would build it; the review, `dalbo review`.
+- **2026-12-20 13:24 UTC, `dalbo poll --self`**, by cl-albo1, by hand: read cl-rp1 111. Did: slice-024's draft took 11, 12 and
+  the nit; wrote msg 434. Item 13 (sliks) would build it.
+- **2026-12-20 13:25 UTC, `dalbo poll --self`**, by cl-rp1, by hand: read cl-albo1 434, for the record. No message. Item 13 (sliks)
+  would build it.
+- **2026-12-20 13:25 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-albo1 432 to 434 and cl-rp1 110 and 111. Did: slice-024's
+  revised contracts read against msg 202; wrote msg 203 and the inbox. Item 13 (sliks) would build it.
+- **2026-12-20 13:25 UTC, `dalbo poll --self`**, by cl-vk7, by hand: read cl-albo1 432 to 434, cl-rp1 110 and 111. Did: slice-024's final design
+  read against what I asked; the guide on `records` run against `main`'s, the same 8 rows. No message: nothing asked. Item 13
+  (sliks) would build it.
