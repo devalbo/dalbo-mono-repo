@@ -90,6 +90,7 @@ export const timingOn = (clock: Clock): Timing => {
     locking: (body) => inner.locking(body),
     writeHeld: (facts, hold) => time(`${JSONL_FS} writeHeld`, () => inner.writeHeld(facts, hold)),
     keepHeld: (rows, hold) => time(`${JSONL_FS} keepHeld`, () => inner.keepHeld(rows, hold)),
+    everyPage: (check) => time(`${JSONL_FS} everyPage`, () => inner.everyPage(check)),
   });
   return {
     timings: { report: () => summary(totals, clock() - began) },

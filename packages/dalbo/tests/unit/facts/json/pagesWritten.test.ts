@@ -9,7 +9,12 @@ import {
   SLICES_PAGE,
   slicePageOf,
 } from "../../../../src/pages/paths.ts";
-import { pagesToWrite, rewritePages, staleIn } from "../../../../src/facts/json/pagesWritten.ts";
+import {
+  everyPage,
+  pagesToWrite,
+  rewritePages,
+  staleIn,
+} from "../../../../src/facts/json/pagesWritten.ts";
 import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { JSON_ROOT, jsonStorage } from "../../../helpers/jsonStores.ts";
@@ -172,5 +177,49 @@ describe("the write check (slice-012c, Design 2)", () => {
     ["roadmap.md", null, false],
   ])("lets dalbo write %s over %o: %s", (page, present, may) => {
     expect(mayWrite(pagePathSchema.parse(page), present)).toBe(may);
+  });
+});
+
+const EVERY_ROW = [...PAGE_ROWS, ...SLIK_ROWS];
+const MSG_6 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-6.md");
+
+describe("every page rendered again (slice-012c, part 8: pages render)", () => {
+  it("writes each page the rows put there, then finds each current, a page with no text left out", async () => {
+    const { ops, files } = memoryFileOps();
+    const first = await everyPage(ops, FILES, EVERY_ROW, false, () => {});
+    expect(new Set(first.map(({ found }) => found))).toEqual(new Set(["written"]));
+    expect(first.map(({ page }) => page)).toContain(MSG_6);
+    expect(first.map(({ page }) => page)).not.toContain("sliks/messages/by-cl-albo1/msg-9.md");
+    expect(files.get(where(MSG_6))).toContain("[msg 6]: for the record");
+    const again = await everyPage(ops, FILES, EVERY_ROW, false, () => {});
+    expect(again.map(({ found }) => found)).toEqual(first.map(() => "current"));
+  });
+
+  it("checked, writes nothing, naming each page missing or stale", async () => {
+    const { ops, files } = memoryFileOps();
+    await everyPage(ops, FILES, EVERY_ROW, false, () => {});
+    files.delete(where(MSG_6));
+    files.set(where(MESSAGE_1), `changed\n\n${SLIK_GENERATED}\n`);
+    const before = new Map(files);
+    const checked = await everyPage(ops, FILES, EVERY_ROW, true, () => {});
+    expect(checked.filter(({ found }) => found !== "current")).toEqual([
+      { page: MESSAGE_1, found: "stale" },
+      { page: MSG_6, found: "missing" },
+    ]);
+    expect(files).toEqual(before);
+  });
+
+  it("leaves a page kept by hand, says so, finds it stale and names it so", async () => {
+    const { ops, files } = memoryFileOps();
+    files.set(where(MESSAGE_1), HAND_KEPT);
+    const said: Message[] = [];
+    const found = await everyPage(ops, FILES, SLIK_ROWS, false, (words) => {
+      said.push(words);
+    });
+    expect(found.filter(({ found: each }) => each !== "written")).toEqual([
+      { page: MESSAGE_1, found: "stale" },
+    ]);
+    expect([files.get(where(MESSAGE_1)), plain(said).length]).toEqual([HAND_KEPT, 1]);
+    expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([MESSAGE_1]);
   });
 });

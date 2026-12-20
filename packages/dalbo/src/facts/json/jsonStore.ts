@@ -16,7 +16,7 @@ import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
 import { readAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
-import { pagesToWrite, rewritePages } from "./pagesWritten.ts";
+import { everyPageIn, type PageOf, pagesToWrite, rewritePages } from "./pagesWritten.ts";
 import { type Clock, holdLock, type LockHold, type LockPort } from "./lockHeld.ts";
 
 /**
@@ -57,6 +57,11 @@ export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S> {
    * `exclusive`'s, or the lock taken for it. The trio takes it before SQLite's write opens.
    */
   readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
+  /**
+   * Every page it holds rendered again, or with `check` only looked at (slice-012c, R1: `pages
+   * render`), under its lock: each page and what was found.
+   */
+  readonly everyPage: (check: boolean) => Promise<readonly PageOf[]>;
 }
 
 /** Nothing written, so nothing to undo. */
@@ -206,6 +211,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
           opened.inside = null;
         }
       }),
+    everyPage: (check) => locked(() => everyPageIn(ports.ops, files, check, ports.said)),
     close: () => Promise.resolve(),
   };
 };

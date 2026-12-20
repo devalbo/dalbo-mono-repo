@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { JournalLeft } from "../../../../src/facts/json/jsonWrite.ts";
+import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
+import { everyPageIn } from "../../../../src/facts/json/pagesWritten.ts";
+import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
 import type { JsonStore } from "../../../../src/facts/json/jsonStore.ts";
 import type { DalboFacts } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
@@ -137,5 +140,19 @@ describe("a write failing at a step, nothing stopped (chosen 1)", () => {
     await expect(refused).rejects.toThrow(JournalLeft);
     await expect(refused).rejects.toThrow("it may hold them after its next open");
     expect(await heldOf(await again.open(AUTHOR))).toBe(WRITE.length);
+  });
+});
+
+describe("every page rendered over a write stopped with its journal left (slice-012c, part 8)", () => {
+  it("replays the journal first, so the pages show the stopped write's facts", async () => {
+    let storage = await stoppedAt(1);
+    for (let count = 2; !storage.files.has(JOURNAL); count += 1) storage = await stoppedAt(count);
+    const { ops } = memoryFileOps(storage.files);
+    const pages = await everyPageIn(ops, jsonFilesAt(JSON_ROOT), false, () => {});
+    expect(storage.files.has(JOURNAL)).toBe(false);
+    expect(pages.map(({ found }) => found)).toContain("written");
+    expect(
+      storage.files.get(jsonPathSchema.parse(`${JSON_ROOT}/slices/slice-001/slice.md`)),
+    ).toContain("building");
   });
 });
