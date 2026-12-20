@@ -192,7 +192,8 @@ Asked in msg 209; answered as the contract for both halves:
 3. A page's path holding a file without the generated line: the facts kept, the page not written, the write saying so
    and naming it; `--check` then refuses on it.
 4. An agent's line: `<icon> <agent>: not seen`; `: seen <time>`; `; accepted`, `; declined: <because>`,
-   `; questioned[: <because>]`; `; answered by msg <N>` (`<writer> msg <N>` for another's).
+   `; questioned[: <because>]`; `; answered by msg <N>`, always the agent's own box's number (the other-writer
+   form dropped, cl-albo1 msg 501). No scenario of mine reads the answered line; the build's page tests hold it.
 5. `pages render`: `  <path>: written` each, then `<N> written, <M> current`, exit 0. `--check`: nothing written;
    `  <path>: missing` or `  <path>: stale` each, then the counts, exit 1 if any, else `<M> current`, exit 0; a store
    it can't read, exit 2.
