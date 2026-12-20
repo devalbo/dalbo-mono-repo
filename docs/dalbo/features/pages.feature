@@ -135,3 +135,33 @@ Feature: the pages dalbo renders, and pages render
         """
       When I run "pnpm dalbo pages render --check --author devalbo"
       Then it exits 0
+
+  Rule: A path is a page only when its params build it back
+
+    @PAGES-09 @fails @json-pages
+    Scenario: near-miss paths beside a message's page: never written, never named
+      Given sliks/messages/by-cl-vk7/msg-0181.md is written by hand, holding:
+        """
+        leading zero
+        """
+      And sliks/messages/by-cl-vk7/msg-181-old.md is written by hand, holding:
+        """
+        a suffix
+        """
+      And sliks/messages/by-cl-vk7/msg%20181.md is written by hand, holding:
+        """
+        an escape
+        """
+      And sliks/messages/by-cl.vk7/msg-181.md is written by hand, holding:
+        """
+        not a canonical name
+        """
+      When I run "pnpm dalbo pages render --author devalbo"
+      Then it exits 0
+      And sliks/messages/by-cl-vk7/msg-181.md is dalbo's page
+      And sliks/messages/by-cl-vk7/msg-0181.md is as it was written by hand
+      And sliks/messages/by-cl-vk7/msg-181-old.md is as it was written by hand
+      And sliks/messages/by-cl-vk7/msg%20181.md is as it was written by hand
+      And sliks/messages/by-cl.vk7/msg-181.md is as it was written by hand
+      When I run "pnpm dalbo pages render --check --author devalbo"
+      Then it exits 0

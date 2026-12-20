@@ -1,4 +1,5 @@
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { Before, type DataTable, Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import { columnsOf } from "../../../src/commands/store/export.ts";
@@ -182,4 +183,70 @@ Then(/^it refuses, (\S+), naming (\S+)$/u, (world: Scenario, code: string, messa
   const said = `${world.ran.stdout}${world.ran.stderr}`;
   expect(said).toContain(code);
   expect(said).toContain(message);
+});
+
+// slice-012c, A (cl-albo1 msg 463): the JSON store's claim brought up by `facts migrate`, or refused on a row the
+// new schema can't read. Its old rows are a fixture written by `main`'s JSON store at `fddde93`, which the build's
+// code can't write: `docs/dalbo/features/texts/json-log-before-slice-012c.jsonl`.
+
+/** The newest migration before slice-012c's, by name and by drizzle's hash of its SQL. */
+const BEFORE_012C = {
+  name: "20261214020800_facts",
+  hash: "f9ac036f1c2a046de03803524fb90361a1585a034b9d84c7dc3c1275962b5952",
+};
+
+const configFile = (world: Scenario): string => join(storeOf(world.folder), "dalbo-store.json");
+
+/** The config's JSON store entry's claim, read. */
+const jsonClaim = async (world: Scenario): Promise<unknown> => {
+  const config: unknown = JSON.parse(await readFile(configFile(world), "utf8"));
+  const stores: unknown =
+    typeof config === "object" && config !== null ? Reflect.get(config, "stores") : [];
+  const entry: unknown = (Array.isArray(stores) ? stores : []).find(
+    (each: unknown) =>
+      typeof each === "object" && each !== null && Reflect.get(each, "type") === JSONL_FS,
+  );
+  return typeof entry === "object" && entry !== null ? Reflect.get(entry, "version") : undefined;
+};
+
+Given("the JSON store claims the version before slice-012c's", async (world: Scenario) => {
+  const config: unknown = JSON.parse(await readFile(configFile(world), "utf8"));
+  const stores: unknown =
+    typeof config === "object" && config !== null ? Reflect.get(config, "stores") : [];
+  for (const entry of Array.isArray(stores) ? stores : []) {
+    if (typeof entry === "object" && entry !== null && Reflect.get(entry, "type") === JSONL_FS) {
+      Reflect.set(entry, "version", BEFORE_012C);
+    }
+  }
+  await writeFile(configFile(world), `${JSON.stringify(config, null, 2)}\n`);
+});
+
+Given("the JSON store's log holds rows written before slice-012c", async (world: Scenario) => {
+  const fixture = join(
+    "..",
+    "..",
+    "docs",
+    "dalbo",
+    "features",
+    "texts",
+    "json-log-before-slice-012c.jsonl",
+  );
+  const log = join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl");
+  await mkdir(dirname(log), { recursive: true });
+  await writeFile(log, await readFile(fixture, "utf8"), { flag: "a" });
+});
+
+Then(
+  "the JSON store claims a version newer than the one before slice-012c's",
+  async (world: Scenario) => {
+    const claim = await jsonClaim(world);
+    const name: unknown =
+      typeof claim === "object" && claim !== null ? Reflect.get(claim, "name") : null;
+    expect(name).toMatch(/^\d{14}_/u);
+    expect(claim).not.toEqual(BEFORE_012C);
+  },
+);
+
+Then("the JSON store still claims the version before slice-012c's", async (world: Scenario) => {
+  expect(await jsonClaim(world)).toEqual(BEFORE_012C);
 });

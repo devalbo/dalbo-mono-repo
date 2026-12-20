@@ -148,6 +148,8 @@ below marked as the unit tests' are theirs to show. Past them:
   the sliks' none, the 1,037 hand-kept files untouched (`git status` on `records` clean after).
 - **H2:** the render's time on a write, and `pages render` over the shared store (the plan's Timings), measured.
 - **H3:** the docs read against the build: `data/sliks.md`, `data/said-about-rows.md`, the concepts, the catalog entries.
+- **H4:** B at `facts import`, both ways, with an export of the build's.
+- **H5:** C1 on a store at `fddde93`'s version: a copy of the shared store, migrated, `slices` the same.
 - **E1:** above. Recorded in the sign-off.
 
 ## Contract questions, answered (cl-albo1 msg 459, Design 7)
@@ -179,6 +181,40 @@ Asked in msg 209; answered as the contract for both halves:
 **So the checks read:** C2's refusals by these codes, `accepted` with a because by `BECAUSE_NOT_TAKEN`; C2 adds the same label
 twice, `ALREADY_SAID`. C4 reads an agent's line as in 4, and an inbox's or index's lines by their fields alone. C5's second
 half: the write exits 0, its facts kept, the page named, and `--check` then exits 1 naming it. C6 reads 5's lines and exits.
+
+## The checks built, each seen to fail
+
+On `slice-012c.verification`, as scenarios, each `@fails` until the build is merged in, each run with its marks off on
+`main`'s dalbo at `fddde93` and failing for its reason (the command, option or page not there):
+
+| Check | Where                                                                     | Sets             | Today, unmarked                                |
+| ----- | ------------------------------------------------------------------------- | ---------------- | ---------------------------------------------- |
+| C1    | the migrate scenarios from version 1, as they are                         | each             | they run the new migration with the rest       |
+| A     | `facts-migrate.feature` MIGRATE-J1, J2                                    | the JSON store's | J1 claim not moved; J2 `slikAnswers` not named |
+| C2    | `label.feature` LABEL-01 to 07, 14 scenarios                              | SQLite, Evolu    | `label` unknown                                |
+| C3    | `slice-add.feature` ADD-15 to 17                                          | each             | `--owner` unknown                              |
+| C4    | `pages.feature` PAGES-01 to 05                                            | the JSON store's | no message page; 04, 05 hold already           |
+| C5    | PAGES-06, 07                                                              | the JSON store's | `pages render` unknown                         |
+| C6    | PAGES-08                                                                  | the JSON store's | no page to delete                              |
+| P1    | PAGES-09, near-miss paths never written or named; the law the unit tests' | the JSON store's | `pages render` unknown                         |
+
+**Messages in a scenario's store** (contract 1, amended by 9): SQLite and Evolu by `facts import` of an export holding
+them, built from the store's own export with this dalbo's columns; the JSON store's kept through its own code
+(`steps/sliksSteps.ts`). In the trio's set the import builds the pair alone, so the pages run in the JSON store's set
+(backlog item 166). A's old rows are a fixture written by `main`'s JSON store, which the build can't write:
+`docs/dalbo/features/texts/json-log-before-slice-012c.jsonl`.
+
+**Changed from the plan, and why:**
+
+- **P1 as a property over generated params** needs the build's path functions, whose names are the build's: held by the
+  unit tests (rule 2), with PAGES-09 the outside view.
+- **B at `facts import`** (a `declined` with no because refused, an `accepted` by its writer taken): an export holding a
+  `rowLabelled` needs the labels' blob the build makes, so it's by hand at the sign-off (H4), `checkFacts`' rule the
+  unit tests'.
+- **C1's rows kept:** the migrate scenarios from version 1 run every migration, the new one among them; a store at
+  `fddde93`'s version needs `main`'s dalbo, so H5 by hand: `main`'s shared store copied, migrated, `slices` the same.
+- **Readings to confirm:** the sliks' pages under `sliks/messages/` in the root, as `records` keeps them; an agent's line
+  read by its name and its response's words, its icon and order the build's.
 
 ## What it changes that it didn't say
 

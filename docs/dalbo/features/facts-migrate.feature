@@ -77,3 +77,34 @@ Feature: dalbo facts migrate
         """
       And it exits 0
       And nothing was written
+
+  Rule: The JSON store's claim brought up, when every row reads under the new schema (slice-012c, A)
+
+    `facts migrate` moves the JSON store's claim to dalbo's latest when every row in its logs reads under the new
+    schema, and refuses, naming the row, when one doesn't (a `slikAnswers`, or a `slikWritten` carrying
+    `replacesSlikId`); no backup, its history being git's (cl-albo1 msg 463, A). The old rows are a fixture written by
+    `main`'s JSON store, which the new code can't write. Written by cl-rv1, slice-012c's verifier; `@fails` until its
+    build is brought in. In the JSON store's own set (`@json-store`).
+
+    @MIGRATE-J1 @fails @json-store
+    Scenario: every row readable: the claim brought up
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the JSON store claims the version before slice-012c's
+      When I run "pnpm dalbo facts migrate --author devalbo"
+      Then it exits 0
+      And the JSON store claims a version newer than the one before slice-012c's
+      And slices lists:
+        """
+        slice-001  -  -  first
+        """
+
+    @MIGRATE-J2 @fails @json-store
+    Scenario: a row the new schema can't read: refused, naming it, the claim as it was
+      Given the JSON store's log holds rows written before slice-012c
+      And the JSON store claims the version before slice-012c's
+      When I run "pnpm dalbo facts migrate --author devalbo"
+      Then what it prints names slikAnswers
+      And it exits 2
+      And the JSON store still claims the version before slice-012c's

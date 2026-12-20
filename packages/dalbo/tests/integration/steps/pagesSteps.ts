@@ -14,7 +14,7 @@ import { filesUnder, rootOf } from "../../helpers/jsonStoreHeld.ts";
  */
 
 Before((world: Scenario) => {
-  if (world.tagsMatch(["@json-pages"]) !== null && setStore() !== "jsonl-fs") {
+  if (world.tagsMatch(["@json-pages", "@json-store"]) !== null && setStore() !== "jsonl-fs") {
     world.context.skip();
   }
   return Promise.resolve();
