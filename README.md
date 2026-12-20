@@ -8,7 +8,7 @@ coordinate through (slices and the roadmap, hand-offs and reviews, beliefs, area
 automated/tool recorded\""). Each slice takes
 something people and agents do by hand (a branch made, a plan approved, a decision written down)
 and has dalbo do it, or record it as it's done. What's still by hand, and what dalbo takes over
-next, is in [the slice lifecycle](docs/dalbo/slice-lifecycle.md).
+next, is in the guide's processes, mapped by [the slice lifecycle](docs/dalbo/slice-lifecycle.md).
 
 | Package                                        | What                                                                                                                                    |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |

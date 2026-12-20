@@ -152,7 +152,7 @@ describe("Code in git: starting a slice, by hand", () => {
         "For the maintainer, git (from Code's by-hand implementer):",
         `  git switch -c ${SLICE} ${HEAD}`,
         "  git add 'docs/dalbo/plans/it'\\''s a plan.md'",
-        "  git commit -m 'slice-003 its plan'",
+        "  git commit -m 'plan: approved'",
       ].join("\n"),
     ]);
     expect(seen).toEqual([]);
@@ -173,7 +173,7 @@ describe("Code in git: starting a slice, by hand", () => {
       "For the maintainer, git (from Code's by-hand implementer):",
       `<command>  git switch -c ${SLICE} ${HEAD}</command>`,
       "<command>  git add docs/dalbo/plans/p.md</command>",
-      "<command>  git commit -m 'slice-003 its plan'</command>",
+      "<command>  git commit -m 'plan: approved'</command>",
     ]);
   });
 });

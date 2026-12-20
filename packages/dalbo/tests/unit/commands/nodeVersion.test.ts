@@ -53,3 +53,28 @@ describe("node version", () => {
     expect((await cli(old, "help")).code).toBe(0);
   });
 });
+
+describe('node version, compared whole (slice-029, Design 4; devalbo: "compare whole")', () => {
+  it("compares the whole version .nvmrc pins, a part at a time (slice-029, Design 4)", async () => {
+    expect(await fits("26.14.0", "26.15.1\n")).toBe(false);
+    expect(await fits("26.15.0", "v26.15.1")).toBe(false);
+    expect(await fits("26.15.1", "26.15.1")).toBe(true);
+    expect(await fits("26.15.2", "26.15.1")).toBe(true);
+    expect(await fits("26.16.0", "26.15.1")).toBe(true);
+    expect(await fits("27.0.0", "26.15.1")).toBe(true);
+    expect(await fits("26.14.9", "26.15")).toBe(false);
+    expect(await fits("26.15.0", "26.15")).toBe(true);
+    expect(await fits("26.15.1-nightly20261220", "26.15.1")).toBe(true);
+  });
+
+  it("refuses a Node below the pinned release, naming both, and saying nvm use", async () => {
+    expect(plainResult(await nodeFits(on("26.14.0", "v26.15.1\n").ctx, IN_REPO))).toEqual({
+      success: false,
+      error: {
+        code: "NODE_TOO_OLD",
+        message:
+          "this is Node 26.14.0, and the repo's .nvmrc asks for 26.15.1\nrun nvm use, then dalbo again",
+      },
+    });
+  });
+});

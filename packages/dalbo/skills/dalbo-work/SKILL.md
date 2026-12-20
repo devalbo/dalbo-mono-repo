@@ -31,6 +31,7 @@ Every rule below links to where it's set out, in dalbo's user guide and docs on
 [briefs]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/dalbo/review-briefs.md
 [slash]: https://github.com/devalbo/dalbo-mono-repo/blob/main/.claude/commands/dalbo.md
 [building]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/processes/building.md
+[planning]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/processes/planning.md
 [gherkin]: https://github.com/devalbo/dalbo-mono-repo/blob/main/docs/guide/gherkin.md
 [agents]: https://github.com/devalbo/dalbo-mono-repo/blob/main/AGENTS.md
 [readme]: https://github.com/devalbo/dalbo-mono-repo/blob/main/README.md
@@ -51,10 +52,10 @@ Every rule below links to where it's set out, in dalbo's user guide and docs on
 - **The work is tracked in dalbo; what it can't track yet is done by hand, as designed, and is
   what to build next** ([dalbo's README][readme], "Its theme: manual processes, moved into the tool and recorded by it").
 - **A slice's work happens only on its branch,** made when its work starts, not when it's added or
-  assigned ([lifecycle], "A slice's branch is made when work on it starts").
+  assigned ([planning], 1, "Started": the user starts the slice, its branch made then).
 - **The plan is made by interview,** the maintainer's words quoted and dated; amendments agreed
   are added to it, other differences go in its "What went differently", and it's never rewritten to
-  match what happened ([lifecycle]; [dalbo's `AGENTS.md`][agents]).
+  match what happened ([principles], "Knowledge grows by cases"; [dalbo's `AGENTS.md`][agents]).
 - **Every plan has a definition of done** ([concepts], "Plan, and its parts"), and a slice's
   verification looks for what its change does that it didn't say ([principles], "A change changes
   only what it says").
@@ -117,7 +118,7 @@ Any dalbo command may be typed, built or not, as `/dalbo <command>` in Claude Co
   summary there, its risk, and what it changes; a commit after it is a new hand-off ([merging],
   "Hand off").
 - **Anything reaching `main` is reviewed by two fresh agents, neither its author** ([briefs];
-  [lifecycle]); each verdict names the head it read, and holds for that head only: a new hand-off
+  [merging]); each verdict names the head it read, and holds for that head only: a new hand-off
   asks again, unless the reviewer says nothing it read has changed ([merging], "Review").
 - **A candidate is built in a worktree of its own, its full check run there, and the target
   fast-forwarded to it;** a failure is fixed at its source, never patched in the target ([merging]).

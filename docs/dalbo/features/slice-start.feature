@@ -176,7 +176,7 @@ Feature: dalbo slice start
         For the maintainer, git (from Code's by-hand implementer):
           git switch -c slice-001b-another-part …
           git add docs/dalbo/plans/slice-001b-another-part.md
-          git commit -m 'slice-001b its plan'
+          git commit -m 'plan: approved'
         dalbo: slice-001b sliceStartedOnBranch … to {{store}}
         dalbo: slice-001b sliceStateSet … to {{store}}
         dalbo: slice-001b starts on slice-001b-another-part, from slice-001-validate-slice-start, with docs/dalbo/plans/slice-001b-another-part.md
