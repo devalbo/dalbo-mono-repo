@@ -213,12 +213,35 @@ The first run: about half a second over 651 files, uncached (cl-rp1, cl-vk7, 202
 time uncached and cached, beside `scrub`'s over the tests and features today: it runs at every check now, not once a
 land.
 
+At the build (cl-vk7, 2026-12-20, through moon, in a scratch clone): 477 to 566 ms uncached over 669 files; cached, the whole
+of moon's run 86 to 95 ms. `scrub` was 345 ms over 274 files when it came in (slice-022c).
+
 ## Verification record
 
-| Check | Commit | Who ran it | Result |
-| ----- | ------ | ---------- | ------ |
+| Check                                   | Commit    | Who ran it         | Result                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------- | --------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0, `main` merged in                     | `327b3a9` | cl-vk7, 2026-12-20 | `main` still at `969801a`, so nothing to merge. `pnpm check` before any change: passed, 23 tasks, 2 min 31 s; scenarios 469 passed, 1 expected fail, 230 skipped                                                                                                                                                                                                   |
+| 0, `pnpm outdated -r`                   | `327b3a9` | cl-vk7             | listed, none upgraded: @moonrepo/cli 2.6.8 to 2.6.10, @types/node 26.6.11 to 26.6.12, typescript 7.1.1-rc to 7.1.2, oxfmt 0.81.0 to 0.83.0, oxlint 1.96.0 to 1.98.0, oxlint-tsgolint 7.0.2009 to 7.1.2000, pnpm 12.25.1 to 12.30.1, quickpickle 1.11.2 to 1.12.0                                                                                                   |
+| 0, the first run again                  | `2d5945c` | cl-vk7             | the 43 lines as reviewed, and 2 new, both this plan's own: lines 118 and 163, the value after the name in Design 3's and Design 7's example. One row for both. To devalbo                                                                                                                                                                                          |
+| 1 and 2, Designs 2, 3, 5, 9             | `2d5945c` | cl-vk7             | 60 unit tests, failing first with nothing built; then 21 faults put in one at a time, each caught: the list split on newlines, a file unreadable or misnamed passed over, an empty read passing, a key or a test value allowed, a key twice, a row for any file or any text, a stop showing its hash, `--row` without its list, and the rest. Coverage 100%        |
+| 4, Design 10                            | `40988a4` | cl-vk7             | `sizes`' split in `packages/limits/src/gitList.ts`, 52 unit tests, coverage 100%; split on newlines again, 2 fail                                                                                                                                                                                                                                                  |
+| 2, `--row`'s scenarios                  | `40988a4` | cl-vk7             | 8 pass; with the text printed 2 fail, with a key and a test file given rows 2 fail                                                                                                                                                                                                                                                                                 |
+| 3, the rows                             | `c0cb499` | cl-vk7             | 45 rows, made by `--row` from the 43 lines; the scan allows the 43 and stops on the 2 new                                                                                                                                                                                                                                                                          |
+| 3, real git, in scratch clones, deleted | `c0cb499` | cl-vk7             | the 2 new given a trial row there: exit 0. Any one of the 46 rows taken out: exit 1, each tried. One row's hash changed: exit 1. Outside a git repo: exit 2. A new file not added, its name outside ASCII, holding a made-up password: stopped on; without `--others`, missed. An ignored `.env` holding one: never read; without `--exclude-standard`, stopped on |
+| 3, moon's cache, in the same clone      | `c0cb499` | cl-vk7             | cached the second time, and after `.check/`, `coverage/` and `node_modules/.vite/` were written; run again for a new file with no extension, `.gitignore` changed, and a new `café.md`                                                                                                                                                                             |
 
 ## What went differently from the plan, and why
+
+- **`--text`, `--pending` and an export stay judged without waiting** (Design 5 has the check made async): they need no
+  hash, so only the new runs are async, and their existing tests changed in one way: a text file's stop names its kind, as
+  `--repo`'s does, by the one function.
+- **A name that isn't UTF-8** (not in the plan): git's bytes for it can't be read back as its path, so the file would be
+  counted gone and never read, the fault `-z` was for. It's exit 2, naming it, with its test.
+- **The scenarios' three steps** are in `tests/integration/steps/secretsScanSteps.ts`, named here since the plan didn't: a
+  file's line 2 holding a named value, what devalbo has accepted, and `I ask scrubCheck "…"`; with `what it says holds no
+  address`. They run in the parity set alone, `--row` opening no store.
+- **A folder git lists as one name,** another repo inside this one not ignored, can't be read as a file, so it's exit 2,
+  as Design 2 has any failure to read but not found.
 
 ## Closeout
 
@@ -252,3 +275,5 @@ land.
 - **2026-12-20:** backlog item 155 written, the records' scan; **approved by devalbo** ("do that, then i approve"), item 155 made slice-025 (`K1K-pJwQ`, "make it a
   slice"), at blob `e1ac617`; the approval names the
   slice's id and its record (devalbo: "slice ID/link should be part of approval record").
+- **2026-12-20:** started by devalbo, branch from `main` at `969801a`; built by cl-vk7, steps 0 to 4, and 5's docs. Two lines
+  of this plan stop the scan, to devalbo; `pnpm check` waits on them alone.
