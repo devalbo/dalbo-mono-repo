@@ -100,7 +100,8 @@ None added or changed; all of them run under the new quickpickle in `pnpm check`
 | 3, Node 26.15.1, moon's pin and `.nvmrc`      | `3ed0289`   | cl-ops1, `pnpm check`, load 39 at its start, 194 at its end; the pins read back after it                                                                  | passed, 23 tasks, none cached (moon's toolchain changed), 4 m 5 s, the same counts; proto has 26.15.1 beside 26.15.0. The shells' Node by devalbo's `node-ops1-1` and `node-ops1-2`                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 4, oxfmt 0.83.0                               | `8a8dccb`   | cl-ops1, its `--check` over the repo and over `records` (`main`'s config) before formatting; `pnpm check`, not forced, load 44 at its start               | the formatter changes no file, here or in `records` (one there, cl-albo1's uncommitted `msg-491.md`, fails under 0.81.0 too). `pnpm check` passed, 23 tasks, **none cached, not forced**: the lockfile's change ran them all, Design 4 at work; 2 m 28 s, the same counts                                                                                                                                                                                                                                                                                                                                                               |
 | 5, oxlint 1.98.0 and oxlint-tsgolint 7.1.2000 | `0ba6a97`   | cl-ops1, the lint over each package first; `pnpm check`, load 25 at its start                                                                             | 14 errors, all in `packages/dalbo`, met in the code (Design 2): 13 `no-deprecated`, tsgolint 7.1 reading zod 4.6.7's deprecated `message`, renamed `error` (the same string, the same messages) at each site it named; 1 `consistent-return`, the test helper `make` in `onTheTree.ts`, now a plain function returning its promise in both branches (`return await` broke `return-await` and `no-confusing-void-expression`, no `await` broke `require-await`). `pnpm check` passed, 23 tasks, none cached, 2 m 26 s, coverage 100%, the same counts. The archive's `@evolu/nodejs` peer (7.0.2005) further off, a warning as on `main` |
-| 6, quickpickle 1.12.0                         | this commit | cl-ops1, its code read against 1.11.2's; every feature read for an Outline with two `Examples` tables or a tagged one; `pnpm check`, load 35 at its start | 1.12.0 renders each `Examples` table of an Outline as its own, and adds a table's tags to its scenarios'; 1.11.2 read only the first and no tags. No feature has either, written around both, so nothing runs differently: `pnpm check` passed, 23 tasks, none cached, 2 m 42 s, scenarios 554 (1 expected fail, 485 skipped), as before. The notes giving 1.11.2's gaps as the reason for the id column, step 7                                                                                                                                                                                                                        |
+| 6, quickpickle 1.12.0                         | `916ac6e`   | cl-ops1, its code read against 1.11.2's; every feature read for an Outline with two `Examples` tables or a tagged one; `pnpm check`, load 35 at its start | 1.12.0 renders each `Examples` table of an Outline as its own, and adds a table's tags to its scenarios'; 1.11.2 read only the first and no tags. No feature has either, written around both, so nothing runs differently: `pnpm check` passed, 23 tasks, none cached, 2 m 42 s, scenarios 554 (1 expected fail, 485 skipped), as before. The notes giving 1.11.2's gaps as the reason for the id column, step 7                                                                                                                                                                                                                        |
+| 7, `pnpm outdated -r` and the docs            | this commit | cl-ops1: `pnpm outdated -r`; the old versions sought across the repo; the daily's smells under both oxlints; `pnpm check`, below                          | `pnpm outdated -r` lists the drizzle pair alone, its `latest` the older `1.0.0-rc.5-5935859` (Design 1). `oxlint.config.ts`'s comment names 1.98.0; the features README and `slice-start.feature` give quickpickle's gap as before 1.12.0, the id column kept. The guide's six mentions (`style-guide.md`, `state.md`, `getting-started.md`, `gherkin.md`) are on `records`, cl-albo1's: its words in cl-ops1's message. Smells: 218 under 1.96.0 and 1.98.0 alike                                                                                                                                                                      |
 
 ## What went differently from the plan, and why
 
@@ -110,6 +111,21 @@ None added or changed; all of them run under the new quickpickle in `pnpm check`
   The Affects line missed `.moon/toolchains.yml`; the next commit changes it too, and each step's pin is read back after
   its check, and its diff read before its commit. Learned: moon's toolchain is where a tool's version is decided here,
   and the daily's part 4 doesn't read it (moon's Node, 26.15.0, as well).
+
+- **Design 4 added at step 2 (2026-12-20):** step 2's first check passed in 1.8 s from moon's cache of the old
+  versions, as no task's inputs named the lockfile; asked of devalbo (cl-ops1's ask 1), answered (a), every task keyed on
+  `/pnpm-lock.yaml`, seen to fail first, and seen to work unforced at step 4. Until then, steps 2 and 3 ran `--force`.
+  Learned: a check's time is read with its verdict.
+- **Node added to Design 1 (2026-12-20):** the daily's part 4 didn't read moon's pins; reading them for this slice found
+  Node 26.15.1, and that every shell ran nvm's 26.14.0, older than moon's security release 26.15.0. devalbo took the
+  whole project to 26.15.1 and installed it (`node-ops1-1`, `node-ops1-2`); `run-parts.py` reads moon's pins now.
+- **Code changed at step 5 (2026-12-20):** the plan expected the new versions might ask for code; oxlint-tsgolint 7.1
+  reads deprecations, and zod 4.6.7 deprecates `message`: 13 renamed `error`, and one test helper's returns made
+  consistent.
+- **quickpickle 1.12.0 lifts the two gaps the features were written around (2026-12-20):** each `Examples` table read,
+  and its tags. Nothing runs differently; whether the id column stays the form is devalbo's, asked at the hand-off.
+- **Checks sharing the machine:** two runs at step 1 failed on timeouts alone, at loads of 310 and 457, with
+  slice-012c's checks beside them; each step's check then waited for a quieter load.
 
 ## Closeout
 
@@ -123,4 +139,5 @@ waives it; the version changes themselves are devalbo's approval (Design 1).
 ## The story so far
 
 - **2026-12-20:** Drafted by cl-ops1 at devalbo's word, after the daily's finding 3; started at once.
-- **Next:** the steps, in order.
+- **2026-12-20:** Steps 1 to 7 built and checked; Design 4 and Node amended in at devalbo's word.
+- **Next:** the hand-off: cl-rv1's review of the code changes (step 5's, Design 4's, the test helper), then a candidate.
