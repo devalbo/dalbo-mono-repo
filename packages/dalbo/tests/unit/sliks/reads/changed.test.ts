@@ -81,7 +81,7 @@ describe("slices --changed, every kind of row", () => {
     );
   });
 
-  it("a row no one signed says so; a start, by its branch", () => {
+  it("a row no one signed says so (CHG-05); a start, by its branch", () => {
     const line = { slice: "slice-001", by: null, at: "1970-01-01T00:00:00.000Z" };
     const lines = changedSchema.parse([
       { ...line, change: { kind: "state", state: "planned" } },
