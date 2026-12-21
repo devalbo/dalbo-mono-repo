@@ -61,7 +61,7 @@ Feature: dalbo facts migrate
       When I run "pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
-        dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has a pair
+        dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store
           run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate --author devalbo, then DALBO_STORE=evolu pnpm dalbo facts migrate --author devalbo, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo
         """
       And it exits 2

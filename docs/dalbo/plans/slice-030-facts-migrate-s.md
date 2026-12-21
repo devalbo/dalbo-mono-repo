@@ -109,6 +109,7 @@ None new: an Evolu read alone opens as many databases as a parity read does.
 | 1, item 174: `oneAtATime` names every single store of the config                                                                                         | `39c3248a`  | cl-ops1: MIGRATE-13 and the unit case seen failing first (two runs named, not three); `pnpm check` exit 0, unit 1689, scenarios 802                                                                  | -         |
 | 1b: MIGRATE-14, the advice's three runs run in turn, each exit 0, the JSON store brought up (devalbo: "we're making sure all 3 migrations work, right?") | `56c7b304`  | cl-ops1: seen failing with the JSON store's run left out; `pnpm check` exit 0, scenarios 803                                                                                                         | -         |
 | 2, item 175 as amended: Evolu's own open reads every author's database; parity, `facts copy`, `facts export` and `label` open Evolu once                 | this commit | cl-ops1: SLICES-15, no relay running, seen failing in the Evolu set alone, then passing in all four; `pnpm check` exit 0, unit 1687 (the removed wrapper's 2 tests gone), scenarios 807, property 58 | -         |
+| fix, cl-rp1's findings 1 and 2: the refusal "has more than one store"; the miss in What went differently                                                 | this commit | cl-ops1: the four cases holding the words seen failing first; `pnpm check` exit 0, unit 1687, scenarios 807                                                                                          | -         |
 
 ## What went differently from the plan, and why
 
@@ -125,6 +126,13 @@ None new: an Evolu read alone opens as many databases as a parity read does.
   `src/commands/store`'s row removed, within 12.
 - **A step for the scenarios, `no relay runs`:** with the tests' relay every author's database syncs, so item 175 can't
   show; slice commands then get an address nothing serves (`featureWorld.ts`).
+- **The amended Design 2 was built before a plan reviewer read it** (cl-rp1's landing finding 1): devalbo amended it
+  at 23:50, and cl-ops1 built it at `dee26540` straight after, where planning.md 1.3 has a design changed at the build,
+  above low risk, read by a plan reviewer first, even in a slice with none named. slice-012c's R10 to R12 again, the day
+  after that rule was written. cl-rp1 read it at the landing, and it holds as built. The next amendment goes to the
+  reviewer before it's built.
+- **The refusal's words, cl-rp1's nit (finding 2; devalbo: "fix the nit and write the miss down now"):** "this
+  folder's config has a pair" said of the trio too; now "has more than one store", true of both.
 
 ## Closeout
 

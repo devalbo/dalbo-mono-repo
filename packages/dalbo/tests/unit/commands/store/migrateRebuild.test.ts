@@ -52,7 +52,7 @@ describe("the second run: one store rebuilt, the old one aside, the config's ver
     const fake = rebuildFake(await oldRows());
     const hash = await reviewed(fake);
     expect((await migrating(fake, null, "--reviewed", hash)).words).toBe(
-      `dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has a pair\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate --reviewed ${hash}, then DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed ${hash}`,
+      `dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate --reviewed ${hash}, then DALBO_STORE=evolu pnpm dalbo facts migrate --reviewed ${hash}`,
     );
   });
 });

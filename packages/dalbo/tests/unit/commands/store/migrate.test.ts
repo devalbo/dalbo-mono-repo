@@ -52,7 +52,7 @@ describe("facts migrate, one store a run (Design 2; devalbo: one store at a time
       );
       expect(code).toBe(2);
       expect(words).toBe(
-        "dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has a pair\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate",
+        "dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate",
       );
       expect(fake.layout.migrated).toEqual([]);
     }
@@ -91,7 +91,7 @@ describe("facts migrate on the trio, one store a run (slice-030, Design 1: item 
     const { fake, code, words } = await migrated(seen);
     expect(code).toBe(2);
     expect(words).toBe(
-      "dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has a pair\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate",
+      "dalbo: STORE_REQUIRED: facts migrate brings one store up a run, and this folder's config has more than one store\n  run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate",
     );
     expect(fake.layout.migrated).toEqual([]);
   });

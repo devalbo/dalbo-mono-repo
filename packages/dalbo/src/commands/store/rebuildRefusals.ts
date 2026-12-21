@@ -147,6 +147,6 @@ export const oneAtATime = (
     .map((entry) => `DALBO_STORE=${entry.id} ${suggested("facts migrate", reviewed, asMe)}`);
   return failed(
     "STORE_REQUIRED",
-    message`facts migrate brings one store up a run, and this folder's config has a pair${lineBreak()}run it for each: ${commandLine(runs.join(", then "))}`,
+    message`facts migrate brings one store up a run, and this folder's config has more than one store${lineBreak()}run it for each: ${commandLine(runs.join(", then "))}`,
   );
 };
