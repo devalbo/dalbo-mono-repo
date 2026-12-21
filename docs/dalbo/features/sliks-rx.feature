@@ -12,8 +12,8 @@ Feature: dalbo sliks rx
   agent's name is refused, `AGENT_NOT_YOU`: the seen marks are the clanker's own act.
 
   Every case runs on every set: where no page is kept, the page's text is rendered from the rows (A9). The page text
-  below is slice-012c's renderer's for these rows, read from its page in the JSON set (cl-rv1's question in msg 246:
-  its last line where no page is kept, and the blank line before the closing line).
+  below is slice-012c's renderer's for these rows, read from its page in the JSON set, up to and including its `## To`
+  list, the same on every set (answer 10); a blank line before the closing line (answer 11).
 
   Background:
     Given the store is the set's
@@ -37,15 +37,11 @@ Feature: dalbo sliks rx
 
         - 🦋 cl-rv1: not seen
 
-        Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
-
         🐠 cl-vk7 → cl-rv1 @ Dec 20 14:00:01 UTC [msg 182]: and the docs
 
         ## To
 
         - 🦋 cl-rv1: not seen
-
-        Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
 
         respond to each request, do what they ask, send on what follows
         """
