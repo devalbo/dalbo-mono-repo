@@ -16,6 +16,8 @@ import {
   migrationAcceptedSchema,
   type MigrationReportLine,
   migrationReportLineSchema,
+  NOTHING_WRITTEN_YET,
+  type ReportedLine,
   reportedLineSchema,
 } from "./migrate.contract.ts";
 import { authorRefusal } from "./migrate.ts";
@@ -40,16 +42,17 @@ export type Failed = Extract<MigrationGateLine, { readonly held: false }>;
 export interface Read {
   readonly author: AgentName;
   readonly last: readonly Line[];
-  readonly unread: readonly string[];
+  readonly unread: readonly ReportedLine[];
 }
 
-const kindOf = z.object({ kind: z.string() });
+/** A line that doesn't read as the contract's, but says it's a difference: `differences-allowed`'s. */
+const DIFFERENCE = z.object({ kind: z.literal("difference") });
 
-export const failing = (condition: Condition, author: AgentName, line: string): Failed => ({
+export const failing = (condition: Condition, author: AgentName, line: ReportedLine): Failed => ({
   held: false,
   condition,
   author,
-  line: reportedLineSchema.parse(line),
+  line,
 });
 
 /** An author's report at `path`, or the failure saying it isn't there. */
@@ -59,14 +62,18 @@ export const reportOf = async (
   author: AgentName,
 ): Promise<Read | Failed> => {
   if (!(await ctx.files.exists(path)))
-    return failing("every-author-reported", author, `no report at ${path}`);
+    return failing(
+      "every-author-reported",
+      author,
+      reportedLineSchema.parse(`no report at ${path}`),
+    );
   const raw = (await ctx.files.readText(path)).split("\n").filter((line) => line !== "");
   const lines: Line[] = [];
-  const unread: string[] = [];
+  const unread: ReportedLine[] = [];
   for (const text of raw) {
     const parsed = migrationReportLineSchema.safeParse(JSON.parse(text));
     if (parsed.success) lines.push(parsed.data);
-    else unread.push(text);
+    else unread.push(reportedLineSchema.parse(text));
   }
   const start = lines.findLastIndex((line) => line.kind === "run");
   return { author, last: lines.slice(Math.max(start, 0)), unread };
@@ -97,7 +104,7 @@ const countsHeld = (last: readonly Line[]): boolean =>
     );
   });
 
-const said = (line: Line): string => JSON.stringify(line);
+const said = (line: Line): ReportedLine => reportedLineSchema.parse(JSON.stringify(line));
 
 /** Each condition's failures over one author's report. */
 const failuresOf = (
@@ -109,7 +116,7 @@ const failuresOf = (
   return [
     ...unread.map((text) =>
       failing(
-        kindOf.safeParse(JSON.parse(text)).data?.kind === "difference"
+        DIFFERENCE.safeParse(JSON.parse(text)).success
           ? "differences-allowed"
           : "every-author-reported",
         author,
@@ -142,7 +149,7 @@ const failuresOf = (
 /** What a gate over a staging adds (answers 68, 69): the rows that differ, or that the store holds none yet. */
 export interface StagedChecked {
   readonly failures: readonly Failed[];
-  readonly note: string | null;
+  readonly note: typeof NOTHING_WRITTEN_YET | null;
 }
 
 /** The conditions a gate holds: the eighth over a staging alone. */
@@ -207,14 +214,14 @@ export const acceptedOf = async (
       );
 };
 
+const NO_JSON_PART = reportedLineSchema.parse("the store has no jsonl-fs part, so no report");
+
 /** Each author's report at the store's JSON root, or that there's none to read. */
 const storeReports = (ctx: Context, jsonRoot: JsonRoot | null, run: MigrationGateRun) =>
   Promise.all(
     run.agents.map(({ short }) =>
       jsonRoot === null
-        ? Promise.resolve(
-            failing("every-author-reported", short, "the store has no jsonl-fs part, so no report"),
-          )
+        ? Promise.resolve(failing("every-author-reported", short, NO_JSON_PART))
         : reportOf(ctx, reportPathsOf(jsonRoot, short).lines, short),
     ),
   );
@@ -242,8 +249,7 @@ const stagedGate = async (
   const reads = await Promise.all(
     run.agents.map(({ short }) => reportOf(ctx, stagedPathsOf(folder, short).report.lines, short)),
   );
-  if (!sitting)
-    return gateOver(reads, accepted.data, { failures: [], note: "nothing written yet" });
+  if (!sitting) return gateOver(reads, accepted.data, { failures: [], note: NOTHING_WRITTEN_YET });
   const apart = rowsApart(
     [...staged.values()].flat().map((row) => comparedOfStaged(row)),
     held.data,

@@ -400,3 +400,7 @@ every lesson the script got wrong a finding I fix.
     before that, `held: rows-as-staged, nothing written yet` (answer 69), the gate line's new optional `note`. **A plain
     `--gate` holds the seven:** the eighth is a staging's, as cl-rv1's steps read it; put to cl-albo1 as Q21. A staged
     line naming a message never staged, or a store's row naming one it doesn't hold, is a throw, never a guess.
+23. **cl-rp1's landing review, 11** (msg 192, principle 1): the strings it named branded, or made literals.
+    `accepted.json`'s `because` is `AcceptedBecause`; the gate line's `note` is the literal `nothing written yet`
+    (`NOTHING_WRITTEN_YET`); the gate's unread report lines, `failing`'s line and `rows-as-staged`'s lines are
+    `ReportedLine`s; a line that doesn't read is a difference by the literal `kind: "difference"`, no string kind read.
