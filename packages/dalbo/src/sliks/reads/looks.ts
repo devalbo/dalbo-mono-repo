@@ -2,13 +2,14 @@ import { type Parser, parse } from "@optique/core";
 import type { Context } from "../../adapters/ports.ts";
 import { commandLineSchema, splitWords } from "../../cli/words.ts";
 import { commandWords } from "../../catalog/said.ts";
-import type { CommandId } from "../../catalog/ids.ts";
+import { type CommandId, wordOf } from "../../catalog/ids.ts";
 import { ofRepo } from "../../commands/factRows.ts";
 import type { RepoId } from "../../facts/storeWhere.ts";
 import type { DalboFacts } from "../../facts/schema.ts";
 import type { FactStore } from "../../facts/store.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
 import { pendingFileOf, rowsWaiting } from "../../recording/pending.ts";
+import { isPlaceholder } from "../../secrets/withheld.ts";
 import type { Who } from "../agentAsked.ts";
 import type { LookedFor, Ran } from "../queries/since.ts";
 
@@ -34,6 +35,25 @@ export const runsIn = async (
   return [...kept, ...pending];
 };
 
+/** The relay's word, given apart or inline (`--relay=…`). */
+const RELAY = wordOf("relay");
+
+/** A word that gave the relay withheld: its option inline, or the value after it. */
+const relayWithheld = (word: string, before: string | undefined): boolean =>
+  (word.startsWith(`${RELAY}=`) && isPlaceholder(word.slice(RELAY.length + 1))) ||
+  (before === RELAY && isPlaceholder(word));
+
+/**
+ * The words as they read back: a relay kept withheld (slice-012a, A1) left out, since its brand
+ * can't read the placeholder, and no look turns on which relay it synced with.
+ */
+const readable = (words: readonly string[]): readonly string[] =>
+  words.filter(
+    (word, at) =>
+      !relayWithheld(word, words[at - 1]) &&
+      !(word === RELAY && relayWithheld(words[at + 1] ?? "", word)),
+  );
+
 /**
  * A run of `command` as a look: the agent its words named, `--self` its author's own (a run whose
  * `--self` wasn't its author was refused, and isn't done); null for another command, words that
@@ -50,7 +70,7 @@ export const lookedForBy =
     const typed = splitWords(commandLineSchema.parse(ran.commandTyped));
     const named = commandWords(command).split(" ").length;
     if (typed === null || typed[0] !== "dalbo") return null;
-    const read = parse(words, typed.slice(1 + named));
+    const read = parse(words, readable(typed.slice(1 + named)));
     if (!read.success || read.value.who === undefined || skips(read.value)) return null;
     return "agent" in read.value.who ? read.value.who.agent : author;
   };
