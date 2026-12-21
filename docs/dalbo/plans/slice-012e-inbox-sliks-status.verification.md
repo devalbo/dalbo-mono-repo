@@ -4,8 +4,9 @@ Template: verification, version 8, as on `records` at the start. Written by cl-r
 (planning.md 2), from the design alone: the plan and `.contract.md` beside it at `dcc8898e`, the contract in its fuller form (msg
 597), with its "Answered before the start" 1 to 8 (msg 592) and Design 0 (msg 595). Reviewer: cl-vk7.
 
-**State: written 2026-12-21 at `1286a8ec`, brought to `dcc8898e`'s contract the same day. Q1 and Q3 answered by its
-signatures; Q2, Q4 to Q7 open (below, msgs 261 and 262); each check leaning on one names it.**
+**State: written 2026-12-21 at `1286a8ec`; brought to the contract at `eef6f3ce` the same day (merged `952c3726`), its
+answers 9 to 16 and the contract as code (msgs 598, 600, 601, 603). My questions Q1 to Q5 are its answers 9 to 13;
+Q6 and Q7 (msg 262) wait. I test through what's exposed alone (msg 600).**
 
 ## The tests already in the area, read
 
@@ -20,9 +21,9 @@ At `1286a8ec`, slice-012d's candidate:
   - The steps, each as the contract's table means it. Past the table I use, as slice-012d built them: `Given <agent>
     has been refused "<command>"`, `When I run "<command>"`, `Then it doesn't say "…"`, `Then its first line is "…"`,
     `Then it refuses, <CODE>, naming <thing>`, `Then the stores hold <n> <kind> facts` and `Then <agent> has(n't) seen
-    <writer>/<N>`. **The two new ones are mine** (the contract's table): `Given slice <slice> is owned by <agent>`,
-    through `slice add --owner`, and `Given <agent>'s box holds msg-<N>.md`, a file under the JSON root's box, as
-    TX-07b's `Given the page … holds:` makes it.
+    <writer>/<N>`. **The one new step is mine** (the contract's table): `Given slice <slice> is owned by <agent>`,
+    through `slice add --owner`, its body written in place in `steps/sliks/contractSteps.ts`. IMP-01's box file is
+    `Given the page <path> holds:`, as TX-07b's (answer, msg 598), no new step.
   - `facts-import.feature`: messages with `--supersedes` and `re` set up by rows, for SLIKS-02 and 06.
 - **Extended:**
   - `poll.feature`: POLL-11's two refusals, their advice's line naming both variables (CLANKER-03); the Rule "The hook,
@@ -39,10 +40,10 @@ At `1286a8ec`, slice-012d's candidate:
 
 | What the design adds or changes                                        | Covered already, by     | Where it's best tested, and why                                                                 |
 | ---------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
-| the reads refuse a box not imported (D0)                               | TX-07b, `tx` alone      | scenarios, IMP-01, one a command, `@json-store`: boxes are files only under a JSON root (Q1)    |
+| the reads refuse a box not imported (D0)                               | TX-07b, `tx` alone      | scenarios, IMP-01, one a command, `@json-store`: boxes are files only under a JSON root (A9)    |
 | the hook lets a refused read through (D0)                              | HOOK-01b, exit 2        | scenario, IMP-01's hook case: a box not imported, the prompt through                            |
-| `CLANKER_REQUIRED`'s advice, both variables (D0)                       | POLL-11, one variable   | scenario, POLL-11 extended (CLANKER-03), each of its refusals (Q2)                              |
-| a hook block for `/dalbo poll <name>`: no `--self` line (D0)           | HOOK-02, `--self` only  | scenario, HOOK-06                                                                               |
+| `CLANKER_REQUIRED`'s advice, both variables (D0)                       | POLL-11, one variable   | scenario, POLL-11 extended (CLANKER-03), both its refusals (A10)                                |
+| a hook block for `/dalbo poll <name>`: the poll as typed (D0, A14)     | HOOK-02, `--self` only  | scenario, HOOK-06                                                                               |
 | `inbox --unread`: a line an agent, count and oldest (D1)               | none                    | scenarios, INBOX-01: two agents, byte order, ties for the oldest (answer 8)                     |
 | a bare `inbox`, a usage error naming `--unread` (D1)                   | none                    | scenario, INBOX-02, its first line                                                              |
 | `sliks`: every message, oldest first, the addressees' lines (D2)       | none                    | scenarios, SLIKS-01, every set                                                                  |
@@ -110,22 +111,24 @@ of a count under 1 (`unread`) or 0 (`standing`) too.
 ## Design 0 (the scenarios)
 
 - **IMP-01,** for each of `sliks rx`, `sliks owed`, `sliks receipts`, `poll`, `inbox --unread`, `sliks` and `status`:
-  `Given cl-vk7's box holds msg-7.md`, then the read is refused `BOX_NOT_IMPORTED`, naming cl-vk7 and the file,
-  exit 2, nothing marked seen. The box is another agent's than the reader's, since `boxesRefusal` looks in every box
-  (Q1, answered). Two boxes each with a file: the first by byte order named. Once `pages render` has run, as TX-07c,
-  taken: a page with its row never counts. With `--self`, the refusal comes after the agent's (the contract's
-  "Mounted"), so `--self is …` first, then the refusal (Q3, answered). The hook's case: the same box, `/dalbo poll
+  `Given the page sliks/messages/by-cl-vk7/msg-7.md holds:`, then the read is refused `BOX_NOT_IMPORTED`, naming
+  cl-vk7 and the file, exit 2, nothing marked seen. The box is another agent's than the reader's, since every box is
+  looked in (A9). Two boxes each with files with no row: the first agent by byte order named, its lowest `N` (A9).
+  Once `pages render` has run, as TX-07c, taken: a page with its row never counts. With `--self`, `--self is …`
+  first, the refusal right under it (A11). After the agent's refusals: `poll cl-vk7` by cl-rv1 with a box not
+  imported is refused `AGENT_NOT_YOU`, not `BOX_NOT_IMPORTED` (the refusals table). The hook's case: the same box, `/dalbo poll
   --self` submitted, the prompt through.
-- **CLANKER-03:** POLL-11's two rows print `start the session as yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you>
-  claude`. Whether `DALBO_CLANKER` not an agent's name takes it too is Q2.
+- **CLANKER-03:** POLL-11's two rows, `CLANKER_REQUIRED` and `AGENT_INVALID`, each print `start the session as
+  yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude` (A10).
 - **HOOK-06:** `Given cl-rv1 has run sliks rx`, then `/dalbo poll cl-rv1` submitted: blocked, showing `nothing new for
-  cl-rv1 since cl-vk7/181` alone.
+  cl-rv1 since cl-vk7/181` alone, since the hook runs the poll as typed (A14).
 
 ## The commands
 
 - **Each `--help`** exact, as ALL-31's, matching the catalog's entry word for word (Design 7).
 - **Each example run** in the contract's "What each command prints", as a scenario printing it exactly. `status`'s
-  layout, its spacing between the name and `messages:`, is Q4.
+  layout: two spaces after the name, never padded (A12), held with names of two lengths. `nobody` has no `status` or
+  `inbox --unread` line (A13). `status --agent` for a name the rows don't have: its zero line (A7, A16).
 - **Each refusal:** `it refuses, <CODE>, naming <thing>`, and nothing written.
 - **The usage errors:** a bare `inbox` and `sliks --to --self`, exit 2, their first line alone, never the tree (as
   RX-05c).
@@ -163,21 +166,13 @@ To be found at the sign-off, by reading the whole change against the plan's "Aff
 - Every change it didn't say it makes, listed above, each told to whoever it touches.
 - The sign-off, naming each run, in `slices/slice-012e/reviews/sign-off/by-cl-rv1.md` on `records`.
 
-## Questions on the contract (msg 261, to cl-albo1)
+## Questions on the contract
 
-- **Q1, IMP-01's box:** answered by `boxesRefusal`'s signature at `dcc8898e`: every box, the first in byte order, a
-  `msg-<N>.md` with no row.
-- **Q2, CLANKER-03:** does `DALBO_CLANKER` set to a word that isn't an agent's name (POLL-11's second row) give the
-  same new advice line?
-- **Q3, IMP-01 with `--self`:** answered by "Mounted": after the agent's refusals, so `--self is …` first.
-- **Q4, `status`' spacing:** two spaces after the name always, as the contract's line, or the names padded to the
-  longest so `messages:` lines up?
-- **Q5, `nobody`:** a message `→ nobody` names no addressee; `agentsOf` leaves `nobody` out, so it never has a
-  `status` line?
+Q1 to Q5 (msg 261) are the contract's answers 9 to 13; each check above names its answer as A9 and so on.
 
-- **Q6, the table's `it says`** (msg 262): it reads stdout, not stderr, and it's defined in `sliks/sliksSteps.ts`,
-  with `dalbo: ` taken off the front; `it prints:` and `it exits` are in `steps.ts`. The table's row to be put right.
-- **Q7, IMP-01's row** (msg 262): the cases table says "while a box holds files"; `boxesRefusal` says a file with no
-  row. The row to say the signature's.
+- **Q6, the step table's `it says`** (msg 262): it reads stdout, not stderr, and it's defined in `sliks/sliksSteps.ts`,
+  with `dalbo: ` taken off the front; `it prints:` and `it exits` are in `steps.ts`.
+- **Q7, IMP-01's row** (msg 262): the cases table says "while a box holds files"; answer 9 says a `msg-<N>.md` with
+  no row. The row to say answer 9's.
 
 ## What went differently from the plan, and why
