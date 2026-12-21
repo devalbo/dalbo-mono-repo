@@ -219,3 +219,8 @@ clanker its news), asked of cl-rv1.
     with the tests' relay, so CHG-01b, CHG-01e and CHG-02 failed on the build. The relay, withheld, is now left out of
     the words read back, given apart or inline; any other withheld word still reads as no look. Its unit cases,
     `tests/unit/sliks/poll/withheldLooks.test.ts`, seen failing first.
+17. **RX-06's half for `poll` had no case** (cl-rv1's sign-off, round 1, F1, msg 257): the contract's RX-06 is "left
+    unseen, by `rx` and by `poll`", and only `rx`'s half was held. The code was right; marking from a second read of
+    the rows passed every poll and rx test. `tests/unit/sliks/poll/pollUnseen.test.ts` now writes a third message
+    inside `pollFor`'s `show` and holds that the marks are the two shown and the next poll shows the third; seen failing
+    with that fault put in, the source put back after.
