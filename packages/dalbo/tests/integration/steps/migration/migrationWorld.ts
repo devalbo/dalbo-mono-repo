@@ -103,7 +103,8 @@ export const slikRows = async (world: Scenario): Promise<readonly Row[]> =>
  */
 const slikCounts = async (world: Scenario): Promise<readonly string[]> =>
   Object.entries(await world.storeCounts())
-    .filter(([name]) => / slik/u.test(name))
+    // each store's slik facts by kind, never a file under the root, the report's among them (cl-ops1 msg 219, 3)
+    .filter(([name]) => / slik[A-Z]/u.test(name))
     .map(([name, count]) => `${name} ${String(count)}`)
     .toSorted();
 
@@ -168,8 +169,17 @@ export const keysById = (rows: readonly Row[]): ReadonlyMap<string, string> =>
       .map((row) => [String(row.id), keyOf(String(row.writtenByAgent), String(row.slikNumber))]),
   );
 
-/** The rows of `type` whose slik is `key`. */
+/**
+ * The rows of `type` whose slik is `key`: a `slikWritten` by its own writer and number, which it's keyed by and has no
+ * `slikId` (cl-ops1 msg 219, 1); any other kind by the `slikWritten` its `slikId` names.
+ */
 export const rowsOfSlik = (rows: readonly Row[], type: string, key: string): readonly Row[] => {
+  if (type === "slikWritten") {
+    return rows.filter(
+      (row) =>
+        row.type === type && keyOf(String(row.writtenByAgent), String(row.slikNumber)) === key,
+    );
+  }
   const keys = keysById(rows);
   return rows.filter((row) => row.type === type && keys.get(String(row.slikId)) === key);
 };

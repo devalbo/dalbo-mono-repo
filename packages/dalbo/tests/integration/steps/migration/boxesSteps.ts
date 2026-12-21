@@ -278,8 +278,9 @@ Then("each rendered index lists its writer's messages to its agent", async (worl
 
 // A difference's reason (answer 18's list, 60's to-in-byte-order), in the last run of the file's writer, its box's owner.
 Then(
-  /^the report names (by-([^/]+)\/\S+)'s difference as (\S+)$/u,
-  async (world: Scenario, path: string, author: string, why: string) => {
+  /^the report names (\S+)'s difference as (\S+)$/u,
+  async (world: Scenario, path: string, why: string) => {
+    const author = /^by-([^/]+)\//u.exec(path)?.[1] ?? "";
     const named = (await lastRunOf(world, author)).flatMap((line) =>
       line.kind === "difference" && line.path === `${MESSAGES}/${path}` ? [line.why] : [],
     );
