@@ -48,6 +48,11 @@ wanted next is in [the backlog](docs/requirements.md).
    the backlog to landed or stopped, who does each part (`roles.md`), and what's by hand until dalbo does it; planning,
    building and merging the three a slice goes through. [docs/dalbo/slice-lifecycle.md](docs/dalbo/slice-lifecycle.md)
    maps them, and draws the states `slice set` moves a slice through.
+   **Then, before any software design decision, the software principles** (`docs/guide/software-principles.md` on
+   `records`, [on GitHub](https://github.com/devalbo/dalbo-mono-repo/blob/records/docs/guide/software-principles.md), the one
+   home of devalbo's engineering principles): they're where a design, a contract, its seams and a build start from, and a
+   decision that departs from one says which, and why (devalbo, 2026-12-21: "update agents and soul files to use these
+   software principles as starting points when making software design decisions").
    **Then, before your first code change, getting started from the tech side and the style guide** (`docs/guide/processes/getting-started.md`
    and `docs/guide/style-guide.md` on `records`): each library from its own docs and files for agents, the repo's
    technical rules, and every rule the checks hold, in words, with why (devalbo, 2026-12-14).
