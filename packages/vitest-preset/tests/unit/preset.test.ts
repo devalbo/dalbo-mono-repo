@@ -9,6 +9,7 @@ import {
   packageIntegrationConfig,
   packageManifestSchema,
   packagePropertyConfig,
+  packageSeamsConfig,
   TEST_TIMEOUT_MS,
   testKindSchema,
   testReportOf,
@@ -64,8 +65,8 @@ describe("the unit run", () => {
   it("holds coverage over src at the package's minimum, its exclusions left out", () => {
     expect(test?.coverage).toMatchObject({
       reportsDirectory: COVERAGE_FOLDER,
-      include: ["src/**/*.ts"],
-      exclude: ["src/**/*.d.ts", "src/left.ts"],
+      include: ["src/**/*.ts", "scripts/**/*.ts"],
+      exclude: ["src/**/*.d.ts", "scripts/**/bin.ts", "src/left.ts"],
       thresholds: { lines: 90, branches: 90, functions: 90, statements: 90 },
     });
   });
@@ -84,6 +85,7 @@ describe("the other kinds' runs", () => {
   it.each([
     ["integration", packageIntegrationConfig],
     ["property", packagePropertyConfig],
+    ["seams", packageSeamsConfig],
   ] as const)("%s: its folder alone, its files together, no coverage", (kind, configOf) => {
     const { test } = configOf(root);
     expect(test?.name).toBe(kind);
@@ -95,8 +97,14 @@ describe("the other kinds' runs", () => {
 });
 
 describe("the kinds", () => {
-  it("are unit, integration, property and scenarios, each with a report of its own", () => {
-    expect(testKindSchema.options).toEqual(["unit", "integration", "property", "scenarios"]);
-    expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(4);
+  it("are unit, integration, property, seams and scenarios, each with a report of its own", () => {
+    expect(testKindSchema.options).toEqual([
+      "unit",
+      "integration",
+      "property",
+      "seams",
+      "scenarios",
+    ]);
+    expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(5);
   });
 });

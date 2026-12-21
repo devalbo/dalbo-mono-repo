@@ -2,6 +2,8 @@
 tags: ["tool", "property"]
 layer: "tool"
 fileGroups:
+  # The package's scripts are its sources too (slice-012f, answer 13): each check reruns on a change to them.
+  sources: ["src/**/*", "scripts/**/*"]
   # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, and plans are read against
   # the plan template by one; the commands' contracts are tests. A change to any reruns them.
   docs:
@@ -20,6 +22,18 @@ tasks:
         "bin/**/*",
         "package.json",
         "vitest.integration.config.ts",
+        "/pnpm-lock.yaml",
+      ]
+  seams:
+    command: "vitest"
+    args: ["run", "--config", "vitest.seams.config.ts"]
+    inputs:
+      [
+        "@group(sources)",
+        "@group(tests)",
+        "bin/**/*",
+        "package.json",
+        "vitest.seams.config.ts",
         "/pnpm-lock.yaml",
       ]
   scenarios:

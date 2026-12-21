@@ -46,6 +46,7 @@ export type OwnKind = Exclude<TestKind, "unit" | "scenarios">;
 export const OWN_FOLDERS: Readonly<Record<OwnKind, string>> = {
   integration: "tests/integration",
   property: "tests/property",
+  seams: "tests/seams",
 };
 
 /** How long a test or a hook may run, in milliseconds, as Vitest takes it: three times its default. */
@@ -84,8 +85,10 @@ export const unitFor = (root: string, manifest: PackageManifest): ViteUserConfig
     coverage: {
       provider: "v8",
       reportsDirectory: COVERAGE_FOLDER,
-      include: ["src/**/*.ts"],
-      exclude: ["src/**/*.d.ts", ...manifest.coverageExclusions],
+      // A package's scripts are covered as its source is; each script's entry, `bin.ts`, is left out as
+      // the package's `bin/` is (slice-012f, answer 13).
+      include: ["src/**/*.ts", "scripts/**/*.ts"],
+      exclude: ["src/**/*.d.ts", "scripts/**/bin.ts", ...manifest.coverageExclusions],
       reporter: ["text", "text-summary", "json-summary"],
       thresholds: {
         lines: manifest.coverageMinimum,
