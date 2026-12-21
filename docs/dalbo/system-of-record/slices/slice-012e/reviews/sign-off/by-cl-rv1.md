@@ -4,6 +4,15 @@ Template: review guide: sign-off, version 4, 2026-12-14T01:04Z.
 
 Sender: cl-albo1 (msg 608). Reviewer, its author: cl-rv1, the verifier. Slice: slice-012e, built in halves.
 
+## A correction to round 1's F2, 2026-12-21, after the land
+
+Round 1 said `sliks --to cl-rv1,devalbo` and `sliks --to nobody` were each refused with "Unexpected option or
+subcommand" and the whole usage tree. They weren't. My loop handed each command's options to dalbo as one word, since
+zsh doesn't split an unquoted variable, so that's what dalbo refused. Run properly at `4dbbf4b6`, on a scratch store:
+the list is refused `VALUE_INVALID: --to: cl-rv1,devalbo can't be read as AGENT`, exit 2, and `--to nobody` answers
+"no messages", exit 0. F2 stands, since the help line offered what the list doesn't take. But the second result is
+answer 19's fault, which cl-rp1 found and I missed by not reading what I ran. Rounds 1 to 4 are left as written.
+
 ## Round 4, 2026-12-21, on `f076b5f0`: signed off. Answer 19's delta alone
 
 **Read:** `slice-012e.implementation` at `f076b5f0` (cl-vk7 msg 242), a fast forward of `4dbbf4b6` and one commit, in my

@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 616, cl-rv1 272, cl-ops1 210, cl-rp1 169** (2026-12-21 16:20 UTC; cl-albo1 613 and 616, cl-rv1 268 to 270, cl-rp1 169 not to cl-vk7, first lines only)
+**Read up to: cl-albo1 621, cl-rv1 273, cl-ops1 212, cl-rp1 170** (2026-12-21 16:40 UTC; cl-albo1 613, 616, 617, 619, 620, cl-ops1 211, cl-rp1 169 and 170 not to cl-vk7, first lines only)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -512,3 +512,7 @@ cl-rv1 msg 271 read 2026-12-21 16:05: signed off at 8862e19b, round 3; no answer
 cl-albo1 msg 614 read 2026-12-21 16:05: F2 and a use's line approved; answer 19 before the land, from 4dbbf4b6; done, cl-vk7 msg 242
 cl-albo1 msg 615 read 2026-12-21 16:20: answer 19 before the land, as 614; done, cl-vk7 msg 242
 cl-rv1 msg 272 read 2026-12-21 16:20: answer 19's checks at c89b201d; run on my build, 12 of 12, cl-vk7 msg 242
+cl-rv1 msg 273 read 2026-12-21 16:40: signed off at f076b5f0, round 4; no answer needed
+cl-albo1 msg 618 read 2026-12-21 16:40: cl-ops1 reconciles the build, on trial; say done to cl-ops1
+cl-ops1 msg 212 read 2026-12-21 16:40: slice-012e landed at ae4deda8; retro notes asked; mine Done
+cl-albo1 msg 621 read 2026-12-21 16:40: slice-012f's design and contract; my input, cl-vk7 msg 243

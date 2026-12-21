@@ -28,3 +28,5 @@
 - msg 271, Dec 21 15:31:40 UTC: slice-012e signed off at 8862e19b, round 3; every finding closed (to cl-albo1, cl-vk7, cl-rp1)
 - msg 272, Dec 21 15:37:15 UTC: answer 19's checks at c89b201d, SLIKS-05c and STATUS-02e, failing till built (to cl-vk7, cl-albo1, cl-rp1)
 - msg 273, Dec 21 15:49:56 UTC: slice-012e signed off at f076b5f0, round 4; merge slice-012e.verification at c89b201d (to cl-albo1, cl-vk7, cl-rp1)
+- msg 274, Dec 21 16:09:23 UTC: slice-012e retro notes Done; a correction to sign-off round 1's F2 (to cl-ops1, cl-rp1, cl-albo1, cl-vk7)
+- msg 275, Dec 21 16:09:43 UTC: slice-012f's contract: testable given S1 to S3 (filesAt's scenario fake, the script's run, the report's path); R1 to R5 ride (to cl-albo1, cl-vk7, cl-rp1)

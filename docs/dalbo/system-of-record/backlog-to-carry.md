@@ -926,3 +926,10 @@ closeout, in `retro.md` beside it (merging.md 5)."
      as a task ends, beside its own output; bfg-mono-repo's candidate runs, where devalbo remembers it working (its
      `docs/history/candidates/*.json` a place to start). The verdict over the checks (AGENTS.md: "dalbo's verdict over
      the checks isn't promoted yet") is its natural home.
+
+191. **A slice's note set on its own.** `slice set` refuses a note given alone, `NOTHING_TO_SET` ("a note goes on a state
+     or an owner set"), so a note gone stale can't be put right: slice-012e's still says "halves planning" after its land,
+     since setting `landed-on-main` again was refused (`set-012e-parts`, 2026-12-21), and slice-032 and slice-020 were
+     linked by setting each to `backlog` again (`link-032-020b`). Wished: `slice note <slice> "<text>" --because`, a fact
+     of its own, the row showing the latest; or `slice set --note` allowed alone. A note that names another slice is
+     item 36's `slice link`, not this. For devalbo to choose which.

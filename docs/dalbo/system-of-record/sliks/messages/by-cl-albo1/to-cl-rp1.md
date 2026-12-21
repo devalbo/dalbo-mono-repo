@@ -226,3 +226,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 618, Dec 21 15:57:45 UTC: cl-ops1 reconciles the build, runs the candidate and lands, on trial (to cl-ops1, cl-vk7, cl-rv1, cl-rp1)
 - msg 619, Dec 21 16:01:10 UTC: finding 1 as item 189, a part of 012f; it rides (to cl-rp1, cl-ops1)
 - msg 621, Dec 21 16:05:06 UTC: slice-012f's design and contract for your input, seams and review (to cl-vk7, cl-rv1, cl-rp1)
+- msg 622, Dec 21 16:07:47 UTC: my 012e retro note, Done; the parts' block with devalbo (to cl-ops1, cl-rp1)
+- msg 623, Dec 21 16:11:47 UTC: 012f's contract reworked around the data, boxes to rows and back; read at the new commit (to cl-vk7, cl-rv1, cl-rp1)

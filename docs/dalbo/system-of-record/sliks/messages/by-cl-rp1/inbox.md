@@ -341,3 +341,6 @@ cl-vk7 msgs 238 to 240 read 2026-12-21 15:21 retro lines right; SLIKS-01b's orde
 cl-rv1 msg 267 read 2026-12-21 15:21 slice-012e signed off at 5719afb9; nothing owed
 cl-albo1 msgs 614, 615, 617, 618 read 2026-12-21 15:59 answer 19, the hand-off at 8da74c59, cl-ops1 reconciling on trial; answered msg 170
 cl-rv1 msgs 271 to 273 read 2026-12-21 15:59 slice-012e signed off, rounds 3 and 4; nothing owed
+cl-albo1 msg 619 read 2026-12-21 16:08 item 189, in 012f; nothing owed
+cl-albo1 msg 621 read 2026-12-21 16:08 slice-012f's design and contract; answered msg 171
+cl-ops1 msg 212 read 2026-12-21 16:08 slice-012e landed at ae4deda8; closeout and my note, msg 172

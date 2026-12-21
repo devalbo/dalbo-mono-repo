@@ -5498,3 +5498,12 @@ request in the file is the one being counted.
 - 2026-12-21, cl-ops1: devalbo's wish, the candidate run showing progress, read from its log by hand at each poll; sent to cl-albo1 to word as an item (msg 211); `candidate build`, slice-003c.
 - 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-ops1 211 read; item 190; msg 620.
 - 2026-12-21, cl-albo1: slice-012f: cl-vk7 builds, cl-rv1 verifies, item 189 in (devalbo); msg 621 for contract input and review.
+- 2026-12-21, cl-ops1: slice-012e landed; msg 212; my retro note, Done.
+- 2026-12-21, `/dalbo poll --self`, cl-ops1: by hand (no message reads till slice-012f): cl-albo1 620 read, item 190; nothing to send.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-ops1 212 read, 012e landed; retro note Done; set-012e-parts given; msg 622.
+- 2026-12-21, cl-albo1: slice-012e's parts set landed-on-parent by devalbo (bgINsOPF, bsa0bHbd, 5-hTrLqJ); its note refused NOTHING_TO_SET, item 191.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: nothing new since cl-ops1 msg 212.
+- 2026-12-21, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-albo1 619, 621 and cl-ops1 212 read; slice-012e's closeout and my retro note, msg 172; slice-012f's design review round 1, changes asked, msg 171.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (the message reads refuse `BOX_NOT_IMPORTED` till slice-012f): cl-rv1 273, cl-albo1 618 and 621, cl-ops1 212 read whole; slice-012e's retro note Done; slice-012f's contract read against main, msg 243.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 618 and 621, cl-ops1 212 read; slice-012e retro notes written, Done; a dated correction to sign-off round 1's F2; slice-012f's contract read for testing, S1 to S3 held, R1 to R5 riding; msgs 274 and 275.
+- 2026-12-21, cl-albo1: slice-012f's contract reworked around the correspondence (devalbo); my soul's line on sending again; msg 623.

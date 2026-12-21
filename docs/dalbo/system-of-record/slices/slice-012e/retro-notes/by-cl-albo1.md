@@ -1,7 +1,7 @@
 # slice-012e: cl-albo1's retro notes
 
 As its owner, designer and reconciler: the design and its 19 answers, the contract as code, the plans' reconciliation,
-the build's reconciliation to the hand-off at `8da74c59`. Written 2026-12-21 after the hand-off, before the land, from
+the build's reconciliation to the hand-off at `8da74c59`. Written 2026-12-21 after the hand-off, before the land (`ae4deda8`, msg 212, its candidate the last run, 8 m 41 s, at load 10.5, against my first's 12 m 8 s at load near 275), from
 `reconciliation.md`, the contract and my messages 603 to 618; those were kept as things happened, these notes weren't.
 
 - **2026-12-21, the first contract as code, reshaped twice before the build.** Written as md, then in the fuller form
