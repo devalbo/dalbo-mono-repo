@@ -1,0 +1,112 @@
+Feature: dalbo sliks rx
+
+  ```text
+  dalbo sliks rx <agent>|--self
+  ```
+
+  **Designed by slice-012d (Design 2, the contract's "What each command prints" and answers 5, 6 and 9); `@fails`
+  until its build is brought in.** Written by cl-rv1, its verifier, from the design alone. `rx` prints `pong: <n> new`,
+  then each message new to the agent whole, oldest first, as slice-012c renders its page, a blank line between one
+  message and the next; under each request still owed, its `respond:` line; then the closing line. Once all are
+  printed, a `slikSeen` for each message printed, and no other. With nothing new, `pong: nothing new` alone. Another
+  agent's name is refused, `AGENT_NOT_YOU`: the seen marks are the clanker's own act.
+
+  Every case runs on every set: where no page is kept, the page's text is rendered from the rows (A9). The page text
+  below is slice-012c's renderer's for these rows, read from its page in the JSON set (cl-rv1's question in msg 246:
+  its last line where no page is kept, and the blank line before the closing line).
+
+  Background:
+    Given the store is the set's
+    And the store holds these messages:
+      | message    | to     | text          |
+      | cl-vk7/181 | cl-rv1 | the fix is in |
+      | cl-vk7/182 | cl-rv1 | and the docs  |
+      | cl-rv1/90  | cl-vk7 | which head?   |
+
+  Rule: New messages whole, oldest first, then marked seen
+
+    @RX-01 @fails
+    Scenario: two new messages, printed whole, then each marked seen
+      When cl-rv1 runs "pnpm dalbo sliks rx --self"
+      Then it prints:
+        """
+        pong: 2 new
+        🐠 cl-vk7 → cl-rv1 @ Dec 20 14:00:00 UTC [msg 181]: the fix is in
+
+        ## To
+
+        - 🦋 cl-rv1: not seen
+
+        Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
+
+        🐠 cl-vk7 → cl-rv1 @ Dec 20 14:00:01 UTC [msg 182]: and the docs
+
+        ## To
+
+        - 🦋 cl-rv1: not seen
+
+        Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
+
+        respond to each request, do what they ask, send on what follows
+        """
+      And it exits 0
+      And cl-rv1 has seen cl-vk7/181
+      And cl-rv1 has seen cl-vk7/182
+      And cl-vk7 hasn't seen cl-rv1/90
+
+    @RX-01b @fails
+    Scenario: by its own name, the same
+      When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1"
+      Then it says "pong: 2 new"
+      And it exits 0
+      And cl-rv1 has seen cl-vk7/182
+
+    @RX-01c @fails
+    Scenario: only what's new: a message seen before isn't printed again
+      Given cl-rv1 has run sliks rx
+      And cl-vk7 has run "pnpm dalbo sliks tx "one more" --to cl-rv1 --for-the-record"
+      When cl-rv1 runs "pnpm dalbo sliks rx --self"
+      Then it says "pong: 1 new"
+      And it says "🐠 cl-vk7 → cl-rv1 @ … UTC [msg 183]: one more"
+      And it doesn't say "[msg 181]"
+
+  Rule: Under each request still owed, how to respond
+
+    @RX-02 @fails
+    Scenario: a request's respond line, and none under a message that isn't one
+      Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
+      When cl-rv1 runs "pnpm dalbo sliks rx --self"
+      Then it says "pong: 3 new"
+      And it says "  respond: dalbo label cl-vk7/183 accepted | declined --reason "<why>" | questioned [--reason "<why>"]"
+      And 1 line it prints starts "  respond: "
+      And it exits 0
+
+    @RX-02b @fails
+    Scenario: a request the reader answered before seeing it: shown new, with no respond line
+      Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
+      And cl-rv1 answered cl-vk7/183 with "done, at 2a"
+      When cl-rv1 runs "pnpm dalbo sliks rx --self"
+      Then it says "🐠 cl-vk7 → cl-rv1 @ … UTC [msg 183]: please review"
+      And 0 lines it prints start "  respond: "
+
+  Rule: Nothing new, one line, nothing marked
+
+    @RX-04 @fails
+    Scenario: nothing new
+      Given cl-rv1 has run sliks rx
+      When cl-rv1 runs "pnpm dalbo sliks rx --self"
+      Then it prints:
+        """
+        pong: nothing new
+        """
+      And it exits 0
+      And nothing is marked seen
+
+  Rule: Another's messages aren't the runner's to mark
+
+    @RX-05 @fails
+    Scenario: another agent's name, refused
+      When cl-rv1 runs "pnpm dalbo sliks rx cl-vk7"
+      Then it refuses, AGENT_NOT_YOU, naming cl-vk7
+      And nothing is marked seen
+      And cl-vk7 hasn't seen cl-rv1/90

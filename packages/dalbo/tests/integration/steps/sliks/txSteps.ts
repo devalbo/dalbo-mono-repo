@@ -13,13 +13,44 @@ import { exported, type Row } from "./exportSteps.ts";
 const asAgent = (agent: string, command: string): string =>
   `DALBO_AUTHOR=${agent} DALBO_CLANKER=${agent} ${command}`;
 
-When(/^(\S+) runs "(.*)"$/u, async (world: Scenario, agent: string, command: string) => {
+/** The seen marks in the store before a scenario's command, where it says none is written by it. */
+const seenBefore = new WeakMap<Scenario, number>();
+const NOTHING_SEEN = "nothing is marked seen";
+
+const seenIn = async (world: Scenario): Promise<readonly Row[]> =>
+  (await exported(world)).rows.filter((row) => row["type"] === "slikSeen");
+
+const runAs = async (world: Scenario, agent: string, command: string): Promise<void> => {
+  if (world.info.steps.includes(NOTHING_SEEN)) seenBefore.set(world, (await seenIn(world)).length);
   await world.runAsAsked(asAgent(agent, command));
+};
+
+When(/^(\S+) runs "(.*)"$/u, async (world: Scenario, agent: string, command: string) => {
+  await runAs(world, agent, command);
 });
 
 When(/^(\S+) runs:$/u, async (world: Scenario, agent: string, command: DocString) => {
-  await world.runAsAsked(asAgent(agent, command.toString().trim()));
+  await runAs(world, agent, command.toString().trim());
 });
+
+Then(NOTHING_SEEN, async (world: Scenario) => {
+  expect((await seenIn(world)).length).toBe(seenBefore.get(world));
+});
+
+// The contract's: `rx` run as that agent, every message new to it then marked seen.
+Given(/^(\S+) has run sliks rx$/u, async (world: Scenario, agent: string) => {
+  await world.setUp(asAgent(agent, "pnpm dalbo sliks rx --self"));
+});
+
+// The contract's: `tx` by that agent, `--re` the message, to its writer, that text.
+Given(
+  /^(\S+) answered (\S+)\/(\d+) with "(.+)"$/u,
+  async (world: Scenario, agent: string, writer: string, number: string, text: string) => {
+    await world.setUp(
+      asAgent(agent, `pnpm dalbo sliks tx "${text}" --to ${writer} --re ${writer}/${number}`),
+    );
+  },
+);
 
 // The set-up form, as the contract's `When` (cl-rv1 msg 245): it exits 0, or the scenario stops there.
 Given(/^(\S+) has run "(.*)"$/u, async (world: Scenario, agent: string, command: string) => {
@@ -39,9 +70,14 @@ Then(/^it doesn't say "(.+)"$/u, (world: Scenario, said: string) => {
   expect(world.ran.stdout).not.toContain(said);
 });
 
-Then(/^no line it prints starts "(.+)"$/u, (world: Scenario, start: string) => {
-  expect(world.ran.stdout.split("\n").filter((line) => line.startsWith(start))).toEqual([]);
-});
+// How many lines of stdout start so: `no line it prints starts "  poll "`, `1 line it prints starts "  respond: "`.
+Then(
+  /^(no|\d+) lines? it prints starts? "(.+)"$/u,
+  (world: Scenario, count: string, start: string) => {
+    const lines = world.ran.stdout.split("\n").filter((line) => line.startsWith(start));
+    expect(lines, world.ran.stdout).toHaveLength(count === "no" ? 0 : Number(count));
+  },
+);
 
 /** A message's row id, by its writer and number, from the export's `slikWritten` rows. */
 const idOf = (rows: readonly Row[], message: string): string => {
@@ -55,6 +91,18 @@ const idOf = (rows: readonly Row[], message: string): string => {
   expect(found, `${message} is one message in the store`).toHaveLength(1);
   return String(found[0]?.["id"]);
 };
+
+Then(
+  /^(\S+) (has|hasn't) seen (\S+\/\d+)$/u,
+  async (world: Scenario, agent: string, has: string, message: string) => {
+    const { rows } = await exported(world);
+    const id = idOf(rows, message);
+    const seen = rows.some(
+      (row) => row["type"] === "slikSeen" && row["slikId"] === id && row["seenByAgent"] === agent,
+    );
+    expect(seen, `${agent} ${has} seen ${message}`).toBe(has === "has");
+  },
+);
 
 Then(
   /^(\S+\/\d+) (is|isn't) labelled (\S+)$/u,
