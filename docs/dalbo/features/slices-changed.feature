@@ -39,7 +39,7 @@ Feature: dalbo slices --changed
       And it exits 0
 
     # `@fails` at the build's 5b2af530: --changed's own look, kept or pending, doesn't move its since (cl-rv1's sign-off).
-    @CHG-01b @fails
+    @CHG-01b
     Scenario: a state set by another since its last look
       Given cl-rv1 has run "pnpm dalbo slices --changed --self"
       And slice-001 is planned
@@ -72,7 +72,7 @@ Feature: dalbo slices --changed
       And it says "  slice-002: state set to planned by devalbo at … UTC"
 
     # `@fails` at the build's 5b2af530: --changed's own look, kept or pending, doesn't move its since (cl-rv1's sign-off).
-    @CHG-01e @fails
+    @CHG-01e
     Scenario: nothing since its last look
       Given cl-rv1 has run "pnpm dalbo slices --changed --self"
       When cl-rv1 runs "pnpm dalbo slices --changed --self"
@@ -87,7 +87,7 @@ Feature: dalbo slices --changed
   Rule: --changed's look is its own: receipts' leaves it where it was
 
     # `@fails` at the build's 5b2af530: --changed's own look, kept or pending, doesn't move its since (cl-rv1's sign-off).
-    @CHG-02 @fails
+    @CHG-02
     Scenario: a sliks receipts run alone moves nothing of --changed's
       Given cl-rv1 has run "pnpm dalbo slices --changed --self"
       And slice-001 is planned
