@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../src/adapters/facts.ts";
 import { judgedAt, SAID_NOTHING } from "../../helpers/storeFiles.ts";
 import { parityOver } from "../../../src/adapters/parity.ts";
+import { everyEvoluStore } from "../../../src/facts/evoluReader.ts";
 import { devParityStore } from "../../../src/facts/devParityStore.ts";
 import { StoreParityError } from "../../../src/facts/parity/gaps.ts";
 import { copiedOver, freshStores, type FreshStores } from "../../helpers/parityStores.ts";
@@ -81,8 +82,8 @@ const over = () => {
   return {
     parity: devParityStore({
       sqlite: heldOver(store(sqlite), sqlite),
-      own: store(own),
-      others: [store(other)],
+      // Evolu as its open gives it: the author's own database, and every other's read with it.
+      evolu: everyEvoluStore(store(own), [store(other)]),
       json: null,
     }),
     sqlite: store(sqlite),
@@ -123,7 +124,7 @@ describe("DevParityStore over stores in memory", () => {
     const refusing = { ...own, write: () => Promise.reject(new Error("disk full")) };
     const sqlite = heldOver(inMemory(rows), rows);
     await expect(
-      devParityStore({ sqlite, own: refusing, others: [], json: null }).write([sliceAddedFact()]),
+      devParityStore({ sqlite, evolu: refusing, json: null }).write([sliceAddedFact()]),
     ).rejects.toThrow("evolu didn't take them (disk full)");
     // Under the hold, Evolu's refusal undoes SQLite's write: nothing is written (V10).
     expect(rows.size).toBe(0);

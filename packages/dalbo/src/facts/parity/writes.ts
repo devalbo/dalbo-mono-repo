@@ -20,14 +20,13 @@ import { JSONL_FS } from "../storeWhere.ts";
 
 /**
  * The stores `DevParityStore` holds, the two or three its config's `parity` entry names
- * (slice-003a3, Design 5), null for one it doesn't: SQLite; Evolu, the author's own database and
- * every other's; the JSON store.
+ * (slice-003a3, Design 5), null for one it doesn't: SQLite; Evolu, as its own open gives it, written
+ * to the author's own database (slice-030); the JSON store.
  */
 export interface ParityParts<S extends FactSchemas<S>> {
   /** SQLite, which holds its write open while the others write (`writeHeld`). */
   readonly sqlite: SqliteStore<S> | null;
-  readonly own: FactStore<S> | null;
-  readonly others: readonly FactStore<S>[];
+  readonly evolu: FactStore<S> | null;
   /** The JSON store, whose lock every write takes first (slice-003a3, chosen 1). */
   readonly json: JsonStore<S> | null;
 }
@@ -111,13 +110,13 @@ const NO_PAGES = (): Promise<void> => Promise.resolve();
  * `stored` is told once the others have it.
  */
 const takenBy =
-  <S extends FactSchemas<S>>({ sqlite, own, json }: ParityParts<S>) =>
+  <S extends FactSchemas<S>>({ sqlite, evolu, json }: ParityParts<S>) =>
   (taking: Taking<S>, stored: () => void): Promise<Written> => {
     const through = async (inJson: (() => Promise<JsonWritten>) | null): Promise<Written> => {
       let ids: readonly FactId[] = [];
       let pages = NO_PAGES;
       const others = async (): Promise<void> => {
-        const took = await othersTake(inJson, own === null ? null : () => taking.evolu(own));
+        const took = await othersTake(inJson, evolu === null ? null : () => taking.evolu(evolu));
         ids = took.ids;
         if (took.inJson !== null) pages = took.inJson.pages;
         stored();
@@ -140,10 +139,10 @@ const takenBy =
 export const writesOf = <S extends FactSchemas<S>>(
   parts: ParityParts<S>,
 ): Pick<FactStore<S>, "write" | "keep" | "exclusive"> => {
-  const { sqlite, own, json } = parts;
+  const { sqlite, evolu, json } = parts;
   const others: readonly HeldStore[] = [
     ...(json === null ? [] : [JSONL_FS]),
-    ...(own === null ? [] : ["evolu" as const]),
+    ...(evolu === null ? [] : ["evolu" as const]),
   ];
   let inBody: readonly HeldStore[] = [];
   const through = takenBy(parts);

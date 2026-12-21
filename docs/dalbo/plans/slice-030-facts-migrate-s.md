@@ -3,7 +3,7 @@
 Branch `slice-030-facts-migrate-s`. Built by clanker-d-albo-ops1, signing as `cl-ops1`. Reviewed by cl-rp1. Designed by cl-ops1, from items 174 and 175. Decided by devalbo.
 
 Affects: `packages/dalbo`: `commands/store/rebuildRefusals.ts` (`oneAtATime`, the advice's runs), and for item 175,
-`adapters/parity.ts` (how `DALBO_STORE=evolu` opens Evolu's databases); `docs/dalbo/features/facts-migrate.feature` and
+`adapters/facts.ts` and `adapters/parity.ts` (Evolu's open; parity's); `docs/dalbo/features/facts-migrate.feature` and
 `common.feature`; the command catalog's `facts migrate` entry on `records`.
 
 **State: approved by devalbo, 2026-12-20: "let 175 ride in slice-030, plan approved".** slice-030 (`uOq3yA0i`), owner cl-ops1 (`GtH4V9Ka`).
@@ -69,6 +69,14 @@ store read alone lists what it holds.
    read short till then, harming no write.
    **Recommended: ride.** Both are a store read alone telling less than is so, found in one rehearsal, read by one
    reviewer; the fix reuses `evolusIn` whole.
+   **Amended, 2026-12-20 23:50** (devalbo: "yeah, we shouldn't bleed concepts across stores without a VERY good reason
+   and we should try to design around it"; then "yes, approve the amendment, go ahead"): not a wrapper over every
+   command's facts, which would put Evolu's databases-per-author in the layer every store shares. **Evolu's own open**
+   (`adapters/facts.ts`, kind `evolu`) opens the reader's own database on its relay and every other author's, read only,
+   as one store (`everyEvoluStore`, moved into `facts/`), writing to the reader's own. **Parity opens Evolu once**, as it
+   opens SQLite and the JSON store: `evolusIn` goes, and `devParityStore`'s `own` and `others` with it, so parity no
+   longer knows Evolu has authors. **The per-command wrappers go** (`everyEvoluOver` in `facts export` and `label`). The
+   one-author `reader` stays for what reads one author alone; `facts copy` and `migrate`'s backups checked against it.
 
 ## Implementation steps
 
@@ -91,16 +99,27 @@ None new: an Evolu read alone opens as many databases as a parity read does.
 
 ## Verification record
 
-| Step                                                                                                                                                     | Commit      | Verified by                                                                                                                         | Came back |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 1, item 174: `oneAtATime` names every single store of the config                                                                                         | `39c3248a`  | cl-ops1: MIGRATE-13 and the unit case seen failing first (two runs named, not three); `pnpm check` exit 0, unit 1689, scenarios 802 | -         |
-| 1b: MIGRATE-14, the advice's three runs run in turn, each exit 0, the JSON store brought up (devalbo: "we're making sure all 3 migrations work, right?") | this commit | cl-ops1: seen failing with the JSON store's run left out; `pnpm check` exit 0, scenarios 803                                        | -         |
+| Step                                                                                                                                                     | Commit      | Verified by                                                                                                                                                                                          | Came back |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1, item 174: `oneAtATime` names every single store of the config                                                                                         | `39c3248a`  | cl-ops1: MIGRATE-13 and the unit case seen failing first (two runs named, not three); `pnpm check` exit 0, unit 1689, scenarios 802                                                                  | -         |
+| 1b: MIGRATE-14, the advice's three runs run in turn, each exit 0, the JSON store brought up (devalbo: "we're making sure all 3 migrations work, right?") | `56c7b304`  | cl-ops1: seen failing with the JSON store's run left out; `pnpm check` exit 0, scenarios 803                                                                                                         | -         |
+| 2, item 175 as amended: Evolu's own open reads every author's database; parity, `facts copy`, `facts export` and `label` open Evolu once                 | this commit | cl-ops1: SLICES-15, no relay running, seen failing in the Evolu set alone, then passing in all four; `pnpm check` exit 0, unit 1687 (the removed wrapper's 2 tests gone), scenarios 807, property 58 | -         |
 
 ## What went differently from the plan, and why
 
 - **Step 1 changed a test slice-012c wrote** (`tests/unit/commands/store/json/migrate.test.ts`, "names only SQLite's and
   Evolu's runs"): it held the advice item 174 corrects, written when `oneAtATime` moved (`acc7cad5`), no design behind
   it; its expectation is now three runs, as Design 1 has it.
+- **Step 2 changed what earlier tests pinned of the old read,** each the behaviour item 175 reverses: P3's
+  `readsExpected` ("Evolu alone gives its reader's own rows"), now every row from every read; ALL-18's timings, no
+  `reader` line, Evolu timed as one store; `facts copy`'s unit test, Evolu opened once. `everyEvoluOver`'s two tests went
+  with it.
+- **Where the code went, for the folder limits:** `together` and `everyEvoluStore` into `facts/evoluReader.ts`, not a new
+  file, as `src/facts/` is at its approved 30; their tests into `tests/unit/facts/evolu.test.ts`, `evoluNode.test.ts`
+  renamed, as `tests/unit/facts/` is at its 21. The ratchet's own asks taken: `tests/unit/commands/store` lowered to 14,
+  `src/commands/store`'s row removed, within 12.
+- **A step for the scenarios, `no relay runs`:** with the tests' relay every author's database syncs, so item 175 can't
+  show; slice commands then get an address nothing serves (`featureWorld.ts`).
 
 ## Closeout
 
@@ -118,3 +137,5 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
   543, 544). Item 175 sent to cl-ops1 to look into first (cl-albo1 msg 545); found on a scratch copy of the shared
   store, deleted after: Evolu alone reads the reader's own database only. Drafted by cl-ops1, 175 proposed to ride.
 - **2026-12-20 23:33:** **approved** by devalbo: "let 175 ride in slice-030, plan approved" (ask 5, (a)).
+- **2026-12-20 23:50:** Design 2 **amended** by devalbo: Evolu's own open reads every author's database; parity, `facts
+  export` and `label` stop doing it themselves ("we shouldn't bleed concepts across stores").

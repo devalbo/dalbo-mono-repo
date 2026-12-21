@@ -6,10 +6,6 @@
       "entries": 23
     },
     {
-      "folder": "packages/dalbo/src/commands/store",
-      "entries": 13
-    },
-    {
       "folder": "packages/dalbo/src/facts",
       "entries": 30
     },
@@ -31,7 +27,7 @@
     },
     {
       "folder": "packages/dalbo/tests/unit/commands/store",
-      "entries": 15
+      "entries": 14
     },
     {
       "folder": "packages/dalbo/tests/unit/facts",

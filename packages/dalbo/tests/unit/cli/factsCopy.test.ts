@@ -72,7 +72,7 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     expect(fake.rows.evolu.size).toBe(0);
   });
 
-  it("reads every other author's Evolu database too, and never copies a fact with no author as the runner (cl-rp1's finding 8)", async () => {
+  it("reads Evolu once, as its open gives it, and never copies a fact with no author as the runner (cl-rp1's finding 8; slice-030)", async () => {
     const fake = workspace({ authors: ["devalbo", "cl-albo1"] });
     const nobodys = sliceAddedFact();
     fake.rows.evolu.set(idOf(nobodys, null), { fact: nobodys, author: null });
@@ -81,7 +81,6 @@ describe("dalbo facts copy: what it leaves, and whose databases it reads", () =>
     ]);
     expect(fake.opened.map(({ choice }) => `${choice.kind} ${choice.author}`)).toEqual([
       "sqlite devalbo",
-      "reader cl-albo1",
       "evolu devalbo",
     ]);
     expect(fake.rows.sqlite.size).toBe(0);

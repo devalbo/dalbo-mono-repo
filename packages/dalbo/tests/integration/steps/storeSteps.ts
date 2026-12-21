@@ -38,6 +38,11 @@ Given("DALBO_STORE is unset", (world: Scenario) => {
   world.unsetStore();
 });
 
+// No relay reached (slice-030, item 175): each author's Evolu database holds what it wrote alone.
+Given("no relay runs", (world: Scenario) => {
+  world.withoutRelay();
+});
+
 const factTypeSchema = z.enum(FACT_TYPES);
 
 /**

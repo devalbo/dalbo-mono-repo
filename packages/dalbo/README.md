@@ -160,7 +160,7 @@ From the repo's root: `pnpm dalbo <command>`.
   there (`SLIK_UNKNOWN`), who may give it (`LABEL_NOT_YOURS`: a response only by an agent the message is to), its
   reason (`REASON_NEEDED`, `REASON_NOT_TAKEN`), and not said already (`ALREADY_SAID`: any second response, R11, a
   change of mind a new message re it; another label, the same label and reason). `--reason` is the label's; `--because` stays the run's, as every command's.
-  Evolu alone is read with every author's database, as the pair's Evolu side is, and the message's page is
+  Evolu is read as its open gives it, every author's database, and the message's page is
   rendered again by the write.
 
   **`pages render`** (slice-012c, R1) renders every page the JSON store's rows make again, through the write check:
@@ -184,7 +184,10 @@ From the repo's root: `pnpm dalbo <command>`.
   missing. `DALBO_STORE` names a store of the folder's config by its id, whatever its type
   (`sqlite`, `evolu`, `jsonl-fs` or `parity`), one alone for tests and diagnosis; unset, the config's
   `parity` entry, or its one store; an id the config hasn't is refused, naming those it has
-  (slice-003a3, part 4).
+  (slice-003a3, part 4). **Evolu is every author's database in its folder, alone or in parity**
+  (slice-030, item 175): its open reads the runner's own and each other author's, read only, writing to
+  the runner's own, so Evolu alone lists what it holds with no relay running, as SQLite and the JSON
+  store do; no other store, and no command, opens an author's database to make it so.
 - **SQLite writes all or none** (slice-003a1, Design 3): a write is its own transaction, or, under
   `exclusive`, where every command writes, a savepoint, so a write refused partway keeps none of
   its facts even when the command goes on and the lock commits. A COMMIT that fails is undone and
@@ -274,8 +277,8 @@ From the repo's root: `pnpm dalbo <command>`.
 - **`facts export <zip>` writes every row of the store to one zip** (slice-003a2d), a CSV a kind,
   `<kind>.csv`, its columns `id` and `author` first, then its fields as `schema.ts` names them, its rows in time
   order, then by id, by their characters' codes; an empty cell is null. It reads the store as `slices` does, the
-  pair refused when its stores differ, but Evolu alone read with every author's database, synced or not, as the
-  pair reads it (`everyEvolu.ts`; cl-rv1's finding 1), and writes nothing to it; the zip is written new, refused over a file,
+  pair refused when its stores differ, Evolu read as its open gives it, every author's database, synced or not
+  (`facts/everyEvolu.ts`; cl-rv1's finding 1; slice-030), and writes nothing to it; the zip is written new, refused over a file,
   `EXPORT_EXISTS`. Last in it, `manifest.json`: the repo, the store's version (the newest migration of
   the dalbo that wrote it, its name and hash), and each file's rows and SHA-256, which `facts import` checks
   (`checkedZip`). The zip is written by dalbo itself (`src/facts/export/`, web APIs alone): every file stored, not
