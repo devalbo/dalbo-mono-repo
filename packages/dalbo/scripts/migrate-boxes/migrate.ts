@@ -18,8 +18,15 @@ import { boxesIn, MESSAGES_FOLDER, yearsOf } from "./rows/boxes.ts";
 import { inboxRead } from "./rows/inbox.ts";
 import { formsUnknown, messagesAt, numbersTwice, type RefusedLine } from "./rows/messages.ts";
 import { reportLines } from "./rows/report.ts";
-import { reportOrdered, reportWritten } from "./rows/reportFile.ts";
-import { type RunRead, runMaking } from "./rows/write.ts";
+import {
+  type ReportPaths,
+  reportOrdered,
+  reportPathsOf,
+  reportWritten,
+} from "./rows/reportFile.ts";
+import { type RunMade, type RunRead, runMaking } from "./rows/write.ts";
+import { stagedPathsOf } from "./stage/folder.ts";
+import { stagedMade } from "./stage/run.ts";
 
 /**
  * `migrateBoxes` (slice-012f's contract): the author's box, at a named commit read through `Code.filesAt`, into rows,
@@ -117,6 +124,30 @@ const runRead = (run: MigrationRun, files: readonly CommittedFile[]): CommandRes
   return refused ?? succeeded(read);
 };
 
+/** The run's rows written to the store, under its held write: what it made, or its refusal. */
+const storeMade = async (
+  ctx: Context,
+  from: FilePath,
+  run: MigrationRun,
+  read: RunRead,
+): Promise<CommandResult<RunMade>> => {
+  const args = { author: agentSchema.parse(run.author), relay: run.relay };
+  const written = await signAndMaybeWrite(ctx, from, args, runMaking(read));
+  return written.success ? succeeded(written.data.extra) : written;
+};
+
+/** Where the report goes: beside the staged rows; else the JSON root's, or nowhere with no `jsonl-fs` part. */
+const reportPathsFor = async (
+  ctx: Context,
+  root: FilePath,
+  author: AgentName,
+  stage: FilePath | null,
+): Promise<ReportPaths | null> => {
+  if (stage !== null) return stagedPathsOf(stage, author).report;
+  const jsonRoot = await jsonRootAt(ctx, root);
+  return jsonRoot === null ? null : reportPathsOf(jsonRoot, author);
+};
+
 /** The author's box into rows, at the commit; its report's lines, or the first refusal. */
 export const migrateBoxes: MigrateBoxes = async (
   ctx: Context,
@@ -131,24 +162,27 @@ export const migrateBoxes: MigrateBoxes = async (
       "ROOT_NOT_FOUND",
       message`no pnpm-workspace.yaml at or above ${value(from)}${lineBreak()}run it in the repo`,
     );
-  const unsafe = await guardRefusal(ctx, root, run.relay ?? DALBO_RELAY);
+  const stage = run.stage ?? null;
+  const unsafe = stage === null ? await guardRefusal(ctx, root, run.relay ?? DALBO_RELAY) : null;
   if (unsafe !== null) return unsafe;
   const files = await filesAt(ctx, root, run);
   if (!files.success) return files;
   const read = runRead(run, files.data);
   if (!read.success) return read;
-  const args = { author: agentSchema.parse(run.author), relay: run.relay };
-  const written = await signAndMaybeWrite(ctx, from, args, runMaking(read.data));
-  if (!written.success) return written;
-  const made = written.data.extra;
+  const made =
+    stage === null
+      ? await storeMade(ctx, from, run, read.data)
+      : await stagedMade(ctx, root, run, read.data, stage);
+  if (!made.success) return made;
   const { box, messages } = read.data;
   const inbox = box?.inbox?.path ?? null;
   const { author: by, commit } = run;
+  const at = made.data.at;
   const lines = reportOrdered(
-    reportLines({ author: by, commit, at: made.at, box, messages, inbox }, made),
+    reportLines({ author: by, commit, at, box, messages, inbox }, made.data),
   );
-  const jsonRoot = await jsonRootAt(ctx, root);
-  if (jsonRoot !== null)
-    await reportWritten(ctx, jsonRoot, { kind: "run", author: by, commit, at: made.at }, lines);
+  const paths = await reportPathsFor(ctx, root, by, stage);
+  if (paths !== null)
+    await reportWritten(ctx, paths, { kind: "run", author: by, commit, at }, lines);
   return succeeded(lines);
 };

@@ -11,10 +11,12 @@ import { append, edit, gate, gateWorld, refusal, reportAt } from "./gateWorld.ts
 const KEY = { writer: "cl-vk7", number: 1 };
 
 describe("the gate holding", () => {
-  it("is a line each condition, held, once every author has run", async () => {
+  it("is a line each condition but the staging's, held, once every author has run", async () => {
     const result = await gate(await gateWorld());
     expect(result.success ? result.data : result.error.code).toEqual(
-      MIGRATION_GATE_CONDITIONS.map((condition) => ({ held: true, condition })),
+      MIGRATION_GATE_CONDITIONS.filter((condition) => condition !== "rows-as-staged").map(
+        (condition) => ({ held: true, condition }),
+      ),
     );
   });
 

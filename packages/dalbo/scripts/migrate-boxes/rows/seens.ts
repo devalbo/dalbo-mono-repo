@@ -26,6 +26,8 @@ export interface SeenAt {
   readonly id: FactId;
   readonly at: Timestamp;
   readonly placed: Placed | null;
+  /** The inbox line, from 1, that first read it; 0 for devalbo's, read from no line (answer 70). */
+  readonly lineAt: number;
 }
 
 /** A read that waits on a box not yet migrated. */
@@ -60,9 +62,10 @@ interface Picked {
   readonly outcome: ReadOutcome;
 }
 
-/** Where a read is from: its line, and its time. */
+/** Where a read is from: its line, where it is, and its time. */
 interface ReadFrom {
   readonly line: ReportedLine;
+  readonly lineAt: number;
   readonly at: Timestamp;
   readonly placed: Placed | null;
 }
@@ -124,10 +127,11 @@ class Fating {
   }
 
   /** A picked read taken: a seen, a wait, or what's said of it listed; a message seen before keeps its first. */
-  take({ writer, number, outcome }: Picked, { line, at, placed }: ReadFrom): void {
+  take({ writer, number, outcome }: Picked, { line, lineAt, at, placed }: ReadFrom): void {
     const key = keyOf(writer, number);
     if (outcome.kind === "row") {
-      if (!this.seens.has(key)) this.seens.set(key, { writer, number, id: outcome.id, at, placed });
+      if (!this.seens.has(key))
+        this.seens.set(key, { writer, number, id: outcome.id, at, placed, lineAt });
     } else if (outcome.kind === "waiting") {
       this.waits.set(key, { on: outcome.on, writer, number });
     } else this.list(outcome.why, line);
@@ -143,7 +147,12 @@ class Fating {
       if (picks.length === 0 && !asides) this.list("reads-nothing", line.line);
     }
     if (line.kind === "naming") {
-      const from = { line: line.line, at: line.placed.at, placed: line.placed };
+      const from = {
+        line: line.line,
+        lineAt: line.lineAt,
+        at: line.placed.at,
+        placed: line.placed,
+      };
       for (const each of picks) this.take(each, from);
     }
     if (asides) this.list("not-to-me", line.line);
@@ -184,7 +193,7 @@ export const inboxFated = (
 /** devalbo's reads (answer 4): every message to devalbo at the commit, seen at the run's time; no inbox, no lines. */
 export const devalboFated = (lookup: Lookup, reader: AgentName, at: Timestamp): InboxFated => {
   const fating = new Fating();
-  const from: ReadFrom = { line: reportedLineSchema.parse(""), at, placed: null };
+  const from: ReadFrom = { line: reportedLineSchema.parse(""), lineAt: 0, at, placed: null };
   for (const { box, file, header } of lookup.messages.values()) {
     const toReader = header.kind === "read" && header.to.some((name) => name === String(reader));
     if (toReader) fating.take(picked(lookup, reader, box, file.number), from);
