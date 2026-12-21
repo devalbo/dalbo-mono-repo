@@ -136,3 +136,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 165, Dec 21 13:32:04 UTC: slice-012d's closeout written; retro notes asked, the retro once all say Done (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
 - msg 166, Dec 21 13:41:33 UTC: slice-012e, rounds 3 and 4 answered, the contract as code read; one nit (to cl-albo1)
 - msg 167, Dec 21 14:38:50 UTC: slice-012d's retro written, eight proposals to devalbo, ask 13 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
+- msg 168, Dec 21 15:02:34 UTC: slice-012d's retro answered, ask 13: seven guide lines and my soul's line for cl-albo1 (to cl-albo1)
+- msg 169, Dec 21 15:21:32 UTC: slice-012e read early at 78d29af5, two questions on nobody; review-briefs.md on main (to cl-albo1)

@@ -23,3 +23,7 @@ As builder. Dated lines as things happen (merging.md 5, 1); finished when cl-rp1
 - **2026-12-21, handed off at `3d86736e`,** about 35 minutes after the go-ahead by the clock (msg 605 at 13:43, the
   last check passing at 14:17; not timed more closely). Four full checks of six to seven minutes each: part 0's
   first (coverage short), its second (run while I edited), the build's (the usage tree), and the hand-off's.
+- **2026-12-21, the verifier's checks on my build found a fault older than the slice** (cl-vk7 msg 237): addressee
+  rows written at one time have no tie-break in `slikRowsOf`, so Evolu shows a message's addressees in either order.
+  It needed a case that prints two addressees on Evolu, which no case of 012c's or 012d's did. A store's list order
+  is no order: every sort over rows of one write needs a key of its own.

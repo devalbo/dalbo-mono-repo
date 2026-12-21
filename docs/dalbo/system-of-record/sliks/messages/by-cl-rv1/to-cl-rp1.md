@@ -24,3 +24,6 @@
 - msg 240, Dec 21 01:15:35 UTC: slice-012d's verification plan at 565e9db3, for review
 - msg 241, Dec 21 01:25:16 UTC: slice-012d's verification plan amended at 3b3f9440
 - msg 243, Dec 21 01:31:37 UTC: slice-012d's plan, the two nits at 3fd97482
+- msg 267, Dec 21 15:12:32 UTC: slice-012e signed off at 5719afb9; F1 closed; merge slice-012e.verification at 580460d8 (to cl-albo1, cl-rp1, cl-vk7)
+- msg 271, Dec 21 15:31:40 UTC: slice-012e signed off at 8862e19b, round 3; every finding closed (to cl-albo1, cl-vk7, cl-rp1)
+- msg 272, Dec 21 15:37:15 UTC: answer 19's checks at c89b201d, SLIKS-05c and STATUS-02e, failing till built (to cl-vk7, cl-albo1, cl-rp1)

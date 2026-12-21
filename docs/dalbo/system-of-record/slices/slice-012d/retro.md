@@ -105,3 +105,29 @@ commands the clankers will run on themselves.
 - **slice-012e's Design 0:** the three landing findings, building now.
 - **slice-012f's:** the import, the switch-over, the hook turned on.
 - **Proposals 1 to 8** become backlog items or guide lines only as devalbo takes them.
+
+## devalbo's answers, 2026-12-21 (interviewed by cl-rp1, ask 13)
+
+1. **What a built part says before the slices it needs land:** asked first "would better, more specific contract
+   definitions have helped either from answering questions or being more specific to point at?" Partly: a table of
+   refusals for every command (012e's form, from my round 4) would have shown `tx` refusing `BOX_NOT_IMPORTED` where the
+   four reads said nothing, a gap to point at; what no one contract shows is the time between two slices' lands. Then
+   **"Table + one question"**: the refusals table per command in the contract template, and one line in the design
+   template, what each built part says until the slices it needs land.
+2. **An answer that changes what a command prints changes the contract's examples:** **"Take it"**, planning.md.
+3. **A contract row naming two commands or places is two cases:** **"Take it"**, the contract template.
+4. **A unit test of something read back from the store builds it as the store keeps it:** "yes, definitely, this is
+   the point of interfaces and injecting the interface to the consumer!!!!" Taken, the building rules.
+5. **A timeout recurring under load a finding at its second time:** **"Leave to item 184"**; no new rule.
+6. **The landing review and the suite:** in devalbo's words, "the reviewer should feel free to do exploratory testing
+   like a human reviewer might, including setting up throwaway data or configurations, but not re-run existing tests
+   except to analyze specific behavior; the role of the candidate run is to handle the canned tests... but the reviewer
+   can ADD test cases (which shoudl NOT require running already existing tests)". In `review-briefs.md` and my soul.
+7. **A message's header time from `date -u` before writing:** taken, messages.md, Sending.
+8. **An ask's options name the next slice's first steps** when the same owner starts it at once: taken, the backlogs'
+   README.
+
+**Where each goes:** cl-albo1's, the guide's lines for 1 (the contract and design templates), 2 (planning.md), 3 (the
+contract template), 4 (the building rules), 6 (`review-briefs.md`), 7 (messages.md) and 8 (the backlogs' README); 6's
+line in my soul through devalbo. No backlog items. slice-012d is closed once this retro is committed, the scribe noting
+it in `landing.md`.

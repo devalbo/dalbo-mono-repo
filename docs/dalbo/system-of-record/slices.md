@@ -82,7 +82,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-017](slices/slice-017/slice.md): the size limits written once, the lint reading them, and folders held by a ratchet; landed-on-main; cl-rv1
 - [slice-018](slices/slice-018/slice.md): the dailies' sessions part as a tool: which sessions, whose, what withheld, nothing loaded; no state; no owner
 - [slice-019](slices/slice-019/slice.md): one home for each document, reached from anywhere by reference; no state; no owner
-- [slice-020](slices/slice-020/slice.md): why a slice can't start: the slices it needs and its blockers, to monitor or to be triggered; no state; no owner
+- [slice-020](slices/slice-020/slice.md): why a slice can't start: the slices it needs and its blockers, to monitor or to be triggered; backlog; no owner
 - [slice-021](slices/slice-021/slice.md): a VS Code plugin: status and the named views in an editor tab, for any project's setup; no state; no owner
 - [slice-022](slices/slice-022/slice.md): the rebuild's integration test split: its logic in memory, its power cuts on the real disk, measured first; landed-on-main; cl-rv1
   - [slice-022a](slices/slice-022a/slice.md): tests made stronger: the rebuild test split and measured, secrets generated, property tests a pattern, the files run together; landed-on-main; cl-rv1
@@ -100,3 +100,4 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-029](slices/slice-029/slice.md): maintenance: slice start's printed commit, merge bodies in the hook, the lifecycle page, the Node check compared whole; landed-on-main; cl-ops1
 - [slice-030](slices/slice-030/slice.md): `facts migrate's STORE_REQUIRED naming every store of the config`; landed-on-main; cl-ops1
 - [slice-031](slices/slice-031/slice.md): pnpm check faster: the scenarios made shorter (item 184); no state; no owner
+- [slice-032](slices/slice-032/slice.md): spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186); backlog; no owner

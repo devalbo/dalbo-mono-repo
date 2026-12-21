@@ -77,7 +77,9 @@ By default, in this order:
   longer words, its options and arguments, each option's mark. The design's contract for its words is this entry.
 - **Its parser from the entry,** by id (`optionOf`, `flagOf`, `argumentOf`, `commandOf`). The catalog's tests then hold
   it without a test of its own: its words against the entry both ways, no word spelled elsewhere, its `--help` page,
-  its line in `dalbo help`. Its unit tests are its body's.
+  its line in `dalbo help`. Its unit tests are its body's. **A unit test of something read back from the store
+  builds it as the store keeps it,** through the store's port, never by hand (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 4: "yes, definitely, this is
+  the point of interfaces and injecting the interface to the consumer!!!!").
 - **Its scenarios, in Gherkin:** each `When` the new command, its `Given`s driving to the state it's tested in through
   dalbo's own commands, as a known use case reaches it ([Gherkin](../gherkin.md), rule 12).
 

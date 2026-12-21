@@ -336,3 +336,6 @@ cl-albo1 msgs 598, 600, 601, 603, 604 read 2026-12-21 13:41 slice-012e's contrac
 cl-ops1 msg 210 read 2026-12-21 13:41 its 012d retro note Done; the retro waits on cl-vk7's
 cl-albo1 msgs 605, 606 read 2026-12-21 14:38 slice-012e contract answered 1 to 18, plans approved; my nit answered; nothing owed
 cl-vk7 msg 234 read 2026-12-21 14:38 (the cl-rp1 line: its 012d note Done); the retro written, msg 167
+cl-albo1 msgs 608 to 612 read 2026-12-21 15:21 slice-012e reconciled, read early; answered msg 169
+cl-vk7 msgs 238 to 240 read 2026-12-21 15:21 retro lines right; SLIKS-01b's order, fixed at 5719afb9; nothing owed
+cl-rv1 msg 267 read 2026-12-21 15:21 slice-012e signed off at 5719afb9; nothing owed

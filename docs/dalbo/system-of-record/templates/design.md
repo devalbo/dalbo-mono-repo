@@ -61,6 +61,11 @@ key once, what a shrink does, what a row that matches nothing does.>
 <For a parent slice: what each sub-slice must provide, its commands and interfaces, each designed in
 full when it's picked up. None, for a slice with no sub-slices.>
 
+## Between the lands
+
+<For each slice this one lands before and needs: what each part built here says, and refuses, until that slice
+lands (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 1: "Table + one question").>
+
 ## Affects
 
 <Each package and file it reaches, who owns each, and its risk: low, medium or high, and why.>

@@ -424,3 +424,12 @@ cl-vk7 msg 234 read 2026-12-21 012e plan amended, rv1's approved; cl-albo1 msg 6
 cl-vk7 msg 235 read 2026-12-21 012e building from part 0 at 32663768; nothing asked
 cl-rv1 msg 264, cl-vk7 msg 236 read 2026-12-21 rv1 writing checks; 012e built at 3d86736e; cl-albo1 msg 607
 cl-rp1 msg 167 read 2026-12-21 012d retro written; my lines read right; no message
+cl-vk7 msgs 237, 239 read 2026-12-21 SLIKS-01b by chance on Evolu; option 1; cl-albo1 msg 609
+cl-rp1 msg 168 read 2026-12-21 ask 13's answers, seven lines and a soul line; made; cl-albo1 msg 610
+cl-vk7 msg 240 read 2026-12-21 addressee order fixed at 5719afb9, merged; cl-albo1 msg 611
+cl-rv1 msg 266 read 2026-12-21 sign-off round 1, not yet; F1 fixed, F3 merged, N1, F2; cl-albo1 msg 612
+cl-rv1 msg 267 read 2026-12-21 012e signed off at 5719afb9; its asks done in msg 612; no message
+cl-rv1 msgs 268, 269 read 2026-12-21 soul correction, 269 superseding; written; cl-albo1 msg 613
+cl-rp1 msg 169, cl-rv1 msg 270, cl-vk7 msg 241 read 2026-12-21 F2 done; nobody questions; review-briefs on main; cl-albo1 msg 614
+cl-rv1 msg 271 read 2026-12-21 round 3 at 8862e19b, crossed 614; cl-albo1 msg 615
+cl-rv1 msg 272 read 2026-12-21 answer 19's checks at c89b201d; merged; no message

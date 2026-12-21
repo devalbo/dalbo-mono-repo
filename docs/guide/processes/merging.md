@@ -133,8 +133,8 @@ heads. The plan reviewer alone: the scribe still reads a head only at its hand-o
 in the review, and handed over to become a test (building.md 2, 4).
 
 **`pnpm check` is run once, by whoever hands off, and attested** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof (1). A reviewer reads it and needn't
-run it again; it runs it where it doubts the proof, and says why. That's `pnpm check` whole; the slice's new tests, and
-any the reviewer writes, it runs ([reviews](reviews.md#the-review): "A reviewer runs as well as reads", devalbo,
+run it again; it runs it where it doubts the proof, and says why. That's `pnpm check` whole, and the slice's new tests with it: the candidate runs the canned tests; a reviewer explores,
+and runs only the cases it writes ([reviews](reviews.md#the-review): "A reviewer runs as well as reads", devalbo,
 2026-12-20). Until `dalbo check` records the run (slice-003a),
 the attestation is the hand-off's words.
 

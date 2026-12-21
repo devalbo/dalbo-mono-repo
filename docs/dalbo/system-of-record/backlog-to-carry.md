@@ -639,6 +639,8 @@ msg 115); it leaves this page once slice-017 lands.
      covers it" is the record, not a note. Its interview settles the words, whether it rides on `slice link` beside item
      36's `--blockedby` (wished here as `--duplicates <slice>` and `--subset-of <slice>`) or on `settle --duplicates`
      (the catalog's wish, item 27's references), and whether the relation alone drops the slice or the drop names it.
+     **A third relation, one slice informing another** (devalbo, 2026-12-21, of slice-032 and slice-020: "link it up with
+     20"): neither blocks nor covers, kept today as a note on each.
      _Needs first:_ item 36's dependency rows, or a design that shares them.
 
 174. **A plain `facts migrate`'s `STORE_REQUIRED` names every store of the config.** cl-rp1, slice-012c's landing review
@@ -808,6 +810,43 @@ other is refused `REFERENCE_NOT_YET`, `label`'s code. When this item settles the
 its row unchanged. Asked whether this item could come into 012d: it's a slice of its own, its form still to be
 designed._
 
+185. **dalbo's committed config in one folder, `dalbo/config/`.** devalbo, 2026-12-21, of slice-012f's feature flag: "i
+     think we need a config specific directory at this point, and the file should be called feature-flags.json".
+     slice-012f makes `dalbo/config/feature-flags.json`; whether `dalbo/branches.json` and `workflows.json` move in with
+     it, and item 148's workspace config lives there, is this item. _Needs first:_ slice-012f.
+186. **Spike: D2 for the graphs dalbo draws, slices and what each needs first.** Added as slice-032 (`L_q3qhKM`), no owner yet; **linked with slice-020** (devalbo, 2026-12-21: "link it up with
+     20"), whose "what it needs first" is the graph this spike draws, by a note on each till item 36's `slice link` records it. **Its edges are item 36's, as designed** (devalbo, 2026-12-21: "i think we have dependency syntax
+     planned as well"): `slice link <slice> --blockedby <slice|item>` (`needs` the same word), read by `slice blockedby`,
+     `slice blocking` and `slices --blockedby`, kept as `rowBlocked` and `rowUnblocked`; the spike draws those rows, never a
+     syntax of its own, and a hand-written edge in it is item 36's form. devalbo, 2026-12-21: "i'd like to explore
+     d2 syntax for DAGs, like slice graphs/dependencies as a backlog slice". The guide draws its diagrams in Mermaid
+     today (concepts, planning, building, merging, the sliks' data page). The spike, in a scratch folder: the slices of
+     slice-012 and their parts, and slice-020's "what it needs first", written as D2 by hand, then generated from the
+     rows by a query and a template (as 012c's pages are); set beside the same graph in Mermaid. **Asked of it:** how D2
+     renders (its CLI, or a JS/wasm build, since dalbo will run in browsers, never `node:*` in the core), what a
+     generated graph costs to keep readable as slices grow, whether GitHub shows it (it shows Mermaid, not D2), and the
+     dependency it would add, named with its exact version for devalbo before any install. **And the "poll next" line
+     as a graph** (devalbo, 2026-12-21, of cl-albo1's "Poll next: cl-rv1 for the sign-off, then cl-rp1": "this line
+     would be good to be able to express as a dependency graph somehow"): each step a node, its agent and what it
+     waits on its edges (`cl-rv1: sign-off -> cl-rp1: landing review -> cl-ops1: candidate`), from what the rows hold:
+     the requests owed (slice-012d's `owed`), the slices' states and the halves' hand-offs; so whom to poll next is the
+     nodes with nothing left to wait on, read off the graph, not written in a clanker's reply. _Needs first:_ nothing;
+     slice-020 would draw with what it finds.
+
+187. **A poll that waits: `poll <agent>|--self --wait <duration>`, blocking till a message is new for the agent or the
+     time is up.** devalbo, 2026-12-21, asked whether a clanker could watch for another's messages once slice-012 is
+     done: "we could have a "monitor" command that expires after a configured amount of time... e.g. a poll that blocks
+     until there's a message or expiration". Wished as an option of `poll` rather than a command of its own, so one
+     command answers "what's new for me" (item 182's overlaps): with something new, it prints the poll and marks it
+     seen, as `poll` does; at expiry, one line and `--exit-code`'s nothing-new code. **Why it saves tokens:** a clanker
+     runs it as a background command (Claude Code's `run_in_background`, re-invoked when the command exits), so it
+     spends no model turn while it waits, where `/loop` spends one each tick. **Asked of its design:** how it learns of a
+     new row without spinning (a store's change feed: Evolu's sync, the JSON store's files, SQLite's polling; in
+     browsers too, so no `node:*` in the core); the longest wait, and its default, in `dalbo/config/` (item 185); what a
+     message to several agents wakes; and AGENTS.md's two rules it meets, "ALL COMMUNICATION GOES THROUGH THE
+     MAINTAINER" and "READ MESSAGES ONLY WHEN devalbo SAYS", whose change is devalbo's. Catalogued as a wish.
+     _Needs first:_ slice-012f's switch-over.
+
 ## Words for AGENTS.md
 
 **Under "READ MESSAGES ONLY WHEN devalbo SAYS"**, after its first sentence (cl-vk7, msg 228, slice-012d's docs
@@ -857,3 +896,14 @@ closeout, in `retro.md` beside it (merging.md 5)."
     elsewhere a flag (`--changelog <folder>` or `--no-changelog`), so `init` never guesses; changed later in the config.
     Said in the dalbo-work skill too (on `main`, carried with the next slice's docs), so a project taking dalbo in has
     it from its first day.
+
+188. **The software principles ship with dalbo.** devalbo, 2026-12-21: "it'd be good to state them in here, so other
+     projects i work on get them included with this tool". They're stated in the guide,
+     `docs/guide/software-principles.md` on `records`, adapted from devalbo's doctrine (bfg-mono-repo's
+     `docs/principles/`, the template's `docs/devalbo-principles/`). To do: carry the page into `packages/dalbo/skills/`
+     (dalbo-init, and dalbo-work's rules link it), so a repo bringing dalbo in gets it through `node_modules/dalbo`;
+     `dalbo init` (item 42) writes or links it. **Decided:** this page is the one home, and other projects link to it (devalbo, 2026-12-21: "this page should become
+     the one home, and other projects should link to it"). So, besides the shipping: bfg-mono-repo's
+     `docs/principles/SUMMARY.md` and the template's `docs/devalbo-principles/SUMMARY.md` are cut to a pointer here for
+     the principles, keeping their decision guides of how they apply them; each by that repo's own writer, given the
+     words through devalbo. The link is GitHub's, the source of truth for dalbo (devalbo, 2026-12-21: "tell bfg monorepo it should use github as the source of truth for dalbo, though"): <https://github.com/devalbo/dalbo-mono-repo/blob/records/docs/guide/software-principles.md>.

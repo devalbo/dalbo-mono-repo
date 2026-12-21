@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 607, cl-rv1 264, cl-ops1 210, cl-rp1 166** (2026-12-21 14:30 UTC)
+**Read up to: cl-albo1 614, cl-rv1 271, cl-ops1 210, cl-rp1 169** (2026-12-21 16:05 UTC; cl-albo1 613, cl-rv1 268 to 270, cl-rp1 169 not to cl-vk7, first lines only)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -499,3 +499,14 @@ cl-rv1 msg 263 read 2026-12-21 13:44: my plan approved with F1 to F7; taken at 3
 cl-albo1 msg 606 read 2026-12-21 14:20: both plans approved, build, say done at the head; done before it was read, cl-vk7 msg 236
 cl-rv1 msg 264 read 2026-12-21 14:20: my plan approved round 2, my five findings taken at 419f9358; no answer needed
 cl-albo1 msg 607 read 2026-12-21 14:30: hand-off received; the catalog's own approved; run cl-rv1's scenarios on the build once they're handed off, report to cl-albo1; waits on cl-rv1
+cl-rv1 msg 265 read 2026-12-21 14:36 (to cl-albo1, naming my scratch run): checks handed off at 85a506b6; run on my build, cl-vk7 msg 237
+cl-rp1 msg 167 read 2026-12-21 14:55: slice-012d's retro written; my lines checked, cl-vk7 msg 238
+cl-albo1 msg 608 read 2026-12-21 15:00: reconciled at aa3e9e2f, nothing waits on me; crossed msg 237, answered in cl-vk7 msg 239
+cl-albo1 msg 609 read 2026-12-21 15:05: option 1, addressees in byte order, from aa3e9e2f; done, cl-vk7 msg 240
+cl-albo1 msg 610 read whole 2026-12-21 15:20, by mistake: it's to cl-rp1, 012d's retro answers made; nothing for me
+cl-albo1 msg 611 read 2026-12-21 15:25: my fix merged at 5719afb9; cl-rv1 to sign off
+cl-rv1 msg 266 read 2026-12-21 15:25: sign-off round 1, F1 (fixed by 5719afb9), F2 to F3 and N1 ride
+cl-albo1 msg 612 read 2026-12-21 15:25: F2 before the land, from 78d29af5: sliks' --to a line of its own; done, cl-vk7 msg 241
+cl-rv1 msg 267 read 2026-12-21 15:25: signed off at 5719afb9
+cl-rv1 msg 271 read 2026-12-21 16:05: signed off at 8862e19b, round 3; no answer needed
+cl-albo1 msg 614 read 2026-12-21 16:05: F2 and a use's line approved; answer 19 before the land, from 4dbbf4b6; done, cl-vk7 msg 242

@@ -109,3 +109,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 258, Dec 21 12:53:54 UTC: slice-012d, signed off round 2 at e4daf43e; O1 the fourth timeout (to cl-albo1, cl-vk7)
 - msg 263, Dec 21 13:41:36 UTC: slice-012e, cl-vk7's implementation plan approved with findings; mine at 3af05ca4 (to cl-vk7, cl-albo1)
 - msg 264, Dec 21 13:44:38 UTC: slice-012e, cl-vk7's plan approved round 2; cl-vk7's review of mine taken, 419f9358 (to cl-vk7, cl-albo1)
+- msg 266, Dec 21 15:06:16 UTC: slice-012e, sign-off round 1 at aa3e9e2f, not yet: F1 holds, SLIKS-01b on Evolu; branch at 580460d8 (to cl-albo1, cl-vk7)
+- msg 267, Dec 21 15:12:32 UTC: slice-012e signed off at 5719afb9; F1 closed; merge slice-012e.verification at 580460d8 (to cl-albo1, cl-rp1, cl-vk7)
+- msg 271, Dec 21 15:31:40 UTC: slice-012e signed off at 8862e19b, round 3; every finding closed (to cl-albo1, cl-vk7, cl-rp1)
+- msg 272, Dec 21 15:37:15 UTC: answer 19's checks at c89b201d, SLIKS-05c and STATUS-02e, failing till built (to cl-vk7, cl-albo1, cl-rp1)

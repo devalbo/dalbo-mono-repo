@@ -40,11 +40,34 @@ exposed functinoality"). A helper inside a file is the builder's, named in its p
 A function **behind a port** names the port (`ctx.files`, `ctx.facts`, `ctx.code`) in its comment. Each can be moved
 without its contract changing; a change to a signature is a contract change.
 
-**The refusals,** a table: each code, the commands that give it, and in which order a command's refusals come, first
+**The refusals,** a table for every command (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 1), each code, the commands that give it, and in which order a command's refusals come, first
 to last (cl-rp1, 2026-12-21, slice-012e's design review round 4, as slice-012d's Design 1 listed them).
 
 | Code | Commands | Comes after | Exit |
 | ---- | -------- | ----------- | ---- |
+
+## The seams: what's injected where
+
+The [software principles](../../../guide/software-principles.md#seams) 5, 7, 8 and 11 put to work.
+
+(devalbo, 2026-12-21: "as part of contracts, maybe we need to be explicit about what will be injected where, so
+subsystems can be verified more piecemeal".) Each port the slice's code is given (`ctx.files`, `ctx.facts`,
+`ctx.code`, the clock, a store), and for each: the exposed functions that take it, what they ask of it, and the fake
+that stands in for it in a test (`tests/helpers/fakeContext.ts`, or a new one, named and typed here). So each subsystem
+can be verified on its own, its ports faked, before the whole is wired. **The seam checks are the verifier's**
+(devalbo, 2026-12-21, asked whether the verifier owns them: "yes, i love the idea of "the seams"!"): written from this
+table, apart, as the scenarios are from the cases, in a folder and a run of their own, `tests/seams/`; the builder's
+unit tests still carry the coverage.
+
+**Chosen together, at design** (devalbo, 2026-12-21: "the seams should really be a design and testability mutual decision... they should be such
+that the system is composable and can be re-organized/two-way door friendly"): the planner proposes the seams, the builder (can it be
+built this way?) and the verifier (can it be tested this way?) each agree them before the contract is approved, a seam
+either finds wrong being a contract question. **What makes a seam right:** the system stays composable, each part
+working through its ports alone; a seam is narrow, asked only what its table row says; and it's a two-way door, so code
+can move across it, or the parts be re-organized, without the contract changing, only the table's "Taken by".
+
+| Port | Taken by | What it's asked | Its fake |
+| ---- | -------- | --------------- | -------- |
 
 ## What each command prints
 
@@ -65,6 +88,8 @@ another slice too, with where it's defined.
 Each shared fixture: its path, what it holds, and how it's made (by a command, never by hand where a command can).
 
 ## The cases
+
+**A row names one command and one place;** one that would name two is two cases (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 3).
 
 Every case, by its id, its kind (scenario, unit, property, by hand) and what it shows; the verifier writes the
 scenarios from these, apart, adding cases its own reading finds through this file.

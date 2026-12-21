@@ -23,7 +23,8 @@ concern this way.
    <from> → <to> @ <Mon D HH:MM:SS> UTC [msg N, replaces <agent> msg M]:   a correction
    ```
 
-   The time from `date -u "+%b %-d %H:%M:%S UTC"`. A notice says so in its first words ("for the
+   The time from `date -u "+%b %-d %H:%M:%S UTC"`, **taken before the message is written, never ahead of the clock**
+   (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 7). A notice says so in its first words ("for the
    record: …"); anything else is a request, and asks for an answer without saying so.
 
 4. **Name** the branch and the full hash it's about. **Every path is from the repo's root,** never

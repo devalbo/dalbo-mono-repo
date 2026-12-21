@@ -1,0 +1,1 @@
+- msg 616, Dec 21 15:39:29 UTC: the software principles' one home, on GitHub; cut your north stars to a link (to bfg-mono-repo's clanker)

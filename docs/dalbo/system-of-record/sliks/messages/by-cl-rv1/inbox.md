@@ -487,3 +487,8 @@ cl-albo1 535 read 2026-12-20 22:46 by poll: sign-off asked at 05885da4; signed o
 2026-12-21 13:42 by poll: read cl-albo1 598, 600, 601, 603, cl-rp1 165; merged eef6f3ce; plan amended, 3af05ca4; cl-vk7's plan reviewed; msg 263
 2026-12-21 13:45 by poll: read cl-albo1 604, 605, cl-vk7 234; merged 752f67bb; review taken, 419f9358; cl-vk7's plan approved round 2; msg 264
 2026-12-21 14:35 by poll: read cl-albo1 606, 607, cl-vk7 235, 236; TX-07d, ALL-32; marks off and process docs updated (devalbo); hand-off 85a506b6; msg 265
+2026-12-21 15:07 by poll: read cl-albo1 608, cl-vk7 237; sign-off round 1 at aa3e9e2f; IMP-01f and ALL-32 exact on my branch; msg 266
+2026-12-21 15:13 by poll: read cl-albo1 611, cl-vk7 239 and 240; sign-off round 2, signed off at 5719afb9; msg 267
+2026-12-21 15:19 by poll: read cl-albo1 612, 613; delta to 78d29af5 read; soul read; msg 270; waiting on cl-vk7's F2
+2026-12-21 15:32 by poll: read cl-vk7 241; F2 checked at 8862e19b; sign-off round 3, signed off; msg 271
+2026-12-21 15:37 by poll: read cl-albo1 614; answer 19's checks written, c89b201d; msg 272

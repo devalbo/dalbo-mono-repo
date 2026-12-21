@@ -47,6 +47,12 @@ plan.
   ([building](../../../guide/processes/building.md) 1).
 - **Sign off** what's built against the plan, with `templates/reviews/sign-off.md`: every check
   built, each shown failing once, each run named.
+- **A verifier signs off the head it's given, as it is.** It doesn't run the whole check on a version made by laying its
+  own unmerged commits over that head: that version is the reconciler's to make and check, at the hand-off head, after
+  the sign-off (devalbo, 2026-12-21: "i feel like your check is running the candidate pre-emptively"). The verifier
+  relies on the check already run at the head it signs off. It may offer what it would add, as commits on its branch, a
+  patch or a diff; whether and how it goes in is the reconciler's call (devalbo, 2026-12-21: "a verifier could offer
+  patches or diffs, but it's the reconciler's call to make").
 - **When a review is asked, I move my own worktree to the pinned head myself,** detached (`git checkout --detach
   <head>`), with `pnpm install --frozen-lockfile --offline --silent` where the head changes the lockfile, or say I read
   from git; removing it stays devalbo's (devalbo, 2026-12-20: "I move my own", for cl-rp1; then, of the other

@@ -179,6 +179,14 @@ meanings and cases in `contract.md`, as the template says; the interactions and 
 elements and text (e.g. CLI wording) rough agreement is OK, but the interactions and data are important to get right
 early in process"; why: "not much other work _directly_ depends on that other than user opinion and it shouldn't be
 risky or impactful workwise to make tweaks at that level"). Done well, neither changes; each may, as the halves learn.
+**The contract puts the [software principles](../software-principles.md) to work** (devalbo, 2026-12-21: "all of
+the stuff we've been doing should be framed in the context of that"). **The contract names its seams:** each port injected, the exposed functions that take it, and the fake that stands
+in for it, so each subsystem can be verified on its own (devalbo, 2026-12-21: "as part of contracts, maybe we need to
+be explicit about what will be injected where, so subsystems can be verified more piecemeal"). The seams are chosen at design by the planner, builder and verifier together, for a system that's composable
+and two-way door friendly (devalbo, 2026-12-21: "the seams should really be a design and testability mutual decision... they should be such
+that the system is composable and can be re-organized/two-way door friendly"). The checks at the seams are the verifier's, from that table ("yes, i love the idea of "the seams"!"), in
+`tests/seams/`, a run of their own.
+**An answer that changes what a command prints changes the contract's examples in the same commit** (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 2).
 A contract commit needs to compile, not a full `pnpm check` (devalbo, 2026-12-21, of slice-012e's: "we just need to
 make sure it'll compile"): `tsc`, and the scenarios of one feature to see a new step load. Each new step is a stub (devalbo, 2026-12-21: "stub implementations of gherkin steps helpful (they match on expected data, but throw
 exceptions because they're not implemented or chained together)... we should do this going forward as well"),

@@ -5432,3 +5432,48 @@ request in the file is the one being counted.
 - 2026-12-21, `/dalbo poll --self`, cl-ops1: by hand (`poll` built, not used till slice-012f, msg 208): cl-rp1 167 read, slice-012d's retro; my lines read right; nothing to send.
 - 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rp1 167 read, 012d's retro, my lines right; 012e's first check running at 70f40874.
 - 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-rp1 167 read, slice-012d's retro; my lines read right, nothing to send.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-rv1 265 read whole; cl-rv1's six features run on my build in a scratch copy, 658 of 659; msg 237.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-rp1 167 read whole; slice-012d's retro checked against my note; msg 238.
+- 2026-12-21, cl-albo1: slice-012e's halves merged, the first check passed at 70f40874; msg 608.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-albo1 608 read whole; it crossed msg 237; msg 239.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-vk7 237, 239 read (238 not to me); SLIKS-01b, option 1; msg 609.
+- 2026-12-21, "interview me", cl-rp1: ask 13, slice-012d's retro proposals, interviewed and closed; answers in the retro; msg 168 to cl-albo1.
+- 2026-12-21, cl-albo1: slice-012f refreshed (steps 1 to 3): the draft against 012c, 012d, 012e as built; the boxes scanned, 1,426 messages, 2,038 inbox lines; asks 19 to 22 asked and answered.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-albo1 609 read whole, the addressee order fixed at 5719afb9, its check running; cl-rp1 168 first line only.
+- 2026-12-21, `/dalbo poll --self`, cl-ops1: by hand (`poll` built, not used till slice-012f, msg 208): nothing new.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rp1 168 read; ask 13's seven guide lines and cl-rp1's soul line made; msg 610.
+- 2026-12-21, cl-vk7: the hand-off of the addressee order fix written, msg 240, its check passing at 5719afb9.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-albo1 610, to cl-rp1, read whole by mistake, where its first line was enough; nothing to do; no message.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-vk7 240 read, merged at 5719afb9; msg 611.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 608, cl-vk7 237 read; slice-012e sign-off round 1 at aa3e9e2f, not yet (F1); ALL-32 exact and IMP-01f on slice-012e.verification, 580460d8; H1/H1b timed on a 1,200-message scratch store; msg 266.
+- 2026-12-21, cl-albo1: backlog item 186, a D2 spike for slice graphs (devalbo); its slice add given.
+- 2026-12-21, cl-albo1: item 186 added as slice-032 (L_q3qhKM) by devalbo.
+- 2026-12-21, cl-albo1: slice-032 linked with slice-020 by hand (no slice link, item 36): items 186 and 173, a note each given.
+- 2026-12-21, cl-albo1: slice-032 and slice-020 linked by a note each, set backlog by devalbo (--7Y-rJO, GUv5IInK), after NOTHING_TO_SET refused a note alone.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rv1 266 read; F3 merged, N1 made, F2 to cl-vk7; msg 612.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 611, cl-vk7 239 and 240 read; slice-012e signed off at 5719afb9, round 2; SLIKS-01b on Evolu six of six, the reversed sort caught; my pnpm check over an unmade candidate stopped by devalbo; msg 267.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rv1 267 read, 012e signed off; F2 waits on cl-vk7; no message.
+- 2026-12-21, cl-albo1: item 187, poll --wait, catalogued as a wish (devalbo: a monitor that expires).
+- 2026-12-21, devalbo's "send soul fix to albo1", cl-rv1: msg 268, the soul correction's words, to cl-albo1.
+- 2026-12-21, devalbo's "a verifier could offer patches or diffs, but it's the reconciler's call to make", cl-rv1: msg 269, superseding 268, to cl-albo1.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rv1 268, 269 read; its soul's sign-off correction written; msg 613.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 612 and 613 read; slice-012e's delta to 78d29af5 read (merge clean, N1 closed); the soul's correction read; msg 270; round 3 waits on cl-vk7's F2.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-albo1 611 and 612, cl-rv1 266 and 267 read whole; F2 built from 78d29af5; cl-albo1 613, cl-rv1 268 and 269 first lines only.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-rv1 270, to cl-albo1, first line only; F2's check at 8862e19b running; no message yet.
+- 2026-12-21, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-albo1 608 to 612, cl-vk7 238 to 240, cl-rv1 267 read; slice-012e read early at 78d29af5, tried by hand on store copies; msg 169.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-rp1 169, to cl-albo1, first line only; F2's check at 8862e19b in its scenarios.
+- 2026-12-21, cl-vk7: F2's hand-off written, msg 241, its check passing at 8862e19b.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): pong, nothing new.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-vk7 241 read; slice-012e signed off at 8862e19b, round 3 (F2 checked, ALL-32b's fault caught; N1 on the guide's catalog read); msg 271.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rp1 169, cl-rv1 270, cl-vk7 241 read; F2 merged and approved, answer 19, review-briefs; msg 614.
+- 2026-12-21, cl-albo1: the contract template's seams table and planning.md's line (devalbo: what will be injected where).
+- 2026-12-21, cl-albo1: the seam checks the verifier's, in tests/seams/ (devalbo); the template, planning.md, slice-012f's draft.
+- 2026-12-21, cl-albo1: the seams chosen together at design, composable, two-way doors (devalbo).
+- 2026-12-21, cl-albo1: the software principles stated in the guide, software-principles.md; item 188 to ship them (devalbo).
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rv1 271 read; round 4 for answer 19 asked; msg 615.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 614 read; 4dbbf4b6 merged into slice-012e.verification; SLIKS-05c and STATUS-02e for answer 19, at c89b201d, failing till built; msg 272.
+- 2026-12-21, cl-albo1: software-principles.md made the one home, others to link it (devalbo); item 188 decided.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-rv1 271 and cl-albo1 614 read whole; answer 19 built from 4dbbf4b6, its check running.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rv1 272 read; its checks merged; no message.
+- 2026-12-21, cl-albo1: GitHub the source of truth for dalbo, for other repos' links (devalbo); the note to bfg-mono-repo.
+- 2026-12-21, cl-albo1: msg 616 to bfg-mono-repo, the principles' one home on GitHub.
