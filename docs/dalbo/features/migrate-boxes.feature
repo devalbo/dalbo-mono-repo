@@ -268,6 +268,25 @@ Feature: the boxes migrated, slice-012f's script
       And nothing is written
       And cl-rv1/2 isn't in the store
 
+    @MIG-C7c
+    Scenario: a held message whose relations its file doesn't name: MESSAGE_DIFFERS, naming relations (answer 66)
+      Given cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And cl-vk7 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And the boxes at commit fedcba9876543210fedcba9876543210fedcba98 hold:
+        | path               | text                                                                                                       |
+        | by-cl-vk7/msg-1.md | cl-vk7 → cl-rv1 @ Dec 13 06:10:00 UTC [msg 1]: the plan is at its head                                     |
+        | by-cl-vk7/msg-2.md | cl-vk7 → cl-rv1 @ Dec 13 07:44:41 UTC [msg 2, replaces cl-vk7 msg 1]: I had the head the wrong way round |
+      # the year of cl-vk7's messages is read from the inbox that reads them
+      And the box file by-cl-rv1/inbox.md at commit fedcba9876543210fedcba9876543210fedcba98 holds:
+        """
+        cl-vk7 msg 1 read 2026-12-13 06:20 answered by cl-rv1 msg 2
+        cl-vk7 msg 2 read 2026-12-13 07:50 for the record
+        """
+      When cl-vk7 runs the migration at fedcba9876543210fedcba9876543210fedcba98
+      Then it refuses, MESSAGE_DIFFERS, naming relations
+      And it says "…by-cl-vk7/msg-1.md…"
+      And nothing is written
+
   Rule: Each odd value, a row of its own or listed
 
     @MIG-C8

@@ -419,3 +419,8 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     `TIME_UNPLACED`. C3's field differences were my own fault, fixed at `0a5252b1`. Over `071c42fe` with these: 296
     pass across the three features; C2d, C2e, C7b, R8 and R12 fail on each store, each on what answer 65 has cl-vk7
     build.
+26. **Answer 66:** C7c holds a message already in the store with a relation its file at a later commit doesn't name,
+    refused `MESSAGE_DIFFERS` naming `relations`, nothing written; its second commit carries cl-rv1's inbox, without
+    which no year is read for cl-vk7's messages and the run is `FORM_UNKNOWN` first. Over `63fb161a` with `3cbe59be`'s
+    changes and C7c: 306 pass across the three features; C7c fails on each store, exit 1, the round trip's throw,
+    which answer 66 has cl-vk7 make the refusal.
