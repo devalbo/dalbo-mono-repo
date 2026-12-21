@@ -253,8 +253,8 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 
 - **S3, the relay's seam:** `ctx.facts.relayAnswers(address)` (answer 60), over Node's facts and the fake's: a relay
   served at the tests' address answers, an address nothing serves doesn't; the fake answers only for `relaysAnswering`.
-- **S2, the flags' seam:** `workspaceConfigAt(files, root)`, as the JSON store is given it (answer 52), over Node's
-  files and the fake's:
+- **S2, the flags' seam:** `workspaceConfigAt(ops, root)`, as the JSON store is given it (answers 52, 64), over
+  `nodeFileOps` and the memory fake, the root a `JsonRoot`, the flags file written through `writeWhole`:
   - the file absent, the defaults;
   - present, off, then changed to on, then removed, the adapter reading each;
   - one that doesn't parse, `FLAGS_INVALID`.
@@ -402,3 +402,6 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     the record naming what ran (62).
 22. **Answer 63:** C9 reads `usage` for `scripts migrate-boxes`, the form `commandNameSchema` takes, in place of 62's
     `scripts/migrate-boxes`.
+23. **Answer 64** (cl-ops1 msg 217): S2 holds `workspaceConfigAt` over the store's `FileOps`, not `Context`'s `Files`;
+    `FLAGS_INVALID` held as `FlagsInvalid`, whose message doesn't carry the code. Node's seams give `nodeContext` a
+    throwaway `HOME`, which it requires. Run over the merge at `ecbe1bd6` in a scratch copy: tsc clean, 24 seams pass.

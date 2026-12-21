@@ -40,7 +40,10 @@ const WAYS: readonly (readonly [string, () => Answers])[] = [
   [
     "Node's facts",
     () => {
-      const { facts } = nodeContext({ TEST_DALBO_STORE_DIR: tempFolder("dalbo-seams-store-") });
+      const { facts } = nodeContext({
+        HOME: tempFolder("dalbo-seams-home-"),
+        TEST_DALBO_STORE_DIR: tempFolder("dalbo-seams-store-"),
+      });
       return (address) => facts.relayAnswers(address);
     },
   ],
