@@ -19,12 +19,16 @@ import { MESSAGES, runMigration, stateOf } from "./migrationWorld.ts";
 
 const AUTHORS = ["cl-albo1", "cl-ops1", "cl-rp1", "cl-rv1", "cl-vk7"];
 
-/** A staged row as the file has it (answer 68): its kind, key, path and line read, its fields kept as they are. */
+/**
+ * A staged row as the file has it (answers 68, 70): its kind, its key (a message's writer and number; a relation's
+ * message, word and target; a seen's message and reader), the path and line it came from (devalbo's seens have no path),
+ * no fact id; its other fields kept as they are. The contract's own type takes its place once it's in a head.
+ */
 const stagedRowSchema = z.looseObject({
   kind: z.enum(["message", "relation", "seen"]),
-  key: z.unknown().refine((key) => key !== undefined, "a staged row has its key"),
-  path: filePathSchema,
-  line: z.unknown().refine((line) => line !== undefined, "a staged row has its line"),
+  key: z.looseObject({}),
+  path: filePathSchema.optional(),
+  line: z.int().min(0),
 });
 type StagedRow = z.infer<typeof stagedRowSchema>;
 
@@ -145,5 +149,27 @@ Given(
     });
     expect(kept.length, `${path}'s message row in ${author}'s staging`).toBe(lines.length - 1);
     await writeFile(file, kept.map((line) => `${line}\n`).join(""));
+  },
+);
+
+// Answer 70: a staged row carries no fact id, an id being the store's.
+Then(/^(\S+)'s staged rows carry no fact id$/u, async (world: Scenario, author: string) => {
+  const rows = await stagedRowsOf(world, author);
+  expect(rows.length, `${author}'s staged rows`).toBeGreaterThan(0);
+  expect(rows.filter((row) => "id" in row)).toEqual([]);
+});
+
+// Answer 70: a message's row keyed by its writer and number, `<writer>/<n>` as the steps name one.
+Then(
+  /^(\S+)'s staged rows hold the message (\S+)\/(\d+)$/u,
+  async (world: Scenario, author: string, writer: string, n: string) => {
+    const rows = await stagedRowsOf(world, author);
+    expect(
+      rows.filter(
+        (row) =>
+          row.kind === "message" && row.key["writer"] === writer && row.key["number"] === Number(n),
+      ).length,
+      JSON.stringify(rows),
+    ).toBe(1);
   },
 );

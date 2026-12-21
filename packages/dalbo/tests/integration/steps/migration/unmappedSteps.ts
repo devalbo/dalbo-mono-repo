@@ -15,16 +15,16 @@ import { lastRunOf, MESSAGES, servedAt, stateOf } from "./migrationWorld.ts";
 const unmappedOf = async (
   world: Scenario,
   author: string,
-): Promise<readonly { readonly path: string; readonly line: string; readonly text: string }[]> =>
+): Promise<readonly { readonly path: string; readonly line: number; readonly text: string }[]> =>
   (await lastRunOf(world, author)).flatMap((each) =>
     each.kind === "unmapped"
-      ? [{ path: String(each.path), line: String(each.line), text: String(each.text) }]
+      ? [{ path: String(each.path), line: Number(each.line), text: String(each.text) }]
       : [],
   );
 
 // The last run of the box's owner kept `path` whole: its text, as written, is in the file at the run's commit.
 Then(
-  /^(\S+)'s last run kept (\S+) unmapped$/u,
+  /^(\S+)'s last run kept (by-\S+) unmapped$/u,
   async (world: Scenario, author: string, path: string) => {
     const commit = stateOf(world).commit ?? "";
     const file = servedAt(world, commit).get(path);

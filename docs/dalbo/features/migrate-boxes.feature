@@ -617,6 +617,8 @@ Feature: the boxes migrated, slice-012f's script
       And cl-rv1's staged rows hold a message from by-cl-rv1/msg-1.md
       And cl-rv1's staged rows hold a message from by-cl-rv1/msg-2.md
       And cl-rv1's staged report is beside its rows, with its page
+      And cl-rv1's staged rows hold the message cl-rv1/1
+      And cl-rv1's staged rows carry no fact id
 
     @MIG-S2
     Scenario: the run order over a folder: a target not staged yet waits, and the author's next staging writes it

@@ -459,3 +459,8 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     no copy of the shared store is made.
 29. **Answer 69** (Q15, Q16): answer 66 corrected, a relation named and not held yet is to write, C7c standing; S2b, the
     gate over the staging before the sitting, `rows-as-staged` held with nothing written yet.
+30. **Answer 70** (cl-vk7's Q17 to Q20): the staged rows read to its shape, a key an object, devalbo's seens with no
+    path, a line a number; S1 also holds the message's key and no fact id. Over a scratch tree, `c693a220` with
+    cl-vk7's `f29e1b09` and my `400f04c4` laid over, two faults of my own in answer 67's steps showed: devalbo's
+    acceptance wrote `line` as a string, and "kept nothing unmapped" matched "kept (\S+) unmapped". Each fixed; every
+    case of answers 1 to 67 passes there, 100 on two stores, and S1 to S4 and S2b wait on answer 68's part.
