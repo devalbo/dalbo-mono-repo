@@ -167,3 +167,8 @@ now taking what was a usage error.
    by `optionAsOf`; every other use gives the option's line, as before. `sliks`' reads "only the messages to this
    agent, by name", and ALL-32b's page with it. The help test holds each page to its uses' lines. Another change to
    the catalog's shape, cl-albo1's to approve, as `own` was.
+10. **`nobody` refused as a name in the reads** (answer 19, from cl-rp1's early read; cl-albo1 msg 614): `sliks
+    --to`, `--from` and `status --agent` read through `namedSchema` (`views.ts`), the agent's schema refusing
+    `nobody`, so each is `VALUE_INVALID`, exit 2, "nobody isn't an agent: name one", as `--to --self` is. The cases
+    are `nobody.test.ts`; with the refusal planted away, all three failed. `sliks`' page says "names only, no --self
+    or nobody", and ALL-32b's line with it; the guide's `sliks` row names the refusal.

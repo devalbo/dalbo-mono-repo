@@ -845,7 +845,7 @@ Feature: Every dalbo command
 
         every message, oldest first, who's seen it and what came of it
         a line under each for each agent it's to: seen, its response, what answered it; or not seen
-        the filters together narrowing; --unseen and --owed need --to; names only, no --self
+        the filters together narrowing; --unseen and --owed need --to; names only, no --self or nobody
         """
       And it exits 0
 

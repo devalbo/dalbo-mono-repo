@@ -24,6 +24,11 @@ import type {
 /** Not an agent: a message to nobody has no one it's to (answer 13). */
 const NOBODY = "nobody";
 
+/** An agent named in a read, never `nobody` (answer 19): `--to`, `--from` and `--agent`, refused `VALUE_INVALID`. */
+export const namedSchema = agentSchema.refine((agent) => agent !== NOBODY, {
+  error: "nobody isn't an agent: name one",
+});
+
 /** Byte order, of names never equal: each is once in what's sorted. */
 const byBytes = (a: string, b: string): number => (a < b ? -1 : 1);
 

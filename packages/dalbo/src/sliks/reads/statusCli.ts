@@ -9,7 +9,7 @@ import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
 import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import type { Standing } from "../queries/views.contract.ts";
-import { standing } from "../queries/views.ts";
+import { namedSchema, standing } from "../queries/views.ts";
 import { slikRowsIn } from "../rx.ts";
 import { boxesRefusal, heldIn } from "./boxes.ts";
 import { sliceRowsIn } from "./changedCli.ts";
@@ -41,7 +41,7 @@ const onlyOf = (lines: Standing, agent: Agent | null): Standing =>
 
 export const statusWords = merge(
   object({
-    agent: withDefault(optionOf("agent", agentSchema, "AGENT", agentSchema.parse("cl-vk7")), null),
+    agent: withDefault(optionOf("agent", namedSchema, "AGENT", agentSchema.parse("cl-vk7")), null),
     author,
     relay,
   }),
