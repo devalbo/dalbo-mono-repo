@@ -459,3 +459,21 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     no copy of the shared store is made.
 29. **Answer 69** (Q15, Q16): answer 66 corrected, a relation named and not held yet is to write, C7c standing; S2b, the
     gate over the staging before the sitting, `rows-as-staged` held with nothing written yet.
+30. **Answer 70** (cl-vk7's Q17 to Q20): the staged rows read to its shape, a key an object, devalbo's seens with no
+    path, a line a number; S1 also holds the message's key and no fact id. Over a scratch tree, `c693a220` with
+    cl-vk7's `f29e1b09` and my `400f04c4` laid over, two faults of my own in answer 67's steps showed: devalbo's
+    acceptance wrote `line` as a string, and "kept nothing unmapped" matched "kept (\S+) unmapped". Each fixed; every
+    case of answers 1 to 67 passes there, 100 on two stores, and S1 to S4 and S2b wait on answer 68's part.
+31. **The planted faults, over the build through answer 67** (the scratch tree of 30, a fault at a time in the script,
+    the cases meant to catch it run with it in and put back, on the JSON store):
+    - F1, a held message's time not compared: C7b fails. F2, its relations not compared: C7c fails.
+    - F3, `accepted.json` not read: G8 fails. F4, the relay not probed: R3 fails.
+    - F5, `to-in-byte-order` given as `whitespace`: C3 fails. F6, `reads-nothing` not listed: C2d and C2e fail.
+    - F7, a relation's waiting not reported: G4 fails; C5 doesn't, its waiting line given as well by a seen.
+    - F8, the `sliksPages` flag ignored: the pages' flag cases fail.
+    - F9, a seen's waiting not reported: nothing failed, every case's seen waiting beside a relation's. **C5c** is added:
+      a seen of a message not held yet, no relation waiting; it fails with F9, and passes put back.
+    - Each passes with its fault put back.
+32. **P1's cost:** 77s at the reconciliation's tree, 4 seeds one after another, each two sittings of 10 runs (~19s a
+    seed). Each seed and each sitting has a workspace of its own, so they run at once (`describe.concurrent`, the two
+    sittings in `Promise.all`): 17s, the same seeds, orders and checks.

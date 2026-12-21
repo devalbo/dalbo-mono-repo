@@ -231,6 +231,30 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7's last run has no waiting line
       And cl-vk7's box is all rows, or listed
 
+    @MIG-C5c
+    Scenario: run order: a seen of a message not held yet waits, with no relation waiting, and its reader's next run writes it
+      Given cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And the box file by-cl-rv1/msg-3.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
+        """
+        cl-rv1 → cl-vk7 @ Dec 13 08:05:00 UTC [msg 3]: a third, answering nothing
+        """
+      And the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
+        """
+        # cl-vk7's inbox: messages received, read, and what answers them
+
+        cl-rv1 msg 1 read 2026-12-13 06:08 answered by cl-vk7 msg 1
+        cl-rv1 msg 2 read 2026-12-13 06:4x for the record
+        cl-rv1 msg 3 read 2026-12-13 08:10 for the record
+        """
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And the report has a waiting line for cl-rv1 msg 3
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7's seen of cl-rv1/3 is at 2026-12-13T08:10:00.000Z
+      And cl-vk7's last run has no waiting line
+
     @MIG-C5b
     Scenario: the whole order, two rounds and devalbo last: every box all rows, nothing waiting
       When every author has run the migration at 0123456789abcdef0123456789abcdef01234567
@@ -617,6 +641,8 @@ Feature: the boxes migrated, slice-012f's script
       And cl-rv1's staged rows hold a message from by-cl-rv1/msg-1.md
       And cl-rv1's staged rows hold a message from by-cl-rv1/msg-2.md
       And cl-rv1's staged report is beside its rows, with its page
+      And cl-rv1's staged rows hold the message cl-rv1/1
+      And cl-rv1's staged rows carry no fact id
 
     @MIG-S2
     Scenario: the run order over a folder: a target not staged yet waits, and the author's next staging writes it
