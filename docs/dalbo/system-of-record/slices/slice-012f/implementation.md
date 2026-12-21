@@ -368,3 +368,8 @@ every lesson the script got wrong a finding I fix.
     one that begins with neither a name nor a date names nothing, `reads-nothing`, counted, its date no time for the
     next. A clock whose tens aren't written, `06:xx`, is `TIME_UNPLACED`. The rehearsal over the real boxes, rerun in
     memory: nothing refused, nothing waiting after round 2.
+20. **Answer 66 taken, its first half** (cl-albo1's msg 666, Q14): a held message holding a relation its header doesn't
+    name, by word and target, is `MESSAGE_DIFFERS`, naming `relations`. Its second half, a held message lacking a
+    relation its header names, isn't built: that's a relation still to write, its target's row having come since
+    (answers 10, 47), and every author's second round over the real boxes writes such relations; refusing them would
+    stop the sitting at round 2. Put to cl-albo1 as Q15 (msg 268).

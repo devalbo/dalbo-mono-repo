@@ -7,7 +7,8 @@ import { keyOf, NOBODY } from "./messages.ts";
 
 /**
  * A message already in the store, compared with its file before anything is made (slice-012f's answer 65, 5): its
- * writer and number agreeing, its time, whom it's to or its text not. One that agrees is answer 47's "already there",
+ * writer and number agreeing, its time, whom it's to, its text, or a relation it holds that its header doesn't name, not
+ * (answer 66; one it lacks is a relation still to write, its target's row to come). One that agrees is answer 47's "already there",
  * written nothing; one that differs is kept, never overwritten, and stops the sitting, `MESSAGE_DIFFERS` over the
  * whole run. A row the run makes itself that differs is no refusal's: the round trip throws it, the script's fault.
  */
@@ -18,12 +19,30 @@ export interface HeldApart {
   readonly fields: readonly string[];
 }
 
+/** What the store holds of a message beyond its row: whom it's to, and its relations as `word <target's id>`. */
+interface HeldWith {
+  readonly to: readonly string[];
+  readonly relations: readonly string[];
+}
+
+/** The relations a header names, as `word <target's id>`; a target with no row names none the store can hold. */
+const namedOf = (header: HeaderRead, ids: ReadonlyMap<string, string>): ReadonlySet<string> =>
+  new Set(
+    header.relations.flatMap(({ relation, targets }) =>
+      targets.map(
+        (target) => `${relation} ${String(ids.get(keyOf(target.writer, target.number)))}`,
+      ),
+    ),
+  );
+
 /** The fields of a held message that aren't its header's, named; none where they agree. */
 const apartOf = (
   row: { readonly atTime: string; readonly slikText: string },
-  to: readonly string[],
+  { to, relations }: HeldWith,
   header: HeaderRead,
+  ids: ReadonlyMap<string, string>,
 ): readonly string[] => {
+  const named = namedOf(header, ids);
   const written = header.to
     .filter((name) => name !== NOBODY)
     .map(String)
@@ -32,6 +51,7 @@ const apartOf = (
     ["time", row.atTime === header.time],
     ["to", to.toSorted().join(",") === written.join(",")],
     ["text", row.slikText === header.text.replace(/\n$/u, "")],
+    ["relations", relations.every((relation) => named.has(relation))],
   ];
   return fields.flatMap(([field, agree]) => (agree ? [] : [field]));
 };
@@ -41,19 +61,27 @@ export const heldApart = async (
   store: Signing["store"],
   own: readonly { readonly path: FilePath; readonly header: HeaderRead }[],
 ): Promise<readonly HeldApart[]> => {
-  const to = new Map<string, string[]>();
-  for (const row of await store.list("slikAddressedTo")) {
-    to.set(row.slikId, [...(to.get(row.slikId) ?? []), String(row.toAgent)]);
+  const written = await store.list("slikWritten");
+  const held = new Map(written.map((row) => [keyOf(row.writtenByAgent, row.slikNumber), row]));
+  const ids = new Map([...held].map(([key, row]) => [key, String(row.id)]));
+  const withs = new Map<string, HeldWith>();
+  const add = (id: string, more: Partial<HeldWith>) => {
+    const was = withs.get(id) ?? { to: [], relations: [] };
+    withs.set(id, {
+      to: [...was.to, ...(more.to ?? [])],
+      relations: [...was.relations, ...(more.relations ?? [])],
+    });
+  };
+  for (const row of await store.list("slikAddressedTo")) add(row.slikId, { to: [row.toAgent] });
+  for (const row of await store.list("slikRelatesTo")) {
+    add(row.slikId, { relations: [`${row.relation} ${row.toSlikId}`] });
   }
-  const held = new Map(
-    (await store.list("slikWritten")).map((row) => [
-      keyOf(row.writtenByAgent, row.slikNumber),
-      row,
-    ]),
-  );
   return own.flatMap(({ path, header }) => {
     const row = held.get(keyOf(header.writer, header.number));
-    const fields = row === undefined ? [] : apartOf(row, to.get(row.id) ?? [], header);
+    const fields =
+      row === undefined
+        ? []
+        : apartOf(row, withs.get(row.id) ?? { to: [], relations: [] }, header, ids);
     return fields.length === 0 ? [] : [{ path, fields }];
   });
 };
