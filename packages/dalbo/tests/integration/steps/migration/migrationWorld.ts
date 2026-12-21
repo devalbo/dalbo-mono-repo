@@ -9,7 +9,8 @@ import {
 } from "../../../../scripts/migrate-boxes/migrate.contract.ts";
 import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
 import { rootOf } from "../../../helpers/jsonStoreHeld.ts";
-import { migrateBoxes, type RealRun, storeOf } from "../../../helpers/realDalbo.ts";
+import type { RelayAddress } from "../../../../src/facts/relayAddress.ts";
+import { migrateBoxes, NO_RELAY, type RealRun, storeOf } from "../../../helpers/realDalbo.ts";
 import { exported, type Row } from "../sliks/exportSteps.ts";
 
 /**
@@ -37,6 +38,8 @@ interface MigrationState {
   before: readonly string[] | null;
   author: string | null;
   commit: string | null;
+  /** The relay the guard probes, `--relay` (answer 58): one nothing serves, unless a scenario serves the tests'. */
+  relay: RelayAddress;
 }
 
 const states = new WeakMap<Scenario, MigrationState>();
@@ -51,6 +54,7 @@ export const stateOf = (world: Scenario): MigrationState => {
     before: null,
     author: null,
     commit: null,
+    relay: NO_RELAY,
   };
   states.set(world, state);
   return state;
@@ -110,7 +114,7 @@ export const runMigration = async (
   clanker: string | null,
 ): Promise<RealRun> => {
   stateOf(world).before = await slikCounts(world);
-  const run = await migrateBoxes(world.folder, args, {
+  const run = await migrateBoxes(world.folder, [...args, "--relay", stateOf(world).relay], {
     DALBO_CLANKER: clanker ?? "",
     DALBO_STORE: setStore(),
     TEST_DALBO_NOW: stateOf(world).clock,

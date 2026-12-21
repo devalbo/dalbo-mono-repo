@@ -198,7 +198,7 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 - **R2** `AGENT_NOT_YOU`: `--author cl-vk7` with `DALBO_CLANKER=cl-rv1`.
 - **R3 to R5** `MIGRATION_STORE_UNSAFE`, after `AGENT_NOT_YOU` (answer 39):
   - R3, a relay answering at the address the store would sync to, refused naming the address, the run and the gate
-    (answer 57); `@designed` till Q9 says how the script is told that address;
+    (answer 57), the tests' running relay given as `--relay`, every other run an address nothing serves (answer 58);
   - R4, a `jsonl-fs` root outside the scratch folder, refused naming the root. This is reached under
     `TEST_DALBO_STORE_DIR` (answer 40);
   - R5, a proper copy, passing.
@@ -385,3 +385,5 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
 17. **Answer 57** (Q1 to Q8): R3 is a relay answering, not a config's field, and waits on Q9 (cl-rv1 msg 290); the
     count step takes `inboxLines` and `linesSeen` by hand, each line counted once by its fate, and no longer adds up
     the inbox's listed lines, since what's said of one message among several counts in neither. C2d gains its counts.
+18. **Answer 58** (Q9): every run passes `--relay`, `NO_RELAY` unless a scenario serves the tests'; R3 is out of
+    `@designed`, the run and the gate each refused naming the tests' relay.

@@ -5,7 +5,7 @@ import { expect } from "vitest";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { freshFolder, storeOf } from "../../../helpers/realDalbo.ts";
-import { MESSAGES, reportPathOf } from "./migrationWorld.ts";
+import { MESSAGES, reportPathOf, stateOf } from "./migrationWorld.ts";
 
 /**
  * slice-012f's gate and guard, as cl-rv1's G1 to G7 and R3 to R5 hold them (answers 37, 39, 40): the gate's answer
@@ -90,4 +90,13 @@ Given("the store's JSON root is outside the scratch folder", async (world: Scena
   const outside = await freshFolder();
   for (const store of config.stores) if (store.type === JSONL_FS) store.config["root"] = outside;
   await writeFile(file, `${JSON.stringify(config, null, 2)}\n`);
+});
+
+// R3 (answers 57, 58): the tests' relay, running, given to the run as `--relay`, which the guard probes.
+Given("a relay answers at the tests' address", (world: Scenario) => {
+  stateOf(world).relay = world.relay;
+});
+
+Then("it names the tests' relay", (world: Scenario) => {
+  expect(world.ran.stdout).toContain(world.relay);
 });

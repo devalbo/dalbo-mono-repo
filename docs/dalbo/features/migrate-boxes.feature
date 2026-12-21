@@ -347,13 +347,13 @@ Feature: the boxes migrated, slice-012f's script
       Then it refuses, AGENT_NOT_YOU
       And nothing is written
 
-    @MIG-R3 @designed
-    Scenario Outline: a relay answering where the store would sync: MIGRATION_STORE_UNSAFE, naming its address (answer 57)
-      # Waits on cl-rv1 msg 290, Q9: how the script is told the address to probe, so a scenario serves one there, and
-      # no other scenario meets the machine's own relay at DALBO_RELAY's port.
+    @MIG-R3
+    Scenario Outline: a relay answering where the store would sync: MIGRATION_STORE_UNSAFE, naming its address (answers 57, 58)
+      # Every other run passes `--relay` an address nothing serves; this one, the tests' running relay.
       Given a relay answers at the tests' address
-      When <command>, its relay the tests'
-      Then it refuses, MIGRATION_STORE_UNSAFE, naming the tests' relay address
+      When <command>
+      Then it refuses, MIGRATION_STORE_UNSAFE
+      And it names the tests' relay
       And nothing is written
 
       Examples:
