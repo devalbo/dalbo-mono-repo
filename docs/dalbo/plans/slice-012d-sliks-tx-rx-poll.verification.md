@@ -161,3 +161,13 @@ To be found at the sign-off, by reading the whole change against the plan's "Aff
 - No e2e of a server; TRIP-01's result named.
 - Every change it didn't say, listed above, each told to whoever it touches.
 - The sign-off, in `slices/slice-012d/reviews/sign-off/by-cl-rv1.md`.
+
+## What went differently from the plan, and why
+
+- **Each `--help` isn't exact yet (ALL-31).** The plan had each page exact, ALL-30's form, against the catalog's entry.
+  The design gives each command's line and options, but not each option line's words; those are in the build's
+  catalog code, on `slice-012d.implementation`, which isn't handed to me. So ALL-31 holds the usage line, the
+  catalog's line, and each option the design names. Each page is made exact at the sign-off, from the entry as
+  built, read then against the guide's catalog.
+- **TX-05 is `it.fails` until the merge**, as the scenarios are `@fails`: its unmarked run fails at the first `tx`, after
+  `init` made each store.
