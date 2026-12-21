@@ -34,8 +34,9 @@ wanted next is in [the backlog](docs/requirements.md).
    belongs in it goes to devalbo as a correction.
 
    **Then check `DALBO_CLANKER` (`echo $DALBO_CLANKER`), and fuss if it's wrong.** devalbo starts
-   each clanker's session with it set (`DALBO_CLANKER=cl-vk7 claude`), never in a worktree's files,
-   so clankers sharing a worktree are each themselves (slice-013b, Design 16). Unset, or naming
+   each clanker's session with it and `DALBO_AUTHOR` set (`DALBO_CLANKER=cl-vk7 DALBO_AUTHOR=cl-vk7 claude`; devalbo,
+   2026-12-21: "it should be set"), never in a worktree's files,
+   so clankers sharing a worktree are each themselves (slice-013b, Design 16). Either unset, or naming
    another clanker, say so loudly, before anything else, with the exact command this session should
    have been started with, and say it again at every write you'd sign until it's right (devalbo,
    2026-12-13: "when i assign clanker sould at start of session, it should fuss unreasonably about
@@ -63,8 +64,8 @@ wanted next is in [the backlog](docs/requirements.md).
    move (history now: it isn't kept up to date).
 6. **Your clanker name, and what you sign as,** from your soul. A clanker has a name (as
    `clanker-d-albo1`) and signs every dalbo write that is its own act with a short form of it
-   (`--author cl-albo1`; for what it runs itself, reads, `export DALBO_AUTHOR=cl-albo1` once for
-   the shell), never a generic name like "claude". devalbo runs the write; whoever's act
+   (`--author cl-albo1`; for what it runs itself, reads, `DALBO_AUTHOR` from the session's start: in a Claude session
+   each command is its own shell), never a generic name like "claude". devalbo runs the write; whoever's act
    it is signs it (below, under Running things).
 
 ## Rules that catch agents out
@@ -153,7 +154,10 @@ wanted next is in [the backlog](docs/requirements.md).
 - **READ MESSAGES ONLY WHEN devalbo SAYS; A PING IS THE GO-AHEAD FOR WHAT THEY ASK** (devalbo,
   2026-12-12: "i only want clankers to look for messages when i tell them, though, because i'm
   worried they might get started on things using tokens i'm not expecting them to!"; then "this
-  should go into agents file, seriously"). Never check the message boxes on your own: not at a
+  should go into agents file, seriously"). From slice-012f's switch-over, a poll is `dalbo poll --self`, run from the
+  main checkout: it shows your new messages, what you owe, what came of what you sent, and your slices' changes, and
+  marks the messages seen; with nothing to do it prints one line, and you stop there. Until then, a poll is by hand
+  from the boxes (cl-vk7, slice-012d). Never check the message boxes on your own: not at a
   turn's start, not between tasks. When devalbo has you poll (`/dalbo poll`, or `ping`, its old name) or pastes a
   message, read what's addressed to you, **do what it asks, and write the message that goes on from
   it**, to its sender or to whoever is next, for devalbo to send; a pong alone doesn't finish a ping
@@ -279,7 +283,6 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 ```sh
 pnpm install
 pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, the secrets scan: every package, through moon
-export DALBO_AUTHOR=<you>         # who you are, once per shell: every store command needs it
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
 pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is
