@@ -5,7 +5,7 @@ import { countOf, ROOT, tx, txWorld } from "../txWorld.ts";
 
 /**
  * Every box imported, for every read (slice-012e, Design 0; answers 9 and 15): a `msg-<N>.md` in
- * any agent's box with no row refuses `rx`, `owed`, `receipts` and `poll`, after the agent's own
+ * any agent's box with no row refuses `rx`, `owed`, `receipts`, `poll` and `sliks`, after the agent's own
  * refusals and before anything is shown or marked.
  */
 
@@ -17,6 +17,7 @@ const READS: readonly (readonly string[])[] = [
   ["sliks", "owed", "cl-vk7"],
   ["sliks", "receipts", "cl-vk7"],
   ["poll", "cl-vk7"],
+  ["sliks", "--to", "cl-vk7"],
 ];
 
 /** The trio, cl-rv1's message to cl-vk7 sent, its page in cl-rv1's box as the records hold it. */

@@ -1,0 +1,105 @@
+import { merge, object, withDefault } from "@optique/core";
+import { message } from "@optique/core/message";
+import { shownWords } from "dalbo-brands";
+import { flagOf, nameOf, optionOf } from "../../catalog/parsers.ts";
+import { optionNamed } from "../../catalog/said.ts";
+import { PASSED, refuse } from "../../cli/args.ts";
+import { author, relay, writeOf } from "../../cli/sliceCli.ts";
+import { type CommandError, succeeded } from "../../commands/result.ts";
+import { withStore } from "../../commands/storeAccess.ts";
+import { agentSchema } from "../../facts/sliceSchema.ts";
+import type { MessagePage } from "../../pages/sliks.ts";
+import { timeSaid } from "../../pages/templates/sliks.ts";
+import { recorded } from "../../recording/recorded.ts";
+import { WHY } from "../../recording/why.ts";
+import type { Listed, SliksFilter } from "../queries/views.contract.ts";
+import { listed } from "../queries/views.ts";
+import { slikRowsIn } from "../rx.ts";
+import { boxesRefusal, heldIn } from "./boxes.ts";
+import { responseSaid } from "./owedCli.ts";
+
+/**
+ * `dalbo sliks [--from <agent>] [--to <agent>] [--unseen] [--owed]` (slice-012e, Design 2): every
+ * message, oldest first, a line under each for each agent it's to; the filters narrowing. A read:
+ * it writes nothing and is no look.
+ */
+
+type Named = { readonly writer: string; readonly number: number };
+const named = ({ writer, number }: Named): string => `${writer}/${String(number)}`;
+
+/** What follows a message's first line (answer 3): `(request)`, then supersedes, both ways. */
+const notes = (page: MessagePage, request: boolean): string =>
+  [
+    ...(request ? ["(request)"] : []),
+    ...page.relations
+      .filter(({ relation }) => relation === "supersedes")
+      .map((one) => `(supersedes ${named(one)})`),
+    ...(page.supersededBy.length === 0
+      ? []
+      : [`(superseded by ${page.supersededBy.map((one) => named(one)).join(", ")})`]),
+  ]
+    .map((note) => `  ${note}`)
+    .join("");
+
+/** An agent it's to, its line (answers 4 and 17): seen or not, its response, what answered it. */
+const agentLine = (line: MessagePage["agents"][number]): string => {
+  const seen = line.seen === null ? "not seen" : `seen ${timeSaid(line.seen)} UTC`;
+  const answers =
+    line.answeredBy.length === 0
+      ? ""
+      : `; answered by ${line.answeredBy.map((one) => named(one)).join(", ")}`;
+  return `    ${line.agent.agent}: ${seen}${responseSaid(line.response)}${answers}`;
+};
+
+/** A message: its header line, then a line for each agent it's to, in the header's order. */
+const messageSaid = ({ page, request }: Listed[number]): string => {
+  const to = page.to.length === 0 ? "nobody" : page.to.map(({ agent }) => agent).join(", ");
+  const header = `  ${named({ writer: page.writer.agent, number: page.number })} → ${to} @ ${timeSaid(page.at)} UTC: ${page.firstLine}${notes(page, request)}`;
+  return [header, ...page.agents.map((line) => agentLine(line))].join("\n");
+};
+
+/** What `sliks` shows: each message kept, or `no messages`. */
+export const listShown = (messages: Listed): string =>
+  messages.length === 0 ? "no messages" : messages.map((one) => messageSaid(one)).join("\n");
+
+const AGENT = agentSchema.parse("cl-vk7");
+
+export const listWords = merge(
+  object({
+    from: withDefault(optionOf("from", agentSchema, "AGENT", AGENT), null),
+    to: withDefault(optionOf("to", agentSchema, "AGENT", AGENT), null),
+    unseen: withDefault(flagOf("unseen"), false),
+    owed: withDefault(flagOf("owed"), false),
+    author,
+    relay,
+  }),
+  WHY,
+);
+
+/** `--unseen` or `--owed` without `--to`: whose they'd be isn't said (Design 2). */
+const toNeeded = (filter: SliksFilter): CommandError | null =>
+  filter.to !== null || (!filter.unseen && !filter.owed)
+    ? null
+    : {
+        code: "AGENT_REQUIRED",
+        message: message`${optionNamed(filter.unseen ? "unseen" : "owed")} needs ${optionNamed("to")}: the agent whose messages it means`,
+      };
+
+/** `dalbo sliks`: the messages the filters keep, a read. */
+export const LIST = recorded(nameOf("sliks"), listWords, async (ctx, asked, cwd) => {
+  const filter: SliksFilter = {
+    from: asked.from,
+    to: asked.to,
+    unseen: asked.unseen,
+    owed: asked.owed,
+  };
+  const needed = toNeeded(filter);
+  if (needed !== null) return refuse(ctx, needed);
+  const read = await withStore(ctx, cwd, writeOf(asked), async (store, { root }) => {
+    const rows = await slikRowsIn(store);
+    return (await boxesRefusal(ctx, root, heldIn(rows))) ?? succeeded(listed(rows, filter));
+  });
+  if (!read.success) return refuse(ctx, read.error);
+  ctx.print(shownWords(listShown(read.data)));
+  return PASSED;
+});
