@@ -192,7 +192,9 @@ wanted next is in [the backlog](docs/requirements.md).
   No body: the `commit-msg` hook refuses one. A commit while work is in progress may fail
   `pnpm check` (devalbo, 2026-12-06: "i am ok with WIP commits being broken"); one that's relied
   on passes: the commit a step's verification row names, one named in a relay message to merge or
-  branch from, and anything merged into a parent or `main`. In your own worktree you may also merge your slice's
+  branch from, and anything merged into a parent or `main`. Two are relied on without it (devalbo, 2026-12-21): a
+  contract's commit compiles ("we just need to make sure it'll compile"), and a verifier's hand-off fails on its checks
+  till the reconciliation ("we know they're going to fail until reconciliation is complete"). In your own worktree you may also merge your slice's
   parent branch (or `main`, for a slice at the top) into your slice branch, when you see fit:
   between steps, with nothing uncommitted, never a rebase. You may also make a worktree of your own, a folder
   beside the main checkout named for you (`dalbo-mono-repo-rv1-013a`), and a purpose branch of a slice
