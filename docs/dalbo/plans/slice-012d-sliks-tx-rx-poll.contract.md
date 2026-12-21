@@ -113,6 +113,7 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | TX-08    | scenario | `--label` one of the four; to one agent, a request too; `--for-the-record` not; each code  |
 | TX-09    | scenario | to two, a group message, never a request; `--asks` to two, a direct request to each        |
 | TX-10    | scenario | a message wrong two ways names the first refusal of the order alone                        |
+| TX-11    | scenario | `--about` a slice or a message: a `slikHighlighted` about it; anything else, each code     |
 | RX-01    | scenario | new messages whole, oldest first, then marked seen                                         |
 | RX-02    | scenario | a request's `respond:` line; none under a message that isn't one                           |
 | RX-03    | unit     | a run stopped before all are printed marks nothing                                         |
@@ -125,6 +126,7 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | OWED-04  | scenario | a superseded request stops being owed; the superseding request owed from unseen            |
 | OWED-05  | scenario | a second response refused, `ALREADY_SAID`; a change of mind by `re`, answering it          |
 | OWED-06  | scenario | a request unseen is under `rx`, not `owed`; a group message owes nothing                   |
+| OWED-07  | unit     | an `adds` or `corrects` by the reader doesn't answer a request                             |
 | REC-01   | scenario | each reader's seen, response and answer on the writer's messages since its last look       |
 | REC-02   | scenario | run twice with a look kept between, nothing repeats; a look not kept shows it again        |
 | REC-03   | scenario | a superseded message shown once under `receipts`; an answer under `receipts` and `rx`      |
@@ -132,8 +134,10 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | CHG-02   | scenario | a `sliks receipts` run alone leaves `--changed`'s `since`, a change before it shown        |
 | SINCE-01 | scenario | `since` the run's `startedAt`, rows at it shown; a refused run counts not; pending read    |
 | SINCE-02 | scenario | a read naming another agent leaves that agent's `since` where it was                       |
+| SINCE-03 | unit     | a row at the run's exact `startedAt` is shown (`>=`)                                       |
 | POLL-01  | scenario | the four parts under their headings, in order                                              |
 | POLL-02  | scenario | `--self` said first; neither given `AGENT_REQUIRED`; another's name `AGENT_NOT_YOU`        |
+| POLL-11  | scenario | `--self` with `DALBO_CLANKER` empty: `CLANKER_REQUIRED`, nothing written                   |
 | POLL-03  | unit     | a `poll` stopped in any part marks nothing seen                                            |
 | POLL-04  | scenario | nothing to do: one line, `nothing new for <agent> since …`, exit 0, nothing marked (R13)   |
 | POLL-05  | scenario | `--exit-code`: 0 with nothing to do, 1 with something, 2 unable (R13)                      |
@@ -184,6 +188,35 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 12. **An empty `DALBO_CLANKER` is unset** (msg 245, 2), as an empty `DALBO_AUTHOR` is: `--self` and the hook read it so,
     and POLL-02's and POLL-08's "no `DALBO_CLANKER`" is the empty value in a scenario, the runner clearing it as it clears
     `DALBO_AUTHOR`.
+
+13. **`--changed`'s order** (msg 247, 1): oldest first, across all the agent's slices.
+14. **OWED-03's `adds` and `corrects`** (msg 247, 2): `sliks tx` makes neither, so that half is **OWED-07**, a unit case,
+    the build's; OWED-03 keeps the `re` that answers and the answer given unseen.
+15. **`owed`'s response** (msg 247, 3): `; accepted`, `; questioned`, or `; questioned: <reason>`, as `receipts` words
+    them; a declined request isn't owed.
+16. **`--self` with `DALBO_CLANKER` unset or empty** (msg 247, 4; the design's gap): refused, exit 2, nothing written,
+    a new code beside `AUTHOR_REQUIRED`, for every command taking `--self`, now and to come (devalbo: "shouldn't
+    exception happen in any case, not just poll?"; the catalog's rule for `--self`):
+    ```text
+    dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set
+      start the session as yourself: DALBO_CLANKER=<you> claude
+    ```
+    The hook never reaches it: unset, it lets the prompt through first (POLL-08).
+17. **`poll`'s layout** (msg 247, 5): one blank line between blocks, the `--self is …` line being a block, and each part
+    its heading then its lines; none after the last. With nothing to do, `--self`'s line and the one line, no blank
+    between, as the idle pong (R13).
+18. **SINCE-01's boundary** (msg 247, 6): a row at the run's exact `startedAt`, shown (`>=`), is **SINCE-03**, a unit case
+    on `sinceOf`'s use, the build's; SINCE-01 holds a pending look counting and a refused one not.
+
+19. **`--about <reference>`** (cl-vk7, msg 222; devalbo, 2026-12-21: "build --about for slices and messages only and
+    leave a note in 27 about how we resolved this"): a slice id or a message's `<writer>/<N>`, writing a `slikHighlighted`
+    of the whole message about it, with the message's rows, all or none (the guide's short and full forms,
+    `said-about-rows.md`). Refused with the `SLIK_NOT_FOUND` step of the order (4): a slice the store hasn't,
+    `SLICE_NOT_FOUND`; a message it hasn't, `SLIK_NOT_FOUND`; anything else, `REFERENCE_NOT_YET`, `label`'s code, its words
+    saying item 27 brings other references. **TX-11.**
+20. **The text's two limits** (msg 222): a typed text over 8,000 characters is `COMMAND_TOO_LONG`, as every command
+    line is, so `TEXT_TOO_LONG` is reached by `--file`; a `--file` that isn't there is `TEXT_REQUIRED`, `no text: no file
+    at <path>`. Both as built.
 
 **E1, a request's round trip:** taken, TRIP-01.
 
@@ -237,3 +270,5 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 - **2026-12-21:** cl-rv1's question (msg 245): `Given <agent> has run "<command>"`, the sentence a request is sent by,
   as the steps' own `tx` runs that answer 7 names.
 - **2026-12-21:** cl-rv1's 10 to 12 (msgs 245, 246) and cl-vk7's 5 (msg 221) answered.
+- **2026-12-21:** cl-rv1's six (msg 247), answers 13 to 18: OWED-07 and SINCE-03, unit cases; `CLANKER_REQUIRED` new, POLL-11.
+- **2026-12-21:** cl-vk7's msg 222: `--about` for slices and messages (devalbo's answer), TX-11; the text's two limits.
