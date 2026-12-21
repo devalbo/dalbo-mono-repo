@@ -196,10 +196,31 @@ Feature: dalbo sliks tx
         | a label not one of the four    | pnpm dalbo sliks tx "ok" --to cl-rv1 --label accepted                      | LABEL_NOT_AT_ENTRY | …nit, smell, wish…finding…wish…                     |
 
     @TX-04b @fails
-    Scenario: refused, TEXT_TOO_LONG, its length in code points, with commas
-      When cl-vk7 sends a text of 64,001 characters to cl-rv1
+    Scenario: refused, TEXT_TOO_LONG, from --file: its length in code points, with commas
+      Given a file long.md holds 64,001 characters
+      When cl-vk7 runs "pnpm dalbo sliks tx --file long.md --to cl-rv1"
       Then it refuses, TEXT_TOO_LONG
       And it says "TEXT_TOO_LONG: the text is 64,001 characters, over 64,000"
+      And the stores hold 2 slikWritten facts
+
+    @TX-04e @fails
+    Scenario: a --file at 64,000 characters, taken
+      Given a file long.md holds 64,000 characters
+      When cl-vk7 runs "pnpm dalbo sliks tx --file long.md --to cl-rv1"
+      Then it exits 0
+      And the stores hold 3 slikWritten facts
+
+    @TX-04f @fails
+    Scenario: a typed text over 8,000: COMMAND_TOO_LONG, as every command line is
+      When cl-vk7 sends a text of 8,001 characters to cl-rv1
+      Then it refuses, COMMAND_TOO_LONG
+      And the stores hold 2 slikWritten facts
+
+    @TX-04g @fails
+    Scenario: a --file that isn't there: TEXT_REQUIRED
+      When cl-vk7 runs "pnpm dalbo sliks tx --file missing.md --to cl-rv1"
+      Then it refuses, TEXT_REQUIRED
+      And it says "TEXT_REQUIRED: no text: no file at …missing.md"
       And the stores hold 2 slikWritten facts
 
     @TX-04c @fails
@@ -229,3 +250,34 @@ Feature: dalbo sliks tx
         | no text, and to itself                 | pnpm dalbo sliks tx "" --to cl-vk7                                       | TEXT_REQUIRED  | TX_TO_SELF         |
         | to itself, and a label not in the list | pnpm dalbo sliks tx "hi" --to cl-vk7 --label pondering                   | TX_TO_SELF     | LABEL_UNKNOWN      |
         | --re naming none, and a bad label      | pnpm dalbo sliks tx "yes" --to cl-rv1 --re cl-rv1/999 --label accepted   | SLIK_NOT_FOUND | LABEL_NOT_AT_ENTRY |
+
+  Rule: --about a slice or a message: the whole message highlighted about it (answer 19)
+
+    @TX-11 @fails
+    Scenario: --about a slice, with a label
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When cl-vk7 runs "pnpm dalbo sliks tx "the plan's Done when is vague" --to nobody --about slice-001 --label smell"
+      Then it exits 0
+      And cl-vk7/182 is highlighted whole about slice-001
+      And cl-vk7/182 is labelled smell
+
+    @TX-11b @fails
+    Scenario: --about a message
+      When cl-vk7 runs "pnpm dalbo sliks tx "see this one" --to cl-rv1 --about cl-rv1/90"
+      Then it exits 0
+      And cl-vk7/182 is highlighted whole about cl-rv1/90
+
+    @TX-11c @fails
+    Scenario Outline: --about, refused, <code>: <case>
+      When cl-vk7 runs "pnpm dalbo sliks tx "about it" --to cl-rv1 --about <reference>"
+      Then it refuses, <code>, naming <reference>
+      And the stores hold 2 slikWritten facts
+      And the stores hold 0 slikHighlighted facts
+
+      Examples:
+        | case                     | reference  | code              |
+        | a slice it hasn't        | slice-999  | SLICE_NOT_FOUND   |
+        | a message it hasn't      | cl-rv1/999 | SLIK_NOT_FOUND    |
+        | any other reference      | src/cli.ts | REFERENCE_NOT_YET |

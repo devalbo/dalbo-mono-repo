@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises";
 import { type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
@@ -87,11 +88,10 @@ Then(/^its first line is "(.+)"$/u, (world: Scenario, line: string) => {
   expect(printed(world)[0], world.ran.stdout).toBe(line);
 });
 
-// `poll`'s parts: the lines that start `## `, in the order printed, and no others.
+// `poll`'s parts: its own headings, in the order printed; a page's `## To` in `## new` isn't one of them.
 Then("its headings are, in order:", (world: Scenario, headings: DocString) => {
-  expect(printed(world).filter((line) => line.startsWith("## "))).toEqual(
-    headings.toString().split("\n"),
-  );
+  const expected = headings.toString().split("\n");
+  expect(printed(world).filter((line) => expected.includes(line))).toEqual(expected);
 });
 
 // A refusal named alone: no line of stdout carries the second code (TX-10).
@@ -158,5 +158,33 @@ Then(
           row["toSlikId"] === toSlikId,
       ),
     ).toMatchObject([{ relation }]);
+  },
+);
+
+// A text too long to type, for `--file` (the contract's answer 20): in the scenario's folder, where dalbo runs.
+Given(
+  /^a file (\S+) holds ([\d,]+) characters$/u,
+  async (world: Scenario, name: string, length: string) => {
+    await writeFile(world.path(name), "a".repeat(Number(length.replaceAll(",", ""))));
+  },
+);
+
+/** What `--about` names, as a row: a slice by its `sliceAdded`, a message by its `slikWritten` (answer 19). */
+const aboutOf = (rows: readonly Row[], about: string): { aboutKind: string; aboutId: string } => {
+  if (!about.startsWith("slice-")) return { aboutKind: "slikWritten", aboutId: idOf(rows, about) };
+  const added = rows.filter((row) => row["type"] === "sliceAdded" && row["sliceId"] === about);
+  expect(added, `${about} is one slice in the store`).toHaveLength(1);
+  return { aboutKind: "sliceAdded", aboutId: String(added[0]?.["id"]) };
+};
+
+// `--about`'s highlight: the whole message (no words picked out), about the row it names.
+Then(
+  /^(\S+\/\d+) is highlighted whole about (\S+)$/u,
+  async (world: Scenario, message: string, about: string) => {
+    const { rows } = await exported(world);
+    const slikId = idOf(rows, message);
+    expect(
+      rows.filter((row) => row["type"] === "slikHighlighted" && row["slikId"] === slikId),
+    ).toMatchObject([{ highlightedText: null, ...aboutOf(rows, about) }]);
   },
 );

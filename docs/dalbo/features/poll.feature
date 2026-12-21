@@ -38,12 +38,39 @@ Feature: dalbo poll
         """
       And it says "pong: 2 new"
       And it says "  respond: dalbo label cl-vk7/182 accepted | declined --reason "<why>" | questioned [--reason "<why>"]"
-      And it says "nothing owed"
+      And it says "  cl-vk7/182 @ … UTC: please review"
       And it says "no news on what you sent"
       And it says "no change to your slices"
       And it exits 0
       And cl-rv1 has seen cl-vk7/181
       And cl-rv1 has seen cl-vk7/182
+
+    @POLL-01b @fails
+    Scenario: the layout: a blank line between blocks, the --self line one, each part its heading then its lines
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it prints:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+
+        ## new
+        pong: 1 new
+        🐠 cl-vk7 → cl-rv1 @ Dec 20 14:00:00 UTC [msg 181]: the fix is in
+
+        ## To
+
+        - 🦋 cl-rv1: not seen
+
+        respond to each request, do what they ask, send on what follows
+
+        ## owed
+        nothing owed
+
+        ## receipts
+        no news on what you sent
+
+        ## your slices
+        no change to your slices
+        """
 
   Rule: Who it's for: --self, or the runner's own name
 
@@ -63,6 +90,22 @@ Feature: dalbo poll
         | case                 | command                   | code          |
         | neither given        | pnpm dalbo poll           | AGENT_REQUIRED |
         | another agent's name | pnpm dalbo poll cl-vk7    | AGENT_NOT_YOU |
+
+    @POLL-11 @fails
+    Scenario Outline: --self with DALBO_CLANKER empty<case>: CLANKER_REQUIRED, nothing written
+      When cl-rv1 runs "<command>"
+      Then it prints:
+        """
+        dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set
+          start the session as yourself: DALBO_CLANKER=<you> claude
+        """
+      And it exits 2
+      And nothing is marked seen
+
+      Examples:
+        | case                | command                                             |
+        |                     | DALBO_CLANKER="" pnpm dalbo poll --self             |
+        | , with --exit-code  | DALBO_CLANKER="" pnpm dalbo poll --self --exit-code |
 
   Rule: Nothing to do: one line
 

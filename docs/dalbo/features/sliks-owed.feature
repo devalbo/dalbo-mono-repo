@@ -99,7 +99,7 @@ Feature: dalbo sliks owed
       Examples:
         | label      | said                                                         | shown      |
         | accepted   | cl-rv1 has said accepted to cl-vk7/182                       | accepted   |
-        | questioned | cl-rv1 has said questioned because "which head?" to cl-vk7/182 | questioned… |
+        | questioned | cl-rv1 has said questioned because "which head?" to cl-vk7/182 | questioned: which head? |
 
   Rule: Only a reply of relation re, by the agent itself, answers
 
