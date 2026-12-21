@@ -170,6 +170,7 @@ Feature: the boxes migrated, slice-012f's script
         | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3, re cl-rv1 msg 2; devalbo: "give rv1 what it needs"]: ready |
         | by-cl-vk7/msg-4.md | cl-vk7 → cl-rv1 @ Dec 13 08:30:00 UTC [msg 4, follows cl-vk7 msg 3]: one more thing                    |
         | by-cl-vk7/msg-5.md | cl-vk7 → devalbo, cl-rv1 @ Dec 13 08:40:00 UTC [msg 5]: both of you                                     |
+        | by-cl-rv1/msg-5.md | cl-rv1 → cl-vk7 @ Dec 13 08:45:00 UTC [msg 5, re cl-vk7 msg 1, re cl-rv1 msg 1]: one waited a round       |
         | by-cl-vk7/msg-6.md | cl-vk7 → nobody @ Dec 13 08:50:00 UTC [msg 6]: a note to self                                          |
       And the box file by-cl-rv1/msg-3.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
         """
@@ -189,6 +190,7 @@ Feature: the boxes migrated, slice-012f's script
         | cl-vk7/3 | cl-rv1          | 2026-12-13T08:00:00.000Z | re cl-rv1/2                                 |
         | cl-vk7/4 | cl-rv1          | 2026-12-13T08:30:00.000Z | after cl-vk7/3                              |
         | cl-vk7/5 | cl-rv1, devalbo | 2026-12-13T08:40:00.000Z | none                                        |
+        | cl-rv1/5 | cl-vk7          | 2026-12-13T08:45:00.000Z | re cl-vk7/1, re cl-rv1/1                    |
         | cl-vk7/6 | nobody          | 2026-12-13T08:50:00.000Z | none                                        |
       And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
       And cl-vk7 has run the migration at 0123456789abcdef0123456789abcdef01234567
@@ -203,6 +205,7 @@ Feature: the boxes migrated, slice-012f's script
       And the report names by-cl-vk7/msg-3.md's difference as header-note-in-report
       And the report names by-cl-vk7/msg-4.md's difference as relation-word-stored
       And the report names by-cl-vk7/msg-5.md's difference as to-in-byte-order
+      And the report names by-cl-rv1/msg-5.md's difference as relations-in-row-order
       And the report names by-cl-vk7/msg-6.md's difference as to-in-byte-order
 
   Rule: A run again writes nothing; a run answers for its author's box, what it waits on written by its next
@@ -304,7 +307,7 @@ Feature: the boxes migrated, slice-012f's script
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then cl-vk7's report holds 2 runs, with its page
       When I run "pnpm dalbo usage --agent cl-vk7 --author devalbo"
-      Then it says "…migrate boxes…"
+      Then it says "…scripts/migrate-boxes…"
 
   Rule: Portability: the same rows on each store, back through an export, and on another clock
 
@@ -376,13 +379,12 @@ Feature: the boxes migrated, slice-012f's script
         | cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567 |
         | cl-vk7 runs the migration gate                                         |
 
-    @MIG-R13 @designed
+    @MIG-R13
     Scenario: a file that renders back with a difference no reason names: DIFFERENCE_UNLISTED, nothing written
-      # Answer 60, Q5. Waits on cl-rv1 msg 293, Q10: a box file the grammar reads whole whose render differs from it in
-      # a way none of MIGRATION_DIFFERENCE_WHY covers; this fixture stands in until it's named.
+      # Answers 60 (Q5) and 62: `→ a and b`, a real form read whole, rendered `a, b`, which no reason covers.
       Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
-        | path               | text                                                         |
-        | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3]: unlisted here |
+        | path               | text                                                                  |
+        | by-cl-vk7/msg-3.md | cl-vk7 → cl-albo1 and cl-rv1 @ Dec 13 08:00:00 UTC [msg 3]: to you two |
       And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it refuses, DIFFERENCE_UNLISTED, naming by-cl-vk7/msg-3.md

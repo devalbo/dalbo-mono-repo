@@ -89,7 +89,8 @@ const compared = async (
     JSON.stringify(to.toSorted()) === JSON.stringify(wanted.to.filter((a) => a !== "nobody"))
       ? null
       : `the rows' to ${to.join(", ")}`,
-    JSON.stringify(got.relations) === JSON.stringify(wanted.relations)
+    // the relations, a set: only their order on the page may differ, named relations-in-row-order (answer 61)
+    JSON.stringify(got.relations.toSorted()) === JSON.stringify(wanted.relations.toSorted())
       ? null
       : `relations ${got.relations.join(", ")}`,
   ].flatMap((each) => (each === null ? [] : [`${key}: ${each}`]));
