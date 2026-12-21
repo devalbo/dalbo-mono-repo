@@ -124,5 +124,6 @@ export const reportLines = (of: ReportOf, made: RunMade): readonly Line[] => {
     ),
     ...all,
     ...waiting,
+    ...made.differences,
   ];
 };

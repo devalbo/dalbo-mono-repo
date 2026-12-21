@@ -287,3 +287,16 @@ every lesson the script got wrong a finding I fix.
 9. **The probe settles before it closes** (part 5): closing a WebSocket still connecting fires its error inside
    `close`, so a probe that closed first settled from that error, whatever it meant to say; seen when a fault planted
    in its wait wasn't caught. It settles, then closes.
+10. **The round trip renders from the rows the write will leave, inside it** (part 6, answers 23 and 41): the page
+    rows are the store's `slikWritten`, `slikAddressedTo` and `slikRelatesTo` with the run's own facts beside them,
+    ids as the store gives them, so each message is rendered through `pageOfMessage` and the message template before
+    anything's written, and a run refused writes nothing. A header differing for several reasons is a `difference`
+    line each. A message with a relation that's no row (`waiting` or `listed`, already in the report) has its body
+    compared and its header not, since its header can't render back: a question for cl-albo1 (msg 260, Q6). Fields
+    that disagree (a store already holding another message at that number), a body the rows don't hold, and a
+    header differing for no reason on the list are thrown, the script's fault; how a run reports one instead is Q5.
+    The addressees in another order than the page's byte order, some 430 headers by a scratch scan, are a reason not
+    on the list (Q4), so a run over the real boxes throws until it's answered.
+11. **Two targets under one word are spelled out** (part 6, part 4's grammar): `re cl-ops1 msg 61, cl-vk7 msg 79`
+    renders `re cl-ops1 msg 61, re cl-vk7 msg 79`, so a clause naming more than one target marks the header
+    `spelled`; the scan found 67 such headers with no other reason. `headerTargets.test.ts` holds it.

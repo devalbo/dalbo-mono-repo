@@ -11,10 +11,12 @@ import { DATED, inBox, messageText, migrate, migrationWorld, rowsOf } from "./wo
 
 const BOXES = {
   [inBox("cl-vk7", "msg-1.md")]: messageText(
-    "cl-vk7 → cl-rv1, cl-albo1 @ Dec 21 10:00:00 UTC [msg 1]:",
+    "cl-vk7 → cl-albo1, cl-rv1 @ Dec 21 10:00:00 UTC [msg 1]:",
     "first line\n\nthe rest",
   ),
-  [inBox("cl-vk7", "msg-2.md")]: messageText("cl-vk7 → nobody @ Dec 21 10:01:00 UTC [msg 2]:"),
+  [inBox("cl-vk7", "msg-2.md")]: messageText(
+    "cl-vk7 (dalbo-mono-repo) → bfg-mono-repo's clanker @ Dec 21 10:01:00 UTC [msg 2]:",
+  ),
   [inBox("cl-vk7", "inbox.md")]: DATED,
 };
 
@@ -48,8 +50,8 @@ describe("a message", () => {
     const fake = await migrationWorld({ boxes: BOXES, clanker: "cl-vk7" });
     await ran(fake);
     expect(rowsOf(fake, "slikAddressedTo").map((row) => row["toAgent"])).toEqual([
-      "cl-rv1",
       "cl-albo1",
+      "cl-rv1",
     ]);
   });
 
@@ -82,14 +84,13 @@ describe("a run again (answers 10, 47)", () => {
     expect(again).toEqual({ ...first, written: 0 });
   });
 
-  it("keys a message by writer and number, not its id: one there with other words is kept", async () => {
+  it("keys a message by writer and number, not its id: one there with other words is kept, and the round trip says so", async () => {
     const fake = await migrationWorld({ boxes: BOXES, clanker: "cl-vk7" });
     await cli(fake, "sliks", "tx", "other words", "--to", "cl-rv1");
-    expect(countsOf(await ran(fake))).toMatchObject({ rows: 2, written: 1 });
-    expect(rowsOf(fake, "slikWritten").map((row) => [row["slikNumber"], row["slikText"]])).toEqual([
-      [1, "other words"],
-      [2, "the body"],
-    ]);
+    await expect(migrate(fake, "cl-vk7")).rejects.toThrow(
+      "msg-1.md: the rows' time, to aren't the header's",
+    );
+    expect(rowsOf(fake, "slikWritten").map((row) => row["slikText"])).toEqual(["other words"]);
   });
 });
 

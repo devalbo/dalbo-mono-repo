@@ -106,7 +106,8 @@ const clauseTargets = (clause: string, before: NameWritten) => {
     targets.push(...targetsOf(writer, list));
   }
   const around = clause.replaceAll(TARGET, "").replaceAll(/[\s,]|\band\b/gu, "") !== "";
-  return { targets, spelled, around, writer };
+  // two targets under one word are written a tag each: `re a msg 1, b msg 2` as `re a msg 1, re b msg 2`
+  return { targets, spelled: spelled || targets.length > 1, around, writer };
 };
 
 /** The relations after `[msg N`, to a `;`: each clause a word and its targets, or why it can't be read. */

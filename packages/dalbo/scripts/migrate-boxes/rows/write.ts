@@ -16,6 +16,7 @@ import type { BoxAt } from "./boxes.ts";
 import type { InboxLineAt } from "./inbox.ts";
 import { keyOf, type MessagesAt, NOBODY } from "./messages.ts";
 import { type Lookup, outcomeOf } from "./outcomes.ts";
+import { differencesOf, type OwnMessage, pageRowsOf } from "./roundTrip.ts";
 import { devalboFated, type InboxFated, inboxFated } from "./seens.ts";
 
 /**
@@ -41,6 +42,7 @@ export interface RunRead {
 /** A relation a header names, and where its target stands. */
 export interface RelationNamed {
   readonly path: FilePath;
+  readonly relation: HeaderRead["relations"][number]["relation"];
   readonly header: HeaderRead;
   readonly outcome: ReturnType<typeof outcomeOf>;
   readonly target: HeaderRead["relations"][number]["targets"][number];
@@ -56,7 +58,24 @@ export interface RunMade {
   readonly rows: number;
   readonly relations: readonly RelationNamed[];
   readonly reads: InboxFated;
+  /** Each of the author's messages rendered back from the rows, where it differs from its file (part 6). */
+  readonly differences: Awaited<ReturnType<typeof differencesOf>>;
 }
+
+/** The author's messages, each with its relations that have a row, as the round trip compares them. */
+const ownMessages = (run: RunRead, relations: readonly RelationNamed[]): readonly OwnMessage[] =>
+  ownHeaders(run).map(({ path, header }) => {
+    const its = relations.filter((named) => named.header === header);
+    const rows = its.filter(({ outcome }) => outcome.kind === "row");
+    return {
+      path,
+      header,
+      related: new Set(
+        rows.map(({ relation, target }) => `${relation} ${target.writer} ${String(target.number)}`),
+      ),
+      unrelated: rows.length < its.length,
+    };
+  });
 
 /** The author's messages whose headers were read: each file's own. */
 const ownHeaders = (run: RunRead): readonly { path: FilePath; header: HeaderRead }[] =>
@@ -119,7 +138,7 @@ const relationsMade = async (signing: Signing, run: RunRead, lookup: Lookup) => 
     for (const { relation, targets } of header.relations) {
       for (const target of targets) {
         const outcome = outcomeOf(lookup, target.writer, target.number);
-        relations.push({ path, header, outcome, target });
+        relations.push({ path, relation, header, outcome, target });
         const key = `${String(slikId)} ${relation} ${outcome.kind === "row" ? outcome.id : ""}`;
         if (outcome.kind !== "row" || there.has(key)) continue;
         there.add(key);
@@ -164,13 +183,17 @@ export const runMaking =
     const relations = await relationsMade(signing, run, lookup);
     const reads = await readsMade(signing, run, lookup);
     const rows = ownHeaders(run).length;
-    const [first, ...rest] = [...messages.facts, ...relations.facts, ...reads.facts];
+    const facts = [...messages.facts, ...relations.facts, ...reads.facts];
+    const pageRows = await pageRowsOf(signing, facts);
+    const differences = await differencesOf(pageRows, ownMessages(run, relations.relations));
+    const [first, ...rest] = facts;
     const extra: RunMade = {
       at: signing.at,
       written: messages.written + relations.facts.length + reads.facts.length,
       rows,
       relations: relations.relations,
       reads: reads.reads,
+      differences,
     };
     return succeeded({ facts: first === undefined ? null : [first, ...rest], extra });
   };
