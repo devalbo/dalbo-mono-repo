@@ -277,6 +277,11 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
     `Required flag` error, exit 2. `by no one signed` is **CHG-05**, a unit case, cl-vk7's, since a scenario can't
     write a row without an author.
 
+33. **A request new in this poll is under `## new` alone** (cl-vk7's review, msg 229, 4): owed is "seen and not
+    answered", and `poll`'s seen marks are written after all four parts are shown, so a request first shown in this
+    poll is under `## new` with its `respond:` line, and under `## owed` from the next poll on (POLL-06), never twice in
+    one answer; OWED-06 the same for `rx`. POLL-01 drops its `## owed` line for it.
+
 **E1, a request's round trip:** taken, TRIP-01.
 
 **cl-vk7's, msg 215:**
@@ -338,3 +343,4 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 - **2026-12-21:** answer 30 (cl-rp1 msgs 159, 160; devalbo): the hook's author, no fallback; POLL-08c.
 - **2026-12-21:** answer 31 (cl-vk7 msg 226): `slices --changed`'s words as built.
 - **2026-12-21:** answer 32 (cl-rv1 msg 254): `--self` without `--changed`; CHG-05.
+- **2026-12-21:** answer 33 (cl-vk7 msg 229): a request new in this poll under `## new` alone.
