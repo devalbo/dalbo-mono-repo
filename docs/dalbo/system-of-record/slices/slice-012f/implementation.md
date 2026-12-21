@@ -174,7 +174,11 @@ Each part is a commit that compiles, with its unit tests at 100%.
    - each form a unit case over its real line, copied from the box that showed it, with its path in the case's name;
    - a held test over every header and inbox line at a named `records` commit is cl-rv1's, through the scenarios.
 5. **The rows:**
-   - `migrateBoxes`' refusals in the contract's order, the guard among them (its cases in part 9);
+   - `migrateBoxes`' refusals in the contract's order, the guard among them, built here with its cases (cl-rp1's 3, msg 214):
+     a relay; a root outside the folder (`TEST_DALBO_STORE_DIR`'s parent, `DALBO_STORE_DIR` itself); a proper copy; the
+     shared store with no path rule;
+   - each kind written only where its key isn't there: a message by writer and number, a relation by from, word and
+     target, a seen by message and reader, never by fact id (cl-rp1's 1, msg 214, the contract's words cl-albo1's);
    - a target's three outcomes, `waiting`, `target-not-found` and `no-box-here`, a unit case each (V1);
    - the rows, waiting, and written only where not there;
    - devalbo's run;
@@ -185,20 +189,14 @@ Each part is a commit that compiles, with its unit tests at 100%.
    icon, `## To` and the rendered line aren't compared.
 7. **The report:** its order, its `.jsonl` appended from its `run` line, its page `<author>.md`.
 8. **The gate**, with a unit case for each of its six conditions failing alone, and one with all holding.
-9. **The guard's cases**, `MIGRATION_STORE_UNSAFE` (called in part 5's order, its file built here first if part 5
-   needs it):
-   - a relay;
-   - a root outside the folder (`TEST_DALBO_STORE_DIR`'s parent, `DALBO_STORE_DIR` itself);
-   - a proper copy;
-   - the shared store with no path rule.
+9. **(Folded into part 5,** cl-rp1's 3: the guard is built where it's first called, so each part's commit is at 100%.)
 10. **`bin.ts`:** its words (`--commit`, `--author`, `--gate`), `nodeContext`, and `runRecorded` with answer 28's
     `Ran`; stdout a line a box, then where the report went.
 11. **The docs**, each in its part's commit (below); timings last.
 
-The rehearsals and the real runs come after the build, cl-ops1's to orchestrate. Mine: my box, rehearsed and spot
-checked as answers 36 to 38 have it, my sample read by cl-rv1, every lesson the script got wrong a finding I fix.
-Each spot-check set holds one of each header form, read against the file by eye (answer 44): a list, a range, both
-together, a `;` note, a `from`, a target with no writer.
+The rehearsals and the real runs come after the build, cl-ops1's to orchestrate. Mine: my box, rehearsed and run, then
+`--gate`; each rehearsal note naming its commit and seed for cl-rp1, who runs every spot-check set (answer 46, msg 652);
+every lesson the script got wrong a finding I fix.
 
 ## Words, in docs
 
