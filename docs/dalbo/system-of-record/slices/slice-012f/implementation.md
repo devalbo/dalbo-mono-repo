@@ -251,3 +251,13 @@ every lesson the script got wrong a finding I fix.
    `159e404d`, not linted, and the lint refuses a comment inline with code (`no-inline-comments`, twelve). Each is on the
    line above its code now, word for word; no shape changed. `CommittedFile` and `CodeFilesAt` left it for `ports.ts`
    (answer 43), `CodeFilesAt` as `Code.filesAt`'s own signature.
+3. **The flags reach the JSON store's ports, not `Context`** (part 3, answer 52, my msg 255's W (b)): `JsonPorts`
+   carries `featureFlags`, given `workspaceConfigAt(ops, root)` by the facts adapter; `ports.ts` gains nothing for it.
+   A write reads them only when a slik page is among its pages (a stale one too); `pages render` reads them always,
+   and says when the slik pages are off. `FLAGS_INVALID` is said where a store's refusals are: a write's
+   (`refusalOf`), an open's (`withOpened`), and `store import`'s and `store migrate`'s (`slowRefused`); the trio
+   passes it through as it is, so a slik write refused leaves no store holding it.
+4. **`migrate.contract.ts` is outside full coverage until part 4** (part 3): part 0 brought `scripts/**` into
+   coverage, and the contract file's schemas run with no test importing them until the reading cores do. Seen at
+   part 3's first full unit run with coverage; parts 0 to 2 each ran their own folders' tests. No exclusion asked:
+   it closes at part 4.

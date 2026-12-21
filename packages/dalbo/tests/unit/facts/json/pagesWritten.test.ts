@@ -17,7 +17,7 @@ import {
 } from "../../../../src/facts/json/pagesWritten.ts";
 import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { JSON_ROOT, jsonStorage } from "../../../helpers/jsonStores.ts";
+import { JSON_ROOT, jsonStorage, pagePortsOver } from "../../../helpers/jsonStores.ts";
 import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
 import { PAGE_ROWS } from "../../../helpers/pageRows.ts";
 import { mayWrite } from "../../../../src/pages/kinds.ts";
@@ -81,7 +81,7 @@ describe("a page that can't be written", () => {
       said.push(words);
     };
     const failing = refusing(files, "writeWhole", where(SLICE_001));
-    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS, PAGE_ROWS);
+    const pages = await pagesToWrite(pagePortsOver(failing), FILES, PAGE_ROWS, PAGE_ROWS);
     expect(await rewritePages(failing, FILES, pages, PAGE_ROWS, say)).toEqual([SLICE_001]);
     expect(plain(said)).toEqual([
       "dalbo: slices/slice-001/slice.md wasn't written: read-only; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write",
@@ -89,7 +89,7 @@ describe("a page that can't be written", () => {
     expect(files.has(where(SLICES_PAGE))).toBe(true);
     expect(staleIn(files.get(FILES.pagesStale) ?? null)).toEqual([SLICE_001]);
     const { ops } = memoryFileOps(files);
-    const next = await pagesToWrite(ops, FILES, [], []);
+    const next = await pagesToWrite(pagePortsOver(ops), FILES, [], []);
     expect(next).toEqual([SLICE_001]);
     expect(await rewritePages(ops, FILES, next, PAGE_ROWS, say)).toEqual([]);
     expect(files.has(where(SLICE_001))).toBe(true);
@@ -100,7 +100,7 @@ describe("a page that can't be written", () => {
     const files = memoryFileOps().files;
     const said: Message[] = [];
     const failing = refusing(files, "remove", FILES.pagesStale);
-    const pages = await pagesToWrite(failing, FILES, PAGE_ROWS, PAGE_ROWS);
+    const pages = await pagesToWrite(pagePortsOver(failing), FILES, PAGE_ROWS, PAGE_ROWS);
     const left = await rewritePages(failing, FILES, pages, PAGE_ROWS, (words) => {
       said.push(words);
     });
@@ -124,7 +124,7 @@ describe("the stale list", () => {
     const files = memoryFileOps().files;
     files.set(FILES.pagesStale, '{"page":"roadmap.md"}\n');
     const { ops } = memoryFileOps(files);
-    const pages = await pagesToWrite(ops, FILES, [], []);
+    const pages = await pagesToWrite(pagePortsOver(ops), FILES, [], []);
     expect(await rewritePages(ops, FILES, pages, PAGE_ROWS, () => {})).toEqual([]);
     expect(files.has(where(pagePathSchema.parse("roadmap.md")))).toBe(false);
     expect(files.has(FILES.pagesStale)).toBe(false);
@@ -186,22 +186,22 @@ const MSG_6 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-6.md");
 describe("every page rendered again (slice-012c, part 8: pages render)", () => {
   it("writes each page the rows put there, then finds each current, a page with no text left out", async () => {
     const { ops, files } = memoryFileOps();
-    const first = await everyPage(ops, FILES, EVERY_ROW, false, () => {});
+    const first = (await everyPage(pagePortsOver(ops), FILES, EVERY_ROW, false)).pages;
     expect(new Set(first.map(({ found }) => found))).toEqual(new Set(["written"]));
     expect(first.map(({ page }) => page)).toContain(MSG_6);
     expect(first.map(({ page }) => page)).not.toContain("sliks/messages/by-cl-albo1/msg-9.md");
     expect(files.get(where(MSG_6))).toContain("[msg 6]: for the record");
-    const again = await everyPage(ops, FILES, EVERY_ROW, false, () => {});
+    const again = (await everyPage(pagePortsOver(ops), FILES, EVERY_ROW, false)).pages;
     expect(again.map(({ found }) => found)).toEqual(first.map(() => "current"));
   });
 
   it("checked, writes nothing, naming each page missing or stale", async () => {
     const { ops, files } = memoryFileOps();
-    await everyPage(ops, FILES, EVERY_ROW, false, () => {});
+    await everyPage(pagePortsOver(ops), FILES, EVERY_ROW, false);
     files.delete(where(MSG_6));
     files.set(where(MESSAGE_1), `changed\n\n${SLIK_GENERATED}\n`);
     const before = new Map(files);
-    const checked = await everyPage(ops, FILES, EVERY_ROW, true, () => {});
+    const checked = (await everyPage(pagePortsOver(ops), FILES, EVERY_ROW, true)).pages;
     expect(checked.filter(({ found }) => found !== "current")).toEqual([
       { page: MESSAGE_1, found: "stale" },
       { page: MSG_6, found: "missing" },
@@ -213,9 +213,14 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
     const { ops, files } = memoryFileOps();
     files.set(where(MESSAGE_1), HAND_KEPT);
     const said: Message[] = [];
-    const found = await everyPage(ops, FILES, SLIK_ROWS, false, (words) => {
-      said.push(words);
-    });
+    const { pages: found } = await everyPage(
+      pagePortsOver(ops, (words) => {
+        said.push(words);
+      }),
+      FILES,
+      SLIK_ROWS,
+      false,
+    );
     expect(found.filter(({ found: each }) => each !== "written")).toEqual([
       { page: MESSAGE_1, found: "stale" },
     ]);

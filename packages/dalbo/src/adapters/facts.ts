@@ -32,6 +32,7 @@ import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import { rewriteJson } from "../facts/json/jsonRewrite.ts";
 import { saidOnce } from "../facts/json/jsonRead.ts";
 import { type JsonStore, openJsonStore } from "../facts/json/jsonStore.ts";
+import { workspaceConfigAt } from "../workspace/workspaceConfig.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { type DalboFacts, FACTS } from "../facts/schema.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
@@ -75,7 +76,13 @@ const openJson = (
     : openJsonStore(
         FACTS,
         { root, lockFolder: judged.folder },
-        { ops: nodeFileOps, lock: nodeLock, clock: nodeClock, said },
+        {
+          ops: nodeFileOps,
+          lock: nodeLock,
+          clock: nodeClock,
+          said,
+          featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
+        },
         author,
         held,
       );

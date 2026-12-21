@@ -12,6 +12,11 @@ import { type Rendered, renderPages } from "./render.ts";
 /** `--check`'s exit when a page is missing or stale: found, not refused (Design 7). */
 const FOUND_WRONG = 1;
 
+/** Said when the slik pages are off (slice-012f, answer 1): their three kinds walked past, the slices' two alone. */
+const SLIKS_OFF = shownWords(
+  "  the slik pages are off: messages, inboxes and indexes aren't rendered (sliksPages, config/feature-flags.json)",
+);
+
 /** The counts of each kind found among `pages`: those `always` said, the others when there are any. */
 const countsOf = (
   pages: Rendered["pages"],
@@ -26,9 +31,9 @@ const countsOf = (
 
 /**
  * What `pages render` prints (Design 7): a line for each page it wrote, or with `--check` each it
- * found missing or stale, by path, then the counts; `--check` exits 1 for any, as a finding, not a refusal.
+ * found missing or stale, by path, a line if the slik pages are off, then the counts; `--check` exits 1 for any, as a finding, not a refusal.
  */
-const printRendered = (ctx: Context, { check, pages }: Rendered): number => {
+const printRendered = (ctx: Context, { check, pages, sliksPages }: Rendered): number => {
   const named: readonly PageFound[] = check ? ["missing", "stale"] : ["written"];
   const byPath = pages.toSorted(
     (one, other) => Number(one.page > other.page) - Number(one.page < other.page),
@@ -36,6 +41,7 @@ const printRendered = (ctx: Context, { check, pages }: Rendered): number => {
   for (const { page, found } of byPath) {
     if (named.includes(found)) ctx.print(shownWords(`  ${page}: ${found}`));
   }
+  if (!sliksPages) ctx.print(SLIKS_OFF);
   const kinds: readonly PageFound[] = check
     ? ["missing", "stale", "current"]
     : ["written", "current", "stale"];

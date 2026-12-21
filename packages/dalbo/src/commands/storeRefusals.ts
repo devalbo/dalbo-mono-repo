@@ -8,6 +8,8 @@ import { type CommandResult, failed } from "./result.ts";
 import type { Writer } from "./storeAccess.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
 import { suggested } from "../catalog/said.ts";
+import { FlagsInvalid } from "../workspace/workspaceConfig.ts";
+import { flagsRefusal } from "./store/refusals.ts";
 
 /** What a command says when its stores differ, or one didn't take its write, and what to do. */
 
@@ -73,6 +75,7 @@ const completing = ({ store, heldBy }: StoreWriteError, asMe: ShownWords): strin
  * (`signAndWriteWith`).
  */
 export const refusalOf = (error: unknown, asMe: ShownWords): CommandResult<never> => {
+  if (error instanceof FlagsInvalid) return flagsRefusal(error);
   // Held by another store, or perhaps the JSON store alone: written in part, for a command that
   // goes on after its facts to say so.
   const partly = (advice: string): CommandResult<never> => ({

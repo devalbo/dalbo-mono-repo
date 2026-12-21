@@ -238,7 +238,7 @@ const pagesOf = async (
   const judged = madeStoreOf(place.folder, config);
   const store = await ctx.facts.openJson(judged, { author: place.me, held: hold });
   try {
-    return { root, pages: await store.everyPage(false) };
+    return { root, pages: (await store.everyPage(false)).pages };
   } finally {
     await store.close();
   }

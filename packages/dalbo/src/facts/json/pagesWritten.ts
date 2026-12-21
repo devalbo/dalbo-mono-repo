@@ -8,7 +8,8 @@ import type { JsonFiles } from "./jsonFiles.ts";
 import { readAll, readLogs } from "./jsonRead.ts";
 import { replayJournal } from "./jsonWrite.ts";
 import { FACTS } from "../schema.ts";
-import { mayWrite, pagesTouched, pageText } from "../../pages/kinds.ts";
+import { isSlikPage, mayWrite, pagesTouched, pageText } from "../../pages/kinds.ts";
+import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
 import { type PagePath, pagePathSchema, type PageRow } from "../../pages/paths.ts";
 
 /**
@@ -87,20 +88,37 @@ const written = async (
   }
 };
 
+/** What a write's pages are written through: its files, and the flags that say whether slik pages are written. */
+export interface PagePorts {
+  readonly ops: FileOps;
+  readonly featureFlags: WorkspaceConfig["featureFlags"];
+}
+
+/**
+ * The pages, the slik pages among them only with `sliksPages` on (slice-012f, answer 1): off, a slik fact renders
+ * no page, and one named stale before is left for the switch-over's `pages render`.
+ */
+const flagged = async (
+  pages: readonly PagePath[],
+  featureFlags: PagePorts["featureFlags"],
+): Promise<readonly PagePath[]> =>
+  (await featureFlags()).sliksPages ? pages : pages.filter((page) => !isSlikPage(page));
+
 /**
  * The pages a write's rows touch named stale, with those stale already, before its facts are
  * appended: so a write stopped anywhere after leaves them for the next. `held` is every row, the
  * write's among them, so a row names a message written before it. Those to write, in order.
  */
 export const pagesToWrite = async (
-  ops: FileOps,
+  { ops, featureFlags }: PagePorts,
   files: JsonFiles,
   rows: readonly PageRow[],
   held: readonly PageRow[],
 ): Promise<readonly PagePath[]> => {
   const stale = staleIn(await ops.read(files.pagesStale));
-  const pages = [...new Set([...stale, ...pagesTouched(rows, held)])];
-  if (pages.length > stale.length) await named(ops, files, pages);
+  const touched = [...new Set([...stale, ...pagesTouched(rows, held)])];
+  const pages = touched.some((page) => isSlikPage(page)) ? await flagged(touched, featureFlags) : touched;
+  if (pages.some((page) => !stale.includes(page))) await named(ops, files, pages);
   return pages;
 };
 
@@ -139,23 +157,36 @@ export interface PageOf {
   readonly found: PageFound;
 }
 
+/** What `pages render` found: each page, and whether the slik pages were rendered or are off (slice-012f, answer 1). */
+export interface PagesFound {
+  readonly pages: readonly PageOf[];
+  readonly sliksPages: boolean;
+}
+
+/** What `pages render` walks through: a write's, and where a page refused is said. */
+export interface RenderPorts extends PagePorts {
+  readonly said: (words: Message) => void;
+}
+
 /**
- * Every page the rows put there rendered again (slice-012c, Design 2, R1: `pages render`), a page
- * a row touches but puts nothing on left out: each one
- * not already what it would write written, by the write check; with `check`, none written, each
- * not current named missing or stale. A page the write check refuses is said, named stale, and
- * found stale. The pages in order, each with what was found.
+ * Every page the rows put there rendered again (slice-012c, Design 2, R1: `pages render`), a page a row touches but
+ * puts nothing on left out, and the slik pages with `sliksPages` off, the flags always read (slice-012f, answer 1):
+ * each one not already what it would write written, by the write check; with `check`, none written, each not current
+ * named missing or stale. A page the write check refuses is said, named stale, and found stale. The pages in order,
+ * each with what was found.
  */
 export const everyPage = async (
-  ops: FileOps,
+  { ops, featureFlags, said }: RenderPorts,
   files: JsonFiles,
   rows: readonly PageRow[],
   check: boolean,
-  said: (words: Message) => void,
-): Promise<readonly PageOf[]> => {
+): Promise<PagesFound> => {
+  const { sliksPages } = await featureFlags();
   const found: PageOf[] = [];
   const left: PagePath[] = [];
-  const pages = pagesTouched(rows, rows).filter((page) => pageText(page, rows) !== null);
+  const pages = pagesTouched(rows, rows).filter(
+    (page) => (sliksPages || !isSlikPage(page)) && pageText(page, rows) !== null,
+  );
   for (const page of pages) {
     const present = await ops.read(pageAt(files, page));
     if (present === pageText(page, rows)) {
@@ -170,7 +201,7 @@ export const everyPage = async (
     }
   }
   if (!check) await named(ops, files, left);
-  return found;
+  return { pages: found, sliksPages };
 };
 
 /**
@@ -178,14 +209,14 @@ export const everyPage = async (
  * `everyPage`: a journal a stopped write left replayed first. Run under the store's lock.
  */
 export const everyPageIn = async (
-  ops: FileOps,
+  ports: RenderPorts,
   files: JsonFiles,
   check: boolean,
-  said: (words: Message) => void,
-): Promise<readonly PageOf[]> => {
+): Promise<PagesFound> => {
+  const { ops, said } = ports;
   const journal = await ops.read(files.journal);
   if (journal !== null) await replayJournal(ops, files, journal, await readLogs(ops, files));
   const read = await readAll(ops, files, FACTS, said);
   const rows = read.rows.map(({ type, stored }) => ({ type, ...stored }));
-  return everyPage(ops, files, rows, check, said);
+  return everyPage(ports, files, rows, check);
 };
