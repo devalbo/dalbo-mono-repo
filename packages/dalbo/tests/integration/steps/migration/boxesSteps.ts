@@ -11,6 +11,7 @@ import {
   boxFilesOf,
   keyOf,
   lastRunOf,
+  listingsOf,
   MESSAGES,
   reportOf,
   reportPathOf,
@@ -90,8 +91,9 @@ When(/^(\S+) runs the migration gate$/u, async (world: Scenario, agent: string) 
 /**
  * Answer 10's identities, each side counted by the check (answers 15, 27): `files` from the fixture, rows from the
  * export, `relationsNamed`, `inboxLines` and `linesSeen` as the scenario counted them by hand; the report's `counts`
- * must agree. Each inbox line counts once, by its fate (answer 57): seen where any message it names is seen or waits,
- * else listed; what's said of one message among several is listed `forTheRecord`, in neither (answer 60, Q8).
+ * must agree. Each inbox line counts once, by its fate
+ * (answer 57): seen where any message it names is seen or waits, else listed; what's said of one message among several
+ * is listed `forTheRecord`, in neither (answer 60, Q8).
  */
 Then(
   /^(\S+)'s counts hold, with (\d+) relations? named and (\d+) inbox lines?, (\d+) seen$/u,
@@ -102,14 +104,6 @@ Then(
     if (counts?.kind !== "counts") throw new Error(`${agent}'s last run has no counts line`);
     const rows = await slikRows(world);
     const mine = rows.filter((row) => row.type === "slikWritten" && row.writtenByAgent === agent);
-    const listed = (whys: readonly string[]): number =>
-      run.filter(
-        (line) =>
-          line.kind === "listed" &&
-          whys.includes(line.why) &&
-          line.path.startsWith(`${MESSAGES}/by-${agent}/`) &&
-          !line.path.endsWith("/inbox.md"),
-      ).length;
     const relationRows = mine.flatMap((row) =>
       rowsOfSlik(rows, "slikRelatesTo", keyOf(agent, String(row.slikNumber))),
     ).length;
@@ -123,27 +117,12 @@ Then(
       linesSeen: Number(seen),
       seens,
     });
-    const inbox = `${MESSAGES}/by-${agent}/inbox.md`;
-    const inboxListed = run.filter(
-      (line) => line.kind === "listed" && line.path === inbox && !line.forTheRecord,
-    ).length;
-    // what's kept whole counts as listed: a header among the files, an inbox line for its fate (answer 67)
-    const unmapped = (inInbox: boolean): number =>
-      run.filter(
-        (line) =>
-          line.kind === "unmapped" &&
-          line.path.startsWith(`${MESSAGES}/by-${agent}/`) &&
-          (line.path === inbox) === inInbox,
-      ).length;
-    expect(counts.files).toBe(
-      counts.rows + listed(["header-unread", "not-a-message"]) + unmapped(false),
-    );
+    const listings = listingsOf(run, agent);
+    expect(counts.files).toBe(counts.rows + listings.files);
     expect(counts.inboxLines, "inboxLines = linesSeen + listed lines not for the record").toBe(
-      counts.linesSeen + inboxListed + unmapped(true),
+      counts.linesSeen + listings.lines,
     );
-    expect(counts.relationsNamed).toBe(
-      counts.relationRows + listed(["target-not-found", "no-box-here"]) + counts.waiting,
-    );
+    expect(counts.relationsNamed).toBe(counts.relationRows + listings.relations + counts.waiting);
   },
 );
 

@@ -79,6 +79,50 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7's box is all rows, or listed
       And cl-vk7's counts hold, with 2 relations named and 2 inbox lines, 2 seen
 
+    @MIG-C1c
+    Scenario: a `;` clause that's a relation is one, each word stored as row 31 has it (answer 74, devalbo's)
+      Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
+        | path               | text                                                                                    |
+        | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3; follows cl-vk7 msg 2]: and then           |
+        | by-cl-vk7/msg-4.md | cl-vk7 → cl-rv1 @ Dec 13 08:10:00 UTC [msg 4, re cl-rv1 msg 2; adds to cl-vk7 msg 3]: more |
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7's box is all rows, or listed
+      And cl-vk7/3 relates to cl-vk7/2 as after
+      And cl-vk7/4 relates to cl-rv1/2 as re
+      And cl-vk7/4 relates to cl-vk7/3 as adds
+      And cl-vk7's counts hold, with 5 relations named and 2 inbox lines, 2 seen
+
+    @MIG-C1d
+    Scenario: a `;` clause that isn't a relation stays a note, no row (answer 74)
+      Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
+        | path               | text                                                                                          |
+        | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3, re cl-rv1 msg 2; in place of a call]: ready    |
+        | by-cl-vk7/msg-4.md | cl-vk7 → cl-rv1 @ Dec 13 08:10:00 UTC [msg 4; merge slice-012f.implementation first]: merged |
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7's box is all rows, or listed
+      And the report has a header line for cl-vk7 msg 3
+      And the report has a header line for cl-vk7 msg 4
+      And cl-vk7/3 relates to cl-rv1/2 as re
+      And cl-vk7's counts hold, with 3 relations named and 2 inbox lines, 2 seen
+
+    @MIG-C1e
+    Scenario: a `;` relation to a box not yet run waits, and is written by the next run
+      Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
+        | path               | text                                                                             |
+        | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3; adds to cl-rv1 msg 2]: one more    |
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And the report has a waiting line for cl-rv1 msg 2
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7/3 relates to cl-rv1/2 as adds
+      And cl-vk7's last run has no waiting line
+
     @MIG-C2
     Scenario: the inbox: each read a seen at its time; a window placed by its rule, and said so
       Given cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
@@ -678,6 +722,25 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7's staged message row from by-cl-vk7/msg-2.md is taken out
       When cl-vk7 runs the migration gate over the staging
       Then the gate fails rows-as-staged for cl-vk7
+      And it says "…message cl-vk7 msg 2: written, not staged"
+
+    @MIG-S4b
+    Scenario: a row staged that the sitting didn't write: rows-as-staged fails, naming it
+      Given every author has staged the migration at 0123456789abcdef0123456789abcdef01234567
+      And every author has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And cl-vk7's staging gains a message row numbered 9, copied from by-cl-vk7/msg-2.md's
+      When cl-vk7 runs the migration gate over the staging
+      Then the gate fails rows-as-staged for cl-vk7
+      And it says "…message cl-vk7 msg 9: staged, not written"
+
+    @MIG-S4c
+    Scenario: a row staged otherwise than the sitting wrote it: rows-as-staged fails, naming both
+      Given every author has staged the migration at 0123456789abcdef0123456789abcdef01234567
+      And every author has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And cl-vk7's staged message row from by-cl-vk7/msg-2.md has its text changed to "not what the box says"
+      When cl-vk7 runs the migration gate over the staging
+      Then the gate fails rows-as-staged for cl-vk7
+      And it says "…message cl-vk7 msg 2: written …, staged …not what the box says…"
 
   Rule: The sitting, in miniature (e2e)
 

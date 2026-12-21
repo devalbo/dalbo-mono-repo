@@ -332,16 +332,23 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   - `pages render --check` all current.
 - **A timing:** one real run of my box, with `DALBO_TIMINGS=1`, at a rehearsal. No limit is set; it's recorded.
 
-## At the retirement (answer 51)
+## At the retirement (answers 51, 72)
 
-The script is removed within the slice, its last land, and the checks that drove it go with it:
+The script is removed within the slice, its last part and third land, and every test of it goes with it (answer 72,
+devalbo: "(and tests)"); `pnpm check` passes after.
 
-- **Removed:** `docs/dalbo/features/migrate-boxes.feature`; `tests/integration/steps/migration/` but for the flag's
-  sentence; `tests/property/migrationOrder.test.ts`; `MIGRATE_BOXES` and `migrateBoxes` in `tests/helpers/realDalbo.ts`;
-  their lines in `vitest.scenarios.config.ts`.
-- **Kept, as dalbo's:** S1 and S2 in `tests/seams/`; `pages-render.feature`'s flag cases and R11; `sliks-tx.feature`'s
-  TX-04h. `Given the slik pages are {on/off}` moves first into a steps file of its own, since those cases use it.
-- **Shown:** every kept check passes at the retirement's head, and nothing names the script.
+- **Removed, and shown gone:** `scripts/migrate-boxes/` whole, with its exclusion and approval, and `scripts` from the
+  tooling if nothing else is there; the migration's error codes and contract file; its unit tests
+  (`tests/unit/sliks/migration/`); `docs/dalbo/features/migrate-boxes.feature`; `tests/integration/steps/migration/` but
+  for the flag's sentence; `tests/property/migrationOrder.test.ts`; `MIGRATE_BOXES` and `migrateBoxes` in
+  `tests/helpers/realDalbo.ts`; their lines in `vitest.scenarios.config.ts`; the fakes' parts only it used, and their
+  fixtures; the rehearsal folders, each by its owner. S3 in `tests/seams/`, with `relayAnswers` and the fake's
+  `relaysAnswering`, if nothing else probes a relay by then (answer 75).
+- **Kept, as dalbo's:** `Code.filesAt` and S1; the workspace config, its flag and S2; `pages-render.feature`'s flag cases
+  and R11; `sliks-tx.feature`'s TX-04h. `Given the slik pages are {on/off}` moves first into a steps file of its own,
+  since those cases use it. On `records`, the reports, `accepted.json` and the sitting's staged folder.
+- **Shown:** every kept check passes at the retirement's head; nothing outside `records`' record names the script,
+  `migrate-boxes`, `MIGRATION_` or `stagedRowSchema` (a search of the tree, its result in the review).
 
 ## What it changes that it didn't say
 
@@ -477,3 +484,27 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
 32. **P1's cost:** 77s at the reconciliation's tree, 4 seeds one after another, each two sittings of 10 runs (~19s a
     seed). Each seed and each sitting has a workspace of its own, so they run at once (`describe.concurrent`, the two
     sittings in `Promise.all`): 17s, the same seeds, orders and checks.
+
+33. **Answers 71 to 73.** 71 moved the cleanup to a slice of its own, and 72 withdrew it; this plan never took 71. "At the
+    retirement" is written out to 72's scope, every test of the script with it. Answer 73: the staged row is the
+    contract's `stagedRowSchema`, `path` nullable (`e2b9cdb9`).
+34. **The planted faults over answer 68's build** (`838d991a` laid over the scratch tree of 30): G1, a row written and
+    not staged ignored: S4 fails. G4, the sitting always taken as run: S2b fails. G2, a row staged and not written
+    ignored, and G3, a row's fields not compared: nothing failed. **S4b** (a message row staged that the sitting didn't
+    write) and **S4c** (a staged message's text changed) are added; G2 fails S4b, G3 fails S4c, each passes put back.
+    S4 also names its line. Over that tree every case of the feature passed, 116 on two stores, before these.
+35. **Answer 74** (cl-rp1's 8 to 10, devalbo's decision on 8). **C1c:** `;` clauses that are relations, `follows` and
+    `adds to`, each a row with the word row 31 stores (`after`, `adds`). **C1d:** `;` clauses that aren't (`in place of`,
+    `merge …`), kept in the header line, no row. **C1e:** a `;` relation to a box not run yet waits, `of` a relation `from`
+    its file, and the next run writes it. The waiting step names `of` and `from`, and C5 and C5c use it. The count step
+    reads `listedFiles`, `listedRelations` and `listedLines`, each equal to the report's listings, `listed` gone; the
+    listings moved to `listingsOf` in the world. cl-ops1's lint fixes from `d1b71712` taken as written (`2f325e6a`). Over
+    the scratch tree without 74's build: 16 fail on the JSON store, each on 74's three parts, the rest passing.
+36. **Answer 75** (Q22): `relayAnswers`, `relaysAnswering` and S3 go at the retirement if nothing else probes a relay
+    by then, as "At the retirement" had it.
+37. **Answer 76** (devalbo: "let's not over implement the leftover stuff the clankers can categorize as best effort on
+    their own"): 74's 9 and 10 fall, and their checks with them: the waiting step's `of` and `from`, and the three listed
+    counts. The count step is back to its identities over the report's listings (`listingsOf` kept); C5, C5c and C1e
+    check a waiting line by its target alone. 74's 8 stays: C1c to C1e. Over the scratch tree without 8 built, C1c and C1e
+    fail, each on its `;` relation, and the other 61 cases pass on the JSON store. From here a leftover of form, detail,
+    shape or wording is mine to categorize, best effort, said here.

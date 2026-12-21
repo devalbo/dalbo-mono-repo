@@ -3,11 +3,13 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { z } from "zod";
-import { filePathSchema } from "../../../../src/adapters/ports.ts";
 import { agentNameSchema } from "../../../../src/facts/kinds/brands.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { freshFolder } from "../../../helpers/realDalbo.ts";
+import {
+  type StagedRow,
+  stagedRowSchema,
+} from "../../../../scripts/migrate-boxes/migrate.contract.ts";
 import { MESSAGES, runMigration, stateOf } from "./migrationWorld.ts";
 
 /**
@@ -18,19 +20,6 @@ import { MESSAGES, runMigration, stateOf } from "./migrationWorld.ts";
  */
 
 const AUTHORS = ["cl-albo1", "cl-ops1", "cl-rp1", "cl-rv1", "cl-vk7"];
-
-/**
- * A staged row as the file has it (answers 68, 70): its kind, its key (a message's writer and number; a relation's
- * message, word and target; a seen's message and reader), the path and line it came from (devalbo's seens have no path),
- * no fact id; its other fields kept as they are. The contract's own type takes its place once it's in a head.
- */
-const stagedRowSchema = z.looseObject({
-  kind: z.enum(["message", "relation", "seen"]),
-  key: z.looseObject({}),
-  path: filePathSchema.optional(),
-  line: z.int().min(0),
-});
-type StagedRow = z.infer<typeof stagedRowSchema>;
 
 const stageOf = async (world: Scenario): Promise<string> => {
   const state = stateOf(world);
@@ -152,6 +141,42 @@ Given(
   },
 );
 
+// What only a hand could do: a message row staged that the sitting won't write, its number changed from one it will.
+Given(
+  /^(\S+)'s staging gains a message row numbered (\d+), copied from (\S+)'s$/u,
+  async (world: Scenario, author: string, n: string, path: string) => {
+    const file = await rowsFileOf(world, author);
+    const text = await readFile(file, "utf8");
+    const rows = text
+      .split("\n")
+      .filter((line) => line !== "")
+      .map((line) => stagedRowSchema.parse(JSON.parse(line)));
+    const from = rows.find((row) => row.kind === "message" && row.path === `${MESSAGES}/${path}`);
+    expect(from, `${path}'s message row in ${author}'s staging`).toBeDefined();
+    if (from?.kind !== "message") return;
+    const copy = stagedRowSchema.parse({ ...from, key: { ...from.key, number: Number(n) } });
+    await writeFile(file, `${text}${JSON.stringify(copy)}\n`);
+  },
+);
+
+// What only a hand could do: a staged message's text changed after the gate passed over it, its key kept.
+Given(
+  /^(\S+)'s staged message row from (\S+) has its text changed to "(.+)"$/u,
+  async (world: Scenario, author: string, path: string, changed: string) => {
+    const file = await rowsFileOf(world, author);
+    const lines = (await readFile(file, "utf8")).split("\n").filter((line) => line !== "");
+    let found = 0;
+    const out = lines.map((line) => {
+      const row = stagedRowSchema.parse(JSON.parse(line));
+      if (row.kind !== "message" || row.path !== `${MESSAGES}/${path}`) return line;
+      found += 1;
+      return JSON.stringify(stagedRowSchema.parse({ ...row, text: changed }));
+    });
+    expect(found, `${path}'s message row in ${author}'s staging`).toBe(1);
+    await writeFile(file, out.map((line) => `${line}\n`).join(""));
+  },
+);
+
 // Answer 70: a staged row carries no fact id, an id being the store's.
 Then(/^(\S+)'s staged rows carry no fact id$/u, async (world: Scenario, author: string) => {
   const rows = await stagedRowsOf(world, author);
@@ -167,7 +192,7 @@ Then(
     expect(
       rows.filter(
         (row) =>
-          row.kind === "message" && row.key["writer"] === writer && row.key["number"] === Number(n),
+          row.kind === "message" && row.key.writer === writer && row.key.number === Number(n),
       ).length,
       JSON.stringify(rows),
     ).toBe(1);

@@ -194,3 +194,34 @@ export const rowsOfSlik = (rows: readonly Row[], type: string, key: string): rea
   const keys = keysById(rows);
   return rows.filter((row) => row.type === type && keys.get(String(row.slikId)) === key);
 };
+
+/** The report's listings by identity (answers 10, 67, 74): a box's files, its relations, its inbox's lines. */
+export const listingsOf = (
+  run: Awaited<ReturnType<typeof lastRunOf>>,
+  agent: string,
+): { readonly files: number; readonly relations: number; readonly lines: number } => {
+  const box = `${MESSAGES}/by-${agent}/`;
+  const inbox = `${box}inbox.md`;
+  const listed = (whys: readonly string[]): number =>
+    run.filter(
+      (line) =>
+        line.kind === "listed" &&
+        whys.includes(line.why) &&
+        line.path.startsWith(box) &&
+        line.path !== inbox,
+    ).length;
+  // what's kept whole counts as listed: a header among the files, an inbox line for its fate (answer 67)
+  const unmapped = (inInbox: boolean): number =>
+    run.filter(
+      (line) =>
+        line.kind === "unmapped" && line.path.startsWith(box) && (line.path === inbox) === inInbox,
+    ).length;
+  const inboxListed = run.filter(
+    (line) => line.kind === "listed" && line.path === inbox && !line.forTheRecord,
+  ).length;
+  return {
+    files: listed(["header-unread", "not-a-message"]) + unmapped(false),
+    relations: listed(["target-not-found", "no-box-here"]),
+    lines: inboxListed + unmapped(true),
+  };
+};
