@@ -27,6 +27,7 @@ import { INIT } from "./initCli.ts";
 import { PAGES_GROUP, PAGES_RENDER } from "../pages/renderCli.ts";
 import { LABEL } from "../sliks/labelCli.ts";
 import { SLIKS_GROUP } from "../sliks/sliksCli.ts";
+import { RX } from "../sliks/rxCli.ts";
 import { TX } from "../sliks/txCli.ts";
 import { RELAY } from "./relayCli.ts";
 import { cmdOf, USAGE_COMMAND } from "./runsCli.ts";
@@ -111,6 +112,7 @@ export const COMMANDS: readonly Declared[] = [
   PAGES_RENDER,
   LABEL,
   TX,
+  RX,
   INIT,
   RELAY,
   USAGE_COMMAND,

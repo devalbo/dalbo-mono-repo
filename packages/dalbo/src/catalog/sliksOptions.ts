@@ -46,6 +46,13 @@ export const SLIKS_OPTIONS = [
     mark: "safe",
   },
   {
+    id: "self",
+    word: "--self",
+    kind: "no value",
+    line: "the agent running it, from DALBO_CLANKER, said back first; unset or empty, refused",
+    mark: "safe",
+  },
+  {
     id: "for-the-record",
     word: "--for-the-record",
     kind: "no value",

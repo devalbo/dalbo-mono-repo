@@ -54,4 +54,34 @@ export const SLIKS_COMMANDS = [
     concept: "Fact, and document",
     contract: "sliks-tx.feature",
   },
+  {
+    id: "sliks rx",
+    group: "sliks",
+    word: "rx",
+    line: "new messages whole, oldest first, then the ones printed marked seen, by id",
+    more: [
+      "a respond: line under each request still owed; pong: nothing new when there's none",
+      "the agent named, or --self; neither refused, and another's name",
+    ],
+    arguments: [
+      {
+        id: "agent",
+        word: "AGENT",
+        kind: "an agent",
+        line: "the agent taking its messages in: the runner",
+        needed: false,
+        mark: "safe",
+      },
+    ],
+    options: [
+      { option: "self", needed: false },
+      { option: "author", needed: false },
+      { option: "relay", needed: false },
+    ],
+    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_NOT_YOU"],
+    reads: ["the repo's stores"],
+    writes: ["the repo's stores"],
+    concept: "Fact, and document",
+    contract: "sliks-rx.feature",
+  },
 ] as const;

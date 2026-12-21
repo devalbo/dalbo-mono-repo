@@ -1,6 +1,7 @@
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { slikNumberSchema, timestampSchema } from "../../facts/kinds/brands.ts";
+import { factIdSchema } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
 import { agentSchema } from "../../facts/sliceSchema.ts";
 import {
@@ -53,7 +54,7 @@ const stillOwed = (rows: SlikRows, slik: Slik, agent: Agent): boolean => {
 };
 
 export const newSliksSchema = z.array(
-  z.strictObject({ page: messagePageSchema, respond: z.boolean() }),
+  z.strictObject({ id: factIdSchema, page: messagePageSchema, respond: z.boolean() }),
 );
 export type NewSliks = Inferred<typeof newSliksSchema>;
 
@@ -71,7 +72,7 @@ export const newSliks = (rows: SlikRows, agent: Agent): NewSliks =>
     .map((slik) => {
       const page = pageOfMessage(rows, slik);
       const respond = stillOwed(rows, slik, agent) && lineOf(page, agent)?.response === null;
-      return { page, respond };
+      return { id: factIdSchema.parse(slik.id), page, respond };
     });
 
 export const owedSchema = z.array(

@@ -8,6 +8,8 @@ import { z } from "zod";
  */
 export const ERROR_CODES = [
   "AGENT_INVALID",
+  "AGENT_NOT_YOU",
+  "AGENT_REQUIRED",
   "ALREADY_SAID",
   "ASKS_NOBODY",
   "AUTHOR_REQUIRED",

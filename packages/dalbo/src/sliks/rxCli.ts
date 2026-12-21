@@ -1,0 +1,47 @@
+import { merge, object } from "@optique/core";
+import { shownWords } from "dalbo-brands";
+import { nameOf } from "../catalog/parsers.ts";
+import { PASSED, refuse, settle } from "../cli/args.ts";
+import { author, relay, writeOf } from "../cli/sliceCli.ts";
+import { messageLines } from "../pages/templates/sliks.ts";
+import { recorded } from "../recording/recorded.ts";
+import { WHY } from "../recording/why.ts";
+import { agentAsked, whoWords } from "./agentAsked.ts";
+import type { NewSliks } from "./queries/sliks.ts";
+import { takeSliks } from "./rx.ts";
+
+/**
+ * `dalbo sliks rx <agent>|--self` on the command line (slice-012d, Design 2): what it prints, as
+ * the contract has it, before the messages are marked seen.
+ */
+
+/** The last line, under the messages (the contract's answer 11: a blank line before it). */
+export const CLOSING = "respond to each request, do what they ask, send on what follows";
+
+/** The line under a request still owed: the three responses `label` gives it. */
+const respondLine = ({ writer, number }: NewSliks[number]["page"]): string =>
+  `  respond: dalbo label ${writer.agent}/${String(number)} accepted | declined --reason "<why>" | questioned [--reason "<why>"]`;
+
+/** What `rx` shows: `pong`, each message's lines and its `respond:` line, a blank between, the closing line. */
+export const shownOf = (taken: NewSliks): string => {
+  if (taken.length === 0) return "pong: nothing new";
+  const each = taken.map(({ page, respond }) =>
+    [...messageLines(page), ...(respond ? [respondLine(page)] : [])].join("\n"),
+  );
+  return [`pong: ${String(taken.length)} new`, each.join("\n\n"), "", CLOSING].join("\n");
+};
+
+const rxWords = object({ who: whoWords("sliks rx"), author, relay });
+
+/** `dalbo sliks rx <agent>|--self`: `--self` said back first, then the messages, then marked seen. */
+export const RX = recorded(nameOf("sliks rx"), merge(rxWords, WHY), async (ctx, asked, cwd) => {
+  const who = agentAsked(ctx, "sliks rx", asked.who);
+  if (!who.success) return refuse(ctx, who.error);
+  const { agent, said } = who.data;
+  if (said !== null) ctx.print(shownWords(said));
+  const show = (taken: NewSliks): void => {
+    ctx.print(shownWords(said === null ? shownOf(taken) : `\n${shownOf(taken)}`));
+  };
+  const result = await takeSliks(ctx, cwd, writeOf(asked), agent, show);
+  return settle(ctx, result, () => PASSED);
+});

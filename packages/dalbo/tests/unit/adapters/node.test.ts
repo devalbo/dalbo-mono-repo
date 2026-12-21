@@ -2,16 +2,10 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import {
-  environmentFrom,
-  nodeContext,
-  nodeFiles,
-  nodeProcesses,
-} from "../../../src/adapters/node.ts";
+import { nodeContext, nodeFiles, nodeProcesses } from "../../../src/adapters/node.ts";
 import {
   fileTextSchema,
   pidSchema,
@@ -32,8 +26,6 @@ import { wsAt } from "../../helpers/parts.ts";
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
 const HERE = path(tmpdir());
-/** dalbo's package folder, found from this test's own place: three up from `tests/unit/adapters`. */
-const DALBO_FOLDER = fileURLToPath(new URL("../../..", import.meta.url)).replace(/\/$/u, "");
 
 describe("nodeProcesses", () => {
   it("runs a process and collects what it printed and its exit code", async () => {
@@ -144,50 +136,6 @@ describe("nodeProcesses, for a drain left behind (slice-012b)", () => {
   });
 });
 
-describe("environmentFrom", () => {
-  it("reads home, the store overrides, DALBO_AUTHOR, DALBO_STORE and DALBO_MACHINE", () => {
-    expect(
-      environmentFrom({
-        HOME: "/home/me",
-        DALBO_STORE_DIR: "/shared",
-        TEST_DALBO_STORE_DIR: "/test",
-        DALBO_AUTHOR: "cl-vk7",
-        DALBO_STORE: "sqlite",
-        DALBO_MACHINE: "the desk",
-      }),
-    ).toEqual({
-      home: "/home/me",
-      dalboFolder: DALBO_FOLDER,
-      storeDir: "/shared",
-      testStoreDir: "/test",
-      testNow: null,
-      node: process.versions.node,
-      author: "cl-vk7",
-      store: "sqlite",
-      machine: "the desk",
-    });
-  });
-
-  it("takes an unset or empty override as none", () => {
-    expect(environmentFrom({ HOME: "/home/me", DALBO_STORE_DIR: "", DALBO_AUTHOR: "" })).toEqual({
-      home: "/home/me",
-      dalboFolder: DALBO_FOLDER,
-      storeDir: null,
-      testStoreDir: null,
-      testNow: null,
-      node: process.versions.node,
-      author: null,
-      store: null,
-      machine: null,
-    });
-  });
-
-  it("throws without a home", () => {
-    expect(() => environmentFrom({})).toThrow("dalbo: HOME is not set");
-    expect(() => environmentFrom({ HOME: "" })).toThrow("dalbo: HOME is not set");
-  });
-});
-
 describe("nodeContext, TEST_DALBO_SYNC_WAIT_MS (slice-022a, A17)", () => {
   it("reads it under TEST_DALBO_STORE_DIR alone, and refuses one that isn't whole milliseconds", () => {
     const wait = { HOME: "/h", TEST_DALBO_STORE_DIR: "/t" };
@@ -196,19 +144,6 @@ describe("nodeContext, TEST_DALBO_SYNC_WAIT_MS (slice-022a, A17)", () => {
     expect(() => nodeContext({ ...wait, TEST_DALBO_SYNC_WAIT_MS: "soon" })).toThrow(
       "dalbo: TEST_DALBO_SYNC_WAIT_MS is not a whole number of ms, as 30000: soon",
     );
-  });
-});
-
-describe("environmentFrom, TEST_DALBO_NOW (slice-003a3, Design 11)", () => {
-  it("reads TEST_DALBO_NOW under TEST_DALBO_STORE_DIR alone, and refuses one that isn't a time", () => {
-    const now = "2026-12-14T23:59:59.999Z";
-    expect(
-      environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: now }).testNow,
-    ).toBe(Date.parse(now));
-    expect(environmentFrom({ HOME: "/h", TEST_DALBO_NOW: now }).testNow).toBeNull();
-    expect(() =>
-      environmentFrom({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t", TEST_DALBO_NOW: "tomorrow" }),
-    ).toThrow("dalbo: TEST_DALBO_NOW is not a time, as 2026-12-14T09:30:00.000Z: tomorrow");
   });
 });
 

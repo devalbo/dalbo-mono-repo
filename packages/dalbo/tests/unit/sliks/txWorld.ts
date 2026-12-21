@@ -9,15 +9,29 @@ import { NOTHING } from "../../helpers/fakeLayout.ts";
 
 export const ROOT = "/records/docs/dalbo/system-of-record";
 
-/** A fake set up with `store`: SQLite alone, or the trio, its JSON store at `ROOT`; cl-vk7 running. */
-export const txWorld = async (store: "sqlite" | "trio" = "sqlite"): Promise<Fake> => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: NOTHING });
+/**
+ * A fake set up with `store`: SQLite alone, or the trio, its JSON store at `ROOT`; cl-vk7 running,
+ * the session started as `clanker` (`DALBO_CLANKER`), unset when left out.
+ */
+export const txWorld = async (
+  store: "sqlite" | "trio" = "sqlite",
+  clanker?: string,
+): Promise<Fake> => {
+  const fake = fakeContext({
+    files: workspaceFiles(),
+    author: "cl-vk7",
+    seen: NOTHING,
+    ...(clanker === undefined ? {} : { clanker }),
+  });
   await cli(fake, "init", "--store", store, ...(store === "trio" ? ["--root", ROOT] : []));
   return fake;
 };
 
 /** `sliks tx` run with these words, as cl-vk7 unless `--author` is among them. */
 export const tx = (fake: Fake, ...words: readonly string[]) => cli(fake, "sliks", "tx", ...words);
+
+/** `sliks rx` run with these words, as cl-vk7 unless `--author` is among them. */
+export const rx = (fake: Fake, ...words: readonly string[]) => cli(fake, "sliks", "rx", ...words);
 
 /** Each row of `kind` SQLite holds, its fields, oldest first: the trio's too. */
 export const rowsOf = (fake: Fake, kind: string): readonly Record<string, unknown>[] => {

@@ -196,6 +196,11 @@ export interface Environment {
   readonly store: EnvValue | null;
   /** `DALBO_MACHINE`: the machine's name, as a person chose it, for what's kept of a run. */
   readonly machine: EnvValue | null;
+  /**
+   * `DALBO_CLANKER`: the clanker this session is, as devalbo started it (`DALBO_CLANKER=cl-vk7
+   * claude`); what `--self` resolves to (slice-012d, the contract's answer 16).
+   */
+  readonly clanker: EnvValue | null;
 }
 
 /**
