@@ -251,6 +251,8 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 
   The same cases hold for the fake, the `.code/` folder and the Node adapter.
 
+- **S3, the relay's seam:** `ctx.facts.relayAnswers(address)` (answer 60), over Node's facts and the fake's: a relay
+  served at the tests' address answers, an address nothing serves doesn't; the fake answers only for `relaysAnswering`.
 - **S2, the flags' seam:** `workspaceConfigAt(files, root)`, as the JSON store is given it (answer 52), over Node's
   files and the fake's:
   - the file absent, the defaults;
@@ -389,3 +391,8 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     `@designed`, the run and the gate each refused naming the tests' relay.
 19. **Answer 59** (cl-vk7's readings of 56): C2d gains a `Seen … by ping, none to me:` line, its message `not-to-me`,
     and a line naming messages only in parentheses, `reads-nothing`: 10 inbox lines, 7 seen.
+20. **Answer 60** (cl-vk7's Q1 to Q11): the count step holds `inboxLines = linesSeen +` the inbox's listed lines not
+    `forTheRecord`, an equality again (Q8); C3 gains a `to` in another order and a `→ nobody`, each
+    `to-in-byte-order`, and names every difference's reason, the page's `to` compared as a set (Q4); R13,
+    `DIFFERENCE_UNLISTED`, `@designed` till Q10 names a file that reaches it (Q5); S3 holds `ctx.facts.relayAnswers`
+    over Node's facts against the tests' relay and none, and over the fake's `relaysAnswering` (the seams).

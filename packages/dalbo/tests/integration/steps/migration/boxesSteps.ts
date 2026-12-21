@@ -91,7 +91,7 @@ When(/^(\S+) runs the migration gate$/u, async (world: Scenario, agent: string) 
  * Answer 10's identities, each side counted by the check (answers 15, 27): `files` from the fixture, rows from the
  * export, `relationsNamed`, `inboxLines` and `linesSeen` as the scenario counted them by hand; the report's `counts`
  * must agree. Each inbox line counts once, by its fate (answer 57): seen where any message it names is seen or waits,
- * else listed; what's said of one message among several is for the record, in neither.
+ * else listed; what's said of one message among several is listed `forTheRecord`, in neither (answer 60, Q8).
  */
 Then(
   /^(\S+)'s counts hold, with (\d+) relations? named and (\d+) inbox lines?, (\d+) seen$/u,
@@ -123,7 +123,16 @@ Then(
       linesSeen: Number(seen),
       seens,
     });
+    const inboxListed = run.filter(
+      (line) =>
+        line.kind === "listed" &&
+        line.path === `${MESSAGES}/by-${agent}/inbox.md` &&
+        !line.forTheRecord,
+    ).length;
     expect(counts.files).toBe(counts.rows + listed(["header-unread", "not-a-message"]));
+    expect(counts.inboxLines, "inboxLines = linesSeen + listed lines not for the record").toBe(
+      counts.linesSeen + inboxListed,
+    );
     expect(counts.relationsNamed).toBe(
       counts.relationRows + listed(["target-not-found", "no-box-here"]) + counts.waiting,
     );
@@ -266,3 +275,14 @@ Then("each rendered index lists its writer's messages to its agent", async (worl
     expect(listed, index).toEqual(numbers.toSorted((a, b) => a - b));
   }
 });
+
+// A difference's reason (answer 18's list, 60's to-in-byte-order), in the last run of the file's writer, its box's owner.
+Then(
+  /^the report names (by-([^/]+)\/\S+)'s difference as (\S+)$/u,
+  async (world: Scenario, path: string, author: string, why: string) => {
+    const named = (await lastRunOf(world, author)).flatMap((line) =>
+      line.kind === "difference" && line.path === `${MESSAGES}/${path}` ? [line.why] : [],
+    );
+    expect(named).toContain(why);
+  },
+);

@@ -82,7 +82,10 @@ const compared = async (
     got.writer === writer ? null : `writer ${got.writer}`,
     got.at === timeSaid(wanted.at) ? null : `time ${got.at}`,
     at.length === 1 && at[0] === wanted.at ? null : `the row's time ${at.join(", ")}`,
-    JSON.stringify(got.to) === JSON.stringify(wanted.to) ? null : `to ${got.to.join(", ")}`,
+    // whom it's to, a set: only its order on the page may differ, named to-in-byte-order (answer 60, Q4)
+    JSON.stringify(got.to.toSorted()) === JSON.stringify(wanted.to.toSorted())
+      ? null
+      : `to ${got.to.join(", ")}`,
     JSON.stringify(to.toSorted()) === JSON.stringify(wanted.to.filter((a) => a !== "nobody"))
       ? null
       : `the rows' to ${to.join(", ")}`,
