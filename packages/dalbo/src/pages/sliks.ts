@@ -160,7 +160,7 @@ export const slikRowsOf = (rows: readonly PageRow[]): SlikRows => {
 };
 
 /** A message's text: its first line, and the rest, blank lines at its start left out. */
-const linesOf = (text: string) => {
+export const linesOf = (text: string) => {
   const [first = "", ...rest] = text.split("\n");
   return {
     firstLine: slikLineSchema.parse(first),
