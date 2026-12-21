@@ -38,9 +38,9 @@ const givenAuthor = (asked: unknown): Agent | null => {
 };
 
 /** How a run ended, by its exit code, or a throw (null). */
-const endingOf = (code: number | null, refusal: ErrorCode | null): Ending => {
+const endingOf = (code: number | null, refusal: ErrorCode | null, found: boolean): Ending => {
   if (code === null) return { outcome: "failed", refusalCode: null };
-  return code === 0
+  return code === 0 || (found && refusal === null)
     ? { outcome: "done", refusalCode: null }
     : { outcome: "refused", refusalCode: refusal };
 };
@@ -67,10 +67,22 @@ interface Run {
   readonly ended: (code: number | null) => Promise<void>;
 }
 
+/** What a run is told of how it ends: the refusal first given, and whether its exit is a finding. */
+const toldOf = () => {
+  const told: { refusal: ErrorCode | null; found: boolean } = { refusal: null, found: false };
+  const refused: Recording["refused"] = (code) => {
+    told.refusal ??= code;
+  };
+  const found: Recording["found"] = () => {
+    told.found = true;
+  };
+  return { told, refused, found };
+};
+
 const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   const startedAt = ctx.now();
   const conditions = conditionsOf(ctx, ran.usage);
-  let refusal: ErrorCode | null = null;
+  const { told, refused, found } = toldOf();
   let placed: Placed | null = null;
   let taken: Taken | null = null;
   const printed: ShownWords[] | null = ran.why?.keepOutput === true ? [] : null;
@@ -101,15 +113,14 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
     if (taken?.missing.length === 0) return;
     const repoId = placed?.repoId ?? (await repoIdAt(ctx, cwd));
     if (repoId === null) return;
-    const fact = taken?.fact ?? (await rowNow(endingOf(code, refusal), repoId));
+    const fact = taken?.fact ?? (await rowNow(endingOf(code, told.refusal, told.found), repoId));
     await keepPending(ctx, pendingFileOf(ctx.env, repoId), [
       { fact, author: me, missing: taken?.missing ?? null },
     ]);
   };
   const recording: Recording = {
-    refused: (code) => {
-      refusal ??= code;
-    },
+    refused,
+    found,
     placed: (at) => {
       placed = at;
     },

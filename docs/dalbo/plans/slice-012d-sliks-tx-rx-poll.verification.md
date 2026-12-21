@@ -171,3 +171,24 @@ To be found at the sign-off, by reading the whole change against the plan's "Aff
   built, read then against the guide's catalog.
 - **TX-05 is `it.fails` until the merge**, as the scenarios are `@fails`: its unmarked run fails at the first `tx`, after
   `init` made each store.
+- **At the merge of the build (`5b2af530`), each failure placed.** Every mark came off at once. On SQLite, 55 of 154
+  failed. 52 of those were my checks' faults, and are fixed on this branch. 3 are the build's, and keep `@fails`.
+  - **`--self is <agent>, from DALBO_CLANKER` and a blank line first** (answer 24), under every `--self` run's
+    `it prints:`: my blocks left the line out. Added, by script, and its diff read.
+  - **A relation in the header** is `re cl-rv1 msg 90`, as the records' own headers are; I'd guessed `re cl-rv1/90`
+    (TX-06, TX-06c, TRIP-01, REC-03c). The contract gives only `<relations>`, so it takes the code's words.
+  - **POLL-01's owed part is `nothing owed`:** a request first shown by this poll isn't seen until all four parts are
+    printed, so it isn't owed yet. I'd changed it the wrong way before the merge.
+  - **`nothing is marked seen` was never counted before `I run`** (RX-05d, RX-07b, SELF-01): the count is now taken
+    by a hook in `runAsAsked`, `beforeEachCommand`, where `nothing was written`'s is.
+  - **Words and set-ups:** TX-04's refusal patterns (`…` is one character or more); TX-08's smell row named a slice
+    no case added; TX-09 assumed a page line on every set; CHG-01c's note alone is `NOTHING_TO_SET` (SET-02b), now a
+    state set with a note; CHG-03b's usage error prints the usage tree, its line indented, no `Usage:`.
+  - **TX-04c retired:** a typed 64,000 is `COMMAND_TOO_LONG` by answer 20; TX-04e holds "the most, taken" by
+    `--file`.
+  - **The `--help` pages made exact** (ALL-31 to ALL-31e), from the built pages; ALL-31b's option outline and
+    ALL-31c retired, ALL-30 (the build's) holding `slices --help` whole.
+  - **TX-05's `it.fails` off:** it passes on SQLite, the JSON store and the trio.
+  - **The build's, keeping `@fails`: CHG-01b, CHG-01e, CHG-02.** `slices --changed`'s own look, kept or pending,
+    doesn't move its `since`: a second look shows every fact again. The same set-up for `receipts` (REC-02) and
+    `poll` (SINCE-01) passes. Holds the landing.

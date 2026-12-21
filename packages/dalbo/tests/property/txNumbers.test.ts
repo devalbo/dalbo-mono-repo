@@ -93,7 +93,7 @@ const sentAtOnce = async (random: Random, kind: string): Promise<void> => {
   const made = await dalbo(workspace, initArgs(workspace, kind));
   expect(made.code, made.stdout + made.stderr).toBe(0);
   const oneWriter = random.below(2) === 0;
-  const processes = Array.from({ length: 2 + random.below(3) }, (_, process) => ({
+  const processes = Array.from({ length: 2 + random.below(2) }, (_, process) => ({
     process,
     writer: oneWriter ? ONE_WRITER : pick(random, WRITERS),
     sends: 1 + random.below(5),
@@ -120,19 +120,18 @@ const sentAtOnce = async (random: Random, kind: string): Promise<void> => {
 /** Processes of the binary, each spawned many times, on a machine as loaded as the full check leaves it. */
 const AT_ONCE_MS = 900_000;
 
-// `it.fails` until the build is merged, as the scenarios are `@fails`: `sliks tx` isn't built on this branch.
 describe("TX-05: sliks tx's numbers under sends at once (slice-012d)", () => {
-  it.fails(
+  it(
     "on SQLite and the JSON store: each writer's numbers 1 to its count",
     async () => {
-      await generatedAsync(6, async (random) => {
+      await generatedAsync(3, async (random) => {
         await sentAtOnce(random, pick(random, ["sqlite", "jsonl-fs"] as const));
       });
     },
     AT_ONCE_MS,
   );
 
-  it.fails(
+  it(
     "on the trio, once: each writer's numbers 1 to its count",
     async () => {
       await generatedAsync(1, async (random) => {

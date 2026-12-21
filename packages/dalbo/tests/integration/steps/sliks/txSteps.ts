@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { beforeEachCommand, type Scenario } from "../../../helpers/featureWorld.ts";
 import { asShown } from "../../../helpers/featureWords.ts";
 import { withoutCommandsRan } from "../../../helpers/scenarioOutput.ts";
 import { exported, type Row } from "./exportSteps.ts";
@@ -23,8 +23,11 @@ const NOTHING_SEEN = "nothing is marked seen";
 const seenIn = async (world: Scenario): Promise<readonly Row[]> =>
   (await exported(world)).rows.filter((row) => row["type"] === "slikSeen");
 
-const runAs = async (world: Scenario, agent: string, command: string): Promise<void> => {
+beforeEachCommand(async (world) => {
   if (world.info.steps.includes(NOTHING_SEEN)) seenBefore.set(world, (await seenIn(world)).length);
+});
+
+const runAs = async (world: Scenario, agent: string, command: string): Promise<void> => {
   await world.runAsAsked(asAgent(agent, command));
 };
 
@@ -37,7 +40,9 @@ When(/^(\S+) runs:$/u, async (world: Scenario, agent: string, command: DocString
 });
 
 Then(NOTHING_SEEN, async (world: Scenario) => {
-  expect((await seenIn(world)).length).toBe(seenBefore.get(world));
+  const before = seenBefore.get(world);
+  if (before === undefined) throw new Error("the seen marks weren't counted: no command ran");
+  expect((await seenIn(world)).length).toBe(before);
 });
 
 // The contract's: `rx` run as that agent, every message new to it then marked seen.

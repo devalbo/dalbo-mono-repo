@@ -26,6 +26,12 @@ import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } fr
 import { INIT } from "./initCli.ts";
 import { PAGES_GROUP, PAGES_RENDER } from "../pages/renderCli.ts";
 import { LABEL } from "../sliks/labelCli.ts";
+import { SLIKS_GROUP } from "../sliks/sliksCli.ts";
+import { OWED } from "../sliks/reads/owedCli.ts";
+import { POLL } from "../poll/pollCli.ts";
+import { RECEIPTS } from "../sliks/reads/receiptsCli.ts";
+import { RX } from "../sliks/rxCli.ts";
+import { TX } from "../sliks/txCli.ts";
 import { RELAY } from "./relayCli.ts";
 import { cmdOf, USAGE_COMMAND } from "./runsCli.ts";
 import {
@@ -108,6 +114,11 @@ export const COMMANDS: readonly Declared[] = [
   FACTS_IMPORT,
   PAGES_RENDER,
   LABEL,
+  TX,
+  RX,
+  OWED,
+  RECEIPTS,
+  POLL,
   INIT,
   RELAY,
   USAGE_COMMAND,
@@ -122,6 +133,8 @@ const SLICES_TOP = commandOf("slices", SLICES.parser);
 const FACTS_TOP = groupOf("facts", FACTS_GROUP);
 const PAGES_TOP = groupOf("pages", PAGES_GROUP);
 const LABEL_TOP = commandOf("label", LABEL.parser);
+const SLIKS_TOP = groupOf("sliks", SLIKS_GROUP);
+const POLL_TOP = commandOf("poll", POLL.parser);
 const INIT_TOP = commandOf("init", INIT.parser);
 const RELAY_TOP = commandOf("relay", RELAY.parser);
 const USAGE_TOP = commandOf("usage", USAGE_COMMAND.parser);
@@ -135,6 +148,8 @@ export const ROOT = or(
   FACTS_TOP,
   PAGES_TOP,
   LABEL_TOP,
+  SLIKS_TOP,
+  POLL_TOP,
   INIT_TOP,
   RELAY_TOP,
   USAGE_TOP,
@@ -156,6 +171,8 @@ const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
   [groupWords("facts"), FACTS_TOP],
   [groupWords("pages"), PAGES_TOP],
   [commandWords("label"), LABEL_TOP],
+  [groupWords("sliks"), SLIKS_TOP],
+  [commandWords("poll"), POLL_TOP],
   [commandWords("init"), INIT_TOP],
   [commandWords("relay"), RELAY_TOP],
   [commandWords("usage"), USAGE_TOP],

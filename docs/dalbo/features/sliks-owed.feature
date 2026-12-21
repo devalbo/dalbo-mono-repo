@@ -4,8 +4,7 @@ Feature: dalbo sliks owed
   dalbo sliks owed <agent>|--self
   ```
 
-  **Designed by slice-012d (Design 3, the contract's "What each command prints" and answers 2, 3 and 5); `@fails`
-  until its build is brought in.** Written by cl-rv1, its verifier, from the design alone. Each direct request to the
+  **Designed by slice-012d (Design 3, the contract's "What each command prints" and answers 2, 3 and 5).** Written by cl-rv1, its verifier, from the design alone. Each direct request to the
   agent that it has seen, and not answered (a reply of relation `re` written by the agent itself), declined, or
   superseded, a line each, oldest first: `  <writer>/<N> @ <time>: <first line>[; <response>]`, the time when the
   request was written, in the header's form; or `nothing owed`. `accepted` and `questioned` keep a request owed, shown
@@ -23,18 +22,20 @@ Feature: dalbo sliks owed
 
   Rule: A request seen, and not answered, declined or superseded, is owed
 
-    @OWED-01 @fails
+    @OWED-01
     Scenario: a request seen and not answered is owed
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
           cl-vk7/182 @ … UTC: please review
         """
       And it exits 0
 
-    @OWED-01b @fails
+    @OWED-01b
     Scenario: answered by the reader, owed no more
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -42,10 +43,12 @@ Feature: dalbo sliks owed
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
         nothing owed
         """
 
-    @OWED-01c @fails
+    @OWED-01c
     Scenario: declined, owed no more
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -53,10 +56,12 @@ Feature: dalbo sliks owed
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
         nothing owed
         """
 
-    @OWED-01d @fails
+    @OWED-01d
     Scenario: two owed, oldest first, the first line alone
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-albo1 has run:
@@ -68,11 +73,13 @@ Feature: dalbo sliks owed
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
           cl-vk7/182 @ … UTC: please review
           cl-albo1/1 @ … UTC: please approve
         """
 
-    @OWED-01e @fails
+    @OWED-01e
     Scenario: another's, read by devalbo
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -85,7 +92,7 @@ Feature: dalbo sliks owed
 
   Rule: accepted and questioned keep a request owed, shown with the response
 
-    @OWED-02 @fails
+    @OWED-02
     Scenario Outline: <label>, still owed
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -93,6 +100,8 @@ Feature: dalbo sliks owed
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
           cl-vk7/182 @ … UTC: please review; <shown>
         """
 
@@ -103,7 +112,7 @@ Feature: dalbo sliks owed
 
   Rule: Only a reply of relation re, by the agent itself, answers
 
-    @OWED-03 @fails
+    @OWED-03
     Scenario: an answer by another agent answers nothing for the reader
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -111,7 +120,7 @@ Feature: dalbo sliks owed
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it says "  cl-vk7/182 @ … UTC: please review"
 
-    @OWED-03b @fails
+    @OWED-03b
     Scenario: answered before it was seen: never owed
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 answered cl-vk7/182 with "done, at 2a"
@@ -119,12 +128,14 @@ Feature: dalbo sliks owed
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
         nothing owed
         """
 
   Rule: A superseded request is owed no more; the one superseding it is owed from unseen
 
-    @OWED-04 @fails
+    @OWED-04
     Scenario: superseded, and its successor not yet seen
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -133,10 +144,12 @@ Feature: dalbo sliks owed
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
         nothing owed
         """
 
-    @OWED-04b @fails
+    @OWED-04b
     Scenario: the successor seen, owed, with no response carried over
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -146,12 +159,14 @@ Feature: dalbo sliks owed
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
           cl-vk7/183 @ … UTC: please review, at 2a
         """
 
   Rule: One response; a change of mind is a message
 
-    @OWED-05 @fails
+    @OWED-05
     Scenario: accepted, then a change of mind by re, which answers it
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -160,26 +175,32 @@ Feature: dalbo sliks owed
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
         nothing owed
         """
 
   Rule: What isn't owed: an unseen request, a group message, an imported one
 
-    @OWED-06 @fails
+    @OWED-06
     Scenario: an unseen request is rx's, not owed yet
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
         nothing owed
         """
 
-    @OWED-06b @fails
+    @OWED-06b
     Scenario: a group message, and an imported one, seen: nothing owed
       Given cl-vk7 has run "pnpm dalbo sliks tx "the build is merged" --to cl-rv1,cl-albo1"
       And cl-rv1 has run sliks rx
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it prints:
         """
+        --self is cl-rv1, from DALBO_CLANKER
+
         nothing owed
         """
