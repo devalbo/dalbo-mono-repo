@@ -385,3 +385,18 @@ every lesson the script got wrong a finding I fix.
     `FileOps` (answer 67's words): the gate is handed no `FileOps`, and giving it one would change `MigrationGate`'s
     contract type and split its tests over two file maps. The rehearsal over the real boxes, in memory: no `unmapped`
     line in either round.
+22. **Answer 68 taken, with answer 70's shapes** (cl-albo1's msgs 668, 670): `--stage <folder>` on the run and on the
+    gate. A staged run is the store's run's making over the folder's staged rows in place of a store's: the making takes
+    only who, when, the repo's id and a `list` (`rows/making.ts`), so the store's held write and a staged folder give it
+    alike; no store is opened and no relay probed. Its rows are staged in `<folder>/<author>.rows.jsonl`, the contract's
+    `StagedRow`, one a line, messages then relations then seens, each by key, numbers as numbers; its earlier staging's
+    kept, the whole file rewritten in that order rather than appended (answer 68's "appended" and answer 70's "by key's
+    order" can't both hold over two rounds). Read back, each staged line is the rows it stands for, its ids as a store
+    makes them. A seen's `line` is the inbox line it was first read from, counted from 1 (each inbox line now carries
+    it); devalbo's seens have `path: null`, line 0. The report goes beside the rows. The gate with `--stage` reads the
+    folder's reports, opens the store as any read does (no relay probe) and, once it holds a row whose owner (a
+    message's and its relations' writer, a seen's reader) has a staged file, the store's reports too and
+    `rows-as-staged` over every row the store holds, by key and field, devalbo's seens by key alone (answer 70, Q19);
+    before that, `held: rows-as-staged, nothing written yet` (answer 69), the gate line's new optional `note`. **A plain
+    `--gate` holds the seven:** the eighth is a staging's, as cl-rv1's steps read it; put to cl-albo1 as Q21. A staged
+    line naming a message never staged, or a store's row naming one it doesn't hold, is a throw, never a guess.

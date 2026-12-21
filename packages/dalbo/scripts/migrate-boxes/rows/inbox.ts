@@ -20,6 +20,8 @@ export type InboxLineAt =
   | {
       readonly kind: "naming";
       readonly line: ReportedLine;
+      /** Its line in the inbox, from 1: where a seen it first read is staged from (answer 70). */
+      readonly lineAt: number;
       /** What a line names; none for `Read up to`. */
       readonly named: readonly NamedInLine[];
       /** `Read up to`'s floors: each writer's messages up to its number; none for any other line. */
@@ -63,7 +65,7 @@ export const inboxRead = (inbox: BoxFile | null): InboxRead => {
         text: fileTextSchema.parse(text),
         instead: "TIME_UNPLACED",
       });
-    } else lines.push({ kind: "naming", line, named, floors, placed });
+    } else lines.push({ kind: "naming", line, lineAt: at + 1, named, floors, placed });
   }
   return { lines, unplaced };
 };

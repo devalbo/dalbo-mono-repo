@@ -46,10 +46,7 @@ export const reportOrdered = (lines: readonly Line[]): readonly Line[] => [
 ];
 
 /** Where an author's report goes: its JSON lines, and its page. */
-export const reportPathsOf = (
-  root: JsonRoot,
-  author: AgentName,
-): { readonly lines: FilePath; readonly page: FilePath } => ({
+export const reportPathsOf = (root: JsonRoot, author: AgentName): ReportPaths => ({
   lines: filePathSchema.parse(`${root}/sliks/migration/${author}.jsonl`),
   page: filePathSchema.parse(`${root}/sliks/migration/${author}.md`),
 });
@@ -119,18 +116,22 @@ export const reportPage = (run: Of<"run">, lines: readonly Line[]): FileText => 
   );
 };
 
-/** Appends the run's lines to its author's report, and writes its page: where each went. */
+/** Where a report's lines and page go: the JSON root's, or a staged folder's (answer 68). */
+export interface ReportPaths {
+  readonly lines: FilePath;
+  readonly page: FilePath;
+}
+
+/** Appends the run's lines to its author's report at `paths`, and writes its page. */
 export const reportWritten = async (
   ctx: Context,
-  root: JsonRoot,
+  paths: ReportPaths,
   run: Of<"run">,
   lines: readonly Line[],
-): Promise<{ readonly lines: FilePath; readonly page: FilePath }> => {
-  const paths = reportPathsOf(root, run.author);
+): Promise<void> => {
   await ctx.files.appendText(
     paths.lines,
     fileTextSchema.parse(lines.map((line) => `${JSON.stringify(line)}\n`).join("")),
   );
   await ctx.files.writeText(paths.page, reportPage(run, lines));
-  return paths;
 };

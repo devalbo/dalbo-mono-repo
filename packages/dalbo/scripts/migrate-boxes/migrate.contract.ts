@@ -9,9 +9,11 @@ import {
   agentNameSchema,
   blobSchema,
   commitSchema,
+  slikFreeTextSchema,
   slikNumberSchema,
   timestampSchema,
 } from "../../src/facts/kinds/brands.ts";
+import { SLIK_RELATIONS } from "../../src/facts/kinds/sliks.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -69,6 +71,50 @@ export const migrationRunInputSchema = z.object({
 export type MigrationRunInput = Inferred<typeof migrationRunInputSchema>;
 
 export const slikKeySchema = z.object({ writer: agentNameSchema, number: slikNumberSchema });
+
+/**
+ * A staged row, one a line of `<folder>/<author>.rows.jsonl`, by key's order, no fact id (answers 68, 70): a message
+ * (`slikWritten`, its `slikAddressedTo` folded into `to`, sorted, `nobody` as none), a relation, a seen (the inbox line
+ * that first read it; devalbo's with no path, line 0). Read back as the folder's store, each is the rows it stands for.
+ */
+export const stagedRowSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("message"),
+      key: slikKeySchema.strict(),
+      path: filePathSchema,
+      line: z.literal(0),
+      atTime: timestampSchema,
+      text: slikFreeTextSchema,
+      to: z.array(agentNameSchema),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("relation"),
+      key: z
+        .object({
+          message: slikKeySchema.strict(),
+          relation: z.enum(SLIK_RELATIONS),
+          target: slikKeySchema.strict(),
+        })
+        .strict(),
+      path: filePathSchema,
+      line: z.literal(0),
+      atTime: timestampSchema,
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("seen"),
+      key: z.object({ message: slikKeySchema.strict(), reader: agentNameSchema }).strict(),
+      path: filePathSchema.nullable(),
+      line: z.int().min(0),
+      atTime: timestampSchema,
+    })
+    .strict(),
+]);
+export type StagedRow = Inferred<typeof stagedRowSchema>;
 
 /** The rules a time not read whole is placed by (Design 1): data in the report, the rules themselves the builder's. */
 export const timePlacingRuleSchema = z.enum([
@@ -174,6 +220,9 @@ export const MIGRATION_GATE_CONDITIONS = [
   "every-header-read",
   // no unmapped line that sliks/migration/accepted.json doesn't name (answer 67)
   "unmapped-accepted",
+  // the rows the sitting wrote, by key and field, are the staged folder's, no more and no fewer; held, nothing written
+  // yet, while the store holds no row of a staged author (answers 68, 69)
+  "rows-as-staged",
 ] as const;
 
 /** `sliks/migration/accepted.json` in the JSON root, devalbo's: each `unmapped` line accepted, by path and line, with why. */
@@ -184,7 +233,12 @@ export type MigrationAccepted = Inferred<typeof migrationAcceptedSchema>;
 export const migrationGateConditionSchema = z.enum(MIGRATION_GATE_CONDITIONS);
 /** One line of the gate's answer: a condition held, or failed naming whose and which line (round 7, 25). */
 export const migrationGateLineSchema = z.discriminatedUnion("held", [
-  z.object({ held: z.literal(true), condition: migrationGateConditionSchema }),
+  // a note where it's held by nothing to compare: `nothing written yet` (answer 69)
+  z.object({
+    held: z.literal(true),
+    condition: migrationGateConditionSchema,
+    note: z.string().min(1).optional(),
+  }),
   z.object({
     held: z.literal(false),
     condition: migrationGateConditionSchema,
@@ -196,6 +250,8 @@ export type MigrationGateLine = Inferred<typeof migrationGateLineSchema>;
 /** What a run is given: the contract's input, and the relay its guard probes (answer 58), `DALBO_RELAY` if null. */
 export interface MigrationRun extends MigrationRunInput {
   readonly relay: RelayAddress | null;
+  /** `--stage <folder>`: its rows staged there, no store opened, no relay probed (answer 68); a store's run without. */
+  readonly stage?: FilePath | null;
 }
 
 /** What the gate is given: who runs it, the authors whose reports it reads, the relay its guard probes (answer 60). */
@@ -203,6 +259,8 @@ export interface MigrationGateRun {
   readonly author: AgentName;
   readonly agents: readonly MigrationAgent[];
   readonly relay: RelayAddress | null;
+  /** `--gate --stage <folder>`: the folder's reports, and the store's rows against its staged ones (answers 68, 70). */
+  readonly stage?: FilePath | null;
 }
 
 /** `migrateBoxes --gate`: reads every author's report under the JSON store's root, writes nothing but its run. */

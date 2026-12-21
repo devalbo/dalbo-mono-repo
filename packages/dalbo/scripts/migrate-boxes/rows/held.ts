@@ -1,7 +1,7 @@
 import type { FilePath } from "../../../src/adapters/ports.ts";
 import { lineBreak, message, value } from "@optique/core/message";
 import { type CommandResult, failed } from "../../../src/commands/result.ts";
-import type { Signing } from "../../../src/commands/signing.ts";
+import type { Making } from "./making.ts";
 import type { HeaderRead } from "../read/header.ts";
 import { keyOf, NOBODY } from "./messages.ts";
 
@@ -58,7 +58,7 @@ const apartOf = (
 
 /** The author's messages the store holds otherwise than their files, each with the fields that differ. */
 export const heldApart = async (
-  store: Signing["store"],
+  store: Making["store"],
   own: readonly { readonly path: FilePath; readonly header: HeaderRead }[],
 ): Promise<readonly HeldApart[]> => {
   const written = await store.list("slikWritten");

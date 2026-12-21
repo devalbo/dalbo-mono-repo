@@ -1,6 +1,7 @@
 import { type FilePath, fileTextSchema } from "../../../src/adapters/ports.ts";
 import { type CommandResult, succeeded } from "../../../src/commands/result.ts";
-import type { Made, Signing, Unmade } from "../../../src/commands/signing.ts";
+import type { Made, Unmade } from "../../../src/commands/signing.ts";
+import type { Making } from "./making.ts";
 import type { AgentName, Timestamp } from "../../../src/facts/kinds/brands.ts";
 import { factId } from "../../../src/facts/factId.ts";
 import {
@@ -93,7 +94,7 @@ const ownHeaders = (run: RunRead): readonly { path: FilePath; header: HeaderRead
   });
 
 /** A message's rows: written, and to each but nobody; its id, as the store gives it. */
-const messageFacts = async (signing: Signing, header: HeaderRead) => {
+const messageFacts = async (signing: Making, header: HeaderRead) => {
   const atTime = header.time;
   const written = FACT.parse({
     type: "slikWritten",
@@ -112,7 +113,7 @@ const messageFacts = async (signing: Signing, header: HeaderRead) => {
 };
 
 /** Every message with a row, by key, and the facts of the author's not there yet. */
-const messagesMade = async (signing: Signing, run: RunRead) => {
+const messagesMade = async (signing: Making, run: RunRead) => {
   const held = new Map<string, FactId>();
   for (const row of await signing.store.list("slikWritten")) {
     held.set(keyOf(row.writtenByAgent, row.slikNumber), row.id);
@@ -131,7 +132,7 @@ const messagesMade = async (signing: Signing, run: RunRead) => {
 };
 
 /** The author's relations, each target's outcome, and the facts of those not there yet. */
-const relationsMade = async (signing: Signing, run: RunRead, lookup: Lookup) => {
+const relationsMade = async (signing: Making, run: RunRead, lookup: Lookup) => {
   const there = new Set(
     (await signing.store.list("slikRelatesTo")).map(
       (row) => `${row.slikId} ${row.relation} ${row.toSlikId}`,
@@ -164,7 +165,7 @@ const relationsMade = async (signing: Signing, run: RunRead, lookup: Lookup) => 
 };
 
 /** The author's reads, and the facts of those not there yet. */
-const readsMade = async (signing: Signing, run: RunRead, lookup: Lookup) => {
+const readsMade = async (signing: Making, run: RunRead, lookup: Lookup) => {
   const reads =
     run.author === "devalbo"
       ? devalboFated(lookup, run.author, signing.at)
@@ -186,7 +187,7 @@ const readsMade = async (signing: Signing, run: RunRead, lookup: Lookup) => {
  */
 export const runMaking =
   (run: RunRead) =>
-  async (signing: Signing): Promise<CommandResult<Made<RunMade> | Unmade<RunMade>>> => {
+  async (signing: Making): Promise<CommandResult<Made<RunMade> | Unmade<RunMade>>> => {
     const apart = await heldApart(signing.store, ownHeaders(run));
     if (apart.length > 0) return messageDiffers(apart);
     const messages = await messagesMade(signing, run);

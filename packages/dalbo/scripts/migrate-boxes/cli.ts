@@ -5,7 +5,7 @@ import { optional } from "@optique/core/modifiers";
 import { parse } from "@optique/core/parser";
 import { flag } from "@optique/core/primitives";
 import { shownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../../src/adapters/ports.ts";
+import { type Context, type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
 import { option, PASSED, sayUnread, settle, value } from "../../src/cli/args.ts";
 import { type CliWord, cliWordSchema, usageSchema } from "../../src/cli/words.ts";
 import { findRoot } from "../../src/commands/repoRoot.ts";
@@ -23,6 +23,7 @@ import { jsonRootAt } from "./guard.ts";
 import { type MigrationReportLine, migrationAgentSchema } from "./migrate.contract.ts";
 import { migrateBoxes } from "./migrate.ts";
 import { reportPathsOf } from "./rows/reportFile.ts";
+import { stagedPathsOf } from "./stage/folder.ts";
 
 /**
  * The script's words (slice-012f, part 10; answers 28, 34, 58): a run, `--commit <hash> --author <agent>`, or the gate,
@@ -36,8 +37,8 @@ const BIN = "packages/dalbo/scripts/migrate-boxes/bin.ts";
 
 export const USAGE = usageSchema.parse(
   [
-    `Usage: node ${BIN} --commit <hash> --author <agent> [--relay <address>]`,
-    `       node ${BIN} --gate --author <agent> [--relay <address>]`,
+    `Usage: node ${BIN} --commit <hash> --author <agent> [--stage <folder>] [--relay <address>]`,
+    `       node ${BIN} --gate --author <agent> [--stage <folder>] [--relay <address>]`,
   ].join("\n"),
 );
 
@@ -56,8 +57,16 @@ const relay = optional(
   ),
 );
 
+const stage = optional(
+  option(
+    "--stage",
+    value(filePathSchema, "FOLDER", filePathSchema.parse("staged")),
+    message`a staging: the run's rows to a folder, no store written; the gate over that folder (answer 68)`,
+  ),
+);
+
 const PARSER = or(
-  object({ gate: flag("--gate"), author, relay }),
+  object({ gate: flag("--gate"), author, stage, relay }),
   object({
     commit: option(
       "--commit",
@@ -65,6 +74,7 @@ const PARSER = or(
       message`the records commit the boxes are read at`,
     ),
     author,
+    stage,
     relay,
   }),
 );
@@ -78,6 +88,18 @@ const countsSaid = (lines: readonly MigrationReportLine[]): readonly string[] =>
         ]
       : [],
   );
+
+/** The staged folder, from `cwd` where it's relative; none where none was given. */
+const folderOf = (cwd: FilePath, given: FilePath | undefined): FilePath | null => {
+  if (given === undefined) return null;
+  return given.startsWith("/") ? given : filePathSchema.parse(`${cwd}/${given}`);
+};
+
+/** Where a staged run's rows and report went. */
+const stagedSaid = (folder: FilePath, who: AgentName): readonly string[] => {
+  const { rows, report } = stagedPathsOf(folder, who);
+  return [`rows: ${rows}`, `report: ${report.lines}, its page ${report.page}`];
+};
 
 /** Where a run's report went from `cwd`, or that it went nowhere: no repo, or no `jsonl-fs` part. */
 export const reportSaid = async (ctx: Context, cwd: FilePath, who: AgentName): Promise<string> => {
@@ -99,18 +121,33 @@ const ranAsked = async (
 ): Promise<number> => {
   const agents = migrationAgentSchema.array().parse(JSON.parse(await ctx.files.readText(agentsAt)));
   const relayGiven = asked.relay ?? null;
+  const folder = folderOf(cwd, asked.stage);
   if ("gate" in asked) {
-    const held = await migrationGate(ctx, cwd, { author: asked.author, agents, relay: relayGiven });
+    const gateRun = { author: asked.author, agents, relay: relayGiven, stage: folder };
+    const held = await migrationGate(ctx, cwd, gateRun);
     return settle(ctx, held, (lines) => {
-      for (const line of lines) ctx.print(shownWords(`held: ${line.condition}`));
+      for (const line of lines) {
+        // a held line's note, where it has one: none, else
+        const { note } = { note: "", ...line };
+        ctx.print(shownWords(`held: ${line.condition}${note === "" ? "" : `, ${note}`}`));
+      }
       return PASSED;
     });
   }
-  const run = { author: asked.author, commit: asked.commit, agents, relay: relayGiven };
+  const run = {
+    author: asked.author,
+    commit: asked.commit,
+    agents,
+    relay: relayGiven,
+    stage: folder,
+  };
   const report = await migrateBoxes(ctx, cwd, run);
-  const where = report.success ? await reportSaid(ctx, cwd, asked.author) : "";
+  const where =
+    folder === null
+      ? [report.success ? await reportSaid(ctx, cwd, asked.author) : ""]
+      : stagedSaid(folder, asked.author);
   return settle(ctx, report, (lines) => {
-    for (const line of [...countsSaid(lines), where]) ctx.print(shownWords(line));
+    for (const line of [...countsSaid(lines), ...where]) ctx.print(shownWords(line));
     return PASSED;
   });
 };

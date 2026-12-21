@@ -1,5 +1,5 @@
 import type { FilePath } from "../../../src/adapters/ports.ts";
-import type { Signing } from "../../../src/commands/signing.ts";
+import type { Making } from "./making.ts";
 import { factId } from "../../../src/facts/factId.ts";
 import { gitBlobOf } from "../../../src/facts/kinds/files.ts";
 import type { DalboFacts, FactOf } from "../../../src/facts/schema.ts";
@@ -40,7 +40,7 @@ export interface OwnMessage {
 const PAGE_KINDS = new Set<string>(["slikWritten", "slikAddressedTo", "slikRelatesTo"]);
 
 /** The rows a message's page is rendered from, as the store will hold them once `facts` are written. */
-export const pageRowsOf = async (signing: Signing, facts: readonly Fact[]): Promise<PageRow[]> => {
+export const pageRowsOf = async (signing: Making, facts: readonly Fact[]): Promise<PageRow[]> => {
   const { store, me } = signing;
   const stored: PageRow[] = [
     ...(await store.list("slikWritten")).map((row) => ({ type: "slikWritten", ...row })),
