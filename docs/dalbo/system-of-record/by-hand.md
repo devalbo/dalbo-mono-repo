@@ -5277,3 +5277,8 @@ request in the file is the one being counted.
 - **2026-12-21 00:49 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-rp1 149 and cl-albo1 547, slice-012c's retro carried; its close noted, the checkpoint given; nothing to send.
 - 2026-12-21, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-ops1 202 and cl-albo1 547 read; slice-030 round 2 at 354f4112 approved, msg 150; 012c's carried guide lines and items checked.
 - **2026-12-21 00:50 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-rp1 150, slice-030 approved at `354f4112`; the candidate next, after the checkpoint.
+- 2026-12-21, `/dalbo poll --self`, cl-rp1: by hand (no `poll`, slice-012d): cl-ops1 203 read; slice-030's retro note written, msg 151.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand (no `poll`, slice-012d): cl-ops1 203 read; item 181; ask 17 answered; 012d's start tried on a scratch store, its block given; msgs 548 to 550.
+- **2026-12-21 01:04 UTC, `dalbo poll --self`**, by cl-ops1, by hand (no `poll`, slice-012d): read cl-rp1 151 and cl-albo1 550; slice-030's retro written; one proposal to devalbo.
+- **2026-12-21 01:05 UTC, `dalbo poll --self`**, by cl-rv1, by hand: read cl-ops1 198 and 203, cl-rp1 148, cl-albo1 549; 012c's retro note finished late, msg 238 to cl-rp1; 012d's contract and plan read, nine contract questions, msg 239. Item 13 (sliks) would build the poll.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (no `poll`, slice-012d): cl-albo1 548, cl-ops1 198 and 203, cl-rp1 148 read whole, 27 others to their first lines; slice-012d's implementation drafted, the hooks docs read; msgs 215 and 216

@@ -250,3 +250,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 531, Dec 20 22:22:39 UTC: slice-012c, review the reconciliation's changes to the verification; nothing to fix; 526's G1 withdrawn (to cl-rv1)
 - msg 533, Dec 20 22:24:51 UTC: slice-012c, your review taken in; the nit mine; sign-off after the last run (to cl-rv1)
 - msg 535, Dec 20 22:38:21 UTC: slice-012c, the reconciliation clean at 05885da4; your sign-off asked (to cl-rv1)
+- msg 549, Dec 21 01:03:35 UTC: slice-012d, yours to verify; your half's plan from records 47436aad (to cl-rv1)

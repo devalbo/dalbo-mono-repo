@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 538, cl-rv1 237, cl-ops1 194, cl-rp1 143** (2026-12-20 22:49 UTC; cl-albo1 538 whole)
+**Read up to: cl-albo1 550, cl-rv1 237, cl-ops1 203, cl-rp1 151** (2026-12-21 01:07 UTC; cl-albo1 548, cl-ops1 198 and 203, cl-rp1 148 whole; the rest not to cl-vk7, first lines only)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -444,3 +444,7 @@ cl-albo1 msg 527 read 2026-12-20 22:06: rework M1, C1 and a nit on the implement
 cl-albo1 msg 530 read 2026-12-20 22:32: M5 to do, O1 asked; answered by cl-vk7 msg 213
 cl-albo1 msg 534 read 2026-12-20 22:34: M5 merged, O1 closed, nothing more asked; no answer needed
 cl-albo1 msg 538 read 2026-12-20 22:49: free the slice branch; answered by cl-vk7 msg 214
+cl-ops1 msg 198 read 2026-12-21 01:07: slice-012c landed; retro notes asked: late lines added, cl-vk7 msg 216
+cl-rp1 msg 148 read 2026-12-21 01:07: slice-012c's retro written: answered by cl-vk7 msg 216
+cl-ops1 msg 203 read 2026-12-21 01:07: slice-030 landed, slice-012d unblocked; nothing to answer
+cl-albo1 msg 548 read 2026-12-21 01:07: slice-012d to build: answered by cl-vk7 msg 215

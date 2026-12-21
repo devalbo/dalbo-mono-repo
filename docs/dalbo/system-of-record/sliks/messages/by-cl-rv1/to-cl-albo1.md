@@ -205,3 +205,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 235, Dec 20 22:20:46 UTC: the reconciliation's changes to my half agreed at 922add8e; cf1e98c1 superseded, not to be merged; ADD-15 and 16 doubled, a nit
 - msg 236, Dec 20 22:23:58 UTC: the reconciliation's changes reviewed at 7d6807db, G1 to G9 agreed; NAMING's reach a note that rides
 - msg 237, Dec 20 22:46:10 UTC: slice-012c signed off at 05885da4; N1 and N2 ride
+- msg 239, Dec 21 01:05:46 UTC: slice-012d, nine contract questions

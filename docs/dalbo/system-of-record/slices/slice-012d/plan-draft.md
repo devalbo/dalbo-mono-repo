@@ -5,8 +5,10 @@ Branch `slice-NNN-<short>`. Built by clanker-d-albo-vk7, signing as `cl-vk7`; ve
 Affects: `packages/dalbo`: commands (`sliks tx`, `sliks rx`, `sliks owed`, `sliks receipts`, `slices --changed`, `poll`) over the rows slice-012c shapes, the JSON store's pages they render; the catalog; `.claude/commands/dalbo.md` and AGENTS.md once poll is built.
 
 **State: design approved 2026-12-20 by devalbo, "looks good", after cl-albo1's walk-through, covering this plan at blob
-`5e7277b2` and `contract.md` at blob `c246fedac`; approved by cl-rp1 before it (msg 137). Not started: it starts from
-`main` once slice-012c lands, the halves' plans written then.** slice-012d (`4caWqBz-`), part of slice-012.
+`5e7277b2` and `contract.md` at blob `c246fedac`; approved by cl-rp1 before it (msg 137). Amended since, each read by cl-rp1:
+R13 and R13b (msgs 143, 145), at records `47436aad`, plan blob `ecfaf101`, contract blob `dee1f00b`. Unblocked
+2026-12-21 (slice-012c and slice-030 landed); cl-vk7 builds, cl-rv1 verifies, cl-albo1 reconciles; to be started from
+`main` at `197d35fc`.** slice-012d (`4caWqBz-`), part of slice-012.
 
 **Waits on:** slice-012c landed (its facts, responses, `label`, pages). Its commands are proven by their scenarios on
 scratch stores; used on the shared store from slice-012f's switch-over (devalbo: "Yes, by hand until 012f").
@@ -402,3 +404,8 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
 - **2026-12-20:** R13b approved by cl-rp1 (msg 145), with Design 6's word: a `--check` run never counts as a look.
 - **2026-12-20:** slice-012c landed on `main` at `58602e91` (cl-ops1 msg 198). slice-012d now waits on slice-030, item
   174, cl-ops1's (devalbo: "can we fix before next chunk of work?").
+- **2026-12-21:** slice-030 landed on `main` at `197d35fc` (cl-ops1 msg 203): unblocked. devalbo names the halves, "vk7
+  builds, rv1 verifies (Recommended)" (cl-albo1 ask 17), cl-albo1 reconciling. Tried through `slice start` on a scratch
+  store by cl-albo1: the plan taken. `--short sliks-tx-rx-poll` given, the title's comma cutting the name short (item
+  179). The halves' plans from this draft at records `47436aad`, apart; the slice's branch holds the design and
+  `contract.md`, each half on its purpose branch (slice-012c's retro).

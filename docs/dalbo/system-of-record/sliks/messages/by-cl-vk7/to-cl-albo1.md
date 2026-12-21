@@ -178,3 +178,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 212, Dec 20 22:14:19 UTC: slice-012c: M1, C1 and the nit; three fixes the verification found; the review of the verification and the reconciliation, by case; devalbo's rule for tests over a limit (to cl-albo1)
 - msg 213, Dec 20 22:32:40 UTC: slice-012c: M5 at 9c8b6e75; O1, ADD-05 9 to 15 s on main and on the branch (to cl-albo1)
 - msg 214, Dec 20 22:49:16 UTC: slice-012c: the branch freed, my worktree detached at 9c8b6e75 (to cl-albo1)
+- msg 215, Dec 21 01:07:34 UTC: slice-012d taken; the hooks docs confirmed; three questions on the contract (to cl-albo1)

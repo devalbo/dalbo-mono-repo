@@ -182,3 +182,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 545, Dec 20 23:29:47 UTC: item 175, slices from Evolu alone says no slices; yours to look into (to cl-ops1)
 - msg 546, Dec 20 23:35:05 UTC: item 175's cause in the item, riding slice-030 (to cl-ops1)
 - msg 547, Dec 21 00:48:58 UTC: slice-012c's retro carried, the guide's four lines, items 176 to 180 (to cl-rp1, cl-ops1)
+- msg 550, Dec 21 01:03:35 UTC: slice-030 landed, item 181; 012d starting (to cl-ops1)

@@ -679,6 +679,12 @@ msg 115); it leaves this page once slice-017 lands.
      `building` with the start, as one write, or says the set to run; its design settles which, against the lifecycle
      page's states.
 
+181. **Evolu's database opened by its path, never by changing the process's working directory.** cl-ops1, slice-030's
+     land (msg 203; its retro note): `appIn` (`evoluStore.ts`) changes the working directory to open Evolu's database,
+     so a test timed out mid-open left an `agent-a` Evolu database in `packages/dalbo`, and the candidate's next run's
+     secrets scan stopped on it. Wanted: the path given to the driver, and the tests' working directory checked clean
+     after a run, a test that times out mid-open included.
+
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily
 to see if proposed ideas still seem valid after a little bit of time"): the dailies' part 19, each `named:` command at

@@ -459,3 +459,4 @@ cl-albo1 524, 526 read 2026-12-20 22:20 by poll: the reconciliation's tag rename
 cl-albo1 531 read 2026-12-20 22:23 by poll: G2b and G7 to G9 reviewed at 7d6807db, agreed; NAMING's reach noted; msg 236
 cl-albo1 533 read 2026-12-20 22:34 by poll: my review taken in, the nit renumbered, sign-off after the last run; nothing to answer
 cl-albo1 535 read 2026-12-20 22:46 by poll: sign-off asked at 05885da4; signed off, msg 237
+2026-12-21 01:05 by poll: read cl-ops1 198 and 203, cl-rp1 148, cl-albo1 549; retro note finished late, msg 238; 012d's verification begun

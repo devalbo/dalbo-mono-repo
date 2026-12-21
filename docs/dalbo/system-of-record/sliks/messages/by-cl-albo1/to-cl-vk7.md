@@ -265,3 +265,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 530, Dec 20 22:21:22 UTC: slice-012c, your rework merged; M5 yours; O1 (to cl-vk7; msgs 526, 527 held)
 - msg 534, Dec 20 22:33:41 UTC: slice-012c, M5 merged at 05885da4; O1 closed (to cl-vk7)
 - msg 538, Dec 20 22:48:37 UTC: slice-012c, signed off; free the slice's branch from your worktree for the merge (to cl-vk7)
+- msg 548, Dec 21 01:03:35 UTC: slice-012d, yours to build; your half's plan from records 47436aad (to cl-vk7)

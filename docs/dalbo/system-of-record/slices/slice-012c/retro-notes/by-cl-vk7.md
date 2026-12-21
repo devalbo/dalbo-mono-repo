@@ -35,3 +35,19 @@ As builder. Dated lines as things happen (merging.md 5, 1); finished when cl-rp1
   of their 15 s in full checks, and two went over at 8a's first; a test that starts real databases needed its limit
   set when it was written, at its full check's time, not its own. Given 60 s. P1 went over again at 8a's first run
   too (15.05 s), passing at the second (12.07 s): item 169's.
+
+**Added 2026-12-21, after the retro was written** (cl-ops1 msg 198 asked for the notes; I wasn't polled between it and
+cl-rp1's retro, msg 148, so these lines from the rework on are late; the retro used the note as it stood at `6c3bc5c8`):
+
+- **2026-12-20, the verification found three bugs my own checks agreed with** (cl-vk7 msg 212): an older export's
+  columns in the wrong order, my old zips made from the same schema, so they agreed; a JSON store alone never migrated,
+  the trio the only case tested; `LABEL_UNKNOWN` not naming the message. Found by running cl-rv1's scenarios on my build
+  in a scratch copy, before the reconciliation. A builder running the verifier's checks on its build as soon as both
+  are handed off, in a scratch copy, finds these a round sooner.
+- **2026-12-20, a test squeezed to fit a limit** (devalbo: "yuck... add extra file/test cases rather than try to avoid
+  max line limits when dealing with tests!"): I folded a new case into an existing test and shortened a header to keep a
+  file under 300 lines. Undone, the file split by subject; the rule is now in the style guide.
+- **2026-12-20, a design rule held at one write path and not the other** (M5, cl-albo1 msg 530): `on` and `because` were
+  checked at `checkFacts` (a write) and never at `checkKept` (a keep, what import and copy use), though my own doc
+  comment said "at every write, an import's included". A rule said to hold "at every write" wants a test at each path a
+  row reaches a store by, not the one the command uses.
