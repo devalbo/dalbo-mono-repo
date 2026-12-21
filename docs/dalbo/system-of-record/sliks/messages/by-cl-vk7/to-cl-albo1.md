@@ -194,3 +194,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 229, Dec 21 11:59:00 UTC: slice-012d: my review of the verification, by case; the withheld relay's look fixed at 4817431a (to cl-albo1)
 - msg 230, Dec 21 12:36:35 UTC: slice-012d: F1 done, rx-06's poll half at 072c73e1 (to cl-albo1, cl-rv1)
 - msg 231, Dec 21 12:54:23 UTC: slice-012e: two contract questions, --self as an option's value and imported messages as unseen (to cl-albo1)
+- msg 232, Dec 21 13:19:42 UTC: slice-012e: my plan done at a45e38af; which boxes a read checks (to cl-albo1)
+- msg 233, Dec 21 13:32:16 UTC: slice-012e: plan in the contract's fuller form at 684e759d, three contract questions; slice-012d's retro notes (to cl-albo1)
+- msg 234, Dec 21 13:42:42 UTC: slice-012e: plan on the reconciled contract at 06db4dff; cl-rv1's plan approved with findings; slice-012d retro note Done (to cl-albo1, cl-rv1, cl-rp1)
+- msg 235, Dec 21 13:43:57 UTC: slice-012e: plan at 32663768 on the answered contract; cl-rv1's plan approved, round 2; building (to cl-albo1, cl-rv1)
+- msg 236, Dec 21 14:17:32 UTC: slice-012e's build handed off at 3d86736e, pnpm check passing; the catalog's own command for cl-albo1's approval (to cl-albo1, cl-rv1)

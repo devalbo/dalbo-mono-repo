@@ -60,11 +60,14 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-012c.implementation](slices/slice-012c/slice.md): implementation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; landed-on-parent; cl-vk7
     - [slice-012c.reconciliation](slices/slice-012c/slice.md): reconciliation: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; landed-on-parent; cl-albo1
     - [slice-012c.verification](slices/slice-012c/slice.md): verification: sliks import: the hand-written boxes into rows, the boxes and inboxes rendered; landed-on-parent; cl-rv1
-  - [slice-012d](slices/slice-012d/slice.md): sliks tx, sliks rx, poll and ping: messages written and read, requests owed; building; cl-albo1
-    - [slice-012d.implementation](slices/slice-012d/slice.md): implementation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; building; cl-vk7
-    - [slice-012d.reconciliation](slices/slice-012d/slice.md): reconciliation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; building; cl-albo1
-    - [slice-012d.verification](slices/slice-012d/slice.md): verification: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; building; cl-rv1
-  - [slice-012e](slices/slice-012e/slice.md): inbox and sliks, the reads; status's message part; no state; cl-albo1
+  - [slice-012d](slices/slice-012d/slice.md): sliks tx, sliks rx, poll and ping: messages written and read, requests owed; landed-on-main; cl-albo1
+    - [slice-012d.implementation](slices/slice-012d/slice.md): implementation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; landed-on-parent; cl-vk7
+    - [slice-012d.reconciliation](slices/slice-012d/slice.md): reconciliation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; landed-on-parent; cl-albo1
+    - [slice-012d.verification](slices/slice-012d/slice.md): verification: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; landed-on-parent; cl-rv1
+  - [slice-012e](slices/slice-012e/slice.md): inbox and sliks, the reads; status's message part; building; cl-albo1
+    - [slice-012e.implementation](slices/slice-012e/slice.md): implementation: inbox and sliks, the reads; status's message part; no state; cl-vk7
+    - [slice-012e.reconciliation](slices/slice-012e/slice.md): reconciliation: inbox and sliks, the reads; status's message part; no state; cl-albo1
+    - [slice-012e.verification](slices/slice-012e/slice.md): verification: inbox and sliks, the reads; status's message part; no state; cl-rv1
   - [slice-012f](slices/slice-012f/slice.md): this repo's hand-written boxes migrated into rows, and the switch-over; no state; no owner
 - [slice-013](slices/slice-013/slice.md): every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status; no state; no owner
   - [slice-013a](slices/slice-013a/slice.md): every command recorded: the wrapper, dalbo usage, dalbo cmd; landed-on-main; cl-vk7
