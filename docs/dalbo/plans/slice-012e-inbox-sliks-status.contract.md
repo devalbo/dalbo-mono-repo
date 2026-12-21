@@ -25,7 +25,7 @@ const boxRefusal: (ctx: Context, signing: Signing, written: readonly Written[]) 
 
 `pageOfMessage` already gives what the draft called `seenBy`: no new function for `sliks`' addressee lines.
 
-**New, each pure over rows unless it says, in `src/sliks/queries/reads.ts`, its schema exported beside it:**
+**New, each pure over rows unless it says, in `src/sliks/queries/views.ts` (cl-vk7's plan: `src/sliks/` is full), its schema exported beside it:**
 
 ```ts
 const agentsOf: (rows: SlikRows, slices: SliceRows) => readonly Agent[];
@@ -50,13 +50,15 @@ const standing: (rows: SlikRows, slices: SliceRows) => Standing;
 **New, behind a port:**
 
 ```ts
-// src/sliks/txRefusals.ts, beside boxRefusal, which it generalises: any box under the JSON store's root
+// src/sliks/reads/boxes.ts (cl-vk7's plan), generalising boxRefusal, which tx then calls it for: every box under the JSON store's root
 const boxesRefusal: (ctx: Context, root: FilePath, written: readonly Written[]) => Promise<CommandResult<never> | null>;
-// the first box in byte order holding a msg-<N>.md with no row; null with no JSON store or no boxes (Design 0, IMP-01)
+// the boxes in byte order of their agent, each's lowest msg-<N>.md with no row, the first such named (answer 9);
+// null with no JSON store or no boxes (Design 0, IMP-01)
 ```
 
-**Changed:** `CLANKER_REQUIRED`'s advice in `src/sliks/agentAsked.ts` (CLANKER-03); the hook's blocked reason in
-`src/poll/hook.ts`, without the `--self is …` line when the prompt named the agent (HOOK-06).
+**Changed:** `CLANKER_REQUIRED`'s and `AGENT_INVALID`'s advice in `src/sliks/agentAsked.ts` (CLANKER-03, answer 10);
+`src/poll/hook.ts` runs the poll as it was typed, `poll <name> --exit-code --check` or `poll --self --exit-code
+--check`, and blocks with that run's stdout, so a poll typed by name has no `--self is …` line (HOOK-06, answer 14).
 
 **Mounted:** `inbox --unread` on `unread`; `sliks` on `listed`; `status` on `standing`; `boxesRefusal` first in each
 of the seven reads (`sliks rx`, `owed`, `receipts`, `poll`, `inbox --unread`, `sliks`, `status`), after the agent's
@@ -125,26 +127,46 @@ Each writes nothing, and moves no agent's `since`.
 8. **Orders** (cl-rv1, 6): "by agent name" is byte order (`cl-albo1` before `devalbo`); `inbox --unread`'s "the oldest"
    by the time written, then writer, then number.
 
+## Answered at the plans (cl-vk7 msg 232, cl-rv1 msg 261, cl-rp1 msg 163)
+
+9. **Which boxes a read checks** (all three): **every box under the JSON store's root, for every read,** the
+   condition `tx`'s: a `msg-<N>.md` with no `slikWritten` for `<writer>/<N>`, so a page `pages render` wrote never
+   counts. The line names the first: the boxes by their agent in byte order, each's lowest such `N`. A message to an
+   agent is in its writer's box, and three of the reads speak for every agent.
+10. **Both advices** (cl-rv1 Q2, cl-rp1 2): `AGENT_INVALID`'s advice (`DALBO_CLANKER` not an agent's name) names
+    both variables as `CLANKER_REQUIRED`'s does; CLANKER-03 holds both.
+11. **`--self` and the refusal** (cl-rv1 Q3): `--self is <agent>, from DALBO_CLANKER` first, the refusal right under
+    it, as slice-012d's answer 25: the agent is resolved, then the boxes checked.
+12. **`status`' spacing** (cl-rv1 Q4): two spaces after the name, always; never padded.
+13. **`nobody`** (cl-rv1 Q5): not an agent; `agentsOf` leaves it out, so it has no `status` or `inbox --unread` line.
+14. **HOOK-06, the poll run as typed** (cl-rp1 4, taken): the hook runs `poll` with the words the prompt gave it,
+    the name or `--self`, with `--exit-code --check`, and blocks with that run's lines; nothing dropped from them. Its
+    case is unchanged: `/dalbo poll cl-rv1`, blocked, `nothing new for cl-rv1 since cl-vk7/181` alone.
+
 ## The step sentences
 
 Every step these scenarios use, its meaning, and where it's defined (`tests/integration/steps/`). The code behind a new
 one is the verifier's; its meaning is this table's.
 
-| Step                                                                    | Means                                                                                                             | Defined                  |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `Given the store holds these messages:`                                 | each row of the table a message imported as written, with its addressees, through `facts import`                  | `sliks/sliksSteps.ts`    |
-| `Given <agent> has run sliks rx`                                        | `rx` run as that agent: every message new to it shown, then marked seen                                           | `sliks/txSteps.ts`       |
-| `Given <agent> has run "<command>"`                                     | the command run as that agent, signed by it, exit 0, kept as a run                                                | `sliks/txSteps.ts`       |
-| `Given <agent> has run "<command>", which exits <n>`                    | as above, its exit `n`                                                                                            | `sliks/txSteps.ts`       |
-| `Given slice <slice> is owned by <agent>`                               | **new:** the slice added with that owner, `slice add --owner`, so the agent is named with no message              | the verifier's           |
-| `Given <agent>'s box holds msg-<N>.md`                                  | **new:** a file in that agent's box under the JSON store's root with no row for it, as before slice-012f's import | the verifier's           |
-| `When <agent> runs "<command>"`                                         | the command run as that agent, `DALBO_CLANKER` and `DALBO_AUTHOR` both that agent                                 | `sliks/txSteps.ts`       |
-| `When <agent>'s session submits "<prompt>"`                             | the hook's bin given the prompt as Claude Code gives it, on stdin                                                 | `sliks/pollHookSteps.ts` |
-| `Then it prints:`                                                       | its stdout, every line, as the block                                                                              | `steps.ts`               |
-| `Then it says "<words>"`                                                | its stderr holds that line; `…` stands for one character or more                                                  | `steps.ts`               |
-| `Then it exits <n>`                                                     | its exit code                                                                                                     | `steps.ts`               |
-| `Then nothing is marked seen`                                           | no `slikSeen` written by the run, counted before and after                                                        | `sliks/txSteps.ts`       |
-| `Then the hook blocks the prompt, showing:` / `lets the prompt through` | the hook's answer, its reason's lines                                                                             | `sliks/pollHookSteps.ts` |
+| Step                                                                    | Means                                                                                                                                                    | Defined                  |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `Given the store holds these messages:`                                 | each row of the table a message imported as written, with its addressees, through `facts import`                                                         | `sliks/sliksSteps.ts`    |
+| `Given <agent> has run sliks rx`                                        | `rx` run as that agent: every message new to it shown, then marked seen                                                                                  | `sliks/txSteps.ts`       |
+| `Given <agent> has run "<command>"`                                     | the command run as that agent, signed by it, exit 0, kept as a run                                                                                       | `sliks/txSteps.ts`       |
+| `Given <agent> has run "<command>", which exits <n>`                    | as above, its exit `n`                                                                                                                                   | `sliks/txSteps.ts`       |
+| `Given slice <slice> is owned by <agent>`                               | **new:** the slice added with that owner, `slice add --owner`, so the agent is named with no message                                                     | the verifier's           |
+| `Given the page <path> holds:`                                          | the file at that path under the JSON store's root holds the block; a `msg-<N>.md` in a box with no row is a box not imported (TX-07b's form, for IMP-01) | `jsonStoreSteps.ts`      |
+| `Given <agent> has been refused "<command>"`                            | the command run as that agent, and refused                                                                                                               | `sliks/txSteps.ts`       |
+| `When I run "<command>"`                                                | the command run as devalbo, in devalbo's terminal (RX-07)                                                                                                | `steps.ts`               |
+| `When <agent> runs "<command>"`                                         | the command run as that agent, `DALBO_CLANKER` and `DALBO_AUTHOR` both that agent                                                                        | `sliks/txSteps.ts`       |
+| `When <agent>'s session submits "<prompt>"`                             | the hook's bin given the prompt as Claude Code gives it, on stdin                                                                                        | `sliks/pollHookSteps.ts` |
+| `Then it prints:`                                                       | its stdout, every line, as the block                                                                                                                     | `steps.ts`               |
+| `Then it says "<words>"`                                                | its stderr holds that line; `…` stands for one character or more                                                                                         | `steps.ts`               |
+| `Then it exits <n>`                                                     | its exit code                                                                                                                                            | `steps.ts`               |
+| `Then it refuses, <CODE>, naming <thing>`                               | its refusal's code, its line naming that word; exit 2                                                                                                    | `sliks/sliksSteps.ts`    |
+| `Then the stores hold <n> <kind> facts`                                 | each store of the set holds `n` of that kind                                                                                                             | `storeSteps.ts`          |
+| `Then nothing is marked seen`                                           | no `slikSeen` written by the run, counted before and after                                                                                               | `sliks/txSteps.ts`       |
+| `Then the hook blocks the prompt, showing:` / `lets the prompt through` | the hook's answer, its reason's lines                                                                                                                    | `sliks/pollHookSteps.ts` |
 
 ## The cases
 
@@ -163,7 +185,7 @@ one is the verifier's; its meaning is this table's.
 | READ-01    | scenario | none of the three writes a row or moves a `since`                                                |
 | IMP-01     | scenario | each read refuses `BOX_NOT_IMPORTED` while a box holds files; the hook lets it through           |
 | CLANKER-03 | scenario | `CLANKER_REQUIRED`'s advice names `DALBO_CLANKER` and `DALBO_AUTHOR`                             |
-| HOOK-06    | scenario | a hook block for `/dalbo poll <name>` without the `--self is …` line                             |
+| HOOK-06    | scenario | a hook block for `/dalbo poll <name>`: the poll run as typed, its lines alone, no `--self is …`  |
 | IF-02      | unit     | `agentsOf`, `unread`, `listed` and `standing` from rows, each to its schema, apart from commands |
 
 ## Changes
@@ -176,3 +198,6 @@ one is the verifier's; its meaning is this table's.
 - **2026-12-21:** the interfaces as signatures, branded, with schemas, shapes and files, and the step sentences as a
   meaning table, in the template's new form (devalbo: "yes, and let's try it with 12e"). `seenBy` dropped:
   slice-012d's `pageOfMessage` gives it; `unread`, `listed`, `standing` and `boxesRefusal` named.
+- **2026-12-21:** answers 9 to 14, from the halves' plans and cl-rp1's round 3; the queries' file `views.ts` and
+  `boxesRefusal`'s `reads/boxes.ts`, as cl-vk7's plan places them; HOOK-06 the poll run as typed; the step table with
+  the steps IMP-01 and the refusals use, the new box step dropped for `Given the page <path> holds:`.
