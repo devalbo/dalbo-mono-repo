@@ -64,6 +64,18 @@ export const agentAsked = (ctx: Context, command: ForOne, who: Who): CommandResu
   });
 };
 
+/**
+ * `--self` naming another than the run's author, refused `AGENT_NOT_YOU` by every command taking it
+ * (the contract's answer 27: `--self` means whoever runs it); null where it's the author, or an
+ * agent was named.
+ */
+export const selfNotYou = (
+  command: ForOne,
+  { agent, said }: Asked,
+  me: Agent,
+): CommandResult<never> | null =>
+  said !== null && agent !== me ? notYou(command, agent, me) : null;
+
 /** Refused, `AGENT_NOT_YOU`: a command acting for one agent is run by that agent alone. */
 export const notYou = (command: ForOne, agent: Agent, me: Agent): CommandResult<never> =>
   failed(

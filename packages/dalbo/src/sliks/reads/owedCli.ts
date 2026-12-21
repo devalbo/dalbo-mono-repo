@@ -8,7 +8,7 @@ import { withStore } from "../../commands/storeAccess.ts";
 import { timeSaid } from "../../pages/templates/sliks.ts";
 import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
-import { agentAsked, whoWords } from "../agentAsked.ts";
+import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { owed, type Owed } from "../queries/sliks.ts";
 import { slikRowsIn } from "../rx.ts";
 
@@ -42,8 +42,12 @@ export const OWED = recorded(nameOf("sliks owed"), owedWords, async (ctx, asked,
   if (!who.success) return refuse(ctx, who.error);
   const { agent, said } = who.data;
   if (said !== null) ctx.print(shownWords(said));
-  const read = await withStore(ctx, cwd, writeOf(asked), async (store) =>
-    succeeded(owed(await slikRowsIn(store), agent)),
+  const read = await withStore(
+    ctx,
+    cwd,
+    writeOf(asked),
+    async (store, { me }) =>
+      selfNotYou("sliks owed", who.data, me) ?? succeeded(owed(await slikRowsIn(store), agent)),
   );
   if (!read.success) return refuse(ctx, read.error);
   ctx.print(shownWords(`${said === null ? "" : "\n"}${owedShown(read.data)}`));

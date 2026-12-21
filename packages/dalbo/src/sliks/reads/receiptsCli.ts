@@ -8,7 +8,7 @@ import { withStore } from "../../commands/storeAccess.ts";
 import { timeSaid } from "../../pages/templates/sliks.ts";
 import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
-import { agentAsked, whoWords } from "../agentAsked.ts";
+import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { receipts, type Receipts } from "../queries/sliks.ts";
 import { sinceOf } from "../queries/since.ts";
 import { slikRowsIn } from "../rx.ts";
@@ -53,7 +53,9 @@ export const RECEIPTS = recorded(
     if (!who.success) return refuse(ctx, who.error);
     const { agent, said } = who.data;
     if (said !== null) ctx.print(shownWords(said));
-    const read = await withStore(ctx, cwd, writeOf(asked), async (store, { repoId }) => {
+    const read = await withStore(ctx, cwd, writeOf(asked), async (store, { me, repoId }) => {
+      const mismatch = selfNotYou("sliks receipts", who.data, me);
+      if (mismatch !== null) return mismatch;
       const since = sinceOf(await runsIn(ctx, store, repoId), agent, RECEIPTS_LOOKS);
       return succeeded(receipts(await slikRowsIn(store), agent, since));
     });

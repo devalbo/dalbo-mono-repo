@@ -89,7 +89,10 @@ export const SLIKS_COMMANDS = [
     group: "sliks",
     word: "owed",
     line: "the direct requests it has seen and not answered, declined or superseded",
-    more: ["a line each, oldest first, with its response; nothing owed when there's none"],
+    more: [
+      "a line each, oldest first, with its response; nothing owed when there's none",
+      "another's name for its view; --self must be the author",
+    ],
     arguments: [
       {
         id: "agent",
@@ -105,7 +108,7 @@ export const SLIKS_COMMANDS = [
       { option: "author", needed: false },
       { option: "relay", needed: false },
     ],
-    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID"],
+    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID", "AGENT_NOT_YOU"],
     reads: ["the repo's stores"],
     concept: "Fact, and document",
     contract: "sliks-owed.feature",
@@ -115,7 +118,10 @@ export const SLIKS_COMMANDS = [
     group: "sliks",
     word: "receipts",
     line: "what's happened to its messages since its last look: seen, responses, answers, superseded",
-    more: ["since its last sliks receipts or poll, done; a look for another agent moves none"],
+    more: [
+      "since its last sliks receipts or poll, done; a look for another agent moves none",
+      "another's name for its view; --self must be the author",
+    ],
     arguments: [
       {
         id: "agent",
@@ -131,7 +137,7 @@ export const SLIKS_COMMANDS = [
       { option: "author", needed: false },
       { option: "relay", needed: false },
     ],
-    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID"],
+    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID", "AGENT_NOT_YOU"],
     reads: ["the repo's stores"],
     concept: "Fact, and document",
     contract: "sliks-receipts.feature",
