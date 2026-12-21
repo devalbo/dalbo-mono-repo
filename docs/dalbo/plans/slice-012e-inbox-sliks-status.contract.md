@@ -9,6 +9,12 @@ functions, words and step sentences are reused as it builds them; each is named.
 In the template's form since 2026-12-21 (devalbo: "yes, and let's try it with 12e"): each a signature with its branded
 types, the schema it gives, its rough shape and file, and where it's mounted. `src/` is `packages/dalbo/src/`. Only what's exposed: commands' parts, the query functions, and what the tests reach (devalbo: "these methods are only for public/API/testability exposed functinoality"); every helper is the builder's.
 
+**As code, on the slice's branch** (devalbo: "Code stubs + md"): the new types in
+`src/sliks/queries/views.contract.ts`, each function built as `export const agentsOf: AgentsOf = …` and so on, its zod
+schema held to the structure there; the new step in `tests/integration/steps/sliks/contractSteps.ts`, its body the
+verifier's. The interactions and data here are exact; the printed words below are agreed in shape, settled at the
+build (devalbo: "rough agreement is OK").
+
 **Reused from slice-012d, unchanged:**
 
 ```ts
@@ -221,3 +227,5 @@ one is the verifier's; its meaning is this table's.
 - **2026-12-21:** the interfaces are what's exposed alone; helpers are the builder's (devalbo).
 - **2026-12-21:** answers 15 and 16, cl-rp1's round 4: `boxesRefusal` takes `held` and runs after the rows;
   `status --agent` the mount's; CLANKER-03 names both refusals.
+- **2026-12-21:** the contract as code too, `views.contract.ts` and `contractSteps.ts` (devalbo: "Code stubs + md");
+  the words rough, the interactions and data exact.

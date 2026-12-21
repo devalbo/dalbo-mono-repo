@@ -40,6 +40,7 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps/sliks/exportSteps.ts",
       "tests/integration/steps/sliks/txSteps.ts",
       "tests/integration/steps/sliks/pollHookSteps.ts",
+      "tests/integration/steps/sliks/contractSteps.ts",
     ],
     env: { DALBO_FEATURE_STORE: kind },
     testTimeout: 120_000,
