@@ -9,7 +9,7 @@ its "Answered before the start", 1 to 8) are built, on `slice-012e.implementatio
 `slice-012e-inbox-sliks-status` at `1286a8ec`, on slice-012d's candidate `e30ac829`, and brought to the contract's
 fuller form at `dcc8898e` (cl-albo1 msg 597), then reconciled at `eef6f3ce` (answers 9 to 16, msgs 598, 600, 601 and
 603), with answers 17 and 18 and cl-rv1's review (F1 to F7) taken at `752f67bb`: its exposed signatures, as types in `src/sliks/queries/views.contract.ts`, are what's built here. It lands with the slice, after
-cl-albo1's reconciliation with cl-rv1's verification. Written apart from the verification: none of cl-rv1's plan read.
+cl-albo1's reconciliation with cl-rv1's verification. **State: built, parts 0 to 7, handed off 2026-12-21.** Written apart from the verification: none of cl-rv1's plan read.
 
 ## Aligned with the code at hand
 
@@ -133,3 +133,24 @@ now taking what was a usage error.
   012d's; `boxesRefusal` after the rows (15); the unseen answerer's line (17).
 
 ## What went differently from the plan, and why
+
+1. **The fake's `list` made `readdir`'s** (part 0.1): it gave a folder's files and never its subfolders, so no unit case
+   could list the boxes. It now gives each file in the folder, and each folder in it once
+   (`tests/helpers/fakeFiles.ts`); `pending.ts`, its only other caller, lists a folder with no subfolders.
+2. **`tx`'s own box check folded into `boxesRefusal`** (part 0.1): `boxRefusal` is gone, and `tx` is refused for any
+   agent's box not imported, not its writer's alone, as answer 9 has the reads. Its TX-07 cases hold as they were.
+3. **A group's own command, in the catalog** (part 1): the plan had `sliks`' list "the group's last choice", but the
+   catalog refused a top command typed by a group's word (slice-016's rule, a unit case holding it). A group now names
+   its `own` command, at the top and typed by its word, and only that one shares the word; the rule's cases are in
+   `schema.test.ts`. The group's help page gives its own command's line and longer words under it. Parsed by
+   `longestMatch` of the group's commands and the list, so `sliks tx` and the rest read first.
+4. **Options shared, words widened** (part 1): `sliks`' `--to` is `tx`'s option, its line `tx`'s ("whom it's to");
+   `status`' `--agent` is `usage`'s, its line widened to "only this agent's: its runs, or its line". New: `--from`,
+   `--unseen`, `--owed`, `--unread`. The four reads' entries name `BOX_NOT_IMPORTED` among their refusals.
+5. **Exported for the queries:** `ownersNow` (`changed.ts`), `isRequest` (`sliks.ts`), `BOXES_FOLDER` (`paths.ts`).
+   An owner's name and an agent's are one pattern, so `agentsOf` parses each owner, with no branch for one that isn't.
+6. **Changed in 012d's features, for the build's words:** POLL-11's advice, both variables (CLANKER-03, cl-rv1's to
+   extend), and `texts/usage.txt`, the usage tree, with `sliks`, `inbox --unread` and `status` (ALL-05, 06, 07, 17 and
+   START-25 print it). The README's and `dalbo-work`'s words for the hook's run (HOOK-06).
+7. **A full check run while I edited the worktree** (part 0's second check) failed 318 scenarios at `init`: the
+   scenarios run the working tree's binary, which met part 1's catalog half written. Rerun untouched.
