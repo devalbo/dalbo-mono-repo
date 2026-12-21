@@ -35,7 +35,8 @@ const boxesIn = async (ctx: Context, folder: FilePath): Promise<readonly Box[]> 
       );
       return agent.success ? [{ agent: agent.data, folder: path }] : [];
     })
-    .toSorted((a, b) => (a.agent < b.agent ? -1 : a.agent > b.agent ? 1 : 0));
+    // two boxes never share an agent, so never equal
+    .toSorted((a, b) => (a.agent < b.agent ? -1 : 1));
 
 /** The numbers of a box's `msg-<N>.md`, lowest first; nothing else in it counts. */
 const numbersIn = async (ctx: Context, box: Box): Promise<readonly number[]> =>

@@ -45,6 +45,7 @@ describe("the reads refuse a box not imported (IMP-01)", () => {
     fake.files.set(`${BOXES}/by-cl-rp1/msg-2.md`, "old");
     fake.files.set(`${BOXES}/by-cl-albo1/msg-12.md`, "old");
     fake.files.set(`${BOXES}/by-cl-albo1/msg-3.md`, "old");
+    fake.files.set(`${BOXES}/by-devalbo/msg-1.md`, "old");
     expect((await cli(fake, "sliks", "owed", "cl-vk7")).printed).toEqual([refusal("cl-albo1", 3)]);
   });
 
