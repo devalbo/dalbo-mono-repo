@@ -174,18 +174,18 @@ describe("the catalog's words, each once in its place (slice-016's Designs 2 and
   });
 });
 
-describe("a group's own command, typed by the group's word alone (slice-012e)", () => {
-  /** The catalog with `slice`'s own command named `own`, and `slices` typed `word` in `group`. */
-  const owned =
-    (own: string, word = "slice", group?: string) =>
-    (catalog: CatalogInput): unknown => ({
-      ...catalog,
-      groups: catalog.groups.map((each) => ({ ...each, own })),
-      commands: catalog.commands.map((each) =>
-        each.id === "slices" ? { ...each, word, ...(group === undefined ? {} : { group }) } : each,
-      ),
-    });
+/** The catalog with `slice`'s own command named `own`, and `slices` typed `word` in `group`. */
+const owned =
+  (own: string, word = "slice", group?: string) =>
+  (catalog: CatalogInput): unknown => ({
+    ...catalog,
+    groups: catalog.groups.map((each) => ({ ...each, own })),
+    commands: catalog.commands.map((each) =>
+      each.id === "slices" ? { ...each, word, ...(group === undefined ? {} : { group }) } : each,
+    ),
+  });
 
+describe("a group's own command, typed by the group's word alone (slice-012e)", () => {
   it("read when it's at the top, typed by its group's word", () => {
     expect(refused(owned("slices"))).toEqual([]);
   });
