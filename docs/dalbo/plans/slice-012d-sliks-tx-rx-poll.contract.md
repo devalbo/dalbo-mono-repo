@@ -59,7 +59,8 @@ respond to each request, do what they ask, send on what follows
 ```
 
 The `respond:` line under each request still owed, alone; a request the reader answered before seeing it, none; `pong: nothing new` and nothing else when there's none. The `slikSeen`
-for each written once all are printed. Refused: `AGENT_NOT_YOU` (a name not the runner's).
+for each written once all are printed, **naming the messages printed, by id, and no other**: a message written while
+the run reads is left unseen, for the next run (cl-rp1, msg 154). Refused: `AGENT_NOT_YOU` (a name not the runner's).
 
 **`sliks owed <agent>|--self`:** each direct request seen and not answered, declined or superseded, a line each, oldest first, `  <writer>/<N> @ <time>: <first line>[; <response>]`, or
 `nothing owed`.
@@ -71,7 +72,8 @@ declined: <reason> |; questioned[: <reason>]][; answered by msg <M>]`, and `  yo
 your slices`.
 
 **`poll <agent>|--self`:** first `--self is <agent>, from DALBO_CLANKER` where `--self`; then each part under a heading
-(`## new`, `## owed`, `## receipts`, `## your slices`), each as its command prints it; nothing after them. The `slikSeen` for each new message written once all four parts are printed, never at `## new`'s end. Refused: `AGENT_REQUIRED`
+(`## new`, `## owed`, `## receipts`, `## your slices`), each as its command prints it; nothing after them. The `slikSeen` for each new message written once all four parts are printed, never at `## new`'s end, **naming
+the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 154; RX-06). Refused: `AGENT_REQUIRED`
 (neither given), `AGENT_NOT_YOU` (a name not the runner's).
 
 ## The step sentences
@@ -115,6 +117,7 @@ your slices`.
 | RX-03    | unit     | a run stopped before all are printed marks nothing                                         |
 | RX-04    | scenario | nothing new: `pong: nothing new`, nothing marked                                           |
 | RX-05    | scenario | another's name refused, `AGENT_NOT_YOU`, nothing marked                                    |
+| RX-06    | unit     | a message written between the read and the marks is left unseen, by `rx` and by `poll`     |
 | OWED-01  | scenario | a request seen and not answered is owed; answered, not; declined, not                      |
 | OWED-02  | scenario | accepted and questioned stay owed, shown with the response                                 |
 | OWED-03  | scenario | an `re` by the reader answers; `adds` and `corrects` don't; answered unseen, never owed    |
@@ -216,3 +219,5 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 - **2026-12-21:** cl-rp1's read of the answers (msg 152), approved, two added: the fixture never for `tx`'s own cases; a
   `commandTyped` that doesn't parse counts as no look, POLL-10; TX-05's timeout; a timed-out hook lets the prompt
   through.
+- **2026-12-21:** cl-rp1's question (msg 154): the seen marks name only the messages printed, by id; one written mid-run
+  left unseen; RX-06, a unit case, the build's.

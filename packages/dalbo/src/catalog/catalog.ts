@@ -1,10 +1,10 @@
-import { FACTS_COMMANDS } from "./factsCommands.ts";
+import { FACTS_COMMANDS } from "./commands/factsCommands.ts";
 import { EVERY_COMMAND, GROUPS, OPTIONS } from "./options.ts";
 import { catalogOf } from "./read.ts";
-import { PAGE_COMMANDS } from "./pageCommands.ts";
-import { RUN_COMMANDS } from "./runCommands.ts";
+import { PAGE_COMMANDS } from "./commands/pageCommands.ts";
+import { RUN_COMMANDS } from "./commands/runCommands.ts";
 import type { Catalog } from "./schema.ts";
-import { SLICE_COMMANDS } from "./sliceCommands.ts";
+import { SLICE_COMMANDS } from "./commands/sliceCommands.ts";
 
 /** A catalog that isn't valid, refused at load, each fault a line (slice-016's Design 2). */
 export class CatalogInvalid extends Error {}
