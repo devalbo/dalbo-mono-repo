@@ -85,10 +85,10 @@ export const unitFor = (root: string, manifest: PackageManifest): ViteUserConfig
     coverage: {
       provider: "v8",
       reportsDirectory: COVERAGE_FOLDER,
-      // A package's scripts are covered as its source is; each script's entry, `bin.ts`, is left out as
-      // the package's `bin/` is (slice-012f, answer 13).
+      // A package's scripts are covered as its source is (slice-012f, answer 13); a script's entry left
+      // out is in the package's coverageExclusions, approved, as any file is (answer 48).
       include: ["src/**/*.ts", "scripts/**/*.ts"],
-      exclude: ["src/**/*.d.ts", "scripts/**/bin.ts", ...manifest.coverageExclusions],
+      exclude: ["src/**/*.d.ts", ...manifest.coverageExclusions],
       reporter: ["text", "text-summary", "json-summary"],
       thresholds: {
         lines: manifest.coverageMinimum,

@@ -66,7 +66,7 @@ describe("the unit run", () => {
     expect(test?.coverage).toMatchObject({
       reportsDirectory: COVERAGE_FOLDER,
       include: ["src/**/*.ts", "scripts/**/*.ts"],
-      exclude: ["src/**/*.d.ts", "scripts/**/bin.ts", "src/left.ts"],
+      exclude: ["src/**/*.d.ts", "src/left.ts"],
       thresholds: { lines: 90, branches: 90, functions: 90, statements: 90 },
     });
   });
