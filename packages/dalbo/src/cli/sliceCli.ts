@@ -1,4 +1,4 @@
-import { merge, object, optional, or } from "@optique/core";
+import { map, merge, object, optional, or } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { lineBreak, message, value as valueOf } from "@optique/core/message";
 import type { InferValue } from "@optique/core/parser";
@@ -32,7 +32,7 @@ import { argumentOf, commandOf, flagOf, nameOf, optionOf, valuedOf } from "../ca
 import { whoWords } from "../sliks/agentAsked.ts";
 import { showChanged } from "../sliks/reads/changedCli.ts";
 import { lookedForBy } from "../sliks/reads/looks.ts";
-import { PASSED, refuse, settle, UNABLE } from "./args.ts";
+import { PASSED, refuse, sayUnread, settle, UNABLE } from "./args.ts";
 import type { Usage } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
@@ -235,19 +235,36 @@ export const SLICE_START = recorded(nameOf("slice start"), merge(startWords, WHY
 
 const listWords = object({ state, owner, author, relay });
 
-/** `--changed` and its agent, beside the list's words, never with them (answer 26). */
-const changedWords = object({ changed: flagOf("changed"), who: whoWords("slices"), author, relay });
+/** `--changed` and its agent (answer 26): an agent without `--changed` is Optique's usage error. */
+const changedPart = optional(object({ changed: flagOf("changed"), who: whoWords("slices") }));
+
+/** `slices`' words: the list's, and `--changed`'s, never both (answer 26). */
+const slicesWords = merge(listWords, object({ asking: changedPart }));
 
 /** `slices --changed`'s own looks, read back through its words; `poll`'s join at part 6. */
-export const CHANGED_LOOKS = lookedForBy("slices", merge(changedWords, WHY));
+export const CHANGED_LOOKS = lookedForBy(
+  "slices",
+  map(merge(slicesWords, WHY), (asked) => ({ ...asked, who: asked.asking?.who })),
+  (asked) => asked.asking === undefined,
+);
 
 /** `dalbo slices`: every slice, filtered. */
 export const SLICES = recorded(
   nameOf("slices"),
-  merge(or(listWords, changedWords), WHY),
-  async (ctx, asked, cwd) => {
+  merge(slicesWords, WHY),
+  async (ctx, asked, cwd, usage) => {
     const read = writeOf(asked);
-    if ("changed" in asked) return showChanged(ctx, cwd, read, asked.who, CHANGED_LOOKS);
+    if (asked.asking !== undefined) {
+      if (asked.state !== undefined || asked.owner !== undefined) {
+        sayUnread(
+          ctx,
+          message`${optionNamed("changed")} lists changes, never with a filter`,
+          usage,
+        );
+        return UNABLE;
+      }
+      return showChanged(ctx, cwd, read, asked.asking.who, CHANGED_LOOKS);
+    }
     const filter = { state: asked.state ?? null, owner: asked.owner ?? null };
     const listed = await listSlices(ctx, cwd, read, filter);
     if (!listed.success) {

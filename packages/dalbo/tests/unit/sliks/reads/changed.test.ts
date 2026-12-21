@@ -100,6 +100,17 @@ describe("slices --changed refused (answer 26)", () => {
     expect((await cli(await given(), ...words)).code).toBe(2);
   });
 
+  it("slices alone still lists, and --state alone still filters", async () => {
+    const fake = await given();
+    expect((await cli(fake, "slices")).code).toBe(0);
+    expect((await cli(fake, "slices", "--state", "building")).code).toBe(0);
+  });
+
+  it("--changed with a filter says why, then the usage", async () => {
+    const ran = await cli(await given(), "slices", "--changed", "cl-vk7", "--state", "planned");
+    expect(ran.printed[0]).toBe("dalbo: `--changed` lists changes, never with a filter");
+  });
+
   it("--changed with neither: AGENT_REQUIRED, said as slices --changed", async () => {
     expect(await cli(await given(), "slices", "--changed")).toEqual({
       code: 2,
