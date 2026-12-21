@@ -1,6 +1,7 @@
 import { type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { withoutCommandsRan } from "../../../helpers/scenarioOutput.ts";
 import { exported, type Row } from "./exportSteps.ts";
 
 /**
@@ -77,6 +78,21 @@ When(
     await world.runAsAsked(asAgent(agent, `pnpm dalbo sliks tx "${text}" --to ${to}`));
   },
 );
+
+/** stdout's lines, as `it prints:` reads them. */
+const printed = (world: Scenario): readonly string[] =>
+  withoutCommandsRan(world.ran.stdout).split("\n");
+
+Then(/^its first line is "(.+)"$/u, (world: Scenario, line: string) => {
+  expect(printed(world)[0], world.ran.stdout).toBe(line);
+});
+
+// `poll`'s parts: the lines that start `## `, in the order printed, and no others.
+Then("its headings are, in order:", (world: Scenario, headings: DocString) => {
+  expect(printed(world).filter((line) => line.startsWith("## "))).toEqual(
+    headings.toString().split("\n"),
+  );
+});
 
 // A refusal named alone: no line of stdout carries the second code (TX-10).
 Then(/^it doesn't say "(.+)"$/u, (world: Scenario, said: string) => {
