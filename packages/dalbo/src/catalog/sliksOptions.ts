@@ -46,6 +46,13 @@ export const SLIKS_OPTIONS = [
     mark: "safe",
   },
   {
+    id: "exit-code",
+    word: "--exit-code",
+    kind: "no value",
+    line: "exit 0 with nothing to do, 1 with something, 2 unable",
+    mark: "safe",
+  },
+  {
     id: "changed",
     word: "--changed",
     kind: "no value",

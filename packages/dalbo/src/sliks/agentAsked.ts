@@ -14,7 +14,7 @@ import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
  */
 
 /** The commands that act for one agent, as their catalog entries name the argument. */
-export type ForOne = "sliks rx" | "sliks owed" | "sliks receipts" | "slices";
+export type ForOne = "sliks rx" | "sliks owed" | "sliks receipts" | "slices" | "poll";
 
 /** A command as its refusals name it: `slices` by its `--changed`, the one use of its agent. */
 const namedAs = (command: ForOne): string =>

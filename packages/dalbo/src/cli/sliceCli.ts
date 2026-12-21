@@ -32,7 +32,8 @@ import { author, relay } from "../catalog/common.ts";
 import { argumentOf, commandOf, flagOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
 import { whoWords } from "../sliks/agentAsked.ts";
 import { showChanged } from "../sliks/reads/changedCli.ts";
-import { lookedForBy } from "../sliks/reads/looks.ts";
+import { POLL_LOOKS } from "../poll/pollWords.ts";
+import { anyOf, lookedForBy } from "../sliks/reads/looks.ts";
 import { PASSED, refuse, sayUnread, settle, UNABLE } from "./args.ts";
 import type { Usage } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
@@ -241,11 +242,14 @@ const changedPart = optional(object({ changed: flagOf("changed"), who: whoWords(
 /** `slices`' words: the list's, and `--changed`'s, never both (answer 26). */
 const slicesWords = merge(listWords, object({ asking: changedPart }));
 
-/** `slices --changed`'s own looks, read back through its words; `poll`'s join at part 6. */
-export const CHANGED_LOOKS = lookedForBy(
-  "slices",
-  map(merge(slicesWords, WHY), (asked) => ({ ...asked, who: asked.asking?.who })),
-  (asked) => asked.asking === undefined,
+/** `slices --changed`'s looks (Design 6, answer 29): its own runs, and `poll`'s. */
+export const CHANGED_LOOKS = anyOf(
+  POLL_LOOKS,
+  lookedForBy(
+    "slices",
+    map(merge(slicesWords, WHY), (asked) => ({ ...asked, who: asked.asking?.who })),
+    (asked) => asked.asking === undefined,
+  ),
 );
 
 /** `dalbo slices`: every slice, filtered. */

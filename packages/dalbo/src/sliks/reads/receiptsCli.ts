@@ -12,7 +12,8 @@ import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { receipts, type Receipts } from "../queries/sliks.ts";
 import { sinceOf } from "../queries/since.ts";
 import { slikRowsIn } from "../rx.ts";
-import { lookedForBy, runsIn } from "./looks.ts";
+import { POLL_LOOKS } from "../../poll/pollWords.ts";
+import { anyOf, lookedForBy, runsIn } from "./looks.ts";
 import { responseSaid } from "./owedCli.ts";
 
 /**
@@ -41,8 +42,8 @@ export const receiptsShown = (lines: Receipts): string =>
 
 export const receiptsWords = merge(object({ who: whoWords("sliks receipts"), author, relay }), WHY);
 
-/** Its own looks: `sliks receipts` runs; `poll`'s join at part 6. */
-export const RECEIPTS_LOOKS = lookedForBy("sliks receipts", receiptsWords);
+/** Its looks (Design 6, answer 29): its own runs, and `poll`'s, never a `--check`. */
+export const RECEIPTS_LOOKS = anyOf(lookedForBy("sliks receipts", receiptsWords), POLL_LOOKS);
 
 /** `dalbo sliks receipts <agent>|--self`: `--self` said back first, then what's new. */
 export const RECEIPTS = recorded(

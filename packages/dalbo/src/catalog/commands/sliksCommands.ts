@@ -142,4 +142,36 @@ export const SLIKS_COMMANDS = [
     concept: "Fact, and document",
     contract: "sliks-receipts.feature",
   },
+  {
+    id: "poll",
+    word: "poll",
+    line: "the runner's new messages, what it owes, what came of what it sent, its slices changed",
+    more: [
+      "each part under its heading, as its own command prints it; the new messages marked seen once all are printed",
+      "nothing to do: one line, nothing new for <agent> since <writer>/<N>",
+      "--check writes nothing and is no look; --exit-code: 0 nothing to do, 1 something, 2 unable",
+    ],
+    arguments: [
+      {
+        id: "agent",
+        word: "AGENT",
+        kind: "an agent",
+        line: "the agent polling: the runner",
+        needed: false,
+        mark: "safe",
+      },
+    ],
+    options: [
+      { option: "self", needed: false },
+      { option: "exit-code", needed: false },
+      { option: "check", needed: false },
+      { option: "author", needed: false },
+      { option: "relay", needed: false },
+    ],
+    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID", "AGENT_NOT_YOU"],
+    reads: ["the repo's stores"],
+    writes: ["the repo's stores"],
+    concept: "Fact, and document",
+    contract: "poll.feature",
+  },
 ] as const;

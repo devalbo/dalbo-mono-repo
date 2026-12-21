@@ -40,7 +40,10 @@ export const changedShown = (lines: Changed): string =>
         .join("\n");
 
 /** Every row of the repo's slices: the view's four, and the two it doesn't read. */
-const sliceRowsIn = async (store: FactStore<DalboFacts>, repoId: RepoId): Promise<SliceRows> => ({
+export const sliceRowsIn = async (
+  store: FactStore<DalboFacts>,
+  repoId: RepoId,
+): Promise<SliceRows> => ({
   ...(await sliceFactsOf(store.list, repoId)),
   sliceWorkflowSet: ofRepo(await store.list("sliceWorkflowSet"), repoId),
   branchMergedIntoSlice: ofRepo(await store.list("branchMergedIntoSlice"), repoId),

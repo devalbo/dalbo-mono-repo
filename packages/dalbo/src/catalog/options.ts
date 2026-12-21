@@ -43,7 +43,7 @@ export const OPTIONS = [
     id: "check",
     word: "--check",
     kind: "no value",
-    line: "nothing written: each page missing or stale named, and exit 1 for any",
+    line: "nothing written: only what it finds, said",
     mark: "safe",
   },
   {
