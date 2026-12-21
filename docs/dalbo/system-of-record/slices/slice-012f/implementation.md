@@ -52,9 +52,7 @@ from the verification: none of cl-rv1's plan read.
 
     So **the flag gates in one place:** `pagesTouched` given the flags drops the three slik kinds. The JSON store
     is given `ctx.workspaceConfig.featureFlags` itself where it's opened, in `withOpened`
-    (`src/commands/storeAccess.ts`), which has `ctx`. It calls the port only when pages are to be written:
-    `pagesToWrite` and `everyPage`, never at the open. So an invalid file refuses a write that renders pages, or `pages
-    render`, and no read (reconciliation 4).
+    (`src/commands/storeAccess.ts`), which has `ctx`. It calls the port only once a slik page is among those touched, in `pagesToWrite` and `everyPage`, never at the open. So an invalid file refuses a write that would render a slik page, and `pages render`, and no read, nor a write that touches slice pages alone (reconciliation 4).
 
   - **`src/pages/templates/sliks.ts`, `messagePageText`:** writes the writer's icon, the header's tags a target each
     (`superseded by` added), the body, `## To` with a line an addressee, and `SLIK_GENERATED`. None of that is in a
@@ -162,12 +160,11 @@ Each part is a commit that compiles, with its unit tests at 100%.
    commit unknown, byte order.
 3. **The flags (answer 42):**
    - the adapter beside `src/workspace/workspaceConfig.ts`, and `Context.workspaceConfig`;
-   - `pagesTouched` given the flags, the slik kinds dropped when off, the flags read only when pages are to be
-     written (reconciliation 4);
+   - `pagesTouched` given the flags, the slik kinds dropped when off, the flags read only once a slik page is touched (reconciliation 4);
    - `pages render` saying the three are off;
    - `FLAGS_INVALID`.
 
-   Unit cases: on, off, absent, invalid, and no JSON store; and a read over an invalid file, taken.
+   Unit cases: on, off, absent, invalid, and no JSON store; and, over an invalid file, a read and a write of slice pages alone, both taken.
 
 4. **The cores:**
    - the header, then the targets, then the inbox lines, then the placing rules, then the year;
