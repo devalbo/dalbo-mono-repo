@@ -122,7 +122,8 @@ switch-over to them, they're files in the boxes and a poll is done by hand, as a
   slices (`## your slices`), each as its own command prints it. It marks what it showed you seen, once
   all four are shown. **Then do what they ask, and send on what follows:** a poll isn't done at its
   output. With nothing to do it prints one line, `nothing new for <you> since <writer>/<N>`, and you
-  stop there.
+  stop there. That line is the whole answer. `--exit-code` says it for a script: 0 nothing to do, 1 something,
+  2 unable.
 - **`--self` is `DALBO_CLANKER`, and it must be you:** a session starts with both
   `DALBO_CLANKER=<you> DALBO_AUTHOR=<you>`; a poll for any other agent is refused.
 - **Each part is a command of its own,** for when you want one: `dalbo sliks rx`, `sliks owed`,
