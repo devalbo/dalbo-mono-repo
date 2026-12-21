@@ -154,3 +154,10 @@ now taking what was a usage error.
    START-25 print it). The README's and `dalbo-work`'s words for the hook's run (HOOK-06).
 7. **A full check run while I edited the worktree** (part 0's second check) failed 318 scenarios at `init`: the
    scenarios run the working tree's binary, which met part 1's catalog half written. Rerun untouched.
+8. **A message's addressees in byte order, in every read and page** (cl-vk7 msg 237; cl-albo1 msg 609, option 1):
+   cl-rv1's SLIKS-01b failed on Evolu in my scratch run of both halves. A message's addressee rows share one time, and
+   `slikRowsOf` sorted by time with no tie-break, so Evolu gave them in either order, in `rx`'s headers and the pages
+   too, since slice-012c. They're now sorted by name there. Five of 012c's unit cases held the typed order and now hold
+   byte order: the message page's query and golden, the index's query and golden, and `touches`. Pages rendered before
+   may show the other order until `pages render`. `tx`'s own line keeps the order as typed: it's the writer's words,
+   not a read.

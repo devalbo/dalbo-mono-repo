@@ -41,7 +41,7 @@ describe("the pages a write's rows touch (slice-012c, Design 2)", () => {
   it.each([
     [
       "A",
-      ["msg-1.md", "to-cl-rv1.md", "to-cl-albo1.md"],
+      ["msg-1.md", "to-cl-albo1.md", "to-cl-rv1.md"],
       "a message: its page and its writer's index for each agent",
     ],
     ["a", ["msg-1.md", "to-cl-rv1.md"], "who it's to: its page and that agent's index"],

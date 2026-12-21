@@ -37,12 +37,18 @@ describe("the sliks' query functions (slice-012c, Design 2)", () => {
       writer: marked("cl-vk7"),
       number: 1,
       at: "2026-12-20T10:00:00.000Z",
-      to: [marked("cl-rv1"), marked("cl-albo1")],
+      to: [marked("cl-albo1"), marked("cl-rv1")],
       relations: [],
       supersededBy: [],
       firstLine: "the parent merged in: please review",
       body: "At `abc1234`, `pnpm check` passing.",
       agents: [
+        {
+          agent: marked("cl-albo1"),
+          seen: null,
+          response: { label: "declined", because: "not this slice" },
+          answeredBy: [{ writer: "cl-albo1", number: 4 }],
+        },
         {
           agent: marked("cl-rv1"),
           seen: "2026-12-20T10:05:00.000Z",
@@ -51,12 +57,6 @@ describe("the sliks' query functions (slice-012c, Design 2)", () => {
             { writer: "cl-rv1", number: 5 },
             { writer: "cl-rv1", number: 7 },
           ],
-        },
-        {
-          agent: marked("cl-albo1"),
-          seen: null,
-          response: { label: "declined", because: "not this slice" },
-          answeredBy: [{ writer: "cl-albo1", number: 4 }],
         },
       ],
     });
@@ -121,7 +121,7 @@ describe("the sliks' index query, and none (slice-012c, Design 2)", () => {
         number: 1,
         at: "2026-12-20T10:00:00.000Z",
         firstLine: "the parent merged in: please review",
-        to: [marked("cl-rv1"), marked("cl-albo1")],
+        to: [marked("cl-albo1"), marked("cl-rv1")],
       },
       {
         number: 2,
