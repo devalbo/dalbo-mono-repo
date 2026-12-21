@@ -64,6 +64,70 @@ describe("a message the store holds otherwise (answer 65, 5)", () => {
   });
 });
 
+const H = (number: number, relations = "") =>
+  `cl-vk7 → cl-rv1 @ Jan 1 00:00:00 UTC [msg ${String(number)}${relations}]:`;
+
+/** cl-vk7's box, each file's header and body; the store given each message by `sliks tx`, a list of its words. */
+const relatedRun = async (
+  files: readonly (readonly [string, string])[],
+  txs: readonly (readonly string[])[],
+) => {
+  const boxes = Object.fromEntries(
+    files.map(([header, body], at) => [
+      inBox("cl-vk7", `msg-${String(at + 1)}.md`),
+      messageText(header, body),
+    ]),
+  );
+  const fake = await migrationWorld({
+    boxes: { ...boxes, [inBox("cl-vk7", "inbox.md")]: NOTHING_NEW },
+    clanker: "cl-vk7",
+  });
+  for (const tx of txs) await cli(fake, "sliks", "tx", ...tx, "--to", "cl-rv1");
+  const result = await migrate(fake, "cl-vk7");
+  const words = result.success ? "" : formatMessage(result.error.message, { quotes: false });
+  return { fake, result, words };
+};
+
+const FIRST: readonly [string, string] = [H(1), "first"];
+const SECOND: readonly [string, string] = [H(2), "second"];
+
+describe("a held message's relations (answer 66)", () => {
+  it("holding a relation its header doesn't name is refused, naming relations", async () => {
+    const { words } = await relatedRun(
+      [FIRST, [H(2), "the body"]],
+      [["first"], ["the body", "--re", "cl-vk7/1"]],
+    );
+    expect(words).toContain("by-cl-vk7/msg-2.md: relations");
+    expect(words).not.toContain("msg-1.md");
+  });
+
+  it("holding the word its header names, to another message, is refused, naming relations", async () => {
+    const { words } = await relatedRun(
+      [FIRST, SECOND, [H(3, ", re msg 2"), "the body"]],
+      [["first"], ["second"], ["the body", "--re", "cl-vk7/1"]],
+    );
+    expect(words).toContain("by-cl-vk7/msg-3.md: relations");
+  });
+
+  it("holding the relation its header names agrees, written nothing more", async () => {
+    const { fake, result } = await relatedRun(
+      [FIRST, [H(2, ", re msg 1"), "the body"]],
+      [["first"], ["the body", "--re", "cl-vk7/1"]],
+    );
+    expect(result.success).toBe(true);
+    expect(rowsOf(fake, "slikRelatesTo")).toHaveLength(1);
+  });
+
+  it("lacking a relation its header names is no difference: a relation still to write", async () => {
+    const { fake, result } = await relatedRun(
+      [FIRST, [H(2, ", re msg 1"), "the body"]],
+      [["first"], ["the body"]],
+    );
+    expect(result.success).toBe(true);
+    expect(rowsOf(fake, "slikRelatesTo")).toHaveLength(1);
+  });
+});
+
 const header = (text: string) => {
   const read = readHeader(text, 2026);
   if (read.kind !== "read") throw new Error("a header the test reads");
