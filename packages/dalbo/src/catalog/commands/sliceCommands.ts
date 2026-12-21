@@ -183,6 +183,20 @@ export const SLICE_COMMANDS = [
     id: "slices",
     word: "slices",
     line: "every slice, a line each",
+    more: [
+      "--changed and an agent, or --self: each fact of the agent's slices since its last look, a line each",
+      "an agent or --self without --changed, or --changed with --state or --owner, is a usage error",
+    ],
+    arguments: [
+      {
+        id: "agent",
+        word: "AGENT",
+        kind: "an agent",
+        line: "with --changed, the agent whose slices: its own, or another's view",
+        needed: false,
+        mark: "safe",
+      },
+    ],
     options: [
       {
         option: "state",
@@ -190,6 +204,14 @@ export const SLICE_COMMANDS = [
       },
       {
         option: "owner",
+        needed: false,
+      },
+      {
+        option: "changed",
+        needed: false,
+      },
+      {
+        option: "self",
         needed: false,
       },
       {
@@ -201,6 +223,7 @@ export const SLICE_COMMANDS = [
         needed: false,
       },
     ],
+    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID", "AGENT_NOT_YOU"],
     reads: ["the repo's stores"],
     concept: "Slice",
     contract: "slices.feature",

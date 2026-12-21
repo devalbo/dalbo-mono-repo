@@ -4,7 +4,7 @@ usage:
     dalbo slice assign [--note TEXT] [--author AGENT] [--relay URL] [--owner AGENT] SLICE [AGENT]
     dalbo slice set [--state STATE] [--owner AGENT] [--note TEXT] [--author AGENT] [--relay URL] SLICE
     dalbo slice start [--short NAME] [--onto BRANCH] [--author AGENT] [--relay URL] [(--plan-from FILE | --title TITLE)] SLICE
-  dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL]
+  dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]
   dalbo facts: the facts themselves
     dalbo facts copy [--author AGENT] [--relay URL]
     dalbo facts migrate [--author AGENT] [--reviewed HASH]
@@ -13,6 +13,12 @@ usage:
   dalbo pages: the pages rendered from the rows
     dalbo pages render [--check] [--author AGENT]
   dalbo label [--reason TEXT] [--author AGENT] [--relay URL] SLIK LABEL
+  dalbo sliks: messages: sent, taken in, owed, and what became of them
+    dalbo sliks tx [(TEXT | --file FILE)] --to AGENTS [--re SLIK...] [--supersedes SLIK] [--about REFERENCE] [--label LABEL] [(--asks | --for-the-record)] [--author AGENT] [--relay URL]
+    dalbo sliks rx [(AGENT | --self)] [--author AGENT] [--relay URL]
+    dalbo sliks owed [(AGENT | --self)] [--author AGENT] [--relay URL]
+    dalbo sliks receipts [(AGENT | --self)] [--author AGENT] [--relay URL]
+  dalbo poll [(AGENT | --self)] [--exit-code] [--check] [--author AGENT] [--relay URL]
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   dalbo relay [--port PORT]
   dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]

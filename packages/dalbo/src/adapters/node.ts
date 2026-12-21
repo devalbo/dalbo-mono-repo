@@ -132,7 +132,8 @@ type VarName =
   | "DALBO_TIMINGS"
   | "DALBO_AUTHOR"
   | "DALBO_STORE"
-  | "DALBO_MACHINE";
+  | "DALBO_MACHINE"
+  | "DALBO_CLANKER";
 
 /** A variable as dalbo takes it: unset and empty are both none. */
 const setIn = (vars: Readonly<Record<string, string | undefined>>, name: VarName) => {
@@ -192,6 +193,7 @@ export const environmentFrom = (
     author: envValueOrNull(setIn(vars, "DALBO_AUTHOR")),
     store: envValueOrNull(setIn(vars, "DALBO_STORE")),
     machine: envValueOrNull(setIn(vars, "DALBO_MACHINE")),
+    clanker: envValueOrNull(setIn(vars, "DALBO_CLANKER")),
   };
 };
 

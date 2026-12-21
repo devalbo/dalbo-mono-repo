@@ -1,0 +1,67 @@
+import { merge, object } from "@optique/core";
+import { shownWords } from "dalbo-brands";
+import { nameOf } from "../../catalog/parsers.ts";
+import { PASSED, refuse } from "../../cli/args.ts";
+import { author, relay, writeOf } from "../../cli/sliceCli.ts";
+import { succeeded } from "../../commands/result.ts";
+import { withStore } from "../../commands/storeAccess.ts";
+import { timeSaid } from "../../pages/templates/sliks.ts";
+import { recorded } from "../../recording/recorded.ts";
+import { WHY } from "../../recording/why.ts";
+import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
+import { receipts, type Receipts } from "../queries/sliks.ts";
+import { sinceOf } from "../queries/since.ts";
+import { slikRowsIn } from "../rx.ts";
+import { POLL_LOOKS } from "../../poll/pollWords.ts";
+import { anyOf, lookedForBy, runsIn } from "./looks.ts";
+import { responseSaid } from "./owedCli.ts";
+
+/**
+ * `dalbo sliks receipts <agent>|--self` (slice-012d, Design 4): what's happened to the agent's
+ * messages since its last look, a `sliks receipts` or `poll` of its own, done.
+ */
+
+/** One receipt as the contract words it. */
+const receiptSaid = (line: Receipts[number]): string => {
+  if (line.kind === "superseded")
+    return `  your ${String(line.number)} superseded by your ${String(line.by)}`;
+  const { reader, number, seen, response, answeredBy } = line;
+  const head =
+    seen === null
+      ? `  ${reader} hasn't seen your ${String(number)}`
+      : `  ${reader} saw your ${String(number)} at ${timeSaid(seen)} UTC`;
+  const answers = answeredBy.map((one) => `msg ${String(one.number)}`).join(", ");
+  return `${head}${responseSaid(response)}${answers === "" ? "" : `; answered by ${answers}`}`;
+};
+
+/** What `receipts` shows: a line a receipt, or `no news on what you sent`. */
+export const receiptsShown = (lines: Receipts): string =>
+  lines.length === 0
+    ? "no news on what you sent"
+    : lines.map((line) => receiptSaid(line)).join("\n");
+
+export const receiptsWords = merge(object({ who: whoWords("sliks receipts"), author, relay }), WHY);
+
+/** Its looks (Design 6, answer 29): its own runs, and `poll`'s, never a `--check`. */
+export const RECEIPTS_LOOKS = anyOf(lookedForBy("sliks receipts", receiptsWords), POLL_LOOKS);
+
+/** `dalbo sliks receipts <agent>|--self`: `--self` said back first, then what's new. */
+export const RECEIPTS = recorded(
+  nameOf("sliks receipts"),
+  receiptsWords,
+  async (ctx, asked, cwd) => {
+    const who = agentAsked(ctx, "sliks receipts", asked.who);
+    if (!who.success) return refuse(ctx, who.error);
+    const { agent, said } = who.data;
+    if (said !== null) ctx.print(shownWords(said));
+    const read = await withStore(ctx, cwd, writeOf(asked), async (store, { me, repoId }) => {
+      const mismatch = selfNotYou("sliks receipts", who.data, me);
+      if (mismatch !== null) return mismatch;
+      const since = sinceOf(await runsIn(ctx, store, repoId), agent, RECEIPTS_LOOKS);
+      return succeeded(receipts(await slikRowsIn(store), agent, since));
+    });
+    if (!read.success) return refuse(ctx, read.error);
+    ctx.print(shownWords(`${said === null ? "" : "\n"}${receiptsShown(read.data)}`));
+    return PASSED;
+  },
+);

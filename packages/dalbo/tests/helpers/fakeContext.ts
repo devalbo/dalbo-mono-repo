@@ -73,6 +73,8 @@ export interface FakeOptions extends FakeLayoutOptions {
   readonly store?: string;
   /** `DALBO_AUTHOR`, as the shell sets it; not set unless given. */
   readonly author?: string;
+  /** `DALBO_CLANKER`, unset when left out. */
+  readonly clanker?: string;
   /** `DALBO_MACHINE`, as the shell sets it; not set unless given. */
   readonly machine?: string;
   /** The Node running, as `26.14.0` (the default). */
@@ -219,6 +221,7 @@ const envOf = (options: FakeOptions): Context["env"] => ({
   store: options.store === undefined ? null : envValueSchema.parse(options.store),
   testNow: null,
   machine: options.machine === undefined ? null : envValueSchema.parse(options.machine),
+  clanker: options.clanker === undefined ? null : envValueSchema.parse(options.clanker),
 });
 
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */

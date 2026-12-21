@@ -29,6 +29,8 @@ import { wsAt } from "./parts.ts";
 export const BIN = join(import.meta.dirname, "..", "..", "bin", "dalbo.ts");
 /** The secrets scan's own (slice-024), which the features run too. */
 export const SCRUB_CHECK = join(import.meta.dirname, "..", "..", "bin", "scrubCheck.ts");
+/** The poll hook's (slice-012d, Design 7), which Claude Code runs with its input on stdin. */
+export const POLL_HOOK = join(import.meta.dirname, "..", "..", "bin", "pollHook.ts");
 
 /** What a run did: how it exited, and what reached stdout and stderr. */
 export interface RealRun {
@@ -105,12 +107,24 @@ export const scrubCheckIn = async (folder: FilePath, raw: readonly string[]): Pr
   );
 };
 
-/** A bin run, not timed: what each run does. */
+/**
+ * Runs the poll hook in `workspace` as Claude Code runs it, `input` its JSON on stdin (slice-012d,
+ * cl-vk7's msg 229, 6: H2's runs by hand held as cases).
+ */
+export const pollHook = (
+  workspace: FilePath,
+  input: string,
+  more: Readonly<Record<string, string>> = {},
+): Promise<RealRun> =>
+  spawnTimings.step("pollHook", () => runUntimed(POLL_HOOK, workspace, [], more, input));
+
+/** A bin run, not timed: what each run does; `input` its stdin, where it reads one. */
 const runUntimed = async (
   bin: string,
   workspace: FilePath,
   raw: readonly string[],
   more: Readonly<Record<string, string>>,
+  input: string | null = null,
 ): Promise<RealRun> => {
   const args = raw.map((arg) => toolArgSchema.parse(arg));
   const child = spawn(process.execPath, [bin, ...args], {
@@ -124,10 +138,13 @@ const runUntimed = async (
       TEST_DALBO_SYNC_WAIT_MS: "30000",
       // Not the running shell's: a test names its author, or has none (slice-002a2, Design 2).
       DALBO_AUTHOR: "",
+      // Nor its clanker: a clanker's session sets it, and `--self` would read it (slice-012d).
+      DALBO_CLANKER: "",
       DALBO_STORE: "",
       ...more,
     },
   });
+  if (input !== null) child.stdin.end(input);
   let stdout = "";
   let stderr = "";
   child.stdout.on("data", (chunk: Buffer) => {

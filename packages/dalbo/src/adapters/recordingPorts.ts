@@ -32,6 +32,8 @@ export interface Joined {
  */
 export interface Recording {
   readonly refused: (code: ErrorCode) => void;
+  /** Its exit, not 0, says what it found, not a refusal: done (slice-012d, POLL-07: `poll --exit-code`'s 1). */
+  readonly found: () => void;
   /** Where the command's store is: the repo's id and the stores it holds, once it's judged. */
   readonly placed: (at: Placed) => void;
   readonly joining: (into: Joining) => Promise<Joined>;

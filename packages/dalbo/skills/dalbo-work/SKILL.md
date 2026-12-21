@@ -112,6 +112,29 @@ Any dalbo command may be typed, built or not, as `/dalbo <command>` in Claude Co
   scenarios, not TypeScript ("i'd rather avoid typescript based integration tests... those can be
   abused more easily, IMO").
 
+## Polling, and the messages in dalbo
+
+Messages are sliks in dalbo's stores (slice-012d; [commands], `poll` and `sliks`): until your repo's
+switch-over to them, they're files in the boxes and a poll is done by hand, as above.
+
+- **`dalbo poll <you>|--self`** is what a ping asks for: your new messages (`## new`), the requests you
+  still owe (`## owed`), what's become of what you sent (`## receipts`) and what's changed on your
+  slices (`## your slices`), each as its own command prints it. It marks what it showed you seen, once
+  all four are shown. **Then do what they ask, and send on what follows:** a poll isn't done at its
+  output. With nothing to do it prints one line, `nothing new for <you> since <writer>/<N>`, and you
+  stop there. That line is the whole answer. `--exit-code` says it for a script: 0 nothing to do, 1 something,
+  2 unable.
+- **`--self` is `DALBO_CLANKER`, and it must be you:** a session starts with both
+  `DALBO_CLANKER=<you> DALBO_AUTHOR=<you>`; a poll for any other agent is refused.
+- **Each part is a command of its own,** for when you want one: `dalbo sliks rx`, `sliks owed`,
+  `sliks receipts`, `slices --changed`. `sliks tx` sends, `dalbo label <writer>/<N> accepted` (or
+  `declined --reason`, `questioned`) answers a request.
+- **The poll hook** (`poll-hook.settings.json` here, put in `.claude/settings.json` at the switch-over)
+  runs `poll --self --exit-code --check` when the prompt is your own `/dalbo poll`, and with nothing
+  to do shows its line and stops the prompt there, so an idle poll costs no model turn. With anything
+  to do, it lets the prompt through, and you run the poll yourself. `--check` writes nothing, so the
+  news is still new when you do.
+
 ## Reviews and landings
 
 - **A hand-off says what it hands off,** and pins it: the branch, its full head, the check's
