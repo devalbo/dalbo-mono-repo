@@ -110,13 +110,13 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7's counts hold, with 3 relations named and 2 inbox lines, 2 seen
 
     @MIG-C1e
-    Scenario: a `;` relation to a box not yet run waits, named as a relation from its file, and is written by the next run
+    Scenario: a `;` relation to a box not yet run waits, and is written by the next run
       Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
         | path               | text                                                                             |
         | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3; adds to cl-rv1 msg 2]: one more    |
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it exits 0
-      And the report has a waiting line of a relation for cl-rv1 msg 2, from by-cl-vk7/msg-3.md
+      And the report has a waiting line for cl-rv1 msg 2
       And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it exits 0
@@ -267,8 +267,7 @@ Feature: the boxes migrated, slice-012f's script
     @MIG-C5
     Scenario: run order: a relation to a box not yet run waits, and its author's next run writes it and nothing else
       Given cl-vk7 has run the migration at 0123456789abcdef0123456789abcdef01234567
-      And the report has a waiting line of a relation for cl-rv1 msg 1, from by-cl-vk7/msg-1.md
-      And the report has a waiting line of a seen for cl-rv1 msg 1, from by-cl-vk7/inbox.md
+      And the report has a waiting line for cl-rv1 msg 1
       And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it exits 0
@@ -293,7 +292,7 @@ Feature: the boxes migrated, slice-012f's script
         """
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it exits 0
-      And the report has a waiting line of a seen for cl-rv1 msg 3, from by-cl-vk7/inbox.md
+      And the report has a waiting line for cl-rv1 msg 3
       And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it exits 0

@@ -91,7 +91,7 @@ When(/^(\S+) runs the migration gate$/u, async (world: Scenario, agent: string) 
 /**
  * Answer 10's identities, each side counted by the check (answers 15, 27): `files` from the fixture, rows from the
  * export, `relationsNamed`, `inboxLines` and `linesSeen` as the scenario counted them by hand; the report's `counts`
- * must agree, each identity's listings counted by name (answer 74's 10). Each inbox line counts once, by its fate
+ * must agree. Each inbox line counts once, by its fate
  * (answer 57): seen where any message it names is seen or waits, else listed; what's said of one message among several
  * is listed `forTheRecord`, in neither (answer 60, Q8).
  */
@@ -108,7 +108,6 @@ Then(
       rowsOfSlik(rows, "slikRelatesTo", keyOf(agent, String(row.slikNumber))),
     ).length;
     const seens = rows.filter((row) => row.type === "slikSeen" && row.seenByAgent === agent).length;
-    const listings = listingsOf(run, agent);
     expect(counts).toMatchObject({
       files: boxFilesOf(world, commit, agent).length,
       rows: mine.length,
@@ -117,16 +116,13 @@ Then(
       inboxLines: Number(lines),
       linesSeen: Number(seen),
       seens,
-      listedFiles: listings.files,
-      listedRelations: listings.relations,
-      listedLines: listings.lines,
     });
-    expect(counts).not.toHaveProperty("listed");
-    expect(counts.files).toBe(counts.rows + counts.listedFiles);
-    expect(counts.inboxLines).toBe(counts.linesSeen + counts.listedLines);
-    expect(counts.relationsNamed).toBe(
-      counts.relationRows + counts.listedRelations + counts.waiting,
+    const listings = listingsOf(run, agent);
+    expect(counts.files).toBe(counts.rows + listings.files);
+    expect(counts.inboxLines, "inboxLines = linesSeen + listed lines not for the record").toBe(
+      counts.linesSeen + listings.lines,
     );
+    expect(counts.relationsNamed).toBe(counts.relationRows + listings.relations + counts.waiting);
   },
 );
 

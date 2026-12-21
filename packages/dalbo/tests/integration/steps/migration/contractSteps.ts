@@ -173,24 +173,6 @@ Then(
   },
 );
 
-// Answer 74's 9: a waiting line names what waits, a relation or a seen, and the file it came from.
-Then(
-  /^the report has a waiting line of a (relation|seen) for (\S+) msg (\d+), from (\S+)$/u,
-  async (world: Scenario, of: string, writer: string, n: string, path: string) => {
-    const author = stateOf(world).author;
-    if (author === null) throw new Error("no migration has run in the scenario");
-    const number = slikNumberSchema.parse(Number(n));
-    const lines = (await lastRunOf(world, author)).filter(
-      (line) =>
-        line.kind === "waiting" &&
-        line.of === of &&
-        line.from.path === `${MESSAGES}/${path}` &&
-        names(line, agentNameSchema.parse(writer), number),
-    );
-    expect(lines.length, `${author}'s last run`).toBe(1);
-  },
-);
-
 // A seen row at the time, and the reader's `placed` line with its rule (C2).
 Then(
   /^(\S+) has seen (\S+) msg (\d+) at (\S+) by (\S+)$/u,

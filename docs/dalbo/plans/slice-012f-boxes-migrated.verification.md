@@ -502,3 +502,9 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     the scratch tree without 74's build: 16 fail on the JSON store, each on 74's three parts, the rest passing.
 36. **Answer 75** (Q22): `relayAnswers`, `relaysAnswering` and S3 go at the retirement if nothing else probes a relay
     by then, as "At the retirement" had it.
+37. **Answer 76** (devalbo: "let's not over implement the leftover stuff the clankers can categorize as best effort on
+    their own"): 74's 9 and 10 fall, and their checks with them: the waiting step's `of` and `from`, and the three listed
+    counts. The count step is back to its identities over the report's listings (`listingsOf` kept); C5, C5c and C1e
+    check a waiting line by its target alone. 74's 8 stays: C1c to C1e. Over the scratch tree without 8 built, C1c and C1e
+    fail, each on its `;` relation, and the other 61 cases pass on the JSON store. From here a leftover of form, detail,
+    shape or wording is mine to categorize, best effort, said here.
