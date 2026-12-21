@@ -50,8 +50,9 @@ const standing: (rows: SlikRows, slices: SliceRows) => Standing;
 **New, behind a port:**
 
 ```ts
-// src/sliks/reads/boxes.ts (cl-vk7's plan), generalising boxRefusal, which tx then calls it for: every box under the JSON store's root
-const boxesRefusal: (ctx: Context, root: FilePath, written: readonly Written[]) => Promise<CommandResult<never> | null>;
+// src/sliks/reads/boxes.ts (cl-vk7's plan), behind ctx.files: every box under the JSON store's root; tx calls it too
+const boxesRefusal: (ctx: Context, root: FilePath, held: readonly SlikNamed[]) => Promise<CommandResult<never> | null>;
+// held: every <writer>/<N> the store has a row for; a read gives it from slikRowsIn's rows, tx from its written (answer 15)
 // the boxes in byte order of their agent, each's lowest msg-<N>.md with no row, the first such named (answer 9);
 // null with no JSON store or no boxes (Design 0, IMP-01)
 ```
@@ -60,9 +61,19 @@ const boxesRefusal: (ctx: Context, root: FilePath, written: readonly Written[]) 
 `src/poll/hook.ts` runs the poll as it was typed, `poll <name> --exit-code --check` or `poll --self --exit-code
 --check`, and blocks with that run's stdout, so a poll typed by name has no `--self is …` line (HOOK-06, answer 14).
 
+**The refusals,** first to last within a command (the template's table, cl-rp1's round 4):
+
+| Code                                | Commands                                                                    | Comes after                        | Exit |
+| ----------------------------------- | --------------------------------------------------------------------------- | ---------------------------------- | ---- |
+| the parser's usage error            | a bare `inbox` (names `--unread`), `sliks --to --self`                      | nothing: first                     | 2    |
+| `CLANKER_REQUIRED`, `AGENT_INVALID` | `poll --self` and `sliks rx --self`, as slice-012d                          | the parser                         | 2    |
+| `AGENT_REQUIRED`                    | `sliks --unseen` or `--owed` without `--to`                                 | the parser                         | 2    |
+| `BOX_NOT_IMPORTED`                  | `sliks rx`, `owed`, `receipts`, `poll`, `inbox --unread`, `sliks`, `status` | the agent's refusals, `slikRowsIn` | 2    |
+
 **Mounted:** `inbox --unread` on `unread`; `sliks` on `listed`; `status` on `standing`; `boxesRefusal` first in each
 of the seven reads (`sliks rx`, `owed`, `receipts`, `poll`, `inbox --unread`, `sliks`, `status`), after the agent's
-refusals and before the store's rows are read. Each command's words are a renderer apart, beside its CLI file
+refusals and right after `slikRowsIn`, before any query (answer 15). `status --agent` is the mount's: `standing` gives
+every agent, the mount keeps the one named, or its zero line (answer 16). Each command's words are a renderer apart, beside its CLI file
 (`src/sliks/reads/*Cli.ts`), from the structure alone.
 
 ## What each command prints
@@ -143,6 +154,12 @@ Each writes nothing, and moves no agent's `since`.
     the name or `--self`, with `--exit-code --check`, and blocks with that run's lines; nothing dropped from them. Its
     case is unchanged: `/dalbo poll cl-rv1`, blocked, `nothing new for cl-rv1 since cl-vk7/181` alone.
 
+15. **`boxesRefusal` after the rows** (cl-rp1 msg 164, 1): it needs what the store holds, so it takes `held`, the
+    `<writer>/<N>` pairs with a row, and is called right after `slikRowsIn`, before any query; `tx` gives it its own.
+    The line names, of the first box by agent in byte order, its lowest such `N` (answer 9).
+16. **`status --agent`** (cl-rp1 msg 164, 2): the mount's; `standing` stays over every agent, and the mount keeps
+    the named one's line, or `<agent>  messages: 0 unseen, 0 owed` for one it doesn't name (answer 7).
+
 ## The step sentences
 
 Every step these scenarios use, its meaning, and where it's defined (`tests/integration/steps/`). The code behind a new
@@ -184,7 +201,7 @@ one is the verifier's; its meaning is this table's.
 | STATUS-02  | scenario | an owner with no messages a line, `0 unseen, 0 owed`; `--agent` one line; `no agents yet`        |
 | READ-01    | scenario | none of the three writes a row or moves a `since`                                                |
 | IMP-01     | scenario | each read refuses `BOX_NOT_IMPORTED` while a box holds files; the hook lets it through           |
-| CLANKER-03 | scenario | `CLANKER_REQUIRED`'s advice names `DALBO_CLANKER` and `DALBO_AUTHOR`                             |
+| CLANKER-03 | scenario | `CLANKER_REQUIRED`'s and `AGENT_INVALID`'s advice each name `DALBO_CLANKER` and `DALBO_AUTHOR`   |
 | HOOK-06    | scenario | a hook block for `/dalbo poll <name>`: the poll run as typed, its lines alone, no `--self is …`  |
 | IF-02      | unit     | `agentsOf`, `unread`, `listed` and `standing` from rows, each to its schema, apart from commands |
 
@@ -202,3 +219,5 @@ one is the verifier's; its meaning is this table's.
   `boxesRefusal`'s `reads/boxes.ts`, as cl-vk7's plan places them; HOOK-06 the poll run as typed; the step table with
   the steps IMP-01 and the refusals use, the new box step dropped for `Given the page <path> holds:`.
 - **2026-12-21:** the interfaces are what's exposed alone; helpers are the builder's (devalbo).
+- **2026-12-21:** answers 15 and 16, cl-rp1's round 4: `boxesRefusal` takes `held` and runs after the rows;
+  `status --agent` the mount's; CLANKER-03 names both refusals.
