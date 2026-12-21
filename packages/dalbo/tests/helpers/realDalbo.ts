@@ -31,6 +31,15 @@ export const BIN = join(import.meta.dirname, "..", "..", "bin", "dalbo.ts");
 export const SCRUB_CHECK = join(import.meta.dirname, "..", "..", "bin", "scrubCheck.ts");
 /** The poll hook's (slice-012d, Design 7), which Claude Code runs with its input on stdin. */
 export const POLL_HOOK = join(import.meta.dirname, "..", "..", "bin", "pollHook.ts");
+/** slice-012f's migration script, run once a sitting by each author (its contract, answer 4); outside `dalbo help`. */
+export const MIGRATE_BOXES = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "scripts",
+  "migrate-boxes",
+  "bin.ts",
+);
 
 /** What a run did: how it exited, and what reached stdout and stderr. */
 export interface RealRun {
@@ -117,6 +126,17 @@ export const pollHook = (
   more: Readonly<Record<string, string>> = {},
 ): Promise<RealRun> =>
   spawnTimings.step("pollHook", () => runUntimed(POLL_HOOK, workspace, [], more, input));
+
+/**
+ * Runs slice-012f's migration script in `workspace` as `dalbo` runs dalbo: the store its `store`, under
+ * `TEST_DALBO_STORE_DIR`, so the boxes are served from `<store>.code/<commit>/` and no git is asked (answer 8).
+ */
+export const migrateBoxes = (
+  workspace: FilePath,
+  raw: readonly string[],
+  more: Readonly<Record<string, string>> = {},
+): Promise<RealRun> =>
+  spawnTimings.step("migrate boxes", () => runUntimed(MIGRATE_BOXES, workspace, raw, more));
 
 /** A bin run, not timed: what each run does; `input` its stdin, where it reads one. */
 const runUntimed = async (
