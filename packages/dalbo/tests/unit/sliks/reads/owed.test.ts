@@ -39,6 +39,14 @@ describe("sliks owed", () => {
     expect(await owed("cl-albo1")).toEqual({ code: 0, printed: ["nothing owed"] });
   });
 
+  it.each(["owed", "receipts"])("%s refuses no author, as every store read does", async (word) => {
+    const fake = await txWorld("sqlite", "cl-vk7");
+    const anonymous = { ...fake, ctx: { ...fake.ctx, env: { ...fake.ctx.env, author: null } } };
+    expect((await cli(anonymous, "sliks", word, "cl-vk7")).printed[0]).toMatch(
+      /^dalbo: AUTHOR_REQUIRED/u,
+    );
+  });
+
   it("refuses no agent, nothing read", async () => {
     expect((await owed()).printed[0]).toMatch(/^dalbo: AGENT_REQUIRED: sliks owed needs an agent/u);
   });

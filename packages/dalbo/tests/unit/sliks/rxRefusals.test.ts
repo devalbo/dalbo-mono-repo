@@ -21,7 +21,7 @@ const REFUSED: readonly (readonly [string, string | undefined, readonly string[]
     "dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set\n  start the session as yourself: DALBO_CLANKER=<you> claude",
   ],
   [
-    "--self with DALBO_CLANKER not an agent's name",
+    "--self with DALBO_CLANKER not an agent's name (CLANKER-02)",
     "Bob",
     ["--self"],
     "dalbo: AGENT_INVALID: DALBO_CLANKER is Bob, not an agent's name\n  start the session as yourself: DALBO_CLANKER=<you> claude",
