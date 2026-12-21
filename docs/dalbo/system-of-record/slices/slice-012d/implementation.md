@@ -68,8 +68,16 @@ the verification: none of cl-rv1's plan read.
 | `src/sliks/hook.ts`, `bin/poll-hook.ts`                                               | the hook's decision from its input and `poll`'s exit; the bin around it             | `node:child_process` in the bin alone   |
 | `skills/dalbo-work/poll-hook.settings.json`                                           | the hook's settings entry, for slice-012f to put in place                           | the bin                                 |
 
-`src/sliks/` goes from 3 entries to 12 at most; if it would pass 12, the queries go into `src/sliks/queries/`. Tests
-mirror it: `tests/unit/sliks/` (3 now) and a `tests/unit/sliks/queries/` where it fills.
+**The folders, said now** (I2, cl-rv1's review): the query functions go in `src/sliks/queries/` (`sliks.ts`:
+`newSliks`, `owed`, `receipts`; `changed.ts`; `since.ts`), so `src/sliks/` holds 11: `label.ts`, `labelCli.ts`,
+`labelRules.ts`, `queries/`, `tx.ts`, `txCli.ts`, `rx.ts`, `sliksCli.ts`, `poll.ts`, `pollCli.ts`, `hook.ts`. The
+tests mirror it, `tests/unit/sliks/queries/` beside `tests/unit/sliks/`'s own. **`slices --changed`** (I4): its option
+added to `slicesWords` in `src/cli/sliceCli.ts` (263 lines), which hands the run to `changedCli` in
+`src/sliks/queries/changed.ts`'s mount, `src/sliks/sliksCli.ts`, and prints what it gives; `src/cli/` stays at 12.
+
+**"Answered," one definition** (I3): `owed`, `newSliks` and `receipts` read each reader's answers from the message's
+page, `messagePageQuery`'s `answeredBy`, which is `answersOf`'s: one definition, the pages' and the queries', never
+exported or copied.
 
 ## The functions
 
@@ -104,12 +112,14 @@ hook's run of `poll` behind a function so its tests step it.
    store's held write, `--asks` to several, the header and `poll` lines printed. TX-05, numbers under concurrent sends,
    is cl-rv1's (M1, cl-albo1 msg 559: a case not of kind unit is the verifier's); a concurrency test of mine, if kept,
    is a build test under a name of its own.
-4. **`sliks rx`** (Design 2; RX-01 to RX-05): printed, then the `slikSeen`s in one write; a run stopped marks nothing
-   (RX-03, unit).
+4. **`sliks rx`** (Design 2; RX-01 to RX-05): printed, then the `slikSeen`s in one write, naming by id the messages
+   printed and no other, one written between the read and the marks left unseen (RX-06, unit, I1); a run stopped marks
+   nothing (RX-03, unit).
 5. **`sliks owed`, `sliks receipts`, `slices --changed`** (Designs 3 to 6): mounted, `since` worked out at the mount from
    `commandRan` and the pending file, a run naming another agent moving no one's.
 6. **`poll`** (Design 7; POLL-01 to POLL-07, POLL-09; POLL-03 a unit case of mine, a `poll` stopped in any part
-   marking nothing seen, as RX-03 is in part 4; G2, cl-albo1 msg 559; POLL-10 too, in `sinceOf`): the four under their headings, the seen marks after all four,
+   marking nothing seen, as RX-03 is in part 4; G2, cl-albo1 msg 559; RX-06's marks by id, as `rx`'s, I1; POLL-10 too,
+   in `sinceOf`): the four under their headings, the seen marks after all four,
    the one line with nothing to do, `--exit-code` and its 1 kept as `done`, `--check` writing nothing.
 7. **The hook** (R13b; POLL-08): `hookDecision`, its bin, unit-tested at 0, 1, 2 and without `DALBO_CLANKER`; its
    settings entry as `skills/dalbo-work/poll-hook.settings.json` (answered, 2).
