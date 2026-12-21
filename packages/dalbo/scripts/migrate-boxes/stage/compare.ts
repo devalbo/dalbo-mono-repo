@@ -1,7 +1,7 @@
 import type { AgentName } from "../../../src/facts/kinds/brands.ts";
 import type { DalboFacts } from "../../../src/facts/schema.ts";
 import type { FactStore } from "../../../src/facts/store.ts";
-import type { StagedRow } from "../migrate.contract.ts";
+import { type ReportedLine, reportedLineSchema, type StagedRow } from "../migrate.contract.ts";
 
 /**
  * `rows-as-staged` (answers 68 to 70): the rows the store holds and the folder's staged ones, each by key and field,
@@ -105,19 +105,27 @@ export const comparedOfStore = async (
 export const rowsApart = (
   staged: readonly Compared[],
   written: readonly Compared[],
-): readonly { readonly owner: AgentName; readonly line: string }[] => {
+): readonly { readonly owner: AgentName; readonly line: ReportedLine }[] => {
   const stagedBy = new Map(staged.map((row) => [row.key, row]));
   const writtenBy = new Map(written.map((row) => [row.key, row]));
   return [
     ...written.flatMap(({ owner, key, fields }) => {
       const was = stagedBy.get(key);
-      if (was === undefined) return [{ owner, line: `${key}: written, not staged` }];
+      if (was === undefined)
+        return [{ owner, line: reportedLineSchema.parse(`${key}: written, not staged`) }];
       return was.fields === fields
         ? []
-        : [{ owner, line: `${key}: written ${fields}, staged ${was.fields}` }];
+        : [
+            {
+              owner,
+              line: reportedLineSchema.parse(`${key}: written ${fields}, staged ${was.fields}`),
+            },
+          ];
     }),
     ...staged.flatMap(({ owner, key }) =>
-      writtenBy.has(key) ? [] : [{ owner, line: `${key}: staged, not written` }],
+      writtenBy.has(key)
+        ? []
+        : [{ owner, line: reportedLineSchema.parse(`${key}: staged, not written`) }],
     ),
   ];
 };

@@ -46,6 +46,8 @@ export interface HeaderRead {
   readonly spelled: boolean;
   /** `follows`, `replaces` or `adds to`, stored as `after`, `supersedes` or `adds` (18). */
   readonly wordStored: boolean;
+  /** A relation read from a `;` clause, rendered after a `,`: `header-rewrapped` (answer 74). */
+  readonly rewrapped: boolean;
   /** The header as written, to its `]:`. */
   readonly whole: FileText;
   /** What follows it: the message. */
@@ -64,7 +66,10 @@ export interface HeaderUnknown {
 }
 
 /** The relations after `[msg N`, and what the round trip's reasons are said by. */
-interface RelationsRead extends Pick<HeaderRead, "relations" | "noted" | "spelled" | "wordStored"> {
+interface RelationsRead extends Pick<
+  HeaderRead,
+  "relations" | "noted" | "spelled" | "wordStored" | "rewrapped"
+> {
   readonly kind: "relations";
 }
 
@@ -110,12 +115,22 @@ const clauseTargets = (clause: string, before: NameWritten) => {
   return { targets, spelled: spelled || targets.length > 1, around, writer };
 };
 
-/** The relations after `[msg N`, to a `;`: each clause a word and its targets, or why it can't be read. */
-const relationsOf = (rest: string, writer: NameWritten): RelationsRead | HeaderUnknown => {
-  const [said = "", ...note] = rest.replace(/^,\s*/u, "").split(";");
+/** What reading a header's clauses has found so far. */
+interface ClausesState {
+  readonly noted: boolean;
+  readonly spelled: boolean;
+  readonly wordStored: boolean;
+  readonly writer: NameWritten;
+}
+
+/** A part's clauses, each a word and its targets, read on from `state`; or why one can't be read. */
+const clausesOf = (
+  part: string,
+  start: ClausesState,
+): { relations: RelationRead[]; state: ClausesState } | HeaderUnknown => {
   const relations: RelationRead[] = [];
-  let state = { noted: note.length > 0, spelled: false, wordStored: false, writer };
-  for (const clause of said.trim() === "" ? [] : said.trim().split(CLAUSES)) {
+  let state = start;
+  for (const clause of part.trim() === "" ? [] : part.trim().split(CLAUSES)) {
     const word = WORDS.find(([each]) => clause.startsWith(`${each} `));
     if (word === undefined)
       return unknown(`"${clause}" begins with no relation word the grammar reads`);
@@ -132,8 +147,43 @@ const relationsOf = (rest: string, writer: NameWritten): RelationsRead | HeaderU
       writer: read.writer,
     };
   }
+  return { relations, state };
+};
+
+/**
+ * A `;` clause read as a relation (answer 74): it begins with a relation word stored as one and names a message, and
+ * reads whole; else null, and it's a note.
+ */
+const relationAfterSemicolon = (clause: string, state: ClausesState) => {
+  const trimmed = clause.trim();
+  const word = WORDS.find(([each, stored]) => stored !== null && trimmed.startsWith(`${each} `));
+  if (word === undefined) return null;
+  const read = clausesOf(trimmed, state);
+  return "kind" in read || read.relations.length === 0 ? null : read;
+};
+
+/**
+ * The relations after `[msg N`: each clause a word and its targets, or why it can't be read. A clause after a `;` is a
+ * relation where it begins with a relation word and names a message (answer 74); any other is a note.
+ */
+const relationsOf = (rest: string, writer: NameWritten): RelationsRead | HeaderUnknown => {
+  const [said = "", ...after] = rest.replace(/^,\s*/u, "").split(";");
+  const first = clausesOf(said, { noted: false, spelled: false, wordStored: false, writer });
+  if ("kind" in first) return first;
+  const relations = [...first.relations];
+  let { state } = first;
+  let rewrapped = false;
+  for (const clause of after) {
+    const read = relationAfterSemicolon(clause, state);
+    if (read === null) state = { ...state, noted: true };
+    else {
+      relations.push(...read.relations);
+      ({ state } = read);
+      rewrapped = true;
+    }
+  }
   const { noted, spelled, wordStored } = state;
-  return { kind: "relations", relations, noted, spelled, wordStored };
+  return { kind: "relations", relations, noted, spelled, wordStored, rewrapped };
 };
 
 /** The header of a message file's `text`, read with the year it was written in (answer 12). */
@@ -162,6 +212,7 @@ export const readHeader = (text: string, year: number): HeaderOf => {
     noted: relations.noted || repo !== undefined,
     spelled: relations.spelled,
     wordStored: relations.wordStored,
+    rewrapped: relations.rewrapped,
     whole: fileTextSchema.parse(whole),
     text: fileTextSchema.parse(text.slice(whole.length).replace(/^ /u, "")),
   };

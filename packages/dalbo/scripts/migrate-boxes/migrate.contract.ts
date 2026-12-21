@@ -225,19 +225,25 @@ export const MIGRATION_GATE_CONDITIONS = [
   "rows-as-staged",
 ] as const;
 
+/** Why devalbo accepts an `unmapped` line, in their words (answer 67). */
+export const acceptedBecauseSchema = defaultBranded("AcceptedBecause", z.string().min(1)).schema();
+export type AcceptedBecause = Inferred<typeof acceptedBecauseSchema>;
+
 /** `sliks/migration/accepted.json` in the JSON root, devalbo's: each `unmapped` line accepted, by path and line, with why. */
 export const migrationAcceptedSchema = z.array(
-  z.object({ path: filePathSchema, line: z.int().min(0), because: z.string().min(1) }).strict(),
+  z.object({ path: filePathSchema, line: z.int().min(0), because: acceptedBecauseSchema }).strict(),
 );
 export type MigrationAccepted = Inferred<typeof migrationAcceptedSchema>;
 export const migrationGateConditionSchema = z.enum(MIGRATION_GATE_CONDITIONS);
+/** `rows-as-staged`'s note while the store holds no row of a staged author (answer 69). */
+export const NOTHING_WRITTEN_YET = "nothing written yet";
 /** One line of the gate's answer: a condition held, or failed naming whose and which line (round 7, 25). */
 export const migrationGateLineSchema = z.discriminatedUnion("held", [
   // a note where it's held by nothing to compare: `nothing written yet` (answer 69)
   z.object({
     held: z.literal(true),
     condition: migrationGateConditionSchema,
-    note: z.string().min(1).optional(),
+    note: z.literal(NOTHING_WRITTEN_YET).optional(),
   }),
   z.object({
     held: z.literal(false),

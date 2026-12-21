@@ -82,7 +82,7 @@ describe("a header's targets", () => {
     expect(targets(header)).toEqual([["re", ["cl-rp1 13", "cl-rp1 14"]]]);
   });
 
-  it("cl-rv1 msg 289: writers in turn in one clause, then a ; that ends the relations (53)", () => {
+  it("cl-rv1 msg 289: writers in turn in one clause, then a ; relation clause (53, 74)", () => {
     const header = read(
       "cl-rv1 → cl-ops1, cl-albo1, cl-vk7 @ Dec 21 17:31:49 UTC [msg 289, re cl-albo1 msgs 652 to 655, cl-vk7 msgs 255, 256, cl-ops1 msg 214; follows cl-rv1 msg 288]: brought up\n",
     );
@@ -99,7 +99,8 @@ describe("a header's targets", () => {
           "cl-ops1 214",
         ],
       ],
+      ["after", ["cl-rv1 288"]],
     ]);
-    expect(flags(header)).toEqual({ noted: true, spelled: true, wordStored: false });
+    expect(flags(header)).toEqual({ noted: false, spelled: true, wordStored: true });
   });
 });
