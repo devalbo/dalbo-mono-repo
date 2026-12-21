@@ -80,7 +80,9 @@ mirror it: `tests/unit/sliks/` (3 now) and a `tests/unit/sliks/queries/` where i
 - `receipts(rows: SlikRows, agent: Agent, since: Timestamp | null): Receipts` — on its messages, each reader's seen,
   response and answer, and each superseded, at or after `since`.
 - `changed(rows: SliceRows, agent: Agent, since: Timestamp | null): Changed` — each slice it owns or has a purpose part
-  of, whose state, owner or note changed at or after `since`, and who.
+  of, with every fact of it at or after `since`, who and when, each in the contract's words (answer 2): `state set to
+  <state>`, `owner set to <agent>`, `note: <text>`, `started on <branch>`, and any other by its kind's name (G1, cl-albo1
+  msg 559).
 - `sinceOf(runs: readonly CommandRun[], agent: Agent, counts: readonly CommandName[]): Timestamp | null` — the
   `startedAt` of the agent's last succeeded run among `counts`, never a `--check`; pure, the mount gives the rows.
 - `txFacts(asked, signing): CommandResult<Made<…>>` — the refusals in Design 1's order, then the facts.
@@ -99,13 +101,15 @@ hook's run of `poll` behind a function so its tests step it.
 2. **The queries** (Design 9, IF-01): `newSliks`, `owed`, `receipts`, `changed` and `sinceOf`, on rows alone, unit-tested
    on their structures, each case of OWED-01 to OWED-06 and REC-01 to REC-03 as a unit case first.
 3. **`sliks tx`** (Design 1; TX-01 to TX-10): the refusals in order, the facts all or none, the number under the
-   store's held write, `--asks` to several, the header and `poll` lines printed; TX-05's property test of numbers under
-   concurrent sends.
+   store's held write, `--asks` to several, the header and `poll` lines printed. TX-05, numbers under concurrent sends,
+   is cl-rv1's (M1, cl-albo1 msg 559: a case not of kind unit is the verifier's); a concurrency test of mine, if kept,
+   is a build test under a name of its own.
 4. **`sliks rx`** (Design 2; RX-01 to RX-05): printed, then the `slikSeen`s in one write; a run stopped marks nothing
    (RX-03, unit).
 5. **`sliks owed`, `sliks receipts`, `slices --changed`** (Designs 3 to 6): mounted, `since` worked out at the mount from
    `commandRan` and the pending file, a run naming another agent moving no one's.
-6. **`poll`** (Design 7; POLL-01 to POLL-07, POLL-09): the four under their headings, the seen marks after all four,
+6. **`poll`** (Design 7; POLL-01 to POLL-07, POLL-09; POLL-03 a unit case of mine, a `poll` stopped in any part
+   marking nothing seen, as RX-03 is in part 4; G2, cl-albo1 msg 559; POLL-10 too, in `sinceOf`): the four under their headings, the seen marks after all four,
    the one line with nothing to do, `--exit-code` and its 1 kept as `done`, `--check` writing nothing.
 7. **The hook** (R13b; POLL-08): `hookDecision`, its bin, unit-tested at 0, 1, 2 and without `DALBO_CLANKER`; its
    settings entry as `skills/dalbo-work/poll-hook.settings.json` (answered, 2).
