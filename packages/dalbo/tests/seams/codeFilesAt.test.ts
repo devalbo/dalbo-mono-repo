@@ -117,7 +117,10 @@ const codeFolderContext = async (): Promise<FilesAt> => {
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);
   }
-  const { code } = nodeContext({ TEST_DALBO_STORE_DIR: store });
+  const { code } = nodeContext({
+    HOME: tempFolder("dalbo-seams-home-"),
+    TEST_DALBO_STORE_DIR: store,
+  });
   return (commit, folder) => code.filesAt(filePathSchema.parse("/r"), commit, folder);
 };
 
