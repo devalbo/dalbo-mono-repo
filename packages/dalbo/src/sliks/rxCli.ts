@@ -1,6 +1,8 @@
 import { merge, object } from "@optique/core";
 import { shownWords } from "dalbo-brands";
+import { wordOf } from "../catalog/ids.ts";
 import { nameOf } from "../catalog/parsers.ts";
+import { commandWords } from "../catalog/said.ts";
 import { PASSED, refuse, settle } from "../cli/args.ts";
 import { author, relay, writeOf } from "../cli/sliceCli.ts";
 import { messageLines } from "../pages/templates/sliks.ts";
@@ -19,8 +21,11 @@ import { takeSliks } from "./rx.ts";
 export const CLOSING = "respond to each request, do what they ask, send on what follows";
 
 /** The line under a request still owed: the three responses `label` gives it. */
-const respondLine = ({ writer, number }: NewSliks[number]["page"]): string =>
-  `  respond: dalbo label ${writer.agent}/${String(number)} accepted | declined --reason "<why>" | questioned [--reason "<why>"]`;
+const respondLine = ({ writer, number }: NewSliks[number]["page"]): string => {
+  const reason = `${wordOf("reason")} "<why>"`;
+  const label = `dalbo ${commandWords("label")} ${writer.agent}/${String(number)}`;
+  return `  respond: ${label} accepted | declined ${reason} | questioned [${reason}]`;
+};
 
 /** What `rx` shows: `pong`, each message's lines and its `respond:` line, a blank between, the closing line. */
 export const shownOf = (taken: NewSliks): string => {

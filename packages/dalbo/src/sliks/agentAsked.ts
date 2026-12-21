@@ -1,6 +1,7 @@
 import { map, optional, or } from "@optique/core";
 import { lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../adapters/ports.ts";
+import { wordOf } from "../catalog/ids.ts";
 import { argumentOf, flagOf } from "../catalog/parsers.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
@@ -35,18 +36,21 @@ export interface Asked {
   readonly said: string | null;
 }
 
+/** `--self`, as the catalog spells it. */
+const SELF = wordOf("self");
+
 /** Who `who` names, in a session started as `DALBO_CLANKER` says, for `command`. */
 export const agentAsked = (ctx: Context, command: ForOne, who: Who): CommandResult<Asked> => {
   if (who === undefined)
     return failed(
       "AGENT_REQUIRED",
-      message`${command} needs an agent: name one, or --self${lineBreak()}did you mean: dalbo ${command} --self`,
+      message`${command} needs an agent: name one, or ${SELF}${lineBreak()}did you mean: dalbo ${command} ${SELF}`,
     );
   if ("agent" in who) return succeeded({ agent: who.agent, said: null });
   if (ctx.env.clanker === null)
     return failed(
       "CLANKER_REQUIRED",
-      message`--self needs DALBO_CLANKER, and it isn't set${lineBreak()}start the session as yourself: DALBO_CLANKER=<you> claude`,
+      message`${SELF} needs DALBO_CLANKER, and it isn't set${lineBreak()}start the session as yourself: DALBO_CLANKER=<you> claude`,
     );
   const clanker = agentSchema.safeParse(ctx.env.clanker);
   if (!clanker.success)
@@ -56,7 +60,7 @@ export const agentAsked = (ctx: Context, command: ForOne, who: Who): CommandResu
     );
   return succeeded({
     agent: clanker.data,
-    said: `--self is ${clanker.data}, from DALBO_CLANKER`,
+    said: `${SELF} is ${clanker.data}, from DALBO_CLANKER`,
   });
 };
 
