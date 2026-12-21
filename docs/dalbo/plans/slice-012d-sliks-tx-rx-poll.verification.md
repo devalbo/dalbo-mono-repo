@@ -53,7 +53,10 @@ At `main` `197d35fc`:
 
 ## Holes in the existing tests
 
-None found yet that this slice should fill. To look at again once the build names its files.
+- **The seen marks naming only the messages printed** (cl-rp1 msg 155, 1): nothing in the contract says a message
+  arriving mid-run stays unseen. Asked of cl-albo1 (cl-rp1 msg 154); its case is written once answered.
+
+None else found yet. To look at again once the build names its files.
 
 ## Acceptance criteria
 
@@ -84,7 +87,8 @@ fault into one or more to see it caught. Past them:
   Set up by 012c's `Given the store holds these messages:` and the steps' own `tx` runs, never the fixture (A7).
 
 - **Property:** TX-05, numbers unique and gapless over concurrent `tx` runs from one writer and from several (A8).
-  Run on the SQLite and JSON stores, each a scratch store.
+  Run on the SQLite and JSON stores, each a scratch store, and once on the trio, the shared store's form, where a
+  number is taken under one lock over three stores (cl-rp1 msg 155, 2). Settled as mine (cl-albo1 msg 560, M1).
 - **Conformance, browser, repo:** none. No new format crosses a boundary; the query functions keep to web APIs
   (D9), which the build's lint holds, as for every core file.
 - **e2e:** none past TRIP-01; no server is involved.
@@ -115,10 +119,13 @@ Each query's structure under its zod schema (D9, IF-01): the build's.
   - with `DALBO_CLANKER` unset: passes the prompt through;
   - with nothing to do: blocks, showing `poll`'s line;
   - with something to do: passes;
-  - with an unknown agent: passes;
-  - stopped past its 10-second timeout: passes;
+  - with an agent the store has never seen: blocks, `nothing new for <agent>, none seen yet`, so a misspelt
+    `DALBO_CLANKER` shows at once (cl-albo1 msg 560, M2; R13, POLL-04);
   - after each, `poll`'s news unmoved.
-    Checked against Claude Code's hooks documentation, as the build's first step finds it.
+    Checked against Claude Code's hooks documentation, as the build's first step finds it. **Its timeout isn't run
+  here:** Claude Code enforces it, not the bin, so a bin run by hand can't show it (cl-rp1 msg 155, 4). Held instead
+  by the settings file's `timeout` of 10, read at H3; by the hooks documentation's word that a hook timed out lets the
+  prompt through, quoted at the sign-off; and by POLL-08's case, the build's.
 - **H3:** the docs read against the build:
   - the catalog's six entries, each first written in the build;
   - `data/sliks.md`;
@@ -140,6 +147,9 @@ To be found at the sign-off, by reading the whole change against the plan's "Aff
 
 - Every check above built, passing on the head handed off, each shown failing once, run alone in each set it runs in
   and read to have run (Gherkin rule 14).
+- **At the merge of the build** (cl-rp1 msg 155, 3): every `@fails` taken off at once and every failure placed, its
+  reason named; the run's output searched for `Ambiguous step` and `Undefined` by name, since a mark hides both
+  (slice-012c's doubled steps).
 - Nothing regressed: the search above, with what matched run; the head's `--quick`; the full check at the candidate.
 - No e2e of a server; TRIP-01's result named.
 - Every change it didn't say, listed above, each told to whoever it touches.
