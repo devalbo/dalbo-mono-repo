@@ -182,3 +182,15 @@ Q1 to Q5 (msg 261) are the contract's answers 9 to 13; each check above names it
   row a `msg-<N>.md` with no row.
 
 ## What went differently from the plan, and why
+
+1. **IMP-01 is one Outline in `poll.feature`, not a case in each read's feature:** the seven reads, and `poll
+   --check`, share one set-up and one refusal, so one Rule holds them, with `--self` (IMP-01b), two boxes (IMP-01c)
+   and the hook (IMP-01h) beside it.
+2. **Two guards, unmarked:** IMP-01d (rendered pages never count) and IMP-01e (`AGENT_NOT_YOU` before the box) pass
+   before the build and must after; they can't be seen failing first, and are kept as guards, as TX-07c is.
+3. **INBOX-01's tie by writer and number is the unit tests':** a table's messages are written a second apart, so no
+   scenario can make two at one time without a step of its own; IF-02's `unread` holds the order.
+4. **The `--help` pages wait for the catalog's entries** (part 1 of the build, on `records`): ALL-31's form for
+   `inbox`, `sliks` and `status` is written from them once they're there.
+5. **Each new case seen failing before the build at its own step:** run unmarked, each failed at its first `Then`
+   (`inbox` 7, `sliks` 28, `status` 7, `poll` 16 on the JSON set), its set-up having run.
