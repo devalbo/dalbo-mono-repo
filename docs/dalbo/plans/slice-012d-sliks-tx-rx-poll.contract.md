@@ -140,6 +140,7 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | POLL-02    | scenario | `--self` said first; neither given `AGENT_REQUIRED`; another's name `AGENT_NOT_YOU`           |
 | POLL-11    | scenario | `--self` with `DALBO_CLANKER` empty: `CLANKER_REQUIRED`, nothing written                      |
 | CLANKER-01 | unit     | `--self` with `DALBO_CLANKER` unset: `CLANKER_REQUIRED`, as empty is                          |
+| CLANKER-02 | unit     | `DALBO_CLANKER` not an agent's name: `AGENT_INVALID`                                          |
 | POLL-03    | unit     | a `poll` stopped in any part marks nothing seen                                               |
 | POLL-04    | scenario | nothing to do: one line, `nothing new for <agent> since …`, exit 0, nothing marked (R13)      |
 | POLL-05    | scenario | `--exit-code`: 0 with nothing to do, 1 with something, 2 unable (R13)                         |
@@ -231,6 +232,19 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
     `--self` reads. So `sliks rx devalbo --author devalbo` in devalbo's terminal, `DALBO_CLANKER` unset, marks devalbo's
     messages seen, devalbo's act. **RX-07.**
 
+24. **`rx`'s words, as cl-vk7 built them** (msg 224), taken whole:
+    - `AGENT_REQUIRED`, neither given: `dalbo: AGENT_REQUIRED: sliks rx needs an agent: name one, or --self`, then
+      `  did you mean: dalbo sliks rx --self`.
+    - `AGENT_NOT_YOU`: `dalbo: AGENT_NOT_YOU: <agent> isn't who's running this: you're <author>`, then `  did you
+      mean: dalbo sliks rx <author>`.
+    - `--self is <agent>, from DALBO_CLANKER` and a blank line first, as `poll`'s (answer 17), before a refusal too.
+    - `DALBO_CLANKER` not an agent's name: `dalbo: AGENT_INVALID: DALBO_CLANKER is <value>, not an agent's name`, then
+      `  start the session as yourself: DALBO_CLANKER=<you> claude`. **CLANKER-02**, a unit case, cl-vk7's.
+    - An agent and `--self` both: a usage error, exit 2.
+    - The order: `AGENT_REQUIRED`, `CLANKER_REQUIRED`, `AGENT_INVALID` before the store opens; `AUTHOR_REQUIRED`; then
+      `AGENT_NOT_YOU` under the held write. `poll`, `owed`, `receipts` and `slices --changed` the same, their own
+      names in the words.
+
 **E1, a request's round trip:** taken, TRIP-01.
 
 **cl-vk7's, msg 215:**
@@ -287,3 +301,4 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 - **2026-12-21:** cl-vk7's msg 222: `--about` for slices and messages (devalbo's answer), TX-11; the text's two limits.
 - **2026-12-21:** answers 21 and 22 (cl-rv1 msg 248): `--about`'s row as built; CLANKER-01.
 - **2026-12-21:** answer 23 (cl-rp1 msg 158): the runner is the author; RX-07.
+- **2026-12-21:** answer 24 (cl-vk7 msg 224): `rx`'s words as built, the order; CLANKER-02.
