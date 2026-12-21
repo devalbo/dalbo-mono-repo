@@ -15,7 +15,7 @@ import { printStartsAgain } from "../commands/sliceStartAgain.ts";
 import { listSlices } from "../commands/slicesListed.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
-import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relayAddress.ts";
+import type { RelayAddress } from "../facts/relayAddress.ts";
 import {
   type Agent,
   agentSchema,
@@ -28,6 +28,7 @@ import {
   sliceStateSchema,
 } from "../facts/sliceSchema.ts";
 import { recorded } from "../recording/recorded.ts";
+import { author, relay } from "../catalog/common.ts";
 import { argumentOf, commandOf, flagOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
 import { whoWords } from "../sliks/agentAsked.ts";
 import { showChanged } from "../sliks/reads/changedCli.ts";
@@ -45,8 +46,7 @@ const AGENT = agentSchema.parse("devalbo");
 /** The slice command `command` acts on: its own entry's words, as `slice start`'s say a purpose subslice. */
 const sliceOf = (command: "slice assign" | "slice set" | "slice start") =>
   argumentOf(command, "slice", sliceIdSchema, SLICE);
-export const author = valuedOf("author", agentSchema, "AGENT", AGENT);
-export const relay = valuedOf("relay", relayAddressSchema, "URL", DALBO_RELAY);
+export { author, relay } from "../catalog/common.ts";
 const state = valuedOf("state", sliceStateSchema, "STATE", "planned");
 const owner = valuedOf("owner", agentSchema, "AGENT", AGENT);
 const note = valuedOf("note", noteSchema, "TEXT", noteSchema.parse("-"));
