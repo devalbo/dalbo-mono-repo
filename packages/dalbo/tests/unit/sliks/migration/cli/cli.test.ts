@@ -9,7 +9,7 @@ import { EVERY, gateWorld, reportAt, ROOT } from "../gate/gateWorld.ts";
 
 /**
  * The script's words (slice-012f, part 10; answers 28, 34, 58): a run, a line a box then where its report went; the
- * gate, a line a condition held; a refusal, exit 2; words it can't read, its usage; the run recorded as `migrate boxes`.
+ * gate, a line a condition held; a refusal, exit 2; words it can't read, its usage; the run recorded as `scripts migrate-boxes` (answer 63).
  */
 
 const AGENTS_AT = "/scripts/agents.json";
@@ -43,12 +43,12 @@ describe("a run", () => {
     expect(said.at(-1)).toBe("report: not written, the store has no jsonl-fs part");
   });
 
-  it("is recorded as migrate boxes, handled by dalbo, its words as typed (answer 60, Q11)", async () => {
+  it("is recorded as scripts migrate-boxes, handled by dalbo, its words as typed (answers 60, 63)", async () => {
     const fake = await gateWorld(EVERY);
     await cli(fake, RUN);
     const row = rowsOf(fake, "commandRan").find((each) => each["commandName"] !== "init");
     expect([row?.["commandName"], row?.["handledBy"], row?.["commandOutcome"]]).toEqual([
-      "migrate boxes",
+      "scripts migrate-boxes",
       "dalbo",
       "done",
     ]);
