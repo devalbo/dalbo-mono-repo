@@ -13,6 +13,7 @@ import {
   dalbo,
   freshFolder,
   freshWorkspace,
+  NO_RELAY,
   type RealRun,
   relayForTests,
   scrubCheckIn,
@@ -73,6 +74,8 @@ export class Scenario extends QuickPickleWorld {
   private before: Counts | null = null;
   /** `Given DALBO_STORE is unset`: dalbo's own default, not the set's (G3). */
   private storeUnset = false;
+  /** `Given no relay runs`: slice commands given an address nothing listens on, as on a machine with no relay (slice-030). */
+  private relayless = false;
   /**
    * A scenario about the pair (`@parity`, storeSteps.ts) or a store version 1 made, which was
    * SQLite and Evolu alone: in the parity set, set up as the pair, not the trio (slice-003a3).
@@ -172,6 +175,16 @@ export class Scenario extends QuickPickleWorld {
     this.storeUnset = true;
   }
 
+  /** A slice command's relay: the tests' own, or, with no relay running, an address nothing serves. */
+  private sliceRelay(): readonly string[] {
+    return this.relayless ? ["--relay", NO_RELAY] : viaRelay();
+  }
+
+  /** The scenario's slice commands run with no relay reached, each author's Evolu its own alone. */
+  withoutRelay(): void {
+    this.relayless = true;
+  }
+
   /**
    * Runs a command with the set's store, unless the scenario unset it or the command names its
    * own; a slice command meets Evolu at the tests' relay.
@@ -180,7 +193,8 @@ export class Scenario extends QuickPickleWorld {
     // A secret-shaped value named, never written whole in a feature (slice-022c, Design 2).
     const filled = command.replaceAll("{{a relay address with a login}}", RELAY_WITH_LOGIN);
     const { vars, args } = readCommand(commandSchema.parse(filled));
-    const relay = args[0] === "slice" || args[0] === "slices" ? viaRelay() : [];
+    const sliceCommand = args[0] === "slice" || args[0] === "slices";
+    const relay = sliceCommand ? this.sliceRelay() : [];
     const store = this.storeUnset ? "" : setStore();
     return dalbo(this.folder, [...args, ...relay], { DALBO_STORE: store, ...vars });
   }

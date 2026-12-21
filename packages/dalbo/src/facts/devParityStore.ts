@@ -14,13 +14,13 @@ import { JSONL_FS } from "./storeWhere.ts";
  * Design 3). The one gap: SQLite's COMMIT failing after Evolu stored, thrown as a `StoreWriteError`
  * held by the others, which copying completes; so it's `completable`. Its lock is the JSON store's,
  * then SQLite's, always in that order (`parity/writes.ts`), and the COMMIT every command makes is
- * the end of `exclusive`, after the body. A list reads each store, and every author's Evolu database
- * ("c, compare every author's evolu db"), and gives the first one's facts when they agree, or throws
- * `StoreParityError` naming each gap. It closes them in the reverse of opening.
+ * the end of `exclusive`, after the body. A list reads each store, Evolu as every author's database
+ * together, as its own open gives it ("c, compare every author's evolu db"; slice-030), and gives
+ * the first one's facts when they agree, or throws `StoreParityError` naming each gap. It closes
+ * them in the reverse of opening.
  */
 export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>): FactStore<S> => {
-  const { sqlite, own, others, json } = parts;
-  const evolus = own === null ? [] : [own, ...others];
+  const { sqlite, evolu, json } = parts;
   return {
     batches: "completable",
     ...writesOf(parts),
@@ -29,7 +29,7 @@ export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>):
         (await Promise.all(stores.map((store) => store.list(type)))).flat();
       const lists = [
         ...(sqlite === null ? [] : [{ store: "sqlite" as const, rows: await listed([sqlite]) }]),
-        ...(own === null ? [] : [{ store: "evolu" as const, rows: await listed(evolus) }]),
+        ...(evolu === null ? [] : [{ store: "evolu" as const, rows: await listed([evolu]) }]),
         ...(json === null ? [] : [{ store: JSONL_FS, rows: await listed([json]) }]),
       ];
       const gaps = gapsIn(factTypeNameSchema.parse(type), lists);
@@ -39,9 +39,7 @@ export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>):
       return lists.flatMap(({ rows }, at) => (at === 0 ? rows : []));
     },
     close: async () => {
-      for (const store of evolus.toReversed()) {
-        await store.close();
-      }
+      await evolu?.close();
       await sqlite?.close();
       await json?.close();
     },

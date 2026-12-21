@@ -1,21 +1,26 @@
 import { describe, expect, it } from "vitest";
-import type { Facts } from "../../../../src/adapters/ports.ts";
-import {
-  everyEvoluOver,
-  everyEvoluStore,
-  together,
-} from "../../../../src/commands/store/everyEvolu.ts";
-import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schema.ts";
-import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
-import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { FactStore } from "../../../../src/facts/store.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { fakeContext } from "../../../helpers/fakeContext.ts";
-import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
-import { idOf } from "../../../helpers/idOf.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { wsAt } from "../../../helpers/parts.ts";
+import { keepDatabaseFiles, noPageToReload, nodeEvoluDeps } from "../../../src/facts/evoluNode.ts";
+import { everyEvoluStore, together } from "../../../src/facts/evoluReader.ts";
+import { FACTS, type DalboFacts, type FactId } from "../../../src/facts/schema.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import type { FactStore } from "../../../src/facts/store.ts";
+import { memoryStore, type Row } from "../../helpers/memoryStore.ts";
+import { idOf } from "../../helpers/idOf.ts";
+import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+
+describe("the Node platform for Evolu", () => {
+  it("never deletes a database's files", async () => {
+    expect(await keepDatabaseFiles()()).toEqual({ ok: true, value: undefined });
+  });
+
+  it("has no page to reload", () => {
+    expect(noPageToReload).not.toThrow();
+  });
+
+  it("is one platform for the whole process", () => {
+    expect(nodeEvoluDeps()).toBe(nodeEvoluDeps());
+  });
+});
 
 const agent = (raw: string) => agentSchema.parse(raw);
 
@@ -90,40 +95,5 @@ describe("an Evolu store read with every author's database, as the runner's own"
     expect(await own.list("sliceAdded")).toHaveLength(2);
     await store.close();
     expect(closed).toEqual(["second", "first", "own"]);
-  });
-});
-
-const judged = madeStoreOf(storeFolderSchema.parse("/store"), null);
-const opening = () => {
-  const opened: string[] = [];
-  const { facts } = fakeContext().ctx;
-  const over: Facts = {
-    ...facts,
-    open: (_judged, { kind, author }) => {
-      opened.push(`${kind} ${author}`);
-      return Promise.resolve(databaseOf(author));
-    },
-    authorsIn: () => Promise.resolve([agent("cl-x"), agent("devalbo"), agent("cl-y")]),
-  };
-  return { opened, facts: everyEvoluOver(over) };
-};
-const choice = (kind: "evolu" | "sqlite") => ({
-  kind,
-  author: agent("devalbo"),
-  relay: relayAddressSchema.parse(wsAt("localhost:9/")),
-  held: null,
-});
-
-describe("everyEvoluOver", () => {
-  it("opens Evolu alone as the runner's database, then every other author's to read", async () => {
-    const { opened, facts } = opening();
-    await facts.open(judged, choice("evolu"));
-    expect(opened).toEqual(["evolu devalbo", "reader cl-x", "reader cl-y"]);
-  });
-
-  it("opens any other store as it is", async () => {
-    const { opened, facts } = opening();
-    await facts.open(judged, choice("sqlite"));
-    expect(opened).toEqual(["sqlite devalbo"]);
   });
 });

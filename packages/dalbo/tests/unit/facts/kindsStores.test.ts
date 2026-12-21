@@ -62,11 +62,10 @@ kindsContract("DevParityStore", () => {
   return Promise.resolve(async (author, lists) =>
     devParityStore({
       sqlite: openSqliteStore({ ...DALBO_SQLITE, lists }, file, author),
-      own: await openEvoluStore(
+      evolu: await openEvoluStore(
         { ...DALBO_EVOLU, lists },
         { folder: evolu, author, relay: NO_RELAY },
       ),
-      others: [],
       json: null,
     }),
   );

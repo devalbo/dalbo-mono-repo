@@ -107,6 +107,21 @@ Feature: dalbo slices
         """
       And it exits 0
 
+    # slice-030, Design 2 (item 175): each store read alone lists what it holds, whoever reads; Evolu
+    # alone reads every author's database, as parity does, not the reader's own alone.
+    @SLICES-15
+    Scenario: a slice added by one author, listed for another, no relay running
+      Given no relay runs
+      And these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run "pnpm dalbo slices --author cl-rp1"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+      And it exits 0
+
   Rule: Started, its branch read from git
 
     A repo in git, on `main`, with a commit: slice-002e's e2e tier runs these, and defines the steps

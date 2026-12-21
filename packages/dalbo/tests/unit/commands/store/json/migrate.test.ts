@@ -120,12 +120,12 @@ describe("facts migrate refuses the JSON store, its claim not moved (slice-012c,
     expect(done.words).toMatch(/^dalbo: DALBO_UNRELEASED: /u);
   });
 
-  it("refuses it missing as any command does, and names only SQLite's and Evolu's runs", async () => {
+  it("refuses it missing as any command does, and names a run for each store, its own too (slice-030)", async () => {
     expect((await migrated({ ...TRIO, [JSONL_FS]: "absent" }, JSON_ALONE)).words).toMatch(
       /^dalbo: STORE_MISSING: store isn't in .*, and dalbo-store.json says it was made/u,
     );
     expect((await migrated(TRIO)).words).toMatch(
-      /run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate$/u,
+      /run it for each: DALBO_STORE=sqlite pnpm dalbo facts migrate, then DALBO_STORE=evolu pnpm dalbo facts migrate, then DALBO_STORE=jsonl-fs pnpm dalbo facts migrate$/u,
     );
   });
 });

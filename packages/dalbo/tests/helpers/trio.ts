@@ -84,8 +84,7 @@ export const trioOf = async ({
   return {
     parity: devParityStore({
       sqlite: over.includes("sqlite") ? sqlite : null,
-      own: over.includes("evolu") ? own : null,
-      others: [],
+      evolu: over.includes("evolu") ? own : null,
       json: over.includes(JSONL_FS) ? json : null,
     }),
     sqlite: memoryStore(FACTS, sqliteRows, AUTHOR),
@@ -96,8 +95,7 @@ export const trioOf = async ({
     openAs: async (author) =>
       devParityStore({
         sqlite: heldOver(memoryStore(FACTS, sqliteRows, author), sqliteRows),
-        own: memoryStore(FACTS, evoluRows, author, { ownRowsOnly: true }),
-        others: [],
+        evolu: memoryStore(FACTS, evoluRows, author, { ownRowsOnly: true }),
         json: await storage.open(author),
       }),
   };

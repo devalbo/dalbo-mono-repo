@@ -1,7 +1,14 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { evoluAuthorsIn, openEvoluReader } from "../facts/evoluReader.ts";
-import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../facts/evoluStore.ts";
+import { everyEvoluStore, evoluAuthorsIn, openEvoluReader } from "../facts/evoluReader.ts";
+import {
+  DALBO_EVOLU,
+  type EvoluFolder,
+  evoluFolderSchema,
+  openEvoluStore,
+} from "../facts/evoluStore.ts";
+import type { FactStore } from "../facts/store.ts";
+import type { Agent } from "../facts/sliceSchema.ts";
 import { relayFolderSchema } from "../facts/relayAddress.ts";
 import { startRelay } from "../facts/evoluRelay.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
@@ -100,10 +107,32 @@ const openerOver =
     }
     if (kind === "evolu") {
       const waits = syncWaitMs === null ? {} : { syncWaitMs };
-      return openEvoluStore(DALBO_EVOLU, { folder: evoluFolder, author, relay, ...waits });
+      return openEveryEvolu(evoluFolder, author, () =>
+        openEvoluStore(DALBO_EVOLU, { folder: evoluFolder, author, relay, ...waits }),
+      );
     }
     return Promise.reject(new Error("parity is opened over the stores, by parityOver"));
   };
+
+/**
+ * Evolu, opened: the author's own database on its relay, then every other author's in the folder,
+ * read only, as one store (slice-030, Design 2 as amended: item 175). With no relay reached, each
+ * database holds only what its author wrote; read together, Evolu holds what it was given, alone or
+ * in parity, and no other store or command opens an author's database to make it so.
+ */
+const openEveryEvolu = async (
+  folder: EvoluFolder,
+  author: Agent,
+  openOwn: () => Promise<FactStore<DalboFacts>>,
+): Promise<FactStore<DalboFacts>> => {
+  const own = await openOwn();
+  const others: FactStore<DalboFacts>[] = [];
+  for (const other of await evoluAuthorsIn(folder)) {
+    if (other !== author)
+      others.push(await openEvoluReader(DALBO_EVOLU, { folder, author: other }));
+  }
+  return everyEvoluStore(own, others);
+};
 
 /**
  * The stores on this machine, under one folder, each named after dalbo (storeWhere.ts): SQLite in

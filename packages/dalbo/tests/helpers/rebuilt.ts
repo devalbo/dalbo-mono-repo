@@ -217,17 +217,14 @@ const linesOf = (rows: readonly Authored[]): string => {
 /**
  * What `readsOf` gives of a store of `kind` holding `rows`, worked out from the rows themselves: the
  * dalbo that rebuilds a version-1 store refuses to read it before, as older, so there's no read of it
- * to compare with. Evolu alone gives its reader's own rows.
+ * to compare with. Every read gives every row, Evolu alone too, its open reading every author's
+ * database (slice-030, item 175; before it, Evolu alone gave its reader's own rows).
  */
 export const readsExpected = (
   rows: readonly Authored[],
   kind: Kind,
   authors: readonly string[],
 ): readonly string[] => {
-  const by = (store: Kind, author: string): string =>
-    linesOf(store === "evolu" ? rows.filter((row) => row.author === author) : rows);
-  return [
-    by(kind, "devalbo"),
-    ...storesOfKind(kind).flatMap((store) => authors.map((author) => by(store, author))),
-  ];
+  const all = linesOf(rows);
+  return [all, ...storesOfKind(kind).flatMap(() => authors.map(() => all))];
 };

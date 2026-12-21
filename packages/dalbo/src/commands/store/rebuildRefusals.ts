@@ -5,7 +5,6 @@ import type { BackupPath } from "../../facts/layout/backup.ts";
 import type { StoreConfig } from "../../facts/layout/config.ts";
 import type { GivenHash } from "../../facts/migrating/steps.ts";
 import { whyOf } from "../../facts/storeWriteError.ts";
-import { isOneStore } from "./rebuilding.ts";
 import type { MigrationName } from "../../facts/layout/config.ts";
 import type { RebuiltStore, Steps } from "../../facts/migrating/steps.ts";
 import type { StoreFolder } from "../../facts/storeWhere.ts";
@@ -134,7 +133,8 @@ export const migrateFailed = (
 
 /**
  * A pair, or the parity entry, refused: a run a store, each named (devalbo: "one store at a time");
- * with the hash given, each store's second run.
+ * with the hash given, each store's second run. Every single store of the config is named, in its
+ * order, the JSON store's too (slice-030, Design 1: item 174), not only those a rebuild runs on.
  */
 export const oneAtATime = (
   config: StoreConfig,
@@ -143,10 +143,10 @@ export const oneAtATime = (
 ): CommandResult<never> => {
   const reviewed = hash === null ? [] : [["reviewed", hash] as const];
   const runs = config.stores
-    .filter((entry) => isOneStore(entry))
+    .filter((entry) => entry.type !== "parity")
     .map((entry) => `DALBO_STORE=${entry.id} ${suggested("facts migrate", reviewed, asMe)}`);
   return failed(
     "STORE_REQUIRED",
-    message`facts migrate brings one store up a run, and this folder's config has a pair${lineBreak()}run it for each: ${commandLine(runs.join(", then "))}`,
+    message`facts migrate brings one store up a run, and this folder's config has more than one store${lineBreak()}run it for each: ${commandLine(runs.join(", then "))}`,
   );
 };

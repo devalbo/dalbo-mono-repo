@@ -124,7 +124,7 @@ interface Side {
   readonly keep: (rows: readonly KeptOf<DalboFacts>[]) => Promise<unknown>;
 }
 
-type Open = (kind: HeldStore | "reader", author: Agent) => Promise<FactStore<DalboFacts>>;
+type Open = (kind: HeldStore, author: Agent) => Promise<FactStore<DalboFacts>>;
 
 /** SQLite's side, or the JSON store's: opened to be read, and again only if there's something to keep. */
 const sideOf = async (open: Open, store: "sqlite" | typeof JSONL_FS, me: Agent): Promise<Side> => ({
@@ -180,13 +180,13 @@ const copyBetween = async (
   const sqlite = holds.includes("sqlite") ? [await sideOf(open, "sqlite", me)] : [];
   const json = holds.includes(JSONL_FS) ? [await sideOf(open, JSONL_FS, me)] : [];
   if (!holds.includes("evolu")) return copyOver([...sqlite, ...json], me);
-  const others = (await ctx.facts.authorsIn(judged)).filter((each) => each !== me);
-  const inOthers = await Promise.all(
-    others.map(async (each) => using(await open("reader", each), heldIn)),
-  );
-  return using(await open("evolu", me), async (own) => {
-    const rows = once([...(await heldIn(own)), ...inOthers.flat()]);
-    const evolu: Side = { store: "evolu", rows, keep: (kept) => own.keep(kept) };
+  // Evolu as its open gives it, every author's database read and kept to the runner's own (slice-030).
+  return using(await open("evolu", me), async (store) => {
+    const evolu: Side = {
+      store: "evolu",
+      rows: await heldIn(store),
+      keep: (kept) => store.keep(kept),
+    };
     return copyOver([...sqlite, evolu, ...json], me);
   });
 };

@@ -11,7 +11,7 @@ import {
   type EvoluStoreOptions,
   listerOver,
 } from "./evoluStore.ts";
-import type { FactSchemas } from "./schema.ts";
+import type { DalboFacts, FactSchemas, FactType, StoredOf } from "./schema.ts";
 import { type Agent, agentSchema } from "./sliceSchema.ts";
 import type { FactStore } from "./store.ts";
 
@@ -89,3 +89,50 @@ export const evoluAuthorsIn = async (folder: EvoluFolder): Promise<readonly Agen
   );
   return kept.filter((each) => each !== null);
 };
+
+/** Two authors compared by their characters' codes, as no locale changes; none last. */
+const byAuthor = (a: { readonly author: string | null }, b: { readonly author: string | null }) =>
+  a.author === b.author
+    ? 0
+    : a.author === null || (b.author !== null && a.author > b.author)
+      ? 1
+      : -1;
+
+/**
+ * Every row of `stores` once, by its id: what every author's Evolu databases hold together. The
+ * same words by two authors are two rows, the author in each id (slice-003a2a, Design 3); one id
+ * held twice, as rows kept with their ids can be, is kept under an author before none, then under
+ * the author first by their characters' codes, so whoever reads, it's the same row.
+ */
+export const together = <T extends FactType<DalboFacts>>(
+  lists: readonly (readonly StoredOf<DalboFacts, T>[])[],
+): readonly StoredOf<DalboFacts, T>[] => {
+  const byId = new Map<string, StoredOf<DalboFacts, T>>();
+  for (const row of lists.flat().toSorted(byAuthor)) {
+    if (!byId.has(row.id)) byId.set(row.id, row);
+  }
+  return [...byId.values()];
+};
+
+/**
+ * The runner's own Evolu store, read with every other author's database (cl-rv1's finding 1 on
+ * slice-003a2d): a list is what they hold together, synced or not. What Evolu's open gives, alone or
+ * in parity, so no other store, and no command, knows Evolu keeps a database an author (slice-030,
+ * Design 2 as amended; devalbo: "we shouldn't bleed concepts across stores"). It writes, holds and closes as `own` does,
+ * closing the others first, the reverse of opening.
+ */
+export const everyEvoluStore = (
+  own: FactStore<DalboFacts>,
+  others: readonly FactStore<DalboFacts>[],
+): FactStore<DalboFacts> => ({
+  batches: own.batches,
+  write: (facts) => own.write(facts),
+  keep: (rows) => own.keep(rows),
+  list: async (type) =>
+    together(await Promise.all([own, ...others].map((store) => store.list(type)))),
+  exclusive: (body) => own.exclusive(body),
+  close: async () => {
+    for (const store of others.toReversed()) await store.close();
+    await own.close();
+  },
+});
