@@ -47,7 +47,8 @@ Read on `slice-012f-boxes-migrated` at `fd7c0211`, which is `main` at `ae4deda8`
   - `tests/unit/pages/sliks.test.ts` and its goldens: the renderer `migrateBoxes` uses in memory (answer 23).
   - `tests/integration/steps/sliks/migrateSteps.ts`: `facts migrate`'s steps, a name beside the contract's
     `steps/migration/`. The new steps go there, with no sentence shared.
-  - `tests/helpers/fakeContext.ts`: the `Code` and `WorkspaceConfig` fakes the units and seams take.
+  - `tests/helpers/fakeCode.ts`: the `Code` and `WorkspaceConfig` fakes the units and seams take, beside
+    `fakeContext.ts` (msg 647, 2).
 
 ## What's new, and where it's tested
 
@@ -209,7 +210,8 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 - **R10, the order where two apply:** `AGENT_NOT_YOU` with a relay; the guard with an unknown commit; `FORM_UNKNOWN`
   with `TIME_UNPLACED`. Each gives the first, as the table orders them.
 - **R11** `FLAGS_INVALID`: a `config/feature-flags.json` that doesn't parse, given where slik pages render (`sliks tx`,
-  and `pages render --check`). A command that renders no page is untouched.
+  and `pages render --check`). Its pair, each taken over the same invalid file: a write that renders no slik page
+  (`slice set`, its slice pages written), and a read (`slices`). Either refused means the flags are read at the open.
 - **R12, every refusal over the whole run:** a box with one bad line among good ones writes no row of any.
 
 ## The gate (integration)
@@ -252,11 +254,11 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 
 ## The property
 
-- **P1, order doesn't matter.** Boxes are generated from a seed, in the form dalbo's renderer writes, so there's no
-  `difference`: five authors, their relations across boxes, their reads. Every order of the five runs, each author
+- **P1, order doesn't matter.** Boxes are generated from a seed, in the boxes' own hand-written form: the header as the
+  boxes have it, one target a tag and no `;` note, then the body. So there's no `difference`: five authors, their relations across boxes, their reads. Every order of the five runs, each author
   twice, ends with the same rows in `facts export`, nothing waiting and every count holding. The seed is printed on a
   failure. Its cost is measured at the build. If 20 seeds through the script's line run past a minute, it goes
-  through `migrateBoxes` (the contracted `Migrate` type) with the fake context.
+  through `migrateBoxes` (the contracted `MigrateBoxes` type) with the fake context.
 
 ## The e2e
 
@@ -267,6 +269,10 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   - `--gate` passes.
   - The flags turned on, `pages render`, then `sliks`, `inbox --unread` and `status` all answering, with no
     `BOX_NOT_IMPORTED`.
+  - **Each index, against its messages** (answer 22; msg 647, 1): each rendered `to-<agent>.md` lists exactly the
+    fixture's messages to that agent from its box's writer, one line each, by number. The messages and their `to` are
+    the hand-written rows of C3's table, so no line is parsed with the grammar: the check reads each index line's key,
+    `<writer>/<N>` as the render writes it, and compares the set and the order.
 
 ## The lessons
 
@@ -286,7 +292,9 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 - **My rehearsals** (answer 37), each iteration in `slices/slice-012f/rehearsals/by-cl-rv1.md`:
   - the whole sitting on my copy;
   - `--gate`;
-  - spot-check sets of my box, each with a new seed, read from `facts export` with `sliks` for the view;
+  - spot-check sets of my box, each with a new seed, read from `facts export` with `sliks` for the view. Every set
+    holds one of each header form, each field read against the file by eye (answer 44): a list, a range, both
+    together, a `;` note, a `from`, and a target with no writer;
   - until I'm comfortable.
 - **cl-vk7's sample:** read beside `facts export` and `sliks`, field by field (answer 36).
 - **At the real sitting,** after devalbo's run and the gate: one more spot-check set of my box, in `landing.md`.
@@ -327,3 +335,11 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
    have it be a hook"): its check is out of the switch-over's read.
 3. **The flags' types in `src/workspace/workspaceConfig.ts`** (answer 42): the S2 seam checks import them there. No
    check changes.
+4. **At the reconciliation** (msg 647, 1, 2 and 5): E1 gains each `to-<agent>.md` against its box's messages, the gap
+   answer 22 left; S1 and S2 take the fakes from `fakeCode.ts`; P1's type is `MigrateBoxes`.
+5. **Every spot-check set holds each header form** (answer 44; cl-rp1's 30): the header comparison can't catch a target
+   the grammar misreads on the real boxes, since the rows come from the same reading.
+6. **cl-vk7's review, round 1** (`reviews/verification/by-cl-vk7.md`): P1 generates the boxes' own form, not the
+   renderer's (its 2: the icon, `## To` and the rendered line would leave every file unread); R11's pair is `slice set`
+   and `slices` over an invalid file (its 3). Its 1, which header failures are `FORM_UNKNOWN` and which `header-unread`,
+   waits on cl-albo1: R7 and G6 take the answer.
