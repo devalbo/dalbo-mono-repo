@@ -8,12 +8,12 @@ import { argumentOf, flagOf, nameOf, optionOf, valuedOf } from "../catalog/parse
 import { PASSED, refuse, settle } from "../cli/args.ts";
 import { author, relay, writeOf } from "../cli/sliceCli.ts";
 import { labelSchema, referenceFreeTextSchema } from "../facts/kinds/brands.ts";
-import { agentSchema } from "../facts/sliceSchema.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 import { messagePageOf } from "../pages/paths.ts";
 import { timeSaid } from "../pages/templates/sliks.ts";
 import { recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
+import { namedSchema } from "./queries/views.ts";
 import { sendSliks, type Sent } from "./tx.ts";
 
 /**
@@ -24,13 +24,13 @@ import { sendSliks, type Sent } from "./tx.ts";
 /** A message's text as typed: any length, so `tx` refuses one too long by its own words. */
 const typedTextSchema = defaultBranded("TypedText", z.string()).schema();
 
-/** `--to`: agents, comma-separated, or nobody, read as the agents it's to. */
+/** `--to`: agents, comma-separated, or nobody alone, read as the agents it's to (nobody in a list refused, item 189). */
 const toSchema = z.union([
   z.literal("nobody").transform(() => []),
   z
     .string()
     .transform((given) => given.split(","))
-    .pipe(z.array(agentSchema).min(1)),
+    .pipe(z.array(namedSchema).min(1)),
 ]);
 
 const REFERENCE = referenceFreeTextSchema.parse("cl-vk7/181");
