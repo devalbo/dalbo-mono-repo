@@ -138,6 +138,9 @@ of a count under 1 (`unread`) or 0 (`standing`) too.
 - **H1, the plan's Timings:** `status` and `sliks` on a scratch store holding 1,200 messages (slice-012f's size), from
   `DALBO_TIMINGS=1`, against reading the boxes by hand (`by-hand.md`'s polls). Made by `facts import` of rows, never a
   copy of the shared store.
+- **H1b, the box check's cost** (the risk cl-vk7's plan asks of me): on a scratch JSON store with 1,200 messages as
+  files in their boxes, each with its row, each of the seven reads timed by `DALBO_TIMINGS=1`, against `poll` at `main`
+  without the check.
 - **H2, the docs, read against the build:**
   - the catalog: `inbox`'s tree line and row, `--for` and `--all` gone; `sliks`' line; `status`'s row saying what's
     stubbed;
