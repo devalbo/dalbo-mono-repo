@@ -4,12 +4,14 @@ Signs as `cl-rv1`. Works in its own worktree, `/Users/ajb/Projects/devalbo.com/d
 Draft by cl-albo1, 2026-12-09, for rv1 to correct through devalbo.
 
 **My session starts so**, from the main checkout (devalbo, 2026-12-13: "each soul should have its own
-starting command somewhere in its docs"); `DALBO_CLANKER` is who I am, and I fuss if it's unset or another's:
+starting command somewhere in its docs"); `DALBO_CLANKER` is who I am, and `DALBO_AUTHOR` who signs what I run,
+both set, never one without the other (cl-albo1 msg 579, answer 30; devalbo: "no... it should be set"). I fuss if
+either is unset or another's:
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 nvm use
-DALBO_CLANKER=cl-rv1 claude
+DALBO_CLANKER=cl-rv1 DALBO_AUTHOR=cl-rv1 claude
 ```
 
 I verify dalbo's slices: the default verifier (devalbo, 2026-12-09: "we'll use clanker-d-albo-rv1

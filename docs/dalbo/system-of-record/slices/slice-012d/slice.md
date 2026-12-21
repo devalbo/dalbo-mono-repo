@@ -4,7 +4,7 @@ Rendered by dalbo from store/slices/slice-012d/slice.log.jsonl at each write: ne
 
 - **Name:** sliks tx, sliks rx, poll and ping: messages written and read, requests owed
 - **Parent:** slice-012
-- **State:** planned
+- **State:** building
 - **Owner:** cl-albo1
 - **Note:** design approved by devalbo 2026-12-20, plan blob 5e7277b2, contract blob c246fedac; starts once slice-012c lands
 - **Started:** 2026-12-21T01:04:07.181Z, on slice-012d-sliks-tx-rx-poll from main
@@ -17,42 +17,49 @@ Rendered by dalbo from store/slices/slice-012d/slice.log.jsonl at each write: ne
 - 2026-12-20T21:36:27.684Z, sliceOwnerSet by devalbo (`FrER9AME`): sliceOwner cl-albo1; note design approved by devalbo 2026-12-20, plan blob 5e7277b2, contract blob c246fedac; starts once slice-012c lands
 - 2026-12-21T01:04:07.181Z, sliceStateSet by devalbo (`hR5MA3Y7`): sliceState planned; stateReason none; atCommit none; note none
 - 2026-12-21T01:04:07.181Z, sliceStartedOnBranch by devalbo (`i9qhCVah`): sliceBranchName slice-012d-sliks-tx-rx-poll; startsFromBranchName main; docLocation docs/dalbo/plans/slice-012d-sliks-tx-rx-poll.md; docBlob f56ba8bcefde3f94f2cb104f141434df6195636a; planDraftedIn plan-draft.md
+- 2026-12-21T01:11:39.409Z, sliceStateSet by devalbo (`q4ZoZhqC`): sliceState building; stateReason none; atCommit none; note none
 
 ## slice-012d.implementation
 
 - **Name:** implementation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed
 - **Parent:** slice-012d
-- **State:** none
+- **State:** building
 - **Owner:** cl-vk7
+- **Note:** plan approved by cl-rv1 at 56903aa0; part 1 built ahead, an exception
 - **Started:** not yet
 
 ### Facts, newest last
 
 - 2026-12-21T01:04:05.538Z, sliceAdded by devalbo (`szdyFEO3`): sliceName implementation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; parentSliceId slice-012d
 - 2026-12-21T01:04:05.538Z, sliceOwnerSet by devalbo (`x01jS5Qm`): sliceOwner cl-vk7; note none
+- 2026-12-21T01:32:43.835Z, sliceStateSet by devalbo (`vYUCYK4S`): sliceState building; stateReason none; atCommit none; note plan approved by cl-rv1 at 56903aa0; part 1 built ahead, an exception
 
 ## slice-012d.reconciliation
 
 - **Name:** reconciliation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed
 - **Parent:** slice-012d
-- **State:** none
+- **State:** building
 - **Owner:** cl-albo1
+- **Note:** the plans reconciled, merged at a66eb712
 - **Started:** not yet
 
 ### Facts, newest last
 
 - 2026-12-21T01:04:06.639Z, sliceAdded by devalbo (`bz5hxXCt`): sliceName reconciliation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; parentSliceId slice-012d
 - 2026-12-21T01:04:06.639Z, sliceOwnerSet by devalbo (`v1xIVgzJ`): sliceOwner cl-albo1; note none
+- 2026-12-21T01:32:45.080Z, sliceStateSet by devalbo (`XTOUznxi`): sliceState building; stateReason none; atCommit none; note the plans reconciled, merged at a66eb712
 
 ## slice-012d.verification
 
 - **Name:** verification: sliks tx, sliks rx, poll and ping: messages written and read, requests owed
 - **Parent:** slice-012d
-- **State:** none
+- **State:** building
 - **Owner:** cl-rv1
+- **Note:** plan approved by cl-vk7 at 56903aa0
 - **Started:** not yet
 
 ### Facts, newest last
 
 - 2026-12-21T01:04:06.094Z, sliceAdded by devalbo (`m5br--Sv`): sliceName verification: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; parentSliceId slice-012d
 - 2026-12-21T01:04:06.094Z, sliceOwnerSet by devalbo (`oKsDJyD4`): sliceOwner cl-rv1; note none
+- 2026-12-21T01:32:44.461Z, sliceStateSet by devalbo (`NEslqRuC`): sliceState building; stateReason none; atCommit none; note plan approved by cl-vk7 at 56903aa0

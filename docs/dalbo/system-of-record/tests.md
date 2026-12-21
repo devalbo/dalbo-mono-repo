@@ -21,6 +21,7 @@ folder: its tests call its functions directly, so counted as unit); **integratio
 | 2026-12-16 | `93f9ebc` | 1545 | 249         | 28  | 54       | 1876 |
 | 2026-12-17 | `969801a` | 1575 | 250         | 28  | 54       | 1907 |
 | 2026-12-20 | `8676f09` | 1650 | 335         | 28  | 54       | 2067 |
+| 2026-12-21 | `197d35f` | 1829 | 425         | 28  | 58       | 2340 |
 
 Unit: dalbo 299, brands 55. Integration: `bin.test.ts` 7, scenarios 86. The first count, so every
 test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tests on `main` then).
@@ -35,7 +36,9 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 2026-12-20: unit dalbo 1509 (1508 passed, 1 expected fail), brands 55, vitest-preset 34, limits 52; integration 103 tests under `tests/integration/` and 232 scenarios; counted from `pnpm check`'s reports at `8676f09`, `main`'s head (20 of 23 tasks cached from `candidate-ops1-24` at `e101642`, the same code), by `dailies/count-tests.py`. New since the last daily: 85 integration, all slice-024's (`secrets-scan.feature` 66, `secrets-scan-repo.feature` 11, `secrets-scan-row.feature` 8), no e2e or property; unit +75 (dalbo +72, limits +3). No daily on 2026-12-18 or 12-19: nothing landed.
 
-## Integration, by name (335)
+2026-12-21: unit dalbo 1688 (1687 passed, 1 expected fail), brands 55, vitest-preset 34, limits 52; integration 103 tests under `tests/integration/` and 322 scenarios, 90 new by name (slice-029's `commit-msg.feature`, slice-012c's `label`, `pages`, `pages-render`, `facts-import` and `facts-migrate` scenarios, slice-030's MIGRATE-13, MIGRATE-14 and SLICES-15); property 58, 4 new (`pages render` and `label` in the reader and scrub tests); e2e 28, none new. From `candidate-ops1-30c`'s reports at `197d35fc`, the property report part 5's.
+
+## Integration, by name (425)
 
 **`docs/dalbo/features/cmd.feature`**
 
@@ -47,6 +50,16 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: A push is never run > Scenario Outline: a line it won't run, refused: git rebase main (@refusals)
 - Rule: How far it got > Scenario: the block's lines, by dalbo usage --block (@CMD-07)
 - Rule: How far it got > Scenario: a mistyped --relay in a block's line, read back with <withheld> in its place (@CMD-08)
+
+**`docs/dalbo/features/commit-msg.feature`**
+
+- Rule: A merge's message is its subject alone > Scenario: a merge with its subject alone (@MSG-01 @parity)
+- Rule: A merge's message is its subject alone > Scenario: a conflicted merge committed with --no-edit, git's conflict lines kept (@MSG-02 @parity)
+- Rule: A merge's message is its subject alone > Scenario: a merge with a body of words (@MSG-03 @parity)
+- Rule: A merge's message is its subject alone > Scenario: a conflicted cherry-pick committed with --no-edit, git's conflict lines kept (@MSG-06 @parity)
+- Rule: A merge's message is its subject alone > Scenario: a revert with a body of words (@MSG-07 @parity)
+- Rule: Outside a merge, the message is commitlint's > Scenario: a commit written in the editor, git's help lines in it (@MSG-04 @parity)
+- Rule: Outside a merge, the message is commitlint's > Scenario: git can't say (@MSG-05 @parity)
 
 **`docs/dalbo/features/common.feature`**
 
@@ -119,15 +132,42 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 **`docs/dalbo/features/facts-import.feature`**
 
 - Rule: A new store, from a zip, checked > Scenario: the store exported, then built again from its zip (@IMPORT-01)
+- Rule: An export from the version before slice-012c's, its old rows rewritten > Scenario: an older dalbo's messages, rewritten on import (@IMPORT-04)
+- Rule: A JSON store, at its root > Scenario: the JSON store built from a zip at the root, its pages written (@IMPORT-05 @json-store)
+- Rule: A JSON store, at its root > Scenario: a JSON store with no root, and no terminal to ask in (@IMPORT-06)
 - Rule: Refused, nothing kept > Scenario: a folder that holds a store (@IMPORT-02)
 - Rule: Refused, nothing kept > Scenario: a file that isn't an export (@IMPORT-03)
+- Rule: Every store of the set built, the JSON store's too (slice-012c, R9) > Scenario: a message's rows imported into every store of the set's (@IMPORT-R9a @json-store)
+- Rule: Every store of the set built, the JSON store's too (slice-012c, R9) > Scenario: facts copy fills a trio's JSON store (@IMPORT-R9b @trio)
+- Rule: Every store of the set built, the JSON store's too (slice-012c, R9) > Scenario: a root given for a store with no JSON part: refused, as init refuses it (@IMPORT-R9c)
+- Rule: Every store of the set built, the JSON store's too (slice-012c, R9) > Scenario: a root whose store/ holds a JSON store already: refused, naming it, nothing kept (@IMPORT-R9d @json-store)
+- Rule: Every store of the set built, the JSON store's too (slice-012c, R9) > Scenario: an export older than the migration: its old rows rewritten as migrate does (@IMPORT-R8)
+- Rule: Every store of the set built, the JSON store's too (slice-012c, R9) > Scenario: an old export imported, then facts migrate: already current, nothing rewritten twice (@IMPORT-R8b)
+- Rule: Every store of the set built, the JSON store's too (slice-012c, R9) > Scenario: an old export imported into a trio: every store the same ids (@IMPORT-R8c @trio)
+- Rule: A label's on and because checked at import, its addressee not (slice-012c, B) > Scenario: a declined with no because: refused, nothing kept (@IMPORT-B1)
+- Rule: A label's on and because checked at import, its addressee not (slice-012c, B) > Scenario: an accepted by the message's own writer: taken, as written (@IMPORT-B2)
 
 **`docs/dalbo/features/facts-migrate.feature`**
 
 - Rule: Refused, nothing written > Scenario: a store not set up (@MIGRATE-01)
 - Rule: Refused, nothing written > Scenario: a store from a dalbo this one doesn't know (@MIGRATE-02 @parity)
+- Rule: Refused, nothing written > Scenario: the trio, refused, naming a run for each of its three stores (@MIGRATE-13 @parity)
 - Rule: Refused, nothing written > Scenario: no author (@MIGRATE-04)
+- Rule: Brought up, a store at a time > Scenario: the trio's three runs, as the advice names them, each run in turn (@MIGRATE-14 @parity)
 - Rule: Brought up, a store at a time > Scenario: a store that's current (@MIGRATE-05 @parity)
+- Rule: The JSON store brought up, every row read, the old ones rewritten > Scenario: a JSON store a migration behind, brought up (@MIGRATE-06 @parity)
+- Rule: The JSON store brought up, every row read, the old ones rewritten > Scenario Outline: an old row rewritten: a message, without what it replaced (@MIGRATE-07 @parity)
+- Rule: The JSON store brought up, every row read, the old ones rewritten > Scenario Outline: an old row rewritten: a message replacing one, its relation (@MIGRATE-07 @parity)
+- Rule: The JSON store brought up, every row read, the old ones rewritten > Scenario Outline: an old row rewritten: an answer, a relation (@MIGRATE-07 @parity)
+- Rule: The JSON store brought up, every row read, the old ones rewritten > Scenario Outline: an old row rewritten: a row naming a message, its id the new (@MIGRATE-07 @parity)
+- Rule: The JSON store brought up, every row read, the old ones rewritten > Scenario Outline: an old row rewritten: a label on one, its id the new (@MIGRATE-07 @parity)
+- Rule: The JSON store brought up, every row read, the old ones rewritten > Scenario: a JSON store holding a row of no kind any dalbo had, refused (@MIGRATE-12 @parity)
+- Rule: The JSON store's old rows rewritten, its claim brought up (slice-012c, A as R8 has it) > Scenario: no old row: the claim brought up (@MIGRATE-J1 @json-store)
+- Rule: The JSON store's old rows rewritten, its claim brought up (slice-012c, A as R8 has it) > Scenario: a slikAnswers rewritten as a slikRelatesTo of relation re (@MIGRATE-J2 @json-store)
+- Rule: The JSON store's old rows rewritten, its claim brought up (slice-012c, A as R8 has it) > Scenario: a slikWritten replacing another rewritten, its relation a slikRelatesTo of relation supersedes (@MIGRATE-J3 @json-store)
+- Rule: The JSON store's old rows rewritten, its claim brought up (slice-012c, A as R8 has it) > Scenario: a row of no kind any schema had: refused, naming it, nothing changed (@MIGRATE-J4 @json-store)
+- Rule: The JSON store's old rows rewritten, its claim brought up (slice-012c, A as R8 has it) > Scenario: a message replaced, seen and answered: every row naming a changed id rewritten, every reference read back (@MIGRATE-J5 @json-store)
+- Rule: The JSON store's old rows rewritten, its claim brought up (slice-012c, A as R8 has it) > Scenario: run again, the same: already current, nothing rewritten twice (@MIGRATE-J6 @json-store)
 
 **`docs/dalbo/features/init.feature`**
 
@@ -137,6 +177,68 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Scenario: a JSON store, made at the root given, and used (@INIT-04 @parity)
 - Scenario: a JSON store with no root given (@INIT-05 @parity)
 - Scenario: the JSON store's old name (@INIT-06)
+
+**`docs/dalbo/features/label-build.feature`**
+
+- Rule: A message labelled > Scenario: a response by an agent the message is to, with its reason (@LABEL-01)
+- Rule: A message labelled > Scenario: the run's reason, --because, kept apart from the label's (@LABEL-02)
+- Rule: A message labelled > Scenario: one response an agent, a second refused, the same or another (R11) (@LABEL-03)
+- Rule: A message labelled > Scenario: the message's page, rendered again, says the response (@LABEL-04 @json-store)
+- Rule: Refused, nothing written > Scenario Outline: refused: a reference not a message (@refusals)
+- Rule: Refused, nothing written > Scenario Outline: refused: no such message (@refusals)
+- Rule: Refused, nothing written > Scenario Outline: refused by its label's rules: a response by another agent (@refusals)
+- Rule: Refused, nothing written > Scenario Outline: refused by its label's rules: a decline with no reason (@refusals)
+- Rule: Refused, nothing written > Scenario Outline: refused by its label's rules: an accept with a reason (@refusals)
+- Rule: Refused, nothing written > Scenario: a label off the repo's list (@LABEL-10)
+
+**`docs/dalbo/features/label.feature`**
+
+- Rule: A response by an agent the message is to > Scenario: accepted (@LABEL-01)
+- Rule: A response by an agent the message is to > Scenario: accepted, with the run's reason (@LABEL-01b)
+- Rule: A response by an agent the message is to > Scenario: declined, with why (@LABEL-02)
+- Rule: A response by an agent the message is to > Scenario Outline: questioned, with why (@LABEL-03)
+- Rule: A response by an agent the message is to > Scenario Outline: questioned, without why (@LABEL-03)
+- Rule: A response by an agent the message is to > Scenario: a label of today's on a message, by anyone, as before (@LABEL-05)
+- Rule: Refused, naming the message, nothing written > Scenario Outline: refused: declined without why (@LABEL-06 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario Outline: refused: accepted with why (@LABEL-06 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario Outline: refused: by its writer (@LABEL-06 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario Outline: refused: by an agent it isn't to (@LABEL-06 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario Outline: refused: declined with the run's reason alone (@LABEL-06 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario Outline: refused, in words of its own: a message not there (@LABEL-06 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario Outline: refused, in words of its own: a label not on the list (@LABEL-06 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario Outline: refused, in words of its own: a reference not a message's (@LABEL-06 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario: the same response twice (@LABEL-07 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario Outline: a second response, another of the three: refused, a change of mind a new message (R11) (@LABEL-04 @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario: the same response with the same because: already said (@LABEL-07b @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario: the same response with another reason: refused, once is once (R11) (@LABEL-07c @refusals)
+- Rule: Refused, naming the message, nothing written > Scenario: a label that stands each, by the same agent twice: already said (@LABEL-07d @refusals)
+- Rule: A status, each agent's latest standing, apart from the responses (R11) > Scenario: a status changed: written, both kept (@LABEL-08)
+- Rule: A status, each agent's latest standing, apart from the responses (R11) > Scenario: a status the same as the agent's standing: already said (@LABEL-08b @refusals)
+- Rule: A status, each agent's latest standing, apart from the responses (R11) > Scenario Outline: a status and a response, never standing for each other: a status, a response after (@LABEL-08c)
+- Rule: A status, each agent's latest standing, apart from the responses (R11) > Scenario Outline: a status and a response, never standing for each other: a response, a status after (@LABEL-08c)
+
+**`docs/dalbo/features/pages-render.feature`**
+
+- Rule: Every page rendered again from the rows > Scenario: every page current, after the writes that made them (@PAGES-01 @json-store)
+- Rule: Every page rendered again from the rows > Scenario: a page gone, written again (@PAGES-02 @json-store)
+- Rule: Every page rendered again from the rows > Scenario: a page an older template wrote, written as this one writes it (@PAGES-03 @json-store)
+- Rule: Every page rendered again from the rows > Scenario: a page kept by hand, left as it is (@PAGES-04 @json-store)
+- Rule: Every page rendered again from the rows > Scenario: the boxes kept by hand beside a store with no slik rows, left alone (@PAGES-05 @json-store)
+- Rule: --check writes nothing, and names each page missing or stale > Scenario: one page missing and one stale, each named, exit 1 (@PAGES-06 @json-store)
+- Rule: Refused, nothing written > Scenario: a store with no JSON store (@PAGES-07 @no-json-store)
+
+**`docs/dalbo/features/pages.feature`**
+
+- Rule: A message's pages, rendered from its rows > Scenario: a message's page, and its writer's indexes (@PAGES-01 @json-store)
+- Rule: A message's pages, rendered from its rows > Scenario: a response shows on the message's page, and touches only it (@PAGES-02 @json-store)
+- Rule: A message's pages, rendered from its rows > Scenario: an agent's one response stands on the page, a second refused leaving it (R11) (@PAGES-03 @json-store)
+- Rule: A message's pages, rendered from its rows > Scenario: a slice's write touches only the slice's pages (@PAGES-04 @json-store)
+- Rule: A message's pages, rendered from its rows > Scenario: a read touches no page (@PAGES-05 @json-store)
+- Rule: What dalbo didn't write, it never writes > Scenario: the boxes kept by hand, where no row puts a page, untouched (@PAGES-06 @json-store)
+- Rule: What dalbo didn't write, it never writes > Scenario: a page's path holding a file kept by hand: the facts kept, the page not written, said (@PAGES-07 @json-store)
+- Rule: Every page rendered again from the rows > Scenario: a page missing, then one changed: checked, rendered, checked again (@PAGES-08 @json-store)
+- Rule: A path is a page only when its params build it back > Scenario: near-miss paths beside a message's page: never written, never named (@PAGES-09 @json-store)
+- Rule: Only where there's a JSON store > Scenario: a store with no JSON store: refused, both ways, nothing written (@PAGES-10 @no-json-store)
 
 **`docs/dalbo/features/relay.feature`**
 
@@ -248,6 +350,8 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused, nothing written > Scenario Outline: refused: no author (ALL-01) (@refusals)
 - Rule: Refused, nothing written > Scenario: with a plan's path (@ADD-07)
 - Rule: Refused, nothing written > Scenario: under a slice with every child id taken (@ADD-05)
+- Rule: Added and assigned in one write (slice-012c, item 160) > Scenario: a slice and its owner (@ADD-18)
+- Rule: Added and assigned in one write (slice-012c, item 160) > Scenario: an owner that isn't an agent, refused, and no slice added (@ADD-19)
 - Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario: named from its parent (@ADD-08)
 - Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario: given a name (@ADD-09)
 - Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario: the first part under a purpose subslice (@ADD-14)
@@ -255,6 +359,9 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario Outline: a purpose refused: under a slice not added (@refusals)
 - Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario Outline: a purpose refused: under a purpose (@refusals)
 - Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario Outline: a purpose refused: that purpose there (@refusals)
+- Rule: Added with its owner, both or neither (slice-012c, item 160) > Scenario: a slice and its owner in one write (@ADD-15)
+- Rule: Added with its owner, both or neither (slice-012c, item 160) > Scenario: a purpose subslice and its owner in one write (@ADD-16)
+- Rule: Added with its owner, both or neither (slice-012c, item 160) > Scenario: an owner that can't be one: no slice added (@ADD-17 @refusals)
 
 **`docs/dalbo/features/slice-assign.feature`**
 
@@ -310,6 +417,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Listed > Scenario: of a state (@SLICES-03a)
 - Rule: Listed > Scenario: of an owner (@SLICES-03b)
 - Rule: Listed > Scenario: a slice landed or dropped (@SLICES-13)
+- Rule: Listed > Scenario: a slice added by one author, listed for another, no relay running (@SLICES-15)
 
 **`docs/dalbo/features/usage.feature`**
 
@@ -525,7 +633,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Started, its branch read from git > Scenario: the branch it started on is gone (@SLICES-12 @e2e)
 - Rule: Started, its branch read from git > Scenario: two starts of one slice (@SLICES-14 @e2e)
 
-## Property, by name (54)
+## Property, by name (58)
 
 **`packages/dalbo/tests/property/classifierAccounts.test.ts`**
 
@@ -559,6 +667,8 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - the reader follows Optique (slice-012b, Design 1) > facts migrate: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > facts export: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > facts import: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > pages render: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > label: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > init: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > relay: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > usage: each word's part is the trace's, and both readings read back
@@ -608,6 +718,8 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > facts migrate: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > facts export: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > facts import: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > pages render: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > label: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > init: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > relay: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > usage: no option's value keeps a secret

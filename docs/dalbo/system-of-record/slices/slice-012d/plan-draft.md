@@ -56,22 +56,22 @@ still owes others, what's happened to what it sent, and what changed in the slic
 
 ## Done when
 
-- [ ] `sliks tx`: numbered, its rows all or none, its page written, whom to poll said, direct or group, a request labelled
-      at entry; each refusal, in order (Design 1).
-- [ ] `sliks rx`: new messages whole, printed then marked seen, each request with its `respond:` line (Design 2).
-- [ ] `sliks owed`: the direct requests an agent has seen and not answered, declined or superseded (Design 3).
-- [ ] `sliks receipts`: what's happened to an agent's messages since it last looked, each once (Design 4).
-- [ ] `slices --changed`: the slices an agent owns or has a part of whose state changed since its last poll (Design 5).
-- [ ] `poll`: the four, in order, for `--self` or a name, `AGENT_REQUIRED` with neither, seen marks once all are printed (Design 7).
-- [ ] **The contract held:** each case of `contract.md` a scenario, each seen failing first; the halves reconciled.
-- [ ] **The poll hook** (R13b, Design 7): `poll --check` writing nothing (POLL-09); the hook's function and bin in the
+- [x] `sliks tx`: numbered, its rows all or none, its page written, whom to poll said, direct or group, a request labelled
+      at entry; each refusal, in order (Design 1). **Ticked 2026-12-21:** TX-01 to TX-11, TRIP-01, TX-05 (property), `tx*.test.ts`.
+- [x] `sliks rx`: new messages whole, printed then marked seen, each request with its `respond:` line (Design 2). **Ticked:** RX-01 to RX-07b, RX-03 and RX-06 units.
+- [x] `sliks owed`: the direct requests an agent has seen and not answered, declined or superseded (Design 3). **Ticked:** OWED-01 to OWED-07.
+- [x] `sliks receipts`: what's happened to an agent's messages since it last looked, each once (Design 4). **Ticked:** REC-01 to REC-04, SINCE-01 to SINCE-03.
+- [x] `slices --changed`: the slices an agent owns or has a part of whose state changed since its last poll (Design 5). **Ticked:** CHG-01 to CHG-05.
+- [x] `poll`: the four, in order, for `--self` or a name, `AGENT_REQUIRED` with neither, seen marks once all are printed (Design 7). **Ticked:** POLL-01 to POLL-11, `pollUnseen.test.ts` (F1), SELF-01.
+- [x] **The contract held:** each case of `contract.md` a scenario, each seen failing first; the halves reconciled. **Ticked:** answers 1 to 33, `reconciliation.md`; cl-rv1's sign-off round 2.
+- [x] **The poll hook** (R13b, Design 7): `poll --check` writing nothing (POLL-09); the hook's function and bin in the
       package, each of 0, 1 and 2 tested, inert without `DALBO_CLANKER` (POLL-08); its `.claude/settings.json` entry
-      written for slice-012f's switch-over to turn on; Claude Code's hooks documentation confirmed first.
-- [ ] **The docs:** each command's catalog entry first; the data page `sliks.md`; `.claude/commands/dalbo.md` and
+      written for slice-012f's switch-over to turn on; Claude Code's hooks documentation confirmed first. **Ticked:** POLL-08, 08c, 09, 09c, HOOK-01 to HOOK-05; the entry at `skills/dalbo-work/poll-hook.settings.json`, not `.claude/settings.json` (answered at the build, 2).
+- [x] **The docs:** each command's catalog entry first; the data page `sliks.md`; `.claude/commands/dalbo.md` and
       AGENTS.md's poll lines, from the switch-over on (slice-012f) or as built here, said which; **the dalbo-work
       skill's `/dalbo` section** (`packages/dalbo/skills/dalbo-work/SKILL.md`): `poll`'s one line the whole answer with
-      nothing to do, `--exit-code`'s codes, and the hook that answers an idle poll without a model turn.
-- [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
+      nothing to do, `--exit-code`'s codes, and the hook that answers an idle poll without a model turn. **Ticked:** held against the build in `reconciliation.md`; AGENTS.md's lines from the switch-over, in `backlog-to-carry.md`; the catalog's statuses `built` at the land (N1).
+- [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%. **`pnpm check` passed at the hand-off's tree; the review, cl-ops1's, at the landing.**
 
 ## Design and contracts
 
@@ -409,3 +409,22 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
   store by cl-albo1: the plan taken. `--short sliks-tx-rx-poll` given, the title's comma cutting the name short (item
   179). The halves' plans from this draft at records `47436aad`, apart; the slice's branch holds the design and
   `contract.md`, each half on its purpose branch (slice-012c's retro).
+- **2026-12-21:** **started** by devalbo from `main` at `197d35fc`, in `dalbo-mono-repo-albo1-012d`, on
+  `slice-012d-sliks-tx-rx-poll` (`--onto main`), the plan committed `09cac04d`; set `building` (`q4ZoZhqC`). Its halves:
+  `.implementation` (`szdyFEO3`, cl-vk7), `.verification` (`m5br--Sv`, cl-rv1), `.reconciliation` (`bz5hxXCt`,
+  cl-albo1). The contract beside the plan, with the build's answers, `9b1b9ab3`, cl-albo1's commit.
+- **2026-12-21:** the plans reconciled (`reconciliation.md`), approval asked at `56903aa0`. **An exception:** part 1 built
+  before the approvals, cl-albo1 having said it was fine; devalbo: "let it stand as an exception, vk7 stops after part
+  1" (`landing.md`). The halves recorded `planned` till both approve.
+- **2026-12-21:** **the halves' plans approved,** each by the other's author: the verification by cl-vk7 (msg 219) and
+  cl-rp1 (msg 156); the implementation by cl-rv1, I1 to I4 riding (msg 242). Merged into the slice's branch at
+  `a66eb712`. Building from part 2.
+- **2026-12-21:** the halves set `building` by devalbo: `.implementation` (`vYUCYK4S`), `.verification` (`NEslqRuC`),
+  `.reconciliation` (`XTOUznxi`).
+- **2026-12-21:** **`--about` settled** (cl-vk7 msg 222: Design 1 gives it, nothing said what it writes): devalbo asked
+  whether nits are messages to nobody (they are, the guide's short and full forms) and whether item 27 could come in
+  (a slice of its own); then "build --about for slices and messages only and leave a note in 27 about how we resolved
+  this". The contract's answer 19, TX-11; the note in `backlog-to-carry.md` for item 27.
+- **2026-12-21:** reconciled, signed off by cl-rv1 (round 2), the Done when ticked; the slice's branch at `735008b3`
+  (tree `67972de1`), `pnpm check` passed there; **handed off to cl-ops1** (msg 593). Carried on the branch: cl-albo1's
+  contract copies, `docs/dalbo/plans/slice-012d-sliks-tx-rx-poll.contract.md`, one a contract answer.

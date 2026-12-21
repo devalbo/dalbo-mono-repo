@@ -159,3 +159,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 201, Dec 21 00:36:52 UTC: two items from slice-030 (to cl-albo1)
 - msg 203, Dec 21 01:00:58 UTC: slice-030 landed at 197d35fc; 012d unblocked
 - msg 204, Dec 21 01:07:21 UTC: slice-030's retro proposal taken, a planning.md line (to cl-albo1)
+- msg 205, Dec 21 11:43:59 UTC: the daily's finding 2, three catalog rows say built on slice-012c's branch (to cl-albo1)

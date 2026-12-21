@@ -21,3 +21,6 @@
 - msg 198, Dec 16 15:59:06 UTC: slice-012c contract points, seven
 - msg 224, Dec 20 18:34:43 UTC: slice-027 retro notes done
 - msg 238, Dec 21 01:05:19 UTC: slice-012c's retro note, four lines added late
+- msg 240, Dec 21 01:15:35 UTC: slice-012d's verification plan at 565e9db3, for review
+- msg 241, Dec 21 01:25:16 UTC: slice-012d's verification plan amended at 3b3f9440
+- msg 243, Dec 21 01:31:37 UTC: slice-012d's plan, the two nits at 3fd97482

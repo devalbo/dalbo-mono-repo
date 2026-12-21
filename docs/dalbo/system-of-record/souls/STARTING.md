@@ -41,7 +41,7 @@ Terminal 1, cl-albo1:
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 nvm use
-DALBO_CLANKER=cl-albo1 claude
+DALBO_CLANKER=cl-albo1 DALBO_AUTHOR=cl-albo1 claude
 ```
 
 Terminal 2, cl-vk7:
@@ -49,7 +49,7 @@ Terminal 2, cl-vk7:
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 nvm use
-DALBO_CLANKER=cl-vk7 claude
+DALBO_CLANKER=cl-vk7 DALBO_AUTHOR=cl-vk7 claude
 ```
 
 Terminal 3, cl-rv1:
@@ -57,7 +57,7 @@ Terminal 3, cl-rv1:
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 nvm use
-DALBO_CLANKER=cl-rv1 claude
+DALBO_CLANKER=cl-rv1 DALBO_AUTHOR=cl-rv1 claude
 ```
 
 Terminal 4, cl-rp1:
@@ -65,7 +65,7 @@ Terminal 4, cl-rp1:
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 nvm use
-DALBO_CLANKER=cl-rp1 claude
+DALBO_CLANKER=cl-rp1 DALBO_AUTHOR=cl-rp1 claude
 ```
 
 Terminal 5, cl-ops1:
@@ -73,11 +73,15 @@ Terminal 5, cl-ops1:
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 nvm use
-DALBO_CLANKER=cl-ops1 claude
+DALBO_CLANKER=cl-ops1 DALBO_AUTHOR=cl-ops1 claude
 ```
 
+**Both variables, always** (devalbo, 2026-12-21, of a session without `DALBO_AUTHOR`: "no... it should be set";
+cl-rp1, msg 160): `DALBO_CLANKER` says which clanker the session is, `DALBO_AUTHOR` signs what it runs; an
+`export` in a session's command lasts only that command.
+
 **Restarting one with its conversation:** add `--resume` to its last line and pick its session from the list, as
-`DALBO_CLANKER=cl-vk7 claude --resume`, or give the session's id after it. Never `--continue`: every session starts in
+`DALBO_CLANKER=cl-vk7 DALBO_AUTHOR=cl-vk7 claude --resume`, or give the session's id after it. Never `--continue`: every session starts in
 this one folder, so the most recent here can be another clanker's.
 
 ## Then

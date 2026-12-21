@@ -1,0 +1,43 @@
+▮▮▮▮ dalbo:property (4a5e3f32)
+
+ RUN  v5.1.2 ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo
+
+ ✓ |property| tests/property/secrets/generated.test.ts (8 tests) 73ms
+ ✓ |property| tests/property/secrets/scrubPlaces.test.ts (16 tests) 43ms
+ ✓ |property| tests/property/secrets/scrubKeeps.test.ts (3 tests) 46ms
+ ✓ |property| tests/property/resolvedReadsBack.test.ts (2 tests) 498ms
+ ✓ |property| tests/property/classifierAccounts.test.ts (1 test) 867ms
+   ✓ P4: the classifier accounts for every old row (slice-003a2a, migration.md 2) (1)
+     ✓ every old row named in what it became; nothing made twice or from nothing 866ms
+ ✓ |property| tests/property/secrets/scrubLeaks.test.ts (3 tests) 451ms
+ ✓ |property| tests/property/configReadBack.test.ts (4 tests) 664ms
+   ✓ P1, a config read back as written (property) (3)
+     ✓ reads back equal each config written as init writes it, to a file 553ms
+ ✓ |property| tests/property/importRoundTrip.test.ts (3 tests) 1984ms
+   ✓ facts import, then facts export, gives back the zip (done-when 2) (3)
+     ✓ on sqlite, for every seed 1158ms
+     ✓ on evolu, for every seed 394ms
+     ✓ on parity, for every seed 429ms
+ ✓ |property| tests/property/readerFollowsOptique.test.ts (16 tests) 2680ms
+   ✓ the reader follows Optique (slice-012b, Design 1) (16)
+     ✓ slice add: each word's part is the trace's, and both readings read back 471ms
+     ✓ slice assign: each word's part is the trace's, and both readings read back 316ms
+     ✓ slice start: each word's part is the trace's, and both readings read back 339ms
+ ✓ |property| tests/property/jsonListsBack.test.ts (1 test) 7247ms
+   ✓ P1, a fact kept in a JSON store lists back the same (property) (1)
+     ✓ every kind, any author: the same rows under the same ids, each line canonical 7152ms
+ ✓ |property| tests/property/rebuildKeepsFacts.test.ts (1 test) 27098ms
+   ✓ P3: a version-1 store rebuilt keeps every row (slice-003a2a, migration.md) (1)
+     ✓ every read gives the rows written, and each old store is aside, whole 27068ms
+
+ Test Files  11 passed (11)
+      Tests  58 passed (58)
+   Start at  06:37:48
+   Duration  28.03s (tests 83%, import 10%, transform 6%, setup 1%)
+
+JSON report written to ~/Projects/devalbo.com/dalbo-mono-repo-candidate/packages/dalbo/.check/numbers/property-tests.json
+▮▮▮▮ dalbo:property (28s 466ms, 4a5e3f32)
+
+Tasks: 1 completed
+ Time: 28s 655ms
+

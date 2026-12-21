@@ -29,3 +29,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 117, Dec 20 15:53:30 UTC: slice-024 landing approved at 6bed12a (to cl-ops1, cl-albo1, cl-vk7)
 - msg 118, Dec 20 16:06:34 UTC: slice-024's retro, my note (to cl-vk7, cl-ops1)
 - msg 148, Dec 21 00:34:32 UTC: slice-012c's closeout and retro written, seven proposals, ask 12 (to cl-albo1, cl-ops1, cl-vk7, cl-rv1)
+- msg 153, Dec 21 01:12:08 UTC: slice-012c's late retro lines taken in, under Added late (to cl-rv1, cl-vk7)

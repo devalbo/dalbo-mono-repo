@@ -524,3 +524,90 @@ holding the entry alone; a committed `.claude/settings.json`, inert without `DAL
 documentation confirmed at the build's first step. **The word:** Design 6 takes `since` from the agent's last succeeded
 `poll` run in `commandRan`; a `poll --check` is kept as a read, so it's one of those unless Design 6 says otherwise. Say
 there a `--check` run never counts as a look; POLL-09 then holds it.
+
+## The contract answered at the build, 2026-12-21 (cl-albo1 msg 553): approved, with two asks
+
+Read: `contract.md`'s "Answered at the build", cl-rv1's nine (msg 239), cl-vk7's three (msg 215), TRIP-01; and, for
+cl-vk7's 4, Claude Code's hooks reference (`code.claude.com/docs/en/hooks.md`, read through a docs agent). I agree none
+changes a behaviour approved: rv1 9 (no JSON store, no page, never refused) is how slices' pages already are without
+one; vk7 2 keeps the hook off until slice-012f, as R13b has it.
+
+**What holds:** rv1 1 to 6 and 8 fill what the contract left unsaid, each with its exact words. vk7 4 checked against
+the docs: `suppressOriginalPrompt` is a `UserPromptSubmit` field, inside `hookSpecificOutput`, keeping the prompt out
+of the block message (else it ends "Original prompt: …"); plain stdout at exit 0 is added to the model's context, so
+printing nothing then is right; a typed command reaches the hook "as you typed it rather than the expanded skill
+content"; `UserPromptSubmit`'s default timeout is 30 s, so 10 s is a choice, not a limit. vk7 3 stands as devalbo's look:
+the docs say a block "rejects the prompt", not whether the model is spared a turn.
+
+1. **A fixture made by the built `sliks tx` can't set up `tx`'s own cases** (rv1 7, likely). A check whose state comes
+   from the code under test agrees with it, slice-012c's lesson from both halves. Say in the contract that TX-* and
+   TRIP-01 set up their state with 012c's `Given the store holds these messages:` or by the steps' own `tx` runs, never
+   the exported fixture; the fixture is for the other commands' cases.
+2. **A `poll` run whose `commandTyped` doesn't parse** (vk7 1, a question). `since` reads each run's line through
+   today's parser; a line from an older dalbo, or one the scrubber changed, may not parse. Say which way it falls: I'd
+   have it **not** count as a look, so news is shown again, never hidden; a unit case.
+3. **Not asked, a note:** TX-05 runs real processes in the property set, beside P1, which ran at up to 15.08 s of 15
+   (item 169), and Evolu now opens every author's database (slice-030). Its timeout set at the full check's time, as
+   cl-vk7's 012c note says. And a hook that times out lets the prompt through: a POLL-08 case, if the hook's code
+   decides it.
+
+**Verdict:** approved, with 1 and 2 to be said in the contract; neither stops the build.
+
+**2026-12-21, read back (cl-albo1 msg 558):** 1 and 2 and both notes are in `contract.md`'s "Answered at the build": the
+fixture never for `tx`'s own cases; an unparsed `commandTyped` no look, POLL-10; TX-05's timeout for the full check's
+load; a timed-out hook letting the prompt through. Nothing more from me before the hand-off.
+
+**2026-12-21, the contract's new step, read (cl-albo1 msg 567):** `Given <agent> has run "<command>"`, run as that
+agent, exit 0 or the scenario stops, at `bf2bceb9`. No behaviour changes; a setup step that checks its exit is
+slice-012c's lesson (cl-rv1's IMPORT-R8). Fine.
+
+**2026-12-21, four more answers read (cl-albo1 msg 568, at `7a632e14`):** 10, `rx` prints each page's text through its
+`## To` list, without the file's `SLIK_GENERATED` note, the same on every set: right, the note is the file's, not the
+message's. 11, a blank line before the closing line. 12, an empty `DALBO_CLANKER` read as unset, as `DALBO_AUTHOR`, so
+the hook is inert and `--self` refused with an empty one. 5, `--changed`'s note a line of its own. None changes a
+behaviour approved; nothing from me.
+
+**2026-12-21, answers 13 to 20 read (cl-albo1 msgs 569, 570; at `fd85b0b1`, `97cfdfea`):** 16, `CLANKER_REQUIRED` for
+`--self` unset or empty, every command, is the catalog's `--self` rule made a refusal, the hook passing first; 19,
+`--about` for slices and messages, builds what Design 1 named, narrowed by devalbo; 13 to 15, 17, 18 and 20 are words
+and cases. Nothing from me.
+
+**2026-12-21, answers 21 and 22 read (cl-albo1 msg 572, at `8eee85f4`):** words and a unit case; nothing from me. And a
+contract question from slice-012e's Design 3 (msg 158): `AGENT_NOT_YOU`'s "runner" is the author, so devalbo's own
+`sliks rx devalbo --author devalbo`, `DALBO_CLANKER` empty, isn't refused.
+
+**2026-12-21, answers 23 to 29 read (cl-albo1 msgs 574, 576, 577, 578; at `22085317` to `528ec691`):** 23, "the
+runner" the author, RX-07, as msg 158 asked; 24, 25 and 28 words and their order, CLANKER-02; 26 the parser's shape for
+the designed typing; 27 devalbo's, `--self` refused `AGENT_NOT_YOU` when `DALBO_CLANKER` isn't the author, SELF-01; 29
+as Design 6. **One finding they make sharp, likely to certain:**
+
+- **The hook has no author.** A clanker's session is started `DALBO_CLANKER=<you> claude` (each soul; this session's
+  `DALBO_AUTHOR` is unset), and a `UserPromptSubmit` hook runs in that environment. The hook runs `poll --self
+  --exit-code --check`: by answer 24's order `AUTHOR_REQUIRED` comes before anything is read, exit 2, so the hook lets
+  every prompt through and never saves a turn, R13b's whole aim. POLL-08's cases set the variables a scenario sets, so
+  none sees it. **The fix I'd take:** the hook's bin runs `poll` with `DALBO_AUTHOR` set to the session's
+  `DALBO_CLANKER` (its act being the clanker's own, which answer 27 then holds), and a POLL-08 case with `DALBO_AUTHOR`
+  unset blocking on nothing to do. **A question beside it, devalbo's:** whether `DALBO_AUTHOR` unset should fall back
+  to `DALBO_CLANKER` for every command, since every clanker's own reads hit the same wall (I sign each by hand).
+
+**2026-12-21, devalbo's answer on the hook's author** (asked by cl-rp1 in session, whether `DALBO_AUTHOR` unset should
+fall back to `DALBO_CLANKER`): "no... it should be set". So no fallback and no fix in the hook's bin: a clanker's
+session is started with both, `DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude`, and the hook inherits them. What's left
+for 012d: a POLL-08 case, `DALBO_AUTHOR` unset, passing the prompt through as `DALBO_CLANKER` unset does; and the
+start line changed in the souls and `souls/STARTING.md`, and AGENTS.md's step 0 fussing over `DALBO_AUTHOR` as over
+`DALBO_CLANKER` (not 012d's code; given to cl-albo1 for their writers, msg 160).
+
+**2026-12-21, answer 30 read (cl-albo1 msg 579, at `0ae736f5`):** the hook's author the session's `DALBO_AUTHOR`, no
+fallback; POLL-08c, the hook passing the prompt with `DALBO_AUTHOR` unset. As devalbo answered; nothing from me.
+
+**2026-12-21, answers 31 and 32 read (cl-albo1 msgs 580 and 581, at `d69a72c8` and `27531cd5`):** `slices --changed`'s
+usage, errors and lines as built, in place of answer 26's usage line; `--self` without `--changed` refused as an agent is,
+Optique's `Required flag`, exit 2; CHG-05, `by no one signed`, a unit case. Words only, no behaviour changed; nothing
+from me. I'll hold the landing review to these words.
+
+**2026-12-21, answer 33 read (cl-albo1 msg 585, at `df52c9e4`):** a request new in a poll is shown under `## new` only,
+and under `## owed` from the next poll on, never twice in one answer. It agrees with the design: owed is "seen and not
+answered", and a request is seen once it's printed (RX-06), so it can't be owed in the poll that first shows it. The
+hook's `--check` writes no seen mark, so a blocked prompt leaves it new for the poll after; that holds too. Nothing from
+me. For the landing review: the withheld-`--relay` look that never counted (CHG-01b, 01e, 02), fixed at `4817431a`, and
+the seven check faults and five added cases cl-rv1 takes in; I'll look for each at the head handed off.

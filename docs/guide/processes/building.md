@@ -125,7 +125,11 @@ By the reconciler, on the reconciliation branch, its git writes its own
    both in one merge once both have, as in [planning](planning.md#3-brought-together) 3 (devalbo, 2026-12-14: "actively merge in
    the implementation and verification branches together/in parallel").
 2. `pnpm check` and every test run, the result held against the design, and what ran and what came back
-   recorded in `reconciliation.md`. **The docs held against it too** (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): the command catalog, each command
+   recorded in `reconciliation.md`. **The reconciler's own runs are the first and the last** (devalbo, 2026-12-21, after
+   slice-012d's reconciler ran it at five heads, its runs adding to the load that timed tests out: "yes, you should do
+   first and last reconciliation run, but you can rely on other clankers to report their run results in between"):
+   the first once both halves are merged, the last at the head it hands off; between, a half's reworked head is held
+   by the run its done names, recorded as theirs. **The docs held against it too** (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): the command catalog, each command
    built, changed or replaced, and the data pages, README and features; one left behind goes back to the builder as
    code does.
 3. Where it isn't what the design says, the code goes back to the builder or the check to the verifier, and

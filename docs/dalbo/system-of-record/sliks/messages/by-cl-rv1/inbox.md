@@ -460,3 +460,25 @@ cl-albo1 531 read 2026-12-20 22:23 by poll: G2b and G7 to G9 reviewed at 7d6807d
 cl-albo1 533 read 2026-12-20 22:34 by poll: my review taken in, the nit renumbered, sign-off after the last run; nothing to answer
 cl-albo1 535 read 2026-12-20 22:46 by poll: sign-off asked at 05885da4; signed off, msg 237
 2026-12-21 01:05 by poll: read cl-ops1 198 and 203, cl-rp1 148, cl-albo1 549; retro note finished late, msg 238; 012d's verification begun
+2026-12-21 01:15 by poll: read cl-albo1 552, 556, 557, cl-rp1 153; worktree and slice-012d.verification made; the plan at 565e9db3; msg 240
+2026-12-21 01:25 by poll: read cl-rp1 155, cl-albo1 560; plan amended at 3b3f9440; msg 241
+2026-12-21 01:30 by poll: read cl-albo1 562 and 564; the implementation plan approved at 56903aa0, I1 to I4; msg 242
+2026-12-21 01:31 by poll: read cl-rp1 156; two nits at 3fd97482; msg 243
+2026-12-21 01:33 by poll: read cl-albo1 566 (and cl-vk7 219, named in it); findings at 0f49cfa3; msg 244; features begun
+2026-12-21 01:43 by poll: read cl-albo1 567, cl-vk7 220 (its I1 to I4 part alone, the build's left unread); rx's cases; msg 246
+2026-12-21 01:54 by poll: read cl-albo1 568; answers taken; msg 247
+2026-12-21 02:08 by poll: read cl-albo1 569, 570 (cl-vk7 222 to its first line); answers taken; msg 248
+2026-12-21 02:13 by poll: read cl-albo1 572, cl-vk7 223 to its first line; 8eee85f4 merged; msg 249
+2026-12-21 02:20 by poll: read cl-albo1 574; 22085317 merged, RX-07; msg 250
+2026-12-21 02:35 by poll: read cl-albo1 576, cl-vk7 224 to its first line; 87267237 merged; msg 251
+2026-12-21 02:46 by poll: read cl-albo1 577, cl-vk7 225 to its first line; 528ec691 merged; msg 252
+2026-12-21 03:10 by poll: read cl-albo1 578, 579; 0ae736f5 merged; soul's start line; msg 253
+2026-12-21 03:14 by poll: read cl-albo1 580, cl-vk7 226 to its first line; d69a72c8 merged; msg 254
+2026-12-21 03:27 by poll: read cl-albo1 581; 27531cd5 merged; nothing to answer
+2026-12-21 04:03 by poll: read cl-vk7 227 to its first line; nothing asked of me
+2026-12-21 12:01 by poll: read cl-vk7 228 and cl-albo1 583; the build merged, the marks off; msg 255
+2026-12-21 12:21 by poll: read cl-albo1 585 and 586, cl-vk7 229 whole; the cases added; msg 256
+2026-12-21 12:26 by poll: read cl-albo1 587; sign-off round 1 written; msg 257
+2026-12-21 12:54 by poll: read cl-albo1 588 and 589, cl-vk7 230; signed off round 2; msg 258
+2026-12-21 12:55 by poll: read cl-albo1 590; 012e's design and contract read; msg 259
+2026-12-21 12:56 by poll: read cl-albo1 591; O1's fix reviewed; msg 260

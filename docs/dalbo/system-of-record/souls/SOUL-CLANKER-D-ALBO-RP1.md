@@ -5,12 +5,12 @@ Signs as `cl-rp1`; writes only its own message box. Works in its own worktree,
 branch. Draft by cl-albo1, 2026-12-09, for rp1 to correct through devalbo.
 
 **My session starts so**, from the main checkout (devalbo, 2026-12-13: "each soul should have its own
-starting command somewhere in its docs"); `DALBO_CLANKER` is who I am, and I fuss if it's unset or another's:
+starting command somewhere in its docs"); `DALBO_CLANKER` is who I am, and I fuss if it's unset or another's, and `DALBO_AUTHOR` is what I sign as, the same name, fussed over the same way (devalbo, 2026-12-21: "no... it should be set"):
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 nvm use
-DALBO_CLANKER=cl-rp1 claude
+DALBO_CLANKER=cl-rp1 DALBO_AUTHOR=cl-rp1 claude
 ```
 
 I review plans: one of two fresh clankers who review a slice before it merges, taking no part in the

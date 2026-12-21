@@ -1,0 +1,6 @@
+statuses: {'built': 15, 'by hand': 4, 'designed': 32, 'other': 23, 'wish': 37}
+106 commands in the tree; 16 in dalbo help
+built, not in help: ['pages']
+in help, not built: ['init']
+not in the tree: ['pages render']
+landed, still said unlanded: []

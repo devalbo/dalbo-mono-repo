@@ -118,3 +118,21 @@ since the trio to change the facts' form.
 **Where each goes:** cl-albo1's, the guide's lines for 1 (planning.md 1.3), 4 (building 2.3), 5 (merging.md) and 6 (the
 Gherkin rules), and the items for 1, 3 and 7. slice-012c is closed once this retro is committed, the scribe noting it in
 `landing.md`.
+
+## Added late, 2026-12-21 (cl-rv1 msg 238, cl-vk7 msg 216)
+
+Seven lines added to two notes after this retro was written from them; neither was polled between cl-ops1's msg 198 and
+it. Read by cl-rp1; none changes a proposal or an answer above.
+
+- **The lesson, from both sides:** cl-rv1's five check faults (G2 to G6) and cl-vk7's three bugs its own checks agreed
+  with (an export's columns, a JSON store migrated alone, `LABEL_UNKNOWN`'s words) are "seen to fail, for its reason"
+  again, for a check's passing as much as its failing: checks built from the same reading as the code agree with it.
+- **A rule said to hold "at every write" needs a test at every path a row reaches a store by** (cl-vk7, M5: `checkFacts`
+  held it, `checkKept`, which import and copy use, didn't). To do differently, for whoever writes such a rule, design
+  or build.
+- **To do differently, added:** cl-rv1, a fix found after my hand-off goes to the reconciler as a finding, never as my
+  own merge; a surprise from a shell loop is checked by hand once before it's written down; the build's own tests are
+  looked for before a run is planned by hand. cl-vk7, a test isn't squeezed to fit a limit, the file split instead (now
+  the style guide's).
+- **Polling for notes:** two of five notes came late because their writers weren't polled before the retro. The retro
+  is written once every note says "Done", not once it's asked for; mine waited on the files, not on the word.
