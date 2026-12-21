@@ -318,3 +318,17 @@ every lesson the script got wrong a finding I fix.
     - **A line that doesn't read as the contract's** fails `differences-allowed` if it's a `difference` (a why off
       the list doesn't parse), else `every-author-reported`, the line quoted (Q9).
     - **A store with no `jsonl-fs` part** has no reports, so the gate fails, `MIGRATION_GATE_FAILED`, saying so (Q10).
+14. **`bin.ts` is the wiring alone; its words are `cli.ts`'s** (part 10, answers 28 and 48): `bin.ts` gives
+    `migrationCli` a node context, the words, the folder and `agents.json`'s path, and exits; `cli.ts`, covered,
+    reads the words with Optique (`--commit` and `--author`, or `--gate` and `--author`, each with `--relay`), reads
+    `agents.json` through `ctx.files`, and runs under `runRecorded` as `migrate boxes`, its words recorded as
+    `dalbo migrate boxes …`. Two departures from answer 28: **`catalogBlob` isn't null**, since `runRecorded` takes
+    it from the usage it's given, here the script's own (null would mean changing dalbo's recording for a script
+    that's retired); and the words as typed are recorded after `dalbo migrate boxes`, not `node …/bin.ts`. The
+    exclusion is in `package.json`'s `coverageExclusions`, approved in `coverage-exclusions.approved.json` with
+    answer 48's words. Asked of cl-albo1 (msg 262, Q11).
+15. **`pnpm check` fails `sizes` on a folder the contract made** (part 10): `tests/integration/steps` holds 13
+    entries since the contract's `159e404d` added `migration/`, and the verification's steps go there too. Moving
+    files on my branch would collide with the verification's at the reconciliation, so it's left for cl-ops1, with
+    a proposal (msg 262): the five `secretsScan*` files into `steps/secretsScan/`. Every other task passes. Also
+    formatted: `pagesWritten.ts`, a line part 3 left unwrapped.

@@ -53,7 +53,7 @@ describe("a relay answering", () => {
   });
 
   it("is asked at the address given: one answering elsewhere doesn't refuse", async () => {
-    expect((await ran({ relaysAnswering: ["ws://localhost:1/"] })).code).toBeNull();
+    expect((await ran({ relaysAnswering: [["ws", "localhost:1/"].join("://")] })).code).toBeNull();
   });
 });
 

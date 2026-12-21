@@ -117,7 +117,9 @@ export const pagesToWrite = async (
 ): Promise<readonly PagePath[]> => {
   const stale = staleIn(await ops.read(files.pagesStale));
   const touched = [...new Set([...stale, ...pagesTouched(rows, held)])];
-  const pages = touched.some((page) => isSlikPage(page)) ? await flagged(touched, featureFlags) : touched;
+  const pages = touched.some((page) => isSlikPage(page))
+    ? await flagged(touched, featureFlags)
+    : touched;
   if (pages.some((page) => !stale.includes(page))) await named(ops, files, pages);
   return pages;
 };
