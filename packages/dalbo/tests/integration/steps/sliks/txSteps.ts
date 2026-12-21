@@ -58,10 +58,13 @@ Given(/^(\S+) has run "(.*)"$/u, async (world: Scenario, agent: string, command:
 });
 
 // A look that doesn't count: the run must be refused, exit 2, or it would set up nothing it says.
-Given(/^(\S+) has been refused "(.*)"$/u, async (world: Scenario, agent: string, command: string) => {
-  const run = await world.run(asAgent(agent, command));
-  expect({ code: run.code, stdout: run.stdout }, command).toMatchObject({ code: 2 });
-});
+Given(
+  /^(\S+) has been refused "(.*)"$/u,
+  async (world: Scenario, agent: string, command: string) => {
+    const run = await world.run(asAgent(agent, command));
+    expect({ code: run.code, stdout: run.stdout }, command).toMatchObject({ code: 2 });
+  },
+);
 
 Given(/^(\S+) has run:$/u, async (world: Scenario, agent: string, command: DocString) => {
   await world.setUp(asAgent(agent, command.toString().trim()));
