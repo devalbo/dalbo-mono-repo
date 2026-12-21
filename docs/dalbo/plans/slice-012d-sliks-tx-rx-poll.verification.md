@@ -123,9 +123,9 @@ Each query's structure under its zod schema (D9, IF-01): the build's.
     `DALBO_CLANKER` shows at once (cl-albo1 msg 560, M2; R13, POLL-04);
   - after each, `poll`'s news unmoved.
     Checked against Claude Code's hooks documentation, as the build's first step finds it. **Its timeout isn't run
-  here:** Claude Code enforces it, not the bin, so a bin run by hand can't show it (cl-rp1 msg 155, 4). Held instead
-  by the settings file's `timeout` of 10, read at H3; by the hooks documentation's word that a hook timed out lets the
-  prompt through, quoted at the sign-off; and by POLL-08's case, the build's.
+    here:** Claude Code enforces it, not the bin, so a bin run by hand can't show it (cl-rp1 msg 155, 4). Held instead
+    by the settings file's `timeout` of 10, read at H3; by the hooks documentation's word that a hook timed out lets the
+    prompt through, quoted at the sign-off; and by POLL-08's case, the build's.
 - **H3:** the docs read against the build:
   - the catalog's six entries, each first written in the build;
   - `data/sliks.md`;
