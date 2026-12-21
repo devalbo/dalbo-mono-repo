@@ -36,6 +36,9 @@ Then("the gate holds every condition", (world: Scenario) => {
     "nothing-waiting",
     "differences-allowed",
     "every-header-read",
+    "unmapped-accepted",
+    // over a staging, the eighth (answer 68)
+    ...(stateOf(world).staged ? ["rows-as-staged"] : []),
   ]) {
     expect(world.ran.stdout).toContain(condition);
   }

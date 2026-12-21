@@ -123,15 +123,23 @@ Then(
       linesSeen: Number(seen),
       seens,
     });
+    const inbox = `${MESSAGES}/by-${agent}/inbox.md`;
     const inboxListed = run.filter(
-      (line) =>
-        line.kind === "listed" &&
-        line.path === `${MESSAGES}/by-${agent}/inbox.md` &&
-        !line.forTheRecord,
+      (line) => line.kind === "listed" && line.path === inbox && !line.forTheRecord,
     ).length;
-    expect(counts.files).toBe(counts.rows + listed(["header-unread", "not-a-message"]));
+    // what's kept whole counts as listed: a header among the files, an inbox line for its fate (answer 67)
+    const unmapped = (inInbox: boolean): number =>
+      run.filter(
+        (line) =>
+          line.kind === "unmapped" &&
+          line.path.startsWith(`${MESSAGES}/by-${agent}/`) &&
+          (line.path === inbox) === inInbox,
+      ).length;
+    expect(counts.files).toBe(
+      counts.rows + listed(["header-unread", "not-a-message"]) + unmapped(false),
+    );
     expect(counts.inboxLines, "inboxLines = linesSeen + listed lines not for the record").toBe(
-      counts.linesSeen + inboxListed,
+      counts.linesSeen + inboxListed + unmapped(true),
     );
     expect(counts.relationsNamed).toBe(
       counts.relationRows + listed(["target-not-found", "no-box-here"]) + counts.waiting,

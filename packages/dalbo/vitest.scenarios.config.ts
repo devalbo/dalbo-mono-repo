@@ -44,6 +44,8 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps/migration/contractSteps.ts",
       "tests/integration/steps/migration/boxesSteps.ts",
       "tests/integration/steps/migration/gateSteps.ts",
+      "tests/integration/steps/migration/unmappedSteps.ts",
+      "tests/integration/steps/migration/stageSteps.ts",
     ],
     env: { DALBO_FEATURE_STORE: kind },
     testTimeout: 120_000,
