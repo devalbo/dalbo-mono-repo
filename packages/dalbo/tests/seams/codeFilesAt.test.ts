@@ -14,14 +14,16 @@ import {
   toolOutputSchema,
 } from "../../src/adapters/ports.ts";
 import { type Commit, commitSchema } from "../../src/facts/kinds/brands.ts";
+import { CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
+import { codeOver } from "../helpers/fakeCode.ts";
 import { noProcesses } from "../helpers/scriptedGit.ts";
 
 /**
  * slice-012f's S1 (its contract, answers 8 and 14): `Code.filesAt`, one set of cases held by each way it's served:
  * git, through the injected process runner, so no git runs; and the `.code` folder `nodeContext` serves under
  * `TEST_DALBO_STORE_DIR`. Every file under the folder at the commit, by its repo path in byte order, nothing checked
- * out; a folder with none, empty; a commit not known, `COMMIT_UNKNOWN`. The fake joins them at the reconciliation,
- * once its shape is cl-vk7's (cl-rv1 msg 288).
+ * out; a folder with none, empty; a commit not known, `COMMIT_UNKNOWN`. And the fake, `fakeCode`'s `committed`
+ * (cl-vk7 msg 255), held to the same cases.
  */
 
 const KNOWN = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
@@ -137,6 +139,15 @@ const WAYS: readonly (readonly [string, () => Promise<FilesAt>])[] = [
     },
   ],
   ["the .code folder, under TEST_DALBO_STORE_DIR", codeFolderContext],
+  [
+    "the fake, fakeCode's committed",
+    () => {
+      const code = codeOver({ committed: { [KNOWN]: TREE } }, []);
+      return Promise.resolve((commit, folder) =>
+        code.filesAt(filePathSchema.parse("/r"), commit, folder),
+      );
+    },
+  ],
 ];
 
 describe.each(WAYS)("Code.filesAt, by %s", (_way, make) => {
@@ -151,10 +162,6 @@ describe.each(WAYS)("Code.filesAt, by %s", (_way, make) => {
   });
 
   it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {
-    await expect((await make())(UNKNOWN, BOXES)).rejects.toThrow("COMMIT_UNKNOWN");
+    await expect((await make())(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknown);
   });
 });
-
-it.todo(
-  "Code.filesAt, by the fake, `fakeCode.ts`'s, held to the same cases (its shape cl-vk7's: cl-rv1 msg 288)",
-);

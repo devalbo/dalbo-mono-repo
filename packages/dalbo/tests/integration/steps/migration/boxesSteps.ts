@@ -142,7 +142,8 @@ Then(/^the report lists (\S+) as (\S+)$/u, async (world: Scenario, path: string,
   const listed = (await lastRunOf(world, author)).filter(
     (line) => line.kind === "listed" && line.path === `${MESSAGES}/${path}`,
   );
-  expect(listed).toMatchObject([{ why }]);
+  // an inbox's lines share its path, so one listed line of that reason among them
+  expect(listed.map((line) => (line.kind === "listed" ? line.why : null))).toContain(why);
 });
 
 Then(

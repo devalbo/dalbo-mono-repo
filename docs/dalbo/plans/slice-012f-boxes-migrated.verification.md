@@ -94,7 +94,7 @@ From the plan's "Done when", each with the checks that show it:
   itself; run again, nothing written; the report): C1 to C9, R1 to R12, and the builder's units for the grammar. "Over
   every header in the five boxes" is shown by the rehearsals' gate (`every-header-read`), not by a check here: the
   scenarios hold fixtures, not the whole boxes.
-- **Each clanker's rehearsals:** by hand, below. Mine are of my box, and I read cl-vk7's sample too (answer 36).
+- **Each clanker's rehearsals:** by hand, below. Mine are of my box; the spot checks are cl-rp1's (answer 46).
 - **Every lesson closed:** L1, a scenario at each lesson the script got wrong, listed against it in `lessons.md`.
 - **The gate passed and the sample read:** G1 to G7 hold the gate itself. The real pass and the samples are by hand,
   in `landing.md`.
@@ -188,7 +188,8 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 - **Y1, the same rows on each store.** After C1's run, `DALBO_STORE=sqlite`, `evolu` and `jsonl-fs` each give a
   `facts export` whose slik, relation and seen rows are the same, row for row, Evolu's per-author databases included.
 - **Y2, export then import.** That export imported into an empty store renders the same `msg-<N>.md` pages.
-- **Y3, another clock.** The run again with another `TEST_DALBO_NOW` writes nothing, with `written: 0`.
+- **Y3, another clock.** The run again with another `TEST_DALBO_NOW` writes nothing, with `written: 0`. Y3b, devalbo's
+  run again so: its seens, keyed by message and reader, written once at the first run's time (answer 47).
 
 ## The refusals (integration), each writing nothing
 
@@ -249,11 +250,11 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 
   The same cases hold for the fake, the `.code/` folder and the Node adapter.
 
-- **S2, the flags' seam:**
+- **S2, the flags' seam:** `workspaceConfigAt(files, root)`, as the JSON store is given it (answer 52), over Node's
+  files and the fake's:
   - the file absent, the defaults;
-  - present, off, then changed to on, the adapter reading each;
-  - one that doesn't parse, `FLAGS_INVALID`;
-  - no JSON root, the defaults.
+  - present, off, then changed to on, then removed, the adapter reading each;
+  - one that doesn't parse, `FLAGS_INVALID`.
 
 ## The property
 
@@ -295,18 +296,26 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 - **My rehearsals** (answer 37), each iteration in `slices/slice-012f/rehearsals/by-cl-rv1.md`:
   - the whole sitting on my copy;
   - `--gate`;
-  - spot-check sets of my box, each with a new seed, read from `facts export` with `sliks` for the view. Every set
-    holds one of each header form, each field read against the file by eye (answer 44): a list, a range, both
-    together, a `;` note, a `from`, and a target with no writer;
+  - my note names the commit, the seed and my scratch folder, through cl-ops1, for cl-rp1's spot-check set
+    (answers 46 and 49);
   - until I'm comfortable.
-- **cl-vk7's sample:** read beside `facts export` and `sliks`, field by field (answer 36).
-- **At the real sitting,** after devalbo's run and the gate: one more spot-check set of my box, in `landing.md`.
 - **The switch-over's block, read after it runs:**
   - `config/feature-flags.json` turned on in the `records` commit;
   - every `msg-<N>.md` in the commit is dalbo's render;
   - `inbox.md` and the indexes rendered over, the hand-written ones kept in git at the named commit;
   - `pages render --check` all current.
 - **A timing:** one real run of my box, with `DALBO_TIMINGS=1`, at a rehearsal. No limit is set; it's recorded.
+
+## At the retirement (answer 51)
+
+The script is removed within the slice, its last land, and the checks that drove it go with it:
+
+- **Removed:** `docs/dalbo/features/migrate-boxes.feature`; `tests/integration/steps/migration/` but for the flag's
+  sentence; `tests/property/migrationOrder.test.ts`; `MIGRATE_BOXES` and `migrateBoxes` in `tests/helpers/realDalbo.ts`;
+  their lines in `vitest.scenarios.config.ts`.
+- **Kept, as dalbo's:** S1 and S2 in `tests/seams/`; `pages-render.feature`'s flag cases and R11; `sliks-tx.feature`'s
+  TX-04h. `Given the slik pages are {on/off}` moves first into a steps file of its own, since those cases use it.
+- **Shown:** every kept check passes at the retirement's head, and nothing names the script.
 
 ## What it changes that it didn't say
 
@@ -367,3 +376,8 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     `migrateBoxes` with the fake context if it runs past a minute.
 15. **E1 holds `inbox --unread`, `sliks` and `status` after,** each exit 0, and `sliks` refused before: the reads on
     `records` boxes as the switch-over leaves them, but for the hand-written messages, which the block renders over.
+16. **After my hand-off, answers 46 to 56** (msgs 652 to 655): the spot checks are cl-rp1's, so my own sets and reading
+    cl-vk7's sample are gone (46); Y3b reruns devalbo's run on another clock (47); the retirement's checks, above (51);
+    S2 holds `workspaceConfigAt(files, root)`, not `ctx.workspaceConfig`, and no longer a store with no JSON root,
+    which reads no flags (52); C2d holds one inbox line of each kind cl-vk7 found (56); S1 holds the fake,
+    `fakeCode`'s `committed` (cl-vk7 msg 255), its refusal `CommitUnknown`.

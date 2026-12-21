@@ -121,6 +121,40 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7 hasn't seen cl-rv1/3
       And cl-vk7's counts hold, with 2 relations named and 4 inbox lines
 
+    @MIG-C2d
+    Scenario: the inbox read by the messages it names (answer 56): one line of each kind the boxes hold
+      Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
+        | path               | text                                                              |
+        | by-cl-rv1/msg-3.md | cl-rv1 → cl-vk7 @ Dec 13 07:55:00 UTC [msg 3]: three               |
+        | by-cl-rv1/msg-4.md | cl-rv1 → cl-vk7 @ Dec 13 07:56:00 UTC [msg 4]: four                |
+        | by-cl-rv1/msg-5.md | cl-rv1 → cl-vk7 @ Dec 13 08:20:00 UTC [msg 5]: five                |
+        | by-cl-rv1/msg-6.md | cl-rv1 → cl-ops1 @ Dec 13 08:35:00 UTC [msg 6]: six, not to cl-vk7 |
+        | by-cl-rv1/msg-7.md | cl-rv1 → cl-vk7 @ Dec 13 08:36:00 UTC [msg 7]: seven               |
+        | by-cl-rv1/msg-8.md | cl-rv1 → cl-vk7 @ Dec 13 08:37:00 UTC [msg 8]: eight               |
+      And the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
+        """
+        # cl-vk7's inbox: messages received, read, and what answers them
+
+        cl-rv1 msg 1 read 2026-12-13 06:08 answered by cl-vk7 msg 1
+        cl-rv1 msg 2 read 2026-12-13 06:4x for the record
+        devalbo 2026-12-13 08:1x: poll; read cl-rv1 3 to 4
+        2026-12-13 08:30 by poll: read cl-rv1 msg 5
+        cl-rv1 msgs 6 (to cl-ops1) and 7 read 2026-12-13 08:40
+        cl-rv1 msg 7 read again 2026-12-13 08:50
+        cl-rv1 msg 8 read to its first line 2026-12-13 08:55
+        fresh reader msg 1 read 2026-12-13 09:00
+        """
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7 has seen cl-rv1 msg 3 at 2026-12-13T08:10:00.000Z by window
+      And cl-vk7's seen of cl-rv1/4 is at 2026-12-13T08:10:00.000Z
+      And cl-vk7's seen of cl-rv1/5 is at 2026-12-13T08:30:00.000Z
+      And cl-vk7 hasn't seen cl-rv1/6
+      And cl-vk7's seen of cl-rv1/7 is at 2026-12-13T08:40:00.000Z
+      And cl-vk7's seen of cl-rv1/8 is at 2026-12-13T08:55:00.000Z
+      And the report lists by-cl-vk7/inbox.md as no-box-here
+
   Rule: The way back: each message rendered from the rows is its file, but for the differences listed
 
     @MIG-C3
@@ -286,6 +320,17 @@ Feature: the boxes migrated, slice-012f's script
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then nothing is written
       And cl-vk7's last run wrote 0 rows
+
+    @MIG-Y3b
+    Scenario: devalbo's run again on another clock: its seens, keyed by message and reader, written once (answer 47)
+      Given cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And cl-vk7 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And devalbo has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And the clock reads 2027-01-02T03:04:05.000Z
+      When devalbo runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And nothing is written
+      And devalbo's seen of cl-rv1/2 is at 2026-12-21T12:00:00.000Z
 
   Rule: Every refusal writes nothing, the first in the contract's order alone
 
