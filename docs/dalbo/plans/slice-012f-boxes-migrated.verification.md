@@ -210,7 +210,8 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 - **R10, the order where two apply:** `AGENT_NOT_YOU` with a relay; the guard with an unknown commit; `FORM_UNKNOWN`
   with `TIME_UNPLACED`. Each gives the first, as the table orders them.
 - **R11** `FLAGS_INVALID`: a `config/feature-flags.json` that doesn't parse, given where slik pages render (`sliks tx`,
-  and `pages render --check`). A command that renders no page is untouched.
+  and `pages render --check`). Its pair, each taken over the same invalid file: a write that renders no slik page
+  (`slice set`, its slice pages written), and a read (`slices`). Either refused means the flags are read at the open.
 - **R12, every refusal over the whole run:** a box with one bad line among good ones writes no row of any.
 
 ## The gate (integration)
@@ -253,8 +254,8 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 
 ## The property
 
-- **P1, order doesn't matter.** Boxes are generated from a seed, in the form dalbo's renderer writes, so there's no
-  `difference`: five authors, their relations across boxes, their reads. Every order of the five runs, each author
+- **P1, order doesn't matter.** Boxes are generated from a seed, in the boxes' own hand-written form: the header as the
+  boxes have it, one target a tag and no `;` note, then the body. So there's no `difference`: five authors, their relations across boxes, their reads. Every order of the five runs, each author
   twice, ends with the same rows in `facts export`, nothing waiting and every count holding. The seed is printed on a
   failure. Its cost is measured at the build. If 20 seeds through the script's line run past a minute, it goes
   through `migrateBoxes` (the contracted `MigrateBoxes` type) with the fake context.
@@ -338,3 +339,7 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
    answer 22 left; S1 and S2 take the fakes from `fakeCode.ts`; P1's type is `MigrateBoxes`.
 5. **Every spot-check set holds each header form** (answer 44; cl-rp1's 30): the header comparison can't catch a target
    the grammar misreads on the real boxes, since the rows come from the same reading.
+6. **cl-vk7's review, round 1** (`reviews/verification/by-cl-vk7.md`): P1 generates the boxes' own form, not the
+   renderer's (its 2: the icon, `## To` and the rendered line would leave every file unread); R11's pair is `slice set`
+   and `slices` over an invalid file (its 3). Its 1, which header failures are `FORM_UNKNOWN` and which `header-unread`,
+   waits on cl-albo1: R7 and G6 take the answer.
