@@ -50,8 +50,11 @@ from the verification: none of cl-rv1's plan read.
     - `written` renders by `pageText`;
     - `mayWrite` refuses a file without the generated line.
 
-    So **the flag gates in one place:** `pagesTouched` given the flags drops the three slik kinds. The flags reach
-    the JSON store where it's opened, `withOpened` (`src/commands/storeAccess.ts`), which has `ctx`.
+    So **the flag gates in one place:** `pagesTouched` given the flags drops the three slik kinds. The JSON store
+    is given `ctx.workspaceConfig.featureFlags` itself where it's opened, in `withOpened`
+    (`src/commands/storeAccess.ts`), which has `ctx`. It calls the port only when pages are to be written:
+    `pagesToWrite` and `everyPage`, never at the open. So an invalid file refuses a write that renders pages, or `pages
+    render`, and no read (reconciliation 4).
 
   - **`src/pages/templates/sliks.ts`, `messagePageText`:** writes the writer's icon, the header's tags a target each
     (`superseded by` added), the body, `## To` with a line an addressee, and `SLIK_GENERATED`. None of that is in a
@@ -159,11 +162,12 @@ Each part is a commit that compiles, with its unit tests at 100%.
    commit unknown, byte order.
 3. **The flags (answer 42):**
    - the adapter beside `src/workspace/workspaceConfig.ts`, and `Context.workspaceConfig`;
-   - `pagesTouched` given the flags, the slik kinds dropped when off;
+   - `pagesTouched` given the flags, the slik kinds dropped when off, the flags read only when pages are to be
+     written (reconciliation 4);
    - `pages render` saying the three are off;
    - `FLAGS_INVALID`.
 
-   Unit cases: on, off, absent, invalid, and no JSON store.
+   Unit cases: on, off, absent, invalid, and no JSON store; and a read over an invalid file, taken.
 
 4. **The cores:**
    - the header, then the targets, then the inbox lines, then the placing rules, then the year;
@@ -191,6 +195,8 @@ Each part is a commit that compiles, with its unit tests at 100%.
 
 The rehearsals and the real runs come after the build, cl-ops1's to orchestrate. Mine: my box, rehearsed and spot
 checked as answers 36 to 38 have it, my sample read by cl-rv1, every lesson the script got wrong a finding I fix.
+Each spot-check set holds one of each header form, read against the file by eye (answer 44): a list, a range, both
+together, a `;` note, a `from`, a target with no writer.
 
 ## Words, in docs
 
@@ -222,5 +228,7 @@ checked as answers 36 to 38 have it, my sample read by cl-rv1, every lesson the 
 - **msg 248, R1 and R2:** answer 41.
 - **msg 249, P1:** answer 42.
 - **msg 249, P2:** answer 43, `159e404d`.
+- **The reconciliation's watch 4** (cl-albo1 msg 647): the flags read when pages are to be written, not at the open;
+  part 3.
 
 ## What went differently from the plan, and why
