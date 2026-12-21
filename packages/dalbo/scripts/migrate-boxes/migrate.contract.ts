@@ -89,6 +89,13 @@ export const MIGRATION_LISTED_WHY = [
   "reads-nothing",
 ] as const;
 
+/** The refusals an `unmapped` line stands in for (answer 67): what the grammar, the rules or the reasons can't map. */
+export const MIGRATION_UNMAPPED_INSTEAD = [
+  "FORM_UNKNOWN",
+  "TIME_UNPLACED",
+  "DIFFERENCE_UNLISTED",
+] as const;
+
 /** The report: one JSON line each (cl-rv1's 5), its page rendered from them; the verifier asserts on these. */
 export const migrationReportLineSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -139,6 +146,15 @@ export const migrationReportLineSchema = z.discriminatedUnion("kind", [
     was: blobSchema,
     rendered: blobSchema,
   }),
+  // what can't be mapped, kept whole and never guessed into a row, accepted by name (answer 67): the file, its line
+  // (0 for a whole header), the text as written, byte for byte, and the refusal it stands in for
+  z.object({
+    kind: z.literal("unmapped"),
+    path: filePathSchema,
+    line: z.int().min(0),
+    text: fileTextSchema,
+    instead: z.enum(MIGRATION_UNMAPPED_INSTEAD),
+  }),
 ]);
 export type MigrationReportLine = Inferred<typeof migrationReportLineSchema>;
 
@@ -156,7 +172,15 @@ export const MIGRATION_GATE_CONDITIONS = [
   "differences-allowed",
   // no message listed header-unread
   "every-header-read",
+  // no unmapped line that sliks/migration/accepted.json doesn't name (answer 67)
+  "unmapped-accepted",
 ] as const;
+
+/** `sliks/migration/accepted.json` in the JSON root, devalbo's: each `unmapped` line accepted, by path and line, with why. */
+export const migrationAcceptedSchema = z.array(
+  z.object({ path: filePathSchema, line: z.int().min(0), because: z.string().min(1) }).strict(),
+);
+export type MigrationAccepted = Inferred<typeof migrationAcceptedSchema>;
 export const migrationGateConditionSchema = z.enum(MIGRATION_GATE_CONDITIONS);
 /** One line of the gate's answer: a condition held, or failed naming whose and which line (round 7, 25). */
 export const migrationGateLineSchema = z.discriminatedUnion("held", [

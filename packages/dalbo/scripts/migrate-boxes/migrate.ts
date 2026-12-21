@@ -25,7 +25,8 @@ import { type RunRead, runMaking } from "./rows/write.ts";
  * `migrateBoxes` (slice-012f's contract): the author's box, at a named commit read through `Code.filesAt`, into rows,
  * and its report's lines. Its refusals in the contract's order, each before anything is written: the author
  * (`CLANKER_REQUIRED`, `AGENT_NOT_YOU`), the guard (`MIGRATION_STORE_UNSAFE`), the commit (`COMMIT_UNKNOWN`), then,
- * over the whole run, `FORM_UNKNOWN`, `TIME_UNPLACED` and `NUMBER_TWICE`, each naming every line. Then one write, and
+ * over the whole run, `NUMBER_TWICE`, naming every line; what can't be mapped is `unmapped`, kept whole and never
+ * guessed (answer 67), and a message the store holds otherwise `MESSAGE_DIFFERS` (answer 65). Then one write, and
  * the report in the contract's order, appended to `<JSON root>/sliks/migration/<author>.jsonl` with its page (answer 9);
  * a store with no `jsonl-fs` part has its report returned alone, no file written.
  */
@@ -70,29 +71,15 @@ const linesRefused = (
     ...message`${lineBreak()}nothing was written: put the grammar or the box right, and run it again`,
   ]);
 
-/** The run's reading refused, or null: every header and line over the whole run. */
-const readRefusal = (
-  run: RunRead,
-  unknown: readonly RefusedLine[],
-  unplaced: readonly RefusedLine[],
-  twice: readonly RefusedLine[],
-): CommandResult<never> | null => {
-  if (unknown.length > 0)
-    return linesRefused("FORM_UNKNOWN", message`a header the grammar can't read`, unknown);
-  if (unplaced.length > 0)
-    return linesRefused(
-      "TIME_UNPLACED",
-      message`a line naming a message whose time no rule places`,
-      unplaced,
-    );
-  if (twice.length > 0)
-    return linesRefused(
-      "NUMBER_TWICE",
-      message`a number in two files of ${value(run.author)}'s box`,
-      twice,
-    );
-  return null;
-};
+/** The run's reading refused, or null: a number in two files, over the whole box. */
+const readRefusal = (run: RunRead, twice: readonly RefusedLine[]): CommandResult<never> | null =>
+  twice.length > 0
+    ? linesRefused(
+        "NUMBER_TWICE",
+        message`a number in two files of ${value(run.author)}'s box`,
+        twice,
+      )
+    : null;
 
 /** The files at the commit, or `COMMIT_UNKNOWN`. */
 const filesAt = async (ctx: Context, root: FilePath, { commit }: MigrationRun) => {
@@ -113,6 +100,7 @@ const runRead = (run: MigrationRun, files: readonly CommittedFile[]): CommandRes
   const messages = messagesAt(boxes, yearsOf(boxes));
   const box = boxes.find(({ owner }) => String(owner) === String(run.author)) ?? null;
   const inbox = inboxRead(box?.inbox ?? null);
+  const ownBox = box === null ? [] : [box];
   const read: RunRead = {
     author: run.author,
     box,
@@ -120,12 +108,10 @@ const runRead = (run: MigrationRun, files: readonly CommittedFile[]): CommandRes
     owners: new Set(boxes.map(({ owner }) => String(owner))),
     agents: new Set(run.agents.map(({ short }) => String(short))),
     lines: inbox.lines,
+    unmapped: [...ownBox.flatMap((each) => formsUnknown(each, messages)), ...inbox.unplaced],
   };
-  const ownBox = box === null ? [] : [box];
   const refused = readRefusal(
     read,
-    ownBox.flatMap((each) => formsUnknown(each, messages)),
-    inbox.unplaced,
     ownBox.flatMap((each) => numbersTwice(each)),
   );
   return refused ?? succeeded(read);

@@ -12,7 +12,7 @@ import type { MigrationReportLine } from "../migrate.contract.ts";
 /**
  * The report, in the contract's order and where answer 9 puts it: `run`, `counts`, then each message's `header`
  * before its `placed` lines, by writer in byte order then number; `listed` by path, then line; `waiting` by the box
- * waited on, then number; `difference` by path. Appended, a JSON line each, to `<JSON root>/sliks/migration/<author>.jsonl`,
+ * waited on, then number; `difference` by path; `unmapped` by path, then line (answer 67). Appended, a JSON line each, to `<JSON root>/sliks/migration/<author>.jsonl`,
  * and its page, the last run's, written beside it.
  */
 
@@ -42,6 +42,7 @@ export const reportOrdered = (lines: readonly Line[]): readonly Line[] => [
       a.message.number - b.message.number,
   ),
   ...ofKind(lines, "difference").toSorted((a, b) => byBytes(a.path, b.path)),
+  ...ofKind(lines, "unmapped").toSorted((a, b) => byBytes(a.path, b.path) || a.line - b.line),
 ];
 
 /** Where an author's report goes: its JSON lines, and its page. */
@@ -53,7 +54,7 @@ export const reportPathsOf = (
   page: filePathSchema.parse(`${root}/sliks/migration/${author}.md`),
 });
 
-type Shown = Of<"header" | "placed" | "listed" | "waiting" | "difference">;
+type Shown = Of<"header" | "placed" | "listed" | "waiting" | "difference" | "unmapped">;
 
 const said = (line: Shown): string => {
   if (line.kind === "header")
@@ -63,7 +64,9 @@ const said = (line: Shown): string => {
   if (line.kind === "listed") return `- ${line.why}: ${line.path}: ${line.line}`;
   if (line.kind === "waiting")
     return `- on ${line.on}: ${line.message.writer} msg ${String(line.message.number)}`;
-  return `- ${line.why}: ${line.path} (${line.was} as written, ${line.rendered} rendered)`;
+  if (line.kind === "difference")
+    return `- ${line.why}: ${line.path} (${line.was} as written, ${line.rendered} rendered)`;
+  return `- ${line.instead}: ${line.path}:${String(line.line)}: ${JSON.stringify(line.text)}`;
 };
 
 const SECTIONS: readonly (readonly [Shown["kind"], string])[] = [
@@ -72,6 +75,7 @@ const SECTIONS: readonly (readonly [Shown["kind"], string])[] = [
   ["listed", "Listed"],
   ["waiting", "Waiting"],
   ["difference", "Differences"],
+  ["unmapped", "Unmapped, each to be accepted by name"],
 ];
 
 const COUNTED = [

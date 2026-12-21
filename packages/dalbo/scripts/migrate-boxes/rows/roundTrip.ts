@@ -15,10 +15,10 @@ import { NOBODY } from "./messages.ts";
  * store holds once the run's are written, through the pages code `pages render` uses, then compared with its file:
  * its body byte for byte, its header field by field (writer, number, whom it's to, time, the relations a row each).
  * A header whose text differs while its fields agree is a `difference` a reason each, from the closed list, or, with
- * none, `DIFFERENCE_UNLISTED` over the whole run (answer 60, Q5); the
- * icon, `## To` and the rendered line aren't compared, nor the header of a message with a relation that's no row,
- * which the report has as `waiting` or `listed`. Fields that disagree, or a difference no reason explains, are
- * the script's own fault, thrown.
+ * none, unlisted, for the run to keep `unmapped` (answers 60 Q5, 67); the icon, `## To` and the rendered line aren't
+ * compared, nor the header of a message with a relation that's no row, which the report has as `waiting` or `listed`.
+ * Fields that disagree, or a body the rows don't hold, are the script's own fault, thrown: a message the store held
+ * before the run that differs is refused first, `MESSAGE_DIFFERS` (answers 65, 66).
  */
 
 type Fact = FactOf<DalboFacts>;

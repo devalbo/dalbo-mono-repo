@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { DATED, inBox, messageText, migrate, migrateAs, migrationWorld, rowsOf } from "./world.ts";
 
 /**
- * The run's reading, over the whole run before anything's written (slice-012f's contract, "The refusals"; answer
- * 45): `FORM_UNKNOWN`, then `TIME_UNPLACED`, then `NUMBER_TWICE`, each naming every line it's for; and the files that
- * aren't rows, listed (answer 10's first identity).
+ * The run's reading (slice-012f's contract, "The refusals"; answers 45, 67): a header the grammar can't read, and an
+ * inbox line no rule places, each `unmapped`, kept whole and writing no row; `NUMBER_TWICE` alone refused, naming every
+ * line; and the files that aren't rows, listed (answer 10's first identity).
  */
 
 const OK = messageText("cl-vk7 → cl-rv1 @ Dec 21 10:00:00 UTC [msg 1]:");
@@ -24,46 +24,45 @@ const box = (files: Readonly<Record<string, string>>, inbox = DATED) => ({
   [inBox("cl-vk7", "inbox.md")]: inbox,
 });
 
-describe("FORM_UNKNOWN (answer 45)", () => {
-  it("names every header the grammar can't read, and writes nothing", async () => {
-    const result = await refused(
-      box({
-        "msg-1.md": OK,
-        "msg-2.md": UNREADABLE,
-        "msg-3.md": UNREADABLE.replace("msg 2", "msg 3"),
-      }),
-    );
-    expect(result).toMatchObject({ code: "FORM_UNKNOWN", rows: 0 });
-    expect(result.words).toContain("msg-2.md");
-    expect(result.words).toContain("msg-3.md");
+const unmappedOf = async (boxes: Readonly<Record<string, string>>) => {
+  const fake = await migrationWorld({ boxes, clanker: "cl-vk7" });
+  const lines = await migrateAs(fake, "cl-vk7");
+  return {
+    unmapped: lines.filter((line) => line.kind === "unmapped"),
+    counts: lines.find((line) => line.kind === "counts"),
+    rows: rowsOf(fake, "slikWritten").length,
+  };
+};
+
+describe("a header the grammar can't read, unmapped (answers 45, 67)", () => {
+  it.each([
+    ["a word it doesn't know", UNREADABLE],
+    ["a number that isn't its file's", OK.replace("[msg 1]", "[msg 3]")],
+    ["a writer that isn't its box's", OK.replace("cl-vk7 →", "cl-rv1 →").replace("msg 1", "msg 2")],
+    ["to nobody and another", OK.replace("→ cl-rv1", "→ nobody, cl-rv1").replace("msg 1", "msg 2")],
+  ])("with %s: its first line whole, line 0, no row, counted as listed", async (_c, text) => {
+    const { unmapped, counts, rows } = await unmappedOf(box({ "msg-1.md": OK, "msg-2.md": text }));
+    expect(unmapped).toEqual([
+      {
+        kind: "unmapped",
+        path: inBox("cl-vk7", "msg-2.md"),
+        line: 0,
+        text: text.slice(0, text.indexOf("\n")),
+        instead: "FORM_UNKNOWN",
+      },
+    ]);
+    expect(rows).toBe(1);
+    // two files, one a row, the other unmapped; the inbox's dated line is listed too, reading nothing
+    expect(counts).toMatchObject({ files: 2, rows: 1, listed: 2 });
   });
 
-  it("names a header whose number isn't its file's, both numbers said", async () => {
-    const result = await refused(box({ "msg-7.md": OK.replace("[msg 1]", "[msg 8]") }));
-    expect(result.code).toBe("FORM_UNKNOWN");
-    expect(result.words).toContain("cl-vk7's msg 8, the file cl-vk7's msg-7.md");
+  it("with no year, no inbox line dating its box: unmapped", async () => {
+    const { unmapped, rows } = await unmappedOf(box({ "msg-1.md": OK }, "nothing dated\n"));
+    expect(unmapped.map((line) => line.instead)).toEqual(["FORM_UNKNOWN"]);
+    expect(rows).toBe(0);
   });
 
-  it("names a header whose writer isn't its box's", async () => {
-    expect((await refused(box({ "msg-1.md": OK.replace("cl-vk7 →", "cl-rv1 →") }))).code).toBe(
-      "FORM_UNKNOWN",
-    );
-  });
-
-  it("names a message to nobody and another", async () => {
-    const result = await refused(box({ "msg-1.md": OK.replace("→ cl-rv1", "→ nobody, cl-rv1") }));
-    expect(result.words).toContain("to nobody and another");
-  });
-});
-
-describe("FORM_UNKNOWN, of the year and of other boxes (answers 12, 45)", () => {
-  it("names a header with no year: no inbox line dates its box", async () => {
-    const result = await refused(box({ "msg-1.md": OK }, "nothing dated\n"));
-    expect(result.code).toBe("FORM_UNKNOWN");
-    expect(result.words).toContain("no year");
-  });
-
-  it("isn't said of another box's header: that box's run says it", async () => {
+  it("isn't another box's header: that box's run has it", async () => {
     const result = await refused({
       ...box({ "msg-1.md": OK }),
       [inBox("cl-rv1", "msg-1.md")]: UNREADABLE,
@@ -72,30 +71,37 @@ describe("FORM_UNKNOWN, of the year and of other boxes (answers 12, 45)", () => 
   });
 });
 
-describe("TIME_UNPLACED and NUMBER_TWICE, after FORM_UNKNOWN", () => {
-  const UNTIMED = `${DATED}cl-rv1 msg 1 read, no time said\n`;
-
-  it("TIME_UNPLACED names each line naming a message with no time", async () => {
-    const result = await refused(box({ "msg-1.md": OK }, UNTIMED));
-    expect(result.code).toBe("TIME_UNPLACED");
-    expect(result.words).toContain("no time said");
+describe("an inbox line no rule places, unmapped (answer 67)", () => {
+  it("is the line whole, numbered as in the file, writing no seen, counted in inboxLines", async () => {
+    const line = "cl-rv1 msg 1 read, no time said";
+    const { unmapped, counts } = await unmappedOf(box({ "msg-1.md": OK }, `${DATED}${line}\n`));
+    expect(unmapped).toEqual([
+      {
+        kind: "unmapped",
+        path: inBox("cl-vk7", "inbox.md"),
+        line: 2,
+        text: line,
+        instead: "TIME_UNPLACED",
+      },
+    ]);
+    expect(counts).toMatchObject({ inboxLines: 2, linesSeen: 0, seens: 0 });
   });
+});
 
-  it("NUMBER_TWICE names the second file of a number, in byte order", async () => {
+describe("NUMBER_TWICE, the reading's one refusal", () => {
+  it("names the second file of a number, in byte order", async () => {
     const result = await refused(box({ "msg-1.md": OK, "msg-01.md": OK }));
     expect(result.code).toBe("NUMBER_TWICE");
     expect(result.words).toContain("/msg-1.md");
     expect(result.words).not.toContain("msg-01.md");
   });
 
-  it("comes in the contract's order: the form first, then the time, then the number", async () => {
-    expect(
-      (await refused(box({ "msg-1.md": OK, "msg-01.md": OK, "msg-2.md": UNREADABLE }, UNTIMED)))
-        .code,
-    ).toBe("FORM_UNKNOWN");
-    expect((await refused(box({ "msg-1.md": OK, "msg-01.md": OK }, UNTIMED))).code).toBe(
-      "TIME_UNPLACED",
+  it("is refused beside what's unmapped, nothing written", async () => {
+    const boxes = box(
+      { "msg-1.md": OK, "msg-01.md": OK, "msg-2.md": UNREADABLE },
+      `${DATED}cl-rv1 msg 1 read\n`,
     );
+    expect(await refused(boxes)).toMatchObject({ code: "NUMBER_TWICE", rows: 0 });
   });
 });
 

@@ -10,8 +10,8 @@ import {
  * An inbox line's time, placed (slice-012f's plan, Design 1; devalbo: "we should implement that rather than ad hoc
  * figure stuff out"): read whole, or placed by a rule, each pure: `window` (`17:3x`, its first minute),
  * `window-after-line-before`, `day` (a date alone, its first minute), `day-after-line-before`, `about` (`about 03:58`,
- * the time said). A line naming a message with no time is `TIME_UNPLACED`, its caller's to refuse, as is a clock no
- * rule places: `06:xx`, there being no hour window (answer 65, 7).
+ * the time said). A line naming a message with no time is its caller's to keep `unmapped` (answer 67), as is a clock
+ * no rule places: `06:xx`, there being no hour window (answer 65, 7).
  */
 
 export type TimePlacingRule = Inferred<typeof timePlacingRuleSchema>;

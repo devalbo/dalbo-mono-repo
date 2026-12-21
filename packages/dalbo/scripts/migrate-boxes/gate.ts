@@ -1,6 +1,6 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import { z } from "zod";
-import type { Context, FilePath } from "../../src/adapters/ports.ts";
+import { type Context, type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
 import { findRoot } from "../../src/commands/repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "../../src/commands/result.ts";
 import { DALBO_RELAY } from "../../src/facts/relayAddress.ts";
@@ -12,6 +12,8 @@ import {
   type MigrationGate,
   type MigrationGateRun,
   type MigrationGateLine,
+  type MigrationAccepted,
+  migrationAcceptedSchema,
   type MigrationReportLine,
   migrationReportLineSchema,
   reportedLineSchema,
@@ -20,9 +22,10 @@ import { authorRefusal } from "./migrate.ts";
 import { reportPathsOf } from "./rows/reportFile.ts";
 
 /**
- * `migrateBoxes --gate` (slice-012f's answers 34, 37): every author's report read, each author's last run, and the
- * six conditions held or not: a line each held, or `MIGRATION_GATE_FAILED` naming each author and line that fails.
- * It writes nothing. Refused as the run is, before anything is read: the author, the root, the guard.
+ * `migrateBoxes --gate` (slice-012f's answers 34, 37, 67): every author's report read, each author's last run, and the
+ * seven conditions held or not: a line each held, or `MIGRATION_GATE_FAILED` naming each author and line that fails.
+ * `unmapped-accepted` reads devalbo's `sliks/migration/accepted.json` beside the reports, none accepted where it isn't
+ * there. It writes nothing. Refused as the run is, before anything is read: the author, the root, the guard.
  */
 
 type Line = MigrationReportLine;
@@ -66,6 +69,10 @@ const reportOf = async (
   return { author, last: lines.slice(Math.max(start, 0)), unread };
 };
 
+/** The `unmapped` lines standing in for `instead`, on an inbox or not. */
+const unmappedOf = (lines: readonly Line[], instead: string) =>
+  lines.filter((line) => line.kind === "unmapped" && line.instead === instead).length;
+
 const listedOf = (lines: readonly Line[], whys: readonly string[]) =>
   lines.flatMap((line) => (line.kind === "listed" && whys.includes(line.why) ? [line] : []));
 
@@ -81,9 +88,9 @@ const countsHeld = (last: readonly Line[]): boolean =>
       (line) => line.kind === "listed" && !line.forTheRecord && line.path.endsWith("/inbox.md"),
     ).length;
     return (
-      counts.files === counts.rows + files &&
+      counts.files === counts.rows + files + unmappedOf(last, "FORM_UNKNOWN") &&
       counts.relationsNamed === counts.relationRows + named.length + counts.waiting &&
-      counts.inboxLines === counts.linesSeen + inboxListed
+      counts.inboxLines === counts.linesSeen + inboxListed + unmappedOf(last, "TIME_UNPLACED")
     );
   });
 
@@ -93,6 +100,7 @@ const said = (line: Line): string => JSON.stringify(line);
 const failuresOf = (
   { author, last, unread }: Read,
   commit: string | undefined,
+  accepted: MigrationAccepted,
 ): readonly Failed[] => {
   const [run] = last;
   return [
@@ -119,12 +127,19 @@ const failuresOf = (
     ...listedOf(last, ["header-unread"]).map((line) =>
       failing("every-header-read", author, said(line)),
     ),
+    ...last.flatMap((line) =>
+      line.kind === "unmapped" &&
+      !accepted.some(({ path, line: at }) => path === line.path && at === line.line)
+        ? [failing("unmapped-accepted", author, said(line))]
+        : [],
+    ),
   ];
 };
 
 /** The gate's answer over the reports read: the conditions held, or the failures. */
 export const gateOver = (
   reads: readonly (Read | Failed)[],
+  accepted: MigrationAccepted = [],
 ): CommandResult<readonly MigrationGateLine[]> => {
   const read = reads.flatMap((each) => ("last" in each ? [each] : []));
   const [first] = read.flatMap(({ last }) =>
@@ -132,7 +147,7 @@ export const gateOver = (
   );
   const failures = [
     ...reads.flatMap((each) => ("last" in each ? [] : [each])),
-    ...read.flatMap((each) => failuresOf(each, first)),
+    ...read.flatMap((each) => failuresOf(each, first, accepted)),
   ];
   if (failures.length === 0)
     return succeeded(MIGRATION_GATE_CONDITIONS.map((condition) => ({ held: true, condition })));
@@ -143,6 +158,29 @@ export const gateOver = (
         message`${lineBreak()}${condition}: ${value(author)}: ${line}`,
     ),
   ]);
+};
+
+/** devalbo's accepted `unmapped` lines: none where the file isn't there; the gate failing where it can't be read. */
+const acceptedOf = async (
+  ctx: Context,
+  root: JsonRoot,
+): Promise<CommandResult<MigrationAccepted>> => {
+  const path = filePathSchema.parse(`${root}/sliks/migration/accepted.json`);
+  if (!(await ctx.files.exists(path))) return succeeded([]);
+  const text = await ctx.files.readText(path);
+  let json: unknown = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    // not JSON: read as null, which no list is
+  }
+  const accepted = migrationAcceptedSchema.safeParse(json);
+  return accepted.success
+    ? succeeded(accepted.data)
+    : failed(
+        "MIGRATION_GATE_FAILED",
+        message`${value(path)} can't be read as the accepted lines: ${z.prettifyError(accepted.error)}${lineBreak()}put it right: a list of { path, line, because }`,
+      );
 };
 
 /** The gate over every author's last run, or the first refusal. */
@@ -167,5 +205,10 @@ export const migrationGate: MigrationGate = async (
       "MIGRATION_GATE_FAILED",
       message`the store has no ${value("jsonl-fs")} part, so no report to read${lineBreak()}run the gate on the store the runs wrote to`,
     );
-  return gateOver(await Promise.all(run.agents.map(({ short }) => reportOf(ctx, jsonRoot, short))));
+  const accepted = await acceptedOf(ctx, jsonRoot);
+  if (!accepted.success) return accepted;
+  return gateOver(
+    await Promise.all(run.agents.map(({ short }) => reportOf(ctx, jsonRoot, short))),
+    accepted.data,
+  );
 };

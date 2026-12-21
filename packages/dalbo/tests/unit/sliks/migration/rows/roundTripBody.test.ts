@@ -1,11 +1,11 @@
-import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { DATED, inBox, messageText, migrate, migrateAs, migrationWorld, rowsOf } from "./world.ts";
 
 /**
  * The round trip's body, its whom-it's-to, and what it doesn't compare (slice-012f's answer 41): a body differing in
  * whitespace alone is `whitespace` (one the rows don't hold, and fields that disagree, thrown: `held.test.ts`);
- * whom it's to in another order is `to-in-byte-order`, written otherwise `DIFFERENCE_UNLISTED` (answer 60, Q4 and Q5).
+ * whom it's to in another order is `to-in-byte-order`, written otherwise `unmapped` in `DIFFERENCE_UNLISTED`'s place
+ * (answers 60 Q4 and Q5, 67).
  */
 
 const AT = "cl-vk7 → cl-rv1 @ Dec 21 10:00:00 UTC";
@@ -56,7 +56,9 @@ describe("whom it's to", () => {
   ])("%s is to-in-byte-order (answer 60, Q4)", async (_case, header, expected) => {
     expect(await whys({ "msg-1.md": messageText(header) })).toEqual(expected);
   });
+});
 
+describe("whom it's to, written otherwise than in another order", () => {
   it.each([
     ["joined with and", "cl-vk7 → cl-albo1 and cl-rv1 @ Dec 21 10:00:00 UTC [msg 1]:"],
     [
@@ -64,15 +66,22 @@ describe("whom it's to", () => {
       "cl-vk7 → cl-albo1 and cl-rv1 @ Dec 21 10:00:00 UTC [msg 1; a note]:",
     ],
   ])(
-    "%s is refused DIFFERENCE_UNLISTED, nothing written (answer 60, Q5)",
+    "%s is unmapped, the header as written, its row kept and counted (answers 60 Q5, 67)",
     async (_case, header) => {
       const { fake, report } = await run({ "msg-1.md": messageText(header) });
       const result = await report();
-      const words = result.success ? "" : formatMessage(result.error.message, { quotes: false });
-      expect(result.success ? null : result.error.code).toBe("DIFFERENCE_UNLISTED");
-      expect(words).toContain(`written:  ${header}`);
-      expect(words).toContain("rendered: cl-vk7 → cl-albo1, cl-rv1 @ Dec 21 10:00:00 UTC [msg 1");
-      expect(rowsOf(fake, "slikWritten")).toEqual([]);
+      const lines = result.success ? result.data : [];
+      expect(lines.filter((line) => line.kind === "unmapped")).toEqual([
+        {
+          kind: "unmapped",
+          path: inBox("cl-vk7", "msg-1.md"),
+          line: 0,
+          text: header,
+          instead: "DIFFERENCE_UNLISTED",
+        },
+      ]);
+      expect(lines.find((line) => line.kind === "counts")).toMatchObject({ files: 1, rows: 1 });
+      expect(rowsOf(fake, "slikWritten")).toHaveLength(1);
     },
   );
 
