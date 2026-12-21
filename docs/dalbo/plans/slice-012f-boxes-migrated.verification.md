@@ -206,18 +206,38 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   Each also with `--gate`.
 
 - **R6** `COMMIT_UNKNOWN`: a commit with no folder under `.code/`, after the guard (answer 33).
-- **R7** `FORM_UNKNOWN` (answer 45), each with the line named and nothing written from any line:
-  - an inbox line in no form of the grammar;
-  - a header with a relation word or target the grammar can't read;
-  - `msg-7.md` whose header says `[msg 8]`, both numbers named. `NUMBER_TWICE` stays R9's.
-- **R8** `TIME_UNPLACED`: a time no rule places, the line named.
+- **R7 and R8, now U1 to U5** (answer 67, devalbo's): what the grammar can't read is kept whole, an `unmapped` line, no
+  refusal, below.
 - **R9** `NUMBER_TWICE`: a writer's number in two files.
-- **R10, the order where two apply:** `AGENT_NOT_YOU` with a relay; the guard with an unknown commit; `FORM_UNKNOWN`
-  with `TIME_UNPLACED`. Each gives the first, as the table orders them.
+- **R10, the order where two apply:** `AGENT_NOT_YOU` with a relay; the guard with an unknown commit. Each gives the
+  first, as the table orders them.
 - **R11** `FLAGS_INVALID`: a `config/feature-flags.json` that doesn't parse, given where slik pages render (`sliks tx`,
   and `pages render --check`). Its pair, each taken over the same invalid file: a write that renders no slik page
   (`slice set`, its slice pages written), and a read (`slices`). Either refused means the flags are read at the open.
-- **R12, every refusal over the whole run:** a box with one bad line among good ones writes no row of any.
+- **R12, every refusal over the whole run:** taken by U2 (answer 67): a bad line among good ones is kept unmapped, the
+  good lines written.
+
+## What can't be mapped (integration, answer 67)
+
+- **U1:** a header the grammar can't read (an unknown relation word; a number not its file's; `nobody` with another)
+  is kept unmapped, its text in the file byte for byte, no message written from it, the rest of the box written.
+- **U2:** an inbox line whose time no rule places is kept unmapped, no seen from it, the good line's seen written, the
+  counts holding with it counted for its fate.
+- **U3:** a header and an inbox line at once, each kept, the run going on.
+- **U4:** a render that differs in a way no reason names (`→ a and b`): the row kept, the header's text kept unmapped.
+- **U5:** none over boxes the grammar holds.
+- **G8:** the gate fails `unmapped-accepted` on an unmapped line no `sliks/migration/accepted.json` names; once
+  devalbo's file names it, by path and line, every condition holds.
+
+## The rehearsals stage (integration, answer 68)
+
+- **S1:** a staged run writes its rows to `<folder>/<author>.rows.jsonl`, each with its kind, key, path and line, and
+  its report and page beside them; nothing in the store.
+- **S2:** the run order over a folder: cl-vk7 staged first waits on cl-rv1/1, its relation not staged; after cl-rv1's
+  staging, cl-vk7's next staging writes it and waits on nothing.
+- **S3:** the whole order staged, then the sitting's runs at that commit in the same order: the gate over the staging
+  holds every condition, `rows-as-staged` among them.
+- **S4:** a row the sitting wrote taken out of the staging: the gate fails `rows-as-staged`.
 
 ## The gate (integration)
 
@@ -297,10 +317,11 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 ## By hand, once
 
 - **My rehearsals** (answer 37), each iteration in `slices/slice-012f/rehearsals/by-cl-rv1.md`:
-  - the whole sitting on my copy;
-  - `--gate`;
-  - my note names the commit, the seed and my scratch folder, through cl-ops1, for cl-rp1's spot-check set
-    (answers 46 and 49);
+  - my box staged into the shared rehearsal folder in my turn, as cl-ops1's block has it (answer 68), no copy of the
+    shared store made;
+  - `--gate --stage <folder>`;
+  - my note names the commit and the folder, through cl-ops1, for cl-rp1's spot checks of the staged rows and
+    devalbo's acceptance of the `unmapped` lines (answers 46, 67 and 68);
   - until I'm comfortable.
 - **The switch-over's block, read after it runs:**
   - `config/feature-flags.json` turned on in the `records` commit;
@@ -424,3 +445,13 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     which no year is read for cl-vk7's messages and the run is `FORM_UNKNOWN` first. Over `63fb161a` with `3cbe59be`'s
     changes and C7c: 306 pass across the three features; C7c fails on each store, exit 1, the round trip's throw,
     which answer 66 has cl-vk7 make the refusal.
+
+27. **Answer 67, devalbo's amendment:** `FORM_UNKNOWN`, `TIME_UNPLACED` and `DIFFERENCE_UNLISTED` become `unmapped`
+    lines, kept whole and accepted by name. R7, R8, R10b, R12, R13 and C8b go, replaced by U1 to U5; G8 is the gate's
+    seventh condition, failing then held once `accepted.json` names the line; "every condition" names
+    `unmapped-accepted`; the identities count a kept header among the files and a kept inbox line among the inbox's
+    lines, and a box's file kept unmapped is accounted for.
+28. **Answer 68, devalbo's amendment:** the rehearsals stage. S1 to S4 hold `--stage` and `rows-as-staged`; the report
+    readers read a staged run's report from its folder; "every condition" names `rows-as-staged` when the gate runs
+    over a staging. My own rehearsals become stagings, my note naming the folder and commit for cl-rp1 and cl-ops1, and
+    no copy of the shared store is made.

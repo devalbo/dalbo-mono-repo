@@ -40,6 +40,9 @@ interface MigrationState {
   commit: string | null;
   /** The relay the guard probes, `--relay` (answer 58): one nothing serves, unless a scenario serves the tests'. */
   relay: RelayAddress;
+  /** The scenario's rehearsal folder, `--stage` (answer 68), once a run stages; and whether the last run did. */
+  stage: FilePath | null;
+  staged: boolean;
 }
 
 const states = new WeakMap<Scenario, MigrationState>();
@@ -55,6 +58,8 @@ export const stateOf = (world: Scenario): MigrationState => {
     author: null,
     commit: null,
     relay: NO_RELAY,
+    stage: null,
+    staged: false,
   };
   states.set(world, state);
   return state;
@@ -115,6 +120,7 @@ export const runMigration = async (
   clanker: string | null,
 ): Promise<RealRun> => {
   stateOf(world).before = await slikCounts(world);
+  stateOf(world).staged = args.includes("--stage");
   const run = await migrateBoxes(world.folder, [...args, "--relay", stateOf(world).relay], {
     DALBO_CLANKER: clanker ?? "",
     DALBO_STORE: setStore(),
@@ -144,8 +150,13 @@ export const reportOf = async (
     .map((line) => migrationReportLineSchema.parse(JSON.parse(line)));
 };
 
-export const reportPathOf = (world: Scenario, author: string, kind: "jsonl" | "md"): FilePath =>
-  filePathSchema.parse(join(rootOf(world.folder), "sliks", "migration", `${author}.${kind}`));
+export const reportPathOf = (world: Scenario, author: string, kind: "jsonl" | "md"): FilePath => {
+  const { stage, staged } = stateOf(world);
+  // a staged run's report is beside its rows in the folder (answer 68)
+  const folder =
+    staged && stage !== null ? stage : join(rootOf(world.folder), "sliks", "migration");
+  return filePathSchema.parse(join(folder, `${author}.${kind}`));
+};
 
 /** The lines of an author's last run, from its last `run` line on (answer 9: `Then the report has…`). */
 export const lastRunOf = async (

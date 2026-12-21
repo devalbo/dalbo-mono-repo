@@ -80,7 +80,7 @@ When(
 
 /**
  * Each of `agent`'s files accounted for (answer 16): a `msg-<N>.md` a slikWritten row of its writer and number, or
- * listed; any other file listed `not-a-message`. No row twice.
+ * listed, or kept `unmapped` (answer 67); any other file listed `not-a-message`. No row twice.
  */
 const expectBoxAccounted = async (
   world: Scenario,
@@ -93,11 +93,17 @@ const expectBoxAccounted = async (
       line.kind === "listed" ? [[String(line.path), line.why]] : [],
     ),
   );
+  const unmapped = new Set(
+    (await lastRunOf(world, agent)).flatMap((line) =>
+      line.kind === "unmapped" ? [String(line.path)] : [],
+    ),
+  );
   const unaccounted = boxFilesOf(world, commit, agent).filter((path) => {
     const why = listed.get(`${MESSAGES}/${path}`);
     const n = /^msg-(\d+)\.md$/u.exec(path.split("/")[1] ?? "")?.[1];
     if (n === undefined) return why !== "not-a-message";
-    return rowsOfSlik(rows, "slikWritten", keyOf(agent, n)).length !== 1 && why === undefined;
+    const kept = why !== undefined || unmapped.has(`${MESSAGES}/${path}`);
+    return rowsOfSlik(rows, "slikWritten", keyOf(agent, n)).length !== 1 && !kept;
   });
   expect(unaccounted, `${agent}'s files with neither one row nor a listed line`).toEqual([]);
   // by its key, writer and number (answer 47): ids are each a row's own, so never alike

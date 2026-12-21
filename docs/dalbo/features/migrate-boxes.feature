@@ -300,15 +300,6 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7/3 is in the store once
       And cl-rv1/2 is in the store once
 
-    @MIG-C8b
-    Scenario: nobody with another, refused: nothing written
-      Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
-        | path               | text                                                                 |
-        | by-cl-vk7/msg-3.md | cl-vk7 → nobody, cl-rv1 @ Dec 13 08:00:00 UTC [msg 3]: a note to all |
-      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
-      Then it refuses, FORM_UNKNOWN, naming nobody,
-      And nothing is written
-
     @MIG-C8c
     Scenario Outline: a target that isn't here: <case>, listed <why>, the rest of the header rows
       Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
@@ -407,17 +398,6 @@ Feature: the boxes migrated, slice-012f's script
         | cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567 |
         | cl-vk7 runs the migration gate                                         |
 
-    @MIG-R13
-    Scenario: a file that renders back with a difference no reason names: DIFFERENCE_UNLISTED, nothing written
-      # Answers 60 (Q5) and 62: `→ a and b`, a real form read whole, rendered `a, b`, which no reason covers.
-      Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
-        | path               | text                                                                  |
-        | by-cl-vk7/msg-3.md | cl-vk7 → cl-albo1 and cl-rv1 @ Dec 13 08:00:00 UTC [msg 3]: to you two |
-      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
-      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
-      Then it refuses, DIFFERENCE_UNLISTED, naming by-cl-vk7/msg-3.md
-      And nothing is written
-
     @MIG-R4
     Scenario Outline: a JSON root outside the scratch folder: MIGRATION_STORE_UNSAFE, <run>
       Given the store's JSON root is outside the scratch folder
@@ -442,21 +422,6 @@ Feature: the boxes migrated, slice-012f's script
       Then it refuses, COMMIT_UNKNOWN
       And nothing is written
 
-    @MIG-R7
-    Scenario Outline: a form the grammar doesn't hold: FORM_UNKNOWN, naming the line, nothing written from any line
-      Given the box file <path> at commit 0123456789abcdef0123456789abcdef01234567 holds:
-        """
-        <text>
-        """
-      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
-      Then it refuses, FORM_UNKNOWN, naming <named>
-      And nothing is written
-
-      Examples:
-        | case                         | path               | text                                                                       | named      |
-        | a relation word unknown      | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3, ponders cl-rv1 msg 1]: hmm  | ponders    |
-        | a header's number not its file's | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 8]: numbered wrong          | 8]         |
-
     @MIG-C2e
     Scenario: a line that begins with a name and names no message: reads-nothing, counted (answer 65)
       Given the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
@@ -470,16 +435,6 @@ Feature: the boxes migrated, slice-012f's script
       Then it exits 0
       And the report lists by-cl-vk7/inbox.md as reads-nothing
       And cl-vk7's counts hold, with 2 relations named and 3 inbox lines, 2 seen
-
-    @MIG-R8
-    Scenario: a time no rule places: TIME_UNPLACED, naming the line
-      Given the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
-        """
-        cl-rv1 msg 1 read 2026-12-13 06:xx answered by cl-vk7 msg 1
-        """
-      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
-      Then it refuses, TIME_UNPLACED, naming 06:xx
-      And nothing is written
 
     @MIG-R9
     Scenario: a writer's number in two files: NUMBER_TWICE
@@ -502,8 +457,45 @@ Feature: the boxes migrated, slice-012f's script
         | AGENT_NOT_YOU          | MIGRATION_STORE_UNSAFE | the store's JSON root is outside the scratch folder       | the migration is run at 0123456789abcdef0123456789abcdef01234567 with --author cl-vk7 and DALBO_CLANKER cl-rv1          |
         | MIGRATION_STORE_UNSAFE | COMMIT_UNKNOWN         | the store's JSON root is outside the scratch folder       | cl-vk7 runs the migration at 1111111111111111111111111111111111111111                                                    |
 
-    @MIG-R10b
-    Scenario: a form unknown and a time unplaced at once: FORM_UNKNOWN alone
+  Rule: What can't be mapped is kept whole, nothing guessed from it, and accepted by name (answer 67)
+
+    @MIG-U1
+    Scenario Outline: a header the grammar can't read, <case>: kept unmapped, no message written from it, the rest written
+      Given the box file by-cl-vk7/msg-3.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
+        """
+        <text>
+        """
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7's last run kept by-cl-vk7/msg-3.md unmapped
+      And cl-vk7/3 isn't in the store
+      And cl-vk7/1 is in the store once
+      And cl-vk7's box is all rows, or listed
+
+      Examples:
+        | case                             | text                                                                      |
+        | a relation word unknown          | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3, ponders cl-rv1 msg 1]: hmm |
+        | a header's number not its file's | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 8]: numbered wrong            |
+        | nobody with another              | cl-vk7 → nobody, cl-rv1 @ Dec 13 08:00:00 UTC [msg 3]: a note to all     |
+
+    @MIG-U2
+    Scenario: an inbox line whose time no rule places: kept unmapped, no seen written from it, the good lines' written
+      Given the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
+        """
+        cl-rv1 msg 1 read 2026-12-13 06:08 answered by cl-vk7 msg 1
+        cl-rv1 msg 2 read 2026-12-13 06:xx for the record
+        """
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7's last run kept by-cl-vk7/inbox.md unmapped
+      And cl-vk7's seen of cl-rv1/1 is at 2026-12-13T06:08:00.000Z
+      And cl-vk7 hasn't seen cl-rv1/2
+      And cl-vk7's counts hold, with 2 relations named and 2 inbox lines, 1 seen
+
+    @MIG-U3
+    Scenario: a header and an inbox line at once: each kept unmapped, the run going on
       Given the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
         """
         cl-rv1 msg 1 read 2026-12-13 06:xx answered by cl-vk7 msg 1
@@ -512,23 +504,43 @@ Feature: the boxes migrated, slice-012f's script
         """
         cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3, ponders cl-rv1 msg 1]: hmm
         """
-      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
-      Then it refuses, FORM_UNKNOWN
-      And it doesn't say "TIME_UNPLACED"
-      And nothing is written
-
-    @MIG-R12
-    Scenario: one bad line among good ones: no row of any is written
-      Given the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
-        """
-        cl-rv1 msg 1 read 2026-12-13 06:08 answered by cl-vk7 msg 1
-        cl-rv1 msg 2 read 2026-12-13 06:xx for the record
-        """
       And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
-      Then it refuses, TIME_UNPLACED
-      And nothing is written
-      And cl-vk7/1 isn't in the store
+      Then it exits 0
+      And cl-vk7's last run kept by-cl-vk7/inbox.md unmapped
+      And cl-vk7's last run kept by-cl-vk7/msg-3.md unmapped
+      And cl-vk7 hasn't seen cl-rv1/1
+
+    @MIG-U4
+    Scenario: a file whose render differs in a way no reason names: its row kept, the header's text kept unmapped
+      # Answers 60 (Q5), 62 and 67: `→ a and b`, a real form read whole, rendered `a, b`, which no reason covers.
+      Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
+        | path               | text                                                                  |
+        | by-cl-vk7/msg-3.md | cl-vk7 → cl-albo1 and cl-rv1 @ Dec 13 08:00:00 UTC [msg 3]: to you two |
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7/3 is in the store once
+      And cl-vk7's last run kept by-cl-vk7/msg-3.md unmapped
+
+    @MIG-U5
+    Scenario: none over boxes the grammar holds
+      When every author has run the migration at 0123456789abcdef0123456789abcdef01234567
+      Then cl-vk7's last run kept nothing unmapped
+      And cl-rv1's last run kept nothing unmapped
+
+    @MIG-G8
+    Scenario: an unmapped line not accepted: unmapped-accepted fails; accepted by name, every condition held
+      Given the box file by-cl-vk7/msg-3.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
+        """
+        cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3, ponders cl-rv1 msg 1]: hmm
+        """
+      And every author has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration gate
+      Then the gate fails unmapped-accepted for cl-vk7
+      Given devalbo accepts every unmapped line of cl-vk7's last run, because "read by hand: a word the grammar doesn't hold"
+      When cl-vk7 runs the migration gate
+      Then the gate holds every condition
 
   Rule: The gate, over every author's last run
 
@@ -594,6 +606,44 @@ Feature: the boxes migrated, slice-012f's script
       Given every author has run the migration at 0123456789abcdef0123456789abcdef01234567
       When cl-vk7 runs the migration gate
       Then the gate holds every condition
+
+  Rule: The rehearsals stage: rows to a file, no store; the sitting writes only what was staged (answer 68)
+
+    @MIG-S1
+    Scenario: a staged run: its rows in the folder, its report beside them, nothing in the store
+      When cl-rv1 stages the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And nothing is written
+      And cl-rv1's staged rows hold a message from by-cl-rv1/msg-1.md
+      And cl-rv1's staged rows hold a message from by-cl-rv1/msg-2.md
+      And cl-rv1's staged report is beside its rows, with its page
+
+    @MIG-S2
+    Scenario: the run order over a folder: a target not staged yet waits, and the author's next staging writes it
+      Given cl-vk7 has staged the migration at 0123456789abcdef0123456789abcdef01234567
+      Then the report has a waiting line for cl-rv1 msg 1
+      And cl-vk7's staged rows hold no relation from by-cl-vk7/msg-1.md
+      Given cl-rv1 has staged the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 stages the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7's last run has no waiting line
+      And cl-vk7's staged rows hold a relation from by-cl-vk7/msg-1.md
+      And nothing is written
+
+    @MIG-S3
+    Scenario: the sitting at the staged commit, in the same order: the gate over the staging holds every condition
+      Given every author has staged the migration at 0123456789abcdef0123456789abcdef01234567
+      And every author has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration gate over the staging
+      Then the gate holds every condition
+
+    @MIG-S4
+    Scenario: a row the sitting wrote that wasn't staged: rows-as-staged fails, naming it
+      Given every author has staged the migration at 0123456789abcdef0123456789abcdef01234567
+      And every author has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And cl-vk7's staged message row from by-cl-vk7/msg-2.md is taken out
+      When cl-vk7 runs the migration gate over the staging
+      Then the gate fails rows-as-staged for cl-vk7
 
   Rule: The sitting, in miniature (e2e)
 
