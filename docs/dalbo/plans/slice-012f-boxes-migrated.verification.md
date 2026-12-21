@@ -197,7 +197,8 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   (C6).
 - **R2** `AGENT_NOT_YOU`: `--author cl-vk7` with `DALBO_CLANKER=cl-rv1`.
 - **R3 to R5** `MIGRATION_STORE_UNSAFE`, after `AGENT_NOT_YOU` (answer 39):
-  - R3, a store whose config names a relay, refused naming `relay`, with no secret printed;
+  - R3, a relay answering at the address the store would sync to, refused naming the address, the run and the gate
+    (answer 57); `@designed` till Q9 says how the script is told that address;
   - R4, a `jsonl-fs` root outside the scratch folder, refused naming the root. This is reached under
     `TEST_DALBO_STORE_DIR` (answer 40);
   - R5, a proper copy, passing.
@@ -381,3 +382,6 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     S2 holds `workspaceConfigAt(files, root)`, not `ctx.workspaceConfig`, and no longer a store with no JSON root,
     which reads no flags (52); C2d holds one inbox line of each kind cl-vk7 found (56); S1 holds the fake,
     `fakeCode`'s `committed` (cl-vk7 msg 255), its refusal `CommitUnknown`.
+17. **Answer 57** (Q1 to Q8): R3 is a relay answering, not a config's field, and waits on Q9 (cl-rv1 msg 290); the
+    count step takes `inboxLines` and `linesSeen` by hand, each line counted once by its fate, and no longer adds up
+    the inbox's listed lines, since what's said of one message among several counts in neither. C2d gains its counts.

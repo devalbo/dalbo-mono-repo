@@ -52,7 +52,7 @@ Feature: the boxes migrated, slice-012f's script
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it exits 0
       And cl-vk7's box is all rows, or listed
-      And cl-vk7's counts hold, with 2 relations named and 2 inbox lines
+      And cl-vk7's counts hold, with 2 relations named and 2 inbox lines, 2 seen
       And cl-vk7/1 relates to cl-rv1/1 as re
       And cl-vk7/2 relates to cl-vk7/1 as supersedes
 
@@ -66,7 +66,7 @@ Feature: the boxes migrated, slice-012f's script
       Then it exits 0
       And the report has a header line for cl-vk7 msg 3
       And cl-vk7/3 relates to cl-rv1/2 as re
-      And cl-vk7's counts hold, with 3 relations named and 2 inbox lines
+      And cl-vk7's counts hold, with 3 relations named and 2 inbox lines, 2 seen
 
     @MIG-C1c
     Scenario: a file in a box that isn't a message, listed not-a-message
@@ -77,7 +77,7 @@ Feature: the boxes migrated, slice-012f's script
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then the report lists by-cl-vk7/README.md as not-a-message
       And cl-vk7's box is all rows, or listed
-      And cl-vk7's counts hold, with 2 relations named and 2 inbox lines
+      And cl-vk7's counts hold, with 2 relations named and 2 inbox lines, 2 seen
 
     @MIG-C2
     Scenario: the inbox: each read a seen at its time; a window placed by its rule, and said so
@@ -119,7 +119,7 @@ Feature: the boxes migrated, slice-012f's script
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it exits 0
       And cl-vk7 hasn't seen cl-rv1/3
-      And cl-vk7's counts hold, with 2 relations named and 4 inbox lines
+      And cl-vk7's counts hold, with 2 relations named and 4 inbox lines, 2 seen
 
     @MIG-C2d
     Scenario: the inbox read by the messages it names (answer 56): one line of each kind the boxes hold
@@ -154,6 +154,7 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7's seen of cl-rv1/7 is at 2026-12-13T08:40:00.000Z
       And cl-vk7's seen of cl-rv1/8 is at 2026-12-13T08:55:00.000Z
       And the report lists by-cl-vk7/inbox.md as no-box-here
+      And cl-vk7's counts hold, with 2 relations named and 8 inbox lines, 7 seen
 
   Rule: The way back: each message rendered from the rows is its file, but for the differences listed
 
@@ -199,7 +200,7 @@ Feature: the boxes migrated, slice-012f's script
       Then it exits 0
       And nothing is written
       And cl-vk7's last run wrote 0 rows
-      And cl-vk7's counts hold, with 2 relations named and 2 inbox lines
+      And cl-vk7's counts hold, with 2 relations named and 2 inbox lines, 2 seen
 
     @MIG-C5
     Scenario: run order: a relation to a box not yet run waits, and its author's next run writes it and nothing else
@@ -271,7 +272,7 @@ Feature: the boxes migrated, slice-012f's script
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it exits 0
       And the report lists by-cl-vk7/msg-3.md as <why>
-      And cl-vk7's counts hold, with <named> relations named and 2 inbox lines
+      And cl-vk7's counts hold, with <named> relations named and 2 inbox lines, 2 seen
       And cl-vk7's last run has no waiting line
 
       Examples:
@@ -347,8 +348,18 @@ Feature: the boxes migrated, slice-012f's script
       And nothing is written
 
     @MIG-R3 @designed
-    Scenario: a store whose config names a relay: MIGRATION_STORE_UNSAFE, naming relay, no secret printed
-      # Waits on a contract question (cl-rv1 msg 288, Q1): every store's config carries `relay.folder`.
+    Scenario Outline: a relay answering where the store would sync: MIGRATION_STORE_UNSAFE, naming its address (answer 57)
+      # Waits on cl-rv1 msg 290, Q9: how the script is told the address to probe, so a scenario serves one there, and
+      # no other scenario meets the machine's own relay at DALBO_RELAY's port.
+      Given a relay answers at the tests' address
+      When <command>, its relay the tests'
+      Then it refuses, MIGRATION_STORE_UNSAFE, naming the tests' relay address
+      And nothing is written
+
+      Examples:
+        | command                                                                |
+        | cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567 |
+        | cl-vk7 runs the migration gate                                         |
 
     @MIG-R4
     Scenario Outline: a JSON root outside the scratch folder: MIGRATION_STORE_UNSAFE, <run>

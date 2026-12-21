@@ -89,12 +89,13 @@ When(/^(\S+) runs the migration gate$/u, async (world: Scenario, agent: string) 
 
 /**
  * Answer 10's identities, each side counted by the check (answers 15, 27): `files` from the fixture, rows from the
- * export, `relationsNamed` and `inboxLines` as the scenario counted them by hand; the report's `counts` must agree.
- * A line with no answer is seen as well as listed `no-answer`, so the inbox's listed are the lines that saw nothing.
+ * export, `relationsNamed`, `inboxLines` and `linesSeen` as the scenario counted them by hand; the report's `counts`
+ * must agree. Each inbox line counts once, by its fate (answer 57): seen where any message it names is seen or waits,
+ * else listed; what's said of one message among several is for the record, in neither.
  */
 Then(
-  /^(\S+)'s counts hold, with (\d+) relations? named and (\d+) inbox lines?$/u,
-  async (world: Scenario, agent: string, named: string, lines: string) => {
+  /^(\S+)'s counts hold, with (\d+) relations? named and (\d+) inbox lines?, (\d+) seen$/u,
+  async (world: Scenario, agent: string, named: string, lines: string, seen: string) => {
     const commit = stateOf(world).commit ?? "";
     const run = await lastRunOf(world, agent);
     const counts = run.find((line) => line.kind === "counts" && line.box === agent);
@@ -106,7 +107,8 @@ Then(
         (line) =>
           line.kind === "listed" &&
           whys.includes(line.why) &&
-          line.path.startsWith(`${MESSAGES}/by-${agent}/`),
+          line.path.startsWith(`${MESSAGES}/by-${agent}/`) &&
+          !line.path.endsWith("/inbox.md"),
       ).length;
     const relationRows = mine.flatMap((row) =>
       rowsOfSlik(rows, "slikRelatesTo", keyOf(agent, String(row.slikNumber))),
@@ -118,14 +120,12 @@ Then(
       relationsNamed: Number(named),
       relationRows,
       inboxLines: Number(lines),
+      linesSeen: Number(seen),
       seens,
     });
     expect(counts.files).toBe(counts.rows + listed(["header-unread", "not-a-message"]));
     expect(counts.relationsNamed).toBe(
       counts.relationRows + listed(["target-not-found", "no-box-here"]) + counts.waiting,
-    );
-    expect(counts.inboxLines).toBe(
-      counts.linesSeen + listed(["not-to-me", "reads-nothing", "no-box-here"]),
     );
   },
 );
