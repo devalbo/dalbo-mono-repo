@@ -55,7 +55,8 @@ export type Standing = readonly StandingLine[];
 export type StandingOf = (rows: SlikRows, slices: SliceRows) => Standing;
 
 /**
- * Behind `ctx.files`: every box under the JSON store's root, `held` the `<writer>/<N>` with a row; the first box by
+ * Behind `ctx.files`: `root` the repo's, as `boxRefusal`'s is, the JSON store's root found from its config; every box
+ * under it, `held` the `<writer>/<N>` with a row; the first box by
  * agent in byte order with a `msg-<N>.md` not held, its lowest such `N`, refused `BOX_NOT_IMPORTED`; null with no JSON
  * store or no boxes (answers 9, 15). Called right after `slikRowsIn`; `tx` gives its own.
  */

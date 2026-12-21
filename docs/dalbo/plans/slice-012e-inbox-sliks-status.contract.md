@@ -166,6 +166,13 @@ Each writes nothing, and moves no agent's `since`.
 16. **`status --agent`** (cl-rp1 msg 164, 2): the mount's; `standing` stays over every agent, and the mount keeps
     the named one's line, or `<agent>  messages: 0 unseen, 0 owed` for one it doesn't name (answer 7).
 
+17. **Answered without seeing** (cl-vk7 msg 233, 3): `<agent>: not seen; answered by <writer>/<M>`, as slice-012d's
+    answer 28 has it for `receipts`; SLIKS-02 holds it, a row of its Outline.
+18. **Where the code goes** (cl-vk7 msg 233; cl-rv1's F1): `src/sliks/queries/views.ts`, beside `views.contract.ts`,
+    and `src/sliks/reads/boxes.ts`, as answer 15's contract has them; not `reads.ts` or `txRefusals.ts`, which msg 597
+    named first. `root` in `BoxesRefusal` is the repo's root, as `boxRefusal`'s is: the JSON store's root is found from
+    its config, and with none it's null (cl-rp1 msg 166).
+
 ## The step sentences
 
 Every step these scenarios use, its meaning, and where it's defined (`tests/integration/steps/`). The code behind a new
@@ -184,7 +191,7 @@ one is the verifier's; its meaning is this table's.
 | `When <agent> runs "<command>"`                                         | the command run as that agent, `DALBO_CLANKER` and `DALBO_AUTHOR` both that agent                                                                        | `sliks/txSteps.ts`       |
 | `When <agent>'s session submits "<prompt>"`                             | the hook's bin given the prompt as Claude Code gives it, on stdin                                                                                        | `sliks/pollHookSteps.ts` |
 | `Then it prints:`                                                       | its stdout, every line, as the block                                                                                                                     | `steps.ts`               |
-| `Then it says "<words>"`                                                | its stderr holds that line; `…` stands for one character or more                                                                                         | `steps.ts`               |
+| `Then it says "<words>"`                                                | a line of its stdout matched whole, `dalbo: ` taken off before it, as slice-012d built it                                                                | `sliks/sliksSteps.ts`    |
 | `Then it exits <n>`                                                     | its exit code                                                                                                                                            | `steps.ts`               |
 | `Then it refuses, <CODE>, naming <thing>`                               | its refusal's code, its line naming that word; exit 2                                                                                                    | `sliks/sliksSteps.ts`    |
 | `Then the stores hold <n> <kind> facts`                                 | each store of the set holds `n` of that kind                                                                                                             | `storeSteps.ts`          |
@@ -193,23 +200,23 @@ one is the verifier's; its meaning is this table's.
 
 ## The cases
 
-| Case       | Kind     | Shows                                                                                            |
-| ---------- | -------- | ------------------------------------------------------------------------------------------------ |
-| INBOX-01   | scenario | each agent with unseen messages a line, its count and oldest; `nothing unseen`                   |
-| INBOX-02   | scenario | a bare `inbox` a usage error naming `--unread`; nothing marked seen by `--unread`                |
-| SLIKS-01   | scenario | every message a line, oldest first, its addressees' lines under it; to nobody, none              |
-| SLIKS-02   | scenario | seen, each response and an answer on an addressee's line; not seen                               |
-| SLIKS-03   | scenario | `--from`, `--to` and both, narrowing; `--from <agent>` what it sent                              |
-| SLIKS-04   | scenario | `--unseen` and `--owed` with `--to`, as `newSliks` and `owed`; without `--to` refused            |
-| SLIKS-05   | scenario | `no messages`; `--to --self` refused, `--self` not an agent's name                               |
-| SLIKS-06   | scenario | a superseded message and its successor each naming the other                                     |
-| STATUS-01  | scenario | a line each agent the rows name, its unseen and owed counted, the stub's words                   |
-| STATUS-02  | scenario | an owner with no messages a line, `0 unseen, 0 owed`; `--agent` one line; `no agents yet`        |
-| READ-01    | scenario | none of the three writes a row or moves a `since`                                                |
-| IMP-01     | scenario | each read refuses `BOX_NOT_IMPORTED` while a box holds files; the hook lets it through           |
-| CLANKER-03 | scenario | `CLANKER_REQUIRED`'s and `AGENT_INVALID`'s advice each name `DALBO_CLANKER` and `DALBO_AUTHOR`   |
-| HOOK-06    | scenario | a hook block for `/dalbo poll <name>`: the poll run as typed, its lines alone, no `--self is …`  |
-| IF-02      | unit     | `agentsOf`, `unread`, `listed` and `standing` from rows, each to its schema, apart from commands |
+| Case       | Kind     | Shows                                                                                                                                     |
+| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| INBOX-01   | scenario | each agent with unseen messages a line, its count and oldest; `nothing unseen`                                                            |
+| INBOX-02   | scenario | a bare `inbox` a usage error naming `--unread`; nothing marked seen by `--unread`                                                         |
+| SLIKS-01   | scenario | every message a line, oldest first, its addressees' lines under it; to nobody, none                                                       |
+| SLIKS-02   | scenario | seen, each response and an answer on an addressee's line; not seen                                                                        |
+| SLIKS-03   | scenario | `--from`, `--to` and both, narrowing; `--from <agent>` what it sent                                                                       |
+| SLIKS-04   | scenario | `--unseen` and `--owed` with `--to`, as `newSliks` and `owed`; without `--to` refused                                                     |
+| SLIKS-05   | scenario | `no messages`; `--to --self` refused, `--self` not an agent's name                                                                        |
+| SLIKS-06   | scenario | a superseded message and its successor each naming the other                                                                              |
+| STATUS-01  | scenario | a line each agent the rows name, its unseen and owed counted, the stub's words                                                            |
+| STATUS-02  | scenario | an owner with no messages a line, `0 unseen, 0 owed`; `--agent` one line; `no agents yet`                                                 |
+| READ-01    | scenario | none of the three writes a row or moves a `since`                                                                                         |
+| IMP-01     | scenario | each read refuses `BOX_NOT_IMPORTED` while a box holds a `msg-<N>.md` with no row; a rendered page never counts; the hook lets it through |
+| CLANKER-03 | scenario | `CLANKER_REQUIRED`'s and `AGENT_INVALID`'s advice each name `DALBO_CLANKER` and `DALBO_AUTHOR`                                            |
+| HOOK-06    | scenario | a hook block for `/dalbo poll <name>`: the poll run as typed, its lines alone, no `--self is …`                                           |
+| IF-02      | unit     | `agentsOf`, `unread`, `listed` and `standing` from rows, each to its schema, apart from commands                                          |
 
 ## Changes
 
@@ -229,3 +236,5 @@ one is the verifier's; its meaning is this table's.
   `status --agent` the mount's; CLANKER-03 names both refusals.
 - **2026-12-21:** the contract as code too, `views.contract.ts` and `contractSteps.ts` (devalbo: "Code stubs + md");
   the words rough, the interactions and data exact.
+- **2026-12-21:** answers 17 and 18; the `it says` row as slice-012d built it, IMP-01's row as the signature says
+  (cl-vk7 msg 233, cl-rv1 msgs 262, 263, cl-rp1 msg 166).

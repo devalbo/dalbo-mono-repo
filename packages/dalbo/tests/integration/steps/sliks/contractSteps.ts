@@ -5,8 +5,10 @@ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
 
 /**
- * slice-012e's new step sentences (the contract as code; devalbo, 2026-12-21). The meaning is the contract's, the body
- * the verifier's.
+ * slice-012e's new step sentences (the contract as code; devalbo, 2026-12-21: "stub implementations of gherkin steps …
+ * they match on expected data, but throw exceptions because they're not implemented or chained together"): each parses
+ * what it captures into the branded type the contract gives it. The meaning is the contract's, the body the
+ * verifier's, written in place.
  */
 
 // The slice added with that owner, `slice add --owner`, so the agent is named with no message (STATUS-02). Signed by
