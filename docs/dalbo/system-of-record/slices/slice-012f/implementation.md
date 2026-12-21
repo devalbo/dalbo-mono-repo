@@ -84,23 +84,23 @@ from the verification: none of cl-rv1's plan read.
 
 ## Where it lives
 
-| Module                                                 | Holds                                                                                                                              | Depends on                                      |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `src/adapters/ports.ts`                                | `CommittedFile`, `Code.filesAt`; `Context.workspaceConfig`                                                                         | —                                               |
-| `src/adapters/git.ts`                                  | `filesAt` in git: the commit checked, then `ls-tree -r -z`, then one `cat-file --batch`                                            | the process runner                              |
-| `src/workspace/` (new)                                 | `featureFlagsSchema`, `WorkspaceConfig` (answer 42), the adapter over the JSON store's root, `filesAtUnder` for the `.code` folder | `Files`, the store's config                     |
-| `src/facts/json/pagesWritten.ts`, `src/pages/kinds.ts` | `pagesTouched` given the flags                                                                                                     | `FeatureFlags`                                  |
-| `src/sliks/txCli.ts`                                   | `toSchema`'s list through `namedSchema` (item 189)                                                                                 | `views.ts`                                      |
-| `scripts/migrate-boxes/bin.ts`                         | the entry: its words, `nodeContext`, `runRecorded`; the one file with `node:*`                                                     | `migrate.ts`, `gate.ts`                         |
-| `scripts/migrate-boxes/agents.json`                    | this repo's agents, short and full, devalbo's too (until item 148)                                                                 | —                                               |
-| `scripts/migrate-boxes/migrate.contract.ts`            | the contract's types, cl-albo1's, unchanged by the build                                                                           | —                                               |
-| `scripts/migrate-boxes/read/` (new)                    | the pure cores: `header.ts`, `targets.ts`, `inboxLine.ts`, `placing.ts`, `year.ts`                                                 | the contract's schemas                          |
-| `scripts/migrate-boxes/migrate.ts`                     | `migrateBoxes`: the refusals in order, then the rows, then the report                                                              | `ctx.code`, `ctx.facts`, `ctx.files`, `ctx.now` |
-| `scripts/migrate-boxes/guard.ts`                       | `MIGRATION_STORE_UNSAFE`                                                                                                           | `config.ts`, `storeFolderOf`                    |
-| `scripts/migrate-boxes/rows.ts`                        | a box's parsed files to its rows; waiting; counts                                                                                  | `tx.ts`'s row shapes, `slikRowsIn`              |
-| `scripts/migrate-boxes/roundTrip.ts`                   | the render in memory against the files: `difference` lines                                                                         | `src/pages/sliks.ts`                            |
-| `scripts/migrate-boxes/report.ts`                      | the report's order, its append, its page                                                                                           | `ctx.files`                                     |
-| `scripts/migrate-boxes/gate.ts`                        | `migrateBoxes --gate`: the six conditions over every report                                                                        | `report.ts`'s reader                            |
+| Module                                                 | Holds                                                                                       | Depends on                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `src/adapters/ports.ts`                                | `CommittedFile`, `Code.filesAt`; `Context.workspaceConfig`                                  | —                                               |
+| `src/adapters/git.ts`, `node.ts`                       | `filesAt` in git: the commit checked, then `ls-tree -r -z`, then one `cat-file --batch`     | the process runner                              |
+| `src/workspace/` (new)                                 | `featureFlagsSchema`, `WorkspaceConfig` (answer 42), the adapter over the JSON store's root | `Files`, the store's config                     |
+| `src/facts/json/pagesWritten.ts`, `src/pages/kinds.ts` | `pagesTouched` given the flags                                                              | `FeatureFlags`                                  |
+| `src/sliks/txCli.ts`                                   | `toSchema`'s list through `namedSchema` (item 189)                                          | `views.ts`                                      |
+| `scripts/migrate-boxes/bin.ts`                         | the entry: its words, `nodeContext`, `runRecorded`; the one file with `node:*`              | `migrate.ts`, `gate.ts`                         |
+| `scripts/migrate-boxes/agents.json`                    | this repo's agents, short and full, devalbo's too (until item 148)                          | —                                               |
+| `scripts/migrate-boxes/migrate.contract.ts`            | the contract's types, cl-albo1's, unchanged by the build                                    | —                                               |
+| `scripts/migrate-boxes/read/` (new)                    | the pure cores: `header.ts`, `targets.ts`, `inboxLine.ts`, `placing.ts`, `year.ts`          | the contract's schemas                          |
+| `scripts/migrate-boxes/migrate.ts`                     | `migrateBoxes`: the refusals in order, then the rows, then the report                       | `ctx.code`, `ctx.facts`, `ctx.files`, `ctx.now` |
+| `scripts/migrate-boxes/guard.ts`                       | `MIGRATION_STORE_UNSAFE`                                                                    | `config.ts`, `storeFolderOf`                    |
+| `scripts/migrate-boxes/rows.ts`                        | a box's parsed files to its rows; waiting; counts                                           | `tx.ts`'s row shapes, `slikRowsIn`              |
+| `scripts/migrate-boxes/roundTrip.ts`                   | the render in memory against the files: `difference` lines                                  | `src/pages/sliks.ts`                            |
+| `scripts/migrate-boxes/report.ts`                      | the report's order, its append, its page                                                    | `ctx.files`                                     |
+| `scripts/migrate-boxes/gate.ts`                        | `migrateBoxes --gate`: the six conditions over every report                                 | `report.ts`'s reader                            |
 
 Unit tests go in `tests/unit/sliks/migration/` (`tests/unit/` is full; `sliks/` goes to 12). The seam checks are
 cl-rv1's, in `tests/seams/` (`tests/` goes to 5). `src/` goes to 12 with `workspace/`. `scripts/migrate-boxes/` holds
@@ -121,13 +121,16 @@ The contract's, as typed in `migrate.contract.ts` and `ports.ts`; a helper insid
   - Absent, or no JSON store: the defaults.
   - Unreadable or invalid: `FLAGS_INVALID`, thrown as a refusal where pages render (answer 1).
 - **`migrateBoxes(ctx, input): Promise<CommandResult<readonly MigrationReportLine[]>>`:**
-  1. `CLANKER_REQUIRED`, `AGENT_NOT_YOU` (answer 4).
+  1. `CLANKER_REQUIRED` (`DALBO_CLANKER` unset, but for `--author devalbo`), then `AGENT_NOT_YOU` (answer 4).
   2. The guard (answer 39).
   3. `filesAt`.
   4. Every file of every box read by the cores, and every refusal over the whole run before a row is written:
      `FORM_UNKNOWN`, `TIME_UNPLACED`, `NUMBER_TWICE`.
   5. The author's rows, built as `tx.ts`'s, those not there written: messages, then relations, then seens. A
-     target not in the store is `waiting`.
+     relation's target, or a seen's message, is one of three (cl-rv1's V1):
+     - **`waiting`:** its writer's box holds that number at the commit, but its rows aren't in the store yet;
+     - **`target-not-found`:** the box doesn't hold the number, as in a range with a gap;
+     - **`no-box-here`:** the name isn't in `agents.json`.
   6. The round trip in memory.
   7. The report appended, its page rendered.
 
@@ -156,7 +159,7 @@ Each part is a commit that compiles, with its unit tests at 100%.
    - `scripts/` joins coverage, the lint's files and moon's sources (answer 13); `tsconfig.json` has it from `159e404d`.
 1. **Item 189:** `toSchema`'s list through `namedSchema`, so `--to nobody,cl-rv1` is `VALUE_INVALID` with a read's
    words. Unit cases: `nobody` first and last in a list. The catalog's `tx` row says it.
-2. **`Code.filesAt`:** `CommittedFile` and `CodeFilesAt` moved from the contract file into `ports.ts`; in git, in the `.code` folder, and the fake, with unit cases each: a folder, a nested path, a
+2. **`Code.filesAt`:** the `.code` folder's stand-in beside where it's chosen, in `node.ts` (V5); `CommittedFile` and `CodeFilesAt` moved from the contract file into `ports.ts`; in git, in the `.code` folder, and the fake, with unit cases each: a folder, a nested path, a
    commit unknown, byte order.
 3. **The flags (answer 42):**
    - the adapter beside `src/workspace/workspaceConfig.ts`, and `Context.workspaceConfig`;
@@ -171,7 +174,8 @@ Each part is a commit that compiles, with its unit tests at 100%.
    - each form a unit case over its real line, copied from the box that showed it, with its path in the case's name;
    - a held test over every header and inbox line at a named `records` commit is cl-rv1's, through the scenarios.
 5. **The rows:**
-   - `migrateBoxes`' refusals in the contract's order;
+   - `migrateBoxes`' refusals in the contract's order, the guard among them (its cases in part 9);
+   - a target's three outcomes, `waiting`, `target-not-found` and `no-box-here`, a unit case each (V1);
    - the rows, waiting, and written only where not there;
    - devalbo's run;
    - the counts, answer 10's identities held by a unit case each.
@@ -181,7 +185,8 @@ Each part is a commit that compiles, with its unit tests at 100%.
    icon, `## To` and the rendered line aren't compared.
 7. **The report:** its order, its `.jsonl` appended from its `run` line, its page `<author>.md`.
 8. **The gate**, with a unit case for each of its six conditions failing alone, and one with all holding.
-9. **The guard**, `MIGRATION_STORE_UNSAFE`, with its unit cases:
+9. **The guard's cases**, `MIGRATION_STORE_UNSAFE` (called in part 5's order, its file built here first if part 5
+   needs it):
    - a relay;
    - a root outside the folder (`TEST_DALBO_STORE_DIR`'s parent, `DALBO_STORE_DIR` itself);
    - a proper copy;
@@ -206,7 +211,9 @@ together, a `;` note, a `from`, a target with no writer.
 - **The migration's own page:** how to run it and the gate, what the report holds, the rules a time is placed by
   (part 10).
 - **The messages process** (`docs/guide/processes/messages.md`): the boxes no longer kept by hand, at the switch-over.
-  cl-ops1's or cl-albo1's at the land, as 012e's process lines were; I'll give the words.
+  cl-albo1's at the land (reconciliation 3); I give the words. **With it** (cl-rv1's V4): `.claude/commands/dalbo.md`
+  steps 1 and 4 and the catalog's "till slice-012f" lines (135 and 206), rewritten to say `poll` and the reads are
+  run from the switch-over; the words mine, in the land's message, its writers theirs.
 - **The features:** the scenarios are cl-rv1's.
 
 ## Before handoff
@@ -225,6 +232,7 @@ together, a `;` note, a `from`, a target with no writer.
 - **msg 248, R1 and R2:** answer 41.
 - **msg 249, P1:** answer 42.
 - **msg 249, P2:** answer 43, `159e404d`.
+- **cl-rv1's V3** (a `msg-7.md` whose header says `[msg 8]`): cl-albo1's to answer. Open.
 - **The reconciliation's watch 4** (cl-albo1 msg 647): the flags read when pages are to be written, not at the open;
   part 3.
 
