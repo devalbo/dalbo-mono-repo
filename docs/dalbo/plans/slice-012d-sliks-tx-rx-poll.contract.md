@@ -194,7 +194,8 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 15. **`owed`'s response** (msg 247, 3): `; accepted`, `; questioned`, or `; questioned: <reason>`, as `receipts` words
     them; a declined request isn't owed.
 16. **`--self` with `DALBO_CLANKER` unset or empty** (msg 247, 4; the design's gap): refused, exit 2, nothing written,
-    a new code beside `AUTHOR_REQUIRED`, for every command taking `--self`:
+    a new code beside `AUTHOR_REQUIRED`, for every command taking `--self`, now and to come (devalbo: "shouldn't
+    exception happen in any case, not just poll?"; the catalog's rule for `--self`):
     ```text
     dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set
       start the session as yourself: DALBO_CLANKER=<you> claude
