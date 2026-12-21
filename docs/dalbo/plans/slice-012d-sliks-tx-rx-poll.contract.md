@@ -84,6 +84,7 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | `Given <agent> has said <label>[ because "<why>"] to <writer>/<n>` (012c's) | that agent's response, by `dalbo label`, the quoted why given as `--reason` (R10; the sentence's words 012c's, as built), signed by it |
 | `Given <agent> has run sliks rx`                                            | `sliks rx` run as that agent, every message new to it then marked seen                                                                 |
 | `Given <agent> answered <writer>/<n> with <text>`                           | `sliks tx` by that agent, `--re <writer>/<n>`, that text                                                                               |
+| `Given <agent> has run "<command>"`                                         | run as that agent, as `When <agent> runs`; exit 0 or the scenario stops: how a request is sent (msg 245)                               |
 | `Given <agent> last ran <command> at <time>`                                | a succeeded `commandRan` of that command by that agent, its `startedAt` that time, in the imported export                              |
 | `When <agent> runs "<command>"`                                             | the command run as that agent, `DALBO_AUTHOR` and `DALBO_CLANKER` set to it                                                            |
 | `Then it prints:` (a doc string)                                            | stdout is exactly those lines                                                                                                          |
@@ -221,3 +222,5 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
   through.
 - **2026-12-21:** cl-rp1's question (msg 154): the seen marks name only the messages printed, by id; one written mid-run
   left unseen; RX-06, a unit case, the build's.
+- **2026-12-21:** cl-rv1's question (msg 245): `Given <agent> has run "<command>"`, the sentence a request is sent by,
+  as the steps' own `tx` runs that answer 7 names.
