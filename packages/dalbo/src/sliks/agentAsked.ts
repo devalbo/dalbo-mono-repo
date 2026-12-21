@@ -14,7 +14,11 @@ import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
  */
 
 /** The commands that act for one agent, as their catalog entries name the argument. */
-export type ForOne = "sliks rx" | "sliks owed" | "sliks receipts";
+export type ForOne = "sliks rx" | "sliks owed" | "sliks receipts" | "slices";
+
+/** A command as its refusals name it: `slices` by its `--changed`, the one use of its agent. */
+const namedAs = (command: ForOne): string =>
+  command === "slices" ? `${command} ${wordOf("changed")}` : command;
 
 /** What was typed: the agent's name, `--self`, or neither. */
 export type Who = { readonly agent: Agent } | { readonly self: true } | undefined;
@@ -44,7 +48,7 @@ export const agentAsked = (ctx: Context, command: ForOne, who: Who): CommandResu
   if (who === undefined)
     return failed(
       "AGENT_REQUIRED",
-      message`${command} needs an agent: name one, or ${SELF}${lineBreak()}did you mean: dalbo ${command} ${SELF}`,
+      message`${namedAs(command)} needs an agent: name one, or ${SELF}${lineBreak()}did you mean: dalbo ${namedAs(command)} ${SELF}`,
     );
   if ("agent" in who) return succeeded({ agent: who.agent, said: null });
   if (ctx.env.clanker === null)
@@ -80,5 +84,5 @@ export const selfNotYou = (
 export const notYou = (command: ForOne, agent: Agent, me: Agent): CommandResult<never> =>
   failed(
     "AGENT_NOT_YOU",
-    message`${value(agent)} isn't who's running this: you're ${value(me)}${lineBreak()}did you mean: dalbo ${command} ${me}`,
+    message`${value(agent)} isn't who's running this: you're ${value(me)}${lineBreak()}did you mean: dalbo ${namedAs(command)} ${me}`,
   );

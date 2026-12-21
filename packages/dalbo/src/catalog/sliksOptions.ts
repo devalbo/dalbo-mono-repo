@@ -46,6 +46,13 @@ export const SLIKS_OPTIONS = [
     mark: "safe",
   },
   {
+    id: "changed",
+    word: "--changed",
+    kind: "no value",
+    line: "each fact of the agent's slices since its last look, instead of the list",
+    mark: "safe",
+  },
+  {
     id: "self",
     word: "--self",
     kind: "no value",

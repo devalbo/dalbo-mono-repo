@@ -1,0 +1,119 @@
+import { describe, expect, it } from "vitest";
+import type { Fake } from "../../../helpers/fakeContext.ts";
+import { cli } from "../../../helpers/cli.ts";
+import { changedShown } from "../../../../src/sliks/reads/changedCli.ts";
+import { changedSchema } from "../../../../src/sliks/queries/changed.ts";
+import { factOfSchema, FACTS } from "../../../../src/facts/schema.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { idOf } from "../../../helpers/idOf.ts";
+import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rowsOf, txWorld } from "../txWorld.ts";
+
+/**
+ * `slices --changed` (slice-012d, Design 5; the contract's answers 2 and 26): each fact of the
+ * agent's slices since its last look, a line each, oldest first.
+ */
+
+/** The same fake, its rows and files, its clock at `ms`. */
+const at = (fake: Fake, ms: number): Fake => ({ ...fake, ctx: { ...fake.ctx, now: () => ms } });
+
+/** devalbo adds slice-001, gives it to cl-vk7 at 1 s, and sets it building with a note at 2 s. */
+const given = async () => {
+  const fake = await txWorld("sqlite", "cl-vk7");
+  await cli(fake, "slice", "add", "--name", "one", "--author", "devalbo");
+  await cli(at(fake, 1000), "slice", "assign", "slice-001", "cl-vk7", "--author", "devalbo");
+  const set = ["slice", "set", "slice-001", "--state", "building", "--note", "go on"];
+  await cli(at(fake, 2000), ...set, "--author", "devalbo");
+  return at(fake, 3000);
+};
+
+const CHANGES = [
+  "  slice-001: sliceAdded by devalbo at Jan 1 00:00:00 UTC",
+  "  slice-001: owner set to cl-vk7 by devalbo at Jan 1 00:00:01 UTC",
+  "  slice-001: state set to building by devalbo at Jan 1 00:00:02 UTC",
+  "  slice-001: note: go on by devalbo at Jan 1 00:00:02 UTC",
+].join("\n");
+
+describe("slices --changed", () => {
+  it("each fact of the agent's slices, oldest first, in answer 2's words", async () => {
+    expect(await cli(await given(), "slices", "--changed", "cl-vk7")).toEqual({
+      code: 0,
+      printed: [CHANGES],
+    });
+  });
+
+  it("with --self, said first; run again, no change: the look counted", async () => {
+    const fake = await given();
+    expect((await cli(fake, "slices", "--changed", "--self")).printed).toEqual([
+      "--self is cl-vk7, from DALBO_CLANKER",
+      `\n${CHANGES}`,
+    ]);
+    expect((await cli(at(fake, 4000), "slices", "--changed", "cl-vk7")).printed).toEqual([
+      "no change to your slices",
+    ]);
+  });
+
+  it("a plain slices run is no look for it", async () => {
+    const fake = await given();
+    await cli(fake, "slices");
+    expect((await cli(at(fake, 4000), "slices", "--changed", "cl-vk7")).printed).toEqual([CHANGES]);
+  });
+
+  it("another agent's slices aren't the agent's", async () => {
+    const ran = await cli(await given(), "slices", "--changed", "cl-rv1");
+    expect(ran.printed).toEqual(["no change to your slices"]);
+  });
+});
+
+describe("slices --changed, every kind of row", () => {
+  it("a workflow set and a merge, by their kinds' names", async () => {
+    const fake = await given();
+    const repoId = rowsOf(fake, "sliceAdded")[0]?.["repoId"];
+    for (const kind of ["sliceWorkflowSet", "branchMergedIntoSlice"] as const) {
+      const raw = rawRowOf(kind, { sliceId: "slice-001", atTime: "1970-01-01T00:00:02.500Z" });
+      const fact = factOfSchema(FACTS).parse({ ...raw, type: kind, repoId });
+      fake.rows.sqlite.set(idOf(fact, "devalbo"), { fact, author: agentSchema.parse("devalbo") });
+    }
+    const printed = (await cli(fake, "slices", "--changed", "cl-vk7")).printed.join("\n");
+    expect(printed).toContain("  slice-001: sliceWorkflowSet by devalbo at Jan 1 00:00:02 UTC");
+    expect(printed).toContain(
+      "  slice-001: branchMergedIntoSlice by devalbo at Jan 1 00:00:02 UTC",
+    );
+  });
+
+  it("a row no one signed says so", () => {
+    const line = { slice: "slice-001", by: null, at: "1970-01-01T00:00:00.000Z" };
+    const lines = changedSchema.parse([{ ...line, change: { kind: "state", state: "planned" } }]);
+    expect(changedShown(lines)).toBe(
+      "  slice-001: state set to planned by no one signed at Jan 1 00:00:00 UTC",
+    );
+  });
+});
+
+describe("slices --changed refused (answer 26)", () => {
+  it.each([
+    ["an agent without --changed", ["slices", "cl-vk7"]],
+    ["--self without --changed", ["slices", "--self"]],
+    ["--changed with --state", ["slices", "--changed", "cl-vk7", "--state", "planned"]],
+    ["--changed with --owner", ["slices", "--changed", "cl-vk7", "--owner", "cl-vk7"]],
+  ])("%s: a usage error, exit 2", async (_name, words) => {
+    expect((await cli(await given(), ...words)).code).toBe(2);
+  });
+
+  it("--changed with neither: AGENT_REQUIRED, said as slices --changed", async () => {
+    expect(await cli(await given(), "slices", "--changed")).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: AGENT_REQUIRED: slices --changed needs an agent: name one, or --self\n  did you mean: dalbo slices --changed --self",
+      ],
+    });
+  });
+
+  it("--self not the author: AGENT_NOT_YOU (answer 27)", async () => {
+    const fake = await given();
+    const ran = await cli(fake, "slices", "--changed", "--self", "--author", "cl-rv1");
+    expect(ran.printed[1]).toBe(
+      "dalbo: AGENT_NOT_YOU: cl-vk7 isn't who's running this: you're cl-rv1\n  did you mean: dalbo slices --changed cl-rv1",
+    );
+  });
+});

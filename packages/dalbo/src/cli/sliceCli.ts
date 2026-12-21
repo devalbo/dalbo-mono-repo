@@ -28,7 +28,10 @@ import {
   sliceStateSchema,
 } from "../facts/sliceSchema.ts";
 import { recorded } from "../recording/recorded.ts";
-import { argumentOf, commandOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
+import { argumentOf, commandOf, flagOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
+import { whoWords } from "../sliks/agentAsked.ts";
+import { showChanged } from "../sliks/reads/changedCli.ts";
+import { lookedForBy } from "../sliks/reads/looks.ts";
 import { PASSED, refuse, settle, UNABLE } from "./args.ts";
 import type { Usage } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
@@ -230,19 +233,21 @@ export const SLICE_SET = recorded(
 /** `dalbo slice start`: a slice's branch and plan, or a purpose subslice's branch. */
 export const SLICE_START = recorded(nameOf("slice start"), merge(startWords, WHY), runStart);
 
-const slicesWords = object({
-  state,
-  owner,
-  author,
-  relay,
-});
+const listWords = object({ state, owner, author, relay });
+
+/** `--changed` and its agent, beside the list's words, never with them (answer 26). */
+const changedWords = object({ changed: flagOf("changed"), who: whoWords("slices"), author, relay });
+
+/** `slices --changed`'s own looks, read back through its words; `poll`'s join at part 6. */
+export const CHANGED_LOOKS = lookedForBy("slices", merge(changedWords, WHY));
 
 /** `dalbo slices`: every slice, filtered. */
 export const SLICES = recorded(
   nameOf("slices"),
-  merge(slicesWords, WHY),
+  merge(or(listWords, changedWords), WHY),
   async (ctx, asked, cwd) => {
     const read = writeOf(asked);
+    if ("changed" in asked) return showChanged(ctx, cwd, read, asked.who, CHANGED_LOOKS);
     const filter = { state: asked.state ?? null, owner: asked.owner ?? null };
     const listed = await listSlices(ctx, cwd, read, filter);
     if (!listed.success) {

@@ -30,6 +30,7 @@ dalbo slice: a piece of work
   dalbo slice set [--state STATE] [--owner AGENT] [--note TEXT] [--author AGENT] [--relay URL] SLICE
   dalbo slice start [--short NAME] [--onto BRANCH] [--author AGENT] [--relay URL] [(--plan-from FILE | --title TITLE)] SLICE
 dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL]
+dalbo slices --changed [(AGENT | --self)] [--author AGENT] [--relay URL]
 dalbo facts: the facts themselves
   dalbo facts copy [--author AGENT] [--relay URL]
   dalbo facts migrate [--author AGENT] [--reviewed HASH]
@@ -199,7 +200,13 @@ From the repo's root: `pnpm dalbo <command>`.
   superseded by your <M>`, or `no news on what you sent`. Its `since` (Design 6; `reads/looks.ts`) is the `startedAt`
   of the agent's last `sliks receipts` of its own, done, from the kept `commandRan` rows and the pending file, each
   read back through the command's own words; a look for another agent moves none. Either may name another agent, for
-  its view; `--self` and its refusals as `rx`'s.
+  its view; `--self` and its refusals as `rx`'s, `--self` refused `AGENT_NOT_YOU` where it isn't the author.
+
+  **`slices --changed <agent>|--self`** (Design 5; `src/sliks/reads/changedCli.ts`) lists each fact of the agent's
+  slices (those it owns now, and the parent of a purpose subslice it owns) since its last `slices --changed`, oldest
+  first: `  <slice>: <change> by <author> at <time> UTC`, the change `state set to <state>`, `owner set to <agent>`,
+  `note: <text>`, `started on <branch>`, or the fact's kind; `no change to your slices` with none. An agent or
+  `--self` without `--changed`, or `--changed` with `--state` or `--owner`, is a usage error.
 
   **`pages render`** (slice-012c, R1) renders every page the JSON store's rows make again, through the write check:
   a page already what they'd write is left, one kept by hand is left and counted stale, any other written, each named

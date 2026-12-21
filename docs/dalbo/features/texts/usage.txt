@@ -5,6 +5,7 @@ usage:
     dalbo slice set [--state STATE] [--owner AGENT] [--note TEXT] [--author AGENT] [--relay URL] SLICE
     dalbo slice start [--short NAME] [--onto BRANCH] [--author AGENT] [--relay URL] [(--plan-from FILE | --title TITLE)] SLICE
   dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL]
+  dalbo slices --changed [(AGENT | --self)] [--author AGENT] [--relay URL]
   dalbo facts: the facts themselves
     dalbo facts copy [--author AGENT] [--relay URL]
     dalbo facts migrate [--author AGENT] [--reviewed HASH]
