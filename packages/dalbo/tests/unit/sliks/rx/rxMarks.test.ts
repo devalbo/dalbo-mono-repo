@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { factOfSchema, FACTS } from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { takeSliks } from "../../../src/sliks/rx.ts";
-import { idOf } from "../../helpers/idOf.ts";
-import { IN_REPO, READ } from "../../helpers/sliceCommands.ts";
-import { rowsOf, rx, tx, txWorld } from "./txWorld.ts";
+import { factOfSchema, FACTS } from "../../../../src/facts/schema.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { takeSliks } from "../../../../src/sliks/rx.ts";
+import { idOf } from "../../../helpers/idOf.ts";
+import { IN_REPO, READ } from "../../../helpers/sliceCommands.ts";
+import { rowsOf, rx, tx, txWorld } from "../txWorld.ts";
 
 /**
  * `sliks rx`'s marks (slice-012d, Design 2; RX-03 and RX-06, unit cases): what's shown is marked,

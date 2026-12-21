@@ -8,7 +8,7 @@ import type { RepoId } from "../../facts/storeWhere.ts";
 import type { DalboFacts } from "../../facts/schema.ts";
 import type { FactStore } from "../../facts/store.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
-import { pendingFileOf, pendingRows } from "../../recording/pending.ts";
+import { pendingFileOf, rowsWaiting } from "../../recording/pending.ts";
 import type { Who } from "../agentAsked.ts";
 import type { LookedFor, Ran } from "../queries/since.ts";
 
@@ -18,7 +18,7 @@ import type { LookedFor, Ran } from "../queries/since.ts";
  * words parser, as it ran.
  */
 
-/** Every run of the repo: the store's `commandRan` rows and the pending file's. */
+/** Every run of the repo: the store's `commandRan` rows, and the pending file's and its drains', as a write sees them. */
 export const runsIn = async (
   ctx: Context,
   store: FactStore<DalboFacts>,
@@ -28,7 +28,7 @@ export const runsIn = async (
     author: row.author,
     ran: row,
   }));
-  const pending = (await pendingRows(ctx, pendingFileOf(ctx.env, repoId)))
+  const pending = (await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId)))
     .filter(({ fact }) => fact.repoId === repoId)
     .map(({ author, fact }) => ({ author, ran: fact }));
   return [...kept, ...pending];

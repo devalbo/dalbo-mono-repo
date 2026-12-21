@@ -43,6 +43,7 @@ dalbo sliks: messages: sent, taken in, owed, and what became of them
   dalbo sliks rx [(AGENT | --self)] [--author AGENT] [--relay URL]
   dalbo sliks owed [(AGENT | --self)] [--author AGENT] [--relay URL]
   dalbo sliks receipts [(AGENT | --self)] [--author AGENT] [--relay URL]
+dalbo poll [(AGENT | --self)] [--exit-code] [--check] [--author AGENT] [--relay URL]
 dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
 dalbo relay [--port PORT]
 dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]
@@ -197,7 +198,7 @@ From the repo's root: `pnpm dalbo <command>`.
   owed`. **`sliks receipts <agent>|--self`** (Design 4; `reads/receiptsCli.ts`) lists what's happened to its messages
   since its last look: `  <reader> saw your <N> at <time> UTC[; <response>][; answered by msg <M>]` and `  your <N>
   superseded by your <M>`, or `no news on what you sent`. Its `since` (Design 6; `reads/looks.ts`) is the `startedAt`
-  of the agent's last `sliks receipts` of its own, done, from the kept `commandRan` rows and the pending file, each
+  of the agent's last `sliks receipts` or `poll` of its own, done, never a `--check`, from the kept `commandRan` rows and the pending file (its drains too, as a write sees them), each
   read back through the command's own words; a look for another agent moves none. Either may name another agent, for
   its view; `--self` and its refusals as `rx`'s, `--self` refused `AGENT_NOT_YOU` where it isn't the author.
 
@@ -205,7 +206,16 @@ From the repo's root: `pnpm dalbo <command>`.
   slices (those it owns now, and the parent of a purpose subslice it owns) since its last `slices --changed`, oldest
   first: `  <slice>: <change> by <author> at <time> UTC`, the change `state set to <state>`, `owner set to <agent>`,
   `note: <text>`, `started on <branch>`, or the fact's kind; `no change to your slices` with none. An agent or
-  `--self` without `--changed`, or `--changed` with `--state` or `--owner`, is a usage error.
+  `--self` without `--changed`, or `--changed` with `--state` or `--owner`, is a usage error. Its `since` is the
+  agent's last `slices --changed` or `poll`.
+
+  **`poll <agent>|--self`** (Design 7; `src/poll/`) is the four under their headings, `## new`, `## owed`,
+  `## receipts`, `## your slices`, each as its own command prints it, a blank line between; read under one held write,
+  and the new messages marked seen, by id, once all four are shown, so a poll stopped on the way marks none. With
+  nothing to do it prints one line, `nothing new for <agent> since <writer>/<N>` (`, none seen yet` where none was).
+  **`--check`** marks nothing and is no look; **`--exit-code`** exits 0 with nothing to do, 1 with something, 2
+  unable, its 1 kept as a done run (`Recording.found`). The poll's words are `src/poll/pollWords.ts`, apart, so
+  `receipts` and `--changed` read a poll back as a look.
 
   **`pages render`** (slice-012c, R1) renders every page the JSON store's rows make again, through the write check:
   a page already what they'd write is left, one kept by hand is left and counted stale, any other written, each named

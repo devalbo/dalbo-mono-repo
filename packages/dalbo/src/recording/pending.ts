@@ -138,6 +138,18 @@ const leftBehind = async (ctx: Context, file: FilePath): Promise<readonly FilePa
 };
 
 /**
+ * Every row waiting, the pending file's and its drains' both, nothing moved (slice-012d, Design 6):
+ * a write's own reads see the rows it drained aside, as `poll`'s `since` must. A row may be read
+ * twice, in the file and in a drain being settled, so it's for what a repeat doesn't change.
+ */
+export const rowsWaiting = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> => {
+  const folder = filePathSchema.parse(file.slice(0, Math.max(file.lastIndexOf("/"), 1)));
+  const drains = (await ctx.files.list(folder)).filter((one) => pidOfDrain(one, file) !== null);
+  const texts = await Promise.all(drains.map((drain) => ctx.files.readText(drain)));
+  return [...(await pendingRows(ctx, file)), ...texts.flatMap((text) => rowsIn(text))];
+};
+
+/**
  * `me`'s rows, taken for a write (chosen 10): the file renamed aside first, to a drain of this run's,
  * so two writers never take the same rows, with the drains of runs that are gone; the others' rows,
  * and `me`'s still missing a store, appended back once the write is settled, and the drains removed.

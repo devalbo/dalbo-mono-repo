@@ -189,3 +189,15 @@ clanker its news), asked of cl-rv1.
    full check found it. It's now the list's words merged with an optional `--changed` part, the filter mix refused in
    the body as a usage error, with tests that `slices` and `slices --state` still read. ALL-30 (`slices --help`) and
    `usage.txt` are kept in step with it.
+10. **`--author` and `--relay` in a module of their own** (part 6, `src/catalog/common.ts`): `poll`'s words are read
+    back by `slices --changed` for its looks, and `sliceCli` holds both, so taking them from there would have made
+    the two import each other. `sliceCli` exports them on, so no other import changed.
+11. **A run's exit not 0 can be a finding** (part 6, POLL-07): `endingOf` made every exit but 0 a refusal, so a
+    `poll --exit-code` exiting 1 would have been kept as `refused` and not counted as a look. A command now tells its
+    run `found()`, and a nonzero exit with no refusal given is `done`; nothing else calls it, so every other command
+    ends as before (`pages render --check`'s 1 is still `refused`, as it was).
+12. **`since` reads the pending file's drains too** (part 6): `poll` reads its runs inside its own write, and the
+    write has moved the pending file aside to a drain by then, so the poll before it wasn't a look and its news came
+    back. `rowsWaiting` reads the file and its drains, moving nothing; `since` is a latest time, so a row read twice
+    changes nothing. `usage`'s `pendingRows` is left as it was. The test that found it is POLL-07's.
+13. **`rx`'s three test files moved to `tests/unit/sliks/rx/`**, to make room in a folder at 12 for `poll`'s.

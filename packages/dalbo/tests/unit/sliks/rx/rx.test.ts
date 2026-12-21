@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countOf, rowsOf, rx, tx, txWorld } from "./txWorld.ts";
+import { countOf, rowsOf, rx, tx, txWorld } from "../txWorld.ts";
 
 /**
  * `sliks rx` (slice-012d, Design 2; RX-01, RX-02 and RX-04 as units): new messages whole, oldest

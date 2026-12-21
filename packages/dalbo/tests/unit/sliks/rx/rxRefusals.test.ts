@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cli } from "../../helpers/cli.ts";
-import { countOf, rx, tx, txWorld } from "./txWorld.ts";
+import { cli } from "../../../helpers/cli.ts";
+import { countOf, rx, tx, txWorld } from "../txWorld.ts";
 
 /**
  * `sliks rx`'s refusals (slice-012d; RX-05, and CLANKER-01 as a unit): no agent, `--self` with no

@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import type { Fake } from "../../../helpers/fakeContext.ts";
+import { cli } from "../../../helpers/cli.ts";
+import { countOf, rowsOf, tx, txWorld } from "../txWorld.ts";
+
+/**
+ * `poll` (slice-012d, Design 7; the contract's answers 1 and 17): the four parts under their
+ * headings, a blank line between blocks, the new messages marked seen; with nothing to do, one line.
+ */
+
+const poll = (fake: Fake, ...words: readonly string[]) => cli(fake, "poll", ...words);
+
+/** cl-rv1's request to cl-vk7, cl-vk7 started as itself. */
+const asked = async () => {
+  const fake = await txWorld("sqlite", "cl-vk7");
+  await tx(fake, "please look", "--to", "cl-vk7", "--author", "cl-rv1");
+  return fake;
+};
+
+const RESPOND =
+  '  respond: dalbo label cl-rv1/1 accepted | declined --reason "<why>" | questioned [--reason "<why>"]';
+
+const FIRST = [
+  "## new",
+  "pong: 1 new",
+  "🦋 cl-rv1 → cl-vk7 @ Jan 1 00:00:00 UTC [msg 1]: please look",
+  "",
+  "## To",
+  "",
+  "- 🐠 cl-vk7: not seen",
+  RESPOND,
+  "",
+  "respond to each request, do what they ask, send on what follows",
+  "",
+  "## owed",
+  "nothing owed",
+  "",
+  "## receipts",
+  "no news on what you sent",
+  "",
+  "## your slices",
+  "no change to your slices",
+].join("\n");
+
+const AGAIN = [
+  "## new",
+  "pong: nothing new",
+  "",
+  "## owed",
+  "  cl-rv1/1 @ Jan 1 00:00:00 UTC: please look",
+  "",
+  "## receipts",
+  "no news on what you sent",
+  "",
+  "## your slices",
+  "no change to your slices",
+].join("\n");
+
+describe("poll, its four parts (POLL-01, as a unit)", () => {
+  it("each under its heading, in order, the new message marked seen", async () => {
+    const fake = await asked();
+    expect(await poll(fake, "cl-vk7")).toEqual({ code: 0, printed: [FIRST] });
+    expect(rowsOf(fake, "slikSeen")).toEqual([expect.objectContaining({ seenByAgent: "cl-vk7" })]);
+  });
+
+  it("with --self, its line first, then a blank line, then the parts", async () => {
+    const fake = await asked();
+    expect(await poll(fake, "--self")).toEqual({
+      code: 0,
+      printed: ["--self is cl-vk7, from DALBO_CLANKER", `\n${FIRST}`],
+    });
+  });
+
+  it("a request owed and nothing else new: the parts, never the one line (POLL-06)", async () => {
+    const fake = await asked();
+    await poll(fake, "cl-vk7");
+    expect(await poll(fake, "cl-vk7")).toEqual({ code: 0, printed: [AGAIN] });
+  });
+});
+
+describe("poll with nothing to do (POLL-04, as a unit)", () => {
+  it("none ever seen: the one line says so, nothing written", async () => {
+    const fake = await txWorld("sqlite", "cl-vk7");
+    const before = countOf(fake);
+    expect(await poll(fake, "--self")).toEqual({
+      code: 0,
+      printed: ["--self is cl-vk7, from DALBO_CLANKER", "nothing new for cl-vk7, none seen yet"],
+    });
+    expect(countOf(fake)).toBe(before);
+  });
+
+  it("the last message seen, by its writer and number", async () => {
+    const fake = await asked();
+    await poll(fake, "cl-vk7");
+    await tx(fake, "done", "--to", "cl-rv1", "--re", "cl-rv1/1");
+    expect(await poll(fake, "cl-vk7")).toEqual({
+      code: 0,
+      printed: ["nothing new for cl-vk7 since cl-rv1/1"],
+    });
+  });
+});
+
+describe("poll --exit-code (POLL-05, as a unit)", () => {
+  it("1 with something to do, 0 with nothing", async () => {
+    const fake = await asked();
+    expect((await poll(fake, "cl-vk7", "--exit-code")).code).toBe(1);
+    await tx(fake, "done", "--to", "cl-rv1", "--re", "cl-rv1/1");
+    expect((await poll(fake, "cl-vk7", "--exit-code")).code).toBe(0);
+  });
+
+  it("2 when it's refused", async () => {
+    const fake = await asked();
+    expect((await poll(fake, "cl-rv1", "--exit-code")).code).toBe(2);
+  });
+});
+
+describe("poll --check (POLL-09, as a unit)", () => {
+  it("shows the parts and marks nothing seen: the next poll shows the message again", async () => {
+    const fake = await asked();
+    expect(await poll(fake, "cl-vk7", "--check")).toEqual({ code: 0, printed: [FIRST] });
+    expect(rowsOf(fake, "slikSeen")).toEqual([]);
+    expect((await poll(fake, "cl-vk7")).printed).toEqual([FIRST]);
+  });
+});
