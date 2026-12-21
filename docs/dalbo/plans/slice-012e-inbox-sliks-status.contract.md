@@ -173,6 +173,10 @@ Each writes nothing, and moves no agent's `since`.
     named first. `root` in `BoxesRefusal` is the repo's root, as `boxRefusal`'s is: the JSON store's root is found from
     its config, and with none it's null (cl-rp1 msg 166).
 
+19. **`nobody` as a name** (cl-rp1 msg 169, 1 and 2): `nobody` isn't an agent (answer 13), so `sliks --to nobody`,
+    `--from nobody` and `status --agent nobody` are refused, `VALUE_INVALID`, exit 2, as `--to --self` is; never `no
+    messages` over the notes, nor a zero line. Listing the notes is a wish for later.
+
 ## The step sentences
 
 Every step these scenarios use, its meaning, and where it's defined (`tests/integration/steps/`). The code behind a new
@@ -238,3 +242,4 @@ one is the verifier's; its meaning is this table's.
   the words rough, the interactions and data exact.
 - **2026-12-21:** answers 17 and 18; the `it says` row as slice-012d built it, IMP-01's row as the signature says
   (cl-vk7 msg 233, cl-rv1 msgs 262, 263, cl-rp1 msg 166).
+- **2026-12-21:** answer 19, `nobody` refused as a name in the reads (cl-rp1 msg 169).
