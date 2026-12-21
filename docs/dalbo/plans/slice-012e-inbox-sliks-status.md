@@ -116,7 +116,7 @@ begins with.
    agent's `since` (slice-012d's Design 6: only `poll`, `sliks receipts` and `slices --changed` count as looks).
 
 5. **The query functions, slice-012d's, reused:** `newSliks` and `owed` (its Design 9 interface), each read through it,
-   never a second definition; a new `seenBy` for `sliks`'s second line, beside them, a structure under its zod schema,
+   never a second definition; `pageOfMessage` for `sliks`'s addressee lines; `agentsOf`, `unread`, `listed` and `standing` new beside them (the contract's interfaces), each a structure under its zod schema,
    its rendering apart.
 
 6. **In halves, the contract at design** (as slice-012d's Design 10): `contract.md` beside this plan, the slice's
@@ -196,3 +196,9 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
   names only (devalbo: "Names only (Recommended)"), `status --agent` too; the rest answered in `contract.md`.
 - **2026-12-21:** slice-012d's landing findings 1 to 3 made this slice's first steps, Design 0 (devalbo: "do them as
   first steps for 12e"); for cl-rp1 to read as an amendment.
+- **2026-12-21:** **started** by devalbo on slice-012d's candidate, `e30ac829` (devalbo: "let's be optimistic about
+  candidate"), named `slice-012d-candidate`: `EGsF4uMQ`, `gOoYoMv9`; the branch `slice-012e-inbox-sliks-status`,
+  `681e4dd4`; set `building` (`6XmzP-gI`). The halves added and assigned, `.implementation` cl-vk7 (`YoyJCGWz`,
+  `zJvneL8L`), `.verification` cl-rv1 (`H7Wo7QLm`, `2XyfLWAI`), `.reconciliation` cl-albo1 (`TerGFikh`, `oZWD-1VH`),
+  after a first try that started them before adding them, refused, nothing written. The contract committed at
+  `1286a8ec`; the halves to plan (msg 596).
