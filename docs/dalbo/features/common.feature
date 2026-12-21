@@ -788,3 +788,21 @@ Feature: Every dalbo command
         """
       And it exits 0
       And nothing was written
+
+  Rule: slice-012e's commands' pages, from the catalog (Design 7)
+
+    # Written by cl-rv1 from the guide's catalog entries: the usage and what it does. Made exact at the merge, ALL-31's
+    # form, from the build's pages.
+    @ALL-32
+    Scenario Outline: <command>'s page: its usage, and what it does
+      When I run "pnpm dalbo <command> --help"
+      Then it exits 0
+      And its first line is "Usage: dalbo <command>…"
+      And it says "<does>…"
+
+      Examples:
+        | command | does                                                  |
+        | inbox   | every agent with a message unseen                     |
+        | sliks   | every message, oldest first                           |
+        | status  | each agent the rows name                              |
+
