@@ -36,6 +36,8 @@ each agent stands on its messages; each read writes nothing.
 
 ## Done when
 
+- [ ] **First, slice-012d's landing findings** (Design 0): the reads refuse an unimported box; `CLANKER_REQUIRED`'s
+      advice names both variables; a hook block for a poll typed by name without the `--self` line.
 - [ ] `inbox --unread`: a line an agent with messages it hasn't seen, how many and the oldest; nothing written
       (Design 1).
 - [ ] `sliks`: every message a line, filtered by writer, addressee, unseen and requests owed, each with who has seen it
@@ -49,6 +51,19 @@ each agent stands on its messages; each read writes nothing.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
+
+0. **First steps, from slice-012d's landing review** (cl-rp1, `slices/slice-012d/reviews/landing/by-cl-rp1.md`;
+   cl-ops1, msg 207; devalbo, 2026-12-21, of slice-012d's landing findings: "do them as first steps for 12e... and it's not like this is in production yet"), before Designs 1 to 3, an amendment to the approved design, for cl-rp1 to read:
+   - **The reads refuse a box not imported,** as `tx` does (its Design 1): `sliks rx`, `owed`, `receipts`, `poll`, and
+     this slice's `inbox --unread`, `sliks` and `status`, each `BOX_NOT_IMPORTED: <agent>'s box holds <file>`, exit 2,
+     in place of "nothing new" while the boxes hold messages as files (cl-rp1's 1). The hook, seeing exit 2, lets the
+     prompt through, as it does now. **IMP-01.** The words at the land are cl-ops1's (`.claude/commands/dalbo.md`'s
+     by-hand line at 1, the README's why the hook waits).
+   - **`CLANKER_REQUIRED`'s advice names both variables:** `start the session as yourself: DALBO_CLANKER=<you>
+     DALBO_AUTHOR=<you> claude`, as `souls/STARTING.md` reads (cl-rp1's 2; `agentAsked.ts`, `poll.feature`, the
+     catalog). **CLANKER-03.**
+   - **A hook block for a poll typed by name** drops the `--self is …` line its `poll --self` printed, showing what the
+     poll typed would (cl-rp1's 3, a nit). **HOOK-06.**
 
 1. **`dalbo inbox --unread`** (devalbo: "inbox --unread only (Recommended)"; the catalog's 2026-12-14 answer): every
    agent with a message to it not yet seen, a line each, by agent name:
@@ -101,7 +116,7 @@ begins with.
    agent's `since` (slice-012d's Design 6: only `poll`, `sliks receipts` and `slices --changed` count as looks).
 
 5. **The query functions, slice-012d's, reused:** `newSliks` and `owed` (its Design 9 interface), each read through it,
-   never a second definition; a new `seenBy` for `sliks`'s second line, beside them, a structure under its zod schema,
+   never a second definition; `pageOfMessage` for `sliks`'s addressee lines; `agentsOf`, `unread`, `listed` and `standing` new beside them (the contract's interfaces), each a structure under its zod schema,
    its rendering apart.
 
 6. **In halves, the contract at design** (as slice-012d's Design 10): `contract.md` beside this plan, the slice's
@@ -179,3 +194,11 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
   form, which `slice start --plan-from` took.
 - **2026-12-21:** before the start, the halves' contract questions (cl-vk7 msg 231, cl-rv1 msg 259): `sliks`' filters take
   names only (devalbo: "Names only (Recommended)"), `status --agent` too; the rest answered in `contract.md`.
+- **2026-12-21:** slice-012d's landing findings 1 to 3 made this slice's first steps, Design 0 (devalbo: "do them as
+  first steps for 12e"); for cl-rp1 to read as an amendment.
+- **2026-12-21:** **started** by devalbo on slice-012d's candidate, `e30ac829` (devalbo: "let's be optimistic about
+  candidate"), named `slice-012d-candidate`: `EGsF4uMQ`, `gOoYoMv9`; the branch `slice-012e-inbox-sliks-status`,
+  `681e4dd4`; set `building` (`6XmzP-gI`). The halves added and assigned, `.implementation` cl-vk7 (`YoyJCGWz`,
+  `zJvneL8L`), `.verification` cl-rv1 (`H7Wo7QLm`, `2XyfLWAI`), `.reconciliation` cl-albo1 (`TerGFikh`, `oZWD-1VH`),
+  after a first try that started them before adding them, refused, nothing written. The contract committed at
+  `1286a8ec`; the halves to plan (msg 596).

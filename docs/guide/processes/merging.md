@@ -123,6 +123,11 @@ taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, sli
 
 The reviews the slice's process asks, each at the pinned head:
 
+**The plan reviewer starts reading once the reconciliation settles** (devalbo, 2026-12-21, after slice-012d's landing review was first asked at its hand-off: "i feel like we could have rp1 reviewing a little earlier, once we knew we were settling down on reconciliation fixes"; then "yes" to these words): when the verifier's first sign-off round
+comes back with only small findings, the reconciler tells the plan reviewer the head it's at, and the plan reviewer
+reads the slice there while the last fixes go in; at the hand-off it reviews only what changed since, naming both
+heads. The plan reviewer alone: the scribe still reads a head only at its hand-off (1).
+
 **A landing reviewer starts its probes from the hand-off's list, and tries only new cases, saying which** (devalbo,
 2026-12-20, slice-024's retro proposal 3, cl-rp1's): a case the list holds isn't tried again by hand; a new one is named
 in the review, and handed over to become a test (building.md 2, 4).

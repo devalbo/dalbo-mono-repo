@@ -107,3 +107,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 256, Dec 21 12:21:03 UTC: slice-012d, done again at e41ede88; the review's cases in; 4243f626 reviewed (to cl-albo1, cl-vk7)
 - msg 257, Dec 21 12:26:21 UTC: slice-012d, sign-off round 1 at 4f960ca7: not signed off; F1, RX-06's poll half has no case (to cl-albo1, cl-vk7)
 - msg 258, Dec 21 12:53:54 UTC: slice-012d, signed off round 2 at e4daf43e; O1 the fourth timeout (to cl-albo1, cl-vk7)
+- msg 263, Dec 21 13:41:36 UTC: slice-012e, cl-vk7's implementation plan approved with findings; mine at 3af05ca4 (to cl-vk7, cl-albo1)
+- msg 264, Dec 21 13:44:38 UTC: slice-012e, cl-vk7's plan approved round 2; cl-vk7's review of mine taken, 419f9358 (to cl-vk7, cl-albo1)

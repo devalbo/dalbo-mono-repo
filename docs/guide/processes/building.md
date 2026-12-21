@@ -108,9 +108,10 @@ is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
 - **The builder** frees the slice's branch from its worktree, `git switch --detach`, nothing uncommitted: a
   branch is checked out in one place, and the reconciler merges into it at 4. The builder takes it up again
   if the code comes back.
-- **The verifier** merges the finished build into its branch and takes the marks off the checks that waited on
-  the code, since they're its checks. One that still fails keeps its `@fails`, and is named in the message,
-  with why.
+- **The verifier's checks carry no mark while they wait on the code** (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged"; "we know they're going to fail until reconciliation is complete"; "process docs should be updated with this as well"): they
+  fail on the verification branch until the halves are reconciled, and its `pnpm check` with them. That's expected,
+  and the done message says so, naming each check failing and the part of the design it waits on, never a summary
+  line alone. Once the build is merged in, one that still fails is named, with why.
 
 ## 2. Brought together
 
@@ -177,11 +178,14 @@ they say so.
 **In a slice built in halves, the builder reviews the verification once its own half is handed off** (devalbo,
 2026-12-20, through cl-rv1's msg 225: "it seems like vk7 is doing some level of checks/assessment on code changes
 itself, so it should review your verifications using that context and info"): from what its build's checks know,
-where the verification guesses the build's names, which `@fails` would pass on its build for the wrong reason, and
+where the verification guesses the build's names, which would pass on its build for the wrong reason, and
 cases one half holds that the other misses; findings to the reconciler, by case, the verifier taking each in. Never
 before its hand-off, so the halves stay apart till then (planning.md 2).
 
 ## 3. Signed off
+
+**A first round with only small findings starts the landing review** (devalbo, 2026-12-21, after slice-012d's landing review was first asked at its hand-off: "i feel like we could have rp1 reviewing a little earlier, once we knew we were settling down on reconciliation fixes"; then "yes" to these words): the reconciler tells the plan reviewer the
+head it's at, and the plan reviewer reads from there ([merging](merging.md#2-review-slice-003b-dalbo-review) 2).
 
 By the verifier, at the reconciliation branch's head: a second attestation, of what was brought together, since
 "work might be done in reconciliation that should be checked for alignment by verifier" (devalbo, 2026-12-13).

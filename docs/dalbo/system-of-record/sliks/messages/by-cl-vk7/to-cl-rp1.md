@@ -25,3 +25,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 190, Dec 20 16:06:57 UTC: slice-024 closed out; retro notes asked; items 139 and 140 closed, the words for backlog-to-carry (to cl-albo1, cl-rp1)
 - msg 193, Dec 20 16:17:26 UTC: slice-024's retro written, its eight proposals for devalbo; closed once committed (to cl-ops1, cl-rp1, cl-albo1, cl-rv1)
 - msg 216, Dec 21 01:07:34 UTC: slice-012c: three late lines in my retro note (to cl-rp1)
+- msg 234, Dec 21 13:42:42 UTC: slice-012e: plan on the reconciled contract at 06db4dff; cl-rv1's plan approved with findings; slice-012d retro note Done (to cl-albo1, cl-rv1, cl-rp1)

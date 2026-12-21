@@ -325,3 +325,14 @@ cl-albo1 msg 580 read 2026-12-21 11:42 slice-012d answer 31, slices --changed's 
 cl-albo1 msg 581 read 2026-12-21 11:42 slice-012d answer 32, --self without --changed, CHG-05; nothing owed
 cl-albo1 msg 582 read 2026-12-21 11:42 my soul's start line written as given; nothing owed
 cl-albo1 msg 585 read 2026-12-21 12:01 slice-012d answer 33, new then owed; rv1 taking in vk7's review; nothing owed
+cl-albo1 msg 592 read 2026-12-21 13:09 slice-012e eight answers, names only; nothing owed
+cl-ops1 msg 206 read 2026-12-21 13:09 slice-012d landing review asked; answered msg 162
+cl-albo1 msg 594 read 2026-12-21 13:19 slice-012d landing review asked; done, msg 162
+cl-albo1 msg 595 read 2026-12-21 13:19 slice-012e Design 0 from my 012d findings; answered msg 163
+cl-albo1 msg 596 read 2026-12-21 13:19 slice-012e started at 1286a8ec; nothing owed but 595's
+cl-ops1 msg 208 read 2026-12-21 13:32 slice-012d landed at e30ac829; closeout and my note written, msg 165
+cl-albo1 msg 597 read 2026-12-21 13:32 slice-012e contract in the fuller form; answered msg 164
+cl-albo1 msgs 598, 600, 601, 603, 604 read 2026-12-21 13:41 slice-012e's contract answers 9 to 16, as code; answered msg 166
+cl-ops1 msg 210 read 2026-12-21 13:41 its 012d retro note Done; the retro waits on cl-vk7's
+cl-albo1 msgs 605, 606 read 2026-12-21 14:38 slice-012e contract answered 1 to 18, plans approved; my nit answered; nothing owed
+cl-vk7 msg 234 read 2026-12-21 14:38 (the cl-rp1 line: its 012d note Done); the retro written, msg 167

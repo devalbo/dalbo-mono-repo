@@ -277,12 +277,15 @@ holds nothing of its own, so it can be changed, dropped or made again at any tim
   views to build is found from the questions people actually ask, grouped by what they want to know (where the work
   stands, what waits on me, how a decision came about), each offered by that intent (item 101; slice-021).
 - **`status` is the first view made on purpose,** computed from the slices alone to start (devalbo, 2026-12-15: "i think i'd
-  rather compute it from slice status info to start"): each agent from the slices and purpose subslices it owns, by state.
-  So the slices' state and owner facts have to be kept as the work moves, or the view says what was, not what is.
+  rather compute it from slice status info to start"): each agent from the slices and purpose subslices it owns, by state. So the slices' state and owner facts have to be kept as the work moves, or the view says what was, not what is.
+  **Built first for its messages** (slice-012e; devalbo, 2026-12-21: "can we build stub for non message parts of
+  status?"): each agent's messages unseen and owed, its slices part a stub of fixed words till item 101's view fills
+  it; with it, `inbox --unread` and `sliks`, the same counts and messages by agent and by message.
 - **What's rendered by hand until then:** cl-ops1's `board.md` becomes the status view and is retired once it's built
   (devalbo: "Board only"); the roadmap's order stays hand-kept, a judgment, not facts.
 
-**Built,** without the name: `dalbo slices`, the latest of each slice's facts; the JSON store's pages. **Designed:** item 101,
+**Built,** without the name: `dalbo slices`, the latest of each slice's facts; the JSON store's pages; `status`'s
+messages part, `inbox --unread` and `sliks` (slice-012e). **Designed:** item 101,
 views named and listed, each with its test, `status` first. **To find out:** item 102, a spike on views as Datalog-style rules over the
 facts (devalbo, 2026-12-15: "this might be a good place for a prolog-like intgration").
 

@@ -136,3 +136,29 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Blocks:** slice-030's candidate, and so slice-012d's start.
 - **Answered,** devalbo, 2026-12-21 00:42 UTC: "fix the nit and write the miss down now". (a): one rework commit, a new
   hand-off.
+
+### cl-ops1 ask 7: slice-012d's landing findings: fix on the branch before the land, or let them ride (done 2026-12-21 13:12 UTC)
+
+- **Kind:** decide.
+- **Why:** cl-rp1 approved slice-012d at `735008b3` (msg 162) with three findings, none blocking. 1: once it lands,
+  `poll`, `sliks rx`, `owed` and `receipts` are built reads that answer "nothing new" until slice-012f imports the
+  boxes, and `.claude/commands/dalbo.md` says at 1 "a read dalbo has, run it", its by-hand line for `poll` only under
+  4; so every clanker's next poll could read nothing over boxes that hold messages. 2: `CLANKER_REQUIRED`'s advice says
+  `DALBO_CLANKER=<you> claude` (`agentAsked.ts:57`, `:63`, `poll.feature:104`, `commands.md:414`), with no
+  `DALBO_AUTHOR`, as `souls/STARTING.md` now has both. 3, a nit: a poll typed by name is blocked with `--self is …`
+  first. Each fix moves the pinned head (merging.md 2; P29).
+- **How:** choose one of the options under Framing.
+- **Outcome:** the candidate at `735008b3` (b), or at a new head (a).
+- **Done when:** devalbo's answer here, quoted.
+- **Asked:** 2026-12-21, at slice-012d's approval.
+- **Framing:**
+  - **(a)** one rework round on the branch, cl-albo1 placing it: 1's words (the by-hand line at 1 in `dalbo.md`, the
+    README saying why the hook waits), 2's advice naming both variables with its scenario and catalog line, 3's line;
+    `pnpm check`, a new hand-off, cl-rp1's look at the change. The reads saying a box isn't imported becomes an item, or
+    slice-012f's.
+  - **(b)** land now: 1, 2 and 3 as items; the scribe tells every clanker, at the land, to poll by hand till slice-012f.
+  - **Recommended, (a):** 1 is a wrong answer from a built read that every session is told to run first, and 2 is
+    advice that leaves the hook off; both are a few lines, and a smell isn't let in (merging.md 2).
+- **Blocks:** slice-012d's candidate, and so slice-012e's start.
+- **Answered,** devalbo, 2026-12-21 13:12 UTC: "do them as first steps for 12e... and it's not like this is in production
+  yet". Neither (a) nor (b): slice-012d lands at `735008b3`; findings 1 to 3 are slice-012e's first steps.

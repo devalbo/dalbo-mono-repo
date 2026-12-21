@@ -171,6 +171,19 @@ flowchart TD
 
 ## 2. The implementation and the verification, apart and at once
 
+**The contract is code and a file, on the slice's branch, before either starts** (devalbo, 2026-12-21: "ideally,
+the contracts would be commits to the shared/starting branch"): the zod schemas, the types inferred from them, the exposed functions' types and the step
+sentences as code (devalbo, 2026-12-21: "zod schemas should be part of design/contract phase, and defining types in terms of those
+schemas as well"), the
+meanings and cases in `contract.md`, as the template says; the interactions and data exact, the words rough ("for UI
+elements and text (e.g. CLI wording) rough agreement is OK, but the interactions and data are important to get right
+early in process"; why: "not much other work _directly_ depends on that other than user opinion and it shouldn't be
+risky or impactful workwise to make tweaks at that level"). Done well, neither changes; each may, as the halves learn.
+A contract commit needs to compile, not a full `pnpm check` (devalbo, 2026-12-21, of slice-012e's: "we just need to
+make sure it'll compile"): `tsc`, and the scenarios of one feature to see a new step load. Each new step is a stub (devalbo, 2026-12-21: "stub implementations of gherkin steps helpful (they match on expected data, but throw
+exceptions because they're not implemented or chained together)... we should do this going forward as well"),
+its captures parsed into their branded types, so the contract's data compiles.
+
 **A plan written a while ago is refreshed first** (devalbo, 2026-12-15: "if it's planned but in backlog, the first thing
 to do is refresh the plan to make sure it's up to date since it was written"): picked up from the backlog, its design is
 swept by the planner against everything since its approval (notes, decisions, what landed, the code as it is now), and what
