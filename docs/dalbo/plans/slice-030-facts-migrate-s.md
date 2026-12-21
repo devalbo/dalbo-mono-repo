@@ -43,16 +43,21 @@ store read alone lists what it holds.
 
 ## Done when
 
-- [ ] **174:** `STORE_REQUIRED`'s advice names `DALBO_STORE=<id> … facts migrate` for every single store in the
+- [x] **174:** `STORE_REQUIRED`'s advice names `DALBO_STORE=<id> … facts migrate` for every single store in the
       config, in the config's order, the JSON store's included; with `--reviewed`, each store's second run as now.
       _Proof:_ a scenario on the trio in `facts-migrate.feature`, and the unit test of `oneAtATime`, each seen failing
-      first on `main`.
-- [ ] **175:** `DALBO_STORE=evolu` reads the reader's own Evolu database and every other author's, read
+      first on `main`. **Ticked at the hand-off:** MIGRATE-13 and the unit case in `migrate.test.ts`, each failing first
+      (step 1); MIGRATE-14 runs the three named runs in turn (step 1b).
+- [x] **175:** `DALBO_STORE=evolu` reads the reader's own Evolu database and every other author's, read
       only, as the parity read opens them; a write with it goes to the reader's own, as now. _Proof:_ a scenario reading
       `slices` from each store alone, every scenario set, a slice added by one author listed for another; seen failing
-      first for Evolu.
-- [ ] **The docs:** the catalog's `facts migrate` entry, its `STORE_REQUIRED` advice; `DALBO_STORE`'s words in the
-      README and the catalog, that Evolu alone reads every author's database.
+      first for Evolu. **Ticked at the hand-off:** SLICES-15, no relay running, failing first in the Evolu set alone,
+      passing in all four (step 2); a write to the reader's own, `evolu.test.ts`'s "writes, holds and declares its
+      batches as the runner's own store".
+- [x] **The docs:** the catalog's `facts migrate` entry, its `STORE_REQUIRED` advice; `DALBO_STORE`'s words in the
+      README and the catalog, that Evolu alone reads every author's database. **Ticked at the hand-off:** the catalog's
+      `facts migrate` row on `records` (step 1); the README's `DALBO_STORE` paragraph, `label` and `facts export` (step 2).
+      The catalog has no line on how Evolu reads, so the README is its one home.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
