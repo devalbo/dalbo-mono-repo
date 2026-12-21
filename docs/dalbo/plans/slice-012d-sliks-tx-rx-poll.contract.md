@@ -113,6 +113,7 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | TX-08    | scenario | `--label` one of the four; to one agent, a request too; `--for-the-record` not; each code  |
 | TX-09    | scenario | to two, a group message, never a request; `--asks` to two, a direct request to each        |
 | TX-10    | scenario | a message wrong two ways names the first refusal of the order alone                        |
+| TX-11    | scenario | `--about` a slice or a message: a `slikHighlighted` about it; anything else, each code     |
 | RX-01    | scenario | new messages whole, oldest first, then marked seen                                         |
 | RX-02    | scenario | a request's `respond:` line; none under a message that isn't one                           |
 | RX-03    | unit     | a run stopped before all are printed marks nothing                                         |
@@ -207,6 +208,16 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 18. **SINCE-01's boundary** (msg 247, 6): a row at the run's exact `startedAt`, shown (`>=`), is **SINCE-03**, a unit case
     on `sinceOf`'s use, the build's; SINCE-01 holds a pending look counting and a refused one not.
 
+19. **`--about <reference>`** (cl-vk7, msg 222; devalbo, 2026-12-21: "build --about for slices and messages only and
+    leave a note in 27 about how we resolved this"): a slice id or a message's `<writer>/<N>`, writing a `slikHighlighted`
+    of the whole message about it, with the message's rows, all or none (the guide's short and full forms,
+    `said-about-rows.md`). Refused with the `SLIK_NOT_FOUND` step of the order (4): a slice the store hasn't,
+    `SLICE_NOT_FOUND`; a message it hasn't, `SLIK_NOT_FOUND`; anything else, `REFERENCE_NOT_YET`, `label`'s code, its words
+    saying item 27 brings other references. **TX-11.**
+20. **The text's two limits** (msg 222): a typed text over 8,000 characters is `COMMAND_TOO_LONG`, as every command
+    line is, so `TEXT_TOO_LONG` is reached by `--file`; a `--file` that isn't there is `TEXT_REQUIRED`, `no text: no file
+    at <path>`. Both as built.
+
 **E1, a request's round trip:** taken, TRIP-01.
 
 **cl-vk7's, msg 215:**
@@ -260,3 +271,4 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
   as the steps' own `tx` runs that answer 7 names.
 - **2026-12-21:** cl-rv1's 10 to 12 (msgs 245, 246) and cl-vk7's 5 (msg 221) answered.
 - **2026-12-21:** cl-rv1's six (msg 247), answers 13 to 18: OWED-07 and SINCE-03, unit cases; `CLANKER_REQUIRED` new, POLL-11.
+- **2026-12-21:** cl-vk7's msg 222: `--about` for slices and messages (devalbo's answer), TX-11; the text's two limits.
