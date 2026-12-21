@@ -2,6 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { asShown } from "../../../helpers/featureWords.ts";
 import { withoutCommandsRan } from "../../../helpers/scenarioOutput.ts";
 import { exported, type Row } from "./exportSteps.ts";
 
@@ -84,8 +85,10 @@ When(
 const printed = (world: Scenario): readonly string[] =>
   withoutCommandsRan(world.ran.stdout).split("\n");
 
+// `…` one character or more within the line, as `it prints:` reads it.
 Then(/^its first line is "(.+)"$/u, (world: Scenario, line: string) => {
-  expect(printed(world)[0], world.ran.stdout).toBe(line);
+  const first = printed(world)[0] ?? "";
+  expect(first, world.ran.stdout).toBe(asShown(line, first));
 });
 
 // `poll`'s parts: its own headings, in the order printed; a page's `## To` in `## new` isn't one of them.

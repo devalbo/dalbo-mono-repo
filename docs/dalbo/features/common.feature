@@ -646,3 +646,48 @@ Feature: Every dalbo command
         dalbo: no slices
         """
       And it exits 0
+
+  Rule: slice-012d's commands' pages, from the catalog (Design 11)
+
+    # Written by cl-rv1 from the catalog's entries alone; each option line's words are made exact, ALL-30's form, at
+    # the sign-off, once the build's catalog entry is handed over. `@fails` until the build is brought in.
+    @ALL-31 @fails
+    Scenario Outline: <command>'s page: its usage, its line from the catalog, its options
+      When I run "pnpm dalbo <command> --help"
+      Then its first line is "Usage: dalbo <command> <usage>"
+      And it says "<line>"
+      And 1 line it prints starts "  <first>"
+      And 1 line it prints starts "  <second>"
+      And it exits 0
+      And nothing was written
+
+      Examples:
+        | command        | usage | line                                                                                                         | first          | second      |
+        | sliks tx       | …     | numbered, its rows all or none, its page; to one agent direct, a request unless it answers one; …            | --to …         | --about …   |
+        | sliks rx       | …     | new messages whole, oldest first, then the ones printed marked seen, by id; a respond: line under each request owed | --self …  | --author …  |
+        | sliks owed     | …     | the direct requests it has seen and not answered, declined or superseded                                    | --self …       | --author …  |
+        | sliks receipts | …     | what's happened to its messages since its last look: seen, responses, answers, superseded                   | --self …       | --author …  |
+        | poll           | …     | the runner's new messages, what it owes, what came of what it sent, its slices changed; nothing to do, one line | --exit-code … | --check …   |
+
+    @ALL-31b @fails
+    Scenario Outline: sliks tx's page names each of its options: <option>
+      When I run "pnpm dalbo sliks tx --help"
+      Then 1 line it prints starts "  <option> "
+      And it exits 0
+
+      Examples:
+        | option           |
+        | --file           |
+        | --re             |
+        | --supersedes     |
+        | --label          |
+        | --for-the-record |
+        | --asks           |
+
+    @ALL-31c @fails
+    Scenario: slices' page, with --changed
+      When I run "pnpm dalbo slices --help"
+      Then its first line is "Usage: dalbo slices …--changed…"
+      And 1 line it prints starts "  --changed "
+      And 1 line it prints starts "  --self "
+      And it exits 0
