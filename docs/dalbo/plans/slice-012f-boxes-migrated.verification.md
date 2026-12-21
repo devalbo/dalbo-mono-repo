@@ -412,3 +412,15 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     "the report names …'s difference" took its arguments wrong from a nested group, found once C3's round trip passed.
     "a slikWritten twice" compared ids, always distinct, and now compares keys. Run over `071c42fe` in a scratch copy:
     84 pass, and the 12 failing are cl-ops1's 5 to 8, for cl-albo1 (C7; R7, R10b, R12; R8; C2d).
+25. **Answer 65** (cl-ops1's 5 to 8): C7 holds a message already in the store as its file has it, left alone, and C7b one
+    that differs, refused `MESSAGE_DIFFERS` naming its file, nothing written; "the store holds these messages" takes an
+    optional `at` for it. A prose line that begins with a name is `reads-nothing` and counted, C2e, so R7 loses its
+    `mouth` example, R10b's `FORM_UNKNOWN` comes from a header's unknown word, and R12's bad line is an unplaced time,
+    `TIME_UNPLACED`. C3's field differences were my own fault, fixed at `0a5252b1`. Over `071c42fe` with these: 296
+    pass across the three features; C2d, C2e, C7b, R8 and R12 fail on each store, each on what answer 65 has cl-vk7
+    build.
+26. **Answer 66:** C7c holds a message already in the store with a relation its file at a later commit doesn't name,
+    refused `MESSAGE_DIFFERS` naming `relations`, nothing written; its second commit carries cl-rv1's inbox, without
+    which no year is read for cl-vk7's messages and the run is `FORM_UNKNOWN` first. Over `63fb161a` with `3cbe59be`'s
+    changes and C7c: 306 pass across the three features; C7c fails on each store, exit 1, the round trip's throw,
+    which answer 66 has cl-vk7 make the refusal.

@@ -248,16 +248,44 @@ Feature: the boxes migrated, slice-012f's script
       And devalbo hasn't seen cl-rv1/1
 
     @MIG-C7
-    Scenario: only where not there: a message already in the store is left, the rest written, nothing twice
+    Scenario: only where not there: a message already in the store as its file has it is left, the rest written, nothing twice
       Given the store holds these messages:
-        | message  | to     | text                    |
-        | cl-vk7/1 | cl-rv1 | the plan is at its head |
-      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
-      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+        | message  | to     | text                      | at                       |
+        | cl-rv1/1 | cl-vk7 | which head is the plan at? | 2026-12-13T06:05:13.000Z |
+      When cl-rv1 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it exits 0
-      And cl-vk7/1 is in the store once
-      And cl-vk7/2 is in the store once
-      And cl-vk7's box is all rows, or listed
+      And cl-rv1/1 is in the store once
+      And cl-rv1/2 is in the store once
+      And cl-rv1's box is all rows, or listed
+
+    @MIG-C7b
+    Scenario: a message already in the store that differs from its file: MESSAGE_DIFFERS, nothing written (answer 65)
+      Given the store holds these messages:
+        | message  | to     | text                      | at                       |
+        | cl-rv1/1 | cl-vk7 | which head is the plan at? | 2026-12-20T14:00:00.000Z |
+      When cl-rv1 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it refuses, MESSAGE_DIFFERS, naming by-cl-rv1/msg-1.md
+      And nothing is written
+      And cl-rv1/2 isn't in the store
+
+    @MIG-C7c
+    Scenario: a held message whose relations its file doesn't name: MESSAGE_DIFFERS, naming relations (answer 66)
+      Given cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And cl-vk7 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And the boxes at commit fedcba9876543210fedcba9876543210fedcba98 hold:
+        | path               | text                                                                                                       |
+        | by-cl-vk7/msg-1.md | cl-vk7 → cl-rv1 @ Dec 13 06:10:00 UTC [msg 1]: the plan is at its head                                     |
+        | by-cl-vk7/msg-2.md | cl-vk7 → cl-rv1 @ Dec 13 07:44:41 UTC [msg 2, replaces cl-vk7 msg 1]: I had the head the wrong way round |
+      # the year of cl-vk7's messages is read from the inbox that reads them
+      And the box file by-cl-rv1/inbox.md at commit fedcba9876543210fedcba9876543210fedcba98 holds:
+        """
+        cl-vk7 msg 1 read 2026-12-13 06:20 answered by cl-rv1 msg 2
+        cl-vk7 msg 2 read 2026-12-13 07:50 for the record
+        """
+      When cl-vk7 runs the migration at fedcba9876543210fedcba9876543210fedcba98
+      Then it refuses, MESSAGE_DIFFERS, naming relations
+      And it says "…by-cl-vk7/msg-1.md…"
+      And nothing is written
 
   Rule: Each odd value, a row of its own or listed
 
@@ -426,9 +454,22 @@ Feature: the boxes migrated, slice-012f's script
 
       Examples:
         | case                         | path               | text                                                                       | named      |
-        | an inbox line in no form     | by-cl-vk7/inbox.md | cl-rv1's two came by word of mouth, at some point in the morning           | mouth      |
         | a relation word unknown      | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3, ponders cl-rv1 msg 1]: hmm  | ponders    |
         | a header's number not its file's | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 8]: numbered wrong          | 8]         |
+
+    @MIG-C2e
+    Scenario: a line that begins with a name and names no message: reads-nothing, counted (answer 65)
+      Given the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
+        """
+        cl-rv1 msg 1 read 2026-12-13 06:08 answered by cl-vk7 msg 1
+        cl-rv1 msg 2 read 2026-12-13 06:4x for the record
+        cl-rv1's two came by word of mouth, at some point in the morning
+        """
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And the report lists by-cl-vk7/inbox.md as reads-nothing
+      And cl-vk7's counts hold, with 2 relations named and 3 inbox lines, 2 seen
 
     @MIG-R8
     Scenario: a time no rule places: TIME_UNPLACED, naming the line
@@ -466,7 +507,10 @@ Feature: the boxes migrated, slice-012f's script
       Given the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
         """
         cl-rv1 msg 1 read 2026-12-13 06:xx answered by cl-vk7 msg 1
-        cl-rv1's two came by word of mouth, at some point in the morning
+        """
+      And the box file by-cl-vk7/msg-3.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
+        """
+        cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3, ponders cl-rv1 msg 1]: hmm
         """
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then it refuses, FORM_UNKNOWN
@@ -478,12 +522,11 @@ Feature: the boxes migrated, slice-012f's script
       Given the box file by-cl-vk7/inbox.md at commit 0123456789abcdef0123456789abcdef01234567 holds:
         """
         cl-rv1 msg 1 read 2026-12-13 06:08 answered by cl-vk7 msg 1
-        cl-rv1 msg 2 read 2026-12-13 06:4x for the record
-        cl-rv1's two came by word of mouth, at some point in the morning
+        cl-rv1 msg 2 read 2026-12-13 06:xx for the record
         """
       And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
-      Then it refuses, FORM_UNKNOWN
+      Then it refuses, TIME_UNPLACED
       And nothing is written
       And cl-vk7/1 isn't in the store
 
