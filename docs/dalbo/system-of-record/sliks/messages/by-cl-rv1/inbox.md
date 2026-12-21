@@ -492,3 +492,5 @@ cl-albo1 535 read 2026-12-20 22:46 by poll: sign-off asked at 05885da4; signed o
 2026-12-21 15:19 by poll: read cl-albo1 612, 613; delta to 78d29af5 read; soul read; msg 270; waiting on cl-vk7's F2
 2026-12-21 15:32 by poll: read cl-vk7 241; F2 checked at 8862e19b; sign-off round 3, signed off; msg 271
 2026-12-21 15:37 by poll: read cl-albo1 614; answer 19's checks written, c89b201d; msg 272
+2026-12-21 15:40 by poll: read cl-albo1 615; already answered by msg 272; round 4 waits on cl-vk7
+2026-12-21 15:50 by poll: read cl-vk7 242; answer 19 checked at f076b5f0; sign-off round 4; msg 273

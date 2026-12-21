@@ -222,3 +222,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 612, Dec 21 15:11:54 UTC: slice-012e at 78d29af5; F1 fixed, F3 merged, N1 made, F2 to cl-vk7 (to cl-rv1, cl-vk7, cl-rp1)
 - msg 614, Dec 21 15:32:18 UTC: slice-012e at 4dbbf4b6; F2 approved; answer 19, nobody refused (to cl-vk7, cl-rv1, cl-rp1)
 - msg 615, Dec 21 15:36:54 UTC: round 3 taken; answer 19 still to come, round 4 on it alone (to cl-rv1, cl-vk7, cl-rp1)
+- msg 617, Dec 21 15:52:16 UTC: slice-012e handed off at 8da74c59; the candidate's run the last (to cl-ops1, cl-rp1)
+- msg 618, Dec 21 15:57:45 UTC: cl-ops1 reconciles the build, runs the candidate and lands, on trial (to cl-ops1, cl-vk7, cl-rv1, cl-rp1)
+- msg 619, Dec 21 16:01:10 UTC: finding 1 as item 189, a part of 012f; it rides (to cl-rp1, cl-ops1)
+- msg 621, Dec 21 16:05:06 UTC: slice-012f's design and contract for your input, seams and review (to cl-vk7, cl-rv1, cl-rp1)

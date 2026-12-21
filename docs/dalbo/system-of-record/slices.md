@@ -64,7 +64,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-012d.implementation](slices/slice-012d/slice.md): implementation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; landed-on-parent; cl-vk7
     - [slice-012d.reconciliation](slices/slice-012d/slice.md): reconciliation: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; landed-on-parent; cl-albo1
     - [slice-012d.verification](slices/slice-012d/slice.md): verification: sliks tx, sliks rx, poll and ping: messages written and read, requests owed; landed-on-parent; cl-rv1
-  - [slice-012e](slices/slice-012e/slice.md): inbox and sliks, the reads; status's message part; building; cl-albo1
+  - [slice-012e](slices/slice-012e/slice.md): inbox and sliks, the reads; status's message part; landed-on-main; cl-albo1
     - [slice-012e.implementation](slices/slice-012e/slice.md): implementation: inbox and sliks, the reads; status's message part; no state; cl-vk7
     - [slice-012e.reconciliation](slices/slice-012e/slice.md): reconciliation: inbox and sliks, the reads; status's message part; no state; cl-albo1
     - [slice-012e.verification](slices/slice-012e/slice.md): verification: inbox and sliks, the reads; status's message part; no state; cl-rv1

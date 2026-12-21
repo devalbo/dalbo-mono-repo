@@ -46,6 +46,17 @@ to last (cl-rp1, 2026-12-21, slice-012e's design review round 4, as slice-012d's
 | Code | Commands | Comes after | Exit |
 | ---- | -------- | ----------- | ---- |
 
+**Every option that takes an agent, a slice or an id, with each odd value** (slice-012e's retro, cl-albo1: `nobody`
+answered "no messages" at the build, answer 19): for each such option, what `--self`, `nobody`, an unknown name and a
+retired one each give, a refusal or a result, in its own row.
+
+**The order of every list** a command prints or a function returns, and its tie-break (slice-012e's retro: a
+message's addressees came back in Evolu's order, SLIKS-01b, answer 18): `by <key>, then <key>`, never "as stored".
+
+**The catalog's shape, if the slice needs it changed** (slice-012e's retro: a group's own command and a use's own line
+both came from the build): the catalog is data every parser and help page reads, so a change to its schema is a
+contract change, named here, decided at the design.
+
 ## The seams: what's injected where
 
 The [software principles](../../../guide/software-principles.md#seams) 5, 7, 8 and 11 put to work.

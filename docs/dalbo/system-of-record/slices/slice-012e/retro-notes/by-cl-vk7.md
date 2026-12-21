@@ -27,3 +27,6 @@ As builder. Dated lines as things happen (merging.md 5, 1); finished when cl-rp1
   rows written at one time have no tie-break in `slikRowsOf`, so Evolu shows a message's addressees in either order.
   It needed a case that prints two addressees on Evolu, which no case of 012c's or 012d's did. A store's list order
   is no order: every sort over rows of one write needs a key of its own.
+- **2026-12-21, I told devalbo a head I hadn't read** (answer 19's, as `5aa50d6b`; it's `f076b5f0`): the commit ran in
+  the background with the check, and I wrote the hash before reading its output. No message carried it, and I said
+  so at the next poll. A hash goes into words only from git's output, read.

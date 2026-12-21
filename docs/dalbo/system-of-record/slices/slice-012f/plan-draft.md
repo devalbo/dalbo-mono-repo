@@ -1,6 +1,6 @@
 # slice-NNN: this repo's hand-written boxes migrated into rows, and the switch-over
 
-Branch `slice-NNN-<short>`. Built by <to decide>, signing as `<short form>`; verified by <to decide>, apart, then reconciled; reviewed by cl-rp1 (design). Designed by cl-albo1. Decided by devalbo.
+Branch `slice-NNN-<short>`. Built by cl-vk7, signing as `cl-vk7`; verified by cl-rv1, apart (devalbo, 2026-12-21: "yes, vk7 builds and rv1 verifies; add 189 to 12f"); the build reconciled, its candidate run and landed by cl-ops1 (devalbo, 2026-12-21, on trial); reviewed by cl-rp1 (design). Designed by cl-albo1. Decided by devalbo.
 
 Affects: this repo's own: a one-time migration of the hand-written boxes on `records` into rows, a script, not a command dalbo ships; `packages/dalbo`'s `Code` port gaining a folder's files at a commit; a setting in `dalbo-store.json` that keeps the sliks' pages off until the switch-over; the switch-over, after which no box is written by hand.
 
@@ -107,6 +107,11 @@ record, not in dalbo's schema.
 - [ ] **The docs:** the migration's own page; the guide's messages process, the boxes no longer kept by hand; the
       plan's record.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
+- [ ] **`sliks tx` refuses `nobody` with another addressee** (item 189, cl-rp1's finding at slice-012e's land, msg 170;
+      (devalbo, 2026-12-21: "yes, vk7 builds and rv1 verifies; add 189 to 12f")): `--to nobody,<agent>` refused `VALUE_INVALID`, exit 2, nothing written, as `nobody` in a read's option
+      is (012e's answer 19). _Why:_ from the switch-over `tx` writes the messages, and the catalog has `nobody` alone.
+- [ ] **Then slice-012's own retro,** over 012a to 012f, by cl-rp1 (devalbo, 2026-12-21: "not until end of all of 12";
+      `slice-012/notes.md`).
 
 ## Design and contracts
 
@@ -217,6 +222,9 @@ record, not in dalbo's schema.
    commit, the block saying so (Design 1). A scenario each way.
 
 3. **In halves,** as slice-012c (devalbo: "Halves"), unless the refresh says otherwise.
+
+4. **`sliks tx` refuses `nobody` with another addressee** (item 189): `txRefusals.ts`, beside `--to`'s other refusals;
+   the catalog's `tx` row and `tx`'s page say it. Small, and apart from the migration.
 
 ## Implementation steps
 

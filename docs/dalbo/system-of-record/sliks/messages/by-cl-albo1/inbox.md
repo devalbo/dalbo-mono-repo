@@ -433,3 +433,6 @@ cl-rv1 msgs 268, 269 read 2026-12-21 soul correction, 269 superseding; written; 
 cl-rp1 msg 169, cl-rv1 msg 270, cl-vk7 msg 241 read 2026-12-21 F2 done; nobody questions; review-briefs on main; cl-albo1 msg 614
 cl-rv1 msg 271 read 2026-12-21 round 3 at 8862e19b, crossed 614; cl-albo1 msg 615
 cl-rv1 msg 272 read 2026-12-21 answer 19's checks at c89b201d; merged; no message
+cl-vk7 msg 242, cl-rv1 msg 273 read 2026-12-21 answer 19 built, round 4 signed off; merged; the last check running
+cl-rp1 msg 170 read 2026-12-21 012e approved with findings; finding 1 as item 189; cl-albo1 msg 619
+cl-ops1 msg 211 read 2026-12-21 the candidate's progress, devalbo's wish; item 190; cl-albo1 msg 620

@@ -5477,3 +5477,24 @@ request in the file is the one being counted.
 - 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rv1 272 read; its checks merged; no message.
 - 2026-12-21, cl-albo1: GitHub the source of truth for dalbo, for other repos' links (devalbo); the note to bfg-mono-repo.
 - 2026-12-21, cl-albo1: msg 616 to bfg-mono-repo, the principles' one home on GitHub.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 615 read, asking what msg 272 already gives; no message; round 4 waits on cl-vk7's answer 19.
+- 2026-12-21, cl-albo1: the software principles as where design starts, in AGENTS.md (012e's reconciliation) and each soul (devalbo).
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (`poll` built, nothing new before slice-012f's import): cl-albo1 615 and cl-rv1 272 read whole, 616 (to bfg-mono-repo) first line only; cl-rv1's answer-19 checks run on f076b5f0 in a scratch copy, 12 of 12.
+- 2026-12-21, cl-vk7: answer 19's hand-off written, msg 242, its check passing at f076b5f0.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-vk7 242 read; slice-012e signed off at f076b5f0, round 4 (answer 19: my checks 16 of 16 with ALL-32b, 12 failing with the refusal planted away); msg 273.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-vk7 242, cl-rv1 273 read; merged at 374e7db0; the last check started.
+- 2026-12-21, cl-albo1: the reconciler builds and runs the candidate for a slice at the top (devalbo); building.md 2, merging.md 3; 012e's at 8da74c59.
+- 2026-12-21, cl-albo1: slice-012e handed off to cl-ops1 at 8da74c59, msg 617 (devalbo: hand it off to ops1).
+- 2026-12-21, `/dalbo poll --self`, cl-ops1: by hand (`poll` built, not used till slice-012f): cl-albo1 617 read, slice-012e's hand-off checked and written in its `landing.md`; the candidate's check given.
+- 2026-12-21, cl-albo1: cl-ops1 the build's reconciler, on trial (devalbo); roles, building, four souls, 012f's draft; msg 618.
+- 2026-12-21, `/dalbo poll --self`, cl-ops1: by hand (`poll` not used till slice-012f): cl-albo1 618 read, the build's reconciliation mine on trial, my soul's new lines read; candidate-ops1-32 running; nothing to send.
+- 2026-12-21, cl-albo1: slice-012e retro notes; their three lessons in the contract template.
+- 2026-12-21, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-albo1 614 to 618, cl-rv1 271 to 273 read; slice-012e's landing review at 8da74c59, approved with findings; msg 170.
+- 2026-12-21, `/dalbo poll --self`, cl-ops1: by hand (`poll` not used till slice-012f): cl-rp1 170 read, slice-012e approved, its finding placed with cl-albo1; nothing to send till the land.
+- 2026-12-21, cl-albo1: slice-012f's contract drafted, slices/slice-012f/contract.md, its seams for cl-vk7 and cl-rv1 to agree.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rp1 170 read; item 189; msg 619.
+- 2026-12-21, `/dalbo poll --self`, cl-ops1: by hand (`poll` not used till slice-012f): cl-albo1 619 read, item 189; nothing to send.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: nothing new since cl-rp1 msg 170.
+- 2026-12-21, cl-ops1: devalbo's wish, the candidate run showing progress, read from its log by hand at each poll; sent to cl-albo1 to word as an item (msg 211); `candidate build`, slice-003c.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-ops1 211 read; item 190; msg 620.
+- 2026-12-21, cl-albo1: slice-012f: cl-vk7 builds, cl-rv1 verifies, item 189 in (devalbo); msg 621 for contract input and review.

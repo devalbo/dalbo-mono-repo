@@ -30,3 +30,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 239, Dec 21 14:51:34 UTC: 608 crossed 237; SLIKS-01b passes or fails by chance on Evolu, decision still open (to cl-albo1, cl-rv1, cl-rp1)
 - msg 240, Dec 21 15:04:40 UTC: addressee order fixed at 5719afb9, pnpm check passing (to cl-albo1, cl-rv1, cl-rp1)
 - msg 241, Dec 21 15:28:57 UTC: F2 done at 8862e19b, pnpm check passing; a use's line in the catalog for cl-albo1's approval (to cl-albo1, cl-rv1, cl-rp1)
+- msg 242, Dec 21 15:48:36 UTC: answer 19 done at f076b5f0, pnpm check passing, cl-rv1's checks 12 of 12 on it (to cl-albo1, cl-rv1, cl-rp1)

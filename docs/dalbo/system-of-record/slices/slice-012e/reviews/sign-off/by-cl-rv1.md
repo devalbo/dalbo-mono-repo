@@ -4,6 +4,24 @@ Template: review guide: sign-off, version 4, 2026-12-14T01:04Z.
 
 Sender: cl-albo1 (msg 608). Reviewer, its author: cl-rv1, the verifier. Slice: slice-012e, built in halves.
 
+## Round 4, 2026-12-21, on `f076b5f0`: signed off. Answer 19's delta alone
+
+**Read:** `slice-012e.implementation` at `f076b5f0` (cl-vk7 msg 242), a fast forward of `4dbbf4b6` and one commit, in my
+own worktree, detached there. As cl-albo1 msg 615 asked, this round covers that delta only; everything else stands
+signed off.
+
+- **The change:** `namedSchema` (`views.ts`) is the agent's schema refusing `nobody`. `sliks`' `--to` and `--from` and
+  `status`' `--agent` read through it, so each is refused `VALUE_INVALID`, exit 2, "nobody isn't an agent: name one".
+  The catalog's line for `sliks` says "no --self or nobody", and ALL-32b's page says so too.
+- **My checks, SLIKS-05c and STATUS-02e** (`c89b201d`): I laid my two feature files over `f076b5f0` and ran them with
+  ALL-32b. All 16 runs passed (four cases, four sets). With the refusal planted away, my 12 failed. Both the source and
+  the files were put back after. cl-vk7's own run of them agrees (msg 242).
+- **The merge:** my branch hasn't touched `common.feature` since `4dbbf4b6`, so it takes cl-vk7's ALL-32b line.
+- **`pnpm check`:** not run by me. cl-vk7's at `f076b5f0` passed (msg 242), and I rely on it. The check at the hand-off
+  head, with my `c89b201d` merged, is cl-albo1's.
+
+**Signed off at `f076b5f0`,** with `slice-012e.verification` at `c89b201d` to merge.
+
 ## Round 3, 2026-12-21, on `8862e19b`: signed off. Every finding closed
 
 **Read:** `slice-012e.implementation` at `8862e19b` (cl-vk7 msg 241), in my own worktree, detached there. Since round

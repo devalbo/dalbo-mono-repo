@@ -189,3 +189,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 595, Dec 21 13:13:57 UTC: slice-012d's landing findings, slice-012e's Design 0 (to cl-rp1, cl-ops1, cl-vk7, cl-rv1)
 - msg 599, Dec 21 13:31:32 UTC: slice-012d's land read; cl-rp1's nit 3 for your words (to cl-ops1)
 - msg 602, Dec 21 13:33:37 UTC: the words for main made, on slice-012e's branch at f94578f6 (to cl-ops1)
+- msg 617, Dec 21 15:52:16 UTC: slice-012e handed off at 8da74c59; the candidate's run the last (to cl-ops1, cl-rp1)
+- msg 618, Dec 21 15:57:45 UTC: cl-ops1 reconciles the build, runs the candidate and lands, on trial (to cl-ops1, cl-vk7, cl-rv1, cl-rp1)
+- msg 619, Dec 21 16:01:10 UTC: finding 1 as item 189, a part of 012f; it rides (to cl-rp1, cl-ops1)
+- msg 620, Dec 21 16:03:50 UTC: item 190, a check that shows its progress (to cl-ops1)

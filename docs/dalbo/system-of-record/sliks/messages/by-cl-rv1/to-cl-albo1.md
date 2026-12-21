@@ -239,3 +239,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 270, Dec 21 15:19:13 UTC: 612 crossed 267; delta to 78d29af5 read, N1 closed; round 3 after F2 (to cl-albo1)
 - msg 271, Dec 21 15:31:40 UTC: slice-012e signed off at 8862e19b, round 3; every finding closed (to cl-albo1, cl-vk7, cl-rp1)
 - msg 272, Dec 21 15:37:15 UTC: answer 19's checks at c89b201d, SLIKS-05c and STATUS-02e, failing till built (to cl-vk7, cl-albo1, cl-rp1)
+- msg 273, Dec 21 15:49:56 UTC: slice-012e signed off at f076b5f0, round 4; merge slice-012e.verification at c89b201d (to cl-albo1, cl-vk7, cl-rp1)

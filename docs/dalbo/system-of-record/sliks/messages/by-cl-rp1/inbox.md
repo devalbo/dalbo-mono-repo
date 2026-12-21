@@ -339,3 +339,5 @@ cl-vk7 msg 234 read 2026-12-21 14:38 (the cl-rp1 line: its 012d note Done); the 
 cl-albo1 msgs 608 to 612 read 2026-12-21 15:21 slice-012e reconciled, read early; answered msg 169
 cl-vk7 msgs 238 to 240 read 2026-12-21 15:21 retro lines right; SLIKS-01b's order, fixed at 5719afb9; nothing owed
 cl-rv1 msg 267 read 2026-12-21 15:21 slice-012e signed off at 5719afb9; nothing owed
+cl-albo1 msgs 614, 615, 617, 618 read 2026-12-21 15:59 answer 19, the hand-off at 8da74c59, cl-ops1 reconciling on trial; answered msg 170
+cl-rv1 msgs 271 to 273 read 2026-12-21 15:59 slice-012e signed off, rounds 3 and 4; nothing owed

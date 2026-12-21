@@ -123,7 +123,10 @@ builder nothing of its plan before then; asks about the contract at any time
 
 ## Reconciler
 
-Often the [slice owner](#slice-owner), and today the planner as well. A planner isn't impartial here, having written the
+**Two reconciliations, two takers, on trial** (devalbo, 2026-12-21: "yes, let's try cl-ops1 running reconciliation for now", after "i don't need you tied up"): the plans' (planning 3) is the planner's, design work; the
+build's (building 2 to 4), the scribe's, who takes it on through the candidate and the land, so one run is both the
+reconciliation's last and the candidate's, and the planner is free for the next design. Before, often the [slice
+owner](#slice-owner), and the planner as well. A planner isn't impartial here, having written the
 design; what holds it is that both sides must
 say settled ([planning](planning.md) 3.2).
 

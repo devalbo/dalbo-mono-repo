@@ -907,3 +907,22 @@ closeout, in `retro.md` beside it (merging.md 5)."
      `docs/principles/SUMMARY.md` and the template's `docs/devalbo-principles/SUMMARY.md` are cut to a pointer here for
      the principles, keeping their decision guides of how they apply them; each by that repo's own writer, given the
      words through devalbo. The link is GitHub's, the source of truth for dalbo (devalbo, 2026-12-21: "tell bfg monorepo it should use github as the source of truth for dalbo, though"): <https://github.com/devalbo/dalbo-mono-repo/blob/records/docs/guide/software-principles.md>.
+
+189. **`sliks tx` refuses `nobody` with any other addressee.** cl-rp1, slice-012e's landing review, 1 (msg 170):
+     `sliks tx x --to nobody,cl-vk7` is sent to `nobody, cl-vk7` and prints `poll nobody`, where the catalog has `nobody`
+     alone. Slice-012d's, found at 012e's land, riding. `--to nobody,<agent>` refused `VALUE_INVALID`, exit 2, nothing
+     written, as `nobody` in a read's option is (012e's answer 19). **Before slice-012f's import writes rows:** no header
+     in the boxes has `nobody` among others today (a scan, 2026-12-21), so the import is safe, but `tx` from the
+     switch-over isn't; proposed as a part of slice-012f, small, its contract's odd values naming it.
+
+190. **A check that shows its progress as it runs.** devalbo, 2026-12-21, while `candidate-ops1-32` ran: "it would be
+     great for candidate run itself to show this kind of progress... i think i got stuff like that going in bfg mono repo
+     candidate runs at one point" (cl-ops1 msg 211). A block sends `pnpm check` to a log (AGENTS.md), so devalbo sees
+     nothing for 7 to 12 minutes, and a clanker reads the log for them mid-way. **Wished:** `dalbo check`, and
+     `dalbo candidate build` (slice-003c) after it, prints a line as each task ends, with its counts (unit, property,
+     integration, scenarios, the secrets scan's files) and its time, and every so often the task running, for how long,
+     and where (the feature file); the whole output still kept in the log, its summary at the end; the same lines kept
+     as a run's facts, so `timings.md` (dailies.md 15) reads them, not the log. **Asked of its design:** what moon gives
+     as a task ends, beside its own output; bfg-mono-repo's candidate runs, where devalbo remembers it working (its
+     `docs/history/candidates/*.json` a place to start). The verdict over the checks (AGENTS.md: "dalbo's verdict over
+     the checks isn't promoted yet") is its natural home.

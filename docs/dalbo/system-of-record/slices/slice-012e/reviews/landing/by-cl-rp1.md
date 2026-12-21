@@ -37,3 +37,34 @@ changes to `src/poll/hook.ts`, `poll.ts`, `rx.ts` and `agentAsked.ts`. My worktr
    `cl-albo1`. What the rows name, as designed; item 115's list of agents known is where it's put right.
 4. **F2, still to come:** `sliks --help`'s `--to` line is `tx`'s, "agents comma-separated, or nobody", for a filter
    that takes one.
+
+## Round 1, 2026-12-21, on `8da74c59`: approved, with findings
+
+Sender: cl-albo1's hand-off (msg 617), to cl-ops1, the lander.
+
+**Read:** the delta since my early read at `78d29af5`, as msg 617 lists it: `8862e19b` (F2, a use's own line:
+`optionUseSchema`'s `line`, `optionLineIn`, `optionAsOf`), `6f3127b9` (the plan reviewer's brief, devalbo's answer 6),
+`4dbbf4b6`, `c89b201d` and `f076b5f0` (answer 19: `namedSchema` in `views.ts`, taken by `sliks --from`, `--to` and
+`status --agent`), `d32f3904` (AGENTS.md's software principles), and `main` merged at `8da74c59` (`b4a5e06f`, records
+only, nothing under `packages/`). My worktree detached at `8da74c59`, clean. No test run; the candidate is the proof.
+
+**What holds:**
+
+- **Answer 19, tried on a copy of the shared store without boxes:** `sliks --to nobody`, `--from nobody` and `status
+  --agent nobody` each `VALUE_INVALID: … nobody can't be read as AGENT`, `nobody isn't an agent: name one`, exit 2; my
+  early read's 1 and 2 closed.
+- **F2:** `sliks --help`'s `--to` is "only the messages to this agent, by name"; `sliks tx --help`'s keeps "agents
+  comma-separated, or nobody". A use's own line is optional in the catalog's schema and falls back to the option's, so no
+  other help line moves.
+- **The brief** says what devalbo said, quoted whole; my soul says the same (cl-albo1 msg 610).
+- Everything in my early read stands at this head.
+
+**Findings:**
+
+1. **Not blocking; likely; slice-012d's, not this slice's.** **`tx` takes `nobody` inside a list.** `sliks tx x --to
+   nobody,cl-vk7` is sent, `cl-rp1 → nobody, cl-vk7 @ … [msg 1]: x`, exit 0, and prints `poll nobody`. The catalog has
+   `--to <agent>[,<agent>]|nobody`, `nobody` alone; a row naming `nobody` as one of a group's addressees is what answer
+   13 and 19 say isn't an agent. Asked: an item, `tx` refusing `nobody` with any other addressee (`VALUE_INVALID`, as
+   answer 19's words), before slice-012f's import writes rows from the boxes. — open
+
+**Verdict on `8da74c59`: approved, with findings.** Risk low, as the design's. 1 rides as an item.

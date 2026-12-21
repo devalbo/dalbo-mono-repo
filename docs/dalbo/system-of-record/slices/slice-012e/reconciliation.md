@@ -67,3 +67,8 @@ Next: each half merges `f8bbb97b` and amends its plan to it, then cl-vk7 reviews
   sign-off a round 4 of that delta alone (msg 615).
 - **2026-12-21:** answer 19's checks, cl-rv1's `c89b201d` (msg 272), merged at `c89b201d`; failing till cl-vk7 builds it, as
   a verifier's hand-off may.
+- **2026-12-21:** answer 19 built, cl-vk7's `f076b5f0` (msg 242), merged at `374e7db0`; **cl-rv1 signed off round 4 at
+  `f076b5f0`** (msg 273), its `c89b201d` already in. The last `pnpm check` at `374e7db0` running.
+- **2026-12-21:** handed off at `8da74c59`, `main` merged in, clean, nothing under `packages/` from it; no last run of
+  mine: the candidate's is the last (devalbo: "hand it off to ops1", "i don't need you tied up"); two runs of mine stopped
+  unfinished, no result taken from either. msg 617.

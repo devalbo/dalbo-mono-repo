@@ -4,7 +4,7 @@ Rendered by dalbo from store/slices/slice-012e/slice.log.jsonl at each write: ne
 
 - **Name:** inbox and sliks, the reads; status's message part
 - **Parent:** slice-012
-- **State:** building
+- **State:** landed-on-main
 - **Owner:** cl-albo1
 - **Note:** started on the slice-012d candidate, e30ac829; halves planning
 - **Started:** 2026-12-21T13:15:32.037Z, on slice-012e-inbox-sliks-status from slice-012d-candidate
@@ -17,6 +17,7 @@ Rendered by dalbo from store/slices/slice-012e/slice.log.jsonl at each write: ne
 - 2026-12-21T13:15:32.037Z, sliceStartedOnBranch by devalbo (`EGsF4uMQ`): sliceBranchName slice-012e-inbox-sliks-status; startsFromBranchName slice-012d-candidate; docLocation docs/dalbo/plans/slice-012e-inbox-sliks-status.md; docBlob 209039ba7f7772c68bf399687fa80bfdf23d529a; planDraftedIn plan-draft.md
 - 2026-12-21T13:15:32.037Z, sliceStateSet by devalbo (`gOoYoMv9`): sliceState planned; stateReason none; atCommit none; note none
 - 2026-12-21T13:16:19.927Z, sliceStateSet by devalbo (`6XmzP-gI`): sliceState building; stateReason none; atCommit none; note started on the slice-012d candidate, e30ac829; halves planning
+- 2026-12-21T16:06:03.987Z, sliceStateSet by cl-ops1 (`_CQWsYuv`): sliceState landed-on-main; stateReason none; atCommit none; note none
 
 ## slice-012e.implementation
 

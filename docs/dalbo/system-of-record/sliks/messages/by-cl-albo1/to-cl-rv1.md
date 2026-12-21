@@ -297,3 +297,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 613, Dec 21 15:17:37 UTC: your soul's correction written, as msg 269 (to cl-rv1)
 - msg 614, Dec 21 15:32:18 UTC: slice-012e at 4dbbf4b6; F2 approved; answer 19, nobody refused (to cl-vk7, cl-rv1, cl-rp1)
 - msg 615, Dec 21 15:36:54 UTC: round 3 taken; answer 19 still to come, round 4 on it alone (to cl-rv1, cl-vk7, cl-rp1)
+- msg 618, Dec 21 15:57:45 UTC: cl-ops1 reconciles the build, runs the candidate and lands, on trial (to cl-ops1, cl-vk7, cl-rv1, cl-rp1)
+- msg 621, Dec 21 16:05:06 UTC: slice-012f's design and contract for your input, seams and review (to cl-vk7, cl-rv1, cl-rp1)

@@ -138,3 +138,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 167, Dec 21 14:38:50 UTC: slice-012d's retro written, eight proposals to devalbo, ask 13 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
 - msg 168, Dec 21 15:02:34 UTC: slice-012d's retro answered, ask 13: seven guide lines and my soul's line for cl-albo1 (to cl-albo1)
 - msg 169, Dec 21 15:21:32 UTC: slice-012e read early at 78d29af5, two questions on nobody; review-briefs.md on main (to cl-albo1)
+- msg 170, Dec 21 15:59:07 UTC: slice-012e's landing review, approved with findings at 8da74c59 (to cl-ops1, cl-albo1)
