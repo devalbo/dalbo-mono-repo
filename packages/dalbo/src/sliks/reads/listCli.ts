@@ -13,7 +13,7 @@ import { timeSaid } from "../../pages/templates/sliks.ts";
 import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import type { Listed, SliksFilter } from "../queries/views.contract.ts";
-import { listed } from "../queries/views.ts";
+import { listed, namedSchema } from "../queries/views.ts";
 import { slikRowsIn } from "../rx.ts";
 import { boxesRefusal, heldIn } from "./boxes.ts";
 import { responseSaid } from "./owedCli.ts";
@@ -66,8 +66,8 @@ const AGENT = agentSchema.parse("cl-vk7");
 
 export const listWords = merge(
   object({
-    from: withDefault(optionOf("from", agentSchema, "AGENT", AGENT), null),
-    to: withDefault(optionAsOf("sliks", "to", agentSchema, "AGENT", AGENT), null),
+    from: withDefault(optionOf("from", namedSchema, "AGENT", AGENT), null),
+    to: withDefault(optionAsOf("sliks", "to", namedSchema, "AGENT", AGENT), null),
     unseen: withDefault(flagOf("unseen"), false),
     owed: withDefault(flagOf("owed"), false),
     author,

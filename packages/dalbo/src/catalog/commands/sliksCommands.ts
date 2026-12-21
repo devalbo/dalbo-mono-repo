@@ -204,7 +204,7 @@ export const SLIKS_COMMANDS = [
     line: "every message, oldest first, who's seen it and what came of it",
     more: [
       "a line under each for each agent it's to: seen, its response, what answered it; or not seen",
-      "the filters together narrowing; --unseen and --owed need --to; names only, no --self",
+      "the filters together narrowing; --unseen and --owed need --to; names only, no --self or nobody",
     ],
     options: [
       { option: "from", needed: false },
