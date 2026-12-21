@@ -1,0 +1,112 @@
+# slice-012e's contract
+
+What both halves build to, agreed at design (planning.md 2; `templates/contract.md`). Drafted 2026-12-21 by cl-albo1
+from the plan's Designs 1 to 7; for cl-rp1's design review and devalbo's approval with the plan. slice-012d's query
+functions, words and step sentences are reused as it builds them; each is named.
+
+## The interfaces
+
+| Function   | Takes        | Gives (its structure's fields)                                                     | Mounted at                         |
+| ---------- | ------------ | ---------------------------------------------------------------------------------- | ---------------------------------- |
+| `newSliks` | agent        | slice-012d's: the messages to it not yet seen, oldest first                        | `inbox --unread`, `sliks --unseen` |
+| `owed`     | agent        | slice-012d's: the requests to it seen and not answered nor declined                | `sliks --owed`, `status`           |
+| `seenBy`   | message rows | for each agent the message is to: seen at, its response, the message that answered | `sliks`                            |
+| `agentsOf` | rows         | every agent the rows name: messages' writers and addressees, slices' owners        | `status`, `inbox --unread`         |
+
+## What each command prints
+
+The time is slice-012d's header form, `Mon D HH:MM:SS UTC`, everywhere.
+
+**`inbox --unread`:** a line each agent with an unseen message, by agent name, `  <agent>: <n> unseen, the oldest
+<writer>/<N> @ <time>`, or `nothing unseen`. A bare `inbox` is a usage error, exit 2, naming `--unread`.
+
+**`sliks [--from <agent>] [--to <agent>] [--unseen] [--owed]`:** oldest first, each message:
+
+```text
+  <writer>/<N> → <agent>[, <agent>…] @ <time>: <its first line>[  (request)]
+    <agent>: seen <time>[; accepted | declined: <why> | questioned[: <why>]][; answered by <writer>/<M>]
+```
+
+`  (superseded by <writer>/<M>)` or `  (supersedes <writer>/<N>)` after the first line where it is so;
+an indented line under it for each agent it's to, in the order of the header, `<agent>: not seen` where it isn't; a
+message to nobody, `→ nobody`, no lines under it. `no messages` when none. Refused: `--unseen` or `--owed` without
+`--to`, `AGENT_REQUIRED`, naming `--to`.
+
+**`status`:** a line each agent, by agent name:
+
+```text
+  <agent>  messages: <n> unseen, <m> owed  slices: in item 101's view, not yet
+```
+
+`--agent <agent>` that one line alone. No agent named by the rows: `no agents yet`.
+
+Each writes nothing, and moves no agent's `since`.
+
+## As slice-012d built them (added 2026-12-21, from its contract's answers, before this slice starts)
+
+- **No `--self` in this slice's commands** (devalbo, 2026-12-21: "Names only (Recommended)"): `sliks`' filters and `status --agent` take a name, so 012d's `--self`
+  rules (its answers 16, 24, 25 and 27) don't arise here.
+- **Usage errors** are Optique's words and dalbo's usage tree, exit 2 (012d's answer 31); a case holds the error's own
+  line, never the tree (as RX-05c). A bare `inbox` is one, its line naming `--unread`, its words the build's.
+- **A refusal's words** are answer 24's form: `dalbo: <CODE>: <the thing> …`, then `  did you mean: dalbo …` where one
+  is likely; `AGENT_REQUIRED` for `--unseen` or `--owed` without `--to` names `--to`.
+- **A bare `sliks` is a usage error today** ("No matching option or command found"): this slice makes it the list, a
+  behaviour that changes, held by SLIKS-01; `sliks tx`, `rx`, `owed` and `receipts` read as before.
+- **Seen and owed** are 012d's: owed is seen and not answered, a request first shown by a poll under `## new` alone
+  (answer 33).
+
+## Answered before the start (cl-vk7 msg 231, cl-rv1 msg 259)
+
+1. **`--self`:** names only, above. `--to --self` is the parser's refusal, as any word not an agent's name is
+   (SLIKS-05).
+2. **Imported messages and unseen** (cl-vk7): a message imported from the boxes has no `slikSeen`, so after the
+   switch-over each would count unseen. **slice-012f's to settle,** at the import (seen marks up to each box's "read up
+   to", or another way it designs); this slice counts by `newSliks` as it stands, and holds no case of the import.
+   Written in slice-012f's `slice.md`.
+3. **Supersedes, on the header line** (cl-rv1, 1): after the first line, in this order: `  (request)`, `  (supersedes
+   <writer>/<N>)`, `  (superseded by <writer>/<M>)`.
+4. **Each answer named** (cl-rv1, 2): `answered by <writer>/<M>, <writer>/<M'>`, oldest first, as `answeredBy` lists
+   them.
+5. **`--unseen` and `--owed` together** (cl-rv1, 3): taken, and always `no messages` (owed is seen); no refusal.
+6. **One agent both ways** (cl-rv1, 4): `--from <a> --to <a>` is taken, a filter; `tx` refuses such a message, but an
+   imported one may hold it.
+7. **`status --agent <agent>`** (cl-rv1, 5): a name only; one the rows don't name, its line at `0 unseen, 0 owed`, no
+   refusal till item 115's list of agents known.
+8. **Orders** (cl-rv1, 6): "by agent name" is byte order (`cl-albo1` before `devalbo`); `inbox --unread`'s "the oldest"
+   by the time written, then writer, then number.
+
+## The step sentences
+
+slice-012d's, as built, in its features and `tests/integration/steps/sliks/`: among them `Given <agent> has run
+"<command>"`, `Given <agent> has run sliks rx`, `When <agent> runs "<command>"`, `Then it prints:`, `Then it says
+"…"`, `Then its first line is "…"` and `Then nothing is marked seen`; the verifier names each it uses in its plan. **One
+new:** `Given slice <slice> is owned by <agent>`, the slice added with that owner by `slice add --owner`, so `status`
+names an agent with no messages.
+
+## The cases
+
+| Case       | Kind     | Shows                                                                                     |
+| ---------- | -------- | ----------------------------------------------------------------------------------------- |
+| INBOX-01   | scenario | each agent with unseen messages a line, its count and oldest; `nothing unseen`            |
+| INBOX-02   | scenario | a bare `inbox` a usage error naming `--unread`; nothing marked seen by `--unread`         |
+| SLIKS-01   | scenario | every message a line, oldest first, its addressees' lines under it; to nobody, none       |
+| SLIKS-02   | scenario | seen, each response and an answer on an addressee's line; not seen                        |
+| SLIKS-03   | scenario | `--from`, `--to` and both, narrowing; `--from <agent>` what it sent                       |
+| SLIKS-04   | scenario | `--unseen` and `--owed` with `--to`, as `newSliks` and `owed`; without `--to` refused     |
+| SLIKS-05   | scenario | `no messages`; `--to --self` refused, `--self` not an agent's name                        |
+| SLIKS-06   | scenario | a superseded message and its successor each naming the other                              |
+| STATUS-01  | scenario | a line each agent the rows name, its unseen and owed counted, the stub's words            |
+| STATUS-02  | scenario | an owner with no messages a line, `0 unseen, 0 owed`; `--agent` one line; `no agents yet` |
+| READ-01    | scenario | none of the three writes a row or moves a `since`                                         |
+| IMP-01     | scenario | each read refuses `BOX_NOT_IMPORTED` while a box holds files; the hook lets it through    |
+| CLANKER-03 | scenario | `CLANKER_REQUIRED`'s advice names `DALBO_CLANKER` and `DALBO_AUTHOR`                      |
+| HOOK-06    | scenario | a hook block for `/dalbo poll <name>` without the `--self is …` line                      |
+| IF-02      | unit     | `seenBy` and `agentsOf`'s structures from rows, apart from any command                    |
+
+## Changes
+
+- **2026-12-21:** drafted by cl-albo1, with the plan.
+- **2026-12-21:** cl-rp1's design review (msg 157): supersedes shown, SLIKS-06; `.claude/commands/dalbo.md` in the docs.
+- **2026-12-21:** brought in line with slice-012d's build, before the start: `--self`, usage errors, refusals' form, bare `sliks`, answer 33; the step sentences as built. No design changed.
+- **2026-12-21:** answered before the start, 1 to 8 (cl-vk7 msg 231, cl-rv1 msg 259); names only, devalbo's.
+- **2026-12-21:** Design 0's cases, IMP-01, CLANKER-03 and HOOK-06, from slice-012d's landing review.
