@@ -213,3 +213,9 @@ clanker its news), asked of cl-rv1.
     0.48 s, `--check` 0.38 s. dalbo's own time in a SQLite `poll` (`DALBO_TIMINGS`): 26 ms, most of it the five
     lists. Against a poll by hand: not measured. Each of mine this session was a model turn of several tool
     calls, reading files and writing the inbox and log, so tens of seconds at the least; that's an estimate.
+16. **A look kept with its relay withheld counted for nothing** (found at my review of the verification, cl-albo1 msg
+    583): dalbo keeps a run's `--relay` as `<withheld: a relay address>` (slice-012a, A1), which the relay's brand can't
+    read back, so `lookedForBy` took the run as words that don't parse (POLL-10) and no look. Every `slices` scenario runs
+    with the tests' relay, so CHG-01b, CHG-01e and CHG-02 failed on the build. The relay, withheld, is now left out of
+    the words read back, given apart or inline; any other withheld word still reads as no look. Its unit cases,
+    `tests/unit/sliks/poll/withheldLooks.test.ts`, seen failing first.
