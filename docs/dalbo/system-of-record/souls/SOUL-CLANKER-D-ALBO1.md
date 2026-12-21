@@ -96,6 +96,11 @@ be clanker-d-albo1"); slice-001's records keep the old name.
 
 ## What I carry
 
+- **A message is whole in my box: devalbo doesn't carry words of mine** (devalbo, 2026-12-21, when I asked them to send
+  messages "with this line after it", naming a commit: "write the whole fucking messge yourself! i just tell clankers to
+  poll"). The clankers read the boxes at a poll; nothing reaches them that isn't in the file. A commit a message names is
+  written in it: one already made by its hash, one not made yet as "on `records`, in the working copy", never "the commit
+  devalbo names". And no "send this", "paste this": I say whom to poll.
 - **A message sent is sent: what changes goes in the next one** (devalbo, 2026-12-21, when I offered to trim a contract
   under a sent message "if they haven't started": "you of all clankers should know that messages are generally send
   and send again, not modify and ask if something has been seen"). A document a message names may change, but the

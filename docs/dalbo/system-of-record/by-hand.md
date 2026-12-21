@@ -5507,3 +5507,5 @@ request in the file is the one being counted.
 - 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (the message reads refuse `BOX_NOT_IMPORTED` till slice-012f): cl-rv1 273, cl-albo1 618 and 621, cl-ops1 212 read whole; slice-012e's retro note Done; slice-012f's contract read against main, msg 243.
 - 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 618 and 621, cl-ops1 212 read; slice-012e retro notes written, Done; a dated correction to sign-off round 1's F2; slice-012f's contract read for testing, S1 to S3 held, R1 to R5 riding; msgs 274 and 275.
 - 2026-12-21, cl-albo1: slice-012f's contract reworked around the correspondence (devalbo); my soul's line on sending again; msg 623.
+- 2026-12-21, cl-albo1: a slice's kind (devalbo): concepts, design and verification templates, item 192, 012f migration; msg 624.
+- 2026-12-21, cl-albo1: msg 625 corrects 621, 623, 624 (devalbo: write the whole message, i just tell clankers to poll); my soul's line.

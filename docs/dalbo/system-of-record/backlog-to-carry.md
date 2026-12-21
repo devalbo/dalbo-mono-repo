@@ -933,3 +933,8 @@ closeout, in `retro.md` beside it (merging.md 5)."
      linked by setting each to `backlog` again (`link-032-020b`). Wished: `slice note <slice> "<text>" --because`, a fact
      of its own, the row showing the latest; or `slice set --note` allowed alone. A note that names another slice is
      item 36's `slice link`, not this. For devalbo to choose which.
+
+192. **A slice's kind, recorded.** (devalbo, 2026-12-21: "i guess the "type" of slice needs to be spelled out... for migration, verification is more about data integrity and portability than was a specific feature implemented correctly (because migrating the data IS the feature)"). Its kinds are in the guide's concepts, under Slice: feature, migration,
+     maintenance, spike. Wished: `slice add --kind <kind>` and `slice set --kind`, a closed list in the catalog, shown in
+     `slices` and on the slice's page, and the verification template chosen by it. Until then, the design's `Kind:`
+     line says it.

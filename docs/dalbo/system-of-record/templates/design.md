@@ -2,6 +2,8 @@
 
 Template: design, version 4, 2026-12-11T00:10Z.
 
+Kind: <feature, migration, maintenance or spike: what its verification is about, [concepts](../../../guide/concepts.md#slice)>.
+
 Author: <a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer: <any peer but the author>.
 
 <!--

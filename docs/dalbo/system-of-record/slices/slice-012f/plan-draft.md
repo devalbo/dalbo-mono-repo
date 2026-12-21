@@ -8,6 +8,9 @@ Affects: this repo's own: a one-time migration of the hand-written boxes on `rec
 reviewed by cl-rp1 (rounds 1 to 5); to be refreshed against slice-012c, 012d and 012e as built, and approved again,
 before it starts.**
 
+**Kind: migration** (devalbo, 2026-12-21: "i guess the "type" of slice needs to be spelled out... for migration, verification is more about data integrity and portability than was a specific feature implemented correctly (because migrating the data IS the feature)"): verified by the data's integrity and portability, from the boxes to the rows and back,
+the contract's correspondence.
+
 **Waits on:** slice-012e landed (devalbo, 2026-12-20: "i don't think migration should happen until sliks are complete";
 asked where, "Own slice after 012e"), so the message tool is whole on the day the boxes become dalbo's.
 
