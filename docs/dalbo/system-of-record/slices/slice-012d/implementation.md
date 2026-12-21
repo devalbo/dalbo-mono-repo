@@ -174,3 +174,18 @@ clanker its news), asked of cl-rv1.
    argument's, and failed at seed 58 (`-- -`); it takes the last now. dalbo's reader was right.
 5. **`--about` left out** (part 3): the contract doesn't say what it writes, and no case uses it; out of the parser and
    the catalog entry until cl-albo1 answers (msg 222).
+6. **`--about` built after all** (part 3b): answer 19 says what it writes, so entry 5's leaving it out lasted one
+   commit. Its checks went into `txRefusals.ts`, split from `tx.ts`, which would have passed 300 lines.
+7. **`rx` prints inside the held write** (part 4): the contract has the messages printed before they're marked, so
+   `takeSliks` takes a `show` and calls it under `signAndMaybeWrite`, before returning the `slikSeen`s. A `show` that
+   throws writes nothing (RX-03); one that writes a message meanwhile leaves it for the next run (RX-06). For the marks,
+   `newSliks`' structure carries each message's id, and the message template is split: `messageLines` is the message's
+   own lines, and the page adds its note to them.
+8. **`environmentFrom`'s tests moved** (part 4) to `tests/unit/adapters/environment.test.ts`: `DALBO_CLANKER`'s case
+   took `node.test.ts` over 300 lines.
+9. **`slices --changed` as an optional part of `slices`' words** (part 5c, answer 26). My first shape was an `or()` of
+   the list's words and `--changed`'s, and Optique refused plain `slices`, with no words at all ("No matching option
+   found"): an `or()` needs a branch to take a word. My unit tests ran `slices` without checking its exit, so only the
+   full check found it. It's now the list's words merged with an optional `--changed` part, the filter mix refused in
+   the body as a usage error, with tests that `slices` and `slices --state` still read. ALL-30 (`slices --help`) and
+   `usage.txt` are kept in step with it.
