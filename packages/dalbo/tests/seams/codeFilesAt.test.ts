@@ -1,0 +1,170 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it } from "vitest";
+import { gitCodeByHand } from "../../src/adapters/git.ts";
+import { nodeContext } from "../../src/adapters/node.ts";
+import {
+  type FilePath,
+  filePathSchema,
+  type ProcessOutput,
+  type Processes,
+  type ToolArg,
+  type ToolInput,
+  toolOutputSchema,
+} from "../../src/adapters/ports.ts";
+import { type Commit, commitSchema } from "../../src/facts/kinds/brands.ts";
+import { CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
+import { codeOver } from "../helpers/fakeCode.ts";
+import { noProcesses } from "../helpers/scriptedGit.ts";
+
+/**
+ * slice-012f's S1 (its contract, answers 8 and 14): `Code.filesAt`, one set of cases held by each way it's served:
+ * git, through the injected process runner, so no git runs; and the `.code` folder `nodeContext` serves under
+ * `TEST_DALBO_STORE_DIR`. Every file under the folder at the commit, by its repo path in byte order, nothing checked
+ * out; a folder with none, empty; a commit not known, `COMMIT_UNKNOWN`. And the fake, `fakeCode`'s `committed`
+ * (cl-vk7 msg 255), held to the same cases.
+ */
+
+const KNOWN = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
+const UNKNOWN = commitSchema.parse("1111111111111111111111111111111111111111");
+const BOXES = filePathSchema.parse("docs/dalbo/system-of-record/sliks/messages");
+
+/** The repo at `KNOWN`: three files in the folder, out of byte order as written; one outside it. */
+const TREE: Readonly<Record<string, string>> = {
+  [`${BOXES}/by-cl-vk7/msg-1.md`]: "cl-vk7 → cl-rv1 @ Dec 13 06:10:00 UTC [msg 1]: é and 😀\n",
+  [`${BOXES}/by-cl-rv1/msg-2.md`]: "cl-rv1 → cl-vk7 @ Dec 13 06:32:24 UTC [msg 2]: two\n",
+  [`${BOXES}/by-cl-rv1/msg-10.md`]: "cl-rv1 → cl-vk7 @ Dec 13 06:40:00 UTC [msg 10]: ten\n",
+  "docs/dalbo/system-of-record/other.md": "not in the folder\n",
+};
+
+/** Byte order, as git's paths are compared (answer 13): not the locale's. */
+const byteOrdered = (paths: readonly string[]): readonly string[] =>
+  paths.toSorted((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+
+type FilesAt = (commit: Commit, folder: FilePath) => Promise<readonly unknown[]>;
+
+/** An object's name for a path: made up, the same each time, as git's would be. */
+const blobOf = (path: string): string =>
+  Buffer.from(path).toString("hex").padEnd(40, "0").slice(0, 40);
+
+const ok = (stdout: string): ProcessOutput => ({
+  code: 0,
+  stdout: toolOutputSchema.parse(stdout),
+  stderr: toolOutputSchema.parse(""),
+});
+
+const FAILED: ProcessOutput = {
+  code: 128,
+  stdout: toolOutputSchema.parse(""),
+  stderr: toolOutputSchema.parse("fatal: bad object\n"),
+};
+
+const knows = (args: readonly string[]): boolean => args.some((arg) => arg.startsWith(KNOWN));
+
+/** `ls-tree` of the folder its last word names: `-z`, `--name-only` or not, in byte order. */
+const listed = (args: readonly string[]): ProcessOutput => {
+  if (!knows(args)) return FAILED;
+  const under = (args.at(-1) ?? "").replace(/\/$/u, "");
+  const end = args.includes("-z") ? "\0" : "\n";
+  const paths = byteOrdered(Object.keys(TREE).filter((path) => path.startsWith(`${under}/`)));
+  const line = (path: string): string =>
+    args.includes("--name-only") ? path : `100644 blob ${blobOf(path)}\t${path}`;
+  return ok(paths.map((path) => `${line(path)}${end}`).join(""));
+};
+
+/** `cat-file --batch` over its stdin, `<commit>:<path>` or an object's name a line, as git answers each. */
+const batch = (input: ToolInput | null): ProcessOutput => {
+  const asked = String(input ?? "")
+    .split("\n")
+    .filter((line) => line !== "");
+  const answer = asked.map((name) => {
+    const path = name.startsWith(`${KNOWN}:`)
+      ? name.slice(name.indexOf(":") + 1)
+      : Object.keys(TREE).find((each) => blobOf(each) === name);
+    const text = path === undefined ? undefined : TREE[path];
+    if (path === undefined || text === undefined) return `${name} missing\n`;
+    return `${blobOf(path)} blob ${String(Buffer.byteLength(text))}\n${text}\n`;
+  });
+  return ok(answer.join(""));
+};
+
+const answered = (args: readonly ToolArg[], input: ToolInput | null): ProcessOutput => {
+  const words = args.map(String);
+  if (words.includes("rev-parse")) return knows(words) ? ok(`${KNOWN}\n`) : FAILED;
+  if (words.includes("cat-file") && words.some((word) => word.startsWith("--batch"))) {
+    return batch(input);
+  }
+  if (words.includes("cat-file")) return knows(words) ? ok("commit\n") : FAILED;
+  if (words.includes("ls-tree")) return listed(words);
+  throw new Error(`the stand-in has no answer for: git ${words.join(" ")}`);
+};
+
+/**
+ * A stand-in for git over `TREE`, answering what a reader of a commit's files asks, whatever its flags: a commit
+ * resolved, a tree listed, and `cat-file --batch` over its stdin. Anything else fails, as an unscripted command does.
+ */
+const gitStandIn = (): Processes => ({
+  ...noProcesses(),
+  run: (_tool, args, _cwd, input = null) => Promise.resolve(answered(args, input)),
+});
+
+/** `TREE` written under `<TEST_DALBO_STORE_DIR>.code/<commit>/`, as the scenarios serve it (answer 8). */
+const codeFolderContext = async (): Promise<FilesAt> => {
+  const store = join(tempFolder("dalbo-seams-"), "store");
+  for (const [path, text] of Object.entries(TREE)) {
+    const file = join(`${store}.code`, KNOWN, path);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, text);
+  }
+  const { code } = nodeContext({
+    HOME: tempFolder("dalbo-seams-home-"),
+    TEST_DALBO_STORE_DIR: store,
+  });
+  return (commit, folder) => code.filesAt(filePathSchema.parse("/r"), commit, folder);
+};
+
+const WAYS: readonly (readonly [string, () => Promise<FilesAt>])[] = [
+  [
+    "git, through the process runner",
+    () => {
+      const said: unknown[] = [];
+      const code = gitCodeByHand(
+        gitStandIn(),
+        (words) => {
+          said.push(words);
+        },
+        (_style, words) => words,
+      );
+      return Promise.resolve((commit, folder) =>
+        code.filesAt(filePathSchema.parse("/r"), commit, folder),
+      );
+    },
+  ],
+  ["the .code folder, under TEST_DALBO_STORE_DIR", codeFolderContext],
+  [
+    "the fake, fakeCode's committed",
+    () => {
+      const code = codeOver({ committed: { [KNOWN]: TREE } }, []);
+      return Promise.resolve((commit, folder) =>
+        code.filesAt(filePathSchema.parse("/r"), commit, folder),
+      );
+    },
+  ],
+];
+
+describe.each(WAYS)("Code.filesAt, by %s", (_way, make) => {
+  it("gives every file under the folder at the commit, by its repo path in byte order, its text whole", async () => {
+    const files = await (await make())(KNOWN, BOXES);
+    const inFolder = byteOrdered(Object.keys(TREE).filter((path) => path.startsWith(`${BOXES}/`)));
+    expect(files).toEqual(inFolder.map((path) => ({ path, text: TREE[path] })));
+  });
+
+  it("gives a folder with no files none", async () => {
+    expect(await (await make())(KNOWN, filePathSchema.parse("docs/none-here"))).toEqual([]);
+  });
+
+  it("refuses a commit it doesn't know: COMMIT_UNKNOWN", async () => {
+    await expect((await make())(UNKNOWN, BOXES)).rejects.toBeInstanceOf(CommitUnknown);
+  });
+});

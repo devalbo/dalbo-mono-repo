@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { secretsIn } from "../../../src/secrets/shapes.ts";
-import { withheldAs } from "../../../src/secrets/withheld.ts";
-import { placeholdersIn } from "../../../src/secrets/withheld.ts";
-import { joined } from "../../helpers/parts.ts";
-import { leaked, SECRETS } from "../../property/secrets/secrets.ts";
+import { secretsIn } from "../../../../src/secrets/shapes.ts";
+import { withheldAs } from "../../../../src/secrets/withheld.ts";
+import { placeholdersIn } from "../../../../src/secrets/withheld.ts";
+import { joined } from "../../../helpers/parts.ts";
+import { leaked, SECRETS } from "../../../property/secrets/secrets.ts";
 
 /**
  * The secrets the secrets scan's scenarios name (slice-024): never written whole in a feature, each a

@@ -140,3 +140,73 @@ Feature: dalbo pages render
         """
       And it exits 2
       And nothing was written
+
+  Rule: The slik pages behind a feature flag, off from the first import to the switch-over (slice-012f, answer 1)
+
+    Written by cl-rv1, slice-012f's verifier. `config/feature-flags.json` in the JSON store's root, written as a file
+    (answer 25); absent, every flag its default, the slik pages on (F3, held by TX-01b as it is).
+
+    @PAGES-F1 @json-store
+    Scenario: the flag off: a message writes no page of its own, and the slice pages are written as before
+      Given the slik pages are off
+      And these slices have been added:
+        | slice     | name |
+        | slice-001 | one  |
+      When cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
+      Then it exits 0
+      And the stores hold 1 slikWritten facts
+      And the page sliks/messages/by-cl-vk7/msg-1.md isn't there
+      And the page slices.md is there
+
+    @PAGES-F1b @json-store
+    Scenario: the flag off: --check names no slik page, even one missing
+      Given cl-vk7 has run "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
+      And sliks/messages/by-cl-vk7/msg-1.md is deleted
+      And the slik pages are off
+      When I run "pnpm dalbo pages render --check --author devalbo"
+      Then it exits 0
+      And it doesn't say "sliks/messages/"
+
+    @PAGES-F2 @json-store
+    Scenario: the flag on again: pages render writes the slik pages from the rows
+      Given the slik pages are off
+      And cl-vk7 has run "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
+      And the page sliks/messages/by-cl-vk7/msg-1.md isn't there
+      And the slik pages are on
+      When I run "pnpm dalbo pages render --author devalbo"
+      Then it exits 0
+      And sliks/messages/by-cl-vk7/msg-1.md is dalbo's page
+
+  Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11)
+
+    @PAGES-F4 @json-store
+    Scenario Outline: refused, FLAGS_INVALID, where slik pages render: <case>
+      Given records/config/feature-flags.json holds:
+        """
+        { "sliksPages": "maybe" }
+        """
+      When cl-vk7 runs "<command>"
+      Then it refuses, FLAGS_INVALID
+      And the stores hold 0 slikWritten facts
+
+      Examples:
+        | case                | command                                              |
+        | a message written   | pnpm dalbo sliks tx "is the head right?" --to cl-rv1 |
+        | the pages checked   | pnpm dalbo pages render --check --author devalbo     |
+
+    @PAGES-F4b @json-store
+    Scenario Outline: taken, the flags not read: <case>
+      Given these slices have been added:
+        | slice     | name |
+        | slice-001 | one  |
+      And records/config/feature-flags.json holds:
+        """
+        { "sliksPages": "maybe" }
+        """
+      When I run "<command>"
+      Then it exits 0
+
+      Examples:
+        | case                                | command                                                            |
+        | a write that renders no slik page   | pnpm dalbo slice set slice-001 --state building --author devalbo |
+        | a read                              | pnpm dalbo slices --author devalbo                                 |

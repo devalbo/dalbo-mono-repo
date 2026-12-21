@@ -1,6 +1,8 @@
 import type { Message } from "@optique/core/message";
+import { workspaceConfigAt } from "../../src/workspace/workspaceConfig.ts";
 import { FACTS, type DalboFacts } from "../../src/facts/schema.ts";
-import { type JsonPath, jsonPathSchema } from "../../src/facts/json/fileOps.ts";
+import { type FileOps, type JsonPath, jsonPathSchema } from "../../src/facts/json/fileOps.ts";
+import type { RenderPorts } from "../../src/facts/json/pagesWritten.ts";
 import type { Facts } from "../../src/adapters/ports.ts";
 import { jsonBuiltAt } from "../../src/facts/layout/make.ts";
 import { madeStoreOf } from "../../src/facts/layout/version.ts";
@@ -68,6 +70,7 @@ export const jsonStorage = (): JsonStorage => {
         said: (words: Message) => {
           said.push(words);
         },
+        featureFlags: workspaceConfigAt(last.ops, at.root).featureFlags,
       };
       return openJsonStore(FACTS, at, ports, author, held, lists);
     },
@@ -101,4 +104,14 @@ export const importingIn = <F extends Pick<Facts, "importing">>(
       },
     };
   },
+});
+
+/** The ports a write's pages, and `pages render`'s, go through, over `ops` at the test root: the flags read there. */
+export const pagePortsOver = (
+  ops: FileOps,
+  said: (words: Message) => void = () => {},
+): RenderPorts => ({
+  ops,
+  said,
+  featureFlags: workspaceConfigAt(ops, JSON_ROOT).featureFlags,
 });

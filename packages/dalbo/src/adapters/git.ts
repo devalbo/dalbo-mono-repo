@@ -27,6 +27,7 @@ import {
   toolOutputSchema,
   toolSchema,
 } from "./ports.ts";
+import { gitFilesAt } from "./node/committedFiles.ts";
 
 /**
  * `Code` resolved in git (slice-002's plan, Design §2): each intent, as git's commands. Reads run
@@ -269,5 +270,6 @@ export const gitCodeByHand = (
     },
     hasUncommitted: async (cwd) => (await runner.git(cwd, "status", "--porcelain")) !== "",
     landed: (folder) => landedIn(runner, folder),
+    filesAt: gitFilesAt(processes),
   };
 };

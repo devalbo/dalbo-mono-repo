@@ -5,10 +5,12 @@ import {
   type FilePath,
   filePathSchema,
   type FileText,
+  fileTextSchema,
   type Landed,
   type SliceStartAsked,
 } from "../../src/adapters/ports.ts";
 import { type Blob, blobSchema, type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
+import { byteOrder, CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
 import { landedOver } from "./fakeLanded.ts";
 
 /** The fake repo's first commit, and its moniker's fallback, the first 12 of it. */
@@ -31,6 +33,8 @@ export interface FakeCode {
   readonly dalboCommit?: Commit;
   /** The commit checked out, for a block's run; the root commit unless given. */
   readonly head?: Commit;
+  /** Each commit's files, by repo path, as `filesAt` serves them; a commit not here is `COMMIT_UNKNOWN`. */
+  readonly committed?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 /** The hash git gives text as a blob (SHA-1): `blob <length>\0<text>`, hashed. */
@@ -72,5 +76,18 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
     },
     hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
     landed: landedOver(state.landed, state.landedAsked),
+    filesAt: (_cwd, commit, folder) => {
+      const files = state.committed?.[commit];
+      if (files === undefined) return Promise.reject(new CommitUnknown(commit));
+      return Promise.resolve(
+        Object.entries(files)
+          .filter(([path]) => path.startsWith(`${folder}/`))
+          .map(([path, text]) => ({
+            path: filePathSchema.parse(path),
+            text: fileTextSchema.parse(text),
+          }))
+          .toSorted((a, b) => byteOrder(a.path, b.path)),
+      );
+    },
   };
 };

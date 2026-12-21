@@ -7,6 +7,7 @@ import { FACT_TYPES } from "../../src/commands/factsCopy.ts";
 import { canonicalJson, factId } from "../../src/facts/factId.ts";
 import { jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";
 import { openJsonStore } from "../../src/facts/json/jsonStore.ts";
+import { workspaceConfigAt } from "../../src/workspace/workspaceConfig.ts";
 import { type DalboFacts, FACTS, type FactOf } from "../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
@@ -63,10 +64,11 @@ const aFact = (random: Random): FactOf<DalboFacts> => {
 };
 
 /** A JSON store at `folder`'s root, on Node's own ports, as `author`; what it says, kept in `said`. */
-const openedIn = (folder: FilePath, said: Message[], author: Agent) =>
-  openJsonStore(
+const openedIn = (folder: FilePath, said: Message[], author: Agent) => {
+  const root = jsonRootSchema.parse(rootOf(folder));
+  return openJsonStore(
     FACTS,
-    { root: jsonRootSchema.parse(rootOf(folder)), lockFolder: storeFolderSchema.parse(folder) },
+    { root, lockFolder: storeFolderSchema.parse(folder) },
     {
       ops: nodeFileOps,
       lock: nodeLock,
@@ -74,10 +76,12 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) =>
       said: (words) => {
         said.push(words);
       },
+      featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
     },
     author,
     null,
   );
+};
 
 /**
  * 25 seeds of a store written and read back: 2.6 to 6.5 s alone, past the preset's 15 s four times in slice-012d with

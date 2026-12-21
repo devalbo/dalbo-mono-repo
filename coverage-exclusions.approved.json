@@ -1,1 +1,15 @@
-{ "approved": [] }
+{
+  "approved": [
+    {
+      "package": "dalbo",
+      "file": "scripts/migrate-boxes/bin.ts",
+      "reason": {
+        "kind": "starts-programs",
+        "tested": [
+          "docs/dalbo/features/: cl-rv1's migration scenarios, through the real script (slice-012f)"
+        ]
+      },
+      "approvedBy": "devalbo, 2026-12-21, of every scripts/**/bin.ts outside unit coverage as bin/dalbo.ts is (slice-012f, answer 48): \"(a) approve, as a rule\""
+    }
+  ]
+}
