@@ -20,6 +20,7 @@ import { sinceOf } from "../sliks/queries/since.ts";
 import { sliceRowsIn } from "../sliks/reads/changedCli.ts";
 import { runsIn } from "../sliks/reads/looks.ts";
 import { RECEIPTS_LOOKS } from "../sliks/reads/receiptsCli.ts";
+import { boxesRefusal, heldIn } from "../sliks/reads/boxes.ts";
 import { slikRowsIn } from "../sliks/rx.ts";
 
 /**
@@ -58,10 +59,12 @@ export const pollFor = (
   asked: { readonly agent: Agent; readonly check: boolean },
   show: (polled: Polled) => void,
 ): Promise<CommandResult<MaybeSigned<Polled>>> =>
-  signAndMaybeWrite(ctx, from, args, async ({ me, at, store, repoId }) => {
+  signAndMaybeWrite(ctx, from, args, async ({ me, at, store, repoId, root }) => {
     const { agent, check } = asked;
     if (agent !== me) return notYou("poll", agent, me);
     const rows = await slikRowsIn(store);
+    const box = await boxesRefusal(ctx, root, heldIn(rows));
+    if (box !== null) return box;
     const runs = await runsIn(ctx, store, repoId);
     const polled: Polled = {
       fresh: newSliks(rows, agent),

@@ -67,13 +67,16 @@ export const filesOver = (
     return Promise.resolve();
   },
   ...changesOver(files, readOnly),
+  // as `readdir`: each file in the folder, and each folder in it once
   list: (folder) =>
     Promise.resolve(
-      [...files.keys(), ...bytes.keys()]
-        .filter(
-          (file) => file.startsWith(`${folder}/`) && !file.slice(folder.length + 1).includes("/"),
-        )
-        .map((file) => filePathSchema.parse(file)),
+      [
+        ...new Set(
+          [...files.keys(), ...bytes.keys()]
+            .filter((file) => file.startsWith(`${folder}/`))
+            .map((file) => `${folder}/${file.slice(folder.length + 1).split("/")[0] ?? ""}`),
+        ),
+      ].map((file) => filePathSchema.parse(file)),
     ),
   isFolder: (at) =>
     Promise.resolve([...files.keys(), ...bytes.keys()].some((file) => file.startsWith(`${at}/`))),

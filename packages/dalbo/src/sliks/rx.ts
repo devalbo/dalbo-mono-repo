@@ -7,6 +7,7 @@ import { type DalboFacts, factOfSchema, FACTS } from "../facts/schema.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
 import { slikRowsOf, type SlikRows } from "../pages/sliks.ts";
 import { notYou } from "./agentAsked.ts";
+import { boxesRefusal, heldIn } from "./reads/boxes.ts";
 import { newSliks, type NewSliks } from "./queries/sliks.ts";
 
 /**
@@ -46,9 +47,12 @@ export const takeSliks = (
   agent: Agent,
   show: (taken: NewSliks) => void,
 ): Promise<CommandResult<MaybeSigned<NewSliks>>> =>
-  signAndMaybeWrite(ctx, from, args, async ({ me, at, store }) => {
+  signAndMaybeWrite(ctx, from, args, async ({ me, at, store, root }) => {
     if (agent !== me) return notYou("sliks rx", agent, me);
-    const taken = newSliks(await slikRowsIn(store), agent);
+    const rows = await slikRowsIn(store);
+    const box = await boxesRefusal(ctx, root, heldIn(rows));
+    if (box !== null) return box;
+    const taken = newSliks(rows, agent);
     show(taken);
     const [first, ...rest] = taken.map(({ id }) =>
       FACT.parse({ type: "slikSeen", atTime: at, slikId: id, seenByAgent: agent }),

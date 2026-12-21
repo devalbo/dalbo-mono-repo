@@ -12,6 +12,7 @@ import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { receipts, type Receipts } from "../queries/sliks.ts";
 import { sinceOf } from "../queries/since.ts";
 import { slikRowsIn } from "../rx.ts";
+import { boxesRefusal, heldIn } from "./boxes.ts";
 import { POLL_LOOKS } from "../../poll/pollWords.ts";
 import { anyOf, lookedForBy, runsIn } from "./looks.ts";
 import { responseSaid } from "./owedCli.ts";
@@ -54,11 +55,14 @@ export const RECEIPTS = recorded(
     if (!who.success) return refuse(ctx, who.error);
     const { agent, said } = who.data;
     if (said !== null) ctx.print(shownWords(said));
-    const read = await withStore(ctx, cwd, writeOf(asked), async (store, { me, repoId }) => {
+    const read = await withStore(ctx, cwd, writeOf(asked), async (store, { me, repoId, root }) => {
       const mismatch = selfNotYou("sliks receipts", who.data, me);
       if (mismatch !== null) return mismatch;
+      const rows = await slikRowsIn(store);
+      const box = await boxesRefusal(ctx, root, heldIn(rows));
+      if (box !== null) return box;
       const since = sinceOf(await runsIn(ctx, store, repoId), agent, RECEIPTS_LOOKS);
-      return succeeded(receipts(await slikRowsIn(store), agent, since));
+      return succeeded(receipts(rows, agent, since));
     });
     if (!read.success) return refuse(ctx, read.error);
     ctx.print(shownWords(`${said === null ? "" : "\n"}${receiptsShown(read.data)}`));
