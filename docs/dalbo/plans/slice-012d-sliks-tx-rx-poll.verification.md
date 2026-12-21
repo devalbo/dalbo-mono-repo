@@ -53,8 +53,8 @@ At `main` `197d35fc`:
 
 ## Holes in the existing tests
 
-- **The seen marks naming only the messages printed** (cl-rp1 msg 155, 1): nothing in the contract says a message
-  arriving mid-run stays unseen. Asked of cl-albo1 (cl-rp1 msg 154); its case is written once answered.
+- **The seen marks naming only the messages printed** (cl-rp1 msg 155, 1): filled by the contract's RX-06 (cl-albo1
+  msg 562), a unit case, the build's, read at the sign-off with the others.
 
 None else found yet. To look at again once the build names its files.
 
@@ -68,7 +68,7 @@ AGENTS.md's lines are read at H3, not tested.
 ## Unit coverage, and the kinds past it
 
 The build brings `packages/dalbo`'s unit tests to 100% of what it adds and changes. The contract's unit cases, RX-03,
-POLL-03, POLL-07, POLL-08, POLL-10 and IF-01, are the build's; I read them at the sign-off, each against its case, and put a
+POLL-03, POLL-07, POLL-08, POLL-10, RX-06 and IF-01, are the build's; I read them at the sign-off, each against its case, and put a
 fault into one or more to see it caught. Past them:
 
 - **Integration (the scenarios):** every case of kind scenario, in `docs/dalbo/features/`. There is one feature a
@@ -125,8 +125,9 @@ Each query's structure under its zod schema (D9, IF-01): the build's.
 
   Checked against Claude Code's hooks documentation, as the build's first step finds it. **Its timeout isn't run
   here:** Claude Code enforces it, not the bin, so a bin run by hand can't show it (cl-rp1 msg 155, 4). Held instead
-  by the settings file's `timeout` of 10, read at H3; by the hooks documentation's word that a hook timed out lets the
-  prompt through, quoted at the sign-off; and by POLL-08's case, the build's.
+  by the settings file's `timeout` of 10, read at H3, and POLL-08's case, the build's. What Claude Code does with a hook
+  that times out is quoted at the sign-off only if its hooks documentation says; otherwise it's devalbo's look at
+  slice-012f's switch-over (cl-rp1 msg 156, 2).
 
 - **H3:** the docs read against the build:
   - the catalog's six entries, each first written in the build;
