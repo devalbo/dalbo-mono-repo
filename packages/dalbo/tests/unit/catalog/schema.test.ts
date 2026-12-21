@@ -174,6 +174,33 @@ describe("the catalog's words, each once in its place (slice-016's Designs 2 and
   });
 });
 
+/** The catalog with `slice`'s own command named `own`, and `slices` typed `word` in `group`. */
+const owned =
+  (own: string, word = "slice", group?: string) =>
+  (catalog: CatalogInput): unknown => ({
+    ...catalog,
+    groups: catalog.groups.map((each) => ({ ...each, own })),
+    commands: catalog.commands.map((each) =>
+      each.id === "slices" ? { ...each, word, ...(group === undefined ? {} : { group }) } : each,
+    ),
+  });
+
+describe("a group's own command, typed by the group's word alone (slice-012e)", () => {
+  it("read when it's at the top, typed by its group's word", () => {
+    expect(refused(owned("slices"))).toEqual([]);
+  });
+
+  it("refused when it isn't a command, is in a group, or has its own word", () => {
+    const said = "groups[0].own: slices isn't a command at the top typed slice";
+    expect(refused(owned("nothing"))).toEqual([
+      "commands[1].word: slice is taken twice at the top",
+      "groups[0].own: nothing isn't a command at the top typed slice",
+    ]);
+    expect(refused(owned("slices", "list", "slice"))).toEqual([said]);
+    expect(refused(owned("slices", "every"))).toEqual([said]);
+  });
+});
+
 describe("what each command names, there and once (slice-016a, Design 8)", () => {
   it("its group, its options, and the options every command takes", () => {
     expect(refused(command(0, { group: "facts" }))).toEqual([

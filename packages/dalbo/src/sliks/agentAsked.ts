@@ -54,13 +54,13 @@ export const agentAsked = (ctx: Context, command: ForOne, who: Who): CommandResu
   if (ctx.env.clanker === null)
     return failed(
       "CLANKER_REQUIRED",
-      message`${SELF} needs DALBO_CLANKER, and it isn't set${lineBreak()}start the session as yourself: DALBO_CLANKER=<you> claude`,
+      message`${SELF} needs DALBO_CLANKER, and it isn't set${lineBreak()}start the session as yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude`,
     );
   const clanker = agentSchema.safeParse(ctx.env.clanker);
   if (!clanker.success)
     return failed(
       "AGENT_INVALID",
-      message`DALBO_CLANKER is ${value(ctx.env.clanker)}, not an agent's name${lineBreak()}start the session as yourself: DALBO_CLANKER=<you> claude`,
+      message`DALBO_CLANKER is ${value(ctx.env.clanker)}, not an agent's name${lineBreak()}start the session as yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude`,
     );
   return succeeded({
     agent: clanker.data,

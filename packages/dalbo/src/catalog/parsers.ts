@@ -14,6 +14,7 @@ import {
   entryIn,
   type OptionId,
   optionIn,
+  optionLineIn,
 } from "./ids.ts";
 import { GROUPS, OPTIONS } from "./options.ts";
 import type { Catalog } from "./schema.ts";
@@ -49,9 +50,10 @@ const hiddenOf = (id: OptionId): HiddenVisibility => {
 /** A catalog line as Optique's help shows it. */
 const helpOf = (line: string): Message => [text(line)];
 
-/** Option `id` with a value read through `schema`, needed. */
-export const optionOf = <S extends z.ZodType>(
+/** Option `id` with a value read through `schema`, needed, its help `line`. */
+const optionLined = <S extends z.ZodType>(
   id: OptionId,
+  line: string,
   schema: S,
   metavar: NonEmptyString,
   placeholder: NoInfer<z.output<S>>,
@@ -61,10 +63,27 @@ export const optionOf = <S extends z.ZodType>(
     option(
       entryIn(OPTIONS, id, "option").word,
       value(schema, metavar, placeholder),
-      helpOf(optionIn(CATALOG, id).line),
+      helpOf(line),
       hiddenOf(id),
     ),
   );
+
+/** Option `id` with a value read through `schema`, needed. */
+export const optionOf = <S extends z.ZodType>(
+  id: OptionId,
+  schema: S,
+  metavar: NonEmptyString,
+  placeholder: NoInfer<z.output<S>>,
+) => optionLined(id, optionIn(CATALOG, id).line, schema, metavar, placeholder);
+
+/** Option `id` as command `taker` takes it: the line its use gives, where it gives one. */
+export const optionAsOf = <S extends z.ZodType>(
+  taker: CommandId,
+  id: OptionId,
+  schema: S,
+  metavar: NonEmptyString,
+  placeholder: NoInfer<z.output<S>>,
+) => optionLined(id, optionLineIn(CATALOG, taker, id), schema, metavar, placeholder);
 
 /** Option `id` with a value, given or not. */
 export const valuedOf = <S extends z.ZodType>(
@@ -111,8 +130,14 @@ export const commandOf = <T>(id: CommandId, parser: Parser<"sync", T>) => {
   return command(word, parser, { description: helpOf(line), ...footerOf(more) });
 };
 
-/** Group `id`, `slice` or `facts`, read by its word, its commands under it, with its line as its help. */
+/**
+ * Group `id`, `slice` or `facts`, read by its word, its commands under it, with its line as its help;
+ * a group with a command of its own (slice-012e) gives that command's line and longer words under it.
+ */
 export const groupOf = <T>(id: (typeof GROUPS)[number]["id"], parser: Parser<"sync", T>) => {
   const { word, line } = entryIn(GROUPS, id, "group");
-  return command(word, parser, { description: helpOf(line) });
+  const { own } = entryIn(CATALOG.groups, id, "group");
+  const ownWords =
+    own === undefined ? [] : [commandIn(CATALOG, own).line, ...commandIn(CATALOG, own).more];
+  return command(word, parser, { description: helpOf(line), ...footerOf(ownWords) });
 };

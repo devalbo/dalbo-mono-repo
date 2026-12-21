@@ -95,13 +95,13 @@ Feature: dalbo poll
         | neither given        | pnpm dalbo poll        | AGENT_REQUIRED | poll needs an agent: name one, or --self         | dalbo poll --self    |
         | another agent's name | pnpm dalbo poll cl-vk7 | AGENT_NOT_YOU  | cl-vk7 isn't who's running this: you're cl-rv1   | dalbo poll cl-rv1    |
 
-    @POLL-11
-    Scenario Outline: --self with DALBO_CLANKER empty<case>: CLANKER_REQUIRED, nothing written
+    @POLL-11 @CLANKER-03
+    Scenario Outline: --self with DALBO_CLANKER empty<case>: CLANKER_REQUIRED, its advice naming both variables
       When cl-rv1 runs "<command>"
       Then it prints:
         """
         dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set
-          start the session as yourself: DALBO_CLANKER=<you> claude
+          start the session as yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude
         """
       And it exits 2
       And nothing is marked seen
@@ -110,6 +110,17 @@ Feature: dalbo poll
         | case                | command                                             |
         |                     | DALBO_CLANKER="" pnpm dalbo poll --self             |
         | , with --exit-code  | DALBO_CLANKER="" pnpm dalbo poll --self --exit-code |
+
+    @POLL-11b @CLANKER-03
+    Scenario: --self with DALBO_CLANKER not an agent's name: AGENT_INVALID, the same advice (answer 10)
+      When cl-rv1 runs "DALBO_CLANKER=Bad.Name pnpm dalbo poll --self"
+      Then it prints:
+        """
+        dalbo: AGENT_INVALID: DALBO_CLANKER is Bad.Name, not an agent's name
+          start the session as yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude
+        """
+      And it exits 2
+      And nothing is marked seen
 
   Rule: Nothing to do: one line
 
@@ -278,6 +289,35 @@ Feature: dalbo poll
         nothing new for cl-ops1, none seen yet
         """
 
+    @HOOK-06
+    Scenario: typed by name, nothing to do: blocked with what that poll prints, no --self line (answer 14)
+      Given cl-rv1 has run sliks rx
+      When cl-rv1's session submits "/dalbo poll cl-rv1"
+      Then the hook blocks the prompt, showing:
+        """
+        nothing new for cl-rv1 since cl-vk7/181
+        """
+
+    @HOOK-06b
+    Scenario: typed by name as ping: the same, then ping's last line
+      Given cl-rv1 has run sliks rx
+      When cl-rv1's session submits "/dalbo ping cl-rv1"
+      Then the hook blocks the prompt, showing:
+        """
+        nothing new for cl-rv1 since cl-vk7/181
+        ping is poll's old name, being retired
+        """
+
+    @IMP-01h @json-store
+    Scenario: a box not imported: poll refused, so the prompt through
+      Given cl-rv1 has run sliks rx
+      And the page sliks/messages/by-cl-vk7/msg-7.md holds:
+        """
+        cl-vk7 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 7]: written by hand
+        """
+      When cl-rv1's session submits "/dalbo poll --self"
+      Then the hook lets the prompt through
+
     @HOOK-05
     Scenario: any other prompt: through, no poll run
       When cl-rv1's session submits "/dalbo poll --self please"
@@ -380,3 +420,87 @@ Feature: dalbo poll
         nothing new for cl-vk7 since cl-rv1/1
         """
       And it exits 0
+
+  Rule: Each read refuses a box not imported (Design 0, answer 9)
+
+    A box is files under the JSON store's root, so these run where there is one: its own set and the trio's. The words
+    are `tx`'s (TX-07b). Every box is looked in, not the reader's; the first agent by byte order is named, with its
+    lowest number that has no row. A page dalbo rendered from a row never counts.
+
+    @IMP-01 @json-store
+    Scenario Outline: <command>: refused, naming the box and file, nothing marked seen
+      Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
+        """
+        cl-vk7 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 7]: written by hand
+        """
+      When cl-rv1 runs "<command>"
+      Then it refuses, BOX_NOT_IMPORTED, naming cl-vk7
+      And it says "dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it"
+      And nothing is marked seen
+
+      Examples:
+        | command                            |
+        | pnpm dalbo sliks rx cl-rv1         |
+        | pnpm dalbo sliks owed cl-rv1       |
+        | pnpm dalbo sliks receipts cl-rv1   |
+        | pnpm dalbo poll cl-rv1             |
+        | pnpm dalbo poll cl-rv1 --check     |
+        | pnpm dalbo inbox --unread          |
+        | pnpm dalbo sliks                   |
+        | pnpm dalbo status                  |
+
+    @IMP-01b @json-store
+    Scenario: --self: its line first, the refusal right under it (answer 11)
+      Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
+        """
+        cl-vk7 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 7]: written by hand
+        """
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then its first line is "--self is cl-rv1, from DALBO_CLANKER"
+      And its second line is "dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-7.md, and the store has no row for it"
+      And it exits 2
+      And nothing is marked seen
+
+    @IMP-01c @json-store
+    Scenario: two boxes: the first agent by byte order, its lowest number
+      Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
+        """
+        cl-vk7 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 7]: written by hand
+        """
+      And the page sliks/messages/by-cl-albo1/msg-5.md holds:
+        """
+        cl-albo1 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 5]: written by hand
+        """
+      And the page sliks/messages/by-cl-albo1/msg-3.md holds:
+        """
+        cl-albo1 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 3]: written by hand
+        """
+      When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1"
+      Then it says "dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-3.md, and the store has no row for it"
+
+    @IMP-01f @json-store
+    Scenario: a row of that number by another writer doesn't count: the box's own agent's is needed
+      Given the page sliks/messages/by-cl-albo1/msg-181.md holds:
+        """
+        cl-albo1 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 181]: written by hand
+        """
+      When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1"
+      Then it says "dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-181.md, and the store has no row for it"
+      And nothing is marked seen
+
+    @IMP-01d @json-store
+    Scenario: every page with its row: taken
+      Given cl-vk7 has run "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
+      And cl-rv1 has run "pnpm dalbo pages render"
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 2 new"
+      And it exits 0
+
+    @IMP-01e @json-store
+    Scenario: the agent's refusals come first: another's name is AGENT_NOT_YOU, box or not
+      Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
+        """
+        cl-vk7 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 7]: written by hand
+        """
+      When cl-rv1 runs "pnpm dalbo poll cl-vk7"
+      Then it refuses, AGENT_NOT_YOU, naming cl-vk7

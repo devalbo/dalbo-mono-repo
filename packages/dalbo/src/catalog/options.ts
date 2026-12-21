@@ -192,7 +192,7 @@ export const OPTIONS = [
     id: "agent",
     word: "--agent",
     kind: "an agent",
-    line: "only this agent's runs; every agent's when left out",
+    line: "only this agent's: its runs, or its line; every agent's when left out",
     mark: "safe",
   },
   {
@@ -232,5 +232,6 @@ export const GROUPS = [
     id: "sliks",
     word: "sliks",
     line: "messages: sent, taken in, owed, and what became of them",
+    own: "sliks",
   },
 ] as const;

@@ -788,3 +788,85 @@ Feature: Every dalbo command
         """
       And it exits 0
       And nothing was written
+
+  Rule: slice-012e's commands' pages, from the catalog (Design 7)
+
+    # Written by cl-rv1 from the guide's catalog entries; made exact at the sign-off, ALL-31's form, from the build's
+    # pages at the reconciled head, aa3e9e2f.
+    @ALL-32
+    Scenario: inbox's page
+      When I run "pnpm dalbo inbox --help"
+      Then it prints:
+        """
+        Usage: dalbo inbox --unread [--author AGENT] [--relay URL]
+
+        every agent with a message unseen: its count and its oldest, by agent
+
+          --unread                    every agent with a message unseen, by agent
+          --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
+          --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --because TEXT              why it's run, kept with the run
+          --prompted-by SLIK          the slik that prompted it
+          --asked-by AGENT            who asked for it to be run
+          --keep-output               its output kept with the run, whole
+
+        no agent, so the user's own shell can run it; nothing unseen when there's none
+        one agent's unseen is poll <agent> --check, or sliks --to <agent> --unseen
+        """
+      And it exits 0
+
+    @ALL-32b
+    Scenario: sliks' page: the group's, with its own command, the list
+      When I run "pnpm dalbo sliks --help"
+      Then it prints:
+        """
+        Usage: dalbo sliks tx [(TEXT | --file FILE)] --to AGENTS [--re SLIK...] [--supersedes SLIK] [--about REFERENCE] [--label LABEL] [(--asks | --for-the-record)] [--author AGENT] [--relay URL]
+               dalbo sliks rx [(AGENT | --self)] [--author AGENT] [--relay URL]
+               dalbo sliks owed [(AGENT | --self)] [--author AGENT] [--relay URL]
+               dalbo sliks receipts [(AGENT | --self)] [--author AGENT] [--relay URL]
+               dalbo sliks [--from AGENT] [--to AGENT] [--unseen] [--owed] [--author AGENT] [--relay URL]
+
+        messages: sent, taken in, owed, and what became of them
+
+          tx                          a message sent: numbered, its rows all or none, its page
+          rx                          new messages whole, oldest first, then the ones printed marked seen, by id
+          owed                        the direct requests it has seen and not answered, declined or superseded
+          receipts                    what's happened to its messages since its last look: seen, responses, answers, superseded
+          --from AGENT                only the messages this agent wrote
+          --to AGENT                  only the messages to this agent, by name
+          --unseen                    only the messages --to's agent hasn't seen
+          --owed                      only the requests --to's agent owes
+          --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
+          --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --because TEXT              why it's run, kept with the run
+          --prompted-by SLIK          the slik that prompted it
+          --asked-by AGENT            who asked for it to be run
+          --keep-output               its output kept with the run, whole
+
+        every message, oldest first, who's seen it and what came of it
+        a line under each for each agent it's to: seen, its response, what answered it; or not seen
+        the filters together narrowing; --unseen and --owed need --to; names only, no --self or nobody
+        """
+      And it exits 0
+
+    @ALL-32c
+    Scenario: status' page
+      When I run "pnpm dalbo status --help"
+      Then it prints:
+        """
+        Usage: dalbo status [--agent AGENT] [--author AGENT] [--relay URL]
+
+        each agent the rows name: its messages unseen and owed, and its slices
+
+          --agent AGENT               only this agent's: its runs, or its line; every agent's when left out
+          --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
+          --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --because TEXT              why it's run, kept with the run
+          --prompted-by SLIK          the slik that prompted it
+          --asked-by AGENT            who asked for it to be run
+          --keep-output               its output kept with the run, whole
+
+        its slices part a stub, the same words on every line, till item 101's view fills it
+        --agent gives that agent's line alone; no agents yet when the rows name none
+        """
+      And it exits 0

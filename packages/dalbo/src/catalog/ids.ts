@@ -52,6 +52,17 @@ export const optionIn = (catalog: Catalog, id: string): CatalogOption =>
 export const commandIn = (catalog: Catalog, id: string): CatalogCommand =>
   entryIn(catalog.commands, id, "command");
 
+/** The line command `command` gives its option `id`: its use's own, or the option's. */
+export const optionLineIn = (
+  catalog: Catalog,
+  command: string,
+  id: string,
+): CatalogOption["line"] => {
+  const use = commandIn(catalog, command).options.find(({ option }) => option === id);
+  if (use === undefined) throw new CatalogInvalid(`${command} takes no option ${id}`);
+  return use.line ?? optionIn(catalog, id).line;
+};
+
 /** Command `command`'s argument `id`, its own, not another command's of the same id. */
 export const argumentIn = (command: CommandId, id: string): BuiltArgument => {
   const entry = entryIn(BUILT, command, "command");

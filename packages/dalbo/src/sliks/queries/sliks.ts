@@ -24,7 +24,7 @@ type Page = Inferred<typeof messagePageSchema>;
 type Response = Inferred<typeof toAgentSchema>["response"];
 
 /** A direct message labelled `request` as it was written (Design 1): one agent it's to, at entry. */
-const isRequest = (rows: SlikRows, slik: Slik): boolean =>
+export const isRequest = (rows: SlikRows, slik: Slik): boolean =>
   (rows.to.get(slik.id) ?? []).length === 1 &&
   rows.labels.some(
     (label) =>

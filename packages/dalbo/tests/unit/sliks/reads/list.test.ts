@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { cli } from "../../../helpers/cli.ts";
+import type { Fake } from "../../../helpers/fakeContext.ts";
+import { countOf, rx, tx, txWorld } from "../txWorld.ts";
+
+/**
+ * `dalbo sliks` (slice-012e, Design 2; SLIKS-01 to SLIKS-06 as units): every message, oldest first,
+ * a line under each for each agent it's to; the filters narrowing; a read, nothing written.
+ */
+
+const T = "Jan 1 00:00:00 UTC";
+
+const sliks = (fake: Fake, ...words: readonly string[]) => cli(fake, "sliks", ...words);
+
+/** Three messages: a request answered, a group message superseded, and a note to nobody. */
+const world = async (): Promise<Fake> => {
+  const fake = await txWorld();
+  await tx(fake, "please look", "--to", "cl-rv1");
+  await tx(fake, "for you both", "--to", "cl-rv1,devalbo");
+  await tx(fake, "a note", "--to", "nobody", "--author", "cl-albo1");
+  await rx(fake, "cl-rv1", "--author", "cl-rv1");
+  await cli(fake, "label", "cl-vk7/1", "declined", "--reason", "not mine", "--author", "cl-rv1");
+  await tx(fake, "instead", "--to", "cl-rv1", "--supersedes", "cl-vk7/2");
+  return fake;
+};
+
+describe("sliks: every message, oldest first (SLIKS-01, 02, 06)", () => {
+  it("each header, its notes, and a line each agent it's to", async () => {
+    expect(await sliks(await world())).toEqual({
+      code: 0,
+      printed: [
+        [
+          `  cl-vk7/1 → cl-rv1 @ ${T}: please look  (request)`,
+          `    cl-rv1: seen ${T}; declined: not mine`,
+          `  cl-vk7/2 → cl-rv1, devalbo @ ${T}: for you both  (superseded by cl-vk7/3)`,
+          `    cl-rv1: seen ${T}`,
+          "    devalbo: not seen",
+          `  cl-albo1/1 → nobody @ ${T}: a note`,
+          `  cl-vk7/3 → cl-rv1 @ ${T}: instead  (request)  (supersedes cl-vk7/2)`,
+          "    cl-rv1: not seen",
+        ].join("\n"),
+      ],
+    });
+  });
+
+  it("answered unseen, by two answers, each named (answers 4 and 17)", async () => {
+    const fake = await txWorld();
+    await tx(fake, "please look", "--to", "cl-rv1");
+    await tx(fake, "one", "--to", "cl-vk7", "--re", "cl-vk7/1", "--author", "cl-rv1");
+    await tx(fake, "two", "--to", "cl-vk7", "--re", "cl-vk7/1", "--author", "cl-rv1");
+    const [printed] = (await sliks(fake, "--from", "cl-vk7")).printed;
+    expect(printed).toBe(
+      `  cl-vk7/1 → cl-rv1 @ ${T}: please look  (request)\n    cl-rv1: not seen; answered by cl-rv1/1, cl-rv1/2`,
+    );
+  });
+
+  it("none: no messages; nothing written", async () => {
+    const fake = await txWorld();
+    const before = countOf(fake);
+    expect(await sliks(fake)).toEqual({ code: 0, printed: ["no messages"] });
+    expect(countOf(fake)).toBe(before);
+  });
+});
+
+describe("sliks' filters (SLIKS-03 to SLIKS-05)", () => {
+  it("--from, --to, --unseen and --owed narrowing", async () => {
+    const fake = await world();
+    const firsts = async (...words: readonly string[]) =>
+      ((await sliks(fake, ...words)).printed[0] ?? "")
+        .split("\n")
+        .filter((line) => !line.startsWith("    "))
+        .map((line) => line.split(" ")[2]);
+    expect(await firsts("--from", "cl-albo1")).toEqual(["cl-albo1/1"]);
+    expect(await firsts("--to", "devalbo")).toEqual(["cl-vk7/2"]);
+    expect(await firsts("--to", "cl-rv1", "--unseen")).toEqual(["cl-vk7/3"]);
+    expect((await sliks(fake, "--to", "cl-rv1", "--owed")).printed).toEqual(["no messages"]);
+    await rx(fake, "cl-rv1", "--author", "cl-rv1");
+    expect(await firsts("--to", "cl-rv1", "--owed")).toEqual(["cl-vk7/3"]);
+  });
+
+  it.each(["--unseen", "--owed"])("%s without --to: AGENT_REQUIRED, naming --to", async (word) => {
+    expect(await sliks(await txWorld(), word)).toEqual({
+      code: 2,
+      printed: [`dalbo: AGENT_REQUIRED: ${word} needs --to: the agent whose messages it means`],
+    });
+  });
+
+  it("a command of the group still read first", async () => {
+    expect((await sliks(await world(), "owed", "cl-rv1")).printed).toEqual(["nothing owed"]);
+  });
+});

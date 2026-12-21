@@ -131,6 +131,9 @@ const labelsOf = (rows: readonly PageRow[]) =>
     row.author === null ? [] : [{ ...row, author: row.author }],
   );
 
+/** A message's addressees by byte order: its rows share one time, and a store lists them in no order of its own. */
+const byName = (a: Agent, b: Agent): number => (a < b ? -1 : 1);
+
 /** The rows read for the sliks' pages: each kind's, by time. */
 export const slikRowsOf = (rows: readonly PageRow[]): SlikRows => {
   const sliks = byTime(ofKind(rows, "slikWritten", FACTS.slikWritten)).map((row) => ({
@@ -144,7 +147,7 @@ export const slikRowsOf = (rows: readonly PageRow[]): SlikRows => {
   for (const row of byTime(ofKind(rows, "slikAddressedTo", FACTS.slikAddressedTo))) {
     const agents = to.get(row.slikId) ?? [];
     const agent = agentSchema.parse(row.toAgent);
-    if (!agents.includes(agent)) to.set(row.slikId, [...agents, agent]);
+    if (!agents.includes(agent)) to.set(row.slikId, [...agents, agent].toSorted(byName));
   }
   const seen = byTime(ofKind(rows, "slikSeen", FACTS.slikSeen)).map((row) => ({
     slik: row.slikId,

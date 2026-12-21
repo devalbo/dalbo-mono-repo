@@ -2,8 +2,8 @@ import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { envValueSchema } from "../../../../src/adapters/ports.ts";
 import {
-  HOOK_POLL,
   hookDecision,
+  hookPoll,
   hookInputSchema,
   type PollRan,
 } from "../../../../src/poll/hook.ts";
@@ -36,15 +36,32 @@ const BLOCK = {
 };
 
 describe("the poll hook at poll's 0 (POLL-08)", () => {
-  it.each(["/dalbo poll --self", "/dalbo poll cl-vk7", "  /dalbo  poll --self \n"])(
+  it.each(["/dalbo poll --self", "  /dalbo  poll --self \n"])(
     "%j: blocked with poll's lines, poll run as --self --exit-code --check",
     async (typed) => {
       const { ran, poll } = pollGiving(0);
       expect(await hookDecision(prompt(typed), SESSION, poll)).toEqual(BLOCK);
       expect(ran).toEqual([["poll", "--self", "--exit-code", "--check"]]);
-      expect(HOOK_POLL).toEqual(["poll", "--self", "--exit-code", "--check"]);
     },
   );
+
+  it("by name: poll run by name, its lines as they are, nothing dropped (HOOK-06)", async () => {
+    const { ran, poll } = pollGiving(0, "nothing new for cl-vk7 since cl-rv1/1\n");
+    expect(await hookDecision(prompt("/dalbo poll cl-vk7"), SESSION, poll)).toEqual({
+      ...BLOCK,
+      reason: "nothing new for cl-vk7 since cl-rv1/1",
+    });
+    expect(ran).toEqual([["poll", "cl-vk7", "--exit-code", "--check"]]);
+    expect(hookPoll("cl-vk7")).toEqual(["poll", "cl-vk7", "--exit-code", "--check"]);
+  });
+
+  it("ping by name: run by name, then that it's poll's old name", async () => {
+    const { ran, poll } = pollGiving(0, "nothing new for cl-vk7 since cl-rv1/1\n");
+    expect((await hookDecision(prompt("/dalbo ping cl-vk7"), SESSION, poll))?.reason).toBe(
+      "nothing new for cl-vk7 since cl-rv1/1\nping is poll's old name, being retired",
+    );
+    expect(ran).toEqual([["poll", "cl-vk7", "--exit-code", "--check"]]);
+  });
 
   it("typed as ping: its line, then that it's poll's old name", async () => {
     const { poll } = pollGiving(0);

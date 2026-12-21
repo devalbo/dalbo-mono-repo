@@ -51,6 +51,9 @@ export const sliceOf = (row: PageRow): SliceId | null => {
  */
 const BOXES = "sliks/messages";
 
+/** The folder the boxes are in, from the JSON store's root (slice-012e, Design 0). */
+export const BOXES_FOLDER = pagePathSchema.parse(BOXES);
+
 export const messagePageOf = (writer: Agent, n: SlikNumber): PagePath =>
   pagePathSchema.parse(`${BOXES}/by-${writer}/msg-${String(n)}.md`);
 export const inboxPageOf = (agent: Agent): PagePath =>

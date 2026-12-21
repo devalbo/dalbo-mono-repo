@@ -64,6 +64,13 @@ Your question: was this the right thing to build, in the right shape? Report, po
 - What follows from it that isn't written down: a follow-up subslice, a backlog item.
 - The sniff test: the smells it repeats or invites, each named by its type.
 
+Test as a human reviewer would: explore with throwaway data, configurations and a copy of the store, and add the
+cases you think aren't handled, in your own worktree; never re-run existing tests except to analyze one behaviour,
+since the candidate runs them (devalbo, 2026-12-21: "the reviewer should feel free to do exploratory testing like a
+human reviewer might, including setting up throwaway data or configurations, but not re-run existing tests except to
+analyze specific behavior; the role of the candidate run is to handle the canned tests... but the reviewer can ADD test
+cases (which shoudl NOT require running already existing tests)").
+
 Read only and report; you change nothing. Your report answers the brief's sender, through devalbo.
 ```
 

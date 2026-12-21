@@ -14,11 +14,11 @@ import {
   type StoredOf,
 } from "../facts/schema.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
-import { linesOf } from "../pages/sliks.ts";
+import { linesOf, slikNamedSchema } from "../pages/sliks.ts";
+import { boxesRefusal } from "./reads/boxes.ts";
 import {
   type About,
   aboutOf,
-  boxRefusal,
   labelRefusal,
   type Relation,
   relationsOf,
@@ -144,7 +144,13 @@ const checked = async (
   if (!relations.success) return relations;
   const about = await aboutOf(signing, written, asked.about);
   if (!about.success) return about;
-  const box = await boxRefusal(ctx, signing, written);
+  const box = await boxesRefusal(
+    ctx,
+    signing.root,
+    written.map((row) =>
+      slikNamedSchema.parse({ writer: row.writtenByAgent, number: row.slikNumber }),
+    ),
+  );
   if (box !== null) return box;
   const label = labelRefusal(asked.label);
   if (label !== null) return label;

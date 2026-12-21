@@ -1,5 +1,5 @@
 /**
- * The options the message commands take (slice-012d, Design 1 and 5 to 7), apart from `options.ts`
+ * The options the message commands take (slice-012d, Design 1 and 5 to 7; slice-012e's views), apart from `options.ts`
  * for its length: the same data, read into `OPTIONS` and checked by the catalog's schema at load.
  */
 export const SLIKS_OPTIONS = [
@@ -78,6 +78,34 @@ export const SLIKS_OPTIONS = [
     word: "--asks",
     kind: "no value",
     line: "to several, a direct request to each, one message apiece",
+    mark: "safe",
+  },
+  {
+    id: "from",
+    word: "--from",
+    kind: "an agent",
+    line: "only the messages this agent wrote",
+    mark: "safe",
+  },
+  {
+    id: "unseen",
+    word: "--unseen",
+    kind: "no value",
+    line: "only the messages --to's agent hasn't seen",
+    mark: "safe",
+  },
+  {
+    id: "owed",
+    word: "--owed",
+    kind: "no value",
+    line: "only the requests --to's agent owes",
+    mark: "safe",
+  },
+  {
+    id: "unread",
+    word: "--unread",
+    kind: "no value",
+    line: "every agent with a message unseen, by agent",
     mark: "safe",
   },
 ] as const;

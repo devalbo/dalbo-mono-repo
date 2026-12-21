@@ -49,7 +49,7 @@ export type Changed = Inferred<typeof changedSchema>;
 type Line = Changed[number];
 
 /** Who owns each slice now: its newest owner set, the later row on a tie. */
-const ownersNow = (rows: SliceRows): ReadonlyMap<SliceId, string> =>
+export const ownersNow = (rows: SliceRows): ReadonlyMap<SliceId, string> =>
   new Map(
     rows.sliceOwnerSet
       .toSorted((a, b) => a.atTime.localeCompare(b.atTime) || a.id.localeCompare(b.id))

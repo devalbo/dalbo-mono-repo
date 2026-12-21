@@ -6,8 +6,8 @@ import { commandWords } from "../catalog/said.ts";
 
 /**
  * The poll hook's decision (slice-012d, Design 7, R13b): a `UserPromptSubmit` hook that, for a
- * prompt that is the session's own `/dalbo poll`, runs `poll --self --exit-code --check` and, at 0,
- * blocks the prompt with `poll`'s lines, so a poll with nothing to do costs no model turn. At 1 or
+ * prompt that is the session's own `/dalbo poll`, runs `poll` as typed, by name or `--self`, with
+ * `--exit-code --check` (slice-012e, answer 14) and, at 0, blocks the prompt with that run's lines, so a poll with nothing to do costs no model turn. At 1 or
  * 2, or with `DALBO_CLANKER` or `DALBO_AUTHOR` unset (answer 30), the prompt goes through, and the
  * hook prints nothing, since what it prints at 0 reaches the model. The bin runs `poll` for it.
  */
@@ -39,25 +39,36 @@ export interface HookBlock {
 const RETIRED = "ping";
 const OLD_NAME = "ping is poll's old name, being retired";
 
-/** What the hook runs: a poll for the session's own clanker that writes nothing. */
-export const HOOK_POLL: readonly string[] = [
+/** What the hook runs for a poll typed for `who`: the same poll, writing nothing. */
+export const hookPoll = (who: string): readonly string[] => [
   commandWords("poll"),
-  wordOf("self"),
+  who,
   wordOf("exit-code"),
   wordOf("check"),
 ];
+
+/** How a prompt names the session's own poll: by which name, and for whom as typed. */
+export interface PollTyped {
+  readonly command: "poll" | "ping";
+  readonly who: string;
+}
 
 /**
  * How the prompt names `poll`, when it's the session's own poll and nothing more: `/dalbo poll`
  * or `ping`, then `--self` or the clanker's name; null for any other prompt.
  */
-export const pollTyped = (prompt: string, clanker: string): "poll" | "ping" | null => {
+export const pollTyped = (prompt: string, clanker: string): PollTyped | null => {
   const [slash, command, who, ...rest] = prompt.trim().split(/\s+/u);
-  if (slash !== "/dalbo" || rest.length > 0 || (who !== wordOf("self") && who !== clanker)) {
+  if (
+    slash !== "/dalbo" ||
+    rest.length > 0 ||
+    who === undefined ||
+    (who !== wordOf("self") && who !== clanker)
+  ) {
     return null;
   }
-  if (command === RETIRED) return RETIRED;
-  return command === commandWords("poll") ? "poll" : null;
+  if (command === RETIRED) return { command: RETIRED, who };
+  return command === commandWords("poll") ? { command: "poll", who } : null;
 };
 
 /** The hook's decision for `input`: a block with `poll`'s lines, or null to let the prompt by. */
@@ -69,9 +80,9 @@ export const hookDecision = async (
   if (session.clanker === null || session.author === null) return null;
   const typed = pollTyped(input.prompt, session.clanker);
   if (typed === null) return null;
-  const { code, stdout } = await poll(HOOK_POLL);
+  const { code, stdout } = await poll(hookPoll(typed.who));
   if (code !== 0) return null;
-  const lines = [stdout.trimEnd(), ...(typed === RETIRED ? [OLD_NAME] : [])];
+  const lines = [stdout.trimEnd(), ...(typed.command === RETIRED ? [OLD_NAME] : [])];
   return {
     decision: "block",
     reason: shownWords(lines.join("\n")),

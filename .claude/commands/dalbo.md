@@ -11,7 +11,10 @@ clanker handles it?").
 
 1. **A read dalbo has, run it** (`slices`, `help`, and any command that writes nothing):
    `pnpm dalbo $ARGUMENTS` in the main checkout, which is on `main` and stays there, and report its
-   output as is. A dalbo from anywhere else that isn't released finds an older shared store refused
+   output as is. **Not the message commands, till slice-012f's switch-over** (`poll`, `sliks rx`, `owed`, `receipts`,
+   `inbox --unread`, `sliks`, `status`): each is built, but before the boxes are imported it
+   refuses `BOX_NOT_IMPORTED` (slice-012e; before it, "nothing new"), exit 2 without the usage; poll by hand, as 4
+   says (cl-rp1, slice-012d's landing review). A dalbo from anywhere else that isn't released finds an older shared store refused
    and can't migrate it (slice-003a2c, Design 4). A slice is started with `main`'s dalbo, run from
    the folder its branch is to be made in:
 
@@ -58,7 +61,9 @@ clanker handles it?").
      run as 1 says, from `main`'s checkout, its output reported as is; then do what its messages ask, as
      above. It marks what it showed seen, so it's run once a poll. Its refusals are the ones above, in dalbo's
      own words. Until the switch-over, the messages are the boxes' files, and a poll is by hand.
-   - **Any other command acting for one agent** (`inbox`, `backlog`) with none given is refused, as dalbo will refuse it:
+   - **`inbox --unread`, `sliks` and `status`** (slice-012e) are reads dalbo has, run as 1 says; they take no agent
+     but a filter, so none is implied. A bare `inbox` is its usage error, naming `--unread`.
+   - **Any other command acting for one agent** (`backlog`) with none given is refused, as dalbo will refuse it:
      `dalbo: <command> needs an agent: name one, or --self` and `AGENT_REQUIRED`. Never implied from the
      session. **`--self`** says it out loud: the agent running it, from `DALBO_CLANKER`; say first what it resolved to.
    - **An agent that only filters** (`usage --agent`) left out means every agent.

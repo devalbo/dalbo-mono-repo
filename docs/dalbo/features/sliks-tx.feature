@@ -137,6 +137,16 @@ Feature: dalbo sliks tx
       And cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       Then it exits 0
 
+    @TX-07d @json-store
+    Scenario: a message file in another agent's box with no row: refused too (slice-012e, answer 9)
+      Given the page sliks/messages/by-cl-albo1/msg-3.md holds:
+        """
+        cl-albo1 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 3]: written by hand
+        """
+      When cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
+      Then it refuses, BOX_NOT_IMPORTED, naming cl-albo1
+      And the stores hold 2 slikWritten facts
+
   Rule: --label, one of the four, adds to the request rule
 
     @TX-08

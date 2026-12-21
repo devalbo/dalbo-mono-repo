@@ -1,23 +1,17 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import type { Context } from "../adapters/ports.ts";
-import { filePathSchema } from "../adapters/ports.ts";
 import { optionNamed } from "../catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import type { Signing } from "../commands/signing.ts";
-import { storeFolderOf } from "../commands/storeAccess.ts";
 import {
   type Label,
   type ReferenceFreeText,
   type RowId,
   rowIdSchema,
   sliceIdSchema,
-  slikNumberSchema,
 } from "../facts/kinds/brands.ts";
 import { DEFAULT_LISTS } from "../facts/kinds/lists.ts";
-import { jsonRootIn } from "../facts/layout/configRead.ts";
 import type { DalboFacts, StoredOf } from "../facts/schema.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
-import { messagePageOf } from "../pages/paths.ts";
 import { slikReferenceOf } from "./label.ts";
 
 /**
@@ -126,36 +120,6 @@ export const relationsOf = (
     relations.push({ relation, of });
   }
   return succeeded(relations);
-};
-
-/**
- * Whether the writer's box is imported (Design 1, "Imported," defined): no `msg-<N>.md` under the
- * JSON store's root with no row for it. No JSON store, or no box, is taken.
- */
-export const boxRefusal = async (
-  ctx: Context,
-  { me, root }: Signing,
-  written: readonly Written[],
-): Promise<CommandResult<never> | null> => {
-  const jsonRoot = jsonRootIn((await ctx.facts.look(await storeFolderOf(ctx, root))).config);
-  if (jsonRoot === null) return null;
-  const box = filePathSchema.parse(
-    `${jsonRoot}/${messagePageOf(me, slikNumberSchema.parse(1)).replace(/\/msg-1\.md$/u, "")}`,
-  );
-  if (!(await ctx.files.exists(box))) return null;
-  const numbers = (await ctx.files.list(box)).flatMap((path) => {
-    const found = /msg-(?<n>\d+)\.md$/u.exec(path)?.groups?.["n"];
-    return found === undefined ? [] : [Number(found)];
-  });
-  const missing = numbers
-    .toSorted((a, b) => a - b)
-    .find((n) => !written.some((row) => String(row.writtenByAgent) === me && row.slikNumber === n));
-  return missing === undefined
-    ? null
-    : failed(
-        "BOX_NOT_IMPORTED",
-        message`${value(me)}'s box holds msg-${String(missing)}.md, and the store has no row for it${lineBreak()}its messages are imported first (slice-012f)`,
-      );
 };
 
 /** What `--about` names (answer 19): a slice by its added row, or a message by its own. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KINDS } from "../../../../src/facts/kinds/all.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { CHANGED_LOOKS } from "../../../../src/cli/sliceCli.ts";
 import { anyOf, lookedForBy } from "../../../../src/sliks/reads/looks.ts";
 import { RECEIPTS_LOOKS, receiptsWords } from "../../../../src/sliks/reads/receiptsCli.ts";
 import type { Ran } from "../../../../src/sliks/queries/since.ts";
@@ -48,6 +49,18 @@ describe("a run read back as a look", () => {
   ])("%s: none", (_name, name, typed) => {
     expect(RECEIPTS_LOOKS(ran(name, typed))).toBeNull();
   });
+
+  it.each([
+    ["sliks", "dalbo sliks --to cl-rv1 --unseen"],
+    ["inbox", "dalbo inbox --unread"],
+    ["status", "dalbo status --agent cl-rv1"],
+  ])(
+    "%s, a read of slice-012e's: no look for receipts or slices --changed (READ-01)",
+    (name, typed) => {
+      expect(RECEIPTS_LOOKS(ran(name, typed))).toBeNull();
+      expect(CHANGED_LOOKS(ran(name, typed))).toBeNull();
+    },
+  );
 
   it("is none for a run its command skips, as poll's --check will be", () => {
     const skipping = lookedForBy("sliks receipts", receiptsWords, () => true);
