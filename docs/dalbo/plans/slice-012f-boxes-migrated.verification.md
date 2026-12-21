@@ -412,3 +412,10 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     "the report names …'s difference" took its arguments wrong from a nested group, found once C3's round trip passed.
     "a slikWritten twice" compared ids, always distinct, and now compares keys. Run over `071c42fe` in a scratch copy:
     84 pass, and the 12 failing are cl-ops1's 5 to 8, for cl-albo1 (C7; R7, R10b, R12; R8; C2d).
+25. **Answer 65** (cl-ops1's 5 to 8): C7 holds a message already in the store as its file has it, left alone, and C7b one
+    that differs, refused `MESSAGE_DIFFERS` naming its file, nothing written; "the store holds these messages" takes an
+    optional `at` for it. A prose line that begins with a name is `reads-nothing` and counted, C2e, so R7 loses its
+    `mouth` example, R10b's `FORM_UNKNOWN` comes from a header's unknown word, and R12's bad line is an unplaced time,
+    `TIME_UNPLACED`. C3's field differences were my own fault, fixed at `0a5252b1`. Over `071c42fe` with these: 296
+    pass across the three features; C2d, C2e, C7b, R8 and R12 fail on each store, each on what answer 65 has cl-vk7
+    build.

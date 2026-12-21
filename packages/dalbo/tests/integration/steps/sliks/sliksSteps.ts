@@ -44,11 +44,15 @@ const kindFile = (
   rows: rows.length,
 });
 
-/** A scenario's messages as the two kinds' rows: each written, and to each agent it's addressed to. */
+/**
+ * A scenario's messages as the two kinds' rows: each written, and to each agent it's addressed to; each at its `at`
+ * where the table gives one (slice-012f's C7, a message held as its file has it), else a time of its own.
+ */
 const messageRows = (table: DataTable): { written: CsvRow[]; addressed: CsvRow[] } => {
   const written: CsvRow[] = [];
   const addressed: CsvRow[] = [];
-  for (const [at, { message = "", to = "", text = "" }] of table.hashes().entries()) {
+  for (const [at, { message = "", to = "", text = "", at: given }] of table.hashes().entries()) {
+    const time = given === undefined || given === "" ? timeOf(at) : given;
     const [, writer = "", number = "0"] = MESSAGE.exec(message) ?? [];
     const slikId = idOf("slik", at);
     written.push(
@@ -56,7 +60,7 @@ const messageRows = (table: DataTable): { written: CsvRow[]; addressed: CsvRow[]
         id: slikId,
         author: writer,
         repoId: REPO,
-        atTime: timeOf(at),
+        atTime: time,
         writtenByAgent: writer,
         slikNumber: Number(number),
         slikText: text,
@@ -67,7 +71,7 @@ const messageRows = (table: DataTable): { written: CsvRow[]; addressed: CsvRow[]
         cells({
           id: idOf(`to${String(at)}n`, each),
           author: writer,
-          atTime: timeOf(at),
+          atTime: time,
           slikId,
           toAgent: agent,
         }),
