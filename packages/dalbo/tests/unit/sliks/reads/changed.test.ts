@@ -81,11 +81,14 @@ describe("slices --changed, every kind of row", () => {
     );
   });
 
-  it("a row no one signed says so", () => {
+  it("a row no one signed says so; a start, by its branch", () => {
     const line = { slice: "slice-001", by: null, at: "1970-01-01T00:00:00.000Z" };
-    const lines = changedSchema.parse([{ ...line, change: { kind: "state", state: "planned" } }]);
+    const lines = changedSchema.parse([
+      { ...line, change: { kind: "state", state: "planned" } },
+      { ...line, by: "devalbo", change: { kind: "started", branch: "slice-001-one" } },
+    ]);
     expect(changedShown(lines)).toBe(
-      "  slice-001: state set to planned by no one signed at Jan 1 00:00:00 UTC",
+      "  slice-001: state set to planned by no one signed at Jan 1 00:00:00 UTC\n  slice-001: started on slice-001-one by devalbo at Jan 1 00:00:00 UTC",
     );
   });
 });
