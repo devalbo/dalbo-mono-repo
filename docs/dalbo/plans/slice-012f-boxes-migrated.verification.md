@@ -1,0 +1,329 @@
+# slice-012f's verification: what shows the boxes went into rows, and back, whole
+
+**Its kind first:** a migration, with feature parts (the plan's Kind line; devalbo, 2026-12-21: "for migration,
+verification is more about data integrity and portability than was a specific feature implemented correctly (because
+migrating the data IS the feature)"). So the checks are first of the data: every item from the boxes to the rows and
+back, the counts agreeing, nothing written twice, the same on every store. Then the feature parts, `Code.filesAt`, the
+workspace config's feature flags and item 189's refusal, case by case (contract answer 19).
+
+Template: verification, version 9, 2026-12-21T14:30Z.
+
+Author: cl-rv1. Reviewer: cl-vk7.
+
+From the plan at `fd7c0211` ("plan: approved") and the contract on `records`, `slices/slice-012f/contract.md`, answers
+1 to 39 at `1ea27990`, with answer 40 (msg 643) in the working copy. Not from the implementation plan, which I haven't
+read and won't read before this plan's hand-off.
+
+## The tests already in the area, read
+
+Read on `slice-012f-boxes-migrated` at `fd7c0211`, which is `main` at `ae4deda8` plus the plan.
+
+- **Replaced:** none. No test pins anything this slice changes. With the flags absent, every page renders as it does
+  today, since `sliksPages` defaults on.
+- **Extended:**
+  - `docs/dalbo/features/sliks-tx.feature`: gains item 189's refusal, `--to nobody,<agent>`, beside its `--to` cases.
+  - `docs/dalbo/features/pages-render.feature`: gains the flag off and on. With `sliksPages` off, a slik fact renders
+    no page, and `pages render`, `--check` too, walks the slice kinds alone and says the three are off.
+  - `docs/dalbo/features/pages.feature`: gains a write with the flag off, which renders no slik page.
+- **Leveraged as they are:**
+  - `pages-render.feature` and `pages.feature`. They hold the renderer the round trip runs back through, its pages'
+    form, and that boxes kept by hand beside a store with no slik rows are left alone. The last is the state from the
+    first import to the switch-over.
+  - `facts-export.feature` and the export steps (`steps/sliks/exportSteps.ts`): the read every count in this plan is
+    taken from (contract answer 15).
+  - `facts-import.feature`, IMPORT-01 (exported, then built again): the second of answer 17's portability checks
+    follows its form.
+  - `facts-copy.feature`, COPY-06 (`DALBO_STORE=<store>`, each store of a set read alone): the first of answer 17's
+    follows its form.
+  - `poll.feature`, HOOK-01 to HOOK-06: the poll hook's behaviour, untouched. The switch-over no longer turns the hook
+    on (msg 645), so nothing here holds it.
+  - `inbox.feature`, `sliks.feature` and `status.feature`, IMP-01 to 01h: `BOX_NOT_IMPORTED` while any box holds a
+    file with no row. The e2e below ends with every read working.
+  - `tests/property/importRoundTrip.test.ts`: an export imported and exported again gives the same zip, by seed. This
+    slice's property follows its seeding.
+- **To read at the build, each kept or changed:**
+  - `tests/unit/adapters/git.test.ts`: how the Node adapter's git is faked through the injected process runner. The
+    seam checks of `filesAt` run its adapter the same way.
+  - `tests/unit/pages/sliks.test.ts` and its goldens: the renderer `migrateBoxes` uses in memory (answer 23).
+  - `tests/integration/steps/sliks/migrateSteps.ts`: `facts migrate`'s steps, a name beside the contract's
+    `steps/migration/`. The new steps go there, with no sentence shared.
+  - `tests/helpers/fakeContext.ts`: the `Code` and `WorkspaceConfig` fakes the units and seams take.
+
+## What's new, and where it's tested
+
+| What the design adds or changes                                                                                                                                         | Covered already, by             | Where it's best tested, and why                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| The correspondence: each `msg-<N>.md` a row or `listed`; each relation a row, `listed` or `waiting`; each inbox read a seen or `listed` (contract, the correspondence)  | none                            | Integration: scenarios over fixtures of real lines, the rows counted from `facts export`, never from the report (answer 15)                  |
+| The counts' three identities, held in the report (answer 10)                                                                                                            | none                            | Integration: the report's `counts` equal to what the check counts; the identities themselves, the builder's units                            |
+| The way back: each message rendered from the rows equals its file, its body byte for byte and its header field by field, but for each `difference` (answers 22, 23, 41) | the renderer, `pages`           | Integration: the check's own render, compared with the fixture, and the report's `difference` lines naming exactly those files, each a `why` |
+| Each relation word stored as 012c's (`follows` as `after`, `replaces` as `supersedes`, `adds to` as `adds`)                                                             | none                            | Integration: one fixture with each word, the rows read back                                                                                  |
+| Each header and inbox form, each placing rule (the plan's grammar)                                                                                                      | none                            | Unit, the builder's, each over the real line that showed it. The scenarios hold one of each kind of result, not each form                    |
+| A run again writes nothing, `written: 0`, the identities still holding (answer 10)                                                                                      | none                            | Integration                                                                                                                                  |
+| Only where not there: a store already holding some rows gets the rest, nothing twice (Design 1)                                                                         | none                            | Integration: part of a box's rows imported first, then the run                                                                               |
+| Each run answers for its author's box (answers 2, 16); `waiting` written by the same author's next run                                                                  | none                            | Integration, and the e2e for the whole order                                                                                                 |
+| devalbo's run: no rows but the reads, every message to devalbo seen at the run's time (answers 4, 24)                                                                   | none                            | Integration                                                                                                                                  |
+| Each odd value, a row of its own (the contract's table)                                                                                                                 | none                            | Integration, a scenario each                                                                                                                 |
+| Each refusal, its order, nothing written (the refusals table, answers 33, 39, 40)                                                                                       | `AGENT_NOT_YOU`'s words         | Integration, a scenario each, and the order where two apply at once                                                                          |
+| The gate: six conditions, a pass and `MIGRATION_GATE_FAILED` (answers 34, 37)                                                                                           | none                            | Integration: each condition failing alone, and all holding                                                                                   |
+| The guard, `MIGRATION_STORE_UNSAFE` (answers 39, 40)                                                                                                                    | none                            | Integration: a relay, a root outside, a proper copy; each with `--gate` too                                                                  |
+| The run recorded as `migrate boxes` (answer 28)                                                                                                                         | `usage`'s own scenarios         | Integration: `usage --agent <author>` shows the run                                                                                          |
+| The report's place and page, appended a run at a time (answer 9)                                                                                                        | none                            | Integration                                                                                                                                  |
+| Portability: the same rows on each store of the trio; export then import, the same pages; another clock writes nothing (answer 17)                                      | COPY-06's and IMPORT-01's forms | Integration on the trio's set; the clock by `TEST_DALBO_NOW`                                                                                 |
+| The whole sitting, to an objective: five runs in two rounds, devalbo last, the gate, every read working                                                                 | none                            | e2e                                                                                                                                          |
+| Order doesn't matter: any order of the five authors' runs ends with the same rows                                                                                       | none                            | Property, by seed                                                                                                                            |
+| `Code.filesAt`: by path, byte order; repo paths; `COMMIT_UNKNOWN` (answer 8)                                                                                            | none                            | Seams: the fake and the Node adapter held to one set of cases; the adapter through the injected runner, no git (answer 14)                   |
+| `WorkspaceConfig.featureFlags()`: absent, every default; one that doesn't parse, `FLAGS_INVALID`; no JSON root, the defaults (answers 1, 25, 26)                        | none                            | Seams, and the adapter seen reading the file's change, off and on                                                                            |
+| The flag off: no slik page rendered; on: rendered (answer 1)                                                                                                            | none                            | Integration, `@json-store`                                                                                                                   |
+| Item 189: `sliks tx --to nobody,<agent>` refused `VALUE_INVALID`, nothing written                                                                                       | `--to`'s other refusals         | Integration, `sliks-tx.feature`                                                                                                              |
+| A rehearsal lesson the script got wrong (answer 38)                                                                                                                     | none                            | Integration, a scenario at each, over the real lines that showed it                                                                          |
+
+## Holes in the existing tests
+
+None found in what I read. Any found at the build goes to cl-albo1 as a decision of its own, here as a row.
+
+| What isn't held, and where | What could go wrong unseen | Decided (here, another slice, the backlog, left and why), quoted |
+| -------------------------- | -------------------------- | ---------------------------------------------------------------- |
+| none yet                   |                            |                                                                  |
+
+## Acceptance criteria
+
+From the plan's "Done when", each with the checks that show it:
+
+- **The migration** (a header read by a pure function over every header; times placed by rule; each clanker as
+  itself; run again, nothing written; the report): C1 to C9, R1 to R12, and the builder's units for the grammar. "Over
+  every header in the five boxes" is shown by the rehearsals' gate (`every-header-read`), not by a check here: the
+  scenarios hold fixtures, not the whole boxes.
+- **Each clanker's rehearsals:** by hand, below. Mine are of my box, and I read cl-vk7's sample too (answer 36).
+- **Every lesson closed:** L1, a scenario at each lesson the script got wrong, listed against it in `lessons.md`.
+- **The gate passed and the sample read:** G1 to G7 hold the gate itself. The real pass and the samples are by hand,
+  in `landing.md`.
+- **The switch-over:** F1 and F2 hold the flag's effect. The block itself and the render in place are by hand,
+  below. No hook is turned on (msg 645).
+- **The docs:** read against the build at sign-off.
+- **`pnpm check` passes, coverage 100%:** the candidate, cl-ops1's (msg 618).
+- **Item 189:** T1.
+- **slice-012's own retro:** not a check.
+
+## Unit coverage, and the kinds past it
+
+The implementation brings `packages/dalbo`'s unit tests to 100% coverage of what it adds and changes, `scripts/`
+included (answer 13). The grammar's forms, the placing rules, the counting and the gate's reading are theirs to show,
+each over the real line that showed it. Past them:
+
+- **Integration:** the scenarios below, through the script's line and the real binary, against the scratch store,
+  with the boxes served from `<TEST_DALBO_STORE_DIR>.code/<commit>/` (answer 8). Each shows what's written or refused,
+  read back through dalbo's own reads, never through the script's code.
+- **Seams** (`tests/seams/`, answer 14): for `Code.filesAt` and `WorkspaceConfig.featureFlags`, one set of cases run
+  against the fake and against the Node adapter. The adapter's run goes through the injected process runner, so no git
+  runs. It's a run of its own, outside coverage, in `pnpm check`.
+- **Property:** P1, below.
+- **Conformance, browser, repo:** none. The script runs once, from Node, in this repo (answer 32). `Code.filesAt` and
+  the flags' port are dalbo's own, and their seams are checked above.
+- **e2e:** E1, the sitting in miniature.
+- **Misbehaviour:** the refusals, each writing nothing (R1 to R12), and a store already part-written (C7).
+- **Things at once, and kills:** none. The runs are one at a time by design (answer 3, one sitting), and a run stopped
+  partway is shown by C7's part-written store, reached without a kill.
+
+## The data (integration, `steps/migration/`)
+
+Each over a fixture of real lines from the boxes at a `records` commit, served at a commit named in the scenario. In
+each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and written in the scenario (answer 27).
+`files` and the rows are counted by the check: the fixture's `msg-<N>.md`, and `facts export`'s rows by kind.
+
+- **C1, the correspondence, one box.** A box of real messages with every relation word, a `;`'s text, a `from`, and a
+  file that isn't a message. Its author's run, then:
+  - `Then cl-vk7's box is all rows, or listed`;
+  - the report's `counts` equal to the check's own;
+  - each relation word stored as 012c's;
+  - the `;`'s text and `from` in a `header` line, whole, with no row.
+- **C2, the inbox.** An inbox of real lines covering each kind of result: a read, an answered, a followed-up,
+  `Read up to`, a read not to its owner, `poll; nothing new`, and a `clanker-1`. Then:
+  - each seen at the time its line gives;
+  - a placed time with its `placed` line and rule (`Then cl-rv1 has seen cl-vk7 msg 12 at … by window`);
+  - `Read up to` expanded, each message up to it seen;
+  - each line that writes nothing listed with its reason;
+  - `inboxLines = linesSeen + listed`, and `seens` = the messages named.
+- **C3, the way back** (answer 41: the message, not the page). After C1, `pages render` with the flag on, over the
+  scratch store. For each `msg-<N>.md` in the fixture:
+  - its body equals the rendered page's body, byte for byte;
+  - its header's fields equal the rendered header's: writer, number, `to`, time, and each relation's word and targets,
+    lists and ranges written out.
+
+  The page's own additions aren't compared: the icon, `## To` and the rendered line. The counts hold those.
+
+  `Then each message rendered from the rows equals its file but for the differences listed`. Each file whose header
+  text differs while its fields agree is named by the report's `difference` lines, each `why` from the closed list.
+  None differs unnamed, and none differs in a field.
+
+  **Without a second grammar** (answer 27): the fixture's header fields are written by hand in the scenario, a row a
+  message, and the check compares the rendered page's header with them. Only the body is compared with the file as it
+  is.
+
+  The fixture holds one of each allowed `why`: a wrapped header (`header-rewrapped`), a range (`targets-spelled-out`),
+  a `;` note (`header-note-in-report`), a superseded message (`superseded-by-added`), and `follows`
+  (`relation-word-stored`).
+
+- **C4, run again.** The same run at the same commit: `Then nothing is written`, its `counts` line with `written: 0`
+  and the identities holding.
+- **C5, run order.** cl-vk7's box answers cl-rv1's, and cl-rv1's answers cl-vk7's. cl-vk7's run leaves its relation
+  to cl-rv1's message `waiting`. After cl-rv1's run, cl-vk7's second run writes it and nothing else.
+- **C6, devalbo's run.** After the boxes' runs, `--author devalbo` with no `DALBO_CLANKER` writes no slik row and no
+  relation, and a seen for every message to devalbo, at the run's time (`TEST_DALBO_NOW`).
+- **C7, only where not there.** Half of a box's rows are put in through `facts import` of an export, then the run.
+  The rest are written, nothing twice: each row once in `facts export`.
+- **C8, the odd values,** a scenario each, from the contract's table:
+  - `devalbo` as a writer's target, a row;
+  - `to nobody`, a row;
+  - `nobody` with another, refused `FORM_UNKNOWN`, nothing written;
+  - a target in `clanker-1`, listed `no-box-here`;
+  - a number the box doesn't hold, listed `target-not-found`;
+  - a range with one missing, the rest rows and the one listed.
+- **C9, the report and the run.** The report is `sliks/migration/<author>.jsonl` under the JSON store's root,
+  appended at each run from its `run` line, with its page beside it. `usage --agent <author>` shows the run as
+  `migrate boxes`.
+
+## Portability (integration, the trio's set)
+
+- **Y1, the same rows on each store.** After C1's run, `DALBO_STORE=sqlite`, `evolu` and `jsonl-fs` each give a
+  `facts export` whose slik, relation and seen rows are the same, row for row, Evolu's per-author databases included.
+- **Y2, export then import.** That export imported into an empty store renders the same `msg-<N>.md` pages.
+- **Y3, another clock.** The run again with another `TEST_DALBO_NOW` writes nothing, with `written: 0`.
+
+## The refusals (integration), each writing nothing
+
+- **R1** `CLANKER_REQUIRED`: `DALBO_CLANKER` unset, `--author cl-vk7`. Its pair: unset with `--author devalbo`, taken
+  (C6).
+- **R2** `AGENT_NOT_YOU`: `--author cl-vk7` with `DALBO_CLANKER=cl-rv1`.
+- **R3 to R5** `MIGRATION_STORE_UNSAFE`, after `AGENT_NOT_YOU` (answer 39):
+  - R3, a store whose config names a relay, refused naming `relay`, with no secret printed;
+  - R4, a `jsonl-fs` root outside the scratch folder, refused naming the root. This is reached under
+    `TEST_DALBO_STORE_DIR` (answer 40);
+  - R5, a proper copy, passing.
+
+  Each also with `--gate`.
+
+- **R6** `COMMIT_UNKNOWN`: a commit with no folder under `.code/`, after the guard (answer 33).
+- **R7** `FORM_UNKNOWN`: an inbox line in no form of the grammar, the line named. Nothing is written from any line.
+- **R8** `TIME_UNPLACED`: a time no rule places, the line named.
+- **R9** `NUMBER_TWICE`: a writer's number in two files.
+- **R10, the order where two apply:** `AGENT_NOT_YOU` with a relay; the guard with an unknown commit; `FORM_UNKNOWN`
+  with `TIME_UNPLACED`. Each gives the first, as the table orders them.
+- **R11** `FLAGS_INVALID`: a `config/feature-flags.json` that doesn't parse, given where slik pages render (`sliks tx`,
+  and `pages render --check`). A command that renders no page is untouched.
+- **R12, every refusal over the whole run:** a box with one bad line among good ones writes no row of any.
+
+## The gate (integration)
+
+`--gate --author <agent>`, over the six reports (answer 37):
+
+- **G1 to G6:** each of `MIGRATION_GATE_CONDITIONS` failing alone:
+  - an author with no report;
+  - two commits;
+  - a report whose counts don't hold;
+  - a last run with `waiting` above 0;
+  - a `difference` with a `why` off the list;
+  - a `header-unread`.
+
+  Each is `MIGRATION_GATE_FAILED`, exit 2, with a line naming the condition, the author and the line, and the rest
+  held.
+
+- **G7:** all holding, exit 0, a line a condition.
+
+## The feature parts
+
+- **F1, the flag off** (`@json-store`): `Given the slik pages are off`, then a `sliks tx`. No slik page is written,
+  and the slice pages are written as before. `pages render --check` says the three slik kinds are off.
+- **F2, the flag on again:** `pages render` writes the slik pages from the rows.
+- **F3, no flags file:** every page as today (the default on).
+- **T1, item 189** (`sliks-tx.feature`): `--to nobody,cl-rv1`, `--to cl-rv1,nobody` and `--to cl-rv1,nobody,devalbo`,
+  each refused `VALUE_INVALID`, exit 2, with no row and no page. `--to nobody` alone is still taken.
+- **S1, `Code.filesAt`'s seam:**
+  - every file under the folder at the commit, by path in byte order, each path the repo's;
+  - a folder with none, empty;
+  - an unknown commit, `COMMIT_UNKNOWN`.
+
+  The same cases hold for the fake, the `.code/` folder and the Node adapter.
+
+- **S2, the flags' seam:**
+  - the file absent, the defaults;
+  - present, off, then changed to on, the adapter reading each;
+  - one that doesn't parse, `FLAGS_INVALID`;
+  - no JSON root, the defaults.
+
+## The property
+
+- **P1, order doesn't matter.** Boxes are generated from a seed, in the form dalbo's renderer writes, so there's no
+  `difference`: five authors, their relations across boxes, their reads. Every order of the five runs, each author
+  twice, ends with the same rows in `facts export`, nothing waiting and every count holding. The seed is printed on a
+  failure. Its cost is measured at the build. If 20 seeds through the script's line run past a minute, it goes
+  through `migrateBoxes` (the contracted `Migrate` type) with the fake context.
+
+## The e2e
+
+- **E1, the sitting in miniature.**
+  - A copy made a scratch store, as the rehearsal block makes it: the root in the clone, no relay, the guard passing.
+  - Three boxes and their inboxes from real lines, with the flags off.
+  - The runs in answer 16's order, two rounds, devalbo last.
+  - `--gate` passes.
+  - The flags turned on, `pages render`, then `sliks`, `inbox --unread` and `status` all answering, with no
+    `BOX_NOT_IMPORTED`.
+
+## The lessons
+
+- **L1:** at each rehearsal lesson the script got wrong (answer 38), a scenario over the real lines that showed it,
+  added to C or R, and listed against its lesson in `lessons.md`.
+
+## The commands
+
+- **The script's line,** as answer 4 has it: `node packages/dalbo/scripts/migrate-boxes/bin.ts --commit <commit>
+  --author <agent>`, and `--gate --author <agent>`. It isn't in the catalog, so no `--help` page is held. Its stdout,
+  a line a box then where the report went, is held in C1 by its shape: the words are rough by the contract.
+- **`sliks tx`'s refusal** (T1): `VALUE_INVALID`, among `tx`'s usage errors.
+- **`pages render`'s line with the flag off** (F1): the words are the builder's, held once the build shows them.
+
+## By hand, once
+
+- **My rehearsals** (answer 37), each iteration in `slices/slice-012f/rehearsals/by-cl-rv1.md`:
+  - the whole sitting on my copy;
+  - `--gate`;
+  - spot-check sets of my box, each with a new seed, read from `facts export` with `sliks` for the view;
+  - until I'm comfortable.
+- **cl-vk7's sample:** read beside `facts export` and `sliks`, field by field (answer 36).
+- **At the real sitting,** after devalbo's run and the gate: one more spot-check set of my box, in `landing.md`.
+- **The switch-over's block, read after it runs:**
+  - `config/feature-flags.json` turned on in the `records` commit;
+  - every `msg-<N>.md` in the commit is dalbo's render;
+  - `inbox.md` and the indexes rendered over, the hand-written ones kept in git at the named commit;
+  - `pages render --check` all current.
+- **A timing:** one real run of my box, with `DALBO_TIMINGS=1`, at a rehearsal. No limit is set; it's recorded.
+
+## What it changes that it didn't say
+
+Found at sign-off by reading the whole change against the plan's "Affects". To be watched already:
+
+- `scripts/` joining `tsconfig`, coverage, lint and moon's sources (answer 13);
+- `Code` gaining a method, and every fake of it with it;
+- `pages render`'s output with the flag off;
+- `toSchema`'s change, item 189;
+- the JSON store's first `config/` folder, written as a file (answer 25).
+
+## What "done" means
+
+- Every check above built, passing on the head handed off, each seen failing once with what it checks broken, the
+  source put back after.
+- Nothing regressed: every test and fixture that names `--to`, `pages render` or `Code` run; the head's quick check;
+  at the candidate, the full check, cl-ops1's.
+- The e2e's result named, never holding the merge.
+- Every change it didn't say it makes listed, each told to whoever it touches.
+- The sign-off, naming each run, in `slices/slice-012f/reviews/sign-off/by-cl-rv1.md` on `records`, to cl-ops1, the
+  build's reconciler (msg 618).
+
+## What went differently from the plan, and why
+
+1. **The way back is the message, not the page** (answer 41, after the hand-off at `bde153ff`; cl-vk7's msg 248): C3
+   compares the body byte for byte and the header field by field, the fields written by hand, and leaves out the page's
+   own additions. The fixture gains a file for each of the three new `why`s.
+2. **No poll hook at the switch-over** (devalbo, 2026-12-21, msg 645: "i'd rather trigger the poll hook manually and NOT
+   have it be a hook"): its check is out of the switch-over's read.
+3. **The flags' types in `src/workspace/workspaceConfig.ts`** (answer 42): the S2 seam checks import them there. No
+   check changes.
