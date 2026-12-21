@@ -348,3 +348,22 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
    waits on cl-albo1: R7 and G6 take the answer.
 7. **Answer 45, after the cross-reviews:** R7 gains the unreadable header and the number not its file's, and G6's
    fixture is a file with no header line.
+8. **The fixtures are in the real lines' forms, numbered so each target is in the fixture** (at the build): each header,
+   inbox and `Read up to` line is in a form the boxes at `records` `f89dd671` hold, its words and numbers made small. The
+   real lines themselves are read at the rehearsals, by `every-header-read` and the spot checks.
+9. **The checks' readings, to be confirmed** (cl-rv1 msg 288, Q2 to Q6): `files` counts a box's files but its inbox and
+   indexes; `inboxLines` counts the lines that read, not a heading or prose; a `no-answer` line is seen as well as
+   listed, so it isn't in the inbox's identity; a `waiting` line's `message` is the target waited on; a file's final
+   newline is its line ending, not its body's.
+10. **R3 is `@designed`** (cl-rv1 msg 288, Q1): every store's config carries `relay.folder`, so what "a relay in the
+    store's config" names isn't yet a thing a scenario can make.
+11. **C8's `devalbo` as a target is held by its `to`:** `cl-rv1/2`, to `cl-vk7, devalbo`, is a row (C8) and devalbo's
+    seen of it is at the run's time (C6). A target `devalbo msg N` names a box devalbo hasn't, so it's the contract's
+    `no-box-here` or a row, a question I haven't asked; none is in the boxes.
+12. **`from` has no scenario:** no header at `f89dd671` holds it in a form I could find; the builder's unit case holds
+    the one the scan counted.
+13. **S1's and S2's fake** waits on its shape, cl-vk7's (msg 288): each is an `it.todo` till the reconciliation.
+14. **P1 is 4 seeds through the script's line,** each two sittings, 20 runs: its cost measured at the reconciliation,
+    `migrateBoxes` with the fake context if it runs past a minute.
+15. **E1 holds `inbox --unread`, `sliks` and `status` after,** each exit 0, and `sliks` refused before: the reads on
+    `records` boxes as the switch-over leaves them, but for the hand-written messages, which the block renders over.
