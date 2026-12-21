@@ -57,6 +57,10 @@ Given(/^(\S+) has run "(.*)"$/u, async (world: Scenario, agent: string, command:
   await world.setUp(asAgent(agent, command));
 });
 
+Given(/^(\S+) has run:$/u, async (world: Scenario, agent: string, command: DocString) => {
+  await world.setUp(asAgent(agent, command.toString().trim()));
+});
+
 When(
   /^(\S+) sends a text of ([\d,]+) characters to (\S+)$/u,
   async (world: Scenario, agent: string, length: string, to: string) => {
