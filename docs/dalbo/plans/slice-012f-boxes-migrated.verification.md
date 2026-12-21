@@ -343,7 +343,7 @@ devalbo: "(and tests)"); `pnpm check` passes after.
   for the flag's sentence; `tests/property/migrationOrder.test.ts`; `MIGRATE_BOXES` and `migrateBoxes` in
   `tests/helpers/realDalbo.ts`; their lines in `vitest.scenarios.config.ts`; the fakes' parts only it used, and their
   fixtures; the rehearsal folders, each by its owner. S3 in `tests/seams/`, with `relayAnswers` and the fake's
-  `relaysAnswering`, if nothing else probes a relay by then (Q22).
+  `relaysAnswering`, if nothing else probes a relay by then (answer 75).
 - **Kept, as dalbo's:** `Code.filesAt` and S1; the workspace config, its flag and S2; `pages-render.feature`'s flag cases
   and R11; `sliks-tx.feature`'s TX-04h. `Given the slik pages are {on/off}` moves first into a steps file of its own,
   since those cases use it. On `records`, the reports, `accepted.json` and the sitting's staged folder.
@@ -500,3 +500,5 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     reads `listedFiles`, `listedRelations` and `listedLines`, each equal to the report's listings, `listed` gone; the
     listings moved to `listingsOf` in the world. cl-ops1's lint fixes from `d1b71712` taken as written (`2f325e6a`). Over
     the scratch tree without 74's build: 16 fail on the JSON store, each on 74's three parts, the rest passing.
+36. **Answer 75** (Q22): `relayAnswers`, `relaysAnswering` and S3 go at the retirement if nothing else probes a relay
+    by then, as "At the retirement" had it.
