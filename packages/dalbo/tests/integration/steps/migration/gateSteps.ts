@@ -2,10 +2,19 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Given, Then } from "quickpickle";
 import { expect } from "vitest";
+import { z } from "zod";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { freshFolder, storeOf } from "../../../helpers/realDalbo.ts";
 import { MESSAGES, reportPathOf, stateOf } from "./migrationWorld.ts";
+
+/** A report line as the steps edit it: any fields, kept whole. */
+const reportLineSchema = z.record(z.string(), z.unknown());
+
+/** The store's config as the guard's path rule edits it: its stores' roots, every other field kept. */
+const storeConfigSchema = z.looseObject({
+  stores: z.array(z.looseObject({ type: z.string(), config: z.record(z.string(), z.unknown()) })),
+});
 
 /**
  * slice-012f's gate and guard, as cl-rv1's G1 to G7 and R3 to R5 hold them (answers 37, 39, 40): the gate's answer
@@ -53,7 +62,7 @@ const editReport = async (
   const lines = (await readFile(reportPathOf(world, author, "jsonl"), "utf8"))
     .split("\n")
     .filter((line) => line !== "")
-    .map((line): Record<string, unknown> => JSON.parse(line));
+    .map((line) => reportLineSchema.parse(JSON.parse(line)));
   await writeFile(
     reportPathOf(world, author, "jsonl"),
     `${edit(lines)
@@ -87,9 +96,7 @@ Given(
 // The guard's path rule (answer 40): a JSON root outside the folder TEST_DALBO_STORE_DIR names, its parent.
 Given("the store's JSON root is outside the scratch folder", async (world: Scenario) => {
   const file = join(storeOf(world.folder), "dalbo-store.json");
-  const config: { stores: { type: string; config: Record<string, unknown> }[] } = JSON.parse(
-    await readFile(file, "utf8"),
-  );
+  const config = storeConfigSchema.parse(JSON.parse(await readFile(file, "utf8")));
   const outside = await freshFolder();
   for (const store of config.stores) if (store.type === JSONL_FS) store.config["root"] = outside;
   await writeFile(file, `${JSON.stringify(config, null, 2)}\n`);

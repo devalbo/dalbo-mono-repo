@@ -18,7 +18,7 @@ const unmappedOf = async (
 ): Promise<readonly { readonly path: string; readonly line: number; readonly text: string }[]> =>
   (await lastRunOf(world, author)).flatMap((each) =>
     each.kind === "unmapped"
-      ? [{ path: String(each.path), line: Number(each.line), text: String(each.text) }]
+      ? [{ path: String(each.path), line: each.line, text: String(each.text) }]
       : [],
   );
 
