@@ -137,6 +137,7 @@ your slices`.
 | POLL-07  | unit     | `--exit-code`'s 1 kept as `done` by `endingOf`, a look that moves `since` (R13)            |
 | POLL-08  | unit     | the poll hook: 0 blocks with `poll`'s line; 1, 2 and no `DALBO_CLANKER` let it through     |
 | POLL-09  | scenario | `poll --check` writes nothing: no seen mark, `since` unmoved; the next poll finds the news |
+| POLL-10  | unit     | a `poll` whose `commandTyped` doesn't parse counts as no look: its news shown again        |
 | IF-01    | unit     | each query function's structure from rows, apart from any command                          |
 | TRIP-01  | scenario | a request's round trip: sent, polled, accepted, answered, the answer polled, owed empty    |
 
@@ -161,9 +162,12 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
    blank line between one message's lines (its `respond:` line included) and the next's.
 7. **The two-agent fixture:** made by the builder with its built `sliks tx`, by `facts export`, before its hand-off.
    Until then the checks use slice-012c's `Given the store holds these messages:`, which stays a sentence of the
-   contract; the fixture is a convenience, never the only way a case is set up.
+   contract; the fixture is a convenience, never the only way a case is set up. **Never for `tx`'s own cases** (cl-rp1, msg 152,
+   1): TX-01 to TX-10 and TRIP-01 set up by that sentence or the steps' own `tx` runs, since state made by the code
+   under test agrees with it.
 8. **TX-05:** real processes of the binary on one scratch store, the processes and sends each generated (2 to 4, 1 to
-   5), few runs; a property test that runs processes, in the property set.
+   5), few runs; a property test that runs processes, in the property set, **its timeout set for the full check's load**
+   (cl-rp1, msg 152).
 9. **A store with no JSON store:** `tx` writes its rows and no page, and its path line is left out; never refused.
    `rx` renders each page's text from the rows, writing nothing.
 
@@ -172,14 +176,17 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 **cl-vk7's, msg 215:**
 
 1. **A `--check` run in `commandRan`:** (a), `since` reads a `poll` run's `commandTyped` through `poll`'s own parser
-   and skips one with `--check`. Nothing new stored; the parser is the one that ran it.
+   and skips one with `--check`. Nothing new stored; the parser is the one that ran it. **A `commandTyped` that doesn't
+   parse** (an older dalbo's line, or one the scrubber changed) **counts as no look**, so news is shown again, never
+   hidden (cl-rp1, msg 152, 2); a unit case, POLL-10.
 2. **The hook's settings entry before slice-012f:** (a), written as a file the switch-over puts in place
    (`packages/dalbo/skills/dalbo-work/poll-hook.settings.json`), as the Done when's "written for slice-012f's switch-over
    to turn on" meant; nothing in `.claude/settings.json` till then.
 3. **Whether a block leaves the model idle:** devalbo's look, in a real session, at slice-012f's switch-over, when the
    hook is turned on; asked of devalbo.
 4. **Found beyond the design, taken:** the hook prints nothing when it lets a prompt through (stdout at 0 reaches the
-   model); `suppressOriginalPrompt` set on a block; the `timeout` given explicitly, 10 seconds; workspace trust said
+   model); `suppressOriginalPrompt` set on a block; the `timeout` given explicitly, 10 seconds, **a hook that times out letting the prompt through** (cl-rp1, msg 152; a
+   POLL-08 case); workspace trust said
    in the switch-over's steps.
 
 ## Changes
@@ -206,3 +213,6 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
   as `--reason`, its words 012c's as built.
 - **2026-12-21:** cl-rv1's nine questions (msg 239) and cl-vk7's three (msg 215) answered under "Answered at the
   build"; TRIP-01 added, cl-rv1's E1. For cl-rp1's read (cl-albo1 msg 553).
+- **2026-12-21:** cl-rp1's read of the answers (msg 152), approved, two added: the fixture never for `tx`'s own cases; a
+  `commandTyped` that doesn't parse counts as no look, POLL-10; TX-05's timeout; a timed-out hook lets the prompt
+  through.
