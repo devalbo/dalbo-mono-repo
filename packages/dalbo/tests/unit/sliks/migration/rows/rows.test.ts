@@ -84,12 +84,11 @@ describe("a run again (answers 10, 47)", () => {
     expect(again).toEqual({ ...first, written: 0 });
   });
 
-  it("keys a message by writer and number, not its id: one there with other words is kept, and the round trip says so", async () => {
+  it("keys a message by writer and number, not its id: one there with other words is kept, the run refused (answer 65)", async () => {
     const fake = await migrationWorld({ boxes: BOXES, clanker: "cl-vk7" });
     await cli(fake, "sliks", "tx", "other words", "--to", "cl-rv1");
-    await expect(migrate(fake, "cl-vk7")).rejects.toThrow(
-      "msg-1.md: the rows' time, to aren't the header's",
-    );
+    const result = await migrate(fake, "cl-vk7");
+    expect(result.success ? null : result.error.code).toBe("MESSAGE_DIFFERS");
     expect(rowsOf(fake, "slikWritten").map((row) => row["slikText"])).toEqual(["other words"]);
   });
 });

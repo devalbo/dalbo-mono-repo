@@ -1,11 +1,10 @@
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { cli } from "../../../../helpers/cli.ts";
 import { DATED, inBox, messageText, migrate, migrateAs, migrationWorld, rowsOf } from "./world.ts";
 
 /**
  * The round trip's body, its whom-it's-to, and what it doesn't compare (slice-012f's answer 41): a body differing in
- * whitespace alone is `whitespace`; one the rows don't hold, and fields that disagree, are the script's fault, thrown;
+ * whitespace alone is `whitespace` (one the rows don't hold, and fields that disagree, thrown: `held.test.ts`);
  * whom it's to in another order is `to-in-byte-order`, written otherwise `DIFFERENCE_UNLISTED` (answer 60, Q4 and Q5).
  */
 
@@ -34,20 +33,6 @@ describe("the body", () => {
     expect(await whys({ "msg-1.md": messageText(`${AT} [msg 1]:`, "first\nsecond") })).toEqual([
       "whitespace",
     ]);
-  });
-
-  it("the rows don't hold is thrown, naming the file", async () => {
-    const { fake, report } = await run(
-      {
-        "msg-1.md": messageText(
-          "cl-vk7 → cl-rv1 @ Jan 1 00:00:00 UTC [msg 1]:",
-          "the file's words",
-        ),
-      },
-      "1970-01-01 00:00 poll; nothing new\n",
-    );
-    await cli(fake, "sliks", "tx", "other words", "--to", "cl-rv1");
-    await expect(report()).rejects.toThrow("msg-1.md: its body isn't the row's");
   });
 });
 

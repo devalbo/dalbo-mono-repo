@@ -8,9 +8,11 @@ import { type BoxFile, linesOf } from "./boxes.ts";
 import type { RefusedLine } from "./messages.ts";
 
 /**
- * The author's inbox, read a line at a time (the contract's answers 56, 57 and 59): each line that may name what it
- * read, with what it names and its time placed, the line before's time given to the rules; prose, headings and blank
- * lines aren't lines here. A line naming a message with no time a rule places is `TIME_UNPLACED`, and no line here. Pure.
+ * The author's inbox, read a line at a time (the contract's answers 56, 57, 59 and 65): each line that may name what it
+ * read, with what it names and its time placed, the line before's time given to the rules; a line that begins with
+ * neither a name nor a date, prose or a parenthesis, names nothing, `reads-nothing`, and gives no time to the next;
+ * headings and blank lines aren't lines. A line naming a message with no time a rule places is `TIME_UNPLACED`, and
+ * no line here. Pure.
  */
 
 /** A line of the inbox that names what it read, its time placed; or one that names nothing. */
@@ -39,9 +41,13 @@ export const inboxRead = (inbox: BoxFile | null): InboxRead => {
   const unplaced: RefusedLine[] = [];
   let before: Timestamp | null = null;
   for (const text of linesOf(inbox.text)) {
-    if (!isReadingLine(text)) continue;
-    const read = readInboxLine(text);
+    if (/^\s*(?:#|$)/u.test(text)) continue;
     const line = reportedLineSchema.parse(text);
+    if (!isReadingLine(text)) {
+      lines.push({ kind: "none", line });
+      continue;
+    }
+    const read = readInboxLine(text);
     const when = whenIn(text);
     const placed: Placed | null =
       when === null ? null : placeTime(when, read.kind === "line" ? before : null);
