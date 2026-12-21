@@ -4,7 +4,7 @@ Rendered by dalbo from store/slices/slice-012c/slice.log.jsonl at each write: ne
 
 - **Name:** sliks import: the hand-written boxes into rows, the boxes and inboxes rendered
 - **Parent:** slice-012
-- **State:** building
+- **State:** landed-on-main
 - **Owner:** cl-albo1
 - **Started:** 2026-12-20T16:06:58.659Z, on slice-012c-the-sliks-relations from main
 - **Plan:** docs/dalbo/plans/slice-012c-the-sliks-relations.md
@@ -16,6 +16,7 @@ Rendered by dalbo from store/slices/slice-012c/slice.log.jsonl at each write: ne
 - 2026-12-20T16:06:58.659Z, sliceStateSet by devalbo (`GaNn5j-l`): sliceState planned; stateReason none; atCommit none; note none
 - 2026-12-20T16:06:58.659Z, sliceStartedOnBranch by devalbo (`Nlfwe-wj`): sliceBranchName slice-012c-the-sliks-relations; startsFromBranchName main; docLocation docs/dalbo/plans/slice-012c-the-sliks-relations.md; docBlob 1542a13227c36ee2220bfa006e15435cd4ec4156; planDraftedIn plan-draft.md
 - 2026-12-20T16:13:20.730Z, sliceStateSet by devalbo (`Q-Ph-Evg`): sliceState building; stateReason none; atCommit none; note none
+- 2026-12-20T23:25:19.096Z, sliceStateSet by cl-ops1 (`zqP22RZ0`): sliceState landed-on-main; stateReason none; atCommit none; note none
 
 ## slice-012c.implementation
 

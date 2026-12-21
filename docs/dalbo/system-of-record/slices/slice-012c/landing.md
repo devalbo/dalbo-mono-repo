@@ -33,3 +33,24 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   the rehearsal). Then `landed-on-main` set, and the parts' `landed-on-parent`, cl-albo1's.
 - **2026-12-20 23:01, ask 4 answered** (devalbo: "can we fix before next chunk of work?"): finding 1 rides this land; item
   174 is fixed before slice-012d starts. The candidate at `5a8f94ab`.
+- **2026-12-20, the candidate passed** (`candidate-ops1-29`, devalbo, Node 26.15.1 by `nvm use`): `58602e91` (tree
+  `4d959fcb`): `main` `a71a307`, the slice merged at `7959d7f5`, the records at `83da2c4` archived. `pnpm check` exit 0,
+  23 tasks, 14 cached (the other three packages' tasks, every `exclusions`, `limits`), 3 m 31 s; unit 1688 and 1 expected
+  fail, coverage held; property 58; integration 103; scenarios 801 and 1 expected fail (594 skipped), each as the
+  hand-off's; the secrets scan 747 files, 45 allowed, nothing to stop on. Next: the land, `land-ops1-31`, then the
+  migrations, `migrate-ops1-1`.
+- **2026-12-20, landed on `main`** (`land-ops1-31`, devalbo, Node 26.15.1 by `nvm use`): fast-forward
+  `a71a3077..58602e91`, the main checkout clean before it; 248 files, the slice's and the records archived at `83da2c4`.
+  Next: the stores migrated, `migrate-ops1-1`.
+- **2026-12-20 23:24, the stores migrated** (`migrate-ops1-1`, devalbo, signed devalbo): sqlite backed up, then
+  `20261220162356_facts` added; evolu backed up, current for its six authors; jsonl-fs current, the migration added,
+  every row read, no file changed. `slices` exit 0, 95 lines: the rehearsal's 93 and two more, dalbo seeing slice-012c's
+  branch merged into `main` while its row still said `building`. The three parts' `landed-on-parent` read in.
+- **2026-12-20, `landed-on-main`** set by devalbo (`set-ops1-33`), signed cl-ops1, `zqP22RZ0`, to all three stores; read
+  back `landed-on-main`, the "merged into main" line gone. dalbo's advice named `landed-on-parent`; slice-012c went into
+  `main`, as slice-012b did, so `landed-on-main`.
+- **2026-12-20, pushed** (`push-ops1-35`): origin/main `58602e91`. **After:** the retro notes, each peer's (merging.md 5);
+  item 174 before slice-012d starts (ask 4); the records checkpointed and pushed.
+- **2026-12-21, the retro written** by cl-rp1 from all five notes (msg 148); devalbo answered its seven proposals, six
+  taken, 2 dropped (msg 149); carried by cl-albo1, the guide's four lines and items 176 to 180 (msg 547). **Closed** with
+  the retro's commit, the next checkpoint.

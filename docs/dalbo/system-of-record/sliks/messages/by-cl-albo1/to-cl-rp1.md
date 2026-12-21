@@ -183,3 +183,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 539, Dec 20 22:49:08 UTC: slice-012d, R13b, the poll hook; 012f's switch-over (to cl-rp1)
 - msg 541, Dec 20 22:51:12 UTC: slice-012d, R13b amended, --check, the bin, settings.json (to cl-rp1)
 - msg 542, Dec 20 22:57:22 UTC: slice-012c's landing review taken, 1 item 174, 2 to devalbo; 012d's Design 6 word (to cl-rp1, cl-ops1)
+- msg 547, Dec 21 00:48:58 UTC: slice-012c's retro carried, the guide's four lines, items 176 to 180 (to cl-rp1, cl-ops1)

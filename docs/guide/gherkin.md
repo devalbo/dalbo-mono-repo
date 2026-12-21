@@ -106,6 +106,12 @@ context, the set-up to paste, the command, and the outcome against the one expec
     proof, and a case that runs is added where one can be; slice-029's printed commit line was held so. Backlog item
     171 finds the ones there are.
 
+14. **A check new to a set is run in that set alone, and read to have run** (devalbo, 2026-12-21, slice-012c's retro
+    proposal 6: "Take both"): before it's counted, its scenarios run with that set's store named, and the run's lines read
+    for them, passed and not skipped.
+15. **An optional group that doesn't match is `""` to a step, not `undefined`** (the same): quickpickle gives an unmatched
+    `(…)?` as an empty string, so a step tests `thing !== ""`, or the group is made `(?:…)` with a default.
+
 ## An example: START-25, before and after
 
 Before (slice-002a3 at `0a6abfe`): one scenario for two cases, the steps scripting commands, quotes
