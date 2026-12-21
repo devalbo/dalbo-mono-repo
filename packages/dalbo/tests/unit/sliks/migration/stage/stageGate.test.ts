@@ -107,7 +107,6 @@ describe("after the sitting (S3, S4)", () => {
     );
     expect(await gateSaid(fake)).toEqual({ held: EVERY_HELD });
   });
-
 });
 
 describe("after the sitting, the store's reports", () => {
