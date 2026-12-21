@@ -112,6 +112,18 @@ describe("poll --exit-code (POLL-05, as a unit)", () => {
     const fake = await asked();
     expect((await poll(fake, "cl-rv1", "--exit-code")).code).toBe(2);
   });
+
+  it("neither an agent nor --self: AGENT_REQUIRED, 2, nothing written", async () => {
+    const fake = await asked();
+    const before = countOf(fake);
+    expect(await poll(fake, "--exit-code")).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: AGENT_REQUIRED: poll needs an agent: name one, or --self\n  did you mean: dalbo poll --self",
+      ],
+    });
+    expect(countOf(fake)).toBe(before);
+  });
 });
 
 describe("poll --check (POLL-09, as a unit)", () => {
