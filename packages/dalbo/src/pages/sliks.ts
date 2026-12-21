@@ -98,7 +98,7 @@ export const indexPageSchema = z.strictObject({
 export type IndexPage = Inferred<typeof indexPageSchema>;
 
 /** A message as the pages know it, from its `slikWritten`. */
-interface Slik {
+export interface Slik {
   readonly id: string;
   readonly writer: Agent;
   readonly number: SlikNumber;
@@ -203,17 +203,17 @@ const toAgentOf = (slik: SlikRows, id: string, agent: Agent): Inferred<typeof to
 };
 
 /** The page of `writer`'s message `n`, or null when no row writes it. */
-export const messagePageQuery = (
-  rows: SlikRows,
-  writer: Agent,
-  n: SlikNumber,
-): MessagePage | null => {
+export const messagePageQuery = (rows: SlikRows, writer: Agent, n: SlikNumber) => {
   const message = rows.sliks.find((each) => each.writer === writer && each.number === n);
-  if (message === undefined) return null;
+  return message === undefined ? null : pageOfMessage(rows, message);
+};
+
+/** A message's page, from its own row (slice-012d: the queries' too). */
+export const pageOfMessage = (rows: SlikRows, message: Slik): MessagePage => {
   const to = rows.to.get(message.id) ?? [];
   return {
-    writer: marked(writer),
-    number: n,
+    writer: marked(message.writer),
+    number: message.number,
     at: message.at,
     to: to.map((agent) => marked(agent)),
     relations: rows.relations
