@@ -132,10 +132,10 @@ Feature: dalbo sliks rx
       And nothing is marked seen
 
     @RX-05d @fails
-    Scenario: --self's line and a blank line come first, before a refusal too
+    Scenario: --self's line first, the refusal right under it, no blank line (answer 25)
       When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo sliks rx --self"
       Then its first line is "--self is cl-rv1, from DALBO_CLANKER"
-      And it says "dalbo: AUTHOR_REQUIRED…"
+      And its second line is "dalbo: AUTHOR_REQUIRED…"
       And it exits 2
       And nothing is marked seen
 

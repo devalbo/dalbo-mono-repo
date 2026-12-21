@@ -220,6 +220,33 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo sliks receipts --self"
       Then it says "  cl-vk7 saw your 1 at … UTC"
 
+  Rule: --self must be the signer (answer 27)
+
+    @SELF-01 @fails
+    Scenario: DALBO_CLANKER isn't the run's author: AGENT_NOT_YOU, and no since moved
+      Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
+      And cl-vk7 has run sliks rx
+      When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo poll --self --author cl-vk7"
+      Then its first line is "--self is cl-rv1, from DALBO_CLANKER"
+      And its second line is "dalbo: AGENT_NOT_YOU: cl-rv1 isn't who's running this: you're cl-vk7"
+      And it exits 2
+      And nothing is marked seen
+      When cl-rv1 runs "pnpm dalbo sliks receipts --self"
+      Then it says "  cl-vk7 saw your 1 at … UTC"
+
+    @SELF-01b @fails
+    Scenario Outline: the same refusal for <command>
+      When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo <command> --author cl-vk7"
+      Then its second line is "dalbo: AGENT_NOT_YOU: cl-rv1 isn't who's running this: you're cl-vk7"
+      And it exits 2
+
+      Examples:
+        | command                  |
+        | sliks rx --self          |
+        | sliks owed --self        |
+        | sliks receipts --self    |
+        | slices --changed --self  |
+
   Rule: A request's round trip, as two clankers run it
 
     @TRIP-01 @fails

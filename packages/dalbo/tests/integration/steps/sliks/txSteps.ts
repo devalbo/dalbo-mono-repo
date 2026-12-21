@@ -86,9 +86,13 @@ const printed = (world: Scenario): readonly string[] =>
   withoutCommandsRan(world.ran.stdout).split("\n");
 
 // `…` one character or more within the line, as `it prints:` reads it.
-Then(/^its first line is "(.+)"$/u, (world: Scenario, line: string) => {
-  const first = printed(world)[0] ?? "";
-  expect(first, world.ran.stdout).toBe(asShown(line, first));
+Then(/^its (first|second) line is "(.+)"$/u, (world: Scenario, which: string, line: string) => {
+  const printedLine = printed(world)[which === "first" ? 0 : 1] ?? "";
+  expect(printedLine, world.ran.stdout).toBe(asShown(line, printedLine));
+});
+
+Then(/^its first line holds "(.+)"$/u, (world: Scenario, part: string) => {
+  expect(printed(world)[0], world.ran.stdout).toContain(part);
 });
 
 // `poll`'s parts: its own headings, in the order printed; a page's `## To` in `## new` isn't one of them.

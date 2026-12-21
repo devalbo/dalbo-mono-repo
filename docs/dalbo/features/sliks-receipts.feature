@@ -41,6 +41,16 @@ Feature: dalbo sliks receipts
         | , questioned      | cl-rv1 has said questioned because "which head?" to cl-vk7/182     | ; questioned: which head? |
         | , answered        | cl-rv1 answered cl-vk7/182 with "done, at 2a"                     | ; answered by msg 1      |
 
+    @REC-04 @fails
+    Scenario: a reader who answered without seeing: hasn't seen, answered (answer 28)
+      Given cl-rv1 answered cl-vk7/182 with "done, at 2a"
+      When cl-vk7 runs "pnpm dalbo sliks receipts --self"
+      Then it prints:
+        """
+          cl-rv1 hasn't seen your 182; answered by msg 1
+        """
+      And it exits 0
+
     @REC-01b @fails
     Scenario: seen alone
       Given cl-rv1 has run sliks rx
