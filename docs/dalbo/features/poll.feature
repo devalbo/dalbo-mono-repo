@@ -478,6 +478,16 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1"
       Then it says "dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-3.md, and the store has no row for it"
 
+    @IMP-01f @json-store
+    Scenario: a row of that number by another writer doesn't count: the box's own agent's is needed
+      Given the page sliks/messages/by-cl-albo1/msg-181.md holds:
+        """
+        cl-albo1 → cl-rv1 @ Dec 9 10:00:00 UTC [msg 181]: written by hand
+        """
+      When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1"
+      Then it says "dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-181.md, and the store has no row for it"
+      And nothing is marked seen
+
     @IMP-01d @json-store
     Scenario: every page with its row: taken
       Given cl-vk7 has run "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
