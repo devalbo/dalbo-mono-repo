@@ -49,7 +49,7 @@ describe("only what's new since the last look (REC-02)", () => {
     labelled("A", "cl-rv1", "accepted", null, 2),
   );
 
-  it("gives a reader whose seen or response is at or after since, the time itself included", () => {
+  it("gives a reader whose seen or response is at or after since, the time itself included (SINCE-03)", () => {
     expect(receipts(rows, VK7, at(2))).toHaveLength(1);
   });
 

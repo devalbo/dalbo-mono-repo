@@ -39,7 +39,7 @@ dalbo pages: the pages rendered from the rows
   dalbo pages render [--check] [--author AGENT]
 dalbo label [--reason TEXT] [--author AGENT] [--relay URL] SLIK LABEL
 dalbo sliks: messages: sent, taken in, owed, and what became of them
-  dalbo sliks tx [(TEXT | --file FILE)] --to AGENTS [--re SLIK...] [--supersedes SLIK] [--label LABEL] [(--asks | --for-the-record)] [--author AGENT] [--relay URL]
+  dalbo sliks tx [(TEXT | --file FILE)] --to AGENTS [--re SLIK...] [--supersedes SLIK] [--about REFERENCE] [--label LABEL] [(--asks | --for-the-record)] [--author AGENT] [--relay URL]
 dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
 dalbo relay [--port PORT]
 dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]
@@ -172,10 +172,12 @@ From the repo's root: `pnpm dalbo <command>`.
   `--asks`; to several, a group, never a request, and `--asks` sends a direct request to each, one message apiece;
   `--label` takes nit, smell, wish or finding alone. Refused in the contract's order, the first named alone:
   `TEXT_REQUIRED` (a `--file` not there too), `TEXT_TOO_LONG` (over 64,000 code points; past 8,000 the command line
-  is too long, so a long text comes by `--file`), `TX_TO_SELF`, `ASKS_NOBODY`, `SLIK_NOT_FOUND`, `SLIK_NOT_YOURS`,
+  is too long, so a long text comes by `--file`), `TX_TO_SELF`, `ASKS_NOBODY`, `SLIK_NOT_FOUND`, `SLIK_NOT_YOURS`, `SLICE_NOT_FOUND`, `REFERENCE_NOT_YET`,
   `BOX_NOT_IMPORTED` (a `msg-<N>.md` in the writer's box under the JSON store's root with no row), `LABEL_UNKNOWN`,
   `LABEL_NOT_AT_ENTRY`. It prints each message's header line, its page's path where there's a JSON store, and a
-  `poll <agent>` for each it's to. `--about` waits on its contract.
+  `poll <agent>` for each it's to. `--about` names a slice or a message (`<writer>/<N>`), and writes a
+  `slikHighlighted` of the whole message about it, checked with `--re`'s: `SLICE_NOT_FOUND`, `SLIK_NOT_FOUND`, and
+  `REFERENCE_NOT_YET` for any other reference (item 27).
 
   **`pages render`** (slice-012c, R1) renders every page the JSON store's rows make again, through the write check:
   a page already what they'd write is left, one kept by hand is left and counted stale, any other written, each named

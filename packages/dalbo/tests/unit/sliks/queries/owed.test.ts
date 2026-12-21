@@ -56,7 +56,7 @@ describe("owed, accepted and questioned stay owed (OWED-02)", () => {
 });
 
 describe("owed, only an re by the agent answers (OWED-03)", () => {
-  it.each(["adds", "corrects"])("still owes one the agent %s", (relation) => {
+  it.each(["adds", "corrects"])("still owes one the agent %s (OWED-07)", (relation) => {
     const more = message("B", "cl-rv1", 1, 2, ["cl-vk7"]);
     expect(
       numbers(rowsOf(REQUEST, seen("A", "cl-rv1", 1), more, relates("B", "A", relation, 2))),

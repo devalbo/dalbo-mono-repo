@@ -32,6 +32,13 @@ export const SLIKS_OPTIONS = [
     mark: "safe",
   },
   {
+    id: "about",
+    word: "--about",
+    kind: "a reference",
+    line: "what it's about, a slice or a message as cl-vk7/181: its whole text highlighted about it",
+    mark: "safe",
+  },
+  {
     id: "label",
     word: "--label",
     kind: "a label",

@@ -36,7 +36,7 @@ describe("each fact of the agent's slices since its last look (CHG-01)", () => {
     ]);
   });
 
-  it("gives a fact at since itself, never one before it; every one when there's no since", () => {
+  it("gives a fact at since itself, never one before it; every one when there's no since (SINCE-03)", () => {
     const rows = sliceRowsOf(MINE, state("slice-007", "building", 3));
     expect(changed(rows, VK7, at(3))).toHaveLength(1);
     expect(changed(rows, VK7, at(4))).toEqual([]);

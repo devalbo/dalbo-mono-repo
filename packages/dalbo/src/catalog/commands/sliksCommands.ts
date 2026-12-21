@@ -11,7 +11,7 @@ export const SLIKS_COMMANDS = [
     more: [
       "to one agent, direct, and a request unless it answers one (--re) or is --for-the-record",
       "to several, a group, never a request; --asks makes it a direct request to each, one message apiece",
-      "to nobody, a note; --label says what it is: a nit, smell, wish or finding",
+      "to nobody, a note; with --about and --label, a nit, smell, wish or finding said in full",
       "--asks with --for-the-record is a usage error",
     ],
     arguments: [
@@ -29,6 +29,7 @@ export const SLIKS_COMMANDS = [
       { option: "to", needed: true },
       { option: "re", needed: false },
       { option: "supersedes", needed: false },
+      { option: "about", needed: false },
       { option: "label", needed: false },
       { option: "for-the-record", needed: false },
       { option: "asks", needed: false },
@@ -42,6 +43,8 @@ export const SLIKS_COMMANDS = [
       "ASKS_NOBODY",
       "SLIK_NOT_FOUND",
       "SLIK_NOT_YOURS",
+      "SLICE_NOT_FOUND",
+      "REFERENCE_NOT_YET",
       "BOX_NOT_IMPORTED",
       "LABEL_UNKNOWN",
       "LABEL_NOT_AT_ENTRY",
