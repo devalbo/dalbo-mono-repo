@@ -18,13 +18,13 @@ const REFUSED: readonly (readonly [string, string | undefined, readonly string[]
     "--self with DALBO_CLANKER unset (CLANKER-01)",
     undefined,
     ["--self"],
-    "dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set\n  start the session as yourself: DALBO_CLANKER=<you> claude",
+    "dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set\n  start the session as yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude",
   ],
   [
     "--self with DALBO_CLANKER not an agent's name (CLANKER-02)",
     "Bob",
     ["--self"],
-    "dalbo: AGENT_INVALID: DALBO_CLANKER is Bob, not an agent's name\n  start the session as yourself: DALBO_CLANKER=<you> claude",
+    "dalbo: AGENT_INVALID: DALBO_CLANKER is Bob, not an agent's name\n  start the session as yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude",
   ],
   [
     "another's name (RX-05)",

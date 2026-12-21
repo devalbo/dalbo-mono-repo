@@ -101,7 +101,7 @@ Feature: dalbo poll
       Then it prints:
         """
         dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set
-          start the session as yourself: DALBO_CLANKER=<you> claude
+          start the session as yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude
         """
       And it exits 2
       And nothing is marked seen
