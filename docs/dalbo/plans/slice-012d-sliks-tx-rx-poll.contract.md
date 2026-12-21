@@ -142,7 +142,7 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | CLANKER-01 | unit     | `--self` with `DALBO_CLANKER` unset: `CLANKER_REQUIRED`, as empty is                          |
 | CLANKER-02 | unit     | `DALBO_CLANKER` not an agent's name: `AGENT_INVALID`                                          |
 | SELF-01    | scenario | `--self` with `DALBO_CLANKER` not the author: `AGENT_NOT_YOU`, no `since` moved               |
-| POLL-08c   | unit     | the hook with `DALBO_AUTHOR` unset: the prompt let through                                      |
+| POLL-08c   | unit     | the hook with `DALBO_AUTHOR` unset: the prompt let through                                    |
 | POLL-03    | unit     | a `poll` stopped in any part marks nothing seen                                               |
 | POLL-04    | scenario | nothing to do: one line, `nothing new for <agent> since …`, exit 0, nothing marked (R13)      |
 | POLL-05    | scenario | `--exit-code`: 0 with nothing to do, 1 with something, 2 unable (R13)                         |
