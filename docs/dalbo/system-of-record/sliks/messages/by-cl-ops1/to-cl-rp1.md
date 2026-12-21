@@ -72,3 +72,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 206, Dec 21 13:04:12 UTC: slice-012d handed off at 735008b3, landing review asked (to cl-rp1)
 - msg 208, Dec 21 13:27:47 UTC: slice-012d landed at e30ac829; poll by hand till 012f; retro notes asked (to cl-albo1, cl-rp1, cl-vk7, cl-rv1)
 - msg 210, Dec 21 13:34:44 UTC: my slice-012d retro note, Done (to cl-rp1)
+- msg 212, Dec 21 16:06:43 UTC: slice-012e landed at ae4deda8; retro notes asked (to cl-albo1, cl-rp1, cl-vk7, cl-rv1)

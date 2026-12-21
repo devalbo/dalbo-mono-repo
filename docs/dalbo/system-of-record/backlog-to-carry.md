@@ -639,6 +639,8 @@ msg 115); it leaves this page once slice-017 lands.
      covers it" is the record, not a note. Its interview settles the words, whether it rides on `slice link` beside item
      36's `--blockedby` (wished here as `--duplicates <slice>` and `--subset-of <slice>`) or on `settle --duplicates`
      (the catalog's wish, item 27's references), and whether the relation alone drops the slice or the drop names it.
+     **A third relation, one slice informing another** (devalbo, 2026-12-21, of slice-032 and slice-020: "link it up with
+     20"): neither blocks nor covers, kept today as a note on each.
      _Needs first:_ item 36's dependency rows, or a design that shares them.
 
 174. **A plain `facts migrate`'s `STORE_REQUIRED` names every store of the config.** cl-rp1, slice-012c's landing review
@@ -808,6 +810,45 @@ other is refused `REFERENCE_NOT_YET`, `label`'s code. When this item settles the
 its row unchanged. Asked whether this item could come into 012d: it's a slice of its own, its form still to be
 designed._
 
+185. **dalbo's config behind one interface, `ctx.workspaceConfig`, a section at a time** (devalbo, 2026-12-21: "we should also have the concept of a general "config" interface, where feature flags, workflow state machines, etc, can all be loaded from") (first worded 2026-12-21
+     as a folder, `dalbo/config/`, from "i think we need a config specific directory at this point"; the flags then went
+     on `records`, devalbo: "On records, beside the pages"). slice-012f builds the port with its first section, the
+     feature flags. This item moves the rest behind it: `dalbo/workflows.json` (the workflows' state machines),
+     `dalbo/branches.json`, `dalbo-store.json`, and item 148's agents' names; each section's place decided at its design,
+     kept where it is unless the design says why not. The guide's concepts, under Workspace config. _Needs first:_ slice-012f.
+186. **Spike: D2 for the graphs dalbo draws, slices and what each needs first.** Added as slice-032 (`L_q3qhKM`), no owner yet; **linked with slice-020** (devalbo, 2026-12-21: "link it up with
+     20"), whose "what it needs first" is the graph this spike draws, by a note on each till item 36's `slice link` records it. **Its edges are item 36's, as designed** (devalbo, 2026-12-21: "i think we have dependency syntax
+     planned as well"): `slice link <slice> --blockedby <slice|item>` (`needs` the same word), read by `slice blockedby`,
+     `slice blocking` and `slices --blockedby`, kept as `rowBlocked` and `rowUnblocked`; the spike draws those rows, never a
+     syntax of its own, and a hand-written edge in it is item 36's form. devalbo, 2026-12-21: "i'd like to explore
+     d2 syntax for DAGs, like slice graphs/dependencies as a backlog slice". The guide draws its diagrams in Mermaid
+     today (concepts, planning, building, merging, the sliks' data page). The spike, in a scratch folder: the slices of
+     slice-012 and their parts, and slice-020's "what it needs first", written as D2 by hand, then generated from the
+     rows by a query and a template (as 012c's pages are); set beside the same graph in Mermaid. **Asked of it:** how D2
+     renders (its CLI, or a JS/wasm build, since dalbo will run in browsers, never `node:*` in the core), what a
+     generated graph costs to keep readable as slices grow, whether GitHub shows it (it shows Mermaid, not D2), and the
+     dependency it would add, named with its exact version for devalbo before any install. **And the "poll next" line
+     as a graph** (devalbo, 2026-12-21, of cl-albo1's "Poll next: cl-rv1 for the sign-off, then cl-rp1": "this line
+     would be good to be able to express as a dependency graph somehow"): each step a node, its agent and what it
+     waits on its edges (`cl-rv1: sign-off -> cl-rp1: landing review -> cl-ops1: candidate`), from what the rows hold:
+     the requests owed (slice-012d's `owed`), the slices' states and the halves' hand-offs; so whom to poll next is the
+     nodes with nothing left to wait on, read off the graph, not written in a clanker's reply. _Needs first:_ nothing;
+     slice-020 would draw with what it finds.
+
+187. **A poll that waits: `poll <agent>|--self --wait <duration>`, blocking till a message is new for the agent or the
+     time is up.** devalbo, 2026-12-21, asked whether a clanker could watch for another's messages once slice-012 is
+     done: "we could have a "monitor" command that expires after a configured amount of time... e.g. a poll that blocks
+     until there's a message or expiration". Wished as an option of `poll` rather than a command of its own, so one
+     command answers "what's new for me" (item 182's overlaps): with something new, it prints the poll and marks it
+     seen, as `poll` does; at expiry, one line and `--exit-code`'s nothing-new code. **Why it saves tokens:** a clanker
+     runs it as a background command (Claude Code's `run_in_background`, re-invoked when the command exits), so it
+     spends no model turn while it waits, where `/loop` spends one each tick. **Asked of its design:** how it learns of a
+     new row without spinning (a store's change feed: Evolu's sync, the JSON store's files, SQLite's polling; in
+     browsers too, so no `node:*` in the core); the longest wait, and its default, in `dalbo/config/` (item 185); what a
+     message to several agents wakes; and AGENTS.md's two rules it meets, "ALL COMMUNICATION GOES THROUGH THE
+     MAINTAINER" and "READ MESSAGES ONLY WHEN devalbo SAYS", whose change is devalbo's. Catalogued as a wish.
+     _Needs first:_ slice-012f's switch-over.
+
 ## Words for AGENTS.md
 
 **Under "READ MESSAGES ONLY WHEN devalbo SAYS"**, after its first sentence (cl-vk7, msg 228, slice-012d's docs
@@ -857,3 +898,64 @@ closeout, in `retro.md` beside it (merging.md 5)."
     elsewhere a flag (`--changelog <folder>` or `--no-changelog`), so `init` never guesses; changed later in the config.
     Said in the dalbo-work skill too (on `main`, carried with the next slice's docs), so a project taking dalbo in has
     it from its first day.
+
+188. **The software principles ship with dalbo.** devalbo, 2026-12-21: "it'd be good to state them in here, so other
+     projects i work on get them included with this tool". They're stated in the guide,
+     `docs/guide/software-principles.md` on `records`, adapted from devalbo's doctrine (bfg-mono-repo's
+     `docs/principles/`, the template's `docs/devalbo-principles/`). To do: carry the page into `packages/dalbo/skills/`
+     (dalbo-init, and dalbo-work's rules link it), so a repo bringing dalbo in gets it through `node_modules/dalbo`;
+     `dalbo init` (item 42) writes or links it. **Decided:** this page is the one home, and other projects link to it (devalbo, 2026-12-21: "this page should become
+     the one home, and other projects should link to it"). So, besides the shipping: bfg-mono-repo's
+     `docs/principles/SUMMARY.md` and the template's `docs/devalbo-principles/SUMMARY.md` are cut to a pointer here for
+     the principles, keeping their decision guides of how they apply them; each by that repo's own writer, given the
+     words through devalbo. The link is GitHub's, the source of truth for dalbo (devalbo, 2026-12-21: "tell bfg monorepo it should use github as the source of truth for dalbo, though"): <https://github.com/devalbo/dalbo-mono-repo/blob/records/docs/guide/software-principles.md>.
+
+189. **`sliks tx` refuses `nobody` with any other addressee.** cl-rp1, slice-012e's landing review, 1 (msg 170):
+     `sliks tx x --to nobody,cl-vk7` is sent to `nobody, cl-vk7` and prints `poll nobody`, where the catalog has `nobody`
+     alone. Slice-012d's, found at 012e's land, riding. `--to nobody,<agent>` refused `VALUE_INVALID`, exit 2, nothing
+     written, as `nobody` in a read's option is (012e's answer 19). **Before slice-012f's import writes rows:** no header
+     in the boxes has `nobody` among others today (a scan, 2026-12-21), so the import is safe, but `tx` from the
+     switch-over isn't; proposed as a part of slice-012f, small, its contract's odd values naming it.
+
+190. **A check that shows its progress as it runs.** devalbo, 2026-12-21, while `candidate-ops1-32` ran: "it would be
+     great for candidate run itself to show this kind of progress... i think i got stuff like that going in bfg mono repo
+     candidate runs at one point" (cl-ops1 msg 211). A block sends `pnpm check` to a log (AGENTS.md), so devalbo sees
+     nothing for 7 to 12 minutes, and a clanker reads the log for them mid-way. **Wished:** `dalbo check`, and
+     `dalbo candidate build` (slice-003c) after it, prints a line as each task ends, with its counts (unit, property,
+     integration, scenarios, the secrets scan's files) and its time, and every so often the task running, for how long,
+     and where (the feature file); the whole output still kept in the log, its summary at the end; the same lines kept
+     as a run's facts, so `timings.md` (dailies.md 15) reads them, not the log. **Asked of its design:** what moon gives
+     as a task ends, beside its own output; bfg-mono-repo's candidate runs, where devalbo remembers it working (its
+     `docs/history/candidates/*.json` a place to start). The verdict over the checks (AGENTS.md: "dalbo's verdict over
+     the checks isn't promoted yet") is its natural home.
+
+191. **A slice's note set on its own.** `slice set` refuses a note given alone, `NOTHING_TO_SET` ("a note goes on a state
+     or an owner set"), so a note gone stale can't be put right: slice-012e's still says "halves planning" after its land,
+     since setting `landed-on-main` again was refused (`set-012e-parts`, 2026-12-21), and slice-032 and slice-020 were
+     linked by setting each to `backlog` again (`link-032-020b`). Wished: `slice note <slice> "<text>" --because`, a fact
+     of its own, the row showing the latest; or `slice set --note` allowed alone. A note that names another slice is
+     item 36's `slice link`, not this. For devalbo to choose which.
+
+192. **A slice's kind, recorded.** (devalbo, 2026-12-21: "i guess the "type" of slice needs to be spelled out... for migration, verification is more about data integrity and portability than was a specific feature implemented correctly (because migrating the data IS the feature)"). Its kinds are in the guide's concepts, under Slice: feature, migration,
+     maintenance, spike. Wished: `slice add --kind <kind>` and `slice set --kind`, a closed list in the catalog, shown in
+     `slices` and on the slice's page, and the verification template chosen by it. Until then, the design's `Kind:`
+     line says it.
+
+193. **A slik's draft, unsent till its sender is ready** (a wish, its use not settled). devalbo, 2026-12-21: "sliks might
+     need the concept of a draft, which could be unsent until the sender is ready... but i'm not sure about utility".
+     **For:** on 2026-12-21 cl-albo1 sent msgs 621 to 631 about slice-012f's contract, five of them correcting or adding
+     to the one before, while the contract was still changing under devalbo's answers; a draft would have let them go as
+     fewer. **Against:** most of those corrections carried decisions devalbo made after the one before was sent, which no
+     draft would have waited for; a sender can already hold a message in its scratch folder; and a draft in the store is
+     rows no one reads. **Where it might earn its place:** a draft devalbo can see before it's sent (`sliks drafts`), when
+     a message is to change what others do; or a sender's own habit, "settle, then send", in the guide, with no command.
+     Asked before it's designed: which of these, if any. **And when a draft stops being one** (devalbo, 2026-12-21: "the
+     question is how do you know when a draft stops beign a draft"): never by itself, only by an act, recorded as the
+     send: the sender's (`sliks send`; drafts can go stale), what it waits on clearing (item 36's blocked-by, applied
+     to a message; it needs the waiting said), or a reviewer releasing it. Where the messages are how a thing gets
+     settled, as slice-012f's contract was, a draft held till "ready" stops the exchange that makes it ready: so drafts
+     fit only where readiness is known ahead, by what it waits on or by a reviewer, never a conversation.
+
+194. **slice-012f's migration script removed** (cl-rp1's slice-012f round 5, 19; its contract's answer 32): once the
+     switch-over has landed and every author has run, `packages/dalbo/scripts/migrate-boxes/` goes, its report and pages
+     kept on `records`. _Needs first:_ slice-012f.

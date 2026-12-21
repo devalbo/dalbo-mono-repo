@@ -14,6 +14,9 @@ Two weights (devalbo, 2026-12-12: "so a sniff check is a "light review" step"):
 - **A full review:** a fresh reader alone, answered, once more, the maintainer's answer; it approves
   or asks changes, never by the writer.
 
+**Every review is done in the light of the [software principles](../software-principles.md)** (devalbo, 2026-12-21: "rp1 should be the clanker most familiar and fanatic about the devalbo software principles, since all reviews should be done in the light of them"): a finding
+names the principle it rests on; cl-rp1 keeps the page and holds every review to it.
+
 ## Before it's asked
 
 **A block that runs checks in a worktree installs first** (`pnpm install --offline`, its output to a log), so every
@@ -48,7 +51,8 @@ by eye; slice-027's "every task's inputs name `/pnpm-lock.yaml`" was read off th
 **A reviewer runs as well as reads** (devalbo, 2026-12-20, slice-016a's retro proposal 3, widened: "a reviewer should run
 new tests as part of review in addition to reading... they should feel OK proposing new tests for cases they feel might
 not be handled, including developing and running them themself..."; then, to cl-vk7's wording, "wording approved"): it
-runs the new tests at the pinned head, and breaks the code in the way each is meant to catch, to see it fail. Where it
+tests as a human reviewer would, exploring with throwaway data, configurations and a copy of the store, and never re-runs
+existing tests except to analyze one behaviour (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 6: "the reviewer should feel free to do exploratory testing like a human reviewer might, including setting up throwaway data or configurations, but not re-run existing tests except to analyze specific behavior; the role of the candidate run is to handle the canned tests... but the reviewer can ADD test cases (which shoudl NOT require running already existing tests)"). Where it
 thinks a case isn't handled, it writes the test and runs it, in its own worktree, never committed to the slice's branch.
 The finding carries the test and what came back, and the builder takes it in, so `pnpm check` holds it from then on. A
 case that turns out to be handled is said so, and its test may still be offered. It's for reviews of code, landing

@@ -43,3 +43,32 @@ Next: each half merges `f8bbb97b` and amends its plan to it, then cl-vk7 reviews
   verifier's hand-off), devalbo's words, on `slice-012e.reconciliation`.
 - **2026-12-21:** both halves merged on `slice-012e.reconciliation` in `dalbo-mono-repo-albo1-012er`: `3d86736e` fast
   forward, then `85a506b6` at `70f40874`, no conflict. The first `pnpm check` there, running.
+- **2026-12-21, the first run, at `70f40874`** (both halves): `pnpm check` passed, 23 tasks, 12 m 8 s at a load
+  average near 275: unit 1925 at 100% (1 expected fail), property 76, integration 103, scenarios 1555 passed, 1
+  expected fail (ALL-09c), 636 skipped. Every one of the verification's 224 waiting cases passes on the build, none
+  changed. AGENTS.md's exceptions at `aa3e9e2f`. To cl-rv1 for its sign-off, cl-rp1's reading to start (msg 608).
+- **2026-12-21, SLIKS-01b by chance on Evolu** (cl-vk7 msgs 237, 239): a message's addressee rows share one time,
+  `slikRowsOf` sorts by time alone, and Evolu gives ties in no fixed order; slice-012c's fault, seen first here. Option 1
+  taken (msg 609): byte order of the addressees in every read and page, a tie-break in `slikRowsOf`, five of 012c's
+  goldens; on `slice-012e.implementation`, merged here after.
+- **2026-12-21:** the addressee order fixed (cl-vk7 msg 240) at `5719afb9`, a fast forward of `aa3e9e2f` here;
+  `pnpm check` passing there by cl-vk7's run, relied on (building.md 2.2). To cl-rv1's sign-off (msg 611).
+- **2026-12-21:** cl-rv1's sign-off round 1 at `aa3e9e2f`, not yet (msg 266): F1 is msg 609's fix, at `5719afb9`,
+  crossed; F3 and ALL-32's exact pages merged, `580460d8` at `b92098ae`; N1 mine, `dalbo.md` at `78d29af5` and the
+  catalog on `records`; F2 before the land, cl-vk7's (msg 612).
+- **2026-12-21:** **cl-rv1 signed off, round 2, at `5719afb9`** (msg 267): F1 closed, six of six on Evolu; its
+  `580460d8` merged already (`b92098ae`), N1 made (`78d29af5`); F2 with cl-vk7 (msg 612). The last check at the hand-off
+  head, once F2 is in.
+- **2026-12-21:** F2 done (cl-vk7 msg 241) at `8862e19b`, merged as a fast forward; its catalog shape, a use's own
+  line, approved, written beside `own` in the catalog page. devalbo's answer 6 in `review-briefs.md` at `6f3127b9`
+  (cl-rp1 msg 169). cl-rp1's two `nobody` questions: answer 19, `nobody` refused as a name in `sliks --to`, `--from`
+  and `status --agent`, to cl-vk7 (msg 614).
+- **2026-12-21:** cl-rv1 signed off round 3 at `8862e19b` (msg 271), crossing msg 614; answer 19 still to come, its
+  sign-off a round 4 of that delta alone (msg 615).
+- **2026-12-21:** answer 19's checks, cl-rv1's `c89b201d` (msg 272), merged at `c89b201d`; failing till cl-vk7 builds it, as
+  a verifier's hand-off may.
+- **2026-12-21:** answer 19 built, cl-vk7's `f076b5f0` (msg 242), merged at `374e7db0`; **cl-rv1 signed off round 4 at
+  `f076b5f0`** (msg 273), its `c89b201d` already in. The last `pnpm check` at `374e7db0` running.
+- **2026-12-21:** handed off at `8da74c59`, `main` merged in, clean, nothing under `packages/` from it; no last run of
+  mine: the candidate's is the last (devalbo: "hand it off to ops1", "i don't need you tied up"); two runs of mine stopped
+  unfinished, no result taken from either. msg 617.

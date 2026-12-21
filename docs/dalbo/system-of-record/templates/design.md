@@ -2,6 +2,8 @@
 
 Template: design, version 4, 2026-12-11T00:10Z.
 
+Kind: <feature, migration, maintenance or spike: what its verification is about, [concepts](../../../guide/concepts.md#slice)>.
+
 Author: <a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer: <any peer but the author>.
 
 <!--
@@ -60,6 +62,18 @@ key once, what a shrink does, what a row that matches nothing does.>
 
 <For a parent slice: what each sub-slice must provide, its commands and interfaces, each designed in
 full when it's picked up. None, for a slice with no sub-slices.>
+
+## What's kept, where, and when
+
+<Each new thing this slice persists (a file, a row kind, a config, a log, a page): where it lives, in what form and
+under which schema, written when and by whom, read when, committed or not; the existing pattern it follows, named, or
+why it needs a new one (devalbo, 2026-12-21: "where/how/when data persists ... are some of the most important decisions
+to handle in DESIGN PHASE"). A builder doesn't pioneer a new way without design feedback.>
+
+## Between the lands
+
+<For each slice this one lands before and needs: what each part built here says, and refuses, until that slice
+lands (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 1: "Table + one question").>
 
 ## Affects
 

@@ -30,3 +30,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 156, Dec 21 01:30:17 UTC: slice-012d's verification plan at 3b3f9440 approved, two nits (to cl-rv1, cl-albo1)
 - msg 165, Dec 21 13:32:04 UTC: slice-012d's closeout written; retro notes asked, the retro once all say Done (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
 - msg 167, Dec 21 14:38:50 UTC: slice-012d's retro written, eight proposals to devalbo, ask 13 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
+- msg 172, Dec 21 16:08:59 UTC: slice-012e's closeout written; retro notes asked (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
+- msg 174, Dec 21 16:15:48 UTC: slice-012e's retro written, seven proposals to devalbo, ask 14 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)

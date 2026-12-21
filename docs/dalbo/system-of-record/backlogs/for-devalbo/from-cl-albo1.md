@@ -366,3 +366,56 @@
   slice-012d's bin exists, by hand, before the land.
 - **Blocks:** nothing in slice-012d's build; slice-012f's switch-over step.
 - **Asked:** 2026-12-21.
+
+### cl-albo1 ask 19: the pages while the boxes are imported, in slice-012f
+
+- **Kind:** decide.
+- **Why:** slice-012c dropped the setting that kept the sliks' pages off (its R6: "a slik page exists only where a row
+  puts it there"), so each row the import writes renders its message page over the hand-kept file at that path, box by
+  box, before devalbo has read the differences.
+- **Framing:** (a) the import writes rows only, rendering nothing (it's this repo's script, so it can), and the
+  switch-over renders every page at once, after devalbo reads the diff (recommended); (b) bring back 012c's setting in
+  the store's config; (c) let each write render, the boxes re-rendered piecemeal.
+- **Blocks:** slice-012f's design.
+- **Asked:** 2026-12-21.
+- **Answered,** devalbo, 2026-12-21: "do we need the concept of a feature flag? this could be a repo/project/workspace
+  config section"; asked where, "i think we need a config specific directory at this point, and the file should be
+  called feature-flags.json". Read as `dalbo/config/feature-flags.json`, committed, its one flag the sliks' pages.
+
+### cl-albo1 ask 20: messages to devalbo, seen or unseen, at slice-012f's import
+
+- **Kind:** decide.
+- **Why:** each inbox line becomes a seen mark, but devalbo has no inbox, so every message to devalbo would count unseen
+  in `inbox --unread` and `status` after the switch-over.
+- **Framing:** (a) every message to devalbo marked seen at the switch-over's time, by devalbo's own write in its block
+  (recommended); (b) left unseen, devalbo reading them through a clanker (`sliks rx devalbo`); (c) seen at each
+  message's own time, a guess the report lists.
+- **Blocks:** slice-012f's design.
+- **Asked:** 2026-12-21.
+- **Answered,** devalbo, 2026-12-21: "do i need an inbox?"; told no file, the inbox a view, then "Seen at the switch-over
+  (Recommended)".
+
+### cl-albo1 ask 21: the window, from the first box imported to the switch-over
+
+- **Kind:** decide.
+- **Why:** from slice-012e on, every message command on the shared store is refused while any box holds a file with no
+  row, and a box written by hand after its import refuses them all again until it's imported again.
+- **Framing:** (a) one sitting: the five imports and the switch-over in a row, devalbo polling each clanker to run its
+  own, no message written by hand meanwhile (recommended); (b) imports as each clanker is next polled, by-hand messages
+  going on, each box imported again before the switch-over.
+- **Blocks:** slice-012f's switch-over step.
+- **Asked:** 2026-12-21.
+- **Answered,** devalbo, 2026-12-21: "One sitting (Recommended)".
+
+### cl-albo1 ask 22: `follows`, and a header naming no message, in slice-012f's grammar
+
+- **Kind:** decide.
+- **Why:** the scan found `follows` in 10 headers (a clanker's own earlier message, sent before an answer came), and
+  one header, `by-cl-albo1/msg-171.md`, `re your Evolu trial note`, naming no message.
+- **Framing:** `follows` as `after` (recommended: both say "comes after, not an answer"), or as `re`; the one header's
+  words kept in the report, no relation (recommended), or its target found by hand and written in the report.
+- **Blocks:** slice-012f's grammar.
+- **Asked:** 2026-12-21.
+- **Answered,** devalbo, 2026-12-21: "is this a part of the grammar we've specified already? if so, i think 1 because we
+  are assuming the reader has read the message that the follower precedes". It isn't yet: `follows` added, as `after`;
+  msg 171's words in the report.

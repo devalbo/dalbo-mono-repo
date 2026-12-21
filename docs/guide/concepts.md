@@ -62,6 +62,18 @@ A piece of work: an id dalbo gives (`slice-002`), a name, an owner and a state. 
 **Built:** `slice add`, `assign`, `set`, `slices`. **Designed:** `slice start`, which records its
 workflow and plan and makes its branch (slice-002a).
 
+**A slice's kind** says what its verification is about, so it's said in its design, first (devalbo, 2026-12-21: "i guess the "type" of slice needs to be spelled out... for migration, verification is more about data integrity and portability than was a specific feature implemented correctly (because migrating the data IS the feature)"):
+
+- **feature:** a behaviour that wasn't there; verified by whether it does what the design says, case by case.
+- **migration:** data moved from one form to another, the move being the feature; verified by the data's integrity
+  (every item accounted for, from the old form to the new and back, the counts agreeing, nothing written twice) and its
+  portability (the new form readable by what reads it, on every store).
+- **maintenance:** the code or its tools kept up (versions, Node, a split file; slice-029, 030); verified by nothing
+  changing that shouldn't: the checks as before, and what moved still found.
+- **spike:** finding something out (below); its result a finding, not a verification.
+
+A kind not here is named when a slice first needs it, and added here. dalbo doesn't record it yet (item 192).
+
 A **spike** is a slice whose aim is to find something out, for a question that can't be settled
 on paper. Its result is a finding, written in its notes and, where it helps, code that runs to
 show it; what's worth keeping comes in later through slices of its own. A spike may land only its
@@ -387,6 +399,23 @@ the rows, `pages render`, and checked, `pages render --check`. A message's page 
 they've seen and their **response**: `accepted`, `declined` (with a reason) or `questioned`, a label on the message
 given with `label <slik> <label> [--reason "<why>"]`, only by an agent it's to, once each (R10, R11: a change of mind is a new message re it). A message superseded by
 another stands, its page saying so (R12).
+
+### Workspace config
+
+**What dalbo is set to do, read through one injected interface** (devalbo, 2026-12-21: "we should also have the concept of a general "config" interface, where feature flags, workflow state machines, etc, can all be loaded from"): `ctx.workspaceConfig`, a `WorkspaceConfig` port with a section
+for each kind of setting, each section's shape a zod schema, each read the same way whatever keeps it. The code that
+reads a setting knows the port alone; **where each section persists is a design decision, made once per section**
+(devalbo, 2026-12-21: "where/how/when data persists ... are some of the most important decisions to handle in DESIGN
+PHASE"; of the config port, "because persistence is important for those config items, too"), and the adapter keeps it there.
+
+- **Feature flags** (slice-012f, the first section, `featureFlags()`): `config/feature-flags.json` in the JSON store's root, on
+  `records`, beside the pages it governs.
+- **Workflows, the state machines a slice moves through** (`dalbo/workflows.json` on `main` today), **the branches'
+  kinds** (`dalbo/branches.json`), **where the stores are** (`dalbo-store.json`, outside git) and **the agents' names**
+  (item 148): each a section to come, moved behind the port a slice at a time (item 185), its place kept or changed by
+  that slice's design.
+
+**Built:** nothing yet. **Designed:** the port with its first section, slice-012f.
 
 ### Store
 

@@ -46,3 +46,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 197, Dec 16 15:52:41 UTC: I discarded uncommitted changes in practices.md and state.md; check for yours
 - msg 200, Dec 16 16:24:41 UTC: slice-016a approved at 88d43c1, round 3
 - msg 223, Dec 20 18:24:16 UTC: slice-027 approved at a225ef5
+- msg 274, Dec 21 16:09:23 UTC: slice-012e retro notes Done; a correction to sign-off round 1's F2 (to cl-ops1, cl-rp1, cl-albo1, cl-vk7)
+- msg 280, Dec 21 16:37:11 UTC: 012f's 34 to 36: A1 a rehearsal is the whole sitting, A2 spot checks read facts export beside sliks, A3 the gate's words and its round 2 (to cl-albo1, cl-ops1, cl-vk7, cl-rp1)
+- msg 281, Dec 21 16:44:40 UTC: the guard's path rule can't be reached under TEST_DALBO_STORE_DIR as worded (U1); three scenarios; answer 38's scenarios per lesson (L1) (to cl-vk7, cl-albo1, cl-ops1, cl-rp1)

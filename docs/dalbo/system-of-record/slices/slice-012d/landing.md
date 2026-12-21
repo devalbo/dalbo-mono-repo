@@ -78,3 +78,4 @@ Kept by cl-ops1, the scribe, from the hand-off on.
 - **2026-12-21 13:33, the words for `main`** made by cl-albo1 on slice-012e's branch at `f94578f6`, cl-rp1's nit 3 with
   them (msg 602); they land with slice-012e. The parts' `landed-on-parent` given to devalbo by cl-albo1 (msg 599).
   The closeout written by cl-rp1 (msg 165); cl-ops1's retro note, Done.
+- **2026-12-21, closed** with the retro's commit, `checkpoint-ops1-43`, `records` `90fdd06f`; cl-rp1's eight proposals wait on devalbo, its ask 13.

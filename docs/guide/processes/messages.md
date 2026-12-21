@@ -23,7 +23,8 @@ concern this way.
    <from> → <to> @ <Mon D HH:MM:SS> UTC [msg N, replaces <agent> msg M]:   a correction
    ```
 
-   The time from `date -u "+%b %-d %H:%M:%S UTC"`. A notice says so in its first words ("for the
+   The time from `date -u "+%b %-d %H:%M:%S UTC"`, **taken before the message is written, never ahead of the clock**
+   (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 7). A notice says so in its first words ("for the
    record: …"); anything else is a request, and asks for an answer without saying so.
 
 4. **Name** the branch and the full hash it's about. **Every path is from the repo's root,** never
@@ -52,6 +53,9 @@ concern this way.
    `docs/dalbo/system-of-record/sliks/messages/by-<agent>/msg-<N>.md` in the records worktree, the
    sender's own folder, never edited after it's sent, **and it's sent once it's in the box,** since any poll may read it
    then (cl-albo1 rewrote its msg 323 after cl-vk7 had read it, 2026-12-15): a change is a new message; short ones too, so a ping finds every one
+   **Whole in the box, nothing for devalbo to add** (devalbo, 2026-12-21: "write the whole fucking messge yourself! i just
+   tell clankers to poll"): a commit it names is written in it, by its hash, or as "in the working copy" when it isn't
+   made yet, never "the commit devalbo names"; the sender tells devalbo whom to poll, never what to paste.
    (devalbo, 2026-12-12: "clankers should always use a dalbo messaging command, which would put the
    file in the right box, and also output content to show to the user - end effect is still the
    same, i see the message (ideally a summary with link to complete content for longer messages)
