@@ -8,7 +8,7 @@ How the plan (`docs/dalbo/plans/slice-012e-inbox-sliks-status.md`) and its contr
 its "Answered before the start", 1 to 8) are built, on `slice-012e.implementation`, made by cl-vk7 from
 `slice-012e-inbox-sliks-status` at `1286a8ec`, on slice-012d's candidate `e30ac829`, and brought to the contract's
 fuller form at `dcc8898e` (cl-albo1 msg 597), then reconciled at `eef6f3ce` (answers 9 to 16, msgs 598, 600, 601 and
-603): its exposed signatures, as types in `src/sliks/queries/views.contract.ts`, are what's built here. It lands with the slice, after
+603), with answers 17 and 18 and cl-rv1's review (F1 to F7) taken at `752f67bb`: its exposed signatures, as types in `src/sliks/queries/views.contract.ts`, are what's built here. It lands with the slice, after
 cl-albo1's reconciliation with cl-rv1's verification. Written apart from the verification: none of cl-rv1's plan read.
 
 ## Aligned with the code at hand
@@ -66,7 +66,7 @@ a file are mine, unsigned (msg 600).
   never counts, only `msg-<N>.md` (answer 9). Called right after `slikRowsIn`, before any query (answer 15); `tx`
   gives it its own written rows, `boxRefusal` folded into it.
 - `agentsOf(rows: SlikRows, slices: SliceRows): readonly Agent[]` — every writer, addressee and slice owner, byte
-  order (answer 8), once each, `nobody` never (answer 13).
+  order (answer 8), once each, `nobody` never (answer 13), a unit case of its own (F5).
 - `unread(rows: SlikRows, slices: SliceRows): Unread` — `agentsOf`, then `newSliks` for each, an agent with none left
   out; its count and oldest by time, writer, number.
 - `listed(rows: SlikRows, filter: SliksFilter): Listed` — `pageOfMessage` for each message the filter keeps, oldest
@@ -82,7 +82,8 @@ Ports: the files (`ctx.files`, the boxes) and the store; nothing new.
    1. `boxesRefusal` (IMP-01): `boxRefusal` generalised to every box, in `reads/boxes.ts`, then called by `sliks rx`, `owed`, `receipts` and
       `poll`, each refused `BOX_NOT_IMPORTED` before it reads, and by this slice's three reads as each is built. `poll
       --exit-code` gives 2, so the hook lets the prompt through, unchanged. Unit cases: a box with a file and no row,
-      each read refused; a box whose files all have rows, taken; no JSON store, taken.
+      each read refused; a box whose files all have rows, taken; no JSON store, taken; two boxes not imported, the first
+      by agent named with its lowest `N` (F2).
    2. `CLANKER_REQUIRED`'s and `AGENT_INVALID`'s advice naming both variables (CLANKER-03, answer 10), in
       `agentAsked.ts`, its unit cases' words with it.
    3. The hook (HOOK-06, answer 14): `poll` run with the words the prompt gave, the agent's name or `--self`, then
@@ -96,7 +97,8 @@ Ports: the files (`ctx.files`, the boxes) and the store; nothing new.
    to its schema.
 3. **`sliks`, the list** (Design 2; SLIKS-01 to SLIKS-06): the filters narrowing; `--unseen` and `--owed` through
    `newSliks` and `owed`, refused `AGENT_REQUIRED` naming `--to` without it; together taken (answer 5); `(request)`,
-   `(supersedes …)`, `(superseded by …)` in that order (answer 3); `→ nobody` with no lines under it; `no messages`.
+   `(supersedes …)`, `(superseded by …)` in that order (answer 3); `→ nobody` with no lines under it; `no messages`. An addressee who answered unseen,
+   `<agent>: not seen; answered by <writer>/<M>` (answer 17).
 4. **`inbox --unread`** (Design 1; INBOX-01, INBOX-02): a line an agent with unseen messages, by name, its count and
    oldest by time written, then writer, then number (answer 8); `nothing unseen`.
 5. **`status`** (Design 3; STATUS-01, STATUS-02): a line each agent `agentsOf` names, two spaces after the name, never
@@ -127,8 +129,7 @@ now taking what was a usage error.
 ## Contract questions
 
 - **Which boxes a read checks** (IMP-01; cl-vk7 msg 232): answer 9, every box, every read; `held` from answer 15.
-- **Asked in cl-vk7 msg 233:** where `boxesRefusal` sits, answered by 15. Open still at `eef6f3ce`: `Then it says`
-  reads stdout, not stderr, and is defined in `sliks/sliksSteps.ts`; and what an addressee's line says who answered
-  without seeing it.
+- **Asked in cl-vk7 msg 233:** all answered at `752f67bb` (msg 605): the step table's `it says` row corrected to
+  012d's; `boxesRefusal` after the rows (15); the unseen answerer's line (17).
 
 ## What went differently from the plan, and why
