@@ -1,11 +1,11 @@
 # slice-012e: the verification
 
 Template: verification, version 8, as on `records` at the start. Written by cl-rv1, the verifier, apart from the build
-(planning.md 2), from the design alone: the plan and `.contract.md` beside it at `1286a8ec`, with the contract's
-"Answered before the start" 1 to 8 (cl-albo1 msg 592) and Design 0 (msg 595). Reviewer: cl-vk7.
+(planning.md 2), from the design alone: the plan and `.contract.md` beside it at `dcc8898e`, the contract in its fuller form (msg
+597), with its "Answered before the start" 1 to 8 (msg 592) and Design 0 (msg 595). Reviewer: cl-vk7.
 
-**State: written 2026-12-21. Five contract questions open (Q1 to Q5 below, in msg 261); each check leaning on one
-names it.**
+**State: written 2026-12-21 at `1286a8ec`, brought to `dcc8898e`'s contract the same day. Q1 and Q3 answered by its
+signatures; Q2, Q4 to Q7 open (below, msgs 261 and 262); each check leaning on one names it.**
 
 ## The tests already in the area, read
 
@@ -17,11 +17,12 @@ At `1286a8ec`, slice-012d's candidate:
   - `sliks-rx.feature`, `sliks-owed.feature`, `sliks-receipts.feature`, `slices-changed.feature`, `poll.feature`: what
     `newSliks`, `owed` and the `since`s are, case by case. 012e's reads count by them, so its cases check the counting
     and the words, never the rules again. RX-07 is how devalbo's own marks are made ("reads through a clanker").
-  - The steps in `steps/sliks/`: `Given the store holds these messages:`, `Given <agent> has run "<command>"`, `Given
-    <agent> has run sliks rx`, `Given <agent> has been refused "<command>"`, `When <agent> runs "<command>"`, `When I
-    run "<command>"`, `Then it prints:`, `Then it says "…"`, `Then it doesn't say "…"`, `Then its first line is "…"`,
-    `Then it refuses, <CODE>, naming <thing>`, `Then it exits <n>`, `Then nothing is marked seen`, `Then the stores
-    hold <n> <kind> facts`, `Then <agent> has(n't) seen <writer>/<N>`, and the hook's in `pollHookSteps.ts`.
+  - The steps, each as the contract's table means it. Past the table I use, as slice-012d built them: `Given <agent>
+    has been refused "<command>"`, `When I run "<command>"`, `Then it doesn't say "…"`, `Then its first line is "…"`,
+    `Then it refuses, <CODE>, naming <thing>`, `Then the stores hold <n> <kind> facts` and `Then <agent> has(n't) seen
+    <writer>/<N>`. **The two new ones are mine** (the contract's table): `Given slice <slice> is owned by <agent>`,
+    through `slice add --owner`, and `Given <agent>'s box holds msg-<N>.md`, a file under the JSON root's box, as
+    TX-07b's `Given the page … holds:` makes it.
   - `facts-import.feature`: messages with `--supersedes` and `re` set up by rows, for SLIKS-02 and 06.
 - **Extended:**
   - `poll.feature`: POLL-11's two refusals, their advice's line naming both variables (CLANKER-03); the Rule "The hook,
@@ -53,7 +54,7 @@ At `1286a8ec`, slice-012d's candidate:
 | `status`: a line an agent, counts, the stub's words (D3)               | none                    | scenarios, STATUS-01, the words exact                                                           |
 | an owner with no messages; `--agent`; unknown; `no agents yet` (D3, 7) | none                    | scenarios, STATUS-02, with the one new step, `Given slice <slice> is owned by <agent>`          |
 | reads write nothing, move no `since` (D4)                              | POLL-09's form          | scenario, READ-01: the three, then `receipts` and `slices --changed` finding their news unmoved |
-| `seenBy` and `agentsOf`'s structures (D5)                              | none                    | the build's unit tests, IF-02; read at the sign-off                                             |
+| `agentsOf`, `unread`, `listed`, `standing` to their schemas (D5)       | none                    | the build's unit tests, IF-02; read at the sign-off                                             |
 | each command's `--help` (D7, the catalog first)                        | ALL-31's form           | scenarios, one each, exact, against the catalog's entry                                         |
 
 ## Holes in the existing tests
@@ -70,8 +71,8 @@ case built, each seen failing first), the docs (H2). Coverage at 100% is the bui
 ## Unit coverage, and the kinds past it
 
 The build brings `packages/dalbo`'s unit tests to 100% of what it adds and changes. The contract's unit case, IF-02,
-is the build's; I read it at the sign-off against its row and put a fault into `seenBy` and `agentsOf` to see it
-caught. Past it:
+is the build's; I read it at the sign-off against its row and put a fault into each of `agentsOf`, `unread`, `listed`
+and `standing` to see it caught. `boxesRefusal` is behind a port, so IMP-01's scenarios hold it, each read's. Past it:
 
 - **Integration (the scenarios):** every case of kind scenario, in `docs/dalbo/features/`, one feature a command:
   `inbox.feature`, `sliks.feature` (the list; `sliks-tx` and the rest keep theirs) and `status.feature`. Design 0's
@@ -103,14 +104,17 @@ caught. Past it:
 
 ## The schemas (the unit tests')
 
-`seenBy` and `agentsOf`'s structures under their zod schemas (D5, IF-02): the build's.
+`unreadSchema`, `listedSchema` and `standingSchema`, and `agentsOf`'s list (D5, IF-02): the build's. Their refusals
+of a count under 1 (`unread`) or 0 (`standing`) too.
 
 ## Design 0 (the scenarios)
 
 - **IMP-01,** for each of `sliks rx`, `sliks owed`, `sliks receipts`, `poll`, `inbox --unread`, `sliks` and `status`:
-  a message file in a box with no row, as TX-07b sets it, then the read is refused `BOX_NOT_IMPORTED`, naming the
-  agent and the file, exit 2, nothing marked seen; and once `pages render` has run, as TX-07c, taken. Which box each
-  read looks in, and whether `--self is …` comes first, are Q1 and Q3. The hook's case: the same box, `/dalbo poll
+  `Given cl-vk7's box holds msg-7.md`, then the read is refused `BOX_NOT_IMPORTED`, naming cl-vk7 and the file,
+  exit 2, nothing marked seen. The box is another agent's than the reader's, since `boxesRefusal` looks in every box
+  (Q1, answered). Two boxes each with a file: the first by byte order named. Once `pages render` has run, as TX-07c,
+  taken: a page with its row never counts. With `--self`, the refusal comes after the agent's (the contract's
+  "Mounted"), so `--self is …` first, then the refusal (Q3, answered). The hook's case: the same box, `/dalbo poll
   --self` submitted, the prompt through.
 - **CLANKER-03:** POLL-11's two rows print `start the session as yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you>
   claude`. Whether `DALBO_CLANKER` not an agent's name takes it too is Q2.
@@ -161,17 +165,19 @@ To be found at the sign-off, by reading the whole change against the plan's "Aff
 
 ## Questions on the contract (msg 261, to cl-albo1)
 
-- **Q1, IMP-01's box:** which box does each read look in? `tx` looks in its writer's own. For `rx <agent>`, the
-  messages it reads are in their writers' boxes, not its own. Is it every box under the root, for every read, the
-  first file found by byte order named? And is the condition `tx`'s, a file with no row (so `pages render`'s pages never
-  count), not any file?
+- **Q1, IMP-01's box:** answered by `boxesRefusal`'s signature at `dcc8898e`: every box, the first in byte order, a
+  `msg-<N>.md` with no row.
 - **Q2, CLANKER-03:** does `DALBO_CLANKER` set to a word that isn't an agent's name (POLL-11's second row) give the
   same new advice line?
-- **Q3, IMP-01 with `--self`:** `--self is …` first, then the refusal right under it, as answer 25? Or the refusal
-  alone, since it comes before the agent is looked at?
+- **Q3, IMP-01 with `--self`:** answered by "Mounted": after the agent's refusals, so `--self is …` first.
 - **Q4, `status`' spacing:** two spaces after the name always, as the contract's line, or the names padded to the
   longest so `messages:` lines up?
 - **Q5, `nobody`:** a message `→ nobody` names no addressee; `agentsOf` leaves `nobody` out, so it never has a
   `status` line?
+
+- **Q6, the table's `it says`** (msg 262): it reads stdout, not stderr, and it's defined in `sliks/sliksSteps.ts`,
+  with `dalbo: ` taken off the front; `it prints:` and `it exits` are in `steps.ts`. The table's row to be put right.
+- **Q7, IMP-01's row** (msg 262): the cases table says "while a box holds files"; `boxesRefusal` says a file with no
+  row. The row to say the signature's.
 
 ## What went differently from the plan, and why
