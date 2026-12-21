@@ -361,3 +361,10 @@ every lesson the script got wrong a finding I fix.
     `commandNameSchema` takes as it is; answer 62's `scripts/migrate-boxes` refused by it, no store's form changed.
     `pnpm check` at the hand-off: every task passes but `sizes`, the contract's `steps` folder, cl-ops1's at the
     reconciliation (msg 216).
+19. **Answer 65 taken** (cl-ops1's msg 219, 5 to 8, at the build's reconciliation): a message the store already holds
+    is compared with its file before anything is made, its time, whom it's to and its text, and one that differs stops
+    the run, `MESSAGE_DIFFERS`, naming each file and the fields (`rows/held.ts`); the round trip's throw stays for a
+    row the run made itself, tested over its rows directly. Every inbox line but a heading or a blank one is a line:
+    one that begins with neither a name nor a date names nothing, `reads-nothing`, counted, its date no time for the
+    next. A clock whose tens aren't written, `06:xx`, is `TIME_UNPLACED`. The rehearsal over the real boxes, rerun in
+    memory: nothing refused, nothing waiting after round 2.

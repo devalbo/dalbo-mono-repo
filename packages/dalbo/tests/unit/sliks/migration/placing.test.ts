@@ -74,6 +74,15 @@ describe("a time no rule places", () => {
     }
   });
 
+  it.each(["06:xx", "06:x5"])(
+    "is null for %s, a clock whose tens aren't written: there's no hour window (answer 65, 7)",
+    (clock) => {
+      const line = `cl-rv1 msg 1 read 2026-12-13 ${clock} answered by cl-vk7 msg 1`;
+      expect(whenIn(line)?.clock).toBe(clock);
+      expect(placed(line)).toBeNull();
+    },
+  );
+
   it("finds no time in a line with no date", () => {
     expect(whenIn("cl-vk7 msg 3 read before the boxes had dates")).toBeNull();
   });

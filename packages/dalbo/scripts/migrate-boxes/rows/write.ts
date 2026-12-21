@@ -17,6 +17,7 @@ import type { BoxAt } from "./boxes.ts";
 import type { InboxLineAt } from "./inbox.ts";
 import { keyOf, type MessagesAt, NOBODY } from "./messages.ts";
 import { type Lookup, outcomeOf } from "./outcomes.ts";
+import { heldApart, messageDiffers } from "./held.ts";
 import { differencesOf, type OwnMessage, pageRowsOf, type Unlisted } from "./roundTrip.ts";
 import { devalboFated, type InboxFated, inboxFated } from "./seens.ts";
 
@@ -24,7 +25,8 @@ import { devalboFated, type InboxFated, inboxFated } from "./seens.ts";
  * A run's rows, made under the store's held write (the contract's answers 2, 4, 10 and 47): the author's messages,
  * then their relations, then its reads, each kind written only where its key isn't there: a message by writer and
  * number, a relation by its message, word and target, a seen by message and reader, never by fact id. A relation or
- * read whose message has no row yet waits, for the author's next run. devalbo's run writes its reads alone.
+ * read whose message has no row yet waits, for the author's next run. devalbo's run writes its reads alone. A message
+ * the store holds otherwise than its file stops the run first, `MESSAGE_DIFFERS` (answer 65, 5).
  */
 
 const FACT = factOfSchema(FACTS);
@@ -190,6 +192,8 @@ const differenceUnlisted = (unlisted: readonly Unlisted[]): CommandResult<never>
 export const runMaking =
   (run: RunRead) =>
   async (signing: Signing): Promise<CommandResult<Made<RunMade> | Unmade<RunMade>>> => {
+    const apart = await heldApart(signing.store, ownHeaders(run));
+    if (apart.length > 0) return messageDiffers(apart);
     const messages = await messagesMade(signing, run);
     const lookup: Lookup = { ...run, held: messages.held };
     const relations = await relationsMade(signing, run, lookup);

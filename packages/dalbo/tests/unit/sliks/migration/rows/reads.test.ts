@@ -3,8 +3,9 @@ import type { MigrationReportLine } from "../../../../../scripts/migrate-boxes/m
 import { DATED, inBox, messageText, migrateAs, migrationWorld, rowsOf } from "./world.ts";
 
 /**
- * The author's reads (slice-012f's answers 10, 56, 57 and 59): each inbox line counted once by its fate, a seen a
- * (message, reader) pair, the first line's standing, its time placed; what's said beside a seen listed for the record.
+ * The author's reads (slice-012f's answers 10, 56, 57, 59 and 65): each inbox line counted once by its fate, a seen a
+ * (message, reader) pair, the first line's standing, its time placed; what's said beside a seen listed for the record;
+ * prose, reads-nothing.
  */
 
 const rv1 = (n: number, to: string) =>
@@ -15,7 +16,7 @@ const INBOX = [
   "",
   "**Read up to: cl-rv1 4** (2026-12-21 11:00 UTC)",
   "",
-  "A line a message addressed to cl-vk7: prose, no line here.",
+  "A line a message addressed to cl-vk7: prose, reading nothing.",
   "cl-rv1 msg 1 read 2026-12-21 10:05 for the record",
   "cl-rv1 msg 2 read 2026-12-21 10:06",
   "2026-12-21 10:07 poll; nothing new",
@@ -47,7 +48,7 @@ describe("the lines, each counted once by its fate (answer 57)", () => {
     const fake = await migrationWorld({ boxes: BOXES });
     await migrateAs(fake, "cl-rv1");
     const counts = ofKind(await migrateAs(fake, "cl-vk7"), "counts")[0];
-    expect(counts).toMatchObject({ inboxLines: 8, linesSeen: 4, seens: 3, written: 3 });
+    expect(counts).toMatchObject({ inboxLines: 9, linesSeen: 4, seens: 3, written: 3 });
   });
 
   it("lists each line not seen under its reason, by line, and what's said beside a seen for the record", async () => {
@@ -58,6 +59,7 @@ describe("the lines, each counted once by its fate (answer 57)", () => {
     );
     expect(listed).toEqual([
       ["reads-nothing", "2026-12-21 10:07", false],
+      ["reads-nothing", "A line a message", false],
       ["not-to-me", "cl-rv1 msg 2 rea", false],
       ["target-not-found", "cl-rv1 msg 9 rea", false],
       ["not-to-me", "cl-rv1 msgs 3 (2", true],
@@ -81,7 +83,7 @@ describe("a line not seen, listed twice (answers 57, 60 Q8)", () => {
       ["not-to-me", false],
       ["target-not-found", true],
     ]);
-    expect(ofKind(report, "counts")[0]).toMatchObject({ inboxLines: 9, linesSeen: 4 });
+    expect(ofKind(report, "counts")[0]).toMatchObject({ inboxLines: 10, linesSeen: 4 });
   });
 });
 
@@ -149,5 +151,33 @@ describe("devalbo's run (answer 4)", () => {
     expect(ofKind(await migrateAs(fake, "devalbo"), "waiting")).toEqual([
       { kind: "waiting", on: "cl-rv1", message: { writer: "cl-rv1", number: 4 } },
     ]);
+  });
+});
+
+describe("a line that names nothing (answer 65, 6 and 8)", () => {
+  it.each([
+    [
+      "begins with a name but names no message",
+      "cl-rv1's two came by word of mouth, at some point in the morning",
+    ],
+    ["begins with a parenthesis", "(cl-rv1 msg 3 was the window's)"],
+  ])("%s: reads-nothing, counted, its date giving the next line no time", async (_c, prose) => {
+    const inbox = `${prose} 2026-12-21 10:25\ncl-rv1 msg 3 read 2026-12-21 10:2x\n`;
+    const fake = await migrationWorld({
+      boxes: { ...BOXES, [inBox("cl-vk7", "inbox.md")]: inbox },
+    });
+    await migrateAs(fake, "cl-rv1");
+    const report = await migrateAs(fake, "cl-vk7");
+    expect(ofKind(report, "listed")).toEqual([
+      {
+        kind: "listed",
+        why: "reads-nothing",
+        path: inBox("cl-vk7", "inbox.md"),
+        line: `${prose} 2026-12-21 10:25`,
+        forTheRecord: false,
+      },
+    ]);
+    expect(ofKind(report, "counts")[0]).toMatchObject({ inboxLines: 2, linesSeen: 1 });
+    expect(seenAt(fake, "cl-vk7")).toEqual(["2026-12-21T10:20:00.000Z"]);
   });
 });
