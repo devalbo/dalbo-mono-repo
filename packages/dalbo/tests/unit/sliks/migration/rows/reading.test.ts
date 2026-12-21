@@ -100,7 +100,7 @@ describe("TIME_UNPLACED and NUMBER_TWICE, after FORM_UNKNOWN", () => {
 });
 
 describe("the files that aren't rows (answers 10, 22, 45)", () => {
-  it("lists a file with no header and one that's no message; the indexes are neither", async () => {
+  it("lists a file with no header and one that's no message, by path; the indexes are neither", async () => {
     const fake = await migrationWorld({
       boxes: {
         ...box({
@@ -116,12 +116,6 @@ describe("the files that aren't rows (answers 10, 22, 45)", () => {
     expect(report.filter((line) => line.kind === "listed")).toEqual([
       {
         kind: "listed",
-        why: "header-unread",
-        path: inBox("cl-vk7", "msg-2.md"),
-        line: "no header here",
-      },
-      {
-        kind: "listed",
         why: "not-a-message",
         path: inBox("cl-vk7", "board.md"),
         line: "# a board",
@@ -131,6 +125,12 @@ describe("the files that aren't rows (answers 10, 22, 45)", () => {
         why: "reads-nothing",
         path: inBox("cl-vk7", "inbox.md"),
         line: DATED.trim(),
+      },
+      {
+        kind: "listed",
+        why: "header-unread",
+        path: inBox("cl-vk7", "msg-2.md"),
+        line: "no header here",
       },
     ]);
     expect(report.find((line) => line.kind === "counts")).toMatchObject({ files: 3, rows: 1 });

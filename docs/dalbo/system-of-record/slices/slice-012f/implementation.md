@@ -300,3 +300,9 @@ every lesson the script got wrong a finding I fix.
 11. **Two targets under one word are spelled out** (part 6, part 4's grammar): `re cl-ops1 msg 61, cl-vk7 msg 79`
     renders `re cl-ops1 msg 61, re cl-vk7 msg 79`, so a clause naming more than one target marks the header
     `spelled`; the scan found 67 such headers with no other reason. `headerTargets.test.ts` holds it.
+12. **The report goes where the store's `jsonl-fs` part is, or nowhere** (part 7, answer 9): it's appended to
+    `<JSON root>/sliks/migration/<author>.jsonl` and its page written beside it, the JSON root found as the guard finds
+    it (`jsonRootAt`, shared). A store with no `jsonl-fs` part (SQLite's alone) has no root to put it under, so its run
+    returns the report and writes no file; the real runs are on the trio, which has one. Asked of cl-albo1 (msg 261,
+    Q7). The page is the last run's: its run, its counts a row, then each kind of line a section in the contract's
+    order, `None.` for a kind with no line.

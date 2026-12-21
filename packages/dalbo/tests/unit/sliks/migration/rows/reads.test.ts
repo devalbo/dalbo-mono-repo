@@ -50,18 +50,18 @@ describe("the lines, each counted once by its fate (answer 57)", () => {
     expect(counts).toMatchObject({ inboxLines: 8, linesSeen: 4, seens: 3, written: 3 });
   });
 
-  it("lists each line not seen under its reason, and what's said beside a seen for the record", async () => {
+  it("lists each line not seen under its reason, by line, and what's said beside a seen for the record", async () => {
     const fake = await migrationWorld({ boxes: BOXES });
     await migrateAs(fake, "cl-rv1");
     const listed = ofKind(await migrateAs(fake, "cl-vk7"), "listed").map((line) =>
       line.kind === "listed" ? [line.why, line.line.slice(0, 16)] : [],
     );
     expect(listed).toEqual([
-      ["not-to-me", "cl-rv1 msg 2 rea"],
       ["reads-nothing", "2026-12-21 10:07"],
-      ["no-box-here", "fresh reader msg"],
+      ["not-to-me", "cl-rv1 msg 2 rea"],
       ["target-not-found", "cl-rv1 msg 9 rea"],
       ["not-to-me", "cl-rv1 msgs 3 (2"],
+      ["no-box-here", "fresh reader msg"],
     ]);
   });
 });

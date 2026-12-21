@@ -2,6 +2,7 @@ import { lineBreak, message, value } from "@optique/core/message";
 import type { Context, FilePath } from "../../src/adapters/ports.ts";
 import { type CommandResult, failed } from "../../src/commands/result.ts";
 import { storeFolderOf } from "../../src/commands/storeAccess.ts";
+import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
 import { jsonRootIn } from "../../src/facts/layout/configRead.ts";
 import type { RelayAddress } from "../../src/facts/relayAddress.ts";
 
@@ -32,6 +33,10 @@ const unsafe = (why: ReturnType<typeof message>): CommandResult<never> =>
     message`${why}${lineBreak()}nothing was read or written: the migration runs on a store that can't reach the shared one`,
   );
 
+/** The root of the store's `jsonl-fs` part, or null where it has none: where the guard looks, and the report goes. */
+export const jsonRootAt = async (ctx: Context, root: FilePath): Promise<JsonRoot | null> =>
+  jsonRootIn((await ctx.facts.look(await storeFolderOf(ctx, root))).config);
+
 /** The guard's refusal, or null where the store is safe to migrate into. */
 export const guardRefusal = async (
   ctx: Context,
@@ -45,8 +50,7 @@ export const guardRefusal = async (
   }
   const scratch = scratchFolderOf(ctx);
   if (scratch === null) return null;
-  const folder = await storeFolderOf(ctx, root);
-  const jsonRoot = jsonRootIn((await ctx.facts.look(folder)).config);
+  const jsonRoot = await jsonRootAt(ctx, root);
   if (jsonRoot === null) return null;
   const inside = bare(jsonRoot) === scratch || jsonRoot.startsWith(`${scratch}/`);
   return inside

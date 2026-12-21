@@ -11,19 +11,22 @@ import {
 import { signAndMaybeWrite } from "../../src/commands/signing.ts";
 import { DALBO_RELAY, type RelayAddress } from "../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
-import { guardRefusal } from "./guard.ts";
+import { guardRefusal, jsonRootAt } from "./guard.ts";
 import type { MigrationReportLine, MigrationRunInput } from "./migrate.contract.ts";
 import { boxesIn, MESSAGES_FOLDER, yearsOf } from "./rows/boxes.ts";
 import { inboxRead } from "./rows/inbox.ts";
 import { formsUnknown, messagesAt, numbersTwice, type RefusedLine } from "./rows/messages.ts";
 import { reportLines } from "./rows/report.ts";
+import { reportOrdered, reportWritten } from "./rows/reportFile.ts";
 import { type RunRead, runMaking } from "./rows/write.ts";
 
 /**
  * `migrateBoxes` (slice-012f's contract): the author's box, at a named commit read through `Code.filesAt`, into rows,
  * and its report's lines. Its refusals in the contract's order, each before anything is written: the author
  * (`CLANKER_REQUIRED`, `AGENT_NOT_YOU`), the guard (`MIGRATION_STORE_UNSAFE`), the commit (`COMMIT_UNKNOWN`), then,
- * over the whole run, `FORM_UNKNOWN`, `TIME_UNPLACED` and `NUMBER_TWICE`, each naming every line. Then one write.
+ * over the whole run, `FORM_UNKNOWN`, `TIME_UNPLACED` and `NUMBER_TWICE`, each naming every line. Then one write, and
+ * the report in the contract's order, appended to `<JSON root>/sliks/migration/<author>.jsonl` with its page (answer 9);
+ * a store with no `jsonl-fs` part has its report returned alone, no file written.
  */
 
 /** What a run is given: the contract's input, and the relay its guard probes (answer 58), `DALBO_RELAY` if null. */
@@ -156,5 +159,11 @@ export const migrateBoxes = async (
   const { box, messages } = read.data;
   const inbox = box?.inbox?.path ?? null;
   const { author: by, commit } = run;
-  return succeeded(reportLines({ author: by, commit, at: made.at, box, messages, inbox }, made));
+  const lines = reportOrdered(
+    reportLines({ author: by, commit, at: made.at, box, messages, inbox }, made),
+  );
+  const jsonRoot = await jsonRootAt(ctx, root);
+  if (jsonRoot !== null)
+    await reportWritten(ctx, jsonRoot, { kind: "run", author: by, commit, at: made.at }, lines);
+  return succeeded(lines);
 };
