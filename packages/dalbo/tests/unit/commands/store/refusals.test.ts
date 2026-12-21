@@ -12,6 +12,8 @@ import { RelaySlow } from "../../../../src/facts/waitFor.ts";
 import { slowRefused } from "../../../../src/commands/store/refusals.ts";
 import { succeeded } from "../../../../src/commands/result.ts";
 import { wsAt } from "../../../helpers/parts.ts";
+import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+import { FlagsInvalid } from "../../../../src/workspace/workspaceConfig.ts";
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const THERE = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
@@ -77,5 +79,13 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
     expect(await slowRefused(() => Promise.reject(SLOW))).toMatchObject({ success: false });
     expect(await slowRefused(() => Promise.resolve(succeeded(1)))).toEqual(succeeded(1));
     await expect(slowRefused(() => Promise.reject(new Error("other")))).rejects.toThrow("other");
+  });
+});
+
+describe("the feature flags not readable under a command's lock, refused FLAGS_INVALID (slice-012f, answer 1)", () => {
+  it("refuses store import's and migrate's pages, naming the file", async () => {
+    const file = jsonPathSchema.parse("/records/config/feature-flags.json");
+    const refused = await slowRefused(() => Promise.reject(new FlagsInvalid(file, "not JSON")));
+    expect(refused).toMatchObject({ success: false, error: { code: "FLAGS_INVALID" } });
   });
 });

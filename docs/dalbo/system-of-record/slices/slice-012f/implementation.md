@@ -174,7 +174,11 @@ Each part is a commit that compiles, with its unit tests at 100%.
    - each form a unit case over its real line, copied from the box that showed it, with its path in the case's name;
    - a held test over every header and inbox line at a named `records` commit is cl-rv1's, through the scenarios.
 5. **The rows:**
-   - `migrateBoxes`' refusals in the contract's order, the guard among them (its cases in part 9);
+   - `migrateBoxes`' refusals in the contract's order, the guard among them, built here with its cases (cl-rp1's 3, msg 214):
+     a relay; a root outside the folder (`TEST_DALBO_STORE_DIR`'s parent, `DALBO_STORE_DIR` itself); a proper copy; the
+     shared store with no path rule;
+   - each kind written only where its key isn't there: a message by writer and number, a relation by from, word and
+     target, a seen by message and reader, never by fact id (cl-rp1's 1, msg 214, the contract's words cl-albo1's);
    - a target's three outcomes, `waiting`, `target-not-found` and `no-box-here`, a unit case each (V1);
    - the rows, waiting, and written only where not there;
    - devalbo's run;
@@ -185,20 +189,21 @@ Each part is a commit that compiles, with its unit tests at 100%.
    icon, `## To` and the rendered line aren't compared.
 7. **The report:** its order, its `.jsonl` appended from its `run` line, its page `<author>.md`.
 8. **The gate**, with a unit case for each of its six conditions failing alone, and one with all holding.
-9. **The guard's cases**, `MIGRATION_STORE_UNSAFE` (called in part 5's order, its file built here first if part 5
-   needs it):
-   - a relay;
-   - a root outside the folder (`TEST_DALBO_STORE_DIR`'s parent, `DALBO_STORE_DIR` itself);
-   - a proper copy;
-   - the shared store with no path rule.
-10. **`bin.ts`:** its words (`--commit`, `--author`, `--gate`), `nodeContext`, and `runRecorded` with answer 28's
+9. **(Folded into part 5,** cl-rp1's 3: the guard is built where it's first called, so each part's commit is at 100%.)
+10. **`bin.ts`:** `scripts/migrate-boxes/bin.ts` in dalbo's `coverageExclusions` and in `coverage-exclusions.approved.json`,
+    kind `starts-programs`, tested by cl-rv1's scenarios, approved by devalbo's words quoted (answer 48: "(a) approve, as a
+    rule"), entered here since the check needs the file there; its words (`--commit`, `--author`, `--gate`), `nodeContext`, and `runRecorded` with answer 28's
     `Ran`; stdout a line a box, then where the report went.
 11. **The docs**, each in its part's commit (below); timings last.
 
-The rehearsals and the real runs come after the build, cl-ops1's to orchestrate. Mine: my box, rehearsed and spot
-checked as answers 36 to 38 have it, my sample read by cl-rv1, every lesson the script got wrong a finding I fix.
-Each spot-check set holds one of each header form, read against the file by eye (answer 44): a list, a range, both
-together, a `;` note, a `from`, a target with no writer.
+12. **The retirement, last** (answer 51, msg 654), after the land, the sitting, the gate and the switch-over: one
+    commit, built and checked, removing `scripts/migrate-boxes/` whole, with its unit tests, its exclusion and approval,
+    and `scripts` from `tsconfig.json`, coverage's include, the lint's rule and moon's `sources` if nothing else is
+    there. `Code.filesAt`, the workspace config and its flag stay. The reports and their pages stay on `records`.
+
+The rehearsals and the real runs come after the build, cl-ops1's to orchestrate. Mine: my box, rehearsed and run, then
+`--gate`; each rehearsal note naming its commit and seed for cl-rp1, who runs every spot-check set (answer 46, msg 652);
+every lesson the script got wrong a finding I fix.
 
 ## Words, in docs
 
@@ -237,3 +242,118 @@ together, a `;` note, a `from`, a target with no writer.
   part 3.
 
 ## What went differently from the plan, and why
+
+1. **`filesAt`'s Node side in `src/adapters/node/committedFiles.ts`, not `git.ts`** (part 2): `git.ts` was 273 lines,
+   and `filesAt` in git is some 45, so it's in the adapters' `node/` folder, the one with room, beside the `.code`
+   folder's stand-in and `CommitUnknown`; `git.ts` gains a line. Its batch is cut by bytes, not characters, since the
+   messages hold emoji.
+2. **The contract file's inline comments moved to their own lines** (part 2): `migrate.contract.ts` was compiled at
+   `159e404d`, not linted, and the lint refuses a comment inline with code (`no-inline-comments`, twelve). Each is on the
+   line above its code now, word for word; no shape changed. `CommittedFile` and `CodeFilesAt` left it for `ports.ts`
+   (answer 43), `CodeFilesAt` as `Code.filesAt`'s own signature.
+3. **The flags reach the JSON store's ports, not `Context`** (part 3, answer 52, my msg 255's W (b)): `JsonPorts`
+   carries `featureFlags`, given `workspaceConfigAt(ops, root)` by the facts adapter; `ports.ts` gains nothing for it.
+   A write reads them only when a slik page is among its pages (a stale one too); `pages render` reads them always,
+   and says when the slik pages are off. `FLAGS_INVALID` is said where a store's refusals are: a write's
+   (`refusalOf`), an open's (`withOpened`), and `store import`'s and `store migrate`'s (`slowRefused`); the trio
+   passes it through as it is, so a slik write refused leaves no store holding it.
+4. **`migrate.contract.ts` is outside full coverage until part 4** (part 3): part 0 brought `scripts/**` into
+   coverage, and the contract file's schemas run with no test importing them until the reading cores do. Seen at
+   part 3's first full unit run with coverage; parts 0 to 2 each ran their own folders' tests. No exclusion asked:
+   it closes at part 4.
+5. **The inbox lines' grammar gains three readings the scan found** (part 4, answer 56 as built): a line names
+   messages only when it begins with a name (`fresh reader msg 1` among them) or a date, so prose that mentions a
+   message (`by-cl-vk7/inbox.md`'s second paragraph, `cl-albo1's msg 38`) names none; `answered` ends what a line
+   names, as `read` does (`cl-vk7 msg 28 answered … by msg 18`, cl-rv1's 13 lines); and `Seen …, none to me: <names>`
+   (cl-ops1's 14) names those after its colon, for `not-to-me`. Over the boxes at the records' working copy now, every
+   one of 1,548 headers reads, and no line naming a message is without a time. `targets.ts` is a sixth file in
+   `read/`, the targets shared by the headers and the lines.
+6. **The relay probe is the facts port's, and `migrateBoxes` takes the repo's folder and the relay** (part 5, answers
+   57 and 58): `Facts` gains `relayAnswers(address)`, its Node side `src/adapters/node/relayProbe.ts` (a WebSocket
+   opened within a second, a web API as a browser has it, tested against a relay served and a server that never
+   answers), the fake's `relaysAnswering`; the guard asks it, never the store's config. `migrateBoxes(ctx, from, run)`
+   takes `from`, the folder it runs in, since `Code.filesAt` and the store need the repo's root and `Context` carries
+   none, and `run` is `MigrationRunInput` with answer 58's `relay`, `DALBO_RELAY` when null. The contract file's
+   `MigrateBoxes` type is unchanged, not applied, a question for cl-albo1 (msg 259).
+7. **What the counts count, as built** (part 5, answer 10, 57): `written` counts the messages, relations and seens a
+   run writes, a message's rows to each it's to not apart; `rows` the author's messages with a row after the run;
+   `waiting` the relations alone, so answer 10's second identity holds, a read that waits a `waiting` line and in
+   `linesSeen` (answer 57's Q5); `listed` every listed line, those for the record too. An inbox line naming a message
+   whose box hasn't it (one relayed inline before the files, 18 lines by the scratch scan) is listed
+   `target-not-found` and counted among the lines listed, a fifth reason beside answer 10's four: a question for
+   cl-albo1 (msg 259), with whether the gate's `nothing-waiting` reads the `waiting` lines, reads' with them.
+8. **A repo named in a header is noted** (part 5, answer 55): msg 616's `(dalbo-mono-repo)` marks its header noted,
+   so it's kept whole in a `header` line, whom it went to with it; part 4's case for it changed with it.
+9. **The probe settles before it closes** (part 5): closing a WebSocket still connecting fires its error inside
+   `close`, so a probe that closed first settled from that error, whatever it meant to say; seen when a fault planted
+   in its wait wasn't caught. It settles, then closes.
+10. **The round trip renders from the rows the write will leave, inside it** (part 6, answers 23 and 41): the page
+    rows are the store's `slikWritten`, `slikAddressedTo` and `slikRelatesTo` with the run's own facts beside them,
+    ids as the store gives them, so each message is rendered through `pageOfMessage` and the message template before
+    anything's written, and a run refused writes nothing. A header differing for several reasons is a `difference`
+    line each. A message with a relation that's no row (`waiting` or `listed`, already in the report) has its body
+    compared and its header not, since its header can't render back: a question for cl-albo1 (msg 260, Q6). Fields
+    that disagree (a store already holding another message at that number), a body the rows don't hold, and a
+    header differing for no reason on the list are thrown, the script's fault; how a run reports one instead is Q5.
+    The addressees in another order than the page's byte order, some 430 headers by a scratch scan, are a reason not
+    on the list (Q4), so a run over the real boxes throws until it's answered.
+11. **Two targets under one word are spelled out** (part 6, part 4's grammar): `re cl-ops1 msg 61, cl-vk7 msg 79`
+    renders `re cl-ops1 msg 61, re cl-vk7 msg 79`, so a clause naming more than one target marks the header
+    `spelled`; the scan found 67 such headers with no other reason. `headerTargets.test.ts` holds it.
+12. **The report goes where the store's `jsonl-fs` part is, or nowhere** (part 7, answer 9): it's appended to
+    `<JSON root>/sliks/migration/<author>.jsonl` and its page written beside it, the JSON root found as the guard finds
+    it (`jsonRootAt`, shared). A store with no `jsonl-fs` part (SQLite's alone) has no root to put it under, so its run
+    returns the report and writes no file; the real runs are on the trio, which has one. Asked of cl-albo1 (msg 261,
+    Q7). The page is the last run's: its run, its counts a row, then each kind of line a section in the contract's
+    order, `None.` for a kind with no line.
+13. **The gate, `migrationGate(ctx, from, { author, agents, relay })`** (part 8, answers 34 and 37): the contract's
+    `MigrationGate(ctx, author)` with what the run takes too, the authors from `agents.json` and the relay its guard
+    probes (answer 58). Refused as the run is, before anything is read; then each author's last run, from its last
+    `run` line. Held, a line each condition; failed, `MIGRATION_GATE_FAILED`, its words a line each failure,
+    `<condition>: <author>: <the report's line as JSON>` (`CommandResult` carries a failure's words, not its lines).
+    Three readings of mine, asked of cl-albo1 (msg 261, Q8 to Q10):
+    - **The inbox identity is held as an inequality:** answer 57 lists some lines for the record only (an aside beside
+      a seen), counted in neither, and the report doesn't mark them; so the gate holds `inboxLines − linesSeen ≤` the
+      distinct inbox lines listed under a fate, not equality. Exact needs a mark on a listed line (Q8).
+    - **A line that doesn't read as the contract's** fails `differences-allowed` if it's a `difference` (a why off
+      the list doesn't parse), else `every-author-reported`, the line quoted (Q9).
+    - **A store with no `jsonl-fs` part** has no reports, so the gate fails, `MIGRATION_GATE_FAILED`, saying so (Q10).
+14. **`bin.ts` is the wiring alone; its words are `cli.ts`'s** (part 10, answers 28 and 48): `bin.ts` gives
+    `migrationCli` a node context, the words, the folder and `agents.json`'s path, and exits; `cli.ts`, covered,
+    reads the words with Optique (`--commit` and `--author`, or `--gate` and `--author`, each with `--relay`), reads
+    `agents.json` through `ctx.files`, and runs under `runRecorded` as `migrate boxes`, its words recorded as
+    `dalbo migrate boxes …`. Two departures from answer 28: **`catalogBlob` isn't null**, since `runRecorded` takes
+    it from the usage it's given, here the script's own (null would mean changing dalbo's recording for a script
+    that's retired); and the words as typed are recorded after `dalbo migrate boxes`, not `node …/bin.ts`. The
+    exclusion is in `package.json`'s `coverageExclusions`, approved in `coverage-exclusions.approved.json` with
+    answer 48's words. Asked of cl-albo1 (msg 262, Q11).
+15. **`pnpm check` fails `sizes` on a folder the contract made** (part 10): `tests/integration/steps` holds 13
+    entries since the contract's `159e404d` added `migration/`, and the verification's steps go there too. Moving
+    files on my branch would collide with the verification's at the reconciliation, so it's left for cl-ops1, with
+    a proposal (msg 262): the five `secretsScan*` files into `steps/secretsScan/`. Every other task passes. Also
+    formatted: `pagesWritten.ts`, a line part 3 left unwrapped.
+16. **Answer 60 taken** (cl-albo1's msg 660, Q1 to Q11):
+    - the contract's `MigrateBoxes` and `MigrationGate` brought to the shapes built, `MigrationRun` and `MigrationGateRun`
+      moved into it;
+    - `to-in-byte-order` (Q4), exactly: the names written joined by `, ` in another order, or `nobody` as `no one`; a
+      `to` written otherwise (`a and b`) is `DIFFERENCE_UNLISTED` whatever else differs, so the reason never covers more
+      than an order;
+    - `DIFFERENCE_UNLISTED` (Q5) over the whole run, from `runMaking` before anything's written, each file with its
+      header as written and as rendered;
+    - `listed` with `forTheRecord` (Q8): a line not seen listed for its fate under its first reason, every other
+      listing of a line, and every listing of a line seen, for the record; the gate's inbox identity an equality;
+    - the words as typed (Q11): `Program` gains `node`, held in memory only, so the run's line reads
+      `node packages/dalbo/scripts/migrate-boxes/bin.ts …`.
+
+    **An in-memory rehearsal over the real boxes** (scratch, the tests' fake, every box at the records worktree's
+    files, each author twice): nothing thrown, nothing waiting after the second round, a second run writing nothing
+    new; one refusal, `DIFFERENCE_UNLISTED`, cl-ops1's msg 83, whose relations render in the order their rows were made
+    (the one written in round 1 first): a question for cl-albo1 (msg 263, Q12).
+
+17. **Answer 61 taken** (cl-albo1's msg 661, Q12): `relations-in-row-order`, exactly: the page's relations in their
+    rows' order, compared with the header's relations with rows in the order it writes them, the set already held by
+    the fields; `OwnMessage.related` keeps the header's order. The in-memory rehearsal over the real boxes, rerun:
+    nothing refused, two rounds, the reason in four authors' second-round reports. **Q10's unit case** is
+    a real header, not a faked renderer: the grammar reads `→ cl-albo1 and cl-rv1` whole, and it renders
+    `cl-albo1, cl-rv1`, which no reason covers, so `DIFFERENCE_UNLISTED`; none is in the boxes now (told cl-albo1,
+    msg 264).

@@ -18,6 +18,9 @@ export const packageIntegrationConfig = (root: string): ViteUserConfig =>
 /** A package's `vitest.property.config.ts`, for its tests/property. */
 export const packagePropertyConfig = (root: string): ViteUserConfig => ownRunFor("property")(root);
 
+/** A package's `vitest.seams.config.ts`, for its tests/seams: each port's fake and adapter held to one set of cases (slice-012f, answer 14). */
+export const packageSeamsConfig = (root: string): ViteUserConfig => ownRunFor("seams")(root);
+
 export {
   coverageMinimumSchema,
   OWN_FOLDERS,

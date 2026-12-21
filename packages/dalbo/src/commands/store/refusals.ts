@@ -8,6 +8,7 @@ import {
 } from "@optique/core/message";
 import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
 import { RelaySlow } from "../../facts/waitFor.ts";
+import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
@@ -89,7 +90,20 @@ export const relaySlowRefusal = (error: RelaySlow): CommandResult<never> =>
     message`the relay at ${value(error.relay)} didn't answer within ${value(`${String(error.waitMs)} ms`)}, so other authors' facts may be missing${lineBreak()}nothing was written: run this again`,
   );
 
-/** `run`, a relay silent past the wait refused as `relaySlowRefusal` says, for a command under its lock. */
+/**
+ * The feature flags not readable where slik pages render (slice-012f, answer 1): nothing written, the facts' write
+ * undone in every store, the file to put right.
+ */
+export const flagsRefusal = ({ file, why }: FlagsInvalid): CommandResult<never> =>
+  failed(
+    "FLAGS_INVALID",
+    message`${value(file)} can't be read as the feature flags: ${why}${lineBreak()}nothing was written: put it right, or remove it for every flag's default, and run it again`,
+  );
+
+/**
+ * `run`, a relay silent past the wait refused as `relaySlowRefusal` says, and the feature flags not readable as
+ * `flagsRefusal` does, for a command under its lock.
+ */
 export const slowRefused = async <T>(
   run: () => Promise<CommandResult<T>>,
 ): Promise<CommandResult<T>> => {
@@ -97,6 +111,7 @@ export const slowRefused = async <T>(
     return await run();
   } catch (error) {
     if (error instanceof RelaySlow) return relaySlowRefusal(error);
+    if (error instanceof FlagsInvalid) return flagsRefusal(error);
     throw error;
   }
 };

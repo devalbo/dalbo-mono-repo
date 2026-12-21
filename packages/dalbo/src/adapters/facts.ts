@@ -11,6 +11,7 @@ import type { FactStore } from "../facts/store.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
 import { relayFolderSchema } from "../facts/relayAddress.ts";
 import { startRelay } from "../facts/evoluRelay.ts";
+import { relayAnswers } from "./node/relayProbe.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
 import { JSONL_FS, STORE_FILES } from "../facts/storeWhere.ts";
 import { holdingLock, StoreLocked } from "../facts/layout/lock.ts";
@@ -32,6 +33,7 @@ import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import { rewriteJson } from "../facts/json/jsonRewrite.ts";
 import { saidOnce } from "../facts/json/jsonRead.ts";
 import { type JsonStore, openJsonStore } from "../facts/json/jsonStore.ts";
+import { workspaceConfigAt } from "../workspace/workspaceConfig.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { type DalboFacts, FACTS } from "../facts/schema.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
@@ -75,7 +77,13 @@ const openJson = (
     : openJsonStore(
         FACTS,
         { root, lockFolder: judged.folder },
-        { ops: nodeFileOps, lock: nodeLock, clock: nodeClock, said },
+        {
+          ops: nodeFileOps,
+          lock: nodeLock,
+          clock: nodeClock,
+          said,
+          featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
+        },
         author,
         held,
       );
@@ -180,5 +188,6 @@ export const factsOver = (
       await untilStopped(stopper);
       await relay.stop();
     },
+    relayAnswers: (address) => relayAnswers(address),
   };
 };

@@ -57,14 +57,15 @@ const GENERATED = /^Rendered by dalbo from .+ never edited by hand\./mu;
  * five kinds, and the file there is absent or carries the generated line. So a box kept by hand,
  * with no such line, is never written over, and `board.md`, of no kind, never written.
  */
-export const mayWrite = (page: PagePath, present: string | null): boolean => {
-  const kind =
-    pageSliceOf(page) !== undefined ||
-    messageOfPage(page) !== undefined ||
-    inboxOfPage(page) !== undefined ||
-    indexOfPage(page) !== undefined;
-  return kind && (present === null || GENERATED.test(present));
-};
+export const mayWrite = (page: PagePath, present: string | null): boolean =>
+  (pageSliceOf(page) !== undefined || isSlikPage(page)) &&
+  (present === null || GENERATED.test(present));
+
+/** Whether a path is one of the sliks' three kinds of page: a message's, an inbox, or an index (slice-012f, answer 1). */
+export const isSlikPage = (page: PagePath): boolean =>
+  messageOfPage(page) !== undefined ||
+  inboxOfPage(page) !== undefined ||
+  indexOfPage(page) !== undefined;
 
 /** The pages a write's `rows` touch, with every row `held` (the write's among them) to name by. */
 export const pagesTouched = (

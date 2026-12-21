@@ -16,7 +16,8 @@ import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
 import { RelaySlow } from "../facts/waitFor.ts";
-import { relaySlowRefusal } from "./store/refusals.ts";
+import { flagsRefusal, relaySlowRefusal } from "./store/refusals.ts";
+import { FlagsInvalid } from "../workspace/workspaceConfig.ts";
 import { type JudgedWhere, judgedFor, lockedRefusal } from "./store/judged.ts";
 import { logUnreadable } from "./store/refusals.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
@@ -226,6 +227,7 @@ export const withOpened = async <S extends Pick<FactStore<DalboFacts>, "close">,
     if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
     if (error instanceof StoreLocked) return lockedRefusal(judged.folder);
     if (error instanceof RelaySlow) return relaySlowRefusal(error);
+    if (error instanceof FlagsInvalid) return flagsRefusal(error);
     throw error;
   }
 };

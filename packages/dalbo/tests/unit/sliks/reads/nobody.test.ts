@@ -26,3 +26,38 @@ describe("nobody refused as a name in the reads (answer 19)", () => {
     expect(countOf(fake)).toBe(before);
   });
 });
+
+/**
+ * `nobody` with another addressee in `sliks tx --to` (slice-012f, item 189): `nobody` stands alone, so a list naming it
+ * is refused, `VALUE_INVALID`, exit 2, nothing written, with the words a read gives (answer 19).
+ */
+
+const LISTED = ["nobody,cl-rv1", "cl-rv1,nobody", "cl-rv1,nobody,devalbo"] as const;
+
+describe("nobody refused with another addressee in sliks tx (item 189)", () => {
+  it.each(LISTED)("--to %s: VALUE_INVALID, exit 2, nothing written", async (to) => {
+    const fake = await txWorld();
+    const before = countOf(fake);
+    const { code, printed } = await cli(
+      fake,
+      "sliks",
+      "tx",
+      "hi",
+      "--to",
+      to,
+      "--author",
+      "cl-vk7",
+    );
+    expect({ code, first: printed[0] }).toEqual({
+      code: 2,
+      first: `dalbo: VALUE_INVALID: --to: ${to} can't be read as AGENTS\n  nobody isn't an agent: name one`,
+    });
+    expect(countOf(fake)).toBe(before);
+  });
+
+  it("--to nobody alone is still taken", async () => {
+    const fake = await txWorld();
+    const { code } = await cli(fake, "sliks", "tx", "hi", "--to", "nobody", "--author", "cl-vk7");
+    expect(code).toBe(0);
+  });
+});

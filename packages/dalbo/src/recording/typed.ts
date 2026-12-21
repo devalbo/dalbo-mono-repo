@@ -22,8 +22,11 @@ import { byShapeAlone, scrubWords } from "./scrub.ts";
 
 export { commandLineSchema, quoted, splitWords, type CommandLine } from "../cli/words.ts";
 
-/** The programs a row's line is of: dalbo's own, or git's in a block (slice-013a, Design 12). */
-export const programSchema = z.enum(["dalbo", "git"]);
+/**
+ * The programs a row's line is of: dalbo's own, or git's in a block (slice-013a, Design 12); or node's, for a script of
+ * dalbo's run as typed, never as a command dalbo doesn't have (slice-012f, answer 60, Q11).
+ */
+export const programSchema = z.enum(["dalbo", "git", "node"]);
 export type Program = z.output<typeof programSchema>;
 
 /** A line kept: the program, then each word, its secrets scrubbed (slice-012a), quoted so it reads back. */

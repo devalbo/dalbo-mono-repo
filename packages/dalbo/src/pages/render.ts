@@ -4,14 +4,13 @@ import { commandWords, optionNamed } from "../catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { type WriteArgs, withOpened } from "../commands/storeAccess.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
-import type { PageOf } from "../facts/json/pagesWritten.ts";
+import type { PagesFound } from "../facts/json/pagesWritten.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 
-/** What `pages render` found of each page, and whether it only looked (`--check`). */
-export interface Rendered {
+/** What `pages render` found of each page, whether the slik pages are off, and whether it only looked (`--check`). */
+export interface Rendered extends PagesFound {
   readonly check: boolean;
-  readonly pages: readonly PageOf[];
 }
 
 /**
@@ -36,5 +35,5 @@ export const renderPages = (
             "JSON_STORE_REQUIRED",
             message`this store keeps no JSON store, and the pages are rendered from its rows${lineBreak()}set one up with ${text(commandWords("init"))} ${optionNamed("root")}, jsonl-fs or the trio, or run it where one is`,
           ),
-    async (store) => succeeded({ check, pages: await store.everyPage(check) }),
+    async (store) => succeeded({ check, ...(await store.everyPage(check)) }),
   );

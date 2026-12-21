@@ -13,13 +13,13 @@ import {
   timestampSchema,
 } from "../../src/facts/kinds/brands.ts";
 import {
+  type FilePath,
   filePathSchema,
   fileTextSchema,
   type Context,
-  type FilePath,
-  type FileText,
 } from "../../src/adapters/ports.ts";
-import type { AgentName, Commit } from "../../src/facts/kinds/brands.ts";
+import type { RelayAddress } from "../../src/facts/relayAddress.ts";
+import type { AgentName } from "../../src/facts/kinds/brands.ts";
 import type { CommandResult } from "../../src/commands/result.ts";
 
 /** A clanker's full name as `agents.json` gives it (`clanker-d-albo1`); answer 11. */
@@ -44,17 +44,27 @@ export type MigrationAgent = Inferred<typeof migrationAgentSchema>;
 export const MIGRATION_DIFFERENCE_WHY = [
   "header-rewrapped",
   "relation-word-stored",
-  "targets-spelled-out", // a list or range, or a target with no writer, written a target a tag (answer 41)
-  "header-note-in-report", // a `;` note or `from`, kept in the `header` line, not the message
+  // a list or range, or a target with no writer, written a target a tag (answer 41)
+  "targets-spelled-out",
+  // a `;` note or `from`, kept in the `header` line, not the message
+  "header-note-in-report",
   "superseded-by-added",
   "whitespace",
+  // whom it's to written in another order than the page's byte order, or `→ nobody` rendered `no one`: compared as a
+  // set, so only its order on the page differs (answer 60, Q4)
+  "to-in-byte-order",
+  // the same relations, words and targets, rendered in the order their rows were made, one having waited a round
+  // (answer 61, Q12)
+  "relations-in-row-order",
 ] as const;
 
 /** What a run is given: the boxes at a named commit, read through `Code`, never the live folder. */
 export const migrationRunInputSchema = z.object({
-  author: agentNameSchema, // DALBO_CLANKER's: a clanker runs it as itself, its own box and inbox
+  // DALBO_CLANKER's: a clanker runs it as itself, its own box and inbox
+  author: agentNameSchema,
   commit: commitSchema,
-  agents: z.array(migrationAgentSchema).min(1), // until item 148
+  // until item 148
+  agents: z.array(migrationAgentSchema).min(1),
 });
 export type MigrationRunInput = Inferred<typeof migrationRunInputSchema>;
 
@@ -91,8 +101,10 @@ export const migrationReportLineSchema = z.discriminatedUnion("kind", [
     kind: z.literal("counts"),
     box: agentNameSchema,
     files: z.int().min(0),
-    rows: z.int().min(0), // held
-    written: z.int().min(0), // by this run
+    // held
+    rows: z.int().min(0),
+    // by this run
+    written: z.int().min(0),
     listed: z.int().min(0),
     relationsNamed: z.int().min(0),
     relationRows: z.int().min(0),
@@ -115,6 +127,9 @@ export const migrationReportLineSchema = z.discriminatedUnion("kind", [
     why: z.enum(MIGRATION_LISTED_WHY),
     path: filePathSchema,
     line: reportedLineSchema,
+    // what's said of one message among several, counted in neither total; false for a line listed for its fate
+    // (answers 57, 60 Q8)
+    forTheRecord: z.boolean(),
   }),
   z.object({ kind: z.literal("waiting"), on: agentNameSchema, message: slikKeySchema }),
   z.object({
@@ -129,12 +144,18 @@ export type MigrationReportLine = Inferred<typeof migrationReportLineSchema>;
 
 /** What `migrateBoxes --gate` holds, each a condition of its own (answer 37). */
 export const MIGRATION_GATE_CONDITIONS = [
-  "every-author-reported", // the five boxes' authors and devalbo, each a report
-  "one-commit", // every last run at one commit
-  "counts-hold", // answer 10's identities, each box
-  "nothing-waiting", // each author's last run has waiting: 0
-  "differences-allowed", // every difference's why from MIGRATION_DIFFERENCE_WHY
-  "every-header-read", // no message listed header-unread
+  // the five boxes' authors and devalbo, each a report
+  "every-author-reported",
+  // every last run at one commit
+  "one-commit",
+  // answer 10's identities, each box
+  "counts-hold",
+  // each author's last run has waiting: 0
+  "nothing-waiting",
+  // every difference's why from MIGRATION_DIFFERENCE_WHY
+  "differences-allowed",
+  // no message listed header-unread
+  "every-header-read",
 ] as const;
 export const migrationGateConditionSchema = z.enum(MIGRATION_GATE_CONDITIONS);
 /** One line of the gate's answer: a condition held, or failed naming whose and which line (round 7, 25). */
@@ -148,27 +169,28 @@ export const migrationGateLineSchema = z.discriminatedUnion("held", [
   }),
 ]);
 export type MigrationGateLine = Inferred<typeof migrationGateLineSchema>;
+/** What a run is given: the contract's input, and the relay its guard probes (answer 58), `DALBO_RELAY` if null. */
+export interface MigrationRun extends MigrationRunInput {
+  readonly relay: RelayAddress | null;
+}
+
+/** What the gate is given: who runs it, the authors whose reports it reads, the relay its guard probes (answer 60). */
+export interface MigrationGateRun {
+  readonly author: AgentName;
+  readonly agents: readonly MigrationAgent[];
+  readonly relay: RelayAddress | null;
+}
+
 /** `migrateBoxes --gate`: reads every author's report under the JSON store's root, writes nothing but its run. */
 export type MigrationGate = (
   ctx: Context,
-  author: AgentName,
+  from: FilePath,
+  run: MigrationGateRun,
 ) => Promise<CommandResult<readonly MigrationGateLine[]>>;
 
-/** The one entry point; reads through `ctx.code`, writes through dalbo's store code. */
+/** The one entry point, run in `from`; reads through `ctx.code`, writes through dalbo's store code (answer 60, Q1). */
 export type MigrateBoxes = (
   ctx: Context,
-  input: MigrationRunInput,
+  from: FilePath,
+  run: MigrationRun,
 ) => Promise<CommandResult<readonly MigrationReportLine[]>>;
-
-/** A file as it stands at a commit (round 5, 18); `ports.ts`'s, moved there by the builder (answer 43). */
-export interface CommittedFile {
-  readonly path: FilePath;
-  readonly text: FileText;
-}
-
-/** What `Code` gains (answer 8): every file under `folder` at `commit`, by path, byte order; nothing is checked out. */
-export type CodeFilesAt = (
-  cwd: FilePath,
-  commit: Commit,
-  folder: FilePath,
-) => Promise<readonly CommittedFile[]>;

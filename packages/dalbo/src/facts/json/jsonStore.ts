@@ -16,7 +16,8 @@ import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
 import { readAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
-import { everyPageIn, type PageOf, pagesToWrite, rewritePages } from "./pagesWritten.ts";
+import { everyPageIn, type PagesFound, pagesToWrite, rewritePages } from "./pagesWritten.ts";
+import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
 import { type Clock, holdLock, type LockHold, type LockPort } from "./lockHeld.ts";
 
 /**
@@ -38,6 +39,8 @@ export interface JsonPorts {
   readonly lock: LockPort;
   readonly clock: Clock;
   readonly said: (words: Message) => void;
+  /** The workspace's feature flags, read where slik pages render (slice-012f, answer 52). */
+  readonly featureFlags: WorkspaceConfig["featureFlags"];
 }
 
 /**
@@ -61,7 +64,7 @@ export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S> {
    * Every page it holds rendered again, or with `check` only looked at (slice-012c, R1: `pages
    * render`), under its lock: each page and what was found.
    */
-  readonly everyPage: (check: boolean) => Promise<readonly PageOf[]>;
+  readonly everyPage: (check: boolean) => Promise<PagesFound>;
 }
 
 /** Nothing written, so nothing to undo. */
@@ -125,7 +128,7 @@ const keptIn = async <S extends FactSchemas<S>>(
   );
   const lines = fresh.map(({ id, author, fact }) => ({ ...fact, id, author }));
   const held = [...read.rows.map(({ type, stored }) => ({ type, ...stored })), ...lines];
-  const pages = await pagesToWrite(ops, opened.files, lines, held);
+  const pages = await pagesToWrite(opened.ports, opened.files, lines, held);
   const undo = lines.length === 0 ? NOTHING : await appendRows(ops, opened.files, read, lines);
   return {
     ...writtenOf(
@@ -211,7 +214,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
           opened.inside = null;
         }
       }),
-    everyPage: (check) => locked(() => everyPageIn(ports.ops, files, check, ports.said)),
+    everyPage: (check) => locked(() => everyPageIn(ports, files, check)),
     close: () => Promise.resolve(),
   };
 };
