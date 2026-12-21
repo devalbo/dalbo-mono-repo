@@ -48,7 +48,7 @@ Given(
 Given(
   /^the box file (\S+) at commit (\S+) holds:$/u,
   async (world: Scenario, path: string, commit: string, text: DocString) => {
-    await serve(world, commitSchema.parse(commit), filePathSchema.parse(path), `${text}\n`);
+    await serve(world, commitSchema.parse(commit), filePathSchema.parse(path), `${text.toString()}\n`);
   },
 );
 
