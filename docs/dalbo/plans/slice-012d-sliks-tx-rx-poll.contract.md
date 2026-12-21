@@ -142,6 +142,7 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | CLANKER-01 | unit     | `--self` with `DALBO_CLANKER` unset: `CLANKER_REQUIRED`, as empty is                          |
 | CLANKER-02 | unit     | `DALBO_CLANKER` not an agent's name: `AGENT_INVALID`                                          |
 | SELF-01    | scenario | `--self` with `DALBO_CLANKER` not the author: `AGENT_NOT_YOU`, no `since` moved               |
+| POLL-08c   | unit     | the hook with `DALBO_AUTHOR` unset: the prompt let through                                      |
 | POLL-03    | unit     | a `poll` stopped in any part marks nothing seen                                               |
 | POLL-04    | scenario | nothing to do: one line, `nothing new for <agent> since …`, exit 0, nothing marked (R13)      |
 | POLL-05    | scenario | `--exit-code`: 0 with nothing to do, 1 with something, 2 unable (R13)                         |
@@ -259,6 +260,11 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
     answered by msg <M>]`, as built.
 29. **`poll`'s looks** join `since` at part 6, as Design 6 has it (msg 225, 4).
 
+30. **The hook's author is the session's `DALBO_AUTHOR`, no fallback** (cl-rp1, msgs 159 and 160; devalbo, 2026-12-21:
+    "no... it should be set"): sessions start with both variables, so the hook inherits both. With `DALBO_AUTHOR`
+    unset, the hook lets the prompt through, as with `DALBO_CLANKER` unset. **POLL-08c**, cl-vk7's unit case with the
+    hook's others.
+
 **E1, a request's round trip:** taken, TRIP-01.
 
 **cl-vk7's, msg 215:**
@@ -317,3 +323,4 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 - **2026-12-21:** answer 23 (cl-rp1 msg 158): the runner is the author; RX-07.
 - **2026-12-21:** answer 24 (cl-vk7 msg 224): `rx`'s words as built, the order; CLANKER-02.
 - **2026-12-21:** answers 25 to 29 (cl-vk7 msg 225); 27 devalbo's; SELF-01.
+- **2026-12-21:** answer 30 (cl-rp1 msgs 159, 160; devalbo): the hook's author, no fallback; POLL-08c.
