@@ -83,13 +83,18 @@ Feature: dalbo poll
     @POLL-02b @fails
     Scenario Outline: refused, <code>: <case>
       When cl-rv1 runs "<command>"
-      Then it refuses, <code>
+      Then it prints:
+        """
+        dalbo: <code>: <why>
+          did you mean: <meant>
+        """
+      And it exits 2
       And nothing is marked seen
 
       Examples:
-        | case                 | command                   | code          |
-        | neither given        | pnpm dalbo poll           | AGENT_REQUIRED |
-        | another agent's name | pnpm dalbo poll cl-vk7    | AGENT_NOT_YOU |
+        | case                 | command                | code           | why                                              | meant                |
+        | neither given        | pnpm dalbo poll        | AGENT_REQUIRED | poll needs an agent: name one, or --self         | dalbo poll --self    |
+        | another agent's name | pnpm dalbo poll cl-vk7 | AGENT_NOT_YOU  | cl-vk7 isn't who's running this: you're cl-rv1   | dalbo poll cl-rv1    |
 
     @POLL-11 @fails
     Scenario Outline: --self with DALBO_CLANKER empty<case>: CLANKER_REQUIRED, nothing written
@@ -145,7 +150,8 @@ Feature: dalbo poll
     @POLL-05c @fails
     Scenario: --exit-code 2: unable, its refusal said
       When cl-rv1 runs "pnpm dalbo poll cl-vk7 --exit-code"
-      Then it refuses, AGENT_NOT_YOU, naming cl-vk7
+      Then it says "dalbo: AGENT_NOT_YOU: cl-vk7 isn't who's running this: you're cl-rv1"
+      And it exits 2
 
     @POLL-05b @fails
     Scenario: without --exit-code, news or not, 0

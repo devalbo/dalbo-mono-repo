@@ -103,9 +103,41 @@ Feature: dalbo sliks rx
     @RX-05 @fails
     Scenario: another agent's name, refused
       When cl-rv1 runs "pnpm dalbo sliks rx cl-vk7"
-      Then it refuses, AGENT_NOT_YOU, naming cl-vk7
+      Then it prints:
+        """
+        dalbo: AGENT_NOT_YOU: cl-vk7 isn't who's running this: you're cl-rv1
+          did you mean: dalbo sliks rx cl-rv1
+        """
+      And it exits 2
       And nothing is marked seen
       And cl-vk7 hasn't seen cl-rv1/90
+
+    @RX-05b @fails
+    Scenario: neither a name nor --self: AGENT_REQUIRED, before the store opens
+      When cl-rv1 runs "pnpm dalbo sliks rx"
+      Then it prints:
+        """
+        dalbo: AGENT_REQUIRED: sliks rx needs an agent: name one, or --self
+          did you mean: dalbo sliks rx --self
+        """
+      And it exits 2
+      And nothing is marked seen
+
+    @RX-05c @fails
+    Scenario: a name and --self both: a usage error
+      When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1 --self"
+      Then it exits 2
+      And it says "…sliks rx…"
+      And it doesn't say "pong:"
+      And nothing is marked seen
+
+    @RX-05d @fails
+    Scenario: --self's line and a blank line come first, before a refusal too
+      When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo sliks rx --self"
+      Then its first line is "--self is cl-rv1, from DALBO_CLANKER"
+      And it says "dalbo: AUTHOR_REQUIRED…"
+      And it exits 2
+      And nothing is marked seen
 
   Rule: The runner is the author, never DALBO_CLANKER (answer 23)
 
@@ -121,5 +153,10 @@ Feature: dalbo sliks rx
     @RX-07b @fails
     Scenario: the name is the clanker's but not the author's: AGENT_NOT_YOU
       When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo sliks rx cl-rv1 --author devalbo"
-      Then it refuses, AGENT_NOT_YOU, naming cl-rv1
+      Then it prints:
+        """
+        dalbo: AGENT_NOT_YOU: cl-rv1 isn't who's running this: you're devalbo
+          did you mean: dalbo sliks rx devalbo
+        """
+      And it exits 2
       And nothing is marked seen
