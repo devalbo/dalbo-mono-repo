@@ -169,6 +169,18 @@ export interface Code {
    * process run (slice-013a, chosen 16); null in no checkout, a package installed.
    */
   readonly dalboCommit: (folder: FilePath) => Promise<Commit | null>;
+  /** Every file under `folder` at `commit`, by path in byte order, nothing checked out (slice-012f, answer 8). */
+  readonly filesAt: (
+    cwd: FilePath,
+    commit: Commit,
+    folder: FilePath,
+  ) => Promise<readonly CommittedFile[]>;
+}
+
+/** A file as it stands at a commit, its path the repo's (slice-012f, round 5, 18). */
+export interface CommittedFile {
+  readonly path: FilePath;
+  readonly text: FileText;
 }
 
 export type { Facts, StoreChoice } from "./folderPorts.ts";

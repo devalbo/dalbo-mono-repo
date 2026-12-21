@@ -242,3 +242,12 @@ every lesson the script got wrong a finding I fix.
   part 3.
 
 ## What went differently from the plan, and why
+
+1. **`filesAt`'s Node side in `src/adapters/node/committedFiles.ts`, not `git.ts`** (part 2): `git.ts` was 273 lines,
+   and `filesAt` in git is some 45, so it's in the adapters' `node/` folder, the one with room, beside the `.code`
+   folder's stand-in and `CommitUnknown`; `git.ts` gains a line. Its batch is cut by bytes, not characters, since the
+   messages hold emoji.
+2. **The contract file's inline comments moved to their own lines** (part 2): `migrate.contract.ts` was compiled at
+   `159e404d`, not linted, and the lint refuses a comment inline with code (`no-inline-comments`, twelve). Each is on the
+   line above its code now, word for word; no shape changed. `CommittedFile` and `CodeFilesAt` left it for `ports.ts`
+   (answer 43), `CodeFilesAt` as `Code.filesAt`'s own signature.

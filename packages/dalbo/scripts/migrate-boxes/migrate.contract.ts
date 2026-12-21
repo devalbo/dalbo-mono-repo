@@ -12,14 +12,8 @@ import {
   slikNumberSchema,
   timestampSchema,
 } from "../../src/facts/kinds/brands.ts";
-import {
-  filePathSchema,
-  fileTextSchema,
-  type Context,
-  type FilePath,
-  type FileText,
-} from "../../src/adapters/ports.ts";
-import type { AgentName, Commit } from "../../src/facts/kinds/brands.ts";
+import { filePathSchema, fileTextSchema, type Context } from "../../src/adapters/ports.ts";
+import type { AgentName } from "../../src/facts/kinds/brands.ts";
 import type { CommandResult } from "../../src/commands/result.ts";
 
 /** A clanker's full name as `agents.json` gives it (`clanker-d-albo1`); answer 11. */
@@ -44,17 +38,21 @@ export type MigrationAgent = Inferred<typeof migrationAgentSchema>;
 export const MIGRATION_DIFFERENCE_WHY = [
   "header-rewrapped",
   "relation-word-stored",
-  "targets-spelled-out", // a list or range, or a target with no writer, written a target a tag (answer 41)
-  "header-note-in-report", // a `;` note or `from`, kept in the `header` line, not the message
+  // a list or range, or a target with no writer, written a target a tag (answer 41)
+  "targets-spelled-out",
+  // a `;` note or `from`, kept in the `header` line, not the message
+  "header-note-in-report",
   "superseded-by-added",
   "whitespace",
 ] as const;
 
 /** What a run is given: the boxes at a named commit, read through `Code`, never the live folder. */
 export const migrationRunInputSchema = z.object({
-  author: agentNameSchema, // DALBO_CLANKER's: a clanker runs it as itself, its own box and inbox
+  // DALBO_CLANKER's: a clanker runs it as itself, its own box and inbox
+  author: agentNameSchema,
   commit: commitSchema,
-  agents: z.array(migrationAgentSchema).min(1), // until item 148
+  // until item 148
+  agents: z.array(migrationAgentSchema).min(1),
 });
 export type MigrationRunInput = Inferred<typeof migrationRunInputSchema>;
 
@@ -91,8 +89,10 @@ export const migrationReportLineSchema = z.discriminatedUnion("kind", [
     kind: z.literal("counts"),
     box: agentNameSchema,
     files: z.int().min(0),
-    rows: z.int().min(0), // held
-    written: z.int().min(0), // by this run
+    // held
+    rows: z.int().min(0),
+    // by this run
+    written: z.int().min(0),
     listed: z.int().min(0),
     relationsNamed: z.int().min(0),
     relationRows: z.int().min(0),
@@ -129,12 +129,18 @@ export type MigrationReportLine = Inferred<typeof migrationReportLineSchema>;
 
 /** What `migrateBoxes --gate` holds, each a condition of its own (answer 37). */
 export const MIGRATION_GATE_CONDITIONS = [
-  "every-author-reported", // the five boxes' authors and devalbo, each a report
-  "one-commit", // every last run at one commit
-  "counts-hold", // answer 10's identities, each box
-  "nothing-waiting", // each author's last run has waiting: 0
-  "differences-allowed", // every difference's why from MIGRATION_DIFFERENCE_WHY
-  "every-header-read", // no message listed header-unread
+  // the five boxes' authors and devalbo, each a report
+  "every-author-reported",
+  // every last run at one commit
+  "one-commit",
+  // answer 10's identities, each box
+  "counts-hold",
+  // each author's last run has waiting: 0
+  "nothing-waiting",
+  // every difference's why from MIGRATION_DIFFERENCE_WHY
+  "differences-allowed",
+  // no message listed header-unread
+  "every-header-read",
 ] as const;
 export const migrationGateConditionSchema = z.enum(MIGRATION_GATE_CONDITIONS);
 /** One line of the gate's answer: a condition held, or failed naming whose and which line (round 7, 25). */
@@ -159,16 +165,3 @@ export type MigrateBoxes = (
   ctx: Context,
   input: MigrationRunInput,
 ) => Promise<CommandResult<readonly MigrationReportLine[]>>;
-
-/** A file as it stands at a commit (round 5, 18); `ports.ts`'s, moved there by the builder (answer 43). */
-export interface CommittedFile {
-  readonly path: FilePath;
-  readonly text: FileText;
-}
-
-/** What `Code` gains (answer 8): every file under `folder` at `commit`, by path, byte order; nothing is checked out. */
-export type CodeFilesAt = (
-  cwd: FilePath,
-  commit: Commit,
-  folder: FilePath,
-) => Promise<readonly CommittedFile[]>;

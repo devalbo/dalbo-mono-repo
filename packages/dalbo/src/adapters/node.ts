@@ -18,6 +18,7 @@ import { checkoutCommit } from "./node/checkout.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
+import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
@@ -234,7 +235,14 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   return {
     processes,
     files: nodeFiles,
-    code: { ...gitCodeByHand(processes, print, paint), dalboCommit: checkoutCommit },
+    code: {
+      ...gitCodeByHand(processes, print, paint),
+      dalboCommit: checkoutCommit,
+      // Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8).
+      ...(env.testStoreDir === null
+        ? {}
+        : { filesAt: folderFilesAt(nodeFiles, filePathSchema.parse(`${env.testStoreDir}.code`)) }),
+    },
     facts: parityOver(timing === null ? facts : timing.facts(facts)),
     now: () => env.testNow ?? Date.now(),
     env,
