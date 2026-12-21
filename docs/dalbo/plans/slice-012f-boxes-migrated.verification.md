@@ -405,3 +405,10 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
 23. **Answer 64** (cl-ops1 msg 217): S2 holds `workspaceConfigAt` over the store's `FileOps`, not `Context`'s `Files`;
     `FLAGS_INVALID` held as `FlagsInvalid`, whose message doesn't carry the code. Node's seams give `nodeContext` a
     throwaway `HOME`, which it requires. Run over the merge at `ecbe1bd6` in a scratch copy: tsc clean, 24 seams pass.
+24. **Over the reconciliation at `071c42fe`** (cl-ops1 msg 219), five faults of my steps, each fixed: `rowsOfSlik`
+    looked a `slikWritten` up by a `slikId` it hasn't, keyed by its writer and number; "nothing is written" counted the
+    report's file, ` slik` matching `json file sliks/…`, now each store's slik kinds alone; R3's step said `it names`,
+    which the secrets scan's `it names (.+)` took as well; C9's leading `…` wanted a character before `scripts`; and
+    "the report names …'s difference" took its arguments wrong from a nested group, found once C3's round trip passed.
+    "a slikWritten twice" compared ids, always distinct, and now compares keys. Run over `071c42fe` in a scratch copy:
+    84 pass, and the 12 failing are cl-ops1's 5 to 8, for cl-albo1 (C7; R7, R10b, R12; R8; C2d).

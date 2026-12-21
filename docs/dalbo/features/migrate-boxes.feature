@@ -307,7 +307,7 @@ Feature: the boxes migrated, slice-012f's script
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
       Then cl-vk7's report holds 2 runs, with its page
       When I run "pnpm dalbo usage --agent cl-vk7 --author devalbo"
-      Then it says "…scripts migrate-boxes…"
+      Then it says "scripts migrate-boxes…"
 
   Rule: Portability: the same rows on each store, back through an export, and on another clock
 
@@ -371,7 +371,7 @@ Feature: the boxes migrated, slice-012f's script
       Given a relay answers at the tests' address
       When <command>
       Then it refuses, MIGRATION_STORE_UNSAFE
-      And it names the tests' relay
+      And the refusal names the tests' relay
       And nothing is written
 
       Examples:

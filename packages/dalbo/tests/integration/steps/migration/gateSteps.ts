@@ -97,6 +97,6 @@ Given("a relay answers at the tests' address", (world: Scenario) => {
   stateOf(world).relay = world.relay;
 });
 
-Then("it names the tests' relay", (world: Scenario) => {
+Then("the refusal names the tests' relay", (world: Scenario) => {
   expect(world.ran.stdout).toContain(world.relay);
 });

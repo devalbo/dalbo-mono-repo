@@ -100,8 +100,11 @@ const expectBoxAccounted = async (
     return rowsOfSlik(rows, "slikWritten", keyOf(agent, n)).length !== 1 && why === undefined;
   });
   expect(unaccounted, `${agent}'s files with neither one row nor a listed line`).toEqual([]);
-  const ids = rows.filter((row) => row.type === "slikWritten").map((row) => String(row.id));
-  expect(ids.length, "a slikWritten twice").toBe(new Set(ids).size);
+  // by its key, writer and number (answer 47): ids are each a row's own, so never alike
+  const keys = rows
+    .filter((row) => row.type === "slikWritten")
+    .map((row) => keyOf(String(row.writtenByAgent), String(row.slikNumber)));
+  expect(keys.length, "a slikWritten twice").toBe(new Set(keys).size);
 };
 
 Then(/^(\S+)'s box is all rows, or listed$/u, async (world: Scenario, agent: string) => {
