@@ -24,10 +24,10 @@ import { join } from "node:path";
  * Evolu as on the JSON store (cl-albo1 msg 490: the sign-off's H4 to H6 made cases where they can be).
  */
 
-type Row = Record<string, string | null>;
+export type Row = Record<string, string | null>;
 
 /** A store's export, read: its files, each kind's rows by its header's columns, each row its kind. */
-const exported = async (
+export const exported = async (
   world: Scenario,
 ): Promise<{
   files: readonly ZipFile[];

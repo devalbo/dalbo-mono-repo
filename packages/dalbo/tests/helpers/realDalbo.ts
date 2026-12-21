@@ -124,6 +124,8 @@ const runUntimed = async (
       TEST_DALBO_SYNC_WAIT_MS: "30000",
       // Not the running shell's: a test names its author, or has none (slice-002a2, Design 2).
       DALBO_AUTHOR: "",
+      // Nor its clanker: a clanker's session sets it, and `--self` would read it (slice-012d).
+      DALBO_CLANKER: "",
       DALBO_STORE: "",
       ...more,
     },
