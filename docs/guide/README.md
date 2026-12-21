@@ -88,6 +88,8 @@ is wrong is to find, or write, the expectation it breaks.
 
 1. **[Principles](principles.md):** how the group works: why the record is kept as it is, and
    how people and agents cooperate without losing who they are.
+   **[Software principles](software-principles.md):** how the code is built, devalbo's engineering doctrine adapted
+   to dalbo: types, schemas, seams, tests, two-way doors; each rule about code here puts one to work.
 2. **[Concepts](concepts.md):** what dalbo keeps, and how it fits together.
    - The major concepts: [slice](concepts.md#slice), [subslice](concepts.md#subslice),
      [branch](concepts.md#branch-its-kind-and-its-content),

@@ -77,7 +77,9 @@ By default, in this order:
   longer words, its options and arguments, each option's mark. The design's contract for its words is this entry.
 - **Its parser from the entry,** by id (`optionOf`, `flagOf`, `argumentOf`, `commandOf`). The catalog's tests then hold
   it without a test of its own: its words against the entry both ways, no word spelled elsewhere, its `--help` page,
-  its line in `dalbo help`. Its unit tests are its body's.
+  its line in `dalbo help`. Its unit tests are its body's. **A unit test of something read back from the store
+  builds it as the store keeps it,** through the store's port, never by hand (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 4: "yes, definitely, this is
+  the point of interfaces and injecting the interface to the consumer!!!!").
 - **Its scenarios, in Gherkin:** each `When` the new command, its `Given`s driving to the state it's tested in through
   dalbo's own commands, as a known use case reaches it ([Gherkin](../gherkin.md), rule 12).
 
@@ -130,7 +132,10 @@ By the reconciler, on the reconciliation branch, its git writes its own
    slice-012d's reconciler ran it at five heads, its runs adding to the load that timed tests out: "yes, you should do
    first and last reconciliation run, but you can rely on other clankers to report their run results in between"):
    the first once both halves are merged, the last at the head it hands off; between, a half's reworked head is held
-   by the run its done names, recorded as theirs. **The docs held against it too** (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): the command catalog, each command
+   by the run its done names, recorded as theirs. **The last run is the candidate's:** the build's reconciler is the scribe, cl-ops1, on trial (devalbo,
+   2026-12-21: "should you do check or let the candidate run do it?", "i don't need you tied up", then "yes, let's try
+   cl-ops1 running reconciliation for now"); it merges `main` into the reconciliation branch, and its `pnpm check` there
+   is the reconciliation's last run and the candidate's, once ([roles](roles.md#reconciler)). **The docs held against it too** (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): the command catalog, each command
    built, changed or replaced, and the data pages, README and features; one left behind goes back to the builder as
    code does.
 3. Where it isn't what the design says, the code goes back to the builder or the check to the verifier, and

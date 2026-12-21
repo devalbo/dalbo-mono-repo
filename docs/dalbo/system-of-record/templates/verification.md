@@ -1,5 +1,7 @@
 # slice-NNN's verification: what shows it holds as the design says
 
+**Its kind first** ([concepts](../../../guide/concepts.md#slice), devalbo, 2026-12-21: "i guess the "type" of slice needs to be spelled out... for migration, verification is more about data integrity and portability than was a specific feature implemented correctly (because migrating the data IS the feature)"): for a migration, the checks are of the data's integrity and portability, every item from the old form to the new and back; for a feature, of what it does, case by case; for maintenance, that nothing changed that shouldn't.
+
 Template: verification, version 9, 2026-12-21T14:30Z.
 
 Author: <the verifier, named by the user, a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer:

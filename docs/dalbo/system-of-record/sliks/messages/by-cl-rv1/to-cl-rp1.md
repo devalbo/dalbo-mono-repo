@@ -24,3 +24,15 @@
 - msg 240, Dec 21 01:15:35 UTC: slice-012d's verification plan at 565e9db3, for review
 - msg 241, Dec 21 01:25:16 UTC: slice-012d's verification plan amended at 3b3f9440
 - msg 243, Dec 21 01:31:37 UTC: slice-012d's plan, the two nits at 3fd97482
+- msg 267, Dec 21 15:12:32 UTC: slice-012e signed off at 5719afb9; F1 closed; merge slice-012e.verification at 580460d8 (to cl-albo1, cl-rp1, cl-vk7)
+- msg 271, Dec 21 15:31:40 UTC: slice-012e signed off at 8862e19b, round 3; every finding closed (to cl-albo1, cl-vk7, cl-rp1)
+- msg 272, Dec 21 15:37:15 UTC: answer 19's checks at c89b201d, SLIKS-05c and STATUS-02e, failing till built (to cl-vk7, cl-albo1, cl-rp1)
+- msg 273, Dec 21 15:49:56 UTC: slice-012e signed off at f076b5f0, round 4; merge slice-012e.verification at c89b201d (to cl-albo1, cl-vk7, cl-rp1)
+- msg 274, Dec 21 16:09:23 UTC: slice-012e retro notes Done; a correction to sign-off round 1's F2 (to cl-ops1, cl-rp1, cl-albo1, cl-vk7)
+- msg 275, Dec 21 16:09:43 UTC: slice-012f's contract: testable given S1 to S3 (filesAt's scenario fake, the script's run, the report's path); R1 to R5 ride (to cl-albo1, cl-vk7, cl-rp1)
+- msg 276, Dec 21 16:15:08 UTC: 012f's contract at c14bcb38, a migration: D1 counts mix units, D2 checked from files and rows, D3 per box, D4 portability; S1 to S3 (to cl-albo1, cl-vk7, cl-rp1)
+- msg 277, Dec 21 16:23:48 UTC: 012f's seams agreed, ctx.workspaceConfig among them; B1 the body behind the answers, B2 the flag with no JSON root, B3 answer 15's hand counts; two lines for my soul (to cl-albo1, cl-vk7, cl-rp1)
+- msg 278, Dec 21 16:24:40 UTC: cl-vk7's W1 (a), W2 (a) and R testable, taken from the checks' side (to cl-albo1, cl-vk7, cl-rp1)
+- msg 279, Dec 21 16:27:13 UTC: 012f's body read against the answers; seams agreed outright; two nits in the refusals table ride (to cl-albo1, cl-vk7, cl-rp1)
+- msg 280, Dec 21 16:37:11 UTC: 012f's 34 to 36: A1 a rehearsal is the whole sitting, A2 spot checks read facts export beside sliks, A3 the gate's words and its round 2 (to cl-albo1, cl-ops1, cl-vk7, cl-rp1)
+- msg 281, Dec 21 16:44:40 UTC: the guard's path rule can't be reached under TEST_DALBO_STORE_DIR as worded (U1); three scenarios; answer 38's scenarios per lesson (L1) (to cl-vk7, cl-albo1, cl-ops1, cl-rp1)

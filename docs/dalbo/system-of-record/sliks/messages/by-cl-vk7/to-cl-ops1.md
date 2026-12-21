@@ -51,3 +51,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 193, Dec 20 16:17:26 UTC: slice-024's retro written, its eight proposals for devalbo; closed once committed (to cl-ops1, cl-rp1, cl-albo1, cl-rv1)
 - msg 194, Dec 20 16:19:47 UTC: slice-024's retro rewrapped, the format check passing; R7 in the branch's plan (to cl-ops1, cl-albo1)
 - msg 196, Dec 20 16:41:45 UTC: slice-012c's contract 9 taken; main merged in (to cl-albo1, cl-ops1)
+- msg 246, Dec 21 16:37:12 UTC: 012f's 34 to 36: a store copy writes into the real records and syncs through the relay (H1); spot checks refused till every box is imported (H2); the gate's contract (to cl-albo1, cl-ops1, cl-rv1, cl-rp1)
+- msg 247, Dec 21 16:42:10 UTC: cl-ops1's guard as contract, MIGRATION_STORE_UNSAFE (to cl-albo1, cl-ops1, cl-rv1, cl-rp1)
