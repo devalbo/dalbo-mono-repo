@@ -1,0 +1,174 @@
+/**
+ * slice-012f's contract as code (its contract.md on `records`, answers 1 to 43): the shapes the migration takes and
+ * gives, compiled and nothing more (answer 43). The bodies are the builder's; the names and shapes are the contract's.
+ */
+import { z } from "zod";
+import { defaultBranded } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
+import {
+  agentNameSchema,
+  blobSchema,
+  commitSchema,
+  slikNumberSchema,
+  timestampSchema,
+} from "../../src/facts/kinds/brands.ts";
+import {
+  filePathSchema,
+  fileTextSchema,
+  type Context,
+  type FilePath,
+  type FileText,
+} from "../../src/adapters/ports.ts";
+import type { AgentName, Commit } from "../../src/facts/kinds/brands.ts";
+import type { CommandResult } from "../../src/commands/result.ts";
+
+/** A clanker's full name as `agents.json` gives it (`clanker-d-albo1`); answer 11. */
+export const agentFullNameSchema = defaultBranded("AgentFullName", z.string().min(1)).schema();
+export type AgentFullName = Inferred<typeof agentFullNameSchema>;
+
+/** The words a time was placed from, as written in the box. */
+export const writtenWordsSchema = defaultBranded("WrittenWords", z.string().min(1)).schema();
+export type WrittenWords = Inferred<typeof writtenWordsSchema>;
+
+/** A box's line, whole, as the report quotes it. */
+export const reportedLineSchema = defaultBranded("ReportedLine", z.string()).schema();
+export type ReportedLine = Inferred<typeof reportedLineSchema>;
+
+/** One agent of `scripts/migrate-boxes/agents.json`, until item 148 (round 5, 18). */
+export const migrationAgentSchema = z
+  .object({ short: agentNameSchema, full: agentFullNameSchema })
+  .strict();
+export type MigrationAgent = Inferred<typeof migrationAgentSchema>;
+
+/** Why a rendered message file may differ from the box's, a closed list (answer 18); any other fails. */
+export const MIGRATION_DIFFERENCE_WHY = [
+  "header-rewrapped",
+  "relation-word-stored",
+  "targets-spelled-out", // a list or range, or a target with no writer, written a target a tag (answer 41)
+  "header-note-in-report", // a `;` note or `from`, kept in the `header` line, not the message
+  "superseded-by-added",
+  "whitespace",
+] as const;
+
+/** What a run is given: the boxes at a named commit, read through `Code`, never the live folder. */
+export const migrationRunInputSchema = z.object({
+  author: agentNameSchema, // DALBO_CLANKER's: a clanker runs it as itself, its own box and inbox
+  commit: commitSchema,
+  agents: z.array(migrationAgentSchema).min(1), // until item 148
+});
+export type MigrationRunInput = Inferred<typeof migrationRunInputSchema>;
+
+export const slikKeySchema = z.object({ writer: agentNameSchema, number: slikNumberSchema });
+
+/** The rules a time not read whole is placed by (Design 1): data in the report, the rules themselves the builder's. */
+export const timePlacingRuleSchema = z.enum([
+  "window",
+  "window-after-line-before",
+  "day",
+  "day-after-line-before",
+  "about",
+]);
+
+export const MIGRATION_LISTED_WHY = [
+  "header-unread",
+  "target-not-found",
+  "no-box-here",
+  "not-to-me",
+  "not-a-message",
+  "no-answer",
+  "reads-nothing",
+] as const;
+
+/** The report: one JSON line each (cl-rv1's 5), its page rendered from them; the verifier asserts on these. */
+export const migrationReportLineSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("run"),
+    author: agentNameSchema,
+    commit: commitSchema,
+    at: timestampSchema,
+  }),
+  z.object({
+    kind: z.literal("counts"),
+    box: agentNameSchema,
+    files: z.int().min(0),
+    rows: z.int().min(0), // held
+    written: z.int().min(0), // by this run
+    listed: z.int().min(0),
+    relationsNamed: z.int().min(0),
+    relationRows: z.int().min(0),
+    waiting: z.int().min(0),
+    inboxLines: z.int().min(0),
+    linesSeen: z.int().min(0),
+    seens: z.int().min(0),
+  }),
+  z.object({ kind: z.literal("header"), message: slikKeySchema, whole: fileTextSchema }),
+  z.object({
+    kind: z.literal("placed"),
+    message: slikKeySchema,
+    reader: agentNameSchema,
+    at: timestampSchema,
+    rule: timePlacingRuleSchema,
+    words: writtenWordsSchema,
+  }),
+  z.object({
+    kind: z.literal("listed"),
+    why: z.enum(MIGRATION_LISTED_WHY),
+    path: filePathSchema,
+    line: reportedLineSchema,
+  }),
+  z.object({ kind: z.literal("waiting"), on: agentNameSchema, message: slikKeySchema }),
+  z.object({
+    kind: z.literal("difference"),
+    why: z.enum(MIGRATION_DIFFERENCE_WHY),
+    path: filePathSchema,
+    was: blobSchema,
+    rendered: blobSchema,
+  }),
+]);
+export type MigrationReportLine = Inferred<typeof migrationReportLineSchema>;
+
+/** What `migrateBoxes --gate` holds, each a condition of its own (answer 37). */
+export const MIGRATION_GATE_CONDITIONS = [
+  "every-author-reported", // the five boxes' authors and devalbo, each a report
+  "one-commit", // every last run at one commit
+  "counts-hold", // answer 10's identities, each box
+  "nothing-waiting", // each author's last run has waiting: 0
+  "differences-allowed", // every difference's why from MIGRATION_DIFFERENCE_WHY
+  "every-header-read", // no message listed header-unread
+] as const;
+export const migrationGateConditionSchema = z.enum(MIGRATION_GATE_CONDITIONS);
+/** One line of the gate's answer: a condition held, or failed naming whose and which line (round 7, 25). */
+export const migrationGateLineSchema = z.discriminatedUnion("held", [
+  z.object({ held: z.literal(true), condition: migrationGateConditionSchema }),
+  z.object({
+    held: z.literal(false),
+    condition: migrationGateConditionSchema,
+    author: agentNameSchema,
+    line: reportedLineSchema,
+  }),
+]);
+export type MigrationGateLine = Inferred<typeof migrationGateLineSchema>;
+/** `migrateBoxes --gate`: reads every author's report under the JSON store's root, writes nothing but its run. */
+export type MigrationGate = (
+  ctx: Context,
+  author: AgentName,
+) => Promise<CommandResult<readonly MigrationGateLine[]>>;
+
+/** The one entry point; reads through `ctx.code`, writes through dalbo's store code. */
+export type MigrateBoxes = (
+  ctx: Context,
+  input: MigrationRunInput,
+) => Promise<CommandResult<readonly MigrationReportLine[]>>;
+
+/** A file as it stands at a commit (round 5, 18); `ports.ts`'s, moved there by the builder (answer 43). */
+export interface CommittedFile {
+  readonly path: FilePath;
+  readonly text: FileText;
+}
+
+/** What `Code` gains (answer 8): every file under `folder` at `commit`, by path, byte order; nothing is checked out. */
+export type CodeFilesAt = (
+  cwd: FilePath,
+  commit: Commit,
+  folder: FilePath,
+) => Promise<readonly CommittedFile[]>;
