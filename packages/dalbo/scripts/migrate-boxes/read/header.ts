@@ -1,0 +1,167 @@
+import { type FileText, fileTextSchema } from "../../../src/adapters/ports.ts";
+import { type SlikNumber, slikNumberSchema } from "../../../src/facts/kinds/brands.ts";
+import type { SLIK_RELATIONS } from "../../../src/facts/kinds/sliks.ts";
+import { shownWords, type ShownWords } from "dalbo-brands";
+import { headerTime } from "./year.ts";
+import type { Timestamp } from "../../../src/facts/kinds/brands.ts";
+import {
+  groupOf,
+  NAME,
+  type NameWritten,
+  nameWrittenSchema,
+  numberList,
+  spelledOut,
+  type TargetWritten,
+  targetsOf,
+} from "./targets.ts";
+
+/**
+ * A message file's header, read (slice-012f's plan, Design 1's grammar; the contract's answers 41, 45, 53 to 55): its
+ * writer, addressees, time, number and relations, a relation a target each; the text after it the message's. Pure.
+ */
+
+type SlikRelation = (typeof SLIK_RELATIONS)[number];
+
+/** A relation its header names, the word stored as slice-012c's, a target each. */
+export interface RelationRead {
+  readonly relation: SlikRelation;
+  readonly targets: readonly TargetWritten[];
+}
+
+/** A header read: what the rows take, and what the round trip's reasons are said by (answer 41). */
+export interface HeaderRead {
+  readonly kind: "read";
+  readonly writer: NameWritten;
+  /** As written; `nobody` for a message to another repo's clanker (answer 55). */
+  readonly to: readonly NameWritten[];
+  readonly time: Timestamp;
+  readonly number: SlikNumber;
+  readonly relations: readonly RelationRead[];
+  /** A `;` note, `from`, a clause naming no message, or words around a target: kept in the report alone (53, 54). */
+  readonly noted: boolean;
+  /** A list, a range, or a target with no writer, written a target a tag (41). */
+  readonly spelled: boolean;
+  /** `follows`, `replaces` or `adds to`, stored as `after`, `supersedes` or `adds` (18). */
+  readonly wordStored: boolean;
+  /** The header as written, to its `]:`. */
+  readonly whole: FileText;
+  /** What follows it: the message. */
+  readonly text: FileText;
+}
+
+/** A file with no `[msg N … ]:`: listed `header-unread` (answer 45). */
+export interface HeaderUnread {
+  readonly kind: "unread";
+}
+
+/** A header the grammar can't read in a word, a target or its parts: `FORM_UNKNOWN`, saying why (answer 45). */
+export interface HeaderUnknown {
+  readonly kind: "unknown";
+  readonly why: ShownWords;
+}
+
+/** The relations after `[msg N`, and what the round trip's reasons are said by. */
+interface RelationsRead extends Pick<HeaderRead, "relations" | "noted" | "spelled" | "wordStored"> {
+  readonly kind: "relations";
+}
+
+const unknown = (why: string): HeaderUnknown => ({ kind: "unknown", why: shownWords(why) });
+
+export type HeaderOf = HeaderRead | HeaderUnread | HeaderUnknown;
+
+/** Each relation word the boxes write, the longer first, and what it's stored as; `from` and `amends` are notes. */
+const WORDS: readonly (readonly [string, SlikRelation | null])[] = [
+  ["adds to", "adds"],
+  ["adds", "adds"],
+  ["re", "re"],
+  ["after", "after"],
+  ["follows", "after"],
+  ["corrects", "corrects"],
+  ["replaces", "supersedes"],
+  ["supersedes", "supersedes"],
+  ["from", null],
+  ["amends", null],
+];
+const WORD = WORDS.map(([word]) => word).join("|");
+const CLAUSES = new RegExp(String.raw`,\s*(?=(?:${WORD})\s)`, "u");
+const TARGET = new RegExp(String.raw`(?:\b(${NAME})\s+)?\bmsgs?\s+(${numberList(false)})`, "gu");
+const HEADER = new RegExp(
+  String.raw`^(?<writer>${NAME})(?: \((?<repo>[^)]*)\))?\s+→\s+(?<to>[^@]+?)\s+@\s+(?<time>[A-Z][a-z]{2} \d{1,2} \d\d:\d\d:\d\d) UTC\s+\[msg (?<number>\d+)(?<rest>[^\]]*)\]:`,
+  "u",
+);
+const THIS_REPO = "dalbo-mono-repo";
+
+/** A clause's targets, each writerless one taking the writer before; and whether words stand around them (54). */
+const clauseTargets = (clause: string, before: NameWritten) => {
+  let writer = before;
+  const targets: TargetWritten[] = [];
+  let spelled = false;
+  for (const found of clause.matchAll(TARGET)) {
+    const list = groupOf(found, 2);
+    spelled ||= found[1] === undefined || spelledOut(list);
+    writer = found[1] === undefined ? writer : nameWrittenSchema.parse(found[1]);
+    targets.push(...targetsOf(writer, list));
+  }
+  const around = clause.replaceAll(TARGET, "").replaceAll(/[\s,]|\band\b/gu, "") !== "";
+  return { targets, spelled, around, writer };
+};
+
+/** The relations after `[msg N`, to a `;`: each clause a word and its targets, or why it can't be read. */
+const relationsOf = (rest: string, writer: NameWritten): RelationsRead | HeaderUnknown => {
+  const [said = "", ...note] = rest.replace(/^,\s*/u, "").split(";");
+  const relations: RelationRead[] = [];
+  let state = { noted: note.length > 0, spelled: false, wordStored: false, writer };
+  for (const clause of said.trim() === "" ? [] : said.trim().split(CLAUSES)) {
+    const word = WORDS.find(([each]) => clause.startsWith(`${each} `));
+    if (word === undefined)
+      return unknown(`"${clause}" begins with no relation word the grammar reads`);
+    const read = clauseTargets(clause.slice(word[0].length), state.writer);
+    if (word[0] === "amends" && read.targets.length > 0) {
+      return unknown(`"${clause}": amends naming a message is no relation the grammar reads`);
+    }
+    const kept = word[1] !== null && read.targets.length > 0;
+    if (kept) relations.push({ relation: word[1], targets: read.targets });
+    state = {
+      noted: state.noted || !kept || read.around,
+      spelled: state.spelled || read.spelled,
+      wordStored: state.wordStored || (kept && word[1] !== word[0]),
+      writer: read.writer,
+    };
+  }
+  const { noted, spelled, wordStored } = state;
+  return { kind: "relations", relations, noted, spelled, wordStored };
+};
+
+/** The header of a message file's `text`, read with the year it was written in (answer 12). */
+export const readHeader = (text: string, year: number): HeaderOf => {
+  if (!/\[msg \d+[^\]]*\]:/u.test(text)) return { kind: "unread" };
+  const found = HEADER.exec(text)?.groups;
+  if (found === undefined) return unknown("its writer, addressees or time can't be read");
+  const { writer: by = "", repo, to = "", time = "", number = "", rest = "" } = found;
+  if (repo !== undefined && repo !== THIS_REPO) {
+    return unknown(`(${repo}): a header from another repo`);
+  }
+  const writer = nameWrittenSchema.parse(by);
+  const relations = relationsOf(rest, writer);
+  if (relations.kind === "unknown") return relations;
+  const at = headerTime(time, year);
+  if (at === null) return unknown(`${time} isn't a time`);
+  const whole = text.slice(0, text.indexOf("]:") + 2);
+  return {
+    kind: "read",
+    writer,
+    to: repo === undefined ? namesOf(to) : [nameWrittenSchema.parse("nobody")],
+    time: at,
+    number: slikNumberSchema.parse(Number(number)),
+    relations: relations.relations,
+    noted: relations.noted,
+    spelled: relations.spelled,
+    wordStored: relations.wordStored,
+    whole: fileTextSchema.parse(whole),
+    text: fileTextSchema.parse(text.slice(whole.length).replace(/^ /u, "")),
+  };
+};
+
+/** The addressees, as written: `a, b and c`. */
+const namesOf = (to: string): readonly NameWritten[] =>
+  to.split(/\s*,\s*|\s+and\s+/u).map((name) => nameWrittenSchema.parse(name));

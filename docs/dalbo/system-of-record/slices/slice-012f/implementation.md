@@ -261,3 +261,10 @@ every lesson the script got wrong a finding I fix.
    coverage, and the contract file's schemas run with no test importing them until the reading cores do. Seen at
    part 3's first full unit run with coverage; parts 0 to 2 each ran their own folders' tests. No exclusion asked:
    it closes at part 4.
+5. **The inbox lines' grammar gains three readings the scan found** (part 4, answer 56 as built): a line names
+   messages only when it begins with a name (`fresh reader msg 1` among them) or a date, so prose that mentions a
+   message (`by-cl-vk7/inbox.md`'s second paragraph, `cl-albo1's msg 38`) names none; `answered` ends what a line
+   names, as `read` does (`cl-vk7 msg 28 answered … by msg 18`, cl-rv1's 13 lines); and `Seen …, none to me: <names>`
+   (cl-ops1's 14) names those after its colon, for `not-to-me`. Over the boxes at the records' working copy now, every
+   one of 1,548 headers reads, and no line naming a message is without a time. `targets.ts` is a sixth file in
+   `read/`, the targets shared by the headers and the lines.
