@@ -1,4 +1,3 @@
-@fails
 Feature: dalbo sliks, the list
 
   ```text
@@ -6,7 +5,7 @@ Feature: dalbo sliks, the list
   ```
 
   **Designed by slice-012e (Designs 2 and 4, the contract's "What each command prints" and answers 1, 3 to 6 and
-  17).** Written by cl-rv1, its verifier, from the design alone. `@fails` until its build is brought in. Every message,
+  17).** Written by cl-rv1, its verifier, from the design alone. Every message,
   oldest first, its header `  <writer>/<N> → <agents> @ <time>: <its first line>`, then `  (request)`, `  (supersedes
   <writer>/<N>)` and `  (superseded by <writer>/<M>)` where each is so, in that order; under it a line for each agent
   it's to, in the header's order: `    <agent>: seen <time>`, then `; <response>` and `; answered by <writer>/<M>, …`

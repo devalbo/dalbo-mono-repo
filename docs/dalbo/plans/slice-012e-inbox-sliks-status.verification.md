@@ -167,7 +167,7 @@ To be found at the sign-off, by reading the whole change against the plan's "Aff
 
 - Every check above built, passing on the head handed off, each shown failing once, run alone in each set it runs in
   and read to have run (Gherkin rule 14).
-- **At the merge of the build:** every `@fails` taken off at once and every failure placed, its reason named; the run's
+- **At the merge of the build:** every failure placed, its reason named; the run's
   output searched for `Ambiguous step` and `Undefined` by name.
 - Nothing regressed: the search above, with what matched run; the head's `--quick`; the full check at the candidate.
 - IF-02 read, a fault put in, caught.
@@ -186,7 +186,7 @@ Q1 to Q5 (msg 261) are the contract's answers 9 to 13; each check above names it
 1. **IMP-01 is one Outline in `poll.feature`, not a case in each read's feature:** the seven reads, and `poll
    --check`, share one set-up and one refusal, so one Rule holds them, with `--self` (IMP-01b), two boxes (IMP-01c)
    and the hook (IMP-01h) beside it.
-2. **Two guards, unmarked:** IMP-01d (rendered pages never count) and IMP-01e (`AGENT_NOT_YOU` before the box) pass
+2. **Two guards:** IMP-01d (rendered pages never count) and IMP-01e (`AGENT_NOT_YOU` before the box) pass
    before the build and must after; they can't be seen failing first, and are kept as guards, as TX-07c is.
 3. **INBOX-01's tie by writer and number is the unit tests':** a table's messages are written a second apart, so no
    scenario can make two at one time without a step of its own; IF-02's `unread` holds the order.
@@ -194,3 +194,10 @@ Q1 to Q5 (msg 261) are the contract's answers 9 to 13; each check above names it
    `inbox`, `sliks` and `status` is written from them once they're there.
 5. **Each new case seen failing before the build at its own step:** run unmarked, each failed at its first `Then`
    (`inbox` 7, `sliks` 28, `status` 7, `poll` 16 on the JSON set), its set-up having run.
+6. **No `@fails` marks** (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged";
+   "we know they're going to fail until reconciliation is complete"): written marked, then taken off before the
+   hand-off. The branch's `pnpm check` fails on the checks waiting on the build, each named in the hand-off. The process
+   docs say so now (`building.md` 1, `gherkin.md` rule 9, the verification template's rule 9, on `records`).
+7. **TX-07d and ALL-32, added at the build's hand-off** (cl-albo1 msg 607): `tx` refused for another agent's box,
+   which the build added past the contract (answer 9 applied to the write); and the three commands' pages, their usage
+   and what each does from the guide's catalog, made exact at the merge from the build's pages.

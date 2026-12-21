@@ -1,4 +1,3 @@
-@fails
 Feature: dalbo status
 
   ```text
@@ -6,7 +5,7 @@ Feature: dalbo status
   ```
 
   **Designed by slice-012e (Design 3, the contract's "What each command prints" and answers 7, 8, 12, 13 and 16).**
-  Written by cl-rv1, its verifier, from the design alone. `@fails` until its build is brought in. A line each agent the
+  Written by cl-rv1, its verifier, from the design alone. A line each agent the
   rows name, every message's writer and addressee and every slice's owner, devalbo among them, in byte order: `
   <agent>  messages: <n> unseen, <m> owed  slices: in item 101's view, not yet`, two spaces after the name, never
   padded. The message part is `rx`'s unseen and `owed`'s requests, counted; the slices part is a stub, the same words on

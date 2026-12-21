@@ -95,7 +95,7 @@ Feature: dalbo poll
         | neither given        | pnpm dalbo poll        | AGENT_REQUIRED | poll needs an agent: name one, or --self         | dalbo poll --self    |
         | another agent's name | pnpm dalbo poll cl-vk7 | AGENT_NOT_YOU  | cl-vk7 isn't who's running this: you're cl-rv1   | dalbo poll cl-rv1    |
 
-    @POLL-11 @CLANKER-03 @fails
+    @POLL-11 @CLANKER-03
     Scenario Outline: --self with DALBO_CLANKER empty<case>: CLANKER_REQUIRED, its advice naming both variables
       When cl-rv1 runs "<command>"
       Then it prints:
@@ -111,7 +111,7 @@ Feature: dalbo poll
         |                     | DALBO_CLANKER="" pnpm dalbo poll --self             |
         | , with --exit-code  | DALBO_CLANKER="" pnpm dalbo poll --self --exit-code |
 
-    @POLL-11b @CLANKER-03 @fails
+    @POLL-11b @CLANKER-03
     Scenario: --self with DALBO_CLANKER not an agent's name: AGENT_INVALID, the same advice (answer 10)
       When cl-rv1 runs "DALBO_CLANKER=Bad.Name pnpm dalbo poll --self"
       Then it prints:
@@ -289,7 +289,7 @@ Feature: dalbo poll
         nothing new for cl-ops1, none seen yet
         """
 
-    @HOOK-06 @fails
+    @HOOK-06
     Scenario: typed by name, nothing to do: blocked with what that poll prints, no --self line (answer 14)
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo poll cl-rv1"
@@ -298,7 +298,7 @@ Feature: dalbo poll
         nothing new for cl-rv1 since cl-vk7/181
         """
 
-    @HOOK-06b @fails
+    @HOOK-06b
     Scenario: typed by name as ping: the same, then ping's last line
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo ping cl-rv1"
@@ -308,7 +308,7 @@ Feature: dalbo poll
         ping is poll's old name, being retired
         """
 
-    @IMP-01h @json-store @fails
+    @IMP-01h @json-store
     Scenario: a box not imported: poll refused, so the prompt through
       Given cl-rv1 has run sliks rx
       And the page sliks/messages/by-cl-vk7/msg-7.md holds:
@@ -427,7 +427,7 @@ Feature: dalbo poll
     are `tx`'s (TX-07b). Every box is looked in, not the reader's; the first agent by byte order is named, with its
     lowest number that has no row. A page dalbo rendered from a row never counts.
 
-    @IMP-01 @json-store @fails
+    @IMP-01 @json-store
     Scenario Outline: <command>: refused, naming the box and file, nothing marked seen
       Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
         """
@@ -449,7 +449,7 @@ Feature: dalbo poll
         | pnpm dalbo sliks                   |
         | pnpm dalbo status                  |
 
-    @IMP-01b @json-store @fails
+    @IMP-01b @json-store
     Scenario: --self: its line first, the refusal right under it (answer 11)
       Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
         """
@@ -461,7 +461,7 @@ Feature: dalbo poll
       And it exits 2
       And nothing is marked seen
 
-    @IMP-01c @json-store @fails
+    @IMP-01c @json-store
     Scenario: two boxes: the first agent by byte order, its lowest number
       Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
         """

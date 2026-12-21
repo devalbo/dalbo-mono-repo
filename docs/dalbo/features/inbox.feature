@@ -1,4 +1,3 @@
-@fails
 Feature: dalbo inbox --unread
 
   ```text
@@ -6,7 +5,7 @@ Feature: dalbo inbox --unread
   ```
 
   **Designed by slice-012e (Design 1, the contract's "What each command prints" and answers 8 and 13).** Written by
-  cl-rv1, its verifier, from the design alone. `@fails` until its build is brought in. Every agent with a message to it
+  cl-rv1, its verifier, from the design alone. Every agent with a message to it
   not yet seen, a line each, by agent name in byte order: `  <agent>: <n> unseen, the oldest <writer>/<N> @ <time>`,
   the oldest by the time it was written, then writer, then number; or `nothing unseen`. Its unseen is `rx`'s and
   `poll`'s, the same messages. It takes no agent, so it can be run in devalbo's own shell, and a bare `inbox` is a usage
