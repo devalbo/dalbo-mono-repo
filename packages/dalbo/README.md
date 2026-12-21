@@ -41,9 +41,11 @@ dalbo label [--reason TEXT] [--author AGENT] [--relay URL] SLIK LABEL
 dalbo sliks: messages: sent, taken in, owed, and what became of them
   dalbo sliks tx [(TEXT | --file FILE)] --to AGENTS [--re SLIK...] [--supersedes SLIK] [--about REFERENCE] [--label LABEL] [(--asks | --for-the-record)] [--author AGENT] [--relay URL]
   dalbo sliks rx [(AGENT | --self)] [--author AGENT] [--relay URL]
-  dalbo sliks owed [(AGENT | --self)] [--author AGENT] [--relay URL]
-  dalbo sliks receipts [(AGENT | --self)] [--author AGENT] [--relay URL]
+  dalbo sliks owed [(AGENT | --self)] [--author AGENT] [--relay URL]  dalbo sliks receipts [(AGENT | --self)] [--author AGENT] [--relay URL]
+  dalbo sliks [--from AGENT] [--to AGENT] [--unseen] [--owed] [--author AGENT] [--relay URL]
 dalbo poll [(AGENT | --self)] [--exit-code] [--check] [--author AGENT] [--relay URL]
+dalbo inbox --unread [--author AGENT] [--relay URL]
+dalbo status [--agent AGENT] [--author AGENT] [--relay URL]
 dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
 dalbo relay [--port PORT]
 dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]
@@ -177,7 +179,7 @@ From the repo's root: `pnpm dalbo <command>`.
   `--label` takes nit, smell, wish or finding alone. Refused in the contract's order, the first named alone:
   `TEXT_REQUIRED` (a `--file` not there too), `TEXT_TOO_LONG` (over 64,000 code points; past 8,000 the command line
   is too long, so a long text comes by `--file`), `TX_TO_SELF`, `ASKS_NOBODY`, `SLIK_NOT_FOUND`, `SLIK_NOT_YOURS`, `SLICE_NOT_FOUND`, `REFERENCE_NOT_YET`,
-  `BOX_NOT_IMPORTED` (a `msg-<N>.md` in the writer's box under the JSON store's root with no row), `LABEL_UNKNOWN`,
+  `BOX_NOT_IMPORTED` (a `msg-<N>.md` in any agent's box under the JSON store's root with no row; slice-012e), `LABEL_UNKNOWN`,
   `LABEL_NOT_AT_ENTRY`. It prints each message's header line, its page's path where there's a JSON store, and a
   `poll <agent>` for each it's to. `--about` names a slice or a message (`<writer>/<N>`), and writes a
   `slikHighlighted` of the whole message about it, checked with `--re`'s: `SLICE_NOT_FOUND`, `SLIK_NOT_FOUND`, and
@@ -209,13 +211,31 @@ From the repo's root: `pnpm dalbo <command>`.
   `--self` without `--changed`, or `--changed` with `--state` or `--owner`, is a usage error. Its `since` is the
   agent's last `slices --changed` or `poll`.
 
-  **`poll <agent>|--self`** (Design 7; `src/poll/`) is the four under their headings, `## new`, `## owed`,
-  `## receipts`, `## your slices`, each as its own command prints it, a blank line between; read under one held write,
-  and the new messages marked seen, by id, once all four are shown, so a poll stopped on the way marks none. With
-  nothing to do it prints one line, `nothing new for <agent> since <writer>/<N>` (`, none seen yet` where none was).
-  **`--check`** marks nothing and is no look; **`--exit-code`** exits 0 with nothing to do, 1 with something, 2
-  unable, its 1 kept as a done run (`Recording.found`). The poll's words are `src/poll/pollWords.ts`, apart, so
-  `receipts` and `--changed` read a poll back as a look.
+  **Every box imported, for every read** (slice-012e, Design 0; `src/sliks/reads/boxes.ts`): `sliks rx`, `owed`,
+  `receipts`, `poll`, and the three views below are refused `BOX_NOT_IMPORTED` while any agent's box under the JSON
+  store's root holds a `msg-<N>.md` with no row, naming the first box by agent and its lowest `N`, after the agent's own
+  refusals and before anything is shown or marked; `tx` the same. A rendered page has its row, so it never counts.
+
+  **The views** (slice-012e; `src/sliks/queries/views.ts`, the queries, and a CLI file each in `src/sliks/reads/`),
+  reads that write nothing and are no look:
+  - **`inbox --unread`** (`inboxCli.ts`): every agent with a message unseen, by name, `  <agent>: <n> unseen, the
+    oldest <writer>/<N> @ <time> UTC`, or `nothing unseen`. It takes no agent, so the user's own shell can run it; a
+    bare `inbox` is a usage error naming `--unread`.
+  - **`sliks [--from <agent>] [--to <agent>] [--unseen] [--owed]`** (`listCli.ts`), the `sliks` group's own command,
+    read when none of its others is named (the catalog's `own`): every message, oldest first, `  <writer>/<N> →
+    <agents> @ <time> UTC: <first line>`, then `  (request)`, `  (supersedes …)`, `  (superseded by …)`, and a line
+    under it for each agent it's to, `<agent>: seen <time>[; <response>][; answered by <writer>/<M>, …]` or `not
+    seen`; `→ nobody` with none; `no messages`. `--unseen` and `--owed` need `--to`, `AGENT_REQUIRED`.
+  - **`status [--agent <agent>]`** (`statusCli.ts`): a line each agent the rows name (every writer, addressee and
+    slice owner, never `nobody`), `  <agent>  messages: <n> unseen, <m> owed  slices: in item 101's view, not yet`, the
+    slices part a stub till item 101; `--agent` that line alone, at nought for one the rows don't name; `no agents yet`.
+    **`poll <agent>|--self`** (Design 7; `src/poll/`) is the four under their headings, `## new`, `## owed`,
+    `## receipts`, `## your slices`, each as its own command prints it, a blank line between; read under one held write,
+    and the new messages marked seen, by id, once all four are shown, so a poll stopped on the way marks none. With
+    nothing to do it prints one line, `nothing new for <agent> since <writer>/<N>` (`, none seen yet` where none was).
+    **`--check`** marks nothing and is no look; **`--exit-code`** exits 0 with nothing to do, 1 with something, 2
+    unable, its 1 kept as a done run (`Recording.found`). The poll's words are `src/poll/pollWords.ts`, apart, so
+    `receipts` and `--changed` read a poll back as a look.
 
   **The poll hook** (Design 7, R13b; `src/poll/hook.ts`, `bin/pollHook.ts`) is a `UserPromptSubmit` hook: for a
   prompt that is the session's own `/dalbo poll` (`--self` or its clanker's name; `ping` too, while it's retired), it

@@ -60,7 +60,9 @@ clanker handles it?").
      run as 1 says, from `main`'s checkout, its output reported as is; then do what its messages ask, as
      above. It marks what it showed seen, so it's run once a poll. Its refusals are the ones above, in dalbo's
      own words. Until the switch-over, the messages are the boxes' files, and a poll is by hand.
-   - **Any other command acting for one agent** (`inbox`, `backlog`) with none given is refused, as dalbo will refuse it:
+   - **`inbox --unread`, `sliks` and `status`** (slice-012e) are reads dalbo has, run as 1 says; they take no agent
+     but a filter, so none is implied. A bare `inbox` is its usage error, naming `--unread`.
+   - **Any other command acting for one agent** (`backlog`) with none given is refused, as dalbo will refuse it:
      `dalbo: <command> needs an agent: name one, or --self` and `AGENT_REQUIRED`. Never implied from the
      session. **`--self`** says it out loud: the agent running it, from `DALBO_CLANKER`; say first what it resolved to.
    - **An agent that only filters** (`usage --agent`) left out means every agent.
