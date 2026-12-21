@@ -235,6 +235,8 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   its report and page beside them; nothing in the store.
 - **S2:** the run order over a folder: cl-vk7 staged first waits on cl-rv1/1, its relation not staged; after cl-rv1's
   staging, cl-vk7's next staging writes it and waits on nothing.
+- **S2b:** the whole order staged, the gate over it before the sitting: every condition, `rows-as-staged` held with
+  nothing written yet (answer 69).
 - **S3:** the whole order staged, then the sitting's runs at that commit in the same order: the gate over the staging
   holds every condition, `rows-as-staged` among them.
 - **S4:** a row the sitting wrote taken out of the staging: the gate fails `rows-as-staged`.
@@ -455,3 +457,5 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     readers read a staged run's report from its folder; "every condition" names `rows-as-staged` when the gate runs
     over a staging. My own rehearsals become stagings, my note naming the folder and commit for cl-rp1 and cl-ops1, and
     no copy of the shared store is made.
+29. **Answer 69** (Q15, Q16): answer 66 corrected, a relation named and not held yet is to write, C7c standing; S2b, the
+    gate over the staging before the sitting, `rows-as-staged` held with nothing written yet.

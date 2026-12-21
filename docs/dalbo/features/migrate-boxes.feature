@@ -630,6 +630,14 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7's staged rows hold a relation from by-cl-vk7/msg-1.md
       And nothing is written
 
+    @MIG-S2b
+    Scenario: the gate over the staging before the sitting: every condition, rows-as-staged with nothing written yet (answer 69)
+      Given every author has staged the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration gate over the staging
+      Then the gate holds every condition
+      And it says "…rows-as-staged, nothing written yet"
+      And nothing is written
+
     @MIG-S3
     Scenario: the sitting at the staged commit, in the same order: the gate over the staging holds every condition
       Given every author has staged the migration at 0123456789abcdef0123456789abcdef01234567
