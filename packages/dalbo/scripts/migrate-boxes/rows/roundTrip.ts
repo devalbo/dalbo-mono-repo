@@ -101,7 +101,7 @@ const whysOf = (
   rendered: string,
 ): readonly Why[] => {
   const whys: Why[] = [];
-  if (header.whole.includes("\n")) whys.push("header-rewrapped");
+  if (header.whole.includes("\n") || header.rewrapped) whys.push("header-rewrapped");
   if (header.wordStored) whys.push("relation-word-stored");
   if (header.spelled) whys.push("targets-spelled-out");
   if (header.noted) whys.push("header-note-in-report");

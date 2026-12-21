@@ -404,3 +404,10 @@ every lesson the script got wrong a finding I fix.
     `accepted.json`'s `because` is `AcceptedBecause`; the gate line's `note` is the literal `nothing written yet`
     (`NOTHING_WRITTEN_YET`); the gate's unread report lines, `failing`'s line and `rows-as-staged`'s lines are
     `ReportedLine`s; a line that doesn't read is a difference by the literal `kind: "difference"`, no string kind read.
+24. **Answer 74's 8 taken** (cl-albo1's msg 675; devalbo: "Yes, make them relations"): a `;` clause that begins with
+    a relation word stored as one and names a message is read as a relation, as a clause before the `;` is, its targets
+    a row each or `waiting`, `target-not-found`, `no-box-here`; one that doesn't read whole (an `amends` naming a
+    message among its clauses, say) stays a note, never a refusal, as every other `;` clause does. A relation read from
+    a `;` is rendered after a `,`: the header's new `rewrapped` gives `header-rewrapped`, and nothing more. 74's 9 and
+    10 were built, then taken back out before any commit when answer 76 dropped them. The rehearsal over the real
+    boxes, in memory: nothing refused, nothing waiting in round 2, nothing unmapped, no difference unlisted.
