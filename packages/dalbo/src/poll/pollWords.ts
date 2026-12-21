@@ -1,0 +1,25 @@
+import { merge, object, optional } from "@optique/core";
+import { author, relay } from "../catalog/common.ts";
+import { flagOf } from "../catalog/parsers.ts";
+import { WHY } from "../recording/why.ts";
+import { whoWords } from "../sliks/agentAsked.ts";
+import { lookedForBy } from "../sliks/reads/looks.ts";
+
+/**
+ * `poll`'s words (slice-012d, Design 7), apart from its body, so `sliks receipts` and `slices
+ * --changed` can read a `poll` run back as a look without importing `poll` itself.
+ */
+
+export const pollWords = merge(
+  object({
+    who: whoWords("poll"),
+    exitCode: optional(flagOf("exit-code")),
+    check: optional(flagOf("check")),
+    author,
+    relay,
+  }),
+  WHY,
+);
+
+/** A `poll` as a look, its agent's; a `--check` is none (the contract's answer 1, at the build). */
+export const POLL_LOOKS = lookedForBy("poll", pollWords, (asked) => asked.check === true);

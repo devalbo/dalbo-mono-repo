@@ -54,6 +54,10 @@ clanker handles it?").
    - **`poll`** (alias `ping`, being retired) takes the runner's name or `--self`; with neither, refuse it:
      `AGENT_REQUIRED`. With `--self`, say first `--self is <you>, from DALBO_CLANKER`. A name that isn't you is refused. With `DALBO_CLANKER` unset, or not
      you, say so loudly, as AGENTS.md step 0 does. Typed as `ping`, end with: `ping is poll's old name, being retired`.
+     **From slice-012f's switch-over, `poll` is built** (slice-012d): it's then a read dalbo has, and
+     run as 1 says, from `main`'s checkout, its output reported as is; then do what its messages ask, as
+     above. It marks what it showed seen, so it's run once a poll. Its refusals are the ones above, in dalbo's
+     own words. Until the switch-over, the messages are the boxes' files, and a poll is by hand.
    - **Any other command acting for one agent** (`inbox`, `backlog`) with none given is refused, as dalbo will refuse it:
      `dalbo: <command> needs an agent: name one, or --self` and `AGENT_REQUIRED`. Never implied from the
      session. **`--self`** says it out loud: the agent running it, from `DALBO_CLANKER`; say first what it resolved to.

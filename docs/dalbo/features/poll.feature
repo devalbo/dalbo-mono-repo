@@ -1,0 +1,382 @@
+Feature: dalbo poll
+
+  ```text
+  dalbo poll <agent>|--self [--exit-code] [--check]
+  ```
+
+  **Designed by slice-012d (Designs 6, 7 and 9, R13 and R13b, the contract's "What each command prints" and answer 1).** Written by cl-rv1, its verifier, from the design alone. `poll` says first
+  `--self is <agent>, from DALBO_CLANKER` where `--self` is given; then `sliks rx`, `sliks owed`, `sliks receipts` and
+  `slices --changed`, each as its command prints it, under `## new`, `## owed`, `## receipts` and `## your slices`.
+  Its seen marks are written once all four are printed. With nothing to do (nothing new, owed, received or changed),
+  its whole answer is one line: `nothing new for <agent> since <writer>/<N>`, the last message it saw, or `nothing new
+  for <agent>, none seen yet`. It exits 0 whenever it works; `--exit-code` gives 0 for nothing to do, 1 for something,
+  2 unable. `--check` writes nothing: no seen mark, and no look that moves a `since`. Neither a name nor `--self` is
+  refused `AGENT_REQUIRED`; another's name, `AGENT_NOT_YOU`.
+
+  Every case runs on every set; requests are sent by `Given <agent> has run "<command>"`.
+
+  Background:
+    Given the store is the set's
+    And the store holds these messages:
+      | message    | to     | text          |
+      | cl-vk7/181 | cl-rv1 | the fix is in |
+
+  Rule: The four parts, in order, then the seen marks
+
+    @POLL-01
+    Scenario: --self, the four parts under their headings
+      Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then its first line is "--self is cl-rv1, from DALBO_CLANKER"
+      And its headings are, in order:
+        """
+        ## new
+        ## owed
+        ## receipts
+        ## your slices
+        """
+      And it says "pong: 2 new"
+      And it says "  respond: dalbo label cl-vk7/182 accepted | declined --reason "<why>" | questioned [--reason "<why>"]"
+      And it says "nothing owed"
+      And it says "no news on what you sent"
+      And it says "no change to your slices"
+      And it exits 0
+      And cl-rv1 has seen cl-vk7/181
+      And cl-rv1 has seen cl-vk7/182
+
+    @POLL-01b
+    Scenario: the layout: a blank line between blocks, the --self line one, each part its heading then its lines
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it prints:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+
+        ## new
+        pong: 1 new
+        🐠 cl-vk7 → cl-rv1 @ Dec 20 14:00:00 UTC [msg 181]: the fix is in
+
+        ## To
+
+        - 🦋 cl-rv1: not seen
+
+        respond to each request, do what they ask, send on what follows
+
+        ## owed
+        nothing owed
+
+        ## receipts
+        no news on what you sent
+
+        ## your slices
+        no change to your slices
+        """
+
+  Rule: Who it's for: --self, or the runner's own name
+
+    @POLL-02
+    Scenario: by its own name: no --self line
+      When cl-rv1 runs "pnpm dalbo poll cl-rv1"
+      Then its first line is "## new"
+      And it exits 0
+
+    @POLL-02b
+    Scenario Outline: refused, <code>: <case>
+      When cl-rv1 runs "<command>"
+      Then it prints:
+        """
+        dalbo: <code>: <why>
+          did you mean: <meant>
+        """
+      And it exits 2
+      And nothing is marked seen
+
+      Examples:
+        | case                 | command                | code           | why                                              | meant                |
+        | neither given        | pnpm dalbo poll        | AGENT_REQUIRED | poll needs an agent: name one, or --self         | dalbo poll --self    |
+        | another agent's name | pnpm dalbo poll cl-vk7 | AGENT_NOT_YOU  | cl-vk7 isn't who's running this: you're cl-rv1   | dalbo poll cl-rv1    |
+
+    @POLL-11
+    Scenario Outline: --self with DALBO_CLANKER empty<case>: CLANKER_REQUIRED, nothing written
+      When cl-rv1 runs "<command>"
+      Then it prints:
+        """
+        dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set
+          start the session as yourself: DALBO_CLANKER=<you> claude
+        """
+      And it exits 2
+      And nothing is marked seen
+
+      Examples:
+        | case                | command                                             |
+        |                     | DALBO_CLANKER="" pnpm dalbo poll --self             |
+        | , with --exit-code  | DALBO_CLANKER="" pnpm dalbo poll --self --exit-code |
+
+  Rule: Nothing to do: one line
+
+    @POLL-04
+    Scenario: nothing to do since the last message seen
+      Given cl-rv1 has run "pnpm dalbo poll --self"
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it prints:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+        nothing new for cl-rv1 since cl-vk7/181
+        """
+      And it exits 0
+      And nothing is marked seen
+
+    @POLL-04b
+    Scenario: nothing ever seen
+      When cl-albo1 runs "pnpm dalbo poll cl-albo1"
+      Then it prints:
+        """
+        nothing new for cl-albo1, none seen yet
+        """
+      And it exits 0
+
+  Rule: --exit-code, for a script
+
+    @POLL-05
+    Scenario Outline: --exit-code <code>: <case>
+      When <agent> runs "<command>"
+      Then it exits <code>
+
+      Examples:
+        | case            | agent    | command                                     | code |
+        | nothing to do   | cl-albo1 | pnpm dalbo poll cl-albo1 --exit-code        | 0    |
+        | something to do | cl-rv1   | pnpm dalbo poll --self --exit-code          | 1    |
+
+    @POLL-05c
+    Scenario: --exit-code 2: unable, its refusal said
+      When cl-rv1 runs "pnpm dalbo poll cl-vk7 --exit-code"
+      Then it says "dalbo: AGENT_NOT_YOU: cl-vk7 isn't who's running this: you're cl-rv1"
+      And it exits 2
+
+    @POLL-05b
+    Scenario: without --exit-code, news or not, 0
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+      And it exits 0
+
+  Rule: A request owed is always something to do
+
+    @POLL-06
+    Scenario: a request owed, nothing else new: never the one line
+      Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
+      And cl-rv1 has run "pnpm dalbo poll --self"
+      When cl-rv1 runs "pnpm dalbo poll --self --exit-code"
+      Then it says "## owed"
+      And it says "  cl-vk7/182 @ … UTC: please review"
+      And it doesn't say "nothing new for"
+      And it exits 1
+
+  Rule: --check writes nothing, and its look doesn't count
+
+    @POLL-09
+    Scenario: --check marks nothing seen
+      When cl-rv1 runs "pnpm dalbo poll --self --check"
+      Then it says "pong: 1 new"
+      And it exits 0
+      And nothing is marked seen
+
+    @POLL-09b
+    Scenario: after a --check, the next poll finds the news as it was
+      Given cl-rv1 has run sliks rx
+      And cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
+      And cl-vk7 has run sliks rx
+      And cl-rv1 has run "pnpm dalbo poll --self --check"
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "  cl-vk7 saw your 1 at … UTC"
+      And it doesn't say "nothing new for"
+
+    @POLL-09c
+    Scenario: the hook's own command, all three at once: something to do, 1, and nothing marked seen
+      When cl-rv1 runs "pnpm dalbo poll --self --exit-code --check"
+      Then it says "pong: 1 new"
+      And it exits 1
+      And nothing is marked seen
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+
+    @POLL-07
+    Scenario: --exit-code's 1 is a look done, though it writes nothing: it moves receipts' since
+      Given cl-rv1 has run sliks rx
+      And cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
+      And cl-vk7 has run sliks rx
+      And cl-rv1 has run "pnpm dalbo poll --self --exit-code", which exits 1
+      When cl-rv1 runs "pnpm dalbo sliks receipts --self"
+      Then it prints:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+
+        no news on what you sent
+        """
+
+  Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2)
+
+    The bin `bin/pollHook.ts` with Claude Code's input on stdin, the session's two variables set (Design 7, R13b,
+    answer 30). Each case then polls, to see the news unmoved.
+
+    @HOOK-01
+    Scenario: DALBO_CLANKER empty: the prompt through
+      When cl-rv1's session, its DALBO_CLANKER empty, submits "/dalbo poll --self"
+      Then the hook lets the prompt through
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+
+    @HOOK-02
+    Scenario: nothing to do: blocked, poll's one line shown
+      Given cl-rv1 has run sliks rx
+      When cl-rv1's session submits "/dalbo poll --self"
+      Then the hook blocks the prompt, showing:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+        nothing new for cl-rv1 since cl-vk7/181
+        """
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "nothing new for cl-rv1 since cl-vk7/181"
+
+    @HOOK-02b
+    Scenario: typed by poll's old name: blocked, the last line saying so
+      Given cl-rv1 has run sliks rx
+      When cl-rv1's session submits "/dalbo ping --self"
+      Then the hook blocks the prompt, showing:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+        nothing new for cl-rv1 since cl-vk7/181
+        ping is poll's old name, being retired
+        """
+
+    @HOOK-03
+    Scenario: something to do: the prompt through, the news still new
+      When cl-rv1's session submits "/dalbo poll --self"
+      Then the hook lets the prompt through
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+
+    @HOOK-03b
+    Scenario: a request owed, nothing else new: the prompt through
+      Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
+      And cl-rv1 has run sliks rx
+      When cl-rv1's session submits "/dalbo poll --self"
+      Then the hook lets the prompt through
+      When cl-rv1 runs "pnpm dalbo sliks owed --self"
+      Then it says "  cl-vk7/182 @ … UTC: please review"
+
+    @HOOK-01b
+    Scenario: DALBO_AUTHOR empty, nothing to do: the prompt through, never a block (answer 30)
+      Given cl-rv1 has run sliks rx
+      When cl-rv1's session, its DALBO_AUTHOR empty, submits "/dalbo poll --self"
+      Then the hook lets the prompt through
+
+    @HOOK-04
+    Scenario: an agent the store has never seen: blocked, none seen yet, so a misspelt name shows at once
+      When cl-ops1's session submits "/dalbo poll --self"
+      Then the hook blocks the prompt, showing:
+        """
+        --self is cl-ops1, from DALBO_CLANKER
+        nothing new for cl-ops1, none seen yet
+        """
+
+    @HOOK-05
+    Scenario: any other prompt: through, no poll run
+      When cl-rv1's session submits "/dalbo poll --self please"
+      Then the hook lets the prompt through
+
+  Rule: Each query's since: its own looks, succeeded, kept or pending
+
+    @SINCE-01
+    Scenario: a succeeded poll moves receipts' since, its run read before any write of its author's
+      Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
+      And cl-vk7 has run sliks rx
+      And cl-rv1 has run "pnpm dalbo poll --self"
+      When cl-rv1 runs "pnpm dalbo sliks receipts --self"
+      Then it prints:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+
+        no news on what you sent
+        """
+
+    @SINCE-01b
+    Scenario: a refused poll moves nothing
+      Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
+      And cl-vk7 has run sliks rx
+      And cl-rv1 has been refused "pnpm dalbo poll cl-vk7"
+      When cl-rv1 runs "pnpm dalbo sliks receipts --self"
+      Then it says "  cl-vk7 saw your 1 at … UTC"
+
+    @SINCE-02
+    Scenario: a read naming another agent leaves that agent's since
+      Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
+      And cl-vk7 has run sliks rx
+      And devalbo has run "pnpm dalbo sliks receipts cl-rv1"
+      And these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is assigned to cl-rv1
+      And devalbo has run "pnpm dalbo slices --changed cl-rv1"
+      When cl-rv1 runs "pnpm dalbo sliks receipts --self"
+      Then it says "  cl-vk7 saw your 1 at … UTC"
+      When cl-rv1 runs "pnpm dalbo slices --changed --self"
+      Then it says "  slice-001: owner set to cl-rv1 by devalbo at … UTC"
+
+  Rule: --self must be the signer (answer 27)
+
+    @SELF-01
+    Scenario: DALBO_CLANKER isn't the run's author: AGENT_NOT_YOU, and no since moved
+      Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
+      And cl-vk7 has run sliks rx
+      When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo poll --self --author cl-vk7"
+      Then its first line is "--self is cl-rv1, from DALBO_CLANKER"
+      And its second line is "dalbo: AGENT_NOT_YOU: cl-rv1 isn't who's running this: you're cl-vk7"
+      And its third line is "  did you mean: dalbo poll cl-vk7"
+      And it exits 2
+      And nothing is marked seen
+      When cl-rv1 runs "pnpm dalbo sliks receipts --self"
+      Then it says "  cl-vk7 saw your 1 at … UTC"
+
+    @SELF-01b
+    Scenario Outline: the same refusal for <command>
+      When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo <command> --author cl-vk7"
+      Then its second line is "dalbo: AGENT_NOT_YOU: cl-rv1 isn't who's running this: you're cl-vk7"
+      And its third line is "  did you mean: dalbo <meant> cl-vk7"
+      And it exits 2
+
+      Examples:
+        | command                  | meant            |
+        | sliks rx --self          | sliks rx         |
+        | sliks owed --self        | sliks owed       |
+        | sliks receipts --self    | sliks receipts   |
+        | slices --changed --self  | slices --changed |
+
+  Rule: A request's round trip, as two clankers run it
+
+    @TRIP-01
+    Scenario: sent, polled, accepted, answered, the answer polled, nothing owed
+      Given cl-vk7 has run "pnpm dalbo sliks tx "please review the plan" --to cl-rv1"
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "  respond: dalbo label cl-vk7/182 accepted | declined --reason "<why>" | questioned [--reason "<why>"]"
+      When cl-rv1 runs "pnpm dalbo label cl-vk7/182 accepted"
+      Then it exits 0
+      When cl-rv1 runs "pnpm dalbo sliks tx "approved, two nits" --to cl-vk7 --re cl-vk7/182"
+      Then it says "cl-rv1 → cl-vk7 @ … UTC [msg 1, re cl-vk7 msg 182]: approved, two nits"
+      And it says "  poll cl-vk7"
+      When cl-vk7 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+      And it says "… cl-rv1 → cl-vk7 @ … UTC [msg 1, re cl-vk7 msg 182]: approved, two nits"
+      And it says "  cl-rv1 saw your 182 at … UTC; accepted; answered by msg 1"
+      When cl-rv1 runs "pnpm dalbo sliks owed --self"
+      Then it prints:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+
+        nothing owed
+        """
+      When cl-vk7 runs "pnpm dalbo poll --self"
+      Then it prints:
+        """
+        --self is cl-vk7, from DALBO_CLANKER
+        nothing new for cl-vk7 since cl-rv1/1
+        """
+      And it exits 0

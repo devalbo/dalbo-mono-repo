@@ -37,6 +37,15 @@ export const NOTHING_WRITTEN = "nothing was written";
 
 const viaRelay = relayForTests();
 
+/** What a step file reads just before each command a scenario runs, `I run` or an agent's (slice-012d). */
+type BeforeCommand = (world: Scenario) => Promise<void>;
+const beforeCommands: BeforeCommand[] = [];
+
+/** Has `read` run just before each scenario's command, as `nothing was written` has the stores counted. */
+export const beforeEachCommand = (read: BeforeCommand): void => {
+  beforeCommands.push(read);
+};
+
 /**
  * The sets, each a store's id in the config `init` makes for it: SQLite, Evolu, the JSON store
  * (slice-003a3), and `parity`, whose entry names the three (slice-003a3, Validation 2; H2).
@@ -244,6 +253,7 @@ export class Scenario extends QuickPickleWorld {
     if (this.info.steps.includes(NOTHING_WRITTEN)) {
       this.before = await this.storeCounts();
     }
+    for (const read of beforeCommands) await read(this);
     this.last = await this.run(command);
   }
 

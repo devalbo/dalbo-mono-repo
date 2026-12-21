@@ -79,35 +79,45 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) =>
     null,
   );
 
+/**
+ * 25 seeds of a store written and read back: 2.6 to 6.5 s alone, past the preset's 15 s four times in slice-012d with
+ * several checks on the machine at once (its reconciliation's O1). Its own limit, as TX-05 has, never fewer seeds.
+ */
+const SEEDS_MS = 120_000;
+
 describe("P1, a fact kept in a JSON store lists back the same (property)", () => {
-  it("every kind, any author: the same rows under the same ids, each line canonical", async () => {
-    await generatedAsync(25, async (random) => {
-      const folder = filePathSchema.parse(tempFolder("dalbo-json-p1-"));
-      const said: Message[] = [];
-      const store = await openedIn(folder, said, pick(random, AUTHORS));
-      const rows = await Promise.all(
-        Array.from({ length: 1 + random.below(12) }, async () => {
-          const fact = aFact(random);
-          const author = pick(random, AUTHORS);
-          return { id: await factId(fact, author), author, fact };
-        }),
-      );
-      await store.keep(rows);
-      const listed = [];
-      for (const type of FACT_TYPES) {
-        for (const row of await store.list(type)) listed.push(canonicalJson({ type, ...row }));
-      }
-      await store.close();
-      const kept = new Set(
-        rows.map(({ id, author, fact }) => canonicalJson({ ...fact, id, author })),
-      );
-      expect(listed.toSorted((one, other) => one.localeCompare(other))).toEqual(
-        [...kept].toSorted((one, other) => one.localeCompare(other)),
-      );
-      const logged = await loggedIn(folder);
-      expect(logged).toHaveLength(kept.size);
-      for (const each of logged) expect(each.line).toBe(canonicalJson(each.fact));
-      expect(said).toEqual([]);
-    });
-  });
+  it(
+    "every kind, any author: the same rows under the same ids, each line canonical",
+    async () => {
+      await generatedAsync(25, async (random) => {
+        const folder = filePathSchema.parse(tempFolder("dalbo-json-p1-"));
+        const said: Message[] = [];
+        const store = await openedIn(folder, said, pick(random, AUTHORS));
+        const rows = await Promise.all(
+          Array.from({ length: 1 + random.below(12) }, async () => {
+            const fact = aFact(random);
+            const author = pick(random, AUTHORS);
+            return { id: await factId(fact, author), author, fact };
+          }),
+        );
+        await store.keep(rows);
+        const listed = [];
+        for (const type of FACT_TYPES) {
+          for (const row of await store.list(type)) listed.push(canonicalJson({ type, ...row }));
+        }
+        await store.close();
+        const kept = new Set(
+          rows.map(({ id, author, fact }) => canonicalJson({ ...fact, id, author })),
+        );
+        expect(listed.toSorted((one, other) => one.localeCompare(other))).toEqual(
+          [...kept].toSorted((one, other) => one.localeCompare(other)),
+        );
+        const logged = await loggedIn(folder);
+        expect(logged).toHaveLength(kept.size);
+        for (const each of logged) expect(each.line).toBe(canonicalJson(each.fact));
+        expect(said).toEqual([]);
+      });
+    },
+    SEEDS_MS,
+  );
 });

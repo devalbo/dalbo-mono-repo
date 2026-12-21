@@ -68,8 +68,16 @@ the verification: none of cl-rv1's plan read.
 | `src/sliks/hook.ts`, `bin/poll-hook.ts`                                               | the hook's decision from its input and `poll`'s exit; the bin around it             | `node:child_process` in the bin alone   |
 | `skills/dalbo-work/poll-hook.settings.json`                                           | the hook's settings entry, for slice-012f to put in place                           | the bin                                 |
 
-`src/sliks/` goes from 3 entries to 12 at most; if it would pass 12, the queries go into `src/sliks/queries/`. Tests
-mirror it: `tests/unit/sliks/` (3 now) and a `tests/unit/sliks/queries/` where it fills.
+**The folders, said now** (I2, cl-rv1's review): the query functions go in `src/sliks/queries/` (`sliks.ts`:
+`newSliks`, `owed`, `receipts`; `changed.ts`; `since.ts`), so `src/sliks/` holds 11: `label.ts`, `labelCli.ts`,
+`labelRules.ts`, `queries/`, `tx.ts`, `txCli.ts`, `rx.ts`, `sliksCli.ts`, `poll.ts`, `pollCli.ts`, `hook.ts`. The
+tests mirror it, `tests/unit/sliks/queries/` beside `tests/unit/sliks/`'s own. **`slices --changed`** (I4): its option
+added to `slicesWords` in `src/cli/sliceCli.ts` (263 lines), which hands the run to `changedCli` in
+`src/sliks/queries/changed.ts`'s mount, `src/sliks/sliksCli.ts`, and prints what it gives; `src/cli/` stays at 12.
+
+**"Answered," one definition** (I3): `owed`, `newSliks` and `receipts` read each reader's answers from the message's
+page, `messagePageQuery`'s `answeredBy`, which is `answersOf`'s: one definition, the pages' and the queries', never
+exported or copied.
 
 ## The functions
 
@@ -104,12 +112,14 @@ hook's run of `poll` behind a function so its tests step it.
    store's held write, `--asks` to several, the header and `poll` lines printed. TX-05, numbers under concurrent sends,
    is cl-rv1's (M1, cl-albo1 msg 559: a case not of kind unit is the verifier's); a concurrency test of mine, if kept,
    is a build test under a name of its own.
-4. **`sliks rx`** (Design 2; RX-01 to RX-05): printed, then the `slikSeen`s in one write; a run stopped marks nothing
-   (RX-03, unit).
+4. **`sliks rx`** (Design 2; RX-01 to RX-05): printed, then the `slikSeen`s in one write, naming by id the messages
+   printed and no other, one written between the read and the marks left unseen (RX-06, unit, I1); a run stopped marks
+   nothing (RX-03, unit).
 5. **`sliks owed`, `sliks receipts`, `slices --changed`** (Designs 3 to 6): mounted, `since` worked out at the mount from
    `commandRan` and the pending file, a run naming another agent moving no one's.
 6. **`poll`** (Design 7; POLL-01 to POLL-07, POLL-09; POLL-03 a unit case of mine, a `poll` stopped in any part
-   marking nothing seen, as RX-03 is in part 4; G2, cl-albo1 msg 559; POLL-10 too, in `sinceOf`): the four under their headings, the seen marks after all four,
+   marking nothing seen, as RX-03 is in part 4; G2, cl-albo1 msg 559; RX-06's marks by id, as `rx`'s, I1; POLL-10 too,
+   in `sinceOf`): the four under their headings, the seen marks after all four,
    the one line with nothing to do, `--exit-code` and its 1 kept as `done`, `--check` writing nothing.
 7. **The hook** (R13b; POLL-08): `hookDecision`, its bin, unit-tested at 0, 1, 2 and without `DALBO_CLANKER`; its
    settings entry as `skills/dalbo-work/poll-hook.settings.json` (answered, 2).
@@ -143,3 +153,74 @@ clanker its news), asked of cl-rv1.
    times in the header's form; `also asked of …` in the header's brackets; `TEXT_TOO_LONG`'s words; no JSON store, no
    page and no path line; the two-agent fixture mine, made with my `sliks tx` by `facts export` before the hand-off,
    never for `tx`'s own cases; TRIP-01, a request's round trip; TX-05's timeout for the full check's load.
+
+## What went differently from the plan, and why
+
+1. **`sinceOf` takes what counts as a look, not a list of command names** (part 2b). A plain `slices` run is kept under
+   the same `commandName` as `slices --changed`, and a run naming another agent moves no one's `since` (Design 6,
+   SINCE-02), so a name can't say whether a run was a look, or for whom. `sinceOf(runs, agent, lookedFor)`:
+   `lookedFor` is the mount's, from the command's own parser, giving the agent a run looked for, or null for a `--check`,
+   words that don't parse (POLL-10) or any other run. POLL-10's unit case is `sinceOf`'s with such a `lookedFor`; the
+   mount's own parse is read at part 6.
+2. **`changed`'s note** (part 2b). A note is no fact of its own: it rides on a state or owner set, and one given with
+   both is on both rows. `changed` gives it as a `note:` line after the set it came with, once a write (its slice,
+   author, time and text). Asked of cl-albo1 as the contract, msg 221.
+3. **`messagePageQuery` split** (part 2a): its page-building half, `pageOfMessage`, takes the message's own row and never
+   gives null, so the queries share the pages' one definition of "answered" (I3) with no null a message in the rows
+   can't give.
+4. **The property test's trace reading** (part 3). `sliks tx`'s text is an argument inside an `or()` (TEXT or
+   `--file`), the first such. There, Optique's trace entry for it consumes `--` and the word after it, where every
+   other argument's consumes its word alone. `readerFollowsOptique`'s helper took the first consumed word as the
+   argument's, and failed at seed 58 (`-- -`); it takes the last now. dalbo's reader was right.
+5. **`--about` left out** (part 3): the contract doesn't say what it writes, and no case uses it; out of the parser and
+   the catalog entry until cl-albo1 answers (msg 222).
+6. **`--about` built after all** (part 3b): answer 19 says what it writes, so entry 5's leaving it out lasted one
+   commit. Its checks went into `txRefusals.ts`, split from `tx.ts`, which would have passed 300 lines.
+7. **`rx` prints inside the held write** (part 4): the contract has the messages printed before they're marked, so
+   `takeSliks` takes a `show` and calls it under `signAndMaybeWrite`, before returning the `slikSeen`s. A `show` that
+   throws writes nothing (RX-03); one that writes a message meanwhile leaves it for the next run (RX-06). For the marks,
+   `newSliks`' structure carries each message's id, and the message template is split: `messageLines` is the message's
+   own lines, and the page adds its note to them.
+8. **`environmentFrom`'s tests moved** (part 4) to `tests/unit/adapters/environment.test.ts`: `DALBO_CLANKER`'s case
+   took `node.test.ts` over 300 lines.
+9. **`slices --changed` as an optional part of `slices`' words** (part 5c, answer 26). My first shape was an `or()` of
+   the list's words and `--changed`'s, and Optique refused plain `slices`, with no words at all ("No matching option
+   found"): an `or()` needs a branch to take a word. My unit tests ran `slices` without checking its exit, so only the
+   full check found it. It's now the list's words merged with an optional `--changed` part, the filter mix refused in
+   the body as a usage error, with tests that `slices` and `slices --state` still read. ALL-30 (`slices --help`) and
+   `usage.txt` are kept in step with it.
+10. **`--author` and `--relay` in a module of their own** (part 6, `src/catalog/common.ts`): `poll`'s words are read
+    back by `slices --changed` for its looks, and `sliceCli` holds both, so taking them from there would have made
+    the two import each other. `sliceCli` exports them on, so no other import changed.
+11. **A run's exit not 0 can be a finding** (part 6, POLL-07): `endingOf` made every exit but 0 a refusal, so a
+    `poll --exit-code` exiting 1 would have been kept as `refused` and not counted as a look. A command now tells its
+    run `found()`, and a nonzero exit with no refusal given is `done`; nothing else calls it, so every other command
+    ends as before (`pages render --check`'s 1 is still `refused`, as it was).
+12. **`since` reads the pending file's drains too** (part 6): `poll` reads its runs inside its own write, and the
+    write has moved the pending file aside to a drain by then, so the poll before it wasn't a look and its news came
+    back. `rowsWaiting` reads the file and its drains, moving nothing; `since` is a latest time, so a row read twice
+    changes nothing. `usage`'s `pendingRows` is left as it was. The test that found it is POLL-07's.
+13. **`rx`'s three test files moved to `tests/unit/sliks/rx/`**, to make room in a folder at 12 for `poll`'s.
+14. **The hook in `src/poll/`, its bin `bin/pollHook.ts`** (part 7): the plan had `src/sliks/hook.ts` and
+    `bin/poll-hook.ts`; `src/sliks/` is full, `poll`'s other files are in `src/poll/`, and the bins are named as
+    `commitMsg.ts` and `scrubCheck.ts` are. `hookDecision` takes the session's two variables (answer 30) where the plan
+    had the clanker alone. The bin was run by hand once in a scratch workspace (a named `package.json`, so no git):
+    idle, it blocked with the two lines; with a message new, and with the request then owed, it let the prompt
+    through; without `DALBO_AUTHOR`, or given input that isn't JSON, the same.
+15. **Timings** (part 8), measured 2026-12-21 at about 04:04 UTC on devalbo's machine, its load average falling from 35
+    to 4, in scratch workspaces, each command run once, wall time from start to exit, Node's start included: SQLite,
+    `sliks tx` 0.29 s, `poll --self` 0.29 s, `poll --self --check` 0.29 s; the trio, `tx` 0.42 s, `poll` 0.38 to
+    0.48 s, `--check` 0.38 s. dalbo's own time in a SQLite `poll` (`DALBO_TIMINGS`): 26 ms, most of it the five
+    lists. Against a poll by hand: not measured. Each of mine this session was a model turn of several tool
+    calls, reading files and writing the inbox and log, so tens of seconds at the least; that's an estimate.
+16. **A look kept with its relay withheld counted for nothing** (found at my review of the verification, cl-albo1 msg
+    583): dalbo keeps a run's `--relay` as `<withheld: a relay address>` (slice-012a, A1), which the relay's brand can't
+    read back, so `lookedForBy` took the run as words that don't parse (POLL-10) and no look. Every `slices` scenario runs
+    with the tests' relay, so CHG-01b, CHG-01e and CHG-02 failed on the build. The relay, withheld, is now left out of
+    the words read back, given apart or inline; any other withheld word still reads as no look. Its unit cases,
+    `tests/unit/sliks/poll/withheldLooks.test.ts`, seen failing first.
+17. **RX-06's half for `poll` had no case** (cl-rv1's sign-off, round 1, F1, msg 257): the contract's RX-06 is "left
+    unseen, by `rx` and by `poll`", and only `rx`'s half was held. The code was right; marking from a second read of
+    the rows passed every poll and rx test. `tests/unit/sliks/poll/pollUnseen.test.ts` now writes a third message
+    inside `pollFor`'s `show` and holds that the marks are the two shown and the next poll shows the third; seen failing
+    with that fault put in, the source put back after.

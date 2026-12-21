@@ -5,6 +5,7 @@ import { PAGE_COMMANDS } from "./commands/pageCommands.ts";
 import { RUN_COMMANDS } from "./commands/runCommands.ts";
 import type { Catalog } from "./schema.ts";
 import { SLICE_COMMANDS } from "./commands/sliceCommands.ts";
+import { SLIKS_COMMANDS } from "./commands/sliksCommands.ts";
 
 /** A catalog that isn't valid, refused at load, each fault a line (slice-016's Design 2). */
 export class CatalogInvalid extends Error {}
@@ -22,6 +23,7 @@ export const BUILT = [
   ...FACTS_COMMANDS,
   ...PAGE_COMMANDS,
   ...RUN_COMMANDS,
+  ...SLIKS_COMMANDS,
 ] as const;
 
 /**

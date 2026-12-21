@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vitest";
+import { countOf, ROOT, tx, txWorld } from "./txWorld.ts";
+
+/**
+ * `sliks tx`'s refusals (slice-012d, Design 1; TX-04, TX-07 and TX-10 as units): each alone, in the
+ * contract's order, the first named alone, nothing written; and its usage errors, exit 2.
+ */
+
+/** A world with cl-rv1's msg 1 to cl-vk7 in it, written as cl-rv1. */
+const withTheirs = async (store: "sqlite" | "trio" = "sqlite") => {
+  const fake = await txWorld(store);
+  await tx(fake, "theirs", "--to", "cl-vk7", "--author", "cl-rv1");
+  return fake;
+};
+
+const refusedWith = async (fake: Awaited<ReturnType<typeof txWorld>>, ...words: string[]) => {
+  const before = countOf(fake);
+  const ran = await tx(fake, ...words);
+  expect(countOf(fake)).toBe(before);
+  return ran;
+};
+
+/** Each refusal: its case, the words, and what it says first (contract, 1 to 6). */
+const REFUSALS: readonly (readonly [string, readonly string[], string])[] = [
+  ["no text", ["--to", "cl-rv1"], "dalbo: TEXT_REQUIRED: no text: give it, or --file"],
+  ["a blank text", ["  \n", "--to", "cl-rv1"], "dalbo: TEXT_REQUIRED: no text: give it, or --file"],
+  [
+    "a file not there",
+    ["--file", "/gone.md", "--to", "cl-rv1"],
+    "dalbo: TEXT_REQUIRED: no text: no file at /gone.md",
+  ],
+  [
+    "to itself",
+    ["hi", "--to", "cl-rv1,cl-vk7"],
+    "dalbo: TX_TO_SELF: cl-vk7 sends to others, never to itself",
+  ],
+  [
+    "--asks to nobody",
+    ["hi", "--to", "nobody", "--asks"],
+    "dalbo: ASKS_NOBODY: --asks asks somebody: give --to the agents asked",
+  ],
+  [
+    "--re naming none",
+    ["hi", "--to", "cl-rv1", "--re", "cl-rv1/9"],
+    "dalbo: SLIK_NOT_FOUND: no message cl-rv1/9 in the store",
+  ],
+  [
+    "--supersedes naming none",
+    ["hi", "--to", "cl-rv1", "--supersedes", "nope"],
+    "dalbo: SLIK_NOT_FOUND: no message nope in the store",
+  ],
+  [
+    "--supersedes another's",
+    ["hi", "--to", "cl-rv1", "--supersedes", "cl-rv1/1"],
+    "dalbo: SLIK_NOT_YOURS: cl-rv1/1 is cl-rv1's: a message supersedes its writer's own alone",
+  ],
+  [
+    "a label not the repo's",
+    ["hi", "--to", "cl-rv1", "--label", "nope"],
+    "dalbo: LABEL_UNKNOWN: nope: it isn't one of the repo's labels",
+  ],
+  [
+    "a label not said at entry",
+    ["hi", "--to", "cl-rv1", "--label", "accepted"],
+    "dalbo: LABEL_NOT_AT_ENTRY: accepted isn't said as a message is written: give nit, smell, wish, finding\n  another wanted is a wish",
+  ],
+];
+
+describe("each refusal alone, nothing written (TX-04)", () => {
+  it.each(REFUSALS)("%s", async (_name, words, said) => {
+    const ran = await refusedWith(await withTheirs(), ...words);
+    expect(ran.code).toBe(2);
+    expect(ran.printed.join("\n").startsWith(said)).toBe(true);
+  });
+
+  it("a text over 64,000 code points, given by a file, saying its length", async () => {
+    const fake = await txWorld();
+    fake.files.set("/long.md", "😀".repeat(64_001));
+    expect(await refusedWith(fake, "--file", "/long.md", "--to", "cl-rv1")).toEqual({
+      code: 2,
+      printed: ["dalbo: TEXT_TOO_LONG: the text is 64,001 characters, over 64,000"],
+    });
+    fake.files.set("/most.md", "😀".repeat(64_000));
+    expect((await tx(fake, "--file", "/most.md", "--to", "cl-rv1")).code).toBe(0);
+  });
+});
+
+describe("the writer's box imported (TX-07)", () => {
+  const BOX = `${ROOT}/sliks/messages/by-cl-vk7`;
+
+  it("refuses a box with a message the store has no row for, naming the first", async () => {
+    const fake = await txWorld("trio");
+    fake.files.set(`${BOX}/msg-12.md`, "old");
+    fake.files.set(`${BOX}/msg-3.md`, "old");
+    fake.files.set(`${BOX}/inbox.md`, "not a message");
+    expect(await refusedWith(fake, "hi", "--to", "cl-rv1")).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: BOX_NOT_IMPORTED: cl-vk7's box holds msg-3.md, and the store has no row for it\n  its messages are imported first (slice-012f)",
+      ],
+    });
+  });
+
+  it("takes no box, a box whose messages all have rows, and any box with no JSON store", async () => {
+    const fake = await txWorld("trio");
+    expect((await tx(fake, "first", "--to", "cl-rv1")).code).toBe(0);
+    // the page as the records' files hold it: the fake keeps the JSON store's apart
+    fake.files.set(`${BOX}/msg-1.md`, "first");
+    expect((await tx(fake, "second", "--to", "cl-rv1")).code).toBe(0);
+    const bare = await txWorld();
+    bare.files.set(`${BOX}/msg-1.md`, "old");
+    expect((await tx(bare, "hi", "--to", "cl-rv1")).code).toBe(0);
+  });
+});
+
+describe("the first refusal of the order alone (TX-10)", () => {
+  it("names the earlier of two faults, every pair in order", async () => {
+    const fake = await withTheirs("trio");
+    fake.files.set(`${ROOT}/sliks/messages/by-cl-vk7/msg-7.md`, "old");
+    const firstOf = async (...words: string[]) =>
+      (await refusedWith(fake, ...words)).printed[0]?.split(":")[1]?.trim();
+    expect(await firstOf("--to", "cl-vk7")).toBe("TEXT_REQUIRED");
+    expect(await firstOf("hi", "--to", "cl-vk7", "--re", "x/1")).toBe("TX_TO_SELF");
+    expect(await firstOf("hi", "--to", "nobody", "--asks", "--re", "x/1")).toBe("ASKS_NOBODY");
+    expect(await firstOf("hi", "--to", "cl-rv1", "--re", "x/1", "--label", "nope")).toBe(
+      "SLIK_NOT_FOUND",
+    );
+    expect(await firstOf("hi", "--to", "cl-rv1", "--label", "nope")).toBe("BOX_NOT_IMPORTED");
+  });
+});
+
+describe("usage errors, exit 2, nothing written (Design 1)", () => {
+  it("--asks with --for-the-record, and a text with --file", async () => {
+    const fake = await txWorld();
+    const both = await refusedWith(fake, "hi", "--to", "cl-rv1", "--asks", "--for-the-record");
+    expect(both.code).toBe(2);
+    expect(both.printed.join("\n")).toContain(
+      '"--asks" and "--for-the-record" cannot be used together.',
+    );
+    expect((await refusedWith(fake, "hi", "--file", "/x.md", "--to", "cl-rv1")).code).toBe(2);
+  });
+});

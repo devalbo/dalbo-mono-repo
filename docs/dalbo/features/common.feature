@@ -71,7 +71,7 @@ Feature: Every dalbo command
       When I run "pnpm dalbo slices --help"
       Then it prints:
         """
-        Usage: dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL]
+        Usage: dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]
 
         every slice, a line each
 
@@ -79,10 +79,16 @@ Feature: Every dalbo command
           --owner AGENT               its owner
           --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
           --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --changed                   each fact of the agent's slices since its last look, instead of the list
+          AGENT                       with --changed, the agent whose slices: its own, or another's view
+          --self                      the agent running it, from DALBO_CLANKER, said back first; unset or empty, refused
           --because TEXT              why it's run, kept with the run
           --prompted-by SLIK          the slik that prompted it
           --asked-by AGENT            who asked for it to be run
           --keep-output               its output kept with the run, whole
+
+        --changed and an agent, or --self: each fact of the agent's slices since its last look, a line each
+        an agent or --self without --changed, or --changed with --state or --owner, is a usage error
         """
       And it exits 0
       And nothing was written
@@ -646,3 +652,139 @@ Feature: Every dalbo command
         dalbo: no slices
         """
       And it exits 0
+
+  Rule: slice-012d's commands' pages, from the catalog (Design 11)
+
+    # Written by cl-rv1 from the catalog's entries; made exact at the sign-off, ALL-30's form, from the build's pages
+    # (`slices --help`'s is ALL-30's own).
+    @ALL-31
+    Scenario: sliks tx's page
+      When I run "pnpm dalbo sliks tx --help"
+      Then it prints:
+        """
+        Usage: dalbo sliks tx [(TEXT | --file FILE)] --to AGENTS [--re SLIK...] [--supersedes SLIK] [--about REFERENCE] [--label LABEL] [(--asks | --for-the-record)] [--author AGENT] [--relay URL]
+
+        a message sent: numbered, its rows all or none, its page
+
+          TEXT                        the message, its first line its summary; or --file
+          --file FILE                 the message's text from this file, in place of TEXT
+          --to AGENTS                 whom it's to, agents comma-separated, or nobody: one, direct; several, a group
+          --re SLIK                   a message it answers, as cl-vk7/181; given again for each
+          --supersedes SLIK           a message of the writer's own that this one stands in place of
+          --about REFERENCE           what it's about, a slice or a message as cl-vk7/181: its whole text highlighted about it
+          --label LABEL               what it is, as it's written: nit, smell, wish or finding
+          --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
+          --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --asks                      to several, a direct request to each, one message apiece
+          --for-the-record            a direct message asking nothing: never a request
+          --because TEXT              why it's run, kept with the run
+          --prompted-by SLIK          the slik that prompted it
+          --asked-by AGENT            who asked for it to be run
+          --keep-output               its output kept with the run, whole
+
+        to one agent, direct, and a request unless it answers one (--re) or is --for-the-record
+        to several, a group, never a request; --asks makes it a direct request to each, one message apiece
+        to nobody, a note; with --about and --label, a nit, smell, wish or finding said in full
+        --asks with --for-the-record is a usage error
+        """
+      And it exits 0
+      And nothing was written
+
+    @ALL-31b
+    Scenario: sliks rx's page
+      When I run "pnpm dalbo sliks rx --help"
+      Then it prints:
+        """
+        Usage: dalbo sliks rx [(AGENT | --self)] [--author AGENT] [--relay URL]
+
+        new messages whole, oldest first, then the ones printed marked seen, by id
+
+          AGENT                       the agent taking its messages in: the runner
+          --self                      the agent running it, from DALBO_CLANKER, said back first; unset or empty, refused
+          --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
+          --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --because TEXT              why it's run, kept with the run
+          --prompted-by SLIK          the slik that prompted it
+          --asked-by AGENT            who asked for it to be run
+          --keep-output               its output kept with the run, whole
+
+        a respond: line under each request still owed; pong: nothing new when there's none
+        the agent named, or --self; neither refused, and another's name
+        """
+      And it exits 0
+      And nothing was written
+
+    @ALL-31c
+    Scenario: sliks owed's page
+      When I run "pnpm dalbo sliks owed --help"
+      Then it prints:
+        """
+        Usage: dalbo sliks owed [(AGENT | --self)] [--author AGENT] [--relay URL]
+
+        the direct requests it has seen and not answered, declined or superseded
+
+          AGENT                       the agent it's for: its own, or another's view of it
+          --self                      the agent running it, from DALBO_CLANKER, said back first; unset or empty, refused
+          --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
+          --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --because TEXT              why it's run, kept with the run
+          --prompted-by SLIK          the slik that prompted it
+          --asked-by AGENT            who asked for it to be run
+          --keep-output               its output kept with the run, whole
+
+        a line each, oldest first, with its response; nothing owed when there's none
+        another's name for its view; --self must be the author
+        """
+      And it exits 0
+      And nothing was written
+
+    @ALL-31d
+    Scenario: sliks receipts's page
+      When I run "pnpm dalbo sliks receipts --help"
+      Then it prints:
+        """
+        Usage: dalbo sliks receipts [(AGENT | --self)] [--author AGENT] [--relay URL]
+
+        what's happened to its messages since its last look: seen, responses, answers, superseded
+
+          AGENT                       the agent it's for: its own, or another's view of it
+          --self                      the agent running it, from DALBO_CLANKER, said back first; unset or empty, refused
+          --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
+          --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --because TEXT              why it's run, kept with the run
+          --prompted-by SLIK          the slik that prompted it
+          --asked-by AGENT            who asked for it to be run
+          --keep-output               its output kept with the run, whole
+
+        since its last sliks receipts or poll, done; a look for another agent moves none
+        another's name for its view; --self must be the author
+        """
+      And it exits 0
+      And nothing was written
+
+    @ALL-31e
+    Scenario: poll's page
+      When I run "pnpm dalbo poll --help"
+      Then it prints:
+        """
+        Usage: dalbo poll [(AGENT | --self)] [--exit-code] [--check] [--author AGENT] [--relay URL]
+
+        the runner's new messages, what it owes, what came of what it sent, its slices changed
+
+          AGENT                       the agent polling: the runner
+          --self                      the agent running it, from DALBO_CLANKER, said back first; unset or empty, refused
+          --exit-code                 exit 0 with nothing to do, 1 with something, 2 unable
+          --check                     nothing written: only what it finds, said
+          --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
+          --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --because TEXT              why it's run, kept with the run
+          --prompted-by SLIK          the slik that prompted it
+          --asked-by AGENT            who asked for it to be run
+          --keep-output               its output kept with the run, whole
+
+        each part under its heading, as its own command prints it; the new messages marked seen once all are printed
+        nothing to do: one line, nothing new for <agent> since <writer>/<N>
+        --check writes nothing and is no look; --exit-code: 0 nothing to do, 1 something, 2 unable
+        """
+      And it exits 0
+      And nothing was written

@@ -55,18 +55,22 @@ const agentLine = (one: MessagePage["agents"][number]): string => {
   return `- ${markedSaid(one.agent)}: ${parts.join("; ")}`;
 };
 
-/** A message's page: its header line and body, then each agent it's to. */
+/**
+ * A message's own lines: its header line and body, then each agent it's to. `sliks rx` prints
+ * them so (slice-012d, the contract's answer 10), the page's note left to the page.
+ */
+export const messageLines = (page: MessagePage): readonly string[] => [
+  headerOf(page),
+  ...(page.body === "" ? [] : ["", page.body]),
+  "",
+  "## To",
+  "",
+  ...(page.agents.length === 0 ? ["No one."] : page.agents.map((one) => agentLine(one))),
+];
+
+/** A message's page: its own lines, then the note every slik page carries. */
 export const messagePageText = (page: MessagePage): FileText =>
-  textOf([
-    headerOf(page),
-    ...(page.body === "" ? [] : ["", page.body]),
-    "",
-    "## To",
-    "",
-    ...(page.agents.length === 0 ? ["No one."] : page.agents.map((one) => agentLine(one))),
-    "",
-    SLIK_GENERATED,
-  ]);
+  textOf([...messageLines(page), "", SLIK_GENERATED]);
 
 /** An agent's inbox: where it's read up to, then a line a message it's seen, oldest first. */
 export const inboxPageText = (page: InboxPage): FileText => {

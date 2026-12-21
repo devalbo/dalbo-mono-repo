@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { cli } from "../../helpers/cli.ts";
+import { countOf, rowsOf, tx, txWorld } from "./txWorld.ts";
+
+/**
+ * `sliks tx --about` (slice-012d, the contract's answer 19; TX-11 as a unit): a slice or a message,
+ * a `slikHighlighted` of the whole message about it with the message's rows; anything else refused
+ * at the order's step 4.
+ */
+
+/** A world with slice-001 added, and cl-rv1's msg 1 to cl-vk7. */
+const withBoth = async () => {
+  const fake = await txWorld();
+  await cli(fake, "slice", "add", "--name", "one");
+  await tx(fake, "theirs", "--to", "cl-vk7", "--author", "cl-rv1");
+  return fake;
+};
+
+const idOfKind = (fake: Awaited<ReturnType<typeof txWorld>>, kind: string, n = 0) =>
+  [...fake.rows.sqlite.entries()].filter(([, row]) => row.fact.type === kind)[n]?.[0];
+
+describe("--about a slice or a message (TX-11)", () => {
+  it("about a slice: a highlight of the whole message, about the slice's added row", async () => {
+    const fake = await withBoth();
+    const ran = await tx(fake, "a nit", "--to", "nobody", "--about", "slice-001", "--label", "nit");
+    expect(ran.code).toBe(0);
+    expect(rowsOf(fake, "slikHighlighted")).toEqual([
+      expect.objectContaining({
+        highlightedText: null,
+        aboutKind: "sliceAdded",
+        aboutId: idOfKind(fake, "sliceAdded"),
+        slikId: idOfKind(fake, "slikWritten", 1),
+      }),
+    ]);
+  });
+
+  it("about a message by its writer and number, a highlight for each message --asks sends", async () => {
+    const fake = await withBoth();
+    await tx(fake, "on yours", "--to", "cl-rv1,cl-albo1", "--asks", "--about", "cl-rv1/1");
+    const about = rowsOf(fake, "slikHighlighted").map((row) => [row["aboutKind"], row["aboutId"]]);
+    const theirs = idOfKind(fake, "slikWritten");
+    expect(about).toEqual([
+      ["slikWritten", theirs],
+      ["slikWritten", theirs],
+    ]);
+  });
+});
+
+describe("--about refused at the order's step 4 (TX-11, TX-10)", () => {
+  it.each([
+    [
+      "a slice the store hasn't",
+      "slice-009",
+      "dalbo: SLICE_NOT_FOUND: no slice slice-009 in the store",
+    ],
+    [
+      "a message the store hasn't",
+      "cl-rv1/9",
+      "dalbo: SLIK_NOT_FOUND: no message cl-rv1/9 in the store",
+    ],
+    [
+      "anything else",
+      "packages/dalbo/README.md",
+      "dalbo: REFERENCE_NOT_YET: packages/dalbo/README.md isn't a slice or a message's writer and number, as cl-vk7/181\n  other references wait on item 27",
+    ],
+  ])("refuses %s, nothing written", async (_name, reference, said) => {
+    const fake = await withBoth();
+    const before = countOf(fake);
+    expect(await tx(fake, "hi", "--to", "cl-rv1", "--about", reference)).toEqual({
+      code: 2,
+      printed: [said],
+    });
+    expect(countOf(fake)).toBe(before);
+  });
+
+  it("is checked after --re and before the label", async () => {
+    const fake = await withBoth();
+    const first = async (...words: string[]) =>
+      (await tx(fake, "hi", "--to", "cl-rv1", ...words)).printed[0]?.split(":")[1]?.trim();
+    expect(await first("--re", "x/1", "--about", "slice-009")).toBe("SLIK_NOT_FOUND");
+    expect(await first("--about", "slice-009", "--label", "nope")).toBe("SLICE_NOT_FOUND");
+  });
+});
