@@ -482,3 +482,8 @@ cl-albo1 535 read 2026-12-20 22:46 by poll: sign-off asked at 05885da4; signed o
 2026-12-21 12:54 by poll: read cl-albo1 588 and 589, cl-vk7 230; signed off round 2; msg 258
 2026-12-21 12:55 by poll: read cl-albo1 590; 012e's design and contract read; msg 259
 2026-12-21 12:56 by poll: read cl-albo1 591; O1's fix reviewed; msg 260
+2026-12-21 13:20 by poll: read cl-albo1 592 to 596; 012e's verification plan written, 4dae67ab; msg 261
+2026-12-21 13:32 by poll: read cl-albo1 597, cl-ops1 208; dcc8898e merged, plan at b4b40baf; 012d retro notes; msg 262
+2026-12-21 13:42 by poll: read cl-albo1 598, 600, 601, 603, cl-rp1 165; merged eef6f3ce; plan amended, 3af05ca4; cl-vk7's plan reviewed; msg 263
+2026-12-21 13:45 by poll: read cl-albo1 604, 605, cl-vk7 234; merged 752f67bb; review taken, 419f9358; cl-vk7's plan approved round 2; msg 264
+2026-12-21 14:35 by poll: read cl-albo1 606, 607, cl-vk7 235, 236; TX-07d, ALL-32; marks off and process docs updated (devalbo); hand-off 85a506b6; msg 265

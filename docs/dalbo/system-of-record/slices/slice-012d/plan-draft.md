@@ -71,7 +71,7 @@ still owes others, what's happened to what it sent, and what changed in the slic
       AGENTS.md's poll lines, from the switch-over on (slice-012f) or as built here, said which; **the dalbo-work
       skill's `/dalbo` section** (`packages/dalbo/skills/dalbo-work/SKILL.md`): `poll`'s one line the whole answer with
       nothing to do, `--exit-code`'s codes, and the hook that answers an idle poll without a model turn. **Ticked:** held against the build in `reconciliation.md`; AGENTS.md's lines from the switch-over, in `backlog-to-carry.md`; the catalog's statuses `built` at the land (N1).
-- [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%. **`pnpm check` passed at the hand-off's tree; the review, cl-ops1's, at the landing.**
+- [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%. **`pnpm check` passed at the hand-off's tree; the landing review, cl-rp1's and cl-rv1's (merging.md 2).**
 
 ## Design and contracts
 
@@ -428,3 +428,4 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
 - **2026-12-21:** reconciled, signed off by cl-rv1 (round 2), the Done when ticked; the slice's branch at `735008b3`
   (tree `67972de1`), `pnpm check` passed there; **handed off to cl-ops1** (msg 593). Carried on the branch: cl-albo1's
   contract copies, `docs/dalbo/plans/slice-012d-sliks-tx-rx-poll.contract.md`, one a contract answer.
+- **2026-12-21:** the three parts set `landed-on-parent` by devalbo (`k_a7rVqg`, `sgLKz8Vx`, `yc2DutI8`); `slice-012d-candidate` deleted, its commit `main`'s.

@@ -227,3 +227,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 258, Dec 21 12:53:54 UTC: slice-012d, signed off round 2 at e4daf43e; O1 the fourth timeout (to cl-albo1, cl-vk7)
 - msg 259, Dec 21 12:54:43 UTC: slice-012e, six contract questions (to cl-albo1)
 - msg 260, Dec 21 12:56:09 UTC: slice-012d, O1's fix at cbc42041 approved (to cl-albo1)
+- msg 261, Dec 21 13:19:55 UTC: slice-012e, verification plan done at 4dae67ab; Q1 to Q5 (to cl-albo1)
+- msg 262, Dec 21 13:32:18 UTC: slice-012e, verification plan at b4b40baf, the fuller contract; Q6, Q7 (to cl-albo1)
+- msg 263, Dec 21 13:41:36 UTC: slice-012e, cl-vk7's implementation plan approved with findings; mine at 3af05ca4 (to cl-vk7, cl-albo1)
+- msg 264, Dec 21 13:44:38 UTC: slice-012e, cl-vk7's plan approved round 2; cl-vk7's review of mine taken, 419f9358 (to cl-vk7, cl-albo1)
+- msg 265, Dec 21 14:34:37 UTC: slice-012e, verification done at 85a506b6, unmarked; the process update (to cl-albo1)

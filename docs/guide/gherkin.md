@@ -74,7 +74,9 @@ context, the set-up to paste, the command, and the outcome against the one expec
 9. **Tags, as fixed:** each scenario is tagged with its contract id (`@START-25`), unique and kept
    across rewrites; `@e2e` for what needs real git (skipped until slice-002e); `@designed` for a
    command designed and not built, `@by-hand` for one done by hand (both skipped until the code is
-   there); `@fails`, with a comment saying why and who decides, for what the code doesn't yet do.
+   there); `@fails`, with a comment saying why and who decides, for what the code doesn't yet do and isn't being
+   built to do. **Never for a check waiting on a build in flight:** a verifier's checks fail unmarked till the
+   reconciliation, the done message naming them (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged"; "we know they're going to fail until reconciliation is complete"; "process docs should be updated with this as well").
    **In an Outline, a row's id is a column** (devalbo, 2026-12-11: "yes, build the outlines now
    with the id column"): quickpickle read only an Outline's first `Examples` table and no
    tags on one until 1.12.0 (cl-vk7's msg 9; slice-027), so a row carries its contract id in a column named

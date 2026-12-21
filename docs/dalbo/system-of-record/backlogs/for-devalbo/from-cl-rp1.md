@@ -221,3 +221,21 @@ the answers quoted.
   who found the gaps (the halves and third parties, never the designer); 2, dropped ("the errors will be there either
   way, won't they?"); 3, "@fails names its reason", after asking whether quickpickle flags it itself (it does, when a
   step runs); 4, "Take it"; 5, "Take it"; 6, "Take both"; 7, "Backlog item". In the retro's last section.
+
+### cl-rp1 ask 13: slice-012d's retro proposals 1 to 8: take each, as a guide line or a backlog item, or not?
+
+- **Kind:** decide.
+- **Why:** slice-012d's retro (`slices/slice-012d/retro.md`), its proposals, P15: not rules until taken.
+- **Framing:** 1, the design template asks what a built part says before the slices it needs land, and the hand-off
+  says what each built command answers on the shared store today (landing finding 1's lesson; three notes); 2, a
+  contract answer that changes what a command prints changes the contract's examples too (31 failures of one cause);
+  3, a contract row naming two places is two cases (F1); 4, a unit case of something read back from the store builds it
+  as the store keeps it, never typed by hand (the withheld relay); 5, a timeout recurring under load is a finding at its
+  second time, never "rides"; 6, the landing review runs no suite, the code by hand on a store copy (your words to me at
+  this landing), in `review-briefs.md` and my soul; 7, a message's header time from `date -u` before writing (twice);
+  8, an ask's options name the next slice's first steps when it's the same owner's and starts at once (ask 7).
+  **Mine:** take all eight; 1 most, as the gap it names was the only finding that mattered and was there from the
+  design; 2 to 4 are each one line; 6 is your own correction written down.
+- **Done when:** your answers, quoted here and in the retro.
+- **Blocks:** nothing; slice-012d is closed once the retro is committed.
+- **Asked:** 2026-12-21, in the retro and cl-rp1 msg 167.

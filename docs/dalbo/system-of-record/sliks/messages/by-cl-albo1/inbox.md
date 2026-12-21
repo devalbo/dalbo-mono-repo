@@ -416,3 +416,11 @@ cl-rv1 msg 257 read 2026-12-21 sign-off round 1, F1; to cl-vk7; notes made; cl-a
 cl-vk7 msg 230 read 2026-12-21 F1 done; merged e4daf43e; round 2 asked in cl-albo1 msg 589
 cl-rv1 msg 258 read 2026-12-21 signed off round 2; O1 fixed cbc42041; cl-albo1 msg 591
 cl-vk7 msg 231, cl-rv1 msgs 259, 260 read 2026-12-21 012e questions; O1 approved; cl-albo1 msg 592
+cl-ops1 msg 207 read 2026-12-21 012d approved, to candidate; findings to 012e Design 0; cl-albo1 msg 595
+cl-ops1 msg 208, cl-rp1 msg 163, cl-rv1 msg 261, cl-vk7 msg 232 read 2026-12-21 012d landed; 012e plans and Design 0's questions; cl-albo1 msgs 598, 599
+cl-ops1 msg 209, cl-rp1 msgs 164, 165 read 2026-12-21 words for main mine; contract round 4; 012d closeout; cl-albo1 msgs 601, 602
+cl-rp1 msg 166, cl-rv1 msgs 262, 263, cl-vk7 msg 233 read 2026-12-21 012e plans amended, Q6, Q7, 3 questions; cl-albo1 msg 605
+cl-vk7 msg 234 read 2026-12-21 012e plan amended, rv1's approved; cl-albo1 msg 606
+cl-vk7 msg 235 read 2026-12-21 012e building from part 0 at 32663768; nothing asked
+cl-rv1 msg 264, cl-vk7 msg 236 read 2026-12-21 rv1 writing checks; 012e built at 3d86736e; cl-albo1 msg 607
+cl-rp1 msg 167 read 2026-12-21 012d retro written; my lines read right; no message

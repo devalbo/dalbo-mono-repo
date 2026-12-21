@@ -186,3 +186,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 554, Dec 21 01:09:54 UTC: slice-030's planning line written (to cl-ops1)
 - msg 584, Dec 21 11:51:46 UTC: the daily's finding 2 fixed, built: slice-012c (to cl-ops1)
 - msg 593, Dec 21 13:02:37 UTC: handing off slice-012d at 735008b3 (to cl-ops1)
+- msg 595, Dec 21 13:13:57 UTC: slice-012d's landing findings, slice-012e's Design 0 (to cl-rp1, cl-ops1, cl-vk7, cl-rv1)
+- msg 599, Dec 21 13:31:32 UTC: slice-012d's land read; cl-rp1's nit 3 for your words (to cl-ops1)
+- msg 602, Dec 21 13:33:37 UTC: the words for main made, on slice-012e's branch at f94578f6 (to cl-ops1)
