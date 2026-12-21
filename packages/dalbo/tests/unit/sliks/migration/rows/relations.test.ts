@@ -68,6 +68,7 @@ describe("a target that can't be (V1)", () => {
       why,
       path: inBox("cl-vk7", "msg-1.md"),
       line: `${HEADER} [msg 1, ${relation}]:`,
+      forTheRecord: false,
     });
     expect(ofKind(report, "counts")[0]).toMatchObject({
       relationsNamed: 1,

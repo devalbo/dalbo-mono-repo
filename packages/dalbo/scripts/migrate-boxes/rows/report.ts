@@ -40,7 +40,15 @@ const slik = (writer: NameWritten | AgentName, number: SlikNumber) => ({
 const filesListed = ({ box, messages, author }: ReportOf): readonly Listed[] => [
   ...(box?.messages ?? []).flatMap((file): Listed[] =>
     messages.get(keyOf(author, file.number))?.header.kind === "unread"
-      ? [{ kind: "listed", why: "header-unread", path: file.path, line: firstLineOf(file.text) }]
+      ? [
+          {
+            kind: "listed",
+            why: "header-unread",
+            path: file.path,
+            line: firstLineOf(file.text),
+            forTheRecord: false,
+          },
+        ]
       : [],
   ),
   ...(box?.others ?? []).map((file): Listed => ({
@@ -48,6 +56,7 @@ const filesListed = ({ box, messages, author }: ReportOf): readonly Listed[] => 
     why: "not-a-message",
     path: file.path,
     line: firstLineOf(file.text),
+    forTheRecord: false,
   })),
 ];
 
@@ -58,7 +67,13 @@ const outcomesOf = (of: ReportOf, made: RunMade) => {
   for (const named of made.relations) {
     const { outcome, path, target } = named;
     if (outcome.kind === "listed") {
-      listed.push({ kind: "listed", why: outcome.why, path, line: relationLine(named) });
+      listed.push({
+        kind: "listed",
+        why: outcome.why,
+        path,
+        line: relationLine(named),
+        forTheRecord: false,
+      });
     } else if (outcome.kind === "waiting") {
       waiting.push({
         kind: "waiting",
@@ -69,8 +84,7 @@ const outcomesOf = (of: ReportOf, made: RunMade) => {
   }
   const { inbox } = of;
   if (inbox !== null) {
-    for (const { why, line } of made.reads.listed)
-      listed.push({ kind: "listed", why, path: inbox, line });
+    for (const each of made.reads.listed) listed.push({ kind: "listed", path: inbox, ...each });
   }
   for (const { on, writer, number } of made.reads.waiting) {
     waiting.push({ kind: "waiting", on, message: slik(writer, number) });

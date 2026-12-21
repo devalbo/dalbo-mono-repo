@@ -1,5 +1,6 @@
 import type { FilePath } from "../../../src/adapters/ports.ts";
-import { type CommandResult, succeeded } from "../../../src/commands/result.ts";
+import { lineBreak, message, value } from "@optique/core/message";
+import { type CommandResult, failed, succeeded } from "../../../src/commands/result.ts";
 import type { Made, Signing, Unmade } from "../../../src/commands/signing.ts";
 import type { AgentName, Timestamp } from "../../../src/facts/kinds/brands.ts";
 import { factId } from "../../../src/facts/factId.ts";
@@ -16,7 +17,7 @@ import type { BoxAt } from "./boxes.ts";
 import type { InboxLineAt } from "./inbox.ts";
 import { keyOf, type MessagesAt, NOBODY } from "./messages.ts";
 import { type Lookup, outcomeOf } from "./outcomes.ts";
-import { differencesOf, type OwnMessage, pageRowsOf } from "./roundTrip.ts";
+import { differencesOf, type OwnMessage, pageRowsOf, type Unlisted } from "./roundTrip.ts";
 import { devalboFated, type InboxFated, inboxFated } from "./seens.ts";
 
 /**
@@ -59,7 +60,7 @@ export interface RunMade {
   readonly relations: readonly RelationNamed[];
   readonly reads: InboxFated;
   /** Each of the author's messages rendered back from the rows, where it differs from its file (part 6). */
-  readonly differences: Awaited<ReturnType<typeof differencesOf>>;
+  readonly differences: Awaited<ReturnType<typeof differencesOf>>["differences"];
 }
 
 /** The author's messages, each with its relations that have a row, as the round trip compares them. */
@@ -175,6 +176,17 @@ const readsMade = async (signing: Signing, run: RunRead, lookup: Lookup) => {
 };
 
 /** The rows of a run, made with the store's: messages, then relations, then reads; nothing where all are there. */
+/** The run refused: each header no reason explains, as written and as rendered; nothing written (answer 60, Q5). */
+const differenceUnlisted = (unlisted: readonly Unlisted[]): CommandResult<never> =>
+  failed("DIFFERENCE_UNLISTED", [
+    ...message`a header that differs from its page for no reason on the list`,
+    ...unlisted.flatMap(
+      ({ path, written, rendered }) =>
+        message`${lineBreak()}${value(path)}${lineBreak()}  written:  ${written}${lineBreak()}  rendered: ${rendered}`,
+    ),
+    ...message`${lineBreak()}nothing was written: a reason found is a contract question (answer 18)`,
+  ]);
+
 export const runMaking =
   (run: RunRead) =>
   async (signing: Signing): Promise<CommandResult<Made<RunMade> | Unmade<RunMade>>> => {
@@ -185,7 +197,11 @@ export const runMaking =
     const rows = ownHeaders(run).length;
     const facts = [...messages.facts, ...relations.facts, ...reads.facts];
     const pageRows = await pageRowsOf(signing, facts);
-    const differences = await differencesOf(pageRows, ownMessages(run, relations.relations));
+    const { differences, unlisted } = await differencesOf(
+      pageRows,
+      ownMessages(run, relations.relations),
+    );
+    if (unlisted.length > 0) return differenceUnlisted(unlisted);
     const [first, ...rest] = facts;
     const extra: RunMade = {
       at: signing.at,

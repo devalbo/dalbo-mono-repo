@@ -12,7 +12,13 @@ import {
   slikNumberSchema,
   timestampSchema,
 } from "../../src/facts/kinds/brands.ts";
-import { filePathSchema, fileTextSchema, type Context } from "../../src/adapters/ports.ts";
+import {
+  type FilePath,
+  filePathSchema,
+  fileTextSchema,
+  type Context,
+} from "../../src/adapters/ports.ts";
+import type { RelayAddress } from "../../src/facts/relayAddress.ts";
 import type { AgentName } from "../../src/facts/kinds/brands.ts";
 import type { CommandResult } from "../../src/commands/result.ts";
 
@@ -44,6 +50,9 @@ export const MIGRATION_DIFFERENCE_WHY = [
   "header-note-in-report",
   "superseded-by-added",
   "whitespace",
+  // whom it's to written in another order than the page's byte order, or `→ nobody` rendered `no one`: compared as a
+  // set, so only its order on the page differs (answer 60, Q4)
+  "to-in-byte-order",
 ] as const;
 
 /** What a run is given: the boxes at a named commit, read through `Code`, never the live folder. */
@@ -115,6 +124,9 @@ export const migrationReportLineSchema = z.discriminatedUnion("kind", [
     why: z.enum(MIGRATION_LISTED_WHY),
     path: filePathSchema,
     line: reportedLineSchema,
+    // what's said of one message among several, counted in neither total; false for a line listed for its fate
+    // (answers 57, 60 Q8)
+    forTheRecord: z.boolean(),
   }),
   z.object({ kind: z.literal("waiting"), on: agentNameSchema, message: slikKeySchema }),
   z.object({
@@ -154,14 +166,28 @@ export const migrationGateLineSchema = z.discriminatedUnion("held", [
   }),
 ]);
 export type MigrationGateLine = Inferred<typeof migrationGateLineSchema>;
+/** What a run is given: the contract's input, and the relay its guard probes (answer 58), `DALBO_RELAY` if null. */
+export interface MigrationRun extends MigrationRunInput {
+  readonly relay: RelayAddress | null;
+}
+
+/** What the gate is given: who runs it, the authors whose reports it reads, the relay its guard probes (answer 60). */
+export interface MigrationGateRun {
+  readonly author: AgentName;
+  readonly agents: readonly MigrationAgent[];
+  readonly relay: RelayAddress | null;
+}
+
 /** `migrateBoxes --gate`: reads every author's report under the JSON store's root, writes nothing but its run. */
 export type MigrationGate = (
   ctx: Context,
-  author: AgentName,
+  from: FilePath,
+  run: MigrationGateRun,
 ) => Promise<CommandResult<readonly MigrationGateLine[]>>;
 
-/** The one entry point; reads through `ctx.code`, writes through dalbo's store code. */
+/** The one entry point, run in `from`; reads through `ctx.code`, writes through dalbo's store code (answer 60, Q1). */
 export type MigrateBoxes = (
   ctx: Context,
-  input: MigrationRunInput,
+  from: FilePath,
+  run: MigrationRun,
 ) => Promise<CommandResult<readonly MigrationReportLine[]>>;

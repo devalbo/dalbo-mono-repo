@@ -82,6 +82,7 @@ describe("the gate failing a condition of the last run alone", () => {
       why: "header-unread",
       path: "p",
       line: "no header",
+      forTheRecord: false,
     });
     edit(fake, "cl-albo1", (text) => text.replace('"files":1,', '"files":2,'));
     const words = (await refusal(fake))?.words ?? "";

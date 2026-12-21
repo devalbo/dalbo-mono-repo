@@ -37,11 +37,18 @@ export interface WaitingRead {
 
 type ListedWhy = (typeof MIGRATION_LISTED_WHY)[number];
 
+/** A line listed: its reason, and whether it's for the record alone, counted in neither total (answers 57, 60 Q8). */
+export interface InboxListed {
+  readonly why: ListedWhy;
+  readonly line: ReportedLine;
+  readonly forTheRecord: boolean;
+}
+
 /** The inbox's reads, its lines counted by fate. */
 export interface InboxFated {
   readonly seens: readonly SeenAt[];
   readonly waiting: readonly WaitingRead[];
-  readonly listed: readonly { readonly why: ListedWhy; readonly line: ReportedLine }[];
+  readonly listed: readonly InboxListed[];
   readonly linesSeen: number;
   readonly linesListed: number;
 }
@@ -97,13 +104,23 @@ const picksOf = (
 class Fating {
   readonly seens = new Map<string, SeenAt>();
   readonly waits = new Map<string, WaitingRead>();
-  readonly listed: { why: ListedWhy; line: ReportedLine }[] = [];
+  readonly listed: InboxListed[] = [];
+  /** What the line being read lists, before its fate is known. */
+  private listing: { why: ListedWhy; line: ReportedLine }[] = [];
   linesSeen = 0;
   linesListed = 0;
 
   list(why: ListedWhy, line: ReportedLine): void {
-    if (!this.listed.some((each) => each.why === why && each.line === line))
-      this.listed.push({ why, line });
+    if (!this.listing.some((each) => each.why === why && each.line === line))
+      this.listing.push({ why, line });
+  }
+
+  /** What's been listed, kept: a line listed for its fate its first reason; any other listing for the record. */
+  private kept(fated: boolean): void {
+    this.listed.push(
+      ...this.listing.map((each, at) => ({ ...each, forTheRecord: !fated || at > 0 })),
+    );
+    this.listing = [];
   }
 
   /** A picked read taken: a seen, a wait, or what's said of it listed; a message seen before keeps its first. */
@@ -119,7 +136,8 @@ class Fating {
   /** A line, counted by its fate, its picks taken. */
   line(line: InboxLineAt, picks: readonly Picked[]): void {
     const asides = line.kind === "naming" && line.named.some(({ aside }) => aside);
-    if (picks.some((each) => isRead(each))) this.linesSeen += 1;
+    const seen = picks.some((each) => isRead(each));
+    if (seen) this.linesSeen += 1;
     else {
       this.linesListed += 1;
       if (picks.length === 0 && !asides) this.list("reads-nothing", line.line);
@@ -129,9 +147,12 @@ class Fating {
       for (const each of picks) this.take(each, from);
     }
     if (asides) this.list("not-to-me", line.line);
+    this.kept(!seen);
   }
 
   fated(): InboxFated {
+    // what's listed outside a line (devalbo's reads, no inbox) is never a line's fate
+    this.kept(false);
     const { seens, waits, listed, linesSeen, linesListed } = this;
     return {
       seens: [...seens.values()],

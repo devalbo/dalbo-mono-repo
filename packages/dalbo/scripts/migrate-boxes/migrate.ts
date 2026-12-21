@@ -9,11 +9,11 @@ import {
   succeeded,
 } from "../../src/commands/result.ts";
 import { signAndMaybeWrite } from "../../src/commands/signing.ts";
-import { DALBO_RELAY, type RelayAddress } from "../../src/facts/relayAddress.ts";
+import { DALBO_RELAY } from "../../src/facts/relayAddress.ts";
 import type { AgentName } from "../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { guardRefusal, jsonRootAt } from "./guard.ts";
-import type { MigrationReportLine, MigrationRunInput } from "./migrate.contract.ts";
+import type { MigrateBoxes, MigrationReportLine, MigrationRun } from "./migrate.contract.ts";
 import { boxesIn, MESSAGES_FOLDER, yearsOf } from "./rows/boxes.ts";
 import { inboxRead } from "./rows/inbox.ts";
 import { formsUnknown, messagesAt, numbersTwice, type RefusedLine } from "./rows/messages.ts";
@@ -29,11 +29,6 @@ import { type RunRead, runMaking } from "./rows/write.ts";
  * the report in the contract's order, appended to `<JSON root>/sliks/migration/<author>.jsonl` with its page (answer 9);
  * a store with no `jsonl-fs` part has its report returned alone, no file written.
  */
-
-/** What a run is given: the contract's input, and the relay its guard probes (answer 58), `DALBO_RELAY` if null. */
-export interface MigrationRun extends MigrationRunInput {
-  readonly relay: RelayAddress | null;
-}
 
 type Result = CommandResult<readonly MigrationReportLine[]>;
 
@@ -137,7 +132,7 @@ const runRead = (run: MigrationRun, files: readonly CommittedFile[]): CommandRes
 };
 
 /** The author's box into rows, at the commit; its report's lines, or the first refusal. */
-export const migrateBoxes = async (
+export const migrateBoxes: MigrateBoxes = async (
   ctx: Context,
   from: FilePath,
   run: MigrationRun,

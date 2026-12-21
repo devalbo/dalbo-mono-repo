@@ -14,7 +14,8 @@ import { NOBODY } from "./messages.ts";
  * The round trip (slice-012f's answers 23, 41): each of the author's messages rendered in memory from the rows the
  * store holds once the run's are written, through the pages code `pages render` uses, then compared with its file:
  * its body byte for byte, its header field by field (writer, number, whom it's to, time, the relations a row each).
- * A header whose text differs while its fields agree is a `difference` a reason each, from the closed list; the
+ * A header whose text differs while its fields agree is a `difference` a reason each, from the closed list, or, with
+ * none, `DIFFERENCE_UNLISTED` over the whole run (answer 60, Q5); the
  * icon, `## To` and the rendered line aren't compared, nor the header of a message with a relation that's no row,
  * which the report has as `waiting` or `listed`. Fields that disagree, or a difference no reason explains, are
  * the script's own fault, thrown.
@@ -78,7 +79,15 @@ const fieldsApart = (page: MessagePage, { header, related }: OwnMessage): readon
   return fields.flatMap(([field, agree]) => (agree ? [] : [field]));
 };
 
-/** The reasons a header's text differs from the one rendered: each the reading found, or whitespace alone. */
+/** Whom it's to, as written and as rendered, differ only in order, or `nobody` as `no one` (answer 60, Q4). */
+const toReordered = (written: string, rendered: string): boolean =>
+  (written === "nobody" && rendered === "no one") ||
+  written.split(", ").toSorted().join(", ") === rendered.split(", ").toSorted().join(", ");
+
+/**
+ * The reasons a header's text differs from the one rendered: each the reading found, or whitespace alone; none where
+ * whom it's to is written otherwise than in another order, which no reason explains, whatever else differs.
+ */
 const whysOf = (header: HeaderRead, page: MessagePage, rendered: string): readonly Why[] => {
   const whys: Why[] = [];
   if (header.whole.includes("\n")) whys.push("header-rewrapped");
@@ -90,18 +99,30 @@ const whysOf = (header: HeaderRead, page: MessagePage, rendered: string): readon
     header.whole.slice(header.whole.indexOf("→") + 1, header.whole.indexOf(" @ ")),
   );
   const toRendered = rendered.slice(rendered.indexOf("→ ") + 2, rendered.indexOf(" @ "));
-  // whom it's to written otherwise (in another order, or `nobody` as the page's `no one`): no reason on the list yet,
-  // but a repo named, its addressee kept in the note (answer 55)
-  const toApart = toWritten !== toRendered && !(header.noted && toRendered === "no one");
+  // a repo named has its addressee kept in the note (answer 55)
+  if (toWritten !== toRendered && !(header.noted && toRendered === "no one")) {
+    if (!toReordered(toWritten, toRendered)) return [];
+    whys.push("to-in-byte-order");
+  }
   if (whys.length === 0 && squashed(header.whole) === squashed(rendered)) whys.push("whitespace");
-  return toApart ? [] : whys;
+  return whys;
 };
 
-/** A message's differences from its file, or the script's fault thrown. */
-const differencesOfOne = async (
-  page: MessagePage,
-  own: OwnMessage,
-): Promise<readonly Difference[]> => {
+/** A header that differs for no reason on the list: as written, and as rendered (answer 60, Q5). */
+export interface Unlisted {
+  readonly path: FilePath;
+  readonly written: string;
+  readonly rendered: string;
+}
+
+/** A message's comparison: its differences, and its header if no reason explains it. */
+interface Compared {
+  readonly differences: readonly Difference[];
+  readonly unlisted: Unlisted | null;
+}
+
+/** A message compared with its file; fields that disagree, or a body the rows don't hold, the script's fault thrown. */
+const differencesOfOne = async (page: MessagePage, own: OwnMessage): Promise<Compared> => {
   const { path, header } = own;
   const apart = fieldsApart(page, own);
   if (apart.length > 0)
@@ -111,7 +132,7 @@ const differencesOfOne = async (
   if (!own.unrelated && rendered !== header.whole) {
     const whys = whysOf(header, page, rendered);
     if (whys.length === 0)
-      throw new Error(`${path}: its header differs for no reason on the list: ${rendered}`);
+      return { differences, unlisted: { path, written: header.whole, rendered } };
     const [was, now] = [await blobOf(header.whole), await blobOf(rendered)];
     differences.push(
       ...whys.map((why): Difference => ({ kind: "difference", why, path, was, rendered: now })),
@@ -119,17 +140,27 @@ const differencesOfOne = async (
   }
   const body = header.text.replace(/\n$/u, "");
   const back = page.body === "" ? page.firstLine : `${page.firstLine}\n\n${page.body}`;
-  if (body === back) return differences;
+  if (body === back) return { differences, unlisted: null };
   if (squashed(body) !== squashed(back)) throw new Error(`${path}: its body isn't the row's`);
   const [was, now] = [await blobOf(body), await blobOf(back)];
-  return [...differences, { kind: "difference", why: "whitespace", path, was, rendered: now }];
+  const whitespace: Difference = {
+    kind: "difference",
+    why: "whitespace",
+    path,
+    was,
+    rendered: now,
+  };
+  return { differences: [...differences, whitespace], unlisted: null };
 };
 
-/** The author's messages rendered from `rows` and compared with their files: the differences, by path. */
+/** The author's messages rendered from `rows` and compared with their files: the differences, and the headers unlisted. */
 export const differencesOf = async (
   rows: readonly PageRow[],
   own: readonly OwnMessage[],
-): Promise<readonly Difference[]> => {
+): Promise<{
+  readonly differences: readonly Difference[];
+  readonly unlisted: readonly Unlisted[];
+}> => {
   const slikRows = slikRowsOf(rows);
   const each = await Promise.all(
     own.flatMap((message) =>
@@ -142,5 +173,8 @@ export const differencesOf = async (
         .map((slik) => differencesOfOne(pageOfMessage(slikRows, slik), message)),
     ),
   );
-  return each.flat();
+  return {
+    differences: each.flatMap(({ differences }) => differences),
+    unlisted: each.flatMap(({ unlisted }) => (unlisted === null ? [] : [unlisted])),
+  };
 };

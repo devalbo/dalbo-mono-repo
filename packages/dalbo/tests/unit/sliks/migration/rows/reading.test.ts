@@ -119,18 +119,21 @@ describe("the files that aren't rows (answers 10, 22, 45)", () => {
         why: "not-a-message",
         path: inBox("cl-vk7", "board.md"),
         line: "# a board",
+        forTheRecord: false,
       },
       {
         kind: "listed",
         why: "reads-nothing",
         path: inBox("cl-vk7", "inbox.md"),
         line: DATED.trim(),
+        forTheRecord: false,
       },
       {
         kind: "listed",
         why: "header-unread",
         path: inBox("cl-vk7", "msg-2.md"),
         line: "no header here",
+        forTheRecord: false,
       },
     ]);
     expect(report.find((line) => line.kind === "counts")).toMatchObject({ files: 3, rows: 1 });

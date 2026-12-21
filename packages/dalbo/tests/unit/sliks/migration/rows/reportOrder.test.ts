@@ -27,6 +27,7 @@ const listed = (path: string, line: string) => ({
   why: "not-a-message",
   path,
   line,
+  forTheRecord: false,
 });
 const waiting = (on: string, writer: string, number: number) => ({
   kind: "waiting",

@@ -3,7 +3,7 @@ import { append, edit, gateWorld, refusal } from "./gateWorld.ts";
 
 /**
  * The gate's `counts-hold` (slice-012f's answer 10, 57): each identity failing alone, the counts line named; the inbox's
- * held as far as the report can say (answer 57's lines listed for the record aren't marked: msg 261, Q8); and a line
+ * held exactly, a line listed for the record counted in neither (answer 60, Q8); and a line
  * that doesn't read as the contract's, its report failing `every-author-reported`.
  */
 
@@ -25,16 +25,11 @@ describe("counts-hold failing", () => {
     },
   );
 
-  it("holds an inbox line listed under its fate as one, however often it's listed", async () => {
+  it("holds an inbox line listed for its fate, and not one listed for the record (answer 60, Q8)", async () => {
     const fake = await gateWorld();
-    const line = {
-      kind: "listed",
-      why: "not-to-me",
-      path: "x/by-cl-vk7/inbox.md",
-      line: "cl-rv1 msg 1 read",
-    };
-    append(fake, "cl-vk7", line);
-    append(fake, "cl-vk7", { ...line, why: "reads-nothing" });
+    const line = { kind: "listed", why: "not-to-me", path: "x/by-cl-vk7/inbox.md", line: "l" };
+    append(fake, "cl-vk7", { ...line, forTheRecord: false });
+    append(fake, "cl-vk7", { ...line, why: "target-not-found", forTheRecord: true });
     edit(fake, "cl-vk7", bump("inboxLines"));
     expect(await refusal(fake)).toBeNull();
     edit(fake, "cl-vk7", bump("inboxLines"));
@@ -48,6 +43,7 @@ describe("counts-hold failing", () => {
       why: "target-not-found",
       path: "x/by-cl-vk7/inbox.md",
       line: "l",
+      forTheRecord: false,
     });
     edit(fake, "cl-vk7", bump("inboxLines"));
     expect(await refusal(fake)).toBeNull();
@@ -56,6 +52,7 @@ describe("counts-hold failing", () => {
       why: "target-not-found",
       path: "x/by-cl-vk7/msg-1.md",
       line: "l",
+      forTheRecord: false,
     });
     edit(fake, "cl-vk7", bump("relationsNamed"));
     expect(await refusal(fake)).toBeNull();
@@ -63,6 +60,18 @@ describe("counts-hold failing", () => {
 });
 
 describe("counts-hold's inbox, its lines only", () => {
+  it("fails a line listed for its fate that the inbox's lines don't count: equality, not at most", async () => {
+    const fake = await gateWorld();
+    append(fake, "cl-vk7", {
+      kind: "listed",
+      why: "not-to-me",
+      path: "x/by-cl-vk7/inbox.md",
+      line: "l",
+      forTheRecord: false,
+    });
+    expect((await refusal(fake))?.words).toContain("counts-hold: cl-vk7");
+  });
+
   it("doesn't count a relation listed in a message toward the inbox's lines", async () => {
     const fake = await gateWorld();
     append(fake, "cl-vk7", {
@@ -70,6 +79,7 @@ describe("counts-hold's inbox, its lines only", () => {
       why: "target-not-found",
       path: "x/by-cl-vk7/msg-1.md",
       line: "l",
+      forTheRecord: false,
     });
     edit(fake, "cl-vk7", bump("relationsNamed"));
     edit(fake, "cl-vk7", bump("inboxLines"));

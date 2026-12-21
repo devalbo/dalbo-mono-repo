@@ -1,11 +1,12 @@
+import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../../helpers/cli.ts";
-import { DATED, inBox, messageText, migrate, migrateAs, migrationWorld } from "./world.ts";
+import { DATED, inBox, messageText, migrate, migrateAs, migrationWorld, rowsOf } from "./world.ts";
 
 /**
  * The round trip's body, its whom-it's-to, and what it doesn't compare (slice-012f's answer 41): a body differing in
- * whitespace alone is `whitespace`; one the rows don't hold, fields that disagree, and whom it's to written otherwise
- * than the page writes it (a question for cl-albo1, msg 260) are the script's fault, thrown.
+ * whitespace alone is `whitespace`; one the rows don't hold, and fields that disagree, are the script's fault, thrown;
+ * whom it's to in another order is `to-in-byte-order`, written otherwise `DIFFERENCE_UNLISTED` (answer 60, Q4 and Q5).
  */
 
 const AT = "cl-vk7 → cl-rv1 @ Dec 21 10:00:00 UTC";
@@ -51,21 +52,44 @@ describe("the body", () => {
 });
 
 describe("whom it's to", () => {
-  it("in another order than the page's is thrown, no reason on the list", async () => {
-    const reordered = messageText("cl-vk7 → cl-rv1, cl-albo1 @ Dec 21 10:00:00 UTC [msg 1]:");
-    await expect((await run({ "msg-1.md": reordered })).report()).rejects.toThrow(
-      "differs for no reason on the list",
-    );
+  it.each([
+    [
+      "in another order than the page's",
+      "cl-vk7 → cl-rv1, cl-albo1 @ Dec 21 10:00:00 UTC [msg 1]:",
+      ["to-in-byte-order"],
+    ],
+    [
+      "reordered beside a note",
+      "cl-vk7 → cl-rv1, cl-albo1 @ Dec 21 10:00:00 UTC [msg 1; a note]:",
+      ["header-note-in-report", "to-in-byte-order"],
+    ],
+    [
+      "nobody, rendered no one",
+      "cl-vk7 → nobody @ Dec 21 10:00:00 UTC [msg 1]:",
+      ["to-in-byte-order"],
+    ],
+  ])("%s is to-in-byte-order (answer 60, Q4)", async (_case, header, expected) => {
+    expect(await whys({ "msg-1.md": messageText(header) })).toEqual(expected);
   });
 
-  it("reordered beside a note is thrown too", async () => {
-    const reordered = messageText(
-      "cl-vk7 → cl-rv1, cl-albo1 @ Dec 21 10:00:00 UTC [msg 1; a note]:",
-    );
-    await expect((await run({ "msg-1.md": reordered })).report()).rejects.toThrow(
-      "differs for no reason on the list",
-    );
-  });
+  it.each([
+    ["joined with and", "cl-vk7 → cl-albo1 and cl-rv1 @ Dec 21 10:00:00 UTC [msg 1]:"],
+    [
+      "joined with and, beside a note",
+      "cl-vk7 → cl-albo1 and cl-rv1 @ Dec 21 10:00:00 UTC [msg 1; a note]:",
+    ],
+  ])(
+    "%s is refused DIFFERENCE_UNLISTED, nothing written (answer 60, Q5)",
+    async (_case, header) => {
+      const { fake, report } = await run({ "msg-1.md": messageText(header) });
+      const result = await report();
+      const words = result.success ? "" : formatMessage(result.error.message, { quotes: false });
+      expect(result.success ? null : result.error.code).toBe("DIFFERENCE_UNLISTED");
+      expect(words).toContain(`written:  ${header}`);
+      expect(words).toContain("rendered: cl-vk7 → cl-albo1, cl-rv1 @ Dec 21 10:00:00 UTC [msg 1");
+      expect(rowsOf(fake, "slikWritten")).toEqual([]);
+    },
+  );
 
   it("another repo's, read as nobody, is the note's (answer 55)", async () => {
     const elsewhere = messageText(

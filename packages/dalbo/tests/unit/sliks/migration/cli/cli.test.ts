@@ -43,7 +43,7 @@ describe("a run", () => {
     expect(said.at(-1)).toBe("report: not written, the store has no jsonl-fs part");
   });
 
-  it("is recorded as migrate boxes, handled by dalbo, its words as typed", async () => {
+  it("is recorded as migrate boxes, handled by dalbo, its words as typed (answer 60, Q11)", async () => {
     const fake = await gateWorld(EVERY);
     await cli(fake, RUN);
     const row = rowsOf(fake, "commandRan").find((each) => each["commandName"] !== "init");
@@ -53,7 +53,7 @@ describe("a run", () => {
       "done",
     ]);
     expect(String(row?.["commandTyped"])).toContain(
-      `dalbo migrate boxes --commit ${COMMIT} --author cl-vk7`,
+      `node packages/dalbo/scripts/migrate-boxes/bin.ts --commit ${COMMIT} --author cl-vk7 --relay "<withheld: a relay address>"`,
     );
   });
 

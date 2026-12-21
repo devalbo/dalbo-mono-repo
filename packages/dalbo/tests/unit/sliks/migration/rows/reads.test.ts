@@ -54,15 +54,34 @@ describe("the lines, each counted once by its fate (answer 57)", () => {
     const fake = await migrationWorld({ boxes: BOXES });
     await migrateAs(fake, "cl-rv1");
     const listed = ofKind(await migrateAs(fake, "cl-vk7"), "listed").map((line) =>
-      line.kind === "listed" ? [line.why, line.line.slice(0, 16)] : [],
+      line.kind === "listed" ? [line.why, line.line.slice(0, 16), line.forTheRecord] : [],
     );
     expect(listed).toEqual([
-      ["reads-nothing", "2026-12-21 10:07"],
-      ["not-to-me", "cl-rv1 msg 2 rea"],
-      ["target-not-found", "cl-rv1 msg 9 rea"],
-      ["not-to-me", "cl-rv1 msgs 3 (2"],
-      ["no-box-here", "fresh reader msg"],
+      ["reads-nothing", "2026-12-21 10:07", false],
+      ["not-to-me", "cl-rv1 msg 2 rea", false],
+      ["target-not-found", "cl-rv1 msg 9 rea", false],
+      ["not-to-me", "cl-rv1 msgs 3 (2", true],
+      ["no-box-here", "fresh reader msg", false],
     ]);
+  });
+});
+
+describe("a line not seen, listed twice (answers 57, 60 Q8)", () => {
+  it("is listed for its fate under its first reason, the second for the record", async () => {
+    const twice = "cl-rv1 msgs 2 and 9 read 2026-12-21 10:30";
+    const fake = await migrationWorld({
+      boxes: { ...BOXES, [inBox("cl-vk7", "inbox.md")]: `${INBOX}\n${twice}\n` },
+    });
+    await migrateAs(fake, "cl-rv1");
+    const report = await migrateAs(fake, "cl-vk7");
+    const its = ofKind(report, "listed").flatMap((line) =>
+      line.kind === "listed" && line.line === twice ? [[line.why, line.forTheRecord]] : [],
+    );
+    expect(its).toEqual([
+      ["not-to-me", false],
+      ["target-not-found", true],
+    ]);
+    expect(ofKind(report, "counts")[0]).toMatchObject({ inboxLines: 9, linesSeen: 4 });
   });
 });
 

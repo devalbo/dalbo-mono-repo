@@ -332,3 +332,20 @@ every lesson the script got wrong a finding I fix.
     files on my branch would collide with the verification's at the reconciliation, so it's left for cl-ops1, with
     a proposal (msg 262): the five `secretsScan*` files into `steps/secretsScan/`. Every other task passes. Also
     formatted: `pagesWritten.ts`, a line part 3 left unwrapped.
+16. **Answer 60 taken** (cl-albo1's msg 660, Q1 to Q11):
+    - the contract's `MigrateBoxes` and `MigrationGate` brought to the shapes built, `MigrationRun` and `MigrationGateRun`
+      moved into it;
+    - `to-in-byte-order` (Q4), exactly: the names written joined by `, ` in another order, or `nobody` as `no one`; a
+      `to` written otherwise (`a and b`) is `DIFFERENCE_UNLISTED` whatever else differs, so the reason never covers more
+      than an order;
+    - `DIFFERENCE_UNLISTED` (Q5) over the whole run, from `runMaking` before anything's written, each file with its
+      header as written and as rendered;
+    - `listed` with `forTheRecord` (Q8): a line not seen listed for its fate under its first reason, every other
+      listing of a line, and every listing of a line seen, for the record; the gate's inbox identity an equality;
+    - the words as typed (Q11): `Program` gains `node`, held in memory only, so the run's line reads
+      `node packages/dalbo/scripts/migrate-boxes/bin.ts …`.
+
+    **An in-memory rehearsal over the real boxes** (scratch, the tests' fake, every box at the records worktree's
+    files, each author twice): nothing thrown, nothing waiting after the second round, a second run writing nothing
+    new; one refusal, `DIFFERENCE_UNLISTED`, cl-ops1's msg 83, whose relations render in the order their rows were made
+    (the one written in round 1 first): a question for cl-albo1 (msg 263, Q12).
