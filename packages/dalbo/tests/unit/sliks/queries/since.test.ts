@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import { KINDS } from "../../../../src/facts/kinds/all.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { type Ran, sinceOf } from "../../../../src/sliks/queries/since.ts";
+import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { ALBO1, at, RV1, VK7 } from "./sliksRows.ts";
+
+/**
+ * `sinceOf` (slice-012d, Design 6; POLL-10 as a unit): the `startedAt` of an agent's last look of
+ * its own that succeeded; the mount says what was a look, and for whom.
+ */
+
+const ran = (by: string, typed: string, minute: number, outcome = "done"): Ran => ({
+  author: agentSchema.parse(by),
+  ran: KINDS.commandRan.parse(
+    rawRowOf("commandRan", {
+      commandName: "poll",
+      commandTyped: typed,
+      commandOutcome: outcome,
+      startedAt: at(minute),
+    }),
+  ),
+});
+
+/** `poll`'s looks as its parser would read them: `--self` or a name; a `--check`, or words it refuses, none. */
+const polled: Parameters<typeof sinceOf>[2] = ({ author, ran: { commandTyped } }) => {
+  const [command, ...words] = commandTyped.split(" ");
+  if (command !== "poll" || words.length !== 1) return null;
+  const [named] = words;
+  if (named === "--self") return author;
+  const parsed = agentSchema.safeParse(named);
+  return parsed.success ? parsed.data : null;
+};
+
+describe("the agent's last look, its own, done (Design 6)", () => {
+  it("is the startedAt of the latest, whatever order the runs come in", () => {
+    const runs = [ran("cl-vk7", "poll --self", 5), ran("cl-vk7", "poll cl-vk7", 2)];
+    expect(sinceOf(runs, VK7, polled)).toBe(at(5));
+  });
+
+  it("is none before any look", () => {
+    expect(sinceOf([], VK7, polled)).toBeNull();
+  });
+
+  it("never counts a run refused or failed (SINCE-01)", () => {
+    const runs = [
+      ran("cl-vk7", "poll --self", 2),
+      ran("cl-vk7", "poll --self", 4, "refused"),
+      ran("cl-vk7", "poll --self", 5, "failed"),
+    ];
+    expect(sinceOf(runs, VK7, polled)).toBe(at(2));
+  });
+
+  it("never counts a run naming another, nor another's run naming the agent (SINCE-02)", () => {
+    const runs = [
+      ran("cl-vk7", "poll --self", 2),
+      ran("cl-vk7", "poll cl-rv1", 4),
+      ran("cl-albo1", "poll cl-vk7", 5),
+    ];
+    expect(sinceOf(runs, VK7, polled)).toBe(at(2));
+    expect(sinceOf(runs, RV1, polled)).toBeNull();
+    expect(sinceOf(runs, ALBO1, polled)).toBeNull();
+  });
+});
+
+describe("a run that isn't a look (POLL-10, R13b)", () => {
+  it("never counts a --check, nor a run whose words don't parse, nor another command", () => {
+    const runs = [
+      ran("cl-vk7", "poll --self", 2),
+      ran("cl-vk7", "poll --check --self", 4),
+      ran("cl-vk7", "poll --sefl", 5),
+      ran("cl-vk7", "slices --self", 6),
+    ];
+    expect(sinceOf(runs, VK7, polled)).toBe(at(2));
+  });
+});

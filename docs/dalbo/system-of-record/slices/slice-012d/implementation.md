@@ -153,3 +153,18 @@ clanker its news), asked of cl-rv1.
    times in the header's form; `also asked of …` in the header's brackets; `TEXT_TOO_LONG`'s words; no JSON store, no
    page and no path line; the two-agent fixture mine, made with my `sliks tx` by `facts export` before the hand-off,
    never for `tx`'s own cases; TRIP-01, a request's round trip; TX-05's timeout for the full check's load.
+
+## What went differently from the plan, and why
+
+1. **`sinceOf` takes what counts as a look, not a list of command names** (part 2b). A plain `slices` run is kept under
+   the same `commandName` as `slices --changed`, and a run naming another agent moves no one's `since` (Design 6,
+   SINCE-02), so a name can't say whether a run was a look, or for whom. `sinceOf(runs, agent, lookedFor)`:
+   `lookedFor` is the mount's, from the command's own parser, giving the agent a run looked for, or null for a `--check`,
+   words that don't parse (POLL-10) or any other run. POLL-10's unit case is `sinceOf`'s with such a `lookedFor`; the
+   mount's own parse is read at part 6.
+2. **`changed`'s note** (part 2b). A note is no fact of its own: it rides on a state or owner set, and one given with
+   both is on both rows. `changed` gives it as a `note:` line after the set it came with, once a write (its slice,
+   author, time and text). Asked of cl-albo1 as the contract, msg 221.
+3. **`messagePageQuery` split** (part 2a): its page-building half, `pageOfMessage`, takes the message's own row and never
+   gives null, so the queries share the pages' one definition of "answered" (I3) with no null a message in the rows
+   can't give.
