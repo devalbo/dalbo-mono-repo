@@ -207,3 +207,9 @@ clanker its news), asked of cl-rv1.
     had the clanker alone. The bin was run by hand once in a scratch workspace (a named `package.json`, so no git):
     idle, it blocked with the two lines; with a message new, and with the request then owed, it let the prompt
     through; without `DALBO_AUTHOR`, or given input that isn't JSON, the same.
+15. **Timings** (part 8), measured 2026-12-21 at about 04:04 UTC on devalbo's machine, its load average falling from 35
+    to 4, in scratch workspaces, each command run once, wall time from start to exit, Node's start included: SQLite,
+    `sliks tx` 0.29 s, `poll --self` 0.29 s, `poll --self --check` 0.29 s; the trio, `tx` 0.42 s, `poll` 0.38 to
+    0.48 s, `--check` 0.38 s. dalbo's own time in a SQLite `poll` (`DALBO_TIMINGS`): 26 ms, most of it the five
+    lists. Against a poll by hand: not measured. Each of mine this session was a model turn of several tool
+    calls, reading files and writing the inbox and log, so tens of seconds at the least; that's an estimate.
