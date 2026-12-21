@@ -161,3 +161,9 @@ now taking what was a usage error.
    byte order: the message page's query and golden, the index's query and golden, and `touches`. Pages rendered before
    may show the other order until `pages render`. `tx`'s own line keeps the order as typed: it's the writer's words,
    not a read.
+9. **`sliks`' `--to` has a line of its own** (cl-rv1's F2 at the sign-off; cl-albo1 msg 612, before the land): it
+   was `tx`'s, offering a list or `nobody`, both refused. An option's word is once in the catalog, so a command's use
+   of an option may now give a line of its own (`line` on the use, in `schema.ts`), read by `optionLineIn` and parsed
+   by `optionAsOf`; every other use gives the option's line, as before. `sliks`' reads "only the messages to this
+   agent, by name", and ALL-32b's page with it. The help test holds each page to its uses' lines. Another change to
+   the catalog's shape, cl-albo1's to approve, as `own` was.

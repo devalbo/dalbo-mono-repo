@@ -208,7 +208,7 @@ export const SLIKS_COMMANDS = [
     ],
     options: [
       { option: "from", needed: false },
-      { option: "to", needed: false },
+      { option: "to", needed: false, line: "only the messages to this agent, by name" },
       { option: "unseen", needed: false },
       { option: "owed", needed: false },
       { option: "author", needed: false },

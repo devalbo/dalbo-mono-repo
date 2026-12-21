@@ -14,6 +14,7 @@ import {
   entryIn,
   type OptionId,
   optionIn,
+  optionLineIn,
 } from "./ids.ts";
 import { GROUPS, OPTIONS } from "./options.ts";
 import type { Catalog } from "./schema.ts";
@@ -49,9 +50,10 @@ const hiddenOf = (id: OptionId): HiddenVisibility => {
 /** A catalog line as Optique's help shows it. */
 const helpOf = (line: string): Message => [text(line)];
 
-/** Option `id` with a value read through `schema`, needed. */
-export const optionOf = <S extends z.ZodType>(
+/** Option `id` with a value read through `schema`, needed, its help `line`. */
+const optionLined = <S extends z.ZodType>(
   id: OptionId,
+  line: string,
   schema: S,
   metavar: NonEmptyString,
   placeholder: NoInfer<z.output<S>>,
@@ -61,10 +63,27 @@ export const optionOf = <S extends z.ZodType>(
     option(
       entryIn(OPTIONS, id, "option").word,
       value(schema, metavar, placeholder),
-      helpOf(optionIn(CATALOG, id).line),
+      helpOf(line),
       hiddenOf(id),
     ),
   );
+
+/** Option `id` with a value read through `schema`, needed. */
+export const optionOf = <S extends z.ZodType>(
+  id: OptionId,
+  schema: S,
+  metavar: NonEmptyString,
+  placeholder: NoInfer<z.output<S>>,
+) => optionLined(id, optionIn(CATALOG, id).line, schema, metavar, placeholder);
+
+/** Option `id` as command `taker` takes it: the line its use gives, where it gives one. */
+export const optionAsOf = <S extends z.ZodType>(
+  taker: CommandId,
+  id: OptionId,
+  schema: S,
+  metavar: NonEmptyString,
+  placeholder: NoInfer<z.output<S>>,
+) => optionLined(id, optionLineIn(CATALOG, taker, id), schema, metavar, placeholder);
 
 /** Option `id` with a value, given or not. */
 export const valuedOf = <S extends z.ZodType>(

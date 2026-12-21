@@ -102,8 +102,15 @@ const argumentSchema = z.strictObject({
   mark: z.enum(MARKS),
 });
 
-/** An option a command takes, by its id, and whether it's needed there. */
-const optionUseSchema = z.strictObject({ option: optionIdSchema, needed: z.boolean() });
+/**
+ * An option a command takes, by its id, and whether it's needed there; with a line of its own where the command takes
+ * it otherwise than the option's line says (`sliks`' `--to`, one agent, where `tx`'s takes several).
+ */
+const optionUseSchema = z.strictObject({
+  option: optionIdSchema,
+  needed: z.boolean(),
+  line: catalogLineSchema.optional(),
+});
 
 /** Another word a command answers to, with its note (slice-016's Design 7): `ping`. */
 const aliasSchema = z.strictObject({ word: commandWordSchema, note: catalogLineSchema });

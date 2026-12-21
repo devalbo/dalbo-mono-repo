@@ -24,10 +24,15 @@ const helpRuns = async (fake: Fake) => {
   return (await rowsOf(fake, "commandRan")).filter(({ commandName }) => commandName === "help");
 };
 
-/** An option's row, its word and line, when a page shows it: not `--plan` (hidden) nor `--help` (the runner's). */
-const shownRow = (id: string): readonly (readonly [string, string])[] => {
+/**
+ * An option's row, its word and line, when a page shows it: not `--plan` (hidden) nor `--help` (the runner's); the
+ * line the command's use gives, where it gives one (`sliks`' `--to`).
+ */
+const shownRow = (id: string, used?: string): readonly (readonly [string, string])[] => {
   const option = CATALOG.options.find((each) => each.id === id);
-  return option === undefined || option.hidden || option.runner ? [] : [[option.word, option.line]];
+  return option === undefined || option.hidden || option.runner
+    ? []
+    : [[option.word, used ?? option.line]];
 };
 
 /**
@@ -40,9 +45,8 @@ const PAGES = [
     words: command.id.split(" "),
     lines: [command.line, ...command.more],
     rows: [
-      ...[...command.options.map(({ option }) => option), ...CATALOG.everyCommand].flatMap((id) =>
-        shownRow(id),
-      ),
+      ...command.options.flatMap(({ option, line }) => shownRow(option, line)),
+      ...CATALOG.everyCommand.flatMap((id) => shownRow(id)),
       ...command.arguments.map(({ word, line }) => [word, line] as const),
     ],
   })),

@@ -833,7 +833,7 @@ Feature: Every dalbo command
           owed                        the direct requests it has seen and not answered, declined or superseded
           receipts                    what's happened to its messages since its last look: seen, responses, answers, superseded
           --from AGENT                only the messages this agent wrote
-          --to AGENT                  whom it's to, agents comma-separated, or nobody: one, direct; several, a group
+          --to AGENT                  only the messages to this agent, by name
           --unseen                    only the messages --to's agent hasn't seen
           --owed                      only the requests --to's agent owes
           --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out

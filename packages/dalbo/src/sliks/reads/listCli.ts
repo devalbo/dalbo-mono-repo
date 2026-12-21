@@ -1,7 +1,7 @@
 import { merge, object, withDefault } from "@optique/core";
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import { flagOf, nameOf, optionOf } from "../../catalog/parsers.ts";
+import { flagOf, nameOf, optionAsOf, optionOf } from "../../catalog/parsers.ts";
 import { optionNamed } from "../../catalog/said.ts";
 import { PASSED, refuse } from "../../cli/args.ts";
 import { author, relay, writeOf } from "../../cli/sliceCli.ts";
@@ -67,7 +67,7 @@ const AGENT = agentSchema.parse("cl-vk7");
 export const listWords = merge(
   object({
     from: withDefault(optionOf("from", agentSchema, "AGENT", AGENT), null),
-    to: withDefault(optionOf("to", agentSchema, "AGENT", AGENT), null),
+    to: withDefault(optionAsOf("sliks", "to", agentSchema, "AGENT", AGENT), null),
     unseen: withDefault(flagOf("unseen"), false),
     owed: withDefault(flagOf("owed"), false),
     author,
