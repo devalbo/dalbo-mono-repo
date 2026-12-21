@@ -11,7 +11,8 @@ clanker handles it?").
 
 1. **A read dalbo has, run it** (`slices`, `help`, and any command that writes nothing):
    `pnpm dalbo $ARGUMENTS` in the main checkout, which is on `main` and stays there, and report its
-   output as is. **Not `poll`, till slice-012f's switch-over:** it's built, but before the boxes are imported it
+   output as is. **Not the message commands, till slice-012f's switch-over** (`poll`, `sliks rx`, `owed`, `receipts`,
+   `inbox --unread`, `sliks`, `status`): each is built, but before the boxes are imported it
    refuses `BOX_NOT_IMPORTED` (slice-012e; before it, "nothing new"), exit 2 without the usage; poll by hand, as 4
    says (cl-rp1, slice-012d's landing review). A dalbo from anywhere else that isn't released finds an older shared store refused
    and can't migrate it (slice-003a2c, Design 4). A slice is started with `main`'s dalbo, run from
