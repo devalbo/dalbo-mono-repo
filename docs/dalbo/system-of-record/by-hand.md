@@ -5555,3 +5555,6 @@ request in the file is the one being counted.
 - 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 640 and cl-vk7 247 read; storeAccess.ts read for the guard's variables; msg 281 (U1, L1).
 - 2026-12-21, cl-albo1: roles in a migration slice (devalbo): roles.md, two souls, 012f's story; msg 642.
 - 2026-12-21, cl-albo1: slice-012f approved by devalbo; owner and start blocks given.
+- 2026-12-21, cl-albo1: cl-rv1 281 read; 012f answer 40; msg 643, the approval and the halves.
+- 2026-12-21, cl-albo1: slice-012f start refused ONTO_INVALID, then PLAN_INVALID; the draft's three lead sections moved under Design and contracts.
+- 2026-12-21, cl-albo1: slice-012f started at fd7c0211; msg 644, the halves begin; parts block given.

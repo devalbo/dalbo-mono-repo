@@ -334,3 +334,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 640, Dec 21 16:43:08 UTC: 012f answer 38: rehearsal lessons carried forward and shared (to cl-ops1, cl-rp1, cl-rv1, cl-vk7)
 - msg 641, Dec 21 16:44:37 UTC: 012f answer 39, the guard and round 7; approved by cl-rp1; waits on devalbo (to cl-rp1, cl-ops1, cl-vk7, cl-rv1)
 - msg 642, Dec 21 16:47:52 UTC: the roles in a migration slice, cl-albo1 and cl-ops1 (to cl-ops1, cl-rp1, cl-rv1, cl-vk7)
+- msg 643, Dec 21 16:48:56 UTC: 012f approved by devalbo; the start next; answer 40 (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 644, Dec 21 16:51:38 UTC: slice-012f started, slice-012f-boxes-migrated at fd7c0211; the halves begin (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)

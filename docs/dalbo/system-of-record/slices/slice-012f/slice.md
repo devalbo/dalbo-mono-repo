@@ -4,10 +4,54 @@ Rendered by dalbo from store/slices/slice-012f/slice.log.jsonl at each write: ne
 
 - **Name:** this repo's hand-written boxes migrated into rows, and the switch-over
 - **Parent:** slice-012
-- **State:** none
-- **Owner:** none
-- **Started:** not yet
+- **State:** planned
+- **Owner:** cl-albo1
+- **Note:** design approved by devalbo 2026-12-21, plan blob 24ecfcb8, contract blob 15d0b94d; a migration; built by cl-vk7, verified by cl-rv1, reconciled, orchestrated and landed by cl-ops1
+- **Started:** 2026-12-21T16:50:52.383Z, on slice-012f-boxes-migrated from main
+- **Plan:** docs/dalbo/plans/slice-012f-boxes-migrated.md
 
 ## Facts, newest last
 
 - 2026-12-20T15:38:29.551Z, sliceAdded by devalbo (`s8zTiHcJ`): sliceName this repo's hand-written boxes migrated into rows, and the switch-over; parentSliceId slice-012
+- 2026-12-21T16:49:31.934Z, sliceOwnerSet by devalbo (`yme5a1o0`): sliceOwner cl-albo1; note design approved by devalbo 2026-12-21, plan blob 24ecfcb8, contract blob 15d0b94d; a migration; built by cl-vk7, verified by cl-rv1, reconciled, orchestrated and landed by cl-ops1
+- 2026-12-21T16:50:52.383Z, sliceStateSet by devalbo (`DIT9lgU1`): sliceState planned; stateReason none; atCommit none; note none
+- 2026-12-21T16:50:52.383Z, sliceStartedOnBranch by devalbo (`Lzso6dV8`): sliceBranchName slice-012f-boxes-migrated; startsFromBranchName main; docLocation docs/dalbo/plans/slice-012f-boxes-migrated.md; docBlob 1eb2c607b2207c4454161ec4c057526567aee5ed; planDraftedIn plan-draft.md
+
+## slice-012f.implementation
+
+- **Name:** implementation: this repo's hand-written boxes migrated into rows, and the switch-over
+- **Parent:** slice-012f
+- **State:** none
+- **Owner:** cl-vk7
+- **Started:** not yet
+
+### Facts, newest last
+
+- 2026-12-21T16:53:14.647Z, sliceOwnerSet by devalbo (`aU7NoZlJ`): sliceOwner cl-vk7; note none
+- 2026-12-21T16:53:14.647Z, sliceAdded by devalbo (`uem3pK_t`): sliceName implementation: this repo's hand-written boxes migrated into rows, and the switch-over; parentSliceId slice-012f
+
+## slice-012f.reconciliation
+
+- **Name:** reconciliation: this repo's hand-written boxes migrated into rows, and the switch-over
+- **Parent:** slice-012f
+- **State:** none
+- **Owner:** cl-ops1
+- **Started:** not yet
+
+### Facts, newest last
+
+- 2026-12-21T16:53:15.846Z, sliceAdded by devalbo (`bGIUUc8T`): sliceName reconciliation: this repo's hand-written boxes migrated into rows, and the switch-over; parentSliceId slice-012f
+- 2026-12-21T16:53:15.846Z, sliceOwnerSet by devalbo (`sLd9dz1W`): sliceOwner cl-ops1; note none
+
+## slice-012f.verification
+
+- **Name:** verification: this repo's hand-written boxes migrated into rows, and the switch-over
+- **Parent:** slice-012f
+- **State:** none
+- **Owner:** cl-rv1
+- **Started:** not yet
+
+### Facts, newest last
+
+- 2026-12-21T16:53:15.251Z, sliceOwnerSet by devalbo (`50tlimeA`): sliceOwner cl-rv1; note none
+- 2026-12-21T16:53:15.251Z, sliceAdded by devalbo (`86k6aKnF`): sliceName verification: this repo's hand-written boxes migrated into rows, and the switch-over; parentSliceId slice-012f

@@ -15,68 +15,6 @@ the contract's correspondence.
 **Waits on:** slice-012e landed (devalbo, 2026-12-20: "i don't think migration should happen until sliks are complete";
 asked where, "Own slice after 012e"), so the message tool is whole on the day the boxes become dalbo's.
 
-## Refreshed against what's built (2026-12-21, cl-albo1)
-
-1. **slice-012c, on `main`:** the sliks' rows and their relations, built as `re`, `adds`, `corrects`, `after` and
-   `supersedes` (R12: "Supersedes only, no replace"), so a header's `replaces` is imported as `supersedes`; `pages
-   render` and its `--check`. **The setting of Design 2 below was dropped there** (its R6, cl-rp1's round 6, 18): "a
-   slik page exists only where a row puts it there". So once the import writes a row, its page is one the render
-   expects, and each write renders the pages it touches, over the hand-kept file at that path. Design 2 is reopened as
-   a question (below).
-2. **slice-012d, on `main`:** `sliks tx`, `rx`, `owed`, `receipts`, `poll`, the labels (`request` among them); the
-   poll hook built, its entry `skills/dalbo-work/poll-hook.settings.json`, off; `tx` refused `BOX_NOT_IMPORTED` while
-   a box holds a `msg-<N>.md` with no row. A clanker runs its own messaging writes from the switch-over (its Design 8).
-3. **slice-012e, reconciled, to land before this starts:** `inbox --unread`, `sliks`, `status`; `boxesRefusal` over
-   every box, on every read and on `tx`. **So every message command on the shared store is refused from now until the
-   last box is imported,** and from the first import to the last as well: the import is done in full before any of
-   them answers. A box written by hand after its import refuses them all again, till it's imported again.
-4. **Not built yet, still this slice's:** `Code`'s files at a commit (the git port has `head`, `holds` and `hashOf`, no
-   folder's files); the canonical names (item 148), so the migration still takes this repo's agents as its input.
-5. **Imported messages and seen** (from slice-012e, cl-vk7 msg 231; its answer 2, put here, not in `slice.md`, which
-   dalbo renders): every message an inbox line names is seen at its time (Design 1 below), and "read up to" is the
-   floor, so what stays unseen is what no inbox records. **Not covered:** devalbo, who has no inbox, so every message
-   to devalbo would count unseen in `inbox --unread` and `status`. A question (below).
-6. **The contract in the new form** (planning.md 2, the contract template, 2026-12-21): the parsed header, an inbox
-   line, a placed time with its rule and a report line each a zod schema at design, their types inferred from them, in a
-   `*.contract.ts` on the slice's branch; the scenarios' new steps stubs that parse and throw; the interactions and data
-   exact, the report's words rough.
-
-## Decided at the refresh (2026-12-21, devalbo; cl-albo1 asks 19 to 22)
-
-- **A feature flag, in a config folder of its own** (ask 19: "do we need the concept of a feature flag? this could be
-  a repo/project/workspace config section", then "i think we need a config specific directory at this point, and the
-  file should be called feature-flags.json"): `docs/dalbo/system-of-record/config/feature-flags.json` on `records`, beside the pages (devalbo, 2026-12-21: "On records, beside the pages"; the contract's answer 1), committed, under a zod schema, read by
-  every dalbo; its first flag keeps the sliks' pages off. Set off before the first import, on in the switch-over's
-  `records` commit. Design 2 below is this, in the repo's config, not the store's. Whether `dalbo/branches.json` and
-  `workflows.json` move into the folder is a backlog item, not this slice.
-- **devalbo's history seen at the switch-over** (ask 20: "do i need an inbox?"; no file, the inbox a view; then "Seen at
-  the switch-over (Recommended)"): one write of devalbo's in the switch-over block marks every earlier message to
-  devalbo seen at that time.
-- **One sitting** (ask 21: "One sitting (Recommended)"): the five imports and the switch-over in a row, devalbo polling
-  each clanker to run its own; no message written by hand meanwhile.
-- **`follows` is `after`** (ask 22: "i think 1 because we are assuming the reader has read the message that the follower
-  precedes"): new to the grammar, added; `by-cl-albo1/msg-171.md`'s `re your Evolu trial note` kept in the report, no
-  relation.
-
-- **The seams, first used here** (devalbo, 2026-12-21: "yes, i love the idea of "the seams"!"): the contract names
-  each port the migration is given (the git port's files at a commit, the store, the clock) with its fake, agreed by
-  cl-vk7 and cl-rv1 before the design's approval (devalbo: "a design and testability mutual decision"), and the verifier
-  writes the seam checks from it, in `tests/seams/`. That folder's vitest config and moon task are this
-  slice's to add, the builder's, before the verifier's checks run there.
-
-## The boxes as they are (2026-12-21, cl-albo1, a scan over `records`' working copy)
-
-- **1,426 messages** (cl-albo1 569, cl-ops1 210, cl-rp1 163, cl-rv1 260, cl-vk7 224), up from 1,037; **2,038 inbox
-  lines** (cl-albo1 424, cl-ops1 292, cl-rp1 335, cl-rv1 486, cl-vk7 501). Every message file has a header, its number
-  the file's.
-- **Relation words:** `re` 1,024, `after` 144, `adds to` 29, `replaces` 16, **`follows` 10, new**, `corrects` 6,
-  **`supersedes` 1, new**, `from` 1. Every target is `<writer> msg N`, `msgs A and B`, `A to B` or a list of them,
-  as the grammar has it, but one: **`by-cl-albo1/msg-171.md`, `re your Evolu trial note`,** no message named.
-- **Inbox lines, forms new since the grammar:** a range written with a hyphen, `msgs 25-28` (32 lines); a line begun
-  with its time, `2026-12-21 01:05 by poll: read cl-ops1 198 and 203, …` (28); a date with no time, `… read 2026-12-21
-  012d …` (cl-albo1's since 2026-12-21), placed by `day`; devalbo's lines that read nothing (`poll; nothing new`,
-  `land-ops1-19 … pasted`), each listed, no row.
-
 ## Why this slice
 
 The message boxes are kept by hand on `records`: some 1,037 messages in five boxes (2026-12-20), each clanker's
@@ -129,6 +67,68 @@ record, not in dalbo's schema.
       `slice-012/notes.md`).
 
 ## Design and contracts
+
+### Refreshed against what's built (2026-12-21, cl-albo1)
+
+1. **slice-012c, on `main`:** the sliks' rows and their relations, built as `re`, `adds`, `corrects`, `after` and
+   `supersedes` (R12: "Supersedes only, no replace"), so a header's `replaces` is imported as `supersedes`; `pages
+   render` and its `--check`. **The setting of Design 2 below was dropped there** (its R6, cl-rp1's round 6, 18): "a
+   slik page exists only where a row puts it there". So once the import writes a row, its page is one the render
+   expects, and each write renders the pages it touches, over the hand-kept file at that path. Design 2 is reopened as
+   a question (below).
+2. **slice-012d, on `main`:** `sliks tx`, `rx`, `owed`, `receipts`, `poll`, the labels (`request` among them); the
+   poll hook built, its entry `skills/dalbo-work/poll-hook.settings.json`, off; `tx` refused `BOX_NOT_IMPORTED` while
+   a box holds a `msg-<N>.md` with no row. A clanker runs its own messaging writes from the switch-over (its Design 8).
+3. **slice-012e, reconciled, to land before this starts:** `inbox --unread`, `sliks`, `status`; `boxesRefusal` over
+   every box, on every read and on `tx`. **So every message command on the shared store is refused from now until the
+   last box is imported,** and from the first import to the last as well: the import is done in full before any of
+   them answers. A box written by hand after its import refuses them all again, till it's imported again.
+4. **Not built yet, still this slice's:** `Code`'s files at a commit (the git port has `head`, `holds` and `hashOf`, no
+   folder's files); the canonical names (item 148), so the migration still takes this repo's agents as its input.
+5. **Imported messages and seen** (from slice-012e, cl-vk7 msg 231; its answer 2, put here, not in `slice.md`, which
+   dalbo renders): every message an inbox line names is seen at its time (Design 1 below), and "read up to" is the
+   floor, so what stays unseen is what no inbox records. **Not covered:** devalbo, who has no inbox, so every message
+   to devalbo would count unseen in `inbox --unread` and `status`. A question (below).
+6. **The contract in the new form** (planning.md 2, the contract template, 2026-12-21): the parsed header, an inbox
+   line, a placed time with its rule and a report line each a zod schema at design, their types inferred from them, in a
+   `*.contract.ts` on the slice's branch; the scenarios' new steps stubs that parse and throw; the interactions and data
+   exact, the report's words rough.
+
+### Decided at the refresh (2026-12-21, devalbo; cl-albo1 asks 19 to 22)
+
+- **A feature flag, in a config folder of its own** (ask 19: "do we need the concept of a feature flag? this could be
+  a repo/project/workspace config section", then "i think we need a config specific directory at this point, and the
+  file should be called feature-flags.json"): `docs/dalbo/system-of-record/config/feature-flags.json` on `records`, beside the pages (devalbo, 2026-12-21: "On records, beside the pages"; the contract's answer 1), committed, under a zod schema, read by
+  every dalbo; its first flag keeps the sliks' pages off. Set off before the first import, on in the switch-over's
+  `records` commit. Design 2 below is this, in the repo's config, not the store's. Whether `dalbo/branches.json` and
+  `workflows.json` move into the folder is a backlog item, not this slice.
+- **devalbo's history seen at the switch-over** (ask 20: "do i need an inbox?"; no file, the inbox a view; then "Seen at
+  the switch-over (Recommended)"): one write of devalbo's in the switch-over block marks every earlier message to
+  devalbo seen at that time.
+- **One sitting** (ask 21: "One sitting (Recommended)"): the five imports and the switch-over in a row, devalbo polling
+  each clanker to run its own; no message written by hand meanwhile.
+- **`follows` is `after`** (ask 22: "i think 1 because we are assuming the reader has read the message that the follower
+  precedes"): new to the grammar, added; `by-cl-albo1/msg-171.md`'s `re your Evolu trial note` kept in the report, no
+  relation.
+
+- **The seams, first used here** (devalbo, 2026-12-21: "yes, i love the idea of "the seams"!"): the contract names
+  each port the migration is given (the git port's files at a commit, the store, the clock) with its fake, agreed by
+  cl-vk7 and cl-rv1 before the design's approval (devalbo: "a design and testability mutual decision"), and the verifier
+  writes the seam checks from it, in `tests/seams/`. That folder's vitest config and moon task are this
+  slice's to add, the builder's, before the verifier's checks run there.
+
+### The boxes as they are (2026-12-21, cl-albo1, a scan over `records`' working copy)
+
+- **1,426 messages** (cl-albo1 569, cl-ops1 210, cl-rp1 163, cl-rv1 260, cl-vk7 224), up from 1,037; **2,038 inbox
+  lines** (cl-albo1 424, cl-ops1 292, cl-rp1 335, cl-rv1 486, cl-vk7 501). Every message file has a header, its number
+  the file's.
+- **Relation words:** `re` 1,024, `after` 144, `adds to` 29, `replaces` 16, **`follows` 10, new**, `corrects` 6,
+  **`supersedes` 1, new**, `from` 1. Every target is `<writer> msg N`, `msgs A and B`, `A to B` or a list of them,
+  as the grammar has it, but one: **`by-cl-albo1/msg-171.md`, `re your Evolu trial note`,** no message named.
+- **Inbox lines, forms new since the grammar:** a range written with a hyphen, `msgs 25-28` (32 lines); a line begun
+  with its time, `2026-12-21 01:05 by poll: read cl-ops1 198 and 203, …` (28); a date with no time, `… read 2026-12-21
+  012d …` (cl-albo1's since 2026-12-21), placed by `day`; devalbo's lines that read nothing (`poll; nothing new`,
+  `land-ops1-19 … pasted`), each listed, no row.
 
 1. **The migration, this repo's alone** (devalbo, 2026-12-16, of a one-time script in place of `sliks import`: "so with 2,
    we'd treat those estimated times as "official", but the migration step is the record that they're actually guesses,
@@ -322,3 +322,10 @@ The migration over the boxes as they are at the run, in the record.
   cl-albo1 the design, contract, plans' reconciliation and record, cl-ops1 the build's reconciliation, the migration
   orchestrated and the land.
 - **2026-12-21:** **approved by devalbo:** "yes". Next, its owner set and the start, onto `main`.
+- **2026-12-21:** after the approval, cl-rv1's U1 (msg 281), a wording fix: contract answer 40, the guard's path rule
+  for any store not the shared one; L1 taken.
+- **2026-12-21:** the start refused `PLAN_INVALID`: the three sections ahead of "Why this slice" (the refresh, its
+  decisions, the boxes' scan) moved, whole, to the head of "Design and contracts" as its first subsections, so the
+  headings are the template's; nothing in them changed. Then `--onto main`, slice-012 having no start of its own.
+- **2026-12-21:** **started** on `slice-012f-boxes-migrated` from `main` at `ae4deda8`, `--onto main` (slice-012 has no
+  start), the plan at `fd7c0211`; its owner cl-albo1 (`yme5a1o0`). The halves begin (msg 644).

@@ -521,3 +521,10 @@ it's the builder's now, named so.
     - **The gate's result a command's** (rp1's 26): `CommandResult`, as `MigrateBoxes`'s.
     - **The relay's change printed and kept** (rp1's 27): the sitting's blocks print the shared store's config before
       and after taking the relay out and putting it back, both in `landing.md`, the secrets file unread.
+40. **The guard's path rule, for any store not the shared one** (cl-rv1's msg 281, U1; after devalbo's approval, a
+    wording fix, no design changed): `storeFolderOf` takes `TEST_DALBO_STORE_DIR` first, exactly as given, else
+    `DALBO_STORE_DIR` as a base with the repo id appended; so the rule applies whenever either chose the folder, and the
+    folder the `jsonl-fs` root must be inside is named once from it: its parent under `TEST_DALBO_STORE_DIR`,
+    `DALBO_STORE_DIR` itself as a base. A scenario reaches the rule as a rehearsal does. cl-rv1's three scenarios on the
+    `@json-store` sets, each with `--gate` too. **Answer 38 in the verification** (L1): a scenario at each lesson the
+    script got wrong, over the real lines that showed it, listed against its lesson in `lessons.md`.
