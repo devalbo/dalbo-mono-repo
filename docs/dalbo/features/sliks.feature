@@ -210,6 +210,18 @@ Feature: dalbo sliks, the list
       And its first line is "…--self…"
       And it doesn't say "--self is cl-rv1, from DALBO_CLANKER"
 
+    @SLIKS-05c
+    Scenario Outline: nobody isn't an agent's name: <option> nobody refused, though a note to nobody is held (answer 19)
+      Given cl-albo1 has run "pnpm dalbo sliks tx "a note" --to nobody --label smell"
+      When devalbo runs "pnpm dalbo sliks <option> nobody"
+      Then it refuses, VALUE_INVALID, naming <option>
+      And it doesn't say "no messages"
+
+      Examples:
+        | option |
+        | --to   |
+        | --from |
+
   Rule: A superseded message and its successor each name the other
 
     @SLIKS-06

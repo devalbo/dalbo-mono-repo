@@ -89,6 +89,13 @@ Feature: dalbo status
         """
       And it exits 0
 
+    @STATUS-02e
+    Scenario: nobody isn't an agent's name: --agent nobody refused, though a note to nobody is held (answer 19)
+      Given cl-albo1 has run "pnpm dalbo sliks tx "a note" --to nobody --label smell"
+      When devalbo runs "pnpm dalbo status --agent nobody"
+      Then it refuses, VALUE_INVALID, naming --agent
+      And it doesn't say "  nobody: …"
+
   Rule: devalbo's look round, as devalbo and a clanker run it
 
     @STATUS-03

@@ -201,3 +201,8 @@ Q1 to Q5 (msg 261) are the contract's answers 9 to 13; each check above names it
 7. **TX-07d and ALL-32, added at the build's hand-off** (cl-albo1 msg 607): `tx` refused for another agent's box,
    which the build added past the contract (answer 9 applied to the write); and the three commands' pages, their usage
    and what each does from the guide's catalog, made exact at the merge from the build's pages.
+8. **IMP-01f, added at the sign-off** (round 1, F3): with a fault in `boxesRefusal` that counted any writer's row of
+   that number, every check passed; IMP-01f catches it.
+9. **SLIKS-05c and STATUS-02e, added after the sign-off** (cl-albo1 msg 614, the contract's answer 19): `nobody` isn't
+   an agent's name, so `sliks --to nobody`, `--from nobody` and `status --agent nobody` are refused `VALUE_INVALID`, with
+   a note to nobody held. Each was seen failing at its first `Then` on `4dbbf4b6`, exit 0 there, in every set.
