@@ -106,3 +106,20 @@ Feature: dalbo sliks rx
       Then it refuses, AGENT_NOT_YOU, naming cl-vk7
       And nothing is marked seen
       And cl-vk7 hasn't seen cl-rv1/90
+
+  Rule: The runner is the author, never DALBO_CLANKER (answer 23)
+
+    @RX-07 @fails
+    Scenario: devalbo in their own terminal, DALBO_CLANKER empty: their messages printed and marked seen, their act
+      Given cl-vk7 has run "pnpm dalbo sliks tx "for devalbo" --to devalbo --for-the-record"
+      When I run "pnpm dalbo sliks rx devalbo --author devalbo"
+      Then it says "pong: 1 new"
+      And it says "🐠 cl-vk7 → devalbo @ … UTC [msg 183]: for devalbo"
+      And it exits 0
+      And devalbo has seen cl-vk7/183
+
+    @RX-07b @fails
+    Scenario: the name is the clanker's but not the author's: AGENT_NOT_YOU
+      When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo sliks rx cl-rv1 --author devalbo"
+      Then it refuses, AGENT_NOT_YOU, naming cl-rv1
+      And nothing is marked seen
