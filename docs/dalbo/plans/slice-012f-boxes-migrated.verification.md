@@ -493,3 +493,10 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     ignored, and G3, a row's fields not compared: nothing failed. **S4b** (a message row staged that the sitting didn't
     write) and **S4c** (a staged message's text changed) are added; G2 fails S4b, G3 fails S4c, each passes put back.
     S4 also names its line. Over that tree every case of the feature passed, 116 on two stores, before these.
+35. **Answer 74** (cl-rp1's 8 to 10, devalbo's decision on 8). **C1c:** `;` clauses that are relations, `follows` and
+    `adds to`, each a row with the word row 31 stores (`after`, `adds`). **C1d:** `;` clauses that aren't (`in place of`,
+    `merge …`), kept in the header line, no row. **C1e:** a `;` relation to a box not run yet waits, `of` a relation `from`
+    its file, and the next run writes it. The waiting step names `of` and `from`, and C5 and C5c use it. The count step
+    reads `listedFiles`, `listedRelations` and `listedLines`, each equal to the report's listings, `listed` gone; the
+    listings moved to `listingsOf` in the world. cl-ops1's lint fixes from `d1b71712` taken as written (`2f325e6a`). Over
+    the scratch tree without 74's build: 16 fail on the JSON store, each on 74's three parts, the rest passing.
