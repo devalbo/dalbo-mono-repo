@@ -229,6 +229,7 @@ Feature: dalbo poll
       When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo poll --self --author cl-vk7"
       Then its first line is "--self is cl-rv1, from DALBO_CLANKER"
       And its second line is "dalbo: AGENT_NOT_YOU: cl-rv1 isn't who's running this: you're cl-vk7"
+      And its third line is "  did you mean: dalbo poll cl-vk7"
       And it exits 2
       And nothing is marked seen
       When cl-rv1 runs "pnpm dalbo sliks receipts --self"
@@ -238,14 +239,15 @@ Feature: dalbo poll
     Scenario Outline: the same refusal for <command>
       When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo <command> --author cl-vk7"
       Then its second line is "dalbo: AGENT_NOT_YOU: cl-rv1 isn't who's running this: you're cl-vk7"
+      And its third line is "  did you mean: dalbo <meant> cl-vk7"
       And it exits 2
 
       Examples:
-        | command                  |
-        | sliks rx --self          |
-        | sliks owed --self        |
-        | sliks receipts --self    |
-        | slices --changed --self  |
+        | command                  | meant            |
+        | sliks rx --self          | sliks rx         |
+        | sliks owed --self        | sliks owed       |
+        | sliks receipts --self    | sliks receipts   |
+        | slices --changed --self  | slices --changed |
 
   Rule: A request's round trip, as two clankers run it
 

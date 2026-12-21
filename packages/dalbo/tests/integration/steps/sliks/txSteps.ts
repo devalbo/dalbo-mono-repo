@@ -86,10 +86,15 @@ const printed = (world: Scenario): readonly string[] =>
   withoutCommandsRan(world.ran.stdout).split("\n");
 
 // `…` one character or more within the line, as `it prints:` reads it.
-Then(/^its (first|second) line is "(.+)"$/u, (world: Scenario, which: string, line: string) => {
-  const printedLine = printed(world)[which === "first" ? 0 : 1] ?? "";
-  expect(printedLine, world.ran.stdout).toBe(asShown(line, printedLine));
-});
+const LINE_AT: readonly string[] = ["first", "second", "third"];
+
+Then(
+  /^its (first|second|third) line is "(.+)"$/u,
+  (world: Scenario, which: string, line: string) => {
+    const printedLine = printed(world)[LINE_AT.indexOf(which)] ?? "";
+    expect(printedLine, world.ran.stdout).toBe(asShown(line, printedLine));
+  },
+);
 
 Then(/^its first line holds "(.+)"$/u, (world: Scenario, part: string) => {
   expect(printed(world)[0], world.ran.stdout).toContain(part);
