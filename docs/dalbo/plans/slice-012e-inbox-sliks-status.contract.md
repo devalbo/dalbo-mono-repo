@@ -6,12 +6,62 @@ functions, words and step sentences are reused as it builds them; each is named.
 
 ## The interfaces
 
-| Function   | Takes        | Gives (its structure's fields)                                                     | Mounted at                         |
-| ---------- | ------------ | ---------------------------------------------------------------------------------- | ---------------------------------- |
-| `newSliks` | agent        | slice-012d's: the messages to it not yet seen, oldest first                        | `inbox --unread`, `sliks --unseen` |
-| `owed`     | agent        | slice-012d's: the requests to it seen and not answered nor declined                | `sliks --owed`, `status`           |
-| `seenBy`   | message rows | for each agent the message is to: seen at, its response, the message that answered | `sliks`                            |
-| `agentsOf` | rows         | every agent the rows name: messages' writers and addressees, slices' owners        | `status`, `inbox --unread`         |
+In the template's form since 2026-12-21 (devalbo: "yes, and let's try it with 12e"): each a signature with its branded
+types, the schema it gives, its rough shape and file, and where it's mounted. `src/` is `packages/dalbo/src/`.
+
+**Reused from slice-012d, unchanged:**
+
+```ts
+// src/sliks/rx.ts: the sliks' rows, read once
+const slikRowsIn: (store: FactStore<DalboFacts>) => Promise<SlikRows>;
+// src/sliks/queries/sliks.ts: pure over rows
+const newSliks: (rows: SlikRows, agent: Agent) => NewSliks; // newSliksSchema: { id, page, respond }[]
+const owed: (rows: SlikRows, agent: Agent) => Owed; // owedSchema
+// src/pages/sliks.ts: one message's page, each addressee's seen, response and answeredBy
+const pageOfMessage: (rows: SlikRows, message: Slik) => MessagePage; // messagePageSchema
+// src/sliks/txRefusals.ts: the writer's own box, BOX_NOT_IMPORTED
+const boxRefusal: (ctx: Context, signing: Signing, written: readonly Written[]) => Promise<CommandResult<never> | null>;
+```
+
+`pageOfMessage` already gives what the draft called `seenBy`: no new function for `sliks`' addressee lines.
+
+**New, each pure over rows unless it says, in `src/sliks/queries/reads.ts`, its schema exported beside it:**
+
+```ts
+const agentsOf: (rows: SlikRows, slices: SliceRows) => readonly Agent[];
+// every message's writer and addressee and every slice's owner, once each, in byte order (answer 8)
+
+const unread: (rows: SlikRows, slices: SliceRows) => Unread;
+// unreadSchema = z.array(z.strictObject({ agent: agentSchema, count: z.int().min(1),
+//   oldest: z.strictObject({ ...slikNamedSchema.shape, at: timestampSchema }) }))
+// agentsOf, then newSliks for each; an agent with none left out; oldest by at, writer, number
+
+const listed: (rows: SlikRows, filter: SliksFilter) => Listed;
+// SliksFilter = { from: Agent | null; to: Agent | null; unseen: boolean; owed: boolean }
+// listedSchema = z.array(z.strictObject({ page: messagePageSchema, request: z.boolean() }))
+// pageOfMessage for each, oldest first; unseen and owed through newSliks and owed for `to`
+
+const standing: (rows: SlikRows, slices: SliceRows) => Standing;
+// standingSchema = z.array(z.strictObject({ agent: agentSchema,
+//   unseen: z.int().min(0), owed: z.int().min(0) }))
+// agentsOf, then newSliks and owed counted for each
+```
+
+**New, behind a port:**
+
+```ts
+// src/sliks/txRefusals.ts, beside boxRefusal, which it generalises: any box under the JSON store's root
+const boxesRefusal: (ctx: Context, root: FilePath, written: readonly Written[]) => Promise<CommandResult<never> | null>;
+// the first box in byte order holding a msg-<N>.md with no row; null with no JSON store or no boxes (Design 0, IMP-01)
+```
+
+**Changed:** `CLANKER_REQUIRED`'s advice in `src/sliks/agentAsked.ts` (CLANKER-03); the hook's blocked reason in
+`src/poll/hook.ts`, without the `--self is …` line when the prompt named the agent (HOOK-06).
+
+**Mounted:** `inbox --unread` on `unread`; `sliks` on `listed`; `status` on `standing`; `boxesRefusal` first in each
+of the seven reads (`sliks rx`, `owed`, `receipts`, `poll`, `inbox --unread`, `sliks`, `status`), after the agent's
+refusals and before the store's rows are read. Each command's words are a renderer apart, beside its CLI file
+(`src/sliks/reads/*Cli.ts`), from the structure alone.
 
 ## What each command prints
 
@@ -77,31 +127,44 @@ Each writes nothing, and moves no agent's `since`.
 
 ## The step sentences
 
-slice-012d's, as built, in its features and `tests/integration/steps/sliks/`: among them `Given <agent> has run
-"<command>"`, `Given <agent> has run sliks rx`, `When <agent> runs "<command>"`, `Then it prints:`, `Then it says
-"…"`, `Then its first line is "…"` and `Then nothing is marked seen`; the verifier names each it uses in its plan. **One
-new:** `Given slice <slice> is owned by <agent>`, the slice added with that owner by `slice add --owner`, so `status`
-names an agent with no messages.
+Every step these scenarios use, its meaning, and where it's defined (`tests/integration/steps/`). The code behind a new
+one is the verifier's; its meaning is this table's.
+
+| Step                                                                    | Means                                                                                                             | Defined                  |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `Given the store holds these messages:`                                 | each row of the table a message imported as written, with its addressees, through `facts import`                  | `sliks/sliksSteps.ts`    |
+| `Given <agent> has run sliks rx`                                        | `rx` run as that agent: every message new to it shown, then marked seen                                           | `sliks/txSteps.ts`       |
+| `Given <agent> has run "<command>"`                                     | the command run as that agent, signed by it, exit 0, kept as a run                                                | `sliks/txSteps.ts`       |
+| `Given <agent> has run "<command>", which exits <n>`                    | as above, its exit `n`                                                                                            | `sliks/txSteps.ts`       |
+| `Given slice <slice> is owned by <agent>`                               | **new:** the slice added with that owner, `slice add --owner`, so the agent is named with no message              | the verifier's           |
+| `Given <agent>'s box holds msg-<N>.md`                                  | **new:** a file in that agent's box under the JSON store's root with no row for it, as before slice-012f's import | the verifier's           |
+| `When <agent> runs "<command>"`                                         | the command run as that agent, `DALBO_CLANKER` and `DALBO_AUTHOR` both that agent                                 | `sliks/txSteps.ts`       |
+| `When <agent>'s session submits "<prompt>"`                             | the hook's bin given the prompt as Claude Code gives it, on stdin                                                 | `sliks/pollHookSteps.ts` |
+| `Then it prints:`                                                       | its stdout, every line, as the block                                                                              | `steps.ts`               |
+| `Then it says "<words>"`                                                | its stderr holds that line; `…` stands for one character or more                                                  | `steps.ts`               |
+| `Then it exits <n>`                                                     | its exit code                                                                                                     | `steps.ts`               |
+| `Then nothing is marked seen`                                           | no `slikSeen` written by the run, counted before and after                                                        | `sliks/txSteps.ts`       |
+| `Then the hook blocks the prompt, showing:` / `lets the prompt through` | the hook's answer, its reason's lines                                                                             | `sliks/pollHookSteps.ts` |
 
 ## The cases
 
-| Case       | Kind     | Shows                                                                                     |
-| ---------- | -------- | ----------------------------------------------------------------------------------------- |
-| INBOX-01   | scenario | each agent with unseen messages a line, its count and oldest; `nothing unseen`            |
-| INBOX-02   | scenario | a bare `inbox` a usage error naming `--unread`; nothing marked seen by `--unread`         |
-| SLIKS-01   | scenario | every message a line, oldest first, its addressees' lines under it; to nobody, none       |
-| SLIKS-02   | scenario | seen, each response and an answer on an addressee's line; not seen                        |
-| SLIKS-03   | scenario | `--from`, `--to` and both, narrowing; `--from <agent>` what it sent                       |
-| SLIKS-04   | scenario | `--unseen` and `--owed` with `--to`, as `newSliks` and `owed`; without `--to` refused     |
-| SLIKS-05   | scenario | `no messages`; `--to --self` refused, `--self` not an agent's name                        |
-| SLIKS-06   | scenario | a superseded message and its successor each naming the other                              |
-| STATUS-01  | scenario | a line each agent the rows name, its unseen and owed counted, the stub's words            |
-| STATUS-02  | scenario | an owner with no messages a line, `0 unseen, 0 owed`; `--agent` one line; `no agents yet` |
-| READ-01    | scenario | none of the three writes a row or moves a `since`                                         |
-| IMP-01     | scenario | each read refuses `BOX_NOT_IMPORTED` while a box holds files; the hook lets it through    |
-| CLANKER-03 | scenario | `CLANKER_REQUIRED`'s advice names `DALBO_CLANKER` and `DALBO_AUTHOR`                      |
-| HOOK-06    | scenario | a hook block for `/dalbo poll <name>` without the `--self is …` line                      |
-| IF-02      | unit     | `seenBy` and `agentsOf`'s structures from rows, apart from any command                    |
+| Case       | Kind     | Shows                                                                                            |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------ |
+| INBOX-01   | scenario | each agent with unseen messages a line, its count and oldest; `nothing unseen`                   |
+| INBOX-02   | scenario | a bare `inbox` a usage error naming `--unread`; nothing marked seen by `--unread`                |
+| SLIKS-01   | scenario | every message a line, oldest first, its addressees' lines under it; to nobody, none              |
+| SLIKS-02   | scenario | seen, each response and an answer on an addressee's line; not seen                               |
+| SLIKS-03   | scenario | `--from`, `--to` and both, narrowing; `--from <agent>` what it sent                              |
+| SLIKS-04   | scenario | `--unseen` and `--owed` with `--to`, as `newSliks` and `owed`; without `--to` refused            |
+| SLIKS-05   | scenario | `no messages`; `--to --self` refused, `--self` not an agent's name                               |
+| SLIKS-06   | scenario | a superseded message and its successor each naming the other                                     |
+| STATUS-01  | scenario | a line each agent the rows name, its unseen and owed counted, the stub's words                   |
+| STATUS-02  | scenario | an owner with no messages a line, `0 unseen, 0 owed`; `--agent` one line; `no agents yet`        |
+| READ-01    | scenario | none of the three writes a row or moves a `since`                                                |
+| IMP-01     | scenario | each read refuses `BOX_NOT_IMPORTED` while a box holds files; the hook lets it through           |
+| CLANKER-03 | scenario | `CLANKER_REQUIRED`'s advice names `DALBO_CLANKER` and `DALBO_AUTHOR`                             |
+| HOOK-06    | scenario | a hook block for `/dalbo poll <name>` without the `--self is …` line                             |
+| IF-02      | unit     | `agentsOf`, `unread`, `listed` and `standing` from rows, each to its schema, apart from commands |
 
 ## Changes
 
@@ -110,3 +173,6 @@ names an agent with no messages.
 - **2026-12-21:** brought in line with slice-012d's build, before the start: `--self`, usage errors, refusals' form, bare `sliks`, answer 33; the step sentences as built. No design changed.
 - **2026-12-21:** answered before the start, 1 to 8 (cl-vk7 msg 231, cl-rv1 msg 259); names only, devalbo's.
 - **2026-12-21:** Design 0's cases, IMP-01, CLANKER-03 and HOOK-06, from slice-012d's landing review.
+- **2026-12-21:** the interfaces as signatures, branded, with schemas, shapes and files, and the step sentences as a
+  meaning table, in the template's new form (devalbo: "yes, and let's try it with 12e"). `seenBy` dropped:
+  slice-012d's `pageOfMessage` gives it; `unread`, `listed`, `standing` and `boxesRefusal` named.
