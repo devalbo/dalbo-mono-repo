@@ -143,6 +143,7 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | CLANKER-02 | unit     | `DALBO_CLANKER` not an agent's name: `AGENT_INVALID`                                          |
 | SELF-01    | scenario | `--self` with `DALBO_CLANKER` not the author: `AGENT_NOT_YOU`, no `since` moved               |
 | POLL-08c   | unit     | the hook with `DALBO_AUTHOR` unset: the prompt let through                                    |
+| CHG-05     | unit     | a change row without an author: `by no one signed`                                            |
 | POLL-03    | unit     | a `poll` stopped in any part marks nothing seen                                               |
 | POLL-04    | scenario | nothing to do: one line, `nothing new for <agent> since …`, exit 0, nothing marked (R13)      |
 | POLL-05    | scenario | `--exit-code`: 0 with nothing to do, 1 with something, 2 unable (R13)                         |
@@ -272,6 +273,10 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
     `  <slice>: <change> by <author> at <time> UTC`, oldest first, `by no one signed` for a row without an author, or
     `no change to your slices`.
 
+32. **Answer 31's remainders** (cl-rv1, msg 254): `--self` without `--changed` is refused as an agent is, Optique's
+    `Required flag` error, exit 2. `by no one signed` is **CHG-05**, a unit case, cl-vk7's, since a scenario can't
+    write a row without an author.
+
 **E1, a request's round trip:** taken, TRIP-01.
 
 **cl-vk7's, msg 215:**
@@ -332,3 +337,4 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 - **2026-12-21:** answers 25 to 29 (cl-vk7 msg 225); 27 devalbo's; SELF-01.
 - **2026-12-21:** answer 30 (cl-rp1 msgs 159, 160; devalbo): the hook's author, no fallback; POLL-08c.
 - **2026-12-21:** answer 31 (cl-vk7 msg 226): `slices --changed`'s words as built.
+- **2026-12-21:** answer 32 (cl-rv1 msg 254): `--self` without `--changed`; CHG-05.
