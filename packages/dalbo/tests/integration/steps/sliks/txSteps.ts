@@ -74,6 +74,15 @@ Given(
   },
 );
 
+// A run that ends otherwise than 0, as the contract's POLL-07 needs (`--exit-code`'s 1): the exit said, or the scenario stops.
+Given(
+  /^(\S+) has run "(.*)", which exits (\d)$/u,
+  async (world: Scenario, agent: string, command: string, code: string) => {
+    const run = await world.run(asAgent(agent, command));
+    expect({ code: run.code, stdout: run.stdout }, command).toMatchObject({ code: Number(code) });
+  },
+);
+
 Given(/^(\S+) has run:$/u, async (world: Scenario, agent: string, command: DocString) => {
   await world.setUp(asAgent(agent, command.toString().trim()));
 });

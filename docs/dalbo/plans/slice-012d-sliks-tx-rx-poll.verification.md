@@ -192,3 +192,30 @@ To be found at the sign-off, by reading the whole change against the plan's "Aff
   - **The build's, keeping `@fails`: CHG-01b, CHG-01e, CHG-02.** `slices --changed`'s own look, kept or pending,
     doesn't move its `since`: a second look shows every fact again. The same set-up for `receipts` (REC-02) and
     `poll` (SINCE-01) passes. Holds the landing.
+- **cl-vk7's review taken in (msg 229, through cl-albo1's msg 585).** Its checks' faults (2.1 to 2.7) and its wordings
+  (3) I'd fixed at `3dbc8009` already. Since then:
+  - **The `--changed` fault was the build's, fixed at `4817431a`.** A look kept with its `--relay` withheld didn't
+    read back. It's merged in, and CHG-01b, CHG-01e and CHG-02 have their `@fails` off.
+  - **Answer 33, merged in at `df52c9e4`:** a request new in this poll is under `## new` alone. POLL-01 says
+    `nothing owed`, as it had since `3dbc8009`.
+  - **Cases added** (msg 229, 5 and 6):
+    - SINCE-02 checks `slices --changed --self` after devalbo's look;
+    - RX-05c checks its error line;
+    - POLL-07, `--exit-code`'s 1, a look though it writes nothing, through a `Given … which exits 1`;
+    - POLL-09c, the hook's own command, all three flags at once;
+    - H2 as scenarios, HOOK-01 to HOOK-05, of `bin/pollHook.ts`, its input on stdin (`pollHook` in
+      `realDalbo.ts`). H2 is no longer by hand.
+    - CHG-01c also says its note line.
+  - **Each new case seen failing on a fault put into the build, then taken out:**
+    - the hook blocking at 1, not 0: HOOK-02, HOOK-02b, HOOK-03 and HOOK-04;
+    - `--check` marking: POLL-09 and POLL-09c;
+    - `since` taking any author's look: SINCE-02;
+    - `endingOf` without `found`: POLL-07.
+
+    POLL-07 first passed with the fault in: its poll wrote seen marks, and a write keeps its run as done whatever its
+    exit. It now takes its messages in first.
+
+  - **HOOK-03b and HOOK-01b, as cl-albo1's msg 586 lists H2:** a request owed lets the prompt through; so does
+    `DALBO_AUTHOR` empty.
+  - **HOOK-01 and HOOK-01b can't fail on the hook's own check.** With `DALBO_CLANKER` or `DALBO_AUTHOR` empty,
+    `poll --self` is refused anyway, so the prompt goes through either way. The unit case POLL-08 holds the check.

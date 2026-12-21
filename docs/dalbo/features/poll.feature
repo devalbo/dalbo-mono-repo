@@ -189,6 +189,100 @@ Feature: dalbo poll
       Then it says "  cl-vk7 saw your 1 at … UTC"
       And it doesn't say "nothing new for"
 
+    @POLL-09c
+    Scenario: the hook's own command, all three at once: something to do, 1, and nothing marked seen
+      When cl-rv1 runs "pnpm dalbo poll --self --exit-code --check"
+      Then it says "pong: 1 new"
+      And it exits 1
+      And nothing is marked seen
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+
+    @POLL-07
+    Scenario: --exit-code's 1 is a look done, though it writes nothing: it moves receipts' since
+      Given cl-rv1 has run sliks rx
+      And cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
+      And cl-vk7 has run sliks rx
+      And cl-rv1 has run "pnpm dalbo poll --self --exit-code", which exits 1
+      When cl-rv1 runs "pnpm dalbo sliks receipts --self"
+      Then it prints:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+
+        no news on what you sent
+        """
+
+  Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2)
+
+    The bin `bin/pollHook.ts` with Claude Code's input on stdin, the session's two variables set (Design 7, R13b,
+    answer 30). Each case then polls, to see the news unmoved.
+
+    @HOOK-01
+    Scenario: DALBO_CLANKER empty: the prompt through
+      When cl-rv1's session, its DALBO_CLANKER empty, submits "/dalbo poll --self"
+      Then the hook lets the prompt through
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+
+    @HOOK-02
+    Scenario: nothing to do: blocked, poll's one line shown
+      Given cl-rv1 has run sliks rx
+      When cl-rv1's session submits "/dalbo poll --self"
+      Then the hook blocks the prompt, showing:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+        nothing new for cl-rv1 since cl-vk7/181
+        """
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "nothing new for cl-rv1 since cl-vk7/181"
+
+    @HOOK-02b
+    Scenario: typed by poll's old name: blocked, the last line saying so
+      Given cl-rv1 has run sliks rx
+      When cl-rv1's session submits "/dalbo ping --self"
+      Then the hook blocks the prompt, showing:
+        """
+        --self is cl-rv1, from DALBO_CLANKER
+        nothing new for cl-rv1 since cl-vk7/181
+        ping is poll's old name, being retired
+        """
+
+    @HOOK-03
+    Scenario: something to do: the prompt through, the news still new
+      When cl-rv1's session submits "/dalbo poll --self"
+      Then the hook lets the prompt through
+      When cl-rv1 runs "pnpm dalbo poll --self"
+      Then it says "pong: 1 new"
+
+    @HOOK-03b
+    Scenario: a request owed, nothing else new: the prompt through
+      Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
+      And cl-rv1 has run sliks rx
+      When cl-rv1's session submits "/dalbo poll --self"
+      Then the hook lets the prompt through
+      When cl-rv1 runs "pnpm dalbo sliks owed --self"
+      Then it says "  cl-vk7/182 @ … UTC: please review"
+
+    @HOOK-01b
+    Scenario: DALBO_AUTHOR empty, nothing to do: the prompt through, never a block (answer 30)
+      Given cl-rv1 has run sliks rx
+      When cl-rv1's session, its DALBO_AUTHOR empty, submits "/dalbo poll --self"
+      Then the hook lets the prompt through
+
+    @HOOK-04
+    Scenario: an agent the store has never seen: blocked, none seen yet, so a misspelt name shows at once
+      When cl-ops1's session submits "/dalbo poll --self"
+      Then the hook blocks the prompt, showing:
+        """
+        --self is cl-ops1, from DALBO_CLANKER
+        nothing new for cl-ops1, none seen yet
+        """
+
+    @HOOK-05
+    Scenario: any other prompt: through, no poll run
+      When cl-rv1's session submits "/dalbo poll --self please"
+      Then the hook lets the prompt through
+
   Rule: Each query's since: its own looks, succeeded, kept or pending
 
     @SINCE-01
@@ -217,9 +311,15 @@ Feature: dalbo poll
       Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
       And cl-vk7 has run sliks rx
       And devalbo has run "pnpm dalbo sliks receipts cl-rv1"
+      And these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And slice-001 is assigned to cl-rv1
       And devalbo has run "pnpm dalbo slices --changed cl-rv1"
       When cl-rv1 runs "pnpm dalbo sliks receipts --self"
       Then it says "  cl-vk7 saw your 1 at … UTC"
+      When cl-rv1 runs "pnpm dalbo slices --changed --self"
+      Then it says "  slice-001: owner set to cl-rv1 by devalbo at … UTC"
 
   Rule: --self must be the signer (answer 27)
 
