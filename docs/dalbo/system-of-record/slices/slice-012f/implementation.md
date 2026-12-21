@@ -373,3 +373,15 @@ every lesson the script got wrong a finding I fix.
     relation its header names, isn't built: that's a relation still to write, its target's row having come since
     (answers 10, 47), and every author's second round over the real boxes writes such relations; refusing them would
     stop the sitting at round 2. Put to cl-albo1 as Q15 (msg 268).
+21. **Answer 67 taken** (cl-albo1's msg 667): `unmapped`, a report line `{ kind, path, line, text, instead }`, in place
+    of `FORM_UNKNOWN` (a header the grammar can't read: line 0, its first line whole, no row, counted as listed),
+    `TIME_UNPLACED` (an inbox line no rule places: its line number in the file, the line whole, no seen, counted in
+    `inboxLines` as listed for its fate) and `DIFFERENCE_UNLISTED` (line 0, the header as written, the row kept, counted
+    nowhere); the three codes removed. `NUMBER_TWICE` alone is refused at the reading. The report orders `unmapped`
+    last, by path then line, and its page has a section of them. The gate's identities count them, and its seventh
+    condition, `unmapped-accepted`, fails on each the accepted file doesn't name by path and line; a file that isn't the
+    accepted lines fails the gate, said. **One departure, put to cl-albo1 as Q16:** `sliks/migration/accepted.json` is
+    read through `ctx.files`, as the gate reads the reports beside it in the same root, not through the store's
+    `FileOps` (answer 67's words): the gate is handed no `FileOps`, and giving it one would change `MigrationGate`'s
+    contract type and split its tests over two file maps. The rehearsal over the real boxes, in memory: no `unmapped`
+    line in either round.

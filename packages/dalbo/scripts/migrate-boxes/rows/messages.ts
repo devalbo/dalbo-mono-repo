@@ -1,8 +1,12 @@
 import type { ShownWords } from "dalbo-brands";
 import { shownWords } from "dalbo-brands";
-import type { FilePath } from "../../../src/adapters/ports.ts";
+import { type FilePath, fileTextSchema } from "../../../src/adapters/ports.ts";
 import type { SlikNumber } from "../../../src/facts/kinds/brands.ts";
-import { type ReportedLine, reportedLineSchema } from "../migrate.contract.ts";
+import {
+  type MigrationReportLine,
+  type ReportedLine,
+  reportedLineSchema,
+} from "../migrate.contract.ts";
 import { type HeaderOf, readHeader } from "../read/header.ts";
 import { type NameWritten, nameWrittenSchema } from "../read/targets.ts";
 import type { BoxAt, MessageFile, Years } from "./boxes.ts";
@@ -10,7 +14,7 @@ import type { BoxAt, MessageFile, Years } from "./boxes.ts";
 /**
  * Every message at the commit, its header read in its year (the contract's answers 12, 45): a file with no header is
  * `header-unread`; one the grammar can't read, or whose writer or number isn't its file's, is unknown, and in the
- * author's own box `FORM_UNKNOWN`; two files of a box with one number, `NUMBER_TWICE`. Pure.
+ * author's own box an `unmapped` line in its place (answer 67); two files of a box with one number, `NUMBER_TWICE`. Pure.
  */
 
 /** A message at the commit: its box's owner, its file, and its header as read. */
@@ -33,6 +37,9 @@ export interface RefusedLine {
   readonly line: ReportedLine;
   readonly why: ShownWords;
 }
+
+/** What can't be mapped, kept whole (answer 67). */
+export type Unmapped = Extract<MigrationReportLine, { readonly kind: "unmapped" }>;
 
 /** Whom a message to no one is to, as `sliks tx --to nobody` writes it. */
 export const NOBODY = nameWrittenSchema.parse("nobody");
@@ -73,12 +80,20 @@ export const firstLineOf = (text: string): ReportedLine => {
   return reportedLineSchema.parse(end === -1 ? text : text.slice(0, end));
 };
 
-/** The author's box's `FORM_UNKNOWN` lines, each header the grammar can't read. */
-export const formsUnknown = (box: BoxAt, messages: MessagesAt): readonly RefusedLine[] =>
-  box.messages.flatMap((file) => {
+/** The author's box's headers the grammar can't read, each `unmapped` in `FORM_UNKNOWN`'s place: its first line, whole. */
+export const formsUnknown = (box: BoxAt, messages: MessagesAt): readonly Unmapped[] =>
+  box.messages.flatMap((file): Unmapped[] => {
     const at = messages.get(keyOf(box.owner, file.number));
     return at?.file === file && at.header.kind === "unknown"
-      ? [{ path: file.path, line: firstLineOf(file.text), why: at.header.why }]
+      ? [
+          {
+            kind: "unmapped",
+            path: file.path,
+            line: 0,
+            text: fileTextSchema.parse(firstLineOf(file.text)),
+            instead: "FORM_UNKNOWN",
+          },
+        ]
       : [];
   });
 

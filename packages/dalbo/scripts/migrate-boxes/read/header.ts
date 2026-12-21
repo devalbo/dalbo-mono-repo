@@ -57,7 +57,7 @@ export interface HeaderUnread {
   readonly kind: "unread";
 }
 
-/** A header the grammar can't read in a word, a target or its parts: `FORM_UNKNOWN`, saying why (answer 45). */
+/** A header the grammar can't read in a word, a target or its parts, saying why (answer 45): `unmapped` in its box's run (67). */
 export interface HeaderUnknown {
   readonly kind: "unknown";
   readonly why: ShownWords;

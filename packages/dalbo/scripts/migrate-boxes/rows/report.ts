@@ -9,12 +9,13 @@ import {
 import type { MigrationReportLine } from "../migrate.contract.ts";
 import type { NameWritten } from "../read/targets.ts";
 import type { BoxAt } from "./boxes.ts";
-import { firstLineOf, keyOf, type MessagesAt } from "./messages.ts";
+import { firstLineOf, keyOf, type MessagesAt, type Unmapped } from "./messages.ts";
 import { relationLine, type RunMade } from "./write.ts";
 
 /**
- * A run's report lines (the contract's answers 9, 10 and 57): its `run` line, its box's `counts`, each noted header
- * whole, each read placed by a rule, what's listed, and what waits. Their order and where they go are part 7's.
+ * A run's report lines (the contract's answers 9, 10, 57 and 67): its `run` line, its box's `counts`, each noted header
+ * whole, each read placed by a rule, what's listed, what waits, and what's `unmapped`: a header counted as listed, an
+ * inbox line as listed for its fate, a difference nowhere, its row counted. Their order and where they go are part 7's.
  */
 
 type Line = MigrationReportLine;
@@ -92,6 +93,10 @@ const outcomesOf = (of: ReportOf, made: RunMade) => {
   return { listed, waiting };
 };
 
+/** How many of the run's `unmapped` lines stand in for `instead`. */
+const unmappedFor = ({ unmapped }: RunMade, instead: Unmapped["instead"]): number =>
+  unmapped.filter((line) => line.instead === instead).length;
+
 /** A run's report lines, unordered but for `run` and `counts` first. */
 export const reportLines = (of: ReportOf, made: RunMade): readonly Line[] => {
   const { listed, waiting } = outcomesOf(of, made);
@@ -109,11 +114,11 @@ export const reportLines = (of: ReportOf, made: RunMade): readonly Line[] => {
       files,
       rows: made.rows,
       written: made.written,
-      listed: all.length,
+      listed: all.length + unmappedFor(made, "FORM_UNKNOWN") + unmappedFor(made, "TIME_UNPLACED"),
       relationsNamed: relations.length,
       relationRows: relations.filter(({ outcome }) => outcome.kind === "row").length,
       waiting: relations.filter(({ outcome }) => outcome.kind === "waiting").length,
-      inboxLines: reads.linesSeen + reads.linesListed,
+      inboxLines: reads.linesSeen + reads.linesListed + unmappedFor(made, "TIME_UNPLACED"),
       linesSeen: reads.linesSeen,
       seens: reads.seens.length,
     },
@@ -139,5 +144,6 @@ export const reportLines = (of: ReportOf, made: RunMade): readonly Line[] => {
     ...all,
     ...waiting,
     ...made.differences,
+    ...made.unmapped,
   ];
 };

@@ -73,7 +73,7 @@ describe("the gate", () => {
       "--relay",
       RELAY,
     ]);
-    expect([code, said[0], said.length]).toEqual([0, "held: every-author-reported", 6]);
+    expect([code, said[0], said.length]).toEqual([0, "held: every-author-reported", 7]);
   });
 
   it("failing is exit 2, MIGRATION_GATE_FAILED", async () => {

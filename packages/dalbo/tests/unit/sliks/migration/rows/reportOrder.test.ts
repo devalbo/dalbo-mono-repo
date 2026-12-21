@@ -4,7 +4,8 @@ import { reportOrdered, reportPage } from "../../../../../scripts/migrate-boxes/
 
 /**
  * The report's order (slice-012f's contract), and its page saying each kind of line: `run`, `counts`, then each message's `header` before its `placed`, by
- * writer in byte order then number; `listed` by path then line; `waiting` by the box waited on; `difference` by path.
+ * writer in byte order then number; `listed` by path then line; `waiting` by the box waited on; `difference` by path;
+ * `unmapped` by path then line (answer 67).
  */
 
 const BLOB = "b".repeat(40);
@@ -40,6 +41,13 @@ const difference = (path: string) => ({
   path,
   was: BLOB,
   rendered: BLOB,
+});
+const unmapped = (path: string, line: number) => ({
+  kind: "unmapped",
+  path,
+  line,
+  text: "t",
+  instead: "TIME_UNPLACED",
 });
 const COUNTS = {
   kind: "counts",
@@ -154,6 +162,15 @@ describe("the report's order within listed, waiting and differences", () => {
   });
 });
 
+describe("unmapped lines (answer 67)", () => {
+  it("come last, by path then line", () => {
+    const lines = [unmapped("b", 1), unmapped("a", 10), difference("a"), unmapped("a", 2)];
+    expect(ordered(lines)).toEqual(
+      as([difference("a"), unmapped("a", 2), unmapped("a", 10), unmapped("b", 1)]),
+    );
+  });
+});
+
 describe("the report's page, in words", () => {
   it("says a placed line and a waiting line", () => {
     const run = migrationReportLineSchema.parse(RUN);
@@ -166,5 +183,16 @@ describe("the report's page, in words", () => {
       '## Times placed by a rule\n\n- cl-vk7 msg 1, read by cl-vk7 at 2026-12-21T10:00:00.000Z: day, from "w"\n',
     );
     expect(page).toContain("## Waiting\n\n- on cl-rv1: cl-vk7 msg 2\n");
+  });
+
+  it("says an unmapped line, its text quoted whole", () => {
+    const run = migrationReportLineSchema.parse(RUN);
+    if (run.kind !== "run") throw new Error("not a run line");
+    const lines = [RUN, { ...unmapped("x/inbox.md", 4), text: 'said "06:xx"' }].map((line) =>
+      migrationReportLineSchema.parse(line),
+    );
+    expect(reportPage(run, lines)).toContain(
+      '## Unmapped, each to be accepted by name\n\n- TIME_UNPLACED: x/inbox.md:4: "said \\"06:xx\\""\n',
+    );
   });
 });

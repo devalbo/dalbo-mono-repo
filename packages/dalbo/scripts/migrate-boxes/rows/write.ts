@@ -1,6 +1,5 @@
-import type { FilePath } from "../../../src/adapters/ports.ts";
-import { lineBreak, message, value } from "@optique/core/message";
-import { type CommandResult, failed, succeeded } from "../../../src/commands/result.ts";
+import { type FilePath, fileTextSchema } from "../../../src/adapters/ports.ts";
+import { type CommandResult, succeeded } from "../../../src/commands/result.ts";
 import type { Made, Signing, Unmade } from "../../../src/commands/signing.ts";
 import type { AgentName, Timestamp } from "../../../src/facts/kinds/brands.ts";
 import { factId } from "../../../src/facts/factId.ts";
@@ -15,10 +14,10 @@ import { type ReportedLine, reportedLineSchema } from "../migrate.contract.ts";
 import type { HeaderRead } from "../read/header.ts";
 import type { BoxAt } from "./boxes.ts";
 import type { InboxLineAt } from "./inbox.ts";
-import { keyOf, type MessagesAt, NOBODY } from "./messages.ts";
+import { keyOf, type MessagesAt, NOBODY, type Unmapped } from "./messages.ts";
 import { type Lookup, outcomeOf } from "./outcomes.ts";
 import { heldApart, messageDiffers } from "./held.ts";
-import { differencesOf, type OwnMessage, pageRowsOf, type Unlisted } from "./roundTrip.ts";
+import { differencesOf, type OwnMessage, pageRowsOf } from "./roundTrip.ts";
 import { devalboFated, type InboxFated, inboxFated } from "./seens.ts";
 
 /**
@@ -40,6 +39,8 @@ export interface RunRead {
   readonly owners: ReadonlySet<string>;
   readonly agents: ReadonlySet<string>;
   readonly lines: readonly InboxLineAt[];
+  /** What the reading couldn't map: headers the grammar can't read, lines no rule places (answer 67). */
+  readonly unmapped: readonly Unmapped[];
 }
 
 /** A relation a header names, and where its target stands. */
@@ -63,6 +64,8 @@ export interface RunMade {
   readonly reads: InboxFated;
   /** Each of the author's messages rendered back from the rows, where it differs from its file (part 6). */
   readonly differences: Awaited<ReturnType<typeof differencesOf>>["differences"];
+  /** What couldn't be mapped: the reading's, then each header no reason explains, its row kept (answer 67). */
+  readonly unmapped: readonly Unmapped[];
 }
 
 /** The author's messages, each with its relations that have a row, as the round trip compares them. */
@@ -177,18 +180,10 @@ const readsMade = async (signing: Signing, run: RunRead, lookup: Lookup) => {
   return { reads, facts };
 };
 
-/** The rows of a run, made with the store's: messages, then relations, then reads; nothing where all are there. */
-/** The run refused: each header no reason explains, as written and as rendered; nothing written (answer 60, Q5). */
-const differenceUnlisted = (unlisted: readonly Unlisted[]): CommandResult<never> =>
-  failed("DIFFERENCE_UNLISTED", [
-    ...message`a header that differs from its page for no reason on the list`,
-    ...unlisted.flatMap(
-      ({ path, written, rendered }) =>
-        message`${lineBreak()}${value(path)}${lineBreak()}  written:  ${written}${lineBreak()}  rendered: ${rendered}`,
-    ),
-    ...message`${lineBreak()}nothing was written: a reason found is a contract question (answer 18)`,
-  ]);
-
+/**
+ * The rows of a run, made with the store's: messages, then relations, then reads; nothing where all are there. A
+ * header no reason explains keeps its row, its fields having agreed, and is `unmapped` by its text as written.
+ */
 export const runMaking =
   (run: RunRead) =>
   async (signing: Signing): Promise<CommandResult<Made<RunMade> | Unmade<RunMade>>> => {
@@ -205,7 +200,6 @@ export const runMaking =
       pageRows,
       ownMessages(run, relations.relations),
     );
-    if (unlisted.length > 0) return differenceUnlisted(unlisted);
     const [first, ...rest] = facts;
     const extra: RunMade = {
       at: signing.at,
@@ -214,6 +208,16 @@ export const runMaking =
       relations: relations.relations,
       reads: reads.reads,
       differences,
+      unmapped: [
+        ...run.unmapped,
+        ...unlisted.map(({ path, written }): Unmapped => ({
+          kind: "unmapped",
+          path,
+          line: 0,
+          text: fileTextSchema.parse(written),
+          instead: "DIFFERENCE_UNLISTED",
+        })),
+      ],
     };
     return succeeded({ facts: first === undefined ? null : [first, ...rest], extra });
   };
