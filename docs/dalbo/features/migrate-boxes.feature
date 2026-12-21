@@ -122,7 +122,7 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7's counts hold, with 2 relations named and 4 inbox lines, 2 seen
 
     @MIG-C2d
-    Scenario: the inbox read by the messages it names (answer 56): one line of each kind the boxes hold
+    Scenario: the inbox read by the messages it names (answers 56, 59): one line of each kind the boxes hold
       Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
         | path               | text                                                              |
         | by-cl-rv1/msg-3.md | cl-rv1 → cl-vk7 @ Dec 13 07:55:00 UTC [msg 3]: three               |
@@ -143,6 +143,8 @@ Feature: the boxes migrated, slice-012f's script
         cl-rv1 msg 7 read again 2026-12-13 08:50
         cl-rv1 msg 8 read to its first line 2026-12-13 08:55
         fresh reader msg 1 read 2026-12-13 09:00
+        Seen 2026-12-13 09:05 by ping, none to me: cl-rv1 msg 6
+        (cl-rv1 msg 3 was the window's)
         """
       And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
       When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
@@ -154,7 +156,9 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7's seen of cl-rv1/7 is at 2026-12-13T08:40:00.000Z
       And cl-vk7's seen of cl-rv1/8 is at 2026-12-13T08:55:00.000Z
       And the report lists by-cl-vk7/inbox.md as no-box-here
-      And cl-vk7's counts hold, with 2 relations named and 8 inbox lines, 7 seen
+      And the report lists by-cl-vk7/inbox.md as not-to-me
+      And the report lists by-cl-vk7/inbox.md as reads-nothing
+      And cl-vk7's counts hold, with 2 relations named and 10 inbox lines, 7 seen
 
   Rule: The way back: each message rendered from the rows is its file, but for the differences listed
 

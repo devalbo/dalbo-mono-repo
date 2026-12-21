@@ -387,3 +387,5 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     the inbox's listed lines, since what's said of one message among several counts in neither. C2d gains its counts.
 18. **Answer 58** (Q9): every run passes `--relay`, `NO_RELAY` unless a scenario serves the tests'; R3 is out of
     `@designed`, the run and the gate each refused naming the tests' relay.
+19. **Answer 59** (cl-vk7's readings of 56): C2d gains a `Seen … by ping, none to me:` line, its message `not-to-me`,
+    and a line naming messages only in parentheses, `reads-nothing`: 10 inbox lines, 7 seen.
