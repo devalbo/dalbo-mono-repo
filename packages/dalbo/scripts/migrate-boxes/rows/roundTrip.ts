@@ -25,7 +25,10 @@ type Fact = FactOf<DalboFacts>;
 type Difference = Extract<MigrationReportLine, { readonly kind: "difference" }>;
 type Why = (typeof MIGRATION_DIFFERENCE_WHY)[number];
 
-/** A message of the author's: its file's path, its header read, and the relations with a row, as `word writer n`. */
+/**
+ * A message of the author's: its file's path, its header read, and the relations with a row, as `word writer n`, in
+ * the order the header writes them.
+ */
 export interface OwnMessage {
   readonly path: FilePath;
   readonly header: HeaderRead;
@@ -64,11 +67,15 @@ const renderedHeader = (page: MessagePage): string => {
 };
 
 /** The fields the rows give that the header doesn't, named; none where they agree. */
-const fieldsApart = (page: MessagePage, { header, related }: OwnMessage): readonly string[] => {
-  const to = header.to.filter((name) => name !== NOBODY).toSorted();
-  const rows = new Set(
+/** The page's relations, as `word writer n`, in the order it renders them: their rows' (answer 61). */
+const pageRelations = (page: MessagePage): ReadonlySet<string> =>
+  new Set(
     page.relations.map(({ relation, writer, number }) => `${relation} ${writer} ${String(number)}`),
   );
+
+const fieldsApart = (page: MessagePage, { header, related }: OwnMessage): readonly string[] => {
+  const to = header.to.filter((name) => name !== NOBODY).toSorted();
+  const rows = pageRelations(page);
   const fields: readonly (readonly [string, boolean])[] = [
     ["writer", String(page.writer.agent) === String(header.writer)],
     ["number", page.number === header.number],
@@ -88,13 +95,20 @@ const toReordered = (written: string, rendered: string): boolean =>
  * The reasons a header's text differs from the one rendered: each the reading found, or whitespace alone; none where
  * whom it's to is written otherwise than in another order, which no reason explains, whatever else differs.
  */
-const whysOf = (header: HeaderRead, page: MessagePage, rendered: string): readonly Why[] => {
+const whysOf = (
+  { header, related }: OwnMessage,
+  page: MessagePage,
+  rendered: string,
+): readonly Why[] => {
   const whys: Why[] = [];
   if (header.whole.includes("\n")) whys.push("header-rewrapped");
   if (header.wordStored) whys.push("relation-word-stored");
   if (header.spelled) whys.push("targets-spelled-out");
   if (header.noted) whys.push("header-note-in-report");
   if (page.supersededBy.length > 0) whys.push("superseded-by-added");
+  // the same relations, a set already held by the fields, rendered in their rows' order (answer 61, Q12)
+  if ([...pageRelations(page)].join("|") !== [...related].join("|"))
+    whys.push("relations-in-row-order");
   const toWritten = squashed(
     header.whole.slice(header.whole.indexOf("→") + 1, header.whole.indexOf(" @ ")),
   );
@@ -130,7 +144,7 @@ const differencesOfOne = async (page: MessagePage, own: OwnMessage): Promise<Com
   const differences: Difference[] = [];
   const rendered = renderedHeader(page);
   if (!own.unrelated && rendered !== header.whole) {
-    const whys = whysOf(header, page, rendered);
+    const whys = whysOf(own, page, rendered);
     if (whys.length === 0)
       return { differences, unlisted: { path, written: header.whole, rendered } };
     const [was, now] = [await blobOf(header.whole), await blobOf(rendered)];

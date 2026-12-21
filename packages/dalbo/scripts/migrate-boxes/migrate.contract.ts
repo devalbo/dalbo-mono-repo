@@ -53,6 +53,9 @@ export const MIGRATION_DIFFERENCE_WHY = [
   // whom it's to written in another order than the page's byte order, or `→ nobody` rendered `no one`: compared as a
   // set, so only its order on the page differs (answer 60, Q4)
   "to-in-byte-order",
+  // the same relations, words and targets, rendered in the order their rows were made, one having waited a round
+  // (answer 61, Q12)
+  "relations-in-row-order",
 ] as const;
 
 /** What a run is given: the boxes at a named commit, read through `Code`, never the live folder. */

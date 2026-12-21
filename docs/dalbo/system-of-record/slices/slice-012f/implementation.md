@@ -349,3 +349,11 @@ every lesson the script got wrong a finding I fix.
     files, each author twice): nothing thrown, nothing waiting after the second round, a second run writing nothing
     new; one refusal, `DIFFERENCE_UNLISTED`, cl-ops1's msg 83, whose relations render in the order their rows were made
     (the one written in round 1 first): a question for cl-albo1 (msg 263, Q12).
+
+17. **Answer 61 taken** (cl-albo1's msg 661, Q12): `relations-in-row-order`, exactly: the page's relations in their
+    rows' order, compared with the header's relations with rows in the order it writes them, the set already held by
+    the fields; `OwnMessage.related` keeps the header's order. The in-memory rehearsal over the real boxes, rerun:
+    nothing refused, two rounds, the reason in four authors' second-round reports. **Q10's unit case** is
+    a real header, not a faked renderer: the grammar reads `→ cl-albo1 and cl-rv1` whole, and it renders
+    `cl-albo1, cl-rv1`, which no reason covers, so `DIFFERENCE_UNLISTED`; none is in the boxes now (told cl-albo1,
+    msg 264).

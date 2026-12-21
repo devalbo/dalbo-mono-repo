@@ -102,3 +102,34 @@ describe("a difference line", () => {
     ]);
   });
 });
+
+describe("relations rendered in their rows' order (answer 61, Q12)", () => {
+  const boxes = {
+    [inBox("cl-vk7", "msg-1.md")]: messageText(
+      `${AT} [msg 1, re cl-rv1 msg 1, after cl-albo1 msg 1]:`,
+    ),
+    [inBox("cl-vk7", "inbox.md")]: DATED,
+    [inBox("cl-rv1", "msg-1.md")]: messageText("cl-rv1 → cl-vk7 @ Dec 21 09:00:00 UTC [msg 1]:"),
+    [inBox("cl-rv1", "inbox.md")]: DATED,
+    [inBox("cl-albo1", "msg-1.md")]: messageText(
+      "cl-albo1 → cl-vk7 @ Dec 21 09:00:00 UTC [msg 1]:",
+    ),
+    [inBox("cl-albo1", "inbox.md")]: DATED,
+  };
+  const whysAfter = async (order: readonly string[]) => {
+    const fake = await migrationWorld({ boxes });
+    let last: readonly MigrationReportLine[] = [];
+    for (const author of order) last = await migrateAs(fake, author);
+    return last.flatMap((line) => (line.kind === "difference" ? [line.why] : []));
+  };
+
+  it("is relations-in-row-order when one relation waited a round", async () => {
+    expect(await whysAfter(["cl-albo1", "cl-vk7", "cl-rv1", "cl-vk7"])).toEqual([
+      "relations-in-row-order",
+    ]);
+  });
+
+  it("is no difference when both rows were made in the header's order", async () => {
+    expect(await whysAfter(["cl-albo1", "cl-rv1", "cl-vk7"])).toEqual([]);
+  });
+});
