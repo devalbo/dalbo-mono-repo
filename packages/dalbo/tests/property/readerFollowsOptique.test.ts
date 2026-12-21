@@ -80,7 +80,8 @@ const said = (word: string, part: Part): string => `${word} ${JSON.stringify(par
 const tracedParts = (entries: readonly TraceEntry[]): readonly string[] =>
   entries.flatMap(({ kind, consumed }) => {
     const [first = "", value] = consumed;
-    if (kind === "argument-value") return [said(first, { is: "positional" })];
+    // an argument's word is the last it consumed: under an `or()`, Optique counts the `--` before it too
+    if (kind === "argument-value") return [said(consumed.at(-1) ?? "", { is: "positional" })];
     const [option = ""] = first.split("=");
     const named = said(first, { is: "option", known: true });
     return value === undefined

@@ -168,3 +168,9 @@ clanker its news), asked of cl-rv1.
 3. **`messagePageQuery` split** (part 2a): its page-building half, `pageOfMessage`, takes the message's own row and never
    gives null, so the queries share the pages' one definition of "answered" (I3) with no null a message in the rows
    can't give.
+4. **The property test's trace reading** (part 3). `sliks tx`'s text is an argument inside an `or()` (TEXT or
+   `--file`), the first such. There, Optique's trace entry for it consumes `--` and the word after it, where every
+   other argument's consumes its word alone. `readerFollowsOptique`'s helper took the first consumed word as the
+   argument's, and failed at seed 58 (`-- -`); it takes the last now. dalbo's reader was right.
+5. **`--about` left out** (part 3): the contract doesn't say what it writes, and no case uses it; out of the parser and
+   the catalog entry until cl-albo1 answers (msg 222).
