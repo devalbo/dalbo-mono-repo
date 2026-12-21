@@ -130,7 +130,7 @@ Feature: dalbo sliks rx
     Scenario: a name and --self both: a usage error
       When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1 --self"
       Then it exits 2
-      And it says "…sliks rx…"
+      And its first line is "dalbo: "cl-rv1" and "--self" cannot be used together."
       And it doesn't say "pong:"
       And nothing is marked seen
 
