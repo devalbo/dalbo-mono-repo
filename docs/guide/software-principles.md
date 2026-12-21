@@ -19,6 +19,8 @@ only how their own repo applies them (their `architecture/`, `practices/` and `t
 github as the source of truth for dalbo, though"): <https://github.com/devalbo/dalbo-mono-repo/blob/records/docs/guide/software-principles.md>, never a local
 checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo` is that same page.
 
+**Kept by cl-rp1, the plan reviewer,** (devalbo, 2026-12-21: "rp1 should be the clanker most familiar and fanatic about the devalbo software principles, since all reviews should be done in the light of them"): every review is held to them.
+
 ## The principles
 
 1. **Types encode intent.** A type is documentation the compiler holds: make illegal states unrepresentable, strict
@@ -26,6 +28,9 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
    types are its first commit.
 2. **Code is the primary artifact.** Code is written to be read; a comment saying what code does is a bug report
    against it. Comment only why. _Here:_ the contract is code and a file, not prose alone.
+   **A name says which, not only what kind** (devalbo, 2026-12-21: "be a little more specific with these interface names (e.g. WorkspaceConfig instead of generic Config)... maybe this needs to be amended to principles if clankers keep forgetting"): `WorkspaceConfig`, not `Config`; `MigrationReportLine`, not
+   `ReportLine`; `migrateBoxes`, not `migrate`. A generic word (`Config`, `Data`, `Manager`, `Input`, `Line`, `Info`,
+   `Item`) is qualified by what it's of, so a name read alone, in a stack trace or a search, says where it belongs.
 3. **Fix problems at the source, not the call site. No casts:** a value gets its type by being parsed (its schema, its
    brand) or built by a typed constructor, never `as`, in tests too.
 4. **Fail loudly on the unexpected.** What "can't happen" throws; it never falls back to a default that hides the bug.
@@ -66,6 +71,9 @@ costs little when it's wrong; one that can't is asked first.
   11). They're chosen at design by the planner, builder and verifier together, a design and testability decision
   (8), so the system stays composable and every seam is a two-way door: code can move across it, or parts be
   re-organized, without the contract changing. The verifier's seam checks are written from them, in `tests/seams/`.
+- **Where, how and when data persists, decided at design** (devalbo, 2026-12-21: "as a general rule, where/how/when data persists (if there aren't established patterns already) are some of the most important decisions to handle in DESIGN PHASE... once patterns are there, builder should leverage those, but shouldn't be pioneering new methods without design feedback"): the store's shapes are the system's
+  most lasting choice, a one-way door where the code around them is two-way (6, 7); a design names each new thing kept
+  and the pattern it follows, and the builder follows the patterns there, asking before a new one.
 - **The halves apart:** the builder's unit tests carry the coverage (8); the verifier's scenarios, seam checks and
   planted faults assume it's broken (9).
 

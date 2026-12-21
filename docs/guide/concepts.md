@@ -400,6 +400,23 @@ they've seen and their **response**: `accepted`, `declined` (with a reason) or `
 given with `label <slik> <label> [--reason "<why>"]`, only by an agent it's to, once each (R10, R11: a change of mind is a new message re it). A message superseded by
 another stands, its page saying so (R12).
 
+### Workspace config
+
+**What dalbo is set to do, read through one injected interface** (devalbo, 2026-12-21: "we should also have the concept of a general "config" interface, where feature flags, workflow state machines, etc, can all be loaded from"): `ctx.workspaceConfig`, a `WorkspaceConfig` port with a section
+for each kind of setting, each section's shape a zod schema, each read the same way whatever keeps it. The code that
+reads a setting knows the port alone; **where each section persists is a design decision, made once per section**
+(devalbo, 2026-12-21: "where/how/when data persists ... are some of the most important decisions to handle in DESIGN
+PHASE"; of the config port, "because persistence is important for those config items, too"), and the adapter keeps it there.
+
+- **Feature flags** (slice-012f, the first section, `featureFlags()`): `config/feature-flags.json` in the JSON store's root, on
+  `records`, beside the pages it governs.
+- **Workflows, the state machines a slice moves through** (`dalbo/workflows.json` on `main` today), **the branches'
+  kinds** (`dalbo/branches.json`), **where the stores are** (`dalbo-store.json`, outside git) and **the agents' names**
+  (item 148): each a section to come, moved behind the port a slice at a time (item 185), its place kept or changed by
+  that slice's design.
+
+**Built:** nothing yet. **Designed:** the port with its first section, slice-012f.
+
 ### Store
 
 Where facts are kept: SQLite and Evolu per machine now, and a JSON store, files kept in git under a

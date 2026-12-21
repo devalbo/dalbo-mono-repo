@@ -437,3 +437,11 @@ cl-vk7 msg 242, cl-rv1 msg 273 read 2026-12-21 answer 19 built, round 4 signed o
 cl-rp1 msg 170 read 2026-12-21 012e approved with findings; finding 1 as item 189; cl-albo1 msg 619
 cl-ops1 msg 211 read 2026-12-21 the candidate's progress, devalbo's wish; item 190; cl-albo1 msg 620
 cl-ops1 msg 212 read 2026-12-21 012e landed at ae4deda8; retro note Done, the parts' block; cl-albo1 msg 622
+cl-rp1 msgs 171, 172, cl-rv1 msgs 274, 275, cl-vk7 msg 243 read 2026-12-21 012f contract points; answers 1 to 14; cl-albo1 msg 626
+cl-rp1 msgs 173, 174, cl-rv1 msg 276, cl-vk7 msg 244 read 2026-12-21 012f round 2, D1 to D4, seams agreed; 012e retro; cl-albo1 msg 627
+cl-rp1 msg 175, cl-rv1 msg 277, cl-vk7 msg 245 read 2026-12-21 012f round 3, seams agreed, B1 to B3, W1, W2, R; answers 22 to 28; cl-albo1 msg 632
+cl-rp1 msgs 176, 177, cl-rv1 msg 278 read 2026-12-21 012f round 4 approved; W1, W2, R; cl-albo1 msg 634
+cl-rp1 msg 178, cl-rv1 msg 279 read 2026-12-21 012f round 5, N1, N2; cl-albo1 msg 635
+cl-rp1 msg 179 read 2026-12-21 012f round 5 closed, approved
+cl-rp1 msg 180, cl-rv1 msg 280, cl-vk7 msg 246 read 2026-12-21 012f round 6, A1 to A3, H1, H2, G; cl-albo1 msg 639
+cl-ops1 msg 213, cl-rp1 msgs 181, 182, cl-vk7 msg 247 read 2026-12-21 012f round 7 approved, the guard; cl-albo1 msg 641

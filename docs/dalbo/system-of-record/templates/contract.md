@@ -30,6 +30,7 @@ types, rough shapes of implementations": "yes"): **only what's exposed:** a comm
 other slices call, and what the tests reach (devalbo, 2026-12-21: "these methods are only for public/API/testability
 exposed functinoality"). A helper inside a file is the builder's, named in its plan, never here.
 
+- **Its name, specific** ([software principles](../../../guide/software-principles.md) 2): `WorkspaceConfig`, not `Config`.
 - **Its signature,** as TypeScript: each parameter and the result by its **branded type** (`Agent`, `Timestamp`,
   `SlikNumber`, never a bare `string` or `number`), `async` or not, and a `CommandResult<…>` where it can refuse.
 - **The structure it gives,** its zod schema, written in the `*.contract.ts` at design, its type `Inferred<typeof …>`.

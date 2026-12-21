@@ -14,6 +14,9 @@ Two weights (devalbo, 2026-12-12: "so a sniff check is a "light review" step"):
 - **A full review:** a fresh reader alone, answered, once more, the maintainer's answer; it approves
   or asks changes, never by the writer.
 
+**Every review is done in the light of the [software principles](../software-principles.md)** (devalbo, 2026-12-21: "rp1 should be the clanker most familiar and fanatic about the devalbo software principles, since all reviews should be done in the light of them"): a finding
+names the principle it rests on; cl-rp1 keeps the page and holds every review to it.
+
 ## Before it's asked
 
 **A block that runs checks in a worktree installs first** (`pnpm install --offline`, its output to a log), so every

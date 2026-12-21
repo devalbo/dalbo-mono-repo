@@ -53,6 +53,9 @@ concern this way.
    `docs/dalbo/system-of-record/sliks/messages/by-<agent>/msg-<N>.md` in the records worktree, the
    sender's own folder, never edited after it's sent, **and it's sent once it's in the box,** since any poll may read it
    then (cl-albo1 rewrote its msg 323 after cl-vk7 had read it, 2026-12-15): a change is a new message; short ones too, so a ping finds every one
+   **Whole in the box, nothing for devalbo to add** (devalbo, 2026-12-21: "write the whole fucking messge yourself! i just
+   tell clankers to poll"): a commit it names is written in it, by its hash, or as "in the working copy" when it isn't
+   made yet, never "the commit devalbo names"; the sender tells devalbo whom to poll, never what to paste.
    (devalbo, 2026-12-12: "clankers should always use a dalbo messaging command, which would put the
    file in the right box, and also output content to show to the user - end effect is still the
    same, i see the message (ideally a summary with link to complete content for longer messages)

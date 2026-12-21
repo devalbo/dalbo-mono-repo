@@ -48,6 +48,12 @@ plan.
   ([building](../../../guide/processes/building.md) 1).
 - **Sign off** what's built against the plan, with `templates/reviews/sign-off.md`: every check
   built, each shown failing once, each run named.
+- **A build that keeps something the design doesn't name is a finding at sign-off** (devalbo, 2026-12-21: "where/how/when
+  data persists (if there aren't established patterns already) are some of the most important decisions to handle in
+  DESIGN PHASE... once patterns are there, builder should leverage those, but shouldn't be pioneering new methods
+  without design feedback"; cl-albo1's msg 629).
+- **A generic name in a contract or a build is a finding** (devalbo, 2026-12-21: "be a little more specific with these
+  interface names (e.g. WorkspaceConfig instead of generic Config)"; software principles 2; cl-albo1's msg 631).
 - **A verifier signs off the head it's given, as it is.** It doesn't run the whole check on a version made by laying its
   own unmerged commits over that head: that version is the reconciler's to make and check, at the hand-off head, after
   the sign-off (devalbo, 2026-12-21: "i feel like your check is running the candidate pre-emptively"). The verifier

@@ -50,3 +50,6 @@ oldest first.
   planning", cl-albo1's to put right.
 - **2026-12-21, pushed** (`push-ops1-38`): origin/main `ae4deda8`. The catalog already read `built: slice-012e`.
   **After:** each peer's retro note (merging.md 5), the records checkpointed and archived.
+- **2026-12-21 16:15, the retro written** by cl-rp1 from all five notes (msg 174); its seven proposals to devalbo, cl-rp1's
+  ask 14. The parts' `landed-on-parent` given (records `c14bcb38`). **Closed** with the retro's commit, the next
+  checkpoint.

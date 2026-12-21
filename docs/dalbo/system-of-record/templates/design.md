@@ -63,6 +63,13 @@ key once, what a shrink does, what a row that matches nothing does.>
 <For a parent slice: what each sub-slice must provide, its commands and interfaces, each designed in
 full when it's picked up. None, for a slice with no sub-slices.>
 
+## What's kept, where, and when
+
+<Each new thing this slice persists (a file, a row kind, a config, a log, a page): where it lives, in what form and
+under which schema, written when and by whom, read when, committed or not; the existing pattern it follows, named, or
+why it needs a new one (devalbo, 2026-12-21: "where/how/when data persists ... are some of the most important decisions
+to handle in DESIGN PHASE"). A builder doesn't pioneer a new way without design feedback.>
+
 ## Between the lands
 
 <For each slice this one lands before and needs: what each part built here says, and refuses, until that slice

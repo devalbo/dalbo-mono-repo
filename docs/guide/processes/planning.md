@@ -81,6 +81,11 @@ flowchart TD
    ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
    slice-003a3's retro proposal 3: "this can't hurt"): "once a command", "each write", "per read", never "once" alone;
    slice-003a3's Design 3 said a torn line "once a read", and one `slices` said it four times.
+   **Where, how and when data persists is decided at design** (devalbo, 2026-12-21: "as a general rule, where/how/when data persists (if there aren't established patterns already) are some of the most important decisions to handle in DESIGN PHASE... once patterns are there, builder should leverage those, but shouldn't be pioneering new methods without design feedback"): each new thing kept (a file, a row kind,
+   a config, a log, a page) says where it lives, in what form, under which schema, written when and by whom, read
+   when, and committed or not; where the repo already has a pattern for it, the design names the pattern and the
+   builder follows it; a new way of persisting, found needed at the build, goes back to the design as a question,
+   never pioneered in the code. slice-012f's feature flag was left "the builder's" and put back.
    **The design names each check's kind** (devalbo, 2026-12-20, slice-024's retro proposal 5, cl-rv1's): for each case
    the verification will hold, whether it's a scenario, a unit test, a property test or by hand, before the verifier
    builds; slice-024's `--row` cases were "a scenario each" for a bin no scenario could run, and the runner had to grow.

@@ -245,3 +245,20 @@ the answers quoted.
   consumer!!!!"; 5, "Leave to item 184"; 6, the reviewer explores like a human reviewer, throwaway data and
   configurations, never re-running existing tests except to analyze specific behavior, and may add cases; 7 and 8 taken.
   In the retro's last section.
+
+### cl-rp1 ask 14: slice-012e's retro proposals 1 to 7: take each, as a guide line or a backlog item, or not?
+
+- **Kind:** decide.
+- **Why:** slice-012e's retro (`slices/slice-012e/retro.md`), its proposals, P15: not rules until taken.
+- **Framing:** 1, a contract's refusals table covers each option that takes an agent, with `--self`, `nobody` and a
+  list, and gives the order of every list (F1, F2, answer 19 were all such rows unwritten); 2, a change to the
+  catalog's shape is a contract change, decided at the design (twice from the build); 3, a sort over one write's rows
+  needs its own key, and a case depending on an order runs several times on Evolu (F1); 4, a full check needs its
+  worktree left alone (318 failures for nothing); 5, in zsh a command held in a variable isn't split, so dalbo is run
+  with each option its own word, its output read line by line against the claim (three of us tripped); 6, the build's
+  reconciler gives the parts' states as each half says done (the rows lagged at the hand-off); 7, the candidate's run
+  shows its progress (an item already, msg 211). **Mine:** take all seven; 1 most, since every late change in the slice
+  was such a row, and 5, since it cost a round each time.
+- **Done when:** your answers, quoted here and in the retro.
+- **Blocks:** nothing; slice-012e is closed once the retro is committed.
+- **Asked:** 2026-12-21, in the retro and cl-rp1 msg 174.

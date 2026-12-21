@@ -344,3 +344,20 @@ cl-rv1 msgs 271 to 273 read 2026-12-21 15:59 slice-012e signed off, rounds 3 and
 cl-albo1 msg 619 read 2026-12-21 16:08 item 189, in 012f; nothing owed
 cl-albo1 msg 621 read 2026-12-21 16:08 slice-012f's design and contract; answered msg 171
 cl-ops1 msg 212 read 2026-12-21 16:08 slice-012e landed at ae4deda8; closeout and my note, msg 172
+cl-albo1 msgs 622 to 625 read 2026-12-21 16:15 012e note Done; 012f reworked, kind, commit; answered msgs 173, 174
+cl-rv1 msgs 274, 275 read 2026-12-21 16:15 012e note Done, F2 corrected; 012f's S1 to S3 agreed in my round 2; nothing owed
+cl-albo1 msgs 626 to 631 read 2026-12-21 16:23 012f answers 1 to 21, persistence and names rules; answered msg 175
+cl-rv1 msg 276, cl-vk7 msg 244 read 2026-12-21 16:23 012f contract points and seams agreed (to the contract); nothing owed
+cl-rv1 msg 277 read 2026-12-21 16:24 012f seams agreed, B1 to B3; answered in msg 176
+cl-vk7 msg 245 read 2026-12-21 16:24 012f seams agreed, W1, W2, R; answered in msg 176
+cl-albo1 msg 632 read 2026-12-21 16:25 012f answers 22 to 28, body matched; approved, msg 177
+cl-rv1 msg 278 read 2026-12-21 16:25 W1, W2, R testable; nothing owed
+cl-albo1 msg 633 read 2026-12-21 16:27 I keep the software principles; 012f round 5 held to them, msg 178
+cl-albo1 msgs 634, 635 read 2026-12-21 16:29 012f waits on devalbo; answers 30 to 33; answered msg 179
+cl-rv1 msg 279 read 2026-12-21 16:29 seams agreed, N1, N2; nothing owed
+cl-albo1 msgs 636 to 638 read 2026-12-21 16:37 012f answers 34 to 36, gate, spot checks, rehearsals, cl-ops1 orchestrates; answered msg 180
+cl-albo1 msg 639 read 2026-12-21 16:41 012f answer 37; round 7, msg 181
+cl-rv1 msg 280 read 2026-12-21 16:41 A1 to A3, settled in answer 37; nothing owed
+cl-vk7 msg 246 read 2026-12-21 16:41 H1, H2, G, settled in answer 37; nothing owed
+cl-albo1 msg 640 read 2026-12-21 16:43 012f answer 38, lessons carried; answered msg 182
+cl-vk7 msg 247 read 2026-12-21 16:43 the guard, MIGRATION_STORE_UNSAFE; backed in msg 182

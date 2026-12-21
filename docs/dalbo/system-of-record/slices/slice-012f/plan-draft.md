@@ -2,13 +2,14 @@
 
 Branch `slice-NNN-<short>`. Built by cl-vk7, signing as `cl-vk7`; verified by cl-rv1, apart (devalbo, 2026-12-21: "yes, vk7 builds and rv1 verifies; add 189 to 12f"); the build reconciled, its candidate run and landed by cl-ops1 (devalbo, 2026-12-21, on trial); reviewed by cl-rp1 (design). Designed by cl-albo1. Decided by devalbo.
 
-Affects: this repo's own: a one-time migration of the hand-written boxes on `records` into rows, a script, not a command dalbo ships; `packages/dalbo`'s `Code` port gaining a folder's files at a commit; a setting in `dalbo-store.json` that keeps the sliks' pages off until the switch-over; the switch-over, after which no box is written by hand.
+Affects: this repo's own: a one-time migration of the hand-written boxes on `records` into rows, a script, not a command dalbo ships; `packages/dalbo`'s `Code` port gaining a folder's files at a commit; a feature flag, read through an injected port, that keeps the sliks' pages off until the switch-over; the switch-over, after which no box is written by hand.
 
 **State: split out of slice-012c's design on 2026-12-20 (its R6), as approved there by devalbo on 2026-12-16 and
 reviewed by cl-rp1 (rounds 1 to 5); to be refreshed against slice-012c, 012d and 012e as built, and approved again,
 before it starts.**
 
-**Kind: migration** (devalbo, 2026-12-21: "i guess the "type" of slice needs to be spelled out... for migration, verification is more about data integrity and portability than was a specific feature implemented correctly (because migrating the data IS the feature)"): verified by the data's integrity and portability, from the boxes to the rows and back,
+**Kind: migration, with feature parts** (cl-rp1's round 2, 11: `Code.filesAt`, the flags port, item 189's
+refusal, each verified as a feature, case by case) (devalbo, 2026-12-21: "i guess the "type" of slice needs to be spelled out... for migration, verification is more about data integrity and portability than was a specific feature implemented correctly (because migrating the data IS the feature)"): verified by the data's integrity and portability, from the boxes to the rows and back,
 the contract's correspondence.
 
 **Waits on:** slice-012e landed (devalbo, 2026-12-20: "i don't think migration should happen until sliks are complete";
@@ -44,7 +45,7 @@ asked where, "Own slice after 012e"), so the message tool is whole on the day th
 
 - **A feature flag, in a config folder of its own** (ask 19: "do we need the concept of a feature flag? this could be
   a repo/project/workspace config section", then "i think we need a config specific directory at this point, and the
-  file should be called feature-flags.json"): `dalbo/config/feature-flags.json`, committed, under a zod schema, read by
+  file should be called feature-flags.json"): `docs/dalbo/system-of-record/config/feature-flags.json` on `records`, beside the pages (devalbo, 2026-12-21: "On records, beside the pages"; the contract's answer 1), committed, under a zod schema, read by
   every dalbo; its first flag keeps the sliks' pages off. Set off before the first import, on in the switch-over's
   `records` commit. Design 2 below is this, in the repo's config, not the store's. Whether `dalbo/branches.json` and
   `workflows.json` move into the folder is a backlog item, not this slice.
@@ -103,6 +104,17 @@ record, not in dalbo's schema.
       and inbox; run again, nothing written; its report on `records`, each guessed time and each difference from the
       hand-written pages listed, read by devalbo before the rendered pages replace the boxes.
       _Why:_ the history in, with nothing guessed unsaid.
+- [ ] **Each clanker's rehearsals, on cloned data** (contract answer 36): its own box migrated in a scratch copy of the
+      shared store and `records`, `--gate`, and spot-check sets with new seeds, until it's comfortable; each set in its
+      note. _Why:_ devalbo: "several sets of samples until it's comfortable the migration ran well".
+- [ ] **Every rehearsal lesson closed** (contract answer 38): each clanker's `rehearsals/by-<agent>.md`, cl-ops1's
+      `lessons.md`, each lesson fixed and checked or accepted by devalbo. _Why:_ devalbo: "learnings from failed migration
+      steps should be ported from one iteration to the next and be shared with peer clankers".
+- [ ] **The gate passed and the sample read, before the switch-over** (contract answers 34 and 35): every report's
+      identities holding, nothing waiting, every difference with an allowed `why`, every author's run at one commit;
+      devalbo's word on the listed lines; each author's spot check of its own box, some 20 seeded messages and the odd ones, field by field (cl-vk7's read by
+      cl-rv1 too);
+      both in `landing.md`. _Why:_ the checks prove the report true on fixtures; these prove the real run right.
 - [ ] **The switch-over,** one block of devalbo's: the setting on, the render in place, the `records` commit; from then
       no box written by hand. **And the poll hook on** (slice-012d's R13b; devalbo, 2026-12-20: "yes, add the hook to
       012d and 012f and to skill content"): its `settings.json` entry put in place in the same block, so from then an
@@ -196,8 +208,8 @@ record, not in dalbo's schema.
      line holds through it; a name not in it (`clanker-1`, another repo's) is listed, no row. Item 148 moves the list
      into the workspace's config, where item 115's validator reads it.
    - **Run order across clankers** (cl-vk7's 1): each run writes what it can; a relation or a read whose target is in a
-     box not yet migrated waits, listed in that run's report by whose box it waits on; a later run, of anyone, writes
-     what's become possible, "only where not there". The migration is done when a run by each of the five finds
+     box not yet migrated waits, listed in that run's report by whose box it waits on; the same author's next run
+     writes what's become possible (the contract's answer 2), "only where not there". The migration is done when the second round, each of the five again, finds
      nothing waiting. A scenario holds it: cl-vk7's run, cl-rv1's, cl-vk7's again.
    - **A message is `msg-<N>.md` alone** (cl-vk7's 3): any other file in a box (`by-cl-ops1/board.md`, cl-albo1's
      `2026-12-13-evolu-rebuilds-by-author.md` and `reference/`) is listed and left where it is, never read as a message,
@@ -216,13 +228,30 @@ record, not in dalbo's schema.
      can't arise; the page name for it (`msg-<N>-<id>.md`) is gone from Design 2.
 2. **The sliks' pages are off until the switch-over turns them on** (cl-rp1's round 3, 9: from the first clanker's
    migration to the switch-over, some 1,000 slik pages can't be written over the hand-kept boxes, so every write would
-   say so for each, and every checkpoint's check would refuse). A setting in the store's config, `dalbo-store.json`,
-   **on by default** (cl-rp1's round 4, 14: off by default would make this repo's stopgap every project's), a scenario
-   with no setting holding it: while it's off, a slik fact renders no page and `pages render`, `--check` with it, walks
-   the two slice kinds alone, saying the three are off. **This store's is set off by a block of devalbo's before the
-   first migration;** the switch-over turns it on again. The config is under `~/.local/share/dalbo/`, outside git
-   (cl-rp1's round 4, 13), so **the switch-over is one block:** the setting on, the render in place, then the `records`
-   commit, the block saying so (Design 1). A scenario each way.
+   say so for each, and every checkpoint's check would refuse). **A feature flag, `sliksPages`, read through the
+   injected config port, its first section** (devalbo, 2026-12-21: "really, the feature flags should be an interface injected and where it lives/how it gets loaded is an implementation concern"): `ctx.workspaceConfig.featureFlags`, kept in `config/feature-flags.json` in the JSON store's root on `records`, beside the pages (devalbo:
+   "On records, beside the pages"; "where/how they persist is an important design aspect"), how it's loaded the
+   builder's;
+   **on by default** (cl-rp1's round 4, 14: off by default would make this repo's stopgap every project's). While it's
+   off, a slik fact renders no page, and `pages render`, `--check` with it, walks the two slice kinds alone, saying the
+   three are off. **Off before the first import, on in the switch-over,** one block. A scenario each way (the contract's
+   answer 1).
+
+**What's kept, where, and when** (planning.md 1; devalbo, 2026-12-21: "where/how/when data persists ... are some of
+the most important decisions to handle in DESIGN PHASE"):
+
+- **The rows:** slice-012c's slik, relation and seen kinds, in the trio, by dalbo's write path; the pattern there.
+  Written by each author's run, never another's; each placed time its row's `at`.
+- **The report:** `sliks/migration/<author>.jsonl` in the JSON store's root on `records`, under the contract's
+  `migrationReportLineSchema`, appended a run at a time; its page `<author>.md` rendered from it, as the store's pages are;
+  committed with the import, by devalbo. A new kind of file in a known place, the JSON store's pattern (logs and pages).
+- **The flags:** `config/feature-flags.json` in the same root, committed, under `featureFlagsSchema`; written by
+  devalbo's block before the first import and at the switch-over; read through `ctx.workspaceConfig.featureFlags` where slik pages render.
+  New: the JSON store's root has no `config/` yet; this slice makes it. Written as a file, as `branches.json` is, by devalbo's block and the
+  scenarios' `Given`; `config/` is none of the store's logs or pages, so "written by dalbo alone" doesn't apply to it.
+- **The agents' names:** `scripts/migrate-boxes/agents.json` on `main`, committed with the script, until item 148 puts
+  them in the workspace's config.
+- **The run:** a `commandRan`, as every dalbo run's is.
 
 3. **In halves,** as slice-012c (devalbo: "Halves"), unless the refresh says otherwise.
 
@@ -265,3 +294,31 @@ The migration over the boxes as they are at the run, in the record.
   to skill content").
 - **2026-12-21:** refreshed against slice-012c, 012d and 012e as built, and the boxes scanned (cl-albo1; devalbo: "we should
   start planning 12f", then "do 1 now", "then 2 and 3").
+- **2026-12-21:** cl-rp1's rounds 2 to 4 (msgs 173, 175 to 177): every finding, 1 to 16, closed by contract answers 1
+  to 29; **approved by cl-rp1,** round 4, risk high (msg 177). The seams agreed by cl-vk7 (msg 245) and cl-rv1 (msgs 277,
+  278). Next, devalbo's approval.
+- **2026-12-21:** cl-rp1's round 5, the first held to the software principles (msg 178): still approved, 17 to 19 not
+  blocking; contract answers 30 to 32, item 194 the script's removal. cl-rv1's seams agreed outright (msg 279), N1 and N2
+  answer 33.
+- **2026-12-21:** cl-rp1 closes round 5 (msg 179): answers 30 to 33 read, every finding closed, **approved**. Next,
+  devalbo's approval.
+- **2026-12-21:** devalbo asks how the reports show the migration succeeded, and how messages are sampled; contract
+  answers 34 (the gate) and 35 (a seeded spot check, by cl-rv1) added ("yes"), and a "Done when" line. Back to cl-rp1
+  for a look, and the halves.
+- **2026-12-21:** each clanker rehearses its own migration on cloned data, several spot-check sets until comfortable,
+  then the same for real (devalbo: "i'm actually with each clanker running their own migration and doing their own
+  several spot checks"); contract answer 36, answer 35's checker changed. cl-ops1 orchestrates it all ("but reconciler
+  orchestrates?"): the commit cloned, the rehearsals asked and read, the real runs' blocks in order, the gate, `landing.md`.
+- **2026-12-21:** cl-rp1's round 6 (msg 180, 20 and 21 blocking), cl-rv1's A1 to A3 (msg 280), cl-vk7's H1, H2 and G (msg
+  246), agreeing: contract answer 37, a rehearsal the whole sitting on a copy made a scratch store, the gate after
+  devalbo's run with its contract, `header-unread` failing it, `facts export` for the spot checks, a named copy to
+  restart from with the relay out for the sitting. Back to cl-rp1.
+- **2026-12-21:** rehearsal lessons carried forward and shared (devalbo); contract answer 38, a "Done when" line.
+- **2026-12-21:** cl-rp1's round 7, **approved** (msgs 181, 182; 1 to 24 closed, 25 to 28 not blocking); cl-ops1 holds
+  the copy's making (msg 213); cl-vk7's guard as contract (msg 247): contract answer 39, `MIGRATION_STORE_UNSAFE`, the
+  gate's line a union and its result a command's, the relay's change printed. Next, devalbo's approval.
+- **2026-12-21:** the roles for a migration slice, from design hand-off to the land (devalbo: "yes, but this arrangement
+  of roles is somewhat unique to this (and other migration) scenario"): `roles.md`, Reconciler, "In a migration slice";
+  cl-albo1 the design, contract, plans' reconciliation and record, cl-ops1 the build's reconciliation, the migration
+  orchestrated and the land.
+- **2026-12-21:** **approved by devalbo:** "yes". Next, its owner set and the start, onto `main`.

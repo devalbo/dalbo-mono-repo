@@ -810,10 +810,12 @@ other is refused `REFERENCE_NOT_YET`, `label`'s code. When this item settles the
 its row unchanged. Asked whether this item could come into 012d: it's a slice of its own, its form still to be
 designed._
 
-185. **dalbo's committed config in one folder, `dalbo/config/`.** devalbo, 2026-12-21, of slice-012f's feature flag: "i
-     think we need a config specific directory at this point, and the file should be called feature-flags.json".
-     slice-012f makes `dalbo/config/feature-flags.json`; whether `dalbo/branches.json` and `workflows.json` move in with
-     it, and item 148's workspace config lives there, is this item. _Needs first:_ slice-012f.
+185. **dalbo's config behind one interface, `ctx.workspaceConfig`, a section at a time** (devalbo, 2026-12-21: "we should also have the concept of a general "config" interface, where feature flags, workflow state machines, etc, can all be loaded from") (first worded 2026-12-21
+     as a folder, `dalbo/config/`, from "i think we need a config specific directory at this point"; the flags then went
+     on `records`, devalbo: "On records, beside the pages"). slice-012f builds the port with its first section, the
+     feature flags. This item moves the rest behind it: `dalbo/workflows.json` (the workflows' state machines),
+     `dalbo/branches.json`, `dalbo-store.json`, and item 148's agents' names; each section's place decided at its design,
+     kept where it is unless the design says why not. The guide's concepts, under Workspace config. _Needs first:_ slice-012f.
 186. **Spike: D2 for the graphs dalbo draws, slices and what each needs first.** Added as slice-032 (`L_q3qhKM`), no owner yet; **linked with slice-020** (devalbo, 2026-12-21: "link it up with
      20"), whose "what it needs first" is the graph this spike draws, by a note on each till item 36's `slice link` records it. **Its edges are item 36's, as designed** (devalbo, 2026-12-21: "i think we have dependency syntax
      planned as well"): `slice link <slice> --blockedby <slice|item>` (`needs` the same word), read by `slice blockedby`,
@@ -938,3 +940,22 @@ closeout, in `retro.md` beside it (merging.md 5)."
      maintenance, spike. Wished: `slice add --kind <kind>` and `slice set --kind`, a closed list in the catalog, shown in
      `slices` and on the slice's page, and the verification template chosen by it. Until then, the design's `Kind:`
      line says it.
+
+193. **A slik's draft, unsent till its sender is ready** (a wish, its use not settled). devalbo, 2026-12-21: "sliks might
+     need the concept of a draft, which could be unsent until the sender is ready... but i'm not sure about utility".
+     **For:** on 2026-12-21 cl-albo1 sent msgs 621 to 631 about slice-012f's contract, five of them correcting or adding
+     to the one before, while the contract was still changing under devalbo's answers; a draft would have let them go as
+     fewer. **Against:** most of those corrections carried decisions devalbo made after the one before was sent, which no
+     draft would have waited for; a sender can already hold a message in its scratch folder; and a draft in the store is
+     rows no one reads. **Where it might earn its place:** a draft devalbo can see before it's sent (`sliks drafts`), when
+     a message is to change what others do; or a sender's own habit, "settle, then send", in the guide, with no command.
+     Asked before it's designed: which of these, if any. **And when a draft stops being one** (devalbo, 2026-12-21: "the
+     question is how do you know when a draft stops beign a draft"): never by itself, only by an act, recorded as the
+     send: the sender's (`sliks send`; drafts can go stale), what it waits on clearing (item 36's blocked-by, applied
+     to a message; it needs the waiting said), or a reviewer releasing it. Where the messages are how a thing gets
+     settled, as slice-012f's contract was, a draft held till "ready" stops the exchange that makes it ready: so drafts
+     fit only where readiness is known ahead, by what it waits on or by a reviewer, never a conversation.
+
+194. **slice-012f's migration script removed** (cl-rp1's slice-012f round 5, 19; its contract's answer 32): once the
+     switch-over has landed and every author has run, `packages/dalbo/scripts/migrate-boxes/` goes, its report and pages
+     kept on `records`. _Needs first:_ slice-012f.
