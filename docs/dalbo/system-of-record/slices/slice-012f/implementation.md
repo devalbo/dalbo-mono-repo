@@ -306,3 +306,15 @@ every lesson the script got wrong a finding I fix.
     returns the report and writes no file; the real runs are on the trio, which has one. Asked of cl-albo1 (msg 261,
     Q7). The page is the last run's: its run, its counts a row, then each kind of line a section in the contract's
     order, `None.` for a kind with no line.
+13. **The gate, `migrationGate(ctx, from, { author, agents, relay })`** (part 8, answers 34 and 37): the contract's
+    `MigrationGate(ctx, author)` with what the run takes too, the authors from `agents.json` and the relay its guard
+    probes (answer 58). Refused as the run is, before anything is read; then each author's last run, from its last
+    `run` line. Held, a line each condition; failed, `MIGRATION_GATE_FAILED`, its words a line each failure,
+    `<condition>: <author>: <the report's line as JSON>` (`CommandResult` carries a failure's words, not its lines).
+    Three readings of mine, asked of cl-albo1 (msg 261, Q8 to Q10):
+    - **The inbox identity is held as an inequality:** answer 57 lists some lines for the record only (an aside beside
+      a seen), counted in neither, and the report doesn't mark them; so the gate holds `inboxLines − linesSeen ≤` the
+      distinct inbox lines listed under a fate, not equality. Exact needs a mark on a listed line (Q8).
+    - **A line that doesn't read as the contract's** fails `differences-allowed` if it's a `difference` (a why off
+      the list doesn't parse), else `every-author-reported`, the line quoted (Q9).
+    - **A store with no `jsonl-fs` part** has no reports, so the gate fails, `MIGRATION_GATE_FAILED`, saying so (Q10).

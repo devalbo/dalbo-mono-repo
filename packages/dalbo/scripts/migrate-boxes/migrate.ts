@@ -10,6 +10,7 @@ import {
 } from "../../src/commands/result.ts";
 import { signAndMaybeWrite } from "../../src/commands/signing.ts";
 import { DALBO_RELAY, type RelayAddress } from "../../src/facts/relayAddress.ts";
+import type { AgentName } from "../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { guardRefusal, jsonRootAt } from "./guard.ts";
 import type { MigrationReportLine, MigrationRunInput } from "./migrate.contract.ts";
@@ -39,7 +40,10 @@ type Result = CommandResult<readonly MigrationReportLine[]>;
 const DEVALBO = "devalbo";
 
 /** The author refused, or null: `DALBO_CLANKER` must be set, but for devalbo's run, and be the author (answer 4). */
-const authorRefusal = (ctx: Context, { author }: MigrationRun): Result | null => {
+export const authorRefusal = (
+  ctx: Context,
+  { author }: { readonly author: AgentName },
+): CommandResult<never> | null => {
   const clanker = ctx.env.clanker;
   if (clanker === null) {
     return author === DEVALBO
