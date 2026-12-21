@@ -54,6 +54,14 @@ describe("sliks rx refused, nothing marked", () => {
     });
   });
 
+  it("the runner is the author, never DALBO_CLANKER (answer 23)", async () => {
+    const fake = await txWorld();
+    await tx(fake, "for you", "--to", "devalbo");
+    const ran = await rx(fake, "devalbo", "--author", "devalbo");
+    expect(ran.code).toBe(0);
+    expect(ran.printed[0]).toMatch(/^pong: 1 new\n/u);
+  });
+
   it("an agent and --self both: a usage error, exit 2", async () => {
     const fake = await txWorld("sqlite", "cl-vk7");
     const ran = await cli(fake, "sliks", "rx", "cl-vk7", "--self");
