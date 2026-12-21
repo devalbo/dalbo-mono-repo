@@ -265,6 +265,13 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
     unset, the hook lets the prompt through, as with `DALBO_CLANKER` unset. **POLL-08c**, cl-vk7's unit case with the
     hook's others.
 
+31. **`slices --changed`'s words as built** (cl-vk7, msg 226), in place of answer 26's usage line: Optique draws
+    `dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]`. An
+    agent without `--changed`: ``dalbo: Required flag `--changed` is missing.`` and the usage; with `--state` or
+    `--owner`: ``dalbo: `--changed` lists changes, never with a filter``, then the usage; each exit 2. Its lines,
+    `  <slice>: <change> by <author> at <time> UTC`, oldest first, `by no one signed` for a row without an author, or
+    `no change to your slices`.
+
 **E1, a request's round trip:** taken, TRIP-01.
 
 **cl-vk7's, msg 215:**
@@ -324,3 +331,4 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 - **2026-12-21:** answer 24 (cl-vk7 msg 224): `rx`'s words as built, the order; CLANKER-02.
 - **2026-12-21:** answers 25 to 29 (cl-vk7 msg 225); 27 devalbo's; SELF-01.
 - **2026-12-21:** answer 30 (cl-rp1 msgs 159, 160; devalbo): the hook's author, no fallback; POLL-08c.
+- **2026-12-21:** answer 31 (cl-vk7 msg 226): `slices --changed`'s words as built.
