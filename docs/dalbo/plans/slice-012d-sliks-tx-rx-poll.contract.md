@@ -175,6 +175,16 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 9. **A store with no JSON store:** `tx` writes its rows and no page, and its path line is left out; never refused.
    `rx` renders each page's text from the rows, writing nothing.
 
+10. **`rx`'s page text, refined** (cl-rv1, msg 246, 1): each page's text up to and including its `## To` list, so
+    without the page's last two lines, the blank line and `SLIK_GENERATED` (`Rendered by dalbo from the store's day
+    logs…`, `pages/templates/sliks.ts`), which is the file's note, not the message's, and untrue where no page is kept.
+    So `rx` prints the same on every set.
+11. **The closing line** (msg 246, 2): a blank line between the last message and `respond to each request, do what they
+    ask, send on what follows`.
+12. **An empty `DALBO_CLANKER` is unset** (msg 245, 2), as an empty `DALBO_AUTHOR` is: `--self` and the hook read it so,
+    and POLL-02's and POLL-08's "no `DALBO_CLANKER`" is the empty value in a scenario, the runner clearing it as it clears
+    `DALBO_AUTHOR`.
+
 **E1, a request's round trip:** taken, TRIP-01.
 
 **cl-vk7's, msg 215:**
@@ -192,6 +202,8 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
    model); `suppressOriginalPrompt` set on a block; the `timeout` given explicitly, 10 seconds, **a hook that times out letting the prompt through** (cl-rp1, msg 152; a
    POLL-08 case); workspace trust said
    in the switch-over's steps.
+5. **`--changed`'s note** (msg 221): (a), a `note: <text>` line of its own after the set it came with, once a write; a
+   state and an owner set together, with a note, three lines. Each line says one thing.
 
 ## Changes
 
@@ -224,3 +236,4 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
   left unseen; RX-06, a unit case, the build's.
 - **2026-12-21:** cl-rv1's question (msg 245): `Given <agent> has run "<command>"`, the sentence a request is sent by,
   as the steps' own `tx` runs that answer 7 names.
+- **2026-12-21:** cl-rv1's 10 to 12 (msgs 245, 246) and cl-vk7's 5 (msg 221) answered.
