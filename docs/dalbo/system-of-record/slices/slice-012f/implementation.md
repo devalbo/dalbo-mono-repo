@@ -1,0 +1,225 @@
+# slice-012f's implementation: how the design is built
+
+Template: implementation, version 5, 2026-12-14T01:04Z.
+
+Author: cl-vk7. Reviewer: cl-rv1.
+
+How the plan (`docs/dalbo/plans/slice-012f-boxes-migrated.md`) and its contract (`slices/slice-012f/contract.md` on
+`records`, answers 1 to 40, at `1ea27990` with answer 40 in the working copy) are built, on
+`slice-012f.implementation`, made by cl-vk7 from `slice-012f-boxes-migrated` at `fd7c0211` (cl-albo1 msg 644). It lands
+with the slice, after cl-albo1 reconciles the plans and cl-ops1 the build. **State: being written, 2026-12-21.** Written
+apart from the verification: none of cl-rv1's plan read.
+
+**Open, asked of cl-albo1:**
+
+- **The round trip** (msg 248, R1 and R2): as contracted, every message page differs from its file in ways
+  `MIGRATION_DIFFERENCE_WHY` doesn't hold. Part 6 is written to R1 (a), my recommendation, and changes with the answer.
+- **Where two of the contract's types live** (msg 249, P1): `ports.ts` can't take them under 300 lines. Part 3 is
+  written to P1's proposal.
+- **The contract commit** (msg 249, P2): `migrate.contract.ts` and the step stubs aren't on the slice's branch at
+  `fd7c0211`. Part 0 merges them in once they are; until then I build to the contract's text.
+
+## Aligned with the code at hand
+
+- **Soul:**
+  - **principal of:** `src/sliks/` and `src/pages/sliks.ts`, `templates/sliks.ts` (I built 012c's pages, 012d's
+    writes and reads, and 012e's views);
+  - **concerned with:**
+    - `src/adapters/` (`Code` gains `filesAt`; `Context` gains `workspaceConfig`);
+    - `src/facts/json/pagesWritten.ts` and `src/pages/kinds.ts` (the flag gates the slik pages);
+    - `packages/vitest-preset` (a fourth kind, `seams`);
+    - moon's tasks;
+  - **new, and mine:** `scripts/migrate-boxes/`.
+- **Capability:** everything is unit- and scenario-testable. `filesAt`'s Node side is tested through the injected
+  process runner, as `git.test.ts` is (answer 14), so no git runs. **The one thing I can't do:** the real runs. Each is a
+  write devalbo runs, signed as its clanker (answers 5 and 36). My rehearsals run on a scratch copy cl-ops1's block
+  makes.
+- **Understanding**, by file, at `fd7c0211`:
+  - **`src/adapters/ports.ts` (286 lines):** `Code` has `repoIdentity`, `repoRoot`, `head`, `whereWorkStarts`,
+    `sliceStart`, `holds`, `hashOf`, `startSlice`, `hasUncommitted`, `landed` and `dalboCommit`, with no folder's files.
+    `Context` has no config port. Adding the contract's types here takes it past 300 (P1).
+  - **`src/adapters/git.ts`, `gitCodeByHand`:** each method runs git through `runnerOver(processes)`. `hashOf` gives
+    git its input on stdin, so one `git cat-file --batch` can serve a folder's files in one process, with no process a
+    file: some 1,500 files a run.
+  - **`src/adapters/node.ts`, `nodeContext`:** builds `code` from `gitCodeByHand`. `env.testStoreDir` is read there, so
+    `filesAt`'s choice between git and `<TEST_DALBO_STORE_DIR>.code/` is made there, once (answer 8).
+  - **`src/facts/json/pagesWritten.ts`:**
+    - `pagesToWrite` (each write) and `everyPage` (`pages render`) both name pages by `pagesTouched` (`src/pages/kinds.ts`);
+    - `written` renders by `pageText`;
+    - `mayWrite` refuses a file without the generated line.
+
+    So **the flag gates in one place:** `pagesTouched` given the flags drops the three slik kinds. The flags reach
+    the JSON store where it's opened, `withOpened` (`src/commands/storeAccess.ts`), which has `ctx`.
+
+  - **`src/pages/templates/sliks.ts`, `messagePageText`:** writes the writer's icon, the header's tags a target each
+    (`superseded by` added), the body, `## To` with a line an addressee, and `SLIK_GENERATED`. None of that is in a
+    hand-written box: msg 248.
+  - **`src/sliks/tx.ts`, `factsOf`:** a message's rows, `slikWritten` (its id `factId(written, me)`, a hash of the
+    fact), `slikAddressedTo` a line each addressee, and `slikRelatesTo` by the target's id. Every row is
+    `FACT.parse`d with its own `atTime`, written through `signAndMaybeWrite`. The migration builds its rows the same
+    way, each at its message's time, or its placed time for a seen.
+  - **`src/sliks/rx.ts`, `slikRowsIn`:** the four slik kinds read from a store. The migration reads what's there with
+    it, by writer and number, so it writes "only where not there".
+  - **`src/sliks/txCli.ts`, `toSchema`:** `nobody` alone, or a comma list through `agentSchema`, so `nobody,cl-rv1`
+    passes as two agents today (item 189). 012e's `namedSchema` (`src/sliks/queries/views.ts`) already refuses
+    `nobody` as a name, with the words a read gives.
+  - **`src/recording/run.ts`, `runRecorded(ctx, cwd, ran, asked, body)`:** what `bin/dalbo.ts` records with. The
+    script's entry calls it with answer 28's `Ran`.
+  - **`packages/vitest-preset`:** `OWN_FOLDERS` holds `integration` and `property`, each a run of its own that the unit
+    run excludes; coverage includes `src/**/*.ts`. A `seams` kind is a row in each, and `scripts/**/*.ts` joins the
+    coverage include.
+  - **The folders, against the limit of 12:**
+    - `src/adapters/` 12, full;
+    - `src/` 11;
+    - `tests/` 4;
+    - `tests/unit/` 12, full;
+    - `tests/unit/sliks/` 11;
+    - `tests/helpers/` 52, on the ratchet, so it may not grow.
+
+    `fakeContext.ts` is 296 lines, so its new port's fake has to go in a helper with room (`fakeCode.ts`, 76).
+    `scripts/` isn't counted by folder-sizes (only `src/` and `tests/`); it's held to 12 all the same.
+
+## Where it lives
+
+| Module                                                 | Holds                                                                                                                       | Depends on                                      |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `src/adapters/ports.ts`                                | `CommittedFile`, `Code.filesAt`; `Context.workspaceConfig`                                                                  | —                                               |
+| `src/adapters/git.ts`                                  | `filesAt` in git: the commit checked, then `ls-tree -r -z`, then one `cat-file --batch`                                     | the process runner                              |
+| `src/workspace/` (new)                                 | `featureFlagsSchema`, `WorkspaceConfig` (P1), the adapter over the JSON store's root, `filesAtUnder` for the `.code` folder | `Files`, the store's config                     |
+| `src/facts/json/pagesWritten.ts`, `src/pages/kinds.ts` | `pagesTouched` given the flags                                                                                              | `FeatureFlags`                                  |
+| `src/sliks/txCli.ts`                                   | `toSchema`'s list through `namedSchema` (item 189)                                                                          | `views.ts`                                      |
+| `scripts/migrate-boxes/bin.ts`                         | the entry: its words, `nodeContext`, `runRecorded`; the one file with `node:*`                                              | `migrate.ts`, `gate.ts`                         |
+| `scripts/migrate-boxes/agents.json`                    | this repo's agents, short and full, devalbo's too (until item 148)                                                          | —                                               |
+| `scripts/migrate-boxes/migrate.contract.ts`            | the contract's types, cl-albo1's, unchanged by the build                                                                    | —                                               |
+| `scripts/migrate-boxes/read/` (new)                    | the pure cores: `header.ts`, `targets.ts`, `inboxLine.ts`, `placing.ts`, `year.ts`                                          | the contract's schemas                          |
+| `scripts/migrate-boxes/migrate.ts`                     | `migrateBoxes`: the refusals in order, then the rows, then the report                                                       | `ctx.code`, `ctx.facts`, `ctx.files`, `ctx.now` |
+| `scripts/migrate-boxes/guard.ts`                       | `MIGRATION_STORE_UNSAFE`                                                                                                    | `config.ts`, `storeFolderOf`                    |
+| `scripts/migrate-boxes/rows.ts`                        | a box's parsed files to its rows; waiting; counts                                                                           | `tx.ts`'s row shapes, `slikRowsIn`              |
+| `scripts/migrate-boxes/roundTrip.ts`                   | the render in memory against the files: `difference` lines                                                                  | `src/pages/sliks.ts`                            |
+| `scripts/migrate-boxes/report.ts`                      | the report's order, its append, its page                                                                                    | `ctx.files`                                     |
+| `scripts/migrate-boxes/gate.ts`                        | `migrateBoxes --gate`: the six conditions over every report                                                                 | `report.ts`'s reader                            |
+
+Unit tests go in `tests/unit/sliks/migration/` (`tests/unit/` is full; `sliks/` goes to 12). The seam checks are
+cl-rv1's, in `tests/seams/` (`tests/` goes to 5). `src/` goes to 12 with `workspace/`. `scripts/migrate-boxes/` holds
+10, `read/` 5.
+
+## The functions
+
+The contract's, as typed in `migrate.contract.ts` and `ports.ts`; a helper inside a file is mine.
+
+- **`filesAt(cwd: FilePath, commit: Commit, folder: FilePath): Promise<readonly CommittedFile[]>`:**
+  - **In git:** `rev-parse --verify <commit>^{commit}` failing is `COMMIT_UNKNOWN`. Then `ls-tree -r -z --name-only
+    <commit> -- <folder>`, then `cat-file --batch` with a line a path on stdin. Paths are the repo's, in byte order.
+  - **Under `TEST_DALBO_STORE_DIR`:** the files under `<TEST_DALBO_STORE_DIR>.code/<commit>/<folder>` through `Files`.
+    No folder for the commit is `COMMIT_UNKNOWN`.
+  - **The fake:** `fakeCode`'s, a map from commit to files.
+- **`workspaceConfig.featureFlags(): Promise<FeatureFlags>`:** reads `config/feature-flags.json` under the JSON store's
+  root by `featureFlagsSchema`.
+  - Absent, or no JSON store: the defaults.
+  - Unreadable or invalid: `FLAGS_INVALID`, thrown as a refusal where pages render (answer 1).
+- **`migrateBoxes(ctx, input): Promise<CommandResult<readonly MigrationReportLine[]>>`:**
+  1. `CLANKER_REQUIRED`, `AGENT_NOT_YOU` (answer 4).
+  2. The guard (answer 39).
+  3. `filesAt`.
+  4. Every file of every box read by the cores, and every refusal over the whole run before a row is written:
+     `FORM_UNKNOWN`, `TIME_UNPLACED`, `NUMBER_TWICE`.
+  5. The author's rows, built as `tx.ts`'s, those not there written: messages, then relations, then seens. A
+     target not in the store is `waiting`.
+  6. The round trip in memory.
+  7. The report appended, its page rendered.
+
+  devalbo's run writes only the seens of every message to devalbo, at the run's time (answer 4).
+
+- **`MigrationGate(ctx, author)`:** the guard, then each author's last run in its `.jsonl`, the six conditions, a line
+  each. Any not held is `MIGRATION_GATE_FAILED`, exit 2.
+- **The cores, pure, each unit-tested over the real lines that showed it** (Design 1's grammar):
+  - `readHeader(text, year)`: writer, number, `to`, time, relations by word and target, the note after `;` and `from`
+    kept whole, or `FORM_UNKNOWN`'s line;
+  - `targetsOf(words, writer)`: `msg N`, `msgs A and B`, `A, B and C`, `A to B` and `A-B`, a target with no writer
+    taking the one before;
+  - `readInboxLine(line)`: each form Design 1 lists, the three new since (cl-albo1's scan), `Read up to`;
+  - `placeTime(words, before, after)`: the five rules, or `TIME_UNPLACED`;
+  - `yearOf(box)`: answer 12.
+
+Ports: `ctx.code`, `ctx.facts`, `ctx.files`, `ctx.now`, `ctx.env`, `ctx.workspaceConfig`, as the seams table has them.
+
+## The parts, in order
+
+Each part is a commit that compiles, with its unit tests at 100%.
+
+0. **The ground:**
+   - `tests/seams/` with its vitest config and moon task, `seams` in `OWN_FOLDERS`, before any check of cl-rv1's runs
+     there;
+   - `scripts/` joins `tsconfig`'s include, coverage, the lint's files and moon's sources (answer 13);
+   - the contract commit merged in once it's on the slice's branch (P2).
+1. **Item 189:** `toSchema`'s list through `namedSchema`, so `--to nobody,cl-rv1` is `VALUE_INVALID` with a read's
+   words. Unit cases: `nobody` first and last in a list. The catalog's `tx` row says it.
+2. **`Code.filesAt`:** in git, in the `.code` folder, and the fake, with unit cases each: a folder, a nested path, a
+   commit unknown, byte order.
+3. **The flags (P1):**
+   - `src/workspace/`, the adapter, and `Context.workspaceConfig`;
+   - `pagesTouched` given the flags, the slik kinds dropped when off;
+   - `pages render` saying the three are off;
+   - `FLAGS_INVALID`.
+
+   Unit cases: on, off, absent, invalid, and no JSON store.
+
+4. **The cores:**
+   - the header, then the targets, then the inbox lines, then the placing rules, then the year;
+   - each form a unit case over its real line, copied from the box that showed it, with its path in the case's name;
+   - a held test over every header and inbox line at a named `records` commit is cl-rv1's, through the scenarios.
+5. **The rows:**
+   - `migrateBoxes`' refusals in the contract's order;
+   - the rows, waiting, and written only where not there;
+   - devalbo's run;
+   - the counts, answer 10's identities held by a unit case each.
+6. **The round trip (msg 248, R1):** a page rendered in memory through `messagePageQuery`, and compared. Under (a),
+   the body byte for byte and the header field by field, each header differing in text alone a `difference` with its
+   `why`.
+7. **The report:** its order, its `.jsonl` appended from its `run` line, its page `<author>.md`.
+8. **The gate**, with a unit case for each of its six conditions failing alone, and one with all holding.
+9. **The guard**, `MIGRATION_STORE_UNSAFE`, with its unit cases:
+   - a relay;
+   - a root outside the folder (`TEST_DALBO_STORE_DIR`'s parent, `DALBO_STORE_DIR` itself);
+   - a proper copy;
+   - the shared store with no path rule.
+10. **`bin.ts`:** its words (`--commit`, `--author`, `--gate`), `nodeContext`, and `runRecorded` with answer 28's
+    `Ran`; stdout a line a box, then where the report went.
+11. **The docs**, each in its part's commit (below); timings last.
+
+The rehearsals and the real runs come after the build, cl-ops1's to orchestrate. Mine: my box, rehearsed and spot
+checked as answers 36 to 38 have it, my sample read by cl-rv1, every lesson the script got wrong a finding I fix.
+
+## Words, in docs
+
+- **The command catalog** (`docs/guide/commands.md` on `records`): `sliks tx`'s row names the `nobody` refusal (part 1).
+  The script isn't a command and isn't catalogued (answer 32); `pages render`'s row says the slik pages are off while
+  the flag is (part 3).
+- **The data pages:** none new, since the migration writes 012c's slik kinds. A page for `config/feature-flags.json`
+  if the data pages list the JSON root's files (part 3).
+- **The package's README:** `scripts/migrate-boxes/`, `src/workspace/`, `filesAt`, the `seams` run.
+- **The migration's own page:** how to run it and the gate, what the report holds, the rules a time is placed by
+  (part 10).
+- **The messages process** (`docs/guide/processes/messages.md`): the boxes no longer kept by hand, at the switch-over.
+  cl-ops1's or cl-albo1's at the land, as 012e's process lines were; I'll give the words.
+- **The features:** the scenarios are cl-rv1's.
+
+## Before handoff
+
+- Every test, feature and fixture searched for `Context` built by hand (it gains a field) and `toSchema`'s cases.
+- The slice's branch merged in.
+- `pnpm check`.
+- Each new check seen failing on its fault.
+- **The risk, asked of cl-rv1:**
+  - the flag gating every write's pages;
+  - `filesAt`'s one `cat-file` over some 1,500 files;
+  - the guard reading the store's config, secrets left unread.
+
+## Contract questions
+
+- **msg 248, R1 and R2:** what the round trip compares, and the reasons a difference may give. Open.
+- **msg 249, P1:** `featureFlagsSchema` and `WorkspaceConfig` in `src/workspace/workspaceConfig.ts`, not `ports.ts`,
+  their names unchanged. Open.
+- **msg 249, P2:** the contract commit on the slice's branch. Open.
+
+## What went differently from the plan, and why
