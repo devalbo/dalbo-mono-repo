@@ -84,6 +84,7 @@ const BASE: Readonly<Record<string, readonly string[]>> = {
   "facts import": ["facts.zip"],
   cmd: ["checkpoint-1", "dalbo slices"],
   label: ["0123456789abcdefghijkl", "accepted"],
+  inbox: ["--unread"],
 };
 
 /** A value each metavar takes. */

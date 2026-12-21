@@ -111,8 +111,14 @@ export const commandOf = <T>(id: CommandId, parser: Parser<"sync", T>) => {
   return command(word, parser, { description: helpOf(line), ...footerOf(more) });
 };
 
-/** Group `id`, `slice` or `facts`, read by its word, its commands under it, with its line as its help. */
+/**
+ * Group `id`, `slice` or `facts`, read by its word, its commands under it, with its line as its help;
+ * a group with a command of its own (slice-012e) gives that command's line and longer words under it.
+ */
 export const groupOf = <T>(id: (typeof GROUPS)[number]["id"], parser: Parser<"sync", T>) => {
   const { word, line } = entryIn(GROUPS, id, "group");
-  return command(word, parser, { description: helpOf(line) });
+  const { own } = entryIn(CATALOG.groups, id, "group");
+  const ownWords =
+    own === undefined ? [] : [commandIn(CATALOG, own).line, ...commandIn(CATALOG, own).more];
+  return command(word, parser, { description: helpOf(line), ...footerOf(ownWords) });
 };
