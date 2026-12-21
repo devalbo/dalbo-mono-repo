@@ -27,7 +27,7 @@ import { reportPathsOf } from "./rows/reportFile.ts";
 /**
  * The script's words (slice-012f, part 10; answers 28, 34, 58): a run, `--commit <hash> --author <agent>`, or the gate,
  * `--gate --author <agent>`, each with `--relay <address>` for the guard's probe. Recorded as a command's run is,
- * `migrate boxes`, its words as typed, `node packages/dalbo/scripts/migrate-boxes/bin.ts …` (answer 60, Q11); a run prints a line a box, then where its report went; the gate, a line a condition held.
+ * `scripts migrate-boxes` (answer 63), its words as typed, `node packages/dalbo/scripts/migrate-boxes/bin.ts …` (answer 60, Q11); a run prints a line a box, then where its report went; the gate, a line a condition held.
  * `bin.ts` is the wiring alone.
  */
 
@@ -41,7 +41,7 @@ export const USAGE = usageSchema.parse(
   ].join("\n"),
 );
 
-const NAME = commandNameSchema.parse("migrate boxes");
+const NAME = commandNameSchema.parse("scripts migrate-boxes");
 
 const author = option(
   "--author",

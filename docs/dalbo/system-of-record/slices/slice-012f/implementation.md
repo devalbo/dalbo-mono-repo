@@ -357,3 +357,7 @@ every lesson the script got wrong a finding I fix.
     a real header, not a faked renderer: the grammar reads `→ cl-albo1 and cl-rv1` whole, and it renders
     `cl-albo1, cl-rv1`, which no reason covers, so `DIFFERENCE_UNLISTED`; none is in the boxes now (told cl-albo1,
     msg 264).
+18. **Answer 63 taken** (cl-albo1's msg 663, Q13 (a)): the run's `commandName` is `scripts migrate-boxes`, a form
+    `commandNameSchema` takes as it is; answer 62's `scripts/migrate-boxes` refused by it, no store's form changed.
+    `pnpm check` at the hand-off: every task passes but `sizes`, the contract's `steps` folder, cl-ops1's at the
+    reconciliation (msg 216).
