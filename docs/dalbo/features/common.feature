@@ -687,8 +687,7 @@ Feature: Every dalbo command
     @ALL-31c @fails
     Scenario: slices' page, with --changed
       When I run "pnpm dalbo slices --help"
-      Then its first line is "Usage: dalbo slices [--state STATE] [--owner AGENT] [--changed]…"
-      And its first line holds "[(AGENT | --self)]"
+      Then its first line is "Usage: dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]"
       And 1 line it prints starts "  --changed "
       And 1 line it prints starts "  --self "
       And it exits 0

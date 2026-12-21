@@ -96,10 +96,6 @@ Then(
   },
 );
 
-Then(/^its first line holds "(.+)"$/u, (world: Scenario, part: string) => {
-  expect(printed(world)[0], world.ran.stdout).toContain(part);
-});
-
 // `poll`'s parts: its own headings, in the order printed; a page's `## To` in `## new` isn't one of them.
 Then("its headings are, in order:", (world: Scenario, headings: DocString) => {
   const expected = headings.toString().split("\n");

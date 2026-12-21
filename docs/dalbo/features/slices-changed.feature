@@ -108,13 +108,14 @@ Feature: dalbo slices --changed
     @CHG-03b @fails
     Scenario Outline: a usage error: <case>
       When cl-rv1 runs "<command>"
-      Then it exits 2
-      And it says "…slices…--changed…"
+      Then it says "<said>"
+      And it says "Usage: dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]"
+      And it exits 2
       And it doesn't say "slice-001"
 
       Examples:
-        | case                         | command                                         |
-        | an agent without --changed   | pnpm dalbo slices cl-rv1                        |
-        | --self without --changed     | pnpm dalbo slices --self                        |
-        | --changed with --state       | pnpm dalbo slices --changed --self --state planned |
-        | --changed with --owner       | pnpm dalbo slices --changed --self --owner cl-rv1  |
+        | case                       | command                                            | said                                                   |
+        | an agent without --changed | pnpm dalbo slices cl-rv1                           | dalbo: Required flag `--changed` is missing.           |
+        | --self without --changed   | pnpm dalbo slices --self                           | dalbo: Required flag `--changed` is missing.           |
+        | --changed with --state     | pnpm dalbo slices --changed --self --state planned | dalbo: `--changed` lists changes, never with a filter |
+        | --changed with --owner     | pnpm dalbo slices --changed --self --owner cl-rv1  | dalbo: `--changed` lists changes, never with a filter |
