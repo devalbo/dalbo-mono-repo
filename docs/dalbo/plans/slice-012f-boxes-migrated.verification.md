@@ -204,7 +204,10 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   Each also with `--gate`.
 
 - **R6** `COMMIT_UNKNOWN`: a commit with no folder under `.code/`, after the guard (answer 33).
-- **R7** `FORM_UNKNOWN`: an inbox line in no form of the grammar, the line named. Nothing is written from any line.
+- **R7** `FORM_UNKNOWN` (answer 45), each with the line named and nothing written from any line:
+  - an inbox line in no form of the grammar;
+  - a header with a relation word or target the grammar can't read;
+  - `msg-7.md` whose header says `[msg 8]`, both numbers named. `NUMBER_TWICE` stays R9's.
 - **R8** `TIME_UNPLACED`: a time no rule places, the line named.
 - **R9** `NUMBER_TWICE`: a writer's number in two files.
 - **R10, the order where two apply:** `AGENT_NOT_YOU` with a relay; the guard with an unknown commit; `FORM_UNKNOWN`
@@ -224,7 +227,7 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   - a report whose counts don't hold;
   - a last run with `waiting` above 0;
   - a `difference` with a `why` off the list;
-  - a `header-unread`.
+  - a `header-unread`: a `msg-<N>.md` with no `[msg N … ]:` header line at all (answer 45).
 
   Each is `MIGRATION_GATE_FAILED`, exit 2, with a line naming the condition, the author and the line, and the rest
   held.
@@ -343,3 +346,5 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
    renderer's (its 2: the icon, `## To` and the rendered line would leave every file unread); R11's pair is `slice set`
    and `slices` over an invalid file (its 3). Its 1, which header failures are `FORM_UNKNOWN` and which `header-unread`,
    waits on cl-albo1: R7 and G6 take the answer.
+7. **Answer 45, after the cross-reviews:** R7 gains the unreadable header and the number not its file's, and G6's
+   fixture is a file with no header line.
