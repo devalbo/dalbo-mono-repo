@@ -1,4 +1,7 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { type DataTable, type DocString, Given, Then, When } from "quickpickle";
+import { expect } from "vitest";
 import { filePathSchema } from "../../../../src/adapters/ports.ts";
 import {
   agentNameSchema,
@@ -7,68 +10,173 @@ import {
   timestampSchema,
 } from "../../../../src/facts/kinds/brands.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import {
   migrationReportLineSchema,
   timePlacingRuleSchema,
 } from "../../../../scripts/migrate-boxes/migrate.contract.ts";
+import { expectRoundTrip } from "./roundTrip.ts";
+import {
+  boxFilesOf,
+  expectNothingWritten,
+  keyOf,
+  lastRunOf,
+  MESSAGES,
+  rowsOfSlik,
+  runMigration,
+  serve,
+  servedAt,
+  slikRows,
+  stateOf,
+} from "./migrationWorld.ts";
 
 /**
- * slice-012f's step sentences, stubs (the contract as code): each parses what it captures into the branded type the
- * contract gives it, then throws. Loaded by no config till the verifier writes the bodies; the meaning is the
- * contract's table, the body the verifier's, in place.
+ * slice-012f's step sentences (its contract, "The step sentences"): the contract's meaning, cl-rv1's bodies. Every
+ * count and row is read back through `facts export`, never taken from the report (answer 15).
  */
 
-const notYet = (what: string): never => {
-  throw new Error(`not implemented: ${what} (slice-012f's contract)`);
-};
-
-Given(/^the boxes at commit (\S+) hold:$/u, (_world: Scenario, commit: string, files: DataTable) =>
-  notYet(`the boxes at ${commitSchema.parse(commit)}, ${files.raw().length} rows`),
+Given(
+  /^the boxes at commit (\S+) hold:$/u,
+  async (world: Scenario, commit: string, files: DataTable) => {
+    const at = commitSchema.parse(commit);
+    for (const { path, text } of files.hashes()) {
+      await serve(world, at, filePathSchema.parse(path), `${text ?? ""}\n`);
+    }
+  },
 );
 
 Given(
   /^the box file (\S+) at commit (\S+) holds:$/u,
-  (_world: Scenario, path: string, commit: string, text: DocString) =>
-    notYet(
-      `${filePathSchema.parse(path)} at ${commitSchema.parse(commit)}, ${text.length} characters`,
+  async (world: Scenario, path: string, commit: string, text: DocString) => {
+    await serve(world, commitSchema.parse(commit), filePathSchema.parse(path), `${text}\n`);
+  },
+);
+
+// The adapter's file, written as devalbo's block writes it (answer 25): the port only reads it.
+Given(/^the slik pages are (on|off)$/u, async (world: Scenario, onOff: string) => {
+  const folder = join(rootOf(world.folder), "config");
+  await mkdir(folder, { recursive: true });
+  await writeFile(
+    join(folder, "feature-flags.json"),
+    `${JSON.stringify({ sliksPages: onOff === "on" })}\n`,
+  );
+});
+
+// devalbo's run sets no DALBO_CLANKER (answer 4).
+When(
+  /^(\S+) runs the migration at (\S+)$/u,
+  async (world: Scenario, agent: string, commit: string) => {
+    const author = agentNameSchema.parse(agent);
+    const at = commitSchema.parse(commit);
+    stateOf(world).author = author;
+    stateOf(world).commit = at;
+    await runMigration(
+      world,
+      ["--commit", at, "--author", author],
+      author === "devalbo" ? null : author,
+    );
+  },
+);
+
+/**
+ * Each of `agent`'s files accounted for (answer 16): a `msg-<N>.md` a slikWritten row of its writer and number, or
+ * listed; any other file listed `not-a-message`. No row twice.
+ */
+const expectBoxAccounted = async (
+  world: Scenario,
+  agent: string,
+  commit: string,
+): Promise<void> => {
+  const rows = await slikRows(world);
+  const listed = new Map(
+    (await lastRunOf(world, agent)).flatMap((line) =>
+      line.kind === "listed" ? [[String(line.path), line.why]] : [],
     ),
-);
+  );
+  const unaccounted = boxFilesOf(world, commit, agent).filter((path) => {
+    const why = listed.get(`${MESSAGES}/${path}`);
+    const n = /^msg-(\d+)\.md$/u.exec(path.split("/")[1] ?? "")?.[1];
+    if (n === undefined) return why !== "not-a-message";
+    return rowsOfSlik(rows, "slikWritten", keyOf(agent, n)).length !== 1 && why === undefined;
+  });
+  expect(unaccounted, `${agent}'s files with neither one row nor a listed line`).toEqual([]);
+  const ids = rows.filter((row) => row.type === "slikWritten").map((row) => String(row.id));
+  expect(ids.length, "a slikWritten twice").toBe(new Set(ids).size);
+};
 
-Given(/^the slik pages are (on|off)$/u, (_world: Scenario, onOff: string) =>
-  notYet(`the slik pages ${onOff === "on" ? "on" : "off"}`),
-);
+Then(/^(\S+)'s box is all rows, or listed$/u, async (world: Scenario, agent: string) => {
+  const commit = stateOf(world).commit;
+  if (commit === null) throw new Error("no migration has run in the scenario");
+  await expectBoxAccounted(world, agentNameSchema.parse(agent), commit);
+});
 
-When(/^(\S+) runs the migration at (\S+)$/u, (_world: Scenario, agent: string, commit: string) =>
-  notYet(`${agentNameSchema.parse(agent)} runs the migration at ${commitSchema.parse(commit)}`),
-);
-
-Then(/^(\S+)'s box is all rows, or listed$/u, (_world: Scenario, agent: string) =>
-  notYet(`${agentNameSchema.parse(agent)}'s box all rows, or listed`),
-);
-
-Then("every box is all rows, or listed", (_world: Scenario) =>
-  notYet("every box all rows, or listed"),
-);
+// After the run order: every box accounted for, and no author's last run waiting (answer 16).
+Then("every box is all rows, or listed", async (world: Scenario) => {
+  const commit = stateOf(world).commit;
+  if (commit === null) throw new Error("no migration has run in the scenario");
+  const agents = new Set(
+    [...servedAt(world, commit).keys()].map((path) =>
+      (path.split("/")[0] ?? "").replace(/^by-/u, ""),
+    ),
+  );
+  for (const agent of agents) {
+    await expectBoxAccounted(world, agent, commit);
+    const waiting = (await lastRunOf(world, agent)).filter((line) => line.kind === "waiting");
+    expect(waiting, `${agent}'s last run`).toEqual([]);
+  }
+});
 
 Then(
   "each message rendered from the rows equals its file but for the differences listed",
-  (_world: Scenario) => notYet("each message rendered equal to its file"),
+  async (world: Scenario) => {
+    await expectRoundTrip(world);
+  },
 );
 
+/** Whether a report line names the message: by its key, or by its file's path. */
+const names = (line: Readonly<Record<string, unknown>>, writer: string, n: number): boolean => {
+  const message = line["message"];
+  if (typeof message === "object" && message !== null) {
+    return Reflect.get(message, "writer") === writer && Reflect.get(message, "number") === n;
+  }
+  return line["path"] === `${MESSAGES}/by-${writer}/msg-${String(n)}.md`;
+};
+
+// The last run's lines (answer 9), of the author whose run the scenario ran last.
 Then(
   /^the report has an? (\S+) line for (\S+) msg (\d+)$/u,
-  (_world: Scenario, kind: string, writer: string, n: string) =>
-    notYet(
-      `a ${migrationReportLineSchema.options.map((o) => o.shape.kind.value).find((k) => k === kind) ?? "?"} line for ${agentNameSchema.parse(writer)} msg ${slikNumberSchema.parse(Number(n))}`,
-    ),
+  async (world: Scenario, kind: string, writer: string, n: string) => {
+    const author = stateOf(world).author;
+    if (author === null) throw new Error("no migration has run in the scenario");
+    const wanted = migrationReportLineSchema.options.find((each) => each.shape.kind.value === kind);
+    if (wanted === undefined) throw new Error(`${kind} isn't a kind of report line`);
+    const number = slikNumberSchema.parse(Number(n));
+    const lines = (await lastRunOf(world, author)).filter((line) => line.kind === kind);
+    expect(
+      lines.some((line) => names(line, agentNameSchema.parse(writer), number)),
+      `${author}'s last run: ${JSON.stringify(lines)}`,
+    ).toBe(true);
+  },
 );
 
+// A seen row at the time, and the reader's `placed` line with its rule (C2).
 Then(
   /^(\S+) has seen (\S+) msg (\d+) at (\S+) by (\S+)$/u,
-  (_world: Scenario, agent: string, writer: string, n: string, time: string, rule: string) =>
-    notYet(
-      `${agentNameSchema.parse(agent)} saw ${agentNameSchema.parse(writer)} msg ${slikNumberSchema.parse(Number(n))} at ${timestampSchema.parse(time)} by ${timePlacingRuleSchema.parse(rule)}`,
-    ),
+  async (world: Scenario, agent: string, writer: string, n: string, time: string, rule: string) => {
+    const reader = agentNameSchema.parse(agent);
+    const key = keyOf(agentNameSchema.parse(writer), slikNumberSchema.parse(Number(n)));
+    const at = timestampSchema.parse(time);
+    const seens = rowsOfSlik(await slikRows(world), "slikSeen", key).filter(
+      (row) => row.seenByAgent === reader,
+    );
+    expect(seens.map((row) => row.atTime)).toEqual([at]);
+    const placed = (await lastRunOf(world, reader)).filter(
+      (line) => line.kind === "placed" && keyOf(line.message.writer, line.message.number) === key,
+    );
+    expect(placed).toMatchObject([{ reader, at, rule: timePlacingRuleSchema.parse(rule) }]);
+  },
 );
 
-Then("nothing is written", (_world: Scenario) => notYet("nothing written"));
+Then("nothing is written", async (world: Scenario) => {
+  await expectNothingWritten(world);
+});
