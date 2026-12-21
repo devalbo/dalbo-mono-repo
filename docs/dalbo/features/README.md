@@ -80,7 +80,7 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
 - **The steps are few and fixed** (slice-002a3's plan, as slice-002a3a's and slice-002a2's amend it), in
   [`packages/dalbo/tests/integration/steps/steps.ts`](../../../packages/dalbo/tests/integration/steps/steps.ts),
   the store's in [`storeSteps.ts`](../../../packages/dalbo/tests/integration/steps/storeSteps.ts), and the
-  secrets scan's in [`secretsScanSteps.ts`](../../../packages/dalbo/tests/integration/steps/secretsScanSteps.ts):
+  secrets scan's in [`secretsScanSteps.ts`](../../../packages/dalbo/tests/integration/steps/secretsScan/secretsScanSteps.ts):
   a scenario is written in those, and a plan names any step it adds.
 - **The words are the whole output,** line for line. `…` stands for what varies in a line (an id, a
   time, a path): one character or more of that line, never a line's end. Words are dalbo's

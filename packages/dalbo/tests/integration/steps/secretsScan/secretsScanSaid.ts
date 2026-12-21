@@ -1,6 +1,6 @@
 import { type DataTable, type DocString, Then } from "quickpickle";
 import { expect } from "vitest";
-import type { Scenario } from "../../helpers/featureWorld.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { anySecretIn, filled, hashOf, matchesIn, sha256 } from "./secretsScanNames.ts";
 import { repoOf } from "./secretsScanRepo.ts";
 
