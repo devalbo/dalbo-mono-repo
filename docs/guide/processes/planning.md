@@ -209,6 +209,10 @@ contract, never as "in my plan I…".
   it is a question about the design, not about either plan. Asked early, its answer reaches both halves and the
   design, and they meet the same contract; left unasked, each half guesses, and the guesses become the reconciliation's
   mismatches. A contract that needs a question is a finding about the design ("hard to test is a design fault", 1.3).
+- **A contract that reverses a behaviour names it, and lists the tests that assert it** (devalbo, 2026-12-21, slice-030's
+  retro proposal 1: "yes"): the behaviour reversed said in words, and the tests holding the old one found by a search
+  of the tests before the build, each listed in the contract for the builder to change. slice-030's item 175 reversed
+  "Evolu alone reads its reader's own rows", and the four tests holding it were found one `pnpm check` at a time.
 
 **Ahead, when free** (devalbo, 2026-12-14: "if clankers have availability, it's good for them to work ahead of slices"):
 a builder or verifier with nothing of its own waiting writes its plan for a slice further on, one whose design is

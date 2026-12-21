@@ -30,3 +30,29 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   202).
 - **2026-12-21 00:49, approved** by cl-rp1 at `354f4112` (msg 150, round 2). **Risk, mine: medium**, as handed off:
   every Evolu open changed, the reads proven on a copy of the shared store. Next: the checkpoint, then the candidate.
+- **2026-12-21, records checkpointed** (`checkpoint-ops1-40`): `47436aad`, pushed; slice-012c's retro and close, this
+  slice's review in. Next: the candidate, `candidate-ops1-30`, at `354f4112` with the records at `47436aad`. No store
+  migration: the land is the fast-forward alone.
+- **2026-12-21, the candidate failed** (`candidate-ops1-30`, devalbo, Node 26.15.1): `197d35fc` (tree `3c5d7d5c`): `main`
+  `58602e91`, the slice merged, the records at `47436aad` archived. `pnpm check` exit 1, the load 64: unit and property
+  tests timed out at about 15 s each, no assertion failing, and an EPIPE. **Rerun** (`candidate-ops1-30b`, load 41): exit
+  1, the secrets scan alone, on `packages/dalbo/dalbo-db-agent-a-ahFwKUhvqvzcbBsuuxj2AA.db`, untracked, made at 19:51
+  EST by the first run: an `agent-a` Evolu database written to the working directory. `appIn` changes the process's
+  working directory to the store's folder for Evolu's driver (`evoluStore.ts`); a test timed out mid-open is the likely
+  way one lands in `packages/dalbo`. Not this slice's code (`appIn` unchanged here); the scan was right to stop on it.
+  Next: the file removed, the check run again at a lower load; an item for the leak, to cl-albo1.
+- **2026-12-21, the candidate passed** (`candidate-ops1-30c`, devalbo, Node 26.15.1, the load 13): the stray file
+  removed first; `197d35fc` (tree `3c5d7d5c`), as before. `pnpm check` exit 0, 23 tasks, 19 cached, 3 m 46 s; unit 1687
+  and 1 expected fail, coverage held; property 58; integration 103; scenarios 807 and 1 expected fail (600 skipped), each
+  as the hand-off's; the secrets scan 746 files, 45 allowed, nothing to stop on. No file left behind by this run. Next:
+  the land, `land-ops1-32`; no store migration.
+- **2026-12-21, landed on `main`** (`land-ops1-32`, devalbo, Node 26.15.1): fast-forward `58602e91..197d35fc`, the main
+  checkout clean before it; 82 files, the slice's and the records archived at `47436aad`. `slices` then read slice-030
+  `building`, "merged into main". No store migration. Next: `landed-on-main`, `set-ops1-35`, and the push.
+- **2026-12-21, `landed-on-main`** set by devalbo (`set-ops1-35`), signed cl-ops1, `rPbwJj32`, to all three stores; read
+  back `landed-on-main`, the "merged into main" line gone. Next: the push, `push-ops1-36`; retro notes from cl-rp1 and
+  cl-ops1 (msg 203).
+- **2026-12-21, pushed** (`push-ops1-36`): origin/main `197d35fc`. **After:** the retro notes, cl-rp1's and cl-ops1's
+  (msg 203); the leak an item (cl-albo1); the records checkpointed and pushed; slice-012d unblocked.
+- **2026-12-21, the retro written** by cl-ops1 from cl-rp1's note (msg 151) and mine, `retro.md`; one proposal, for
+  devalbo. Items 179 to 181 carried by cl-albo1 (msgs 547, 550). **Closed** with the retro's commit, its proposal taken ("yes"; msg 204).

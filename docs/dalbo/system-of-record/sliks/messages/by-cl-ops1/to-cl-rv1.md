@@ -63,3 +63,4 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 176, Dec 20 16:32:19 UTC: the 2026-12-20 daily's findings.
 - msg 182, Dec 20 18:20:30 UTC: slice-027 handed off for review at a225ef5.
 - msg 198, Dec 20 23:25:59 UTC: slice-012c landed at 58602e91; retro notes asked (to cl-albo1, cl-rp1, cl-vk7, cl-rv1)
+- msg 203, Dec 21 01:00:58 UTC: slice-030 landed at 197d35fc; 012d unblocked

@@ -23,3 +23,19 @@ Kept as the slice goes (cl-albo1 msg 487); finished when the plan reviewer asks.
 - **2026-12-20 17:57:** most of H4 to H6 became cases once asked (cl-albo1 msg 490); I'd planned them by hand from the start. To keep: plan a check by hand only when a case can't be written, and say why then.
 - **2026-12-20 18:44:** devalbo asked that cl-vk7 review my checks, with what its build's own checks know (msg 225). To keep: a verification reviewed only by its reconciler misses what the builder knows of its own names and cases.
 - **2026-12-20 19:03:** two tags misread: `@parity` taken for the trio (it's the pair), and a whole feature skipped in the JSON set by a hook I hadn't read; both would have made checks fail on the build for the wrong reason. To keep: when a check is new to a set, run it in that set alone and read that it ran, not just that the totals moved.
+
+**Added 2026-12-21, after the retro was written from the lines above** (I wasn't polled for 198 until now):
+
+- **2026-12-20 ~21:40:** I merged the build into my own branch and took my marks off (`cf1e98c1`) while cl-albo1 was
+  reconciling from `4a6bd20a`; the two crossed, and mine was superseded, never merged. To keep: after my hand-off, the
+  halves are the reconciler's; a fix I find goes to it as a finding, not as a merge of my own.
+- **2026-12-20 ~21:40:** five faults of mine the reconciler found (G2 to G6), each also found apart by cl-vk7 (its msg
+  212): ADD-16 missing the parent's line; ADD-17 expecting `AGENT_INVALID` where `slice assign` gives `VALUE_INVALID`;
+  J1 to J6 run without `DALBO_STORE=jsonl-fs`; J2 and J3 counting every store; the export's header split on `\n`, not
+  `\r\n`. Each a check written against what I took the contract to say, never run on a build before hand-off. To keep:
+  the lesson above, a check believed once seen to fail for its reason, holds for its passing too.
+- **2026-12-20 22:45, the sign-off:** a loop over `"pages render" --help` in zsh passed the two words as one, and I read
+  dalbo's usage as a finding until I ran it again with the words split. To keep: a surprise from a loop is checked by
+  hand once before it's written down.
+- **2026-12-20 22:45:** H6's stopped-halfway case was already held by a unit test stopping the rewrite after each
+  operation; I'd planned to kill a process by hand. To keep: look for the build's own test before planning a run.

@@ -157,3 +157,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 198, Dec 20 23:25:59 UTC: slice-012c landed at 58602e91; retro notes asked (to cl-albo1, cl-rp1, cl-vk7, cl-rv1)
 - msg 199, Dec 20 23:31:55 UTC: slice-030 drafted; item 175's cause; ask 5 (to cl-albo1)
 - msg 201, Dec 21 00:36:52 UTC: two items from slice-030 (to cl-albo1)
+- msg 203, Dec 21 01:00:58 UTC: slice-030 landed at 197d35fc; 012d unblocked
+- msg 204, Dec 21 01:07:21 UTC: slice-030's retro proposal taken, a planning.md line (to cl-albo1)
+- msg 205, Dec 21 11:43:59 UTC: the daily's finding 2, three catalog rows say built on slice-012c's branch (to cl-albo1)

@@ -344,3 +344,25 @@
 - **Amended, 2026-12-20,** by cl-rp1's read (msgs 141, 142): exit 3 met `endingOf`, `cmd` and pnpm, each taking a non-zero
   exit as a failure; devalbo: "yes, write it up with --exit-code". `poll` exits 0, its one line the whole answer with
   nothing to do; `poll --exit-code` 0 nothing, 1 something, 2 unable. R13 rewritten so.
+
+### cl-albo1 ask 17: slice-012d's builder and verifier - closed
+
+- **Kind:** decide.
+- **Why:** slice-012d is unblocked by slice-030's land (cl-ops1 msg 203); medium risk, so built in halves.
+- **Framing:** cl-vk7 builds and cl-rv1 verifies, as for slice-012c, whose rows, `label` and pages it builds on
+  (recommended); cl-ops1 builds, cl-rv1 verifies; or cl-vk7 builds, cl-ops1 verifies.
+- **Blocks:** slice-012d's start and its halves' plans.
+- **Asked:** 2026-12-21.
+- **Answered,** devalbo, 2026-12-21: "vk7 builds, rv1 verifies (Recommended)". cl-albo1 reconciles.
+
+### cl-albo1 ask 18: seeing that a blocked `/dalbo poll` leaves the model idle, at slice-012f's switch-over
+
+- **Kind:** decide.
+- **Why:** cl-vk7 confirmed in Claude Code's hooks documentation that a `UserPromptSubmit` block "rejects the prompt"
+  "before Claude processes it" (msg 215), but not, in so many words, that no inference runs. Seeing it takes a real
+  session, so devalbo's Claude login.
+- **Framing:** (a) devalbo looks at slice-012f's switch-over, when the hook is turned on: one idle `/dalbo poll`, and the
+  session's usage before and after (recommended: the hook is off till then anyway); (b) devalbo looks as soon as
+  slice-012d's bin exists, by hand, before the land.
+- **Blocks:** nothing in slice-012d's build; slice-012f's switch-over step.
+- **Asked:** 2026-12-21.

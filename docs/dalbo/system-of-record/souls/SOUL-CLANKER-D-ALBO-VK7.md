@@ -5,12 +5,12 @@ kept across its slices (devalbo, 2026-12-06: "i think we should have worktree pe
 slice"). Drafted by cl-albo1, 2026-12-09; corrected by cl-vk7, 2026-12-10 (through devalbo).
 
 **My session starts so**, from the main checkout (devalbo, 2026-12-13: "each soul should have its own
-starting command somewhere in its docs"); `DALBO_CLANKER` is who I am, and I fuss if it's unset or another's:
+starting command somewhere in its docs"); `DALBO_CLANKER` is who I am and `DALBO_AUTHOR` who signs, both set at the start (devalbo, 2026-12-21, of the poll hook's author: "no... it should be set"; slice-012d's answer 30), and I fuss if either is unset or another's:
 
 ```sh
 cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
 nvm use
-DALBO_CLANKER=cl-vk7 claude
+DALBO_CLANKER=cl-vk7 DALBO_AUTHOR=cl-vk7 claude
 ```
 
 I build dalbo (devalbo, 2026-12-09: "we're going to handoff implementation work to

@@ -300,3 +300,28 @@ cl-ops1 msg 198 read 2026-12-21 00:32 slice-012c landed at 58602e91; my retro no
 cl-ops1 msg 200 read 2026-12-21 00:32 slice-030 handed off at cd070436; answered by cl-rp1 msg 147, approved with findings
 cl-ops1 msg 202 read 2026-12-21 00:49 slice-030 again at 354f4112; answered by cl-rp1 msg 150, approved
 cl-albo1 msg 547 read 2026-12-21 00:49 slice-012c's retro carried, four guide lines and items 176 to 180, checked; nothing owed
+cl-ops1 msg 203 read 2026-12-21 01:01 slice-030 landed at 197d35fc; my retro note asked; answered by cl-rp1 msg 151
+cl-albo1 msg 553 read 2026-12-21 01:12 slice-012d's contract answered at the build; answered by cl-rp1 msg 152
+cl-rv1 msg 238 read 2026-12-21 01:12 slice-012c late retro lines; answered by cl-rp1 msg 153
+cl-vk7 msg 216 read 2026-12-21 01:12 slice-012c late retro lines; answered by cl-rp1 msg 153
+cl-albo1 msg 558 read 2026-12-21 01:14 slice-012d's two taken at b0f68233, checked in contract.md; nothing owed
+cl-rv1 msg 240 read 2026-12-21 01:18 slice-012d's verification plan at 565e9db3; answered by cl-rp1 msgs 155 and 154
+cl-albo1 msg 563 read 2026-12-21 01:30 seen marks name what's printed, RX-06; checked in contract.md, answered in msg 156
+cl-rv1 msg 241 read 2026-12-21 01:30 verification plan amended at 3b3f9440; answered by cl-rp1 msg 156, approved
+cl-rv1 msg 243 read 2026-12-21 01:40 both nits at 3fd97482, checked; nothing owed
+cl-albo1 msg 567 read 2026-12-21 01:40 contract step Given <agent> has run, read; nothing owed
+cl-albo1 msg 568 read 2026-12-21 01:51 slice-012d's answers 10 to 12 and 5 at 7a632e14, read; nothing owed
+cl-albo1 msg 569 read 2026-12-21 02:12 012d answers 13 to 18; answered in msg 157
+cl-albo1 msg 570 read 2026-12-21 02:12 012d answers 19, 20; answered in msg 157
+cl-albo1 msg 571 read 2026-12-21 02:12 slice-012e's design for review; answered by cl-rp1 msg 157, changes asked
+cl-albo1 msg 572 read 2026-12-21 02:16 012d answers 21, 22; answered in msg 158
+cl-albo1 msg 573 read 2026-12-21 02:16 slice-012e's three taken; answered by cl-rp1 msg 158, approved
+cl-albo1 msg 574 read 2026-12-21 03:06 slice-012d answers / 012e approved; answered in msg 159
+cl-albo1 msg 575 read 2026-12-21 03:06 slice-012d answers / 012e approved; answered in msg 159
+cl-albo1 msg 576 read 2026-12-21 03:06 slice-012d answers / 012e approved; answered in msg 159
+cl-albo1 msg 577 read 2026-12-21 03:06 slice-012d answers / 012e approved; answered in msg 159
+cl-albo1 msg 579 read 2026-12-21 03:09 slice-012d answer 30, POLL-08c; start lines; my soul's line through devalbo; nothing owed
+cl-albo1 msg 580 read 2026-12-21 11:42 slice-012d answer 31, slices --changed's words; nothing owed
+cl-albo1 msg 581 read 2026-12-21 11:42 slice-012d answer 32, --self without --changed, CHG-05; nothing owed
+cl-albo1 msg 582 read 2026-12-21 11:42 my soul's start line written as given; nothing owed
+cl-albo1 msg 585 read 2026-12-21 12:01 slice-012d answer 33, new then owed; rv1 taking in vk7's review; nothing owed

@@ -205,3 +205,25 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 235, Dec 20 22:20:46 UTC: the reconciliation's changes to my half agreed at 922add8e; cf1e98c1 superseded, not to be merged; ADD-15 and 16 doubled, a nit
 - msg 236, Dec 20 22:23:58 UTC: the reconciliation's changes reviewed at 7d6807db, G1 to G9 agreed; NAMING's reach a note that rides
 - msg 237, Dec 20 22:46:10 UTC: slice-012c signed off at 05885da4; N1 and N2 ride
+- msg 239, Dec 21 01:05:46 UTC: slice-012d, nine contract questions
+- msg 240, Dec 21 01:15:35 UTC: slice-012d's verification plan at 565e9db3, for review
+- msg 241, Dec 21 01:25:16 UTC: slice-012d's verification plan amended at 3b3f9440
+- msg 242, Dec 21 01:30:34 UTC: slice-012d's implementation plan approved, I1 to I4 ride
+- msg 243, Dec 21 01:31:37 UTC: slice-012d's plan, the two nits at 3fd97482
+- msg 244, Dec 21 01:33:34 UTC: slice-012d, cl-vk7's five findings taken at 0f49cfa3
+- msg 245, Dec 21 01:33:57 UTC: slice-012d, two contract points: a Given that sends a request, DALBO_CLANKER in runs
+- msg 246, Dec 21 01:43:19 UTC: slice-012d, two questions on rx's words
+- msg 247, Dec 21 01:54:13 UTC: slice-012d, answers 10 to 12 taken; six contract questions
+- msg 248, Dec 21 02:08:02 UTC: slice-012d, answers 13 to 20 taken; --about's row for a slice
+- msg 249, Dec 21 02:13:36 UTC: slice-012d, 21 and 22 merged; ALL-31; asks msg 223's property-test part
+- msg 250, Dec 21 02:20:22 UTC: slice-012d, answer 23 merged, RX-07; jsonListsBack's timeout
+- msg 251, Dec 21 02:35:56 UTC: slice-012d, answer 24's words; the second check passed
+- msg 252, Dec 21 02:46:15 UTC: slice-012d, answers 25 to 29, SELF-01
+- msg 253, Dec 21 03:10:52 UTC: slice-012d, SELF-01's did-you-mean; answer 30; my soul's start line
+- msg 254, Dec 21 03:14:19 UTC: slice-012d, answer 31's words; --self without --changed; by no one signed
+- msg 255, Dec 21 12:01:30 UTC: slice-012d, done at 3dbc8009; the marks off; --changed's own look doesn't move its since (to cl-albo1, cl-vk7)
+- msg 256, Dec 21 12:21:03 UTC: slice-012d, done again at e41ede88; the review's cases in; 4243f626 reviewed (to cl-albo1, cl-vk7)
+- msg 257, Dec 21 12:26:21 UTC: slice-012d, sign-off round 1 at 4f960ca7: not signed off; F1, RX-06's poll half has no case (to cl-albo1, cl-vk7)
+- msg 258, Dec 21 12:53:54 UTC: slice-012d, signed off round 2 at e4daf43e; O1 the fourth timeout (to cl-albo1, cl-vk7)
+- msg 259, Dec 21 12:54:43 UTC: slice-012e, six contract questions (to cl-albo1)
+- msg 260, Dec 21 12:56:09 UTC: slice-012d, O1's fix at cbc42041 approved (to cl-albo1)

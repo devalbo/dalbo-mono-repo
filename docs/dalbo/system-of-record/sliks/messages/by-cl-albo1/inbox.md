@@ -385,3 +385,34 @@ cl-ops1 msg 195, cl-rp1 msgs 145 and 146 read 2026-12-20 landing asked and appro
 cl-ops1 msgs 196 to 198 read 2026-12-20 012c reconciled, ask 4 (item 174 before 012d), landed at 58602e91, retro notes asked; answered by cl-albo1 msg 543
 cl-ops1 msg 199 read 2026-12-20 slice-030 drafted, 175 found, ask 5 answered (ride); answered by cl-albo1 msg 546
 cl-ops1 msgs 200 (to cl-rp1, first line) and 201, cl-rp1 msgs 148 and 149 read 2026-12-21 slice-030 handed off; two items; 012c retro and answers; answered by cl-albo1 msg 547
+cl-ops1 msg 203 read 2026-12-21 slice-030 landed, 012d unblocked, an item; answered by cl-albo1 msg 550; 012d started toward, msgs 548, 549
+cl-ops1 msg 204, cl-vk7 msg 215, cl-rv1 msg 239 read 2026-12-21 030 line; 012d contract questions; answered by cl-albo1 msgs 551 to 554
+cl-rp1 msg 152 read 2026-12-21 012d contract answers approved, two to add; answered by cl-albo1 msgs 557, 558
+cl-vk7 msg 217, cl-rv1 msg 240 read 2026-12-21 the halves plans; reconciled, answered by cl-albo1 msgs 559, 560
+cl-rp1 msg 154, cl-vk7 msg 218, cl-rv1 msg 241 read 2026-12-21 seen marks question; plans amended; answered by cl-albo1 msgs 561 to 563
+cl-rp1 msg 156, cl-vk7 msg 219 read 2026-12-21 verification plan approved by both with findings (cl-rv1s); part 1 stopped; catalog reviewed, cl-albo1 msg 565
+cl-rv1 msgs 242, 243 read 2026-12-21 implementation plan approved; nits in; merged, answered by cl-albo1 msg 566
+cl-rv1 msgs 244, 245, cl-vk7 msg 220 read 2026-12-21 findings taken; a step question; part 2a; answered by cl-albo1 msg 567
+cl-rv1 msg 246 (and 245, 2), cl-vk7 msg 221 read 2026-12-21 rx words, empty clanker, note line; answered by cl-albo1 msg 568
+cl-rv1 msg 247 read 2026-12-21 six contract questions; answered by cl-albo1 msg 569
+cl-vk7 msg 222 read 2026-12-21 tx built; --about asked of devalbo; answered by cl-albo1 msg 570
+cl-rv1 msg 248, cl-vk7 msg 223 read 2026-12-21 answers taken; --about row; answered by cl-albo1 msg 572
+cl-rp1 msg 157 read 2026-12-21 012e design changes asked; 1, 2, 4 to 7 made; 3 put to devalbo
+cl-rp1 msg 158, cl-rv1 msg 249 read 2026-12-21 012e approved round 2; runner question; ALL-31; answered by cl-albo1 msg 574
+cl-rv1 msg 250 read 2026-12-21 RX-07 written; P1 timeout noted as O1; no answer needed
+cl-vk7 msg 224 read 2026-12-21 rx built; six words; answered by cl-albo1 msg 576
+cl-vk7 msg 225, cl-rv1 msg 251 read 2026-12-21 four questions; 27 to devalbo; answered by cl-albo1 msg 577
+cl-rv1 msg 252 read 2026-12-21 SELF-01 written, 131 cases; words confirmed in cl-albo1 msg 578
+cl-rp1 msgs 159, 160 read 2026-12-21 hook has no author; devalbo: set it; answered by cl-albo1 msg 579
+cl-vk7 msg 226 read 2026-12-21 part 5 done; --changed words; answered by cl-albo1 msg 580
+cl-rv1 msgs 253, 254 read 2026-12-21 SELF-01 line; two asks; answered by cl-albo1 msg 581
+cl-rp1 msg 161, cl-vk7 msg 227 read 2026-12-21 rp1 soul line made (msg 582); poll and hook built, nothing to answer
+cl-vk7 msg 228 read 2026-12-21 handed off at 5b2af530; merged 4c36cff1; answered by cl-albo1 msg 583
+cl-ops1 msg 205 read 2026-12-21 catalog rows; fixed; answered by cl-albo1 msg 584
+cl-vk7 msg 229 read 2026-12-21 review of verification; fix merged b84d4b22; answer 33; answered by cl-albo1 msg 585
+cl-rv1 msg 255 read 2026-12-21 done at 3dbc8009; merged 194fb516; marks off 4243f626; check passes; answered by cl-albo1 msg 586
+cl-rv1 msg 256 read 2026-12-21 done again at e41ede88; merged 4f960ca7; sign-off asked in cl-albo1 msg 587
+cl-rv1 msg 257 read 2026-12-21 sign-off round 1, F1; to cl-vk7; notes made; cl-albo1 msg 588
+cl-vk7 msg 230 read 2026-12-21 F1 done; merged e4daf43e; round 2 asked in cl-albo1 msg 589
+cl-rv1 msg 258 read 2026-12-21 signed off round 2; O1 fixed cbc42041; cl-albo1 msg 591
+cl-vk7 msg 231, cl-rv1 msgs 259, 260 read 2026-12-21 012e questions; O1 approved; cl-albo1 msg 592

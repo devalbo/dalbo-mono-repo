@@ -7,7 +7,7 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-**slice-030 handed off:** `cd070436`, items 174 and 175 (Design 2 amended), risk medium; cl-rp1's review asked (msg 200). Then the candidate, the land, and slice-012d.
+**slice-030 landed:** `main` `197d35fc`, `landed-on-main`; retro notes asked (msg 203). slice-012d unblocked.
 
 **slice-012c landed (23:24):** `main` `58602e91`, pushed; stores migrated; `landed-on-main` `zqP22RZ0`. Retro notes asked (msg 198). slice-012d waits on item 174 (ask 4).
 

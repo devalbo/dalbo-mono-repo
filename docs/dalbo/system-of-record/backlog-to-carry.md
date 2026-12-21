@@ -679,6 +679,73 @@ msg 115); it leaves this page once slice-017 lands.
      `building` with the start, as one write, or says the set to run; its design settles which, against the lifecycle
      page's states.
 
+181. **Evolu's database opened by its path, never by changing the process's working directory.** cl-ops1, slice-030's
+     land (msg 203; its retro note): `appIn` (`evoluStore.ts`) changes the working directory to open Evolu's database,
+     so a test timed out mid-open left an `agent-a` Evolu database in `packages/dalbo`, and the candidate's next run's
+     secrets scan stopped on it. Wanted: the path given to the driver, and the tests' working directory checked clean
+     after a run, a test that times out mid-open included.
+
+182. **Commands that answer the same question, reviewed.** devalbo, 2026-12-21, while slice-012e was designed: "if we
+     have duplicative capabilities across commands, make notes for now so we can review for later". Each slice notes its
+     overlaps in its design as it meets them; slice-012e's Design 8 has the messages' five (`inbox --unread` and
+     `status`; `sliks --unseen`, `poll --check` and `rx`; `sliks --owed` and `sliks owed`; `sliks --from --self` and
+     `sliks receipts`; `status --agent` and `poll --check`). Reviewed together once slice-012 is whole: which stay as a
+     short form of another (as `nit` is of `sliks tx`, the guide's "short way and the full way"), which go. Each overlap
+     shares one query function beneath it, held so by the designs.
+
+183. **No agent signs as another.** devalbo, 2026-12-21, after slice-012d's answer 27 refused `--self` naming another
+     than the author: "yeah, at some point, we're going to have to not let clankers impersonate other agents". Today any
+     run may pass `--author <anyone>` or set `DALBO_AUTHOR` and `DALBO_CLANKER` to anyone, and dalbo takes it; the
+     record's trust rests on each clanker keeping to its soul, and devalbo running the writes. To come: a write is taken
+     as an agent's only when the runner shows it is that agent (a key of its own, the session it was started as, or
+     devalbo's say), a mismatch refused; devalbo's commands given to a clanker's session (slice-012e's Design 3) still
+     devalbo's. Joins item 64 (the session clanker and the author, apart) and the note "An agent's identity when its
+     soul is cloned". Not yet: what proves it, and where a key is kept, are open.
+184. **`pnpm check` faster: the scenarios, its whole length, made shorter.** **Next after slice-012, before anything
+     else** (devalbo, 2026-12-21: "we should do 184 right after 12"). Added as slice-031 (`gyboEs_j`), owned by cl-rv1 (devalbo: "cl-rv1"). devalbo, 2026-12-21, waiting on cl-rv1's
+     check for slice-012d's verification: "why does the check take so long?", then "write up the faster check as a
+     backlog item". What was seen, at `slice-012d.verification` (cl-rv1's runs, 2026-12-21):
+     - the check took 7 min 7 s, and `dalbo:scenarios` 7 min 6 s of it (425 s), so the scenarios are its length. Beside
+       them, unit tests with coverage took 41 s, and property and integration about 2 min 14 s each;
+     - there were 1944 scenario runs, every feature once a store set (SQLite, Evolu, the JSON store, the pair), 608 of
+       them skipped. Each step spawns `node bin/dalbo.ts` and opens a real store, often more than a second under load.
+       The Evolu set and the pair are the slowest: their slice commands sync through the tests' relay;
+     - the kinds start together and share the machine, so a heavy property test slows the rest. TX-05 (slice-012d)
+       spawned about 97 s of processes at first, and pushed slice-003a3's `jsonListsBack` past its 15 s timeout. Made
+       lighter, it took 49 s, and `jsonListsBack` 12.8 s.
+
+     What it might do, each measured before and after (`DALBO_TIMINGS=1`, item 118's times):
+     - **fewer spawns a scenario:** a `Given`'s set-up by one `facts import`, or a scenario's commands through one
+       process (as item 95's block opens its stores once);
+     - **sets by what a case tests:** every set where a store's behaviour is asked, one set where it isn't (help pages,
+       usage errors, refusals before the store opens), as `@storeless` does for the secrets scan;
+     - **the slow sets less often:** the core sets on every check, Evolu and the pair at a candidate and in the dailies.
+       That one is devalbo's to decide, since it changes what a passing check means.
+
+     - **narrower cache inputs, first and cheapest** (devalbo, 2026-12-21: "the check should benefit from caching,
+       right?", then "yes" to adding it here): moon caches each task by its inputs, but `scenarios`, `integration` and
+       `property` each take all of `tests/**` (`packages/dalbo/moon.yml`, `.moon/tasks/property.yml`). So
+       slice-012d's round 2, whose one change was a unit test (`pollUnseen.test.ts`, `072c73e1`), ran all three
+       again, about 7 min, where the unit run alone, about 1 min, was what changed. Each kind takes the folders it
+       reads: the scenarios `src`, `bin`, `tests/integration/steps`, `tests/helpers` and the features, never
+       `tests/unit`. The property seed stays an input on purpose (cl-vk7's finding 2);
+     - **a cache shared between worktrees:** moon's cache is each checkout's own `.moon/cache`, so the builder, the
+       reconciler and the verifier each pay for the same tree at the same head. A shared or remote cache, keyed by
+       the inputs' hash, makes the second and third runs free. **It's moon's own, no custom work** (devalbo,
+       2026-12-21: "is a shared cache a moon config setting or will it have to be something custom?"). From moon's
+       docs (moonrepo.dev, its v3 pages, read 2026-12-21): `cache.sharedWorktreeCache: true`, or
+       `MOON_CACHE_SHARED_WORKTREE_CACHE`, "Shares the content-addressable storage (CAS) cache between all VCS
+       worktrees on the same machine", kept in the base checkout's `.moon/cache`. In moon 2.5 and 2.6, ours
+       (2.6.10), it's `unstable_sharedWorktreeCache`, to be checked in 2.6's own docs before it's used. Across
+       machines, `remote: { host: … }` in `.moon/workspace.yml`, with a server speaking Bazel's Remote Execution v2
+       API (`bazel-remote`, self-hosted), since moon 1.30; not needed while every clanker shares one machine. It
+       pays once the inputs are narrower: today each commit changes them anyway.
+
+     It isn't fewer cases, and it isn't a check that passes for less: what each case holds stays held. Beside item 118
+     (each run's times kept), item 120 (a slow integration test split) and item 123 (each kind's files run together, as
+     the machine allows); it's their next step for the scenarios. _Needs first:_ nothing; measured first, as item 120
+     was.
+
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily
 to see if proposed ideas still seem valid after a little bit of time"): the dailies' part 19, each `named:` command at
@@ -733,7 +800,25 @@ commit is on `main`; until then, this is the copy to restore from if slice-012b 
     found by cl-rv1 running `init` in a scratch folder with no repo (its msg 107). Maintenance the tests cover once one does:
     no halves (planning.md, Exceptions). _Needs first:_ nothing; item 93's repo interface, if it comes first, holds it.
 
+**To add to item 27, References** (devalbo, 2026-12-21, of `sliks tx --about`: "build --about for slices and messages
+only and leave a note in 27 about how we resolved this"): _slice-012d's `--about` takes the two references dalbo
+resolves today, a slice id (`slice-012d`) and a message (`<writer>/<N>`, as `label` reads it), writing a
+`slikHighlighted` of the whole message about it, as the guide's short and full forms have it (`said-about-rows.md`); any
+other is refused `REFERENCE_NOT_YET`, `label`'s code. When this item settles the form, `--about` takes its references,
+its row unchanged. Asked whether this item could come into 012d: it's a slice of its own, its form still to be
+designed._
+
 ## Words for AGENTS.md
+
+**Under "READ MESSAGES ONLY WHEN devalbo SAYS"**, after its first sentence (cl-vk7, msg 228, slice-012d's docs
+line): "From slice-012f's switch-over, a poll is `dalbo poll --self`, run from the main checkout: it shows your new
+messages, what you owe, what came of what you sent, and your slices' changes, and marks the messages seen; with nothing
+to do it prints one line, and you stop there. Until then, a poll is by hand from the boxes."
+
+**In step 0**, `DALBO_AUTHOR` beside `DALBO_CLANKER` (devalbo, 2026-12-21: "no... it should be set"; cl-rp1, msg 160):
+the session starts `DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude`, and the clanker fusses over either unset or not
+itself, as it does now over `DALBO_CLANKER`. **In step 6 and "Running things"**, `export DALBO_AUTHOR=…` "once for the
+shell" goes: in a Claude session each command is its own shell, so the variable comes from the session's start.
 
 **In "At a session's start, catch up"**, in place of `(…, the one that names you: every clanker's are in that folder)`:
 `(…, the one that names you, and only yours: another clanker's is read only when devalbo says)`.
