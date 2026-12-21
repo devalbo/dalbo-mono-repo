@@ -6,7 +6,8 @@ Template: verification, version 8, as on `records` at the start. Written by cl-r
 
 **State: written 2026-12-21 at `1286a8ec`; brought to the contract at `eef6f3ce` the same day (merged `952c3726`), its
 answers 9 to 16 and the contract as code (msgs 598, 600, 601, 603). My questions Q1 to Q5 are its answers 9 to 13;
-Q6 and Q7 (msg 262) wait. I test through what's exposed alone (msg 600).**
+Q6 and Q7 (msg 262) are answered at `752f67bb` (msg 605), with answer 17; merged, `dec5be5b`. cl-vk7's review (rounds
+1 and 2) taken in. I test through what's exposed alone (msg 600).**
 
 ## The tests already in the area, read
 
@@ -38,25 +39,25 @@ At `1286a8ec`, slice-012d's candidate:
 
 ## What's new, and where it's tested
 
-| What the design adds or changes                                        | Covered already, by     | Where it's best tested, and why                                                                 |
-| ---------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
-| the reads refuse a box not imported (D0)                               | TX-07b, `tx` alone      | scenarios, IMP-01, one a command, `@json-store`: boxes are files only under a JSON root (A9)    |
-| the hook lets a refused read through (D0)                              | HOOK-01b, exit 2        | scenario, IMP-01's hook case: a box not imported, the prompt through                            |
-| `CLANKER_REQUIRED`'s advice, both variables (D0)                       | POLL-11, one variable   | scenario, POLL-11 extended (CLANKER-03), both its refusals (A10)                                |
-| a hook block for `/dalbo poll <name>`: the poll as typed (D0, A14)     | HOOK-02, `--self` only  | scenario, HOOK-06                                                                               |
-| `inbox --unread`: a line an agent, count and oldest (D1)               | none                    | scenarios, INBOX-01: two agents, byte order, ties for the oldest (answer 8)                     |
-| a bare `inbox`, a usage error naming `--unread` (D1)                   | none                    | scenario, INBOX-02, its first line                                                              |
-| `sliks`: every message, oldest first, the addressees' lines (D2)       | none                    | scenarios, SLIKS-01, every set                                                                  |
-| the addressee's line: seen, response, answers (D2, answer 4)           | none                    | scenarios, SLIKS-02, an Outline, one row a state                                                |
-| `--from`, `--to`, both, one agent both ways (D2, answers 1 and 6)      | none                    | scenarios, SLIKS-03                                                                             |
-| `--unseen`, `--owed`, both, and without `--to` (D2, answer 5)          | `rx`, `owed`, their own | scenarios, SLIKS-04: the same messages `poll --check` and `owed` list                           |
-| `no messages`; `--self` not a name (D2, answer 1)                      | none                    | scenarios, SLIKS-05                                                                             |
-| supersedes, both ways, in order with `(request)` (D2, answer 3)        | none                    | scenario, SLIKS-06                                                                              |
-| `status`: a line an agent, counts, the stub's words (D3)               | none                    | scenarios, STATUS-01, the words exact                                                           |
-| an owner with no messages; `--agent`; unknown; `no agents yet` (D3, 7) | none                    | scenarios, STATUS-02, with the one new step, `Given slice <slice> is owned by <agent>`          |
-| reads write nothing, move no `since` (D4)                              | POLL-09's form          | scenario, READ-01: the three, then `receipts` and `slices --changed` finding their news unmoved |
-| `agentsOf`, `unread`, `listed`, `standing` to their schemas (D5)       | none                    | the build's unit tests, IF-02; read at the sign-off                                             |
-| each command's `--help` (D7, the catalog first)                        | ALL-31's form           | scenarios, one each, exact, against the catalog's entry                                         |
+| What the design adds or changes                                          | Covered already, by     | Where it's best tested, and why                                                                 |
+| ------------------------------------------------------------------------ | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| the reads refuse a box not imported (D0)                                 | TX-07b, `tx` alone      | scenarios, IMP-01, one a command, `@json-store`: boxes are files only under a JSON root (A9)    |
+| the hook lets a refused read through (D0)                                | HOOK-01b, exit 2        | scenario, IMP-01's hook case: a box not imported, the prompt through                            |
+| `CLANKER_REQUIRED`'s advice, both variables (D0)                         | POLL-11, one variable   | scenario, POLL-11 extended (CLANKER-03), both its refusals (A10)                                |
+| a hook block for `/dalbo poll <name>`: the poll as typed (D0, A14)       | HOOK-02, `--self` only  | scenario, HOOK-06                                                                               |
+| `inbox --unread`: a line an agent, count and oldest (D1)                 | none                    | scenarios, INBOX-01: two agents, byte order, ties for the oldest (answer 8)                     |
+| a bare `inbox`, a usage error naming `--unread` (D1)                     | none                    | scenario, INBOX-02, its first line                                                              |
+| `sliks`: every message, oldest first, the addressees' lines (D2)         | none                    | scenarios, SLIKS-01, every set                                                                  |
+| the addressee's line: seen, response, answers, unseen answered (A4, A17) | none                    | scenarios, SLIKS-02, an Outline, one row a state, `not seen; answered by …` one (cl-vk7's 2)    |
+| `--from`, `--to`, both, one agent both ways (D2, answers 1 and 6)        | none                    | scenarios, SLIKS-03                                                                             |
+| `--unseen`, `--owed`, both, and without `--to` (D2, answer 5)            | `rx`, `owed`, their own | scenarios, SLIKS-04: the same messages `poll --check` and `owed` list                           |
+| `no messages`; `--self` not a name (D2, answer 1)                        | none                    | scenarios, SLIKS-05                                                                             |
+| supersedes, both ways, in order with `(request)` (D2, answer 3)          | none                    | scenario, SLIKS-06                                                                              |
+| `status`: a line an agent, counts, the stub's words (D3)                 | none                    | scenarios, STATUS-01, the words exact                                                           |
+| an owner with no messages; `--agent`; unknown; `no agents yet` (D3, 7)   | none                    | scenarios, STATUS-02, with the one new step, `Given slice <slice> is owned by <agent>`          |
+| reads write nothing, move no `since` (D4)                                | POLL-09's form          | scenario, READ-01: the three, then `receipts` and `slices --changed` finding their news unmoved |
+| `agentsOf`, `unread`, `listed`, `standing` to their schemas (D5)         | none                    | the build's unit tests, IF-02; read at the sign-off                                             |
+| each command's `--help` (D7, the catalog first)                          | ALL-31's form           | scenarios, one each, exact, against the catalog's entry                                         |
 
 ## Holes in the existing tests
 
@@ -79,7 +80,8 @@ and `standing` to see it caught. `boxesRefusal` is behind a port, so IMP-01's sc
   `inbox.feature`, `sliks.feature` (the list; `sliks-tx` and the rest keep theirs) and `status.feature`. Design 0's
   cases go where the command they change is: IMP-01 a case in each read's feature, CLANKER-03 and HOOK-06 in
   `poll.feature`. READ-01 in `sliks.feature`, as an Outline over the three. **Each runs on every set**, but IMP-01's,
-  which are `@json-store`: a box is files, and only a JSON root has them.
+  which are `@json-store`: a box is files, and only a JSON root has them. `@json-store` runs in the `jsonl-fs` set
+  and the trio's (`parity`), so the trio's box check is run too (cl-vk7's review, 5).
   - **Times:** `<time>` in the header form. A `Given the store holds these messages:` row sets it, and is matched
     exactly; one the store sets is matched by its form (`… UTC`), as 012d's are.
   - **devalbo among the agents** (D3): STATUS-01's rows name devalbo as an addressee, and RX-07's `When I run "… sliks
@@ -93,8 +95,8 @@ and `standing` to see it caught. `boxesRefusal` is behind a port, so IMP-01's sc
   2. devalbo runs `inbox --unread`: two lines, cl-rv1 and devalbo, one each;
   3. a clanker runs `sliks --to devalbo --unseen`, then devalbo runs `sliks rx devalbo --author devalbo`;
   4. cl-rv1 polls and labels the request `accepted`;
-  5. `status` reads cl-rv1 `0 unseen, 1 owed` and devalbo `0 unseen, 0 owed`; `sliks` shows the request seen by
-     cl-rv1, accepted, and the message seen by devalbo;
+  5. `status` reads cl-rv1 `0 unseen, 1 owed`, cl-vk7 and devalbo `0 unseen, 0 owed`, three lines, cl-vk7 the
+     writer (cl-vk7's review, 3); `sliks` shows the request seen by cl-rv1, accepted, and the message seen by devalbo;
   6. cl-rv1 answers; `status` reads `0 owed`, and `sliks` names the answer.
 
   No server, so it's a scenario on every set.
@@ -118,10 +120,13 @@ of a count under 1 (`unread`) or 0 (`standing`) too.
   first, the refusal right under it (A11). After the agent's refusals: `poll cl-vk7` by cl-rv1 with a box not
   imported is refused `AGENT_NOT_YOU`, not `BOX_NOT_IMPORTED` (the refusals table). The hook's case: the same box, `/dalbo poll
   --self` submitted, the prompt through.
-- **CLANKER-03:** POLL-11's two rows, `CLANKER_REQUIRED` and `AGENT_INVALID`, each print `start the session as
-  yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude` (A10).
+- **CLANKER-03:** POLL-11's two rows, `CLANKER_REQUIRED` with and without `--exit-code`, print `start the session as
+  yourself: DALBO_CLANKER=<you> DALBO_AUTHOR=<you> claude` (A10). **A third row, `AGENT_INVALID`**, `DALBO_CLANKER`
+  set to a word that isn't an agent's name, its first line `dalbo: AGENT_INVALID: DALBO_CLANKER is <value>, not an
+  agent's name`, then the same advice (cl-vk7's review, 1).
 - **HOOK-06:** `Given cl-rv1 has run sliks rx`, then `/dalbo poll cl-rv1` submitted: blocked, showing `nothing new for
-  cl-rv1 since cl-vk7/181` alone, since the hook runs the poll as typed (A14).
+  cl-rv1 since cl-vk7/181` alone, since the hook runs the poll as typed (A14). **HOOK-06b,** typed `/dalbo ping
+  cl-rv1`: the same line, then `ping is poll's old name, being retired` (cl-vk7's review, 4).
 
 ## The commands
 
@@ -173,9 +178,7 @@ To be found at the sign-off, by reading the whole change against the plan's "Aff
 
 Q1 to Q5 (msg 261) are the contract's answers 9 to 13; each check above names its answer as A9 and so on.
 
-- **Q6, the step table's `it says`** (msg 262): it reads stdout, not stderr, and it's defined in `sliks/sliksSteps.ts`,
-  with `dalbo: ` taken off the front; `it prints:` and `it exits` are in `steps.ts`.
-- **Q7, IMP-01's row** (msg 262): the cases table says "while a box holds files"; answer 9 says a `msg-<N>.md` with
-  no row. The row to say answer 9's.
+- **Q6 and Q7** (msg 262): answered at `752f67bb` (msg 605): `it says` as 012d built it, a stdout line, and IMP-01's
+  row a `msg-<N>.md` with no row.
 
 ## What went differently from the plan, and why
