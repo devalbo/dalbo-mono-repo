@@ -69,6 +69,12 @@ and 2, cl-ops1's and cl-rv1's): the head and its tree (`git rev-parse <head>^{tr
 as the attested run" at a glance and needn't run it again; and each case tried by hand with real git or a scratch repo,
 by whom, listed in the verification record or the hand-off, so the next prober starts from it.
 
+**A slice that changes the stores' form says its land at the hand-off, and the landing reviewer rehearses it** (devalbo,
+2026-12-21, slice-012c's retro proposal 5: "Take it"): the scribe writes the migrations into `landing.md` at the
+hand-off, each run with what it should print, and what `slices` reads after; the landing reviewer runs them, with the
+head's dalbo, on a scratch copy of the shared store, deleted after, and says what each printed. slice-012c's rehearsal
+found the head refusing the store `STORE_OLDER` as it should, and items 174 and 175.
+
 **The scribe reads a head only at its hand-off, not ahead** (devalbo, 2026-12-20, slice-024's retro proposal 4, cl-ops1's
 own): a branch still moving isn't read for the landing until its hand-off names it.
 

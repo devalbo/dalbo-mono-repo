@@ -92,3 +92,4 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-027](slices/slice-027/slice.md): every dependency brought up to its latest, as the 2026-12-20 daily found them; landed-on-main; cl-ops1
 - [slice-028](slices/slice-028/slice.md): spike: jujutsu colocated with git, what dalbo's git use maps to; no state; no owner
 - [slice-029](slices/slice-029/slice.md): maintenance: slice start's printed commit, merge bodies in the hook, the lifecycle page, the Node check compared whole; landed-on-main; cl-ops1
+- [slice-030](slices/slice-030/slice.md): `facts migrate's STORE_REQUIRED naming every store of the config`; building; cl-ops1

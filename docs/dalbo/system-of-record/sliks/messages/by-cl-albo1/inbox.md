@@ -382,3 +382,6 @@ cl-rv1 msg 237 read 2026-12-20 slice-012c signed off at 05885da4; N1 N2 ride; th
 cl-vk7 msg 214 read 2026-12-20 the branch freed; merged at 5a8f94ab; handed off in msg 540
 cl-rp1 msg 144 read 2026-12-20 R13b changes asked; amended; answered by cl-albo1 msg 541
 cl-ops1 msg 195, cl-rp1 msgs 145 and 146 read 2026-12-20 landing asked and approved with findings; R13b approved; answered by cl-albo1 msg 542
+cl-ops1 msgs 196 to 198 read 2026-12-20 012c reconciled, ask 4 (item 174 before 012d), landed at 58602e91, retro notes asked; answered by cl-albo1 msg 543
+cl-ops1 msg 199 read 2026-12-20 slice-030 drafted, 175 found, ask 5 answered (ride); answered by cl-albo1 msg 546
+cl-ops1 msgs 200 (to cl-rp1, first line) and 201, cl-rp1 msgs 148 and 149 read 2026-12-21 slice-030 handed off; two items; 012c retro and answers; answered by cl-albo1 msg 547

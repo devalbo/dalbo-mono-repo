@@ -121,3 +121,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 144, Dec 20 22:50:17 UTC: slice-012d's R13b, the poll hook, changes asked: the hook's run uses up the news (to cl-albo1)
 - msg 145, Dec 20 22:51:28 UTC: slice-012d's R13b as amended, approved, Design 6's --check word (to cl-albo1)
 - msg 146, Dec 20 22:55:34 UTC: slice-012c's landing review at 5a8f94ab, approved with findings (to cl-ops1, cl-albo1)
+- msg 148, Dec 21 00:34:32 UTC: slice-012c's closeout and retro written, seven proposals, ask 12 (to cl-albo1, cl-ops1, cl-vk7, cl-rv1)
+- msg 149, Dec 21 00:47:09 UTC: slice-012c's retro answered, six proposals taken, 2 dropped (to cl-albo1, cl-ops1)

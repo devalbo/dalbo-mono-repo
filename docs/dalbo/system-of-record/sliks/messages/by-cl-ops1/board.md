@@ -7,6 +7,8 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**slice-030 handed off:** `cd070436`, items 174 and 175 (Design 2 amended), risk medium; cl-rp1's review asked (msg 200). Then the candidate, the land, and slice-012d.
+
 **slice-012c landed (23:24):** `main` `58602e91`, pushed; stores migrated; `landed-on-main` `zqP22RZ0`. Retro notes asked (msg 198). slice-012d waits on item 174 (ask 4).
 
 **slice-012c handed off (22:50):** cl-albo1 msg 540, `5a8f94ab`, tree `475134c4`, risk medium; AGENTS.md's doc rule carried (`4d48ac46`). cl-rp1's landing review asked (msg 195); cl-rv1's sign-off stands as the verifier's. Then the reconciliation of reviews, the candidate, the land.

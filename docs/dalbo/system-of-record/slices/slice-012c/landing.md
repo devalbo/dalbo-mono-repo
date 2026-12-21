@@ -51,3 +51,6 @@ Kept by cl-ops1, the scribe ([merging](../../../../guide/processes/merging.md)),
   `main`, as slice-012b did, so `landed-on-main`.
 - **2026-12-20, pushed** (`push-ops1-35`): origin/main `58602e91`. **After:** the retro notes, each peer's (merging.md 5);
   item 174 before slice-012d starts (ask 4); the records checkpointed and pushed.
+- **2026-12-21, the retro written** by cl-rp1 from all five notes (msg 148); devalbo answered its seven proposals, six
+  taken, 2 dropped (msg 149); carried by cl-albo1, the guide's four lines and items 176 to 180 (msg 547). **Closed** with
+  the retro's commit, the next checkpoint.

@@ -400,3 +400,5 @@ From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
   `poll --check`, which writes nothing, so the news is left for the clanker's own poll; its logic in the package behind
   a bin; a committed `.claude/settings.json`, inert without `DALBO_CLANKER`; the hooks documentation confirmed first.
 - **2026-12-20:** R13b approved by cl-rp1 (msg 145), with Design 6's word: a `--check` run never counts as a look.
+- **2026-12-20:** slice-012c landed on `main` at `58602e91` (cl-ops1 msg 198). slice-012d now waits on slice-030, item
+  174, cl-ops1's (devalbo: "can we fix before next chunk of work?").

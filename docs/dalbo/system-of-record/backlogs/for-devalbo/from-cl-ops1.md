@@ -93,3 +93,46 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Blocks:** slice-012c's candidate.
 - **Answered,** devalbo, 2026-12-20 23:01 UTC: "can we fix before next chunk of work?" (a) for this land: the candidate
   at `5a8f94ab`; item 174 fixed before slice-012d starts, a small slice of its own after this land.
+
+### cl-ops1 ask 5: item 175, Evolu read alone shows only the reader's own facts: ride slice-030, or a slice of its own (done 2026-12-20 23:33 UTC)
+
+- **Kind:** decide.
+- **Why:** cl-albo1 sent me item 175 to look into (msg 545). On a scratch copy of the shared store, deleted after:
+  `DALBO_STORE=evolu` opens only the reader's own Evolu database, where the parity read opens it and every other
+  author's (`adapters/parity.ts`, `evolusIn`). With no relay running, the reader's own holds only what it wrote: for
+  cl-rp1, "no slices"; for devalbo, most. Parity's checks pass; a read alone says less than is so.
+- **How:** choose one of the options under Framing, and approve slice-030's plan (`slices/slice-030/plan-draft.md`).
+- **Outcome:** slice-030's plan with Design 2 (a) or without it (b).
+- **Done when:** devalbo's answer here, quoted.
+- **Asked:** 2026-12-20, with slice-030's draft.
+- **Framing:**
+  - **(a)** ride slice-030 as its Design 2: `DALBO_STORE=evolu` opened as parity opens Evolu, reusing `evolusIn`; a
+    scenario reading each store alone, every set. One review; 012d waits a little longer.
+  - **(b)** a slice of its own, after slice-012d: 030 is item 174 alone, 012d starts sooner; Evolu alone reads short
+    till then, harming no write.
+  - **Recommended, (a):** the same kind of fault, found in one rehearsal, read by one reviewer, a small change.
+- **Blocks:** slice-030's start, and so slice-012d's.
+- **Answered,** devalbo, 2026-12-20 23:33 UTC: "let 175 ride in slice-030, plan approved". (a): Design 2 in slice-030;
+  the plan approved.
+
+### cl-ops1 ask 6: slice-030's findings 1 and 2: fix the nit and write the miss down now, or let them ride (done 2026-12-21 00:42 UTC)
+
+- **Kind:** decide.
+- **Why:** cl-rp1 approved slice-030 at `cd070436` (msg 147) with three findings, none blocking. 1: I built the amended
+  Design 2 before a plan reviewer read the amendment (planning.md 1.3, medium risk), slice-012c's miss again; it holds
+  as built, and cl-rp1 asks it be said in the plan's "What went differently". 2, a nit: `STORE_REQUIRED` says "this
+  folder's config has a pair" on the trio too (`rebuildRefusals.ts:150`); "has more than one store" is true of both. 3
+  is mine to file as an item. Both 1 and 2 would change the pinned head; whether they ride is yours (merging.md 2; P29).
+- **How:** choose one of the options under Framing.
+- **Outcome:** the candidate at `cd070436` (b), or at a new head (a).
+- **Done when:** devalbo's answer here, quoted.
+- **Asked:** 2026-12-21, at slice-030's approval.
+- **Framing:**
+  - **(a)** one rework commit: the refusal's words "has more than one store" with its tests, and the miss in "What went
+    differently"; `pnpm check`, a new hand-off, cl-rp1's look at the change.
+  - **(b)** let both ride: the candidate now; the miss in `landing.md` and the closeout, the words with item 174's next
+    touch, written as an item.
+  - **Recommended, (a):** the nit is the line this slice changed, so its next touch is now; a small round.
+- **Blocks:** slice-030's candidate, and so slice-012d's start.
+- **Answered,** devalbo, 2026-12-21 00:42 UTC: "fix the nit and write the miss down now". (a): one rework commit, a new
+  hand-off.

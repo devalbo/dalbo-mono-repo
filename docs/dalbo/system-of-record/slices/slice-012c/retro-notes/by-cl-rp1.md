@@ -20,3 +20,8 @@ As plan reviewer (design, rounds 1 to 7), and the closeout's and retro's coordin
   I didn't ask whether they changed 012c, which was building; nor did I catch, in approving 012d, that its drawing 1 let
   a reader decline after accepting, which R11 refuses. An answer that changes a slice still building is routed, and read
   by its plan reviewer, in the same turn it's given. Breaking each amendment showed its tests hold it (8, 2, 20 fail).
+- **2026-12-20, the landing review:** a rehearsal on a scratch copy of the shared store found items 174 and 175, which
+  no check could, the shared store being no fixture; and slice-030's Design 2 was amended and built, the next evening,
+  before I read it: the same miss, from the other side.
+
+Done, 2026-12-21; the retro is `retro.md`.

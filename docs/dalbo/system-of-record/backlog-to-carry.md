@@ -644,7 +644,40 @@ msg 115); it leaves this page once slice-017 lands.
 174. **A plain `facts migrate`'s `STORE_REQUIRED` names every store of the config.** cl-rp1, slice-012c's landing review
      (msg 146, 1): on a trio its advice names `DALBO_STORE=sqlite` and `DALBO_STORE=evolu` only, not `jsonl-fs`
      (`rebuildRefusals.ts:150`), where `STORE_OLDER` names all three. Its run lines from the config's stores, a scenario
-     on the trio. Taken as an item, not reworked on slice-012c's pinned head (cl-albo1, the slice's owner, 2026-12-20).
+     on the trio. Taken as an item, not reworked on slice-012c's pinned head (cl-albo1, the slice's owner, 2026-12-20). **Slice-030,** cl-ops1's, before slice-012d (devalbo: "can we fix before next chunk of work?"; added `uOq3yA0i`).
+
+175. **`slices` read from Evolu alone says "no slices".** cl-rp1, slice-012c's landing review (msg 146, 2), rehearsing the
+     land on a scratch copy of the shared store: `DALBO_STORE=evolu pnpm dalbo slices` prints "no slices", on `main`
+     before slice-012c too, where SQLite and the JSON store list them and the parity checks pass. A read saying a store
+     is empty when it isn't. devalbo, 2026-12-20, asked whether it's known: "yes, write item 175 and send it to ops1".
+     **First, cl-ops1 finds why** (Evolu's open alone, its owner or repo filter, the read's query), then says whether it
+     rides slice-030 or is a slice of its own; a scenario reading each store alone, every set.
+     **Found** (cl-ops1, msg 199, on a scratch copy): `DALBO_STORE=evolu` opens only the reader's own Evolu database,
+     where the parity read opens it and every other author's, read only (`adapters/parity.ts`, `evolusIn`); with no
+     relay running, the reader's own holds only what it wrote. **Rides slice-030 as its Design 2** (devalbo, cl-ops1's
+     ask 5: "let 175 ride in slice-030, plan approved"): Evolu alone opened as parity opens it.
+
+176. **`dalbo handoff` flags a design changed after the plan reviewer's approved version.** devalbo, 2026-12-21,
+     slice-012c's retro proposal 1 ("Routing + item"): a plan whose design differs from the blob the plan reviewer last
+     approved, above low risk, is flagged at the hand-off, naming the changed sections. Three misses in two slices
+     (slice-012c's R7 and R10 to R12; slice-030's Design 2). With planning.md 1.3's routing line. _Needs first:_
+     slice-003b's `dalbo handoff`, and the approval recorded against a blob.
+177. **A `@fails` scenario names its reason.** devalbo, 2026-12-21, slice-012c's retro proposal 3 ("@fails names its
+     reason"): a `@fails` scenario says the code or line it's expected to fail with, and any other failure fails the
+     check. quickpickle 1.12.0 throws "Ambiguous step" for two definitions, but slice-012c's doubled steps passed as the
+     expected failures of `@fails` scenarios, unseen till the marks came off (fifteen lines). The tag's form settled in
+     its slice, with the Gherkin rules' rule 9.
+178. **`slice set`'s advice names `landed-on-main` where the branch merged into `main`.** devalbo, 2026-12-21,
+     slice-012c's retro proposal 7 ("Backlog item"; cl-ops1's): for a slice under a parent that lands on `main` itself
+     (slice-012b, slice-012c), the advice names `landed-on-parent`; it should read where the branch was merged.
+179. **A branch's name from a title isn't cut at an apostrophe.** cl-ops1, slice-030 (msg 201; cl-rp1's landing finding
+     3): `slice start slice-030` named the branch `slice-030-facts-migrate-s`, from "facts migrate's STORE_REQUIRED …",
+     the short name stopping at the first character it can't take. Wanted: a character it can't take dropped, never a
+     stop (`facts-migrates`), and the name of whole words within its length.
+180. **`slice start` leaves the slice `building`.** cl-ops1, slice-030 (msg 201): slice-029 and slice-030 each needed a
+     `slice set --state building` after their start (`set-ops1-31`, `set-ops1-34`). Wanted: `slice start` records
+     `building` with the start, as one write, or says the set to run; its design settles which, against the lifecycle
+     page's states.
 
 **Item 60, an amendment to its words, at its end:** "And the wishes are looked at again once a little time has passed
 (devalbo, 2026-12-15: "maybe we should need to keep a specific "new command ideas" backlog... we can review it as a daily

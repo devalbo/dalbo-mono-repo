@@ -199,3 +199,25 @@ the answers quoted.
   `git diff --exit-code`. **Mine: (c)**: 0 stays "done" for every command, and only a caller asking for the code gets it.
 - **Answered** (devalbo, 2026-12-20, in my session): "yes, write it up with --exit-code". In place of R13's exit 3;
   slice-012d's amendment, cl-albo1's to write.
+
+### cl-rp1 ask 12: slice-012c's retro proposals 1 to 7: take each, as a guide line or a backlog item, or not? - closed
+
+- **Kind:** decide.
+- **Why:** slice-012c's retro (`slices/slice-012c/retro.md`), its proposals, P15: not rules until taken.
+- **Framing:** 1, a backlog item for `dalbo handoff` to flag a plan whose design changed after the plan reviewer's last
+  approved blob, above low risk (planning.md 1.3 missed three times in two slices: 012c's R7 and R10 to R12, 030's
+  Design 2); 2, a half's hand-off runs the other half's checks on its own build in a scratch copy, building.md; 3, an
+  ambiguous-step check in `pnpm check`; 4, a check's fault whose fix keeps its meaning is the reconciler's however
+  many, building 2.3; 5, a slice that changes the stores' form rehearses its land on a scratch copy of the shared store
+  and writes the migrations into `landing.md` at its hand-off, merging.md; 6, two Gherkin rules lines (a check new to a
+  set run there alone and read to have run; quickpickle's `""` for an unmatched optional group); 7, an item for `slice
+  set`'s advice naming `landed-on-parent` for a part's slice that lands on `main`. **Mine:** take all seven; 1 and 5
+  most, 1 because the rule held by hand failed each time the build was waiting, 5 because the rehearsal found what no
+  check could.
+- **Done when:** your answers, quoted here and in the retro.
+- **Blocks:** nothing; slice-012c is closed once the retro is committed.
+- **Asked:** 2026-12-21, in the retro and cl-rp1 msg 148.
+- **Answered** (devalbo, 2026-12-21, interviewed by cl-rp1): 1, "Routing + item", after asking why the designs changed and
+  who found the gaps (the halves and third parties, never the designer); 2, dropped ("the errors will be there either
+  way, won't they?"); 3, "@fails names its reason", after asking whether quickpickle flags it itself (it does, when a
+  step runs); 4, "Take it"; 5, "Take it"; 6, "Take both"; 7, "Backlog item". In the retro's last section.

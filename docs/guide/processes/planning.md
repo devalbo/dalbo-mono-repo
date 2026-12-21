@@ -112,6 +112,10 @@ flowchart TD
    **A ratchet or an approved list says what makes it well formed:** each key once, what a shrink does, what a row that
    matches nothing does, the design review asking each by name (devalbo, 2026-12-16, at the interview on the unanswered items, slice-017's retro proposal 1: "Take it"; slice-017's
    two amendments at its landing were these).
+   **An answer given while a build waits goes to the plan reviewer in the same turn as to the builder** (devalbo,
+   2026-12-21, slice-012c's retro proposal 1: "Routing + item"): whoever takes it, the slice owner or the maintainer,
+   sends it to both at once, so the reviewer reads the design as changed before it's built; slice-012c's R7 and R10 to
+   R12, and slice-030's Design 2, each reached the builder first. Backlog item 176 has `dalbo handoff` flag one missed.
    **An amendment that keeps something the design withheld goes back to the design reviewer,** and is named to the leak
    test's author, before it's built (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposal 1: "Take it"; slice-012a's leak came from one).
    **A premise put to the user is checked by what wires it,** never by a search for its name: who extends, imports,

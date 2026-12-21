@@ -135,7 +135,9 @@ By the reconciler, on the reconciliation branch, its git writes its own
    verification's, never with the other half merged in there; the reconciler merges the reworked head onto the
    reconciliation branch again. **A final, minor change is the reconciler's own** (devalbo, the same day: "i'd be OK with reconciler doing final,
    minor changes and just asking implementer/verifier to review changes rather than do extra coordination effort"): a
-   merge conflict between the halves, a step renamed, a mark taken off, a wording; made on the reconciliation branch,
+   merge conflict between the halves, a step renamed, a mark taken off, a wording, **and a check's fault whose fix keeps
+   its meaning, however many there are** (devalbo, 2026-12-21, slice-012c's retro proposal 4: "Take it"; slice-012c's
+   G1 to G9, nine, each reviewed by the verifier as it would have fixed them); made on the reconciliation branch,
    each listed in `reconciliation.md`, and the builder and verifier each asked to review the changes to their half
    rather than redo them. What changes behaviour, or the design, still goes back as above. **The reviews are asked while the checks
    run** (devalbo, the same day: "you can get feedback from other clankers while checks are running, too, so if checks

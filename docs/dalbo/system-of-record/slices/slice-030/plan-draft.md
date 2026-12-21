@@ -1,0 +1,114 @@
+# slice-NNN: facts migrate's STORE_REQUIRED naming every store of the config
+
+Branch `slice-NNN-<short>`. Built by clanker-d-albo-ops1, signing as `cl-ops1`. Reviewed by cl-rp1. Designed by cl-ops1, from items 174 and 175. Decided by devalbo.
+
+Affects: `packages/dalbo`: `commands/store/rebuildRefusals.ts` (`oneAtATime`, the advice's runs), and for item 175,
+`adapters/parity.ts` (how `DALBO_STORE=evolu` opens Evolu's databases); `docs/dalbo/features/facts-migrate.feature` and
+`common.feature`; the command catalog's `facts migrate` entry on `records`.
+
+**State: approved by devalbo, 2026-12-20: "let 175 ride in slice-030, plan approved".** slice-030 (`uOq3yA0i`), owner cl-ops1 (`GtH4V9Ka`).
+Maintenance, too small for halves (planning.md, Exceptions): built by cl-ops1, reviewed by cl-rp1. slice-012d starts once
+it lands (devalbo: "can we fix before next chunk of work?").
+
+## Why this slice
+
+Two faults cl-rp1 found rehearsing slice-012c's land on a copy of the shared store (msg 146, findings 1 and 2), each a
+read or a refusal that tells its reader less than is so:
+
+- **Item 174:** a plain `facts migrate` on the trio is refused `STORE_REQUIRED`, as designed, but its advice names two
+  runs, `DALBO_STORE=sqlite` and `DALBO_STORE=evolu`, not `jsonl-fs`. The cause: `oneAtATime` takes its runs from
+  `isOneStore`, which is the stores a rebuild runs on, sqlite and Evolu, where `facts migrate` runs on every single
+  store. `STORE_OLDER`, taking its runs from the stores found older, names all three.
+- **Item 175:** `DALBO_STORE=evolu pnpm dalbo slices` prints "no slices" for cl-rp1. Found by cl-ops1 on a scratch copy
+  of the shared store, 2026-12-20: Evolu read alone shows **the reader's own facts only**: for devalbo, most slices; for
+  cl-albo1, a few rows marked "(not added)"; for cl-ops1, two; for cl-rp1, none. The parity read opens the reader's own
+  Evolu database and then every other author's, read only (`adapters/parity.ts`, `evolusIn`); `DALBO_STORE=evolu` opens
+  the reader's own alone (`facts.open`, kind `evolu`), and with no relay running it holds only what that author wrote.
+  So parity's checks pass while Evolu alone reads short. Both read 94 lines through parity, SQLite alone and the JSON
+  store alone.
+
+## Interview
+
+| When       | Asked                                       | Answered, in their words                  | Leads to    |
+| ---------- | ------------------------------------------- | ----------------------------------------- | ----------- |
+| 2026-12-20 | slice-012c's finding 1: ride, or fix first? | "can we fix before next chunk of work?"   | This slice. |
+| 2026-12-20 | Evolu alone says "no slices": known?        | "yes, write item 175 and send it to ops1" | Item 175.   |
+| 2026-12-20 | Item 175: ride slice-030, or its own slice? | "let 175 ride in slice-030"               | Design 2.   |
+
+## Goal
+
+A plain `facts migrate` on any config with more than one store names a run for every store it can bring up, the JSON
+store's included; and `DALBO_STORE=evolu` reads every author's Evolu database, as parity does, so each
+store read alone lists what it holds.
+
+## Done when
+
+- [ ] **174:** `STORE_REQUIRED`'s advice names `DALBO_STORE=<id> … facts migrate` for every single store in the
+      config, in the config's order, the JSON store's included; with `--reviewed`, each store's second run as now.
+      _Proof:_ a scenario on the trio in `facts-migrate.feature`, and the unit test of `oneAtATime`, each seen failing
+      first on `main`.
+- [ ] **175:** `DALBO_STORE=evolu` reads the reader's own Evolu database and every other author's, read
+      only, as the parity read opens them; a write with it goes to the reader's own, as now. _Proof:_ a scenario reading
+      `slices` from each store alone, every scenario set, a slice added by one author listed for another; seen failing
+      first for Evolu.
+- [ ] **The docs:** the catalog's `facts migrate` entry, its `STORE_REQUIRED` advice; `DALBO_STORE`'s words in the
+      README and the catalog, that Evolu alone reads every author's database.
+- [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
+
+## Design and contracts
+
+1. **The advice from the config's single stores** (item 174): `oneAtATime` takes its runs from every entry in the config
+   that isn't a pair or the parity entry, sqlite, Evolu and the JSON store alike, in the config's order, so a store
+   type added later is named without a change here. `isOneStore` stays the rebuild's own test, unchanged. The message
+   and its code unchanged but for the runs it lists.
+2. **Evolu alone reads every author's database** (item 175; devalbo: "let 175 ride in slice-030"): `DALBO_STORE=evolu` is opened as the
+   parity read opens Evolu (`evolusIn`): the reader's own database, on its relay, then each other author's, read only,
+   their rows listed together as parity lists Evolu's. Writes go to the reader's own, as now. Nothing else of
+   `DALBO_STORE` changes; it stays for tests and diagnosis. **Cost:** a second small change, one more scenario, in the
+   same review; slice-012d waits on it a little longer. **Not riding** makes it a slice of its own after 012d, the
+   read short till then, harming no write.
+   **Recommended: ride.** Both are a store read alone telling less than is so, found in one rehearsal, read by one
+   reviewer; the fix reuses `evolusIn` whole.
+
+## Implementation steps
+
+Written by the builder from the approved design, a step an item, each its own commit with its record row and docs.
+
+## Validation
+
+### 1. Automated
+
+`pnpm check`: typecheck, lint, format, coverage at 100%, every package.
+
+### 2. The scenarios
+
+`facts-migrate.feature`: a plain `facts migrate` on the trio, its advice naming three runs. And `slices` read
+from each store alone, in every scenario set, a slice added by one author listed for another.
+
+## Timings
+
+None new: an Evolu read alone opens as many databases as a parity read does.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+Written after the land by the plan reviewer, cl-rp1 (merging.md 5).
+
+## Retro
+
+From each peer's `retro-notes/by-<agent>.md`, written by cl-rp1.
+
+## Review
+
+## The story so far
+
+- **2026-12-20:** added by devalbo as slice-030 (`uOq3yA0i`), owner cl-ops1 (`GtH4V9Ka`), for item 174 (cl-albo1 msgs
+  543, 544). Item 175 sent to cl-ops1 to look into first (cl-albo1 msg 545); found on a scratch copy of the shared
+  store, deleted after: Evolu alone reads the reader's own database only. Drafted by cl-ops1, 175 proposed to ride.
+- **2026-12-20 23:33:** **approved** by devalbo: "let 175 ride in slice-030, plan approved" (ask 5, (a)).
