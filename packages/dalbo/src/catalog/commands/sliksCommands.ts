@@ -1,5 +1,5 @@
 /**
- * The message commands (slice-012d), built a part at a time: data the catalog's schema checks at
+ * The message commands (slice-012d; `sliks`' list, slice-012e), built a part at a time: data the catalog's schema checks at
  * load, each from the guide's entry (Design 11, the catalog first).
  */
 export const SLIKS_COMMANDS = [
@@ -78,7 +78,13 @@ export const SLIKS_COMMANDS = [
       { option: "author", needed: false },
       { option: "relay", needed: false },
     ],
-    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID", "AGENT_NOT_YOU"],
+    refuses: [
+      "AGENT_REQUIRED",
+      "CLANKER_REQUIRED",
+      "AGENT_INVALID",
+      "AGENT_NOT_YOU",
+      "BOX_NOT_IMPORTED",
+    ],
     reads: ["the repo's stores"],
     writes: ["the repo's stores"],
     concept: "Fact, and document",
@@ -108,7 +114,13 @@ export const SLIKS_COMMANDS = [
       { option: "author", needed: false },
       { option: "relay", needed: false },
     ],
-    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID", "AGENT_NOT_YOU"],
+    refuses: [
+      "AGENT_REQUIRED",
+      "CLANKER_REQUIRED",
+      "AGENT_INVALID",
+      "AGENT_NOT_YOU",
+      "BOX_NOT_IMPORTED",
+    ],
     reads: ["the repo's stores"],
     concept: "Fact, and document",
     contract: "sliks-owed.feature",
@@ -137,7 +149,13 @@ export const SLIKS_COMMANDS = [
       { option: "author", needed: false },
       { option: "relay", needed: false },
     ],
-    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID", "AGENT_NOT_YOU"],
+    refuses: [
+      "AGENT_REQUIRED",
+      "CLANKER_REQUIRED",
+      "AGENT_INVALID",
+      "AGENT_NOT_YOU",
+      "BOX_NOT_IMPORTED",
+    ],
     reads: ["the repo's stores"],
     concept: "Fact, and document",
     contract: "sliks-receipts.feature",
@@ -168,10 +186,37 @@ export const SLIKS_COMMANDS = [
       { option: "author", needed: false },
       { option: "relay", needed: false },
     ],
-    refuses: ["AGENT_REQUIRED", "CLANKER_REQUIRED", "AGENT_INVALID", "AGENT_NOT_YOU"],
+    refuses: [
+      "AGENT_REQUIRED",
+      "CLANKER_REQUIRED",
+      "AGENT_INVALID",
+      "AGENT_NOT_YOU",
+      "BOX_NOT_IMPORTED",
+    ],
     reads: ["the repo's stores"],
     writes: ["the repo's stores"],
     concept: "Fact, and document",
     contract: "poll.feature",
+  },
+  {
+    id: "sliks",
+    word: "sliks",
+    line: "every message, oldest first, who's seen it and what came of it",
+    more: [
+      "a line under each for each agent it's to: seen, its response, what answered it; or not seen",
+      "the filters together narrowing; --unseen and --owed need --to; names only, no --self",
+    ],
+    options: [
+      { option: "from", needed: false },
+      { option: "to", needed: false },
+      { option: "unseen", needed: false },
+      { option: "owed", needed: false },
+      { option: "author", needed: false },
+      { option: "relay", needed: false },
+    ],
+    refuses: ["AGENT_REQUIRED", "BOX_NOT_IMPORTED"],
+    reads: ["the repo's stores"],
+    concept: "Fact, and document",
+    contract: "sliks.feature",
   },
 ] as const;

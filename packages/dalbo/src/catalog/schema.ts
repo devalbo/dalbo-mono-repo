@@ -114,6 +114,8 @@ const groupSchema = z.strictObject({
   word: commandWordSchema,
   line: catalogLineSchema,
   more: linesSchema.default([]),
+  /** Its own command, run when none of its commands is named: at the top, typed by the group's word (slice-012e). */
+  own: commandNameSchema.optional(),
 });
 
 /**

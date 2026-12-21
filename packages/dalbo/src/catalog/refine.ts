@@ -63,8 +63,10 @@ const wordsHeld = (say: Say, { groups, commands }: Refined): void => {
   groups.forEach(({ word }, index) => {
     put("", ["groups", index, "word"], word);
   });
-  commands.forEach(({ group, word, aliases }, index) => {
-    put(group ?? "", ["commands", index, "word"], word);
+  const owns = new Set(groups.flatMap(({ own }) => (own === undefined ? [] : [own])));
+  commands.forEach(({ id, group, word, aliases }, index) => {
+    // a group's own command is typed by its word alone: it shares it with its group, never another
+    put(owns.has(id) ? `${word}'s own` : (group ?? ""), ["commands", index, "word"], word);
     aliases.forEach((alias, at) => {
       put(group ?? "", ["commands", index, "aliases", at, "word"], alias.word);
     });
@@ -115,6 +117,16 @@ const commandsHeld = (say: Say, catalog: Refined): void => {
   });
 };
 
+/** A group's own command: a command at the top, typed by the group's word (slice-012e). */
+const ownsHeld = (say: Say, { groups, commands }: Refined): void => {
+  groups.forEach(({ own, word }, index) => {
+    if (own === undefined) return;
+    const command = commands.find(({ id }) => id === own);
+    if (command === undefined || command.group !== undefined || command.word !== word)
+      say(["groups", index, "own"], `${own} isn't a command at the top typed ${word}`);
+  });
+};
+
 /** The catalog's refinements, each issue at its path. */
 export const refineCatalog = (catalog: Refined, ctx: z.RefinementCtx): void => {
   const say: Say = (path, message) => {
@@ -123,4 +135,5 @@ export const refineCatalog = (catalog: Refined, ctx: z.RefinementCtx): void => {
   optionsHeld(say, catalog);
   wordsHeld(say, catalog);
   commandsHeld(say, catalog);
+  ownsHeld(say, catalog);
 };
