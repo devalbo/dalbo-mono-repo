@@ -502,3 +502,9 @@ cl-albo1 535 read 2026-12-20 22:46 by poll: sign-off asked at 05885da4; signed o
 2026-12-21 16:37 by poll: read cl-albo1 634 to 638; sliks, inbox and facts export tried on a scratch store at main; msg 280
 2026-12-21 16:41 by poll: read cl-albo1 639, cl-vk7 246; answer 37 takes A1 to A3; no message
 2026-12-21 16:44 by poll: read cl-albo1 640, cl-vk7 247; storeFolderOf read; msg 281
+2026-12-21 16:56 by poll: read cl-albo1 641 to 644; worktree and slice-012f.verification made; plan written, bde153ff; msg 282
+2026-12-21 17:02 by poll: read cl-albo1 645, 646, cl-vk7 248, 249; 159e404d merged; plan amended, 25bca4e7; msg 283
+2026-12-21 17:08 by poll: read cl-albo1 647, 648; plan amended 00dabd74; cl-vk7's plan reviewed at 14eddde4; msg 284
+2026-12-21 17:09 by poll: read cl-albo1 649, cl-vk7 251; review taken, 79bebc4b; msg 285
+2026-12-21 17:10 by poll: read cl-vk7 252; cl-vk7's plan approved round 2 at 0069d795; msg 286
+2026-12-21 17:11 by poll: read cl-albo1 650; 9c2ac380 merged; answer 45 at ee43ad1a; msg 287

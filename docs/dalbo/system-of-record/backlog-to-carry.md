@@ -898,6 +898,9 @@ closeout, in `retro.md` beside it (merging.md 5)."
     elsewhere a flag (`--changelog <folder>` or `--no-changelog`), so `init` never guesses; changed later in the config.
     Said in the dalbo-work skill too (on `main`, carried with the next slice's docs), so a project taking dalbo in has
     it from its first day.
+    **No standing hook; the wait is the hook** (devalbo, 2026-12-21, then: "the poll hook should start/stop with the polling command"; asked which, "while poll runs... i will configure via time allowed to block/wait for"): whatever keeps a clanker waiting exists
+    only while the poll devalbo triggers runs, its time devalbo's to give (`--wait <duration>`), and is gone when a
+    message comes or the time is up; nothing waits between polls. slice-012d's standing hook is removed (item 195).
 
 188. **The software principles ship with dalbo.** devalbo, 2026-12-21: "it'd be good to state them in here, so other
      projects i work on get them included with this tool". They're stated in the guide,
@@ -959,3 +962,10 @@ closeout, in `retro.md` beside it (merging.md 5)."
 194. **slice-012f's migration script removed** (cl-rp1's slice-012f round 5, 19; its contract's answer 32): once the
      switch-over has landed and every author has run, `packages/dalbo/scripts/migrate-boxes/` goes, its report and pages
      kept on `records`. _Needs first:_ slice-012f.
+
+195. **slice-012d's poll hook removed; a poll is triggered by hand** (devalbo, 2026-12-21: "i'd rather trigger the poll hook manually and NOT have it be a hook"): its entry
+     `skills/dalbo-work/poll-hook.settings.json`, its function and bin, and the skill's words for it go; `poll --check`
+     and `--exit-code` stay, as flags a person or a script may use. slice-012f no longer turns it on (its "Done when").
+     Small enough to ride the slice after slice-012f, with item 194. _Needs first:_ slice-012f.
+     The waiting comes back as item 187's `--wait`, alive only while a poll runs (devalbo, 2026-12-21, then: "the poll hook should start/stop with the polling command"; asked which, "while poll runs... i will configure via time allowed to block/wait for"); 195 and 187 go
+     together.

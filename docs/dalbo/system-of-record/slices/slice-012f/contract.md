@@ -78,6 +78,9 @@ export type MigrationAgent = Inferred<typeof migrationAgentSchema>;
 export const MIGRATION_DIFFERENCE_WHY = [
   "header-rewrapped",
   "relation-word-stored",
+  "targets-spelled-out", // a list or range, or a target with no writer, written a target a tag (answer 41)
+  "header-note-in-report", // a `;` note or `from`, kept in the `header` line, not the message
+  "superseded-by-added",
   "whitespace",
 ] as const;
 
@@ -193,7 +196,7 @@ export type MigrateBoxes = (
 ```
 
 ```ts
-// packages/dalbo/src/adapters/ports.ts: a port of its own, injected (answer 1), kept
+// packages/dalbo/src/workspace/workspaceConfig.ts: a port of its own, injected (answers 1, 42), kept
 export const featureFlagsSchema = z
   .object({ sliksPages: z.boolean().default(true) }) // off from the first import to the switch-over
   .strict();
@@ -227,18 +230,18 @@ alone, saying the three are off (`src/pages/sliks.ts` reads `ctx.workspaceConfig
 
 ## The refusals
 
-| Code                     | Given by                                                                                                                                                                                                                          | Comes after                                            | Exit | Writes  |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---- | ------- |
-| `CLANKER_REQUIRED`       | `migrateBoxes`, `DALBO_CLANKER` unset, but for `--author devalbo` (answer 4)                                                                                                                                                      | —                                                      | 2    | nothing |
-| `AGENT_NOT_YOU`          | `migrateBoxes`, `--author` not `DALBO_CLANKER` (answer 4)                                                                                                                                                                         | `CLANKER_REQUIRED`                                     | 2    | nothing |
-| `MIGRATION_STORE_UNSAFE` | `migrateBoxes` and `--gate`, before anything is read: a `relay` in the store's config, always; with `DALBO_STORE_DIR` set, a `jsonl-fs` root outside its parent folder; naming the field and value, no secret printed (answer 39) | `AGENT_NOT_YOU`                                        | 2    | nothing |
-| `MIGRATION_GATE_FAILED`  | `migrateBoxes --gate`: any condition not held, a line each, naming the author and the line (answer 37)                                                                                                                            | `MIGRATION_STORE_UNSAFE`                               | 2    | nothing |
-| `FORM_UNKNOWN`           | `migrateBoxes`: a header or inbox form the grammar doesn't hold, naming each line                                                                                                                                                 | `COMMIT_UNKNOWN`                                       | 2    | nothing |
-| `TIME_UNPLACED`          | `migrateBoxes`: a time no rule places, naming each line                                                                                                                                                                           | `FORM_UNKNOWN`                                         | 2    | nothing |
-| `NUMBER_TWICE`           | `migrateBoxes`, a writer's number in two files                                                                                                                                                                                    | `TIME_UNPLACED`                                        | 2    | nothing |
-| `FLAGS_INVALID`          | `ctx.workspaceConfig.featureFlags`, where slik pages render (answer 1)                                                                                                                                                            | —                                                      | 2    | nothing |
-| `COMMIT_UNKNOWN`         | `Code.filesAt`: a commit with no folder under the scratch store, or one git doesn't have (answer 8)                                                                                                                               | `MIGRATION_STORE_UNSAFE`                               | 2    | nothing |
-| `VALUE_INVALID`          | `sliks tx --to nobody,<agent>` (item 189)                                                                                                                                                                                         | among `tx`'s usage errors, as `toSchema`'s (answer 13) | 2    | nothing |
+| Code                     | Given by                                                                                                                                                                                                                                                                                               | Comes after                                            | Exit | Writes  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ---- | ------- |
+| `CLANKER_REQUIRED`       | `migrateBoxes`, `DALBO_CLANKER` unset, but for `--author devalbo` (answer 4)                                                                                                                                                                                                                           | —                                                      | 2    | nothing |
+| `AGENT_NOT_YOU`          | `migrateBoxes`, `--author` not `DALBO_CLANKER` (answer 4)                                                                                                                                                                                                                                              | `CLANKER_REQUIRED`                                     | 2    | nothing |
+| `MIGRATION_STORE_UNSAFE` | `migrateBoxes` and `--gate`, before anything is read: a `relay` in the store's config, always; with `TEST_DALBO_STORE_DIR` or `DALBO_STORE_DIR` choosing the folder, a `jsonl-fs` root outside the scratch folder named from it (answer 40); naming the field and value, no secret printed (answer 39) | `AGENT_NOT_YOU`                                        | 2    | nothing |
+| `MIGRATION_GATE_FAILED`  | `migrateBoxes --gate`: any condition not held, a line each, naming the author and the line (answer 37)                                                                                                                                                                                                 | `MIGRATION_STORE_UNSAFE`                               | 2    | nothing |
+| `FORM_UNKNOWN`           | `migrateBoxes`: a header or inbox form the grammar doesn't hold, naming each line                                                                                                                                                                                                                      | `COMMIT_UNKNOWN`                                       | 2    | nothing |
+| `TIME_UNPLACED`          | `migrateBoxes`: a time no rule places, naming each line                                                                                                                                                                                                                                                | `FORM_UNKNOWN`                                         | 2    | nothing |
+| `NUMBER_TWICE`           | `migrateBoxes`, a writer's number in two files                                                                                                                                                                                                                                                         | `TIME_UNPLACED`                                        | 2    | nothing |
+| `FLAGS_INVALID`          | `ctx.workspaceConfig.featureFlags`, where slik pages render (answer 1)                                                                                                                                                                                                                                 | —                                                      | 2    | nothing |
+| `COMMIT_UNKNOWN`         | `Code.filesAt`: a commit with no folder under the scratch store, or one git doesn't have (answer 8)                                                                                                                                                                                                    | `MIGRATION_STORE_UNSAFE`                               | 2    | nothing |
+| `VALUE_INVALID`          | `sliks tx --to nobody,<agent>` (item 189)                                                                                                                                                                                                                                                              | among `tx`'s usage errors, as `toSchema`'s (answer 13) | 2    | nothing |
 
 Every refusal is checked over the whole run before anything is written: one refused line writes no row of any.
 
@@ -276,18 +279,18 @@ How the files are read takes no port: the builder's pure cores, unit-tested. The
 
 Each new sentence's meaning; the stubs, committed with the contract, parse their captures and throw.
 
-| Sentence                                                                               | Means                                                                                                                  | Captures                                                               |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `Given the boxes at commit {commit} hold:` + a table                                   | the fake `Code` serves these files at that commit                                                                      | `Commit`; `FilePath`, `FileText`                                       |
-| `Given the box file {path} at commit {commit} holds:` + a doc string                   | the same, one file of several lines (answer 8)                                                                         | `FilePath`, `Commit`; `FileText`                                       |
-| `Given the slik pages are {on/off}`                                                    | `ctx.workspaceConfig.featureFlags` answers `sliksPages` so, through whatever its adapter reads under the scratch store | `boolean`                                                              |
-| `When {agent} runs the migration at {commit}`                                          | `migrateBoxes --author {agent}`, `DALBO_CLANKER` set to it; for `devalbo`, none set (answer 4)                         | `AgentName`, `Commit`                                                  |
-| `Then {agent}'s box is all rows, or listed`                                            | after that agent's run, its box's files each a row or listed (answer 16)                                               | `AgentName`                                                            |
-| `Then every box is all rows, or listed`                                                | after the run order, nothing waiting (answer 16)                                                                       | —                                                                      |
-| `Then the pages rendered from the rows equal the boxes but for the differences listed` | the correspondence back                                                                                                | —                                                                      |
-| `Then the report has a {kind} line for {writer} msg {n}`                               | a line of that kind names that message                                                                                 | `MigrationReportLine["kind"]`, `AgentName`, `SlikNumber`               |
-| `Then {agent} has seen {writer} msg {n} at {time} by {rule}`                           | a `slikSeen` row, and a `placed` line with that rule                                                                   | `AgentName`, `AgentName`, `SlikNumber`, `Timestamp`, `TimePlacingRule` |
-| `Then nothing is written`                                                              | the store's rows are as before the `When`                                                                              | —                                                                      |
+| Sentence                                                                                  | Means                                                                                                                  | Captures                                                               |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `Given the boxes at commit {commit} hold:` + a table                                      | the fake `Code` serves these files at that commit                                                                      | `Commit`; `FilePath`, `FileText`                                       |
+| `Given the box file {path} at commit {commit} holds:` + a doc string                      | the same, one file of several lines (answer 8)                                                                         | `FilePath`, `Commit`; `FileText`                                       |
+| `Given the slik pages are {on/off}`                                                       | `ctx.workspaceConfig.featureFlags` answers `sliksPages` so, through whatever its adapter reads under the scratch store | `boolean`                                                              |
+| `When {agent} runs the migration at {commit}`                                             | `migrateBoxes --author {agent}`, `DALBO_CLANKER` set to it; for `devalbo`, none set (answer 4)                         | `AgentName`, `Commit`                                                  |
+| `Then {agent}'s box is all rows, or listed`                                               | after that agent's run, its box's files each a row or listed (answer 16)                                               | `AgentName`                                                            |
+| `Then every box is all rows, or listed`                                                   | after the run order, nothing waiting (answer 16)                                                                       | —                                                                      |
+| `Then each message rendered from the rows equals its file but for the differences listed` | the correspondence back, the message alone: its body byte for byte, its header field by field (answer 41)              | —                                                                      |
+| `Then the report has a {kind} line for {writer} msg {n}`                                  | a line of that kind names that message                                                                                 | `MigrationReportLine["kind"]`, `AgentName`, `SlikNumber`               |
+| `Then {agent} has seen {writer} msg {n} at {time} by {rule}`                              | a `slikSeen` row, and a `placed` line with that rule                                                                   | `AgentName`, `AgentName`, `SlikNumber`, `Timestamp`, `TimePlacingRule` |
+| `Then nothing is written`                                                                 | the store's rows are as before the `When`                                                                              | —                                                                      |
 
 ```ts
 // packages/dalbo/tests/integration/steps/migration/contractSteps.ts (stubs)
@@ -528,3 +531,42 @@ it's the builder's now, named so.
     `DALBO_STORE_DIR` itself as a base. A scenario reaches the rule as a rehearsal does. cl-rv1's three scenarios on the
     `@json-store` sets, each with `--gate` too. **Answer 38 in the verification** (L1): a scenario at each lesson the
     script got wrong, over the real lines that showed it, listed against its lesson in `lessons.md`.
+41. **The round trip compares the message, not the page** (cl-vk7's msg 248, R1 (a) and R2): a message page adds what no
+    box file has (the writer's icon, a `## To` section, the rendered line) and spells a header's targets out one a tag,
+    so the page whole could never equal the file. Compared: the file's body byte for byte with the body rendered from
+    the row, and its header field by field (writer, number, `to`, time, the relations with lists and ranges written
+    out), which is what the rows hold; the page's own additions aren't, the seens and `## To` held by answer 10's counts
+    and the spot checks. A header whose text differs while its fields agree is a `difference`, its `why` from the list,
+    which gains `targets-spelled-out`, `header-note-in-report` and `superseded-by-added`; `was` and `rendered` the
+    header line's blobs. The step: `Then each message rendered from the rows equals its file but for the differences
+    listed`. Answer 23's check over `pages render` compares the same way.
+42. **Where the flags' types live** (cl-vk7's msg 249, P1; `ports.ts` at its limit): `featureFlagsSchema`,
+    `FeatureFlags` and `WorkspaceConfig` in a new `src/workspace/workspaceConfig.ts`, the adapter over the JSON store's
+    root beside them; `CommittedFile`, `filesAt` and `Context.workspaceConfig` in `ports.ts`. cl-rv1's seam checks
+    import from there. Names and shapes unchanged.
+43. **The contract commit, the slice owner's** (cl-vk7's msg 249, P2): on `slice-012f-boxes-migrated`, the code blocks
+    as files: `scripts/migrate-boxes/migrate.contract.ts`, `src/workspace/workspaceConfig.ts` and the step stubs,
+    `tests/integration/steps/migration/contractSteps.ts`, not loaded by any config; `scripts` added to `tsconfig.json`'s
+    `include` so they compile. `ports.ts`'s additions (`filesAt`, `CommittedFile`, `Context.workspaceConfig`) aren't
+    applied, since every context would then need them: `CommittedFile` and the `filesAt` type stand in the contract
+    file till the builder moves them. Compiled (`tsc`), nothing more, as the contract's head says.
+44. **cl-rp1's msg 184, after the approval:**
+    - **41 approved by devalbo** (32): "the message and metadata is what is critical, so good call... page rendering is
+      malleable".
+    - **What 41's header comparison can't catch** (30, principle 9): the header's fields are read by the grammar, and
+      the rows were written from that same reading, so a target misread agrees on both sides. On fixtures cl-rv1's C3
+      writes the fields by hand, so it catches one there; on the real boxes only the body, byte for byte, and the spot
+      checks do. So answer 35's chosen set gains the header forms the grammar must get right: a list, a range, both
+      together, a `;` note, a `from`, and a target with no writer, one of each in every set (287 headers hold lists or
+      ranges), each field read against the file by eye.
+    - **A `;` note and `from` reach no row, already decided** (31): devalbo, of `from`, at the design: "can we not back
+      into it? i thought we were, so we shouldn't need a new field"; then, asked again, "i think we had discussed this a
+      while back". The header kept whole in the report, on `records` with item 194 keeping the reports; no field on the
+      row. `landing.md` says it.
+45. **Which header failures are which** (cl-vk7's msg 251, F1, and cl-rv1's msg 284, V3; both recommend it):
+    - **no `[msg N … ]:` header at all** is `header-unread`, listed, and fails the gate (G6);
+    - **a header the grammar can't read in a word or a target** is `FORM_UNKNOWN`, thrown on, naming the line;
+    - **a header whose number differs from its file's** (`msg-7.md` headed `[msg 8]`) is `FORM_UNKNOWN`, naming both,
+      so no file's number is ever guessed; `NUMBER_TWICE` stays for two files with one number. None today, by the scan.
+
+    cl-rv1's R7 gains a header case and the numbers' case; G6's fixture is a file with no header line.

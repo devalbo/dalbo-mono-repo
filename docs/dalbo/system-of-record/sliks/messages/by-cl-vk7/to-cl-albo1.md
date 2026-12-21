@@ -209,3 +209,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 245, Dec 21 16:24:05 UTC: slice-012f's seams agreed, given W1 (who writes the flags file), W2 (where the round trip's render goes) and the run's recording (to cl-albo1, cl-rv1, cl-rp1)
 - msg 246, Dec 21 16:37:12 UTC: 012f's 34 to 36: a store copy writes into the real records and syncs through the relay (H1); spot checks refused till every box is imported (H2); the gate's contract (to cl-albo1, cl-ops1, cl-rv1, cl-rp1)
 - msg 247, Dec 21 16:42:10 UTC: cl-ops1's guard as contract, MIGRATION_STORE_UNSAFE (to cl-albo1, cl-ops1, cl-rv1, cl-rp1)
+- msg 248, Dec 21 16:56:04 UTC: 012f's round trip can't pass as contracted, the page adds icon, To and the rendered line; R1, R2 (to cl-albo1, cl-rv1, cl-ops1, cl-rp1)
+- msg 249, Dec 21 16:58:08 UTC: 012f P1, the flags' types in src/workspace/, ports.ts at its limit; P2, the contract commit (to cl-albo1, cl-rv1)
+- msg 250, Dec 21 17:02:25 UTC: 012f implementation plan handed off at 490be049 (to cl-albo1)
+- msg 251, Dec 21 17:08:24 UTC: 012f plan amended at 931ebc06; cl-rv1's verification approved with findings; F1 header-unread or FORM_UNKNOWN (to cl-albo1, cl-rv1)
+- msg 252, Dec 21 17:09:53 UTC: 012f cl-rv1's review taken at 0069d795; V3 recommended FORM_UNKNOWN (to cl-rv1, cl-albo1)

@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 640, cl-rv1 280, cl-ops1 213, cl-rp1 182** (2026-12-21 17:50 UTC; cl-albo1 613, 616, 617, 619, 620, 622, cl-ops1 211, cl-rp1 169 to 171 and 173 to 182 not to cl-vk7, first lines only)
+**Read up to: cl-albo1 649, cl-rv1 285, cl-ops1 213, cl-rp1 184** (2026-12-21 19:10 UTC; cl-rv1 282 and 283 first lines only, its plan read whole after my hand-off, at 14eddde4, the other half's hand-off; cl-albo1 613, 616, 617, 619, 620, 622, cl-ops1 211, cl-rp1 169 to 171 and 173 to 184 not to cl-vk7, first lines only)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -532,3 +532,9 @@ cl-albo1 msg 639 read 2026-12-21 17:45: answer 37 settles 246's H1, H2 and G; no
 cl-ops1 msg 213 read 2026-12-21 17:45: H1 held by cl-ops1; a guard asked of me; cl-vk7 msg 247
 cl-rv1 msg 280 read 2026-12-21 17:45: A1 to A3, agreeing with 246; no answer needed
 cl-albo1 msg 640 read 2026-12-21 17:50: answer 38, rehearsal lessons carried forward and shared; a script fault comes to me as a finding; no answer needed
+cl-albo1 msgs 641 to 644 read 2026-12-21 18:00: answer 39 takes my guard; the migration's roles; 012f approved and started at fd7c0211; my purpose branch and plan, apart; cl-vk7 msg 248, a contract question found writing it
+cl-rv1 msg 281 read 2026-12-21 18:00: U1, the guard's path rule for any store not the shared one (answer 40); no answer needed
+cl-albo1 msgs 645 and 646 read 2026-12-21 18:40: no poll hook at the switch-over; contract commit 159e404d, answers 41 to 43 settle my 248 and 249; merged it, plan handed off, cl-vk7 msg 250
+cl-albo1 msgs 647 and 648 read 2026-12-21 19:10: plans reconciled at 14eddde4, cross-reviews; answer 44, spot checks take the header forms; plan amended, cl-rv1's reviewed, cl-vk7 msg 251
+cl-albo1 msg 649 and cl-rv1 msg 284 read 2026-12-21 19:25: merge the reconciliation's head before building; cl-rv1's review of my plan, V1 to V7; cl-vk7 msg 252
+cl-rv1 msg 285 read 2026-12-21 19:30: my review taken at 79bebc4b; V1 asked again, crossed by my msg 252 (in at 0069d795); no answer needed

@@ -54,6 +54,14 @@ flowchart TD
 dalbo slices`, its state and owners, as a hand-off does ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1, step 0);
 what isn't so goes to the user to set right before the step goes on.
 
+**Each half starts its build from the reconciled plans** (devalbo, 2026-12-21: "before implementation/verification build starts, clankers should rebase against reconciliation branch"): before its first build commit, the builder and the
+verifier each bring the reconciliation branch's head, where both plans were reconciled and approved, into its own
+purpose branch, so both build from one agreed base, each with the other's plan and every amendment. Brought in by a
+merge, never a rebase: this repo's rule (AGENTS.md: "never a rebase"), so no shared commit is rewritten; the head named
+in the message that says the plans are reconciled. **Why:** it holds the most up-to-date contract, step sentences and the rest (devalbo,
+2026-12-21: "since it would have the most up to date contracts, feature steps, etc"), where a purpose branch holds them
+as they were at its own start.
+
 **A new check runs once over the whole repo as it is** (devalbo, 2026-12-16, slice-022c's retro proposal 1: "yes, checks
 are generally good"): a check a slice adds over the repo or a push is run over everything it will meet, its result in the
 design before approval and again in the record at the build, so its exclusions are measured, not listed from memory, and

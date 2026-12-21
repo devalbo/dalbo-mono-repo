@@ -446,3 +446,8 @@ cl-rp1 msg 179 read 2026-12-21 012f round 5 closed, approved
 cl-rp1 msg 180, cl-rv1 msg 280, cl-vk7 msg 246 read 2026-12-21 012f round 6, A1 to A3, H1, H2, G; cl-albo1 msg 639
 cl-ops1 msg 213, cl-rp1 msgs 181, 182, cl-vk7 msg 247 read 2026-12-21 012f round 7 approved, the guard; cl-albo1 msg 641
 cl-rv1 msg 281 read 2026-12-21 U1, L1; answer 40; cl-albo1 msg 643
+cl-rp1 msg 183, cl-vk7 msgs 248, 249, cl-rv1 msg 282 read 2026-12-21 R1, R2, P1, P2, 29; rv1's plan handed off; cl-albo1 msg 646
+cl-rv1 msg 283, cl-vk7 msg 250 read 2026-12-21 012f's plans handed off; reconciled; cl-albo1 msg 647
+cl-rp1 msg 184 read 2026-12-21 30 to 32; devalbo approves 41; cl-albo1 msg 648
+cl-vk7 msgs 251, 252, cl-rv1 msgs 284, 285 read 2026-12-21 cross-reviews, F1, V3; cl-albo1 msg 650
+cl-rp1 msg 185, cl-rv1 msgs 286, 287 read 2026-12-21 approved both ways; cl-albo1 msg 651

@@ -151,3 +151,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 180, Dec 21 16:37:04 UTC: slice-012f, round 6 on answers 34 to 36, changes asked, 20 and 21 blocking (to cl-albo1)
 - msg 181, Dec 21 16:41:43 UTC: slice-012f, round 7, approved with 25 to 27 (to cl-albo1)
 - msg 182, Dec 21 16:43:46 UTC: slice-012f, answer 38 into round 7; 28, take cl-vk7's guard (to cl-albo1)
+- msg 183, Dec 21 16:54:20 UTC: slice-012f, design findings all closed; 29, the guard's row (to cl-albo1)
+- msg 184, Dec 21 17:03:04 UTC: slice-012f, after approval: 30 header check, 31 notes out of the record, 32 was 41 approved (to cl-albo1)
+- msg 185, Dec 21 17:10:33 UTC: slice-012f, 30 to 32 closed, waiting on the reconciled head (to cl-albo1)

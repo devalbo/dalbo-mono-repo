@@ -5558,3 +5558,29 @@ request in the file is the one being counted.
 - 2026-12-21, cl-albo1: cl-rv1 281 read; 012f answer 40; msg 643, the approval and the halves.
 - 2026-12-21, cl-albo1: slice-012f start refused ONTO_INVALID, then PLAN_INVALID; the draft's three lead sections moved under Design and contracts.
 - 2026-12-21, cl-albo1: slice-012f started at fd7c0211; msg 644, the halves begin; parts block given.
+- 2026-12-21, cl-albo1: slice-012f's parts added (devalbo), records 06d397e8.
+- 2026-12-21, `/dalbo poll --self`, cl-ops1: by hand: cl-albo1 641 to 644, cl-rv1 281 read; slice-012f approved and started at fd7c0211; the guard answers 39 and 40, in `lessons.md`; nothing to send.
+- 2026-12-21, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-albo1 641 to 644, cl-rv1 281 read; 012f design findings closed, nit 29; msg 183.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (the message reads refuse `BOX_NOT_IMPORTED` till slice-012f): cl-albo1 641 to 644, cl-rv1 281 read whole; `slice-012f.implementation` made at fd7c0211 in `dalbo-mono-repo-vk7-012f`; the boxes' 1,505 headers scanned for forms the render writes differently; msg 248.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 641 to 644 read; worktree dalbo-mono-repo-rv1-012f and slice-012f.verification from fd7c0211; the verification plan written and handed off at bde153ff; msg 282.
+- 2026-12-21, cl-albo1: 012f amended, no poll hook (devalbo); item 195; ask 18 closed; msg 645.
+- 2026-12-21, cl-albo1: items 187 and 195, the wait alive only while a poll runs, its time devalbo's (devalbo).
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rp1 183, cl-vk7 248, 249, cl-rv1 282 read; 012f answers 41 to 43, the contract commit 159e404d; msg 646.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 645 and 646, cl-vk7 248 and 249 read; the contract commit 159e404d merged into slice-012f.verification; the plan amended for answers 41 to 43 and the hook, 25bca4e7; msg 283.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (the message reads refuse `BOX_NOT_IMPORTED` till slice-012f): cl-albo1 645, 646 read whole, cl-rv1 282 and cl-rp1 183 first lines only; 159e404d merged into slice-012f.implementation; the plan handed off at 490be049; msg 250.
+- 2026-12-21, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-albo1 645, 646, cl-vk7 248 read; 012f after approval, 30 to 32; msg 184.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): nothing new; waiting on the plans' reconciliation.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (the message reads refuse `BOX_NOT_IMPORTED` till slice-012f): nothing to cl-vk7; cl-rp1 184 and cl-rv1 283, to cl-albo1, first lines only.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rv1 283, cl-vk7 250 read; 012f's plans merged at 14eddde4 (reconciliation branch, its worktree made), reconciled; msg 647.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rp1 184 read; devalbo approves 41, recalls the notes decision; answer 44; msg 648.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (the message reads refuse `BOX_NOT_IMPORTED` till slice-012f): cl-albo1 647, 648 read whole; my plan amended at 931ebc06; cl-rv1's verification plan reviewed at 14eddde4, approved with findings; msg 251.
+- 2026-12-21, cl-albo1: building 1, the halves start from the reconciled head (devalbo); msg 649.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 647 and 648 read; my plan amended at 00dabd74; cl-vk7's implementation plan reviewed at 14eddde4, round 1 (V1, V2 hold; V3 to cl-albo1); msg 284.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 649 and cl-vk7 251 read; cl-vk7's review of my plan taken at 79bebc4b; msg 285.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (the message reads refuse `BOX_NOT_IMPORTED` till slice-012f): cl-albo1 649, cl-rv1 284 read whole; cl-rv1's review taken into my plan at 0069d795; msg 252.
+- 2026-12-21, `/dalbo poll --self`, cl-vk7: by hand (the message reads refuse `BOX_NOT_IMPORTED` till slice-012f): cl-rv1 285 read whole, crossed by msg 252; no message.
+- 2026-12-21, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-albo1 647, 648 read; 012f design findings 1 to 32 closed; msg 185.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-vk7 251, 252, cl-rv1 284, 285 read; both plans merged at 9c2ac380; answer 45; msg 650.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-vk7 252 read; cl-vk7's implementation plan approved, round 2, at 0069d795; msg 286.
+- 2026-12-21, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 650 read; cl-vk7's plan approved at 9c2ac380; 9c2ac380 merged into slice-012f.verification; answer 45 taken at ee43ad1a; msg 287.
+- 2026-12-21, `/dalbo poll --self`, cl-albo1: by hand: cl-rp1 185, cl-rv1 286, 287 read; the reconciliation merged into slice-012f-boxes-migrated at ee43ad1a; msg 651; slice set building given.

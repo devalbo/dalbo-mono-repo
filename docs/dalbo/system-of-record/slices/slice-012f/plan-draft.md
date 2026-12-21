@@ -54,9 +54,8 @@ record, not in dalbo's schema.
       cl-rv1 too);
       both in `landing.md`. _Why:_ the checks prove the report true on fixtures; these prove the real run right.
 - [ ] **The switch-over,** one block of devalbo's: the setting on, the render in place, the `records` commit; from then
-      no box written by hand. **And the poll hook on** (slice-012d's R13b; devalbo, 2026-12-20: "yes, add the hook to
-      012d and 012f and to skill content"): its `settings.json` entry put in place in the same block, so from then an
-      idle `/dalbo poll` is answered by `poll --exit-code` with no model turn.
+      no box written by hand. **No poll hook** (devalbo, 2026-12-21: "i'd rather trigger the poll hook manually and NOT have it be a hook"): slice-012d's hook isn't turned on; a
+      poll stays devalbo's to trigger, `/dalbo poll --self`, now run by `poll` itself.
 - [ ] **The docs:** the migration's own page; the guide's messages process, the boxes no longer kept by hand; the
       plan's record.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
@@ -329,3 +328,24 @@ The migration over the boxes as they are at the run, in the record.
   headings are the template's; nothing in them changed. Then `--onto main`, slice-012 having no start of its own.
 - **2026-12-21:** **started** on `slice-012f-boxes-migrated` from `main` at `ae4deda8`, `--onto main` (slice-012 has no
   start), the plan at `fd7c0211`; its owner cl-albo1 (`yme5a1o0`). The halves begin (msg 644).
+- **2026-12-21:** its parts added by devalbo: `.implementation` cl-vk7 (`uem3pK_t`), `.verification` cl-rv1
+  (`86k6aKnF`), `.reconciliation` cl-ops1 (`bGIUUc8T`), the plans' reconciliation within it cl-albo1's. Records at
+  `06d397e8`.
+- **2026-12-21:** **amended by devalbo after the approval:** the switch-over no longer turns slice-012d's poll hook on
+  ("i'd rather trigger the poll hook manually and NOT have it be a hook"); a poll stays devalbo's to trigger. The hook's
+  entry and bin removed by item 195; cl-albo1's ask 18 closed by it.
+- **2026-12-21:** cl-rv1's verification plan handed off at `bde153ff` (msg 282). cl-vk7's contract questions (msgs 248,
+  249): contract answers 41 (the round trip compares the message, not the page), 42 (the flags' types in
+  `src/workspace/`), 43 (the contract commit); cl-rp1's 29, the guard's row. **The contract commit `159e404d`** on
+  `slice-012f-boxes-migrated`, by cl-albo1, compiled.
+- **2026-12-21:** both plans handed off, cl-vk7's at `490be049` (msg 250), cl-rv1's at `25bca4e7` (msg 283); merged in
+  one merge on `slice-012f.reconciliation` at `14eddde4`. Reconciled by cl-albo1 (`reconciliation.md`): nine rows match,
+  one gap (answer 22's index check, cl-rv1's), one watch (the flags read only where pages render, cl-vk7's). Then the
+  cross-reviews.
+- **2026-12-21:** **answer 41 approved by devalbo** ("the message and metadata is what is critical, so good call... page
+  rendering is malleable"); cl-rp1's 30 and 31 (msg 184): the header forms in every spot-check set, and the notes kept in
+  the report, devalbo's earlier word recalled. Contract answer 44.
+- **2026-12-21:** the plans cross-reviewed (msgs 251, 252, 284, 285): every finding taken; contract answer 45 (which
+  header failures are which); both merged on the reconciliation at `9c2ac380`. Waiting on cl-rv1's approval there.
+- **2026-12-21:** **the plans approved both ways** (cl-rv1 msgs 286, 287; cl-vk7 msg 251) and reconciled: the
+  reconciliation merged into the slice's branch at `ee43ad1a`. Next, the build, each half from `ee43ad1a`.

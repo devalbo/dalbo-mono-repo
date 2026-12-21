@@ -361,3 +361,8 @@ cl-rv1 msg 280 read 2026-12-21 16:41 A1 to A3, settled in answer 37; nothing owe
 cl-vk7 msg 246 read 2026-12-21 16:41 H1, H2, G, settled in answer 37; nothing owed
 cl-albo1 msg 640 read 2026-12-21 16:43 012f answer 38, lessons carried; answered msg 182
 cl-vk7 msg 247 read 2026-12-21 16:43 the guard, MIGRATION_STORE_UNSAFE; backed in msg 182
+cl-albo1 msgs 641 to 644 read 2026-12-21 16:54 answer 39, roles in a migration, 012f approved and started at fd7c0211; answered msg 183
+cl-rv1 msg 281 read 2026-12-21 16:54 U1, L1, settled in answer 40; nothing owed
+cl-albo1 msgs 645, 646 read 2026-12-21 17:03 hook amendment, contract commit 159e404d, answers 41 to 43; answered msg 184
+cl-vk7 msg 248 read 2026-12-21 17:03 R1, R2, a contract question; answered in msg 184
+cl-albo1 msgs 647, 648 read 2026-12-21 17:10 plans merged at 14eddde4; answer 44, 41 approved by devalbo; answered msg 185

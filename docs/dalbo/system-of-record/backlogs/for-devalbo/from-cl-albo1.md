@@ -355,7 +355,9 @@
 - **Asked:** 2026-12-21.
 - **Answered,** devalbo, 2026-12-21: "vk7 builds, rv1 verifies (Recommended)". cl-albo1 reconciles.
 
-### cl-albo1 ask 18: seeing that a blocked `/dalbo poll` leaves the model idle, at slice-012f's switch-over
+### cl-albo1 ask 18: seeing that a blocked `/dalbo poll` leaves the model idle, at slice-012f's switch-over - closed
+
+**Closed 2026-12-21** (devalbo, 2026-12-21: "i'd rather trigger the poll hook manually and NOT have it be a hook"): no hook, so no blocked turn to see; item 195.
 
 - **Kind:** decide.
 - **Why:** cl-vk7 confirmed in Claude Code's hooks documentation that a `UserPromptSubmit` block "rejects the prompt"
