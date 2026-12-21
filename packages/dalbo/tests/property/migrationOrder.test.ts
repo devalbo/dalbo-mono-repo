@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, it } from "vitest";
 import { filesOf } from "../../src/facts/export/zip.ts";
 import type { FilePath } from "../../src/adapters/ports.ts";
 import { dalbo, freshWorkspace, migrateBoxes, storeOf } from "../helpers/realDalbo.ts";
@@ -151,13 +151,17 @@ const migratedIn = async (
   return { rows, waiting };
 };
 
-describe("the migration, in any order of its authors (P1)", () => {
+// Each seed, and each of its two sittings, in a workspace of its own: run at once, their cost the slowest's, not the sum.
+describe.concurrent("the migration, in any order of its authors (P1)", () => {
   for (let seed = 1; seed <= SEEDS; seed += 1) {
-    it(`ends with the same rows, nothing waiting, seed ${String(seed)}`, async () => {
+    it(`ends with the same rows, nothing waiting, seed ${String(seed)}`, async ({ expect }) => {
       const files = boxesOf(generated(seed));
       const random = randomFrom(seed * 7919);
-      const byName = await migratedIn(files, [AUTHORS, AUTHORS]);
-      const seeded = await migratedIn(files, [shuffled(random), shuffled(random)]);
+      const order = [shuffled(random), shuffled(random)];
+      const [byName, seeded] = await Promise.all([
+        migratedIn(files, [AUTHORS, AUTHORS]),
+        migratedIn(files, order),
+      ]);
       expect(seeded.rows, `seed ${String(seed)}`).toEqual(byName.rows);
       expect([...byName.waiting, ...seeded.waiting], `seed ${String(seed)}`).toEqual([]);
     }, 300_000);
