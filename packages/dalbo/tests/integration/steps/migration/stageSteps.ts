@@ -141,6 +141,42 @@ Given(
   },
 );
 
+// What only a hand could do: a message row staged that the sitting won't write, its number changed from one it will.
+Given(
+  /^(\S+)'s staging gains a message row numbered (\d+), copied from (\S+)'s$/u,
+  async (world: Scenario, author: string, n: string, path: string) => {
+    const file = await rowsFileOf(world, author);
+    const text = await readFile(file, "utf8");
+    const rows = text
+      .split("\n")
+      .filter((line) => line !== "")
+      .map((line) => stagedRowSchema.parse(JSON.parse(line)));
+    const from = rows.find((row) => row.kind === "message" && row.path === `${MESSAGES}/${path}`);
+    expect(from, `${path}'s message row in ${author}'s staging`).toBeDefined();
+    if (from?.kind !== "message") return;
+    const copy = stagedRowSchema.parse({ ...from, key: { ...from.key, number: Number(n) } });
+    await writeFile(file, `${text}${JSON.stringify(copy)}\n`);
+  },
+);
+
+// What only a hand could do: a staged message's text changed after the gate passed over it, its key kept.
+Given(
+  /^(\S+)'s staged message row from (\S+) has its text changed to "(.+)"$/u,
+  async (world: Scenario, author: string, path: string, changed: string) => {
+    const file = await rowsFileOf(world, author);
+    const lines = (await readFile(file, "utf8")).split("\n").filter((line) => line !== "");
+    let found = 0;
+    const out = lines.map((line) => {
+      const row = stagedRowSchema.parse(JSON.parse(line));
+      if (row.kind !== "message" || row.path !== `${MESSAGES}/${path}`) return line;
+      found += 1;
+      return JSON.stringify(stagedRowSchema.parse({ ...row, text: changed }));
+    });
+    expect(found, `${path}'s message row in ${author}'s staging`).toBe(1);
+    await writeFile(file, out.map((line) => `${line}\n`).join(""));
+  },
+);
+
 // Answer 70: a staged row carries no fact id, an id being the store's.
 Then(/^(\S+)'s staged rows carry no fact id$/u, async (world: Scenario, author: string) => {
   const rows = await stagedRowsOf(world, author);

@@ -678,6 +678,25 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7's staged message row from by-cl-vk7/msg-2.md is taken out
       When cl-vk7 runs the migration gate over the staging
       Then the gate fails rows-as-staged for cl-vk7
+      And it says "…message cl-vk7 msg 2: written, not staged"
+
+    @MIG-S4b
+    Scenario: a row staged that the sitting didn't write: rows-as-staged fails, naming it
+      Given every author has staged the migration at 0123456789abcdef0123456789abcdef01234567
+      And every author has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And cl-vk7's staging gains a message row numbered 9, copied from by-cl-vk7/msg-2.md's
+      When cl-vk7 runs the migration gate over the staging
+      Then the gate fails rows-as-staged for cl-vk7
+      And it says "…message cl-vk7 msg 9: staged, not written"
+
+    @MIG-S4c
+    Scenario: a row staged otherwise than the sitting wrote it: rows-as-staged fails, naming both
+      Given every author has staged the migration at 0123456789abcdef0123456789abcdef01234567
+      And every author has run the migration at 0123456789abcdef0123456789abcdef01234567
+      And cl-vk7's staged message row from by-cl-vk7/msg-2.md has its text changed to "not what the box says"
+      When cl-vk7 runs the migration gate over the staging
+      Then the gate fails rows-as-staged for cl-vk7
+      And it says "…message cl-vk7 msg 2: written …, staged …not what the box says…"
 
   Rule: The sitting, in miniature (e2e)
 
