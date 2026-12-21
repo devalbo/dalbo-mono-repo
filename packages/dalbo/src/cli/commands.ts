@@ -27,6 +27,8 @@ import { INIT } from "./initCli.ts";
 import { PAGES_GROUP, PAGES_RENDER } from "../pages/renderCli.ts";
 import { LABEL } from "../sliks/labelCli.ts";
 import { SLIKS_GROUP } from "../sliks/sliksCli.ts";
+import { OWED } from "../sliks/reads/owedCli.ts";
+import { RECEIPTS } from "../sliks/reads/receiptsCli.ts";
 import { RX } from "../sliks/rxCli.ts";
 import { TX } from "../sliks/txCli.ts";
 import { RELAY } from "./relayCli.ts";
@@ -113,6 +115,8 @@ export const COMMANDS: readonly Declared[] = [
   LABEL,
   TX,
   RX,
+  OWED,
+  RECEIPTS,
   INIT,
   RELAY,
   USAGE_COMMAND,

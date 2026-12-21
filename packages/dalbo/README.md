@@ -41,6 +41,8 @@ dalbo label [--reason TEXT] [--author AGENT] [--relay URL] SLIK LABEL
 dalbo sliks: messages: sent, taken in, owed, and what became of them
   dalbo sliks tx [(TEXT | --file FILE)] --to AGENTS [--re SLIK...] [--supersedes SLIK] [--about REFERENCE] [--label LABEL] [(--asks | --for-the-record)] [--author AGENT] [--relay URL]
   dalbo sliks rx [(AGENT | --self)] [--author AGENT] [--relay URL]
+  dalbo sliks owed [(AGENT | --self)] [--author AGENT] [--relay URL]
+  dalbo sliks receipts [(AGENT | --self)] [--author AGENT] [--relay URL]
 dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
 dalbo relay [--port PORT]
 dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]
@@ -189,6 +191,15 @@ From the repo's root: `pnpm dalbo <command>`.
   <agent>, from DALBO_CLANKER`) with a blank line after. Refused: `AGENT_REQUIRED` (neither), `CLANKER_REQUIRED`
   (`--self` with `DALBO_CLANKER` unset or empty), `AGENT_INVALID` (set to what isn't an agent's name),
   `AGENT_NOT_YOU` (an agent not the runner).
+
+  **`sliks owed <agent>|--self`** (slice-012d, Design 3; `src/sliks/reads/owedCli.ts`) lists each direct request the
+  agent has seen and still owes, oldest first, `  <writer>/<N> @ <time> UTC: <first line>[; <response>]`, or `nothing
+  owed`. **`sliks receipts <agent>|--self`** (Design 4; `reads/receiptsCli.ts`) lists what's happened to its messages
+  since its last look: `  <reader> saw your <N> at <time> UTC[; <response>][; answered by msg <M>]` and `  your <N>
+  superseded by your <M>`, or `no news on what you sent`. Its `since` (Design 6; `reads/looks.ts`) is the `startedAt`
+  of the agent's last `sliks receipts` of its own, done, from the kept `commandRan` rows and the pending file, each
+  read back through the command's own words; a look for another agent moves none. Either may name another agent, for
+  its view; `--self` and its refusals as `rx`'s.
 
   **`pages render`** (slice-012c, R1) renders every page the JSON store's rows make again, through the write check:
   a page already what they'd write is left, one kept by hand is left and counted stale, any other written, each named

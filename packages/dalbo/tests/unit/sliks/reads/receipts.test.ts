@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import type { Fake } from "../../../helpers/fakeContext.ts";
+import { cli } from "../../../helpers/cli.ts";
+import { rx, tx, txWorld } from "../txWorld.ts";
+
+/**
+ * `sliks receipts` (slice-012d, Design 4; Design 6's `since`): what's happened to the agent's
+ * messages since its last look, its own `sliks receipts`, done, kept or pending.
+ */
+
+/** The same fake, its rows and files, its clock at `ms`. */
+const at = (fake: Fake, ms: number): Fake => ({ ...fake, ctx: { ...fake.ctx, now: () => ms } });
+
+/** cl-vk7 sends cl-rv1 two requests; cl-rv1 takes them in at 1 s and answers one at 2 s. */
+const answered = async () => {
+  const fake = await txWorld("sqlite", "cl-vk7");
+  await tx(fake, "please look", "--to", "cl-rv1");
+  await tx(fake, "and this", "--to", "cl-rv1");
+  await rx(at(fake, 1000), "cl-rv1", "--author", "cl-rv1");
+  const later = at(fake, 2000);
+  await cli(later, "label", "cl-vk7/1", "accepted", "--author", "cl-rv1");
+  await tx(later, "done", "--to", "cl-vk7", "--re", "cl-vk7/1", "--author", "cl-rv1");
+  await tx(later, "and this, better", "--to", "cl-rv1", "--supersedes", "cl-vk7/2");
+  return at(fake, 3000);
+};
+
+const receipts = (fake: Fake, ...words: readonly string[]) =>
+  cli(fake, "sliks", "receipts", ...words);
+
+const NEWS = [
+  "  cl-rv1 saw your 1 at Jan 1 00:00:01 UTC; accepted; answered by msg 1",
+  "  your 2 superseded by your 3",
+  "  cl-rv1 saw your 2 at Jan 1 00:00:01 UTC",
+].join("\n");
+
+describe("sliks receipts", () => {
+  it("each reader's seen, response and answer, and what the agent superseded", async () => {
+    const fake = await answered();
+    const printed = (await receipts(fake, "cl-vk7")).printed.join("\n");
+    expect(printed.split("\n").toSorted()).toEqual(NEWS.split("\n").toSorted());
+  });
+
+  it("with --self, said first; run again, no news: the look kept as pending", async () => {
+    const fake = await answered();
+    expect((await receipts(fake, "--self")).printed[0]).toBe(
+      "--self is cl-vk7, from DALBO_CLANKER",
+    );
+    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).toEqual([
+      "no news on what you sent",
+    ]);
+  });
+
+  it("a look kept by the author's next write still counts", async () => {
+    const fake = await answered();
+    await receipts(fake, "cl-vk7");
+    await tx(at(fake, 4000), "a note", "--to", "nobody");
+    expect((await receipts(at(fake, 5000), "cl-vk7")).printed).toEqual([
+      "no news on what you sent",
+    ]);
+  });
+});
+
+describe("sliks receipts, what's a look (SINCE-01, SINCE-02)", () => {
+  it("a refused run isn't one", async () => {
+    const fake = await answered();
+    await receipts(
+      { ...fake, ctx: { ...fake.ctx, env: { ...fake.ctx.env, clanker: null } } },
+      "--self",
+    );
+    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toEqual([
+      "no news on what you sent",
+    ]);
+  });
+
+  it("a look by another, or for another, moves none", async () => {
+    const fake = await answered();
+    await receipts(fake, "cl-vk7", "--author", "cl-rv1");
+    await receipts(fake, "cl-rv1");
+    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toEqual([
+      "no news on what you sent",
+    ]);
+  });
+
+  it("a look of another repo's, in the pending file, isn't one", async () => {
+    const fake = await answered();
+    await receipts(fake, "cl-vk7");
+    const [file, lines = ""] = [...fake.files].find(([path]) => path.includes("pending")) ?? [];
+    fake.files.set(String(file), lines.replaceAll(/"repoId":"\w+"/gu, '"repoId":"ffffffffffff"'));
+    expect((await receipts(at(fake, 4000), "cl-vk7")).printed).not.toEqual([
+      "no news on what you sent",
+    ]);
+  });
+
+  it("a look at an exact time shows what's at that time (SINCE-03)", async () => {
+    const fake = await answered();
+    await receipts(fake, "cl-vk7");
+    await cli(fake, "label", "cl-vk7/3", "accepted", "--author", "cl-rv1");
+    expect((await receipts(fake, "cl-vk7")).printed[0]).toMatch(/your 3/u);
+  });
+});

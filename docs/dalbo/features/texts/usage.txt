@@ -16,6 +16,8 @@ usage:
   dalbo sliks: messages: sent, taken in, owed, and what became of them
     dalbo sliks tx [(TEXT | --file FILE)] --to AGENTS [--re SLIK...] [--supersedes SLIK] [--about REFERENCE] [--label LABEL] [(--asks | --for-the-record)] [--author AGENT] [--relay URL]
     dalbo sliks rx [(AGENT | --self)] [--author AGENT] [--relay URL]
+    dalbo sliks owed [(AGENT | --self)] [--author AGENT] [--relay URL]
+    dalbo sliks receipts [(AGENT | --self)] [--author AGENT] [--relay URL]
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   dalbo relay [--port PORT]
   dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]

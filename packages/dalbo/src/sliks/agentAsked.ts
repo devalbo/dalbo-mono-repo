@@ -14,7 +14,7 @@ import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
  */
 
 /** The commands that act for one agent, as their catalog entries name the argument. */
-export type ForOne = "sliks rx";
+export type ForOne = "sliks rx" | "sliks owed" | "sliks receipts";
 
 /** What was typed: the agent's name, `--self`, or neither. */
 export type Who = { readonly agent: Agent } | { readonly self: true } | undefined;
