@@ -22,7 +22,8 @@ At `main` `197d35fc`:
     `it refuses, <CODE>`, reused as the contract names them.
 - **Extended:**
   - `slices.feature`: `slices` with no `--changed` printing as it does today, CHG's regression.
-  - `common.feature`: ALL-30's form, a command's `--help` exact, once for each of the six new command lines.
+  - `common.feature`: ALL-30's form, a command's `--help` exact, once for each of the five new commands, and `slices --help` as changed by `--changed`
+    (cl-vk7's review, 5).
 - **Replaced:** none.
 - **To read at the build:** every feature naming `ping`, `--replaces` or `alias ping` (`grep -rn` over
   `docs/dalbo/features` and `packages/dalbo/tests`). Today none does but slice-012c's migration cases, which are
@@ -30,26 +31,26 @@ At `main` `197d35fc`:
 
 ## What's new, and where it's tested
 
-| What the design adds or changes                                       | Covered already, by | Where it's best tested, and why                                                   |
-| --------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------- |
-| `sliks tx`: numbered, rows all or none, the page, the lines (D1)      | none                | scenarios, TX-01 to TX-03, TX-06, TX-08, TX-09: words printed, rows in each store |
-| `tx`'s refusals, in order (D1)                                        | none                | scenarios, TX-04, each alone; TX-10, two at once, the first named alone           |
-| "imported", from the root's files (D1)                                | none                | scenario, TX-07, a box file put under the JSON store's root                       |
-| numbers under concurrent sends (D1)                                   | none                | property, TX-05, real processes (A8)                                              |
-| `sliks rx`: whole, oldest first, then seen; `respond:` (D2)           | none                | scenarios, RX-01, RX-02, RX-04, RX-05                                             |
-| a run stopped before all are printed marks nothing (D2, D7)           | none                | the build's unit tests, RX-03 and POLL-03; read at the sign-off                   |
-| `sliks owed` (D3)                                                     | none                | scenarios, OWED-01 to OWED-06                                                     |
-| `sliks receipts` (D4)                                                 | none                | scenarios, REC-01 to REC-03                                                       |
-| `slices --changed` (D5)                                               | none                | scenarios, CHG-01, CHG-02                                                         |
-| each query's own `since` (D6)                                         | `usage.feature`     | scenarios, SINCE-01, SINCE-02; POLL-09 for `--check`                              |
-| `poll`: four parts, in order, `--self`, refusals (D7)                 | none                | scenarios, POLL-01, POLL-02                                                       |
-| `poll`'s one line and `--exit-code` (D7, R13)                         | none                | scenarios, POLL-04 to POLL-06; POLL-07 the build's unit                           |
-| `poll --check` writes nothing (D7, R13b)                              | none                | scenario, POLL-09                                                                 |
-| the poll hook, its bin, inert without `DALBO_CLANKER` (D7, R13b)      | none                | the build's unit tests, POLL-08; the bin run by hand once, H2                     |
-| each query function's structure (D9)                                  | none                | the build's unit tests, IF-01                                                     |
-| a request's round trip between two clankers (D2 to D8, drawing 3)     | none                | scenario, TRIP-01: the objective, as two clankers reach it                        |
-| a `commandTyped` that doesn't parse counts as no look (A, cl-vk7's 1) | none                | the build's unit tests, POLL-10                                                   |
-| each command's `--help` (D11, the catalog first)                      | ALL-30's form       | scenarios, one each, exact, against the catalog's entry                           |
+| What the design adds or changes                                       | Covered already, by | Where it's best tested, and why                                                                   |
+| --------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
+| `sliks tx`: numbered, rows all or none, the page, the lines (D1)      | none                | scenarios, TX-01 to TX-03, TX-06, TX-08, TX-09: words printed, rows in each store                 |
+| `tx`'s refusals, in order (D1)                                        | none                | scenarios, TX-04, each alone; TX-10, two at once, the first named alone                           |
+| "imported", from the root's files (D1)                                | none                | scenario, TX-07: no box, every set; a box file under the root, `@json-store` (cl-vk7's review, 2) |
+| numbers under concurrent sends (D1)                                   | none                | property, TX-05, real processes (A8)                                                              |
+| `sliks rx`: whole, oldest first, then seen; `respond:` (D2)           | none                | scenarios, RX-01, RX-02, RX-04, RX-05                                                             |
+| a run stopped before all are printed marks nothing (D2, D7)           | none                | the build's unit tests, RX-03 and POLL-03; read at the sign-off                                   |
+| `sliks owed` (D3)                                                     | none                | scenarios, OWED-01 to OWED-06                                                                     |
+| `sliks receipts` (D4)                                                 | none                | scenarios, REC-01 to REC-03                                                                       |
+| `slices --changed` (D5)                                               | none                | scenarios, CHG-01, CHG-02                                                                         |
+| each query's own `since` (D6)                                         | `usage.feature`     | scenarios, SINCE-01, SINCE-02; POLL-09 for `--check`                                              |
+| `poll`: four parts, in order, `--self`, refusals (D7)                 | none                | scenarios, POLL-01, POLL-02                                                                       |
+| `poll`'s one line and `--exit-code` (D7, R13)                         | none                | scenarios, POLL-04 to POLL-06; POLL-07 the build's unit                                           |
+| `poll --check` writes nothing (D7, R13b)                              | none                | scenario, POLL-09                                                                                 |
+| the poll hook, its bin, inert without `DALBO_CLANKER` (D7, R13b)      | none                | the build's unit tests, POLL-08; the bin run by hand once, H2                                     |
+| each query function's structure (D9)                                  | none                | the build's unit tests, IF-01                                                                     |
+| a request's round trip between two clankers (D2 to D8, drawing 3)     | none                | scenario, TRIP-01: the objective, as two clankers reach it                                        |
+| a `commandTyped` that doesn't parse counts as no look (A, cl-vk7's 1) | none                | the build's unit tests, POLL-10                                                                   |
+| each command's `--help` (D11, the catalog first)                      | ALL-30's form       | scenarios, one each, exact, against the catalog's entry                                           |
 
 ## Holes in the existing tests
 
@@ -73,8 +74,9 @@ fault into one or more to see it caught. Past them:
 
 - **Integration (the scenarios):** every case of kind scenario, in `docs/dalbo/features/`. There is one feature a
   command: `sliks-tx.feature`, `sliks-rx.feature`, `sliks-owed.feature`, `sliks-receipts.feature`,
-  `slices-changed.feature` and `poll.feature`. Each runs on every set unless it reads a page: those are `@json-store`
-  (A9). The steps go in `steps/sliks/`, since `steps/` holds 12 entries.
+  `slices-changed.feature` and `poll.feature`. **Each runs on every set,** `rx`, `poll` and TRIP-01 too, so a page's
+  text rendered from the rows is checked where no page is kept (A9). Only what a page on disk shows is `@json-store`:
+  `tx`'s page written and its path line, split out as cases of their own, and TX-07's box (cl-vk7's review, 2 and 3). The steps go in `steps/sliks/`, since `steps/` holds 12 entries.
 - **TRIP-01, the round trip** (drawing 3), as two clankers would run it. Each `When` is a command as the agent:
   1. cl-vk7 sends cl-rv1 a request;
   2. cl-rv1's `poll` shows it under `## new` with its `respond:` line;
@@ -110,6 +112,8 @@ Each query's structure under its zod schema (D9, IF-01): the build's.
   is the header's form, `Mon D HH:MM:SS UTC` (A2), `owed`'s the request's written time (A3), matched exactly where a
   `Given` sets it and by its form where the store does.
 - **Each refusal:** `it refuses, <CODE>[, naming <thing>]`, and nothing written (A5).
+- **The usage error:** `--asks` with `--for-the-record`, exit 2, nothing written: a line of TX-04's, not a code
+  (Design 1; cl-vk7's review, 4).
 
 ## By hand, once
 
