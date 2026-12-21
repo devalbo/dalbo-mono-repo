@@ -67,7 +67,7 @@ Read on `slice-012f-boxes-migrated` at `fd7c0211`, which is `main` at `ae4deda8`
 | Each refusal, its order, nothing written (the refusals table, answers 33, 39, 40)                                                                                       | `AGENT_NOT_YOU`'s words         | Integration, a scenario each, and the order where two apply at once                                                                          |
 | The gate: six conditions, a pass and `MIGRATION_GATE_FAILED` (answers 34, 37)                                                                                           | none                            | Integration: each condition failing alone, and all holding                                                                                   |
 | The guard, `MIGRATION_STORE_UNSAFE` (answers 39, 40)                                                                                                                    | none                            | Integration: a relay, a root outside, a proper copy; each with `--gate` too                                                                  |
-| The run recorded as `scripts/migrate-boxes` (62)                                                                                                                        | `usage`'s own scenarios         | Integration: `usage --agent <author>` shows the run                                                                                          |
+| The run recorded as `scripts migrate-boxes` (63)                                                                                                                        | `usage`'s own scenarios         | Integration: `usage --agent <author>` shows the run                                                                                          |
 | The report's place and page, appended a run at a time (answer 9)                                                                                                        | none                            | Integration                                                                                                                                  |
 | Portability: the same rows on each store of the trio; export then import, the same pages; another clock writes nothing (answer 17)                                      | COPY-06's and IMPORT-01's forms | Integration on the trio's set; the clock by `TEST_DALBO_NOW`                                                                                 |
 | The whole sitting, to an objective: five runs in two rounds, devalbo last, the gate, every read working                                                                 | none                            | e2e                                                                                                                                          |
@@ -181,7 +181,7 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   - a range with one missing, the rest rows and the one listed.
 - **C9, the report and the run.** The report is `sliks/migration/<author>.jsonl` under the JSON store's root,
   appended at each run from its `run` line, with its page beside it. `usage --agent <author>` shows the run as
-  `scripts/migrate-boxes`, what ran, never a command dalbo didn't have (answer 62).
+  `scripts migrate-boxes`, what ran, never a command dalbo didn't have (answers 62, 63).
 
 ## Portability (integration, the trio's set)
 
@@ -400,3 +400,5 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     compared as a set (61); R13 is a scenario again, `→ cl-albo1 and cl-rv1` refused `DIFFERENCE_UNLISTED`, beside
     cl-vk7's unit case (62, reversing 61's "R13 leaves the scenarios"); C9 reads `usage` for `scripts/migrate-boxes`,
     the record naming what ran (62).
+22. **Answer 63:** C9 reads `usage` for `scripts migrate-boxes`, the form `commandNameSchema` takes, in place of 62's
+    `scripts/migrate-boxes`.
