@@ -217,6 +217,13 @@ From the repo's root: `pnpm dalbo <command>`.
   unable, its 1 kept as a done run (`Recording.found`). The poll's words are `src/poll/pollWords.ts`, apart, so
   `receipts` and `--changed` read a poll back as a look.
 
+  **The poll hook** (Design 7, R13b; `src/poll/hook.ts`, `bin/pollHook.ts`) is a `UserPromptSubmit` hook: for a
+  prompt that is the session's own `/dalbo poll` (`--self` or its clanker's name; `ping` too, while it's retired), it
+  runs `poll --self --exit-code --check` with the dalbo beside it, by `node`, and at 0 blocks the prompt, showing
+  `poll`'s lines, so a poll with nothing to do costs no model turn. At 1 or 2, with `DALBO_CLANKER` or `DALBO_AUTHOR`
+  unset, for any other prompt, or when it can't read its input, it lets the prompt through and prints nothing. Its
+  settings entry is `skills/dalbo-work/poll-hook.settings.json`, put in place at slice-012f's switch-over.
+
   **`pages render`** (slice-012c, R1) renders every page the JSON store's rows make again, through the write check:
   a page already what they'd write is left, one kept by hand is left and counted stale, any other written, each named
   (`  <path>: written`), then `<N> written, <M> current`; run after a template changes. **`--check`** writes nothing,

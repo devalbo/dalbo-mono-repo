@@ -201,3 +201,9 @@ clanker its news), asked of cl-rv1.
     back. `rowsWaiting` reads the file and its drains, moving nothing; `since` is a latest time, so a row read twice
     changes nothing. `usage`'s `pendingRows` is left as it was. The test that found it is POLL-07's.
 13. **`rx`'s three test files moved to `tests/unit/sliks/rx/`**, to make room in a folder at 12 for `poll`'s.
+14. **The hook in `src/poll/`, its bin `bin/pollHook.ts`** (part 7): the plan had `src/sliks/hook.ts` and
+    `bin/poll-hook.ts`; `src/sliks/` is full, `poll`'s other files are in `src/poll/`, and the bins are named as
+    `commitMsg.ts` and `scrubCheck.ts` are. `hookDecision` takes the session's two variables (answer 30) where the plan
+    had the clanker alone. The bin was run by hand once in a scratch workspace (a named `package.json`, so no git):
+    idle, it blocked with the two lines; with a message new, and with the request then owed, it let the prompt
+    through; without `DALBO_AUTHOR`, or given input that isn't JSON, the same.
