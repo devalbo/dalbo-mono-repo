@@ -7,7 +7,7 @@ functions, words and step sentences are reused as it builds them; each is named.
 ## The interfaces
 
 In the template's form since 2026-12-21 (devalbo: "yes, and let's try it with 12e"): each a signature with its branded
-types, the schema it gives, its rough shape and file, and where it's mounted. `src/` is `packages/dalbo/src/`.
+types, the schema it gives, its rough shape and file, and where it's mounted. `src/` is `packages/dalbo/src/`. Only what's exposed: commands' parts, the query functions, and what the tests reach (devalbo: "these methods are only for public/API/testability exposed functinoality"); every helper is the builder's.
 
 **Reused from slice-012d, unchanged:**
 
@@ -201,3 +201,4 @@ one is the verifier's; its meaning is this table's.
 - **2026-12-21:** answers 9 to 14, from the halves' plans and cl-rp1's round 3; the queries' file `views.ts` and
   `boxesRefusal`'s `reads/boxes.ts`, as cl-vk7's plan places them; HOOK-06 the poll run as typed; the step table with
   the steps IMP-01 and the refusals use, the new box step dropped for `Given the page <path> holds:`.
+- **2026-12-21:** the interfaces are what's exposed alone; helpers are the builder's (devalbo).
