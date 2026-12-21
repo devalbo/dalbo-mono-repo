@@ -51,9 +51,9 @@ describe("each parser from its entry (slice-016a, Designs 2 and 3)", () => {
     expect(() => commandIn(CATALOG, "nothing")).toThrow("the catalog has no command nothing");
     // An argument is its own command's (cl-rv1's finding 1): another's, or none, doesn't compile.
     expect(() =>
-      // @ts-expect-error `slices` takes no argument
-      argumentOf("slices", "zip", agentSchema, agentSchema.parse("devalbo")),
-    ).toThrow("the catalog has no argument of slices: zip");
+      // @ts-expect-error `facts copy` takes no argument
+      argumentOf("facts copy", "zip", agentSchema, agentSchema.parse("devalbo")),
+    ).toThrow("the catalog has no argument of facts copy: zip");
     expect(() =>
       // @ts-expect-error `facts export` takes no `slice`
       argumentOf("facts export", "slice", agentSchema, agentSchema.parse("devalbo")),

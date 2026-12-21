@@ -1,3 +1,5 @@
+import { SLIKS_OPTIONS } from "./sliksOptions.ts";
+
 /**
  * The options built commands take, and those every command takes, and the groups (slice-016a,
  * R12): written here as data, checked by the catalog's schema at load and literal to the compiler,
@@ -41,7 +43,7 @@ export const OPTIONS = [
     id: "check",
     word: "--check",
     kind: "no value",
-    line: "nothing written: each page missing or stale named, and exit 1 for any",
+    line: "nothing written: only what it finds, said",
     mark: "safe",
   },
   {
@@ -207,6 +209,7 @@ export const OPTIONS = [
     line: "only this block's lines",
     mark: "safe",
   },
+  ...SLIKS_OPTIONS,
 ] as const;
 
 export const GROUPS = [
@@ -224,5 +227,10 @@ export const GROUPS = [
     id: "pages",
     word: "pages",
     line: "the pages rendered from the rows",
+  },
+  {
+    id: "sliks",
+    word: "sliks",
+    line: "messages: sent, taken in, owed, and what became of them",
   },
 ] as const;

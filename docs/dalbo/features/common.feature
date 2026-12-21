@@ -71,7 +71,7 @@ Feature: Every dalbo command
       When I run "pnpm dalbo slices --help"
       Then it prints:
         """
-        Usage: dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL]
+        Usage: dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]
 
         every slice, a line each
 
@@ -79,10 +79,16 @@ Feature: Every dalbo command
           --owner AGENT               its owner
           --author AGENT              who it's by: whose act it records; DALBO_AUTHOR when left out
           --relay URL                 the Evolu relay to sync with; the repo's own when left out
+          --changed                   each fact of the agent's slices since its last look, instead of the list
+          AGENT                       with --changed, the agent whose slices: its own, or another's view
+          --self                      the agent running it, from DALBO_CLANKER, said back first; unset or empty, refused
           --because TEXT              why it's run, kept with the run
           --prompted-by SLIK          the slik that prompted it
           --asked-by AGENT            who asked for it to be run
           --keep-output               its output kept with the run, whole
+
+        --changed and an agent, or --self: each fact of the agent's slices since its last look, a line each
+        an agent or --self without --changed, or --changed with --state or --owner, is a usage error
         """
       And it exits 0
       And nothing was written

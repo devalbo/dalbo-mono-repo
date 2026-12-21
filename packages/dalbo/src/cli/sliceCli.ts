@@ -1,4 +1,4 @@
-import { merge, object, optional, or } from "@optique/core";
+import { map, merge, object, optional, or } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { lineBreak, message, value as valueOf } from "@optique/core/message";
 import type { InferValue } from "@optique/core/parser";
@@ -15,7 +15,7 @@ import { printStartsAgain } from "../commands/sliceStartAgain.ts";
 import { listSlices } from "../commands/slicesListed.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
-import { DALBO_RELAY, type RelayAddress, relayAddressSchema } from "../facts/relayAddress.ts";
+import type { RelayAddress } from "../facts/relayAddress.ts";
 import {
   type Agent,
   agentSchema,
@@ -28,8 +28,13 @@ import {
   sliceStateSchema,
 } from "../facts/sliceSchema.ts";
 import { recorded } from "../recording/recorded.ts";
-import { argumentOf, commandOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
-import { PASSED, refuse, settle, UNABLE } from "./args.ts";
+import { author, relay } from "../catalog/common.ts";
+import { argumentOf, commandOf, flagOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
+import { whoWords } from "../sliks/agentAsked.ts";
+import { showChanged } from "../sliks/reads/changedCli.ts";
+import { POLL_LOOKS } from "../poll/pollWords.ts";
+import { anyOf, lookedForBy } from "../sliks/reads/looks.ts";
+import { PASSED, refuse, sayUnread, settle, UNABLE } from "./args.ts";
 import type { Usage } from "./words.ts";
 import { renderSigned, renderSlices } from "./renderSlices.ts";
 import { idOf, printSet, printStarted, wrote } from "./slicePrint.ts";
@@ -42,8 +47,7 @@ const AGENT = agentSchema.parse("devalbo");
 /** The slice command `command` acts on: its own entry's words, as `slice start`'s say a purpose subslice. */
 const sliceOf = (command: "slice assign" | "slice set" | "slice start") =>
   argumentOf(command, "slice", sliceIdSchema, SLICE);
-export const author = valuedOf("author", agentSchema, "AGENT", AGENT);
-export const relay = valuedOf("relay", relayAddressSchema, "URL", DALBO_RELAY);
+export { author, relay } from "../catalog/common.ts";
 const state = valuedOf("state", sliceStateSchema, "STATE", "planned");
 const owner = valuedOf("owner", agentSchema, "AGENT", AGENT);
 const note = valuedOf("note", noteSchema, "TEXT", noteSchema.parse("-"));
@@ -230,19 +234,41 @@ export const SLICE_SET = recorded(
 /** `dalbo slice start`: a slice's branch and plan, or a purpose subslice's branch. */
 export const SLICE_START = recorded(nameOf("slice start"), merge(startWords, WHY), runStart);
 
-const slicesWords = object({
-  state,
-  owner,
-  author,
-  relay,
-});
+const listWords = object({ state, owner, author, relay });
+
+/** `--changed` and its agent (answer 26): an agent without `--changed` is Optique's usage error. */
+const changedPart = optional(object({ changed: flagOf("changed"), who: whoWords("slices") }));
+
+/** `slices`' words: the list's, and `--changed`'s, never both (answer 26). */
+const slicesWords = merge(listWords, object({ asking: changedPart }));
+
+/** `slices --changed`'s looks (Design 6, answer 29): its own runs, and `poll`'s. */
+export const CHANGED_LOOKS = anyOf(
+  POLL_LOOKS,
+  lookedForBy(
+    "slices",
+    map(merge(slicesWords, WHY), (asked) => ({ ...asked, who: asked.asking?.who })),
+    (asked) => asked.asking === undefined,
+  ),
+);
 
 /** `dalbo slices`: every slice, filtered. */
 export const SLICES = recorded(
   nameOf("slices"),
   merge(slicesWords, WHY),
-  async (ctx, asked, cwd) => {
+  async (ctx, asked, cwd, usage) => {
     const read = writeOf(asked);
+    if (asked.asking !== undefined) {
+      if (asked.state !== undefined || asked.owner !== undefined) {
+        sayUnread(
+          ctx,
+          message`${optionNamed("changed")} lists changes, never with a filter`,
+          usage,
+        );
+        return UNABLE;
+      }
+      return showChanged(ctx, cwd, read, asked.asking.who, CHANGED_LOOKS);
+    }
     const filter = { state: asked.state ?? null, owner: asked.owner ?? null };
     const listed = await listSlices(ctx, cwd, read, filter);
     if (!listed.success) {

@@ -84,6 +84,7 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 | `Given <agent> has said <label>[ because "<why>"] to <writer>/<n>` (012c's) | that agent's response, by `dalbo label`, the quoted why given as `--reason` (R10; the sentence's words 012c's, as built), signed by it |
 | `Given <agent> has run sliks rx`                                            | `sliks rx` run as that agent, every message new to it then marked seen                                                                 |
 | `Given <agent> answered <writer>/<n> with <text>`                           | `sliks tx` by that agent, `--re <writer>/<n>`, that text                                                                               |
+| `Given <agent> has run "<command>"`                                         | run as that agent, as `When <agent> runs`; exit 0 or the scenario stops: how a request is sent (msg 245)                               |
 | `Given <agent> last ran <command> at <time>`                                | a succeeded `commandRan` of that command by that agent, its `startedAt` that time, in the imported export                              |
 | `When <agent> runs "<command>"`                                             | the command run as that agent, `DALBO_AUTHOR` and `DALBO_CLANKER` set to it                                                            |
 | `Then it prints:` (a doc string)                                            | stdout is exactly those lines                                                                                                          |
@@ -100,49 +101,59 @@ the messages printed, by id**: one written mid-run is left unseen (cl-rp1, msg 1
 
 ## The cases
 
-| Case     | Kind     | Shows                                                                                      |
-| -------- | -------- | ------------------------------------------------------------------------------------------ |
-| TX-01    | scenario | a message to one agent: numbered next, its header and lines printed, its page written      |
-| TX-02    | scenario | to two, a `poll` line each; to nobody, none                                                |
-| TX-03    | scenario | a request labelled at entry; `--for-the-record` not; `--re` not unless `--asks`            |
-| TX-04    | scenario | each refusal, nothing written                                                              |
-| TX-05    | property | numbers under concurrent sends from one writer, from many processes, unique, gapless       |
-| TX-06    | scenario | `--re` and `--supersedes` by id or `<writer>/<n>`, each a relation row; the old one stays  |
-| TX-07    | scenario | a box with a message the store has no row for refused; no box, or all in, taken            |
-| TX-08    | scenario | `--label` one of the four; to one agent, a request too; `--for-the-record` not; each code  |
-| TX-09    | scenario | to two, a group message, never a request; `--asks` to two, a direct request to each        |
-| TX-10    | scenario | a message wrong two ways names the first refusal of the order alone                        |
-| RX-01    | scenario | new messages whole, oldest first, then marked seen                                         |
-| RX-02    | scenario | a request's `respond:` line; none under a message that isn't one                           |
-| RX-03    | unit     | a run stopped before all are printed marks nothing                                         |
-| RX-04    | scenario | nothing new: `pong: nothing new`, nothing marked                                           |
-| RX-05    | scenario | another's name refused, `AGENT_NOT_YOU`, nothing marked                                    |
-| RX-06    | unit     | a message written between the read and the marks is left unseen, by `rx` and by `poll`     |
-| OWED-01  | scenario | a request seen and not answered is owed; answered, not; declined, not                      |
-| OWED-02  | scenario | accepted and questioned stay owed, shown with the response                                 |
-| OWED-03  | scenario | an `re` by the reader answers; `adds` and `corrects` don't; answered unseen, never owed    |
-| OWED-04  | scenario | a superseded request stops being owed; the superseding request owed from unseen            |
-| OWED-05  | scenario | a second response refused, `ALREADY_SAID`; a change of mind by `re`, answering it          |
-| OWED-06  | scenario | a request unseen is under `rx`, not `owed`; a group message owes nothing                   |
-| REC-01   | scenario | each reader's seen, response and answer on the writer's messages since its last look       |
-| REC-02   | scenario | run twice with a look kept between, nothing repeats; a look not kept shows it again        |
-| REC-03   | scenario | a superseded message shown once under `receipts`; an answer under `receipts` and `rx`      |
-| CHG-01   | scenario | a slice's state set by another since the last poll is shown; the agent's own too           |
-| CHG-02   | scenario | a `sliks receipts` run alone leaves `--changed`'s `since`, a change before it shown        |
-| SINCE-01 | scenario | `since` the run's `startedAt`, rows at it shown; a refused run counts not; pending read    |
-| SINCE-02 | scenario | a read naming another agent leaves that agent's `since` where it was                       |
-| POLL-01  | scenario | the four parts under their headings, in order                                              |
-| POLL-02  | scenario | `--self` said first; neither given `AGENT_REQUIRED`; another's name `AGENT_NOT_YOU`        |
-| POLL-03  | unit     | a `poll` stopped in any part marks nothing seen                                            |
-| POLL-04  | scenario | nothing to do: one line, `nothing new for <agent> since …`, exit 0, nothing marked (R13)   |
-| POLL-05  | scenario | `--exit-code`: 0 with nothing to do, 1 with something, 2 unable (R13)                      |
-| POLL-06  | scenario | a request owed, nothing else new: something to do, never the one line (R13)                |
-| POLL-07  | unit     | `--exit-code`'s 1 kept as `done` by `endingOf`, a look that moves `since` (R13)            |
-| POLL-08  | unit     | the poll hook: 0 blocks with `poll`'s line; 1, 2 and no `DALBO_CLANKER` let it through     |
-| POLL-09  | scenario | `poll --check` writes nothing: no seen mark, `since` unmoved; the next poll finds the news |
-| POLL-10  | unit     | a `poll` whose `commandTyped` doesn't parse counts as no look: its news shown again        |
-| IF-01    | unit     | each query function's structure from rows, apart from any command                          |
-| TRIP-01  | scenario | a request's round trip: sent, polled, accepted, answered, the answer polled, owed empty    |
+| Case       | Kind     | Shows                                                                                         |
+| ---------- | -------- | --------------------------------------------------------------------------------------------- |
+| TX-01      | scenario | a message to one agent: numbered next, its header and lines printed, its page written         |
+| TX-02      | scenario | to two, a `poll` line each; to nobody, none                                                   |
+| TX-03      | scenario | a request labelled at entry; `--for-the-record` not; `--re` not unless `--asks`               |
+| TX-04      | scenario | each refusal, nothing written                                                                 |
+| TX-05      | property | numbers under concurrent sends from one writer, from many processes, unique, gapless          |
+| TX-06      | scenario | `--re` and `--supersedes` by id or `<writer>/<n>`, each a relation row; the old one stays     |
+| TX-07      | scenario | a box with a message the store has no row for refused; no box, or all in, taken               |
+| TX-08      | scenario | `--label` one of the four; to one agent, a request too; `--for-the-record` not; each code     |
+| TX-09      | scenario | to two, a group message, never a request; `--asks` to two, a direct request to each           |
+| TX-10      | scenario | a message wrong two ways names the first refusal of the order alone                           |
+| TX-11      | scenario | `--about` a slice or a message: a `slikHighlighted` about it; anything else, each code        |
+| RX-01      | scenario | new messages whole, oldest first, then marked seen                                            |
+| RX-02      | scenario | a request's `respond:` line; none under a message that isn't one                              |
+| RX-03      | unit     | a run stopped before all are printed marks nothing                                            |
+| RX-04      | scenario | nothing new: `pong: nothing new`, nothing marked                                              |
+| RX-05      | scenario | another's name refused, `AGENT_NOT_YOU`, nothing marked                                       |
+| RX-06      | unit     | a message written between the read and the marks is left unseen, by `rx` and by `poll`        |
+| RX-07      | scenario | `rx devalbo --author devalbo`, `DALBO_CLANKER` empty: devalbo's messages printed, marked seen |
+| OWED-01    | scenario | a request seen and not answered is owed; answered, not; declined, not                         |
+| OWED-02    | scenario | accepted and questioned stay owed, shown with the response                                    |
+| OWED-03    | scenario | an `re` by the reader answers; `adds` and `corrects` don't; answered unseen, never owed       |
+| OWED-04    | scenario | a superseded request stops being owed; the superseding request owed from unseen               |
+| OWED-05    | scenario | a second response refused, `ALREADY_SAID`; a change of mind by `re`, answering it             |
+| OWED-06    | scenario | a request unseen is under `rx`, not `owed`; a group message owes nothing                      |
+| OWED-07    | unit     | an `adds` or `corrects` by the reader doesn't answer a request                                |
+| REC-01     | scenario | each reader's seen, response and answer on the writer's messages since its last look          |
+| REC-02     | scenario | run twice with a look kept between, nothing repeats; a look not kept shows it again           |
+| REC-03     | scenario | a superseded message shown once under `receipts`; an answer under `receipts` and `rx`         |
+| CHG-01     | scenario | a slice's state set by another since the last poll is shown; the agent's own too              |
+| CHG-02     | scenario | a `sliks receipts` run alone leaves `--changed`'s `since`, a change before it shown           |
+| SINCE-01   | scenario | `since` the run's `startedAt`, rows at it shown; a refused run counts not; pending read       |
+| SINCE-02   | scenario | a read naming another agent leaves that agent's `since` where it was                          |
+| SINCE-03   | unit     | a row at the run's exact `startedAt` is shown (`>=`)                                          |
+| POLL-01    | scenario | the four parts under their headings, in order                                                 |
+| POLL-02    | scenario | `--self` said first; neither given `AGENT_REQUIRED`; another's name `AGENT_NOT_YOU`           |
+| POLL-11    | scenario | `--self` with `DALBO_CLANKER` empty: `CLANKER_REQUIRED`, nothing written                      |
+| CLANKER-01 | unit     | `--self` with `DALBO_CLANKER` unset: `CLANKER_REQUIRED`, as empty is                          |
+| CLANKER-02 | unit     | `DALBO_CLANKER` not an agent's name: `AGENT_INVALID`                                          |
+| SELF-01    | scenario | `--self` with `DALBO_CLANKER` not the author: `AGENT_NOT_YOU`, no `since` moved               |
+| POLL-08c   | unit     | the hook with `DALBO_AUTHOR` unset: the prompt let through                                    |
+| CHG-05     | unit     | a change row without an author: `by no one signed`                                            |
+| POLL-03    | unit     | a `poll` stopped in any part marks nothing seen                                               |
+| POLL-04    | scenario | nothing to do: one line, `nothing new for <agent> since …`, exit 0, nothing marked (R13)      |
+| POLL-05    | scenario | `--exit-code`: 0 with nothing to do, 1 with something, 2 unable (R13)                         |
+| POLL-06    | scenario | a request owed, nothing else new: something to do, never the one line (R13)                   |
+| POLL-07    | unit     | `--exit-code`'s 1 kept as `done` by `endingOf`, a look that moves `since` (R13)               |
+| POLL-08    | unit     | the poll hook: 0 blocks with `poll`'s line; 1, 2 and no `DALBO_CLANKER` let it through        |
+| POLL-09    | scenario | `poll --check` writes nothing: no seen mark, `since` unmoved; the next poll finds the news    |
+| POLL-10    | unit     | a `poll` whose `commandTyped` doesn't parse counts as no look: its news shown again           |
+| IF-01      | unit     | each query function's structure from rows, apart from any command                             |
+| TRIP-01    | scenario | a request's round trip: sent, polled, accepted, answered, the answer polled, owed empty       |
 
 ## Answered at the build
 
@@ -174,6 +185,98 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
 9. **A store with no JSON store:** `tx` writes its rows and no page, and its path line is left out; never refused.
    `rx` renders each page's text from the rows, writing nothing.
 
+10. **`rx`'s page text, refined** (cl-rv1, msg 246, 1): each page's text up to and including its `## To` list, so
+    without the page's last two lines, the blank line and `SLIK_GENERATED` (`Rendered by dalbo from the store's day
+    logs…`, `pages/templates/sliks.ts`), which is the file's note, not the message's, and untrue where no page is kept.
+    So `rx` prints the same on every set.
+11. **The closing line** (msg 246, 2): a blank line between the last message and `respond to each request, do what they
+    ask, send on what follows`.
+12. **An empty `DALBO_CLANKER` is unset** (msg 245, 2), as an empty `DALBO_AUTHOR` is: `--self` and the hook read it so,
+    and POLL-02's and POLL-08's "no `DALBO_CLANKER`" is the empty value in a scenario, the runner clearing it as it clears
+    `DALBO_AUTHOR`.
+
+13. **`--changed`'s order** (msg 247, 1): oldest first, across all the agent's slices.
+14. **OWED-03's `adds` and `corrects`** (msg 247, 2): `sliks tx` makes neither, so that half is **OWED-07**, a unit case,
+    the build's; OWED-03 keeps the `re` that answers and the answer given unseen.
+15. **`owed`'s response** (msg 247, 3): `; accepted`, `; questioned`, or `; questioned: <reason>`, as `receipts` words
+    them; a declined request isn't owed.
+16. **`--self` with `DALBO_CLANKER` unset or empty** (msg 247, 4; the design's gap): refused, exit 2, nothing written,
+    a new code beside `AUTHOR_REQUIRED`, for every command taking `--self`, now and to come (devalbo: "shouldn't
+    exception happen in any case, not just poll?"; the catalog's rule for `--self`):
+    ```text
+    dalbo: CLANKER_REQUIRED: --self needs DALBO_CLANKER, and it isn't set
+      start the session as yourself: DALBO_CLANKER=<you> claude
+    ```
+    The hook never reaches it: unset, it lets the prompt through first (POLL-08).
+17. **`poll`'s layout** (msg 247, 5): one blank line between blocks, the `--self is …` line being a block, and each part
+    its heading then its lines; none after the last. With nothing to do, `--self`'s line and the one line, no blank
+    between, as the idle pong (R13).
+18. **SINCE-01's boundary** (msg 247, 6): a row at the run's exact `startedAt`, shown (`>=`), is **SINCE-03**, a unit case
+    on `sinceOf`'s use, the build's; SINCE-01 holds a pending look counting and a refused one not.
+
+19. **`--about <reference>`** (cl-vk7, msg 222; devalbo, 2026-12-21: "build --about for slices and messages only and
+    leave a note in 27 about how we resolved this"): a slice id or a message's `<writer>/<N>`, writing a `slikHighlighted`
+    of the whole message about it, with the message's rows, all or none (the guide's short and full forms,
+    `said-about-rows.md`). Refused with the `SLIK_NOT_FOUND` step of the order (4): a slice the store hasn't,
+    `SLICE_NOT_FOUND`; a message it hasn't, `SLIK_NOT_FOUND`; anything else, `REFERENCE_NOT_YET`, `label`'s code, its words
+    saying item 27 brings other references. **TX-11.**
+20. **The text's two limits** (msg 222): a typed text over 8,000 characters is `COMMAND_TOO_LONG`, as every command
+    line is, so `TEXT_TOO_LONG` is reached by `--file`; a `--file` that isn't there is `TEXT_REQUIRED`, `no text: no file
+    at <path>`. Both as built.
+
+21. **`--about`'s row** (cl-rv1, msg 248; as cl-vk7 built it, msg 223): a `slikHighlighted` for each message sent,
+    `highlightedText` null (the whole message), about the slice's `sliceAdded` row (`aboutKind` `sliceAdded`, `aboutId`
+    its id) or the message's `slikWritten` row, as `ROW_KINDS` reads them.
+22. **`DALBO_CLANKER` unset, not only empty** (msg 248, 16): the scenarios' runner always sets it, so unset is
+    **CLANKER-01**, a unit case, the build's.
+
+23. **"The runner" is the author** (cl-rp1, msg 158, from slice-012e's Design 3): `AGENT_NOT_YOU`, `rx`'s and `poll`'s,
+    compares the name with the run's author (`--author`, or `DALBO_AUTHOR`), never with `DALBO_CLANKER`, which only
+    `--self` reads. So `sliks rx devalbo --author devalbo` in devalbo's terminal, `DALBO_CLANKER` unset, marks devalbo's
+    messages seen, devalbo's act. **RX-07.**
+
+24. **`rx`'s words, as cl-vk7 built them** (msg 224), taken whole:
+    - `AGENT_REQUIRED`, neither given: `dalbo: AGENT_REQUIRED: sliks rx needs an agent: name one, or --self`, then
+      `  did you mean: dalbo sliks rx --self`.
+    - `AGENT_NOT_YOU`: `dalbo: AGENT_NOT_YOU: <agent> isn't who's running this: you're <author>`, then `  did you
+      mean: dalbo sliks rx <author>`.
+    - `--self is <agent>, from DALBO_CLANKER` and a blank line first, as `poll`'s (answer 17), before a refusal too.
+    - `DALBO_CLANKER` not an agent's name: `dalbo: AGENT_INVALID: DALBO_CLANKER is <value>, not an agent's name`, then
+      `  start the session as yourself: DALBO_CLANKER=<you> claude`. **CLANKER-02**, a unit case, cl-vk7's.
+    - An agent and `--self` both: a usage error, exit 2.
+    - The order: `AGENT_REQUIRED`, `CLANKER_REQUIRED`, `AGENT_INVALID` before the store opens; `AUTHOR_REQUIRED`; then
+      `AGENT_NOT_YOU` under the held write. `poll`, `owed`, `receipts` and `slices --changed` the same, their own
+      names in the words.
+
+25. **No blank line before a refusal** (cl-vk7, msg 225, correcting answer 24's misreading of msg 224): `--self is …`
+    then the refusal right under it; the blank line comes only before what a run shows.
+26. **`slices --changed`'s usage** (msg 225, 1): `dalbo slices [--state STATE] [--owner AGENT] [--changed] [(AGENT |
+    --self)]`, `--changed` a flag, the agent beside it as `rx` takes it, so `slices --changed <agent>|--self` is typed as
+    designed. `--changed` with neither, `AGENT_REQUIRED`; an agent or `--self` without `--changed`, or `--changed` with
+    `--state` or `--owner`, a usage error, exit 2.
+27. **`--self` must be the signer** (msg 225, 2; devalbo, 2026-12-21: "Refuse the mismatch (Recommended)"): every
+    command taking `--self` refuses it `AGENT_NOT_YOU` when `DALBO_CLANKER` isn't the run's author, since `--self` means
+    whoever runs it and a look is kept by its author. No schema change. **SELF-01**, a scenario, cl-rv1's.
+28. **A reader who answered without a `slikSeen`** (msg 225, 3): `  <reader> hasn't seen your <N>[; <response>][;
+    answered by msg <M>]`, as built.
+29. **`poll`'s looks** join `since` at part 6, as Design 6 has it (msg 225, 4).
+
+30. **The hook's author is the session's `DALBO_AUTHOR`, no fallback** (cl-rp1, msgs 159 and 160; devalbo, 2026-12-21:
+    "no... it should be set"): sessions start with both variables, so the hook inherits both. With `DALBO_AUTHOR`
+    unset, the hook lets the prompt through, as with `DALBO_CLANKER` unset. **POLL-08c**, cl-vk7's unit case with the
+    hook's others.
+
+31. **`slices --changed`'s words as built** (cl-vk7, msg 226), in place of answer 26's usage line: Optique draws
+    `dalbo slices [--state STATE] [--owner AGENT] [--author AGENT] [--relay URL] [--changed [(AGENT | --self)]]`. An
+    agent without `--changed`: ``dalbo: Required flag `--changed` is missing.`` and the usage; with `--state` or
+    `--owner`: ``dalbo: `--changed` lists changes, never with a filter``, then the usage; each exit 2. Its lines,
+    `  <slice>: <change> by <author> at <time> UTC`, oldest first, `by no one signed` for a row without an author, or
+    `no change to your slices`.
+
+32. **Answer 31's remainders** (cl-rv1, msg 254): `--self` without `--changed` is refused as an agent is, Optique's
+    `Required flag` error, exit 2. `by no one signed` is **CHG-05**, a unit case, cl-vk7's, since a scenario can't
+    write a row without an author.
+
 **E1, a request's round trip:** taken, TRIP-01.
 
 **cl-vk7's, msg 215:**
@@ -191,6 +294,8 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
    model); `suppressOriginalPrompt` set on a block; the `timeout` given explicitly, 10 seconds, **a hook that times out letting the prompt through** (cl-rp1, msg 152; a
    POLL-08 case); workspace trust said
    in the switch-over's steps.
+5. **`--changed`'s note** (msg 221): (a), a `note: <text>` line of its own after the set it came with, once a write; a
+   state and an owner set together, with a note, three lines. Each line says one thing.
 
 ## Changes
 
@@ -221,3 +326,15 @@ same turn (planning.md 1.3). None changes a behaviour approved; each says what t
   through.
 - **2026-12-21:** cl-rp1's question (msg 154): the seen marks name only the messages printed, by id; one written mid-run
   left unseen; RX-06, a unit case, the build's.
+- **2026-12-21:** cl-rv1's question (msg 245): `Given <agent> has run "<command>"`, the sentence a request is sent by,
+  as the steps' own `tx` runs that answer 7 names.
+- **2026-12-21:** cl-rv1's 10 to 12 (msgs 245, 246) and cl-vk7's 5 (msg 221) answered.
+- **2026-12-21:** cl-rv1's six (msg 247), answers 13 to 18: OWED-07 and SINCE-03, unit cases; `CLANKER_REQUIRED` new, POLL-11.
+- **2026-12-21:** cl-vk7's msg 222: `--about` for slices and messages (devalbo's answer), TX-11; the text's two limits.
+- **2026-12-21:** answers 21 and 22 (cl-rv1 msg 248): `--about`'s row as built; CLANKER-01.
+- **2026-12-21:** answer 23 (cl-rp1 msg 158): the runner is the author; RX-07.
+- **2026-12-21:** answer 24 (cl-vk7 msg 224): `rx`'s words as built, the order; CLANKER-02.
+- **2026-12-21:** answers 25 to 29 (cl-vk7 msg 225); 27 devalbo's; SELF-01.
+- **2026-12-21:** answer 30 (cl-rp1 msgs 159, 160; devalbo): the hook's author, no fallback; POLL-08c.
+- **2026-12-21:** answer 31 (cl-vk7 msg 226): `slices --changed`'s words as built.
+- **2026-12-21:** answer 32 (cl-rv1 msg 254): `--self` without `--changed`; CHG-05.
