@@ -56,6 +56,13 @@ const SEEN = /^Seen\b[^:]*:\s*/u;
 const POLL = /\bpoll\b[;:]?\s*(?:read\b:?\s*)?/u;
 const UP_TO = new RegExp(String.raw`(${NAME})\s+(\d+)`, "gu");
 
+/** Whether a line is one that may name what it read: it begins with a name, a date or `Seen` (answer 59); prose isn't. */
+export const isReadingLine = (line: string): boolean =>
+  /^\*\*Read up to\b/u.test(line) ||
+  SEEN.test(line) ||
+  STARTS_DATED.test(line) ||
+  STARTS_NAMING.test(line);
+
 /** The part of a line that names what it read, or none. */
 const namingPart = (line: string): string => {
   const seen = SEEN.exec(line);

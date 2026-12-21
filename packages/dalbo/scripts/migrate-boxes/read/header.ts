@@ -37,7 +37,10 @@ export interface HeaderRead {
   readonly time: Timestamp;
   readonly number: SlikNumber;
   readonly relations: readonly RelationRead[];
-  /** A `;` note, `from`, a clause naming no message, or words around a target: kept in the report alone (53, 54). */
+  /**
+   * A `;` note, `from`, a clause naming no message, words around a target, or a repo named: kept in the report alone
+   * (53 to 55).
+   */
   readonly noted: boolean;
   /** A list, a range, or a target with no writer, written a target a tag (41). */
   readonly spelled: boolean;
@@ -154,7 +157,8 @@ export const readHeader = (text: string, year: number): HeaderOf => {
     time: at,
     number: slikNumberSchema.parse(Number(number)),
     relations: relations.relations,
-    noted: relations.noted,
+    // a repo named, `(dalbo-mono-repo)`, is kept with the header whole, whom it went to with it (answer 55)
+    noted: relations.noted || repo !== undefined,
     spelled: relations.spelled,
     wordStored: relations.wordStored,
     whole: fileTextSchema.parse(whole),

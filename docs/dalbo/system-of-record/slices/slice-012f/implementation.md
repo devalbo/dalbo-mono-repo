@@ -268,3 +268,22 @@ every lesson the script got wrong a finding I fix.
    (cl-ops1's 14) names those after its colon, for `not-to-me`. Over the boxes at the records' working copy now, every
    one of 1,548 headers reads, and no line naming a message is without a time. `targets.ts` is a sixth file in
    `read/`, the targets shared by the headers and the lines.
+6. **The relay probe is the facts port's, and `migrateBoxes` takes the repo's folder and the relay** (part 5, answers
+   57 and 58): `Facts` gains `relayAnswers(address)`, its Node side `src/adapters/node/relayProbe.ts` (a WebSocket
+   opened within a second, a web API as a browser has it, tested against a relay served and a server that never
+   answers), the fake's `relaysAnswering`; the guard asks it, never the store's config. `migrateBoxes(ctx, from, run)`
+   takes `from`, the folder it runs in, since `Code.filesAt` and the store need the repo's root and `Context` carries
+   none, and `run` is `MigrationRunInput` with answer 58's `relay`, `DALBO_RELAY` when null. The contract file's
+   `MigrateBoxes` type is unchanged, not applied, a question for cl-albo1 (msg 259).
+7. **What the counts count, as built** (part 5, answer 10, 57): `written` counts the messages, relations and seens a
+   run writes, a message's rows to each it's to not apart; `rows` the author's messages with a row after the run;
+   `waiting` the relations alone, so answer 10's second identity holds, a read that waits a `waiting` line and in
+   `linesSeen` (answer 57's Q5); `listed` every listed line, those for the record too. An inbox line naming a message
+   whose box hasn't it (one relayed inline before the files, 18 lines by the scratch scan) is listed
+   `target-not-found` and counted among the lines listed, a fifth reason beside answer 10's four: a question for
+   cl-albo1 (msg 259), with whether the gate's `nothing-waiting` reads the `waiting` lines, reads' with them.
+8. **A repo named in a header is noted** (part 5, answer 55): msg 616's `(dalbo-mono-repo)` marks its header noted,
+   so it's kept whole in a `header` line, whom it went to with it; part 4's case for it changed with it.
+9. **The probe settles before it closes** (part 5): closing a WebSocket still connecting fires its error inside
+   `close`, so a probe that closed first settled from that error, whatever it meant to say; seen when a fault planted
+   in its wait wasn't caught. It settles, then closes.

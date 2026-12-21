@@ -45,7 +45,7 @@ describe("a header's parts", () => {
       "cl-albo1 (dalbo-mono-repo) → bfg-mono-repo's clanker @ Dec 21 15:39:29 UTC [msg 616]: **devalbo has made**\n",
     );
     expect([header.writer, header.to, header.relations]).toEqual(["cl-albo1", ["nobody"], []]);
-    expect(flags(header)).toEqual({ noted: false, spelled: false, wordStored: false });
+    expect(flags(header)).toEqual({ noted: true, spelled: false, wordStored: false });
   });
 
   it("by-cl-albo1/msg-71.md: wrapped across a line break, two targets with words around them (54)", () => {
