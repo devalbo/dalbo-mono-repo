@@ -570,6 +570,9 @@ From the repo's root: `pnpm dalbo <command>`.
   for every command, exit 2, nothing written; no command catches it.
 - **A crash exits 2, never 1** (slice-033): 1 is `poll --exit-code`'s "something to do". What's thrown is printed whole
   on stderr, its stack and causes too (`src/adapters/node/exit.ts`).
+- **A read lists the boxes' files before the messages' rows** (slice-033): a message's file is written after its row, so
+  one sent as the read runs is never a file with no row; `BOX_NOT_IMPORTED` is said only of one that truly has none
+  (`importedRowsIn`, `src/sliks/rx.ts`, which every read goes through).
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. The
   whole version is compared (slice-029): `.nvmrc`'s `26.15.1` refuses 26.14.0 and 26.15.0, its `26`

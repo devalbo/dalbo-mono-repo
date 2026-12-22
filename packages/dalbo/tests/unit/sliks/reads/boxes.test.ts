@@ -77,3 +77,36 @@ describe("the reads refuse a box not imported (IMP-01)", () => {
     expect((await cli(fake, "poll", "cl-rv1")).printed[0]).toMatch(/^dalbo: AGENT_NOT_YOU/u);
   });
 });
+
+/** The reads that take no lock, so a message can be sent as they run (slice-033, C20). */
+const UNLOCKED = READS.filter(([first, second]) => first !== "poll" && second !== "rx");
+
+/** `sentWorld`, cl-rv1's second message sent, its row then its page, as the boxes are first listed. */
+const sendingWorld = async (when: "before" | "after") => {
+  const fake = await sentWorld();
+  let sent = false;
+  const send = async () => {
+    if (sent) return;
+    sent = true;
+    await tx(fake, "and this", "--to", "cl-vk7", "--author", "cl-rv1");
+    fake.files.set(`${BOXES}/by-cl-rv1/msg-2.md`, "and this");
+  };
+  const list: typeof fake.ctx.files.list = async (folder) => {
+    if (folder !== `${BOXES}/by-cl-rv1`) return fake.ctx.files.list(folder);
+    if (when === "before") await send();
+    const listed = await fake.ctx.files.list(folder);
+    await send();
+    return listed;
+  };
+  return { ...fake, ctx: { ...fake.ctx, files: { ...fake.ctx.files, list } } };
+};
+
+describe("a message sent while a read runs (slice-033, C20; case 19)", () => {
+  it.each(UNLOCKED)("%s %s %s: taken, sent just before its box is listed", async (...words) => {
+    expect((await cli(await sendingWorld("before"), ...words)).code).toBe(0);
+  });
+
+  it.each(UNLOCKED)("%s %s %s: taken, sent just after its box is listed", async (...words) => {
+    expect((await cli(await sendingWorld("after"), ...words)).code).toBe(0);
+  });
+});

@@ -14,8 +14,7 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import type { Listed, SliksFilter } from "../queries/views.contract.ts";
 import { listed, namedSchema } from "../queries/views.ts";
-import { slikRowsIn } from "../rx.ts";
-import { boxesRefusal, heldIn } from "./boxes.ts";
+import { importedRowsIn } from "../rx.ts";
 import { responseSaid } from "./owedCli.ts";
 
 /**
@@ -96,8 +95,8 @@ export const LIST = recorded(nameOf("sliks"), listWords, async (ctx, asked, cwd)
   const needed = toNeeded(filter);
   if (needed !== null) return refuse(ctx, needed);
   const read = await withStore(ctx, cwd, writeOf(asked), async (store, { root }) => {
-    const rows = await slikRowsIn(store);
-    return (await boxesRefusal(ctx, root, heldIn(rows))) ?? succeeded(listed(rows, filter));
+    const imported = await importedRowsIn(ctx, root, store);
+    return imported.success ? succeeded(listed(imported.data, filter)) : imported;
   });
   if (!read.success) return refuse(ctx, read.error);
   ctx.print(shownWords(listShown(read.data)));

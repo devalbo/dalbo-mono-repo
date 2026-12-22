@@ -239,5 +239,10 @@ Filled in as the work goes.
 - **2026-12-22, part 3's trial passed:** Evolu alone, two sends at once by one author, 24 pairs each of a known author and a new one, with a relay running and without: all
   96 pairs kept both. The JSON store's rule for its lock (a hold given, `exclusive`'s, or the lock taken) is shared with Evolu's as `lockedOver`, in `json/lockHeld.ts`.
 - **2026-12-22, part 4, with whole commands** (`checks/reads-while-sending.mjs`, on a trio, 25 seconds each, chance): one author sending without pause as three read. With one look, 2 of 30
-  `sliks` were refused `STORE_PARITY`; with two, none of 31. **Not in the contract, and left as it is, for cl-albo1:** the same run refused 2 reads of 46 `BOX_NOT_IMPORTED`. A plain read lists the
+  `sliks` were refused `STORE_PARITY`; with two, none of 31. **Not in the contract then, for cl-albo1 (C20 now, below):** the same run refused 2 reads of 46 `BOX_NOT_IMPORTED`. A plain read lists the
   rows, then the boxes' files (`sliks/reads/boxes.ts`), with no lock, so a message sent between the two is a file with no row. The file isn't touched by this slice.
+- **2026-12-22, cl-albo1's msg 735,** on part 2: the making's platform of its own stands, no contract change. It takes its locks from `testCreateLockManager`, which Evolu exports for its own tests, so an Evolu
+  upgrade has to pass this slice's test of it (`tests/unit/facts/evolu/`). The pending rows' file taken by two at once is case 1.
+- **2026-12-22, part 5:** the five catches in `migrate` don't each pass a held lock on: `migrateFailed`, which they all call, throws it. `runRecorded` is given the CLI's `refuse`.
+- **2026-12-22, C20** (cl-albo1's msg 733, from part 4's trial): the boxes' files listed before the rows. Every read goes through one function, `importedRowsIn`, so none can take them in the other order; `tx` lists
+  its own. The five reads that take no lock failed on the old order, a message sent as its box is listed, and pass now. A `msg-0.md` is no message now, so it's skipped, where it was refused.

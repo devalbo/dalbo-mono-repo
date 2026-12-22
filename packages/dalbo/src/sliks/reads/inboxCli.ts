@@ -10,8 +10,7 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import type { Unread } from "../queries/views.contract.ts";
 import { unread } from "../queries/views.ts";
-import { slikRowsIn } from "../rx.ts";
-import { boxesRefusal, heldIn } from "./boxes.ts";
+import { importedRowsIn } from "../rx.ts";
 import { sliceRowsIn } from "./changedCli.ts";
 
 /**
@@ -36,9 +35,9 @@ export const inboxWords = merge(object({ unread: flagOf("unread"), author, relay
 /** `dalbo inbox --unread`: each agent's unseen, counted. */
 export const INBOX = recorded(nameOf("inbox"), inboxWords, async (ctx, asked, cwd) => {
   const read = await withStore(ctx, cwd, writeOf(asked), async (store, { root, repoId }) => {
-    const rows = await slikRowsIn(store);
-    const box = await boxesRefusal(ctx, root, heldIn(rows));
-    return box ?? succeeded(unread(rows, await sliceRowsIn(store, repoId)));
+    const imported = await importedRowsIn(ctx, root, store);
+    if (!imported.success) return imported;
+    return succeeded(unread(imported.data, await sliceRowsIn(store, repoId)));
   });
   if (!read.success) return refuse(ctx, read.error);
   ctx.print(shownWords(unreadShown(read.data)));

@@ -15,7 +15,7 @@ import {
 } from "../facts/schema.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
 import { linesOf, slikNamedSchema } from "../pages/sliks.ts";
-import { boxesRefusal } from "./reads/boxes.ts";
+import { boxFiles, boxFilesRefusal } from "./reads/boxes.ts";
 import {
   type About,
   aboutOf,
@@ -139,14 +139,15 @@ const checked = async (
 ): Promise<CommandResult<Checked>> => {
   const text = textAsked(asked, signing.me);
   if (!text.success) return text;
+  // The boxes' files before the rows, as every read lists them (slice-033, C20).
+  const files = await boxFiles(ctx, signing.root);
   const written = await signing.store.list("slikWritten");
   const relations = relationsOf(asked, written, signing.me);
   if (!relations.success) return relations;
   const about = await aboutOf(signing, written, asked.about);
   if (!about.success) return about;
-  const box = await boxesRefusal(
-    ctx,
-    signing.root,
+  const box = boxFilesRefusal(
+    files,
     written.map((row) =>
       slikNamedSchema.parse({ writer: row.writtenByAgent, number: row.slikNumber }),
     ),
