@@ -6,6 +6,7 @@ import type { FilePath } from "../../src/adapters/ports.ts";
 import {
   codeOf,
   commandsIn,
+  ENDING,
   gitBlobOf,
   keptAt,
   type RanRow,
@@ -21,21 +22,18 @@ import {
   setUpWorkspaceIn,
   storeOf,
 } from "../helpers/realDalbo.ts";
+import { noGit } from "../helpers/git/noGit.ts";
 import { joined, wsAt } from "../helpers/parts.ts";
 
 /**
- * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of
- * slice-013a, R1 to R4, R8 to R12), as settled in the plan's Designs 15 to 25: what's kept is read back through `facts export`, as anyone outside
- * dalbo would read it.
+ * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of slice-013a, R1 to R4, R8 to
+ * R12), as settled in the plan's Designs 15 to 25: read back through `facts export`, as anyone outside dalbo would.
  */
 
 const SPAWNS_MS = 180_000;
 const AS = { DALBO_AUTHOR: "devalbo" } as const;
 
-/** What each command is given so it ends at once: the relay's port refused, rather than served. */
-const ENDING: Readonly<Record<string, readonly string[]>> = { relay: ["--port", "not-a-port"] };
-
-/** The fields every row has, whatever the command (the data page, `commandRan`). */
+/** The fields every row has (the data page, `commandRan`). */
 const FILLED = [
   "id",
   "author",
@@ -69,9 +67,11 @@ describe("R1: every command dalbo has, reads too, kept as it ends (Done when 1; 
       const commands = [...new Set(commandsIn(help.stdout))];
       expect(commands).toContain("slices");
       const since = new Date().toISOString();
+      const git = await noGit();
       for (const name of commands) {
-        await dalbo(workspace, [...name.split(" "), ...(ENDING[name] ?? [])], AS);
+        await dalbo(workspace, [...name.split(" "), ...(ENDING[name] ?? [])], { ...AS, ...git.on });
       }
+      expect(await git.asked(), "git was run").toEqual([]);
       // Its own runs alone: the workspace's set-up ran `init` before them.
       const rows = (await ranIn(workspace)).filter(({ startedAt }) => (startedAt ?? "") >= since);
       for (const name of commands) {

@@ -28,6 +28,7 @@ import type {
 } from "../../src/recording/usage/lockTimings.contract.ts";
 import { waitOf } from "../helpers/locks/memoryLock.ts";
 import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
+import { passedIn } from "../helpers/locks/passedIn.ts";
 import { takenLocks } from "../helpers/locks/takenLocks.ts";
 import { NODE_TIMING } from "../helpers/locks/timed.ts";
 import { sliceAddedFact } from "../helpers/sliceFacts.ts";
@@ -132,6 +133,14 @@ const TAKERS: readonly Taker[] = [
     body: true,
     run: ({ folder }, timing, body, ms) =>
       holdingFolder(folder, () => Promise.resolve().then(body), waitOf(ms), timing),
+  },
+  {
+    name: "a hold passed in, told once",
+    lock: "folder",
+    takes: true,
+    heldBy: "folder",
+    body: true,
+    run: ({ folder }, timing, body, ms) => passedIn(folder, timing, body, waitOf(ms)),
   },
   {
     name: "openSqliteStore",
@@ -248,10 +257,7 @@ const heldOff = async (at: Place, how: Taker["heldBy"]): Promise<void> => {
   } else if (how !== null) others.push(await sqliteHeld(at.file, how));
 };
 
-const HAD = (lock: HeldLock) => [
-  { what: "waited", lock },
-  { what: "held", lock },
-];
+const HAD = (lock: HeldLock) => ["waited", "held"].map((what) => ({ what, lock }));
 const partsOf = (told: ReturnType<typeof timed>["told"]) =>
   told.map(({ what, lock }) => ({ what, lock }));
 
