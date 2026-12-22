@@ -9,6 +9,7 @@ import {
   createSharedWorker,
   createWebSocket,
   createWorker,
+  testCreateLockManager,
   ok,
 } from "@evolu/common";
 import {
@@ -18,6 +19,7 @@ import {
   startDbWorker,
 } from "@evolu/common/local-first";
 import { createNodeJsSqliteDriver } from "@evolu/nodejs";
+import type { FilePath } from "../../adapters/ports.ts";
 
 installPolyfills();
 
@@ -38,7 +40,13 @@ export const keepDatabaseFiles = () => () => Promise.resolve(ok());
 /** Evolu asks a page to reload when another build of the app takes over; a process has no page. */
 export const noPageToReload = (): void => undefined;
 
-const createNodeEvoluDeps = (): EvoluDeps => {
+/** An Evolu platform, and how to end it: its workers stopped, and every database they hold closed. */
+interface Platform extends AsyncDisposable {
+  readonly deps: EvoluDeps;
+}
+
+const createPlatform = (lockManager: LockManager, named: (channel: string) => string): Platform => {
+  const channel: typeof createBroadcastChannel = (name) => createBroadcastChannel(named(name));
   const output = createConsoleStoreOutput();
   // Silent, the platform's and the workers' alike: dalbo says what Evolu refused itself, in its own
   // words, not Evolu's error objects and stacks (slice-002a2).
@@ -46,9 +54,9 @@ const createNodeEvoluDeps = (): EvoluDeps => {
   const run = createRun({
     console,
     consoleStoreOutputEntry: output.entry,
-    lockManager: navigator.locks,
+    lockManager,
     createWebSocket,
-    createBroadcastChannel,
+    createBroadcastChannel: channel,
     createMessageChannel,
     createMessagePort,
   });
@@ -57,7 +65,7 @@ const createNodeEvoluDeps = (): EvoluDeps => {
     createSqliteDriver: createNodeJsSqliteDriver,
     deleteDatabaseFiles: keepDatabaseFiles,
   };
-  return createEvoluDeps({
+  const deps = createEvoluDeps({
     console,
     createDbWorker: () =>
       createWorker((self) => {
@@ -67,12 +75,13 @@ const createNodeEvoluDeps = (): EvoluDeps => {
       createSharedWorker((self) => {
         void run(initSharedWorker(self));
       }),
-    createBroadcastChannel,
+    createBroadcastChannel: channel,
     createMessageChannel,
     getDevicePersistence: () => Promise.resolve("Persisted"),
-    lockManager: navigator.locks,
+    lockManager,
     reloadApp: noPageToReload,
   });
+  return { deps, [Symbol.asyncDispose]: () => run[Symbol.asyncDispose]() };
 };
 
 const shared: { deps?: EvoluDeps } = {};
@@ -83,4 +92,16 @@ const shared: { deps?: EvoluDeps } = {};
  * another build and stops (`OtherBuildRunningError`). Every store in the process shares this one,
  * as a tab's Evolu instances share theirs, and it lasts as long as the process.
  */
-export const nodeEvoluDeps = (): EvoluDeps => (shared.deps ??= createNodeEvoluDeps());
+export const nodeEvoluDeps = (): EvoluDeps =>
+  (shared.deps ??= createPlatform(navigator.locks, (channel) => channel).deps);
+
+/**
+ * A platform apart from the process's one, for a database made and let go (slice-033, `madeWhole`).
+ * The process's one keeps every database it has opened open until the process ends, its store closed
+ * or not, so one made by it and then moved would be written where it no longer is ("attempt to write
+ * a readonly database"; tried, 2026-12-22). Its channels are named `name`'s, and its locks are its own,
+ * by the lock manager Evolu gives its tests for that, so neither platform takes the other for another
+ * build. Disposed, its workers stop and its databases are closed.
+ */
+export const platformApart = (name: FilePath): Platform =>
+  createPlatform(testCreateLockManager(), (channel) => `${name}:${channel}`);

@@ -122,7 +122,13 @@ const openerOver =
     if (kind === "evolu") {
       const waits = given.syncWaitMs === null ? {} : { syncWaitMs: given.syncWaitMs };
       return openEveryEvolu(evoluFolder, author, () =>
-        openEvoluStore(DALBO_EVOLU, { folder: evoluFolder, author, relay, ...waits }),
+        openEvoluStore(DALBO_EVOLU, {
+          folder: evoluFolder,
+          author,
+          relay,
+          running: given.running,
+          ...waits,
+        }),
       );
     }
     return Promise.reject(new Error("parity is opened over the stores, by parityOver"));
@@ -164,13 +170,13 @@ export const factsOver: FactsOver = (asGiven) => {
     known: knownMigrations(DALBO_SQLITE.migrations),
     look: (folder) => lookAt(folder, lockWait),
     holdingLock: holdingOver(lockWait),
-    make: (folder, store, author) => makeStore(folder, store, author, lockWait),
+    make: (folder, store, author) => makeStore(folder, store, author, given),
     fillSqlite: (folder) => fillingSqlite(folder, lockWait),
     makeJson,
     importing: importingInto,
     backUp: (folder, of, now) => backUp(folder, of, now, lockWait),
     backups: backupsOf,
-    bringUp: (folder, store, by) => bringUpIn(folder, store, by, lockWait),
+    bringUp: (folder, store, by) => bringUpIn(folder, store, by, given),
     rewriteJson: (root, by) => rewriteJson(nodeFileOps, jsonFilesAt(root), by),
     readOld: (folder, store) =>
       store === "sqlite"

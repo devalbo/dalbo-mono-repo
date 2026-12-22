@@ -2,9 +2,10 @@ import { existsSync } from "node:fs";
 import { cp } from "node:fs/promises";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { openEvoluReader } from "../evoluReader.ts";
+import { madeWhole } from "../evolu/madeWhole.ts";
 import { DALBO_EVOLU, evoluFolderSchema } from "../evoluStore.ts";
 import type { LockWait } from "../lockWait.ts";
+import type { FactsGiven } from "../storeHolding.contract.ts";
 import type { Agent } from "../sliceSchema.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../storeWhere.ts";
@@ -15,35 +16,30 @@ import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts
 import { JSONL_FS } from "../storeWhere.ts";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
+/** What making, or bringing up, a store is given: how long to wait for a lock, and which processes run. */
+export type Making = Pick<FactsGiven, "lockWait" | "running">;
+
 /**
  * A store made whole, then closed (slice-003a2c, implementation, choice 3): SQLite's file made and
- * migrated; Evolu's database for `author` opened as a reader is, one fact type listed, which makes
- * its tables, with no relay waited for.
+ * migrated; Evolu's database for `author` made apart and linked in (slice-033), with no relay.
  */
 export const makeStore = async (
   folder: StoreFolder,
   store: Kept,
   author: Agent,
-  lockWait: LockWait,
+  given: Making,
 ): Promise<void> => {
   await mkdir(folder, { recursive: true });
   if (store === "sqlite") {
     makeSqliteStore(
       DALBO_SQLITE,
       sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-      lockWait,
+      given.lockWait,
     );
     return;
   }
-  const evolu = await openEvoluReader(DALBO_EVOLU, {
-    folder: evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
-    author,
-  });
-  try {
-    await evolu.list("sliceAdded");
-  } finally {
-    await evolu.close();
-  }
+  const at = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
+  await madeWhole(DALBO_EVOLU.tables, { folder: at, author }, given.running);
 };
 
 /** The config as a person would want to read it: two spaces, the schema's order, a line end last. */

@@ -16,6 +16,7 @@ import { factOf } from "../../../helpers/kindFacts.ts";
 import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "../../../helpers/kindRowsFilled.ts";
 import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { factsGiven } from "../../../helpers/storeFiles.ts";
 
 /**
  * SQLite's older dalbo's rows rewritten in place, at its bring-up (slice-012c, R8: devalbo, "In
@@ -50,7 +51,7 @@ const storeOf = (rows: readonly OldRow[]) => {
 
 /** The store in `place` brought up, its older rows rewritten. */
 const broughtUp = () =>
-  bringUpIn(storeFolderSchema.parse(place.folder), "sqlite", REWRITER, TEN_SECONDS);
+  bringUpIn(storeFolderSchema.parse(place.folder), "sqlite", REWRITER, factsGiven());
 
 describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () => {
   it("reads every row as it was written, the older kinds too, before its migrations run", () => {

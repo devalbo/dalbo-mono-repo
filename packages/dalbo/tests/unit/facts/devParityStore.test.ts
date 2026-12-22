@@ -22,6 +22,7 @@ import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { failingCommitsIn, readOnly, refusingIn } from "../../helpers/storeFaults.ts";
 import { NO_RELAY } from "../../helpers/parts.ts";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { nodeProcesses } from "../../../src/adapters/node.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const AGENT_A = agentSchema.parse("agent-a");
@@ -138,7 +139,7 @@ describe("DevParityStore over stores in memory", () => {
 
 /** An Evolu store of `author`'s own, written alone, on `folder`. */
 const evoluAlone = (folder: EvoluFolder, author: Agent) =>
-  openEvoluStore(DALBO_EVOLU, { folder, author, relay: NO_RELAY });
+  openEvoluStore(DALBO_EVOLU, { folder, author, relay: NO_RELAY, running: nodeProcesses.running });
 
 describe("DevParityStore on the real stores", () => {
   it("throws for a fact in SQLite alone, one in an Evolu database alone, and one under another author", async () => {

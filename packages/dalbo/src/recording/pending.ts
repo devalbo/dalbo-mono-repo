@@ -149,6 +149,17 @@ export const rowsWaiting = async (ctx: Context, file: FilePath): Promise<readonl
   return [...(await pendingRows(ctx, file)), ...texts.flatMap((text) => rowsIn(text))];
 };
 
+/** `file` renamed aside; false when another command, run at once, took it since it was looked for (slice-033). */
+const renamedAside = async (ctx: Context, file: FilePath, drain: FilePath): Promise<boolean> => {
+  try {
+    await ctx.files.rename(file, drain);
+    return true;
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return false;
+    throw error;
+  }
+};
+
 /**
  * `me`'s rows, taken for a write (chosen 10): the file renamed aside first, to a drain of this run's,
  * so two writers never take the same rows, with the drains of runs that are gone; the others' rows,
@@ -158,8 +169,7 @@ export const takePending = async (ctx: Context, file: FilePath, me: Agent): Prom
   const drains = [...(await leftBehind(ctx, file))];
   if (await ctx.files.exists(file)) {
     const drain = drainOf(ctx, file);
-    await ctx.files.rename(file, drain);
-    drains.push(drain);
+    if (await renamedAside(ctx, file, drain)) drains.push(drain);
   }
   if (drains.length === 0) return NOTHING_TAKEN;
   const texts = await Promise.all(drains.map((drain) => ctx.files.readText(drain)));

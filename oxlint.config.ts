@@ -207,6 +207,8 @@ export default defineConfig({
         "packages/dalbo/src/facts/evolu/app.ts",
         "packages/dalbo/src/facts/evolu/evoluNode.ts",
         "packages/dalbo/src/facts/evolu/evoluRelay.ts",
+        "packages/dalbo/src/facts/evolu/files.ts",
+        "packages/dalbo/src/facts/evolu/madeWhole.ts",
         "packages/dalbo/src/facts/evoluReader.ts",
         "packages/dalbo/src/facts/evoluStore.ts",
       ],

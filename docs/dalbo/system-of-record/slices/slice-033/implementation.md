@@ -230,3 +230,9 @@ Filled in as the work goes.
 - **2026-12-22, cl-rv1's review:** `lockedWhenBusy` refuses a promise by its type (1); what `exclusive` inside a body does is said (4).
 - **2026-12-22, devalbo's amendment** ("no, we should add the lock and get this working clean/reliably for messaging"): `folderLocked` and `openEvolu`, in part 3.
 - **2026-12-22, cl-rv1's round 2:** `openEvolu` timed (5). Its 6, a pair's `facts copy` and `DALBO_STORE=evolu` beside a pair's write, is cl-albo1's to decide.
+- **2026-12-22, part 1:** a `MigrationsUrl` is read only by its brand, which Node's `URL` isn't, so it's opened as a new `URL` of its `href`.
+- **2026-12-22, part 2's first trial failed,** and what it found is built in: a new author's first write was refused, 24 pairs of 24, "attempt to write a readonly database".
+  Evolu's one platform in a process keeps every database it opened open till the process ends, its store closed or not, so the open after the making wrote through the
+  making folder's file. The making has a platform of its own now (`platformApart`), ended before the file is linked, its locks by Evolu's own `testCreateLockManager`. My
+  prototype only read, so it never showed. After: a new author's 24 pairs on the trio, all kept.
+- **2026-12-22, found by the same trial:** two commands at once could both go to take the pending rows' file, and the second crashed, `ENOENT`, exit 1. The second goes on without it.

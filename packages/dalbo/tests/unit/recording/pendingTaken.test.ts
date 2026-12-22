@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { cli } from "../../helpers/cli.ts";
+import { workspace } from "../../helpers/sliceCommands.ts";
+
+/** The pending file, taken by two writes at once (slice-033): the second found it gone, and crashed. */
+
+/** A read's row pending, and a rename that fails as `error` when the write goes to take it. */
+const takenAs = async (error: Error) => {
+  const fake = workspace();
+  await cli(fake, "slices");
+  const files = { ...fake.ctx.files, rename: () => Promise.reject(error) };
+  return { ...fake, ctx: { ...fake.ctx, files } };
+};
+
+describe("the pending file, gone since it was looked for", () => {
+  it("is another command's: the write goes on, with its own row alone", async () => {
+    const fake = await takenAs(Object.assign(new Error("no such file"), { code: "ENOENT" }));
+    expect((await cli(fake, "slice", "add", "--name", "one")).code).toBe(0);
+    const ran = [...fake.rows.sqlite.values()].flatMap(({ fact }) =>
+      fact.type === "commandRan" ? [String(fact.commandName)] : [],
+    );
+    expect(ran).toEqual(["slice add"]);
+  });
+
+  it("is thrown when it can't be taken for any other reason", async () => {
+    const fake = await takenAs(new Error("EACCES: permission denied"));
+    await expect(cli(fake, "slice", "add", "--name", "one")).rejects.toThrow("EACCES");
+  });
+});

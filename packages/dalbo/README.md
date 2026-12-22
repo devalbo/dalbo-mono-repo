@@ -551,6 +551,11 @@ From the repo's root: `pnpm dalbo <command>`.
   dalbo waits for a lock, the store folder's or SQLite's, is a `LockWait` given to whatever waits, never a default: ten
   seconds, or in a test `TEST_DALBO_LOCK_WAIT_MS`, read under `TEST_DALBO_STORE_DIR` alone. Past it, `StoreLocked`,
   naming which lock was held.
+- **An author's Evolu database is there whole, or not at all** (slice-033): made with its secrets in a folder of the
+  maker's own, `making-<author>-<pid>-<unique>` in the Evolu store's folder, by an Evolu platform of its own that ends
+  before the file is linked to its name, never over one another command made first (`src/facts/evolu/madeWhole.ts`).
+  A dead maker's folder is cleared at that author's next command, and a backup leaves them out. A secret an older dalbo
+  left empty is an error naming its file.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. The
   whole version is compared (slice-029): `.nvmrc`'s `26.15.1` refuses 26.14.0 and 26.15.0, its `26`

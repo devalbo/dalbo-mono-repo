@@ -16,6 +16,7 @@ import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "./v1Facts.ts
 import { VERSION_1 } from "./storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
+import { nodeProcesses } from "../../src/adapters/node.ts";
 
 /**
  * A store as version 1 made it (cl-rv1's verification of slice-003a2c, "version 1"), by `v1/`'s
@@ -80,6 +81,7 @@ export const makeVersionOne = async (
         folder: evoluFolderSchema.parse(join(store, STORE_FILES.evolu)),
         author: agentSchema.parse(author),
         relay,
+        running: nodeProcesses.running,
       });
       await evolu.write(facts.filter((each) => each.author === author).map((each) => each.fact));
       await evolu.close();

@@ -15,6 +15,8 @@ import { V1_EVOLU } from "../../src/facts/v1/stores.ts";
 import { OLD_MESSAGES } from "./kindRowsFilled.ts";
 import { v1SliceFact } from "./v1Facts.ts";
 import { wsAt } from "./parts.ts";
+import { nodeProcesses } from "../../src/adapters/node.ts";
+import { madeWhole } from "../../src/facts/evolu/madeWhole.ts";
 
 const [rawFolder, rawAuthor, old] = process.argv.slice(2);
 const folder = evoluFolderSchema.parse(rawFolder);
@@ -22,6 +24,7 @@ const author = agentSchema.parse(rawAuthor);
 const relay = relayAddressSchema.parse(wsAt("localhost:9/"));
 if (old === "old" || old === "synced") {
   // Each row written as its own author's, as a sync brings another author's rows in.
+  await madeWhole(OLD_EVOLU.tables, { folder, author }, nodeProcesses.running);
   const { evolu, group, end } = await appIn(OLD_EVOLU.tables, folder, author);
   const fact = factOfSchema(OLD_EVOLU.facts);
   const rows = OLD_MESSAGES.filter((row) => old === "synced" || row.author === author);
@@ -34,7 +37,12 @@ if (old === "old" || old === "synced") {
   }
   await end();
 } else {
-  const store = await openEvoluStore(V1_EVOLU, { folder, author, relay });
+  const store = await openEvoluStore(V1_EVOLU, {
+    folder,
+    author,
+    relay,
+    running: nodeProcesses.running,
+  });
   await store.write([v1SliceFact()]);
   await store.close();
 }

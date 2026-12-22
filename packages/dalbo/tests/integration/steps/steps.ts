@@ -33,6 +33,7 @@ import { readOnly } from "../../helpers/storeFaults.ts";
 import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
 import { sqliteIn } from "../../helpers/storeFiles.ts";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { nodeProcesses } from "../../../src/adapters/node.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
@@ -196,6 +197,7 @@ Given(
       folder: evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
       author: second,
       relay: world.relay,
+      running: nodeProcesses.running,
     });
     await evolu.keep([{ id, author: second, fact }]);
     await evolu.close();

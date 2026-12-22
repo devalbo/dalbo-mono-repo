@@ -10,7 +10,7 @@ import {
   type SyncState,
   syncStateToRelaySyncStates,
 } from "@evolu/common/local-first";
-import { appIn, type EvoluFolder } from "./evolu/app.ts";
+import { appIn } from "./evolu/app.ts";
 import {
   type AnyTables,
   EVOLU_TABLES,
@@ -18,6 +18,9 @@ import {
   type FactsEvolu,
   fromEvolu,
 } from "./evolu/evoluTables.ts";
+import type { EvoluFolder } from "./evolu/files.ts";
+import { madeWhole } from "./evolu/madeWhole.ts";
+import type { EvoluStoreGiven } from "./storeHolding.contract.ts";
 import { writerOver } from "./evolu/evoluWriter.ts";
 import type { RelayAddress } from "./relayAddress.ts";
 import type { Agent } from "./sliceSchema.ts";
@@ -36,7 +39,7 @@ import type { RepoLists } from "./kinds/lists.ts";
 import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
 import { RelaySlow, type Waited, waitFor } from "./evolu/waitFor.ts";
 
-export { type EvoluFolder, evoluFolderSchema } from "./evolu/app.ts";
+export { type EvoluFolder, evoluFolderSchema } from "./evolu/files.ts";
 
 /** What an Evolu store is opened with: the fact schemas, and the tables made from them. */
 export interface EvoluSchema<S extends FactSchemas<S>> {
@@ -154,10 +157,11 @@ export const listerOver =
  */
 export const openEvoluStore = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
-  options: EvoluStoreOptions,
+  options: EvoluStoreGiven,
 ): Promise<FactStore<S>> => {
   const { folder, author, syncWaitMs = SYNC_WAIT_MS } = options;
   const tables: AnyTables = schema.tables;
+  await madeWhole(tables, { folder, author }, options.running);
   const { evolu, deps, group, end } = await appIn(tables, folder, author);
   const url = RelayUrl.orThrow(options.relay);
   evolu.useOwner(group, {

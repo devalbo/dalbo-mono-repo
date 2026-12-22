@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { chmod, cp, mkdir, readdir, readFile, rename, stat } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
+import { MAKING } from "../evolu/madeWhole.ts";
 import type { LockWait } from "../lockWait.ts";
 import { holdingSqlite, lockedWhenBusy, openedSqlite } from "../sqliteFile.ts";
 import { type SqliteFile, sqliteFileSchema } from "../sqliteStore.ts";
@@ -157,7 +158,12 @@ export const backUp = async (
   await mkdir(partial);
   const copy = (file: string) =>
     existsSync(join(folder, file))
-      ? cp(join(folder, file), join(partial, file), { recursive: true, preserveTimestamps: true })
+      ? cp(join(folder, file), join(partial, file), {
+          recursive: true,
+          preserveTimestamps: true,
+          // a database another command is making now, which may go as it's copied (slice-033, C9)
+          filter: (from) => !basename(from).startsWith(MAKING),
+        })
       : Promise.resolve();
   await copy(STORE_FILES.config);
   if (of.store === "sqlite") {

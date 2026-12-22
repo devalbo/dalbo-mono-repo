@@ -37,6 +37,8 @@ import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/store
 import { VERSION_1, VERSION_3 } from "../../../helpers/storeConfigs.ts";
 import { wsAt } from "../../../helpers/parts.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { factsGiven } from "../../../helpers/storeFiles.ts";
+import { nodeProcesses } from "../../../../src/adapters/node.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const refusing = () => Promise.reject(new Error("file is not a database"));
@@ -118,6 +120,7 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
       folder: evolu(),
       author: AUTHOR,
       relay: NO_RELAY,
+      running: nodeProcesses.running,
     });
     await own.close();
     const failing = bringUpEvolu(DALBO_EVOLU, evolu(), refusing);
@@ -167,7 +170,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     await older.close();
     // Its message is an older dalbo's, `replaces_slik_id` a column at the sixth: rewritten (R8),
     // and labelled `migrated` beside the label written.
-    expect((await bringUpIn(folder(), "sqlite", BY, TEN_SECONDS)).ids.size).toBe(1);
+    expect((await bringUpIn(folder(), "sqlite", BY, factsGiven())).ids.size).toBe(1);
     const now = openSqliteStore(DALBO_SQLITE, file, AUTHOR, TEN_SECONDS);
     for (const kind of REBUILT) {
       expect(await now.list(kind), kind).toHaveLength(kind === "rowLabelled" ? 2 : 1);
@@ -182,15 +185,15 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
 describe("a store in a folder brought up, by its type (the adapter's port)", () => {
   it("brings SQLite up, no author for it; Evolu with none, none", async () => {
     makeSqliteStore(sqliteUpTo(4), sqliteIn(place.folder), TEN_SECONDS);
-    expect(await bringUpIn(folder(), "sqlite", BY, TEN_SECONDS)).toEqual(NONE);
+    expect(await bringUpIn(folder(), "sqlite", BY, factsGiven())).toEqual(NONE);
     expect(await readMigrations(sqliteIn(place.folder), TEN_SECONDS)).toEqual({
       migrations: VERSION_3,
     });
-    expect(await bringUpIn(folder(), "evolu", BY, TEN_SECONDS)).toEqual(NONE);
+    expect(await bringUpIn(folder(), "evolu", BY, factsGiven())).toEqual(NONE);
   });
 
   it("rejects when SQLite can't be brought up", async () => {
     writeFileSync(sqliteIn(place.folder), "x".repeat(4096));
-    await expect(bringUpIn(folder(), "sqlite", BY, TEN_SECONDS)).rejects.toThrow(/./u);
+    await expect(bringUpIn(folder(), "sqlite", BY, factsGiven())).rejects.toThrow(/./u);
   });
 });

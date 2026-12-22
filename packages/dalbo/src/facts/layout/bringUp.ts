@@ -1,6 +1,8 @@
 import { join } from "node:path";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import { appIn } from "../evolu/app.ts";
+import { madeWhole } from "../evolu/madeWhole.ts";
+import type { Making } from "./make.ts";
 import {
   DALBO_EVOLU,
   type EvoluFolder,
@@ -131,7 +133,9 @@ const rewrittenIn = async (
   author: Agent,
   gone: readonly GoneRow[],
   rows: readonly RewrittenRow[],
+  running: Making["running"],
 ): Promise<void> => {
+  await madeWhole(OLD_EVOLU.tables, { folder, author }, running);
   const { evolu, group, end } = await appIn(OLD_EVOLU.tables, folder, author);
   try {
     const ids = new Map(rows.map(({ id, fact }) => [id, fact]));
@@ -151,6 +155,7 @@ const rewrittenIn = async (
 const evoluRewritten = async (
   folder: EvoluFolder,
   by: Rewriter,
+  running: Making["running"],
 ): Promise<ReadonlyMap<FactId, FactId>> => {
   const held = await evoluRowsIn(folder);
   const rewrite = await rewriteOld(onceEach(held), by);
@@ -164,6 +169,7 @@ const evoluRewritten = async (
       author,
       goneHere.map(({ type, id }) => ({ type: factTypeNameSchema.parse(type), id })),
       rewrite.written.filter((row) => row.author === author),
+      running,
     );
   }
   return rewrite.ids;
@@ -178,12 +184,16 @@ export const bringUpIn = async (
   folder: StoreFolder,
   store: "sqlite" | "evolu",
   by: Rewriter,
-  lockWait: LockWait,
+  given: Making,
 ): Promise<BroughtUp> => {
   if (store === "sqlite") {
-    return sqliteRewritten(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), by, lockWait);
+    return sqliteRewritten(
+      sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
+      by,
+      given.lockWait,
+    );
   }
   const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
-  const ids = await evoluRewritten(evolu, by);
+  const ids = await evoluRewritten(evolu, by, given.running);
   return { authors: await bringUpEvolu(DALBO_EVOLU, evolu), ids };
 };

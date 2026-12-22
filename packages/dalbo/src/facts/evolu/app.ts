@@ -1,5 +1,4 @@
-import { randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   AppName,
@@ -9,60 +8,59 @@ import {
   createSharedOwner,
   OwnerSecret,
 } from "@evolu/common";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
-import { z } from "zod";
+import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
 import type { Agent } from "../sliceSchema.ts";
-import { isNamed, STORE_FILES } from "../storeWhere.ts";
 import { nodeEvoluDeps } from "./evoluNode.ts";
 import type { AnyTables } from "./evoluTables.ts";
+import type { EvoluDeps } from "@evolu/common/local-first";
+import { APP_PREFIX, type EvoluFolder } from "./files.ts";
 
-/** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
-export const evoluFolderSchema = defaultBranded(
-  "EvoluFolder",
-  z.string().refine(isNamed(STORE_FILES.evolu), `Evolu's folder is named ${STORE_FILES.evolu}`),
-).schema();
-export type EvoluFolder = Inferred<typeof evoluFolderSchema>;
+/** Where an author's secret and the group's are, in the store's folder: each made whole (`madeWhole.ts`). */
+export const secretFilesOf = (
+  folder: EvoluFolder,
+  author: Agent,
+): { readonly own: FilePath; readonly group: FilePath } => ({
+  own: filePathSchema.parse(join(folder, "authors", `${author}.secret`)),
+  group: filePathSchema.parse(join(folder, "group.secret")),
+});
 
-/** A file that keeps one secret: an author's, or the group's. */
-const secretFileSchema = defaultBranded("SecretFile", z.string().min(1)).schema();
-type SecretFile = Inferred<typeof secretFileSchema>;
-
-/** What each author's Evolu app (and so their database file) is named after, with their name. */
-export const APP_PREFIX = "dalbo-db";
-
-/** A secret kept in a file only this user can read, made on first use. */
-const secretIn = async (file: SecretFile): Promise<OwnerSecret> => {
-  const made = randomBytes(32).toString("base64url");
-  await writeFile(file, made, { mode: 0o600, flag: "wx" }).catch((error: unknown) => {
-    // Another agent made it first: theirs is the one.
-    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) {
-      throw error;
-    }
-  });
-  const text = await readFile(file, "utf8");
-  return OwnerSecret.orThrow(new Uint8Array(Buffer.from(text, "base64url")));
+/**
+ * The secret in `file`. One left empty, or cut short, by an older dalbo stopped as it made it is an
+ * error naming the file, never written over: a database may be locked by the secret that's gone.
+ */
+const secretIn = async (file: FilePath): Promise<OwnerSecret> => {
+  const secret = OwnerSecret.fromUnknown(
+    new Uint8Array(Buffer.from(await readFile(file, "utf8"), "base64url")),
+  );
+  if (!secret.ok) {
+    throw new Error(
+      `${file} holds no whole secret: an older dalbo was stopped as it made it, and it can't be made again, since a database may be locked by it`,
+    );
+  }
+  return secret.value;
 };
 
 /** The author's own owner, and the machine's group, from their secrets in the store's folder. */
-const ownersIn = async (folder: EvoluFolder, author: Agent) => {
-  await mkdir(join(folder, "authors"), { recursive: true });
-  const appOwner = createAppOwner(
-    await secretIn(secretFileSchema.parse(join(folder, "authors", `${author}.secret`))),
-  );
-  const group = createSharedOwner(
-    await secretIn(secretFileSchema.parse(join(folder, "group.secret"))),
-  );
-  return { appOwner, group };
+export const ownersIn = async (folder: EvoluFolder, author: Agent) => {
+  const files = secretFilesOf(folder, author);
+  return {
+    appOwner: createAppOwner(await secretIn(files.own)),
+    group: createSharedOwner(await secretIn(files.group)),
+  };
 };
+export type Owners = Awaited<ReturnType<typeof ownersIn>>;
 
-/** An author's Evolu app over their own database in the store's folder, and how to end it. */
-export const appIn = async (tables: AnyTables, folder: EvoluFolder, author: Agent) => {
-  const { appOwner, group } = await ownersIn(folder, author);
+/** An author's Evolu app over the database in `at`, their owners given, and how to end it. */
+export const appAt = async (
+  tables: AnyTables,
+  at: EvoluFolder | FilePath,
+  author: Agent,
+  { appOwner, group }: Owners,
+  deps: EvoluDeps = nodeEvoluDeps(),
+) => {
   // Evolu's Node driver opens `<name>.db` in the working directory; see evoluNode.ts.
   const previous = process.cwd();
-  process.chdir(folder);
-  const deps = nodeEvoluDeps();
+  process.chdir(at);
   const run = createRun(deps);
   // The author's own owner stays on this machine: only the group syncs.
   const evolu = await run.ok(
@@ -79,3 +77,7 @@ export const appIn = async (tables: AnyTables, folder: EvoluFolder, author: Agen
   };
   return { evolu, deps, group, end };
 };
+
+/** An author's Evolu app over their own database in the store's folder, there already: `madeWhole` makes it. */
+export const appIn = async (tables: AnyTables, folder: EvoluFolder, author: Agent) =>
+  appAt(tables, folder, author, await ownersIn(folder, author));

@@ -101,7 +101,10 @@ describe("a store's backup: Evolu's, and its name (choice 8)", () => {
     });
     mkdirSync(join(folder, STORE_FILES.relay));
     writeFileSync(join(folder, STORE_FILES.relay, "relay.db"), "r");
+    // a database another command is making: it may be gone by the time it's copied (slice-033, C9)
+    mkdirSync(join(folder, STORE_FILES.evolu, "making-cl-rv1-42-a1"));
     const made = await backUp(folder, EVOLU, NOON, TEN_SECONDS);
+    expect(readdirSync(join(made, STORE_FILES.evolu))).toEqual(["authors"]);
     const secret = join(made, STORE_FILES.evolu, "authors", "cl-vk7.secret");
     expect([readFileSync(secret, "utf8"), statSync(secret).mode & 0o777]).toEqual(["s", 0o600]);
     expect(existsSync(join(made, STORE_FILES.relay, "relay.db"))).toBe(true);
