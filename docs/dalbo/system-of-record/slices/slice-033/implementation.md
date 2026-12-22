@@ -263,3 +263,5 @@ Filled in as the work goes.
 - **2026-12-22, part 7, the timings,** on the store of 300 slices the baseline used, `main` and this in turn, each three runs, twice. dalbo's own time: `slices` 88 ms and 87, no slower; `sliks` about 93 and 105; `poll --self` about 173 and 184.
   So those two take some 12 ms more, of about 380 and 460 whole: by `DALBO_TIMINGS`, all of it in the lists, Evolu's most. Likely, not measured apart, it's each list looking for the other authors' databases again (`OtherAuthors`), which keeps a new author's from being missed.
 - **2026-12-22, `pnpm outdated -r`:** nothing to upgrade. drizzle-kit and drizzle-orm are listed only because their "latest" is older than the `1.0.0-rc.6` here.
+- **2026-12-22, the secrets scan failed from step 0 on, and I hadn't run it:** its approval of the relay's address in `evoluRelay.ts` named the path the file had before the move. The row names the new one now, the line and its
+  hash as they were, agreed by devalbo ("yes"). A step that moves a file runs `sizes`, `exclusions` and `secrets-scan`, whose lists name files by path, not the tests alone.
