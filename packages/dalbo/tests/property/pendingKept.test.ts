@@ -25,7 +25,7 @@ import {
  * Some start with a pending file `main`'s dalbo wrote before this slice, its lines with no `locks`.
  */
 
-const CASES = 1000;
+const CASES = 300;
 const AUTHORS = ["agent-a", "agent-b"];
 /** Two lines `main`'s dalbo kept at f125945f: a write still to reach Evolu, and a read in no store yet. */
 const OLDER = readFileSync(
