@@ -58,22 +58,23 @@ Read at `bf46ff28`, whose tests are `main`'s at `f125945f`.
 | A crash exits 2, its stack on stderr (Design 6; case 13)                                        | none                         | Integration: it's the binary's exit                                                                  |
 | SQLite held partway through a longer command (case 17)                                          | stops, `storeRebuildHeld`    | Integration, `facts migrate`; each other place, the units'                                           |
 | Two commands at once by one author (case 18)                                                    | TX-05, in part               | Integration, a few pairs; more by hand                                                               |
+| Evolu alone takes the folder's lock to write, in a pair none (Design 7, C1)                     | none                         | Integration: the lock held by another process, the binary run                                        |
 | One way to open, hold and close (Designs 1 to 3)                                                | none                         | The lint and the typecheck, the builder's; searched at sign-off                                      |
 
 ## Holes in the existing tests
 
-| What isn't held, and where                                                                        | What could go wrong unseen                                                                                                                                                         | Decided                                          |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Two commands at once by one author on **Evolu alone**, today. No test has it (cl-rv1 msg 316, T8) | One is refused `STORE_WRITE_FAILED … database is locked`: 6 of 24 pairs on `main`. Nothing is lost in silence, but `STORE_LOCKED` isn't said, and the Goal says any number at once | Out, proposed by cl-albo1 (C1); waits on devalbo |
+| What isn't held, and where                                                                        | What could go wrong unseen                                                                                                                                                         | Decided                                                              |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Two commands at once by one author on **Evolu alone**, today. No test has it (cl-rv1 msg 316, T8) | One is refused `STORE_WRITE_FAILED … database is locked`: 6 of 24 pairs on `main`. Nothing is lost in silence, but `STORE_LOCKED` isn't said, and the Goal says any number at once | In, by devalbo: it takes the folder's lock (C1): HELD-07, AT-ONCE-01 |
 
 ## Acceptance criteria
 
 From the plan's "Done when":
 
-- **Two commands at once never crash:** HELD-01, HELD-02, AT-ONCE-01, TX-05, and H1 by hand.
+- **Two commands at once never crash:** HELD-01, HELD-02, HELD-07, AT-ONCE-01, TX-05, and H1 by hand.
 - **`STORE_PARITY` only of a real gap:** Evolu's cache, FRESH-01 and 02; an author's first write, FRESH-03; a write between
   two lists, P6, P14 and FRESH-05. A real gap still said: P7, and ALL-14 unchanged.
-- **A lock past its wait says `STORE_LOCKED`:** HELD-03 to HELD-08, P9.
+- **A lock past its wait says `STORE_LOCKED`:** HELD-03 to HELD-09, P9.
 - **A crash exits 2:** CRASH-01 and 02.
 - **One way to open, to hold, to close:** S1 and S2 at sign-off, searches; the lint rule seen to refuse a planted line.
 - **No slower for one command alone:** the builder's timings, and mine beside them at sign-off, H2.
@@ -97,7 +98,7 @@ command that tells a refusal by its class (case 11, both halves); `LockWait` rea
 - **Things at once, and kills:** HELD-01, AT-ONCE-01. Each prints every side's output and exit when it fails. One kill, to
   leave SQLite's `-wal` and `-shm`, by the holder on itself once it has written.
 
-**No check rests on luck but AT-ONCE-01,** which is named so. Where another process holds a lock, it says "held" before
+**No check rests on luck but AT-ONCE-01 and FRESH-05,** which are named so. Where another process holds a lock, it says "held" before
 the command starts, and lets go when told; no check waits a time and hopes.
 
 ## The locks, held (integration, `store-held.feature`)
@@ -117,11 +118,15 @@ On the sets with a SQLite store, but where it says.
   `STORE_LOCKED`, never `STORE_UNREADABLE`. That state is what holds the look off (my T9, `look-while-held.ts`).
 - **HELD-06, the run's row.** After HELD-04's refusal and the lock let go, the author's next write: the refused run's row
   reads `refused`, `STORE_LOCKED`, read back through `facts export`.
-- **HELD-07, the folder's lock (case 3).** On the JSON store and the trio: `slice add` refused with the same words, nothing
-  written.
-- **HELD-08, partway (case 17).** Version 1's store, SQLite: `facts migrate`'s two runs, the file held at each in turn. Each
-  is `STORE_LOCKED`, exit 2; let go, the same command run again finishes, and every row is there. Which step it stopped at
-  isn't looked at; what the next run finds is.
+- **HELD-07, the folder's lock (cases 3 and 18, C1).** On Evolu alone, the JSON store and the trio: `slice add` refused with the same words, nothing
+  written; `slices` still lists, exit 0. On Evolu alone, held and let go 2 s later, `slice add` is added, once. **On the pair, `slice add` is added
+  with the lock still held:** Evolu takes none of its own there. On `main`, Evolu alone adds it without waiting (`folder-held.mjs`), so this
+  holds case 18 there with no luck.
+- **HELD-08, partway (case 17, C16).** SQLite's store a migration behind, a slice in it, the file held: `facts migrate` is `STORE_LOCKED`, exit 2, no
+  backup named, the store as it was; let go, the same command brings it up, and the slice is listed. On `main` it's `MIGRATE_FAILED` after 10 s
+  (`migrate-behind-while-held.mjs`).
+- **HELD-09, the refusal's one place (case 2).** The file held as in HELD-03: `poll --self`, and on the pair and the trio `facts copy`: the same words
+  and exit.
 
 ## Fresh, and whole (integration, `store-held.feature`)
 
@@ -133,23 +138,25 @@ A store held open is one opened in the test's process, listed once, and listed a
 - **FRESH-04 (case 5):** that author's making folder there, half made, its maker alive. `slices` by another author gives the rows
   without it, exit 0; the folder is byte for byte as it was; no file of that author's is in the Evolu folder.
 - **FRESH-05 (case 14),** on the trio: `sliks`, a plain read listing five kinds at once, while messages are sent. Each run
-  is exit 0. This one shows the wiring; P14 holds the law.
+  is exit 0. **By chance,** since nothing makes a message land between two lists: it shows the wiring; P14 holds the law.
 - **FRESH-06a and 06b (C2):** a making folder whose maker is gone is cleared by that author's next command, which works: when the author has no database
   yet, and when there's one already, since a maker can be killed after its link.
 - **FRESH-07:** one whose maker is still running is left, and that author's command works beside it. The maker is a process of
   the test's own.
-- **SECRET-01 (C3):** a new author's first command is held between making a file under Evolu's `authors/` and writing it; a second by the same author
-  is run to its end, then the first let go. Both exit 0, both messages kept. Held by a preload in the test's own process, as `poll.feature`'s stand-in
-  is, on whichever file there is written first; if nothing is held, the check fails and says so. `group.secret` is made the same way: the units'.
+- **SECRET-01 (C3):** a new author's first command is held between making its own secret's file and writing it, wherever under the Evolu store's folder that is; a
+  second by the same author is run to its end, then the first let go. Both exit 0, both messages kept. Held by a preload in the test's own process, as
+  `poll.feature`'s stand-in is, on the first file whose name has that author's `.secret`; if nothing is held, the check fails and says so.
+  `group.secret` is made the same way: the units'.
+- **SECRET-02 (C17):** an author's secret left empty by an older dalbo: that author's command is an error naming the file, exit 2, and the file is as it was.
 - **BACKUP-01 (C9):** a making folder there, its maker running, and an Evolu store a migration behind: `facts migrate`'s backup holds the authors'
   databases and no `making-*`, and the making folder is as it was.
 - **FRESH-08 (contract's answer 4):** an empty file left by an older dalbo is completed by its author's next command, with no error.
 
 ## Together, by one author (integration)
 
-- **AT-ONCE-01 (case 18), by chance and named so:** on the trio, three pairs of `sliks tx` started together, by an author with a
+- **AT-ONCE-01 (case 18), by chance and named so:** on Evolu alone and on the trio, three pairs of `sliks tx` started together, by an author with a
   database, and three by one with none: each exit 0, both messages kept, one database file for the author, no making folder
-  left. On `main` it crashed once in 24 pairs, so its passing alone shows little; HELD-01 and 02 and FRESH-07 are what
+  left. On `main` it crashed once in 24 pairs, so its passing alone shows little; HELD-01, 02 and 07, and FRESH-07, are what
   hold it.
 
 ## A crash (integration)
@@ -162,11 +169,13 @@ A store held open is one opened in the test's process, listed once, and listed a
 
 `devParityStore` over stores in memory, on the pair and the trio, each list and each taking of `exclusive` counted.
 
+A row lands as a write does: in every store before `exclusive` is given to anyone, never while it's held (C14).
+
 - **P6:** a row landing between the first two stores' lists: given, after one taking.
 - **P7:** a row truly missing: `StoreParityError` naming it, each store listed twice; inside `exclusive`, once.
 - **P8:** no gap: `exclusive` never taken.
 - **P9:** a gap, and an `exclusive` that throws `StoreLocked`: that, not the parity error.
-- **P10 (case 10):** parity's open, the third store refusing: the first two closed, last opened first, its error given.
+- **P10 (case 10):** parity's open, over a fake of the ports it opens by, Evolu's own among them, the third store refusing: the first two closed, last opened first, its error given.
 - **P12:** the JSON store opened with a hold, a gap: the row given, the lock taken no second time, the clock never asked to
   sleep.
 - **P14:** three kinds listed at once, each with a passing gap: all three given. And two with one truly missing: that one
@@ -179,13 +188,15 @@ A store held open is one opened in the test's process, listed once, and listed a
 - **O1:** an author there only at the second look: opened then, its rows in that list.
 - **O2 (case 15):** two lists at once both finding it: opened once, closed once with the store.
 - **O3 (case 15):** the open fails, the list says so; the next list tries again, and gives the rows.
-- **O4:** the runner's own name is never opened as another's.
+
+That `now()` leaves the runner out is the port's, so it isn't asked over a fake (C15): the builder's unit test, on a real folder.
 
 ## Whatever the order (property)
 
-- **P-ORDER,** by seed: up to five lists, some inside one `exclusive`, over stores in memory whose rows land at any point
-  between any two lists, some never landing. A list is given if its rows had landed everywhere by its second look; it says
-  `STORE_PARITY` only of a kind with a row truly missing; and every list ends. In `tests/property/`.
+- **P-ORDER,** by seed: up to five lists, some inside one `exclusive`, over stores in memory whose rows land at any point between any two lists
+  begun outside it, some never landing. **No row is partway in while `exclusive` is held** (C14): one begun is in every store before it's given, and
+  the next waits. A list is given if its rows had landed everywhere by its last look; it says `STORE_PARITY` only of a kind with a row truly
+  missing; and every list ends. In `tests/property/`.
 
 ## The step sentences
 
@@ -201,17 +212,19 @@ Each new; the words and meanings, for the contract:
 - `Given <agent> has the store open, and has listed its slices`: opened in the test's process, and kept.
 - `Then <agent>'s open store lists <slice>`: listed again in that same store.
 - `Given <agent>'s database is being made by a dalbo still running` / `by a dalbo that's gone`: the making folder, half made.
+- `Given <agent>'s secret was left empty by an older dalbo`: the file there, nothing in it.
+- `Given SQLite's store is a migration behind, holding <slice>`: made with every migration but the last, set up by `init`.
 - `Given SQLite has lost its <kind> table`: dropped by hand, as nothing expects.
 - `When these are run at once:`: a table of commands started together; each exit and output kept.
 
 ## By hand, once
 
-- **H1, many at once:** `two-sends-one-author.mjs` and `two-sends-at-once.mjs` at the head, 24 pairs and 40, on the trio: none
-  fails. Recorded in the sign-off, as chance.
+- **H1, many at once:** `two-sends-one-author.mjs` and `two-sends-at-once.mjs` at the head, 24 pairs and 40, on the trio and on Evolu alone, and
+  24 on Evolu alone with a relay running, since Evolu writes what a sync brings when dalbo's lock isn't held: none fails. Recorded in the sign-off, as chance.
 - **H2, timings:** `slices` and `poll`, `main` and the head, three runs each, on a store of a few hundred messages by five
   authors, beside the builder's.
 - **H3, each fault planted** in the build at sign-off, one at a time: the wait set after WAL; `cache: false` gone; the second
-  look with no turn; `exclusive`'s flag read as the list ends; a live maker's folder cleared; the crash's exit 1. Each is
+  look with no turn; `exclusive`'s flag read as the list ends; a live maker's folder cleared; Evolu alone's lock gone; one taken by Evolu in a pair; the crash's exit 1. Each is
   caught by a check above, or it's a finding.
 - **S1, one way to open:** no `DatabaseSync` made in `src/` but in `sqliteFile.ts`; the lint refuses one planted elsewhere.
 - **S2, one way to hold and close:** `BEGIN` in the three files alone; no `close`, `end` or `using()` helper of a store left.
@@ -229,7 +242,9 @@ To be read at sign-off against the plan's Affects. What I'd look for, from the d
 
 - Every check above built, passing on the head handed off; each seen failing without the feature, for its own reason,
   and on a planted fault.
-- **Each check of the two bugs seen failing on `main` every time,** ten runs of ten: HELD-01, HELD-03, FRESH-01 to 03, SECRET-01,
+- **HELD-02, and HELD-07's pair, pass on `main`,** so neither can be seen failing without the feature: a write there waits ten seconds already, and a pair
+  takes no folder's lock. They hold what mustn't change, and are seen failing on a planted fault alone.
+- **Each check of the bugs seen failing on `main` every time,** ten runs of ten: HELD-01, 03, 08, HELD-07 on Evolu alone, FRESH-01 to 03, SECRET-01,
   P6, P14.
 - **My checks tried on a stand-in I write from the contract, before the hand-off,** where one can be small: the seams' and
   the property's (my retro note on slice-012).
@@ -241,7 +256,7 @@ To be read at sign-off against the plan's Affects. What I'd look for, from the d
 
 By cl-albo1 at the reconciliation (msg 714; the contract's C1 to C12, blob `201d6aed`):
 
-1. **Case 18's stores:** SQLite alone, the JSON store, the pair and the trio; Evolu alone out. Waits on devalbo. AT-ONCE-01 stands either way.
+1. **Case 18's stores:** every one. devalbo, of Evolu alone: "no, we should add the lock and get this working clean/reliably for messaging".
 2. **The making folder:** `making-<author>-<pid>-<unique>` in the Evolu store's folder (C2).
 3. **The run's row:** kept pending, written with that author's next write (C6).
 4. **The step sentences:** the contract's, as written (C12).
@@ -254,3 +269,6 @@ By cl-albo1 at the reconciliation (msg 714; the contract's C1 to C12, blob `201d
 
 1. **2026-12-22, from the reconciliation** (M2, G1, G2): FRESH-06 split in two; BACKUP-01 and SECRET-01 added; the questions answered above.
    SECRET-01's fault was seen first on `main`, 3 of 3 (`slices/slice-033/checks/secret-half-made.mjs`).
+2. **2026-12-22, from devalbo's amendment of C1, cl-vk7's review (msgs 284, 285) and C13 to C17** (blob `0522e308`): Evolu alone in HELD-07, AT-ONCE-01 and H1, one
+   run with a relay; HELD-08 on a store a migration behind; P-ORDER's rows never partway in under `exclusive`; O4 dropped; SECRET-01 held wherever the secret is
+   written; HELD-09 and SECRET-02 added; what passes on `main`, and what's chance, said.
