@@ -257,3 +257,9 @@ Filled in as the work goes.
 - **2026-12-22, a fault of mine in part 6, found by the property suite** (TX-05 on the trio, every run): in `db10985d` I took the close out of `listIn`, the look at a store's migrations, and never put `using` in its place.
   SQLite shares a file's `-shm` between a process's connections, so with another dalbo holding the file, the read-only one left open made the write after it fail, "attempt to write a readonly database". The unit,
   integration and scenario suites all passed over it. Closed again, with a unit test that has a second process hold the file; it failed on the fault with the same words.
+- **2026-12-22, part 7, the trials with real processes,** at `9bba6d60`. Two sends at once by one author, 24 pairs each of a known author and a new one, on the trio and on Evolu alone: 96 of 96 kept both. Two writes at once
+  on Evolu alone, 16 rounds with a relay and 6 without: every row kept. Reads while another sends, 25 s: 170, none refused. A half-made secret: 3 of 3 kept both. A store a migration behind, held: `STORE_LOCKED`, nothing changed, and
+  brought up once let go. The folder's lock held: refused on Evolu alone and the trio; SQLite alone and the pair go on, as neither takes it.
+- **2026-12-22, part 7, the timings,** on the store of 300 slices the baseline used, `main` and this in turn, each three runs, twice. dalbo's own time: `slices` 88 ms and 87, no slower; `sliks` about 93 and 105; `poll --self` about 173 and 184.
+  So those two take some 12 ms more, of about 380 and 460 whole: each list looks for the other authors' databases again (C18's `OtherAuthors`), which is what keeps a new author's from being missed.
+- **2026-12-22, `pnpm outdated -r`:** nothing to upgrade. drizzle-kit and drizzle-orm are listed only because their "latest" is older than the `1.0.0-rc.6` here.
