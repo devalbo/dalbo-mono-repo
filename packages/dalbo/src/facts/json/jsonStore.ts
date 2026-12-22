@@ -72,6 +72,8 @@ export interface JsonWritten extends Written {
 }
 
 export interface JsonStore<S extends FactSchemas<S>> extends FactStore<S> {
+  /** The folder its `store/` and its pages are in. */
+  readonly root: JsonRoot;
   readonly writeHeld: (facts: readonly FactOf<S>[], hold: LockHold) => Promise<JsonWritten>;
   readonly keepHeld: (rows: readonly KeptOf<S>[], hold: LockHold) => Promise<JsonWritten>;
   /**
@@ -241,6 +243,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
   await replayed();
   return {
     batches: "all-or-none",
+    root: place.root,
     writeHeld,
     keepHeld,
     locking: locked,

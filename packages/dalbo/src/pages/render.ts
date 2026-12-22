@@ -2,7 +2,7 @@ import { lineBreak, message, text } from "@optique/core/message";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import { commandWords, optionNamed } from "../catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
-import { type WriteArgs, withOpened } from "../commands/storeAccess.ts";
+import { type Opening, type WriteArgs, withOpened } from "../commands/storeAccess.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { PagesFound } from "../facts/json/pages/pagesWritten.ts";
 import type { DalboFacts } from "../facts/schema.ts";
@@ -12,6 +12,17 @@ import { JSONL_FS } from "../facts/storeWhere.ts";
 export interface Rendered extends PagesFound {
   readonly check: boolean;
 }
+
+/** Opens the JSON store alone, as its writer; a store that keeps none is refused, as it has no pages. */
+export const jsonStoreOpened =
+  (ctx: Context): Opening<JsonStore<DalboFacts>> =>
+  async (judged, choice, writer) =>
+    writer.holds.includes(JSONL_FS)
+      ? succeeded(await ctx.facts.openJson(judged, choice))
+      : failed(
+          "JSON_STORE_REQUIRED",
+          message`this store keeps no JSON store, and the pages are rendered from its rows${lineBreak()}set one up with ${text(commandWords("init"))} ${optionNamed("root")}, jsonl-fs or the trio, or run it where one is`,
+        );
 
 /**
  * `pages render` (slice-012c, Design 2, R1): every page the JSON store's rows make rendered again,
@@ -28,12 +39,6 @@ export const renderPages = (
   withOpened<JsonStore<DalboFacts>, Rendered>(
     ctx,
     { from, args },
-    async (judged, choice, writer) =>
-      writer.holds.includes(JSONL_FS)
-        ? succeeded(await ctx.facts.openJson(judged, choice))
-        : failed(
-            "JSON_STORE_REQUIRED",
-            message`this store keeps no JSON store, and the pages are rendered from its rows${lineBreak()}set one up with ${text(commandWords("init"))} ${optionNamed("root")}, jsonl-fs or the trio, or run it where one is`,
-          ),
+    jsonStoreOpened(ctx),
     async (store) => succeeded({ check, ...(await store.everyPage(check)) }),
   );
