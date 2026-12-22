@@ -1,7 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, FilePath, FileText, Processes } from "../adapters/ports.ts";
-import type { CommandResult } from "../commands/result.ts";
+import type { CommandError, CommandResult } from "../commands/result.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";
 import type { FileOps } from "../facts/json/fileOps.ts";
 import type { JsonFiles } from "../facts/json/jsonFiles.ts";
@@ -15,7 +15,6 @@ import {
   type MeasureValue,
   measureValueSchema,
 } from "../facts/kinds/brands.ts";
-import type { StoreVersion } from "../facts/layout/version.ts";
 import type { PagePath, PageRow } from "../pages/paths.ts";
 import type { JsonPortsTimed } from "../recording/usage/lockTimings.contract.ts";
 
@@ -46,24 +45,29 @@ export type RenderSharing = Inferred<typeof renderSharingSchema>;
 /** What dalbo runs with. */
 export const SHARED_LOCK = renderSharingSchema.parse({ holdAtMost: 200, pause: 30 });
 
+/**
+ * Asked under the hold, at each turn and as the staging begins: it looks and judges as an open does, a rebuild stopped
+ * partway first. It throws when an open would be refused now, and what asked lets that through.
+ */
+export type StillCurrent = () => Promise<void>;
+
 /** What a render that lets go is given: the lock to take as often as it needs, and the time. */
 export interface SharedRenderPorts extends RenderPorts {
   readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
   readonly clock: Clock;
   /** Null when the caller holds the lock already, as `facts import` does: every page in one go, no pause. */
   readonly sharing: RenderSharing | null;
-  /** The store's version as it is now, read under the hold at each turn. */
-  readonly version: () => Promise<StoreVersion>;
+  readonly stillCurrent: StillCurrent;
 }
 
-/** What `openJsonStore` is given, so its `everyPage` has `version`; `sharing` it knows: null when opened under a hold. */
+/** What `openJsonStore` is given, so its `everyPage` has `stillCurrent`; `sharing` it knows: null when opened under a hold. */
 export interface JsonPortsShared extends JsonPortsTimed {
-  readonly version: SharedRenderPorts["version"];
+  readonly stillCurrent: StillCurrent;
 }
 
-/** Thrown by `EveryPageShared` when a turn finds the store no longer current: refused as an open of it would be. */
+/** What `StillCurrent` throws: the refusal an open of the store would give now, for the command to give. */
 export interface StoreMovedOnOf extends Error {
-  readonly version: Exclude<StoreVersion, { readonly is: "current" }>;
+  readonly refusal: CommandError;
 }
 
 /** What a turn has seen, as it has to choose. */
