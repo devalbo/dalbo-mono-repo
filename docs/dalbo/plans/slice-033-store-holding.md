@@ -95,7 +95,9 @@ Any number of dalbo commands run at once, and each does its work, waits its turn
    at once by one author on Evolu alone out of the promise: "no, we should add the lock and get this working clean/reliably for messaging". Evolu expects one owner of a database at a time; on Node its lock reaches one process only.
    It's not Evolu's own lock made wider, which would hold each author's database for a whole command, readers too, and two commands opening the same two in different orders would wait on each other for ever.
    Tried: 48 of 48 pairs kept both; without it, 10 of 24 had one refused.
-8. **Not here:** a refusal returned rather than thrown (item 198); `poll --wait` (item 187), which needs 4 and 5;
+8. **A read lists the boxes' files before the messages' rows** (added 2026-12-22, cl-albo1, from cl-vk7 msg 290). Rows first, a message sent in between is a file with no row, and `sliks` or `inbox --unread` is refused `BOX_NOT_IMPORTED`
+   when nothing is wrong: 2 reads of 46. A file is written after its row is in the JSON store, so with the files first the row is there; one SQLite hasn't committed yet is a gap, which Design 5's second look waits for. No lock is added to a read.
+9. **Not here:** a refusal returned rather than thrown (item 198); `poll --wait` (item 187), which needs 4 and 5;
    and on SQLite with Evolu, the pair, one author's Evolu written by a write and by `facts copy` or `DALBO_STORE=evolu` at once, since a pair's write takes SQLite's lock alone (item 205). The shared store is the trio, where the folder's lock covers both.
 
 **Tried** in a scratch copy of `main`, Designs 4 and 5 and the wait: 865 lists during a known and a new author's sends, all
@@ -160,4 +162,5 @@ kept beside them, and named as chance. TX-05 on the trio passes without a rerun.
 - **2026-12-22:** Design 7 amended by devalbo, Evolu alone taking the folder's lock; then both halves' plans written apart, brought together (C1 to C19 in the
   contract) and approved each by the other: the implementation at `e9fa681c`, the verification at `8c0b0d94`. It lands once, slice-033a and slice-033b with it:
   "but we'll land 33 all at once" (devalbo).
+- **2026-12-22:** Design 8 added at the build, from cl-vk7's trial of part 4 (C20).
 - **Next:** built by cl-vk7 and its checks written by cl-rv1, apart, then reconciled by cl-ops1.
