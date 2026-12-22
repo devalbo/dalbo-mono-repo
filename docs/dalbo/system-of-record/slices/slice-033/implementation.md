@@ -261,5 +261,5 @@ Filled in as the work goes.
   on Evolu alone, 16 rounds with a relay and 6 without: every row kept. Reads while another sends, 25 s: 170, none refused. A half-made secret: 3 of 3 kept both. A store a migration behind, held: `STORE_LOCKED`, nothing changed, and
   brought up once let go. The folder's lock held: refused on Evolu alone and the trio; SQLite alone and the pair go on, as neither takes it.
 - **2026-12-22, part 7, the timings,** on the store of 300 slices the baseline used, `main` and this in turn, each three runs, twice. dalbo's own time: `slices` 88 ms and 87, no slower; `sliks` about 93 and 105; `poll --self` about 173 and 184.
-  So those two take some 12 ms more, of about 380 and 460 whole: each list looks for the other authors' databases again (C18's `OtherAuthors`), which is what keeps a new author's from being missed.
+  So those two take some 12 ms more, of about 380 and 460 whole: by `DALBO_TIMINGS`, all of it in the lists, Evolu's most. Likely, not measured apart, it's each list looking for the other authors' databases again (`OtherAuthors`), which keeps a new author's from being missed.
 - **2026-12-22, `pnpm outdated -r`:** nothing to upgrade. drizzle-kit and drizzle-orm are listed only because their "latest" is older than the `1.0.0-rc.6` here.
