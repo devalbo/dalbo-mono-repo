@@ -68,7 +68,7 @@ const sizeOf = (path: string): number => {
 
 const listIn = (url: MigrationsUrl): readonly Migration[] => {
   // no wait inside SQLite: `retried` times it, trying the files again as they are then
-  const db = openedSqlite(url, { waitMs: NEVER, readOnly: true });
+  using db = openedSqlite(url, { waitMs: NEVER, readOnly: true });
   const table = db
     .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'")
     .get();

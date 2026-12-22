@@ -7,6 +7,7 @@ import {
   retried,
 } from "../../../../src/facts/layout/migrations.ts";
 import type { Migration } from "../../../../src/facts/layout/config.ts";
+import { openedSqlite } from "../../../../src/facts/sqliteFile.ts";
 import { DALBO_SQLITE } from "../../../../src/facts/sqliteStore.ts";
 import { VERSION_1, VERSION_3 } from "../../../helpers/storeConfigs.ts";
 import {
@@ -100,6 +101,19 @@ describe("a store's list, from a -wal alone, an empty file, or what isn't one", 
 });
 
 describe("a store's list, read beside a busy store (choice 1)", () => {
+  it("leaves this process able to write the file, another holding it open", async () => {
+    const file = sqliteIn(place.folder);
+    const holding = await holdingStore(file, VERSION_1);
+    try {
+      expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({ migrations: VERSION_1 });
+      // SQLite shares a file's -shm between a process's connections: one left open to read makes the next read-only.
+      using writer = openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false });
+      writer.exec("BEGIN IMMEDIATE; ROLLBACK");
+    } finally {
+      await holding.release();
+    }
+  });
+
   it("reads beside a process that writes, checkpoints, closes and opens without pause", async () => {
     const file = sqliteIn(place.folder);
     const churning = await churningStore(file, VERSION_1);

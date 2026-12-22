@@ -254,3 +254,6 @@ Filled in as the work goes.
   step it by hand, so they take no time and say exactly when each gives up.
 - **2026-12-22, C21** (cl-albo1's msg 736): the body a list began in is remembered as itself, not as a yes or no, and compared as its look ends. Two tests, a body ended and another body running by then, failed on the old
   rule and pass now.
+- **2026-12-22, a fault of mine in part 6, found by the property suite** (TX-05 on the trio, every run): in `db10985d` I took the close out of `listIn`, the look at a store's migrations, and never put `using` in its place.
+  SQLite shares a file's `-shm` between a process's connections, so with another dalbo holding the file, the read-only one left open made the write after it fail, "attempt to write a readonly database". The unit,
+  integration and scenario suites all passed over it. Closed again, with a unit test that has a second process hold the file; it failed on the fault with the same words.
