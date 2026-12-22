@@ -46,7 +46,7 @@ export type RenderSharing = Inferred<typeof renderSharingSchema>;
 export const SHARED_LOCK = renderSharingSchema.parse({ holdAtMost: 200, pause: 30 });
 
 /**
- * Asked under the hold, at each turn and as the staging begins: it looks and judges as an open does, a rebuild stopped
+ * Asked first under each hold, before a journal is replayed, at each turn and as the staging begins: it looks and judges as an open does, a rebuild stopped
  * partway first. It throws when an open would be refused now, and what asked lets that through.
  */
 export type StillCurrent = () => Promise<void>;
