@@ -158,7 +158,7 @@ const KNOWN = [
 /** Known with a migration after slice-012c's, which only widens what a row may say (slice-033a's). */
 const SINCE = [
   ...KNOWN,
-  migrationSchema.parse({ name: "20261222195646_facts", hash: "3".repeat(64) }),
+  migrationSchema.parse({ name: "20261222200353_facts", hash: "3".repeat(64) }),
 ];
 
 describe("facts import of a zip from the version before slice-012c's (R8; round 7, 24)", () => {

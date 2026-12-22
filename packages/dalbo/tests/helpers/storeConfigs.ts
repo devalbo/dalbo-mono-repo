@@ -42,13 +42,13 @@ export const VERSION_3: readonly Migration[] = [
 
 /**
  * This dalbo's migrations since slice-033a: version 3's seven, then the eighth, which lets a measure
- * be dalbo's own, `measuredBy` `dalbo`. Pinned as the others.
+ * be dalbo's own, `measuredBy` `dalbo`, and a `percent`. Pinned as the others.
  */
 export const VERSION_4: readonly Migration[] = [
   ...VERSION_3,
   migrationSchema.parse({
-    name: "20261222195646_facts",
-    hash: "61d4b4822229c0ffc9d286e4541707ef171bc2dc74e188d627e88ce76de27963",
+    name: "20261222200353_facts",
+    hash: "4efa8e1bc77d20bfda89a93aeb847a7a3dedf439236d7553719ec811f358b60a",
   }),
 ];
 

@@ -73,7 +73,7 @@
       "maximum": 9007199254740991,
       "brand": "MeasureValue"
     },
-    "measureUnit": { "type": "string", "enum": ["ms", "bytes", "tokens", "count"] },
+    "measureUnit": { "type": "string", "enum": ["ms", "bytes", "tokens", "count", "percent"] },
     "measuredBy": { "type": "string", "enum": ["daily", "hook", "by-hand", "dalbo"] },
     "fromSlikId": {
       "anyOf": [

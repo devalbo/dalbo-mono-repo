@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "0d45e09b-3a93-4a91-810b-7026f3f7cfaf",
+  "id": "1ae0faba-1dbd-4052-a37e-00c2243d767c",
   "prevIds": ["b7c89696-d085-4521-b744-d6b308c7129a"],
   "ddl": [
     {
@@ -4007,7 +4007,7 @@
     {
       "table": "measured",
       "name": "measured_measure_unit",
-      "value": "\"measure_unit\" IN ('ms', 'bytes', 'tokens', 'count')",
+      "value": "\"measure_unit\" IN ('ms', 'bytes', 'tokens', 'count', 'percent')",
       "entityType": "checks"
     },
     {

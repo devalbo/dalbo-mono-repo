@@ -20,7 +20,7 @@ CREATE TABLE `__new_measured` (
 	CONSTRAINT "measured_about_id" CHECK("about_id" IS NULL OR (typeof("about_id") = 'text' AND length("about_id") > 0)),
 	CONSTRAINT "measured_measure_name" CHECK(typeof("measure_name") = 'text' AND length("measure_name") > 0),
 	CONSTRAINT "measured_measured_value" CHECK(typeof("measured_value") = 'integer' AND "measured_value" >= 0),
-	CONSTRAINT "measured_measure_unit" CHECK("measure_unit" IN ('ms', 'bytes', 'tokens', 'count')),
+	CONSTRAINT "measured_measure_unit" CHECK("measure_unit" IN ('ms', 'bytes', 'tokens', 'count', 'percent')),
 	CONSTRAINT "measured_measured_by" CHECK("measured_by" IN ('daily', 'hook', 'by-hand', 'dalbo')),
 	CONSTRAINT "measured_from_slik_id" CHECK("from_slik_id" IS NULL OR (typeof("from_slik_id") = 'text' AND length("from_slik_id") > 0)),
 	CONSTRAINT "measured_from_slik_named" CHECK("from_slik_named" IS NULL OR (typeof("from_slik_named") = 'text' AND length("from_slik_named") > 0))
