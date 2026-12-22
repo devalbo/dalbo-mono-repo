@@ -21,7 +21,6 @@ import { type Building, differing, kindFilesOf } from "./export.ts";
 import { olderRowsOf, rowsOf, type RowsRead, type ZipRows } from "./importRows.ts";
 import { rewriterOf } from "./migrate.ts";
 import { REWRITES } from "../../facts/migrating/steps.ts";
-import { lockedRefusal } from "./judged.ts";
 import { slowRefused } from "./refusals.ts";
 import { suggested } from "../../catalog/said.ts";
 
@@ -280,8 +279,7 @@ export const importFacts = async (
   if (!read.success) return read;
   const repo = await otherRepo(ctx, building, zip, read.data.manifest);
   if (!repo.success) return repo;
-  const done = await ctx.facts.holdingLock(building.folder, (hold) =>
+  return ctx.facts.holdingLock(building.folder, (hold) =>
     slowRefused(() => importUnderLock(ctx, building, { zip, read: read.data, hold })),
   );
-  return done.held ? done.value : lockedRefusal(building.folder);
 };

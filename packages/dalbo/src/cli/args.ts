@@ -221,4 +221,5 @@ export const unread = (
     },
     null,
     (inner) => Promise.resolve(say(inner)),
+    refuse,
   );

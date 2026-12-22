@@ -18,7 +18,7 @@ import { StoreLocked } from "../facts/json/storeLocked.ts";
 import { RelaySlow } from "../facts/evolu/waitFor.ts";
 import { flagsRefusal, relaySlowRefusal } from "./store/refusals.ts";
 import { FlagsInvalid } from "../workspace/workspaceConfig.ts";
-import { type JudgedWhere, judgedFor, lockedRefusal } from "./store/judged.ts";
+import { type JudgedWhere, judgedFor } from "./store/judged.ts";
 import { logUnreadable } from "./store/refusals.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
 import {
@@ -225,7 +225,6 @@ export const withOpened = async <S extends Pick<FactStore<DalboFacts>, "close">,
   } catch (error) {
     if (error instanceof StoreParityError) return parityRefusal(error, writer);
     if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
-    if (error instanceof StoreLocked) return lockedRefusal(judged.folder);
     if (error instanceof RelaySlow) return relaySlowRefusal(error);
     if (error instanceof FlagsInvalid) return flagsRefusal(error);
     throw error;
@@ -241,8 +240,9 @@ export const writeTo = async (
   try {
     return succeeded(await store.write(facts));
   } catch (error) {
-    // a log's line gone bad is refused as every command reading the store is (`withStore`)
-    if (error instanceof StoreUnreadable) throw error;
+    // A log's line gone bad is refused as every command reading the store is (`withStore`), and a
+    // lock held past its wait as every command is (`runRecorded`).
+    if (error instanceof StoreUnreadable || error instanceof StoreLocked) throw error;
     return refusalOf(error, asMe);
   }
 };

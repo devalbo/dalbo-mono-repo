@@ -129,7 +129,7 @@ describe("the JSON store refusing a command (slice-003a3, Design 3, amended)", (
     const ran = await cli(fake, "slice", "add", "--name", "one");
     expect([ran.code, ran.printed.join("\n")]).toEqual([
       2,
-      `dalbo: STORE_LOCKED: another dalbo is making or migrating the store at ${FOLDER}\n  run this again once it's done`,
+      `dalbo: STORE_LOCKED: another dalbo has been using the store at ${FOLDER} for more than 10 s\n  run this again once it's done`,
     ]);
   });
 });

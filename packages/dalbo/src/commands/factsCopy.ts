@@ -13,13 +13,12 @@ import {
 import type { Agent } from "../facts/sliceSchema.ts";
 import type { FactStore, KeptOf } from "../facts/store.ts";
 import { type CommandResult, succeeded } from "./result.ts";
-import { type JudgedWhere, judgedToCopy, lockedRefusal } from "./store/judged.ts";
+import { type JudgedWhere, judgedToCopy } from "./store/judged.ts";
 import { type Place, placeOf, using, whereOf, type WriteArgs } from "./storeAccess.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
-import { StoreLocked } from "../facts/json/storeLocked.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
 import { logUnreadable, relaySlowRefusal } from "./store/refusals.ts";
 import { RelaySlow } from "../facts/evolu/waitFor.ts";
@@ -198,12 +197,12 @@ const copyBetween = async (
  * whole by its journal, under the hold (slice-003a3, Design 6), its folder there even with no fact
  * to fill it with.
  */
-const filling = async (
+const filling = (
   ctx: Context,
   place: Place,
   where: JudgedWhere,
-): Promise<CommandResult<CopyDone>> => {
-  const held = await ctx.facts.holdingLock(where.folder, async (hold) => {
+): Promise<CommandResult<CopyDone>> =>
+  ctx.facts.holdingLock(where.folder, async (hold) => {
     const again = await judgedToCopy(ctx, where);
     if (!again.success) return again;
     if (again.data.is === "one") return succeeded(NOTHING_BETWEEN);
@@ -219,8 +218,6 @@ const filling = async (
     const json = missing.includes(JSONL_FS) ? (await ctx.facts.makeJson(judged)).root : null;
     return succeeded({ ...done, made: { sqlite: fill !== null, json }, one: false });
   });
-  return held.held ? held.value : lockedRefusal(where.folder);
-};
 
 /** The copy made, as the folder is found: one store, every store there, or one lost. */
 const copied = async (
@@ -261,7 +258,6 @@ export const copyFacts = async (
     return await copied(ctx, place.data, where);
   } catch (error) {
     if (error instanceof StoreUnreadable) return logUnreadable(error, where.asMe);
-    if (error instanceof StoreLocked) return lockedRefusal(where.folder);
     if (error instanceof RelaySlow) return relaySlowRefusal(error);
     throw error;
   }

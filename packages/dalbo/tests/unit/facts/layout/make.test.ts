@@ -62,18 +62,15 @@ describe("the config written (choice 10)", () => {
 });
 
 describe("the lock through the facts (choice 2)", () => {
-  it("is held, giving what its body gave, and not held while another process keeps it", async () => {
-    expect(await facts.holdingLock(folder, () => Promise.resolve(7))).toEqual({
-      held: true,
-      value: 7,
-    });
+  it("is held, giving what its body gave, and is `StoreLocked` while another process keeps it", async () => {
+    expect(await facts.holdingLock(folder, () => Promise.resolve(7))).toBe(7);
     const short = factsOver(factsGiven({ lockWait: waitOf(50) }));
     const other = await lockHolder(folder);
     try {
       const started = Date.now();
-      expect(await short.holdingLock(folder, () => Promise.resolve(7))).toEqual({
-        held: false,
-      });
+      await expect(short.holdingLock(folder, () => Promise.resolve(7))).rejects.toThrow(
+        StoreLocked,
+      );
       expect(Date.now() - started).toBeLessThan(2000);
     } finally {
       await other.release();

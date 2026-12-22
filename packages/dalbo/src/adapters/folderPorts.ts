@@ -1,3 +1,4 @@
+import type { HoldingLock } from "../facts/storeHolding.contract.ts";
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
 import type { Rewrite, Rewriter } from "../facts/migrating/rewrite.ts";
 import type { BroughtUp } from "../facts/layout/bringUp.ts";
@@ -30,14 +31,12 @@ export interface FolderPorts {
   /** What's in a store folder, read changing nothing in it (slice-003a2c, Design 1). */
   readonly look: (folder: StoreFolder) => Promise<StoreSeen>;
   /**
-   * Runs `body` holding the folder's lock, dalbo's one writer's (implementation, choice 2); not
-   * held when another dalbo kept it past the wait. Given the hold, for the JSON store's writes
-   * under it, which never take the lock again (slice-003a3, chosen 2).
+   * Runs `body` holding the folder's lock, dalbo's one writer's (implementation, choice 2), and
+   * gives its result; `StoreLocked` thrown when another dalbo kept it past the wait, which
+   * `runRecorded` says for every command (slice-033). `body` is given the hold, for the JSON store's
+   * writes under it, which never take the lock again (slice-003a3, chosen 2).
    */
-  readonly holdingLock: <R>(
-    folder: StoreFolder,
-    body: (hold: LockHold) => Promise<R>,
-  ) => Promise<{ readonly held: true; readonly value: R } | { readonly held: false }>;
+  readonly holdingLock: HoldingLock;
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
   readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;
   /** A lost SQLite file filled apart, then put in its place: `facts copy`'s (choice 9). */

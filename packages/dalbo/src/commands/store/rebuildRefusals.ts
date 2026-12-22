@@ -1,4 +1,5 @@
 import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
+import { StoreLocked } from "../../facts/json/storeLocked.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../adapters/ports.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
@@ -120,16 +121,22 @@ export const storeChanged = (
   );
 };
 
-/** A step of the migration failed, named, with the backup that holds the store as it was. */
+/**
+ * A step of the migration failed, named, with the backup that holds the store as it was. A lock held
+ * past its wait is no failure of the step: thrown on, for `runRecorded` to say; the next run names
+ * the backup this one leaves (slice-033, C7).
+ */
 export const migrateFailed = (
   step: string,
   error: unknown,
   backup: BackupPath | null,
-): CommandResult<never> =>
-  failed(
+): CommandResult<never> => {
+  if (error instanceof StoreLocked) throw error;
+  return failed(
     "MIGRATE_FAILED",
     message`${step}: ${whyOf(error)}${lineBreak()}${backup === null ? "nothing was changed: run it again" : message`nothing was lost: run it again; as it was before: ${value(backup)}`}`,
   );
+};
 
 /**
  * A pair, or the parity entry, refused: a run a store, each named (devalbo: "one store at a time");

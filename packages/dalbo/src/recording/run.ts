@@ -4,7 +4,9 @@ import type { Usage } from "../cli/words.ts";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
 import { findRoot } from "../commands/repoRoot.ts";
-import type { ErrorCode } from "../commands/result.ts";
+import type { CommandError, ErrorCode } from "../commands/result.ts";
+import { lockedError } from "../commands/store/refusals.ts";
+import { StoreLocked } from "../facts/json/storeLocked.ts";
 import { authorOf } from "../commands/storeChoice.ts";
 import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
@@ -129,9 +131,30 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   return { recording, print: printedBy(ctx, printed), ended };
 };
 
+/** How a refusal is said, and the exit it gives: the CLI's `refuse`, given by who runs a command. */
+export type Refuse = (ctx: Context, error: CommandError) => number;
+
+/**
+ * `run`, a lock held past its wait said as the command's refusal, `STORE_LOCKED` (slice-033): once,
+ * here, for every command, wherever it met it: the look, the open, a list, a write, or the folder.
+ */
+const saidWhenLocked = async (
+  ctx: Context,
+  refuse: Refuse,
+  run: () => Promise<number>,
+): Promise<number> => {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof StoreLocked) return refuse(ctx, lockedError(error));
+    throw error;
+  }
+};
+
 /**
  * Runs a declared command's body, recorded: one row, whatever it does, a throw included, passed on
- * unchanged. When the row can't be kept anywhere, that's said once, and the exit is the body's.
+ * unchanged but a lock held past its wait, refused by `refuse`. When the row can't be kept anywhere,
+ * that's said once, and the exit is the body's.
  */
 export const runRecorded = async <T>(
   ctx: Context,
@@ -139,18 +162,17 @@ export const runRecorded = async <T>(
   ran: Ran,
   asked: T,
   body: (ctx: Context, asked: T, cwd: FilePath, usage: Usage) => Promise<number>,
+  refuse: Refuse,
 ): Promise<number> => {
   const author = authorOf(ctx, givenAuthor(asked));
-  if (!author.success) return body(ctx, asked, cwd, ran.usage);
+  if (!author.success) {
+    return saidWhenLocked(ctx, refuse, () => body(ctx, asked, cwd, ran.usage));
+  }
   const run = runOf(ctx, cwd, ran, author.data);
   let code: number | null = null;
   try {
-    code = await body(
-      { ...ctx, print: run.print, recording: run.recording },
-      asked,
-      cwd,
-      ran.usage,
-    );
+    const inner = { ...ctx, print: run.print, recording: run.recording };
+    code = await saidWhenLocked(inner, refuse, () => body(inner, asked, cwd, ran.usage));
     return code;
   } finally {
     await run.ended(code).catch((error: unknown) => {

@@ -10,7 +10,7 @@ import { type Asked, foundIn, type InitStore, setUpFor } from "../../../facts/la
 import type { StoreSeen } from "../../../facts/layout/version.ts";
 import type { RepoId, StoreFolder } from "../../../facts/storeWhere.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "../../result.ts";
-import { configIn, lockedRefusal } from "../judged.ts";
+import { configIn } from "../judged.ts";
 import { partwayIn } from "../rebuildRefusals.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../../storeAccess.ts";
 import { repoNameSchema } from "../../../facts/kinds/brands.ts";
@@ -153,20 +153,18 @@ const nameRepo = async (ctx: Context, from: FilePath, args: WriteArgs): Promise<
  * store's write never takes the lock again. Refused, naming nothing, when another dalbo kept the lock
  * past the wait (`STORE_LOCKED`).
  */
-const namedUnderLock = async (
+const namedUnderLock = (
   ctx: Context,
   folder: StoreFolder,
   from: FilePath,
   args: WriteArgs,
   setUp: () => Promise<CommandResult<Omit<InitSaid, "named">>>,
-): Promise<CommandResult<InitSaid>> => {
-  const done = await ctx.facts.holdingLock(folder, async (hold) => {
+): Promise<CommandResult<InitSaid>> =>
+  ctx.facts.holdingLock(folder, async (hold) => {
     const said = await setUp();
     if (!said.success) return said;
     return succeeded({ ...said.data, named: await nameRepo(ctx, from, { ...args, held: hold }) });
   });
-  return done.held ? done.value : lockedRefusal(folder);
-};
 
 export const init = async (
   ctx: Context,

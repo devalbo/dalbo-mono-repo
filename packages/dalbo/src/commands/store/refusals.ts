@@ -15,7 +15,9 @@ import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version
 import { REBUILDS } from "../../facts/migrating/steps.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../../facts/storeWhere.ts";
-import { type CommandResult, failed } from "../result.ts";
+import type { LockWaitMs } from "../../facts/lockWait.ts";
+import type { StoreLockedOf } from "../../facts/storeHolding.contract.ts";
+import { type CommandError, type CommandResult, failed } from "../result.ts";
 import type { JudgedWhere } from "./judged.ts";
 import { suggested } from "../../catalog/said.ts";
 
@@ -73,12 +75,18 @@ export const notSetUp = (
     message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(suggested("init", [], asMe))}`,
   );
 
-/** Another dalbo held the folder's lock past the wait (choice 2). */
-export const lockedRefusal = (folder: StoreFolder): CommandResult<never> =>
-  failed(
-    "STORE_LOCKED",
-    message`another dalbo is making or migrating the store at ${value(folder)}${lineBreak()}run this again once it's done`,
-  );
+/** A wait as a person reads it: `10 s`, or under a second `40 ms`. */
+const waited = (ms: LockWaitMs): string =>
+  ms < 1000 ? `${String(ms)} ms` : `${String(ms / 1000)} s`;
+
+/**
+ * Another dalbo held the store folder's lock, or SQLite's, past the wait: said for every command, in
+ * one place, by `runRecorded` (slice-033).
+ */
+export const lockedError = ({ folder, waitMs }: StoreLockedOf): CommandError => ({
+  code: "STORE_LOCKED",
+  message: message`another dalbo has been using the store at ${value(folder)} for more than ${waited(waitMs)}${lineBreak()}run this again once it's done`,
+});
 
 /**
  * An Evolu store's relay reached but silent past the wait as it opened to be read: refused, as its

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { JSONL_FS, repoIdSchema } from "../../../src/facts/storeWhere.ts";
+import { refuse } from "../../../src/cli/args.ts";
 import { runRecorded } from "../../../src/recording/run.ts";
 import { cli } from "../../helpers/cli.ts";
 import { type Fake, type FakeOptions, workspaceFiles } from "../../helpers/fakeContext.ts";
@@ -251,19 +252,26 @@ describe("a run called by hand: its writes, and a throw", () => {
   it("carries its own row in its first write alone", async () => {
     const fake = workspace();
     const carried: number[] = [];
-    await runRecorded(fake.ctx, IN_REPO, TRY_IT, {}, async (ctx) => {
-      for (let write = 0; write < 2; write += 1) {
-        const joining = await ctx.recording?.joining({
-          me: agentSchema.parse("devalbo"),
-          repoId: repoIdSchema.parse("0123456789ab"),
-          into: ["sqlite"],
-          holds: ["sqlite"],
-        });
-        carried.push(joining?.facts.length ?? -1);
-        await joining?.settle(true);
-      }
-      return 0;
-    });
+    await runRecorded(
+      fake.ctx,
+      IN_REPO,
+      TRY_IT,
+      {},
+      async (ctx) => {
+        for (let write = 0; write < 2; write += 1) {
+          const joining = await ctx.recording?.joining({
+            me: agentSchema.parse("devalbo"),
+            repoId: repoIdSchema.parse("0123456789ab"),
+            into: ["sqlite"],
+            holds: ["sqlite"],
+          });
+          carried.push(joining?.facts.length ?? -1);
+          await joining?.settle(true);
+        }
+        return 0;
+      },
+      refuse,
+    );
     expect(carried).toEqual([1, 0]);
     expect(pendingIn(fake)).toEqual([]);
   });
@@ -271,7 +279,7 @@ describe("a run called by hand: its writes, and a throw", () => {
   it("keeps a throw as failed, and passes it on", async () => {
     const fake = workspace({ files: workspaceFiles() });
     await expect(
-      runRecorded(fake.ctx, IN_REPO, TRY_IT, {}, () => Promise.reject(new Error("broke"))),
+      runRecorded(fake.ctx, IN_REPO, TRY_IT, {}, () => Promise.reject(new Error("broke")), refuse),
     ).rejects.toThrow("broke");
     expect(pendingIn(fake)).toMatchObject([
       {

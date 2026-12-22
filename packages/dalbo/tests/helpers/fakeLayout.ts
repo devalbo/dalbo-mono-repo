@@ -1,3 +1,4 @@
+import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FolderPorts } from "../../src/adapters/folderPorts.ts";
 import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
@@ -276,15 +277,12 @@ export const fakeLayout = (
     layout,
     facts: {
       known,
-      look: () => {
-        layout.looks += 1;
-        return Promise.resolve(layout.seen);
-      },
-      holdingLock: async <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
-        if (options.locked === true) return { held: false };
+      look: () => ((layout.looks += 1), Promise.resolve(layout.seen)),
+      holdingLock: <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
+        const locked = new StoreLocked(folder, TEN_SECONDS.ms(), "folder");
+        if (options.locked === true) return Promise.reject(locked);
         options.underLock?.(layout);
-        const value = await holdLock(lock, steppedClock(), folder, body, TEN_SECONDS);
-        return { held: true, value };
+        return holdLock(lock, steppedClock(), folder, body, TEN_SECONDS);
       },
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),

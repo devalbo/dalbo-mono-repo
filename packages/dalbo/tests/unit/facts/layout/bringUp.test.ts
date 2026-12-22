@@ -10,6 +10,7 @@ import {
 import { bringUpEvolu, bringUpIn, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
 import { EvoluBringUpFailed } from "../../../../src/facts/layout/bringUpFailed.ts";
 import { readMigrations } from "../../../../src/facts/layout/migrations.ts";
+import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
 import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import {
@@ -130,6 +131,13 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
       message: "file is not a database",
     });
     expect(new EvoluBringUpFailed(AUTHOR, "no words").message).toBe("no words");
+  });
+
+  it("passes a lock held past its wait on, no author's database failing (slice-033)", async () => {
+    await evoluAuthorMade(evolu(), AUTHOR);
+    const locked = new StoreLocked(folder(), TEN_SECONDS.ms(), "folder");
+    const failing = bringUpEvolu(INVENTED_EVOLU, evolu(), () => Promise.reject(locked));
+    await expect(failing).rejects.toBe(locked);
   });
 });
 

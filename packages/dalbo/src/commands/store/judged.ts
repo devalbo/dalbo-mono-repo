@@ -217,4 +217,4 @@ export const judgedFor = async (
   return succeeded({ judged, kind: entry.data.type, holds: judged.holds });
 };
 
-export { lockedRefusal, notSetUp, refusalFor } from "./refusals.ts";
+export { notSetUp, refusalFor } from "./refusals.ts";

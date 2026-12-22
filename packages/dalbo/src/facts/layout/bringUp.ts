@@ -19,6 +19,7 @@ import {
   type FactType,
   factTypeNameSchema,
 } from "../schema.ts";
+import { StoreLocked } from "../json/storeLocked.ts";
 import type { LockWait } from "../lockWait.ts";
 import type { Agent } from "../sliceSchema.ts";
 import {
@@ -70,7 +71,8 @@ export const bringUpEvolu = async <S extends FactSchemas<S>>(
         await reader.close();
       }
     } catch (error) {
-      throw new EvoluBringUpFailed(author, error);
+      // a lock held past its wait is every command's refusal, no author's database failing
+      throw error instanceof StoreLocked ? error : new EvoluBringUpFailed(author, error);
     }
   }
   return authors;

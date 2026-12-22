@@ -8,7 +8,7 @@ import { relayFolderSchema } from "../facts/relayAddress.ts";
 import { startRelay } from "../facts/evolu/evoluRelay.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
 import { JSONL_FS, STORE_FILES } from "../facts/storeWhere.ts";
-import { holdingLock, StoreLocked } from "../facts/layout/lock.ts";
+import { holdingLock } from "../facts/layout/lock.ts";
 import { lookAt } from "../facts/layout/look.ts";
 import {
   fillingSqlite,
@@ -88,17 +88,12 @@ const openJson = (
       );
 };
 
-/** The lock held while `body` runs; not held, said, when another kept it past the wait. */
+/** The folder's lock held while `body` runs, the folder made first when it isn't there. */
 const holdingOver =
   (lockWait: LockWait): Facts["holdingLock"] =>
   async (folder, body) => {
     await mkdir(folder, { recursive: true });
-    try {
-      return { held: true, value: await holdingLock(folder, body, lockWait) };
-    } catch (error) {
-      if (error instanceof StoreLocked) return { held: false };
-      throw error;
-    }
+    return holdingLock(folder, body, lockWait);
   };
 
 /**

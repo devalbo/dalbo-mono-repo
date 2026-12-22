@@ -2,7 +2,7 @@ import type { Usage } from "../cli/words.ts";
 import { map, type Parser } from "@optique/core";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { CommandName } from "../facts/kinds/brands.ts";
-import type { Call } from "../cli/args.ts";
+import { type Call, refuse } from "../cli/args.ts";
 import { checkMarked, knownCommand } from "./marks.ts";
 import { runRecorded } from "./run.ts";
 import type { Why } from "./why.ts";
@@ -59,6 +59,7 @@ export const recorded = <T extends Why>(
             },
             asked,
             body,
+            refuse,
           ),
     ),
   };

@@ -565,6 +565,11 @@ From the repo's root: `pnpm dalbo <command>`.
   another command's write and the next after it. When the stores differ, the list is made once more under `exclusive`, and
   `STORE_PARITY` is said only for a gap still there; a list that finds none takes no lock, and one inside a command's
   own `exclusive` looks once (`src/facts/parity/looks.ts`).
+- **A lock held past its wait is `STORE_LOCKED`, said in one place** (slice-033): the store folder's or SQLite's, met at
+  the look, the open, a list, a write or a migration's step, it's thrown as `StoreLocked` and refused by `runRecorded`
+  for every command, exit 2, nothing written; no command catches it.
+- **A crash exits 2, never 1** (slice-033): 1 is `poll --exit-code`'s "something to do". What's thrown is printed whole
+  on stderr, its stack and causes too (`src/adapters/node/exit.ts`).
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. The
   whole version is compared (slice-029): `.nvmrc`'s `26.15.1` refuses 26.14.0 and 26.15.0, its `26`

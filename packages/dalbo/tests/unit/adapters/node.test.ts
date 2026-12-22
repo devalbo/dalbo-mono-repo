@@ -168,7 +168,7 @@ describe("nodeContext, TEST_DALBO_LOCK_WAIT_MS (slice-033, Design 1)", () => {
     });
     const other = await lockHolder(at);
     try {
-      expect(await facts.holdingLock(at, () => Promise.resolve(7))).toEqual({ held: false });
+      await expect(facts.holdingLock(at, () => Promise.resolve(7))).rejects.toThrow("after 0 ms");
     } finally {
       await other.release();
     }
