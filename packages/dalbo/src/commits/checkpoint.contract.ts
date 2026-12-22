@@ -207,6 +207,11 @@ export interface Checkpoints {
   readonly unstage: (top: FilePath) => Promise<Unstaging>;
 }
 
+/** `Context`'s part of it, which it extends. */
+export interface ContextCheckpoints {
+  readonly checkpoints: Checkpoints;
+}
+
 /** The adapter, given what it runs git by: `nodeContext` makes it. The commands it runs are a table in `contract.md`. */
 export type GitCheckpoints = (processes: Pick<Processes, "run">) => Checkpoints;
 
