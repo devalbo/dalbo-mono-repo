@@ -60,7 +60,7 @@ describe.each(WAYS)("%s through the trio (slice-003a3, chosen 1)", (_way, write)
     expect(await holding(trio)).toEqual(["sqlite", "evolu", JSONL_FS]);
     expect(await trio.parity.list("sliceAdded")).toHaveLength(1);
     expect(trio.storage.lock.held.size).toBe(0);
-    await trio.parity.close();
+    await trio.parity[Symbol.asyncDispose]();
   });
 
   it("takes the JSON store's lock before SQLite's write opens, holding it as Evolu writes", async () => {
@@ -185,7 +185,7 @@ describe("parity over two, the JSON store one of them (Design 5)", () => {
       });
       expect(await holding(trio)).toEqual(over);
       expect(await trio.parity.list("sliceAdded")).toHaveLength(1);
-      await trio.parity.close();
+      await trio.parity[Symbol.asyncDispose]();
     },
   );
 

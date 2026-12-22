@@ -1,9 +1,12 @@
 import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
+import { StoreLocked } from "../../facts/json/storeLocked.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../adapters/ports.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import type { StoreConfig } from "../../facts/layout/config.ts";
 import type { GivenHash } from "../../facts/migrating/steps.ts";
+import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
+import { closedAfter } from "./refusals.ts";
 import { whyOf } from "../../facts/storeWriteError.ts";
 import type { MigrationName } from "../../facts/layout/config.ts";
 import type { RebuiltStore, Steps } from "../../facts/migrating/steps.ts";
@@ -120,16 +123,27 @@ export const storeChanged = (
   );
 };
 
-/** A step of the migration failed, named, with the backup that holds the store as it was. */
+/**
+ * A step of the migration failed, named, with the backup that holds the store as it was. A lock held
+ * past its wait is no failure of the step: thrown on, for `runRecorded` to say; the next run names
+ * the backup this one leaves (slice-033, C7).
+ */
 export const migrateFailed = (
   step: string,
   error: unknown,
   backup: BackupPath | null,
-): CommandResult<never> =>
-  failed(
-    "MIGRATE_FAILED",
-    message`${step}: ${whyOf(error)}${lineBreak()}${backup === null ? "nothing was changed: run it again" : message`nothing was lost: run it again; as it was before: ${value(backup)}`}`,
-  );
+): CommandResult<never> => {
+  const own = bodyError(error);
+  if (own instanceof StoreLocked) throw error;
+  const refusal = {
+    success: false,
+    error: {
+      code: "MIGRATE_FAILED",
+      message: message`${step}: ${whyOf(own)}${lineBreak()}${backup === null ? "nothing was changed: run it again" : message`nothing was lost: run it again; as it was before: ${value(backup)}`}`,
+    },
+  } as const;
+  return closedAfter(refusal, closeErrorOf(error));
+};
 
 /**
  * A pair, or the parity entry, refused: a run a store, each named (devalbo: "one store at a time");

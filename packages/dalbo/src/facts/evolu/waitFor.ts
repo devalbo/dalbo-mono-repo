@@ -1,9 +1,25 @@
 import { z } from "zod";
+import type { Clock } from "../json/lockHeld.ts";
 
 /** A value that changes, and tells its listeners when it does (Evolu's stores). */
 export interface Watched<T> {
   readonly get: () => T;
   readonly subscribe: (listener: () => void) => () => void;
+}
+
+/**
+ * A clock that can also run something once a time has passed, unless it's cancelled first (slice-033, C24): Node's, or a
+ * test's stepped by hand, so what a wait does never depends on the machine's load.
+ */
+export interface AlarmClock extends Clock {
+  /** Runs `run` once `ms` has passed; gives back its cancel. */
+  readonly later: (run: () => void, ms: number) => () => void;
+}
+
+/** A wait's time, and the clock it's timed by. */
+export interface TimedWait {
+  readonly waitMs: number;
+  readonly clock: Pick<AlarmClock, "later">;
 }
 
 /** How a wait ended: the value done, or `waitMs` passed first (slice-022a, A17). */
@@ -17,20 +33,20 @@ export type Waited = "done" | "timed out";
 export const waitFor = <T>(
   watched: Watched<T>,
   isDone: (value: T) => boolean,
-  waitMs: number,
+  { waitMs, clock }: TimedWait,
   isDoneNow: (value: T) => boolean = isDone,
 ): Promise<Waited> =>
   new Promise((resolve) => {
     // Ending unsubscribes and clears the timer, so a wait ends once.
     const end = (how: Waited): void => {
-      clearTimeout(timer);
+      cancel();
       unsubscribe();
       resolve(how);
     };
     const unsubscribe = watched.subscribe(() => {
       if (isDone(watched.get())) end("done");
     });
-    const timer = setTimeout(() => {
+    const cancel = clock.later(() => {
       end("timed out");
     }, waitMs);
     if (isDoneNow(watched.get())) end("done");

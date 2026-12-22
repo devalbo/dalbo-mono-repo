@@ -1,4 +1,6 @@
-import type { Clock, LockPort } from "../../src/facts/json/lockHeld.ts";
+import { type LockWait, lockWaitMsSchema } from "../../src/facts/lockWait.ts";
+import type { LockPort } from "../../src/facts/json/lockHeld.ts";
+import type { AlarmClock } from "../../src/facts/evolu/waitFor.ts";
 import type { StoreFolder } from "../../src/facts/storeWhere.ts";
 
 /**
@@ -34,23 +36,36 @@ export const memoryLock = (): MemoryLock => {
   };
 };
 
-export interface SteppedClock extends Clock {
+export interface SteppedClock extends AlarmClock {
   /** Each wait asked, in ms. */
   readonly slept: readonly number[];
 }
 
-/** A clock from `start`, moved only by its own `sleep`; `onSleep` runs at each, as time passing. */
+/** A clock from `start`, moved only by its own `sleep`, which runs each `later` come due; `onSleep` at each, as time passing. */
 export const steppedClock = (start = 0, onSleep?: () => void): SteppedClock => {
   let now = start;
   const slept: number[] = [];
+  const due = new Map<() => void, number>();
   return {
     now: () => now,
     sleep: (ms) => {
       now += ms;
       slept.push(ms);
       onSleep?.();
+      for (const [run, at] of due) {
+        if (at <= now && due.delete(run)) run();
+      }
       return Promise.resolve();
+    },
+    later: (run, ms) => {
+      due.set(run, now + ms);
+      return () => {
+        due.delete(run);
+      };
     },
     slept,
   };
 };
+
+/** A wait of `ms` for a lock, for a test that's to be refused by one. */
+export const waitOf = (ms: number): LockWait => ({ ms: () => lockWaitMsSchema.parse(ms) });

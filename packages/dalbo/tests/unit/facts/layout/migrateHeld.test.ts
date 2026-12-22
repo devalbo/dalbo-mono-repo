@@ -14,6 +14,7 @@ import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { INVENTED_EVOLU, sqliteUpTo } from "../../../helpers/invented.ts";
 import { v1SliceFact } from "../../../helpers/v1Facts.ts";
 import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 /** Two of cl-rv1's checks on slice-003a2c's `facts migrate`, below the command (V23, V28). */
 
@@ -27,14 +28,14 @@ beforeEach(() => {
 const V1_SQLITE = () => sqliteUpTo(5);
 
 const written = async (file: SqliteFile, slice: string): Promise<void> => {
-  const store = openSqliteStore(V1_SQLITE(), file, AUTHOR);
+  const store = openSqliteStore(V1_SQLITE(), file, AUTHOR, TEN_SECONDS);
   await store.write([v1SliceFact({ slice })]);
-  await store.close();
+  await store[Symbol.asyncDispose]();
 };
 const slicesIn = async (file: SqliteFile): Promise<readonly string[]> => {
-  const store = openSqliteStore(V1_SQLITE(), file, null);
+  const store = openSqliteStore(V1_SQLITE(), file, null, TEN_SECONDS);
   const facts = await store.list("slice");
-  await store.close();
+  await store[Symbol.asyncDispose]();
   return facts.map((fact) => fact.slice).toSorted();
 };
 /** The folder's databases' bytes, each `-wal` with them. */
@@ -46,15 +47,16 @@ const bytesIn = (folder: string): number =>
 describe("facts migrate, between its steps (Design 2)", () => {
   it("keeps a write made after the copy and before the migrations, in the store alone (V28)", async () => {
     const file = sqliteIn(place.folder);
-    makeSqliteStore(sqliteUpTo(4), file);
+    makeSqliteStore(sqliteUpTo(4), file, TEN_SECONDS);
     await written(file, "slice-001");
     const backup = await backUp(
       storeFolderSchema.parse(place.folder),
       { repo: "dalbo-mono-repo", id: null, store: "sqlite" },
       Date.UTC(2026, 11, 13),
+      TEN_SECONDS,
     );
     await written(file, "slice-002");
-    bringUpSqlite(V1_SQLITE(), file);
+    bringUpSqlite(V1_SQLITE(), file, TEN_SECONDS);
     expect(await slicesIn(file)).toEqual(["slice-001", "slice-002"]);
     expect(await slicesIn(sqliteIn(backup))).toEqual(["slice-001"]);
   });

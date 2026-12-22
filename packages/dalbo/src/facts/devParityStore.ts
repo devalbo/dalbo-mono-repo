@@ -1,8 +1,16 @@
-import { type FactSchemas, factTypeNameSchema } from "./schema.ts";
-import { gapsIn, StoreParityError } from "./parity/gaps.ts";
+import { type FactSchemas, type FactType, factTypeNameSchema } from "./schema.ts";
+import { gapsIn } from "./parity/gaps.ts";
+import { type Looked, looksOver } from "./parity/looks.ts";
 import { type ParityParts, writesOf } from "./parity/writes.ts";
 import type { FactStore } from "./store.ts";
-import { JSONL_FS } from "./storeWhere.ts";
+import { type HeldStore, JSONL_FS } from "./storeWhere.ts";
+
+/** One store's facts of a type, with its name. */
+const listedIn = async <S extends FactSchemas<S>, T extends FactType<S>>(
+  store: HeldStore,
+  from: FactStore<S>,
+  type: T,
+) => ({ store, rows: await from.list(type) });
 
 /**
  * The store contract kept by calling each store that keeps it (devalbo, 2026-12-07: "for now, we
@@ -16,32 +24,31 @@ import { JSONL_FS } from "./storeWhere.ts";
  * then SQLite's, always in that order (`parity/writes.ts`), and the COMMIT every command makes is
  * the end of `exclusive`, after the body. A list reads each store, Evolu as every author's database
  * together, as its own open gives it ("c, compare every author's evolu db"; slice-030), and gives
- * the first one's facts when they agree, or throws `StoreParityError` naming each gap. It closes
- * them in the reverse of opening.
+ * the first one's facts when they agree. When they differ it looks once more under `exclusive`, since
+ * another command's write may have landed between two stores' lists, and throws `StoreParityError`
+ * naming each gap still there (`parity/looks.ts`; slice-033). It closes them in the reverse of opening.
  */
 export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>): FactStore<S> => {
   const { sqlite, evolu, json } = parts;
+  const { write, keep, exclusive } = writesOf(parts);
+  const look = async <T extends FactType<S>>(type: T): Promise<Looked<S, T>> => {
+    const lists = await Promise.all([
+      ...(sqlite === null ? [] : [listedIn("sqlite", sqlite, type)]),
+      ...(evolu === null ? [] : [listedIn("evolu", evolu, type)]),
+      ...(json === null ? [] : [listedIn(JSONL_FS, json, type)]),
+    ]);
+    const gaps = gapsIn(factTypeNameSchema.parse(type), lists);
+    return { rows: lists.flatMap(({ rows }, at) => (at === 0 ? rows : [])), gaps };
+  };
   return {
     batches: "completable",
-    ...writesOf(parts),
-    list: async (type) => {
-      const listed = async (stores: readonly FactStore<S>[]) =>
-        (await Promise.all(stores.map((store) => store.list(type)))).flat();
-      const lists = [
-        ...(sqlite === null ? [] : [{ store: "sqlite" as const, rows: await listed([sqlite]) }]),
-        ...(evolu === null ? [] : [{ store: "evolu" as const, rows: await listed([evolu]) }]),
-        ...(json === null ? [] : [{ store: JSONL_FS, rows: await listed([json]) }]),
-      ];
-      const gaps = gapsIn(factTypeNameSchema.parse(type), lists);
-      if (gaps.length > 0) {
-        throw new StoreParityError(gaps);
-      }
-      return lists.flatMap(({ rows }, at) => (at === 0 ? rows : []));
-    },
-    close: async () => {
-      await evolu?.close();
-      await sqlite?.close();
-      await json?.close();
+    write,
+    keep,
+    ...looksOver<S>(look, exclusive),
+    [Symbol.asyncDispose]: async () => {
+      // Each closed, though another's close fails.
+      await using closing = new AsyncDisposableStack();
+      for (const store of [json, sqlite, evolu]) closing.use(store);
     },
   };
 };

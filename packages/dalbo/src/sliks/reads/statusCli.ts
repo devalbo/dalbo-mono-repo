@@ -10,8 +10,7 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import type { Standing } from "../queries/views.contract.ts";
 import { namedSchema, standing } from "../queries/views.ts";
-import { slikRowsIn } from "../rx.ts";
-import { boxesRefusal, heldIn } from "./boxes.ts";
+import { importedRowsIn } from "../rx.ts";
 import { sliceRowsIn } from "./changedCli.ts";
 
 /**
@@ -51,9 +50,9 @@ export const statusWords = merge(
 /** `dalbo status`: each agent's standing, or the one `--agent` names. */
 export const STATUS = recorded(nameOf("status"), statusWords, async (ctx, asked, cwd) => {
   const read = await withStore(ctx, cwd, writeOf(asked), async (store, { root, repoId }) => {
-    const rows = await slikRowsIn(store);
-    const box = await boxesRefusal(ctx, root, heldIn(rows));
-    return box ?? succeeded(standing(rows, await sliceRowsIn(store, repoId)));
+    const imported = await importedRowsIn(ctx, root, store);
+    if (!imported.success) return imported;
+    return succeeded(standing(imported.data, await sliceRowsIn(store, repoId)));
   });
   if (!read.success) return refuse(ctx, read.error);
   ctx.print(shownWords(statusShown(onlyOf(read.data, asked.agent))));

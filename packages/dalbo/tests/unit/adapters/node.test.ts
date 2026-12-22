@@ -22,6 +22,7 @@ import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { JSONL_FS, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "../../helpers/parts.ts";
+import { lockHolder, scratchFolder } from "../../helpers/storeFiles.ts";
 
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));
@@ -144,6 +145,33 @@ describe("nodeContext, TEST_DALBO_SYNC_WAIT_MS (slice-022a, A17)", () => {
     expect(() => nodeContext({ ...wait, TEST_DALBO_SYNC_WAIT_MS: "soon" })).toThrow(
       "dalbo: TEST_DALBO_SYNC_WAIT_MS is not a whole number of ms, as 30000: soon",
     );
+  });
+});
+
+describe("nodeContext, TEST_DALBO_LOCK_WAIT_MS (slice-033, Design 1)", () => {
+  it("reads it under TEST_DALBO_STORE_DIR alone, and refuses one that isn't whole milliseconds", () => {
+    const wait = { HOME: "/h", TEST_DALBO_STORE_DIR: "/t" };
+    expect(nodeContext({ ...wait, TEST_DALBO_LOCK_WAIT_MS: "0" }).facts).toBeDefined();
+    expect(nodeContext({ HOME: "/h", TEST_DALBO_LOCK_WAIT_MS: "soon" }).facts).toBeDefined();
+    expect(() => nodeContext({ ...wait, TEST_DALBO_LOCK_WAIT_MS: "0.2" })).toThrow(
+      "dalbo: TEST_DALBO_LOCK_WAIT_MS is not a whole number of ms, as 200: 0.2",
+    );
+  });
+
+  it("is what the lock is waited for", async () => {
+    const { folder } = scratchFolder();
+    const at = storeFolderSchema.parse(folder);
+    const { facts } = nodeContext({
+      HOME: "/h",
+      TEST_DALBO_STORE_DIR: folder,
+      TEST_DALBO_LOCK_WAIT_MS: "0",
+    });
+    const other = await lockHolder(at);
+    try {
+      await expect(facts.holdingLock(at, () => Promise.resolve(7))).rejects.toThrow("after 0 ms");
+    } finally {
+      await other.release();
+    }
   });
 });
 

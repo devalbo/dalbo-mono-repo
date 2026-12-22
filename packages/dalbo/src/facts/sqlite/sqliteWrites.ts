@@ -1,12 +1,12 @@
 import { getTableColumns, sql } from "drizzle-orm";
 import type { drizzle } from "drizzle-orm/node-sqlite";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
-import { withIds } from "./factId.ts";
-import type { FactId, FactOf, FactSchemas } from "./schema.ts";
-import type { Agent } from "./sliceSchema.ts";
-import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
-import { checkFacts, checkKept, writtenOf } from "./store.ts";
-import { StoreWriteError } from "./storeWriteError.ts";
+import { withIds } from "../factId.ts";
+import type { FactId, FactOf, FactSchemas } from "../schema.ts";
+import type { Agent } from "../sliceSchema.ts";
+import type { SqliteSchema, SqliteStore } from "../sqliteStore.ts";
+import { checkFacts, checkKept, writtenOf } from "../store.ts";
+import { StoreWriteError } from "../storeWriteError.ts";
 
 /**
  * How the SQLite store writes its rows (sqliteStore.ts): each inserted unless its id is held, and a

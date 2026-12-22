@@ -8,7 +8,9 @@ import type { FakeOptions } from "../../../helpers/fakeContext.ts";
 import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
+import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { JSONL_FS, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { factIdSchema } from "../../../../src/facts/schema.ts";
 
 const BACKUP = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
@@ -135,6 +137,35 @@ describe("facts migrate brings an older store up (Design 2, its 1 to 6)", () => 
     expect((await migrated(EVOLU_OLDER, { store: "evolu", locked: true })).words).toMatch(
       /^dalbo: STORE_LOCKED/u,
     );
+  });
+});
+
+describe("facts migrate, a lock held past its wait at a step (slice-033, C7)", () => {
+  it("is refused, STORE_LOCKED, naming no backup", async () => {
+    const fake = fakeContext({
+      files: workspaceFiles(),
+      author: "cl-vk7",
+      seen: SQLITE_OLDER,
+      store: "sqlite",
+    });
+    const locked = new StoreLocked(
+      storeFolderSchema.parse("/stores/a"),
+      TEN_SECONDS.ms(),
+      "sqlite",
+    );
+    for (const step of ["backUp", "bringUp"] as const) {
+      const facts = { ...fake.ctx.facts, [step]: () => Promise.reject(locked) };
+      const { code, printed } = await cli(
+        { ...fake, ctx: { ...fake.ctx, facts } },
+        "facts",
+        "migrate",
+      );
+      expect(code).toBe(2);
+      expect(printed.join("\n")).toMatch(
+        /^dalbo: STORE_LOCKED: .* for more than 10 s\n {2}run this again once it's done$/u,
+      );
+    }
+    expect(fake.layout.written).toEqual([]);
   });
 });
 

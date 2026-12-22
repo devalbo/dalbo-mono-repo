@@ -1,13 +1,17 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Message } from "@optique/core/message";
 import type { Stopper } from "../adapters/facts.ts";
-import type { Facts, Processes, StoreChoice } from "../adapters/ports.ts";
+import type { Inferred } from "dalbo-brands";
+import type { Context, Facts, FilePath, Processes, StoreChoice } from "../adapters/ports.ts";
+import type { CommandResult } from "../commands/result.ts";
+import type { slikNamedSchema } from "../pages/sliks.ts";
+import type { AlarmClock } from "./evolu/waitFor.ts";
 import type { EvoluStoreOptions } from "./evoluStore.ts";
 import type { JsonPorts } from "./json/jsonStore.ts";
+import type { LockWait, LockWaitMs } from "./lockWait.ts";
 import type { Clock, LockHold, LockPort } from "./json/lockHeld.ts";
 import type { ListRead } from "./layout/migrations.ts";
 import type { JudgedStore } from "./layout/version.ts";
-import type { LockWait, LockWaitMs } from "./lockWait.ts";
 import type { OpenableSqlite } from "./openableSqlite.ts";
 import type { DalboFacts, FactSchemas } from "./schema.ts";
 import type { Agent } from "./sliceSchema.ts";
@@ -61,6 +65,8 @@ export interface FactsGiven {
   readonly stopper: Stopper;
   readonly said: (words: Message) => void;
   readonly lockWait: LockWait;
+  /** What every wait outside SQLite is timed by. */
+  readonly clock: AlarmClock;
   readonly running: Processes["running"];
   /** An Evolu store's wait for the relay; null, its own. */
   readonly syncWaitMs: number | null;
@@ -79,7 +85,11 @@ export type MakeSqliteStore = <S extends FactSchemas<S>>(
   file: SqliteFile,
   lockWait: LockWait,
 ) => void;
-export type ReadMigrations = (file: SqliteFile, lockWait: LockWait) => Promise<ListRead>;
+export type ReadMigrations = (
+  file: SqliteFile,
+  lockWait: LockWait,
+  clock: Clock,
+) => Promise<ListRead>;
 export type HoldLock = <R>(
   port: LockPort,
   clock: Clock,
@@ -99,8 +109,9 @@ export interface JsonPortsGiven extends JsonPorts {
   readonly lockWait: LockWait;
 }
 
-/** `openEvoluStore`'s options: `running` as in `FactsGiven`. */
+/** `openEvoluStore`'s options: `running` and `clock` as in `FactsGiven`. */
 export interface EvoluStoreGiven extends EvoluStoreOptions {
+  readonly clock: AlarmClock;
   readonly running: Processes["running"];
 }
 
@@ -129,3 +140,18 @@ export interface EvoluOpening {
     as: Pick<StoreChoice, "author" | "relay">,
   ) => Promise<DisposableStore<DalboFacts>>;
 }
+
+/**
+ * The messages with a file in a box, by agent in byte order, then number; none with no JSON store or no boxes (C20).
+ * Listed before the rows: a file is written after its row, so one listed first has its row by the time they're read.
+ */
+export type BoxFiles = (
+  ctx: Context,
+  root: FilePath,
+) => Promise<readonly Inferred<typeof slikNamedSchema>[]>;
+
+/** The first of `files` not in `held`, refused `BOX_NOT_IMPORTED`, or null: pure, in place of `views.contract.ts`'s (C20). */
+export type BoxFilesRefusal = (
+  files: readonly Inferred<typeof slikNamedSchema>[],
+  held: readonly Inferred<typeof slikNamedSchema>[],
+) => CommandResult<never> | null;

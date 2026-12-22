@@ -1,4 +1,4 @@
-import { evoluTableOf, type EvoluTables } from "../evoluTables.ts";
+import { evoluTableOf, type EvoluTables } from "../evolu/evoluTables.ts";
 import { V1_FACTS, type V1Facts } from "./schemas.ts";
 
 /** Version 1's facts as Evolu kept them (slice-003a2a, implementation 11), frozen. */

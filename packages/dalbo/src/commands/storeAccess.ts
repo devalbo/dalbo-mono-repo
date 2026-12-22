@@ -15,10 +15,9 @@ import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
-import { RelaySlow } from "../facts/waitFor.ts";
-import { flagsRefusal, relaySlowRefusal } from "./store/refusals.ts";
-import { FlagsInvalid } from "../workspace/workspaceConfig.ts";
-import { type JudgedWhere, judgedFor, lockedRefusal } from "./store/judged.ts";
+import { closedAfter, refusedBy, slowOrFlags } from "./store/refusals.ts";
+import { closesSaid } from "../facts/parity/bodyError.ts";
+import { type JudgedWhere, judgedFor } from "./store/judged.ts";
 import { logUnreadable } from "./store/refusals.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
 import {
@@ -98,18 +97,6 @@ const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FileP
         message`no pnpm-workspace.yaml at or above ${value(from)}${lineBreak()}run dalbo in the repo`,
       )
     : succeeded(root);
-};
-
-/** Runs `body` on an open store, and closes it however `body` ends. */
-export const using = async <S extends Pick<FactStore<DalboFacts>, "close">, T>(
-  store: S,
-  body: (store: S) => Promise<T>,
-): Promise<T> => {
-  try {
-    return await body(store);
-  } finally {
-    await store.close();
-  }
 };
 
 /** Who runs the command, which store it opened, and about which repo: its moniker and its folder. */
@@ -197,7 +184,7 @@ export type Opening<S> = (
 ) => Promise<CommandResult<S>>;
 
 /** `withStore`, the store opened by `open`: the JSON store alone, for `pages render` (slice-012c). */
-export const withOpened = async <S extends Pick<FactStore<DalboFacts>, "close">, T>(
+export const withOpened = async <S extends AsyncDisposable, T>(
   ctx: Context,
   { from, args }: { readonly from: FilePath; readonly args: WriteArgs },
   open: Opening<S>,
@@ -215,20 +202,25 @@ export const withOpened = async <S extends Pick<FactStore<DalboFacts>, "close">,
   const { folder: _folder, relay, ...rest } = place.data;
   const writer = { ...rest, kind, holds };
   ctx.recording?.placed({ repoId: writer.repoId, holds });
+  let done: CommandResult<T> | null = null;
   try {
     const opened = await open(
       judged,
       { kind, author: writer.me, relay, held: args.held ?? null },
       writer,
     );
-    return opened.success ? await using(opened.data, (store) => body(store, writer)) : opened;
-  } catch (error) {
-    if (error instanceof StoreParityError) return parityRefusal(error, writer);
-    if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
-    if (error instanceof StoreLocked) return lockedRefusal(judged.folder);
-    if (error instanceof RelaySlow) return relaySlowRefusal(error);
-    if (error instanceof FlagsInvalid) return flagsRefusal(error);
-    throw error;
+    if (!opened.success) return opened;
+    await using store = opened.data;
+    done = await body(store, writer);
+    return done;
+  } catch (thrown) {
+    // The body's own refusal, its store's close failing after it: the refusal said, then the close's (C8).
+    if (done?.success === false) return closedAfter(done, closesSaid(thrown));
+    return refusedBy(thrown, (error) => {
+      if (error instanceof StoreParityError) return parityRefusal(error, writer);
+      if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
+      return slowOrFlags(error);
+    });
   }
 };
 
@@ -241,8 +233,9 @@ export const writeTo = async (
   try {
     return succeeded(await store.write(facts));
   } catch (error) {
-    // a log's line gone bad is refused as every command reading the store is (`withStore`)
-    if (error instanceof StoreUnreadable) throw error;
+    // A log's line gone bad is refused as every command reading the store is (`withStore`), and a
+    // lock held past its wait as every command is (`runRecorded`).
+    if (error instanceof StoreUnreadable || error instanceof StoreLocked) throw error;
     return refusalOf(error, asMe);
   }
 };

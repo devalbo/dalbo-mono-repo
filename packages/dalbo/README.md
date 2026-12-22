@@ -546,6 +546,42 @@ From the repo's root: `pnpm dalbo <command>`.
   hasn't said it's synced within 5 seconds as a store opens is refused, `RELAY_SLOW`, naming the relay and the
   wait, since other authors' facts may be missing; nothing is written (slice-022a, A17). Tests give
   the wait as `TEST_DALBO_SYNC_WAIT_MS`, read under `TEST_DALBO_STORE_DIR` alone.
+- **SQLite is opened one way** (slice-033): `openedSqlite`, in `src/facts/sqliteFile.ts`, the only file in `src/` that
+  may import `node:sqlite` (the lint rule). Its wait for another's lock is there from the first statement on. How long
+  dalbo waits for a lock, the store folder's or SQLite's, is a `LockWait` given to whatever waits, never a default: ten
+  seconds, or in a test `TEST_DALBO_LOCK_WAIT_MS`, read under `TEST_DALBO_STORE_DIR` alone. Past it, `StoreLocked`,
+  naming which lock was held.
+- **An author's Evolu database is there whole, or not at all** (slice-033): made with its secrets in a folder of the
+  maker's own, `making-<author>-<pid>-<unique>` in the Evolu store's folder, by an Evolu platform of its own that ends
+  before the file is linked to its name, never over one another command made first (`src/facts/evolu/madeWhole.ts`).
+  A dead maker's folder is cleared at that author's next command, and a backup leaves them out. A secret an older dalbo
+  left empty is an error naming its file.
+- **Evolu alone writes under the store folder's lock, and lists from its files** (slice-033): two commands by one author
+  write one database, so each write, keep and `exclusive` waits for the lock (`src/facts/evolu/folderLocked.ts`); in a
+  pair or the trio parity's order holds instead, and Evolu takes none (`Facts.openEvolu`). A list never answers from
+  Evolu's cache, and looks each time for the authors with a database there (`src/facts/evolu/otherAuthors.ts`), so
+  what another command wrote while the store is open is read.
+- **A gap between the stores is looked for twice** (slice-033): a read takes no lock, so it can list one store before
+  another command's write and the next after it. When the stores differ, the list is made once more under `exclusive`, and
+  `STORE_PARITY` is said only for a gap still there; a list that finds none takes no lock, and one inside a command's
+  own `exclusive` looks once (`src/facts/parity/looks.ts`).
+- **A lock held past its wait is `STORE_LOCKED`, said in one place** (slice-033): the store folder's or SQLite's, met at
+  the look, the open, a list, a write or a migration's step, it's thrown as `StoreLocked` and refused by `runRecorded`
+  for every command, exit 2, nothing written; no command catches it.
+- **Whatever waits is given its clock** (slice-033, the software principles' 14): `Clock` for a lock's tries, `AlarmClock`
+  for the relay's wait, which can be cancelled. Only `nodeClock` touches a real timer; a test steps its own by hand
+  (`steppedClock`), so its result never depends on the machine's load.
+- **A store closes by `await using`** (slice-033): a `FactStore` is an `AsyncDisposable`, with no `close` to forget, and
+  several opened together go into one `AsyncDisposableStack`, closed in the reverse of opening, each of them though
+  another's close fails. A close that fails never hides what the command failed on: the refusal is said, then `dalbo:
+  closing the store failed too: …` on stderr, with the refusal's exit. When the command did all it was asked, a failed
+  close is a crash, exit 2. In a function with `await using`, a promise returned is `return await`ed, or the store
+  closes before it's settled.
+- **A crash exits 2, never 1** (slice-033): 1 is `poll --exit-code`'s "something to do". What's thrown is printed whole
+  on stderr, its stack and causes too (`src/adapters/node/exit.ts`).
+- **A read lists the boxes' files before the messages' rows** (slice-033): a message's file is written after its row, so
+  one sent as the read runs is never a file with no row; `BOX_NOT_IMPORTED` is said only of one that truly has none
+  (`importedRowsIn`, `src/sliks/rx.ts`, which every read goes through).
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. The
   whole version is compared (slice-029): `.nvmrc`'s `26.15.1` refuses 26.14.0 and 26.15.0, its `26`

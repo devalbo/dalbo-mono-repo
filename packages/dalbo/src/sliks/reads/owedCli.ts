@@ -10,8 +10,7 @@ import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { owed, type Owed } from "../queries/sliks.ts";
-import { slikRowsIn } from "../rx.ts";
-import { boxesRefusal, heldIn } from "./boxes.ts";
+import { importedRowsIn } from "../rx.ts";
 
 /**
  * `dalbo sliks owed <agent>|--self` (slice-012d, Design 3): each direct request the agent has seen
@@ -46,8 +45,8 @@ export const OWED = recorded(nameOf("sliks owed"), owedWords, async (ctx, asked,
   const read = await withStore(ctx, cwd, writeOf(asked), async (store, { me, root }) => {
     const mismatch = selfNotYou("sliks owed", who.data, me);
     if (mismatch !== null) return mismatch;
-    const rows = await slikRowsIn(store);
-    return (await boxesRefusal(ctx, root, heldIn(rows))) ?? succeeded(owed(rows, agent));
+    const imported = await importedRowsIn(ctx, root, store);
+    return imported.success ? succeeded(owed(imported.data, agent)) : imported;
   });
   if (!read.success) return refuse(ctx, read.error);
   ctx.print(shownWords(`${said === null ? "" : "\n"}${owedShown(read.data)}`));

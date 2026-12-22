@@ -1,35 +1,11 @@
-import { readdir } from "node:fs/promises";
-import { join } from "node:path";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
-import { z } from "zod";
-import {
-  APP_PREFIX,
-  appIn,
-  type EvoluFolder,
-  type EvoluSchema,
-  type EvoluStoreOptions,
-  listerOver,
-} from "./evoluStore.ts";
+import { appIn } from "./evolu/app.ts";
+import { type EvoluSchema, type EvoluStoreOptions, listerOver } from "./evoluStore.ts";
 import type { DalboFacts, FactSchemas, FactType, StoredOf } from "./schema.ts";
-import { type Agent, agentSchema } from "./sliceSchema.ts";
+import type { Agent } from "./sliceSchema.ts";
+import type { DisposableStore, OtherAuthors } from "./storeHolding.contract.ts";
 import type { FactStore } from "./store.ts";
 
-/**
- * An author's Evolu database: `dalbo-db-<author>-<owner id>.db` in the Evolu store's folder. A
- * SQLite file too, encrypted: its `.db` and its folder tell it from the SQLite store's
- * `dalbo-db.sqlite` (storeWhere.ts).
- */
-export const evoluFileSchema = defaultBranded(
-  "EvoluFile",
-  z
-    .string()
-    .regex(
-      /[\\/]dalbo-db-evolu[\\/]dalbo-db-[^\\/]+-[\w-]{22}\.db$/u,
-      "an author's Evolu database is dalbo-db-evolu/dalbo-db-<author>-<owner id>.db",
-    ),
-).schema();
-export type EvoluFile = Inferred<typeof evoluFileSchema>;
+export { type EvoluFile, evoluAuthorsIn, evoluFileOf, evoluFileSchema } from "./evolu/files.ts";
 
 /**
  * Another author's Evolu database, opened to read it (slice-002a2, Design 1): no relay, no sync,
@@ -43,51 +19,18 @@ const neverWritten = (author: string): Error =>
 
 export const openEvoluReader = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
-  options: Omit<EvoluStoreOptions, "relay" | "syncWaitMs">,
+  options: Pick<EvoluStoreOptions, "folder" | "author">,
 ): Promise<FactStore<S>> => {
-  const { evolu, group, end } = await appIn(schema.tables, options.folder, options.author);
+  const app = await appIn(schema.tables, options.folder, options.author);
   return {
     // It refuses every write, keeping none.
     batches: "all-or-none",
     write: () => Promise.reject(neverWritten(options.author)),
     keep: () => Promise.reject(neverWritten(options.author)),
-    list: listerOver(schema, evolu, group),
+    list: listerOver(schema, app.evolu, app.group),
     exclusive: (body) => body(),
-    close: end,
+    [Symbol.asyncDispose]: () => app[Symbol.asyncDispose](),
   };
-};
-
-/** Evolu's id in a database's name: 22 characters, letters, digits, `-` and `_`. */
-const EVOLU_ID = /^[\w-]{22}\.db$/u;
-
-/**
- * The file an author's Evolu database is kept in, or null before its author has opened it: by its
- * name, `dalbo-db-<author>-<id>.db`, the id's length telling `cl` apart from `cl-vk7`.
- */
-export const evoluFileOf = async (
-  folder: EvoluFolder,
-  author: Agent,
-): Promise<EvoluFile | null> => {
-  const prefix = `${APP_PREFIX}-${author}-`;
-  const name = (await readdir(folder)).find(
-    (each) => each.startsWith(prefix) && EVOLU_ID.test(each.slice(prefix.length)),
-  );
-  return name === undefined ? null : evoluFileSchema.parse(join(folder, name));
-};
-
-/**
- * The authors whose Evolu database is in the folder: each with a secret and a file. An author with
- * a secret and no file yet is left out, so dalbo never makes a database for someone else.
- */
-export const evoluAuthorsIn = async (folder: EvoluFolder): Promise<readonly Agent[]> => {
-  const secrets = (await readdir(join(folder, "authors")).catch(() => [])).filter((name) =>
-    name.endsWith(".secret"),
-  );
-  const named = secrets.map((name) => agentSchema.parse(name.slice(0, -".secret".length)));
-  const kept = await Promise.all(
-    named.map(async (each) => ((await evoluFileOf(folder, each)) === null ? null : each)),
-  );
-  return kept.filter((each) => each !== null);
 };
 
 /** Two authors compared by their characters' codes, as no locale changes; none last. */
@@ -115,24 +58,55 @@ export const together = <T extends FactType<DalboFacts>>(
 };
 
 /**
+ * The other authors' databases, each opened once, when a list first finds it, and kept till the store
+ * closes: one after another, since each changes the working folder and puts back the one it found. One
+ * that fails to open isn't kept, so the next list tries it again (slice-033, case 15).
+ */
+const openedOnce = (others: OtherAuthors) => {
+  const opened = new AsyncDisposableStack();
+  const kept = new Map<Agent, Promise<DisposableStore<DalboFacts>>>();
+  let last: Promise<unknown> = Promise.resolve();
+  const opening = (author: Agent): Promise<DisposableStore<DalboFacts>> => {
+    const already = kept.get(author);
+    if (already !== undefined) return already;
+    const store = last.then(async () => opened.use(await others.opened(author)));
+    kept.set(author, store);
+    last = store.catch(() => kept.delete(author));
+    return store;
+  };
+  return {
+    now: async () => Promise.all((await others.now()).map((author) => opening(author))),
+    [Symbol.asyncDispose]: async () => {
+      await last;
+      await opened.disposeAsync();
+    },
+  };
+};
+
+/**
  * The runner's own Evolu store, read with every other author's database (cl-rv1's finding 1 on
  * slice-003a2d): a list is what they hold together, synced or not. What Evolu's open gives, alone or
  * in parity, so no other store, and no command, knows Evolu keeps a database an author (slice-030,
- * Design 2 as amended; devalbo: "we shouldn't bleed concepts across stores"). It writes, holds and closes as `own` does,
- * closing the others first, the reverse of opening.
+ * Design 2 as amended; devalbo: "we shouldn't bleed concepts across stores"). Each list looks for the
+ * authors there then, so one who first writes while the store is open is read too (slice-033, Design
+ * 4). It writes, holds and closes as `own` does, closing the others first, the reverse of opening.
  */
 export const everyEvoluStore = (
   own: FactStore<DalboFacts>,
-  others: readonly FactStore<DalboFacts>[],
-): FactStore<DalboFacts> => ({
-  batches: own.batches,
-  write: (facts) => own.write(facts),
-  keep: (rows) => own.keep(rows),
-  list: async (type) =>
-    together(await Promise.all([own, ...others].map((store) => store.list(type)))),
-  exclusive: (body) => own.exclusive(body),
-  close: async () => {
-    for (const store of others.toReversed()) await store.close();
-    await own.close();
-  },
-});
+  others: OtherAuthors,
+): FactStore<DalboFacts> => {
+  const theirs = openedOnce(others);
+  return {
+    batches: own.batches,
+    write: (facts) => own.write(facts),
+    keep: (rows) => own.keep(rows),
+    list: async (type) =>
+      together(await Promise.all([own, ...(await theirs.now())].map((store) => store.list(type)))),
+    exclusive: (body) => own.exclusive(body),
+    [Symbol.asyncDispose]: async () => {
+      await using closing = new AsyncDisposableStack();
+      closing.use(own);
+      closing.use(theirs);
+    },
+  };
+};

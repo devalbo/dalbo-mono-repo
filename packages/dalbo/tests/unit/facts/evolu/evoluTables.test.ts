@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
+import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
 import { z } from "zod";
-import { FACTS } from "../../../src/facts/schema.ts";
+import { FACTS } from "../../../../src/facts/schema.ts";
 import {
   EVOLU_TABLES,
   type EvoluTable,
@@ -9,10 +9,10 @@ import {
   FACT_ROW_ID,
   fromEvolu,
   toEvolu,
-} from "../../../src/facts/evoluTables.ts";
-import { KINDS } from "../../../src/facts/kinds/all.ts";
-import { idOf } from "../../helpers/idOf.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+} from "../../../../src/facts/evolu/evoluTables.ts";
+import { KINDS } from "../../../../src/facts/kinds/all.ts";
+import { idOf } from "../../../helpers/idOf.ts";
+import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 /** Whether a column takes a value, by its Standard Schema, as Evolu asks it. */
 const takes = (column: EvoluTable[string] | undefined, value: unknown): boolean => {

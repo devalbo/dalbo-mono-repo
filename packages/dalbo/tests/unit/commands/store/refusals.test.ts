@@ -8,7 +8,7 @@ import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf } from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
-import { RelaySlow } from "../../../../src/facts/waitFor.ts";
+import { RelaySlow } from "../../../../src/facts/evolu/waitFor.ts";
 import { slowRefused } from "../../../../src/commands/store/refusals.ts";
 import { succeeded } from "../../../../src/commands/result.ts";
 import { wsAt } from "../../../helpers/parts.ts";

@@ -135,7 +135,7 @@ wanted next is in [the backlog](docs/requirements.md).
   to prevent it").
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
   eventually, so don't want to rely on node only libraries"): `node:*` only in adapters and Node's
-  stores, `@evolu/*` only in `src/facts/evolu*.ts`; web APIs, and async, in the core.
+  stores, `@evolu/*` only in `src/facts/evolu*.ts` and `src/facts/evolu/`; web APIs, and async, in the core.
 - **A new command starts as its catalog entry, and its integration tests are scenarios** (devalbo, 2026-12-16, of
   building a command from the catalog and testing known use cases in Gherkin: "yeah"; "i'd rather avoid typescript based
   integration tests... those can be abused more easily, IMO"): the entry, then its parser from it, then its scenarios,

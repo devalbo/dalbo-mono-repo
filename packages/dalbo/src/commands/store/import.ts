@@ -21,7 +21,6 @@ import { type Building, differing, kindFilesOf } from "./export.ts";
 import { olderRowsOf, rowsOf, type RowsRead, type ZipRows } from "./importRows.ts";
 import { rewriterOf } from "./migrate.ts";
 import { REWRITES } from "../../facts/migrating/steps.ts";
-import { lockedRefusal } from "./judged.ts";
 import { slowRefused } from "./refusals.ts";
 import { suggested } from "../../catalog/said.ts";
 
@@ -156,27 +155,24 @@ export const build = async (
   for (const store of keptBy(place.kind)) {
     await ctx.facts.make(importing.store.folder, store, place.me);
     for (const [author, kept] of rows.byAuthor) {
-      const opened = await ctx.facts.open(importing.store, {
+      await using opened = await ctx.facts.open(importing.store, {
         kind: store,
         author,
         relay: place.relay,
         held: null,
       });
-      try {
-        await opened.keep(kept);
-      } finally {
-        await opened.close();
-      }
+      await opened.keep(kept);
     }
   }
   if (importing.store.jsonRoot === null) return;
   const { me: author, relay } = place;
-  const json = await ctx.facts.open(importing.store, { kind: JSONL_FS, author, relay, held: null });
-  try {
-    await json.keep([...rows.byAuthor.values()].flat());
-  } finally {
-    await json.close();
-  }
+  await using json = await ctx.facts.open(importing.store, {
+    kind: JSONL_FS,
+    author,
+    relay,
+    held: null,
+  });
+  await json.keep([...rows.byAuthor.values()].flat());
 };
 
 /** Under the lock: the folder looked at again, the store built apart, checked, and put in place. */
@@ -236,12 +232,8 @@ const pagesOf = async (
   }: { readonly config: StoreConfig; readonly hold: LockHold; readonly root: JsonRoot },
 ): Promise<NonNullable<Imported["json"]>> => {
   const judged = madeStoreOf(place.folder, config);
-  const store = await ctx.facts.openJson(judged, { author: place.me, held: hold });
-  try {
-    return { root, pages: (await store.everyPage(false)).pages };
-  } finally {
-    await store.close();
-  }
+  await using store = await ctx.facts.openJson(judged, { author: place.me, held: hold });
+  return { root, pages: (await store.everyPage(false)).pages };
 };
 
 /** Refused when the zip is another repo's: both known, and not the same. */
@@ -280,8 +272,7 @@ export const importFacts = async (
   if (!read.success) return read;
   const repo = await otherRepo(ctx, building, zip, read.data.manifest);
   if (!repo.success) return repo;
-  const done = await ctx.facts.holdingLock(building.folder, (hold) =>
+  return ctx.facts.holdingLock(building.folder, (hold) =>
     slowRefused(() => importUnderLock(ctx, building, { zip, read: read.data, hold })),
   );
-  return done.held ? done.value : lockedRefusal(building.folder);
 };

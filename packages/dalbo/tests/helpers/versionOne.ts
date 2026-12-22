@@ -15,6 +15,9 @@ import { V1_EVOLU, v1SqliteOf } from "../../src/facts/v1/stores.ts";
 import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "./v1Facts.ts";
 import { VERSION_1 } from "./storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
+import { nodeProcesses } from "../../src/adapters/node.ts";
+import { nodeClock } from "../../src/adapters/node/lock.ts";
 
 /**
  * A store as version 1 made it (cl-rv1's verification of slice-003a2c, "version 1"), by `v1/`'s
@@ -66,11 +69,11 @@ export const makeVersionOne = async (
   if (kind !== "evolu") {
     const schema = v1SqliteOf(await versionOneMigrations(migrations));
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
-    makeSqliteStore(schema, file);
+    makeSqliteStore(schema, file, TEN_SECONDS);
     for (const author of authorsOf(facts)) {
-      const sqlite = openSqliteStore(schema, file, agentSchema.parse(author));
+      const sqlite = openSqliteStore(schema, file, agentSchema.parse(author), TEN_SECONDS);
       await sqlite.write(facts.filter((each) => each.author === author).map((each) => each.fact));
-      await sqlite.close();
+      await sqlite[Symbol.asyncDispose]();
     }
   }
   if (kind !== "sqlite") {
@@ -79,9 +82,11 @@ export const makeVersionOne = async (
         folder: evoluFolderSchema.parse(join(store, STORE_FILES.evolu)),
         author: agentSchema.parse(author),
         relay,
+        clock: nodeClock,
+        running: nodeProcesses.running,
       });
       await evolu.write(facts.filter((each) => each.author === author).map((each) => each.fact));
-      await evolu.close();
+      await evolu[Symbol.asyncDispose]();
     }
   }
 };

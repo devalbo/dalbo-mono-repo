@@ -118,8 +118,9 @@ export type Batches = "all-or-none" | "completable";
  * - A store writes as one author, or none; each fact keeps the author that wrote it.
  * - Facts are never changed or deleted.
  * - A write is one batch, as its store declares (`batches`, slice-003a1, Design 3).
+ * - It's closed by `await using`, however what it's used for ends (slice-033).
  */
-export interface FactStore<S extends FactSchemas<S>> {
+export interface FactStore<S extends FactSchemas<S>> extends AsyncDisposable {
   readonly batches: Batches;
   /** Writes facts happening now, each its id worked out, as the store's author. */
   readonly write: (facts: readonly FactOf<S>[]) => Promise<Written>;
@@ -139,5 +140,4 @@ export interface FactStore<S extends FactSchemas<S>> {
    * does after it (slice-003a1, Design 3).
    */
   readonly exclusive: <R>(body: () => Promise<R>) => Promise<R>;
-  readonly close: () => Promise<void>;
 }

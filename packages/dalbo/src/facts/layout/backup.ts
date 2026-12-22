@@ -1,7 +1,10 @@
 import { existsSync } from "node:fs";
 import { chmod, cp, mkdir, readdir, readFile, rename, stat } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { basename, dirname, join } from "node:path";
+import { MAKING } from "../evolu/madeWhole.ts";
+import type { LockWait } from "../lockWait.ts";
+import { holdingSqlite, lockedWhenBusy, openedSqlite } from "../sqliteFile.ts";
+import { type SqliteFile, sqliteFileSchema } from "../sqliteStore.ts";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
@@ -102,20 +105,14 @@ export const backupsOf = async (folder: StoreFolder, of: BackupOf): Promise<Back
  * `BEGIN IMMEDIATE` for the whole copy, so another process's write is refused until it's whole
  * (cl-rv1's F1); then given the file's permissions, which `VACUUM INTO` doesn't keep.
  */
-const sqliteCopied = async (file: string, into: string): Promise<void> => {
-  const holder = new DatabaseSync(file);
-  try {
-    holder.exec("PRAGMA busy_timeout = 10000; BEGIN IMMEDIATE");
-    const copier = new DatabaseSync(file, { readOnly: true });
-    try {
+const sqliteCopied = async (file: SqliteFile, into: string, lockWait: LockWait): Promise<void> => {
+  const waitMs = lockWait.ms();
+  holdingSqlite(file, waitMs, () => {
+    using copier = openedSqlite(file, { waitMs, readOnly: true });
+    lockedWhenBusy(file, waitMs, () => {
       copier.exec(`VACUUM INTO '${into.replaceAll("'", "''")}'`);
-    } finally {
-      copier.close();
-    }
-  } finally {
-    // Closing ends the hold: its transaction wrote nothing, so there's nothing to keep or undo.
-    holder.close();
-  }
+    });
+  });
   await chmod(into, (await stat(file)).mode);
 };
 
@@ -148,6 +145,7 @@ export const backUp = async (
   folder: StoreFolder,
   of: BackupOf,
   now: number,
+  lockWait: LockWait,
 ): Promise<BackupPath> => {
   const at = backupsBeside(folder);
   await mkdir(at, { recursive: true });
@@ -156,11 +154,17 @@ export const backUp = async (
   await mkdir(partial);
   const copy = (file: string) =>
     existsSync(join(folder, file))
-      ? cp(join(folder, file), join(partial, file), { recursive: true, preserveTimestamps: true })
+      ? cp(join(folder, file), join(partial, file), {
+          recursive: true,
+          preserveTimestamps: true,
+          // a database another command is making now, which may go as it's copied (slice-033, C9)
+          filter: (from) => !basename(from).startsWith(MAKING),
+        })
       : Promise.resolve();
   await copy(STORE_FILES.config);
   if (of.store === "sqlite") {
-    await sqliteCopied(join(folder, STORE_FILES.sqlite), join(partial, STORE_FILES.sqlite));
+    const file = sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite));
+    await sqliteCopied(file, join(partial, STORE_FILES.sqlite), lockWait);
   } else {
     await copy(STORE_FILES.evolu);
     await copy(STORE_FILES.relay);

@@ -63,7 +63,7 @@ describe("dalbo's own timings", () => {
     await store.write([sliceAddedFact()]);
     expect(await store.list("sliceAdded")).toHaveLength(1);
     expect(await store.exclusive(() => Promise.resolve("held"))).toBe("held");
-    await store.close();
+    await store[Symbol.asyncDispose]();
     const started: string[] = [];
     await facts.serveRelay(FOLDER, 4398, (address) => {
       started.push(address);
@@ -89,6 +89,21 @@ describe("dalbo's own timings of a store folder's look (slice-003a2c)", () => {
     expect((await facts.look(FOLDER)).evolu).toBe("there");
     expect(facts.known).toHaveLength(5);
     expect(timing.timings.report()).toBe("dalbo: timings, in ms, 2.0 in all:");
+  });
+});
+
+describe("dalbo's own timings of Evolu as parity opens it (slice-033, C18)", () => {
+  it("times its open and its list, under Evolu's own name", async () => {
+    const timing = timingOn(stepping());
+    const facts: Facts = timing.facts(fakeContext().ctx.facts);
+    const evolu = await facts.openEvolu(JUDGED, {
+      author: agentSchema.parse("agent-a"),
+      relay: relayAddressSchema.parse(wsAt("localhost:9/")),
+    });
+    await evolu.list("sliceAdded");
+    expect(timing.timings.report()).toMatch(
+      /\n {2}evolu open {2}2\.0\n {2}evolu list sliceAdded {2}2\.0$/u,
+    );
   });
 });
 

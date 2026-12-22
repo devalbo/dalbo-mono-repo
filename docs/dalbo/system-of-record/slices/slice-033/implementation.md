@@ -230,3 +230,39 @@ Filled in as the work goes.
 - **2026-12-22, cl-rv1's review:** `lockedWhenBusy` refuses a promise by its type (1); what `exclusive` inside a body does is said (4).
 - **2026-12-22, devalbo's amendment** ("no, we should add the lock and get this working clean/reliably for messaging"): `folderLocked` and `openEvolu`, in part 3.
 - **2026-12-22, cl-rv1's round 2:** `openEvolu` timed (5). Its 6, a pair's `facts copy` and `DALBO_STORE=evolu` beside a pair's write, is cl-albo1's to decide.
+- **2026-12-22, part 1:** a `MigrationsUrl` is read only by its brand, which Node's `URL` isn't, so it's opened as a new `URL` of its `href`.
+- **2026-12-22, part 2's first trial failed,** and what it found is built in: a new author's first write was refused, 24 pairs of 24, "attempt to write a readonly database".
+  Evolu's one platform in a process keeps every database it opened open till the process ends, its store closed or not, so the open after the making wrote through the
+  making folder's file. The making has a platform of its own now (`platformApart`), ended before the file is linked, its locks by Evolu's own `testCreateLockManager`. My
+  prototype only read, so it never showed. After: a new author's 24 pairs on the trio, all kept.
+- **2026-12-22, found by the same trial:** two commands at once could both go to take the pending rows' file, and the second crashed, `ENOENT`, exit 1. The second goes on without it.
+- **2026-12-22, part 3's trial passed:** Evolu alone, two sends at once by one author, 24 pairs each of a known author and a new one, with a relay running and without: all
+  96 pairs kept both. The JSON store's rule for its lock (a hold given, `exclusive`'s, or the lock taken) is shared with Evolu's as `lockedOver`, in `json/lockHeld.ts`.
+- **2026-12-22, part 4, with whole commands** (`checks/reads-while-sending.mjs`, on a trio, 25 seconds each, chance): one author sending without pause as three read. With one look, 2 of 30
+  `sliks` were refused `STORE_PARITY`; with two, none of 31. **Not in the contract then, for cl-albo1 (C20 now, below):** the same run refused 2 reads of 46 `BOX_NOT_IMPORTED`. A plain read lists the
+  rows, then the boxes' files (`sliks/reads/boxes.ts`), with no lock, so a message sent between the two is a file with no row. The file isn't touched by this slice.
+- **2026-12-22, cl-albo1's msg 735,** on part 2: the making's platform of its own stands, no contract change. It takes its locks from `testCreateLockManager`, which Evolu exports for its own tests, so an Evolu
+  upgrade has to pass this slice's test of it (`tests/unit/facts/evolu/`). The pending rows' file taken by two at once is case 1.
+- **2026-12-22, part 5:** the five catches in `migrate` don't each pass a held lock on: `migrateFailed`, which they all call, throws it. `runRecorded` is given the CLI's `refuse`.
+- **2026-12-22, C20** (cl-albo1's msg 733, from part 4's trial): the boxes' files listed before the rows. Every read goes through one function, `importedRowsIn`, so none can take them in the other order; `tx` lists
+  its own. The five reads that take no lock failed on the old order, a message sent as its box is listed, and pass now. A `msg-0.md` is no message now, so it's skipped, where it was refused.
+- **2026-12-22, part 6:** an Evolu store's last sync is what its stack does first, so its app ends though that sync fails. Which error was the body's is told in one file, `parity/bodyError.ts`, for every
+  command. A promise returned without `await` from a function with `await using` settles after the store has closed: a test of mine did it, and none of `src` does.
+- **2026-12-22, async held to bfg's principle 11** ("Async behaviour apart from logic"), as devalbo asked ("review devalbo software principles for async/await behavior as well"): two waits older than the slice have
+  their own timers, `retried` and `waitFor`. Both are given a clock in this slice, in a commit of its own, their signatures changed (devalbo: "it's ok to change signatures, do things the right way in the moment... it's preferred"; my msg 292 to cl-albo1).
+- **2026-12-22, C24:** `Clock` is as it was, `now` and `sleep`; the relay's wait takes `AlarmClock`, `Clock` with `later`, in `evolu/waitFor.ts`. `factsOver` is given it once, by `node.ts`. The unit tests of both waits
+  step it by hand, so they take no time and say exactly when each gives up.
+- **2026-12-22, C21** (cl-albo1's msg 736): the body a list began in is remembered as itself, not as a yes or no, and compared as its look ends. Two tests, a body ended and another body running by then, failed on the old
+  rule and pass now.
+- **2026-12-22, a fault of mine in part 6, found by the property suite** (TX-05 on the trio, every run): in `db10985d` I took the close out of `listIn`, the look at a store's migrations, and never put `using` in its place.
+  SQLite shares a file's `-shm` between a process's connections, so with another dalbo holding the file, the read-only one left open made the write after it fail, "attempt to write a readonly database". The unit,
+  integration and scenario suites all passed over it. Closed again, with a unit test that has a second process hold the file; it failed on the fault with the same words.
+- **2026-12-22, part 7, the trials with real processes,** at `9bba6d60`. Two sends at once by one author, 24 pairs each of a known author and a new one, on the trio and on Evolu alone: 96 of 96 kept both. Two writes at once
+  on Evolu alone, 16 rounds with a relay and 6 without: every row kept. Reads while another sends, 25 s: 170, none refused. A half-made secret: 3 of 3 kept both. A store a migration behind, held: `STORE_LOCKED`, nothing changed, and
+  brought up once let go. The folder's lock held: refused on Evolu alone and the trio; SQLite alone and the pair go on, as neither takes it.
+- **2026-12-22, part 7, the timings,** on the store of 300 slices the baseline used, `main` and this in turn, each three runs, twice. dalbo's own time: `slices` 88 ms and 87, no slower; `sliks` about 93 and 105; `poll --self` about 173 and 184.
+  So those two take some 12 ms more, of about 380 and 460 whole: by `DALBO_TIMINGS`, all of it in the lists, Evolu's most. Likely, not measured apart, it's each list looking for the other authors' databases again (`OtherAuthors`), which keeps a new author's from being missed.
+- **2026-12-22, `pnpm outdated -r`:** nothing to upgrade. drizzle-kit and drizzle-orm are listed only because their "latest" is older than the `1.0.0-rc.6` here.
+- **2026-12-22, the secrets scan failed from step 0 on, and I hadn't run it:** its approval of the relay's address in `evoluRelay.ts` named the path the file had before the move. The row names the new one now, the line and its
+  hash as they were, agreed by devalbo ("yes"). A step that moves a file runs `sizes`, `exclusions` and `secrets-scan`, whose lists name files by path, not the tests alone.
+- **2026-12-22, `STORE_LOCKED` gave a wait under a second in ms,** where the contract has every wait in seconds (`0.2 s`), and a test of mine held it to that. Found by cl-rv1's checks (14 scenario runs), said by cl-ops1's msg 245; put right before the hand-off. dalbo's own wait read `10 s` either way.

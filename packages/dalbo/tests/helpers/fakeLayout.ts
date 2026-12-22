@@ -1,3 +1,4 @@
+import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FolderPorts } from "../../src/adapters/folderPorts.ts";
 import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
@@ -14,9 +15,8 @@ import {
   type StoreFolder,
   storeFolderSchema,
 } from "../../src/facts/storeWhere.ts";
-import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
-
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
+import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
 import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
 import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
 import { StoreUnreadable } from "../../src/facts/json/jsonRead.ts";
@@ -29,6 +29,7 @@ import {
   stopsAt,
 } from "./fakeRebuild.ts";
 import type { FactId } from "../../src/facts/schema.ts";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /**
  * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what
@@ -276,14 +277,12 @@ export const fakeLayout = (
     layout,
     facts: {
       known,
-      look: () => {
-        layout.looks += 1;
-        return Promise.resolve(layout.seen);
-      },
-      holdingLock: async <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
-        if (options.locked === true) return { held: false };
+      look: () => ((layout.looks += 1), Promise.resolve(layout.seen)),
+      holdingLock: <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
+        const locked = new StoreLocked(folder, TEN_SECONDS.ms(), "folder");
+        if (options.locked === true) return Promise.reject(locked);
         options.underLock?.(layout);
-        return { held: true, value: await holdLock(lock, steppedClock(), folder, body) };
+        return holdLock(lock, steppedClock(), folder, body, TEN_SECONDS);
       },
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
@@ -296,5 +295,4 @@ export const fakeLayout = (
     ask: fakeAsk(options.answers, layout),
   };
 };
-
 export const asked = (words: string): ShownWords => shownWords(words);

@@ -1,4 +1,6 @@
 import type { StoreFolder } from "../storeWhere.ts";
+import type { LockWait, LockWaitMs } from "../lockWait.ts";
+import type { HoldLock } from "../storeHolding.contract.ts";
 import { StoreLocked } from "./storeLocked.ts";
 
 /**
@@ -46,13 +48,13 @@ const taken = async (
   port: LockPort,
   clock: Clock,
   folder: StoreFolder,
-  waitMs: number,
+  waitMs: LockWaitMs,
 ): Promise<() => Promise<void>> => {
   const until = clock.now() + waitMs;
   for (;;) {
     const release = await port.tryTake(folder);
     if (release !== null) return release;
-    if (clock.now() >= until) throw new StoreLocked(folder, waitMs);
+    if (clock.now() >= until) throw new StoreLocked(folder, waitMs, "folder");
     await clock.sleep(RETRY_MS);
   }
 };
@@ -62,17 +64,49 @@ const taken = async (
  * A take while this process holds it waits like any other, and is refused past the wait: a path
  * that forgets its hold fails loudly, and never deadlocks unseen (chosen 2).
  */
-export const holdLock = async <R>(
-  port: LockPort,
-  clock: Clock,
-  folder: StoreFolder,
-  body: (hold: LockHold) => Promise<R>,
-  waitMs = 10_000,
-): Promise<R> => {
-  const release = await taken(port, clock, folder, waitMs);
+export const holdLock: HoldLock = async (port, clock, folder, body, lockWait) => {
+  const release = await taken(port, clock, folder, lockWait.ms());
   try {
     return await body(new LockHold(folder));
   } finally {
     await release();
   }
+};
+
+/** What a store takes its folder's lock by: the ports, the wait, and the hold it was opened under, if any. */
+export interface Locking {
+  readonly folder: StoreFolder;
+  readonly held: LockHold | null;
+  readonly lock: LockPort;
+  readonly clock: Clock;
+  readonly lockWait: LockWait;
+}
+
+/** A store's writes under its folder's lock, and its `exclusive`. */
+export interface Locked {
+  /** `body` under the hold given, the running `exclusive`'s, or the lock taken for it. */
+  readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
+  /** `body` under the lock, which every write in it uses. */
+  readonly exclusive: <R>(body: () => Promise<R>) => Promise<R>;
+}
+
+/** The one rule for a store that takes the folder's lock itself: the JSON store, and Evolu alone (slice-033). */
+export const lockedOver = ({ folder, held, lock, clock, lockWait }: Locking): Locked => {
+  let inside: LockHold | null = null;
+  const locking: Locked["locking"] = (body) => {
+    const hold = held ?? inside;
+    return hold === null ? holdLock(lock, clock, folder, body, lockWait) : body(hold);
+  };
+  return {
+    locking,
+    exclusive: (body) =>
+      locking(async (hold) => {
+        inside = hold;
+        try {
+          return await body();
+        } finally {
+          inside = null;
+        }
+      }),
+  };
 };

@@ -101,6 +101,8 @@ export interface CommandError {
    * command that goes on after its facts says what it didn't do.
    */
   readonly partly?: true;
+  /** What a store's close threw after the refusal: said on stderr after it, never in its place (slice-033, C8). */
+  readonly closeError?: ShownWords;
 }
 
 export type CommandResult<T> =

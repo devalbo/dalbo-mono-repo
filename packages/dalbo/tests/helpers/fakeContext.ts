@@ -190,6 +190,10 @@ const factsOver = (
       noted(judged, { kind: JSONL_FS, author: as.author });
       return jsonOpened(json, judged, as);
     },
+    openEvolu: (judged, { author, relay }) => {
+      noted(judged, { kind: "evolu", author, relay, held: null });
+      return Promise.resolve(open("evolu", author));
+    },
     openSqlite: (judged, author) => {
       noted(judged, { kind: "sqlite", author });
       return Promise.resolve(sqliteAs(author));

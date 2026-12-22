@@ -8,7 +8,7 @@ import {
   STORE_FILES,
   storeFolderSchema,
 } from "../../../../src/facts/storeWhere.ts";
-import { SAID_NOTHING, scratchFolder } from "../../../helpers/storeFiles.ts";
+import { factsGiven, scratchFolder } from "../../../helpers/storeFiles.ts";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { type Importing, moved } from "../../../../src/facts/layout/make.ts";
@@ -16,7 +16,7 @@ import { factId } from "../../../../src/facts/factId.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const facts = factsOver({ once: () => null }, SAID_NOTHING);
+const facts = factsOver(factsGiven());
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;

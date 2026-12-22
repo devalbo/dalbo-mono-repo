@@ -16,6 +16,7 @@ import { factOf } from "../helpers/kindFacts.ts";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { sliceAddedFact, stateSetFact } from "../helpers/sliceFacts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /**
  * P1 (cl-rv1's verification of slice-003a3, Done when 2): any fact of any kind, kept in a JSON
@@ -73,6 +74,7 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) => {
       ops: nodeFileOps,
       lock: nodeLock,
       clock: nodeClock,
+      lockWait: TEN_SECONDS,
       said: (words) => {
         said.push(words);
       },
@@ -109,7 +111,7 @@ describe("P1, a fact kept in a JSON store lists back the same (property)", () =>
         for (const type of FACT_TYPES) {
           for (const row of await store.list(type)) listed.push(canonicalJson({ type, ...row }));
         }
-        await store.close();
+        await store[Symbol.asyncDispose]();
         const kept = new Set(
           rows.map(({ id, author, fact }) => canonicalJson({ ...fact, id, author })),
         );
