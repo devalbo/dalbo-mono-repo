@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
 import {
   access,
-  appendFile,
   mkdir,
   readdir,
   readFile,
@@ -104,10 +103,6 @@ export const nodeFiles: Files = {
       (real) => filePathSchema.parse(real),
       () => filePathSchema.parse(absolute(path)),
     ),
-  appendText: async (path, text) => {
-    await mkdir(dirname(path), { recursive: true });
-    await appendFile(path, text, "utf8");
-  },
   rename: (from, to) => rename(from, to),
   remove: (path) => rm(path, { force: true }),
   list: (folder) =>

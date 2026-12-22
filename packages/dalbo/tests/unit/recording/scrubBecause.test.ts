@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pendingText } from "../../helpers/locks/pendingText.ts";
 import { z } from "zod";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
@@ -15,7 +16,7 @@ describe("why it was run, scrubbed and cut (cl-rv1's implementation review, 1)",
     const fake = workspace();
     const because = `${"a".repeat(3985)} ${wsAt(joined("x:y", "@z"))}`;
     expect((await cli(fake, "slices", "--because", because)).code).toBe(0);
-    const [row] = (fake.files.get(PENDING) ?? "").split("\n");
+    const [row] = pendingText(fake, PENDING).split("\n");
     const kept = z
       .object({ fact: z.object({ invokedBecause: z.string() }) })
       .parse(JSON.parse(row ?? "{}")).fact.invokedBecause;

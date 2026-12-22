@@ -6,7 +6,7 @@ import { MANIFEST } from "../facts/export/manifest.ts";
 import { filesOf } from "../facts/export/zip.ts";
 import { type DalboFacts, type FieldName, fieldNameSchema } from "../facts/schema.ts";
 import type { KeptOf } from "../facts/store.ts";
-import { pendingRowOf } from "../recording/pending.ts";
+import { pendingRowOf } from "../recording/usage/pendingLines.ts";
 import { scrubLine, scrubText } from "../recording/scrub.ts";
 import { linesOf, shownIn } from "./scan/matches.ts";
 // Every command registered by name, as dalbo is when it runs, so a line is judged as its command.

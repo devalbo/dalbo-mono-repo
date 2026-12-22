@@ -13,7 +13,8 @@ import {
 } from "../../facts/kinds/brands.ts";
 import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
-import { pendingFileOf, type PendingRow, pendingRows } from "../pending.ts";
+import { pendingFileOf, rowsWaiting } from "../pending.ts";
+import type { PendingRow } from "./pendingLines.ts";
 
 /**
  * `dalbo usage` (slice-013a, Design 5): what's been run with dalbo, from the `commandRan` rows, a
@@ -60,7 +61,10 @@ export interface UsageLine {
 }
 
 /** A pending row as the store would list it: its id worked out as a write gives it. */
-const storedOf = async ({ fact, author }: PendingRow): Promise<RanStored> => {
+const storedOf = async ({
+  fact,
+  author,
+}: Pick<PendingRow, "fact" | "author">): Promise<RanStored> => {
   const { type, ...fields } = fact;
   return { ...fields, id: await factId({ type, ...fields }, author), author };
 };
@@ -71,7 +75,7 @@ const storedOf = async ({ fact, author }: PendingRow): Promise<RanStored> => {
  */
 export const withPending = async (
   stored: readonly RanStored[],
-  pending: readonly PendingRow[],
+  pending: readonly Pick<PendingRow, "fact" | "author">[],
 ): Promise<readonly RanStored[]> => {
   const waiting = await Promise.all(pending.map((row) => storedOf(row)));
   const byId = new Map<RanStored["id"], RanStored>();
@@ -207,9 +211,9 @@ export const readUsage = (
   asked: UsageAsked,
 ): Promise<CommandResult<readonly UsageLine[]>> =>
   withStore(ctx, from, args, async (store, { repoId }) => {
-    const stored = ofRepo(await store.list("commandRan"), repoId);
-    const pending = (await pendingRows(ctx, pendingFileOf(ctx.env, repoId))).filter(
+    const pending = (await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId))).filter(
       ({ fact }) => fact.repoId === repoId,
     );
+    const stored = ofRepo(await store.list("commandRan"), repoId);
     return succeeded(usageOf(await withPending(stored, pending), asked));
   });

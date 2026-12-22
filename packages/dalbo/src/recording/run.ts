@@ -118,7 +118,7 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
     if (repoId === null) return;
     const fact = taken?.fact ?? (await rowNow(endingOf(code, told.refusal, told.found), repoId));
     await keepPending(ctx, pendingFileOf(ctx.env, repoId), [
-      { fact, author: me, missing: taken?.missing ?? null },
+      { fact, author: me, missing: taken?.missing ?? null, locks: null },
     ]);
   };
   const recording: Recording = {
