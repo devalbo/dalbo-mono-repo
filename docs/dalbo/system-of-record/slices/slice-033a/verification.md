@@ -159,3 +159,12 @@ To be read at sign-off. What I'd look for:
 1. **2026-12-22, from cl-albo1's msg 775,** before the hand-off: the contract's cases 19 and 20, the waiting files' names, the folders. A migration's wait is timed by a `BEGIN IMMEDIATE` and its rollback just before it, so S2's search of
    slice-033 finds `BEGIN` in one more place: read at the sign-off.
 2. **2026-12-22, from cl-albo1's msg 782,** before the hand-off: `scrubCheck` lists again when a waiting file has gone, five looks at most: case 19's second half, the builder's unit test. A fault to plant at the sign-off: a file gone taken for an empty one.
+
+## What went differently from the plan, and why
+
+- **T-TOLD has no list refused:** SQLite's file can't be held by another while a store of ours is open on it, so nothing outside makes one. A list had at once is in the table; one refused is the units', with a fake.
+- **`readMigrations` is held off only after a dalbo was killed with the file open** (slice-033's C5), so its row starts from that; `makeSqliteStore`'s starts from a file with no table yet, since a migration with nothing to make takes no lock.
+- **P-PENDING goes through the command line,** `runCli` on fakes, never a function of the build's, so it holds whatever shape that has. A file is written in two operations there, since another may see one half written: a line written straight under its last name was missed till then.
+- **Tried on a stand-in before the hand-off, then removed:** P-PENDING passes on it, 300 seeds, and catches each of 13 faults planted in it. Of T-TOLD, `holdingSqlite`'s rows and the folder's but for "held off" pass on one; the rest are seen failing alone, for want of anything told.
+- **The help text the scenarios hold,** `features/texts/usage.txt`, gains `[--locks]`: the stubs added it to `help`, and ALL-05 to 07, ALL-17 and START-25 failed on it.
+- **Found writing them, for the contract:** the six measures' names aren't on dalbo's own list (`DEFAULT_LISTS.measures` is empty), and a write of one not on it is refused, `ValueUnknown`. LOCKS-09 and LOCKS-10 fail till they are.
