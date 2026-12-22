@@ -46,14 +46,17 @@ export interface Taken {
   ) => Promise<void>;
 }
 
-/** A row's facts for a write: the run, unless every store has it; then its measures, about it by its id. */
+/**
+ * A row's facts for a write: its run, then its measures, about it by its id. The run goes with them
+ * though every store had it: one there already adds nothing, its id the same, and a store restarted
+ * since is never given measures of a run it hasn't.
+ */
 export const factsOf = async ({
   fact,
   author,
-  missing,
   locks,
 }: PendingRow): Promise<readonly FactOf<DalboFacts, "commandRan" | "measured">[]> => [
-  ...(missing?.length === 0 ? [] : [fact]),
+  fact,
   ...(locks === null ? [] : await measuredRows(fact, author, locks.measures)),
 ];
 

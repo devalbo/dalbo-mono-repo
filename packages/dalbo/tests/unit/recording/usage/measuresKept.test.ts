@@ -86,6 +86,20 @@ describe("a run's measures, kept", () => {
       fromSlikNamed: null,
     });
   });
+});
+
+describe("where a run's measures go", () => {
+  it("never go into a store without their run: one restarted since is given both", async () => {
+    const fake = waiting([5]);
+    await add(fake, "one");
+    fake.rows.sqlite.clear();
+    fake.rows.evolu.clear();
+    await add(fake, "two");
+    for (const store of ["sqlite", "evolu"] as const) {
+      expect(measuredIn(fake, store)).toEqual(["slice add 5"]);
+      expect(factsIn(fake, store, "commandRan")).toHaveLength(2);
+    }
+  });
 
   it("wait with a read's run, and both go in together", async () => {
     const fake = waiting([3]);

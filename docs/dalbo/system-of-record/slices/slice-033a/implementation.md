@@ -113,7 +113,7 @@ Each a commit or more, each compiling, its unit tests at 100%.
 - **dalbo's six measures are taken whatever the repo's list says** (2026-12-22): that list is empty as it ships, so a run's first measure would have refused its author's next write, and each one after. Neither the contract nor this plan said so; cl-rv1 found it too (cl-rv1/341#1).
 - **`--block` and `--locks` are a choice of one** in the usage, `[(--block BLOCK | --locks)]`, which is what refuses both; the stub had them apart.
 - **`ctx.files` lost `appendText`,** since nothing appends any more.
-- **A line another's write puts back keeps its measures with it;** a row every store has, waiting for its measures alone, isn't written again.
+- **A line another's write puts back keeps its measures with it;** and a run every store has goes in again beside its measures, adding nothing, so a store restarted since never holds a measure of a run it hasn't. Found by five of `facts-migrate.feature`'s scenarios, which empty a store and leave its waiting lines.
 - **A wait in `dalbo cmd`'s own first look is counted to its first line,** since the numbers are one process's. Left: it needs a store being migrated at that moment.
 - **`facts export`, `import` and `copy` name `measured` rows** in what they print, so three integration tests that spell it out change, cl-rv1's.
 - **The two unit cases added at the plans' reconciling** (cl-albo1/787#2): a run with no author before one with, and `DALBO_TIMINGS`' total beside the longest hold kept.
