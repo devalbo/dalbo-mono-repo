@@ -137,7 +137,8 @@ and the migrations' list use `NEVER` and `isBusy` themselves, their waits being 
 `json/lockHeld.ts`, one function for both.
 
 **How the open is told it's inside parity: it isn't told, it's another port.** `Facts` has `openSqlite` and `openJson` for a store as parity takes it; it gains `openEvolu`, the same, with no lock.
-`open` with `kind: "evolu"` is that one with the lock round it. Only `parityOver` calls `openEvolu`, so there's no flag to give wrongly. What else opens Evolu keeps the lock:
+`open` with `kind: "evolu"` is that one with the lock round it. Only `parityOver` calls `openEvolu`, so there's no flag to give wrongly. **`adapters/timings.ts` wraps it too** (cl-rv1's 5): it wraps
+`openSqlite`, `openJson` and `open`, and spreads the rest, so parity's Evolu would drop out of `DALBO_TIMINGS` unsaid. A unit test holds that parity's Evolu is timed. What else opens Evolu keeps the lock:
 
 - `facts copy`, between a trio's stores, opens it by `open`: its `keep` takes the lock, or uses the hold it's given. Its sides are written one after another, so neither lock is taken inside the other.
 - `DALBO_STORE=evolu` in a trio's folder takes it, so it and a trio's write wait for each other.
@@ -175,7 +176,7 @@ Each is a commit or more, compiling, its unit tests at 100% coverage. Each of th
    process** (`sliks tx`, on Evolu alone and on the trio): if that fails, I stop and go to cl-albo1. **In that
    first trial, `checks/two-sends-24-pairs.mjs`,** a new author's 24 pairs on the trio: the prototype, with no `madeWhole`, failed 3, and this should fail none. Then the three
    callers, the clearing whether or not there's a file (C2), the secrets made whole (C3; `checks/secret-half-made.mjs` fails 3 of 3 on `main`, and passes here), and the backup's filter (C9).
-3. **Fresh, and Evolu alone's lock:** `cache: false`; `OtherAuthors` and `everyEvoluStore`; then `folderLocked` and `Facts.openEvolu`. **First, a trial with a relay running:** two sends at once by one
+3. **Fresh, and Evolu alone's lock:** `cache: false`; `OtherAuthors` and `everyEvoluStore`; then `folderLocked` and `Facts.openEvolu` (C18), timed. **First, a trial with a relay running:** two sends at once by one
    author on Evolu alone, 24 pairs, known and new. Evolu writes what a sync brings in whenever it comes, at the open and the close too, and dalbo's lock isn't held then, so a
    sync could still meet another process's write. Read, not seen: the trials so far may have had no relay. If one fails, I go to cl-albo1 before building past it.
 4. **Two looks:** `looksOver` and `devParityStore` on it. **Bug 2 ends.**
@@ -228,3 +229,4 @@ Filled in as the work goes.
   I'd read past in `secretIn`.
 - **2026-12-22, cl-rv1's review:** `lockedWhenBusy` refuses a promise by its type (1); what `exclusive` inside a body does is said (4).
 - **2026-12-22, devalbo's amendment** ("no, we should add the lock and get this working clean/reliably for messaging"): `folderLocked` and `openEvolu`, in part 3.
+- **2026-12-22, cl-rv1's round 2:** `openEvolu` timed (5). Its 6, a pair's `facts copy` and `DALBO_STORE=evolu` beside a pair's write, is cl-albo1's to decide.
