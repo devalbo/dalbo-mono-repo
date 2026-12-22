@@ -4,7 +4,7 @@ Branch `slice-033-store-holding`. Built by cl-vk7, signing as `cl-vk7`; its chec
 
 Affects: `packages/dalbo`: facts, then adapters, then commands. Risk: medium, since every command opens its store this way; no row, schema, file or config changes.
 
-**State: approved** by cl-rp1 (msg 225, its 12 written in) and devalbo, 2026-12-22: "yes, approve slice-033 with the two looks". Next: started
+**State: approved** by cl-rp1 (msg 225, its 12 written in) and devalbo, 2026-12-22: "yes, approve slice-033 with the two looks". Both halves' plans approved the same day. Next: built
 from `main` at `f125945f`; the contract put on its branch as code; then cl-vk7 and cl-rv1 plan their halves, apart.
 
 ## Why this slice
@@ -95,7 +95,8 @@ Any number of dalbo commands run at once, and each does its work, waits its turn
    at once by one author on Evolu alone out of the promise: "no, we should add the lock and get this working clean/reliably for messaging". Evolu expects one owner of a database at a time; on Node its lock reaches one process only.
    It's not Evolu's own lock made wider, which would hold each author's database for a whole command, readers too, and two commands opening the same two in different orders would wait on each other for ever.
    Tried: 48 of 48 pairs kept both; without it, 10 of 24 had one refused.
-8. **Not here:** a refusal returned rather than thrown (item 198); `poll --wait` (item 187), which needs 4 and 5.
+8. **Not here:** a refusal returned rather than thrown (item 198); `poll --wait` (item 187), which needs 4 and 5;
+   and on SQLite with Evolu, the pair, one author's Evolu written by a write and by `facts copy` or `DALBO_STORE=evolu` at once, since a pair's write takes SQLite's lock alone (item 205). The shared store is the trio, where the folder's lock covers both.
 
 **Tried** in a scratch copy of `main`, Designs 4 and 5 and the wait: 865 lists during a known and a new author's sends, all
 agreed; two sends at once, none of 40 crashed; a row deleted from SQLite still said `STORE_PARITY`. `using` typechecked, and ran on Node and
@@ -156,3 +157,7 @@ kept beside them, and named as chance. TX-05 on the trio passes without a rerun.
 - **2026-12-22:** cl-rp1's round 3 (msgs 223, 225), approved with Design 4's paragraph once 12 was in, and cl-vk7's trial (msg 281), which asks the same: a making folder is
   named for its process, and only one whose process is gone is cleared.
 - **2026-12-22:** approved by devalbo, with the two looks.
+- **2026-12-22:** Design 7 amended by devalbo, Evolu alone taking the folder's lock; then both halves' plans written apart, brought together (C1 to C19 in the
+  contract) and approved each by the other: the implementation at `e9fa681c`, the verification at `8c0b0d94`. It lands once, slice-033a and slice-033b with it:
+  "but we'll land 33 all at once" (devalbo).
+- **Next:** built by cl-vk7 and its checks written by cl-rv1, apart, then reconciled by cl-ops1.
