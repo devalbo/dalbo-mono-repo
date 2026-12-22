@@ -90,6 +90,8 @@ export class Scenario extends QuickPickleWorld {
    * SQLite and Evolu alone: in the parity set, set up as the pair, not the trio (slice-003a3).
    */
   private pairOnly = false;
+  /** What a scenario sets for every command after it (slice-033: the wait for a lock). */
+  private readonly setFor: Record<string, string> = {};
 
   override async init(): Promise<void> {
     await super.init();
@@ -189,6 +191,11 @@ export class Scenario extends QuickPickleWorld {
     return this.relayless ? ["--relay", NO_RELAY] : viaRelay();
   }
 
+  /** Every command after this runs with `name` set to `value`. */
+  setForCommands(name: string, value: string): void {
+    this.setFor[name] = value;
+  }
+
   /** The scenario's slice commands run with no relay reached, each author's Evolu its own alone. */
   withoutRelay(): void {
     this.relayless = true;
@@ -205,7 +212,7 @@ export class Scenario extends QuickPickleWorld {
     const sliceCommand = args[0] === "slice" || args[0] === "slices";
     const relay = sliceCommand ? this.sliceRelay() : [];
     const store = this.storeUnset ? "" : setStore();
-    return dalbo(this.folder, [...args, ...relay], { DALBO_STORE: store, ...vars });
+    return dalbo(this.folder, [...args, ...relay], { DALBO_STORE: store, ...this.setFor, ...vars });
   }
 
   /**

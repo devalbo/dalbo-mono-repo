@@ -265,6 +265,26 @@ By cl-albo1 at the reconciliation (msg 714; the contract's C1 to C12, blob `201d
 
 ## What went differently from the plan, and why
 
+As of the hand-off, 2026-12-22:
+
+- **P-ORDER found a hole in the contract's flag, at its seed 7.** A list begun by something else while a command's body runs reads the flag as up, so its
+  one look is taken as final; but it can still be listing after that body ends, when a row may land between two stores' lists: a false `STORE_PARITY`.
+  "It's sound, since the lock is held while the flag is up" isn't so for that list. On the stand-in, one look taken as final only if the body it
+  began in is still running as the look ends, and a second look otherwise, passes all 300 seeds. Not known to happen in dalbo: two places in `signing.ts`
+  call `exclusive`, and each command has one body. Asked of cl-albo1 (msg 321); till it's answered, P-ORDER holds what the cases say, not the flag's words.
+- **The stand-in went further than the seams' and the property's:** one crude enough to throw away, for the scenarios too, since a check only ever seen
+  failing may be one that can't pass. It found two of mine wrong: HELD-08's slice was under another repo's id, so it could never have been listed; and
+  FRESH-01's other author had no database when the store was opened, so it was FRESH-03 again. Both put right, and all 59 pass on it.
+- **P12 doesn't ask that the clock never sleeps:** it counts the lock's tries, one, which a second taking would make two.
+- **`nothing was written` isn't asked in HELD-03,** since it opens the store that's held: the slices are listed once it's let go. HELD-06 reads the kept row by
+  the step that's there, not `facts export`.
+- **HELD-07 is three scenarios** (refused, let go, the pair), HELD-03, 09, FRESH-02 and AT-ONCE-01 two or three each, by a letter.
+- **P14 was weak:** it passed with a second look that takes no turn. The fake's lock now refuses a store asked for it twice at once, as SQLite's `BEGIN` does.
+- **Sentences the plan didn't list,** for the contract: `it says the error and its stack on stderr`; `<agent>'s open store lists <slice>, every other writer held
+  off`; `the making folder is as it was`, and `is gone`; `<agent> has no database`, and `has one database, and no making folder is left`; `an older dalbo left
+  <agent>'s database empty`; `<agent>'s secret is still empty`; `Evolu's store is a migration behind`; `the backup holds <agent>'s database, and no making
+  folder`; `<agent> sends "<one>", and "<two>" while the first is making its secret`; `each of them exits 0`.
+
 ## Amendments
 
 1. **2026-12-22, from the reconciliation** (M2, G1, G2): FRESH-06 split in two; BACKUP-01 and SECRET-01 added; the questions answered above.
@@ -272,3 +292,18 @@ By cl-albo1 at the reconciliation (msg 714; the contract's C1 to C12, blob `201d
 2. **2026-12-22, from devalbo's amendment of C1, cl-vk7's review (msgs 284, 285) and C13 to C17** (blob `0522e308`): Evolu alone in HELD-07, AT-ONCE-01 and H1, one
    run with a relay; HELD-08 on a store a migration behind; P-ORDER's rows never partway in under `exclusive`; O4 dropped; SECRET-01 held wherever the secret is
    written; HELD-09 and SECRET-02 added; what passes on `main`, and what's chance, said.
+3. **2026-12-22, from C20 and case 19** (cl-albo1 msg 734): **B1** and **B2**, `tests/seams/boxesFirst.test.ts`, on the trio, for each read that takes no lock (`sliks`,
+   `inbox --unread`, `status`, `sliks owed`, `sliks receipts`). Another's message is sent whole just before, or just after, each look the read makes at the boxes'
+   files or the messages' rows, every moment in turn. B1: exit 0. B2: a file truly with no row is refused still, and is the one named. On today's code
+   both fail, "after rows". `poll`, `sliks rx` and `sliks tx` look inside `exclusive`, where nobody else's send can land, so they aren't asked. Seen passing on a
+   stand-in that lists the files first.
+4. **2026-12-22, from C21 and case 20** (cl-albo1 msg 737, answering P-ORDER's seed 7): **P17**, `storeParity.test.ts`, on the pair and the trio: a list begun by something else in a
+   command's body, which ends before the look does, with no other body running then, and with another: it looks again, and the row is given. P-ORDER has none, one or two
+   bodies, one after the other. Planted: the flag as it was, caught by both; any body taken for the same one, caught by P17 alone, never by P-ORDER's 300
+   seeds.
+5. **2026-12-22, from software principle 14** (cl-albo1 msg 742): **a seed of P-ORDER didn't give the same order twice,** six orders in six runs, since the fake worked each row's id out on a thread, as dalbo does. It's
+   worked out at once now, and six runs gave one order. No false failure was seen, with every core busy. The checks here still count turns of the event loop, as the bound past which a look is waiting on
+   itself, and as P-ORDER's seeded schedule; nothing in them is on a thread or a timer, so a busy machine can't change what they say.
+6. **2026-12-22, from C24, C26 and case 21** (cl-albo1 msgs 745 and 751): `freshSteps.ts` gives `factsOver` its clock, and **HELD-10**, a write while another process has SQLite's file open and holds no lock, on SQLite and on the pair. My
+   first holder only read, and HELD-10 passed on the faulty build: a store is looked at the way that brought the fault on only with something in its `-wal`. The holder writes first now, and the step checks its own `-wal`. Run on both builds, each merged with these checks
+   in a throwaway clone: it fails at `b9e744b5`, "attempt to write a readonly database", and passes at `9bba6d60`.
