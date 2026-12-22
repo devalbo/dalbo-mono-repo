@@ -123,6 +123,22 @@ Feature: the boxes migrated, slice-012f's script
       And cl-vk7/3 relates to cl-rv1/2 as adds
       And cl-vk7's last run has no waiting line
 
+    @MIG-C1f
+    Scenario: a target with no writer takes its writer within its own clause: the header's writer first, then the target before it (answer 78)
+      Given the boxes at commit 0123456789abcdef0123456789abcdef01234567 hold:
+        | path               | text                                                                                   |
+        | by-cl-vk7/msg-3.md | cl-vk7 → cl-rv1 @ Dec 13 08:00:00 UTC [msg 3, re cl-rv1 msg 2, after msg 2]: and then |
+        | by-cl-vk7/msg-4.md | cl-vk7 → cl-rv1 @ Dec 13 08:10:00 UTC [msg 4, re cl-rv1 msg 1, 2]: both of yours       |
+      And cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567
+      When cl-vk7 runs the migration at 0123456789abcdef0123456789abcdef01234567
+      Then it exits 0
+      And cl-vk7's box is all rows, or listed
+      And cl-vk7/3 relates to cl-rv1/2 as re
+      And cl-vk7/3 relates to cl-vk7/2 as after
+      And cl-vk7/4 relates to cl-rv1/1 as re
+      And cl-vk7/4 relates to cl-rv1/2 as re
+      And cl-vk7's counts hold, with 6 relations named and 2 inbox lines, 2 seen
+
     @MIG-C2
     Scenario: the inbox: each read a seen at its time; a window placed by its rule, and said so
       Given cl-rv1 has run the migration at 0123456789abcdef0123456789abcdef01234567

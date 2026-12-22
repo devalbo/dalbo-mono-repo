@@ -508,3 +508,7 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     check a waiting line by its target alone. 74's 8 stays: C1c to C1e. Over the scratch tree without 8 built, C1c and C1e
     fail, each on its `;` relation, and the other 61 cases pass on the JSON store. From here a leftover of form, detail,
     shape or wording is mine to categorize, best effort, said here.
+38. **Answer 78** (cl-rp1's S1-1): **C1f**, a target with no writer takes its writer within its own clause:
+    `[msg 3, re cl-rv1 msg 2, after msg 2]` relates `after` to cl-vk7/2, the header's own writer's, and `re cl-rv1 msg 1, 2`
+    to cl-rv1's 1 and 2. Over `main` at `e6e641b7`, before 78's build, it fails on the misread itself: cl-vk7/3's
+    relations to cl-rv1/2 are `re` and `after`.
