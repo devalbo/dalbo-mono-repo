@@ -34,8 +34,15 @@ export interface Turn {
 }
 
 export interface Turns {
-  /** A run to go with the others, stopped after `stopAfter` operations on files; null, never. */
-  readonly add: (run: (turn: Turn) => Promise<void>, stopAfter: number | null) => void;
+  /**
+   * A run to go with the others, stopped after `stopAfter` operations on files; null, never. `sameProcessAs`: the run
+   * added at that place, its process number used again once it's over, as a machine does.
+   */
+  readonly add: (
+    run: (turn: Turn) => Promise<void>,
+    stopAfter: number | null,
+    sameProcessAs?: number | null,
+  ) => void;
   /** Every run added let go on till each has ended or stopped. */
   readonly all: () => Promise<void>;
   /** Whether a process of that id is still going. */
@@ -71,6 +78,7 @@ interface Going {
   readonly pid: Pid;
   readonly asks: Asked[];
   readonly bell: ReturnType<typeof bell>;
+  begun: boolean;
   over: boolean;
   /** Operations on files left before it's stopped; null, never stopped. */
   left: number | null;
@@ -152,17 +160,19 @@ const turnOf = (going: Going, random: Random): Turn => {
   return { pid: going.pid, when, files, stopped: stop.promise };
 };
 
-/** `firstPid`: a process id is never used again, or a gone run's file would look like a live one's. */
+/** `firstPid`: numbers no other `byTurns` on the same files gives, or a gone run's file would look like a live one's. */
 export const byTurns = (random: Random, firstPid: number): Turns => {
   const runs: Going[] = [];
   const failed: unknown[] = [];
   const going = () => runs.filter(({ over }) => !over);
   return {
-    add: (run, stopAfter) => {
+    add: (run, stopAfter, sameProcessAs = null) => {
+      const earlier = sameProcessAs === null ? undefined : runs[sameProcessAs];
       const mine: Going = {
-        pid: pidSchema.parse(firstPid + runs.length),
+        pid: earlier?.pid ?? pidSchema.parse(firstPid + runs.length),
         asks: [],
         bell: bell(),
+        begun: false,
         over: false,
         left: stopAfter,
       };
@@ -170,7 +180,13 @@ export const byTurns = (random: Random, firstPid: number): Turns => {
       const turn = turnOf(mine, random);
       // Its start waits its turn too, so a run may begin once others have gone.
       void turn
-        .when(() => run(turn))
+        .when(
+          () => {
+            mine.begun = true;
+            return run(turn);
+          },
+          () => earlier?.over !== false,
+        )
         .catch((error: unknown) => {
           failed.push(error);
         })
@@ -191,6 +207,6 @@ export const byTurns = (random: Random, firstPid: number): Turns => {
       }
       if (failed.length > 0) throw new AggregateError(failed, "a run threw");
     },
-    running: (pid) => going().some((each) => each.pid === pid),
+    running: (pid) => going().some((each) => each.begun && each.pid === pid),
   };
 };

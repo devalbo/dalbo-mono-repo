@@ -29,6 +29,8 @@ export interface Asked {
   readonly author: string;
   readonly kind: "write" | "read" | "view";
   readonly stopAfter: number | null;
+  /** The run, by its place in those asked with it, whose process number this one has again, once that's over. */
+  readonly sameProcessAs: number | null;
 }
 
 /** A command as it went. */
@@ -98,6 +100,8 @@ export interface PendingWorld {
   readonly waiting: () => readonly Waiting[];
   /** The files beside the store it waits in. */
   readonly files: () => readonly string[];
+  /** Every name a file beside the pending file has had, after that file's own. */
+  readonly named: () => readonly string[];
   /** The store's runs, and its measures, by id; none that a run going now may still undo. */
   readonly ran: () => readonly (readonly [FactId, FactOf<DalboFacts, "commandRan">])[];
   readonly measured: () => readonly FactOf<DalboFacts, "measured">[];
@@ -200,12 +204,33 @@ const fakeWith = (store: OneStore, from: string | null): Fake =>
     },
   });
 
+/** `fake`, each file named from the pending file added to `named` as it's made. */
+const namingIn = (fake: Fake, named: Set<string>): Fake => {
+  const { files } = fake.ctx;
+  const note = (path: string): void => {
+    if (path.startsWith(`${PENDING}.`)) named.add(path.slice(PENDING.length));
+  };
+  const noting: typeof files = {
+    ...files,
+    writeText: (path, text) => {
+      note(path);
+      return files.writeText(path, text);
+    },
+    rename: (from, to) => {
+      note(to);
+      return files.rename(from, to);
+    },
+  };
+  return { ...fake, ctx: { ...fake.ctx, files: noting } };
+};
+
 export const pendingWorld = (
   random: Random,
   store: OneStore,
   from: string | null,
 ): PendingWorld => {
-  const fake = fakeWith(store, from);
+  const named = new Set<string>();
+  const fake = namingIn(fakeWith(store, from), named);
   const { settled, leftBy, factsFor } = storeOver(fake, store);
   const went: Went[] = [];
   const pendingFiles = () => [...fake.files].filter(([path]) => path.startsWith(PENDING));
@@ -216,19 +241,23 @@ export const pendingWorld = (
         const at = went.length;
         const mine = wentOf(each, store, at);
         went.push(mine);
-        turns.add(async (turn) => {
-          mine.began = true;
-          begun(mine);
-          void turn.stopped.then(() => {
-            leftBy(turn);
-          });
-          const facts = factsFor(turn, mine.kind === "view");
-          mine.code = await runCli(
-            contextOf(fake, mine, { at, turn, turns, facts }),
-            wordsOf(mine).map((word) => cliWordSchema.parse(word)),
-            IN_REPO,
-          );
-        }, each.stopAfter);
+        turns.add(
+          async (turn) => {
+            mine.began = true;
+            begun(mine);
+            void turn.stopped.then(() => {
+              leftBy(turn);
+            });
+            const facts = factsFor(turn, mine.kind === "view");
+            mine.code = await runCli(
+              contextOf(fake, mine, { at, turn, turns, facts }),
+              wordsOf(mine).map((word) => cliWordSchema.parse(word)),
+              IN_REPO,
+            );
+          },
+          each.stopAfter,
+          each.sameProcessAs,
+        );
       }
       await turns.all();
     },
@@ -236,6 +265,7 @@ export const pendingWorld = (
     waiting: () =>
       pendingFiles().flatMap(([, text]) => text.split("\n").flatMap((line) => waitingIn(line))),
     files: () => pendingFiles().map(([path]) => path),
+    named: () => [...named],
     ran: () =>
       settled().flatMap(([id, { fact }]) =>
         fact.type === "commandRan" ? [[id, fact] as const] : [],

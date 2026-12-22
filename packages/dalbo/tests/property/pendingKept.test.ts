@@ -19,12 +19,13 @@ import {
  * - every run that ended, or whose line was once whole, is in the store, once, by its id, its measures about that id;
  * - nothing of theirs is left waiting, and a torn line stopped nobody's;
  * - the view counted every run ended before it began, and none twice, or said on stderr that it may not have;
- * - nobody was refused for a file another took.
+ * - nobody was refused for a file another took;
+ * - no file's name could be another's, though two of the runs have one process number, one after the other.
  *
  * Some start with a pending file `main`'s dalbo wrote before this slice, its lines with no `locks`.
  */
 
-const CASES = 300;
+const CASES = 1000;
 const AUTHORS = ["agent-a", "agent-b"];
 /** Two lines `main`'s dalbo kept at f125945f: a write still to reach Evolu, and a read in no store yet. */
 const OLDER = readFileSync(
@@ -39,20 +40,30 @@ const NOT_COUNTED =
   "dalbo: some runs were being written as this was read, so they may not be counted";
 const COMMANDS = { write: "slice add", read: "slices", view: "usage" } as const;
 
+/**
+ * The contract's names. A count in place of the UUID starts over in each process; here every run shares one, so a count
+ * kept by a module would never repeat, and only its name shows it.
+ */
+const NAMED = /^\.(?:writing|waiting|draining)-\d+-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u;
+
 const authorOf = (random: Random): string => AUTHORS[random.below(AUTHORS.length)] ?? "agent-a";
 
 /** Two to four runs, one of them stopped, and a view. */
 const runsOf = (random: Random): readonly Asked[] => {
   const count = 2 + random.below(3);
   const stopped = random.below(count);
+  // One of them has an earlier one's process number again, as a machine gives them (the contract's case 14).
+  const again = 1 + random.below(count - 1);
+  const earlier = random.below(again);
   return [
     ...Array.from({ length: count }, (_, at): Asked => ({
       name: `run-${String(at)}`,
       author: authorOf(random),
       kind: random.below(3) === 0 ? "read" : "write",
       stopAfter: at === stopped ? 1 + random.below(12) : null,
+      sameProcessAs: at === again ? earlier : null,
     })),
-    { name: "view", author: "agent-a", kind: "view", stopAfter: null },
+    { name: "view", author: "agent-a", kind: "view", stopAfter: null, sameProcessAs: null },
   ];
 };
 
@@ -137,6 +148,7 @@ const closing = (): readonly Asked[] =>
     author,
     kind: "write",
     stopAfter: null,
+    sameProcessAs: null,
   }));
 
 const oneCase = async (random: Random): Promise<PendingWorld> => {
@@ -169,6 +181,10 @@ const oneCase = async (random: Random): Promise<PendingWorld> => {
   expect(
     world.files().filter((path) => /\.(?:writing|draining)-/u.test(path)),
     "files of runs that are gone",
+  ).toEqual([]);
+  expect(
+    world.named().filter((name) => !NAMED.test(name)),
+    "names not the contract's",
   ).toEqual([]);
   return world;
 };
