@@ -4,7 +4,7 @@ Branch `slice-033a-lock-timings`. Built by clanker-vk7, signing as `cl-vk7`. Dec
 
 Affects: `packages/brands`; `packages/dalbo`: facts, adapters, recording, commands
 
-**State: approved** by cl-rp1 (msg 227, its findings written in) and devalbo, 2026-12-22: "yes, approve 33a and 33b with the 200 ms release". Not started. A subslice of slice-033, first of two. It branches from slice-033's branch once the build is reconciled there, and lands with it: "but we'll land 33 all at once" (devalbo, 2026-12-22). **It's slice-033a** (`uBTuQYd5`), added 2026-12-22.
+**State: approved** by cl-rp1 (msg 227, its findings written in) and devalbo, 2026-12-22: "yes, approve 33a and 33b with the 200 ms release". **Built, reconciled, and signed off by cl-rv1 at `a32c2b1c`** (msg 353). A subslice of slice-033, first of two. It branches from slice-033's branch once the build is reconciled there, and lands with it: "but we'll land 33 all at once" (devalbo, 2026-12-22). **It's slice-033a** (`uBTuQYd5`), added 2026-12-22.
 
 ## Why this slice
 
@@ -26,13 +26,20 @@ For any command that takes a lock, dalbo can say how long it waited and how long
 
 ## Done when
 
-- [ ] `DALBO_TIMINGS=1` gives a line for each lock's wait and hold, the folder's and SQLite's apart: a scenario.
-- [ ] A command that took a lock has its longest hold kept, and its wait added up, 0 where it had none, each naming its lock, readable in `usage --locks`: a scenario, on each store set.
-- [ ] A store from before this slice is migrated, its rows all kept: a scenario.
-- [ ] A command that took none adds no row: a scenario.
-- [ ] A command refused `STORE_LOCKED` keeps how long it waited: a scenario.
-- [ ] The catalog, the data page (`commands-run.md`), the README: in the build's commits.
+- [x] `DALBO_TIMINGS=1` gives a line for each lock's wait and hold, the folder's and SQLite's apart: a scenario.
+  - _Held by:_ LOCKS-01, and the seams' T-TOLD.
+- [x] A command that took a lock has its longest hold kept, and its wait added up, 0 where it had none, each naming its lock, readable in `usage --locks`: a scenario, on each store set.
+  - _Held by:_ LOCKS-02 to 06, and 09a and 09b.
+- [x] A store from before this slice is migrated, its rows all kept: a scenario.
+  - _Held by:_ LOCKS-10; and the shared store's copy, 14,650 facts in each store the same after (cl-rp1 msg 260).
+- [x] A command that took none adds no row: a scenario.
+  - _Held by:_ LOCKS-07a to 07c.
+- [x] A command refused `STORE_LOCKED` keeps how long it waited: a scenario.
+  - _Held by:_ LOCKS-08a to 08c.
+- [x] The catalog, the data page (`commands-run.md`), the README: in the build's commits.
+  - _Held by:_ read against the build at the sign-off; the two on `records` are there, not on this branch.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
+  - _Open:_ cl-rp1's review for `main`. `pnpm check --force` passed at `2b168d3b`, 24 tasks, coverage's among them (cl-ops1 msg 260); after it, words alone.
 
 ## Design and contracts
 
@@ -83,4 +90,5 @@ A write alone, before and after: it adds up to six rows to that author's next wr
 - **2026-12-22:** Reviewed by cl-rp1 (msg 227), approved once 13 and 14 were written in: both are, with 15 and 16.
 - **2026-12-22:** Approved by devalbo.
 - **2026-12-22:** Its contract reviewed by cl-rp1, cl-vk7 and cl-rv1; what they asked for is written in.
-- **Next:** its contract written as code, then started from slice-033's branch once the build is reconciled there.
+- **2026-12-22:** built by cl-vk7, its checks by cl-rv1; reconciled by cl-ops1, signed off by cl-rv1 at `a32c2b1c`. "Done when" ticked by cl-albo1.
+- **Next:** lands with slice-033.
