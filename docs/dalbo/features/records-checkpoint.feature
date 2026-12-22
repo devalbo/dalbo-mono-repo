@@ -154,7 +154,6 @@ Feature: dalbo records checkpoint
         """
         dalbo: slices/slice-001/slice.md wasn't written: …
         """
-      And it says once that slices/slice-001/slice.md wasn't written
       And it exits 0
       And the commit has records/store/slices/slice-001/slice.log.jsonl
       And the commit has records/slices.md

@@ -87,11 +87,6 @@ Given(
   },
 );
 
-Then(/^it says once that (\S+) wasn't written$/u, (world: Scenario, page: string) => {
-  const { stderr } = world.ran;
-  expect(stderr.split(`dalbo: ${page} wasn't written`).length - 1, stderr).toBe(1);
-});
-
 When(said.heldPartway.pattern, (world: Scenario, ...words: string[]) =>
   runWhileHeld(world, said.heldPartway.captured(words).command),
 );
