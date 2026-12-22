@@ -1,7 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Message } from "@optique/core/message";
 import type { Stopper } from "../adapters/facts.ts";
-import type { Facts, Processes, StoreChoice } from "../adapters/ports.ts";
+import type { Inferred } from "dalbo-brands";
+import type { Context, Facts, FilePath, Processes, StoreChoice } from "../adapters/ports.ts";
+import type { CommandResult } from "../commands/result.ts";
+import type { slikNamedSchema } from "../pages/sliks.ts";
 import type { EvoluStoreOptions } from "./evoluStore.ts";
 import type { JsonPorts } from "./json/jsonStore.ts";
 import type { Clock, LockHold, LockPort } from "./json/lockHeld.ts";
@@ -129,3 +132,18 @@ export interface EvoluOpening {
     as: Pick<StoreChoice, "author" | "relay">,
   ) => Promise<DisposableStore<DalboFacts>>;
 }
+
+/**
+ * The messages with a file in a box, by agent in byte order, then number; none with no JSON store or no boxes (C20).
+ * Listed before the rows: a file is written after its row, so one listed first has its row by the time they're read.
+ */
+export type BoxFiles = (
+  ctx: Context,
+  root: FilePath,
+) => Promise<readonly Inferred<typeof slikNamedSchema>[]>;
+
+/** The first of `files` not in `held`, refused `BOX_NOT_IMPORTED`, or null: pure, in place of `views.contract.ts`'s (C20). */
+export type BoxFilesRefusal = (
+  files: readonly Inferred<typeof slikNamedSchema>[],
+  held: readonly Inferred<typeof slikNamedSchema>[],
+) => CommandResult<never> | null;
