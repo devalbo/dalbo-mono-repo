@@ -97,7 +97,7 @@ Feature: dalbo facts migrate
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
-        dalbo: jsonl-fs: current, added 20261220162356_facts: every row read, no backup, its history being git's
+        dalbo: jsonl-fs: current, added 20261220162356_facts, 20261222200353_facts: every row read, no backup, its history being git's
         """
       And it exits 0
       And the JSON store claims a version newer than the one before slice-012c's
@@ -140,7 +140,7 @@ Feature: dalbo facts migrate
       When I run "DALBO_STORE=jsonl-fs pnpm dalbo facts migrate --author devalbo"
       Then it prints:
         """
-        dalbo: jsonl-fs: current, added 20261220162356_facts: every row read, no backup, its history being git's
+        dalbo: jsonl-fs: current, added 20261220162356_facts, 20261222200353_facts: every row read, no backup, its history being git's
         """
       And it exits 0
       And the JSON store claims a version newer than the one before slice-012c's

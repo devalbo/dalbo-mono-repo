@@ -190,9 +190,11 @@ describe("bin/dalbo.ts: facts copy (slice-002a2, Design 5)", { timeout: SPAWNS_M
     // Each write's own commandRan is copied too, held to parity as any row (slice-013a, Design 16);
     // counted apart (Design 15).
     const all = copied.stdout.split("\n").filter(Boolean);
-    const lines = all.filter((line) => !line.includes(" commandRan "));
+    const ran = all.filter((line) => line.includes(" commandRan "));
+    // Its locks' measures too, as many as it took locks (slice-033a).
+    const lines = all.filter((line) => !/ (?:commandRan|measured) /u.test(line));
     expect(lines).toHaveLength(2);
-    expect(all.length - lines.length).toBe(2);
+    expect(ran).toHaveLength(2);
     for (const to of ["sqlite", "evolu"]) {
       expect(lines).toContainEqual(
         expect.stringMatching(
