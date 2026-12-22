@@ -240,8 +240,11 @@ From the repo's root: `pnpm dalbo <command>`.
   **The poll hook** (Design 7, R13b; `src/poll/hook.ts`, `bin/pollHook.ts`) is a `UserPromptSubmit` hook: for a
   prompt that is the session's own `/dalbo poll` (`--self` or its clanker's name; `ping` too, while it's retired), it
   runs `poll` as typed, `--self` or the name, with `--exit-code --check` (slice-012e, answer 14), with the dalbo beside
-  it, by `node`, and at 0 blocks the prompt, showing that run's lines, so a poll with nothing to do costs no model turn. At 1 or 2, with `DALBO_CLANKER` or `DALBO_AUTHOR`
-  unset, for any other prompt, or when it can't read its input, it lets the prompt through and prints nothing. Its
+  it, by `node`, and at 0 blocks the prompt, showing that run's lines, so a poll with nothing to do costs no model turn. At any
+  other exit, when `poll` doesn't end in time, or with `DALBO_AUTHOR` unset, it lets the prompt through. **Each time it
+  fires it says so in one line** (slice-012f, answer 80), `poll hook fired: `, then what happened: blocked, the line heads
+  what's shown; going through, it's printed as `systemMessage`, for the person and not the model. For any other prompt,
+  with `DALBO_CLANKER` unset, or when it can't read its input, it's silent. Its
   settings entry is `skills/dalbo-work/poll-hook.settings.json`, on here since slice-012f's
   switch-over (2026-12-22).
 

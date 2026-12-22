@@ -131,9 +131,10 @@ switch-over to them, they're files in the boxes and a poll is done by hand, as a
   `declined --reason`, `questioned`) answers a request.
 - **The poll hook** (`poll-hook.settings.json` here, put in `.claude/settings.json` at the switch-over)
   runs your `/dalbo poll` as typed, `--self` or your name, with `--exit-code --check`, and with nothing
-  to do shows its line and stops the prompt there, so an idle poll costs no model turn. With anything
-  to do, it lets the prompt through, and you run the poll yourself. `--check` writes nothing, so the
-  news is still new when you do.
+  to do shows its lines and stops the prompt there, so an idle poll costs no model turn. With anything
+  to do, or a poll it couldn't run, it lets the prompt through, and you run the poll yourself. Each
+  time it fires it prints one line saying so, `poll hook fired: …`, to the person, not to you.
+  `--check` writes nothing, so the news is still new when you do.
 
 ## Reviews and landings
 

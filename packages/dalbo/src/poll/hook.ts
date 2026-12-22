@@ -7,9 +7,11 @@ import { commandWords } from "../catalog/said.ts";
 /**
  * The poll hook's decision (slice-012d, Design 7, R13b): a `UserPromptSubmit` hook that, for a
  * prompt that is the session's own `/dalbo poll`, runs `poll` as typed, by name or `--self`, with
- * `--exit-code --check` (slice-012e, answer 14) and, at 0, blocks the prompt with that run's lines, so a poll with nothing to do costs no model turn. At 1 or
- * 2, or with `DALBO_CLANKER` or `DALBO_AUTHOR` unset (answer 30), the prompt goes through, and the
- * hook prints nothing, since what it prints at 0 reaches the model. The bin runs `poll` for it.
+ * `--exit-code --check` (slice-012e, answer 14) and, at 0, blocks the prompt with that run's lines, so a poll with nothing to do costs no model turn. At any
+ * other exit, or with `DALBO_AUTHOR` unset (answer 30), the prompt goes through. Each time it fires
+ * it says so in one line (slice-012f, answer 80): heading a block's reason, or alone as
+ * `systemMessage`, never plain text, which would reach the model. For any other prompt, or with
+ * `DALBO_CLANKER` unset, it's silent. The bin runs `poll` for it.
  */
 
 /** The prompt as the hook is given it: a slash command as typed, not its expansion. */
@@ -34,6 +36,25 @@ export interface HookBlock {
     readonly suppressOriginalPrompt: true;
   };
 }
+
+/** What the hook prints when it fired and the prompt goes through: its line, shown to the person. */
+export interface HookPassed {
+  readonly systemMessage: ShownWords;
+}
+
+/** The hook's line at `poll`'s 0, the first of the block's reason. */
+const ANSWERED = "poll hook fired: nothing to do, answered without the model";
+
+/** The hook's line when the prompt goes through to `clanker`, and why. */
+const passed = (why: string, clanker: string): HookPassed => ({
+  systemMessage: shownWords(`poll hook fired: ${why}, passed to ${clanker}`),
+});
+
+/** Why the prompt goes through, by `poll`'s exit: null when it didn't end in time. */
+const whyPassed = (code: number | null): string => {
+  if (code === null) return "poll didn't end in time";
+  return code === 1 ? "something to do" : "poll was refused";
+};
 
 /** `poll`'s old name, while it's retired, and what a poll typed by it ends with. */
 const RETIRED = "ping";
@@ -71,18 +92,19 @@ export const pollTyped = (prompt: string, clanker: string): PollTyped | null => 
   return command === commandWords("poll") ? { command: "poll", who } : null;
 };
 
-/** The hook's decision for `input`: a block with `poll`'s lines, or null to let the prompt by. */
+/** The hook's decision for `input`: a block with `poll`'s lines, its line alone, or null: silence. */
 export const hookDecision = async (
   input: HookInput,
   session: { readonly clanker: EnvValue | null; readonly author: EnvValue | null },
   poll: (words: readonly string[]) => Promise<PollRan>,
-): Promise<HookBlock | null> => {
-  if (session.clanker === null || session.author === null) return null;
+): Promise<HookBlock | HookPassed | null> => {
+  if (session.clanker === null) return null;
   const typed = pollTyped(input.prompt, session.clanker);
   if (typed === null) return null;
+  if (session.author === null) return passed("DALBO_AUTHOR is unset", session.clanker);
   const { code, stdout } = await poll(hookPoll(typed.who));
-  if (code !== 0) return null;
-  const lines = [stdout.trimEnd(), ...(typed.command === RETIRED ? [OLD_NAME] : [])];
+  if (code !== 0) return passed(whyPassed(code), session.clanker);
+  const lines = [ANSWERED, stdout.trimEnd(), ...(typed.command === RETIRED ? [OLD_NAME] : [])];
   return {
     decision: "block",
     reason: shownWords(lines.join("\n")),

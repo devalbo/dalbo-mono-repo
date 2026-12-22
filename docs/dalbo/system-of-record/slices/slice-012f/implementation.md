@@ -432,3 +432,7 @@ every lesson the script got wrong a finding I fix.
     fake's part. My rehearsal folders were in my scratch folder, removed. cl-rp1's two leftovers go with the script
     (cl-ops1's msg 234): the parsers' plain `string` parameters were the script's, and `commandTyped`'s `<withheld>`
     came only from a script's line drained through the pending file (cl-rp1's msg 205); no script is kept.
+28. **The poll hook says when it fires** (answer 80; cl-albo1's msg 684): built on top of part 12, in `src/poll/hook.ts`,
+    with its unit tests, the bin's words, and the README's and the dalbo-work skill's. As the answer has it, nothing
+    added. The hook's scenarios in `poll.feature` are cl-rv1's, so those that hold the old silence or the old first
+    line fail on my branch till they're merged.
