@@ -63,7 +63,7 @@ describe("dalbo's own timings", () => {
     await store.write([sliceAddedFact()]);
     expect(await store.list("sliceAdded")).toHaveLength(1);
     expect(await store.exclusive(() => Promise.resolve("held"))).toBe("held");
-    await store.close();
+    await store[Symbol.asyncDispose]();
     const started: string[] = [];
     await facts.serveRelay(FOLDER, 4398, (address) => {
       started.push(address);

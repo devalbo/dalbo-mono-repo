@@ -66,7 +66,7 @@ factStoreContract("evolu", async () => {
     open,
     // The whole folder, Evolu's database being encrypted: every write refused, not the type alone.
     refusing: async () => {
-      await (await open(AGENT_A)).close();
+      await (await open(AGENT_A))[Symbol.asyncDispose]();
       return readOnly(folder);
     },
   };
@@ -91,7 +91,7 @@ describe("the evolu store's folder", () => {
         relay: relayAddress(),
         running: nodeProcesses.running,
       })
-    ).close();
+    )[Symbol.asyncDispose]();
     expect((await stat(join(folder, "authors", "agent-a.secret"))).mode & 0o777).toBe(0o600);
     expect((await stat(join(folder, "group.secret"))).mode & 0o777).toBe(0o600);
   });
@@ -105,7 +105,7 @@ describe("the evolu store's folder", () => {
         relay: relayAddress(),
         running: nodeProcesses.running,
       })
-    ).close();
+    )[Symbol.asyncDispose]();
     // Evolu adds the author's owner id to the name.
     expect((await readdir(folder)).filter((name) => name.endsWith(".db"))).toEqual([
       expect.stringMatching(/^dalbo-db-agent-a-[\w-]{22}\.db$/u),
@@ -139,7 +139,7 @@ describe("the evolu store's syncing", () => {
       syncWaitMs: 200,
     });
     expect(await offline.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
-    await offline.close();
+    await offline[Symbol.asyncDispose]();
     await (
       await openEvoluStore(DALBO_EVOLU, {
         folder,
@@ -147,7 +147,7 @@ describe("the evolu store's syncing", () => {
         relay: relayAddress(),
         running: nodeProcesses.running,
       })
-    ).close();
+    )[Symbol.asyncDispose]();
     const other = await openEvoluStore(DALBO_EVOLU, {
       folder,
       author: AGENT_B,
@@ -155,7 +155,7 @@ describe("the evolu store's syncing", () => {
       running: nodeProcesses.running,
     });
     expect(await other.list("sliceAdded")).toHaveLength(1);
-    await other.close();
+    await other[Symbol.asyncDispose]();
   });
 
   it("goes back to the folder it was opened from", async () => {
@@ -167,7 +167,7 @@ describe("the evolu store's syncing", () => {
         relay: relayAddress(),
         running: nodeProcesses.running,
       })
-    ).close();
+    )[Symbol.asyncDispose]();
     expect(process.cwd()).toBe(before);
   });
 });
@@ -195,7 +195,7 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
         "u",
       ),
     );
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });
 
@@ -258,7 +258,7 @@ describe("a relay silent past the wait (slice-022a, A17)", () => {
     try {
       const store = await openedOn(hanging.relay);
       expect(await store.list("sliceAdded")).toEqual([]);
-      await store.close();
+      await store[Symbol.asyncDispose]();
     } finally {
       hanging.close();
     }

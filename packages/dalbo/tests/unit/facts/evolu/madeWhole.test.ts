@@ -48,7 +48,7 @@ describe("an author's database, made whole", () => {
     }
     const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
     expect(await reader.list("sliceAdded")).toEqual([]);
-    await reader.close();
+    await reader[Symbol.asyncDispose]();
   });
 
   it("is written in the same process, another author's open beside it as it's made", async () => {
@@ -56,11 +56,11 @@ describe("an author's database, made whole", () => {
     await first.write([sliceAddedFact()]);
     const second = await opened(VK7);
     expect(await second.write([sliceAddedFact()])).toMatchObject({ written: 1 });
-    await second.close();
-    await first.close();
+    await second[Symbol.asyncDispose]();
+    await first[Symbol.asyncDispose]();
     const reader = await openEvoluReader(DALBO_EVOLU, { folder, author: VK7 });
     expect(await reader.list("sliceAdded")).toHaveLength(1);
-    await reader.close();
+    await reader[Symbol.asyncDispose]();
   });
 
   it("is left as it is when it's there, its secrets too", async () => {

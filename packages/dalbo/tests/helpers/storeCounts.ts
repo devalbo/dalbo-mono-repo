@@ -69,7 +69,7 @@ const idsIn = async (
   for (const type of FACT_TYPES) {
     ids.set(type, new Set((await store.list(type)).map((row) => row.id)));
   }
-  await store.close();
+  await store[Symbol.asyncDispose]();
   return ids;
 };
 

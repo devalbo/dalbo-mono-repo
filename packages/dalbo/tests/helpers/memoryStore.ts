@@ -112,7 +112,7 @@ export const memoryStore = <S extends FactSchemas<S>>(
         }),
     );
   },
-  close: () => Promise.resolve(),
+  [Symbol.asyncDispose]: () => Promise.resolve(),
 });
 
 /** The rows of these ids taken away, as a write undone. */
@@ -223,7 +223,7 @@ export const othersOf = (stores: readonly FactStore<DalboFacts>[]): OtherAuthors
       const store = named.get(author);
       return store === undefined
         ? Promise.reject(new Error(`no database of ${author}'s`))
-        : Promise.resolve({ ...store, [Symbol.asyncDispose]: () => store.close() });
+        : Promise.resolve({ ...store, [Symbol.asyncDispose]: () => store[Symbol.asyncDispose]() });
     },
   };
 };

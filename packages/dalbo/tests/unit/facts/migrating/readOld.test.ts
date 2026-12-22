@@ -64,7 +64,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
       expect(existsSync(`${file}-wal`)).toBe(true);
       expect((await readOldSqlite(file, TEN_SECONDS)).slice).toHaveLength(3);
     } finally {
-      await writer.close();
+      await writer[Symbol.asyncDispose]();
     }
   });
 

@@ -161,7 +161,7 @@ Given("SQLite holds a slice with no author", async (world: Scenario) => {
   await mkdir(folder, { recursive: true });
   const store = openSqliteStore(DALBO_SQLITE, sqliteIn(folder), null, TEN_SECONDS);
   await store.write([sliceAddedFact({ sliceId: "slice-009" })]);
-  await store.close();
+  await store[Symbol.asyncDispose]();
 });
 
 // A refusal as ALL-09b or ALL-09a makes it, then the store as it was: their advice followed (rule
@@ -192,7 +192,7 @@ Given(
     const id = await factId(fact, first);
     const sqlite = openSqliteStore(DALBO_SQLITE, sqliteIn(folder), first, TEN_SECONDS);
     await sqlite.keep([{ id, author: first, fact }]);
-    await sqlite.close();
+    await sqlite[Symbol.asyncDispose]();
     const evolu = await openEvoluStore(DALBO_EVOLU, {
       folder: evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
       author: second,
@@ -200,7 +200,7 @@ Given(
       running: nodeProcesses.running,
     });
     await evolu.keep([{ id, author: second, fact }]);
-    await evolu.close();
+    await evolu[Symbol.asyncDispose]();
   },
 );
 

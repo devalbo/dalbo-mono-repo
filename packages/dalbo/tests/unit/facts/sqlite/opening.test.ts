@@ -72,6 +72,6 @@ describe("a SQLite store open, then its file held", () => {
     expect(await store.list("sliceAdded")).toEqual([]);
     holder.close();
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1 });
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });

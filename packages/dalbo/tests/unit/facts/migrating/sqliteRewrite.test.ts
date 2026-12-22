@@ -98,6 +98,6 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
     const relation = { id: oldIdOf("B"), author: VK7, fact: factOf("slikRelatesTo") };
     await expect(store.rewrite([oldIdOf("A")], [relation])).rejects.toThrow(/refused by the test/u);
     expect(await store.list("slikWritten")).toHaveLength(1);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });

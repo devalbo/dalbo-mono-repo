@@ -30,12 +30,12 @@ const V1_SQLITE = () => sqliteUpTo(5);
 const written = async (file: SqliteFile, slice: string): Promise<void> => {
   const store = openSqliteStore(V1_SQLITE(), file, AUTHOR, TEN_SECONDS);
   await store.write([v1SliceFact({ slice })]);
-  await store.close();
+  await store[Symbol.asyncDispose]();
 };
 const slicesIn = async (file: SqliteFile): Promise<readonly string[]> => {
   const store = openSqliteStore(V1_SQLITE(), file, null, TEN_SECONDS);
   const facts = await store.list("slice");
-  await store.close();
+  await store[Symbol.asyncDispose]();
   return facts.map((fact) => fact.slice).toSorted();
 };
 /** The folder's databases' bytes, each `-wal` with them. */

@@ -72,7 +72,7 @@ export const makeVersionOne = async (
     for (const author of authorsOf(facts)) {
       const sqlite = openSqliteStore(schema, file, agentSchema.parse(author), TEN_SECONDS);
       await sqlite.write(facts.filter((each) => each.author === author).map((each) => each.fact));
-      await sqlite.close();
+      await sqlite[Symbol.asyncDispose]();
     }
   }
   if (kind !== "sqlite") {
@@ -84,7 +84,7 @@ export const makeVersionOne = async (
         running: nodeProcesses.running,
       });
       await evolu.write(facts.filter((each) => each.author === author).map((each) => each.fact));
-      await evolu.close();
+      await evolu[Symbol.asyncDispose]();
     }
   }
 };

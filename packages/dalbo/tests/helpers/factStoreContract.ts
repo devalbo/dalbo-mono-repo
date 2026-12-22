@@ -47,7 +47,7 @@ const using = async <T>(
   try {
     return await body(store);
   } finally {
-    await store.close();
+    await store[Symbol.asyncDispose]();
   }
 };
 

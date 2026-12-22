@@ -52,7 +52,7 @@ describe("an author who first writes while a store is open", () => {
     const lists = await Promise.all([store.list("sliceAdded"), store.list("sliceAdded")]);
     expect(lists.map((rows) => rows.length)).toEqual([1, 1]);
     expect(await store.list("sliceStateSet")).toEqual([]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
     expect(log).toEqual(["opened cl-rv1", "closed cl-rv1"]);
   });
 
@@ -64,7 +64,7 @@ describe("an author who first writes while a store is open", () => {
     await expect(store.list("sliceAdded")).rejects.toThrow("can't be read");
     is.fails = false;
     expect(await store.list("sliceAdded")).toHaveLength(1);
-    await store.close();
+    await store[Symbol.asyncDispose]();
     expect(log).toEqual(["opened cl-rv1", "opened cl-rv1", "closed cl-rv1"]);
   });
 });
@@ -85,9 +85,9 @@ describe("the other authors in a real folder (C15)", () => {
     const store = everyEvoluStore(own, others);
     const theirs = await as(RV1);
     await theirs.write([sliceAddedFact()]);
-    await theirs.close();
+    await theirs[Symbol.asyncDispose]();
     expect(await others.now()).toEqual([RV1]);
     expect((await store.list("sliceAdded")).map(({ author }) => author)).toEqual([RV1]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });

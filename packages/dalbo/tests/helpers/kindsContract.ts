@@ -33,7 +33,7 @@ const using = async (store: FactStore<Kinds>, body: (store: FactStore<Kinds>) =>
   try {
     await body(store);
   } finally {
-    await store.close();
+    await store[Symbol.asyncDispose]();
   }
 };
 

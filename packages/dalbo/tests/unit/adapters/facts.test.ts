@@ -63,7 +63,7 @@ describe("factsOver", () => {
       },
     );
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 
   it("opens Evolu with a test's wait for its relay, given one (slice-022a, A17)", async () => {
@@ -77,7 +77,7 @@ describe("factsOver", () => {
       },
     );
     expect(await store.list("sliceAdded")).toEqual([]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 
   it("opens Evolu as an author, on the relay it serves", async () => {
@@ -94,7 +94,7 @@ describe("factsOver", () => {
       held: null,
     });
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
-    await store.close();
+    await store[Symbol.asyncDispose]();
     emit("SIGTERM");
   });
 });
@@ -110,16 +110,16 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
     };
     const parity = await facts.open(await judgedAt(folder), { kind: "parity", ...choice });
     expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
-    await parity.close();
+    await parity[Symbol.asyncDispose]();
     for (const kind of ["sqlite", "evolu"] as const) {
       const one = await facts.open(await judgedAt(folder), { kind, ...choice });
       expect(await one.list("sliceAdded")).toHaveLength(1);
-      await one.close();
+      await one[Symbol.asyncDispose]();
     }
     expect(await facts.authorsIn(await judgedAt(folder))).toEqual(["agent-a"]);
     const reader = await facts.open(await judgedAt(folder), { kind: "reader", ...choice });
     expect(await reader.list("sliceAdded")).toHaveLength(1);
-    await reader.close();
+    await reader[Symbol.asyncDispose]();
     await expect(
       factsOver(factsGiven({ stopper: stopper() })).open(await judgedAt(folder), {
         kind: "parity",
@@ -180,11 +180,11 @@ describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => 
       written: 1,
     });
     expect(await trio.list("sliceAdded")).toHaveLength(1);
-    await trio.close();
+    await trio[Symbol.asyncDispose]();
     for (const kind of ["sqlite", "evolu", JSONL_FS] as const) {
       const one = await facts.open(judged, { ...JSON_CHOICE, kind });
       expect(await one.list("sliceAdded")).toHaveLength(1);
-      await one.close();
+      await one[Symbol.asyncDispose]();
     }
   });
 });
@@ -200,7 +200,7 @@ describe("factsOver, the JSON store (slice-003a3, chosen 9)", () => {
     expect(await store.write([fact])).toMatchObject({ written: 1 });
     const log = join(root, "store", "slices", fact.sliceId, "slice.log.jsonl");
     expect(await readFile(log, "utf8")).toContain(`"sliceId":"${fact.sliceId}"`);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 
   it("says a torn last line through what it's given, once a command however often it's read", async () => {

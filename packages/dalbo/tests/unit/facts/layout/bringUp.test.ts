@@ -59,7 +59,7 @@ const V1_SQLITE = () => sqliteUpTo(VERSION_1.length);
 const slicesIn = async (file: ReturnType<typeof sqliteIn>) => {
   const store = openSqliteStore(V1_SQLITE(), file, null, TEN_SECONDS);
   const rows = await store.list("slice");
-  await store.close();
+  await store[Symbol.asyncDispose]();
   return rows;
 };
 
@@ -69,7 +69,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     makeSqliteStore(sqliteUpTo(4), file, TEN_SECONDS);
     const older = openSqliteStore(sqliteUpTo(4), file, AUTHOR, TEN_SECONDS);
     await older.write([v1SliceFact()]);
-    await older.close();
+    await older[Symbol.asyncDispose]();
     const before = await slicesIn(file);
     bringUpSqlite(V1_SQLITE(), file, TEN_SECONDS);
     expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_1 });
@@ -82,7 +82,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     makeSqliteStore(V1_SQLITE(), file, TEN_SECONDS);
     const current = openSqliteStore(V1_SQLITE(), file, AUTHOR, TEN_SECONDS);
     await current.write([v1SliceFact()]);
-    await current.close();
+    await current[Symbol.asyncDispose]();
     const invented = INVENTED_SQLITE();
     bringUpSqlite(invented, file, TEN_SECONDS);
     const list = await readMigrations(file, TEN_SECONDS);
@@ -93,7 +93,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     expect([(await store.list("invented")).length, (await store.list("slice")).length]).toEqual([
       0, 1,
     ]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });
 
@@ -109,7 +109,7 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
     expect([(await reader.list("invented")).length, (await reader.list("slice")).length]).toEqual([
       0, 1,
     ]);
-    await reader.close();
+    await reader[Symbol.asyncDispose]();
   });
 
   it("is none, with no author's database", async () => {
@@ -123,7 +123,7 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
       relay: NO_RELAY,
       running: nodeProcesses.running,
     });
-    await own.close();
+    await own[Symbol.asyncDispose]();
     const failing = bringUpEvolu(DALBO_EVOLU, evolu(), refusing);
     await expect(failing).rejects.toBeInstanceOf(EvoluBringUpFailed);
     await expect(failing).rejects.toMatchObject({
@@ -175,7 +175,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     makeSqliteStore(sixth, file, TEN_SECONDS);
     const older = openSqliteStore(sixth, file, AUTHOR, TEN_SECONDS);
     await older.write(REBUILT.map((kind) => factOf(kind)));
-    await older.close();
+    await older[Symbol.asyncDispose]();
     // Its message is an older dalbo's, `replaces_slik_id` a column at the sixth: rewritten (R8),
     // and labelled `migrated` beside the label written.
     expect((await bringUpIn(folder(), "sqlite", BY, factsGiven())).ids.size).toBe(1);
@@ -186,7 +186,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_3 });
     await now.write([factOf("slikRelatesTo")]);
     expect(await now.list("slikRelatesTo")).toHaveLength(1);
-    await now.close();
+    await now[Symbol.asyncDispose]();
   });
 });
 

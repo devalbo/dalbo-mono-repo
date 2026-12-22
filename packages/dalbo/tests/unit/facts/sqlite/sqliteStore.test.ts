@@ -34,7 +34,7 @@ factStoreContract("sqlite", async () => {
   return {
     open: (author) => Promise.resolve(openSqliteStore(DALBO_SQLITE, file, author, TEN_SECONDS)),
     refusing: async (type) => {
-      await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS).close();
+      await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS)[Symbol.asyncDispose]();
       const lift = refusingIn(file, type);
       return () => {
         lift();
@@ -47,7 +47,7 @@ factStoreContract("sqlite", async () => {
 describe("the sqlite store's migrations", () => {
   it("are run by makeSqliteStore alone: a file is opened as it is (slice-003a2c, choice 3)", async () => {
     const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
-    await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS).close();
+    await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS)[Symbol.asyncDispose]();
     const raw = new DatabaseSync(file);
     expect(raw.prepare("SELECT name FROM sqlite_master").all()).toEqual([]);
     raw.close();
@@ -55,7 +55,7 @@ describe("the sqlite store's migrations", () => {
 
   it("make every fact type's table, with exactly its columns", async () => {
     const file = await freshFile();
-    await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS).close();
+    await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS)[Symbol.asyncDispose]();
     const raw = new DatabaseSync(file);
     const columnsOf = (table: SqlName) =>
       raw
@@ -81,7 +81,7 @@ describe("the sqlite store's migrations", () => {
 describe("the sqlite store's checks", () => {
   it("refuses, in SQLite itself, a row the fact's schema would", async () => {
     const file = await freshFile();
-    await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS).close();
+    await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS)[Symbol.asyncDispose]();
     const raw = new DatabaseSync(file);
     // Plain strings on purpose: these rows go round the schema, straight to SQLite.
     const stateSet = (reason: string | null, note: string | null) => () =>
@@ -101,7 +101,7 @@ describe("the sqlite store's checks", () => {
     const store = openSqliteStore(DALBO_SQLITE, MEMORY, null, TEN_SECONDS);
     await store.write([sliceAddedFact()]);
     expect((await store.list("sliceAdded"))[0]?.author).toBeNull();
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });
 
@@ -121,8 +121,8 @@ describe("the sqlite store's exclusive section", () => {
       skipped: 0,
     });
     expect(await holder.list("sliceAdded")).toHaveLength(2);
-    await holder.close();
-    await other.close();
+    await holder[Symbol.asyncDispose]();
+    await other[Symbol.asyncDispose]();
   });
 
   it("keeps nothing it wrote when its body throws", async () => {
@@ -134,7 +134,7 @@ describe("the sqlite store's exclusive section", () => {
       }),
     ).rejects.toThrow("changed its mind");
     expect(await store.list("sliceAdded")).toEqual([]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });
 
@@ -156,7 +156,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
       written: 1,
       skipped: 0,
     });
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 
   it("keeps none of a write refused partway outside exclusive", async () => {
@@ -167,7 +167,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
       message: "sqlite didn't take them (refused by the test)",
     });
     expect(await store.list("sliceAdded")).toEqual([]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 
   it("keeps none of a write whose refusal ended the whole transaction, in it or not", async () => {
@@ -182,7 +182,7 @@ describe("the sqlite store's writes, all or none (slice-003a1, Design 3)", () =>
       store.exclusive(() => store.write([sliceAddedFact(), stateSetFact()]).catch(() => null)),
     ).rejects.toThrow(CommitFailed);
     expect(await store.list("sliceAdded")).toEqual([]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });
 
@@ -200,7 +200,7 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
       skipped: 0,
     });
     expect(await store.list("sliceAdded")).toHaveLength(1);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 
   it("does the same under exclusive, a savepoint for each, the lock's COMMIT keeping the rest", async () => {
@@ -210,7 +210,7 @@ describe("the sqlite store's held write (slice-003a1, the pair's hold)", () => {
       await store.writeHeld([sliceAddedFact({ sliceId: "slice-002" })], passing);
     });
     expect((await store.list("sliceAdded")).map((row) => row.sliceId)).toEqual(["slice-002"]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });
 
@@ -226,7 +226,7 @@ describe("the sqlite store's refusal, in SQLite's words (cl-rv1's sign-off, find
       heldBy: [],
       message: "sqlite didn't take them (refused by the test)",
     });
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });
 
@@ -244,7 +244,7 @@ describe("the sqlite store's COMMIT failing (slice-003a1, CommitFailed)", () => 
       message: "sqlite didn't take them (FOREIGN KEY constraint failed)",
     });
     expect(await store.list("sliceAdded")).toEqual([]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 
   it("undoes everything exclusive's body wrote when its COMMIT fails", async () => {
@@ -259,6 +259,6 @@ describe("the sqlite store's COMMIT failing (slice-003a1, CommitFailed)", () => 
     ).rejects.toThrow(CommitFailed);
     expect(await store.list("sliceAdded")).toEqual([]);
     expect(await store.list("sliceStateSet")).toEqual([]);
-    await store.close();
+    await store[Symbol.asyncDispose]();
   });
 });

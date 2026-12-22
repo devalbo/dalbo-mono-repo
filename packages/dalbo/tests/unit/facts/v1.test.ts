@@ -79,7 +79,7 @@ const versionOneFile = async (facts: readonly ReturnType<typeof v1SliceFact>[]) 
   makeSqliteStore(sqliteUpTo(5), file, TEN_SECONDS);
   const store = openSqliteStore(sqliteUpTo(5), file, agentSchema.parse("devalbo"), TEN_SECONDS);
   await store.write(facts);
-  await store.close();
+  await store[Symbol.asyncDispose]();
   return file;
 };
 

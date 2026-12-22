@@ -111,7 +111,7 @@ describe("P1, a fact kept in a JSON store lists back the same (property)", () =>
         for (const type of FACT_TYPES) {
           for (const row of await store.list(type)) listed.push(canonicalJson({ type, ...row }));
         }
-        await store.close();
+        await store[Symbol.asyncDispose]();
         const kept = new Set(
           rows.map(({ id, author, fact }) => canonicalJson({ ...fact, id, author })),
         );

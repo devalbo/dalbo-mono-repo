@@ -25,7 +25,7 @@ const relay = relayAddressSchema.parse(wsAt("localhost:9/"));
 if (old === "old" || old === "synced") {
   // Each row written as its own author's, as a sync brings another author's rows in.
   await madeWhole(OLD_EVOLU.tables, { folder, author }, nodeProcesses.running);
-  const { evolu, group, end } = await appIn(OLD_EVOLU.tables, folder, author);
+  await using app = await appIn(OLD_EVOLU.tables, folder, author);
   const fact = factOfSchema(OLD_EVOLU.facts);
   const rows = OLD_MESSAGES.filter((row) => old === "synced" || row.author === author);
   for (const writer of new Set(rows.map((row) => agentSchema.parse(row.author)))) {
@@ -33,9 +33,8 @@ if (old === "old" || old === "synced") {
     const ids = new Map(
       theirs.map(({ type, id, fields }) => [id, fact.parse({ type, ...fields })]),
     );
-    await writerOver<typeof OLD_EVOLU.facts>(evolu, OLD_EVOLU.tables, group, writer)(ids);
+    await writerOver<typeof OLD_EVOLU.facts>(app.evolu, OLD_EVOLU.tables, app.group, writer)(ids);
   }
-  await end();
 } else {
   const store = await openEvoluStore(V1_EVOLU, {
     folder,
@@ -44,6 +43,6 @@ if (old === "old" || old === "synced") {
     running: nodeProcesses.running,
   });
   await store.write([v1SliceFact()]);
-  await store.close();
+  await store[Symbol.asyncDispose]();
 }
 process.stdout.write("ready\n");

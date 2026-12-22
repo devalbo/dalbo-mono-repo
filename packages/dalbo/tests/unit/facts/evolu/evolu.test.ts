@@ -76,9 +76,9 @@ describe("an Evolu store read with every author's database, as the runner's own"
     const closed: string[] = [];
     const closing = (name: string, store: FactStore<DalboFacts>): FactStore<DalboFacts> => ({
       ...store,
-      close: () => {
+      [Symbol.asyncDispose]: () => {
         closed.push(name);
-        return store.close();
+        return store[Symbol.asyncDispose]();
       },
     });
     const own = databaseOf("devalbo");
@@ -98,7 +98,7 @@ describe("an Evolu store read with every author's database, as the runner's own"
     const row = { id: idOf(kept, "devalbo"), author: agentSchema.parse("devalbo"), fact: kept };
     expect(await store.keep([row])).toMatchObject({ written: 1 });
     expect(await own.list("sliceAdded")).toHaveLength(2);
-    await store.close();
+    await store[Symbol.asyncDispose]();
     expect(closed).toEqual(["second", "first", "own"]);
   });
 });

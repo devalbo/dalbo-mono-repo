@@ -98,7 +98,7 @@ export const sqliteFacts = async (folder: string) => {
     TEN_SECONDS,
   );
   const facts = await store.list("slice");
-  await store.close();
+  await store[Symbol.asyncDispose]();
   return facts.toSorted((a, b) => a.id.localeCompare(b.id));
 };
 
@@ -111,7 +111,7 @@ export const evoluFacts = async (folder: string) => {
   for (const author of (await evoluAuthorsIn(at)).toSorted()) {
     const reader = await openEvoluReader(V1_EVOLU, { folder: at, author });
     facts.push([author, await reader.list("slice")]);
-    await reader.close();
+    await reader[Symbol.asyncDispose]();
   }
   return facts;
 };
