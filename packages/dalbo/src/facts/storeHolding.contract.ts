@@ -1,10 +1,16 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { LockHold } from "./json/lockHeld.ts";
+import type { Message } from "@optique/core/message";
+import type { Stopper } from "../adapters/facts.ts";
+import type { Facts, Processes } from "../adapters/ports.ts";
+import type { EvoluStoreOptions } from "./evoluStore.ts";
+import type { JsonPorts } from "./json/jsonStore.ts";
+import type { Clock, LockHold, LockPort } from "./json/lockHeld.ts";
+import type { ListRead } from "./layout/migrations.ts";
 import type { LockWait, LockWaitMs } from "./lockWait.ts";
 import type { OpenableSqlite } from "./openableSqlite.ts";
 import type { DalboFacts, FactSchemas } from "./schema.ts";
 import type { Agent } from "./sliceSchema.ts";
-import type { SqliteFile } from "./sqliteStore.ts";
+import type { SqliteFile, SqliteSchema, SqliteStore } from "./sqliteStore.ts";
 import type { FactStore } from "./store.ts";
 import type { StoreFolder } from "./storeWhere.ts";
 
@@ -46,9 +52,55 @@ export type HoldingLock = <R>(
   body: (hold: LockHold) => Promise<R>,
 ) => Promise<R>;
 
-/** What `factsOver` is given beside what it's given now, and gives to everything that waits. */
-export interface GivenLockWait {
+/**
+ * What `factsOver` is given, as one object in place of its three arguments (the reconciliation, C4): `lockWait` goes to
+ * everything that waits, `running` tells a making folder whose maker is gone.
+ */
+export interface FactsGiven {
+  readonly stopper: Stopper;
+  readonly said: (words: Message) => void;
   readonly lockWait: LockWait;
+  readonly running: Processes["running"];
+  /** An Evolu store's wait for the relay; null, its own. */
+  readonly syncWaitMs: number | null;
+}
+export type FactsOver = (given: FactsGiven) => Facts;
+
+/** The functions both halves call whose wait was a number, or a default: each is given a `LockWait` (C4). */
+export type OpenSqliteStore = <S extends FactSchemas<S>>(
+  schema: SqliteSchema<S>,
+  file: SqliteFile,
+  author: Agent | null,
+  lockWait: LockWait,
+) => Omit<SqliteStore<S>, "close"> & AsyncDisposable;
+export type MakeSqliteStore = <S extends FactSchemas<S>>(
+  schema: SqliteSchema<S>,
+  file: SqliteFile,
+  lockWait: LockWait,
+) => void;
+export type ReadMigrations = (file: SqliteFile, lockWait: LockWait) => Promise<ListRead>;
+export type HoldLock = <R>(
+  port: LockPort,
+  clock: Clock,
+  folder: StoreFolder,
+  body: (hold: LockHold) => Promise<R>,
+  lockWait: LockWait,
+) => Promise<R>;
+/** `layout/lock.ts`'s `holdingLock`, over Node's port; the port's own, above, has its wait from `factsOver`. */
+export type HoldingFolderLock = <R>(
+  folder: StoreFolder,
+  body: (hold: LockHold) => Promise<R>,
+  lockWait: LockWait,
+) => Promise<R>;
+
+/** `openJsonStore`'s ports: it takes the folder's lock itself, so it's given the wait. */
+export interface JsonPortsGiven extends JsonPorts {
+  readonly lockWait: LockWait;
+}
+
+/** `openEvoluStore`'s options: `running` as in `FactsGiven`. */
+export interface EvoluStoreGiven extends EvoluStoreOptions {
+  readonly running: Processes["running"];
 }
 
 /** `bodyError`: the body's error from a `SuppressedError`, any other as it is; used wherever a refusal is told by class. */
