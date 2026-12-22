@@ -136,3 +136,10 @@ export const keptAt = async (
   }
   return found;
 };
+
+/** What each command is given so it ends at once: the relay's port refused, rather than served. */
+export const ENDING: Readonly<Record<string, readonly string[]>> = {
+  relay: ["--port", "not-a-port"],
+  // Refused on SQLite's store, before git is asked anything (slice-033b).
+  "records checkpoint": ["--subject", "slice-001 records: none"],
+};

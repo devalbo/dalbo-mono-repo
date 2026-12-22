@@ -1,0 +1,170 @@
+import { generatedAsync, type Random } from "dalbo-vitest-preset";
+import { describe, expect, it } from "vitest";
+import { SHARED_LOCK } from "../../src/commits/checkpoint.contract.ts";
+import { everyPageShared } from "../../src/facts/json/pages/pagesShared.ts";
+import type { PagesFound } from "../../src/facts/json/pages/pagesWritten.ts";
+import { checkpointsMovedOn } from "../helpers/pages/render/movedOn.ts";
+import { FILES, pathOf, type Records, recordsBySeed } from "../helpers/pages/render/records.ts";
+import {
+  PAGE_MS,
+  type RenderWorld,
+  renderWorld,
+  STALE_MS,
+} from "../helpers/pages/render/renderWorld.ts";
+import { keptBySeed } from "../helpers/pages/rowsBySeed.ts";
+
+/**
+ * P-RENDER (slice-033b's contract, cases 2 to 5 and 8): a render that shares its lock, over records and orders of things
+ * by seed. Every page ends as the logs make it or named stale, none is made from fewer rows than there are, whoever
+ * waits gets in, and a store made newer is left as it is.
+ */
+
+/** What the seeds met, each to be met at least once, or the laws were held to nothing. */
+const MET = {
+  "logs changed since the last hold": 0,
+  "pages made held": 0,
+  "a write stopped": 0,
+  "the store moved on, a journal left": 0,
+  "the store moved on, no journal": 0,
+  "moved on before the first hold": 0,
+  "a name taken out, no page written": 0,
+  "more than one turn": 0,
+};
+type Met = typeof MET;
+
+interface Ran {
+  readonly records: Records;
+  readonly world: RenderWorld;
+  /** What it gave; null when it was refused. */
+  readonly found: PagesFound | null;
+  readonly thrown: unknown;
+}
+
+const ran = async (random: Random): Promise<Ran> => {
+  const records = await recordsBySeed(random, keptBySeed(random));
+  // Each page to write takes at most three turns that find the logs changed, each two holds, then one that writes.
+  const world = renderWorld(random, records, 8 * (records.states.size + 60));
+  try {
+    const found = await everyPageShared(world.ports, FILES, false);
+    return { records, world, found, thrown: null };
+  } catch (thrown) {
+    return { records, world, found: null, thrown };
+  }
+};
+
+/** Each of `pages` that's neither as the logs make it nor named stale. */
+const lost = async ({ records }: Ran, only: (page: string) => boolean) => {
+  const stale = new Set<string>(records.stale());
+  return (await records.made())
+    .filter(({ page, text }) => records.storage.files.get(pathOf(page)) !== text)
+    .map(({ page }) => page)
+    .filter((page) => only(page) && !stale.has(page));
+};
+
+/** How often the render said a page wasn't written. */
+const timesSaid = ({ world }: Ran, page: string): number =>
+  world.said.filter((words) => words.includes(JSON.stringify(page))).length;
+
+const endedWell = async (run: Ran): Promise<void> => {
+  const { records, world, found } = run;
+  expect(await lost(run, () => true)).toEqual([]);
+  const pages = found?.pages ?? [];
+  expect(pages.map(({ page }) => page)).toEqual(expect.arrayContaining([...records.states.keys()]));
+  for (const [page, state] of records.states) {
+    const at = records.storage.files.get(pathOf(page));
+    if (state === "by hand") expect(at, page).toBe("kept by hand\n");
+    if (state !== "by hand" && state !== "can't be written") continue;
+    expect(timesSaid(run, page), `${page}, ${state}, said`).toBe(1);
+    expect(records.stale()).toContain(page);
+    expect(pages.find((each) => each.page === page)?.found).toBe("stale");
+  }
+  if (world.writes.stopped > 0) return;
+  // A name's taken out once its page is right, written or not.
+  for (const { page, text } of await records.made()) {
+    if (records.storage.files.get(pathOf(page)) === text) {
+      expect(records.stale(), `${page} is right, and still named`).not.toContain(page);
+    }
+  }
+};
+
+const stoppedByANewer = async (run: Ran): Promise<void> => {
+  const { course, touched } = run.world;
+  expect(run.thrown).toBe(course.movedOn?.thrown);
+  expect(new Map(run.records.storage.files)).toEqual(course.movedOn?.files);
+  expect(await lost(run, (page) => [...touched].some((each) => each === page))).toEqual([]);
+};
+
+const everyWay = ({ world }: Ran): void => {
+  const { holds, broken, waiting } = world.course;
+  expect(broken).toEqual([]);
+  const longest = SHARED_LOCK.holdAtMost + PAGE_MS + STALE_MS;
+  for (const { ms, after, pages } of holds) {
+    // Pages written right after the logs changed were made in that hold, which may be long.
+    if (!(after && pages > 0)) expect(ms).toBeLessThanOrEqual(longest);
+  }
+  // A turn that wrote, let go and paused, and another after it: whoever waited then has been let in.
+  if (waiting !== null) {
+    expect(holds.slice(waiting, -1).filter(({ pages }) => pages > 0)).toEqual([]);
+  }
+};
+
+const count = (met: Met, { records, world, found }: Ran): void => {
+  const { holds, movedOn } = world.course;
+  const saw = (what: keyof Met, is: boolean): void => {
+    if (is) met[what] += 1;
+  };
+  saw(
+    "logs changed since the last hold",
+    holds.slice(1).some(({ after }) => after),
+  );
+  saw(
+    "pages made held",
+    holds.slice(1).some(({ after, pages }) => after && pages > 0),
+  );
+  saw("a write stopped", world.writes.stopped > 0);
+  saw("the store moved on, a journal left", movedOn?.journal === true && found === null);
+  saw("the store moved on, no journal", movedOn?.journal === false && found === null);
+  saw("moved on before the first hold", movedOn !== null && holds.length === 1);
+  const stale = new Set(records.stale());
+  const takenOut = [...records.namedRight].filter((page) => !stale.has(page));
+  saw(
+    "a name taken out, no page written",
+    takenOut.some((page) => !world.wrote.has(pathOf(page))),
+  );
+  saw("more than one turn", holds.filter(({ pages }) => pages > 0).length > 1);
+};
+
+const SEEDS_MS = 120_000;
+
+describe("P-RENDER: a render that shares its lock (property)", () => {
+  it(
+    "every page right or named stale, never from fewer rows; whoever waits let in; a newer store left",
+    async () => {
+      const met = { ...MET };
+      await generatedAsync(300, async (random) => {
+        const run = await ran(random);
+        everyWay(run);
+        if (run.thrown === null) await endedWell(run);
+        else await stoppedByANewer(run);
+        count(met, run);
+      });
+      expect(Object.entries(met).filter(([, times]) => times === 0)).toEqual([]);
+    },
+    SEEDS_MS,
+  );
+
+  it("a checkpoint whose store is made newer at any moment its lock is free: refused as an open is, nothing staged", async () => {
+    const all = await checkpointsMovedOn();
+    // The render's holds and the staging's: refused after each but the last, when it's too late to matter.
+    expect(all.length).toBeGreaterThan(2);
+    for (const { refused, asAnOpen, changed, staged, commits } of all.slice(0, -1)) {
+      expect({ refused, changed, staged, commits }).toEqual({
+        refused: asAnOpen,
+        changed: [],
+        staged: [],
+        commits: 0,
+      });
+    }
+    expect(all.at(-1)).toMatchObject({ refused: null, commits: 1 });
+  });
+});

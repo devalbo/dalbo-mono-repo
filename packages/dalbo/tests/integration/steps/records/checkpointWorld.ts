@@ -1,0 +1,107 @@
+import { existsSync } from "node:fs";
+import { delimiter, join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { expect } from "vitest";
+import {
+  changedFileSchema,
+  type CheckpointPath,
+} from "../../../../src/commits/checkpoint.contract.ts";
+import type { CommitMade } from "../../../helpers/git/gitByHand.ts";
+import { textAt } from "../../../helpers/git/standIn/state.ts";
+import { type StandInRepo, standInRepo } from "../../../helpers/git/standIn/standInRepo.ts";
+import { MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
+import { filesUnder, journalOf, logsOf, rootOf, saidBy } from "../../../helpers/jsonStoreHeld.ts";
+
+/** A scenario's repo, its git the stand-in, and what's been committed in it (slice-033b). */
+
+const repos = new WeakMap<Scenario, StandInRepo>();
+/** How many commits there were before the scenario's last command. */
+const before = new WeakMap<Scenario, number>();
+
+/** The scenario's folder made a repo, the stand-in first on the `PATH` of every command it runs. */
+export const madeARepo = async (world: Scenario): Promise<void> => {
+  const repo = await standInRepo(world.folder);
+  repos.set(world, repo);
+  world.setForCommands("PATH", `${repo.path}${delimiter}${process.env["PATH"] ?? ""}`);
+};
+
+export const repoOf = (world: Scenario): StandInRepo => {
+  const repo = repos.get(world);
+  if (repo === undefined) throw new Error("the scenario runs no checkpoint, so it has no repo");
+  return repo;
+};
+
+/** The commits counted, where the scenario has a repo: just before each command. */
+export const countCommits = async (world: Scenario): Promise<void> => {
+  const repo = repos.get(world);
+  if (repo !== undefined) before.set(world, (await repo.git.commits()).length);
+};
+
+/** Those its last command made. */
+export const madeByLast = async (world: Scenario): Promise<readonly CommitMade[]> =>
+  (await repoOf(world).git.commits()).slice(before.get(world) ?? 0);
+
+/** The last commit there is. */
+export const lastCommit = async (world: Scenario): Promise<CommitMade> => {
+  const made = (await repoOf(world).git.commits()).at(-1);
+  if (made === undefined) throw new Error(`nothing has been committed\n${saidBy(world.ran)}`);
+  return made;
+};
+
+/** A file's text in the last commit, and in the folder now; null where it isn't. */
+export const inBoth = async (world: Scenario, path: CheckpointPath | string) => {
+  const { files } = await lastCommit(world);
+  const committed = files.get(changedFileSchema.parse(path)) ?? null;
+  return { committed, now: textAt(world.folder, path) };
+};
+
+/** Every log, and every page dalbo rendered, as the folder has them now, by path from the top. */
+export const logsAndPages = async (world: Scenario): Promise<Readonly<Record<string, string>>> => {
+  const root = await filesUnder(rootOf(world.folder));
+  return Object.fromEntries(
+    Object.entries(root)
+      .filter(([path, text]) =>
+        path.startsWith("store/")
+          ? path.endsWith(".log.jsonl")
+          : path.endsWith(".md") && text.includes("Rendered by dalbo"),
+      )
+      .map(([path, text]) => [`records/${path}`, text]),
+  );
+};
+
+/** The files of the last commit under the root that name `slice`: its logs, and its pages. */
+export const naming = async (world: Scenario, slice: string) => {
+  const { files } = await lastCommit(world);
+  const named = [...files]
+    .filter(([path, text]) => path.startsWith("records/") && `${path}\n${text}`.includes(slice))
+    .map(([path]) => path);
+  return {
+    logs: named.filter((path) => path.startsWith("records/store/")),
+    pages: named.filter((path) => !path.startsWith("records/store/")),
+  };
+};
+
+const HOLD = join(import.meta.dirname, "..", "..", "..", "helpers", "git", "holdJournal.ts");
+const READY_MS = 30_000;
+
+/** `command` run once a real `slice add` has written its journal and holds the lock; both ended. */
+export const runWhileHeld = async (world: Scenario, command: string): Promise<void> => {
+  const journal = journalOf(world.folder);
+  expect(existsSync(logsOf(world.folder)), "the store has its logs").toBe(true);
+  let ended = false;
+  const writing = world
+    .run(`NODE_OPTIONS=--import=${HOLD} pnpm dalbo slice add --name held --author ${MAINTAINER}`)
+    .finally(() => {
+      ended = true;
+    });
+  const until = Date.now() + READY_MS;
+  while (!existsSync(journal)) {
+    if (ended || Date.now() > until) {
+      throw new Error(`the write was never seen partway\n${saidBy(await writing)}`);
+    }
+    await sleep(5);
+  }
+  await world.runAsAsked(command);
+  const wrote = await writing;
+  expect(wrote.code, saidBy(wrote, world.ran)).toBe(0);
+};
