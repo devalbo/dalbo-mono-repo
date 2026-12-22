@@ -8,7 +8,7 @@ Template: verification, version 9, 2026-12-21T14:30Z.
 
 Author: cl-rv1. Reviewer: cl-vk7.
 
-From the plan `2f865059` and [the contract](contract.md) `9970e621`, its code `f27e78c4`, words
+From the plan `2f865059` and [the contract](contract.md) `e22c9a1f`, its code `69bcefb7`, words
 `007b1161` and stubs `f362d549`, cases 1 to 27. Not from the implementation plan, which I haven't read. The tests were read at slice-033's build, `925b2285`.
 It's built on slice-033a, whose reconciled head is merged in before the build; this was read against that at `269797c4`, and is read again at the head that's signed off.
 
@@ -62,8 +62,8 @@ From the plan's "Done when":
 ## Unit coverage, and the kinds past it
 
 The implementation brings the unit tests to 100% of what it adds and changes. Theirs to show: cases 2 to 4, 6 to 8, and 25 to 27; `CheckpointPath` and
-`CheckpointSubject`, each odd value of the contract's table; the refusals' words, ten files and `and <n> more`, an odd name shown; `STORE_LOCKED` at the staging, and
-`CHECKPOINT_STAGED`'s and `GIT_BUSY`'s second looks. Past them:
+`CheckpointSubject`, each odd value of the contract's table; the refusals' words, ten files and `and <n> more`, an odd name shown; `STORE_LOCKED` at the staging, and the
+second looks of `NOT_ON_RECORDS`, `CHECKPOINT_MERGING`, `CHECKPOINT_STAGED` and `GIT_BUSY`; case 7's name taken out with no page written. Past them:
 
 - **Integration:** a new feature, `docs/dalbo/features/records-checkpoint.feature`, on the sets with a JSON store, but where it says. Steps in
   `tests/integration/steps/records/checkpointSteps.ts`, the stubs' own file.
@@ -92,8 +92,8 @@ The implementation brings the unit tests to 100% of what it adds and changes. Th
   (another branch; none), `CHECKPOINT_MERGING`, `CHECKPOINT_STAGED` (that file still staged, nothing more), `PATH_NOT_CHANGED` (one not there; the journal by name),
   `STORE_LOCKED` (at the render), `GIT_BUSY`, `CHECKPOINT_NOTHING` (a second checkpoint with nothing between; no page changed), `CHECKPOINT_CHANGED` (all still
   staged), `COMMIT_REFUSED` (the hook's words; nothing staged).
-- **CHECK-22:** the folder holding the store named: the commit has neither the stale list, there because a page beside it is kept by hand, nor `journal.jsonl.writing`, left
-  by a write killed as it wrote its journal. The journal itself is replayed and gone by then, so its being left out is G-SAME's, by `but`, and the units'.
+- **CHECK-22:** the folder holding the store named: the commit has neither the stale list, there because a page beside it is kept by hand, nor `journal.jsonl.writing`,
+  nor a page's `.writing`, each left by a write killed as it wrote that file. Each `.writing` by name is `PATH_NOT_CHANGED`. The journal itself is replayed and gone by then, so its being left out is G-SAME's, by `may`, and the units'.
 - **CHECK-27,** case 27 from outside: a page left named stale by a write that couldn't write it, the folder writable again: the commit has that page as the rows make it now. One kept by hand is left out of the commit; named by itself, it's in it.
 - **CHECK-27b,** the same page's folder still not writable at the checkpoint: exit 0, the page said once in the whole command though the render and the staging both
   meet it; the commit has the facts, and that page as it was; it's still named stale, and the next write once it can be written mends it.
@@ -102,7 +102,7 @@ The implementation brings the unit tests to 100% of what it adds and changes. Th
 ## git's adapter and its fake (seams, G-SAME)
 
 One set of cases over `Checkpoints`, driven by a `GitByHand`, for the adapter on the stand-in, whose `GitByHand` I write, and for `memoryCheckpoints`: a new, a changed and a removed file staged; a folder; a file in a folder
-also named; one of `but` inside a folder asked for, left out; nothing picked, with another file changed, gives `nothing` and stages nothing; a name with a line break not asked for,
+also named; one `may` refuses, inside a folder asked for and by its own name, left out; nothing picked, with another file changed, gives `nothing` and stages nothing; a name with a line break not asked for,
 passed over, asked for by its folder, staged; the tree the same until something else is staged, then `changed`, all still staged; busy at the staging; refused, then
 `unstage`. The lists in byte order.
 
@@ -120,7 +120,8 @@ passed over, asked for by its folder, staged; the tree the same until something 
   - no hold of the render's, the writes' own aside, lasts longer than `holdAtMost`, one page more and the stale list, but the one that makes the pages held;
   - a write that waits is let in before the render ends, where there's more than one turn;
   - a store that moved on gives `StoreMovedOn` with the refusal `stillCurrent` threw, whichever it was, and nothing is written after it's seen; so too when it
-    moves on between the render and the staging, with nothing staged by git's fake. That one goes in by `recordsCheckpoint`, over a fake context, so it holds however the staging is built.
+    moves on between the render and the staging, with nothing staged by git's fake; and a journal the newer dalbo left, a field more on its last line, is still there after, as it was, whichever hold saw it, the first too. That one goes in by `recordsCheckpoint`, over a fake context, so it holds however the staging is built.
+    **It counts what its seeds met,** and fails when one was never met: turns that found the logs changed; those that made the pages held; writes stopped; stores moved on, with a journal left and without; names taken out with no page to write.
 
 ## The step sentences
 
@@ -128,11 +129,13 @@ The contract's, as they stand; the rest are `pages-render.feature`'s and slice-0
 
 ## By hand, once
 
-- **H1 (case 23):** real git, a scratch repo made for it: 50 checkpoints while another process writes; each commit's logs read whole, no journal in any.
+- **H1 (case 23):** real git, a scratch repo made for it: 50 checkpoints while another process writes; each commit's files put in a folder of their own, a JSON store over them, and `pages render --check` there: every log read, nothing stale, so
+  a write's facts without its pages is caught. No journal, stale list or `.writing` file in any.
 - **H2, the stand-in against real git:** the same calls, from the contract's table, to both, over one scratch folder with a file of each kind and each odd name, and once through a link to it, git's top being the real path: the same exits, and the
   same read out of each. A difference is the stand-in's to put right, or the table's.
-- **H3 (case 24),** on a copy of the shared store: `pages render --check` under 2 s, its answer the same as `main`'s; the staging's longest hold under half a second, by slice-033a's times.
-- **H4, each fault planted at sign-off:** `add --all` (G-SAME); the lock held to the commit (CHECK-11b); the journal not left out (G-SAME); `store/` staged whole, a `.writing` file with it (CHECK-22); the staging outside the lock (the units'); the second `write-tree` gone
+- **H3 (case 24),** on a copy of the shared store: `pages render --check` under 2 s, its answer the same as `main`'s; the staging's longest hold by slice-033a's times, under half a second for some 200 files changed;
+  and for every page changed, timed and said.
+- **H4, each fault planted at sign-off:** `add --all` (G-SAME); the lock held to the commit (CHECK-11b); the journal not left out (G-SAME); `store/` staged whole, a `.writing` file with it, and a page's `.writing` let through (CHECK-22); a journal replayed before `stillCurrent` is asked (P-RENDER, the units'); the staging outside the lock (the units'); the second `write-tree` gone
   (CHECK-20, `CHECKPOINT_CHANGED`); the pages named stale not written at the staging (the units', 27); no `unstage` (CHECK-21); the logs not compared at a turn, and the stale list written whole (P-RENDER); a page made by an index that
   misses a kind (P-PAGES); the lock let go within a page (P-RENDER).
 
@@ -164,3 +167,5 @@ To be read at sign-off. What I'd look for:
 4. **2026-12-22, from cl-vk7's msg 310 and cl-albo1's msgs 806 and 808,** after the hand-off, `763afc12`: the contract at `00eaeb8e`. **Put right:** CHECK-27, a page kept by hand left out; CHECK-22, which couldn't fail for the journal; P-RENDER's
    second law, too wide for a render rightly stopped, and its longest hold; P-PAGES' pages and their order; G-SAME driven by `GitByHand`; the stand-in's top folder a real path. **Added:** case 8's `STORE_PARTWAY`, the units' to make, P-RENDER holding that
    whatever `stillCurrent` threw is what's given; the staging outside the lock, in H4, for cl-vk7's unit test; and, from my reading of cl-vk7's plan, pages kept by hand and not writable in P-RENDER, and the `.writing` file in CHECK-22.
+5. **2026-12-22, from cl-rp1's msg 246 and cl-albo1's msgs 814, 816 and 818,** after the hand-off, `556864dc`: the contract at `e6227c7b`, agreed by cl-rp1. `may` in place of `but`; a page's `.writing` in CHECK-22, and each by name; H3's half second for an
+   ordinary checkpoint; the second looks at the branch and a merge, the units'; `stillCurrent` asked before a journal is replayed, so P-RENDER leaves some of a newer dalbo's (#1). **From cl-rp1's review:** P-RENDER counts what it met (#3), and H1 holds each commit's pages to its logs (#4).
