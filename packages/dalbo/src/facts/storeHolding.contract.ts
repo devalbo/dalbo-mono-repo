@@ -1,11 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Message } from "@optique/core/message";
 import type { Stopper } from "../adapters/facts.ts";
-import type { Facts, Processes } from "../adapters/ports.ts";
+import type { Facts, Processes, StoreChoice } from "../adapters/ports.ts";
 import type { EvoluStoreOptions } from "./evoluStore.ts";
 import type { JsonPorts } from "./json/jsonStore.ts";
 import type { Clock, LockHold, LockPort } from "./json/lockHeld.ts";
 import type { ListRead } from "./layout/migrations.ts";
+import type { JudgedStore } from "./layout/version.ts";
 import type { LockWait, LockWaitMs } from "./lockWait.ts";
 import type { OpenableSqlite } from "./openableSqlite.ts";
 import type { DalboFacts, FactSchemas } from "./schema.ts";
@@ -116,4 +117,15 @@ export interface OtherAuthors {
   readonly now: () => Promise<readonly Agent[]>;
   /** That author's database, opened to read: asked once an author, again only if it failed to open. */
   readonly opened: (author: Agent) => Promise<DisposableStore<DalboFacts>>;
+}
+
+/**
+ * `Facts` gains `openEvolu`, beside `openSqlite` and `openJson`: Evolu as parity takes it, every author's read together,
+ * with no lock of its own. `open`, of kind `evolu`, is this with the folder's lock round its writes (C1, C18).
+ */
+export interface EvoluOpening {
+  readonly openEvolu: (
+    store: JudgedStore,
+    as: Pick<StoreChoice, "author" | "relay">,
+  ) => Promise<DisposableStore<DalboFacts>>;
 }
