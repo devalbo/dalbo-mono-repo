@@ -1,4 +1,4 @@
-import { JUST_BUILT } from "../../src/commands/store/judged.ts";
+import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../../src/adapters/node/fileOps.ts";
