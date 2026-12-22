@@ -1,14 +1,9 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { folderLocked } from "../facts/evolu/folderLocked.ts";
+import { otherAuthorsIn } from "../facts/evolu/otherAuthors.ts";
 import { everyEvoluStore, evoluAuthorsIn, openEvoluReader } from "../facts/evoluReader.ts";
-import {
-  DALBO_EVOLU,
-  type EvoluFolder,
-  evoluFolderSchema,
-  openEvoluStore,
-} from "../facts/evoluStore.ts";
-import type { FactStore } from "../facts/store.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
+import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../facts/evoluStore.ts";
 import { relayFolderSchema } from "../facts/relayAddress.ts";
 import { startRelay } from "../facts/evolu/evoluRelay.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
@@ -106,11 +101,26 @@ const holdingOver =
     }
   };
 
+/**
+ * Evolu as parity takes it: the author's own database on its relay, read with every other author's in
+ * the folder, as one store (slice-030, Design 2 as amended: item 175), with no lock of its own. With
+ * no relay reached, each database holds only what its author wrote; read together, Evolu holds what it
+ * was given, and no other store or command opens an author's database to make it so.
+ */
+const openEvoluOver =
+  ({ syncWaitMs, running }: FactsGiven): Facts["openEvolu"] =>
+  async (judged, { author, relay }) => {
+    const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
+    const waits = syncWaitMs === null ? {} : { syncWaitMs };
+    const own = await openEvoluStore(DALBO_EVOLU, { folder, author, relay, running, ...waits });
+    return everyEvoluStore(own, otherAuthorsIn(folder, author));
+  };
+
 /** A store opened as `choice` says, in its judged folder: `parity` is opened by `parityOver`. */
 const openerOver =
   (given: FactsGiven): Facts["open"] =>
   (judged, choice) => {
-    const { kind, author, relay } = choice;
+    const { kind, author } = choice;
     if (kind === "sqlite") {
       return openSqliteOver(given.lockWait)(judged, author);
     }
@@ -120,39 +130,18 @@ const openerOver =
       return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });
     }
     if (kind === "evolu") {
-      const waits = given.syncWaitMs === null ? {} : { syncWaitMs: given.syncWaitMs };
-      return openEveryEvolu(evoluFolder, author, () =>
-        openEvoluStore(DALBO_EVOLU, {
-          folder: evoluFolder,
-          author,
-          relay,
-          running: given.running,
-          ...waits,
-        }),
-      );
+      const { held } = choice;
+      const by = {
+        folder: judged.folder,
+        held,
+        lock: nodeLock,
+        clock: nodeClock,
+        lockWait: given.lockWait,
+      };
+      return openEvoluOver(given)(judged, choice).then((store) => folderLocked(store, by));
     }
     return Promise.reject(new Error("parity is opened over the stores, by parityOver"));
   };
-
-/**
- * Evolu, opened: the author's own database on its relay, then every other author's in the folder,
- * read only, as one store (slice-030, Design 2 as amended: item 175). With no relay reached, each
- * database holds only what its author wrote; read together, Evolu holds what it was given, alone or
- * in parity, and no other store or command opens an author's database to make it so.
- */
-const openEveryEvolu = async (
-  folder: EvoluFolder,
-  author: Agent,
-  openOwn: () => Promise<FactStore<DalboFacts>>,
-): Promise<FactStore<DalboFacts>> => {
-  const own = await openOwn();
-  const others: FactStore<DalboFacts>[] = [];
-  for (const other of await evoluAuthorsIn(folder)) {
-    if (other !== author)
-      others.push(await openEvoluReader(DALBO_EVOLU, { folder, author: other }));
-  }
-  return everyEvoluStore(own, others);
-};
 
 /**
  * The stores on this machine, under one folder, each named after dalbo (storeWhere.ts): SQLite in
@@ -186,6 +175,7 @@ export const factsOver: FactsOver = (asGiven) => {
     writeConfig,
     openSqlite: openSqliteOver(lockWait),
     openJson: (judged, as) => openJson(judged, as, given),
+    openEvolu: openEvoluOver(given),
     open: openerOver(given),
     authorsIn: (judged) =>
       evoluAuthorsIn(evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu))),

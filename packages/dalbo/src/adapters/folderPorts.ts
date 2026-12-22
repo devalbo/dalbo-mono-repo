@@ -110,6 +110,14 @@ export interface Facts extends FolderPorts {
     store: JudgedStore,
     as: Pick<StoreChoice, "author" | "held">,
   ) => Promise<JsonStore<DalboFacts>>;
+  /**
+   * Opens Evolu as parity takes it: every author's database read together, with no lock of its own,
+   * since parity's order holds; `open`, of kind `evolu`, is this under the folder's lock (slice-033, C18).
+   */
+  readonly openEvolu: (
+    store: JudgedStore,
+    as: Pick<StoreChoice, "author" | "relay">,
+  ) => Promise<FactStore<DalboFacts>>;
   /** The authors with an Evolu database in the judged folder's Evolu store. */
   readonly authorsIn: (store: JudgedStore) => Promise<readonly Agent[]>;
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */

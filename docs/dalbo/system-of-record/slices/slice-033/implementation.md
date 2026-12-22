@@ -236,3 +236,5 @@ Filled in as the work goes.
   making folder's file. The making has a platform of its own now (`platformApart`), ended before the file is linked, its locks by Evolu's own `testCreateLockManager`. My
   prototype only read, so it never showed. After: a new author's 24 pairs on the trio, all kept.
 - **2026-12-22, found by the same trial:** two commands at once could both go to take the pending rows' file, and the second crashed, `ENOENT`, exit 1. The second goes on without it.
+- **2026-12-22, part 3's trial passed:** Evolu alone, two sends at once by one author, 24 pairs each of a known author and a new one, with a relay running and without: all
+  96 pairs kept both. The JSON store's rule for its lock (a hold given, `exclusive`'s, or the lock taken) is shared with Evolu's as `lockedOver`, in `json/lockHeld.ts`.

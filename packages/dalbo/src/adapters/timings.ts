@@ -100,6 +100,8 @@ export const timingOn = (clock: Clock): Timing => {
         sqliteStore(await time("sqlite open", () => facts.openSqlite(judged, author))),
       openJson: async (judged, as) =>
         jsonStore(await time(`${JSONL_FS} open`, () => facts.openJson(judged, as))),
+      openEvolu: async (judged, as) =>
+        store("evolu", await time("evolu open", () => facts.openEvolu(judged, as))),
       open: async (judged, choice) =>
         store(choice.kind, await time(`${choice.kind} open`, () => facts.open(judged, choice))),
     }),

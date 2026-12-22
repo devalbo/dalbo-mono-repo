@@ -19,7 +19,7 @@ import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
 import { everyPageIn, type PagesFound, pagesToWrite, rewritePages } from "./pagesWritten.ts";
 import type { LockWait } from "../lockWait.ts";
 import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
-import { type Clock, holdLock, type LockHold, type LockPort } from "./lockHeld.ts";
+import { type Clock, lockedOver, type LockHold, type LockPort } from "./lockHeld.ts";
 
 /**
  * The JSON store (slice-003a3): each fact a line of JSON in a log under its root's `store/`,
@@ -83,27 +83,15 @@ const withPages = async (write: Promise<JsonWritten>): Promise<Written> => {
   return plain(done);
 };
 
-/** The store as opened: where, with what, as whom; and `exclusive`'s hold while its body runs. */
+/** The store as opened: where, with what, as whom. */
 interface Opened<S extends FactSchemas<S>> {
   readonly schemas: S;
   readonly place: JsonPlace;
   readonly ports: JsonPorts;
   readonly files: JsonFiles;
   readonly author: Agent;
-  readonly held: LockHold | null;
   readonly lists: RepoLists;
-  inside: LockHold | null;
 }
-
-/** `body` under the hold given, `exclusive`'s, or the lock taken for it. */
-const lockedIn =
-  <S extends FactSchemas<S>>(opened: Opened<S>) =>
-  <R>(body: (hold: LockHold) => Promise<R>): Promise<R> => {
-    const hold = opened.held ?? opened.inside;
-    if (hold !== null) return body(hold);
-    const { lock, clock, lockWait } = opened.ports;
-    return holdLock(lock, clock, opened.place.lockFolder, body, lockWait);
-  };
 
 /**
  * A journal left, replayed (under the lock): its logs read unchecked, since a rewrite's may hold rows
@@ -187,8 +175,8 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
   lists: RepoLists = DEFAULT_LISTS,
 ): Promise<JsonStore<S>> => {
   const files = jsonFilesAt(place.root);
-  const opened: Opened<S> = { schemas, place, ports, files, author, held, lists, inside: null };
-  const locked = lockedIn(opened);
+  const opened: Opened<S> = { schemas, place, ports, files, author, lists };
+  const { locking: locked, exclusive } = lockedOver({ ...ports, folder: place.lockFolder, held });
   const replayed = async (): Promise<void> => {
     if ((await ports.ops.read(files.journal)) !== null) await locked(() => replayedIn(opened));
   };
@@ -208,15 +196,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
         .filter((row) => row.type === type)
         .map(({ stored }) => parseStored(schemas[type], stored));
     },
-    exclusive: (body) =>
-      locked(async (hold) => {
-        opened.inside = hold;
-        try {
-          return await body();
-        } finally {
-          opened.inside = null;
-        }
-      }),
+    exclusive,
     everyPage: (check) => locked(() => everyPageIn(ports, files, check)),
     close: () => Promise.resolve(),
   };

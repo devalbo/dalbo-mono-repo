@@ -8,7 +8,7 @@ import { everyEvoluStore, together } from "../../../../src/facts/evoluReader.ts"
 import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { FactStore } from "../../../../src/facts/store.ts";
-import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
+import { memoryStore, othersOf, type Row } from "../../../helpers/memoryStore.ts";
 import { idOf } from "../../../helpers/idOf.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
@@ -37,7 +37,7 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
     const [own, other] = [databaseOf("devalbo"), databaseOf("cl-x")];
     await own.write([sliceAddedFact({ sliceName: "one" })]);
     await other.write([sliceAddedFact({ sliceId: "slice-002", sliceName: "two" })]);
-    const store = everyEvoluStore(own, [other]);
+    const store = everyEvoluStore(own, othersOf([other]));
     const rows = await store.list("sliceAdded");
     expect(new Set(rows.map(({ author, sliceName }) => `${String(author)} ${sliceName}`))).toEqual(
       new Set(["cl-x two", "devalbo one"]),
@@ -48,8 +48,8 @@ describe("an Evolu store read with every author's database (cl-rv1's finding 1)"
     const [a, b] = [databaseOf("devalbo"), databaseOf("cl-x")];
     await a.write([sliceAddedFact()]);
     await b.write([sliceAddedFact()]);
-    const asA = await everyEvoluStore(a, [b]).list("sliceAdded");
-    const asB = await everyEvoluStore(b, [a]).list("sliceAdded");
+    const asA = await everyEvoluStore(a, othersOf([b])).list("sliceAdded");
+    const asB = await everyEvoluStore(b, othersOf([a])).list("sliceAdded");
     expect(asA).toHaveLength(2);
     expect(new Set(asA.map(({ author }) => author))).toEqual(new Set(["cl-x", "devalbo"]));
     expect(new Set(asB)).toEqual(new Set(asA));
@@ -83,10 +83,11 @@ describe("an Evolu store read with every author's database, as the runner's own"
     });
     const own = databaseOf("devalbo");
     const other = databaseOf("cl-x");
-    const store = everyEvoluStore(closing("own", own), [
-      closing("first", other),
-      closing("second", databaseOf("cl-y")),
-    ]);
+    const store = everyEvoluStore(
+      closing("own", own),
+      othersOf([closing("first", other), closing("second", databaseOf("cl-y"))]),
+    );
+    await store.list("sliceAdded");
     expect(store.batches).toBe(own.batches);
     expect(await store.exclusive(() => store.write([sliceAddedFact()]))).toMatchObject({
       written: 1,

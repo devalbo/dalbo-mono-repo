@@ -57,7 +57,10 @@ export const DALBO_EVOLU: EvoluSchema<DalboFacts> = { facts: FACTS, tables: EVOL
 /** How long a store waits for the relay before it reads, or before it closes after a write. */
 const SYNC_WAIT_MS = 5000;
 
-/** The rows of the group's own facts in one table: not deleted, which dalbo never does anyway. */
+/**
+ * The rows of the group's own facts in one table: not deleted, which dalbo never does anyway. Read from
+ * the file each time, never Evolu's cache, which another process's write doesn't empty (slice-033, Design 4).
+ */
 const rowsOf = (
   evolu: FactsEvolu,
   tables: AnyTables,
@@ -73,6 +76,7 @@ const rowsOf = (
         .where("ownerId", "=", group.id)
         .where("isDeleted", "is not", 1),
     ),
+    { cache: false },
   );
 
 /** This relay's status for the group: syncing, synced, unreachable, or failed. */

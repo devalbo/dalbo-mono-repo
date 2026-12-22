@@ -17,7 +17,7 @@ import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts
 import { type FactStore } from "../../../src/facts/store.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
-import { heldOver, memoryStore, type Row } from "../../helpers/memoryStore.ts";
+import { heldOver, memoryStore, othersOf, type Row } from "../../helpers/memoryStore.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { failingCommitsIn, readOnly, refusingIn } from "../../helpers/storeFaults.ts";
 import { NO_RELAY } from "../../helpers/parts.ts";
@@ -82,7 +82,7 @@ const over = () => {
     parity: devParityStore({
       sqlite: heldOver(store(sqlite), sqlite),
       // Evolu as its open gives it: the author's own database, and every other's read with it.
-      evolu: everyEvoluStore(store(own), [store(other)]),
+      evolu: everyEvoluStore(store(own), othersOf([store(other)])),
       json: null,
     }),
     sqlite: store(sqlite),

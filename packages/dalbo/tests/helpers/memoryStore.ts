@@ -1,8 +1,8 @@
-import type { FactId, FactOf, FactSchemas, FactType } from "../../src/facts/schema.ts";
+import type { DalboFacts, FactId, FactOf, FactSchemas, FactType } from "../../src/facts/schema.ts";
 import type { RepoLists } from "../../src/facts/kinds/lists.ts";
 import { parseStored } from "../../src/facts/schema.ts";
 import { CommitFailed } from "../../src/facts/commitFailed.ts";
-import type { Agent } from "../../src/facts/sliceSchema.ts";
+import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
 import { withIds } from "../../src/facts/factId.ts";
 import {
@@ -13,6 +13,7 @@ import {
   type Written,
   writtenOf,
 } from "../../src/facts/store.ts";
+import type { OtherAuthors } from "../../src/facts/storeHolding.contract.ts";
 
 /** A fact a memory store holds, and who wrote it. */
 export interface Row<S extends FactSchemas<S>> {
@@ -208,5 +209,21 @@ export const commitFailing = (failing: boolean, times?: number): (() => boolean)
   return () => {
     asked += 1;
     return failing && (times === undefined || asked <= times);
+  };
+};
+
+/** Other authors' databases, each given once, named by where it is: `author-0`, `author-1`. */
+export const othersOf = (stores: readonly FactStore<DalboFacts>[]): OtherAuthors => {
+  const named = new Map(
+    stores.map((store, at) => [agentSchema.parse(`author-${String(at)}`), store]),
+  );
+  return {
+    now: () => Promise.resolve([...named.keys()]),
+    opened: (author) => {
+      const store = named.get(author);
+      return store === undefined
+        ? Promise.reject(new Error(`no database of ${author}'s`))
+        : Promise.resolve({ ...store, [Symbol.asyncDispose]: () => store.close() });
+    },
   };
 };

@@ -556,6 +556,11 @@ From the repo's root: `pnpm dalbo <command>`.
   before the file is linked to its name, never over one another command made first (`src/facts/evolu/madeWhole.ts`).
   A dead maker's folder is cleared at that author's next command, and a backup leaves them out. A secret an older dalbo
   left empty is an error naming its file.
+- **Evolu alone writes under the store folder's lock, and lists from its files** (slice-033): two commands by one author
+  write one database, so each write, keep and `exclusive` waits for the lock (`src/facts/evolu/folderLocked.ts`); in a
+  pair or the trio parity's order holds instead, and Evolu takes none (`Facts.openEvolu`). A list never answers from
+  Evolu's cache, and looks each time for the authors with a database there (`src/facts/evolu/otherAuthors.ts`), so
+  what another command wrote while the store is open is read.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. The
   whole version is compared (slice-029): `.nvmrc`'s `26.15.1` refuses 26.14.0 and 26.15.0, its `26`

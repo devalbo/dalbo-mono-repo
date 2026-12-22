@@ -1,6 +1,8 @@
 import { appIn } from "./evolu/app.ts";
 import { type EvoluSchema, type EvoluStoreOptions, listerOver } from "./evoluStore.ts";
 import type { DalboFacts, FactSchemas, FactType, StoredOf } from "./schema.ts";
+import type { Agent } from "./sliceSchema.ts";
+import type { DisposableStore, OtherAuthors } from "./storeHolding.contract.ts";
 import type { FactStore } from "./store.ts";
 
 export { type EvoluFile, evoluAuthorsIn, evoluFileOf, evoluFileSchema } from "./evolu/files.ts";
@@ -56,24 +58,54 @@ export const together = <T extends FactType<DalboFacts>>(
 };
 
 /**
+ * The other authors' databases, each opened once, when a list first finds it, and kept till the store
+ * closes: one after another, since each changes the working folder and puts back the one it found. One
+ * that fails to open isn't kept, so the next list tries it again (slice-033, case 15).
+ */
+const openedOnce = (others: OtherAuthors) => {
+  const opened = new AsyncDisposableStack();
+  const kept = new Map<Agent, Promise<DisposableStore<DalboFacts>>>();
+  let last: Promise<unknown> = Promise.resolve();
+  const opening = (author: Agent): Promise<DisposableStore<DalboFacts>> => {
+    const already = kept.get(author);
+    if (already !== undefined) return already;
+    const store = last.then(async () => opened.use(await others.opened(author)));
+    kept.set(author, store);
+    last = store.catch(() => kept.delete(author));
+    return store;
+  };
+  return {
+    now: async () => Promise.all((await others.now()).map((author) => opening(author))),
+    close: async () => {
+      await last;
+      await opened.disposeAsync();
+    },
+  };
+};
+
+/**
  * The runner's own Evolu store, read with every other author's database (cl-rv1's finding 1 on
  * slice-003a2d): a list is what they hold together, synced or not. What Evolu's open gives, alone or
  * in parity, so no other store, and no command, knows Evolu keeps a database an author (slice-030,
- * Design 2 as amended; devalbo: "we shouldn't bleed concepts across stores"). It writes, holds and closes as `own` does,
- * closing the others first, the reverse of opening.
+ * Design 2 as amended; devalbo: "we shouldn't bleed concepts across stores"). Each list looks for the
+ * authors there then, so one who first writes while the store is open is read too (slice-033, Design
+ * 4). It writes, holds and closes as `own` does, closing the others first, the reverse of opening.
  */
 export const everyEvoluStore = (
   own: FactStore<DalboFacts>,
-  others: readonly FactStore<DalboFacts>[],
-): FactStore<DalboFacts> => ({
-  batches: own.batches,
-  write: (facts) => own.write(facts),
-  keep: (rows) => own.keep(rows),
-  list: async (type) =>
-    together(await Promise.all([own, ...others].map((store) => store.list(type)))),
-  exclusive: (body) => own.exclusive(body),
-  close: async () => {
-    for (const store of others.toReversed()) await store.close();
-    await own.close();
-  },
-});
+  others: OtherAuthors,
+): FactStore<DalboFacts> => {
+  const theirs = openedOnce(others);
+  return {
+    batches: own.batches,
+    write: (facts) => own.write(facts),
+    keep: (rows) => own.keep(rows),
+    list: async (type) =>
+      together(await Promise.all([own, ...(await theirs.now())].map((store) => store.list(type)))),
+    exclusive: (body) => own.exclusive(body),
+    close: async () => {
+      await theirs.close();
+      await own.close();
+    },
+  };
+};
