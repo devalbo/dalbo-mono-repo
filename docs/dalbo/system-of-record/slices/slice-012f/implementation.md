@@ -411,3 +411,8 @@ every lesson the script got wrong a finding I fix.
     a `;` is rendered after a `,`: the header's new `rewrapped` gives `header-rewrapped`, and nothing more. 74's 9 and
     10 were built, then taken back out before any commit when answer 76 dropped them. The rehearsal over the real
     boxes, in memory: nothing refused, nothing waiting in round 2, nothing unmapped, no difference unlisted.
+25. **Answer 78 taken** (cl-rp1's set 1, S1-1; cl-albo1's msg 680): a target with no writer took the writer of the
+    target before it anywhere in the header, as the design's line 182 had it, so cl-albo1's msgs 210 and 216 read
+    `after msg 209` and `after msg 214` as cl-rv1's. Now a clause's first target with no writer is the header's own
+    writer's, and a later one in its list takes the writer before it; a `;` relation is a clause of its own. Over every
+    real header, those two change and no other. The header tests moved into `headers/`, for the folder's limit.

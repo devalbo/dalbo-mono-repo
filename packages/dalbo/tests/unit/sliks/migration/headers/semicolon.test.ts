@@ -3,7 +3,7 @@ import {
   type HeaderOf,
   type HeaderRead,
   readHeader,
-} from "../../../../scripts/migrate-boxes/read/header.ts";
+} from "../../../../../scripts/migrate-boxes/read/header.ts";
 
 /**
  * A `;` clause (slice-012f, answer 74; cl-rp1's landing review, 8): one that begins with a relation word and names a
