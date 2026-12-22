@@ -18,10 +18,11 @@ import {
 import { tableNameOf } from "../../../../src/facts/sqliteTables.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { MAINTAINER, type Scenario, setStore } from "../../../helpers/featureWorld.ts";
+import { killedWithOpen, sqliteHeld } from "../../../helpers/locks/otherProcess.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 import { lockHolder, sqliteIn } from "../../../helpers/storeFiles.ts";
-import { heldBy, killedWithOpen, letGo, sqliteHeld } from "./holders.ts";
+import { heldBy, letGo } from "./holders.ts";
 
 /**
  * slice-033's scenarios about a lock another dalbo holds (its contract, cases 1 to 3, 13, 17, 18 and 21):
