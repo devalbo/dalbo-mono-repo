@@ -912,3 +912,42 @@ it's the builder's now, named so.
     - **The boxes close** at every clanker's answer to msg 233, through the switch-over: no message or inbox line by
       hand, and no poll for messages. Then `checkpoint-ops1-46`, a last staging and gate at it
       (`dalbo-012f-staging-3`), and the runs.
+80. **The poll hook is kept, and says when it fires** (devalbo, 2026-12-22: "let's keep the hook, but can we have it print a line that it's firing whenever it fires?"): in place of the amendment that left it off (msg 645), and
+    item 195 is closed. Built with part 12, cl-vk7; its scenarios cl-rv1's.
+    - **It fires** when the prompt is the session's own poll (`pollTyped` not null) and `DALBO_CLANKER` is set. Any other
+      prompt, a session with no clanker, and input it can't read stay silent, as now.
+    - **One line each time it fires,** the first of what it shows, in these words:
+
+      | What happened                                         | The prompt   | The line                                                        |
+      | ----------------------------------------------------- | ------------ | --------------------------------------------------------------- |
+      | `poll` exits 0                                        | blocked      | `poll hook fired: nothing to do, answered without the model`    |
+      | `poll` exits 1                                        | goes through | `poll hook fired: something to do, passed to <clanker>`         |
+      | `poll` exits 2, or any other code                     | goes through | `poll hook fired: poll was refused, passed to <clanker>`        |
+      | `poll` didn't end in time (`code` null)               | goes through | `poll hook fired: poll didn't end in time, passed to <clanker>` |
+      | `DALBO_AUTHOR` unset, so `poll` isn't run (answer 30) | goes through | `poll hook fired: DALBO_AUTHOR is unset, passed to <clanker>`   |
+
+    - **Where it's printed:** blocked, the line heads `reason`, above `poll`'s own lines, which don't change. Going
+      through, the hook prints `{ "systemMessage": <the line> }` alone, with no `decision`. Never plain text, which
+      Claude Code gives to the model.
+    - **The type:** `hookDecision` returns `HookBlock | HookPassed | null`, where
+      `interface HookPassed { readonly systemMessage: ShownWords }`; null is silence. The bin prints what isn't null.
+    - **Not settled by Claude Code's documentation** (its hooks page, read 2026-12-22): `systemMessage` is "shown to the
+      user" for hooks in general, and its `UserPromptSubmit` part doesn't mention it. So **tried once in a real session
+      before part 12 lands,** devalbo's to look at: one poll with something to do, the line seen or not. If it isn't
+      shown, it comes back here; the blocked case doesn't depend on it.
+    - **The docs with it,** cl-vk7's: the README's hook paragraph and the dalbo-work skill's, which say it prints nothing
+      when the prompt goes through.
+81. **The sitting's staged folder isn't kept on `records`** (cl-vk7's msg 275, its open point; cl-albo1's, in place of
+    answer 71's "and the staged folder of the sitting"): `dalbo-012f-staging-3` is 5 MB that repeats what's there. Its
+    rows are the store's facts, the gate's `rows-as-staged` and cl-rp1's read holding each to its row; its reports are
+    `sliks/migration/`'s; and `63a1782e` with `main`'s `7b3bb61a` stages them again. It's outside the repo, so removing
+    it, with `-1` and `-2`, is devalbo's, once the slice has landed whole. **What part 12 kept past the plan,** its
+    difference 27, stands: `COMMIT_UNKNOWN` goes with `Code.filesAt`, which stays.
+82. **Answer 80 stands as built** (cl-rp1's msgs 203 and 210, landing 13 to 15):
+    - **15, the look, done:** devalbo saw `UserPromptSubmit says: poll hook fired: something to do, passed to cl-rp1` in a
+      scratch session, Claude Code 2.1.355, and the prompt went through. Claude Code adds the prefix. It asks nothing more
+      before the land.
+    - **13, a line with `DALBO_CLANKER` unset: left.** A session with no clanker is devalbo's own, and the hook leaves it
+      alone by design (slice-012d, R13b); the poll then refuses for itself, `CLANKER_REQUIRED`.
+    - **14, "something to show": left.** "Something to do" is the catalog's own word for `poll --exit-code`'s 1, news
+      included; one word for one thing.

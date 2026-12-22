@@ -1,0 +1,31 @@
+# slice-012f: cl-ops1's retro note
+
+Begun 2026-12-22, before part 12's land; finished after it. I reconciled the build and orchestrated the migration. This
+session began after the sitting, so what's here is from `landing.md`, `lessons.md` and my last session's transcript.
+
+## What went well
+
+- **Staging in place of copies** (answer 68): the real rows could be read before anything was written, and the gate held
+  the sitting to them, row by row. What the sitting wrote was no surprise.
+- **One block, devalbo's, for the five boxes** (answer 79), in place of five sessions' polls.
+- **The refusals wrote nothing.** `sit-ops1-2` and `tx-ops1-1` were both refused with the stores as they were, so each
+  was put right and run again.
+
+## What didn't
+
+- **I took a config section out without reading its schema** (`sit-ops1-2`): `relay` is required and only names a folder.
+- **I sent a warning about a time's form without checking the code** (msg 227): cl-albo1 took the minutes out of 13 inbox
+  lines because of it, and those times are lost.
+- **The lessons were still marked open at the sitting,** which was to wait for them. I kept the file and didn't read its
+  own condition before giving the sitting's block.
+- **devalbo's two reads came after the switch-over,** not before it. I mentioned one after the runs, and gated on neither.
+- **I turned the poll hook on against the plan as amended.** The sitting's steps came from an older draft, and I didn't
+  read them against the amendment.
+- **The board stopped at slice-030** and wasn't kept through slice-012d, slice-012e and this one.
+
+## What to do differently
+
+- **A sitting's block is given only after its "before" list is read back,** each line with its proof: lessons, reads,
+  amendments since the draft.
+- **A contract's answer is read to the newest one before acting on it.** After the slice's messages of 2026-12-22 I copied
+  the staged folder in by answer 71, while answer 81 was being written.

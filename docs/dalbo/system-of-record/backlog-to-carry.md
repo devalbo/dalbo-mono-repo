@@ -966,12 +966,13 @@ closeout, in `retro.md` beside it (merging.md 5)."
      **Then a slice of its own** (devalbo, 2026-12-21: "we're going to need post-migration steps to clean up migration code as a cleanup slice"): after 012f, kind maintenance, its scope in 012f's contract answer 71.
      **Withdrawn:** devalbo, 2026-12-21: "oh, wait... if cleanup was part of 12f, keep it that way"; 012f's answer 72.
 
-195. **slice-012d's poll hook removed; a poll is triggered by hand** (devalbo, 2026-12-21: "i'd rather trigger the poll hook manually and NOT have it be a hook"): its entry
+195. **Closed: the hook is kept** (devalbo, 2026-12-22: "let's keep the hook, but can we have it print a line that it's firing whenever it fires?"), once told what it does,
+     which cl-albo1 had described wrongly the day before; item 187 stands alone. ~~**slice-012d's poll hook removed; a poll is triggered by hand** (devalbo, 2026-12-21: "i'd rather trigger the poll hook manually and NOT have it be a hook"): its entry
      `skills/dalbo-work/poll-hook.settings.json`, its function and bin, and the skill's words for it go; `poll --check`
      and `--exit-code` stay, as flags a person or a script may use. slice-012f no longer turns it on (its "Done when").
      Small enough to ride the slice after slice-012f, with item 194. _Needs first:_ slice-012f.
      The waiting comes back as item 187's `--wait`, alive only while a poll runs (devalbo, 2026-12-21, then: "the poll hook should start/stop with the polling command"; asked which, "while poll runs... i will configure via time allowed to block/wait for"); 195 and 187 go
-     together.
+     together.~~
 
 196. **A slice that lands in parts, its state saying so.** cl-ops1, slice-012f's build land (msg 226): the build is on
      `main` at `e6e641b7`, and the switch-over and the script's retirement (part 12) are still to come, but `slice set`
@@ -980,3 +981,14 @@ closeout, in `retro.md` beside it (merging.md 5)."
      Wished: either a state of its own (`partly-landed`, its parts named), or each land recorded as a fact on the slice
      (`slice land <slice> --part <n> --commit <hash>`), shown in `slices` and its page, with `slices` making no suggestion
      while a part waits. Kept by hand in `landing.md` till then. With item 191. For devalbo to choose.
+
+197. **The layout rules' warnings fixed in bulk.** devalbo, 2026-12-22, at slice-023's interview: "Fix in bulk, own slice".
+     Over 13,000 warnings from oxlint's own rules, most of them layout; how many oxlint fixes by itself isn't measured yet,
+     and what it can't is decided then: by hand, or the rule off, with why. A maintenance slice, landing while nothing else
+     is being built, since it touches most files. _Needs first:_ slice-023a.
+
+198. **Every design rule of slice-023 a gate, by a ratchet.** devalbo, 2026-12-22: "Every design rule", asked when a rule
+     holds new code. Each rule's offenders of the day listed and approved, the list only shrinking, new code held to it, as
+     slice-017's limits; `no-throw` in dalbo's form among them. A list for each rule is a lot to approve, so its design
+     asks whether one file holds them all. And for `no-throw`: `transacted` undoes a write only when its body
+     throws (`sqliteStore.ts`:118), so a returned refusal needs a way to undo first (cl-rp1, slice-023's design review). _Needs first:_ slice-023a for oxlint's rules, 023c for bfg's own.

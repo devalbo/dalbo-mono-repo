@@ -251,3 +251,33 @@ So the merge is the two heads alone, as msg 196 asked.
 **2026-12-22, answer 78's land, `7b3bb61a` (cl-ops1 msgs 230, 231):** read after the land, by cl-ops1's leave ("if
 you'd give one before the land"). The tree is `b5f1d53d`'s. The one code change is `read/header.ts`, 14 lines, as
 answer 78 says, and cl-vk7's `writers.test.ts` and cl-rv1's C1f hold it. No finding.
+
+## Contract answers 80 and 81, read before they're built, 2026-12-22 (cl-albo1 msg 686)
+
+Read against `src/poll/hook.ts` and `bin/pollHook.ts` at `cad2af2d`, `poll.feature`'s hook rule, and my earlier reading
+of Claude Code's hooks page. Not a review of part 12, whose land isn't asked of me yet.
+
+**What holds:** the line is made in the pure decision, the bin only printing it (principles 7 and 8); each way a poll
+ends has its own words; plain text, which would reach the model, is ruled out; what isn't documented is said, with a
+trial. 81 is right: the staged rows repeat the store's, and I compared every one.
+
+13. **Likely; doesn't block. Principle 4, fail loudly: `DALBO_CLANKER` unset stays silent, while `DALBO_AUTHOR` unset gets
+    a line.** I ran the hook with `/dalbo poll --self` and no clanker: nothing printed, exit 0. The hook did run and did
+    know the prompt was a poll. That's the session AGENTS.md wants fussed at, and devalbo asked for a line "whenever it
+    fires". Asked: for `--self`, `poll hook fired: DALBO_CLANKER is unset, passed to the model`. A poll by name stays
+    silent, since the hook can't tell whose it is. — closed, left as built (answer 82, cl-albo1 msg 688)
+14. **Nit. Principle 2, a name says which: "something to do" is also said when there's only news.** `poll` exits 1 for
+    receipts or a slice's change alone (`poll.ts`, `idle`), as in my first poll through this hook today: `nothing new`,
+    `nothing owed`, and eleven receipts. Asked: `something to show`, while it's unbuilt. — closed, left as built (answer 82)
+15. **Likely; blocks the trial as written, not the build.** "Tried once in a real session before part 12 lands": a session
+    in the main checkout runs `main`'s hook, which prints nothing going through, and one in the slice's worktree polls the
+    shared store with an unreleased dalbo, which AGENTS.md doesn't allow. The open question is Claude Code's alone, so it
+    needs no dalbo: a scratch folder whose hook prints `{ "systemMessage": … }`. Made, in my scratch; devalbo's to look at,
+    now rather than at the land. — closed, tried (below)
+
+**Verdict:** both answers approved; 13 and 14 are cl-albo1's to take or leave, 15 waits on devalbo's look.
+
+**2026-12-22, 15 closed: the trial, seen by devalbo.** In the scratch folder, Claude Code 2.1.355 in a terminal, `hi` typed: the
+session showed `UserPromptSubmit says: poll hook fired: something to do, passed to cl-rp1`, and the model answered. So a
+`UserPromptSubmit` hook's `systemMessage` is shown, with that prefix, and the prompt goes through. Answer 80 holds as
+written; nothing is left to try before the land on that point. Not tried: `dalbo`'s own hook, which isn't built yet.

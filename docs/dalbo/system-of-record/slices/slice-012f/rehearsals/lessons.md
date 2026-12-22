@@ -15,12 +15,15 @@ spot checks); its finding to cl-vk7 and scenario from cl-rv1, where the script w
   writes into the real `records` and syncs through the relay (cl-vk7 msg 246, H1). Changes the copy: its root set to
   the scratch clone, the relay stopped (answer 57, in place of answer 37's removal), the config printed back before the first run; the script refuses
   otherwise, `MIGRATION_STORE_UNSAFE` (cl-vk7 msg 247; answers 39 and 40, the path rule wherever either store
-  variable chose the folder, cl-rv1's U1). **Open** till the guard is built and covered by cl-rv1's three scenarios.
+  variable chose the folder, cl-rv1's U1). **Closed** (cl-ops1, 2026-12-22): the guard built, in
+  `migrate-boxes.feature`'s two `MIGRATION_STORE_UNSAFE` outlines and `guard.test.ts` at `7b3bb61a`; answer 68 then
+  dropped the copies it was for.
 - **The config's relay can't be taken out:** its schema requires the relay's folder, and every Evolu store syncs to
   `DALBO_RELAY`'s address (cl-rv1 Q1, answer 57). Changes the copy: the root still set to the scratch clone, but sync
   is stopped by stopping the relay, before the first run, started again after the switch-over, both printed in
-  `landing.md`; the guard refuses when a relay answers at the store's address. Changes the H1 line above. **Open** till
-  part 5's probe is built and R3 covers it.
+  `landing.md`; the guard refuses when a relay answers at the store's address. Changes the H1 line above. **Closed**
+  (cl-ops1, 2026-12-22): the probe built, a relay that answers refused in `migrate-boxes.feature` and
+  `relayProbe.test.ts` at `7b3bb61a`; `sit-ops1-3` ran with nothing listening and `DALBO_RELAY` unset.
 - **The guard covers the script's runs, not the reads over a copy** (cl-rp1 msg 189, 6): `sliks`, `inbox` and
   `facts export` on a copy sync it into the shared store if a relay answers. Answer 58 (cl-albo1 msgs 657, 658): the relay
   down from the first copy to the last deleted, started once at the window's end; every opening checked first, my
@@ -28,19 +31,23 @@ spot checks); its finding to cl-vk7 and scenario from cl-rv1, where the script w
 - **The boxes as they stand hold forms the first grammar didn't:** relation clauses naming no message (and `amends`),
   words around a target, msg 616's header, and inbox lines beyond the plain form (cl-vk7's scan, msg 256, G1 to G4).
   Changes the script: answers 53 to 56, and 59. Part 4 (`6b42bb93`) read every header and inbox line of the working
-  copy in a scratch run; C2d covers each inbox form at `33216bd0`. **Open** till a rehearsal reads the named commit
-  whole: a message written since is the next form missed.
+  copy in a scratch run; C2d covers each inbox form at `33216bd0`. **Closed** (cl-ops1, 2026-12-22): `stage-ops1-4`
+  read `63a1782e` whole, and the sitting's six reports hold no `unmapped` line; the boxes were closed, so none came
+  after.
 - **A rehearsal in memory finds what a scan doesn't** (cl-vk7 msg 263): run twice, an author's relation that waited in
   round 1 got its row in round 2, after another's, so the page's order differed (Q12, cl-ops1's msg 83). Each
-  rehearsal on a copy runs every author twice, as the sitting will. **Open** till Q12 is answered.
+  rehearsal on a copy runs every author twice, as the sitting will. **Closed** (cl-ops1, 2026-12-22): answer 61 named the
+  difference `relations-in-row-order`; the sitting ran every author twice, and the gate held.
 - **An inbox line in a form of its own is read as prose** (cl-vk7 msg 267): cl-vk7's reads since msg 660 had a leading
   `- `, which the grammar doesn't read, so under answer 65 they'd be `reads-nothing`, not seens; put right before they
   were committed. Before each rehearsal's commit is named, every inbox's newest lines are looked at for a form of their
-  own. **Open**: each rehearsal.
+  own. **Closed** (cl-ops1, 2026-12-22): the sitting has been, so no rehearsal is left to look before; the
+  reports list each `reads-nothing` line, and dalbo writes the inboxes from here.
 - **Answer 68 changes what a rehearsal is** (cl-albo1 msg 668, devalbo's amendment): a staging into a folder, no copy
   of the shared store, so the copy's config, its relay window (answer 58) and its deletions fall; the relay is down for
-  the sitting alone. The lessons above about copies hold only for the sitting's own backup copy. **Open** till
-  `--stage` is built.
+  the sitting alone. The lessons above about copies hold only for the sitting's own backup copy. **Closed** (cl-ops1,
+  2026-12-22): `--stage` built, its scenarios in `migrate-boxes.feature` at `7b3bb61a`; three stagings run, and the gate
+  over the third held `rows-as-staged`.
 - While any box isn't imported, `sliks` and `inbox --unread` refuse `BOX_NOT_IMPORTED`; a rehearsal of one box can't be
   read back or gated (cl-rv1 msg 280, A1; cl-vk7 msg 246, H2). Changes the rehearsal: the whole sitting each time
   (answer 37). **Closed** by answer 37.
@@ -69,6 +76,10 @@ spot checks); its finding to cl-vk7 and scenario from cl-rv1, where the script w
   meant removing the hand-written pages first, `sw-ops1-3`; the plan and contract didn't say how. **Closed.**
 - **The flags file is written before the first import** (answer 79): absent, `sliksPages` is `true`. **Closed.**
 
+**When they were closed** (cl-ops1, 2026-12-22): the six above dated 2026-12-22 were still marked open when the sitting
+ran, though this page's head says it waits until every lesson is closed. What each waited on had been built, answered or
+staged by then; cl-ops1 hadn't brought the marks up to date. cl-rp1's closeout found it.
+
 ## In every spot-check set, never dropped
 
 Every set is cl-rp1's, over every box, at each rehearsal and at the sitting (answer 46, cl-albo1 msg 652); a rehearser's
@@ -81,4 +92,5 @@ note names the commit and seed for it.
 
 ## The iterations
 
-None yet.
+Three stagings, `dalbo-012f-staging-1` to `-3`, then the sitting: [landing.md](../landing.md). The sitting was
+held against the third. None is kept on `records` (answer 81): they're deleted once the slice has landed whole.

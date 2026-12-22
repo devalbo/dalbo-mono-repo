@@ -296,3 +296,25 @@ is meant. It may be how `--stage` is kept, but a refused run had no `--stage` an
     the line.
   - **Only the script's rows can take that path,** since a dalbo command's line reads against the catalog either way.
   - So it's a leftover by answer 76, and it goes when part 12 removes the script.
+
+## A misread the sets missed, found 2026-12-22, after the sitting
+
+Found showing devalbo the listed lines (answers 34 and 50), from the store by `facts export` and the boxes at `63a1782e`.
+
+**S3-1: one relation in the store is false.** cl-ops1's msg 201 is headed `re cl-rp1 msg 147, 3`: point 3 of 147, as its
+text says ("cl-rp1's finding 3"). The script read the 3 as a message, so the store holds `re` cl-rp1 3 (`rHf7_C_3kIagYStluGEj6g`)
+beside the right `re` cl-rp1 147. cl-albo1's msg 545, `re cl-rp1 msg 146, 2`, is the same form; msg 2 has no file, so it was
+listed `target-not-found` and wrote no row.
+
+- **How far it goes:** every header with one `msg` and several numbers was read. Two others mean messages (cl-ops1 12, cl-vk7
+  17). So one false row of 2,339; no text, time, addressee or seen is touched.
+- **Why nothing caught it:** the gate and the round trip check the rows against the grammar's own reading, my comparison at
+  the sitting was rows against staged rows, and no sample drew 201.
+- **It can't come again:** from the switch-over a relation is typed, `--re`, not read from a header.
+
+**Accepted by devalbo,** 2026-12-22: "listed lines look right, and i accept the false link".
+
+**The listed lines, each author's last run:** 350, read by their reasons: 3 `not-a-message`, 6 `no-box-here`, 21
+`target-not-found`, 95 `reads-nothing`, 225 `not-to-me`. None of the targets not found has a file at `63a1782e`; and of the
+messages with no seen at the sitting, none is named as read in its reader's inbox. **Set 3's verdict stands for its 43
+messages; "every fact" was against the staging, not the files.**

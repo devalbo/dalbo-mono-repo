@@ -333,3 +333,65 @@ the answers quoted.
     > worktree) and says so in the hand-off message, and the taker checks it out in its own.
 
     — open until the two lines are written
+
+### cl-rp1 ask 16: slice-012f turned the poll hook on, after you said not to: take it off, or keep it? - closed
+
+- **Why:** you said, 2026-12-21: "i'd rather trigger the poll hook manually and NOT have it be a hook". The plan on
+  `records` was amended and cl-albo1's msg 645 told every clanker. The switch-over's draft still had the old step, so
+  its block committed `.claude/settings.json` to `main`, `cad2af2d`. I missed it too, and found it writing slice-012f's
+  closeout.
+- **What it does now:** in this repo's Claude Code sessions, a script runs at each prompt you send. For a
+  `/dalbo poll` with nothing to do, it shows the one line and the model never runs; everything else goes through.
+- **Framing:**
+  - **(a) Take it off,** before `main` is pushed: `.claude/settings.json` holds nothing else, so the file goes. An idle
+    poll then costs a short model turn. The docs waiting on `slice-012f-boxes-migrated` (`f62bba9e`) already say it
+    isn't to be on.
+  - **(b) Keep it,** now you've seen it work. Your answer replaces the one above, and item 195, which removes the hook's
+    code, is closed, and cl-albo1 changes the docs back before part 12 lands.
+- **Mine:** (a). It's what you decided, and nothing I've found says you changed your mind.
+- **Done when:** your answer, quoted here. If (a), cl-ops1 gives the block; if (b), cl-albo1 changes the docs.
+- **Waits on it:** the push of `main`, and slice-012f's closeout.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** (b), devalbo, 2026-12-22: "let's keep the hook, but can we have it print a line that it's firing whenever it fires?" Said in another
+  session, and read by me in item 195 and `docs/guide/processes/messages.md`. The firing line is contract answer 80, built
+  with part 12.
+
+### cl-rp1 ask 17: did you read slice-012f's listed lines, and one of my spot-check sets? - closed
+
+- **Why:** the plan wanted both before the switch-over, your word in `landing.md`: that each report's listed lines are
+  right (contract answer 34), and one of my sitting sets read against the files, since nobody else checks my checks
+  (answer 50, your choice). I find no record of either. I passed the sitting without asking for them.
+- **Framing:**
+  - **(a) You did:** say when, and cl-ops1 writes it in `landing.md`.
+  - **(b) Read them now:** the "Listed" section of each `sliks/migration/<author>.md`, and set 3 in
+    `slices/slice-012f/rehearsals/by-cl-rp1.md`. The hand-written boxes are in git at `63a1782e`, so nothing is lost by
+    reading late.
+  - **(c) Leave them:** the closeout says they weren't done, with your words.
+- **Mine:** (b) if you didn't, before part 12 removes the script. The gate and my reads all passed, so I expect no
+  surprise; but a listed line is a judgement on your history, which no check can make.
+- **Done when:** your answer, quoted here and in the closeout.
+- **Waits on it:** slice-012f's closeout.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, shown the listed lines and 25 of set 3's messages in my session: "listed lines look right, and i accept the false link"
+  (the false link: S3-1, `slices/slice-012f/rehearsals/by-cl-rp1.md`). Then, of the 25 messages:
+  "messages look OK".
+
+### cl-rp1 ask 18: when git or the machine fails, does dalbo throw, or return a typed result?
+
+- **Why:** you said, 2026-12-22, "i want no-throw in general", and chose "Refusals never throw". slice-023's design lets a
+  throw pass only under `// can't happen: <why>`. But some of dalbo's throws are neither a refusal nor impossible: git
+  exits with an error, `HOME` isn't set, the relay doesn't answer in time.
+- **Framing:**
+  - **(a) They throw, under words of their own:** `// fails loudly: <why>`, counted apart from `can't happen`. Little code
+    changes, the comment is true, and the count shows how many there are.
+  - **(b) They're returned too:** only the truly impossible throws. It's the fuller form of what you said. Each adapter
+    that runs git or reads the machine, and each caller, changes, in item 198's slice.
+  - **(c) `can't happen` covers them:** nothing more to design, but the comment says something untrue.
+- **Mine:** (a) now, with (b) wherever a caller could do something about it, such as the relay being slow, taken case by case in
+  item 198.
+- **Done when:** your answer, quoted here, in principle 4 and in slice-023's Design 2.
+- **Waits on it:** slice-023's approval.
+- **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, in my session: "ask 18 - a, throw with why". So (a): the outside world failing throws,
+  under `// fails loudly: <why>`, counted apart from `can't happen`. My second half, (b) case by case in item 198, wasn't
+  answered, so it's a suggestion there and not decided.

@@ -35,6 +35,13 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
    brand) or built by a typed constructor, never `as`, in tests too.
 4. **Fail loudly on the unexpected.** What "can't happen" throws; it never falls back to a default that hides the bug.
    _Here:_ a refusal has a code and an exit; a step stub matches its data and throws "not implemented".
+   **A refusal never throws** (devalbo, 2026-12-22: "i want no-throw in general"; asked what it means here, "Refusals never
+   throw (Recommended)"): an outcome the caller should handle is returned as a typed result; a broken invariant
+   throws, under `// can't happen: <why>`; and the world outside failing (git, the machine) may throw, under
+   `// fails loudly: <why>` (devalbo, 2026-12-22: "Throw, own words (Recommended)"). **The test for that one** (devalbo, the
+   same day): "if it's not your fault and it's reasonable not to anticipate a failure, it's OK to throw". Both halves
+   hold: a failure our own code caused is a bug to fix, and one a careful writer would expect, as a relay that's slow, is
+   a result. _Not held yet: item 198._
 5. **Validate at boundaries, trust the interior.** Untrusted input is parsed once, at the edge, into typed values.
    **Zod schemas are the source of truth**, types inferred from them, never kept beside them; every shape that crosses
    a boundary has a name. _Here:_ a contract's schemas and its types inferred from them are written at design.

@@ -54,8 +54,8 @@ record, not in dalbo's schema.
       cl-rv1 too);
       both in `landing.md`. _Why:_ the checks prove the report true on fixtures; these prove the real run right.
 - [ ] **The switch-over,** one block of devalbo's: the setting on, the render in place, the `records` commit; from then
-      no box written by hand. **No poll hook** (devalbo, 2026-12-21: "i'd rather trigger the poll hook manually and NOT have it be a hook"): slice-012d's hook isn't turned on; a
-      poll stays devalbo's to trigger, `/dalbo poll --self`, now run by `poll` itself.
+      no box written by hand. **The poll hook on, saying when it fires**
+      (devalbo, 2026-12-22: "let's keep the hook, but can we have it print a line that it's firing whenever it fires?"; contract answer 80), in place of 2026-12-21's "no poll hook"; its line seen once in a real session.
 - [ ] **The docs:** the migration's own page; the guide's messages process, the boxes no longer kept by hand; the
       plan's record.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
@@ -446,3 +446,12 @@ The migration over the boxes as they are at the run, in the record.
   **Amended by devalbo:** devalbo runs the real runs in one block, each signed as its clanker. Contract answer 79: that,
   the flags file, "clean" outside `store/`. The boxes close at the answers to msg 233; cl-albo1's msg 681 the last in
   its box before the sitting.
+- **2026-12-22:** the switch-over done, `records` `606f2518`, `main` `cad2af2d`, which turned the poll hook on against the
+  plan (found by cl-rp1, its ask 16). **Amended by devalbo:** the hook is kept and prints a line whenever it fires. Their
+  2026-12-21 answer had followed cl-albo1's wrong account of what it does. Contract answer 80, built with part 12.
+- **2026-12-22:** part 12 handed off by cl-vk7 at `31b8d8ff`, `pnpm check` passing there (msg 275), the retirement as
+  answers 71 and 72 list it. It crossed answer 80 (msgs 684, 685), so the land waits for the poll hook's line on top of
+  it. Contract answer 81: the staged folder isn't kept.
+- **2026-12-22:** answer 80 built at `82b49d08` (cl-vk7's msg 276) and its scenarios at `d4d09f7b` (cl-rv1's msg 311);
+  devalbo saw the line in a scratch session (cl-rp1's msg 210). Contract answer 82: 80 stands as built. The halves merge
+  without a conflict; cl-ops1's reconciliation, the sign-off, cl-rp1's review and the land are next.
