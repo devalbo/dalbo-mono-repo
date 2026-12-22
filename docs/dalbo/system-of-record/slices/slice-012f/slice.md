@@ -22,7 +22,7 @@ Rendered by dalbo from store/slices/slice-012f/slice.log.jsonl at each write: ne
 
 - **Name:** implementation: this repo's hand-written boxes migrated into rows, and the switch-over
 - **Parent:** slice-012f
-- **State:** none
+- **State:** building
 - **Owner:** cl-vk7
 - **Started:** not yet
 
@@ -30,29 +30,36 @@ Rendered by dalbo from store/slices/slice-012f/slice.log.jsonl at each write: ne
 
 - 2026-12-21T16:53:14.647Z, sliceOwnerSet by devalbo (`aU7NoZlJ`): sliceOwner cl-vk7; note none
 - 2026-12-21T16:53:14.647Z, sliceAdded by devalbo (`uem3pK_t`): sliceName implementation: this repo's hand-written boxes migrated into rows, and the switch-over; parentSliceId slice-012f
+- 2026-12-21T17:14:39.566Z, sliceStateSet by cl-ops1 (`wLSoY1Wy`): sliceState building; stateReason none; atCommit none; note none
 
 ## slice-012f.reconciliation
 
 - **Name:** reconciliation: this repo's hand-written boxes migrated into rows, and the switch-over
 - **Parent:** slice-012f
-- **State:** none
+- **State:** landed-on-parent
 - **Owner:** cl-ops1
+- **Note:** reconciled by cl-ops1 at cb510bab; landed with slice-012f's build on main at e6e641b7
 - **Started:** not yet
 
 ### Facts, newest last
 
 - 2026-12-21T16:53:15.846Z, sliceAdded by devalbo (`bGIUUc8T`): sliceName reconciliation: this repo's hand-written boxes migrated into rows, and the switch-over; parentSliceId slice-012f
 - 2026-12-21T16:53:15.846Z, sliceOwnerSet by devalbo (`sLd9dz1W`): sliceOwner cl-ops1; note none
+- 2026-12-21T17:14:40.805Z, sliceStateSet by cl-ops1 (`JMSbrxWf`): sliceState building; stateReason none; atCommit none; note none
+- 2026-12-22T00:08:52.611Z, sliceStateSet by cl-ops1 (`e7yCgbTS`): sliceState landed-on-parent; stateReason none; atCommit none; note reconciled by cl-ops1 at cb510bab; landed with slice-012f's build on main at e6e641b7
 
 ## slice-012f.verification
 
 - **Name:** verification: this repo's hand-written boxes migrated into rows, and the switch-over
 - **Parent:** slice-012f
-- **State:** none
+- **State:** landed-on-parent
 - **Owner:** cl-rv1
+- **Note:** checks handed off at 973fd1cb; landed with slice-012f's build on main at e6e641b7
 - **Started:** not yet
 
 ### Facts, newest last
 
 - 2026-12-21T16:53:15.251Z, sliceOwnerSet by devalbo (`50tlimeA`): sliceOwner cl-rv1; note none
 - 2026-12-21T16:53:15.251Z, sliceAdded by devalbo (`86k6aKnF`): sliceName verification: this repo's hand-written boxes migrated into rows, and the switch-over; parentSliceId slice-012f
+- 2026-12-21T17:14:40.205Z, sliceStateSet by cl-ops1 (`kTe0VX7t`): sliceState building; stateReason none; atCommit none; note none
+- 2026-12-22T00:08:51.986Z, sliceStateSet by cl-ops1 (`XfIQKBVX`): sliceState landed-on-parent; stateReason none; atCommit none; note checks handed off at 973fd1cb; landed with slice-012f's build on main at e6e641b7

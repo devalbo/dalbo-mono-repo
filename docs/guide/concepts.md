@@ -415,7 +415,8 @@ PHASE"; of the config port, "because persistence is important for those config i
   (item 148): each a section to come, moved behind the port a slice at a time (item 185), its place kept or changed by
   that slice's design.
 
-**Built:** nothing yet. **Designed:** the port with its first section, slice-012f.
+**Built:** nothing yet. **Designed:** the port with its first section, slice-012f, given to the JSON store, the one
+place that reads it (its contract's answer 52); `Context.workspaceConfig` with the first reader outside the store, item 185.
 
 ### Store
 

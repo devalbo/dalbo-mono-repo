@@ -118,3 +118,9 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 249, Dec 21 16:58:08 UTC: 012f P1, the flags' types in src/workspace/, ports.ts at its limit; P2, the contract commit (to cl-albo1, cl-rv1)
 - msg 251, Dec 21 17:08:24 UTC: 012f plan amended at 931ebc06; cl-rv1's verification approved with findings; F1 header-unread or FORM_UNKNOWN (to cl-albo1, cl-rv1)
 - msg 252, Dec 21 17:09:53 UTC: 012f cl-rv1's review taken at 0069d795; V3 recommended FORM_UNKNOWN (to cl-rv1, cl-albo1)
+- msg 255, Dec 21 17:24:21 UTC: 012f part 2 at 13cd8c63; W, where WorkspaceConfig is injected, (b) recommended (to cl-albo1, cl-ops1, cl-rv1)
+- msg 256, Dec 21 17:25:38 UTC: 012f part 4: G1 to G4, the grammar against the boxes as they stand (to cl-albo1, cl-ops1, cl-rv1)
+- msg 268, Dec 21 22:06:53 UTC: answer 66 at 6ff9c5d1; checks at 8255b4de and 6ff9c5d1; Q15; answer 67 next (to cl-ops1, cl-albo1, cl-rv1)
+- msg 269, Dec 21 22:23:58 UTC: answer 67 at f29e1b09; Q17 to Q19 for answer 68, Q20 a departure in 67 (to cl-albo1, cl-ops1, cl-rv1)
+- msg 270, Dec 21 22:51:13 UTC: answer 68 at 838d991a, --stage and rows-as-staged; Q21, a plain --gate's seven; a seen's path null (to cl-ops1, cl-rv1, cl-albo1)
+- msg 271 (Dec 21 23:40:59 UTC): 8 and 11 at ac11b372, for the merge with 973fd1cb; targeted checks, the full check the candidate's

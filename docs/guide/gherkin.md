@@ -114,6 +114,10 @@ context, the set-up to paste, the command, and the outcome against the one expec
 15. **An optional group that doesn't match is `""` to a step, not `undefined`** (the same): quickpickle gives an unmatched
     `(…)?` as an empty string, so a step tests `thing !== ""`, or the group is made `(?:…)` with a default.
 
+16. **No test relies on an order it didn't ask for** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 3): "maybe we need to ask for a sort order or
+    explicitly test to accommodate unsorted... hoping for a certain sorting is bad news". Where order matters, the
+    contract names a key of the rows' own and the scenario checks it; where it doesn't, the `Then` compares without order.
+
 ## An example: START-25, before and after
 
 Before (slice-002a3 at `0a6abfe`): one scenario for two cases, the steps scripting commands, quotes

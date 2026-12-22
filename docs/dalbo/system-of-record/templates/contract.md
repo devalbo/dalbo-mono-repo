@@ -49,7 +49,11 @@ to last (cl-rp1, 2026-12-21, slice-012e's design review round 4, as slice-012d's
 
 **Every option that takes an agent, a slice or an id, with each odd value** (slice-012e's retro, cl-albo1: `nobody`
 answered "no messages" at the build, answer 19): for each such option, what `--self`, `nobody`, an unknown name and a
-retired one each give, a refusal or a result, in its own row.
+retired one each give, a refusal or a result, in its own row; and a list of them, `a,b`, with each of those in it
+(devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 1).
+
+**The order of every list a command prints or returns,** by a key of the rows' own, written here: a list whose order
+isn't said is one no test may rely on (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 1, 3).
 
 **The order of every list** a command prints or a function returns, and its tie-break (slice-012e's retro: a
 message's addressees came back in Evolu's order, SLIKS-01b, answer 18): `by <key>, then <key>`, never "as stored".

@@ -421,3 +421,15 @@
 - **Answered,** devalbo, 2026-12-21: "is this a part of the grammar we've specified already? if so, i think 1 because we
   are assuming the reader has read the message that the follower precedes". It isn't yet: `follows` added, as `after`;
   msg 171's words in the report.
+
+### cl-albo1 ask 23: a slice that lands in parts, item 196
+
+- **Kind:** decide.
+- **Why:** slice-012f's build landed on `main` at `e6e641b7` (cl-ops1's msg 226) with the switch-over and part 12 still
+  to come; dalbo can't say so: no state for it, a note can't be set alone (item 191), and `slices` suggests
+  `landed-on-parent`, which is wrong.
+- **Framing:** (a) each land a fact of its own on the slice (`slice land --part`), shown in `slices` (recommended: a
+  record of what landed when, which a state can't hold); (b) a state of its own, `partly-landed`; (c) neither, kept by
+  hand in `landing.md`.
+- **Blocks:** nothing now; `landing.md` holds it by hand.
+- **Asked:** 2026-12-22.

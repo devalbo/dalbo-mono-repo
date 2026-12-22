@@ -292,3 +292,51 @@ devalbo 2026-12-20 poll: cl-albo1 489; run-parts.py part 4 reads moon's pins
 devalbo 2026-12-20 poll: cl-albo1 494; at slice-027's land, tell cl-albo1
 devalbo 2026-12-20 poll: cl-albo1 495, cl-rp1 124; notes finished, msg 186; checkpoint-ops1-33
 devalbo 2026-12-20 poll: cl-rp1 125, 126, cl-albo1 497; slice-027 closes at checkpoint-ops1-34
+
+(The 2026-12-21 lines below were kept late, on 2026-12-21, from my polls in `by-hand.md`: the reads as they were logged; the times weren't kept.)
+
+devalbo 2026-12-21 poll: cl-albo1 584; the daily's finding 2 fixed; checked in `commands.md`, the daily's row updated; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 593; slice-012d's hand-off checked and written in `landing.md`; msg 206 to cl-rp1
+devalbo 2026-12-21 poll: cl-rp1 162; slice-012d's landing reconciled; ask 7 to devalbo
+devalbo 2026-12-21 poll: cl-albo1 595; 012e's Design 0; the words half of finding 1 mine at the land; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 599, 602 and cl-rp1 165; my slice-012d retro note written, Done
+devalbo 2026-12-21 poll: cl-rp1 167; slice-012d's retro; my lines read right; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 617; slice-012e's hand-off checked and written in its `landing.md`; the candidate's check given
+devalbo 2026-12-21 poll: cl-albo1 618; the build's reconciliation mine on trial, my soul's new lines read; candidate-ops1-32 running; nothing to send
+devalbo 2026-12-21 poll: cl-rp1 170; slice-012e approved, its finding placed with cl-albo1; nothing to send till the land
+devalbo 2026-12-21 poll: cl-albo1 619; item 189; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 620; item 190; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 631, 633, 637, 638, cl-rp1 172, 174, cl-rv1 274; slice-012e's retro written; 012f's migration mine to orchestrate (answer 36); a checkpoint given
+devalbo 2026-12-21 poll: cl-rv1 280, cl-vk7 246; 012f's rehearsals; H1 mine; msg 213
+devalbo 2026-12-21 poll: cl-albo1 639; 012f answer 37; the rehearsal block, the sitting's first block and the relay's return mine to write; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 640, cl-vk7 247; slice-012f's `rehearsals/lessons.md` begun, mine (answer 38); nothing to send
+devalbo 2026-12-21 poll: cl-albo1 641 to 644, cl-rv1 281; slice-012f approved and started at fd7c0211; the guard answers 39 and 40, in `lessons.md`; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 646 to 651, cl-vk7 248; slice-012f reconciled at ee43ad1a, the build's reconciliation mine; `lessons.md` takes the header forms (answer 44); the parts' `building` given; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 652, cl-rp1 186; answer 46 in `lessons.md`; cl-rp1's three findings placed, msg 214
+devalbo 2026-12-21 poll: cl-rp1 187, cl-vk7 253; slice-012f parts 0 and 1 at 863dcf6f, 71bb87fc; ask 8 to devalbo
+devalbo 2026-12-21 poll: cl-rp1 188, cl-vk7 254; slice-012f's `landing.md` begun, the build's parts kept there; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 655, 656, cl-rv1 288, 289, cl-vk7 255 to 257; 012f's verification handed off at 4bb1d8d9; the relay stopped, not edited out (answer 57), in `lessons.md`; nothing to send
+devalbo 2026-12-21 poll: cl-rp1 189, cl-rv1 290; no relay at localhost:4398; msg 215, rp1's 6 (a)
+devalbo 2026-12-21 poll: cl-albo1 657, 658, cl-rp1 190, cl-rv1 291; answer 58, the relay window, in `landing.md` and `lessons.md`; cl-rv1's half done at 1ee959d7; nothing to send
+devalbo 2026-12-21 poll: cl-vk7 258, cl-albo1 659, cl-rv1 292; part 4 at 6b42bb93, rv1's head 33216bd0, in `landing.md`; nothing to send
+devalbo 2026-12-21 poll: cl-vk7 259 to 262; parts 5 to 10 in `landing.md`; msg 216, sizes fixed at the reconciliation
+devalbo 2026-12-21 poll: cl-albo1 660, cl-rv1 293, cl-vk7 263; answer 60, heads 6db61585 and bc74a2f3, Q12, in `landing.md` and `lessons.md`; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 661; the reconciliation's worktree to move, worktree-ops1-1 given; nothing to send
+devalbo 2026-12-21 poll: cl-vk7 264; 9c6976a7 the implementation's head, in `landing.md`; worktree-ops1-1 not yet run; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 662; answer 62, both halves' commits to come, in `landing.md`; worktree-ops1-1 not yet run; nothing to send
+devalbo 2026-12-21 poll: cl-rv1 294, cl-vk7 265; rv1's head 0a48a86a, Q13 waiting, in `landing.md`; worktree-ops1-1 not yet run; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 663, cl-rv1 295; answer 63, rv1's head 0768765b, in `landing.md`; worktree-ops1-1 not yet run; nothing to send
+devalbo 2026-12-21 poll: cl-vk7 266, cl-albo1 664; 4edddbbd merged, passWithNoTests out at b0202bc2; seams 15 of 24 fail; msg 218 to cl-rv1
+devalbo 2026-12-21 poll: cl-albo1 665; answer 65 in `landing.md`; nothing to send
+devalbo 2026-12-21 poll: cl-rv1 297, cl-vk7 267; 012f at 63fb161a, 8 left; msg 220 to cl-rv1, cl-vk7
+devalbo 2026-12-21 poll: cl-albo1 666 to 668, cl-rv1 298, 299, cl-vk7 268; 012f at c693a220, all passing; answers 67, 68 recorded; msg 221
+devalbo 2026-12-21 poll: cl-albo1 669, cl-rv1 300; answer 69 in `landing.md`; waiting on 68's heads; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 670, cl-rv1 301, cl-vk7 269; 012f at 424e5fb8; msg 222 to cl-rv1
+devalbo 2026-12-21 poll: cl-albo1 671 to 673, cl-rv1 302, 303, cl-vk7 270; 012f reconciled at 3e81bdf1; msg 223; candidate-ops1-33 given
+devalbo 2026-12-21 poll: cl-albo1 674, 675, cl-rp1 192 to 194; build land not approved, answer 74 to build; in `landing.md`; nothing to send
+devalbo 2026-12-21 poll: cl-rv1 304; S4b, S4c in `landing.md`; candidate-ops1-34 still running; nothing to send
+devalbo 2026-12-21 poll: cl-albo1 676, 677, cl-rv1 305 to 307; migrate-boxes timed alone, 329 s under load 91; in `landing.md`; nothing to send
+devalbo 2026-12-21 poll: cl-vk7 271, cl-rp1 196; 012f merged at cb510bab, checks pass; msg 225; candidate-ops1-35 given
+devalbo 2026-12-21 poll: cl-rp1 197; the build land approved at cb510bab, its check the candidate's
+devalbo 2026-12-22 poll: cl-albo1 678, cl-rp1 198; the checkpoint mine, one commit; msg 227
+devalbo 2026-12-22 poll: cl-rp1 199; 23:3x placed by window, my msg 227 wrong there; msg 228

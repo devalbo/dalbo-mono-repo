@@ -508,3 +508,31 @@ cl-albo1 535 read 2026-12-20 22:46 by poll: sign-off asked at 05885da4; signed o
 2026-12-21 17:09 by poll: read cl-albo1 649, cl-vk7 251; review taken, 79bebc4b; msg 285
 2026-12-21 17:10 by poll: read cl-vk7 252; cl-vk7's plan approved round 2 at 0069d795; msg 286
 2026-12-21 17:11 by poll: read cl-albo1 650; 9c2ac380 merged; answer 45 at ee43ad1a; msg 287
+2026-12-21 17:29 by poll: read cl-albo1 651; 012f's checks built, 2b765691, f2cece15, 33af57f4; msg 288
+2026-12-21 17:31 by poll: read cl-albo1 652 to 655, cl-ops1 214, cl-vk7 255, 256; checks at 4bb1d8d9; msg 289
+2026-12-21 17:39 by poll: read cl-albo1 656; answer 57 taken, 4dea561e; msg 290
+2026-12-21 17:43 by poll: read cl-albo1 657; answer 58 taken, 1ee959d7; msg 291
+2026-12-21 19:46 by poll: read cl-albo1 659; answer 59 taken, 33216bd0; msg 292
+2026-12-21 20:40 by poll: nothing new
+2026-12-21 20:47 by poll: read cl-albo1 660; answer 60 taken, bc74a2f3; msg 293
+2026-12-21 20:59 by poll: read cl-albo1 661, 662; answers 61, 62 taken, 0a48a86a; msg 294
+2026-12-21 21:01 by poll: nothing new
+2026-12-21 21:07 by poll: read cl-albo1 663; answer 63 taken, 0768765b; msg 295
+2026-12-21 21:11 by poll: nothing new
+2026-12-21 21:15 by poll: nothing new
+2026-12-21 21:26 by poll: read cl-ops1 217, cl-albo1 664; S2 over FileOps, c1a1a15f; msg 296
+2026-12-21 21:41 by poll: read cl-ops1 218, 219; steps fixed at 0a5252b1; msg 297
+2026-12-21 21:53 by poll: read cl-albo1 665; answer 65 taken, 3cbe59be; msg 298
+2026-12-21 22:02 by poll: read cl-albo1 666, cl-ops1 220; C7c, a58489bf; msg 299
+2026-12-21 22:12 by poll: read cl-albo1 667, 668, cl-vk7 268; answers 67, 68 taken, 5a5085b9; msg 300
+2026-12-21 22:17 by poll: read cl-ops1 221; nothing to do, msg 300 already gives 5a5085b9
+2026-12-21 22:20 by poll: read cl-albo1 669; answer 69 taken, 400f04c4; msg 301
+2026-12-21 22:33 by poll: read cl-vk7 269, cl-albo1 670; 67 run over scratch, 3b5d6229; msg 302
+2026-12-21 22:36 by poll: read cl-ops1 222; both fixed at 3b5d6229, msg 302 crossed it
+2026-12-21 22:46 own work (devalbo: go): planted faults F1 to F9, C5c, P1 at once; af0c5b61; msg 303
+2026-12-21 23:16 by poll: read cl-albo1 671 to 673, cl-vk7 270, cl-ops1 223; faults over answer 68, S4b and S4c, f837b6fe; msg 304
+2026-12-21 23:25 by poll: read cl-albo1 675, cl-ops1 224; answer 74 taken, d1b71712's fixes in, 62030355; msg 305
+2026-12-21 23:25 by poll: read cl-albo1 676; answer 75 in the plan, 9c57ba9e; msg 306
+2026-12-21 23:31 by poll: read cl-albo1 677; answer 76 taken, 973fd1cb; msg 307
+2026-12-21 23:31 by poll: nothing new
+2026-12-22 00:12 by poll: read cl-vk7 271, cl-ops1 225 and 226, cl-rp1 197; nothing asked; my box's headers and inbox lines read clean by the landed readers

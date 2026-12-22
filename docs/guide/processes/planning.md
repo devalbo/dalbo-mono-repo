@@ -174,6 +174,10 @@ flowchart TD
    fine for what's newly learned:** new information, experience or a finding, each amendment saying what was learned
    (devalbo, 2026-12-14, of the retros' proposal 5: "pretty much, and it's ok to amend because of new learnings, information, or experience").
 
+**A change to the catalog's shape is a contract change, decided at the design** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 2): a command's
+words, its options, what it prints, its refusals and their order are the contract's, so a change to any of them is
+asked and answered as a contract question, never made at the build.
+
 ## 2. The implementation and the verification, apart and at once
 
 **The contract is code and a file, on the slice's branch, before either starts** (devalbo, 2026-12-21: "ideally,
@@ -342,7 +346,7 @@ as they were begun.
 ## 3. Brought together
 
 By **the reconciler**, twice: the implementation and verification plans here, then the build and the checks, in
-[building](building.md#2-brought-together). The planner does it (devalbo, 2026-12-12: "yes, planner acts as reconciler"), in its own worktree, on a third
+[building](building.md#2-brought-together). The planner does the plans' reconciliation, and that alone (the build's is the build's reconciler's, [roles](roles.md), Reconciler) (devalbo, 2026-12-12: "yes, planner acts as reconciler"), in its own worktree, on a third
 purpose subslice, **`<slice>.reconciliation`** (devalbo, 2026-12-13: "maybe there should be a slice purpose
 integration to bring together the implementation and verification branches"; the name, "reconciliation";
 then "this can be the branch that gets integrated into parent, also"). **Its git writes are the
@@ -420,7 +424,12 @@ against. The reconciliation branch holds both halves, so neither writer reads it
    the user may too. Changes asked go back to 2. Recorded in the slice's story and State line, by
    the planner. Then the reconciler merges the reconciliation branch into the slice's branch.
 
-What's next is [building](building.md).
+What's next is [building](building.md). **Planning is over when the plans' reconciliation is merged into the slice's
+branch and the slice is set `building`.** The build's reconciler is assigned `<slice>.reconciliation` (`slice assign`);
+the plans' reconciler leaves the branch (`git checkout --detach` in its own worktree) and says so in the hand-off
+message, so the build's reconciler can take it (devalbo, 2026-12-21, cl-rp1's ask 15, (a): "i think (a) with a clanker
+managing its workbranches would hopefully cover it"; slice-012f's `.reconciliation` stayed checked out in cl-albo1's
+worktree till devalbo removed it).
 
 **The planner's entries,** while the slice's branch is in the builder's worktree, are written in a file of its
 own in the slice's folder on `records`, and the builder commits them verbatim, `plan: <planner>'s entries`

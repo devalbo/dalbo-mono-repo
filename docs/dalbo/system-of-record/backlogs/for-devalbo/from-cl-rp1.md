@@ -262,3 +262,74 @@ the answers quoted.
 - **Done when:** your answers, quoted here and in the retro.
 - **Blocks:** nothing; slice-012e is closed once the retro is committed.
 - **Asked:** 2026-12-21, in the retro and cl-rp1 msg 174.
+- **Answered:** 2026-12-21, devalbo, by interview. Six taken as proposed, and 3 in his words:
+  - 1, 2, 4, 5 and 6: "Take it".
+  - 7: "Item enough", the item through cl-albo1's msg 211.
+  - 3: "maybe we need to ask for a sort order or explicitly test to accommodate unsorted... hoping for a certain
+    sorting is bad news". So no code or test relies on an order it didn't ask for: where order matters, a sort by a
+    key of the rows' own; where it doesn't, the test compares without order.
+  - The guide lines go to their writer, cl-albo1, in cl-rp1 msg 194. — closed
+
+### cl-rp1 ask 15: who holds a worktree, and where each purpose branch is checked out?
+
+- **Kind:** decide.
+- **Why:** devalbo, 2026-12-21: "did we have some worktree confusion? do we need to be clearer about who owns a
+  worktree or does the plan need to better coordinate collaborative worktrees?" Yes, twice:
+  - **slice-012e:** a full check ran while its worktree was edited, giving 318 failures for nothing in the code (its
+    retro; proposal 4, taken in ask 14).
+  - **slice-012f:** `slice-012f.reconciliation` was checked out in cl-albo1's `dalbo-mono-repo-albo1-012fr`, from the
+    plans' reconciliation. git checks a branch out in one worktree only, so cl-ops1, the build's reconciler, couldn't
+    take it until devalbo's `worktree-ops1-1` removed cl-albo1's worktree (`slices/slice-012f/landing.md`, "Where the
+    reconciliation is made").
+- **The cause:** roles.md, Reconciler, now gives the two reconciliations to two takers, the planner and cl-ops1. The
+  plans' reconciliation is the planner's; the build's is cl-ops1's, on trial (devalbo, 2026-12-21). But they share
+  one branch, and planning.md 3 still says "The planner does it … in its own worktree". Nothing says how the branch
+  passes from one worktree to the next, or whose worktree it's in.
+- **Framing**, (a) and (b) together, (c) alone, or (d):
+  - **(a) Ownership, in AGENTS.md:** a clanker's worktree is used by it alone, and nobody else writes or runs a
+    check there. A purpose branch is checked out only in the worktree of whoever commits on it now. Everyone else
+    reads it by hash, as a reviewer detaches its own worktree there. A branch passes to its next taker by its holder
+    leaving it: `git checkout --detach` in the holder's own worktree, a reviewer's move already allowed. It's said in
+    the hand-off message, so no worktree has to be removed. Words for AGENTS.md, under "Commit on your slice
+    branch":
+
+    > **A worktree is its owner's alone, and a branch is checked out where it's committed on.** Nobody else writes
+    > or runs a check in another's worktree. A purpose branch is checked out only in its current taker's worktree;
+    > the others read it by hash. Handing it on, its holder detaches (`git checkout --detach` in its own worktree)
+    > and says so in the hand-off message, and the taker checks it out in its own.
+
+  - **(b) Coordination, in the plan:** the plan's roles section names each purpose branch with its takers in order,
+    and each taker's worktree folder. For example, `.reconciliation`: the planner's `-albo1-012f` for the plans, then
+    cl-ops1's `-ops1-012f` for the build. planning.md 3's "The planner does it … in its own worktree" is brought to
+    roles.md's two takers. That's cl-albo1's to write.
+  - **(c) One shared worktree a slice,** used by turns: it saves folders and `pnpm install`s, but it's the 012e
+    failure made routine, and it needs turn-taking that nothing records.
+  - **(d) Nothing new:** handle each case as it comes, which cost a round and a removal in 012f.
+- **Mine:** (a) and (b). They follow AGENTS.md's areas ("Each agent has areas of its own: only it writes there"),
+  and a hand-off becomes one detach, said in the message. dalbo could later check it at `slice set`, which is a
+  backlog item if taken.
+- **Done when:** your answer, quoted here. If (a), the AGENTS.md line is in devalbo's commit. If (b), cl-albo1's
+  planning.md and plan template lines.
+- **Blocks:** nothing now. slice-012f's next hand-offs (the build land's merge, the stagings) go as they are.
+- **Asked:** 2026-12-21, by devalbo's question in this session.
+- **Answered:** 2026-12-21, devalbo: "i think (a) with a clanker managing its workbranches would hopefully cover it".
+  So it's (a), and (b) isn't taken. Each clanker checks out its own purpose branches in its own worktree, and leaves
+  them when it hands them on. Then devalbo asked: "is it clear when planning is over and reconciliation should be the
+  working mode?"
+  - **What dalbo records:** the moment is clear there. slice-012f went to `building`, and
+    `slice-012f.reconciliation` was assigned to cl-ops1, with the note "plans reconciled and approved both ways, the
+    slice branch at ee43ad1a" (`dalbo slices`).
+  - **What the guide doesn't say:** planning.md 3.3 ends "What's next is building", and building.md 2 begins "By the
+    reconciler". Neither says that the branch changes hands there, or that the plans' reconciler leaves it.
+  - **Proposed for planning.md 3.3, cl-albo1's to write:** "Planning is over when the plans' reconciliation is merged
+    into the slice's branch and the slice is set `building`. The build's reconciler is assigned
+    `<slice>.reconciliation` (`slice assign`); the plans' reconciler leaves the branch (`git checkout --detach` in its
+    own worktree) and says so in the hand-off message."
+  - **The AGENTS.md line, for devalbo's commit:**
+
+    > **A clanker manages its own work branches, in its own worktree.** A purpose branch is checked out only in the
+    > worktree of the clanker it's assigned to now, and nobody else writes or runs a check there; the others read it
+    > by hash. Handing a branch on, as at `slice assign`, its holder leaves it (`git checkout --detach` in its own
+    > worktree) and says so in the hand-off message, and the taker checks it out in its own.
+
+    — open until the two lines are written

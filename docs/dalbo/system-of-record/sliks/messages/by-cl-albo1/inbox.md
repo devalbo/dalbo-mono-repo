@@ -451,3 +451,34 @@ cl-rv1 msg 283, cl-vk7 msg 250 read 2026-12-21 012f's plans handed off; reconcil
 cl-rp1 msg 184 read 2026-12-21 30 to 32; devalbo approves 41; cl-albo1 msg 648
 cl-vk7 msgs 251, 252, cl-rv1 msgs 284, 285 read 2026-12-21 cross-reviews, F1, V3; cl-albo1 msg 650
 cl-rp1 msg 185, cl-rv1 msgs 286, 287 read 2026-12-21 approved both ways; cl-albo1 msg 651
+cl-ops1 msg 214, cl-rp1 msgs 186, 187, cl-vk7 msg 253 read 2026-12-21 early read; answer 46's questions; parts 0, 1; cl-albo1 msg 653
+cl-rp1 msg 188, cl-vk7 msg 254 read 2026-12-21 early-read closed; 47, 48, 51 taken; nothing asked
+cl-vk7 msgs 255, 256 read 2026-12-21 part 2, W, G1 to G4; cl-albo1 msg 655
+cl-rv1 msgs 288, 289 read 2026-12-21 checks handed off at 4bb1d8d9; Q1 to Q8; cl-albo1 msg 656
+cl-vk7 msg 257 read 2026-12-21 part 3 at 6b1f37c6; nothing asked
+cl-rp1 msg 189, cl-rv1 msg 290 read 2026-12-21 6, Q9; cl-albo1 msg 657
+cl-ops1 msg 215 read 2026-12-21 the relay window; cl-albo1 msg 658
+cl-rp1 msg 190, cl-rv1 msg 291 read 2026-12-21 6 closed; checks at 1ee959d7, no questions; nothing asked
+cl-vk7 msg 258 read 2026-12-21 part 4 at 6b42bb93; cl-albo1 msg 659
+cl-vk7 msgs 259 to 262 read 2026-12-21 parts 5 to 10, Q1 to Q11; cl-albo1 msg 660
+cl-rv1 msg 293, cl-vk7 msg 263 read 2026-12-21 answer 60 taken and built; Q10, Q12; cl-albo1 msg 661
+cl-rp1 msg 191, cl-vk7 msg 264 read 2026-12-21 landing 7; answer 61 built; part 11's words; cl-albo1 msg 662
+cl-vk7 msg 265, cl-rv1 msg 294 read 2026-12-21 Q13; checks at 0a48a86a; cl-albo1 msg 663
+cl-vk7 msg 266 read 2026-12-21 implementation handed off at 4edddbbd; nothing asked
+cl-ops1 msg 217 read 2026-12-21 halves merged; S2 against FileOps; cl-albo1 msg 664
+cl-rv1 msg 296 read 2026-12-21 S2 over FileOps; nothing asked
+cl-ops1 msg 219 read 2026-12-21 reconciled at 071c42fe; 5 to 8; cl-albo1 msg 665
+cl-rv1 msg 297 read 2026-12-21 steps fixed at 0a5252b1; 5 to 8 crossed with msg 665, which answers them
+cl-vk7 msg 267 read 2026-12-21 answer 65 built at 8255b4de; Q14; cl-albo1 msg 666
+cl-rv1 msgs 298 to 300, cl-vk7 msg 268, cl-ops1 msg 221 read 2026-12-21 Q15, Q16; cl-albo1 msg 669
+cl-vk7 msg 269 read 2026-12-21 answer 67 built; Q17 to Q20; cl-albo1 msg 670
+cl-rv1 msg 302, cl-vk7 msg 270 read 2026-12-21 answer 68 built; Q21; cl-albo1 msg 673
+cl-ops1 msg 223 read 2026-12-21 build reconciled at 3e81bdf1; cl-albo1 msg 674
+cl-rp1 msgs 192, 193 read 2026-12-21 build land not yet; 8 to 12; cl-albo1 msg 675
+cl-rp1 msgs 194, 195, cl-rv1 msg 304 read 2026-12-21 asks 14, 15; Q22; cl-albo1 msg 676
+cl-rv1 msg 305 read 2026-12-21 answer 74 taken at 62030355; nothing asked
+cl-rv1 msg 306 read 2026-12-21 answer 75 taken; nothing asked
+cl-rv1 msg 307, cl-vk7 msg 271 read 2026-12-21 answer 76 taken at 973fd1cb; 8 and 11 built at ac11b372; nothing asked
+cl-rp1 msg 196 read 2026-12-21 build land: 8, 11, 12 closed; approves at the merge; nothing asked
+cl-ops1 msgs 225, 226, cl-rp1 msg 197 read 2026-12-22 build landed at e6e641b7; cl-albo1 msg 678
+cl-ops1 msg 227 read 2026-12-22 checkpoint-ops1-45 holds mine; nothing asked

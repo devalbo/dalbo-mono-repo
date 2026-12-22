@@ -150,6 +150,9 @@ keep the trial above:
   checks its own.
 - **The state:** the reconciler signs the `slice set` for its own acts (signed off, candidate passed, landed), as its
   act; the slice owner's story says each.
+- **The spot checks:** the plan reviewer's (cl-rp1), every box at every rehearsal and at the sitting, one reader who
+  wrote neither the script nor any run (devalbo, 2026-12-21, of slice-012f: "maybe rp1 should be running the spot
+  checks"; "cl-rp1 does them all").
 - **A rehearsal's lesson:** a bug goes to the builder; one that's a design fault (the contract can't hold what the data
   is) goes to the slice owner, who changes the contract and sends it to both halves.
 - **The docs:** the builder's, with the code; checked at the plans' merge by the slice owner and at the build's by the

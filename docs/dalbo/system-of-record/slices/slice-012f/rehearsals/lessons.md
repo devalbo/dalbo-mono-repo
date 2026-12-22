@@ -13,12 +13,51 @@ spot checks); its finding to cl-vk7 and scenario from cl-rv1, where the script w
 
 - The shared store's config names the real `records` worktree as the JSON store's root, and a relay: a plain copy
   writes into the real `records` and syncs through the relay (cl-vk7 msg 246, H1). Changes the copy: its root set to
-  the scratch clone, the relay removed, the config printed back before the first run (answer 37); the script refuses
+  the scratch clone, the relay stopped (answer 57, in place of answer 37's removal), the config printed back before the first run; the script refuses
   otherwise, `MIGRATION_STORE_UNSAFE` (cl-vk7 msg 247; answers 39 and 40, the path rule wherever either store
   variable chose the folder, cl-rv1's U1). **Open** till the guard is built and covered by cl-rv1's three scenarios.
+- **The config's relay can't be taken out:** its schema requires the relay's folder, and every Evolu store syncs to
+  `DALBO_RELAY`'s address (cl-rv1 Q1, answer 57). Changes the copy: the root still set to the scratch clone, but sync
+  is stopped by stopping the relay, before the first run, started again after the switch-over, both printed in
+  `landing.md`; the guard refuses when a relay answers at the store's address. Changes the H1 line above. **Open** till
+  part 5's probe is built and R3 covers it.
+- **The guard covers the script's runs, not the reads over a copy** (cl-rp1 msg 189, 6): `sliks`, `inbox` and
+  `facts export` on a copy sync it into the shared store if a relay answers. Answer 58 (cl-albo1 msgs 657, 658): the relay
+  down from the first copy to the last deleted, started once at the window's end; every opening checked first, my
+  blocks and cl-rp1's reads. **Closed** in the contract; held at each rehearsal.
+- **The boxes as they stand hold forms the first grammar didn't:** relation clauses naming no message (and `amends`),
+  words around a target, msg 616's header, and inbox lines beyond the plain form (cl-vk7's scan, msg 256, G1 to G4).
+  Changes the script: answers 53 to 56, and 59. Part 4 (`6b42bb93`) read every header and inbox line of the working
+  copy in a scratch run; C2d covers each inbox form at `33216bd0`. **Open** till a rehearsal reads the named commit
+  whole: a message written since is the next form missed.
+- **A rehearsal in memory finds what a scan doesn't** (cl-vk7 msg 263): run twice, an author's relation that waited in
+  round 1 got its row in round 2, after another's, so the page's order differed (Q12, cl-ops1's msg 83). Each
+  rehearsal on a copy runs every author twice, as the sitting will. **Open** till Q12 is answered.
+- **An inbox line in a form of its own is read as prose** (cl-vk7 msg 267): cl-vk7's reads since msg 660 had a leading
+  `- `, which the grammar doesn't read, so under answer 65 they'd be `reads-nothing`, not seens; put right before they
+  were committed. Before each rehearsal's commit is named, every inbox's newest lines are looked at for a form of their
+  own. **Open**: each rehearsal.
+- **Answer 68 changes what a rehearsal is** (cl-albo1 msg 668, devalbo's amendment): a staging into a folder, no copy
+  of the shared store, so the copy's config, its relay window (answer 58) and its deletions fall; the relay is down for
+  the sitting alone. The lessons above about copies hold only for the sitting's own backup copy. **Open** till
+  `--stage` is built.
 - While any box isn't imported, `sliks` and `inbox --unread` refuse `BOX_NOT_IMPORTED`; a rehearsal of one box can't be
   read back or gated (cl-rv1 msg 280, A1; cl-vk7 msg 246, H2). Changes the rehearsal: the whole sitting each time
   (answer 37). **Closed** by answer 37.
+
+- **A time read off the box is checked against the script, not the contract's words alone** (cl-rp1 msg 199): cl-ops1's
+  msg 227 called `23:3x` `unmapped`; `placing.ts` places it by `window`, and only an unreadable clock (`06:xx`) is
+  `TIME_UNPLACED`, so `unmapped`. Corrected in msg 228. **Closed.**
+
+## In every spot-check set, never dropped
+
+Every set is cl-rp1's, over every box, at each rehearsal and at the sitting (answer 46, cl-albo1 msg 652); a rehearser's
+note names the commit and seed for it.
+
+- **One of each header form,** each field read against the file by eye (answer 44, cl-rp1's 30; cl-albo1 msg 648): a
+  list, a range, both together, a `;` note, a `from`, and a target with no writer. The rows were written from the
+  grammar's own reading, so a misread target agrees on both sides; only the body and these checks catch it on the real
+  boxes. A `;` note and a `from` reach no row: the header is kept whole in the report (devalbo, at the design).
 
 ## The iterations
 

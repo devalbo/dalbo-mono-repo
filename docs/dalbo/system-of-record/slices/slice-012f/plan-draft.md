@@ -62,6 +62,10 @@ record, not in dalbo's schema.
 - [ ] **`sliks tx` refuses `nobody` with another addressee** (item 189, cl-rp1's finding at slice-012e's land, msg 170;
       (devalbo, 2026-12-21: "yes, vk7 builds and rv1 verifies; add 189 to 12f")): `--to nobody,<agent>` refused `VALUE_INVALID`, exit 2, nothing written, as `nobody` in a read's option
       is (012e's answer 19). _Why:_ from the switch-over `tx` writes the messages, and the catalog has `nobody` alone.
+- [ ] **The migration code retired, the slice's wrap-up** (contract answers 51, 72; item 194 folded in): after the
+      switch-over, the script and every test of it removed, the reports kept on `records`; a last land. _Why:_ devalbo,
+      2026-12-21: "we'll need to retire this migration script as part of cleanup/wrap up of this slice"; "oh, wait... if
+      cleanup was part of 12f, keep it that way".
 - [ ] **Then slice-012's own retro,** over 012a to 012f, by cl-rp1 (devalbo, 2026-12-21: "not until end of all of 12";
       `slice-012/notes.md`).
 
@@ -349,3 +353,78 @@ The migration over the boxes as they are at the run, in the record.
   header failures are which); both merged on the reconciliation at `9c2ac380`. Waiting on cl-rv1's approval there.
 - **2026-12-21:** **the plans approved both ways** (cl-rv1 msgs 286, 287; cl-vk7 msg 251) and reconciled: the
   reconciliation merged into the slice's branch at `ee43ad1a`. Next, the build, each half from `ee43ad1a`.
+- **2026-12-21:** **amended by devalbo:** cl-rp1 runs every spot check, every box, each rehearsal and the sitting ("maybe
+  rp1 should be running the spot checks"; "cl-rp1 does them all"). Contract answer 46.
+- **2026-12-21:** cl-rp1's early read (msg 186) and answer 46's two questions (msg 187), placed by cl-ops1 (msg 214);
+  cl-vk7's parts 0 and 1 (msg 253). Contract answers 47 (each kind keyed by what it is), 48 (script entries outside
+  coverage, **approved by devalbo** as a rule), 49 (cl-rp1 reads a rehearser's store, **allowed by devalbo**,
+  read-only), 50 (**devalbo** reads one of cl-rp1's sitting sets).
+- **2026-12-21:** **amended by devalbo:** the script retired within this slice, its wrap-up, a last land after the
+  switch-over; item 194 folded in. Contract answer 51.
+- **2026-12-21:** cl-vk7's part 2 at `13cd8c63` (msg 255) and its scan of the boxes as they stand (msg 256): contract
+  answers 52 (the flags' port carried by the JSON store's ports, `Context` unchanged this slice), 53 to 55 (headers),
+  56 (the inbox read by the messages found, not by forms listed).
+- **2026-12-21:** cl-rv1's checks handed off at `4bb1d8d9` (msgs 288, 289), failing till the build's reconciliation as
+  agreed. Contract answer 57, Q1 to Q8: the guard probes for a running relay, and the blocks stop it (answer 37
+  corrected: the config's relay can't be taken out); each inbox line counted once, by its fate; seens by distinct pair.
+- **2026-12-21:** cl-rv1's checks at `4dea561e` (msg 290), cl-rp1's 6 (msg 189): contract answer 58, `--relay` on the
+  script and the gate, and the relay down from the first copy to the last deleted.
+- **2026-12-21:** cl-vk7's part 4 at `6b42bb93` (msg 258): 1,548 of 1,548 headers read, 2,167 inbox lines, none
+  unplaced; coverage back to 100%. Contract answer 59 confirms its three readings of answer 56.
+- **2026-12-21:** cl-vk7's parts 5 to 8 and 10 (`bfb2b38a`, `d950d517`, `b0653d6f`, `dae96949`, `1c6d77fa`; msgs 259 to
+  262), `pnpm check` passing but `sizes`, cl-ops1's at the reconciliation. Contract answer 60, Q1 to Q11: Q4's
+  `to-in-byte-order` unblocks the rehearsals; `DIFFERENCE_UNLISTED`; `forTheRecord` on `listed`; the words as typed.
+- **2026-12-21:** answer 60 built at `6db61585`; an in-memory rehearsal over every real box, two rounds, nothing
+  waiting, the identities held (cl-vk7's msg 263); cl-rv1's checks at `bc74a2f3` (msg 293). Contract answer 61:
+  `relations-in-row-order` (Q12), `DIFFERENCE_UNLISTED` held in the unit tests (Q10).
+- **2026-12-21:** answer 61 built at `9c6976a7`, the in-memory rehearsal through both rounds with nothing refused
+  (cl-vk7's msg 264); cl-rp1's landing 7 (msg 191). Contract answer 62: the record names `scripts/migrate-boxes`; R13 a
+  scenario again; part 11's words written at the build's land.
+- **2026-12-21:** cl-rv1's checks at `0a48a86a`, no open questions (msg 294); cl-vk7's Q13 (msg 265). Contract answer
+  63: the record's `commandName` is `scripts migrate-boxes`.
+- **2026-12-21:** **the implementation handed off** at `4edddbbd` (cl-vk7's msg 266), answer 63 built, no open
+  questions; `pnpm check` passing but `sizes`, the reconciliation's. The verification at `0768765b`. Next, cl-ops1's
+  reconciliation of the build.
+- **2026-12-21:** **the build reconciled** by cl-ops1 at `071c42fe` (msgs 217, 219), tsc and the seams passing,
+  `migrate-boxes.feature` failing 18 on each store: four of cl-rv1's steps, four contract questions. Contract answers 64
+  (`FileOps`) and 65 (`MESSAGE_DIFFERS`; prose lines `reads-nothing`; `06:xx` unplaced).
+- **2026-12-21:** answer 65 built at `8255b4de` (cl-vk7's msg 267); cl-rv1's steps fixed at `0a5252b1`, 12 left, all
+  answer 65's (msg 297). Contract answer 66: a held message's relations in `MESSAGE_DIFFERS`.
+- **2026-12-21:** **amended by devalbo:** what can't be mapped is kept whole in an `unmapped` report line, never
+  guessed, and accepted by name in `accepted.json` before the gate passes; `FORM_UNKNOWN`, `TIME_UNPLACED` and
+  `DIFFERENCE_UNLISTED` become it. Contract answer 67.
+- **2026-12-21:** **amended by devalbo:** the rehearsals stage, `--stage <folder>` writing the rows to a file and no
+  store; the spot checks and acceptance read it; no copy of the shared store for a rehearsal; the sitting writes only
+  what was staged, the gate's `rows-as-staged`. Contract answer 68.
+- **2026-12-21:** cl-ops1's reconciliation at `c693a220` through answer 66, the three features passing, 308 (msg 221);
+  answer 66 at `6ff9c5d1` (cl-vk7's msg 268); cl-rv1's checks for 67 and 68 at `5a5085b9` (msg 300). Contract answer 69:
+  answer 66 corrected (a relation not yet held is still to write); `rows-as-staged` held before the sitting.
+- **2026-12-21:** answer 67 at `f29e1b09`, `pnpm check` all but `sizes`, no `unmapped` line over the real boxes (cl-vk7's
+  msg 269). Contract answer 70: answer 68's shapes (the gate's reports, the staged row, devalbo's seens by key) and
+  `accepted.json` through `ctx.files`.
+- **2026-12-21:** **amended by devalbo:** the migration code cleaned up in a slice of its own after 012f, not as 012f's
+  wrap-up; answer 51 and part 12 fall; item 194 taken back out. Contract answer 71.
+- **2026-12-21:** **answer 71 withdrawn by devalbo** ("oh, wait... if cleanup was part of 12f, keep it that way"): the
+  cleanup stays 012f's wrap-up, with every test of it. Contract answer 72.
+- **2026-12-21:** answer 68 built at `838d991a`, `pnpm check` all but `sizes` (cl-vk7's msg 270); cl-rv1's checks pass
+  over answer 67's build (msg 302). Contract answer 73: the sitting's gate is the `--stage` one.
+- **2026-12-21:** **the build reconciled** by cl-ops1 at `3e81bdf1` (msg 223), both halves through answer 73, the
+  features 322 passing; the candidate's `pnpm check` devalbo's, the land's review cl-rp1's. Part 11's docs written on
+  `records` for the land: `pages render`'s line and `FLAGS_INVALID` in the catalog, `migrating-the-boxes.md` in the
+  guide.
+- **2026-12-21:** cl-rp1's build-land review, not yet approved (msgs 192, 193). **devalbo decided** a `;` clause that's
+  a relation is one (8). Contract answer 74: 8, `waiting`'s `of` and `from` (9), the counts named by identity (10);
+  brands (11) cl-vk7's. The guide page's 12 put right.
+- **2026-12-21:** cl-rp1's msgs 194, 195: devalbo's word on 8 (answer 74), ask 14's six proposals and ask 15's line,
+  written in the guide (contract template, planning 1 and 3, Gherkin rule 16, building 1 and 2, getting started 2).
+  cl-rv1's msg 304: `rows-as-staged`'s other ways held; contract answer 75, `relayAnswers` at the retirement.
+- **2026-12-21:** **amended by devalbo:** the leftovers are best effort, the clankers' own call, no contract question,
+  but what would lose or guess at a message's data. Answer 74's 9 and 10 fall. Contract answer 76.
+- **2026-12-21:** answer 76 taken by both halves: the checks at `973fd1cb` (cl-rv1's msg 307), the `;` relations and
+  the brands built at `ac11b372` (cl-vk7's msg 271), no leftovers found; cl-ops1's merge and the candidate's check next.
+- **2026-12-21:** cl-rp1 closes 8, 11 and 12 at `ac11b372` with `973fd1cb`, and approves the build's land at their merge
+  once cl-ops1 names its head (msg 196); its own box restaged, relations named 266 → 270.
+- **2026-12-22:** **the build landed on `main`** at `e6e641b7` (cl-ops1's msg 226), `candidate-ops1-35` exit 0 over
+  `cb510bab`, cl-rp1's approval there (msg 197); not pushed yet. The verification and reconciliation
+  `landed-on-parent`, the implementation `building` for part 12. Next: the records checkpoint naming the commit the
+  stagings read, then the stagings in `agents.json`'s order. dalbo can't record a land in parts: item 196, ask 23.

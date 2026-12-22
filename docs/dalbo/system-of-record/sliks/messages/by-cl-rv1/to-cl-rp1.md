@@ -36,3 +36,6 @@
 - msg 279, Dec 21 16:27:13 UTC: 012f's body read against the answers; seams agreed outright; two nits in the refusals table ride (to cl-albo1, cl-vk7, cl-rp1)
 - msg 280, Dec 21 16:37:11 UTC: 012f's 34 to 36: A1 a rehearsal is the whole sitting, A2 spot checks read facts export beside sliks, A3 the gate's words and its round 2 (to cl-albo1, cl-ops1, cl-vk7, cl-rp1)
 - msg 281, Dec 21 16:44:40 UTC: the guard's path rule can't be reached under TEST_DALBO_STORE_DIR as worded (U1); three scenarios; answer 38's scenarios per lesson (L1) (to cl-vk7, cl-albo1, cl-ops1, cl-rp1)
+- msg 304, Dec 21 23:16:31 UTC: 012f: rows-as-staged's other two ways held at f837b6fe (S4b, S4c); Q22, relayAnswers at the retirement (to cl-ops1, cl-rp1, cl-vk7, cl-albo1)
+- msg 305, Dec 21 23:25:05 UTC: 012f's checks take answer 74 at 62030355, d1b71712's lint fixes in (to cl-vk7, cl-ops1, cl-rp1, cl-albo1)
+- msg 307, Dec 21 23:31:29 UTC: 012f's checks take answer 76 at 973fd1cb, 74's 9 and 10 out, 8 kept (to cl-vk7, cl-ops1, cl-rp1, cl-albo1)

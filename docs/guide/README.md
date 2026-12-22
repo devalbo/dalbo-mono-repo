@@ -106,6 +106,8 @@ is wrong is to find, or write, the expectation it breaks.
    [`help`](commands.md#dalbo-help-the-usage), and those on the way.
 4. **[Stores](stores.md):** facts and documents, the stores and what each requires, the relay,
    and the system of record.
+   **[Migrating the boxes](migrating-the-boxes.md)** (slice-012f): the one-time script that read the hand-written
+   message boxes into rows, its report and gate; retired at 012f's wrap-up.
 5. **[Working practices](practices.md)** (and [writing Gherkin](gherkin.md), P35): how people and clankers work here, beyond the
    commands; taken from bfg-mono-repo's, each adopted, designed or not adopted.
    **[The style guide](style-guide.md):** every rule the checks hold, in words, and the principles behind them.

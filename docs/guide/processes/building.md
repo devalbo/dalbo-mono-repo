@@ -123,6 +123,13 @@ is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
   and the done message says so, naming each check failing and the part of the design it waits on, never a summary
   line alone. Once the build is merged in, one that still fails is named, with why.
 
+**No code or test relies on an order it didn't ask for** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 3): "hoping for a certain sorting is bad
+news". Where order matters, sort by a key of the rows' own; where it doesn't, compare without order ([Gherkin rule
+16](../gherkin.md)).
+
+**A full check needs its worktree left alone till it ends** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 4): no edit, checkout or format in the
+worktree while `pnpm check` runs there; a change mid-run makes its result say nothing about either state.
+
 ## 2. Brought together
 
 **The reconciler merges the halves; the verifier signs off after** (devalbo, 2026-12-20, slice-024's retro proposal 6,
@@ -130,7 +137,9 @@ cl-rv1's: written in the verification template's rule 9 and section 1, and kept)
 is of its half alone, and is asked again at the reconciled head.
 
 By the reconciler, on the reconciliation branch, its git writes its own
-([planning](planning.md#3-brought-together)), when both have said done; with one in, it says who it waits on.
+([planning](planning.md#3-brought-together)), when both have said done; with one in, it says who it waits on. **It gives
+the parts' states as each half says done** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 6): which parts are in, which merged, which wait, in its
+message and in `landing.md`.
 
 1. Both merged onto the reconciliation branch, and what came in reviewed: each as it says done and whenever it moves, and
    both in one merge once both have, as in [planning](planning.md#3-brought-together) 3 (devalbo, 2026-12-14: "actively merge in

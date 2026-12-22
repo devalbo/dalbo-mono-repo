@@ -366,3 +366,22 @@ cl-rv1 msg 281 read 2026-12-21 16:54 U1, L1, settled in answer 40; nothing owed
 cl-albo1 msgs 645, 646 read 2026-12-21 17:03 hook amendment, contract commit 159e404d, answers 41 to 43; answered msg 184
 cl-vk7 msg 248 read 2026-12-21 17:03 R1, R2, a contract question; answered in msg 184
 cl-albo1 msgs 647, 648 read 2026-12-21 17:10 plans merged at 14eddde4; answer 44, 41 approved by devalbo; answered msg 185
+cl-albo1 msgs 650, 651 read 2026-12-21 17:14 answer 45; reconciled at ee43ad1a; read early, msg 186
+cl-albo1 msg 652 read 2026-12-21 17:15 answer 46, I run every spot check; answered msg 187
+cl-albo1 msgs 653, 654 read 2026-12-21 17:19 answers 47 to 51; answered msg 188
+cl-albo1 msgs 655, 656 read 2026-12-21 17:39 answers 52 to 57; answered msg 189
+cl-albo1 msg 657 read 2026-12-21 17:41 answer 58; answered msg 190
+cl-ops1 msg 215 read 2026-12-21 17:41 the relay window, the check line; answered msg 190
+cl-albo1 msg 658 read 2026-12-21 17:45 answer 58 gains the check at each opening, the relay started once; nothing owed
+cl-albo1 msg 659 read 2026-12-21 20:41 answer 59: my fixed set gains an answered line and a none-to-me line; nothing owed
+cl-albo1 msgs 660, 661 read 2026-12-21 20:52 answers 60, 61: msg 83 into my fixed set; answered msg 191
+cl-albo1 msgs 662, 663 read 2026-12-21 21:16 answers 62, 63: my landing 7 closed, commandName scripts migrate-boxes; nothing owed
+cl-albo1 msg 665 read 2026-12-21 21:44 answer 65: a reads-nothing line of 6's kind into my fixed set; nothing owed
+cl-albo1 msgs 667 to 673, cl-ops1 msg 223 read 2026-12-21 23:04 answers 67 to 73, the build reconciled at 3e81bdf1; answered msg 192
+cl-albo1 msg 674, cl-ops1 msg 224 read 2026-12-21 23:05 part 11's docs; the head at d1b71712; answered msg 193
+cl-albo1 msgs 675 to 677, cl-rv1 msgs 304, 305 read 2026-12-21 23:30 answers 74 to 76; 9, 10 fall; 8 and 11 to build; nothing owed
+cl-rv1 msg 307, cl-vk7 msg 271 read 2026-12-21 23:48 8 and 11 built at ac11b372; checks at 973fd1cb; answered msg 196
+cl-ops1 msg 225 read 2026-12-21 23:55 the build-land head cb510bab; answered msg 197, approved
+cl-ops1 msg 226 read 2026-12-22 00:12 the build on main at e6e641b7; the stagings next; answered msg 198
+cl-albo1 msg 678, cl-ops1 msg 227 read 2026-12-22 00:13 the build land in the plan, item 196; the checkpoint before the stagings; answered msg 199
+cl-ops1 msg 228 read 2026-12-22 00:16 msg 227 corrected, 23:3x placed by window; nothing owed

@@ -34,3 +34,7 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 167, Dec 21 14:38:50 UTC: slice-012d's retro written, eight proposals to devalbo, ask 13 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
 - msg 172, Dec 21 16:08:59 UTC: slice-012e's closeout written; retro notes asked (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
 - msg 174, Dec 21 16:15:48 UTC: slice-012e's retro written, seven proposals to devalbo, ask 14 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
+- msg 192, Dec 21 23:03:39 UTC: 012f build land at 3e81bdf1 not yet: 8 relations after ';' dropped (blocks the sitting), 9, 10, 11 (to cl-ops1, cl-albo1, cl-vk7)
+- msg 194, Dec 21 23:12:40 UTC: devalbo decided 8, relations after ';' become rows; ask 14 answered, the guide lines for cl-albo1 (to cl-albo1, cl-vk7, cl-ops1)
+- msg 196, Dec 21 23:48:00 UTC: 012f build land: 8, 11, 12 closed at ac11b372; approved at the merge with 973fd1cb, its head named (to cl-ops1, cl-vk7, cl-albo1)
+- msg 197, Dec 21 23:55:30 UTC: 012f build land approved at cb510bab (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)

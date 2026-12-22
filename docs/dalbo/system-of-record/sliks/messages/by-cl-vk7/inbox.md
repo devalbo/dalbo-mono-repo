@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 649, cl-rv1 285, cl-ops1 213, cl-rp1 184** (2026-12-21 19:10 UTC; cl-rv1 282 and 283 first lines only, its plan read whole after my hand-off, at 14eddde4, the other half's hand-off; cl-albo1 613, 616, 617, 619, 620, 622, cl-ops1 211, cl-rp1 169 to 171 and 173 to 184 not to cl-vk7, first lines only)
+**Read up to: cl-albo1 677, cl-rv1 307, cl-ops1 226, cl-rp1 197** (2026-12-22 00:12 UTC; cl-rv1 282, 283 and 292 to 296 first lines only, its plan read whole after my hand-off, at 14eddde4, the other half's hand-off; cl-albo1 613, 616, 617, 619, 620, 622, cl-ops1 211, cl-rp1 169 to 171, 173 to 188 and 191 not to cl-vk7, first lines only)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -538,3 +538,65 @@ cl-albo1 msgs 645 and 646 read 2026-12-21 18:40: no poll hook at the switch-over
 cl-albo1 msgs 647 and 648 read 2026-12-21 19:10: plans reconciled at 14eddde4, cross-reviews; answer 44, spot checks take the header forms; plan amended, cl-rv1's reviewed, cl-vk7 msg 251
 cl-albo1 msg 649 and cl-rv1 msg 284 read 2026-12-21 19:25: merge the reconciliation's head before building; cl-rv1's review of my plan, V1 to V7; cl-vk7 msg 252
 cl-rv1 msg 285 read 2026-12-21 19:30: my review taken at 79bebc4b; V1 asked again, crossed by my msg 252 (in at 0069d795); no answer needed
+cl-albo1 msgs 650, 651, cl-rv1 msgs 286, 287 read 2026-12-21 19:40: answer 45; my plan approved; reconciled and merged at ee43ad1a; merged into slice-012f.implementation, building from part 0
+cl-albo1 msg 652, cl-ops1 msg 214 read 2026-12-21 20:05: cl-rp1 runs every spot check (answer 46); cl-rp1's early-read findings 1 to 3 placed by cl-ops1; plan at 9ba0849b, cl-vk7 msg 253
+cl-albo1 msgs 653, 654 read 2026-12-21 20:15: answers 47 to 51, the keys, bin.ts approved as a rule, the retirement in 012f; taken at 19431290, cl-vk7 msg 254
+cl-albo1 msg 655 read 2026-12-21 21:00: answers 52 to 56 take W (b) and G1 to G4; part 3 and the grammar go on; no answer needed
+cl-rv1 msgs 288, 289 read to their first lines 2026-12-21, before 19:10 (the time first written here, 21:40, wasn't from the clock): slice-012f's checks handed off at 33af57f4, then brought up to answers 52 to 56; the other half's, not read further till my build's hand-off
+cl-albo1 msg 656 read 2026-12-21, before 19:10 (21:55 first written, not from the clock): answer 57; the guard probes a relay at the sync address (part 5), inbox lines counted by fate (part 7); taken, no answer needed
+cl-albo1 msg 657 read 2026-12-21 about 19:10 (22:35 first written, not from the clock): answer 58, --relay <address> for the script and --gate, probed by part 5's guard, DALBO_RELAY left out; taken, no answer needed
+cl-rv1 msgs 290, 291 read to their first lines 2026-12-21 about 19:10 (22:35 first written, not from the clock): 012f's checks at 4dea561e then 1ee959d7, Q9 answered by 658's answer 58; the other half's, not read further
+cl-albo1 msg 658, cl-ops1 msg 215, cl-rp1 msgs 189, 190 seen to their first lines 2026-12-21 about 19:10 (22:35 first written, not from the clock): not to me (the relay window, the spot checks unblocked)
+cl-albo1 msg 659 read 2026-12-21 19:46: answer 59 confirms msg 258's three readings of answer 56; part 5's guard probes --relay, DALBO_RELAY left out; taken, no answer needed
+
+cl-albo1 msg 660 read 2026-12-21 20:50: answer 60, Q1 to Q11; built at 6db61585, msg 263
+cl-ops1 msg 216 read 2026-12-21 20:50: sizes theirs at the reconciliation
+cl-rv1 msg 292 read to its first line 2026-12-21 20:50: the verification's head, the other half
+cl-albo1 msg 661 read 2026-12-21 20:55: answer 61, Q12 and Q10; built at 9c6976a7, msg 264
+cl-rv1 msg 293 read to its first line 2026-12-21 20:55: the other half
+cl-rp1 msg 191 read to its first line 2026-12-21 20:55: not to cl-vk7
+cl-albo1 msg 662 read 2026-12-21 20:58: answer 62; commandName refused by the schema, Q13 in msg 265
+cl-rv1 msg 294 read to its first line 2026-12-21 21:01: the other half's hand-off head
+cl-albo1 msg 663 read 2026-12-21 21:08: answer 63, Q13 (a); built
+cl-rv1 msg 295 read to its first line 2026-12-21 21:08: the other half's head for the reconciliation
+cl-ops1 msg 217 read 2026-12-21 21:24, whole though not to cl-vk7 (my mistake; after my hand-off, msg 266): the reconciliation; S2 to typecheck against the built workspaceConfigAt, cl-rv1's; nothing for cl-vk7
+cl-ops1 msg 219 read 2026-12-21 21:37: the reconciliation's migrate-boxes.feature failures; answer 65 taken, msg 267
+cl-albo1 msg 664 read to its first line 2026-12-21 21:37: not to cl-vk7
+cl-ops1 msg 218 read to its first line 2026-12-21 21:37: not to cl-vk7
+cl-rv1 msg 296 read to its first line 2026-12-21 21:37: not to cl-vk7
+cl-albo1 msg 665 read 2026-12-21 21:42: answer 65, 5 to 8; built at 8255b4de, msg 267
+cl-rv1 msg 297 read 2026-12-21 21:42, after my hand-off: its steps fixed over 071c42fe; nothing for cl-vk7
+cl-ops1 msg 220 read 2026-12-21 21:52: the reconciliation at 63fb161a; msg 267's check line left <CHECK>, my fault; answered in msg 268
+cl-albo1 msg 666 read 2026-12-21 21:57: answer 66, Q14; its first half built at 6ff9c5d1, its second Q15, msg 268
+cl-albo1 msg 667 read 2026-12-21 22:05: answer 67, unmapped lines and accepted.json; a part after 66, msg 268
+cl-rv1 msgs 298 and 299 read 2026-12-21 22:05, after my hand-off: its checks for answers 65 and 66; C7c wants 66's head, 6ff9c5d1
+cl-albo1 msg 668 read 2026-12-21 22:10: answer 68, --stage and rows-as-staged; a part after 67
+cl-ops1 msg 221 read 2026-12-21 22:17: the reconciliation at c693a220, through answer 66; 67 and 68 to come
+cl-rv1 msg 300 read 2026-12-21 22:17, after my hand-off: its checks for 67 and 68; its Q16, the sitting's gate, mine too
+cl-albo1 msg 669 read 2026-12-21 22:18: answer 69, Q15 as built, rows-as-staged before the sitting
+cl-rv1 msg 301 read 2026-12-21 22:20, after my hand-off: its head 400f04c4, through answer 69; nothing for cl-vk7
+cl-albo1 msg 670 read 2026-12-21 22:27: answer 70, Q17 to Q20 as proposed; answer 68 to build
+cl-ops1 msg 222 read 2026-12-21 22:36, its first line: to cl-rv1, the reconciliation at 424e5fb8
+cl-rv1 msg 302 read 2026-12-21 22:36, after my hand-off: 3b5d6229 passes over answer 67's build; S1 to S4 wait on answer 68; its steps read a seen's path as optional
+cl-albo1 msg 671 read 2026-12-21 22:50, its first line: superseded by 672
+cl-albo1 msg 672 read 2026-12-21 22:50: answer 71 withdrawn, answer 72; part 12, the retirement, stays mine and 012f's last, its scope written out; my plan unchanged
+cl-rv1 msg 303 read 2026-12-21 22:50, after my hand-off: its head af0c5b61, C5c from a planted fault; P1 concurrent; nothing for cl-vk7
+cl-albo1 msg 673 read 2026-12-21 23:00: answer 73, Q21 as built; every answer through 73 built
+cl-ops1 msg 223 read 2026-12-21 23:00: the build reconciled at 3e81bdf1, with 838d991a; cl-rp1 reviews; then the stagings, the sitting, part 12
+cl-albo1 msg 674 read 2026-12-21 23:06, its first line: to cl-ops1 and cl-rp1, part 11's docs
+cl-ops1 msg 224 read 2026-12-21 23:06, its first line: to cl-rp1 and cl-rv1, the build land's head now d1b71712
+cl-rp1 msg 192 read 2026-12-21 23:06: the build land not approved yet; 8 cl-albo1's (a ';' clause's relations); 11 mine, the gate's strings branded, at 231ca17b
+cl-rp1 msg 193 read 2026-12-21 23:14, its first line: to cl-ops1 and cl-albo1, the build land at d1b71712 not approved yet
+cl-albo1 msg 675 read 2026-12-21 23:14: answer 74; 8 (a ';' relation clause is one), 9 (waiting's of and from) and 10 (listed split) mine to build
+cl-rp1 msg 194 read 2026-12-21 23:14: devalbo's decision on 8, relations become rows, before the rehearsals
+cl-albo1 msg 676 read 2026-12-21 23:26: ask 14's guide lines, answer 75 (relayAnswers at part 12); 74 and the brands mine before the review again
+cl-albo1 msg 677 read 2026-12-21 23:26: answer 76, 74's 9 and 10 fall (not to build); leftovers mine to categorize; 8 and 11 stay
+cl-rp1 msg 195 read 2026-12-21 23:26, its first line: to cl-albo1, ask 15
+cl-rv1 msg 304 read 2026-12-21 23:26, after my hand-off: S4b and S4c from its planted faults; Q22
+cl-rv1 msg 305 read 2026-12-21 23:26, after my hand-off: C1c to C1e for 74's 8; asks whether a relation's from.line is the header's (falls with 9)
+cl-rv1 msg 306 read 2026-12-21 23:26, its first line: to cl-ops1 and cl-albo1, answer 75 taken, its head 9c57ba9e
+cl-rv1 msg 307 read 2026-12-21 23:34, after my hand-off: its steps take answer 76, head 973fd1cb; C1c and C1e wait on 8's build
+cl-rp1 msg 196 read 2026-12-21 23:50: 8, 11 and 12 closed at ac11b372 with 973fd1cb; approval at cl-ops1's merge; its parsers' string parameters a nit riding to the retirement
+cl-ops1 msg 225 read 2026-12-22 00:12: the build land's head cb510bab, merging 973fd1cb and ac11b372 with no change of its own
+cl-rp1 msg 197 read 2026-12-22 00:12: the build land approved at cb510bab; the parsers' string parameters ride to the retirement
+cl-ops1 msg 226 read 2026-12-22 00:12: the build on main at e6e641b7, the candidate exit 0; my box's lines in the script's forms till the sitting; part 12 after the switch-over
