@@ -242,9 +242,8 @@ From the repo's root: `pnpm dalbo <command>`.
   runs `poll` as typed, `--self` or the name, with `--exit-code --check` (slice-012e, answer 14), with the dalbo beside
   it, by `node`, and at 0 blocks the prompt, showing that run's lines, so a poll with nothing to do costs no model turn. At 1 or 2, with `DALBO_CLANKER` or `DALBO_AUTHOR`
   unset, for any other prompt, or when it can't read its input, it lets the prompt through and prints nothing. Its
-  settings entry is `skills/dalbo-work/poll-hook.settings.json`, put in place here at
-  slice-012f's switch-over (2026-12-22); before a repo's boxes are imported every poll is refused `BOX_NOT_IMPORTED`, and
-  the hook lets it through.
+  settings entry is `skills/dalbo-work/poll-hook.settings.json`, **not to be turned on here**: devalbo, 2026-12-21, "i'd rather trigger the poll hook
+  manually and NOT have it be a hook"; the hook goes with item 195.
 
   **`pages render`** (slice-012c, R1) renders every page the JSON store's rows make again, through the write check:
   a page already what they'd write is left, one kept by hand is left and counted stale, any other written, each named
