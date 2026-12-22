@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -21,7 +22,7 @@ import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 let file: SqliteFile;
 beforeEach(() => {
   file = sqliteIn(scratchFolder().folder);
-  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS);
+  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
 });
 
 const WAIT = waitOf(20).ms();
@@ -53,9 +54,9 @@ describe("SQLite's busy", () => {
 
 describe("what's run while the file may be held", () => {
   it("gives what it gave, and throws what isn't busy as it is", () => {
-    expect(lockedWhenBusy(file, WAIT, () => 7)).toBe(7);
+    expect(lockedWhenBusy(file, WAIT, NODE_TIMING, () => 7)).toBe(7);
     expect(() =>
-      lockedWhenBusy(file, WAIT, () => {
+      lockedWhenBusy(file, WAIT, NODE_TIMING, () => {
         throw sqliteError(11);
       }),
     ).toThrow("from SQLite");
@@ -63,7 +64,7 @@ describe("what's run while the file may be held", () => {
 
   it("is refused by its type when it gives a promise, whose error would come after", () => {
     // @ts-expect-error a promise isn't taken
-    void lockedWhenBusy(file, WAIT, () => Promise.resolve(7));
+    void lockedWhenBusy(file, WAIT, NODE_TIMING, () => Promise.resolve(7));
   });
 
   it("says the lock was held of a list whose file is held whole", () => {
@@ -72,7 +73,7 @@ describe("what's run while the file may be held", () => {
     holder.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; CREATE TABLE held (x); COMMIT;");
     const db = drizzle({ client: reading });
     expect(() =>
-      lockedWhenBusy(file, WAIT, (): readonly unknown[] =>
+      lockedWhenBusy(file, WAIT, NODE_TIMING, (): readonly unknown[] =>
         db.select().from(SQLITE_TABLES.sliceAdded).all(),
       ),
     ).toThrow(StoreLocked);
@@ -86,15 +87,25 @@ describe("the file held for a copy", () => {
       other.exec("BEGIN IMMEDIATE; ROLLBACK;");
     };
     expect(
-      holdingSqlite(file, WAIT, () => {
-        expect(write).toThrow("database is locked");
-        return "copied";
-      }),
+      holdingSqlite(
+        file,
+        WAIT,
+        () => {
+          expect(write).toThrow("database is locked");
+          return "copied";
+        },
+        NODE_TIMING,
+      ),
     ).toBe("copied");
     expect(() =>
-      holdingSqlite(file, WAIT, () => {
-        throw new Error("a full disk");
-      }),
+      holdingSqlite(
+        file,
+        WAIT,
+        () => {
+          throw new Error("a full disk");
+        },
+        NODE_TIMING,
+      ),
     ).toThrow("a full disk");
     write();
   });
@@ -104,10 +115,15 @@ describe("the file held for a copy", () => {
     other.exec("BEGIN IMMEDIATE");
     let ran = false;
     expect(() =>
-      holdingSqlite(file, WAIT, () => {
-        ran = true;
-        return "copied";
-      }),
+      holdingSqlite(
+        file,
+        WAIT,
+        () => {
+          ran = true;
+          return "copied";
+        },
+        NODE_TIMING,
+      ),
     ).toThrow(StoreLocked);
     expect(ran).toBe(false);
   });

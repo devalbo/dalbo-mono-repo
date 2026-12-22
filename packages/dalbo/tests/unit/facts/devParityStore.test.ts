@@ -12,13 +12,13 @@ import {
   evoluAlone,
   freshStores,
   type FreshStores,
+  sqliteAs,
 } from "../../helpers/parityStores.ts";
 import { StoreWriteError, whyOf } from "../../../src/facts/storeWriteError.ts";
 import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU } from "../../../src/facts/evoluStore.ts";
 import { FACTS, type DalboFacts, type FactId } from "../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";
 import { type FactStore } from "../../../src/facts/store.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { factStoreContract } from "../../helpers/factStoreContract.ts";
@@ -26,7 +26,6 @@ import { heldOver, memoryStore, othersOf, type Row } from "../../helpers/memoryS
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { failingCommitsIn, readOnly, refusingIn } from "../../helpers/storeFaults.ts";
 import { NO_RELAY } from "../../helpers/parts.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const AGENT_A = agentSchema.parse("agent-a");
@@ -144,7 +143,7 @@ describe("DevParityStore over stores in memory", () => {
 describe("DevParityStore on the real stores", () => {
   it("throws for a fact in SQLite alone, one in an Evolu database alone, and one under another author", async () => {
     const stores = await freshStores();
-    const sqlite = openSqliteStore(DALBO_SQLITE, stores.sqliteFile, AGENT_A, TEN_SECONDS);
+    const sqlite = sqliteAs(stores.sqliteFile, AGENT_A);
     await sqlite.write([sliceAddedFact()]);
     await sqlite[Symbol.asyncDispose]();
     const parity = await openAs(stores)(AGENT_A);
@@ -169,7 +168,7 @@ describe("DevParityStore on the real stores", () => {
     await again[Symbol.asyncDispose]();
     // One id held under two authors, as rows kept with their ids can be: its authors differ
     // (cl-rp1's finding 8 on slice-002a).
-    const kept = openSqliteStore(DALBO_SQLITE, stores.sqliteFile, AGENT_A, TEN_SECONDS);
+    const kept = sqliteAs(stores.sqliteFile, AGENT_A);
     const theirs = { id: idOf(onlyEvolu, AGENT_B), author: AGENT_A, fact: onlyEvolu };
     await kept.keep([theirs]);
     await kept[Symbol.asyncDispose]();
@@ -259,7 +258,7 @@ describe("DevParityStore on the real stores: the write held open (slice-003a1, V
     expect(refused).toMatchObject({ store: "evolu", heldBy: [] });
     await parity[Symbol.asyncDispose]();
     await writable();
-    const sqlite = openSqliteStore(DALBO_SQLITE, stores.sqliteFile, AGENT_A, TEN_SECONDS);
+    const sqlite = sqliteAs(stores.sqliteFile, AGENT_A);
     expect(await sqlite.list("sliceAdded")).toEqual([]);
     await sqlite[Symbol.asyncDispose]();
   });

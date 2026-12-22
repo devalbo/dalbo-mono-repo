@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../helpers/locks/timed.ts";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
@@ -24,16 +25,18 @@ const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 kindsContract("sqlite", () => {
   const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
-  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS);
+  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
   return Promise.resolve((author, lists) =>
-    Promise.resolve(openSqliteStore({ ...DALBO_SQLITE, lists }, file, author, TEN_SECONDS)),
+    Promise.resolve(
+      openSqliteStore({ ...DALBO_SQLITE, lists }, file, author, TEN_SECONDS, NODE_TIMING),
+    ),
   );
 });
 
 describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
   it("refuses, in SQLite itself, a whole number under its least, or a yes or no not 1 or 0", () => {
     const file = sqliteFileSchema.parse(join(tempFolder("dalbo-sqlite-"), "dalbo-db.sqlite"));
-    makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS);
+    makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     const raw = new DatabaseSync(file);
     // Plain values on purpose: these rows go round the schema, straight to SQLite.
     const ended = (durationMs: number | string) => () =>
@@ -60,11 +63,11 @@ describe("the sqlite store's checks, under the kinds (slice-003a2a)", () => {
 kindsContract("DevParityStore", () => {
   const folder = tempFolder("dalbo-pair-");
   const file = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
-  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS);
+  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
   const evolu = evoluFolderSchema.parse(join(folder, "dalbo-db-evolu"));
   return Promise.resolve(async (author, lists) =>
     devParityStore({
-      sqlite: openSqliteStore({ ...DALBO_SQLITE, lists }, file, author, TEN_SECONDS),
+      sqlite: openSqliteStore({ ...DALBO_SQLITE, lists }, file, author, TEN_SECONDS, NODE_TIMING),
       evolu: await openEvoluStore(
         { ...DALBO_EVOLU, lists },
         {

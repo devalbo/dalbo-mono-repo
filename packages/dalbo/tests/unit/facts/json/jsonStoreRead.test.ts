@@ -1,3 +1,4 @@
+import { timedBy } from "../../../helpers/locks/timed.ts";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
@@ -109,7 +110,7 @@ const underLock = (
   storage: ReturnType<typeof jsonStorage>,
   folder: StoreFolder,
   body: (hold: LockHold) => Promise<void>,
-): Promise<void> => holdLock(storage.lock.port, steppedClock(), folder, body, TEN_SECONDS);
+): Promise<void> => holdLock(storage.lock.port, timedBy(steppedClock()), folder, body, TEN_SECONDS);
 
 describe("the hold it's given (chosen 2)", () => {
   it("writes under a hold it was given, never taking the lock", async () => {

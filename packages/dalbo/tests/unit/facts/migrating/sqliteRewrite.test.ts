@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { bringUpIn } from "../../../../src/facts/layout/bringUp.ts";
@@ -32,7 +33,12 @@ beforeEach(() => {
 /** A store at the sixth migration holding `rows` as an older dalbo wrote them, a column a field. */
 const storeOf = (rows: readonly OldRow[]) => {
   const file = sqliteIn(place.folder);
-  makeSqliteStore({ ...DALBO_SQLITE, migrations: migrationsUpTo(6) }, file, TEN_SECONDS);
+  makeSqliteStore(
+    { ...DALBO_SQLITE, migrations: migrationsUpTo(6) },
+    file,
+    TEN_SECONDS,
+    NODE_TIMING,
+  );
   const db = new DatabaseSync(file);
   for (const { type, id, author, fields } of rows) {
     const values = { id, author, ...fields };
@@ -55,7 +61,7 @@ const broughtUp = () =>
 
 describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () => {
   it("reads every row as it was written, the older kinds too, before its migrations run", () => {
-    const read = sqliteRowsIn(storeOf(OLD_MESSAGES), TEN_SECONDS);
+    const read = sqliteRowsIn(storeOf(OLD_MESSAGES), TEN_SECONDS, NODE_TIMING);
     expect(read.map(({ type, id }) => `${type} ${id}`).toSorted()).toEqual(
       OLD_MESSAGES.map(({ type, id }) => `${type} ${id}`).toSorted(),
     );
@@ -66,7 +72,7 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
     const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
     const up = await broughtUp();
     expect(up).toEqual({ authors: [], ids: expected.ids });
-    const held = sqliteRowsIn(file, TEN_SECONDS).map(({ id }) => id);
+    const held = sqliteRowsIn(file, TEN_SECONDS, NODE_TIMING).map(({ id }) => id);
     expect(held.toSorted()).toEqual(expected.written.map(({ id }) => id).toSorted());
   });
 
@@ -74,7 +80,7 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
     const [, , , , label] = OLD_MESSAGES;
     if (label === undefined) throw new Error("the label");
     const odd = { ...label, fields: { ...label.fields, label: "Not A Label" } };
-    expect(() => sqliteRowsIn(storeOf([odd]), TEN_SECONDS)).toThrow(
+    expect(() => sqliteRowsIn(storeOf([odd]), TEN_SECONDS, NODE_TIMING)).toThrow(
       new RegExp(`^rowLabelled ${oldIdOf("E")} can't be migrated: not a valid rowLabelled`, "u"),
     );
   });
@@ -87,8 +93,8 @@ describe("SQLite's older dalbo's rows rewritten in place (slice-012c, R8)", () =
 
   it("keeps the old rows when a rewritten one is refused: one transaction, all or none", async () => {
     const file = storeOf([]);
-    makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS);
-    const store = openSqliteStore(DALBO_SQLITE, file, VK7, TEN_SECONDS);
+    makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
+    const store = openSqliteStore(DALBO_SQLITE, file, VK7, TEN_SECONDS, NODE_TIMING);
     const message = factOf("slikWritten");
     await store.keep([{ id: oldIdOf("A"), author: VK7, fact: message }]);
     const db = new DatabaseSync(file);

@@ -18,7 +18,9 @@ import {
 } from "./schema.ts";
 import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./sqliteTables.ts";
 import type { LockWait, LockWaitMs } from "./lockWait.ts";
-import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "./sqliteFile.ts";
+import type { LockTiming } from "../recording/usage/lockTimings.contract.ts";
+import { lockedWhenBusy, openedSqlite, type SqliteConnection, writeLocked } from "./sqliteFile.ts";
+import { StoreLocked } from "./json/storeLocked.ts";
 import type { FactStore, KeptOf, Written } from "./store.ts";
 import { heldWrites, inserterOver } from "./sqlite/sqliteWrites.ts";
 import { type Transactions, transactionsOn } from "./sqlite/transactions.ts";
@@ -89,8 +91,8 @@ export interface SqliteStore<S extends FactSchemas<S>> extends FactStore<S> {
 const NOTHING = (): Promise<void> => Promise.resolve();
 
 /** The connection to the file: WAL, waiting `waitMs` for the lock, foreign keys on; closed again if it's refused. */
-const connectedTo = (file: SqliteFile, waitMs: LockWaitMs): SqliteConnection =>
-  lockedWhenBusy(file, waitMs, () => {
+const connectedTo = (file: SqliteFile, waitMs: LockWaitMs, timing: LockTiming): SqliteConnection =>
+  lockedWhenBusy(file, waitMs, timing, () => {
     const client = openedSqlite(file, { waitMs, readOnly: false });
     try {
       client.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
@@ -143,18 +145,33 @@ const refuseVersionOneRows = (client: SqliteConnection): void => {
 /**
  * Makes `file` a store at this dalbo's version: its tables made, or brought up, by the schema's
  * migrations (slice-003a2c, choice 3). Run only by `dalbo init`, and by `facts migrate` to come.
+ * Drizzle takes the lock inside its own transaction, where it can't be timed: so the lock is taken
+ * and let go just before, for the wait, and the migration is the hold (slice-033a).
  */
 export const makeSqliteStore = <S extends FactSchemas<S>>(
   schema: SqliteSchema<S>,
   file: SqliteFile,
   lockWait: LockWait,
+  timing: LockTiming,
 ): void => {
   const waitMs = lockWait.ms();
-  using client = connectedTo(file, waitMs);
-  lockedWhenBusy(file, waitMs, () => {
+  using client = connectedTo(file, waitMs, timing);
+  lockedWhenBusy(file, waitMs, timing, () => {
     if (!keepsVersionOne(schema)) refuseVersionOneRows(client);
-    migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
   });
+  const letGo = writeLocked(file, waitMs, timing, () => {
+    client.exec("BEGIN IMMEDIATE; ROLLBACK");
+  });
+  try {
+    lockedWhenBusy(file, waitMs, timing, () => {
+      migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
+    });
+  } catch (thrown) {
+    // refused after all, by one that got in between: never held, so no hold is told
+    if (!(thrown instanceof StoreLocked)) letGo();
+    throw thrown;
+  }
+  letGo();
 };
 
 /** `body` in one transaction, `held.locked` while it runs, so each write in it is a savepoint. */
@@ -200,15 +217,16 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   file: SqliteFile,
   author: Agent | null,
   lockWait: LockWait,
+  timing: LockTiming,
 ): SqliteStore<S> => {
   const waitMs = lockWait.ms();
-  const client = connectedTo(file, waitMs);
+  const client = connectedTo(file, waitMs, timing);
   const held = { locked: false };
   const db = drizzle({ client });
   if (file === MEMORY) {
     migrate(db, { migrationsFolder: schema.migrations });
   }
-  const transactions = transactionsOn(client, file, waitMs);
+  const transactions = transactionsOn(client, file, waitMs, timing);
   const { transacted } = transactions;
   const underLock = underLockOf(transacted, held);
   const { writeHeld, keepHeld } = heldWrites(
@@ -226,7 +244,7 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
     list: (type) =>
       Promise.resolve().then(() => {
         // Synchronous, by `.all()`: awaited, SQLite's busy would come after `lockedWhenBusy` had returned.
-        const rows = lockedWhenBusy(file, waitMs, (): readonly unknown[] =>
+        const rows = lockedWhenBusy(file, waitMs, timing, (): readonly unknown[] =>
           db.select().from(schema.tables[type]).all(),
         );
         return rows.map((row) => parseStored(schema.facts[type], row));

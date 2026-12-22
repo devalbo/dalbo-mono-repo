@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
 import {
   access,
-  appendFile,
   mkdir,
   readdir,
   readFile,
@@ -41,6 +40,7 @@ import {
 } from "./ports.ts";
 import { nodeClock } from "./node/lock.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
+import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 
 /** Whether a process runs: one that's there but not ours to signal (`EPERM`) runs too. */
 const alive = (pid: Pid): boolean => {
@@ -104,10 +104,6 @@ export const nodeFiles: Files = {
       (real) => filePathSchema.parse(real),
       () => filePathSchema.parse(absolute(path)),
     ),
-  appendText: async (path, text) => {
-    await mkdir(dirname(path), { recursive: true });
-    await appendFile(path, text, "utf8");
-  },
   rename: (from, to) => rename(from, to),
   remove: (path) => rm(path, { force: true }),
   list: (folder) =>
@@ -248,6 +244,8 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
   const env = environmentFrom(vars);
   const syncWaitMs = syncWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_SYNC_WAIT_MS"));
+  // The run's own times always, and DALBO_TIMINGS' lines with them when it's set (slice-033a).
+  const { times, take } = gatheredLockTimes();
   const facts = factsOver({
     stopper: process,
     said: (words) => {
@@ -255,10 +253,12 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     },
     lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
     clock: nodeClock,
+    lockTimes: timing === null ? times : bothLockTimes(times, timing.lockTimes),
     running: processes.running,
     syncWaitMs,
   });
   return {
+    lockTimes: { take },
     ...ranBy(processes),
     files: nodeFiles,
     code: {

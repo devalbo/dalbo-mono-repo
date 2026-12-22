@@ -48,7 +48,7 @@ dalbo inbox --unread [--author AGENT] [--relay URL]
 dalbo status [--agent AGENT] [--author AGENT] [--relay URL]
 dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
 dalbo relay [--port PORT]
-dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]
+dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [(--block BLOCK | --locks)] [--author AGENT] [--relay URL]
 dalbo cmd [--author AGENT] [--relay URL] BLOCK LINE...
 dalbo help
 
@@ -391,6 +391,8 @@ From the repo's root: `pnpm dalbo <command>`.
   `dalbo-store-importing/`, checked by export with them, then its `store/` moved to `<root>/store/`,
   which must hold none (`IMPORT_NOT_EMPTY`, before and under the lock), and its pages rendered there
   by `pages render`'s function, through the write check (cl-albo1 msgs 499 and 504).
+  A zip from slice-012c's version or later is read as it is, since no migration after it changes a row, only what one
+  may say (slice-033a).
 - **`facts migrate` brings an older store up to this dalbo's version** (slice-003a2c, Design 2),
   one store a run, the one `DALBO_STORE` names (the pair refused, `STORE_REQUIRED`, saying the run
   for each), under the folder's lock, judged again there; a current one it says is, and leaves.
@@ -483,7 +485,10 @@ From the repo's root: `pnpm dalbo <command>`.
   machine (`DALBO_MACHINE`). A write's row goes in its own write; a read's waits in the pending
   file (`~/.local/share/dalbo/pending/<repo id>.jsonl`), written in at its author's next write,
   each row once; a drain left by a run that's gone (`.draining-<pid>-<random>`) is taken in by the
-  next write, anyone's (slice-012b). With no author, nothing is kept. Each command is declared once, through
+  next write, anyone's (slice-012b). Each line is a file of its own beside that one (slice-033a), named
+  from it: written whole as `.writing-<pid>-<random>`, renamed `.waiting-<pid>-<random>` to be seen, and
+  taken by renaming it `.draining-…`, so nothing is added to a file another command may be taking. What
+  a run's locks came to waits with it, and is kept as `measured` rows about it. With no author, nothing is kept. Each command is declared once, through
   `recorded` (`src/recording/`), which is what keeps it; every option and argument is marked
   `safe` or `withheld` where it's declared, and one not marked refuses to load.
 - **No secret kept in a command's record** (slice-012a): what's kept of the words, as typed and as
@@ -509,7 +514,7 @@ From the repo's root: `pnpm dalbo <command>`.
   by Optique, once scrubbed too. A row waiting in the pending file is scrubbed as it's written in;
   one already in a store isn't changed. `node packages/dalbo/bin/scrubCheck.ts <export zip>
   [--pending <file>]… [--text <file>]…` looks for what the scrubber would take, in an export,
-  pending files and text files, and prints the rows read by kind and by file, and each it would
+  pending files, each with every file beside it named from it, and text files, and prints the rows read by kind and by file, and each it would
   change, by its kind, id and field (a pending row by file, line and field; a text file's by file
   and line), never what's in it: it exits 0 when it read rows and would change none, 1 when it would
   change some, and 2 when it can't read what it's given, an export with no row or an empty text file
@@ -530,10 +535,12 @@ From the repo's root: `pnpm dalbo <command>`.
 - **Why, and who asked, on every command:** `--because "<why>"`, `--prompted-by <slik>` and
   `--asked-by <agent>` are kept on the run's row and change nothing it does; `--keep-output` keeps
   what it printed as a file under dalbo's folder, its place and git blob on the row.
-- **`dalbo usage`** (slice-013a, Design 5): what's been run in this repo, from the store and the
-  pending file, a line a command, its runs, done, refused and failed, its median and longest time;
+- **`dalbo usage`** (slice-013a, Design 5): what's been run in this repo, from the pending files
+  and then the store, a line a command, its runs, done, refused and failed, its median and longest time;
   by `--command`, `--agent`, `--since` (an ISO date, or a time in UTC). With `--block <id>`, a
-  block's last run, a line each, passed, failed or not run.
+  block's last run, a line each, passed, failed or not run. With `--locks` (slice-033a), what each
+  command waited for the folder's lock and SQLite's and how long it held them, a line a command and
+  lock: its runs, those refused, the median and longest wait and hold.
 - **`dalbo cmd <id> -- <line>…`** (slice-013a, Designs 6, 11, 12, 19, 20): a block given to the
   maintainer, run a line at a time, stopping at the first that fails. Each line is `dalbo …` or
   `pnpm dalbo …`, run in the same process; git with `switch`, `add`, `commit`, `merge`, `branch`,
@@ -567,7 +574,8 @@ From the repo's root: `pnpm dalbo <command>`.
   own `exclusive` looks once (`src/facts/parity/looks.ts`).
 - **A lock held past its wait is `STORE_LOCKED`, said in one place** (slice-033): the store folder's or SQLite's, met at
   the look, the open, a list, a write or a migration's step, it's thrown as `StoreLocked` and refused by `runRecorded`
-  for every command, exit 2, nothing written; no command catches it.
+  for every command, exit 2; no command catches it. It doesn't say nothing was written: a command that wrote and then
+  lists can meet it.
 - **Whatever waits is given its clock** (slice-033, the software principles' 14): `Clock` for a lock's tries, `AlarmClock`
   for the relay's wait, which can be cancelled. Only `nodeClock` touches a real timer; a test steps its own by hand
   (`steppedClock`), so its result never depends on the machine's load.
@@ -608,7 +616,8 @@ From the repo's root: `pnpm dalbo <command>`.
   `slice assign`'s since Design 22).
 - **Its own timings, when asked** (slice-002a1): with `DALBO_TIMINGS` set, a command prints after
   its output, on stderr, how long each store's open, writes, lists and close took (SQLite and
-  Evolu apart), each git command by its first word, and the whole, in milliseconds. The stores and
+  Evolu apart), each git command by its first word, the waits for the folder's lock and SQLite's write lock and the
+  holds of each, added up (slice-033a), and the whole, in milliseconds. The stores and
   processes are wrapped where they come in (`src/adapters/timings.ts`), so no command changes.
 - **Color on a terminal** (slice-002a1): slice ids bold cyan, each state its own color (planned
   yellow, building blue, landed green, dropped gray), names and notes (people's own words) in

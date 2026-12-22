@@ -27,8 +27,8 @@ import { rewriteJson } from "../facts/json/jsonRewrite.ts";
 import { saidOnce } from "../facts/json/jsonRead.ts";
 import { type JsonStore, openJsonStore } from "../facts/json/jsonStore.ts";
 import { workspaceConfigAt } from "../workspace/workspaceConfig.ts";
-import type { LockWait } from "../facts/lockWait.ts";
-import type { FactsGiven, FactsOver } from "../facts/storeHolding.contract.ts";
+import { type LockWait, timingOf } from "../facts/lockWait.ts";
+import type { FactsTimed, LockTiming } from "../recording/usage/lockTimings.contract.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { type DalboFacts, FACTS } from "../facts/schema.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
@@ -49,7 +49,7 @@ export const untilStopped = (stopper: Stopper): Promise<void> =>
 
 /** SQLite in the judged folder: the pair's, with its held write. */
 const openSqliteOver =
-  (lockWait: LockWait): Facts["openSqlite"] =>
+  (lockWait: LockWait, timing: LockTiming): Facts["openSqlite"] =>
   (judged, author) =>
     Promise.resolve(
       openSqliteStore(
@@ -57,6 +57,7 @@ const openSqliteOver =
         sqliteFileSchema.parse(join(judged.folder, STORE_FILES.sqlite)),
         author,
         lockWait,
+        timing,
       ),
     );
 
@@ -67,7 +68,7 @@ const openSqliteOver =
 const openJson = (
   judged: JudgedStore,
   { author, held }: Pick<StoreChoice, "author" | "held">,
-  { said, lockWait, clock }: Pick<FactsGiven, "said" | "lockWait" | "clock">,
+  given: Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
   return root === null
@@ -78,9 +79,9 @@ const openJson = (
         {
           ops: nodeFileOps,
           lock: nodeLock,
-          clock,
-          lockWait,
-          said,
+          timing: timingOf(given),
+          lockWait: given.lockWait,
+          said: given.said,
           featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
         },
         author,
@@ -90,10 +91,10 @@ const openJson = (
 
 /** The folder's lock held while `body` runs, the folder made first when it isn't there. */
 const holdingOver =
-  (lockWait: LockWait): Facts["holdingLock"] =>
+  (lockWait: LockWait, timing: LockTiming): Facts["holdingLock"] =>
   async (folder, body) => {
     await mkdir(folder, { recursive: true });
-    return holdingLock(folder, body, lockWait);
+    return holdingLock(folder, body, lockWait, timing);
   };
 
 /**
@@ -103,7 +104,7 @@ const holdingOver =
  * was given, and no other store or command opens an author's database to make it so.
  */
 const openEvoluOver =
-  ({ syncWaitMs, running, clock }: FactsGiven): Facts["openEvolu"] =>
+  ({ syncWaitMs, running, clock }: FactsTimed): Facts["openEvolu"] =>
   async (judged, { author, relay }) => {
     const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
     const waits = syncWaitMs === null ? {} : { syncWaitMs };
@@ -120,11 +121,11 @@ const openEvoluOver =
 
 /** A store opened as `choice` says, in its judged folder: `parity` is opened by `parityOver`. */
 const openerOver =
-  (given: FactsGiven): Facts["open"] =>
+  (given: FactsTimed): Facts["open"] =>
   (judged, choice) => {
     const { kind, author } = choice;
     if (kind === "sqlite") {
-      return openSqliteOver(given.lockWait)(judged, author);
+      return openSqliteOver(given.lockWait, timingOf(given))(judged, author);
     }
     if (kind === JSONL_FS) return openJson(judged, choice, given);
     const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
@@ -137,7 +138,7 @@ const openerOver =
         folder: judged.folder,
         held,
         lock: nodeLock,
-        clock: given.clock,
+        timing: timingOf(given),
         lockWait: given.lockWait,
       };
       return openEvoluOver(given)(judged, choice).then((store) => folderLocked(store, by));
@@ -152,30 +153,31 @@ const openerOver =
  * what it says of a torn line through `said`, once a command (slice-003a3, Design 3). `parity` is opened over these, by
  * `parityOver` (parity.ts), so each store is timed apart. `syncWaitMs`, an Evolu store's wait for
  * its relay, is given for tests alone (slice-022a, A17). `lockWait` goes to everything that waits
- * for a lock (slice-033, Design 1).
+ * for a lock (slice-033, Design 1), and `lockTimes` is told what each came to (slice-033a).
  */
-export const factsOver: FactsOver = (asGiven) => {
-  const given: FactsGiven = { ...asGiven, said: saidOnce(asGiven.said) };
-  const { stopper, lockWait, clock } = given;
+export const factsOver = (asGiven: FactsTimed): Facts => {
+  const given: FactsTimed = { ...asGiven, said: saidOnce(asGiven.said) };
+  const { stopper, lockWait } = given;
+  const timing = timingOf(given);
   return {
     known: knownMigrations(DALBO_SQLITE.migrations),
-    look: (folder) => lookAt(folder, lockWait, clock),
-    holdingLock: holdingOver(lockWait),
+    look: (folder) => lookAt(folder, lockWait, timing),
+    holdingLock: holdingOver(lockWait, timing),
     make: (folder, store, author) => makeStore(folder, store, author, given),
-    fillSqlite: (folder) => fillingSqlite(folder, lockWait),
+    fillSqlite: (folder) => fillingSqlite(folder, lockWait, timing),
     makeJson,
     importing: importingInto,
-    backUp: (folder, of, now) => backUp(folder, of, now, lockWait),
+    backUp: (folder, of, now) => backUp(folder, of, now, lockWait, timing),
     backups: backupsOf,
     bringUp: (folder, store, by) => bringUpIn(folder, store, by, given),
     rewriteJson: (root, by) => rewriteJson(nodeFileOps, jsonFilesAt(root), by),
     readOld: (folder, store) =>
       store === "sqlite"
-        ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), lockWait)
+        ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), lockWait, timing)
         : readOldEvolu(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu))),
     rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
-    openSqlite: openSqliteOver(lockWait),
+    openSqlite: openSqliteOver(lockWait, timing),
     openJson: (judged, as) => openJson(judged, as, given),
     openEvolu: openEvoluOver(given),
     open: openerOver(given),

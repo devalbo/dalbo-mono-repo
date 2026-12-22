@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema, fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { filePathSchema } from "../../../../src/adapters/ports.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
 import { pollFor } from "../../../../src/poll/poll.ts";
-import { pendingFileOf, pendingRows, rowsWaiting } from "../../../../src/recording/pending.ts";
+import { pendingFileOf, rowsWaiting } from "../../../../src/recording/pending.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { IN_REPO, READ } from "../../../helpers/sliceCommands.ts";
 import { rowsOf, tx, txWorld } from "../txWorld.ts";
@@ -51,20 +51,17 @@ describe("poll for an agent not the runner's", () => {
 });
 
 describe("the rows waiting, as a write sees them", () => {
-  it("the pending file's and a drain's both, where the file alone has none", async () => {
+  it("those kept and those a drain holds, no other file's", async () => {
     const fake = await txWorld();
     await cli(fake, "slices");
     const repoId = repoIdSchema.parse(rowsOf(fake, "commandRan")[0]?.["repoId"]);
     const file = pendingFileOf(fake.ctx.env, repoId);
-    const rows = await pendingRows(fake.ctx, file);
+    const rows = await rowsWaiting(fake.ctx, file);
     expect(rows).toHaveLength(1);
+    const [kept] = [...fake.files.keys()].filter((path) => path.startsWith(`${file}.`));
     const drain = filePathSchema.parse(`${file}.draining-123-a`);
-    await fake.ctx.files.rename(file, drain);
-    await fake.ctx.files.appendText(
-      filePathSchema.parse(`${file}.other`),
-      fileTextSchema.parse("x\n"),
-    );
-    expect(await pendingRows(fake.ctx, file)).toEqual([]);
+    await fake.ctx.files.rename(filePathSchema.parse(kept), drain);
+    fake.files.set(`${file}.other`, fake.files.get(drain) ?? "");
     expect(await rowsWaiting(fake.ctx, file)).toEqual(rows);
   });
 });

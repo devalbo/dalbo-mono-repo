@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { leaked, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
 import {
@@ -130,6 +131,44 @@ describe("slice-012a, V8: bin/scrubCheck.ts, --text (Design 4)", () => {
       const prose = await fileIn(folder, "msg-3.md", "- a mistyped --relay hunter2 in prose\n");
       const kept = await scrubCheck([clean, "--text", prose]);
       expect(kept.code, kept.said).toBe(0);
+    },
+    SPAWNS_MS,
+  );
+});
+
+describe("bin/scrubCheck.ts, the files a run waits in (slice-033a, case 19)", () => {
+  it.each(["waiting", "draining", "writing"])(
+    "SCRUB-01: a secret in a .%s- file alone, the pending file not there: found, and that file named",
+    async (as) => {
+      const { folder, zip, pending } = await written();
+      const clean = await fileIn(folder, "clean.zip", zip);
+      const asked = join(folder, "alone.jsonl");
+      const file = `alone.jsonl.${as}-4242-1`;
+      await fileIn(folder, file, pending.replaceAll(IN_PENDING, NAMED_WORD));
+      const found = await scrubCheck([clean, "--pending", asked]);
+      expect(found.code, found.said).toBe(1);
+      expectSilent(found);
+      expect(found.said).toContain(file);
+    },
+    SPAWNS_MS,
+  );
+
+  it(
+    "SCRUB-01: another store's beside it isn't read, and one named twice is counted once",
+    async () => {
+      const { folder, zip, pending } = await written();
+      const clean = await fileIn(folder, "clean.zip", zip);
+      const asked = join(folder, "mine.jsonl");
+      const waiting = await fileIn(folder, "mine.jsonl.waiting-4242-1", pending);
+      const once = await scrubCheck([clean, "--pending", asked]);
+      expect(once.code, once.said).toBe(0);
+      await fileIn(
+        folder,
+        "mine.jsonl-old.waiting-4242-1",
+        pending.replaceAll(IN_PENDING, NAMED_WORD),
+      );
+      const twice = await scrubCheck([clean, "--pending", asked, "--pending", waiting]);
+      expect(twice, "as with it named once, and no other store's beside it").toEqual(once);
     },
     SPAWNS_MS,
   );

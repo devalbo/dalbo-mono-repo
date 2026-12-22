@@ -2,9 +2,10 @@ Feature: dalbo usage
 
   ```text
   dalbo usage [--command <name>] [--agent <agent>] [--since <when>] [--block <id>] [--author <agent>]
+  dalbo usage --locks [--command <name>] [--agent <agent>] [--since <when>] [--author <agent>]
   ```
 
-  **On `main`:** designed, not built: slice-013a builds it, `--block` with `dalbo cmd`.
+  **On `main`:** built by slice-013a, `--block` with `dalbo cmd`; `--locks` is slice-033a's, on its branch.
 
   What's been run with dalbo, from the `commandRan` rows every command writes as it ends: a line a
   command, with its runs, how many were done, refused and failed, and its median and longest time; by
@@ -80,3 +81,157 @@ Feature: dalbo usage
       Then it exits 2
       And the row kept of usage names --rely <withheld>
       And the row kept of usage doesn't name hunter2
+
+  Rule: Each lock's waits and holds, kept with the run that had them (slice-033a)
+
+    `--locks` gives a line a command and lock, in place of the counts: its runs, how many the lock refused, and its median
+    and longest wait and hold:
+
+    ```text
+    command     lock    runs  refused  median wait  longest wait  median hold  longest hold
+    poll        folder    12        1         0 ms      10003 ms        45 ms         61 ms
+    poll        sqlite    12        0         0 ms          3 ms        31 ms         40 ms
+    ```
+
+    Written by cl-rv1, its verifier, from the contract's cases 1 to 10. No scenario looks at an exact time: a wait made on
+    purpose is looked at for its least. Which sets a scenario runs on, by its tags, is `store-held.feature`'s.
+
+    @LOCKS-01 @trio
+    Scenario: the timings of a write name each lock's wait and hold
+      When I run "DALBO_TIMINGS=1 pnpm dalbo slice add --name one --author devalbo"
+      Then it exits 0
+      And the timings have folder lock wait
+      And the timings have folder lock held
+      And the timings have sqlite lock wait
+      And the timings have sqlite lock held
+
+    @LOCKS-02 @holds-sqlite @one-store
+    Scenario: a write on SQLite takes SQLite's lock alone
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then it lists slice add on the sqlite lock alone
+      And it exits 0
+
+    @LOCKS-03 @json-store @one-store
+    Scenario: a write on the JSON store takes the folder's lock alone
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then it lists slice add on the folder lock alone
+      And it exits 0
+
+    @LOCKS-04 @parity
+    Scenario: a write on SQLite and Evolu together takes SQLite's lock alone
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then it lists slice add on the sqlite lock alone
+      And it exits 0
+
+    @LOCKS-05 @trio
+    Scenario: a write on the three stores takes both
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then it lists slice add on the folder lock
+      And it lists slice add on the sqlite lock
+      And it exits 0
+
+    @LOCKS-06 @holds-evolu @one-store
+    Scenario: a write on Evolu takes the folder's lock alone
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then it lists slice add on the folder lock alone
+      And it exits 0
+
+    @LOCKS-07a
+    Scenario: a read takes no lock, and has no line
+      When I run "pnpm dalbo slices --author devalbo"
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then it lists no lock for slices
+      And it exits 0
+
+    @LOCKS-07b
+    Scenario: none of what's asked for took a lock
+      When I run "pnpm dalbo slices --author devalbo"
+      And I run "pnpm dalbo usage --locks --command slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: no command has taken a lock
+        """
+      And it exits 0
+
+    @LOCKS-07c
+    Scenario: with a block's lines, refused by the words alone
+      When I run "pnpm dalbo usage --locks --block checkpoint-13 --author devalbo"
+      Then what it prints names --locks
+      And it exits 2
+
+    @LOCKS-08a @folder-locked
+    Scenario: refused by the folder's lock, its wait kept
+      Given dalbo waits 200 ms for a lock
+      And another dalbo holds the store's folder
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      Then it refuses, STORE_LOCKED
+      When the other dalbo lets go
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then slice add's folder line has 1 refused, and a wait of at least 200 ms
+      And slice add's folder line has no hold
+      And it lists slice add on the folder lock alone
+
+    @LOCKS-08b @holds-sqlite
+    Scenario: refused as another writes to SQLite, its wait kept
+      Given dalbo waits 200 ms for a lock
+      And another dalbo is writing to SQLite
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      Then it refuses, STORE_LOCKED
+      When the other dalbo lets go
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then slice add's sqlite line has 1 refused, and a wait of at least 200 ms
+      And slice add's sqlite line has no hold
+
+    @LOCKS-08c @holds-sqlite
+    Scenario: refused as it opens SQLite's file, its wait kept
+      Given dalbo waits 200 ms for a lock
+      And another dalbo holds SQLite's file
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      Then it refuses, STORE_LOCKED
+      When the other dalbo lets go
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then slice add's sqlite line has 1 refused, and a wait of at least 200 ms
+      And slice add's sqlite line has no hold
+      And it lists slice add on the sqlite lock alone
+
+    @LOCKS-09a @holds-sqlite
+    Scenario: what waited is written in by its author's next write, and reads the same
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then it lists slice add on the sqlite lock
+      When I run "pnpm dalbo slice set slice-001 --state building --author devalbo"
+      Then it exits 0
+      And the stores hold slice add's lock measures
+      When I run "pnpm dalbo usage --locks --author devalbo"
+      Then slice add's sqlite line is as it was before
+
+    @LOCKS-09b @folder-locked
+    Scenario: the same, of the folder's lock
+      When I run "pnpm dalbo slice add --name one --author devalbo"
+      And I run "pnpm dalbo usage --locks --author devalbo"
+      Then it lists slice add on the folder lock
+      When I run "pnpm dalbo slice set slice-001 --state building --author devalbo"
+      Then it exits 0
+      And the stores hold slice add's lock measures
+      When I run "pnpm dalbo usage --locks --author devalbo"
+      Then slice add's folder line is as it was before
+
+    @LOCKS-10 @holds-sqlite @one-store
+    Scenario: a store from before, migrated, keeps every row and takes the measures
+      Given a store from before slice-033a holding slice-001
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it refuses, STORE_OLDER
+      When I run "pnpm dalbo facts migrate --author devalbo"
+      Then it exits 0
+      And what it prints names backups/
+      And every row the older store held is there
+      When I run "pnpm dalbo slice add --name two --author devalbo"
+      Then it exits 0
+      When I run "pnpm dalbo slice set slice-002 --state building --author devalbo"
+      Then it exits 0
+      And the stores hold slice add's lock measures

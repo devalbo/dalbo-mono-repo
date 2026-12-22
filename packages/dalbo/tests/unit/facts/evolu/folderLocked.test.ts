@@ -1,3 +1,4 @@
+import { timedBy } from "../../../helpers/locks/timed.ts";
 import { describe, expect, it } from "vitest";
 import { folderLocked } from "../../../../src/facts/evolu/folderLocked.ts";
 import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
@@ -17,7 +18,13 @@ const VK7 = agentSchema.parse("cl-vk7");
 
 const locked = (held: LockHold | null = null, lock = memoryLock()) => {
   const inner = memoryStore(FACTS, new Map<FactId, Row<DalboFacts>>(), VK7);
-  const by = { folder: FOLDER, held, lock: lock.port, clock: steppedClock(), lockWait: waitOf(40) };
+  const by = {
+    folder: FOLDER,
+    held,
+    lock: lock.port,
+    timing: timedBy(steppedClock()),
+    lockWait: waitOf(40),
+  };
   return { store: folderLocked(inner, by), lock };
 };
 
@@ -53,7 +60,7 @@ describe("Evolu alone, its folder's lock", () => {
     const lock = memoryLock();
     await holdLock(
       lock.port,
-      steppedClock(),
+      timedBy(steppedClock()),
       FOLDER,
       async (hold) => {
         const { store } = locked(hold, lock);

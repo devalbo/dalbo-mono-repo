@@ -1,4 +1,5 @@
 import type { ContextCheckpoints } from "../commits/checkpoint.contract.ts";
+import type { ContextLockTimes } from "../recording/usage/lockTimings.contract.ts";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
@@ -270,7 +271,7 @@ export interface Ask {
   readonly text: (question: ShownWords) => Promise<Answer>;
 }
 
-export interface Context extends ContextCheckpoints {
+export interface Context extends ContextLockTimes, ContextCheckpoints {
   readonly processes: Processes;
   readonly files: Files;
   /** Where the code is kept: git, through its adapter. */

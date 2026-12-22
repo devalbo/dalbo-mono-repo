@@ -4,6 +4,7 @@ import type { DalboFacts } from "../facts/schema.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
+import type { LockTimes } from "../recording/usage/lockTimings.contract.ts";
 import type { Facts, Processes, Timings } from "./ports.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 
@@ -46,12 +47,35 @@ export interface Timing {
   readonly timings: Timings;
   readonly facts: (facts: Facts) => Facts;
   readonly processes: (processes: Processes) => Processes;
+  /** Each lock's waits and holds, a line for each; a refusal has none of its own (slice-033a). */
+  readonly lockTimes: LockTimes;
 }
+
+type Totals = Map<TimingLabel, { readonly count: number; readonly ms: number }>;
+
+/** `ms` more under `what`, counted. */
+const added = (totals: Totals, what: TimingLabel, ms: number): void => {
+  const before = totals.get(what) ?? { count: 0, ms: 0 };
+  totals.set(what, { count: before.count + 1, ms: before.ms + ms });
+};
+
+/** The locks' waits and holds, added to `totals` as they're told. */
+const lockTimesInto = (totals: Totals): LockTimes => ({
+  waited: (lock, ms) => {
+    added(totals, label(`${lock} lock wait`), ms);
+  },
+  held: (lock, ms) => {
+    added(totals, label(`${lock} lock held`), ms);
+  },
+  refused: () => {
+    // its wait is told; a refusal has no line of its own
+  },
+});
 
 /** Times `work` under `what`, adding it to `totals`. */
 const timed = async <R>(
   clock: Clock,
-  totals: Map<TimingLabel, { readonly count: number; readonly ms: number }>,
+  totals: Totals,
   what: TimingLabel,
   work: () => Promise<R>,
 ): Promise<R> => {
@@ -59,15 +83,17 @@ const timed = async <R>(
   try {
     return await work();
   } finally {
-    const before = totals.get(what) ?? { count: 0, ms: 0 };
-    totals.set(what, { count: before.count + 1, ms: before.ms + clock() - began });
+    added(totals, what, clock() - began);
   }
 };
 
-/** Timings on `clock`, from now: the stores and processes wrapped to record into them. */
+/**
+ * Timings on `clock`, from now: the stores and processes wrapped to record into them. SQLite's held
+ * write is timed as its write is, Evolu's write within it.
+ */
 export const timingOn = (clock: Clock): Timing => {
   const began = clock();
-  const totals = new Map<TimingLabel, { readonly count: number; readonly ms: number }>();
+  const totals: Totals = new Map();
   const time = <R>(what: string, work: () => Promise<R>) => timed(clock, totals, label(what), work);
   const store = (kind: string, inner: FactStore<DalboFacts>): FactStore<DalboFacts> => ({
     batches: inner.batches,
@@ -80,7 +106,6 @@ export const timingOn = (clock: Clock): Timing => {
         await inner[Symbol.asyncDispose]();
       }),
   });
-  // SQLite's held write timed as its write is, Evolu's write within it.
   const sqliteStore = (inner: SqliteStore<DalboFacts>): SqliteStore<DalboFacts> => ({
     ...store("sqlite", inner),
     writeHeld: (facts, then) => time("sqlite writeHeld", () => inner.writeHeld(facts, then)),
@@ -97,6 +122,7 @@ export const timingOn = (clock: Clock): Timing => {
   });
   return {
     timings: { report: () => summary(totals, clock() - began) },
+    lockTimes: lockTimesInto(totals),
     facts: (facts) => ({
       ...facts,
       openSqlite: async (judged, author) =>

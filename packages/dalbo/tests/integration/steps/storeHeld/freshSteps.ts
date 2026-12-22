@@ -1,6 +1,7 @@
 import { After, Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
+import { UNTOLD } from "../../../helpers/locks/timed.ts";
 import { nodeClock } from "../../../../src/adapters/node/lock.ts";
 import { nodeProcesses } from "../../../../src/adapters/node.ts";
 import { parityOver } from "../../../../src/adapters/parity.ts";
@@ -48,6 +49,7 @@ Given(
         running: nodeProcesses.running,
         syncWaitMs: null,
         clock: nodeClock,
+        lockTimes: UNTOLD,
       }),
     );
     const folder = storeFolderSchema.parse(storeOf(world.folder));

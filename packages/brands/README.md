@@ -11,6 +11,11 @@ Branded types for dAlbo, and for any repo that installs them from here: bfg-mono
   plain quantity. Each says why at the field. Every other string or number is a brand, an enum or a
   literal.
 - **A schema's type:** `Inferred<typeof schema>`, which is readonly all the way down.
+- **A value and its words, both ways** (slice-033a): `wordOf(schema)`, a brand's value from its word and
+  back, from its schema alone; `withUnit(word, "ms")` and `orNone(word, "-")` around it. `sentence(template,
+  words)` is a line's pattern, its data and its words from one template, and `tableRow(words)` a table's row.
+  `say` reads back what it said, and throws when that isn't the same data.
+- **`notBuilt("name")`:** what a contract's stub throws until it's built.
 - **Checks at run time:** `brandOfSchema`, `brandsOf`, `sharedBrandsOf`.
 
 ## Where it came from

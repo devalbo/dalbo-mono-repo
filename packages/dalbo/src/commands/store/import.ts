@@ -93,9 +93,9 @@ interface ZipRead {
 }
 
 /**
- * The zip's rows, by the version it was exported at: this dalbo's, read; the one before slice-012c's
- * migration, read with its kinds and rewritten (slice-012c, R8; round 7, 24: "Rewrite on import");
- * null for any older.
+ * The zip's rows, by the version it was exported at: slice-012c's or later, read as they are, since
+ * no migration after it changes a row, only what one may say (slice-033a's); the one before it, read
+ * with its kinds and rewritten (slice-012c, R8; round 7, 24: "Rewrite on import"); null for any older.
  */
 const rowsAt = async (
   ctx: Context,
@@ -103,11 +103,12 @@ const rowsAt = async (
   checked: { readonly manifest: Manifest; readonly files: ReadonlyMap<ZipName, Uint8Array> },
 ): Promise<RowsRead | null> => {
   const known = ctx.facts.known.map(({ name }) => name);
-  const after = known.slice(known.indexOf(checked.manifest.version.name) + 1);
-  if (after.length === 0) return rowsOf(checked.files);
-  return after.length === 1 && after[0] === REWRITES
+  const [at, rewrites] = [known.indexOf(checked.manifest.version.name), known.indexOf(REWRITES)];
+  if (at === known.length - 1) return rowsOf(checked.files);
+  if (rewrites === -1 || at < rewrites - 1) return null;
+  return at < rewrites
     ? olderRowsOf(checked.files, await rewriterOf(place))
-    : null;
+    : rowsOf(checked.files);
 };
 
 /** The zip read, checked against its manifest, and its rows; or why it's refused. */

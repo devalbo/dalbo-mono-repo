@@ -1,3 +1,4 @@
+import { timedBy } from "../helpers/locks/timed.ts";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "../../src/adapters/parity.ts";
 import type { Facts } from "../../src/adapters/ports.ts";
@@ -188,7 +189,7 @@ describe("parity's hold", () => {
     const before = storage.lock.tries();
     const given = await holdLock(
       storage.lock.port,
-      steppedClock(),
+      timedBy(steppedClock()),
       LOCK_FOLDER,
       async (held) => {
         const json = await storage.open(AUTHOR, { held });
