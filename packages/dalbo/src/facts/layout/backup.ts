@@ -157,8 +157,10 @@ export const backUp = async (
       ? cp(join(folder, file), join(partial, file), {
           recursive: true,
           preserveTimestamps: true,
-          // a database another command is making now, which may go as it's copied (slice-033, C9)
-          filter: (from) => !basename(from).startsWith(MAKING),
+          // a database another command is making now, which may go as it's copied (slice-033, C9):
+          // directly in the Evolu store's folder alone, as an author may be named `making-x`
+          filter: (from) =>
+            dirname(from) !== join(folder, STORE_FILES.evolu) || !basename(from).startsWith(MAKING),
         })
       : Promise.resolve();
   await copy(STORE_FILES.config);

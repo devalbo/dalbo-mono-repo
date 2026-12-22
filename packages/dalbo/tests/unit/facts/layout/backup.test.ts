@@ -110,6 +110,15 @@ describe("a store's backup: Evolu's, and its name (choice 8)", () => {
     expect(existsSync(join(made, STORE_FILES.relay, "relay.db"))).toBe(true);
   });
 
+  it("keeps the secret of an author named making-x: only a making folder in the store's own is left out", async () => {
+    mkdirSync(join(folder, STORE_FILES.evolu, "authors"), { recursive: true });
+    writeFileSync(join(folder, STORE_FILES.evolu, "authors", "making-x.secret"), "s");
+    mkdirSync(join(folder, STORE_FILES.evolu, "making-making-x-42-a1"));
+    const made = await backUp(folder, EVOLU, NOON, TEN_SECONDS);
+    expect(readdirSync(join(made, STORE_FILES.evolu))).toEqual(["authors"]);
+    expect(readdirSync(join(made, STORE_FILES.evolu, "authors"))).toEqual(["making-x.secret"]);
+  });
+
   it("takes the next free second for two in one, and leaves a stopped one -partial, uncounted", async () => {
     sqliteWith(1);
     const first = await backUp(folder, SQLITE, NOON, TEN_SECONDS);
