@@ -1,3 +1,4 @@
+import { NODE_TIMING, timedBy } from "../../../helpers/locks/timed.ts";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -22,7 +23,6 @@ import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
 import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { nodeClock } from "../../../../src/adapters/node/lock.ts";
 
 let place: ReturnType<typeof scratchFolder>;
 beforeEach(() => {
@@ -42,7 +42,7 @@ describe("a store's list, read changing nothing in its folder (choice 1; V8)", (
     const file = sqliteIn(place.folder);
     storeWithList(file, FOUR);
     const before = snapshot(place.folder);
-    expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({ migrations: FOUR });
+    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: FOUR });
     expect(snapshot(place.folder)).toEqual(before);
   });
 
@@ -56,7 +56,9 @@ describe("a store's list, read changing nothing in its folder (choice 1; V8)", (
         "dalbo-db.sqlite-shm",
         "dalbo-db.sqlite-wal",
       ]);
-      expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({ migrations: VERSION_1 });
+      expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({
+        migrations: VERSION_1,
+      });
       expect(snapshot(place.folder)).toEqual(before);
     } finally {
       await held.release();
@@ -73,14 +75,14 @@ describe("a store's list, from a -wal alone, an empty file, or what isn't one", 
     await held.release();
     const file = sqliteIn(place.folder);
     const before = snapshot(place.folder);
-    expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({ migrations: VERSION_1 });
+    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_1 });
     expect(snapshot(place.folder)).toEqual(before);
   });
 
   it("reads an empty file as a list of none: its making was stopped", async () => {
     const file = sqliteIn(place.folder);
     writeFileSync(file, "");
-    expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({ migrations: [] });
+    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: [] });
     expect(
       Object.entries(snapshot(place.folder)).map(([name, at]) => [name, at.split(" ")[0]]),
     ).toEqual([["dalbo-db.sqlite", "0"]]);
@@ -89,13 +91,13 @@ describe("a store's list, from a -wal alone, an empty file, or what isn't one", 
   it("refuses at once, in SQLite's words, what isn't a database or isn't a file (F2)", async () => {
     const file = sqliteIn(place.folder);
     writeFileSync(file, "not a database, but long enough to have a header's worth of bytes in it.");
-    expect(await readMigrations(file, waitOf(1000), nodeClock)).toEqual({
+    expect(await readMigrations(file, waitOf(1000), NODE_TIMING)).toEqual({
       unreadable: "file is not a database",
     });
     rmSync(file);
     mkdirSync(file);
     const started = Date.now();
-    expect(await readMigrations(file, waitOf(1000), nodeClock)).toHaveProperty("unreadable");
+    expect(await readMigrations(file, waitOf(1000), NODE_TIMING)).toHaveProperty("unreadable");
     expect(Date.now() - started).toBeLessThan(500);
   });
 });
@@ -105,7 +107,9 @@ describe("a store's list, read beside a busy store (choice 1)", () => {
     const file = sqliteIn(place.folder);
     const holding = await holdingStore(file, VERSION_1);
     try {
-      expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({ migrations: VERSION_1 });
+      expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({
+        migrations: VERSION_1,
+      });
       // SQLite shares a file's -shm between a process's connections: one left open to read makes the next read-only.
       using writer = openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false });
       writer.exec("BEGIN IMMEDIATE; ROLLBACK");
@@ -121,7 +125,7 @@ describe("a store's list, read beside a busy store (choice 1)", () => {
       const until = Date.now() + 1000;
       let reads = 0;
       while (Date.now() < until) {
-        expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({
+        expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({
           migrations: VERSION_1,
         });
         reads += 1;
@@ -163,7 +167,9 @@ describe("what's tried again, and for how long (F2)", () => {
         if (tries === 1) throw sqliteError(errcode, "for a moment");
         return tries === 2 ? null : FOUR;
       };
-      expect(await retried(HELD, once, waitOf(1000), steppedClock())).toEqual({ migrations: FOUR });
+      expect(await retried(HELD, once, waitOf(1000), timedBy(steppedClock()))).toEqual({
+        migrations: FOUR,
+      });
       expect(tries).toBe(3);
     }
   });
@@ -171,11 +177,11 @@ describe("what's tried again, and for how long (F2)", () => {
   it("says it waited, and for what, once the wait is out", async () => {
     const cantOpen = throwing(sqliteError(14, "unable to open database file"));
     const clock = steppedClock();
-    expect(await retried(HELD, cantOpen, waitOf(20), clock)).toEqual({
+    expect(await retried(HELD, cantOpen, waitOf(20), timedBy(clock))).toEqual({
       unreadable: "unable to open database file, still after 20 ms",
     });
     expect(clock.slept).toEqual(Array.from({ length: 10 }, () => 2));
-    expect(await retried(HELD, () => null, waitOf(20), steppedClock())).toEqual({
+    expect(await retried(HELD, () => null, waitOf(20), timedBy(steppedClock()))).toEqual({
       unreadable: "the files kept changing while they were read, still after 20 ms",
     });
   });
@@ -183,7 +189,7 @@ describe("what's tried again, and for how long (F2)", () => {
   it("says SQLite's lock was held, never that the file can't be read, once the wait is out (slice-033)", async () => {
     for (const errcode of [5, 261]) {
       const busy = throwing(sqliteError(errcode, "database is locked"));
-      await expect(retried(HELD, busy, waitOf(20), steppedClock())).rejects.toThrow(
+      await expect(retried(HELD, busy, waitOf(20), timedBy(steppedClock()))).rejects.toThrow(
         new StoreLocked(storeFolderSchema.parse("/stores/a"), waitOf(20).ms(), "sqlite"),
       );
     }
@@ -212,7 +218,7 @@ describe("what isn't tried again (F2)", () => {
       tries += 1;
       throw sqliteError(11, "database disk image is malformed");
     };
-    expect(await retried(HELD, once, waitOf(1000), steppedClock())).toEqual({
+    expect(await retried(HELD, once, waitOf(1000), timedBy(steppedClock()))).toEqual({
       unreadable: "database disk image is malformed",
     });
     expect(tries).toBe(1);
@@ -221,20 +227,24 @@ describe("what isn't tried again (F2)", () => {
         HELD,
         throwing(sqliteError(266, "disk I/O error")),
         waitOf(1000),
-        steppedClock(),
+        timedBy(steppedClock()),
       ),
     ).toEqual({
       unreadable: "disk I/O error",
     });
     expect(
-      await retried(HELD, throwing(new Error("no code")), waitOf(1000), steppedClock()),
+      await retried(HELD, throwing(new Error("no code")), waitOf(1000), timedBy(steppedClock())),
     ).toEqual({
       unreadable: "no code",
     });
-    expect(await retried(HELD, throwing(new NotAnError()), waitOf(1000), steppedClock())).toEqual({
+    expect(
+      await retried(HELD, throwing(new NotAnError()), waitOf(1000), timedBy(steppedClock())),
+    ).toEqual({
       unreadable: "not an error",
     });
-    expect(await retried(HELD, throwing(new Error("")), waitOf(1000), steppedClock())).toEqual({
+    expect(
+      await retried(HELD, throwing(new Error("")), waitOf(1000), timedBy(steppedClock())),
+    ).toEqual({
       unreadable: "no words given",
     });
   });

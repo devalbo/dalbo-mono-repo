@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -102,10 +103,10 @@ Given(
     await rm(join(older, last.at(-1) ?? ""), { recursive: true });
     const schema = { ...DALBO_SQLITE, migrations: migrationsFolderSchema.parse(older) };
     const file = sqliteIn(folder);
-    makeSqliteStore(schema, file, TEN_SECONDS);
+    makeSqliteStore(schema, file, TEN_SECONDS, NODE_TIMING);
     {
       const author = agentSchema.parse(MAINTAINER);
-      await using store = openSqliteStore(schema, file, author, TEN_SECONDS);
+      await using store = openSqliteStore(schema, file, author, TEN_SECONDS, NODE_TIMING);
       await store.write([
         sliceAddedFact({ repoId: NO_REPO_ID, sliceId: slice, sliceName: "from before" }),
       ]);

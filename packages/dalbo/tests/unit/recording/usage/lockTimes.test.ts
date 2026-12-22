@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { timingOn } from "../../../../src/adapters/timings.ts";
+import { type DurationMs, durationMsSchema } from "../../../../src/facts/kinds/brands.ts";
+import { bothLockTimes, gatheredLockTimes } from "../../../../src/recording/usage/lockTimes.ts";
+import { takenLocks } from "../../../helpers/locks/takenLocks.ts";
+
+/** A run's waits and holds, gathered (slice-033a). */
+
+const ms = (n: number): DurationMs => durationMsSchema.parse(n);
+
+describe("a run's lock times, gathered", () => {
+  it("adds the waits up and keeps the longest hold (case 11)", () => {
+    const { times, take } = gatheredLockTimes();
+    for (const [waited, held] of [
+      [3, 40],
+      [0, 61],
+      [20, 7],
+    ] as const) {
+      times.waited("folder", ms(waited));
+      times.held("folder", ms(held));
+    }
+    expect(take()).toEqual([
+      { measureName: "folder-lock-waited", measuredValue: 23, measureUnit: "ms" },
+      { measureName: "folder-lock-longest-hold", measuredValue: 61, measureUnit: "ms" },
+    ]);
+  });
+
+  it("gives a lock refused its wait and its count, no hold, and the other lock its own (case 18)", () => {
+    const { times, take } = gatheredLockTimes();
+    times.waited("folder", ms(12_000));
+    times.held("folder", ms(10_000));
+    times.waited("sqlite", ms(10_000));
+    times.refused("sqlite");
+    expect(take()).toEqual([
+      { measureName: "folder-lock-waited", measuredValue: 12_000, measureUnit: "ms" },
+      { measureName: "folder-lock-longest-hold", measuredValue: 10_000, measureUnit: "ms" },
+      { measureName: "sqlite-lock-waited", measuredValue: 10_000, measureUnit: "ms" },
+      { measureName: "sqlite-lock-refused", measuredValue: 1, measureUnit: "count" },
+    ]);
+  });
+
+  it("counts each refusal, and is emptied by the asking, so the next run has its own", () => {
+    const { times, take } = gatheredLockTimes();
+    times.refused("folder");
+    times.refused("folder");
+    expect(take()).toEqual([
+      { measureName: "folder-lock-refused", measuredValue: 2, measureUnit: "count" },
+    ]);
+    expect(take()).toEqual([]);
+    times.held("sqlite", ms(0));
+    expect(take()).toEqual([
+      { measureName: "sqlite-lock-longest-hold", measuredValue: 0, measureUnit: "ms" },
+    ]);
+  });
+});
+
+describe("two told as one", () => {
+  it("tells each the same, in the same order", () => {
+    const [one, other] = [takenLocks(), takenLocks()];
+    const both = bothLockTimes(one.times, other.times);
+    both.waited("folder", ms(5));
+    both.refused("folder");
+    both.held("sqlite", ms(7));
+    expect(one.told).toEqual([
+      { what: "waited", lock: "folder", ms: 5 },
+      { what: "refused", lock: "folder", ms: null },
+      { what: "held", lock: "sqlite", ms: 7 },
+    ]);
+    expect(other.told).toEqual(one.told);
+  });
+});
+
+describe("DALBO_TIMINGS' lines for the locks", () => {
+  it("add each up under its own label, with its count; a refusal has none", () => {
+    const { lockTimes, timings } = timingOn(() => 0);
+    lockTimes.waited("folder", ms(5));
+    lockTimes.waited("folder", ms(6));
+    lockTimes.held("folder", ms(7));
+    lockTimes.waited("sqlite", ms(8));
+    lockTimes.held("sqlite", ms(9));
+    lockTimes.refused("sqlite");
+    expect(timings.report()?.split("\n").slice(1)).toEqual([
+      "  folder lock wait ×2  11.0",
+      "  folder lock held  7.0",
+      "  sqlite lock wait  8.0",
+      "  sqlite lock held  9.0",
+    ]);
+  });
+});

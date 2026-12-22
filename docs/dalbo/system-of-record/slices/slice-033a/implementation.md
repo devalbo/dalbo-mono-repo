@@ -103,3 +103,9 @@ Each a commit or more, each compiling, its unit tests at 100%.
 - **Tried by hand,** on scratch stores with real processes: twelve commands at once, reads and writes, every run kept once and its measures with it; a command killed at each of `writing`, `waiting` and `draining`; `main`'s dalbo and this one on one pending folder.
 - **Timings:** `slice add`, `slices` and `poll` against slice-033's build, in turn on a quiet machine. A write adds up to six rows to that author's next one.
 - **The risk:** the pending file holds every read's record. A fault in part 5 loses runs without a word, so it's its own commit, and the one I'd ask cl-rv1 to read first.
+
+## What went differently from the plan, and why
+
+- **Parts 1 to 3 are one commit** (2026-12-22): `factsOver` gives one `LockTiming` to both locks, so neither compiles without the other, and nothing gives it without the gathering.
+- **A migration that's refused after its wait was had** tells no hold: another dalbo got in between, so it never held the lock. One that fails any other way tells its hold.
+- **The scenarios fail on one line till the two halves meet:** the usage's `[--locks]`, which came with the stubs and isn't in the features' usage text yet: 21 fail, each on that line alone.

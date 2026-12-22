@@ -19,7 +19,8 @@ import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
 import { everyPageIn, type PagesFound, pagesToWrite, rewritePages } from "./pagesWritten.ts";
 import type { LockWait } from "../lockWait.ts";
 import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
-import { type Clock, lockedOver, type LockHold, type LockPort } from "./lockHeld.ts";
+import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
+import { lockedOver, type LockHold, type LockPort } from "./lockHeld.ts";
 
 /**
  * The JSON store (slice-003a3): each fact a line of JSON in a log under its root's `store/`,
@@ -34,11 +35,11 @@ export interface JsonPlace {
   readonly lockFolder: StoreFolder;
 }
 
-/** What it touches: its files, the lock, the clock the lock waits by, and where a torn line is said. */
+/** What it touches: its files, the lock, what the lock is timed by, and where a torn line is said. */
 export interface JsonPorts {
   readonly ops: FileOps;
   readonly lock: LockPort;
-  readonly clock: Clock;
+  readonly timing: LockTiming;
   /** How long a write waits for the folder's lock. */
   readonly lockWait: LockWait;
   readonly said: (words: Message) => void;

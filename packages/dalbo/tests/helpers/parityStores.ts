@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "./locks/timed.ts";
 import { join } from "node:path";
 import type { Facts } from "../../src/adapters/ports.ts";
 import { copyFacts } from "../../src/commands/factsCopy.ts";
@@ -12,7 +13,13 @@ import {
 import { writeConfig } from "../../src/facts/layout/make.ts";
 import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
-import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
+import {
+  DALBO_SQLITE,
+  makeSqliteStore,
+  openSqliteStore,
+  type SqliteFile,
+  sqliteFileSchema,
+} from "../../src/facts/sqliteStore.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";
 import { configOf, VERSION_3 } from "./storeConfigs.ts";
@@ -24,7 +31,7 @@ import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 export const freshStores = () => {
   const folder = storeFolderSchema.parse(tempFolder("dalbo-parity-"));
   const sqliteFile = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
-  makeSqliteStore(DALBO_SQLITE, sqliteFile, TEN_SECONDS);
+  makeSqliteStore(DALBO_SQLITE, sqliteFile, TEN_SECONDS, NODE_TIMING);
   return Promise.resolve({
     folder,
     sqliteFile,
@@ -56,3 +63,7 @@ export const evoluAlone = (folder: EvoluFolder, author: Agent) =>
     clock: nodeClock,
     running: nodeProcesses.running,
   });
+
+/** SQLite alone at `file`, as `author`: what a test writes or reads behind the pair. */
+export const sqliteAs = (file: SqliteFile, author: Agent) =>
+  openSqliteStore(DALBO_SQLITE, file, author, TEN_SECONDS, NODE_TIMING);

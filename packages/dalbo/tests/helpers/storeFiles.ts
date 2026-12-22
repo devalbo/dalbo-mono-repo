@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "./locks/timed.ts";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -14,7 +15,8 @@ import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { configOf } from "./storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
-import type { FactsGiven } from "../../src/facts/storeHolding.contract.ts";
+import type { FactsTimed } from "../../src/recording/usage/lockTimings.contract.ts";
+import { UNTOLD } from "./locks/timed.ts";
 import { nodeProcesses } from "../../src/adapters/node.ts";
 import { nodeClock } from "../../src/adapters/node/lock.ts";
 
@@ -134,6 +136,7 @@ export const judgedAt = async (folder: StoreFolder): Promise<JudgedStore> => {
     DALBO_SQLITE,
     sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
     TEN_SECONDS,
+    NODE_TIMING,
   );
   return judgedStoreOf(folder, { is: "current" }, configOf("parity"));
 };
@@ -142,11 +145,12 @@ export const judgedAt = async (folder: StoreFolder): Promise<JudgedStore> => {
 export const SAID_NOTHING = (): void => undefined;
 
 /** What `factsOver` is given in a test, but for what the test says: hears no signal, says nothing, waits as dalbo does. */
-export const factsGiven = (but: Partial<FactsGiven> = {}): FactsGiven => ({
+export const factsGiven = (but: Partial<FactsTimed> = {}): FactsTimed => ({
   stopper: { once: () => null },
   said: SAID_NOTHING,
   lockWait: TEN_SECONDS,
   clock: nodeClock,
+  lockTimes: UNTOLD,
   running: nodeProcesses.running,
   syncWaitMs: null,
   ...but,

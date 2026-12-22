@@ -13,6 +13,7 @@ import type { RepoLists } from "../../src/facts/kinds/lists.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
 import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
+import { timedBy } from "./locks/timed.ts";
 import { type MemoryLock, memoryLock, steppedClock } from "./locks/memoryLock.ts";
 import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
@@ -67,7 +68,7 @@ export const jsonStorage = (): JsonStorage => {
       const ports = {
         ops: last.ops,
         lock: lock.port,
-        clock: steppedClock(),
+        timing: timedBy(steppedClock()),
         lockWait: TEN_SECONDS,
         said: (words: Message) => {
           said.push(words);

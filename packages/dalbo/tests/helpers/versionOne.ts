@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "./locks/timed.ts";
 import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { evoluFolderSchema, openEvoluStore } from "../../src/facts/evoluStore.ts";
@@ -69,9 +70,15 @@ export const makeVersionOne = async (
   if (kind !== "evolu") {
     const schema = v1SqliteOf(await versionOneMigrations(migrations));
     const file = sqliteFileSchema.parse(join(store, STORE_FILES.sqlite));
-    makeSqliteStore(schema, file, TEN_SECONDS);
+    makeSqliteStore(schema, file, TEN_SECONDS, NODE_TIMING);
     for (const author of authorsOf(facts)) {
-      const sqlite = openSqliteStore(schema, file, agentSchema.parse(author), TEN_SECONDS);
+      const sqlite = openSqliteStore(
+        schema,
+        file,
+        agentSchema.parse(author),
+        TEN_SECONDS,
+        NODE_TIMING,
+      );
       await sqlite.write(facts.filter((each) => each.author === author).map((each) => each.fact));
       await sqlite[Symbol.asyncDispose]();
     }
