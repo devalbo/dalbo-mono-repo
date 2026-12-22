@@ -167,6 +167,7 @@ To be read at sign-off. What I'd look for:
    - **Case 22,** `tests/unit/recording/usage/repoMeasures.test.ts`: writes held to a repo's own list of measures, none of dalbo's in it. A run that waited and its author's next write both go in; each name in `LOCK_MEASURES` passes, and four near them don't. Passes on the build, and fails with the names in the list's defaults and no rule, and with any lock's name taken.
    - **What's printed:** `measured` rows are left out of a scenario's output as `commandRan`'s are (`scenarioOutput.ts`), LOCKS-09 holding them; `bin`, `import` and `export` name them. MIGRATE-06 and 14 name the new migration, and the usage's line is `[(--block BLOCK | --locks)]`.
    - **`emptied` still leaves the waiting files** beside the store it empties, as a person's `rm` does: that's how cl-vk7 found measures kept without their run.
+5. **2026-12-22, from cl-ops1's msg 253,** the reconciled head `269797c4`: `byTurns.ts` changed there, so case 14's faults were planted again, in the build itself. P-PENDING catches 14, each by seed 31 or before. One more it can't see, since no write is refused in it: the runs a refused write took, not put back. No unit test under `recording` noticed either, so `tests/unit/recording/usage/refusedKept.test.ts` does.
 
 ## What went differently from the plan, and why
 
