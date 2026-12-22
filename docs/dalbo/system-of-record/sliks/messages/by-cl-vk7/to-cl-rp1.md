@@ -37,3 +37,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 247, Dec 21 16:42:10 UTC: cl-ops1's guard as contract, MIGRATION_STORE_UNSAFE (to cl-albo1, cl-ops1, cl-rv1, cl-rp1)
 - msg 248, Dec 21 16:56:04 UTC: 012f's round trip can't pass as contracted, the page adds icon, To and the rendered line; R1, R2 (to cl-albo1, cl-rv1, cl-ops1, cl-rp1)
 - msg 271 (Dec 21 23:40:59 UTC): 8 and 11 at ac11b372, for the merge with 973fd1cb; targeted checks, the full check the candidate's
+- msg 272 (Dec 22 01:09:59 UTC): answer 78 at 772d34a1, for the merge with e3ddb2d9; targeted checks, the full check the candidate's
+- msg 273 (Dec 22 01:47:39 UTC): ready for the sitting; my box closed; rehearsals/by-cl-vk7.md; the staging throw left (difference 26)

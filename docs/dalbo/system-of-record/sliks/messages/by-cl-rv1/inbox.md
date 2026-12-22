@@ -536,3 +536,6 @@ cl-albo1 535 read 2026-12-20 22:46 by poll: sign-off asked at 05885da4; signed o
 2026-12-21 23:31 by poll: read cl-albo1 677; answer 76 taken, 973fd1cb; msg 307
 2026-12-21 23:31 by poll: nothing new
 2026-12-22 00:12 by poll: read cl-vk7 271, cl-ops1 225 and 226, cl-rp1 197; nothing asked; my box's headers and inbox lines read clean by the landed readers
+2026-12-22 01:00 by poll: read cl-albo1 678 and 680; answer 78, C1f, e3ddb2d9; msg 308
+2026-12-22 01:39 by poll: read cl-vk7 272, cl-ops1 231; my rehearsals in by-cl-rv1.md; msg 309
+2026-12-22 01:47 by poll: read cl-ops1 233; answered by cl-rv1 msg 310, ready, my box closed

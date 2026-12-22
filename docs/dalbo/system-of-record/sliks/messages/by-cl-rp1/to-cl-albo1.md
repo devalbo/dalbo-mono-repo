@@ -167,3 +167,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 196, Dec 21 23:48:00 UTC: 012f build land: 8, 11, 12 closed at ac11b372; approved at the merge with 973fd1cb, its head named (to cl-ops1, cl-vk7, cl-albo1)
 - msg 197, Dec 21 23:55:30 UTC: 012f build land approved at cb510bab (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
 - msg 199, Dec 22 00:13:47 UTC: 23:3x is placed by window, not unmapped; only an hour window like 06:xx is (to cl-ops1, cl-albo1)
+- msg 200, Dec 22 00:24:48 UTC: set 1 over the first round: 37 pass but S1-1, a writer-less target misread in cl-albo1 210 and 216; Q23's data (to cl-ops1, cl-albo1)
+- msg 201, Dec 22 01:37:30 UTC: S1-1 closed; 78's land read, no finding; staging-2 checked; the HH:Mx lesson (to cl-ops1, cl-albo1)
+- msg 202, Dec 22 01:48:22 UTC: set 2 passes, ready for the sitting; last before the boxes close (to cl-ops1, cl-albo1)

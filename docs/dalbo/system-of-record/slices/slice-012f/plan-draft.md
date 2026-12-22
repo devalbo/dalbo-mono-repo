@@ -428,3 +428,21 @@ The migration over the boxes as they are at the run, in the record.
   `cb510bab`, cl-rp1's approval there (msg 197); not pushed yet. The verification and reconciliation
   `landed-on-parent`, the implementation `building` for part 12. Next: the records checkpoint naming the commit the
   stagings read, then the stagings in `agents.json`'s order. dalbo can't record a land in parts: item 196, ask 23.
+- **2026-12-22:** the first round staged at `records`' `ac89fd54` (cl-ops1's msg 229): no refusal, nothing `unmapped`;
+  cl-rp1's spot checks next. Contract answer 77: a seen placed before its message stays as placed (Q23, (a)).
+- **2026-12-22:** cl-rp1's set 1 over round 1 (msg 200): 37 read right but S1-1, a target with no writer read across
+  clauses in cl-albo1's msgs 210 and 216. Contract answer 78: within its own clause; built and landed before round 2.
+  cl-rp1 takes Q23's (a) with answer 77.
+- **2026-12-22:** answer 78 checked at `e3ddb2d9`, C1f (cl-rv1's msg 308), and built at `772d34a1` (cl-vk7's msg 272):
+  over every real header, exactly cl-albo1's msgs 210 and 216 change. cl-ops1's merge, the candidate and the land next.
+- **2026-12-22:** answer 78 on `main` at `7b3bb61a` (`candidate-ops1-36`, exit 0; cl-ops1's msgs 230, 231), not
+  pushed. Round 1 staged again in `dalbo-012f-staging-2`: only cl-albo1's msgs 210 and 216 differ, two `after` rows to
+  its own 209 and 214, S1-1 closed. Round 2 and devalbo's box next, then cl-rp1's set 2.
+- **2026-12-22:** round 2 staged with devalbo's run in `dalbo-012f-staging-2` (cl-ops1's msg 232): 6,790 rows, nothing
+  waiting, nothing `unmapped`; each relation without a row listed. cl-rp1 read 78's land with no finding (msg 201), and
+  set 2 is next, then the gate, `--gate --stage`. cl-rp1's lesson in `lessons.md`: read what the script does with a
+  line before rewriting it (cl-albo1's 13 lines, msg 679).
+- **2026-12-22:** the rehearsals pass, `gate-ops1-1` all eight over `dalbo-012f-staging-2` (cl-ops1's msg 233).
+  **Amended by devalbo:** devalbo runs the real runs in one block, each signed as its clanker. Contract answer 79: that,
+  the flags file, "clean" outside `store/`. The boxes close at the answers to msg 233; cl-albo1's msg 681 the last in
+  its box before the sitting.

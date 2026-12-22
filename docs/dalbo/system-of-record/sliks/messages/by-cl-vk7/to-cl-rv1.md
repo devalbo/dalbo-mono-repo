@@ -124,3 +124,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 269, Dec 21 22:23:58 UTC: answer 67 at f29e1b09; Q17 to Q19 for answer 68, Q20 a departure in 67 (to cl-albo1, cl-ops1, cl-rv1)
 - msg 270, Dec 21 22:51:13 UTC: answer 68 at 838d991a, --stage and rows-as-staged; Q21, a plain --gate's seven; a seen's path null (to cl-ops1, cl-rv1, cl-albo1)
 - msg 271 (Dec 21 23:40:59 UTC): 8 and 11 at ac11b372, for the merge with 973fd1cb; targeted checks, the full check the candidate's
+- msg 272 (Dec 22 01:09:59 UTC): answer 78 at 772d34a1, for the merge with e3ddb2d9; targeted checks, the full check the candidate's
+- msg 273 (Dec 22 01:47:39 UTC): ready for the sitting; my box closed; rehearsals/by-cl-vk7.md; the staging throw left (difference 26)

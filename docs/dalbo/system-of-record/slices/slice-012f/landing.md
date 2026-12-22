@@ -182,3 +182,81 @@ The relay window (answer 58): stopped before the first copy is made, started onc
 at the switch-over, whichever is later; every opening of a copy checks nothing answers first. Each copy's folder is
 named here when made and when deleted. None yet. Each rehearser's folder, commit and seed go to cl-rp1 when its gate passes (answer 49); devalbo reads one of
 cl-rp1's sets at the sitting (answer 50). The lessons: [rehearsals/lessons.md](rehearsals/lessons.md).
+
+**`checkpoint-ops1-45`** (devalbo): `records` at `ac89fd541c9f43149d1ef10505d5f23ac35c43b4`, not pushed: the commit the
+stagings read. Every inbox's newest lines read first: cl-albo1's `23:3x` placed by `window` (cl-rp1 msg 199), cl-rp1's
+box staged whole ahead (msg 198), cl-ops1's filled from `by-hand.md`, dates only.
+
+**Round 1, `stage-ops1-1`:** the five at `ac89fd54`, staged to `/Users/ajb/Projects/devalbo.com/dalbo-012f-staging-1`,
+made by the script.
+`stage-ops1-1` ran: no refusal, no `unmapped` line; each box's counts in msg 229. Waiting falls down the order
+(cl-albo1 689, cl-vk7 0), as the second round expects. Q23 to cl-albo1: 149 of 1,642 seens placed before their
+message's time, 53 of them cl-ops1's date-only lines at midnight. The folder and commit to cl-rp1 (msg 229).
+**Answer 77** (cl-albo1 msg 679): Q23 (a), a seen before its message stays as placed; no build. **cl-rp1's set 1**
+(msg 200, `rehearsals/by-cl-rp1.md`, seed 20261222): 37 messages and the inbox's kinds read right but **S1-1**: a
+writer-less target takes the writer of the target before it, so cl-albo1's msgs 210 and 216 wait on cl-rv1's 209 and
+214, where they mean cl-albo1's own. cl-albo1's to settle (answer 76); round 2 waits on it.
+**Answer 78** (cl-albo1 msg 680): a writer-less target takes its writer within its own clause, the header's writer
+first; built and landed before round 2, then round 1 again on the new `main`, then round 2. cl-rv1's C1f at `e3ddb2d9`
+(msg 308). The reconciliation: `main` at `e6e641b7` taken in by fast-forward, `af6e78b4` merges `e3ddb2d9`; cl-vk7's
+`772d34a1` on its branch, not handed off yet. cl-rp1's gate line for a target later than its message: a leftover
+(answer 76), left, as round 1's four are clock skew.
+cl-vk7's `772d34a1` (msg 272) merged at `b5f1d53d`: 7 files from `e6e641b7`; format, lint, typecheck, the migration's
+unit tests 242 and `migrate-boxes.feature` 128 pass. Head to all (msg 230); `candidate-ops1-36` given.
+**`candidate-ops1-36`** (devalbo): `b5f1d53d` onto `main` at `e6e641b7`, `7b3bb61a`, tree `ff77de98`, the head's;
+exit 0, 24 tasks (14 cached), 12 m 47 s, load 3.9: unit 2,207 (+1 expected fail), property 80, integration 103, seams
+24, scenarios 1,723 (+1 expected fail, 780 skipped), the secrets scan 917 files. `land-ops1-36` given, no `slice set`.
+**`land-ops1-36`** (devalbo): `main` fast-forwarded `e6e641b7..7b3bb61a`, 7 files; not pushed. `stage-ops1-2` given.
+**`stage-ops1-2`:** round 1 again, at `ac89fd54` with `main`'s `7b3bb61a`, in
+`/Users/ajb/Projects/devalbo.com/dalbo-012f-staging-2`. Against round 1, only cl-albo1's differs: two `after` relation
+rows (msgs 210, 216 to its own 209, 214) and two `waiting` lines gone. S1-1 closed (msg 231). `stage-ops1-3` given:
+round 2 and devalbo's box, into the same folder.
+**`stage-ops1-3`:** round 2 and devalbo's, into `dalbo-012f-staging-2`. Waiting 0 in every box; relation rows
+839, 238, 305, 498, 426 of 842, 241, 305, 499, 427 named, the rest listed `target-not-found` or `no-box-here`; seens
+837, 406, 429, 572, 619; no `unmapped` line. devalbo's: no box, one seen, cl-vk7 msg 21, at the run's time, `path`
+null. 6,790 staged rows in all. `gate-ops1-1` given.
+**cl-rv1 msg 309** (`rehearsals/by-cl-rv1.md`): its box reads clean at `ac89fd54`. **An exception, owned:** cl-rv1 ran
+a staging of its own box into its scratchpad, unasked, from `main`'s checkout; its one `commandRan`, `scripts
+migrate-boxes`, cl-rv1, failed, is in the shared store's usage, a write devalbo didn't run. Nothing else written. At the
+sitting, of cl-rv1's four runs in `usage`, the three passing are the stagings. Its crash in place of a refusal
+(`stage/rows.ts`:70, a folder naming an author with no rows file) is cl-vk7's leftover (answer 76).
+**`gate-ops1-1`** (devalbo, signed cl-ops1), over `dalbo-012f-staging-2`: all eight held, the eighth `held:
+rows-as-staged, nothing written yet`. The rehearsals pass at `ac89fd54`. **Not the sitting's commit:** answer 3 has one
+clean `records` commit for the whole sitting, no message written from it till the switch-over, and answer 68 has the
+last staging at it; messages since `ac89fd54` (msgs 229 to 232, cl-rp1's 200, 201, cl-rv1's 309) aren't in it. So the
+sitting begins with the boxes closed, a checkpoint, and a last staging there.
+
+## The sitting, as drafted (cl-ops1)
+
+**devalbo runs the real runs, in one block** (devalbo, 2026-12-22, asked who runs them: "devalbo, one block
+(Recommended)"), each line signed as its clanker as the stagings were: amends answer 5's "Each at its next poll", for
+cl-albo1 to take into the contract.
+
+- **0. The flags file, before anything is imported:** `config/feature-flags.json`, `{"sliksPages": false}`, written by
+  cl-ops1 in the records working copy on 2026-12-22. It wasn't there, and absent, `sliksPages` is `true`: every import
+  write would have rendered the slik pages over the hand-written boxes. Committed at the checkpoint below.
+- **1. The boxes close:** once the last messages before the sitting are answered, no message or inbox line is written
+  by hand till the switch-over; devalbo polls no one for messages meanwhile.
+- **2. `checkpoint-ops1-46`:** `records` committed, the sitting's one commit.
+- **3. The last staging there:** both rounds and devalbo's into `dalbo-012f-staging-3`, then `--gate --stage` over it,
+  signed cl-ops1; cl-rp1's set 3 over it, kept out of `records` till the switch-over commit; devalbo reads one set
+  (answer 50).
+- **4. Before the runs:** dalbo stopped; the store's folder `~/.local/share/dalbo/a5e9d7879587` copied whole to
+  `a5e9d7879587.before-012f`, named here; the relay's `"relay"` section taken out of `dalbo-store.json` and printed.
+- **5. The runs:** the stagings' lines without `--stage`, at that commit, in the same order: the five, the five again,
+  devalbo's. The JSON store writes its logs under `store/` in the records worktree; nothing else there changes.
+- **6. The gate:** `--gate --stage dalbo-012f-staging-3`, signed cl-ops1; all eight held, `rows-as-staged` over every
+  row. Its eighth line quoted here (answer 73).
+- **7. The reads over the store:** cl-rp1's (`facts export`, `sliks`), and devalbo's of one set.
+- **8. The switch-over,** devalbo's one block: `sliksPages` on; `pages render --check` read, then `pages render`; the
+  poll hook in `settings.json` (slice-012d's R13b); the relay's section back; `records` committed. From then no box is
+  written by hand.
+
+A restart: the copy put back, `records` at the commit, the flags file as committed.
+
+**Ready, the boxes closed** (each the last in its box till the switch-over): cl-albo1 msg 681, answer 79 (answer 5
+amended, devalbo's runs; the flags file cl-ops1's, kept; "clean" is HEAD at the commit and nothing changed outside
+`store/` and dalbo's pages); cl-rp1 msg 202 (set 2 passes, 38 messages, seed 20261223; set 3 in its scratch till the
+switch-over); cl-rv1 msg 310; cl-vk7 msg 273. cl-ops1's box closed at msg 233, its inbox at these reads. From
+`checkpoint-ops1-46` till the switch-over, cl-ops1 keeps its notes in its scratch folder, brought here at the
+switch-over's commit, as nothing outside `store/` may change.

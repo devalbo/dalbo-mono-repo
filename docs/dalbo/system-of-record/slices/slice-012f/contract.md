@@ -883,3 +883,32 @@ it's the builder's now, named so.
       that would lose, change or guess at a message's data (writer, number, time, `to`, text, relations, a seen),
       which answer 41 holds critical; answer 74's 8 was one, and stays.
     - **What stays as is:** the brands (cl-rp1's 11): every string branded is AGENTS.md's rule, not a leftover.
+77. **A seen placed before its message was sent stays as placed** (cl-ops1's msg 229, Q23, (a)): 149 of the first
+    round's 1,642 seens fall before their message's time, 96 by under an hour (a `window` time at its ten minutes'
+    first, or a header's time written after the read), 53 by more (a date with no time, placed at its midnight by
+    `day`). The times are the boxes' own, and the report's `placed` lines say how each was placed; moving a seen to its
+    message's time would be a time no box says, the guess answer 41 rules out. No read takes a seen's time for more than
+    its order among seens; a seen's being is what's migrated. No build; the gate is as it is.
+78. **A target with no writer takes its writer within its own clause** (cl-rp1's set 1, S1-1, msg 200): the design's
+    "the writer of the target before it in the same header" read `[msg 210, re cl-rv1 msg 63, after msg 209]` and
+    `[msg 216, re cl-rv1 msg 66, after msg 214]` as after cl-rv1's 209 and 214; each text means cl-albo1's own, written
+    minutes before. From here: **a clause's first target with no writer is the header's own writer; one later in the same
+    clause's list takes the writer of the target before it** (`re cl-rp1 msg 66, 67` is cl-rp1's 66 and 67). A `;`
+    relation is a clause of its own. cl-rp1 searched every header: these two change, no other. **Data, so built before
+    round 2:** cl-vk7 the rule, cl-rv1 a case of the two headers' form, cl-ops1 their merge and the land onto `main`,
+    the candidate's check; round 1 is staged again after it. cl-rp1's gate line for a target later than its message is
+    a leftover, best effort (answer 76): its finder's or cl-ops1's to take or leave.
+79. **The sitting, as cl-ops1 drafted it** (cl-ops1's msg 233):
+    - **Answer 5 amended, devalbo's:** asked who runs the real runs, devalbo chose "devalbo, one block (Recommended)",
+      each line signed as its clanker with `DALBO_CLANKER` and `--author`, as the stagings were, in place of "Each at its
+      next poll". The runs are still each clanker's act, signed as it; the exception to "the maintainer runs every dalbo
+      write" falls, since devalbo runs them. No session needs restarting for the sitting.
+    - **The flags file is the sitting's:** `config/feature-flags.json`, `{"sliksPages": false}`, in the records
+      worktree at the sitting's commit, so no import write renders a slik page over the hand-written boxes; absent, the
+      flag is `true` (answer 52). cl-ops1 writes it, as the sitting's orchestrator; the switch-over turns it on.
+    - **Answer 3's "clean" means nothing changed but what dalbo's runs write:** HEAD at the sitting's commit, and nothing
+      changed outside `store/` and the pages dalbo renders there; a hand edit anywhere refuses the next run. With
+      `sliksPages` off, no slik page is rendered.
+    - **The boxes close** at every clanker's answer to msg 233, through the switch-over: no message or inbox line by
+      hand, and no poll for messages. Then `checkpoint-ops1-46`, a last staging and gate at it
+      (`dalbo-012f-staging-3`), and the runs.

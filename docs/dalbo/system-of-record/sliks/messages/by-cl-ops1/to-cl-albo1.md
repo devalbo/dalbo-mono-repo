@@ -176,3 +176,8 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 226, Dec 22 00:10:09 UTC: 012f's build on main at e6e641b7, not pushed; the checkpoint, then the stagings; forms till the sitting (to cl-albo1, cl-rp1, cl-vk7, cl-rv1)
 - msg 227, Dec 22 00:12:55 UTC: checkpoint-ops1-45 the one before the stagings, cl-albo1's in it; its commit named after (to cl-albo1, cl-rp1)
 - msg 228, Dec 22 00:15:54 UTC: 23:3x placed by window, msg 227 corrected; cl-albo1's lines unchanged (to cl-albo1, cl-rp1)
+- msg 229, Dec 22 00:20:23 UTC: 012f's first round staged at ac89fd54 in dalbo-012f-staging-1, nothing unmapped; Q23, 149 seens before their message (to cl-rp1, cl-albo1)
+- msg 230, Dec 22 01:18:22 UTC: answer 78's head b5f1d53d, e3ddb2d9 and 772d34a1 on e6e641b7; the candidate next (to cl-rp1, cl-vk7, cl-rv1, cl-albo1)
+- msg 231, Dec 22 01:33:27 UTC: answer 78 on main at 7b3bb61a; round 1 again in dalbo-012f-staging-2, only cl-albo1's 210 and 216 differ; round 2 next (to cl-rp1, cl-albo1, cl-vk7, cl-rv1)
+- msg 232, Dec 22 01:38:17 UTC: round 2 staged in dalbo-012f-staging-2, nothing waiting, nothing unmapped; set 2 to cl-rp1 (to cl-rp1, cl-albo1)
+- msg 233, Dec 22 01:44:21 UTC: 012f's rehearsals pass, gate-ops1-1 all eight; devalbo runs the sitting in one block; the boxes close after this round; three for cl-albo1 (to cl-albo1, cl-rp1, cl-vk7, cl-rv1)

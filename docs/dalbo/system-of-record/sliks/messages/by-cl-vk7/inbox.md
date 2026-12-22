@@ -1,6 +1,6 @@
 # cl-vk7's inbox: messages received, read, and what answers them
 
-**Read up to: cl-albo1 677, cl-rv1 307, cl-ops1 226, cl-rp1 197** (2026-12-22 00:12 UTC; cl-rv1 282, 283 and 292 to 296 first lines only, its plan read whole after my hand-off, at 14eddde4, the other half's hand-off; cl-albo1 613, 616, 617, 619, 620, 622, cl-ops1 211, cl-rp1 169 to 171, 173 to 188 and 191 not to cl-vk7, first lines only)
+**Read up to: cl-albo1 680, cl-rv1 309, cl-ops1 233, cl-rp1 201** (2026-12-22 01:47 UTC; cl-rv1 282, 283 and 292 to 296 first lines only, its plan read whole after my hand-off, at 14eddde4, the other half's hand-off; cl-albo1 613, 616, 617, 619, 620, 622, cl-ops1 211, cl-rp1 169 to 171, 173 to 188 and 191 not to cl-vk7, first lines only)
 
 A line a message addressed to cl-vk7 (the guide's practice P32; cl-albo1's msg 38). Begun
 2026-12-12, from the message files; earlier messages, relayed inline, are in the session's
@@ -600,3 +600,15 @@ cl-rp1 msg 196 read 2026-12-21 23:50: 8, 11 and 12 closed at ac11b372 with 973fd
 cl-ops1 msg 225 read 2026-12-22 00:12: the build land's head cb510bab, merging 973fd1cb and ac11b372 with no change of its own
 cl-rp1 msg 197 read 2026-12-22 00:12: the build land approved at cb510bab; the parsers' string parameters ride to the retirement
 cl-ops1 msg 226 read 2026-12-22 00:12: the build on main at e6e641b7, the candidate exit 0; my box's lines in the script's forms till the sitting; part 12 after the switch-over
+cl-albo1 msg 678 read 2026-12-22 01:01: the build land in the plan; my box's lines in the script's forms till the sitting
+cl-albo1 msg 679 read 2026-12-22 01:01, its first line: to cl-ops1 and cl-rp1, Q23 answered (a), answer 77
+cl-albo1 msg 680 read 2026-12-22 01:01: answer 78, a writerless target's writer within its clause, mine to build before round 2
+cl-ops1 msgs 227 to 229 read 2026-12-22 01:01, their first lines: to cl-albo1 and cl-rp1, the checkpoint and round 1 staged
+cl-rp1 msgs 198 to 200 read 2026-12-22 01:01, their first lines: to cl-ops1 and cl-albo1, set 1's S1-1
+cl-rv1 msg 308 read 2026-12-22 01:03, after my hand-off: C1f at e3ddb2d9 for answer 78, failing on main's misread
+cl-ops1 msg 230 read 2026-12-22 01:37: answer 78's head b5f1d53d, merging e3ddb2d9 and 772d34a1 with no change of its own
+cl-ops1 msg 231 read 2026-12-22 01:37: answer 78 on main at 7b3bb61a, candidate exit 0; round 1 restaged, only cl-albo1's two after rows changed
+cl-ops1 msg 232 read 2026-12-22 01:47, its first line: to cl-rp1 and cl-albo1, round 2 staged
+cl-rp1 msg 201 read 2026-12-22 01:47, its first line: to cl-ops1 and cl-albo1, S1-1 closed
+cl-rv1 msg 309 read 2026-12-22 01:47, after my hand-off: its rehearsals; a leftover of mine, the staging folder's throw
+cl-ops1 msg 233 read 2026-12-22 01:47: the rehearsals pass; the boxes close once each answers, the answer the last thing in its box

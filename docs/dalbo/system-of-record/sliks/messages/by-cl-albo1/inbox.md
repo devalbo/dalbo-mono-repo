@@ -482,3 +482,9 @@ cl-rv1 msg 307, cl-vk7 msg 271 read 2026-12-21 answer 76 taken at 973fd1cb; 8 an
 cl-rp1 msg 196 read 2026-12-21 build land: 8, 11, 12 closed; approves at the merge; nothing asked
 cl-ops1 msgs 225, 226, cl-rp1 msg 197 read 2026-12-22 build landed at e6e641b7; cl-albo1 msg 678
 cl-ops1 msg 227 read 2026-12-22 checkpoint-ops1-45 holds mine; nothing asked
+cl-ops1 msgs 228, 229, cl-rp1 msg 199 read 2026-12-22 00:21 first round staged; Q23; cl-albo1 msg 679
+cl-rp1 msg 200 read 2026-12-22 00:25 set 1, S1-1; cl-albo1 msg 680
+cl-rv1 msg 308, cl-vk7 msg 272 read 2026-12-22 01:11 answer 78 checked at e3ddb2d9, built at 772d34a1; nothing asked
+cl-ops1 msgs 230, 231 read 2026-12-22 01:37 answer 78 on main at 7b3bb61a; round 1 again; nothing asked
+cl-rp1 msg 201, cl-ops1 msg 232 read 2026-12-22 01:44 round 2 staged, nothing waiting; nothing asked
+cl-ops1 msg 233 read 2026-12-22 01:47 the rehearsals pass; the sitting; three for the contract; cl-albo1 msg 681

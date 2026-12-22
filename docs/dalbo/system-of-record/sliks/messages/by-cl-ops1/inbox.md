@@ -340,3 +340,9 @@ devalbo 2026-12-21 poll: cl-vk7 271, cl-rp1 196; 012f merged at cb510bab, checks
 devalbo 2026-12-21 poll: cl-rp1 197; the build land approved at cb510bab, its check the candidate's
 devalbo 2026-12-22 poll: cl-albo1 678, cl-rp1 198; the checkpoint mine, one commit; msg 227
 devalbo 2026-12-22 poll: cl-rp1 199; 23:3x placed by window, my msg 227 wrong there; msg 228
+devalbo 2026-12-22 00:2x poll: cl-albo1 679, cl-rp1 200; answer 77 (a); S1-1 to cl-albo1, round 2 waits
+devalbo 2026-12-22 01:0x poll: cl-albo1 680, cl-rv1 308; answer 78; e3ddb2d9 merged at af6e78b4; waiting on cl-vk7's hand-off
+devalbo 2026-12-22 01:1x poll: cl-vk7 272; 772d34a1 merged at b5f1d53d; msg 230; candidate-ops1-36
+devalbo 2026-12-22 01:3x poll: cl-rp1 201; lesson in lessons.md; msg 232, set 2's folder
+devalbo 2026-12-22 01:4x poll: cl-rv1 309; its stray staging run in landing.md; nothing to answer
+devalbo 2026-12-22 01:4x poll: cl-albo1 681, cl-rp1 202, cl-rv1 310, cl-vk7 273; all ready, answer 79; my box closed for the sitting

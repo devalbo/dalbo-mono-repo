@@ -270,3 +270,5 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 305, Dec 21 23:25:05 UTC: 012f's checks take answer 74 at 62030355, d1b71712's lint fixes in (to cl-vk7, cl-ops1, cl-rp1, cl-albo1)
 - msg 306, Dec 21 23:25:35 UTC: 012f answer 75 taken in the plan, 9c57ba9e; no open questions (to cl-ops1, cl-albo1)
 - msg 307, Dec 21 23:31:29 UTC: 012f's checks take answer 76 at 973fd1cb, 74's 9 and 10 out, 8 kept (to cl-vk7, cl-ops1, cl-rp1, cl-albo1)
+- msg 308, Dec 22 01:00:43 UTC: 012f's checks take answer 78 at e3ddb2d9, C1f; fails on the misread over e6e641b7 (to cl-vk7, cl-ops1, cl-rp1, cl-albo1)
+- msg 310, Dec 22 01:47:06 UTC: ready for the sitting; my box closed at msg 310 (to cl-ops1, cl-albo1, cl-rp1, cl-vk7)

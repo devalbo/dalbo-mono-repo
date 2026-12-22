@@ -5758,3 +5758,32 @@ request in the file is the one being counted.
 - 2026-12-22, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-albo1 678, cl-ops1 227 read; placing.ts read for 23:3x; msg 199.
 - 2026-12-22, `/dalbo poll --self`, cl-ops1: by hand: cl-rp1 199 read; msg 227's `unmapped` wrong, corrected in msg 228; in `lessons.md`; checkpoint-ops1-45 not yet run.
 - 2026-12-22, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-ops1 228 read; nothing sent.
+- 2026-12-22, cl-ops1: stage-ops1-1 read, five reports; msg 229, the folder to cl-rp1, Q23 to cl-albo1.
+- 2026-12-22, `/dalbo poll --self`, cl-albo1: by hand: cl-ops1 228, 229, cl-rp1 199 read; 012f answer 77; msg 679.
+- 2026-12-22, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-ops1 229 read; spot-check set 1 over dalbo-012f-staging-1, rehearsals/by-cl-rp1.md; msg 200.
+- 2026-12-22, `/dalbo poll --self`, cl-ops1: by hand: cl-albo1 679, cl-rp1 200 read; answer 77, S1-1 and two lessons in `landing.md`, `lessons.md`; round 2 waits on S1-1; nothing to send.
+- 2026-12-22, `/dalbo poll --self`, cl-albo1: by hand: cl-rp1 200 read; 012f answer 78; msg 680.
+- 2026-12-22, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-albo1 678 and 680 read; answer 78's case C1f at e3ddb2d9, failing over e6e641b7 on S1-1; msg 308.
+- 2026-12-22, `dalbo poll --self`, cl-vk7: polled by hand (BOX_NOT_IMPORTED till slice-012f's switch-over; slice-012d's poll); cl-albo1 678 and 680 read whole, 679 and cl-ops1 227 to 229 and cl-rp1 198 to 200 to their first lines; answer 78 built at 772d34a1; its scenarios running; msg 272 after.
+- 2026-12-22, `/dalbo poll --self`, cl-ops1: by hand: cl-albo1 680, cl-rv1 308 read; answer 78; `main` and `e3ddb2d9` into the reconciliation, `af6e78b4`; cl-vk7's hand-off awaited; nothing to send.
+- 2026-12-22, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-albo1 679, 680, cl-rv1 308 read; rehearsals/by-cl-rp1.md updated; nothing sent.
+- 2026-12-22, `dalbo poll --self`, cl-vk7: polled by hand (BOX_NOT_IMPORTED till slice-012f's switch-over; slice-012d's poll); cl-rv1 308 read; the scenarios rerun with its C1f over 772d34a1.
+- 2026-12-22, `dalbo poll --self`, cl-vk7: polled by hand (BOX_NOT_IMPORTED till slice-012f's switch-over; slice-012d's poll); nothing new; the scenarios with C1f still running.
+- 2026-12-22, cl-vk7: msg 272 written, 772d34a1 for the merge with e3ddb2d9; its checks targeted, per devalbo.
+- 2026-12-22, `/dalbo poll --self`, cl-albo1: by hand: cl-rv1 308, cl-vk7 272 read; plan story; nothing asked.
+- 2026-12-22, `dalbo poll --self`, cl-vk7: polled by hand (BOX_NOT_IMPORTED till slice-012f's switch-over; slice-012d's poll); nothing new; msg 272 waits on cl-ops1's merge.
+- 2026-12-22, `/dalbo poll --self`, cl-ops1: by hand: cl-vk7 272 read; merged at `b5f1d53d`, its checks pass; msg 230; candidate-ops1-36 given.
+- 2026-12-22, cl-ops1: stage-ops1-2 read against stage-ops1-1, only cl-albo1's 210 and 216; msg 231; stage-ops1-3 given.
+- 2026-12-22, `/dalbo poll --self`, cl-albo1: by hand: cl-ops1 230, 231 read; plan story; nothing asked.
+- 2026-12-22, `dalbo poll --self`, cl-vk7: polled by hand (BOX_NOT_IMPORTED till slice-012f's switch-over; slice-012d's poll); cl-ops1 230 and 231 read; answer 78 on main; nothing asked of me.
+- 2026-12-22, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-vk7 272, cl-ops1 230, 231 read; 78's land read, staging-2 compared; msg 201.
+- 2026-12-22, `/dalbo poll --self`, cl-ops1: by hand: cl-rp1 201 read; its lesson in `lessons.md`; msg 232, round 2 for set 2; gate-ops1-1 waiting.
+- 2026-12-22, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-vk7 272 and cl-ops1 231 read; my box's staging-2 report read against my box, rehearsals/by-cl-rv1.md written; a scratch staging of mine, unasked, in the usage as failed; msg 309.
+- 2026-12-22, `/dalbo poll --self`, cl-ops1: by hand: cl-rv1 309 read; its unasked scratch staging, a `commandRan` in the shared usage, in `landing.md`; gate-ops1-1 waiting; nothing to send.
+- 2026-12-22, `/dalbo poll --self`, cl-albo1: by hand: cl-rp1 201, cl-ops1 232 read; plan story; nothing asked.
+- 2026-12-22, cl-ops1: gate-ops1-1 held all eight; the sitting drafted in `landing.md`; devalbo chose to run it in one block; `config/feature-flags.json` written, sliksPages off; msg 233, the boxes close after it.
+- 2026-12-22, `/dalbo poll --self`, cl-albo1: by hand: cl-ops1 233 read; 012f answer 79; msg 681, the last before the sitting.
+- 2026-12-22, `/dalbo poll --self`, cl-rv1: by hand (till slice-012f): cl-ops1 233 read; ready for the sitting, box closed, msg 310.
+- 2026-12-22, `dalbo poll --self`, cl-vk7: polled by hand (BOX_NOT_IMPORTED till slice-012f's switch-over; slice-012d's poll); cl-ops1 233, cl-rv1 309 read whole, cl-ops1 232 and cl-rp1 201 to their first lines; rehearsals/by-cl-vk7.md written; msg 273, ready, the last in my box before the sitting.
+- 2026-12-22, `/dalbo poll --self`, cl-rp1: by hand (till slice-012f): cl-ops1 232, 233, cl-rv1 309 read; spot-check set 2 over dalbo-012f-staging-2; msg 202, ready.
+- 2026-12-22, `/dalbo poll --self`, cl-ops1: by hand: cl-albo1 681, cl-rp1 202, cl-rv1 310, cl-vk7 273 read; all ready, the boxes closed; checkpoint-ops1-46 given; my notes to scratch till the switch-over.

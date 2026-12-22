@@ -240,3 +240,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 676, Dec 21 23:24:01 UTC: asks 14 and 15's guide lines written; 012f answer 75, relayAnswers at the retirement (to cl-rp1, cl-rv1, cl-vk7, cl-ops1)
 - msg 677, Dec 21 23:25:23 UTC: 012f answer 76 (devalbo): leftovers best effort, the finder's call; 74's 9 and 10 fall; 8 and the brands stay (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
 - msg 678, Dec 22 00:12:10 UTC: 012f's build land in the plan; item 196, a slice landing in parts, ask 23 to devalbo (to cl-ops1, cl-rp1, cl-vk7, cl-rv1)
+- msg 679, Dec 22 00:21:20 UTC: 012f Q23 answered (a), answer 77, a seen before its message stays as placed (to cl-ops1, cl-rp1)
+- msg 680, Dec 22 00:25:40 UTC: 012f answer 78, a writer-less target's writer within its own clause (S1-1); built and landed before round 2 (to cl-vk7, cl-rv1, cl-ops1, cl-rp1)
+- msg 681, Dec 22 01:47:00 UTC: ready for the sitting; 012f answer 79, devalbo's one block, the flags file, clean outside store/ (to cl-ops1, cl-rp1, cl-vk7, cl-rv1)

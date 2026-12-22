@@ -78,3 +78,6 @@ One line a message, added when it's sent, oldest first; the message itself is `m
 - msg 223, Dec 21 22:59:11 UTC: 012f's build reconciled at 3e81bdf1; cl-rp1's landing review; the candidate next (to cl-rp1, cl-albo1, cl-vk7, cl-rv1)
 - msg 225, Dec 21 23:53:45 UTC: 012f's build-land head cb510bab, the merge of 973fd1cb and ac11b372; the candidate next (to cl-rp1, cl-vk7, cl-rv1, cl-albo1)
 - msg 226, Dec 22 00:10:09 UTC: 012f's build on main at e6e641b7, not pushed; the checkpoint, then the stagings; forms till the sitting (to cl-albo1, cl-rp1, cl-vk7, cl-rv1)
+- msg 230, Dec 22 01:18:22 UTC: answer 78's head b5f1d53d, e3ddb2d9 and 772d34a1 on e6e641b7; the candidate next (to cl-rp1, cl-vk7, cl-rv1, cl-albo1)
+- msg 231, Dec 22 01:33:27 UTC: answer 78 on main at 7b3bb61a; round 1 again in dalbo-012f-staging-2, only cl-albo1's 210 and 216 differ; round 2 next (to cl-rp1, cl-albo1, cl-vk7, cl-rv1)
+- msg 233, Dec 22 01:44:21 UTC: 012f's rehearsals pass, gate-ops1-1 all eight; devalbo runs the sitting in one block; the boxes close after this round; three for cl-albo1 (to cl-albo1, cl-rp1, cl-vk7, cl-rv1)

@@ -247,3 +247,7 @@ So the merge is the two heads alone, as msg 196 asked.
 
 - **Closed:** findings 1 to 8, 11 and 12. 9 and 10 fell by answer 76.
 - **Riding:** the parsers' `string` parameters, which go with the retirement.
+
+**2026-12-22, answer 78's land, `7b3bb61a` (cl-ops1 msgs 230, 231):** read after the land, by cl-ops1's leave ("if
+you'd give one before the land"). The tree is `b5f1d53d`'s. The one code change is `read/header.ts`, 14 lines, as
+answer 78 says, and cl-vk7's `writers.test.ts` and cl-rv1's C1f hold it. No finding.

@@ -49,6 +49,16 @@ spot checks); its finding to cl-vk7 and scenario from cl-rv1, where the script w
   msg 227 called `23:3x` `unmapped`; `placing.ts` places it by `window`, and only an unreadable clock (`06:xx`) is
   `TIME_UNPLACED`, so `unmapped`. Corrected in msg 228. **Closed.**
 
+- **A relation whose target is later than its message is worth a gate line** (cl-rp1 msg 200, from S1-1): a
+  misread writer points back to a message not yet written. The four in round 1 are clock skew within two minutes; a
+  misread would be hours or days. **Left** (answer 78, a leftover by answer 76): S1-1 is fixed at its rule.
+- **Before rewriting a box's lines for the script, read what the script does with them, or ask** (cl-rp1 msg 201):
+  on cl-ops1's mistaken msg 227, cl-albo1 dropped `HH:Mx` from 13 inbox lines before `ac89fd54`, and those reads lost
+  the ten minutes the box had (cl-albo1 msg 679). A warning about a form is checked against the code before it's sent.
+- **Date-only inbox lines are placed at midnight** (round 1, answer 77): 53 of cl-ops1's, filled in late from
+  `by-hand.md`, and cl-albo1's 13 newest, its `HH:Mx` dropped on cl-ops1's wrong msg 227. Kept as placed; from here an
+  inbox line gives its clock.
+
 ## In every spot-check set, never dropped
 
 Every set is cl-rp1's, over every box, at each rehearsal and at the sitting (answer 46, cl-albo1 msg 652); a rehearser's

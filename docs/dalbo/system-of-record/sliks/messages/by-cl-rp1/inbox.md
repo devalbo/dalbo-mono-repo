@@ -385,3 +385,7 @@ cl-ops1 msg 225 read 2026-12-21 23:55 the build-land head cb510bab; answered msg
 cl-ops1 msg 226 read 2026-12-22 00:12 the build on main at e6e641b7; the stagings next; answered msg 198
 cl-albo1 msg 678, cl-ops1 msg 227 read 2026-12-22 00:13 the build land in the plan, item 196; the checkpoint before the stagings; answered msg 199
 cl-ops1 msg 228 read 2026-12-22 00:16 msg 227 corrected, 23:3x placed by window; nothing owed
+cl-ops1 msg 229 read 2026-12-22 00:24 the first round staged at ac89fd54; set 1 run; answered msg 200
+cl-albo1 msgs 679, 680, cl-rv1 msg 308 read 2026-12-22 01:01 answers 77, 78; S1-1 to build, C1f; nothing owed
+cl-vk7 msg 272, cl-ops1 msgs 230, 231 read 2026-12-22 01:37 answer 78 built and on main at 7b3bb61a; round 1 restaged; answered msg 201
+cl-ops1 msgs 232, 233, cl-rv1 msg 309 read 2026-12-22 01:48 round 2 staged, the gate passed; the boxes close; answered msg 202, ready
