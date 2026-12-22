@@ -8,14 +8,14 @@ What both halves build to. The code beside this, `2-records-checkpoint.contract.
 - **`EveryPageShared`,** in this order:
   1. Under the lock: a journal left behind replayed, the logs' text read. Let go.
   2. The pages made, and those that differ from what's there found, by folder in order.
-  3. For each folder with a page to write: the lock taken; a journal replayed, the store's version judged, the logs' text compared with 1's. The same: pages written, one at least, until the folder's done or `holdAtMost` has passed since this turn's first page was begun, the stale list settled, the lock let go, then `pause`. Never let go in the middle of a page.
+  3. For each folder with a page to write: the lock taken; a journal replayed, `stillCurrent` asked, the logs' text compared with 1's. The same: pages written, one at least, until the folder's done or `holdAtMost` has passed since this turn's first page was begun, the stale list settled, the lock let go, then `pause`. Never let go in the middle of a page.
   4. The logs changed: let go, and from 1 again for the pages not written yet. **The third turn in a row to find that with no page written makes the pages under the lock** (`emptyTurns` 2, and the logs changed: `make them held`), so a busy store can't keep it going for ever: every turn with a page to write writes one, and a write makes its own pages, so those left only get fewer.
 - **A hold already given** (`facts import`): `sharing` is null, and the pages are written in one go, with no pause.
 - **`NextOfTurn`,** pure, says what a turn does next from what it has seen: apart from the lock and the files, so cases 3, 4 and 7 can be a table.
 - **`--check`** does 1 with the pages read under the same hold, compares after, and writes nothing.
 - **`StaleSettled`** takes out the names of the pages written and puts in those refused, reading the list again; every other name stays.
 - **A page kept by hand** is said once and named stale, as now. What `pages render` prints and its exits don't change.
-- **The store no longer current when a turn looks,** by the port `version`, which `openJsonStore` is given (`JsonPortsShared`): `EveryPageShared` throws `StoreMovedOn` with what it is now, and the command is refused as an open of it would be, the pages written so far whole.
+- **The store no longer current when a turn looks,** by the port `stillCurrent`, which `openJsonStore` is given (`JsonPortsShared`). It judges as an open does, `judgedFor`, so a rebuild stopped partway is found first; and it throws `StoreMovedOn` with the refusal an open would give now, `STORE_PARTWAY` and how to finish it among them. `EveryPageShared` lets it through, and the command is refused with it, the pages written so far whole. **So a refused `pages render` may have written some pages,** where today it has written none: the command's page and `stores.md` say so. A version alone couldn't say partway (cl-vk7/308#8). The store knows neither `StoreVersion` nor `StoreMovedOn`.
 
 ## The checkpoint
 
@@ -23,7 +23,7 @@ What both halves build to. The code beside this, `2-records-checkpoint.contract.
 - **What's always staged:** the store's logs, the pages the rows make, and `by-hand.md`, at the JSON store's root. A page kept by hand is left out, unless it's named by itself. **Never,** even inside a folder named: `store/journal.jsonl` and `store/pages-stale.jsonl`.
 - **`Checkpoints.stage`** asks git what has changed, picks out what's under `paths` and not in `but`, and stages those files by their exact names, removals too. So a page with no file, or an ignored one, is never asked for. **`commit`** makes the tree again first and commits only if it's the same, its hooks run, never pushing.
 - **The staging first writes every page named stale,** as the next write would, under its own hold, after the journal is replayed and before anything is staged; one kept by hand is left. So a write killed between its facts and its pages, after the render, is in the commit whole (cl-vk7's msg 300). It's a page or a few, as the render has just emptied the list.
-  - **It judges the store's version first,** under that hold, before any page is written, as each turn of the render does: no longer current is `StoreMovedOn`, refused as an open of it would be, no page written by the staging and nothing staged (cl-rp1/236#1). The lock is free between the render and the staging, so a `migrate` can come between.
+  - **It asks `stillCurrent` first,** under that hold, before any page is written, as each turn of the render does: no longer current is `StoreMovedOn`, refused as an open of it would be, no page written by the staging and nothing staged (cl-rp1/236#1). The lock is free between the render and the staging, so a `migrate` can come between.
   - **A page that can't be written is said, and the checkpoint goes on** (cl-rp1/236#2), as a write does: the facts are committed, that page as it was, and it stays named stale for the next write to mend.
   - **Each page is said once in the whole command,** though both the render and the staging leave it: one kept by hand, or one that couldn't be written. One the render couldn't write and the staging could has been said, and is in the commit.
 - **What's left between those two** is some milliseconds, in which a `git add` by hand could still get in. dalbo can't hold git's own lock over a commit. Said here, not closed.
@@ -107,13 +107,13 @@ A list of files past ten gives ten and `and <n> more`. In a name, each control c
 
 ## The seams
 
-| Port          | Taken by                                        | What it's asked                     | Its fake                                                                           |
-| ------------- | ----------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------- |
-| `Checkpoints` | `RecordsCheckpoint`, from `Context.checkpoints` | as typed                            | an index in memory, a tree a hash of it, which a test can add to between two calls |
-| `locking`     | `EveryPageShared`                               | the lock, as often as needed        | one that counts, and lets a write in while it's free                               |
-| `Clock`       | `EveryPageShared`                               | the time and the pause              | the stepped one there now, moved on by a `FileOps` at each write                   |
-| `version`     | `EveryPageShared`                               | the store's version, under the hold | one the test changes                                                               |
-| `FileOps`     | the pages, the stale list                       | as now                              | `memoryFileOps`, stopped after any operation                                       |
+| Port           | Taken by                                        | What it's asked                                  | Its fake                                                                           |
+| -------------- | ----------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `Checkpoints`  | `RecordsCheckpoint`, from `Context.checkpoints` | as typed                                         | an index in memory, a tree a hash of it, which a test can add to between two calls |
+| `locking`      | `EveryPageShared`                               | the lock, as often as needed                     | one that counts, and lets a write in while it's free                               |
+| `Clock`        | `EveryPageShared`                               | the time and the pause                           | the stepped one there now, moved on by a `FileOps` at each write                   |
+| `stillCurrent` | `EveryPageShared`, the staging                  | whether an open would still pass, under the hold | passes, then throws at a turn the test names                                       |
+| `FileOps`      | the pages, the stale list                       | as now                                           | `memoryFileOps`, stopped after any operation                                       |
 
 ## What it prints
 
@@ -135,7 +135,7 @@ The first line only when a page was written. A page kept by hand is said as `pag
 | 5        | property | a write stopped after any file operation, during a render: each page it left old is still named stale                                                                                                                                          |
 | 6        | unit     | a write just after `--check` read: its page isn't called stale                                                                                                                                                                                 |
 | 7        | unit     | nothing to write: the lock taken once, no pause                                                                                                                                                                                                |
-| 8        | unit     | the store made newer while the lock is free: `StoreMovedOn`, no older page written; and again between the render and the staging, with nothing staged                                                                                          |
+| 8        | unit     | the store made newer while the lock is free: `StoreMovedOn`, no older page written; and again between the render and the staging, with nothing staged. The same for a `migrate` killed between its moves: `STORE_PARTWAY`, not a store missing |
 | 9        | scenario | a checkpoint with a document named: one commit with it, the logs, the pages and `by-hand.md`, and nothing else changed                                                                                                                         |
 | 10       | scenario | a stale page: written, then in the commit                                                                                                                                                                                                      |
 | 11       | scenario | a write held partway: whole in the commit; a slice added after the staging: not in it                                                                                                                                                          |
@@ -183,8 +183,8 @@ New ones; the rest are slice-033's, `pages-render.feature`'s and the common ones
 ## The fixtures
 
 - **The stand-in git,** `tests/integration/steps/standInGit.ts` extended: an index kept in a file of its own, each file's contents in it, `write-tree` a hash of it, and each call written down. **The verifier's.**
-- **`Checkpoints` in memory,** the same index with no process, for the units: `tests/helpers/git/`, beside `scriptedGit.ts`, moved there by the patch. **The builder's.**
-- **`manyPages(folders, pages)`,** rows that make that many, for cases 2 to 4: `tests/helpers/pages/`, beside `pageRows.ts`, moved there by the patch; both halves'. **No new helper goes in `tests/helpers` itself:** it's at its limit.
+- **`Checkpoints` in memory, and what drives it:** `memoryCheckpoints()`, in `tests/helpers/git/memoryCheckpoints.ts`, gives `checkpoints` and `git`, a `GitByHand` (`gitByHand.ts`, typed whole). **The stand-in git gives a `GitByHand` too,** so one set of cases holds both. The fake is the builder's, the stand-in cl-rv1's (cl-vk7/310#8).
+- **`manyPages(folders, pages)`,** rows that make that many, for cases 2 to 4: `tests/helpers/pages/`, beside `pageRows.ts`, moved there by the patch; **the builder's,** used by both. **No new helper goes in `tests/helpers` itself:** it's at its limit.
 
 ## Changes
 
@@ -194,3 +194,5 @@ New ones; the rest are slice-033's, `pages-render.feature`'s and the common ones
 - **2026-12-22, after cl-rv1 msg 334:** a changed file's name is a `ChangedFile`, any character in it; what an odd one gives, and how it's shown.
 - **2026-12-22, after cl-vk7 msg 300:** the folders, the moves in the patch; the staging writes the pages named stale; case 27.
 - **2026-12-22, after cl-rp1 msg 236** (its review's 42 and 43): the staging judges the store's version before it writes a page; a page that can't be written is said, once, and the checkpoint goes on. Cases 8 and 27. Agreed by cl-rp1 with the first in, no other look.
+- **2026-12-22, after cl-vk7 msg 308:** `stillCurrent` in place of `version`, and `StoreMovedOn` carries the refusal. It's slice-031b's port, taken now, so that slice has nothing to turn round here. Case 8.
+- **2026-12-22, after cl-vk7 msg 310:** the tests' `GitByHand`, `memoryCheckpoints` and `manyPages` named and typed, each with one owner. And said: a render refused partway may have written pages.
