@@ -11,6 +11,8 @@ What both halves build to. The code beside this, `1-lock-timings.contract.ts`, t
 - **`GatheredLockTimes`:** waits added up, holds by the longest. **`take` empties it,** since `dalbo cmd` runs several commands in one process and each has its own. A lock not taken or waited for gives no measure; one refused gives its wait and the times it was refused, `folder-lock-refused` or `sqlite-lock-refused`, a `count`.
 - **`DALBO_TIMINGS=1`** adds each to its totals, with its count, as every line there: `folder lock wait`, `folder lock held`, `sqlite lock wait`, `sqlite lock held`. There a hold is the total; what's kept is the longest. A refusal has no line of its own there.
 - **Kept:** `measured` rows, `aboutKind` `commandRan`, `aboutId` the run's id, `atTime` the run's, `measureUnit` `ms`, or `count` for a refusal, `measuredBy` `dalbo`, both `fromSlik` fields null. **The word `dalbo` in `measureSourceSchema`, and `percent`, last in `measureUnitSchema`, are one migration,** made by drizzle-kit once both words are in; every row is kept. **`percent` is a whole number that may pass 100,** and its measure's name says of what. Nothing here writes one: it's there so a check's load at its start, as a share of the machine's cores, needs no migration of its own.
+- **dalbo takes its own six measures whatever the repo's list says** (cl-vk7/306#6, cl-rv1/339#1). The list ships empty, and a name not on it refuses its author's whole write, and each one after, since the line goes back to wait. So it's a rule in `isKnown`, as `line-<n>` is for stages, and not an entry in the list's defaults: a repo that writes its own list would leave them out. A test holds the rule to `LOCK_MEASURES`: each of its names passes, and one near them doesn't.
+- **A wait in `dalbo cmd`'s own first look,** before its first line runs, counts to that first line.
 - **An older export still imports.** `facts import` reads a zip from slice-012c's version or any later one as it is, since this migration adds words and changes no row; one from the version just before slice-012c is rewritten, as now; anything older is `IMPORT_OLDER`, as now. A later migration that changes rows has to change this rule.
 - **A command's measures always wait in the pending file,** as its last hold ends after its own write. A run with no author keeps none, as it keeps no row.
 - **A line of the pending file** is `pendingLineSchema`: a run and its measures. `missing` `[]` says the run is in every store and only its measures wait. A run in no store yet is scrubbed first, then its id worked out, then its measures' rows made from that. An older dalbo drops a line with `locks`, as one that isn't its own: only a run's record goes.
@@ -49,6 +51,8 @@ A hold nobody had is `-`. With no runs: `dalbo: no command has taken a lock`.
 A run with one of a command's locks alone has a line for that one. Every number is right-aligned, a name left, as `usage`'s table.
 
 ## The catalog's entry
+
+The usage line is `[(--block BLOCK | --locks)]`, not the stub's `[--block BLOCK] [--locks]`: it's how `tx` says one or the other, and what gives the usage error above its words (cl-vk7/306#1).
 
 `usage` gains the option `locks`: `--locks`, no value, "each lock's waits and holds, in place of the counts", marked safe; its contract stays `usage.feature`. Not with `--block`.
 
@@ -125,6 +129,7 @@ New ones; the rest are slice-033's (`Given another dalbo holds the store's folde
 | 19   | integration | `scrubCheck.ts --pending <file>` with a secret in a waiting file alone, and the pending file itself not there: found, and that file named. A unit test beside it: a file gone after it's listed, once, is found in the next look; gone at all five, exit 2 |
 | 20   | unit        | a backup of a store with an author named `making-x`: `authors/making-x.secret` is in it                                                                                                                                                                    |
 | 21   | integration | a zip exported at the version `main` has now, before this slice's migration, imported by this one: every row there, by its id, none rewritten                                                                                                              |
+| 22   | unit        | a store whose list of measures is its repo's own, with none of dalbo's: a run that waited, then its author's next write: both go in. Each name in `LOCK_MEASURES` passes, `folder-lock-other` doesn't                                                      |
 
 **Brought from slice-033's reconciliation** (cl-ops1's msg 248), built here, since it's all one land: the README's "A lock held past its wait is `STORE_LOCKED`" no longer says nothing was written; and `backup.ts` leaves out only a `making-` name directly in the Evolu store's folder, case 20.
 
