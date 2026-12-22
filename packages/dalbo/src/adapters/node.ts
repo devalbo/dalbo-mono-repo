@@ -225,6 +225,12 @@ const printError: Context["printError"] = (words) => {
   process.stderr.write(`${words}\n`);
 };
 
+/** The processes, and git for a checkpoint, which runs by them. */
+const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints"> => ({
+  processes,
+  checkpoints: gitCheckpoints(processes),
+});
+
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
@@ -253,8 +259,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     syncWaitMs,
   });
   return {
-    processes,
-    checkpoints: gitCheckpoints(processes),
+    ...ranBy(processes),
     files: nodeFiles,
     code: {
       ...gitCodeByHand(processes, print, paint),

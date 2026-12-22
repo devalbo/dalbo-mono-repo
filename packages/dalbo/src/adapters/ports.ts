@@ -1,4 +1,4 @@
-import type { Checkpoints } from "../commits/checkpoint.contract.ts";
+import type { ContextCheckpoints } from "../commits/checkpoint.contract.ts";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
@@ -270,9 +270,8 @@ export interface Ask {
   readonly text: (question: ShownWords) => Promise<Answer>;
 }
 
-export interface Context {
+export interface Context extends ContextCheckpoints {
   readonly processes: Processes;
-  readonly checkpoints: Checkpoints;
   readonly files: Files;
   /** Where the code is kept: git, through its adapter. */
   readonly code: Code;
