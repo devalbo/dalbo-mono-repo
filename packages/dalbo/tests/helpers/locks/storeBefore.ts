@@ -14,6 +14,7 @@ import {
 } from "../../../src/facts/sqliteStore.ts";
 import { sliceAddedFact } from "../sliceFacts.ts";
 import { sqliteIn } from "../storeFiles.ts";
+import { NODE_TIMING } from "./timed.ts";
 
 /** The last migration before slice-033a's: named, so the store is as old whatever has come since. */
 const LAST_BEFORE = "20261220162356_facts";
@@ -42,8 +43,14 @@ export const storeBefore = async (
     lists: { ...DEFAULT_LISTS, measures: [measureNameSchema.parse("from-before")] },
   };
   const file = sqliteIn(folder);
-  makeSqliteStore(schema, file, TEN_SECONDS);
-  await using store = openSqliteStore(schema, file, agentSchema.parse("devalbo"), TEN_SECONDS);
+  makeSqliteStore(schema, file, TEN_SECONDS, NODE_TIMING);
+  await using store = openSqliteStore(
+    schema,
+    file,
+    agentSchema.parse("devalbo"),
+    TEN_SECONDS,
+    NODE_TIMING,
+  );
   const added = sliceAddedFact({ repoId: NO_REPO_ID, sliceId: slice, sliceName: "from before" });
   const measures = ["daily", "hook", "by-hand"].map((measuredBy, at) => ({
     ...FACTS.measured.parse({

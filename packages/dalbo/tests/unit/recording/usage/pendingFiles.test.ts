@@ -4,7 +4,7 @@ import { pendingRowOf } from "../../../../src/recording/usage/pendingLines.ts";
 import { rowsWaiting, runsWaiting } from "../../../../src/recording/pending.ts";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake, FakeOptions } from "../../../helpers/fakeContext.ts";
-import { leaveWaiting, pendingText } from "../../../helpers/locks/pendingText.ts";
+import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";
 import { workspace } from "../../../helpers/sliceCommands.ts";
 
 /** The pending files, each line one of its own (slice-033a, item 202 b). */

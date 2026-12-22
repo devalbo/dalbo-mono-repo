@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pendingText } from "../../helpers/locks/pendingText.ts";
+import { pendingText } from "../../helpers/locks/pending/pendingText.ts";
 import { z } from "zod";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";

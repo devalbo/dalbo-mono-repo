@@ -5,7 +5,7 @@ import { expect } from "vitest";
 import { type FilePath, filePathSchema, toolArgSchema } from "../../../src/adapters/ports.ts";
 import { filesOf, zipNameSchema, zipOf } from "../../../src/facts/export/zip.ts";
 import { rowsOfCsv } from "../../helpers/commandsRun.ts";
-import { pendingTextOf } from "../../helpers/locks/pendingFiles.ts";
+import { pendingTextOf } from "../../helpers/locks/pending/pendingFiles.ts";
 import { dalbo, freshFolder, setUpWorkspace } from "../../helpers/realDalbo.ts";
 
 /**

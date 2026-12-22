@@ -1,5 +1,5 @@
 import { object } from "@optique/core";
-import { leaveWaiting, pendingText } from "../../helpers/locks/pendingText.ts";
+import { leaveWaiting, pendingText } from "../../helpers/locks/pending/pendingText.ts";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";

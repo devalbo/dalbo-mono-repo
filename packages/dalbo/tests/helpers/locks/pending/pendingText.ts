@@ -1,4 +1,4 @@
-import type { Fake } from "../fakeContext.ts";
+import type { Fake } from "../../fakeContext.ts";
 
 /** What waits beside the pending file `file`, and in it, in the order kept: its lines (slice-033a). */
 export const pendingText = (fake: Pick<Fake, "files">, file: string): string =>

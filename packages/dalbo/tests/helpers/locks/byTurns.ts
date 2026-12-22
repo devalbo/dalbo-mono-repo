@@ -84,8 +84,8 @@ interface Going {
   left: number | null;
 }
 
-/** One operation waited for and done, `partly` what it leaves when the run is stopped in the middle of it. */
-type Operation = <R>(whole: () => Promise<R>, partly?: () => Promise<R>) => Promise<R>;
+/** One operation waited for and done. */
+type Operation = <R>(whole: () => Promise<R>) => Promise<R>;
 type About = (path: FilePath) => boolean;
 
 const looksOver = (
@@ -106,7 +106,7 @@ const changesOver = (
   under: Files,
   about: About,
   { operation, torn }: { operation: Operation; torn: (text: string) => FileText },
-): Pick<Files, "remove" | "rename" | "writeText" | "appendText"> => ({
+): Pick<Files, "remove" | "rename" | "writeText"> => ({
   remove: (path) => (about(path) ? operation(() => under.remove(path)) : under.remove(path)),
   rename: (from, to) =>
     about(from) ? operation(() => under.rename(from, to)) : under.rename(from, to),
@@ -120,13 +120,6 @@ const changesOver = (
       });
     } else await under.writeText(path, text);
   },
-  appendText: (path, text) =>
-    about(path)
-      ? operation(
-          () => under.appendText(path, text),
-          () => under.appendText(path, torn(text)),
-        )
-      : under.appendText(path, text),
 });
 
 const turnOf = (going: Going, random: Random): Turn => {
@@ -138,13 +131,13 @@ const turnOf = (going: Going, random: Random): Turn => {
     going.bell.tell();
     return promise.then(run);
   };
-  const operation: Operation = (whole, partly = whole) =>
+  const operation: Operation = (whole) =>
     when(async () => {
       if (going.left !== null) going.left -= 1;
       if (going.left !== 0) return asNode(whole());
       going.over = true;
       going.asks.length = 0;
-      await (random.below(3) === 0 ? partly() : whole()).catch(() => null);
+      await whole().catch(() => null);
       stop.resolve();
       going.bell.tell();
       return NEVER_BACK();

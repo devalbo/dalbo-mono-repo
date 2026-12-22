@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { pendingText } from "../../helpers/locks/pendingText.ts";
+import { pendingText } from "../../helpers/locks/pending/pendingText.ts";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";

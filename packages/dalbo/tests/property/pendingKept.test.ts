@@ -9,7 +9,7 @@ import {
   type PendingWorld,
   pendingWorld,
   type Went,
-} from "../helpers/locks/pendingWorld.ts";
+} from "../helpers/locks/pending/pendingWorld.ts";
 
 /**
  * P-PENDING (slice-033a's contract, case 14; cl-rv1's verification): nothing waiting is lost. By seed, two to four runs
@@ -29,7 +29,7 @@ const CASES = 1000;
 const AUTHORS = ["agent-a", "agent-b"];
 /** Two lines `main`'s dalbo kept at f125945f: a write still to reach Evolu, and a read in no store yet. */
 const OLDER = readFileSync(
-  join(import.meta.dirname, "../helpers/locks/olderPending.jsonl"),
+  join(import.meta.dirname, "../helpers/locks/pending/olderPending.jsonl"),
   "utf8",
 );
 const OLDER_RUNS = [

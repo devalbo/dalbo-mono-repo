@@ -7,7 +7,7 @@ import { filesOf } from "../../../../src/facts/export/zip.ts";
 import { LOCK_SENTENCES, LOCKS_ROW } from "../../../../src/recording/usage/lockWords.contract.ts";
 import { rowsOf, rowsOfCsv } from "../../../helpers/commandsRun.ts";
 import { beforeEachCommand, MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
-import { pendingTextOf } from "../../../helpers/locks/pendingFiles.ts";
+import { pendingTextOf } from "../../../helpers/locks/pending/pendingFiles.ts";
 import { storeBefore } from "../../../helpers/locks/storeBefore.ts";
 import { freshFolder, storeOf } from "../../../helpers/realDalbo.ts";
 import { sqliteIn } from "../../../helpers/storeFiles.ts";

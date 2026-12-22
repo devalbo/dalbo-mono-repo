@@ -9,7 +9,7 @@ import { rowsIn } from "../../../../src/recording/usage/pendingLines.ts";
 import { fileTextSchema } from "../../../../src/adapters/ports.ts";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake, FakeOptions } from "../../../helpers/fakeContext.ts";
-import { leaveWaiting, pendingText } from "../../../helpers/locks/pendingText.ts";
+import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";
 import { joined } from "../../../helpers/parts.ts";
 import { workspace } from "../../../helpers/sliceCommands.ts";
 

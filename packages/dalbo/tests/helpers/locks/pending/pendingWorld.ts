@@ -1,19 +1,19 @@
 import type { Random } from "dalbo-vitest-preset";
 import { z } from "zod";
-import type { Context } from "../../../src/adapters/ports.ts";
-import { runCli } from "../../../src/cli/commands.ts";
-import { cliWordSchema } from "../../../src/cli/words.ts";
-import { readConfig } from "../../../src/facts/layout/configRead.ts";
-import type { DalboFacts, FactId, FactOf } from "../../../src/facts/schema.ts";
+import type { Context } from "../../../../src/adapters/ports.ts";
+import { runCli } from "../../../../src/cli/commands.ts";
+import { cliWordSchema } from "../../../../src/cli/words.ts";
+import { readConfig } from "../../../../src/facts/layout/configRead.ts";
+import type { DalboFacts, FactId, FactOf } from "../../../../src/facts/schema.ts";
 import {
   type ContextLockTimes,
   type LockMeasure,
   lockMeasureSchema,
-} from "../../../src/recording/usage/lockTimings.contract.ts";
-import { type Fake, fakeContext, workspaceFiles } from "../fakeContext.ts";
-import { IN_REPO } from "../sliceCommands.ts";
-import { configOf, SET_UP } from "../storeConfigs.ts";
-import { byTurns, type Turn, type Turns } from "./byTurns.ts";
+} from "../../../../src/recording/usage/lockTimings.contract.ts";
+import { type Fake, fakeContext, workspaceFiles } from "../../fakeContext.ts";
+import { IN_REPO } from "../../sliceCommands.ts";
+import { configOf, SET_UP } from "../../storeConfigs.ts";
+import { byTurns, type Turn, type Turns } from "../byTurns.ts";
 
 /**
  * One store and its pending file in memory, and runs of the command line at once on them, by turns (slice-033a, case

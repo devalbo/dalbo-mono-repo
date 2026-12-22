@@ -29,6 +29,7 @@ import type {
 import { waitOf } from "../helpers/locks/memoryLock.ts";
 import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
 import { takenLocks } from "../helpers/locks/takenLocks.ts";
+import { NODE_TIMING } from "../helpers/locks/timed.ts";
 import { sliceAddedFact } from "../helpers/sliceFacts.ts";
 import { lockHolder, sqliteIn } from "../helpers/storeFiles.ts";
 
@@ -63,7 +64,7 @@ const placeOf = ({ unmade = false }: Pick<Taker, "unmade">): Place => {
   if (unmade) {
     using db = new DatabaseSync(file);
     db.exec("PRAGMA journal_mode = WAL");
-  } else makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS);
+  } else makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
   return { folder, file };
 };
 

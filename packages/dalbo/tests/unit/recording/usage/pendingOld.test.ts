@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
-import { leaveWaiting, pendingText } from "../../../helpers/locks/pendingText.ts";
+import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";
 import { joined } from "../../../helpers/parts.ts";
 import { workspace } from "../../../helpers/sliceCommands.ts";
 
