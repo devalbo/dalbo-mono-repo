@@ -13,7 +13,7 @@ import {
 } from "../../facts/kinds/brands.ts";
 import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
-import { pendingFileOf, rowsWaiting } from "../pending.ts";
+import { pendingFileOf, runsWaiting } from "../pending.ts";
 import type { PendingRow } from "./pendingLines.ts";
 import { type Column, tableOf } from "./table.ts";
 
@@ -190,7 +190,7 @@ export const readUsage = (
   asked: UsageAsked,
 ): Promise<CommandResult<readonly UsageLine[]>> =>
   withStore(ctx, from, args, async (store, { repoId }) => {
-    const pending = (await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId))).filter(
+    const pending = (await runsWaiting(ctx, pendingFileOf(ctx.env, repoId))).filter(
       ({ fact }) => fact.repoId === repoId,
     );
     const stored = ofRepo(await store.list("commandRan"), repoId);

@@ -13,7 +13,7 @@ import {
   rowIdSchema,
 } from "../../facts/kinds/brands.ts";
 import type { HeldLock } from "../../facts/storeHolding.contract.ts";
-import { pendingFileOf, rowsWaiting } from "../pending.ts";
+import { pendingFileOf, runsWaiting } from "../pending.ts";
 import { measuredRows } from "./lockTimes.ts";
 import {
   LOCK_MEASURES,
@@ -146,7 +146,7 @@ const measuresWaiting = async ({
 /** The lines, from what's waiting and then the repo's store, so a run on its way between is seen. */
 export const readLocksUsage: ReadLocksUsage = (ctx, from, args, asked) =>
   withStore(ctx, from, args, async (store, { repoId }) => {
-    const pending = (await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId))).filter(
+    const pending = (await runsWaiting(ctx, pendingFileOf(ctx.env, repoId))).filter(
       ({ fact }) => fact.repoId === repoId,
     );
     const waiting = await Promise.all(pending.map((row) => measuresWaiting(row)));

@@ -69,15 +69,15 @@ Each a commit or more, each compiling, its unit tests at 100%.
 3. **Gathered, and shown.** `gatheredLockTimes`: waits added, the longest hold kept, refusals counted, a lock never met left out, `take` emptying it. `nodeContext` makes one, joined by `bothLockTimes` to `timingOn`'s totals when `DALBO_TIMINGS` is set: four labels, no line for a refusal. The fake context has a list a test gives. **Seen working here:** `DALBO_TIMINGS=1 slice add` on a scratch trio.
 4. **The migration:** `dalbo` in `measureSourceSchema`; `drizzle-kit generate --name facts`, one new migration, read by eye for the rows copied. Evolu and the JSON store keep no CHECK, so only their schema changes.
 5. **The pending file, its gap closed.** A commit of its own, before anything new is kept in it.
-   - A line, or a settle's lines, is written whole to `<file>.writing-<pid>-<n>`, then renamed to `<file>.waiting-<pid>-<n>`, each from the pending file's whole name and a dot. Nothing is ever appended.
+   - A line, or a settle's lines, is written whole to `<file>.writing-<pid>-<random>`, then renamed to `<file>.waiting-<pid>-<random>`, the random part a UUID, each from the pending file's whole name and a dot. Nothing is ever appended.
    - A take renames each `.waiting-` file, and `<file>` itself if one is there from before, to a drain of its own, `.draining-<pid>-<uuid>`. One gone since it was listed is another's.
    - A `.writing-` or `.draining-` file whose process is gone: taken by renaming it to a drain of this run's, its torn line dropped, so a `.writing-` one with no whole line goes with the drain.
    - Settled, what's left goes back as one new file, then the drains are removed. Stopped between the two, a line is there twice and counted once by its id.
    - `bin/scrubCheck.ts --pending <file>` reads that file and all beside it named so, the file itself there or not, and names the one a secret is in (case 19). A file gone since it was listed: it lists and reads again, five looks at most; still changing at the fifth, exit 2, and it says so, a unit test of mine.
 6. **A run's measures kept.** `ended` always asks `take`, **with or without an author,** so a run in a `dalbo cmd` block that keeps nothing doesn't leave its numbers to the next.
-   - No measures: as today. Measures, and the run in every store: a line, `missing` `[]`. Otherwise the run's line, its `locks` with it.
+   - No measures: as today, the line with no `locks` at all, so an older dalbo still reads it (cl-rv1/341#2). Measures, and the run in every store: a line, `missing` `[]`. Otherwise the run's line, its `locks` with it.
    - A take scrubs a run in no store, works out its id, then makes its `measured` rows from that id: `joining` gives them to the write after their run. `settle` says what each of the two still lacks, apart.
-7. **`usage --locks`,** and `usage`'s order. `runsWaiting` first, then the store: a look that finds a file gone lists again, five looks in all, then goes on with what it has and says so on stderr. `locksUsageOf`; the option, not with `--block`; `renderLocks` lines up what `LOCKS_ROW.say` gives. `rowsWaiting`, `poll`'s, becomes the same function.
+7. **`usage --locks`,** and `usage`'s order. `runsWaiting` first, then the store: a look that finds a file gone lists again, five looks in all, then goes on with what it has and says so on stderr. `locksUsageOf`; the option, not with `--block`; `renderLocks` lines up what `LOCKS_ROW.say` gives. `rowsWaiting`, `poll`'s, reads the same way and says nothing, since it counts no runs (cl-rv1/341#3).
 8. **No stub left:** a check that nothing in `src` calls `notBuilt`, which stays in `packages/brands` for the next contract. It's added here if 033b's stubs aren't on this branch, and with 033b's last part if they are.
 9. **The docs, and the hand-off.** The whole `pnpm check`, `main` and the slice's branch merged in.
 
@@ -110,3 +110,10 @@ Each a commit or more, each compiling, its unit tests at 100%.
 - **A migration that's refused after its wait was had** tells no hold: another dalbo got in between, so it never held the lock. One that fails any other way tells its hold.
 - **The scenarios fail on one line till the two halves meet:** the usage's `[--locks]`, which came with the stubs and isn't in the features' usage text yet: 21 fail, each on that line alone.
 - **The migration would have stopped older exports importing** (2026-12-22), which neither the contract nor this plan said: `facts import` took an older zip only when slice-012c's migration was the one migration after it. Now a zip from slice-012c's version or later is read as it is, and one from just before it is rewritten as it was. Two unit tests, both seen failing on the old rule. A later migration that changes a row has to change this rule too.
+- **dalbo's six measures are taken whatever the repo's list says** (2026-12-22): that list is empty as it ships, so a run's first measure would have refused its author's next write, and each one after. Neither the contract nor this plan said so; cl-rv1 found it too (cl-rv1/341#1).
+- **`--block` and `--locks` are a choice of one** in the usage, `[(--block BLOCK | --locks)]`, which is what refuses both; the stub had them apart.
+- **`ctx.files` lost `appendText`,** since nothing appends any more.
+- **A line another's write puts back keeps its measures with it;** a row every store has, waiting for its measures alone, isn't written again.
+- **A wait in `dalbo cmd`'s own first look is counted to its first line,** since the numbers are one process's. Left: it needs a store being migrated at that moment.
+- **`facts export`, `import` and `copy` name `measured` rows** in what they print, so three integration tests that spell it out change, cl-rv1's.
+- **The two unit cases added at the plans' reconciling** (cl-albo1/787#2): a run with no author before one with, and `DALBO_TIMINGS`' total beside the longest hold kept.

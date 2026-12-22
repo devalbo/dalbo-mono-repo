@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Context, filePathSchema, fileTextSchema } from "../../../../src/adapters/ports.ts";
 import { pendingRowOf } from "../../../../src/recording/usage/pendingLines.ts";
-import { rowsWaiting } from "../../../../src/recording/pending.ts";
+import { rowsWaiting, runsWaiting } from "../../../../src/recording/pending.ts";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake, FakeOptions } from "../../../helpers/fakeContext.ts";
 import { leaveWaiting, pendingText } from "../../../helpers/locks/pendingText.ts";
@@ -157,8 +157,11 @@ describe("what a view sees", () => {
           ? Promise.reject(Object.assign(new Error("gone"), { code: "ENOENT" }))
           : fake.ctx.files.readText(path),
     }).ctx;
-    expect(await rowsWaiting(ctx, PENDING)).toHaveLength(1);
+    expect(await runsWaiting(ctx, PENDING)).toHaveLength(1);
     expect(lists).toBe(5);
+    expect(fake.printedError).toEqual([SAID]);
+    // `poll` and `receipts` count no runs, so they say nothing of it
+    expect(await rowsWaiting(ctx, PENDING)).toHaveLength(1);
     expect(fake.printedError).toEqual([SAID]);
   });
 

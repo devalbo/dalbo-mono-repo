@@ -79,7 +79,11 @@ const stillMissing = (
  * which reads these before the store, so a run on its way from one to the other is seen in one at
  * least (slice-033a). A row may be here twice, or here and in the store: it's counted once, by its id.
  */
-export const rowsWaiting = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> => {
+export const rowsWaiting = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> =>
+  (await textsWaiting(ctx, file)).texts.flatMap((text) => rowsIn(text));
+
+/** `rowsWaiting`, for a view that counts runs: when files were still being taken at its last look, it says so. */
+export const runsWaiting = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> => {
   const { texts, moving } = await textsWaiting(ctx, file);
   if (moving) {
     ctx.printError(
