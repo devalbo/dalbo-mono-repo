@@ -1,6 +1,7 @@
 import { CommitFailed } from "../commitFailed.ts";
 import type { LockWaitMs } from "../lockWait.ts";
-import { lockedWhenBusy, type SqliteConnection } from "../sqliteFile.ts";
+import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
+import { type SqliteConnection, writeLocked } from "../sqliteFile.ts";
 import type { SqliteFile } from "../sqliteStore.ts";
 
 /** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */
@@ -21,52 +22,61 @@ export interface Transactions {
   readonly savepointed: <R>(body: () => Promise<R>) => Promise<R>;
 }
 
+/** Undone only while it's still open: a failure can end the transaction itself. */
+const undone = (client: SqliteConnection, statements: Undo): void => {
+  if (client.isTransaction) client.exec(statements);
+};
+
+/** `body`, then the COMMIT, in the transaction begun: undone, and thrown on, if either fails. */
+const committed = async <R>(client: SqliteConnection, body: () => Promise<R>): Promise<R> => {
+  let result: Awaited<R>;
+  try {
+    result = await body();
+  } catch (error) {
+    undone(client, UNDO.transaction);
+    throw error;
+  }
+  try {
+    client.exec("COMMIT");
+  } catch (thrown) {
+    undone(client, UNDO.transaction);
+    throw new CommitFailed(thrown);
+  }
+  return result;
+};
+
 /**
  * The SQLite store's transactions on its connection. A failure can end the transaction itself (a
  * trigger's RAISE(ROLLBACK), a full disk), so it's undone only while it's still open; a failed
  * COMMIT is undone and thrown as `CommitFailed`. `BEGIN IMMEDIATE` is where a writer waits for
- * another's: held past `waitMs`, it's `StoreLocked`, and nothing was written (slice-033).
+ * another's: held past `waitMs`, it's `StoreLocked`, and nothing was written (slice-033). Its wait
+ * is told there, and its hold once the transaction has ended, either way (slice-033a).
  */
 export const transactionsOn = (
   client: SqliteConnection,
   file: SqliteFile,
   waitMs: LockWaitMs,
-): Transactions => {
-  const undo = (statements: Undo): void => {
-    if (client.isTransaction) {
-      client.exec(statements);
+  timing: LockTiming,
+): Transactions => ({
+  transacted: async (body) => {
+    const letGo = writeLocked(file, waitMs, timing, () => {
+      client.exec("BEGIN IMMEDIATE");
+    });
+    try {
+      return await committed(client, body);
+    } finally {
+      letGo();
     }
-  };
-  return {
-    transacted: async (body) => {
-      lockedWhenBusy(file, waitMs, () => {
-        client.exec("BEGIN IMMEDIATE");
-      });
-      let result: Awaited<ReturnType<typeof body>>;
-      try {
-        result = await body();
-      } catch (error) {
-        undo(UNDO.transaction);
-        throw error;
-      }
-      try {
-        client.exec("COMMIT");
-      } catch (thrown) {
-        undo(UNDO.transaction);
-        throw new CommitFailed(thrown);
-      }
+  },
+  savepointed: async (body) => {
+    client.exec(`SAVEPOINT ${SAVEPOINT}`);
+    try {
+      const result = await body();
+      client.exec(`RELEASE ${SAVEPOINT}`);
       return result;
-    },
-    savepointed: async (body) => {
-      client.exec(`SAVEPOINT ${SAVEPOINT}`);
-      try {
-        const result = await body();
-        client.exec(`RELEASE ${SAVEPOINT}`);
-        return result;
-      } catch (error) {
-        undo(UNDO.savepoint);
-        throw error;
-      }
-    },
-  };
-};
+    } catch (error) {
+      undone(client, UNDO.savepoint);
+      throw error;
+    }
+  },
+});

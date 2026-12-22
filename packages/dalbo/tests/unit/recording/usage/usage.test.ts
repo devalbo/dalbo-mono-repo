@@ -1,19 +1,7 @@
-import { object } from "@optique/core";
 import { describe, expect, it } from "vitest";
-import { cliWordSchema, usageSchema } from "../../../../src/cli/words.ts";
-import { factId } from "../../../../src/facts/factId.ts";
+import { commandFreeTextSchema, commandNameSchema } from "../../../../src/facts/kinds/brands.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import {
-  blobSchema,
-  commandFreeTextSchema,
-  commandNameSchema,
-  dalboVersionSchema,
-  machineNameSchema,
-} from "../../../../src/facts/kinds/brands.ts";
-import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
-import { commandRow, type Ending } from "../../../../src/recording/row.ts";
-import {
-  type RanStored,
   renderUsage,
   sinceSchema,
   type UsageAsked,
@@ -21,53 +9,12 @@ import {
   withPending,
 } from "../../../../src/recording/usage/usage.ts";
 import { cli } from "../../../helpers/cli.ts";
+import { DEVALBO, DONE, factOf, stored } from "../../../helpers/locks/ran.ts";
 import { workspace } from "../../../helpers/sliceCommands.ts";
 
 /** dalbo usage (slice-013a, Designs 5 and 21): a line a command, from the rows and the pending file. */
 
 const ALL: UsageAsked = { command: null, agent: null, since: null };
-const DEVALBO = agentSchema.parse("devalbo");
-const REPO = repoIdSchema.parse("0123456789ab");
-const CONDITIONS = {
-  dalboVersion: dalboVersionSchema.parse("0".repeat(40)),
-  catalogBlob: blobSchema.parse("0".repeat(64)),
-  machineName: machineNameSchema.parse("unnamed"),
-};
-const DONE: Ending = { outcome: "done", refusalCode: null };
-
-/** A run's row as `commandRow` makes it, `ms` long, started `day` of December 2026. */
-const factOf = (name: string | null, ending: Ending, ms: number, day = 14) => {
-  const startedAt = Date.UTC(2026, 11, day, 10);
-  const words = (name ?? "frob").split(" ").map((word) => cliWordSchema.parse(word));
-  return commandRow(
-    {
-      name: name === null ? null : commandNameSchema.parse(name),
-      options: name === null ? null : object({}),
-      read: name !== null,
-      words,
-      usage: usageSchema.parse("usage"),
-      why: null,
-      program: "dalbo",
-      inRun: null,
-    },
-    ending,
-    { startedAt, at: startedAt + ms },
-    REPO,
-    CONDITIONS,
-  );
-};
-
-/** The row as a store lists it: its id worked out as a write gives it. */
-const stored = async (
-  name: string | null,
-  ending: Ending,
-  ms: number,
-  { day = 14, by = DEVALBO }: { readonly day?: number; readonly by?: Agent } = {},
-): Promise<RanStored> => {
-  const { type, ...fields } = factOf(name, ending, ms, day);
-  return { ...fields, id: await factId({ type, ...fields }, by), author: by };
-};
-
 describe("the table, a line a command", () => {
   it("counts each command's runs by how they ended, its median the lower middle and its longest, a block's git lines as git", async () => {
     const rows = [

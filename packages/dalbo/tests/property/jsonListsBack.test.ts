@@ -1,7 +1,8 @@
 import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../src/adapters/node/fileOps.ts";
-import { nodeClock, nodeLock } from "../../src/adapters/node/lock.ts";
+import { NODE_TIMING } from "../helpers/locks/timed.ts";
+import { nodeLock } from "../../src/adapters/node/lock.ts";
 import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
 import { FACT_TYPES } from "../../src/commands/factsCopy.ts";
 import { canonicalJson, factId } from "../../src/facts/factId.ts";
@@ -73,7 +74,7 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) => {
     {
       ops: nodeFileOps,
       lock: nodeLock,
-      clock: nodeClock,
+      timing: NODE_TIMING,
       lockWait: TEN_SECONDS,
       said: (words) => {
         said.push(words);

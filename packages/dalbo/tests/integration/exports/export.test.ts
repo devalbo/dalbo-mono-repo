@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { filesOf } from "../../src/facts/export/zip.ts";
-import { setUpJson } from "../helpers/jsonStoreHeld.ts";
-import { dalbo, relayForTests, setUpWorkspace } from "../helpers/realDalbo.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
-import { wsAt } from "../helpers/parts.ts";
+import { filesOf } from "../../../src/facts/export/zip.ts";
+import { setUpJson } from "../../helpers/jsonStoreHeld.ts";
+import { dalbo, relayForTests, setUpWorkspace } from "../../helpers/realDalbo.ts";
+import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
+import { wsAt } from "../../helpers/parts.ts";
 
 /** Four spawns to write, three to export. */
 const SPAWNS_MS = 120_000;
@@ -54,8 +54,8 @@ describe("facts export, on real stores (slice-003a2d, done-when 1)", () => {
         // Where it ran, links followed: macOS's temporary folder is under a link.
         expect(exported.stdout).toMatch(
           new RegExp(
-            // Each command's own commandRan, kept beside what it wrote (slice-013a, Design 15).
-            `^dalbo: exported 2 sliceAdded, 1 sliceStateSet, \\d+ commandRan, 1 repoNamed to /.+/${zip}\n$`,
+            // Each command's own commandRan, kept beside what it wrote (slice-013a, Design 15), and its locks' measures (slice-033a).
+            `^dalbo: exported 2 sliceAdded, 1 sliceStateSet, \\d+ commandRan, \\d+ measured, 1 repoNamed to /.+/${zip}\n$`,
             "u",
           ),
         );

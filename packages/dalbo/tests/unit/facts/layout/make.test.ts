@@ -8,7 +8,7 @@ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
 import { JSONL_FS, STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { configOf, VERSION_3 } from "../../../helpers/storeConfigs.ts";
+import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { factsGiven, lockHolder, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
 import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
@@ -32,8 +32,8 @@ describe("a store made whole (choice 3)", () => {
   it("makes SQLite's file at this dalbo's newest, and closes it, leaving no -wal", async () => {
     await facts.make(folder, "sqlite", AUTHOR);
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_3 });
-    expect(facts.known).toEqual(VERSION_3);
+    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
+    expect(facts.known).toEqual(VERSION_4);
   });
 
   it("makes the author's Evolu database, its tables made by a list", async () => {
@@ -112,11 +112,11 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
     const filling = await facts.fillSqlite(folder);
     expect(filling.store.folder).toBe(left);
     expect((await facts.look(storeFolderSchema.parse(left))).sqlite).toEqual({
-      migrations: VERSION_3,
+      migrations: VERSION_4,
     });
     await filling.done();
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_3 });
+    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
   });
 });
 

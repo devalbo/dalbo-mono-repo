@@ -1,53 +1,19 @@
-import { z } from "zod";
-import {
-  type Context,
-  type FilePath,
-  type FileText,
-  filePathSchema,
-  fileTextSchema,
-  type Pid,
-  pidSchema,
-} from "../adapters/ports.ts";
-
-import { COMMANDS_RUN_KINDS } from "../facts/kinds/commandsRun.ts";
-import type { FactOf, DalboFacts } from "../facts/schema.ts";
-import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
-import { type HeldStore, type RepoId, heldStoreSchema, sharedBaseOf } from "../facts/storeWhere.ts";
+import { shownWords } from "dalbo-brands";
+import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
+import type { DalboFacts, FactOf } from "../facts/schema.ts";
+import type { Agent } from "../facts/sliceSchema.ts";
+import { type HeldStore, type RepoId, sharedBaseOf } from "../facts/storeWhere.ts";
 import { scrubbedRow } from "./row.ts";
+import { measuredRows } from "./usage/lockTimes.ts";
+import { putBeside, takenAside, textsWaiting } from "./usage/pendingFiles.ts";
+import { linesOf, type PendingRow, rowsIn } from "./usage/pendingLines.ts";
 
 /**
  * The pending file (slice-013a, Designs 7, 9, 22 and 24): a command's `commandRan` not in every
  * store yet, one JSON row a line. A read's row always comes here, and a row a store refused; each is
- * written in by its author's next write, into the stores it's still missing.
+ * written in by its author's next write, into the stores it's still missing. Since slice-033a each
+ * is a file of its own beside it, named from it (`usage/pendingFiles.ts`).
  */
-
-/** A row waiting: the fact, whose it is, and the stores it's still to reach (null: every one). */
-export interface PendingRow {
-  readonly fact: FactOf<DalboFacts, "commandRan">;
-  readonly author: Agent;
-  readonly missing: readonly HeldStore[] | null;
-}
-
-const pendingRowSchema = z.strictObject({
-  fact: z.looseObject({ type: z.literal("commandRan") }),
-  author: agentSchema,
-  missing: z.array(heldStoreSchema).nullable(),
-});
-
-/** A line read back as a row; null for one torn or not dalbo's, which is dropped. */
-export const pendingRowOf = (line: FileText): PendingRow | null => {
-  try {
-    const row = pendingRowSchema.parse(JSON.parse(line));
-    const { type: _type, ...fields } = row.fact;
-    const fact = COMMANDS_RUN_KINDS.commandRan.parse(fields);
-    return { fact: { ...fact, type: "commandRan" }, author: row.author, missing: row.missing };
-  } catch {
-    return null;
-  }
-};
-
-const linesOf = (rows: readonly PendingRow[]): FileText =>
-  fileTextSchema.parse(rows.map((row) => `${JSON.stringify(row)}\n`).join(""));
 
 /**
  * Where the repo's pending file is (chosen 17): beside the store a test gives
@@ -60,13 +26,13 @@ export const pendingFileOf = (env: Context["env"], repoId: RepoId): FilePath => 
   return filePathSchema.parse(`${base}/pending/${repoId}.jsonl`);
 };
 
-/** Adds rows to the end of the pending file. */
+/** Keeps rows for their authors' next writes, in a file of their own; nothing for none. */
 export const keepPending = async (
   ctx: Context,
   file: FilePath,
   rows: readonly PendingRow[],
 ): Promise<void> => {
-  if (rows.length > 0) await ctx.files.appendText(file, linesOf(rows));
+  if (rows.length > 0) await putBeside(ctx, file, linesOf(rows));
 };
 
 /** An author's rows taken from the pending file for a write, and what's done once it's settled. */
@@ -80,97 +46,66 @@ export interface Taken {
   ) => Promise<void>;
 }
 
+/**
+ * A row's facts for a write: its run, then its measures, about it by its id. The run goes with them
+ * though every store had it: one there already adds nothing, its id the same, and a store restarted
+ * since is never given measures of a run it hasn't.
+ */
+export const factsOf = async ({
+  fact,
+  author,
+  locks,
+}: PendingRow): Promise<readonly FactOf<DalboFacts, "commandRan" | "measured">[]> => [
+  fact,
+  ...(locks === null ? [] : await measuredRows(fact, author, locks.measures)),
+];
+
 const NOTHING_TAKEN: Taken = { mine: [], settle: () => Promise.resolve() };
 
-/** What a row still has to reach once it's written into `into`: null when nothing. */
+/** What a row and its measures still have to reach, each apart, once written into `into`: null when nothing. */
 const stillMissing = (
   row: PendingRow,
   into: readonly HeldStore[],
   holds: readonly HeldStore[],
 ): PendingRow | null => {
-  const missing = (row.missing ?? holds).filter((store) => !into.includes(store));
-  return missing.length === 0 ? null : { ...row, missing };
-};
-
-/** A pending file's rows, a torn or foreign line dropped. */
-const rowsIn = (text: FileText): readonly PendingRow[] =>
-  text
-    .split("\n")
-    .flatMap((line) => (line === "" ? [] : [pendingRowOf(fileTextSchema.parse(line))]))
-    .filter((row): row is PendingRow => row !== null);
-
-/** Every row waiting in the pending file, every author's, the file left as it is: for a view. */
-export const pendingRows = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> =>
-  (await ctx.files.exists(file)) ? rowsIn(await ctx.files.readText(file)) : [];
-
-/** What a drain's file is named after the pending file's: `.draining-<pid>-<random>`. */
-const DRAINING = ".draining-";
-
-/** A drain of this run's: named for its process, so one left behind by a run that's gone is seen. */
-const drainOf = (ctx: Context, file: FilePath): FilePath =>
-  filePathSchema.parse(`${file}${DRAINING}${ctx.processes.pid}-${crypto.randomUUID()}`);
-
-/** The process a drain's file is named for; null for a file that isn't a drain of `file`'s. */
-const pidOfDrain = (drain: FilePath, file: FilePath): Pid | null => {
-  const [, pid] = /^(\d+)-/u.exec(drain.slice(`${file}${DRAINING}`.length)) ?? [];
-  const parsed = pidSchema.safeParse(Number(pid));
-  return drain.startsWith(`${file}${DRAINING}`) && parsed.success ? parsed.data : null;
+  const left = (missing: PendingRow["missing"]) =>
+    (missing ?? holds).filter((store) => !into.includes(store));
+  const missing = left(row.missing);
+  const unmeasured = row.locks === null ? [] : left(row.locks.missing);
+  const locks =
+    row.locks === null || unmeasured.length === 0 ? null : { ...row.locks, missing: unmeasured };
+  return missing.length === 0 && locks === null ? null : { ...row, missing, locks };
 };
 
 /**
- * Drains left behind by a run that's gone (slice-012b, Design 6: cl-rp1's 12), each moved to one of
- * this run's, so only one drain takes it in; a live run's is never touched.
+ * Every row waiting, every author's, a drain's too, nothing moved (slice-012d, Design 6): for a view,
+ * which reads these before the store, so a run on its way from one to the other is seen in one at
+ * least (slice-033a). A row may be here twice, or here and in the store: it's counted once, by its id.
  */
-const leftBehind = async (ctx: Context, file: FilePath): Promise<readonly FilePath[]> => {
-  const folder = filePathSchema.parse(file.slice(0, Math.max(file.lastIndexOf("/"), 1)));
-  const moved = await Promise.all(
-    (await ctx.files.list(folder)).map(async (drain) => {
-      const pid = pidOfDrain(drain, file);
-      if (pid === null || (await ctx.processes.running(pid))) return [];
-      const mine = drainOf(ctx, file);
-      return ctx.files.rename(drain, mine).then(
-        () => [mine],
-        () => [],
-      );
-    }),
-  );
-  return moved.flat();
-};
+export const rowsWaiting = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> =>
+  (await textsWaiting(ctx, file)).texts.flatMap((text) => rowsIn(text));
 
-/**
- * Every row waiting, the pending file's and its drains' both, nothing moved (slice-012d, Design 6):
- * a write's own reads see the rows it drained aside, as `poll`'s `since` must. A row may be read
- * twice, in the file and in a drain being settled, so it's for what a repeat doesn't change.
- */
-export const rowsWaiting = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> => {
-  const folder = filePathSchema.parse(file.slice(0, Math.max(file.lastIndexOf("/"), 1)));
-  const drains = (await ctx.files.list(folder)).filter((one) => pidOfDrain(one, file) !== null);
-  const texts = await Promise.all(drains.map((drain) => ctx.files.readText(drain)));
-  return [...(await pendingRows(ctx, file)), ...texts.flatMap((text) => rowsIn(text))];
-};
-
-/** `file` renamed aside; false when another command, run at once, took it since it was looked for (slice-033). */
-const renamedAside = async (ctx: Context, file: FilePath, drain: FilePath): Promise<boolean> => {
-  try {
-    await ctx.files.rename(file, drain);
-    return true;
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") return false;
-    throw error;
+/** `rowsWaiting`, for a view that counts runs: when files were still being taken at its last look, it says so. */
+export const runsWaiting = async (ctx: Context, file: FilePath): Promise<readonly PendingRow[]> => {
+  const { texts, moving } = await textsWaiting(ctx, file);
+  if (moving) {
+    ctx.printError(
+      shownWords(
+        "dalbo: some runs were being written as this was read, so they may not be counted",
+      ),
+    );
   }
+  return texts.flatMap((text) => rowsIn(text));
 };
 
 /**
- * `me`'s rows, taken for a write (chosen 10): the file renamed aside first, to a drain of this run's,
- * so two writers never take the same rows, with the drains of runs that are gone; the others' rows,
- * and `me`'s still missing a store, appended back once the write is settled, and the drains removed.
+ * `me`'s rows, taken for a write (chosen 10): every file waiting renamed aside first, to drains of
+ * this run's, so two writers never take the same rows; the others' rows, and `me`'s still missing a
+ * store, put back in a file of their own once the write is settled, and then the drains removed. So
+ * one stopped between the two leaves a row twice, never lost.
  */
 export const takePending = async (ctx: Context, file: FilePath, me: Agent): Promise<Taken> => {
-  const drains = [...(await leftBehind(ctx, file))];
-  if (await ctx.files.exists(file)) {
-    const drain = drainOf(ctx, file);
-    if (await renamedAside(ctx, file, drain)) drains.push(drain);
-  }
+  const drains = await takenAside(ctx, file);
   if (drains.length === 0) return NOTHING_TAKEN;
   const texts = await Promise.all(drains.map((drain) => ctx.files.readText(drain)));
   const rows = texts.flatMap((text) => rowsIn(text));

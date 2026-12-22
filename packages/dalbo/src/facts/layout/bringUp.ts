@@ -21,7 +21,8 @@ import {
 } from "../schema.ts";
 import { bodyError } from "../parity/bodyError.ts";
 import { StoreLocked } from "../json/storeLocked.ts";
-import type { LockWait } from "../lockWait.ts";
+import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
+import { type LockWait, timingOf } from "../lockWait.ts";
 import type { Agent } from "../sliceSchema.ts";
 import {
   DALBO_SQLITE,
@@ -42,8 +43,9 @@ export const bringUpSqlite = <S extends FactSchemas<S>>(
   schema: SqliteSchema<S>,
   file: SqliteFile,
   lockWait: LockWait,
+  timing: LockTiming,
 ): void => {
-  makeSqliteStore(schema, file, lockWait);
+  makeSqliteStore(schema, file, lockWait, timing);
 };
 
 /**
@@ -91,11 +93,12 @@ const sqliteRewritten = async (
   file: SqliteFile,
   by: Rewriter,
   lockWait: LockWait,
+  timing: LockTiming,
 ): Promise<BroughtUp> => {
-  const rewrite = await rewriteOld(sqliteRowsIn(file, lockWait), by);
-  bringUpSqlite(DALBO_SQLITE, file, lockWait);
+  const rewrite = await rewriteOld(sqliteRowsIn(file, lockWait, timing), by);
+  bringUpSqlite(DALBO_SQLITE, file, lockWait, timing);
   if (rewrite.gone.length > 0) {
-    await using store = openSqliteStore(DALBO_SQLITE, file, null, lockWait);
+    await using store = openSqliteStore(DALBO_SQLITE, file, null, lockWait, timing);
     await store.rewrite(rewrite.gone, rewrite.written);
   }
   return { authors: [], ids: rewrite.ids };
@@ -183,6 +186,7 @@ export const bringUpIn = async (
       sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
       by,
       given.lockWait,
+      timingOf(given),
     );
   }
   const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));

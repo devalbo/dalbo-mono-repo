@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "./locks/timed.ts";
 import { cp, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -96,6 +97,7 @@ export const sqliteFacts = async (folder: string) => {
     sqliteIn(folder),
     null,
     TEN_SECONDS,
+    NODE_TIMING,
   );
   const facts = await store.list("slice");
   await store[Symbol.asyncDispose]();

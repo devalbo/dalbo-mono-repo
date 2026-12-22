@@ -13,7 +13,9 @@ import {
 } from "../../facts/kinds/brands.ts";
 import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
-import { pendingFileOf, type PendingRow, pendingRows } from "../pending.ts";
+import { pendingFileOf, runsWaiting } from "../pending.ts";
+import type { PendingRow } from "./pendingLines.ts";
+import { type Column, tableOf } from "./table.ts";
 
 /**
  * `dalbo usage` (slice-013a, Design 5): what's been run with dalbo, from the `commandRan` rows, a
@@ -60,7 +62,10 @@ export interface UsageLine {
 }
 
 /** A pending row as the store would list it: its id worked out as a write gives it. */
-const storedOf = async ({ fact, author }: PendingRow): Promise<RanStored> => {
+const storedOf = async ({
+  fact,
+  author,
+}: Pick<PendingRow, "fact" | "author">): Promise<RanStored> => {
   const { type, ...fields } = fact;
   return { ...fields, id: await factId({ type, ...fields }, author), author };
 };
@@ -71,7 +76,7 @@ const storedOf = async ({ fact, author }: PendingRow): Promise<RanStored> => {
  */
 export const withPending = async (
   stored: readonly RanStored[],
-  pending: readonly PendingRow[],
+  pending: readonly Pick<PendingRow, "fact" | "author">[],
 ): Promise<readonly RanStored[]> => {
   const waiting = await Promise.all(pending.map((row) => storedOf(row)));
   const byId = new Map<RanStored["id"], RanStored>();
@@ -83,31 +88,33 @@ export const withPending = async (
 type Runs = readonly [RanStored, ...RanStored[]];
 
 /** Whether a run is one of those asked for. */
-const isAsked = (row: RanStored, { command, agent, since }: UsageAsked): boolean =>
+export const isAsked = (row: RanStored, { command, agent, since }: UsageAsked): boolean =>
   (command === null || row.commandName === command) &&
   (agent === null || row.author === agent) &&
   (since === null || row.startedAt >= since);
 
-/** The longest of a command's runs. */
-const longestOf = (runs: Runs): DurationMs =>
-  runs.reduce(
-    (most, { durationMs }) => (durationMs > most ? durationMs : most),
-    runs[0].durationMs,
-  );
+/** Times: one at least, since what they're of is made by its first. */
+export type Times = readonly [DurationMs, ...DurationMs[]];
+
+/** The longest of the times. */
+export const longestOf = (times: Times): DurationMs =>
+  times.reduce((most, ms) => (ms > most ? ms : most), times[0]);
 
 /**
- * The median of a command's runs: the shortest time that half of them, rounded up, took at most,
- * so the lower of the middle two for an even count, and always a time a run took.
+ * The median of the times: the shortest that half of them, rounded up, took at most, so the lower of
+ * the middle two for an even count, and always a time one took.
  */
-const medianOf = (runs: Runs): DurationMs => {
-  const half = Math.ceil(runs.length / 2);
-  const isMiddle = (ms: DurationMs) =>
-    runs.filter(({ durationMs }) => durationMs <= ms).length >= half;
-  return runs.reduce(
-    (best, { durationMs }) => (durationMs < best && isMiddle(durationMs) ? durationMs : best),
-    longestOf(runs),
-  );
+export const medianOf = (times: Times): DurationMs => {
+  const half = Math.ceil(times.length / 2);
+  const isMiddle = (ms: DurationMs) => times.filter((each) => each <= ms).length >= half;
+  return times.reduce((best, ms) => (ms < best && isMiddle(ms) ? ms : best), longestOf(times));
 };
+
+/** How long each of a command's runs took. */
+const timesOf = ([first, ...rest]: Runs): Times => [
+  first.durationMs,
+  ...rest.map(({ durationMs }) => durationMs),
+];
 
 /** What a row counts toward: its command, `git` for a block's git line, or none. */
 const countedOf = (row: RanStored): Counted =>
@@ -123,13 +130,13 @@ const lineOf = (command: Counted, runs: Runs): UsageLine => {
     done: count("done"),
     refused: count("refused"),
     failed: count("failed"),
-    median: medianOf(runs),
-    longest: longestOf(runs),
+    median: medianOf(timesOf(runs)),
+    longest: longestOf(timesOf(runs)),
   };
 };
 
 /** Commands by name, git's among them, words dalbo couldn't read as one after them all. */
-const byCommand = (a: Counted, b: Counted): number => {
+export const byCommand = (a: Counted, b: Counted): number => {
   if (a === null || b === null) return Number(a === null) - Number(b === null);
   return a.localeCompare(b);
 };
@@ -149,26 +156,19 @@ export const usageOf = (rows: readonly RanStored[], asked: UsageAsked): readonly
 /** What a line with no command is called in the table. */
 const UNREAD = "(not a command)";
 
-/** A column of the table: its heading, its cell for a line, and which side it's flush to. */
-interface Column {
-  readonly head: string;
-  readonly cell: (line: UsageLine) => string;
-  readonly flush: "left" | "right";
-}
-
-const counted = (head: string, cell: (line: UsageLine) => number): Column => ({
+const counted = (head: string, cell: (line: UsageLine) => number): Column<UsageLine> => ({
   head,
   cell: (line) => cell(line).toString(),
   flush: "right",
 });
 
-const timed = (head: string, cell: (line: UsageLine) => DurationMs): Column => ({
+const timed = (head: string, cell: (line: UsageLine) => DurationMs): Column<UsageLine> => ({
   head,
   cell: (line) => `${cell(line).toString()} ms`,
   flush: "right",
 });
 
-const COLUMNS: readonly Column[] = [
+const COLUMNS: readonly Column<UsageLine>[] = [
   { head: "command", cell: (line) => line.command ?? UNREAD, flush: "left" },
   counted("runs", (line) => line.runs),
   counted("done", (line) => line.done),
@@ -179,25 +179,8 @@ const COLUMNS: readonly Column[] = [
 ];
 
 /** `dalbo usage`'s table: a line a command, names to the left and numbers to the right. */
-export const renderUsage = (lines: readonly UsageLine[]): ShownWords => {
-  if (lines.length === 0) return shownWords("dalbo: no commands run");
-  const sized = COLUMNS.map((column) => ({
-    ...column,
-    width: Math.max(column.head.length, ...lines.map((line) => column.cell(line).length)),
-  }));
-  const row = (cells: (column: Column) => string) =>
-    sized
-      .map((column) =>
-        column.flush === "left"
-          ? cells(column).padEnd(column.width)
-          : cells(column).padStart(column.width),
-      )
-      .join("  ")
-      .trimEnd();
-  return shownWords(
-    [row(({ head }) => head), ...lines.map((line) => row(({ cell }) => cell(line)))].join("\n"),
-  );
-};
+export const renderUsage = (lines: readonly UsageLine[]): ShownWords =>
+  lines.length === 0 ? shownWords("dalbo: no commands run") : tableOf(COLUMNS, lines);
 
 /** The table, from the repo's store and the pending file beside it. */
 export const readUsage = (
@@ -207,9 +190,9 @@ export const readUsage = (
   asked: UsageAsked,
 ): Promise<CommandResult<readonly UsageLine[]>> =>
   withStore(ctx, from, args, async (store, { repoId }) => {
-    const stored = ofRepo(await store.list("commandRan"), repoId);
-    const pending = (await pendingRows(ctx, pendingFileOf(ctx.env, repoId))).filter(
+    const pending = (await runsWaiting(ctx, pendingFileOf(ctx.env, repoId))).filter(
       ({ fact }) => fact.repoId === repoId,
     );
+    const stored = ofRepo(await store.list("commandRan"), repoId);
     return succeeded(usageOf(await withPending(stored, pending), asked));
   });

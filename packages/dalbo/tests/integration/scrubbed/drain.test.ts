@@ -1,7 +1,8 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { ranIn, rowsOf, writeIn } from "../../helpers/commandsRun.ts";
-import { dalbo, setUpWorkspace, storeOf } from "../../helpers/realDalbo.ts";
+import { pendingFilesOf, pendingTextOf } from "../../helpers/locks/pending/pendingFiles.ts";
+import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
 import { leaked, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
 import { joined } from "../../helpers/parts.ts";
 
@@ -32,11 +33,13 @@ describe("slice-012a, V10: the drain (Design 4)", () => {
     async () => {
       const workspace = await setUpWorkspace("sqlite");
       expect((await dalbo(workspace, ["slices", "--because", PLACEHOLDER], AS)).code).toBe(0);
-      const pendingFile = `${storeOf(workspace)}.pending.jsonl`;
-      const pending = await readFile(pendingFile, "utf8");
-      expect(pending).toContain(PLACEHOLDER);
-      expect(pending).toContain('"missing":null');
-      await writeFile(pendingFile, pending.replaceAll(PLACEHOLDER, TOKEN.words.join(" ")));
+      const waiting = await pendingFilesOf(workspace);
+      const text = waiting.map((file) => file.text).join("");
+      expect(text).toContain(PLACEHOLDER);
+      expect(text).toContain('"missing":null');
+      for (const file of waiting) {
+        await writeFile(file.path, file.text.replaceAll(PLACEHOLDER, TOKEN.words.join(" ")));
+      }
 
       const [drained] = rowsOf(await ranIn(workspace), "slices");
       expect(drained, "the read's row, drained").toBeDefined();
@@ -54,7 +57,7 @@ describe("slice-012a, V10: the drain (Design 4)", () => {
       // A write on SQLite alone: its row into SQLite, and pending for Evolu, as Design 16 has it.
       const alone = ["slice", "add", "--name", "one", "--because", TOKEN.words.join(" ")];
       expect((await dalbo(workspace, alone, { ...AS, DALBO_STORE: "sqlite" })).code).toBe(0);
-      const pending = await readFile(`${storeOf(workspace)}.pending.jsonl`, "utf8");
+      const pending = await pendingTextOf(workspace);
       expect(pending).toContain('"missing":["evolu"]');
       // The pair level again for its slice (`facts copy`), then the pair's write drains the row.
       expect((await dalbo(workspace, ["facts", "copy"], AS)).code).toBe(0);

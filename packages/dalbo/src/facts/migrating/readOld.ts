@@ -23,7 +23,11 @@ import {
 import { columnNameOf, tableNameOf } from "../sqliteTables.ts";
 import { factTypeNameSchema } from "../schema.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "../sqliteFile.ts";
-import type { LockWait, LockWaitMs } from "../lockWait.ts";
+import type { LockWaitMs } from "../lockWait.ts";
+import type {
+  ReadOldSqliteTimed,
+  SqliteRowsInTimed,
+} from "../../recording/usage/lockTimings.contract.ts";
 import type { FactStore } from "../store.ts";
 import type { V1Facts } from "../v1/schemas.ts";
 import { V1_EVOLU, v1SqliteOf } from "../v1/stores.ts";
@@ -57,14 +61,20 @@ const tablesIn = (file: SqliteFile, waitMs: LockWaitMs): ReadonlySet<string> => 
 };
 
 /** A version-1 SQLite file's rows, read from a copy made where nothing else can change it. */
-export const readOldSqlite = async (file: SqliteFile, lockWait: LockWait): Promise<OldRows> => {
+export const readOldSqlite: ReadOldSqliteTimed = async (file, lockWait, timing) => {
   const folder = await mkdtemp(join(tmpdir(), "dalbo-old-"));
   try {
     const copy = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
     await writeFile(copy, await readFile(file));
     if (existsSync(`${file}-wal`)) await writeFile(`${copy}-wal`, await readFile(`${file}-wal`));
     const tables = tablesIn(copy, lockWait.ms());
-    await using store = openSqliteStore(v1SqliteOf(DALBO_SQLITE.migrations), copy, null, lockWait);
+    await using store = openSqliteStore(
+      v1SqliteOf(DALBO_SQLITE.migrations),
+      copy,
+      null,
+      lockWait,
+      timing,
+    );
     return await listed(store, (type) => tables.has(tableNameOf(factTypeNameSchema.parse(type))));
   } finally {
     await rm(folder, { recursive: true, force: true });
@@ -167,10 +177,10 @@ const rowsOf = (db: SqliteConnection): readonly OldRow[] => {
 };
 
 /** Every row the store at `file` holds, each checked as a row of its kind; a row that isn't, thrown. */
-export const sqliteRowsIn = (file: SqliteFile, lockWait: LockWait): readonly OldRow[] => {
+export const sqliteRowsIn: SqliteRowsInTimed = (file, lockWait, timing) => {
   const waitMs = lockWait.ms();
   using db = openedSqlite(file, { waitMs, readOnly: true });
-  return lockedWhenBusy(file, waitMs, () => rowsOf(db));
+  return lockedWhenBusy(file, waitMs, timing, () => rowsOf(db));
 };
 
 /**

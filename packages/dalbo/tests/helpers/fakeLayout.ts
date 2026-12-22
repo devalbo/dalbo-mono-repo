@@ -1,3 +1,4 @@
+import { timedBy } from "./locks/timed.ts";
 import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FolderPorts } from "../../src/adapters/folderPorts.ts";
@@ -282,7 +283,7 @@ export const fakeLayout = (
         const locked = new StoreLocked(folder, TEN_SECONDS.ms(), "folder");
         if (options.locked === true) return Promise.reject(locked);
         options.underLock?.(layout);
-        return holdLock(lock, steppedClock(), folder, body, TEN_SECONDS);
+        return holdLock(lock, timedBy(steppedClock()), folder, body, TEN_SECONDS);
       },
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),

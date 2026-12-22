@@ -3,12 +3,15 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { NEVER } from "../lockWait.ts";
+import type {
+  LockTiming,
+  ReadMigrationsTimed,
+} from "../../recording/usage/lockTimings.contract.ts";
+import { type LockWait, type LockWaitMs, msSince, NEVER } from "../lockWait.ts";
+import { StoreLocked } from "../json/storeLocked.ts";
 import { type MigrationsUrl, migrationsUrlSchema } from "../openableSqlite.ts";
 import { errcodeOf, isBusy, openedSqlite, primary, sqliteLocked } from "../sqliteFile.ts";
 import type { Clock } from "../json/lockHeld.ts";
-import type { LockWait } from "../lockWait.ts";
-import type { ReadMigrations } from "../storeHolding.contract.ts";
 import type { MigrationsFolder, SqliteFile } from "../sqliteStore.ts";
 import type { Migration } from "./config.ts";
 import { migrationSchema } from "./config.ts";
@@ -125,41 +128,66 @@ const tryList = (file: SqliteFile): readonly Migration[] | null => {
   return before === `${String(stamp(file))}|${String(stamp(wal))}` ? list : null;
 };
 
-/**
- * Tries `once` until it gives a list: a try that gives null (the files moved under it), and
- * SQLite's momentary errors, are tried again every 2 ms for up to `lockWait`'s time. Busy past it,
- * another dalbo holds `file`: `StoreLocked`, never unreadable (slice-033). Anything else, or
- * another momentary one past the wait, is the file unreadable, in SQLite's words.
- */
-export const retried = async (
+/** How a look ended: what it read, or its refusal; and whether any try of it was busy. */
+interface LookEnded {
+  readonly gave: ListRead | StoreLocked;
+  readonly met: boolean;
+}
+
+/** `once`, tried every 2 ms until it gives a list or `waitMs` is out since `from`. */
+const tried = async (
   file: SqliteFile,
   once: () => readonly Migration[] | null,
-  lockWait: LockWait,
+  waitMs: LockWaitMs,
   clock: Clock,
-): Promise<ListRead> => {
-  const waitMs = lockWait.ms();
-  const until = clock.now() + waitMs;
+  from: number,
+): Promise<LookEnded> => {
+  let met = false;
   for (;;) {
     let waited = "the files kept changing while they were read";
     let busy = false;
     try {
       const list = once();
-      if (list !== null) return { migrations: list };
+      if (list !== null) return { gave: { migrations: list }, met };
     } catch (error) {
       const code = errcodeOf(error);
       const words = (error instanceof Error ? error.message : String(error)) || "no words given";
-      if (code === null || !MOMENTARY.has(primary(code))) return unreadable(words);
+      if (code === null || !MOMENTARY.has(primary(code))) return { gave: unreadable(words), met };
       waited = words;
       busy = isBusy(error);
+      met ||= busy;
     }
-    if (clock.now() >= until) {
-      if (busy) throw sqliteLocked(file, waitMs);
-      return unreadable(`${waited}, still after ${String(waitMs)} ms`);
+    if (clock.now() >= from + waitMs) {
+      const still = unreadable(`${waited}, still after ${String(waitMs)} ms`);
+      return { gave: busy ? sqliteLocked(file, waitMs) : still, met };
     }
     await clock.sleep(2);
   }
 };
 
+/**
+ * Tries `once` until it gives a list: a try that gives null (the files moved under it), and
+ * SQLite's momentary errors, are tried again every 2 ms for up to `lockWait`'s time. Busy past it,
+ * another dalbo holds `file`: `StoreLocked`, never unreadable (slice-033). Anything else, or
+ * another momentary one past the wait, is the file unreadable, in SQLite's words. Its wait is told
+ * once, as the whole look ends, if any try was busy (slice-033a).
+ */
+export const retried = async (
+  file: SqliteFile,
+  once: () => readonly Migration[] | null,
+  lockWait: LockWait,
+  { clock, times }: LockTiming,
+): Promise<ListRead> => {
+  const from = clock.now();
+  const { gave, met } = await tried(file, once, lockWait.ms(), clock, from);
+  if (met) times.waited("sqlite", msSince(clock, from));
+  if (gave instanceof StoreLocked) {
+    times.refused("sqlite");
+    throw gave;
+  }
+  return gave;
+};
+
 /** A store's own list of migrations, changing nothing in its folder (choice 1). */
-export const readMigrations: ReadMigrations = (file, lockWait, clock) =>
-  retried(file, () => tryList(file), lockWait, clock);
+export const readMigrations: ReadMigrationsTimed = (file, lockWait, timing) =>
+  retried(file, () => tryList(file), lockWait, timing);
