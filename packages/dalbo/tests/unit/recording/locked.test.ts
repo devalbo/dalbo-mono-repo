@@ -68,7 +68,7 @@ describe("how a throw is said", () => {
   it("says a wait under a second in ms, and passes on what's no lock", async () => {
     const short = new StoreLocked(FOLDER, waitOf(40).ms(), "folder");
     expect((await cli(throwing("look", short), "slices")).printed.join("\n")).toContain(
-      "for more than 40 ms",
+      "for more than 0.04 s",
     );
     await expect(cli(throwing("look", new Error("broke")), "slices")).rejects.toThrow("broke");
   });

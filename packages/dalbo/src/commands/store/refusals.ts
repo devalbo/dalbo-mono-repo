@@ -77,9 +77,8 @@ export const notSetUp = (
     message`${value(folder)} has no ${STORE_FILES.config}, ${found.length === 0 ? "and no store" : `and it holds ${found.join(" and ")}, made by an older dalbo`}${lineBreak()}set it up: ${commandLine(suggested("init", [], asMe))}`,
   );
 
-/** A wait as a person reads it: `10 s`, or under a second `40 ms`. */
-const waited = (ms: LockWaitMs): string =>
-  ms < 1000 ? `${String(ms)} ms` : `${String(ms / 1000)} s`;
+/** A wait in seconds, whatever its length, as slice-033's contract has it: `10 s`, `0.2 s`. */
+const waited = (ms: LockWaitMs): string => `${String(ms / 1000)} s`;
 
 /**
  * Another dalbo held the store folder's lock, or SQLite's, past the wait: said for every command, in

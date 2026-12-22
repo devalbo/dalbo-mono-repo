@@ -265,3 +265,4 @@ Filled in as the work goes.
 - **2026-12-22, `pnpm outdated -r`:** nothing to upgrade. drizzle-kit and drizzle-orm are listed only because their "latest" is older than the `1.0.0-rc.6` here.
 - **2026-12-22, the secrets scan failed from step 0 on, and I hadn't run it:** its approval of the relay's address in `evoluRelay.ts` named the path the file had before the move. The row names the new one now, the line and its
   hash as they were, agreed by devalbo ("yes"). A step that moves a file runs `sizes`, `exclusions` and `secrets-scan`, whose lists name files by path, not the tests alone.
+- **2026-12-22, `STORE_LOCKED` gave a wait under a second in ms,** where the contract has every wait in seconds (`0.2 s`), and a test of mine held it to that. Found by cl-rv1's checks (14 scenario runs), said by cl-ops1's msg 245; put right before the hand-off. dalbo's own wait read `10 s` either way.
