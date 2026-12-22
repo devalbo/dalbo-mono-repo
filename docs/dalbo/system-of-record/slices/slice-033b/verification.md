@@ -8,7 +8,7 @@ Template: verification, version 9, 2026-12-21T14:30Z.
 
 Author: cl-rv1. Reviewer: cl-vk7.
 
-From the plan `2f865059` and the contract on `records`, `slices/slice-033/subslices/2-records-checkpoint.contract.md` `d8d7574f`, its code `1fe3c1a5`, words
+From the plan `2f865059` and [the contract](contract.md) `9970e621`, its code `f27e78c4`, words
 `007b1161` and stubs `f362d549`, cases 1 to 27. Not from the implementation plan, which I haven't read. The tests were read at slice-033's build, `925b2285`.
 It's built on slice-033a, whose reconciled head is merged in before the build; this was read against that at `269797c4`, and is read again at the head that's signed off.
 
@@ -92,32 +92,35 @@ The implementation brings the unit tests to 100% of what it adds and changes. Th
   (another branch; none), `CHECKPOINT_MERGING`, `CHECKPOINT_STAGED` (that file still staged, nothing more), `PATH_NOT_CHANGED` (one not there; the journal by name),
   `STORE_LOCKED` (at the render), `GIT_BUSY`, `CHECKPOINT_NOTHING` (a second checkpoint with nothing between; no page changed), `CHECKPOINT_CHANGED` (all still
   staged), `COMMIT_REFUSED` (the hook's words; nothing staged).
-- **CHECK-22:** the folder holding the store named: the commit has neither the journal nor the stale list, both there.
-- **CHECK-27,** case 27 from outside: a page left named stale by a write that couldn't write it, the folder writable again: the commit has that page as the rows make it now. One kept by hand and named stale is committed as it is.
+- **CHECK-22:** the folder holding the store named: the commit has neither the stale list, there because a page beside it is kept by hand, nor `journal.jsonl.writing`, left
+  by a write killed as it wrote its journal. The journal itself is replayed and gone by then, so its being left out is G-SAME's, by `but`, and the units'.
+- **CHECK-27,** case 27 from outside: a page left named stale by a write that couldn't write it, the folder writable again: the commit has that page as the rows make it now. One kept by hand is left out of the commit; named by itself, it's in it.
 - **CHECK-27b,** the same page's folder still not writable at the checkpoint: exit 0, the page said once in the whole command though the render and the staging both
   meet it; the commit has the facts, and that page as it was; it's still named stale, and the next write once it can be written mends it.
 - **CHECK-23,** past the contract's cases, its table's: a removed document, in the commit as removed; a name with a space and one beginning `:`, each that very file.
 
 ## git's adapter and its fake (seams, G-SAME)
 
-One set of cases over `Checkpoints`, for the adapter on the stand-in and for the fake in memory: a new, a changed and a removed file staged; a folder; a file in a folder
-also named; one of `but` inside a folder; nothing picked, with another file changed, gives `nothing` and stages nothing; a name with a line break not asked for,
+One set of cases over `Checkpoints`, driven by a `GitByHand`, for the adapter on the stand-in, whose `GitByHand` I write, and for `memoryCheckpoints`: a new, a changed and a removed file staged; a folder; a file in a folder
+also named; one of `but` inside a folder asked for, left out; nothing picked, with another file changed, gives `nothing` and stages nothing; a name with a line break not asked for,
 passed over, asked for by its folder, staged; the tree the same until something else is staged, then `changed`, all still staged; busy at the staging; refused, then
 `unstage`. The lists in byte order.
 
 ## The pages (property)
 
-- **P-PAGES (case 1):** rows by seed, of every kind that touches a page, some about slices or messages not held: `PagesMade` gives the pages `pagesTouched` names, in
-  byte order, each text what `pageText` gives.
+- **P-PAGES (case 1):** rows by seed, of every kind that touches a page, some about slices or messages not held: `PagesMade` gives the pages `pagesTouched` names, less
+  those `pageText` gives null for, put in byte order, each text what `pageText` gives.
 - **P-RENDER (cases 2 to 5, 8):** by seed, over files in memory, a stepped clock that each write moves on, and a lock that lets a write in whenever it's free. During one
   render, writes land, one of them stopped after some file operation, and the store may move on. The laws:
   - the render ends, by a limit on turns;
-  - every page is whole, and is either what the rows make at the end, or named stale;
+  - every page is whole. When the render ends well, each is what the rows make at the end, or named stale. When it's stopped, by the store moved on, that holds for the pages a write touched: one out of date
+    before the render may still be, and named nowhere;
+  - a page kept by hand is never written, and one that can't be is left as it was; each is said once, named stale, and never keeps the render from ending;
   - no page is ever replaced by one made from fewer rows;
-  - no hold lasts longer than `holdAtMost` and one page more, but the one that makes the pages held;
+  - no hold of the render's, the writes' own aside, lasts longer than `holdAtMost`, one page more and the stale list, but the one that makes the pages held;
   - a write that waits is let in before the render ends, where there's more than one turn;
-  - a store that moved on gives `StoreMovedOn`, and nothing is written after it's seen; so too when it moves on between the render and the staging, with nothing
-    staged by git's fake.
+  - a store that moved on gives `StoreMovedOn` with the refusal `stillCurrent` threw, whichever it was, and nothing is written after it's seen; so too when it
+    moves on between the render and the staging, with nothing staged by git's fake. That one goes in by `recordsCheckpoint`, over a fake context, so it holds however the staging is built.
 
 ## The step sentences
 
@@ -126,10 +129,10 @@ The contract's, as they stand; the rest are `pages-render.feature`'s and slice-0
 ## By hand, once
 
 - **H1 (case 23):** real git, a scratch repo made for it: 50 checkpoints while another process writes; each commit's logs read whole, no journal in any.
-- **H2, the stand-in against real git:** the same calls, from the contract's table, to both, over one scratch folder with a file of each kind and each odd name: the same exits, and the
+- **H2, the stand-in against real git:** the same calls, from the contract's table, to both, over one scratch folder with a file of each kind and each odd name, and once through a link to it, git's top being the real path: the same exits, and the
   same read out of each. A difference is the stand-in's to put right, or the table's.
 - **H3 (case 24),** on a copy of the shared store: `pages render --check` under 2 s, its answer the same as `main`'s; the staging's longest hold under half a second, by slice-033a's times.
-- **H4, each fault planted at sign-off:** `add --all` (G-SAME); the lock held to the commit (CHECK-11b); the journal not left out (CHECK-22); the second `write-tree` gone
+- **H4, each fault planted at sign-off:** `add --all` (G-SAME); the lock held to the commit (CHECK-11b); the journal not left out (G-SAME); `store/` staged whole, a `.writing` file with it (CHECK-22); the staging outside the lock (the units'); the second `write-tree` gone
   (CHECK-20, `CHECKPOINT_CHANGED`); the pages named stale not written at the staging (the units', 27); no `unstage` (CHECK-21); the logs not compared at a turn, and the stale list written whole (P-RENDER); a page made by an index that
   misses a kind (P-PAGES); the lock let go within a page (P-RENDER).
 
@@ -158,3 +161,6 @@ To be read at sign-off. What I'd look for:
    render alone; that page dropped from the stale list; said twice.
 3. **2026-12-22, from cl-albo1's msg 802,** before the hand-off: the plan at `2f865059`, whose state alone changed; the contract, code and stubs are as they were. `adapters/node.ts` and `ports.ts` will be at their size
    limits, so no check here asks for anything more in either. A checkpoint's own run waits in a file of its own since slice-033a, so CHECK-09 finds the store clean after it by git's `status`, and never by the pending file's name.
+4. **2026-12-22, from cl-vk7's msg 310 and cl-albo1's msgs 806 and 808,** after the hand-off, `763afc12`: the contract at `00eaeb8e`. **Put right:** CHECK-27, a page kept by hand left out; CHECK-22, which couldn't fail for the journal; P-RENDER's
+   second law, too wide for a render rightly stopped, and its longest hold; P-PAGES' pages and their order; G-SAME driven by `GitByHand`; the stand-in's top folder a real path. **Added:** case 8's `STORE_PARTWAY`, the units' to make, P-RENDER holding that
+   whatever `stillCurrent` threw is what's given; the staging outside the lock, in H4, for cl-vk7's unit test; and, from my reading of cl-vk7's plan, pages kept by hand and not writable in P-RENDER, and the `.writing` file in CHECK-22.
