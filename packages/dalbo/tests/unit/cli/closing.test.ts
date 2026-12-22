@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "../../../src/adapters/parity.ts";
 import type { Facts } from "../../../src/adapters/ports.ts";
@@ -74,6 +75,7 @@ const CHOICE = {
   author: agentSchema.parse("cl-vk7"),
   relay: relayAddressSchema.parse(wsAt("localhost:9/")),
   held: null,
+  stillCurrent: JUST_BUILT,
 } as const;
 
 /** The trio's ports, each store's close logged; Evolu's open fails when `evolu` says, and SQLite's close always. */

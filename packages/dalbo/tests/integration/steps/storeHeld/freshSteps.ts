@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../../../src/commands/store/judged.ts";
 import { After, Given, Then } from "quickpickle";
 import { expect } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
@@ -62,6 +63,7 @@ Given(
       author: agentSchema.parse(agent),
       relay: NO_RELAY,
       held: null,
+      stillCurrent: JUST_BUILT,
     });
     open.set(world, store);
     await slicesIn(store);

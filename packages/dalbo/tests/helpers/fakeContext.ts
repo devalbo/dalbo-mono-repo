@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
   type Context,
@@ -127,12 +128,12 @@ const servedRelay: Context["facts"]["serveRelay"] = (_folder, _port, started) =>
 const jsonOpened = (
   json: JsonStorage,
   judged: JudgedStore,
-  { author, held }: Pick<StoreChoice, "author" | "held">,
+  { author, held, stillCurrent }: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
   return root === null
     ? Promise.reject(new Error("the fake opens the JSON store only at a judged root"))
-    : json.open(author, { held, at: { root, lockFolder: judged.folder } });
+    : json.open(author, { held, stillCurrent, at: { root, lockFolder: judged.folder } });
 };
 
 /** Opens SQLite's rows or Evolu's as a store in memory, the failing one failing as `options` say. */
@@ -188,7 +189,7 @@ const factsOver = (
       return jsonOpened(json, judged, as);
     },
     openEvolu: (judged, { author, relay }) => {
-      noted(judged, { kind: "evolu", author, relay, held: null });
+      noted(judged, { kind: "evolu", author, relay, held: null, stillCurrent: JUST_BUILT });
       return Promise.resolve(open("evolu", author));
     },
     openSqlite: (judged, author) => {

@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import { NODE_TIMING } from "./locks/timed.ts";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -155,3 +156,6 @@ export const factsGiven = (but: Partial<FactsTimed> = {}): FactsTimed => ({
   syncWaitMs: null,
   ...but,
 });
+
+/** A store opened under no hold, by a test that has just made it. */
+export const UNHELD = { held: null, stillCurrent: JUST_BUILT } as const;

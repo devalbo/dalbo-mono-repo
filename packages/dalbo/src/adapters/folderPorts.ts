@@ -1,3 +1,4 @@
+import type { StillCurrent } from "../commits/checkpoint.contract.ts";
 import type { HoldingLock } from "../facts/storeHolding.contract.ts";
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
 import type { Rewrite, Rewriter } from "../facts/migrating/rewrite.ts";
@@ -90,6 +91,8 @@ export interface StoreChoice {
   readonly relay: RelayAddress;
   /** The lock's hold the JSON store's writes use, never taking it (slice-003a3, chosen 2). */
   readonly held: LockHold | null;
+  /** What the JSON store asks before it replays a journal: the judging it was opened by, again (slice-033b). */
+  readonly stillCurrent: StillCurrent;
 }
 
 /** dalbo's facts (src/facts): the stores, and the relay their Evolu authors sync through. */
@@ -107,7 +110,7 @@ export interface Facts extends FolderPorts {
    */
   readonly openJson: (
     store: JudgedStore,
-    as: Pick<StoreChoice, "author" | "held">,
+    as: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
   ) => Promise<JsonStore<DalboFacts>>;
   /**
    * Opens Evolu as parity takes it: every author's database read together, with no lock of its own,

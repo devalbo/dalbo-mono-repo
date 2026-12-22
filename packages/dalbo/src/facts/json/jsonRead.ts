@@ -1,5 +1,6 @@
 import { type Message, message } from "@optique/core/message";
 import { z } from "zod";
+import type { FileText } from "../../adapters/ports.ts";
 import { type FactSchema, type FactSchemas, factIdSchema, type StoredHead } from "../schema.ts";
 import { agentSchema } from "../sliceSchema.ts";
 import type { FileOps } from "./fileOps.ts";
@@ -101,14 +102,38 @@ const checkedIn = <S extends FactSchemas<S>>(
   });
 };
 
-/** Every log under `store/` read and checked; each torn last line said, by `said` when given. */
-export const readAll = async <S extends FactSchemas<S>>(
-  ops: FileOps,
+/** Every log's text, by its log: what's compared to know whether the store has changed (slice-033b). */
+export type LogTexts = ReadonlyMap<LogPath, FileText>;
+
+/** Whether two reads of the logs found the same. */
+export const sameTexts = (one: LogTexts, other: LogTexts): boolean =>
+  one.size === other.size && [...one].every(([log, text]) => other.get(log) === text);
+
+/** Every log under `store/`, its text. */
+export const logTexts = async (ops: FileOps, files: JsonFiles): Promise<LogTexts> => {
+  const paths = (await ops.list(files.store)).filter((path) => files.isLog(path));
+  return new Map(
+    await Promise.all(
+      paths.map(async (path): Promise<[LogPath, FileText]> => [
+        files.logOf(path),
+        (await ops.read(path)) ?? files.empty,
+      ]),
+    ),
+  );
+};
+
+/** Each log's lines, unchecked. */
+const linesOf = (texts: LogTexts): ReadonlyMap<LogPath, LogRead> =>
+  new Map([...texts].map(([log, text]) => [log, readLog(text)]));
+
+/** The logs' text, read already, checked; each torn last line said, by `said` when given. */
+export const readIn = <S extends FactSchemas<S>>(
   files: JsonFiles,
   schemas: S,
+  texts: LogTexts,
   said: ((words: Message) => void) | null,
-): Promise<StoreRead> => {
-  const logs = await readLogs(ops, files);
+): StoreRead => {
+  const logs = linesOf(texts);
   const rows = [...logs].flatMap(([log, read]) => checkedIn(files, schemas, log, read));
   for (const [log, read] of logs) {
     if (read.torn !== null) said?.(tornWords(files.fromRoot(log), read.torn.dropped));
@@ -116,17 +141,16 @@ export const readAll = async <S extends FactSchemas<S>>(
   return { logs, rows };
 };
 
+/** Every log under `store/` read and checked, as `readIn`. */
+export const readAll = async <S extends FactSchemas<S>>(
+  ops: FileOps,
+  files: JsonFiles,
+  schemas: S,
+  said: ((words: Message) => void) | null,
+): Promise<StoreRead> => readIn(files, schemas, await logTexts(ops, files), said);
+
 /** Every log's lines, unchecked: for a journal's replay, which needs each log's ids and torn line alone. */
 export const readLogs = async (
   ops: FileOps,
   files: JsonFiles,
-): Promise<ReadonlyMap<LogPath, LogRead>> => {
-  const paths = (await ops.list(files.store)).filter((path) => files.isLog(path));
-  const read = await Promise.all(
-    paths.map(async (path): Promise<[LogPath, LogRead]> => [
-      files.logOf(path),
-      readLog((await ops.read(path)) ?? files.empty),
-    ]),
-  );
-  return new Map(read);
-};
+): Promise<ReadonlyMap<LogPath, LogRead>> => linesOf(await logTexts(ops, files));

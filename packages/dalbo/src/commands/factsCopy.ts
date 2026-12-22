@@ -13,11 +13,12 @@ import {
 import type { Agent } from "../facts/sliceSchema.ts";
 import type { FactStore, KeptOf } from "../facts/store.ts";
 import { type CommandResult, succeeded } from "./result.ts";
-import { type JudgedWhere, judgedToCopy } from "./store/judged.ts";
+import { type JudgedWhere, judgedToCopy, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
+import type { StillCurrent } from "../commits/checkpoint.contract.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
 import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
@@ -114,6 +115,8 @@ interface Copying {
   readonly sqliteAt: JudgedStore;
   /** The lock's hold when the copy runs under it, which the JSON store's writes use. */
   readonly hold: LockHold | null;
+  /** The judging for a copy again, which goes on with a store lost (slice-033b). */
+  readonly stillCurrent: StillCurrent;
 }
 
 /** One of the stores copied between: what it holds, and how it takes what it lacks. */
@@ -177,11 +180,17 @@ const copyOver = async (
  */
 const copyBetween = async (
   ctx: Context,
-  { place: { me, relay }, judged, sqliteAt, hold }: Copying,
+  { place: { me, relay }, judged, sqliteAt, hold, stillCurrent }: Copying,
 ): Promise<Pick<CopyDone, "copied" | "left">> => {
   const { holds } = judged;
   const open: Open = (kind, author) =>
-    ctx.facts.open(kind === "sqlite" ? sqliteAt : judged, { kind, author, relay, held: hold });
+    ctx.facts.open(kind === "sqlite" ? sqliteAt : judged, {
+      kind,
+      author,
+      relay,
+      held: hold,
+      stillCurrent,
+    });
   const sqlite = holds.includes("sqlite") ? [await sideOf(open, "sqlite", me)] : [];
   const json = holds.includes(JSONL_FS) ? [await sideOf(open, JSONL_FS, me)] : [];
   if (!holds.includes("evolu")) return copyOver([...sqlite, ...json], me);
@@ -218,6 +227,7 @@ const filling = (
       judged,
       sqliteAt: fill === null ? judged : fill.store,
       hold,
+      stillCurrent: stillCurrentBy(() => judgedToCopy(ctx, where)),
     });
     await fill?.done();
     const json = missing.includes(JSONL_FS) ? (await ctx.facts.makeJson(judged)).root : null;
@@ -235,7 +245,13 @@ const copied = async (
   if (judging.data.is === "one") return succeeded(NOTHING_BETWEEN);
   const { judged, missing } = judging.data;
   if (missing.length > 0) return filling(ctx, place, where);
-  const done = await copyBetween(ctx, { place, judged, sqliteAt: judged, hold: null });
+  const done = await copyBetween(ctx, {
+    place,
+    judged,
+    sqliteAt: judged,
+    hold: null,
+    stillCurrent: stillCurrentBy(() => judgedToCopy(ctx, where)),
+  });
   return succeeded({ ...done, made: NONE_MADE, one: false });
 };
 
@@ -263,6 +279,7 @@ export const copyFacts = async (
     return await copied(ctx, place.data, where);
   } catch (thrown) {
     return refusedBy(thrown, (error) => {
+      if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreUnreadable) return logUnreadable(error, where.asMe);
       return error instanceof RelaySlow ? relaySlowRefusal(error) : null;
     });

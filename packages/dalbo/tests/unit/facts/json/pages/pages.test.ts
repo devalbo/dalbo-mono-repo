@@ -28,7 +28,8 @@ const slicesPage = (rows: readonly PageRow[]): string =>
  * the format step checks, so a page dalbo writes is one the formatter leaves (Done when 7).
  */
 
-const golden = (name: string): string => readFileSync(new URL(name, import.meta.url), "utf8");
+const golden = (name: string): string =>
+  readFileSync(new URL(`golden/${name}`, import.meta.url), "utf8");
 const slice = (id: string) => sliceIdSchema.parse(id);
 const page = (path: string) => pagePathSchema.parse(path);
 

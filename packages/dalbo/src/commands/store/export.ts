@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "./judged.ts";
 import { lineBreak, message, value } from "@optique/core/message";
 import { z } from "zod";
 import type { Context, FilePath } from "../../adapters/ports.ts";
@@ -167,7 +168,13 @@ const openedToCheck = async (
   const kind = store === "evolu" ? "reader" : store;
   const stores: FactStore<DalboFacts>[] = [];
   for (const author of authors) {
-    const one = await ctx.facts.open(importing.store, { kind, author, relay, held: null });
+    const one = await ctx.facts.open(importing.store, {
+      kind,
+      author,
+      relay,
+      held: null,
+      stillCurrent: JUST_BUILT,
+    });
     stores.push(opened.use(one));
   }
   return stores;

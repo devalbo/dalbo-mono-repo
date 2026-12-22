@@ -17,7 +17,7 @@ import type { LockHold } from "../facts/json/lockHeld.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
 import { closedAfter, refusedBy, slowOrFlags } from "./store/refusals.ts";
 import { closesSaid } from "../facts/parity/bodyError.ts";
-import { type JudgedWhere, judgedFor } from "./store/judged.ts";
+import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
 import { logUnreadable } from "./store/refusals.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
 import {
@@ -194,7 +194,8 @@ export const withOpened = async <S extends AsyncDisposable, T>(
   if (!place.success) {
     return place;
   }
-  const judging = await judgedFor(ctx, await whereOf(ctx, place.data));
+  const where = await whereOf(ctx, place.data);
+  const judging = await judgedFor(ctx, where);
   if (!judging.success) {
     return judging;
   }
@@ -206,7 +207,13 @@ export const withOpened = async <S extends AsyncDisposable, T>(
   try {
     const opened = await open(
       judged,
-      { kind, author: writer.me, relay, held: args.held ?? null },
+      {
+        kind,
+        author: writer.me,
+        relay,
+        held: args.held ?? null,
+        stillCurrent: stillCurrentBy(() => judgedFor(ctx, where)),
+      },
       writer,
     );
     if (!opened.success) return opened;
@@ -217,6 +224,7 @@ export const withOpened = async <S extends AsyncDisposable, T>(
     // The body's own refusal, its store's close failing after it: the refusal said, then the close's (C8).
     if (done?.success === false) return closedAfter(done, closesSaid(thrown));
     return refusedBy(thrown, (error) => {
+      if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreParityError) return parityRefusal(error, writer);
       if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
       return slowOrFlags(error);

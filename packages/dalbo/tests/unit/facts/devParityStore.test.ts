@@ -2,7 +2,7 @@ import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../src/adapters/facts.ts";
-import { judgedAt, factsGiven } from "../../helpers/storeFiles.ts";
+import { judgedAt, factsGiven, UNHELD } from "../../helpers/storeFiles.ts";
 import { parityOver } from "../../../src/adapters/parity.ts";
 import { everyEvoluStore } from "../../../src/facts/evoluReader.ts";
 import { devParityStore } from "../../../src/facts/devParityStore.ts";
@@ -38,7 +38,7 @@ const openAs =
       kind: "parity",
       author,
       relay: NO_RELAY,
-      held: null,
+      ...UNHELD,
     });
 
 factStoreContract("DevParityStore", async () => {

@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import { timedBy } from "../helpers/locks/timed.ts";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "../../src/adapters/parity.ts";
@@ -226,7 +227,13 @@ describe("parity's open", () => {
     };
     const judged = judgedStoreOf(LOCK_FOLDER, { is: "current" }, configOf("trio"));
     const relay = relayAddressSchema.parse(wsAt("localhost:9/"));
-    const choice = { kind: "parity", author: AUTHOR, relay, held: null } as const;
+    const choice = {
+      kind: "parity",
+      author: AUTHOR,
+      relay,
+      held: null,
+      stillCurrent: JUST_BUILT,
+    } as const;
     await expect(parityOver(facts).open(judged, choice)).rejects.toBe(refused);
     expect(order).toEqual(["json opened", "sqlite opened", "sqlite closed", "json closed"]);
   });

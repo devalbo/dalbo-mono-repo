@@ -18,7 +18,8 @@ import { partwayIn } from "./rebuildRefusals.ts";
 import { unreleasedOn } from "./released.ts";
 import type { JudgedStore, StoreVersion } from "../../facts/layout/version.ts";
 import { judge, judgedStoreOf, storesIn, toFillOf } from "../../facts/layout/version.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
+import type { StillCurrent, StoreMovedOnOf } from "../../commits/checkpoint.contract.ts";
+import { type CommandError, type CommandResult, failed, succeeded } from "../result.ts";
 import {
   type HeldStore,
   type RepoId,
@@ -216,5 +217,27 @@ export const judgedFor = async (
   const judged = judgedStoreOf(where.folder, version, config.data);
   return succeeded({ judged, kind: entry.data.type, holds: judged.holds });
 };
+
+/** The store no longer as it was judged, found under the lock: what opening it now is refused with (slice-033b). */
+export class StoreMovedOn extends Error implements StoreMovedOnOf {
+  readonly refusal: CommandError;
+
+  constructor(refusal: CommandError) {
+    super("the store isn't as it was when this command opened it");
+    this.name = "StoreMovedOn";
+    this.refusal = refusal;
+  }
+}
+
+/** The judging an opener opened by, asked again; `StoreMovedOn` with its refusal when it's refused. */
+export const stillCurrentBy =
+  (judging: () => Promise<CommandResult<unknown>>): StillCurrent =>
+  async () => {
+    const again = await judging();
+    if (!again.success) throw new StoreMovedOn(again.error);
+  };
+
+/** For a store the command has just built, apart or under its own hold: nothing else can have moved it on. */
+export const JUST_BUILT: StillCurrent = () => Promise.resolve();
 
 export { notSetUp, refusalFor } from "./refusals.ts";

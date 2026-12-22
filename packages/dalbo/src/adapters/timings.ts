@@ -87,6 +87,20 @@ const timed = async <R>(
   }
 };
 
+/** Runs `work`, its time added under `what`. */
+type Time = <R>(what: string, work: () => Promise<R>) => Promise<R>;
+
+/** What the JSON store does under its lock, timed by `time`; the lock's own wait is in none of its writes. */
+const heldByJson = (
+  inner: JsonStore<DalboFacts>,
+  time: Time,
+): Pick<JsonStore<DalboFacts>, "writeHeld" | "keepHeld" | "staging" | "everyPage"> => ({
+  writeHeld: (facts, hold) => time(`${JSONL_FS} writeHeld`, () => inner.writeHeld(facts, hold)),
+  keepHeld: (rows, hold) => time(`${JSONL_FS} keepHeld`, () => inner.keepHeld(rows, hold)),
+  staging: (body) => time(`${JSONL_FS} staging`, () => inner.staging(body)),
+  everyPage: (check) => time(`${JSONL_FS} everyPage`, () => inner.everyPage(check)),
+});
+
 /**
  * Timings on `clock`, from now: the stores and processes wrapped to record into them. SQLite's held
  * write is timed as its write is, Evolu's write within it.
@@ -94,7 +108,7 @@ const timed = async <R>(
 export const timingOn = (clock: Clock): Timing => {
   const began = clock();
   const totals: Totals = new Map();
-  const time = <R>(what: string, work: () => Promise<R>) => timed(clock, totals, label(what), work);
+  const time: Time = (what, work) => timed(clock, totals, label(what), work);
   const store = (kind: string, inner: FactStore<DalboFacts>): FactStore<DalboFacts> => ({
     batches: inner.batches,
     write: (facts) => time(`${kind} write`, () => inner.write(facts)),
@@ -112,13 +126,10 @@ export const timingOn = (clock: Clock): Timing => {
     keepHeld: (rows, then) => time("sqlite keepHeld", () => inner.keepHeld(rows, then)),
     rewrite: (gone, rows) => time("sqlite rewrite", () => inner.rewrite(gone, rows)),
   });
-  // The JSON store's writes under the trio's hold the same; its lock's wait is in none of them.
   const jsonStore = (inner: JsonStore<DalboFacts>): JsonStore<DalboFacts> => ({
+    ...inner,
     ...store(JSONL_FS, inner),
-    locking: (body) => inner.locking(body),
-    writeHeld: (facts, hold) => time(`${JSONL_FS} writeHeld`, () => inner.writeHeld(facts, hold)),
-    keepHeld: (rows, hold) => time(`${JSONL_FS} keepHeld`, () => inner.keepHeld(rows, hold)),
-    everyPage: (check) => time(`${JSONL_FS} everyPage`, () => inner.everyPage(check)),
+    ...heldByJson(inner, time),
   });
   return {
     timings: { report: () => summary(totals, clock() - began) },

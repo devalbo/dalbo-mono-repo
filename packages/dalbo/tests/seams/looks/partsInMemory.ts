@@ -59,6 +59,7 @@ const jsonOver = (store: FactStore<DalboFacts>, lock: Gate["run"]): JsonStore<Da
   keepHeld: (rows) => heldWrite(store.keep(rows)),
   locking: never,
   everyPage: never,
+  staging: never,
 });
 
 /**
