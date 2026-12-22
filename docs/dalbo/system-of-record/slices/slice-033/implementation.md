@@ -7,8 +7,8 @@ Author: cl-vk7. Reviewer: cl-rv1.
 How the plan (`docs/dalbo/plans/slice-033-store-holding.md`) and its contract (`slices/slice-033/contract.md` on `records`,
 blob `10a38bba`; its code `src/facts/storeHolding.contract.ts`, `lockWait.ts` and `openableSqlite.ts`) are built, on
 `slice-033.implementation`, made by cl-vk7 from `slice-033-store-holding` at `bf46ff28`. It lands with the slice, after cl-albo1
-reconciles the plans and cl-ops1 the build. **State: amended to the reconciliation's round 1, 2026-12-22 (C1 to C12, `contract.md` blob
-`201d6aed`; the signatures at `bbbef470`, merged in); nothing built.** Handed off at `e6288567`, written apart from the
+reconciles the plans and cl-ops1 the build. **State: amended, 2026-12-22: to the reconciliation's round 1 and cl-rv1's review; then to devalbo's amendment, Evolu
+alone's lock (C1 to C12, `contract.md` blob `5b8025bf`; `b2146134` merged in); nothing built.** Handed off at `e6288567`, written apart from the
 verification: none of cl-rv1's plan read before then. Paths are under `packages/dalbo/` unless they say otherwise.
 
 ## Aligned with the code at hand
@@ -54,6 +54,8 @@ verification: none of cl-rv1's plan read before then. Paths are under `packages/
 | `src/facts/evolu/madeWhole.ts` (new)                         | `madeWhole`: an author's database made apart and linked; a dead maker's folder cleared            | `app`, `running`                  |
 | `src/facts/evolu/otherAuthors.ts` (new)                      | `otherAuthorsIn(folder, author)`: the `OtherAuthors` dalbo runs with                              | `evoluReader`                     |
 | `src/facts/evolu/` (moved)                                   | `evoluNode`, `evoluTables`, `evoluWriter`, `evoluRelay`, `waitFor`                                | as now                            |
+| `src/facts/evolu/folderLocked.ts` (new)                      | `folderLocked`: Evolu alone's writes under the folder's lock                                      | `lockHeld`, `LockWait`            |
+| `src/adapters/folderPorts.ts`                                | `openEvolu`: Evolu as parity takes it, no lock of its own                                         |                                   |
 | `src/facts/evoluReader.ts`                                   | `everyEvoluStore(own, others: OtherAuthors)`                                                      | `OtherAuthors`                    |
 | `src/facts/parity/looks.ts` (new)                            | `looksOver`: the two looks, one second look at a time, the flag                                   | `ParityParts`' lists, `exclusive` |
 | `src/facts/parity/bodyError.ts` (new)                        | `bodyError`, `closeErrorOf`                                                                       | nothing                           |
@@ -81,7 +83,11 @@ export const openedSqlite: OpenedSqlite; // new DatabaseSync(file, { timeout: wa
 export const holdingSqlite: HoldingSqlite;
 export const isBusy: IsBusy; // an errcode whose low byte is 5, on the error or on its cause
 /** `run`, SQLite's busy past its wait thrown as `StoreLocked(folder of file, waitMs, "sqlite")`. */
-export const lockedWhenBusy: <R>(file: SqliteFile, waitMs: LockWaitMs, run: () => R) => R;
+export const lockedWhenBusy: <R>(
+  file: SqliteFile,
+  waitMs: LockWaitMs,
+  run: () => R extends PromiseLike<unknown> ? never : R, // a promise doesn't compile: its error would come after
+) => R;
 
 // src/facts/evolu/madeWhole.ts
 /** The author's database there, whole: made apart and linked in when it isn't, never over one that is. */
@@ -103,7 +109,8 @@ export const looksOver: <S extends FactSchemas<S>>(
 ```
 
 **`openedSqlite`** closes the connection if setting it up throws, so a refused open leaves nothing open. `lockedWhenBusy` goes round what can
-wait: the open and its pragmas, `BEGIN IMMEDIATE`, a list, the migrations run, the backup's hold and its copy, `sqliteRowsIn`. The lock file
+wait: the open and its pragmas, `BEGIN IMMEDIATE`, a list, the migrations run, the backup's hold and its copy, `sqliteRowsIn`. **It's synchronous, and refuses a promise by its type** (cl-rv1's 1: an awaited `db.select()` runs after
+it has returned, so its busy would pass by untold): the list is Drizzle's `.all()`. Its unit test is a list on a file held exclusively, seen failing first with the await. The lock file
 and the migrations' list use `NEVER` and `isBusy` themselves, their waits being their callers'.
 
 **`looksOver`** keeps two things: `inside`, raised while the command's own body runs, and `turn`, the end of a chain of promises.
@@ -111,19 +118,31 @@ and the migrations' list use `NEVER` and `isBusy` themselves, their waits being 
 - `list(type)` reads `inside` as it begins, then looks. No gap: the rows, and no lock. A gap, begun inside: `StoreParityError`.
   Otherwise it waits its turn, takes `exclusive`, and looks once more; still a gap, `StoreParityError`.
 - `exclusive(body)` waits its turn, then raises `inside` in the stores' `exclusive` round `body` alone. A second look never raises it.
-- A turn that fails doesn't stop the next. A command's `exclusive` asked for inside its own body would wait on itself for ever, so it throws, `can't happen`; the two callers there are (`signing.ts`:167 and 209) don't.
+- A turn that fails doesn't stop the next. A command's `exclusive` asked for inside its own body would wait on itself for ever, so it throws, `can't happen`. The flag can't tell that from one asked for by something else while the body runs, which no command does; that throws too, and the code says so (cl-rv1's 4); the two callers there are (`signing.ts`:167 and 209) don't.
 - No Node API: the flag and the chain are plain values, so it runs in a browser.
 
 **`madeWhole`,** at every open as an author, in this order:
 
 1. **Clear (C2):** each `making-<author>-<pid>-<unique>` of this author's whose process isn't running is removed, whether or not the author has a file. The name is
    read from its end, so `cl`'s clearing never takes `cl-vk7`'s; one that doesn't read as a making folder is left.
-2. **The secrets, whole (C3):** where `authors/<author>.secret` or `group.secret` isn't there, it's written in this run's making folder, readable by this user
+2. **The secrets, whole (C3):** where `authors/<author>.secret` or `group.secret` isn't there, it's written in this run's making folder, under its own name, readable by this user
    alone, and linked to its name; `EEXIST` means another made it first, and theirs is read. So one that's there is always whole. One an older dalbo left
    empty is thrown, naming the file: it can't be guessed.
 3. **The database,** if the author has no file: opened in the making folder with the secrets from the store's own, one type listed, closed, and
    its file linked in, `EEXIST` the same. The working folder goes back before the making folder is removed, since Evolu opens its file from there.
 4. **The making folder removed,** if this run made one. `<unique>` is letters and digits alone, so two opens in one process don't meet.
+
+**Evolu alone's lock (C1, Design 7),** `src/facts/evolu/folderLocked.ts`: `folderLocked(own, { folder, held, lock, clock, lockWait })` gives `own` with the folder's lock taken for `exclusive`, and for a `write` or
+`keep` outside it; a list takes none. It uses the hold it's given, or its own `exclusive`'s while that body runs, as the JSON store's `lockedIn` does: that rule moves to
+`json/lockHeld.ts`, one function for both.
+
+**How the open is told it's inside parity: it isn't told, it's another port.** `Facts` has `openSqlite` and `openJson` for a store as parity takes it; it gains `openEvolu`, the same, with no lock.
+`open` with `kind: "evolu"` is that one with the lock round it. Only `parityOver` calls `openEvolu`, so there's no flag to give wrongly. What else opens Evolu keeps the lock:
+
+- `facts copy`, between a trio's stores, opens it by `open`: its `keep` takes the lock, or uses the hold it's given. Its sides are written one after another, so neither lock is taken inside the other.
+- `DALBO_STORE=evolu` in a trio's folder takes it, so it and a trio's write wait for each other.
+- `import` takes the lock of the folder it builds in, as the JSON store there does already.
+- `migrate` holds the folder's lock itself, and opens no store that takes it.
 
 **`everyEvoluStore(own, others)`:** each list asks `others.now()`, opens those not opened yet, and lists all. An author's open is kept as its
 promise, so two lists at once share it; one that fails is forgotten, for the next list to try. Closing waits for any still opening, then closes in the reverse of opening, `own` last.
@@ -155,8 +174,10 @@ Each is a commit or more, compiling, its unit tests at 100% coverage. Each of th
 2. **An author's database, whole:** `madeWhole`. **First, a whole command over one made apart, with facts written and read back by another
    process** (`sliks tx`, on Evolu alone and on the trio): if that fails, I stop and go to cl-albo1. **In that
    first trial, `checks/two-sends-24-pairs.mjs`,** a new author's 24 pairs on the trio: the prototype, with no `madeWhole`, failed 3, and this should fail none. Then the three
-   callers, the clearing whether or not there's a file (C2), the secrets made whole (C3), and the backup's filter (C9).
-3. **Fresh:** `cache: false`; `OtherAuthors` and `everyEvoluStore`.
+   callers, the clearing whether or not there's a file (C2), the secrets made whole (C3; `checks/secret-half-made.mjs` fails 3 of 3 on `main`, and passes here), and the backup's filter (C9).
+3. **Fresh, and Evolu alone's lock:** `cache: false`; `OtherAuthors` and `everyEvoluStore`; then `folderLocked` and `Facts.openEvolu`. **First, a trial with a relay running:** two sends at once by one
+   author on Evolu alone, 24 pairs, known and new. Evolu writes what a sync brings in whenever it comes, at the open and the close too, and dalbo's lock isn't held then, so a
+   sync could still meet another process's write. Read, not seen: the trials so far may have had no relay. If one fails, I go to cl-albo1 before building past it.
 4. **Two looks:** `looksOver` and `devParityStore` on it. **Bug 2 ends.**
 5. **Holding:** the port's `holdingLock` gives the body's result or throws; `runRecorded` says it, once; the two catches and the four `held.held`
    go; `migrate`'s five catches, `bringUp`'s and `writeTo` pass it on; the refusal's words. `exitOf`, and `bin/dalbo.ts` on it.
@@ -205,3 +226,5 @@ Filled in as the work goes.
 
 - **2026-12-22, round 1 of the reconciliation:** a dead maker's folder is cleared at every open, not only when the author has no file (M2); the secrets are made whole (G2), which
   I'd read past in `secretIn`.
+- **2026-12-22, cl-rv1's review:** `lockedWhenBusy` refuses a promise by its type (1); what `exclusive` inside a body does is said (4).
+- **2026-12-22, devalbo's amendment** ("no, we should add the lock and get this working clean/reliably for messaging"): `folderLocked` and `openEvolu`, in part 3.
