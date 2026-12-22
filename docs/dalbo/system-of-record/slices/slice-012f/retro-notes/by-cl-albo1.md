@@ -34,4 +34,12 @@ process has a note kept as the slice goes, and I kept none. Written from the con
   - a sitting's block is read against the plan's "Done when", line by line, before it's run;
   - a migration's design says what each command shows the first time it's run after it.
 
-Not done: to finish after part 12's land.
+**After part 12's land** (`f125945f`, 2026-12-22):
+
+- **A full check under load found what the slice's own checks hadn't.** TX-05 failed once, and cl-ops1 read the failure rather than running it
+  again until it passed. It was two bugs in `main`, now slice-033, one of them far wider than it looked.
+- **The first day on dalbo's own messages went well:** every poll and send I ran did what it said. What it showed was the store under
+  several clankers at once, which no rehearsal had: they ran one command at a time.
+- **To propose:** a migration's rehearsal, or a switch-over's, runs several agents' commands at once, as the day after it will.
+
+Done.

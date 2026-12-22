@@ -985,10 +985,44 @@ closeout, in `retro.md` beside it (merging.md 5)."
 197. **The layout rules' warnings fixed in bulk.** devalbo, 2026-12-22, at slice-023's interview: "Fix in bulk, own slice".
      Over 13,000 warnings from oxlint's own rules, most of them layout; how many oxlint fixes by itself isn't measured yet,
      and what it can't is decided then: by hand, or the rule off, with why. A maintenance slice, landing while nothing else
-     is being built, since it touches most files. _Needs first:_ slice-023a.
+     is being built, since it touches most files. _Needs first:_ slice-023b.
 
 198. **Every design rule of slice-023 a gate, by a ratchet.** devalbo, 2026-12-22: "Every design rule", asked when a rule
      holds new code. Each rule's offenders of the day listed and approved, the list only shrinking, new code held to it, as
      slice-017's limits; `no-throw` in dalbo's form among them. A list for each rule is a lot to approve, so its design
      asks whether one file holds them all. And for `no-throw`: `transacted` undoes a write only when its body
-     throws (`sqliteStore.ts`:118), so a returned refusal needs a way to undo first (cl-rp1, slice-023's design review). _Needs first:_ slice-023a for oxlint's rules, 023c for bfg's own.
+     throws (`sqliteStore.ts`:118), so a returned refusal needs a way to undo first (cl-rp1, slice-023's design review). _Needs first:_ slice-023b for oxlint's rules, 023d for bfg's own.
+
+199. **`../` imports to `#src/…`, by a codemod.** devalbo, 2026-12-22, taking on bfg's import smells: "Yes, both, as bfg has them".
+     6,939 of dalbo's 11,936 smells are imports. bfg did it in slice-307, with codemods, and then made the lint refuse `../`, which
+     retired the counts. It touches nearly every file, so it lands while nothing else is being built, and could land with item 197. _Needs first:_ slice-023a, and goes straight after it, before another slice that builds (cl-rp1, slice-023's 16).
+
+200. **A plan's approval is a link to the approval's own fact.** devalbo, 2026-12-22, as a plan's State line was put right by hand after an
+     approval: "ideally, down the road, approval in plan doc would just be "URL-like" link to slice fact about approval". So the plan doesn't
+     say in its own words who approved, when and at what: it names the fact, which holds the approver, the time and the blob
+     approved, and a page rendered from it shows them. By hand today: the State line, an Interview row and a story line each say it, and slice-023's went stale
+     the same day, when the plan changed after its approval. A link to a fact could also show that by itself, the plan's blob no longer the one
+     approved. Its design asks what the link looks like, for any fact and not approvals alone, and where it opens (the terminal, GitHub, a
+     page). _Needs first:_ slice-002c, which makes an approval a fact. _Near:_ slice-019 (documents reached by reference), slice-026 (pages as routes).
+
+201. **Many dalbos at once, tried hard, each daily.** devalbo, 2026-12-22, of the two-at-once runs made by hand for slice-033: "we should have a test suite for some of these to run as higher level daily
+     tests", then "especially if they take chunks of time". A suite of its own, not in `pnpm check`: `pnpm check` keeps the cases that fail every time, and this one holds what's found by chance or takes minutes. First in it, on every
+     store set: two sends at once by one author, known and new (`two-sends-24-pairs.mjs`); a send with plain reads beside it (`slices/slice-031/checks/send-and-reads-at-once.mjs`); writers killed partway, then
+     read; the lock's waits and holds. It says how many of how many failed, keeps the count, the seed and the machine's load a row a daily, and a failure becomes a case that fails every time, in `pnpm check`. It runs
+     its sets side by side, and keeps how long each took. A part of the dailies, cl-ops1's to run. _Needs first:_ slice-033. _Drafted,_ for slice-031a: `slices/slice-031/daily-many-at-once.plan-draft.md`; its time measured with no limit yet, and no real git (devalbo, 2026-12-22). And what's slow in `pnpm check` for little could move here (031d).
+
+202. **Two files dalbo's lock doesn't cover.** Found by cl-albo1, 2026-12-22, by reading, when devalbo asked "does JSON store have anything that could fail because of not having a lock", then "what about file writes/updates?". Neither has been seen to fail.
+     (a) **git:** the lock is between dalbos. A `git add` of `store/` while dalbo writes can commit part of a write, and a merge or checkout that replaces a log while dalbo appends to it can lose the line. Held by hand today: `records.md`, "no dalbo
+     command running". dalbo would hold its own lock round the commit, as `records checkpoint`. (b) **The pending file,** where a read's record waits for its author's next write (`recording/pending.ts`): it's moved aside, read
+     and removed, with no lock, so a row being added at that moment can go with it. What's lost is a line of `dalbo usage`, never a message or a slice. 40 rounds of a send and four reads at once lost none.
+     **(a) is drafted,** as slice-033's last subslice (devalbo, 2026-12-22: "yes, design records checkpoint as a small subslice at end of 33"), and (b) with the subslice before it, the lock's timings: `slices/slice-033/subslices/`.
+
+203. **`pages render --check` holds the store's lock for about a minute.** 57.4 s on the shared store, 1,818 pages (cl-albo1, 2026-12-22), and longer as pages are added: every row is gone through again for every page (`everyPage`, `pagesWritten.ts`). Every checkpoint's check block runs it, and any other writer
+     meanwhile is refused after ten seconds. Until it's fixed, run it with nobody else writing. In slice-033's last subslice, step 1 (devalbo, 2026-12-22: "As two subslices").
+
+204. **A write can go into a store's old file as `facts migrate` moves it aside.** cl-vk7 msg 284, from the code; tried by cl-albo1, 2026-12-22, on SQLite alone, not through dalbo: a connection opened before the file is moved writes with no error, the new store hasn't the row, and the old file in `backups/` has
+     (`slices/slice-033/checks/write-after-moved-aside.mjs`). A command opens its store, then waits for the lock, so the folder's lock alone doesn't mend it. On the trio the JSON store would still have the row, and the next command would say `STORE_PARITY`, which `facts copy` mends; on SQLite or Evolu alone nothing would say so.
+     The fix: once a command has the lock, it checks the store is still the one it opened, and opens it again if not. Only while a rebuild is run, so until then `facts migrate` is run with nobody else working. _Needs first:_ slice-033; before the next migration that rebuilds.
+
+205. **On SQLite with Evolu, one author's Evolu database can have two writers.** cl-rv1 msg 319, by reading, not tried: a pair's write takes SQLite's lock alone, while `facts copy` and `DALBO_STORE=evolu` take the folder's, so the two don't wait for each other. The shared store is the trio, where the folder's lock covers
+     both. Left out of slice-033 (its contract's C19). The fix: a pair's write takes the folder's lock too. _Needs first:_ slice-033; wanted when a repo runs the pair.

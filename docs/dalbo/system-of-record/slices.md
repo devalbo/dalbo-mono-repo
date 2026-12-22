@@ -104,4 +104,9 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-030](slices/slice-030/slice.md): `facts migrate's STORE_REQUIRED naming every store of the config`; landed-on-main; cl-ops1
 - [slice-031](slices/slice-031/slice.md): pnpm check faster: the scenarios made shorter (item 184); no state; no owner
 - [slice-032](slices/slice-032/slice.md): spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186); backlog; no owner
-- [slice-033](slices/slice-033/slice.md): `two dalbo commands at once: database is locked, and a false STORE_PARITY`; no state; cl-albo1
+- [slice-033](slices/slice-033/slice.md): `two dalbo commands at once: database is locked, and a false STORE_PARITY`; building; cl-albo1
+  - [slice-033.implementation](slices/slice-033/slice.md): `implementation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; building; cl-vk7
+  - [slice-033.reconciliation](slices/slice-033/slice.md): `reconciliation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; no state; cl-ops1
+  - [slice-033.verification](slices/slice-033/slice.md): `verification: two dalbo commands at once: database is locked, and a false STORE_PARITY`; building; cl-rv1
+  - [slice-033a](slices/slice-033a/slice.md): how long dalbo waits for its lock and holds it, shown and kept; no state; cl-albo1
+  - [slice-033b](slices/slice-033b/slice.md): dalbo records checkpoint: the store committed whole, with dalbo kept out; no state; cl-albo1

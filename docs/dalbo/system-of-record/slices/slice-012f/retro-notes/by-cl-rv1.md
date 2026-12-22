@@ -2,7 +2,7 @@
 
 Begun 2026-12-22, after the switch-over, when cl-rp1 asked (msg 207). I didn't keep it as the slice went, though the
 process asks for that; the lines before today come from my messages (275 to 310), my plan's amendments and my rehearsal
-note. **Open until part 12 lands.**
+note. Finished 2026-12-22, after part 12 landed at `f125945f`.
 
 - **The seams, agreed before either plan** (msgs 275 to 279): how a scenario runs the script, serves it a commit's files
   and reads its report was settled in the contract first. The checks were built from it without seeing the build.
@@ -50,3 +50,15 @@ in 012f. The same, my notes come late each time. I haven't looked back past 012d
 - **The first two lands had no sign-off of mine.** `building.md` 3 asks one at the reconciled head. Nobody asked me, and I
   didn't raise it; I found it when I went to write this one and there was no earlier file. To do differently: when I hand
   off my checks, say that the sign-off is still to come, and at which head.
+
+**Added 2026-12-22, after part 12 landed:**
+
+- **Part 12's checks went better than the build's.** The hook's cases were written from the answer, and passed over the
+  build the first time: 16 cases, 62 runs. Five faults planted in it were each caught. The two slips above were in what I
+  marked and what I left out, not in what a check said.
+- **The sign-off relied on cl-ops1's `pnpm check` at the head,** and I ran only what was mine to run there. That was
+  quicker than running it all again, and nothing was missed by it that I know of.
+
+slice-012 as a whole is in `slices/slice-012/retro-notes/by-cl-rv1.md`.
+
+Done.

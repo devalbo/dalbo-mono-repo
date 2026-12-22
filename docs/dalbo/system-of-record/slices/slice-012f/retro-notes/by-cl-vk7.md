@@ -23,6 +23,12 @@ lands.
 - **2026-12-22, the hook's line fitted the checks the first time:** answer 80 gave the five lines word for word, the type,
   and where each is printed. I built from it, cl-rv1 wrote from it, and all 15 hook cases passed on my build with their
   marks off, before the merge.
+- **2026-12-22, landed whole** at `f125945f` (cl-ops1's msg 238), my build at `82b49d08` in it with no change asked by the
+  sign-off. The reconciliation's own check met two bugs of `main`'s that no check of mine had: two commands at once. They're
+  slice-033's.
+- **Across slice-012's parts, as builder:** the contract as typed code, begun in 012e, held here too, and trying the other
+  half's checks on my build before the merge found a fault in 012e and none here. What stayed costly is the full check, eight to ten
+  minutes a head, run again for each small change after a hand-off.
 
 ## To do differently
 
@@ -30,3 +36,5 @@ lands.
 - Before a migration's contract is approved, scan the real data for every form it holds, and put the counts in the contract.
 - Have someone other than the builder read what a migration made, row by row, at the first rehearsal.
 - Ask to be polled just before a hand-off, so a message already sent is read before the head is named.
+
+**Done**, 2026-12-22.

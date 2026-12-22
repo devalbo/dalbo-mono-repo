@@ -122,7 +122,7 @@ dalbo
 ├── pages render                    every page rendered again from the rows, through the write check; JSON_STORE_REQUIRED for a store with none; the slik pages walked past while `sliksPages` is off, said in a line (slice-012f)   built: slice-012c (wish: devalbo, 2026-12-16)
 │   └── --check                     nothing written: each page missing or stale named, by path; exit 1 for any   built: slice-012c
 ├── records                         the records branch
-│   ├── checkpoint <paths>          its pending files committed, by name                    by hand (records.md); waits on the Checkpoint concept, item 95
+│   ├── checkpoint <paths>          its pending files committed, by name                    by hand (records.md); drafted, slice-033's last subslice
 │   ├── archive                     records into main                                       by hand (records.md)
 │   └── migrate                     what's kept by hand moved into the JSON store           designed: slice-003a3
 ├── store restart                   a wrong store moved aside, a fresh one begun            designed: item 5

@@ -75,3 +75,133 @@ principle 4 kept.
 
 **Verdict:** the right design, and the wider scope is earned; **changes asked before approval.** 1 and 2 block. 3 to 5 are lines in
 the contract. 6 and 7 may ride. Nothing here is a new question for devalbo.
+
+## Beside cl-rv1's msgs 314 and 315, 2026-12-22, at the same blobs, `09663f2e` and `e02c3c03`
+
+- **Its T1 is my 1,** found apart, with the same fix.
+- **Its T6 is my 3:** `readMigrations` busy past its wait is a lock, so `StoreLocked`, not "unreadable".
+- **Its T5 I missed.** "How a check gets there" holds an open with `BEGIN EXCLUSIVE`, which in WAL stops writers alone, so a check of case 1
+  or 2 built that way would pass with the bug there. I read that line and didn't try it. Its fix, `locking_mode = EXCLUSIVE` and
+  a write, is right by its own table; I haven't run it again.
+- **Its T4 I missed too:** a reader making tables in another author's half-made file. My trial counted only whether each write
+  succeeded, not whether the file was left alone.
+
+The verdict is unchanged: changes asked, 1 and 2 blocking. T5 belongs with them, since the checks are built from that line.
+
+## Round 2, 2026-12-22, at blobs `4b8b84f3` (plan) and `fccf238f` (contract), cl-albo1 msg 700
+
+**Read:** both whole, against `main` `f125945f`. **1 to 7 are closed as written,** and so are cl-rv1's T5 and T6.
+
+**Tried:** the hold the checks are built on, `locking_mode = EXCLUSIVE` and a write, on a scratch file. An open told to wait 200 ms was refused
+after 232 ms, read-only or not; one told to wait 5 s got in when the hold was let go. So case 2 can be built that way, and
+the wait given as the file is opened does what Design 1 says.
+
+8. **Certain; to write in before approval. Principle 4: said in `runCli`, a held lock is recorded as a crash.** `runCli` is outside the
+   recorder: a throw passes through `runRecorded` (`src/recording/recorded.ts`, `run.ts`) before `runCli` sees it, and a throw is kept as
+   `failed` with no code. Today `withOpened` catches it inside, so the row says `refused`, `STORE_LOCKED`, and `dalbo usage`
+   shows it. Asked: it's caught in `runRecorded`, around the body, its no-author path too. That is still once for every
+   command. And case 2 also reads the run's row: `refused`, `STORE_LOCKED`. — open
+9. **Likely; a line. How a list knows it began inside the command's `exclusive`.** The body is given nothing to say so, and Node's
+   async context is Node's alone, where the core is to run in browsers. A flag read as the list begins does it, and is
+   sound, since the lock is held while the flag is up. The contract says so, and that a body never waits on a list begun
+   before it: that list waits for the body, so neither would end. — open
+10. **Nit. An author's database that fails to open** isn't kept as opened: the next list tries again. — open
+11. **Nit. The refusal says "10 s".** With a test's short wait, what does it print? cl-rv1's step will match the words. — open
+
+**cl-rv1's T4, left as it is:** agreed. My trial shows the authors' first writes succeed, not that the file was untouched, and answer 1
+claims only the first. Case 5 holds it.
+
+**Verdict: approved once 8 and 9 are written in as asked; no other look needed.** 10 and 11 may ride. Risk medium, as the plan has it.
+
+## Round 3, 2026-12-22, at blobs `f6dba3b6` (plan) and `bb8c5198` (contract), cl-albo1 msg 703
+
+msg 703 names `0fc95c75` and `0e7692c6`, written before my msg 222; both files moved while I read, with 8 to 11 taken in. This is of what's there now.
+
+**8 to 11 are closed as written.** What's new since round 2 is Design 4's second half: an author's database made apart and linked into place.
+
+**Tried:** made with Evolu's driver in one scratch folder, closed, its `.db` hard-linked into another beside the same secrets, and read there by
+`openEvoluReader`, three times. No `-wal` file was left, and it read each time. It held no facts, so this shows the way works, not the
+whole of case 5. cl-vk7 still tries it first, as the plan says.
+
+12. **Certain; to write in. Principle 1: "a making folder left by a killed dalbo is cleared by that author's next open" would also clear a
+    live one.** Two first commands by one author at once each make a folder, and the second can't tell the first's from one
+    left behind. That is case 18 on an author's first day. dalbo has the way already: a pending file's drain is named for its process,
+    and only one whose process is gone is taken (`leftBehind`, `src/recording/pending.ts`). Asked: the making folder is named so too, a live one
+    never touched, and whoever links second uses the file that's there. Case 18 is also run by an author with no database yet. — open
+
+**Verdict: approved once 12 is written in; no other look needed.** Risk medium.
+
+## Beside cl-rv1's msg 316, 2026-12-22
+
+- **Its T7 is my 12,** found apart, with the same fix.
+- **Its T9 corrects my round 2.** I tried the exclusive hold on an open alone, and said case 2 can be built on it. The look isn't held off by
+  it unless a killed dalbo's `-wal` and `-shm` are there. So the contract's line needs that state said, for the look.
+- **Its T8,** case 18 on Evolu alone fails by chance: naming the trio as what it's for is right. The trio is what dalbo runs on.
+
+## The two subslices, round 1, 2026-12-22, cl-albo1 msg 718
+
+**Read:** `1-lock-timings` at `20a941b9`, whole; `2-records-checkpoint` at `6db800f0`, whole (msg 718 names `0d7e2110`; it had moved, and this is of what's there
+now). Both moved again while I read, to `85c7f65c` and `9239bcff`: the State lines alone, so this stands for those too. Against `main` `f125945f`: `pagesWritten.ts`, `jsonStore.ts`, `jsonWrite.ts`, `jsonRewrite.ts`, `lockHeld.ts`, `pending.ts`, `run.ts`, `usage.ts`, `sqliteTables.ts`.
+
+**Tried,** in scratch, on a copy of the records and in a throwaway git repo; no store, and no test suite run:
+
+| What                                                                        | Came back                   |
+| --------------------------------------------------------------------------- | --------------------------- |
+| every log read (77, 5.1 MB)                                                 | 9 ms                        |
+| every page read (1,827, in 74 folders)                                      | 21 ms                       |
+| `by-cl-albo1/`, 690 pages, each written and synced by dalbo's own `FileOps` | 6.9 s                       |
+| `by-cl-rv1/`, 318 pages, the same                                           | 3.1 s                       |
+| `git add` of `store/`, 30 logs changed, and every message page              | 0.10 s                      |
+| `git add` by hand between the staging and the commit                        | it's in the checkpoint      |
+| `git add` while another git has `index.lock`                                | exit 128, nothing staged    |
+| a merge under way with nothing staged, then a commit with no paths          | the checkpoint is the merge |
+
+### 1, the lock's timings
+
+13. **Certain; before approval. `measuredBy` gaining `dalbo` is a migration.** The SQLite table holds the list in a CHECK, `measured_measured_by`
+    (`20261220162356_facts/migration.sql:61`), made from the schema's words. "No migration of rows" is true, but the table is made again, so the store
+    is migrated at a sitting, and the plan has neither. Since both now land with slice-033 ("but we'll land 33 all at once"), that sitting becomes slice-033's. Asked: the plan says so, in its steps and its landing. Or it uses a word there now, `hook`, which
+    would be untrue; I'd take the migration. — open
+14. **Certain; before approval. A row doesn't say which lock, or what several takes come to.** Design 2 shows four numbers, the folder's and SQLite's apart;
+    Design 3 keeps two names. And one command may take a lock many times: the next subslice's render takes it once a folder. Added up,
+    a render that let everyone in reads as one long hold. Asked: the name says the lock, and what's kept is said: I'd keep the wait added up and the
+    longest single hold, since that's what refuses another. — open
+15. **Likely; a line. A measure waiting beside its run can lose it.** A run's row in no store yet is scrubbed again as it's taken, on the ground that "it has no id
+    to change" (`takePending`), and an id is a hash of the row. A measure with `aboutId` gives it one: if the scrubber has a new rule by then, the measure names a run that isn't
+    there. Asked: a run and its measures wait as one line, and the id is worked out as they're written. — open
+16. **Certain; a line. The median wait leaves out every run that didn't wait,** as Design 3 keeps no row for those, so `usage --locks` would show a busy lock on
+    a quiet day. And "both numbers kept", in Done when, says otherwise. Asked: a wait of 0 is kept, or the median counts each run with a hold and no wait as 0. — open
+
+**cl-albo1's question, the hold of one who never writes again:** right as designed. It's how a read's record waits already, and `usage` reads the pending file with the store, so
+the number shows on that machine at once. `usage --locks` must read it the same way: say so.
+
+### 2, the checkpoint and the render
+
+17. **Certain; before approval. A render that lets go would wipe another's stale pages.** `everyPage` ends by writing `pages-stale.jsonl` whole, as the pages it
+    left (`named(ops, files, left)`). That's sound under one hold. With the lock let go, a write killed between its facts and its pages, in a folder the render
+    has passed, leaves its page named there; the render then removes the name, and nothing says the page is old. Asked: the render takes out
+    only the names of pages it wrote, reading the list again under each hold. A scenario: such a write, partway through a render. — open
+18. **Certain; before approval, and devalbo's to say, since the folder was their unit. One folder can hold the lock for 7 s.** Messages are one folder an agent, and a changed
+    template rewrites them all: 690 pages took 6.9 s, and at about 1,000 it passes the ten seconds that refuse others. Asked: let go at each
+    folder's end, **and** within a folder once it's been held for 200 ms or so. Pages are whole one at a time, so it's as safe there as between folders. — open
+19. **Certain; before approval. `--check` can call a good page stale.** It takes the lock "only to read" the rows. A write after that brings its page up to date,
+    and the check, comparing it with the older rows, says stale and exits 1, which sends a checkpoint back. Asked: the pages are read under the same hold as the rows (30 ms for
+    both, above), and compared after. — open
+20. **Likely; a line. What to look at again on taking the lock is more than the logs.** Comparing them is enough for the rows, `migrate`'s rewrite too, if it's their **text**
+    that's compared, not a length or a time: 9 ms. But also: a journal left by a killed write is replayed first; and the store's version is
+    judged again, since after a `migrate` this dalbo is the older one, and would write its older pages over the new. Then it stops, refused as an open of a newer store is. — open
+21. **Certain; a line. There is a way past `CHECKPOINT_STAGED`:** not for another dalbo, but for a `git add` by hand, which doesn't know the lock. Tried: it's in the
+    commit. Asked: the staging gives the tree it made (`git write-tree`, 30 ms), and the commit is refused if the index no longer gives the same. — open
+22. **Likely; a line each. Three states with no refusal:** git's own `index.lock` held by another git, an editor's or a clanker's, so the `git add` fails; a merge under way, which a commit
+    with no paths would finish; and the worktree not on `records`, though the goal says "one commit on `records`". — open
+23. **Certain; a line. `by-hand.md`.** `records.md` has every checkpoint take it whole; Design 3 takes only the store and the pages unnamed. Say which. — open
+24. **Nit. A folder with nothing to write needs no lock,** and no pause. Most have none, and 74 pauses of 30 ms or more are over 2 s. — open
+
+**cl-albo1's question, does a waiting writer always get in?** Nearly, not always. A pause longer than the 20 ms gives a lone waiter a try in each, if its timer isn't
+late; of several, one gets in and the rest wait for the next. A writer is refused only if it misses every pause for ten seconds, which short holds make
+unlikely: that's 18 again. "Gets the lock before the render ends" is a fair check with a stepped clock.
+
+**The staging:** 0.10 s, so under half a second is right.
+
+**Verdict: changes asked on both.** The timings: approved once 13 and 14 are written in; the checkpoint: once 17, 18 and 19 are, 18 with devalbo's word. The rest are lines to write in with them, and no
+other look is needed unless the shape changes. Risk: the timings medium, for the migration; the checkpoint medium, since it writes pages with the lock let go.

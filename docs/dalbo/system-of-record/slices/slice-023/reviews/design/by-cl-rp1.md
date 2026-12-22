@@ -128,3 +128,78 @@ approval can be asked with them in; I needn't see it again before that.
 by devalbo's words ("yes, locks that take too long are ok to throw with a timeout"), on a list only devalbo adds to: an exception
 that's named and can't grow unseen. `RelaySlow` stays a result, since the words are about locks. **13 to 15 closed**
 at blob `7b72e5e6`, each written in as asked; devalbo approved the design the same day.
+
+## slice-023a, the smells and their trend, round 1, 2026-12-22, at blob `1cb577f5` (cl-albo1 msg 699)
+
+msg 699 names `dea3310e`; the draft had moved to `1cb577f5` when I read it, and this is of that.
+
+**Read:** the Goal, 023a's Done when, Designs 1, 5 and 6, the steps; bfg-mono-repo's `codeSmells/` and slice-424's story, at
+`7ce6e0de0`; `main`'s first-parent line, and its moves in the reflog.
+
+**Tried:** bfg's own plugin and config over `packages/` at `main` `f125945f`, from my scratch folder: 10,669 sites, the retired script's gone
+since cl-albo1's count.
+
+**What holds:** it's what devalbo asked for, ported whole and not remade. A list that only shrinks is principle 13. Code and
+classification kept apart is what makes a trend worth reading.
+
+**Findings, numbered on from 15:**
+
+16. **Certain; blocks. Principle 13: from the day it lands, the gate fails nearly every new file, and there's no way yet to write
+    one that passes.** `parent-import` counts every `../`, and what it asks for in its place, `#src/…`, dalbo doesn't have: no
+    package.json has an `imports` map, and no file uses one. 512 files import in a way it counts. Item 199 brings the
+    map, after 023a. Of the ten files slice-012f added and kept, eight would each have needed a row raised, by devalbo.
+    Asked:
+    - 023a gives each package its `imports` map, `#src/*.ts` and `#tests/*.ts`, as bfg's `tooling/scripts` has it, tried
+      with Node, tsc and vitest;
+    - item 199 goes straight after 023a, before another slice that builds, so nobody writes a file in a style the files
+      around it don't have. — open
+17. **Certain. What the gate asks of every slice is put to devalbo with the approval.** "Gate at once" was answered on the counts. What
+    it means day to day isn't said: every new test has Arrange, Act and Assert comments (1,426 have none today), and a
+    new bare `string` or `number` type, or `let`, needs one taken out elsewhere in its package or a row raised by devalbo.
+    It may well be what's wanted; asked, that the approval says it. — open
+18. **Certain; blocks. Principle 4: no, not every commit on `main`'s first-parent line is one `pnpm check` passed at.** cl-albo1's
+    question. slice-012f's last land, today, was a fast-forward over five first-parent commits. One, `2199d081`, failed
+    `pnpm check`; three weren't checked. So "the list equals the counts at each, since the gate passed there" doesn't hold.
+    Until today each slice came as one commit, by habit and not by rule: merging.md asks only for a fast-forward. The total
+    is right whatever's in between. The split isn't: a rule changed in one commit and its rows in the next is said as code.
+    Asked, one of:
+    - **a landing is a move of `main`,** its commits written down as it lands. dalbo has no fact for it (item 196), and
+      the reflog is one machine's;
+    - **or each land is one commit on `main`'s first-parent line,** in merging.md and held by the land's block. I'd take
+      this one: it's what was done till today, and the trend then reads as the design has it. — open
+19. **Certain. Principle 5: 023a has no contract.** Its part prints "one JSON object, as 023b's", but 023b's shape is a schema and this
+    one's isn't given. It's what each day keeps and the trend is read from. Asked: the schema, and the exits: 0 with the
+    object, 2 when git or oxlint couldn't run. — open
+20. **Likely. Slice-424's code isn't on bfg's `main`:** at `7ce6e0de0` there's its story and reviews alone. "Taken if it has landed by
+    then" leaves open who writes the part if it hasn't. Asked: say it's written here from its nine criteria, and list them
+    in the plan, so a verifier has them without opening bfg. — open
+21. **Nit. One `approval` text for the whole list** grows with each row raised, as bfg's has. "Each raised row, with its approval" is
+    easier to hold when the row has its own `approvedBy`, as `coverage-exclusions.approved.json`'s rows had. — open
+22. **Nit. Validation still says "its gate unchanged",** which 023a changes. — open
+
+**Verdict:** right to bring, and right to bring first; **changes asked before approval.** 16 and 18 block. 17 goes to devalbo with the
+approval. The three approved parts: read for their names alone, as asked, and still approved.
+
+## slice-023a, round 2, 2026-12-22, at blob `80dbef47` (cl-albo1 msg 706)
+
+**16, 17 and 19 to 22 are closed as written,** 17 by devalbo: "Yes, as in bfg". 18 is closed in the design, by devalbo's "Yes, one commit each"; its
+rule in merging.md meets another there, 23.
+
+23. **Certain. The new rule and the archive disagree.** merging.md 4 stops a land unless `rev-list --first-parent --count` prints `1`. Section 3 says
+    that into `main` "the records are archived with it", and an archive is a merge on the same line, so such a land prints `2`, as most
+    lands before 2026-12-21 would have. And "every commit on that line is one `pnpm check` passed at" isn't so of an archive, which has only the format
+    check. Asked: an archive goes onto `main` by itself, before or after the land, as slice-012d's and 012e's did, with
+    section 3 saying so; and the trend counts as a landing only a commit that changed what's counted, or its rules. An archive
+    changes neither. — open
+24. **Certain. The contract doesn't say what makes a landing `mixed`.** In bfg the rules are files outside what most landings touch. Here they'll be in
+    `packages/lint`, which is counted, so "one that did both" would be nearly every rule change. bfg's words: classification when it changed a
+    file that decides a count, not the check's wording or tests; mixed only when it also lowered rows in packages whose code it
+    changed. Asked: those words in the contract, the deciding files named: the plugin's rules, its config, oxlint's version, and
+    **`packages/limits`' numbers,** which the two cap smells read. — open
+25. **Likely. A landing that can't be read has no kind.** Criterion 1 is that the part says what it can't tell, and bfg flags such a landing.
+    The contract has three kinds, and exits 2 with nothing printed when a list can't be read. One bad list in the past would then
+    silence each day's report. Asked: a fourth kind, `unreadable`, flagged in the line; exit 2 kept for today's list or git
+    failing. — open
+26. **Nit.** The plan says merging.md 3 for the one-commit rule; it's in 4. — open
+
+**Verdict: approved once 23 to 25 are written in; no other look needed.** Then it's devalbo's to approve, with 17 already answered.

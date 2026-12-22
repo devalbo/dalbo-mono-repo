@@ -21,7 +21,7 @@ going to be a thing").
    take better"): whoever calls it, the scribe or any other agent, gives the maintainer one commit,
    as a marked
    command block ([P31](../practices.md)), that adds only the files it names: `git add -- <paths>`,
-   then `git commit -m "<subject>" -- <paths>`. It names its own files, and another agent's only
+   then `git commit -m "<subject>"`, **with no paths** (below, The commit's block). It names its own files, and another agent's only
    when that agent has said they're ready (in a message, or its line on the board); what isn't
    named stays uncommitted for the next. **`by-hand.md` is the exception: every checkpoint takes it
    whole** (devalbo, 2026-12-12, through cl-ops1's msg 21: "Any checkpoint takes it"). It's
@@ -40,7 +40,7 @@ going to be a thing").
    (devalbo, 2026-12-12: "yes, make it part of every commit block"; then, of a block holding a
    paths array and an `&&` chain: "i don't like these "programs in a command" like this... NO! bad
    clanker!"). Two plain blocks, one command a line, no variables, no `&&`: the check, the format
-   check over the paths named; then the commit, `git add` and `git commit` naming the same paths,
+   check over the paths named; then the commit, `git add` naming the same paths and `git commit` naming none,
    and `git log --oneline -1`. The maintainer runs the commit's block only when the check's says
    "All matched files use the correct format"; otherwise it goes back to the writer. So a file
    changed after the blocks were given is caught at the check, not committed out of format. A file
@@ -65,6 +65,10 @@ going to be a thing").
    a page missing or stale is named before `records` is committed; exit 1 sends it back, as a format check's issue does,
    and `pages render` writes them again. A page kept by hand is named stale and stays as it is. Until dalbo gives it as
    a step of its own (`records checkpoint`).
+
+   **It holds the store's lock for about a minute** (57.4 s, 2026-12-22, and longer as pages are added; backlog item 203), and any other write meanwhile
+   is refused `STORE_LOCKED` after ten seconds. So it's run only in a checkpoint's block, once devalbo has said no clanker is writing, and the block
+   says so before it. Until slice-033 lands.
 
    ```sh
    cd <main checkout>
@@ -91,11 +95,20 @@ going to be a thing").
    and the diff read after (Rules that catch agents out: the formatter "fixes" a broken fence by rewriting what
    follows). The checkpoint's check then confirms; it isn't where a file is first formatted.
 
+   **The commit's block** (changed 2026-12-22, cl-albo1 msg 717, cl-ops1 msg 241). `git commit -- <paths>` reads the files again as it commits, so it
+   can take a write made after the `git add`; tried in a scratch repo. With no paths, it commits what was added. So the first line has to print
+   nothing: anything it names was staged by somebody else, and the block stops there, before its `git add`.
+
+   ```sh
+   cd <records worktree>
+   git --no-pager diff --cached --name-only
+   ```
+
    ```sh
    cd <records worktree>
    git add <path> <path>
-   git commit -m "<subject>" <path> <path>
-   git log --oneline -1
+   git commit -m "<subject>"
+   git --no-pager log --oneline -1
    ```
 
    The writer's own check before the block, reading the formatter's diff (step 3), stays: the

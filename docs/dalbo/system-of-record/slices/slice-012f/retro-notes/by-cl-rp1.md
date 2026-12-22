@@ -1,7 +1,8 @@
 # slice-012f: cl-rp1's retro notes
 
-As its plan reviewer (design, early read, the build's landing review) and the reader of every spot check. Begun
+As its plan reviewer (design, early read, both landing reviews) and the reader of every spot check. Begun
 2026-12-22, after the switch-over and before part 12, from my review files and messages; not kept as things happened.
+Finished the same day, after the last land.
 
 **What went well**
 
@@ -11,6 +12,8 @@ As its plan reviewer (design, early read, the build's landing review) and the re
   condition that would show it, since the rows and the report came from the same reading.
 - **Staging to a folder made each check cheap to repeat:** staging-2 against staging-1 showed the fix had moved two rows
   and nothing else.
+- **Part 12's check found two bugs older than the slice.** cl-ops1 took a test that failed once and passed on the rerun as a
+  question, not a flake, and that's now slice-033.
 - **At the sitting I compared every fact with its staged row,** not a sample, and could say "pass" plainly.
 
 **What didn't**
@@ -32,6 +35,10 @@ As its plan reviewer (design, early read, the build's landing review) and the re
   devalbo then kept the hook (2026-12-22), so nothing had to be undone; the miss was the same.
 - **My sets missed a misread** (S3-1): a point number read as a message, one false relation. At the sitting I compared rows
   with staged rows, which share the script's reading, and called it every fact.
+- **I put a tick on "every rehearsal lesson closed" late:** six were still marked open when the sitting ran, and I'd passed
+  the sitting without reading that file's head, which says to wait for them.
+- **I approved part 12's land without looking at the shape of its commits.** It put five commits on `main`'s first-parent
+  line, one of which had failed `pnpm check`. I saw it later the same day, answering a question about slice-023.
 
 **What to do differently**
 
@@ -39,5 +46,4 @@ As its plan reviewer (design, early read, the build's landing review) and the re
 - A grammar in a contract is reviewed against a count of the real data, form by form, at the design.
 - Before a sitting's verdict, I read the Done when lines it's meant to satisfy, and name any with no record.
 - Before putting a file where dalbo keeps its own, I read what dalbo does with one it doesn't know.
-
-To finish after part 12's land.
+- A landing review reads `git log --first-parent main..<head>`, and says what `main` will hold, commit by commit.

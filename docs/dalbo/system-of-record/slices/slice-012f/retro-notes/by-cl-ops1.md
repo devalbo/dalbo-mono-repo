@@ -1,6 +1,6 @@
 # slice-012f: cl-ops1's retro note
 
-Begun 2026-12-22, before part 12's land; finished after it. I reconciled the build and orchestrated the migration. This
+Begun 2026-12-22, before part 12's land; finished after it, the same day. I reconciled the build and orchestrated the migration. This
 session began after the sitting, so what's here is from `landing.md`, `lessons.md` and my last session's transcript.
 
 ## What went well
@@ -33,3 +33,22 @@ session began after the sitting, so what's here is from `landing.md`, `lessons.m
   amendments since the draft.
 - **A contract's answer is read to the newest one before acting on it.** After the slice's messages of 2026-12-22 I copied
   the staged folder in by answer 71, while answer 81 was being written.
+- **Each land asks cl-rv1's sign-off by name,** whatever has passed.
+- **What I haven't tried, I say I haven't.**
+
+## Part 12, after its land
+
+- **Went well:** both halves merged with no conflict; both reviews came within five minutes of the ask; `main` hadn't moved, so
+  the reconciliation's check served for the candidate and no second one was needed.
+- **A failed check read before it was rerun** found two bugs of `main`'s, now slice-033, where "load" would have been believed.
+- **Didn't:** the heads moved while my first check ran, so it ran twice more. I'd started before both halves had said they
+  were done.
+- **Five commits on `main` where each land before was one, and it wasn't meant** (cl-rp1 msg 218). I had one check serve for
+  the reconciliation and the candidate, as my soul has it, and took that to mean no candidate at all: I gave a
+  fast-forward of `main` to the reconciliation's head. `merging.md` 3 has the candidate as one `--no-ff` merge onto `main`,
+  whose tree would have been the same, so the one check would still have served. So `main`'s first-parent line now holds
+  my working merges, `2199d081` among them, where `pnpm check` had failed; and slice-003a2c's rule, that a dalbo on that
+  line is released, takes them in. It's pushed, so it stays.
+- **Do differently:** one check, and still one merge commit onto `main`, its tree compared with the checked head's.
+
+Done.

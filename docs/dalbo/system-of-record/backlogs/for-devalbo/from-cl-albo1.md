@@ -433,3 +433,16 @@
   hand in `landing.md`.
 - **Blocks:** nothing now; `landing.md` holds it by hand.
 - **Asked:** 2026-12-22.
+
+### cl-albo1 ask 24: slice-033's case 18, Evolu alone left out
+
+- **Kind:** decide.
+- **Why:** the contract devalbo approved says two commands at once by one author both do their work, on every store. cl-rv1
+  (msg 316) found it false on a store that is Evolu alone: 6 of 24 pairs had one command refused, `STORE_WRITE_FAILED`,
+  nothing lost in silence. Evolu expects one owner of a database at a time, by a lock its platform gives; dalbo gives it Node's (`evoluNode.ts`), which reaches one process only.
+- **Framing:** (a) out: the promise holds for every other store, the trio dalbo runs on included, and the page says Evolu
+  alone isn't covered (recommended: nobody runs dalbo so but the tests); (b) in: a store of Evolu alone takes the
+  folder's lock to write, as the trio does, more to build and check in slice-033.
+- **Blocks:** the end of slice-033's plans' reconciliation (C1), not the start of its amendments.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "no, we should add the lock and get this working clean/reliably for messaging". (b): slice-033's Design 7 and C1.

@@ -205,8 +205,8 @@ pnpm --dir ../dalbo-mono-repo-candidate install                            # bef
 git -C ../dalbo-mono-repo-candidate merge --no-ff -m "<slice> <one line>" <head>
 ```
 
-Into `main`, the records are archived with it ([the records](records.md)), so they land with the
-work. A conflict stops it: the branch goes back to its builder, and nothing in the target has
+Into `main`, the records are archived beside it ([the records](records.md)): an archive goes onto `main` by itself, before or after the land and
+never in the same one, as slice-012d's and 012e's did (cl-rp1, slice-023's 23), so a land stays one commit (4). A conflict stops it: the branch goes back to its builder, and nothing in the target has
 changed.
 
 The scribe then runs, in the candidate worktree, `pnpm install` where a lockfile or `package.json`
@@ -251,6 +251,16 @@ slice-022c's merge while the block's `slice set` ran on.
 3, cl-ops1's and cl-rp1's: "Take it"): Node, pnpm or a tool, each clanker's session on an older one listed in the land
 block's message, with its restart from `souls/STARTING.md`; slice-029 raised Node to 26.15.1, and the sessions on
 26.14 were found after.
+
+**A land on `main` is one commit on its first-parent line** (devalbo, 2026-12-22, of slice-012f's part 12, which went on as five, one
+of them failing `pnpm check`: "Yes, one commit each"): the candidate is one `merge --no-ff` onto `main`'s head, whatever was merged or fixed on
+the way kept on the merge's second parent. One check, and still one `--no-ff` merge onto `main`, its tree the same as the checked head's
+(cl-ops1's words, msg 239): a check that serves for the reconciliation and the candidate both doesn't do away with the merge. So every commit on that line is one `pnpm check` passed at, or an archive, which goes on by itself with the format check. This is run first, and
+the land's block isn't unless it prints `1`:
+
+```sh
+git --no-pager rev-list --first-parent --count main..<candidate commit>
+```
 
 **First the land, and the target's new head shown.** Onto `main`, which the main checkout always has checked out, a fast-forward there; onto a parent checked out nowhere, without a checkout:
 

@@ -397,3 +397,53 @@ the answers quoted.
   answered, so it's a suggestion there and not decided.
   **Settled the same day,** devalbo in cl-albo1's session (its msg 691): "if it's not your fault and it's reasonable not to
   anticipate a failure, it's OK to throw". It's in principle 4 and slice-023's Design 2, so this ask is closed.
+
+### cl-rp1 ask 19: slice-012f's retro proposals 1 to 6: take each, or not?
+
+- **Kind:** decide.
+- **Why:** a retro's proposal is a rule only once you take it (P15). These are from `slices/slice-012f/retro.md`.
+- **Framing,** each a line in the guide:
+  1. A block for a land or a sitting comes with its conditions listed, each with its proof. It costs the scribe a few minutes a block. Without
+     it, the sitting ran before your two reads.
+  2. An answer that replaces another marks the old one in the same edit.
+  3. A migration's contract starts from a count of every form in the real data. It costs a scan before approval, and would have saved
+     many of the 37 answers after the plans.
+  4. A migration is staged first, and its rows are read by someone who didn't build it.
+  5. A migration's rehearsal runs several agents' commands at once, and its design says what each command prints the first time after it.
+  6. Each land's ask names the verifier's sign-off, and at which head.
+- **Mine:** take all six. 3 to 5 bind only migrations.
+- **Done when:** your answer to each, quoted here and in the retro, and the guide's lines written.
+- **Waits on it:** nothing being built.
+- **Asked:** 2026-12-22, in my session.
+
+### cl-rp1 ask 20: slice-012's retro proposals 1 to 5: take each, or not?
+
+- **Kind:** decide.
+- **Why:** as ask 19's; from `slices/slice-012/retro.md`, over all six subslices.
+- **Framing:**
+  1. When one clanker both reconciles and lands, another reads the land's block before you run it. I'd do it with the landing review.
+  2. The verifier tries its checks on a small stand-in written from the contract, before its hand-off. It costs writing the stand-in; it
+     was tried once, and all the checks then passed on the real build.
+  3. What a small change after a hand-off has to run is written down, so it isn't always the full check: a backlog item for cl-albo1.
+  4. A contract marks which answers wait for the build.
+  5. Retro notes: either a hand-off names the sender's newest line, or the daily note is dropped and one is written at the end. By 012f none of
+     us kept them as we went.
+- **Mine:** take 1 to 4. For 5, the hand-off's line, since what wasn't written down is what we couldn't say about 012a.
+- **Done when:** your answer to each, quoted here and in the retro.
+- **Waits on it:** nothing being built.
+- **Asked:** 2026-12-22, in my session.
+
+### cl-rp1 ask 21: may a page render let go of the lock within a folder too, not only between folders?
+
+- **Kind:** decide.
+- **Why:** you asked for the render's lock to be let go "at a directory level to give others a chance to access lock during longer
+  operations". Messages are one folder an agent, and they're big: `by-cl-albo1/` has 690 pages. On a scratch copy, writing them all took
+  6.9 s. At about 1,000 pages it passes the ten seconds after which other dalbos are refused.
+- **Framing:** it matters only when many pages change at once, as when a page's template does.
+  - (a) Between folders, and within one once the lock has been held for about 200 ms. Each page is still written whole. It costs a
+    small timer in the render.
+  - (b) Between folders alone, as drafted. Simpler, and it stops being enough as the message folders grow.
+- **Mine:** (a).
+- **Done when:** your answer, quoted here and in the checkpoint subslice's Design 1.
+- **Waits on it:** approving slice-033's checkpoint subslice.
+- **Asked:** 2026-12-22, in my session.
