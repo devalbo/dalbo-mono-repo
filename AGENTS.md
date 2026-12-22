@@ -53,6 +53,9 @@ wanted next is in [the backlog](docs/requirements.md).
    home of devalbo's engineering principles): they're where a design, a contract, its seams and a build start from, and a
    decision that departs from one says which, and why (devalbo, 2026-12-21: "update agents and soul files to use these
    software principles as starting points when making software design decisions").
+   **Before deciding what to test, or how, test design** (`docs/guide/test-design.md` on `records`): which kind of test, where,
+   when it runs, and how a scenario is written (devalbo, 2026-12-22: a "reference doc that verification clankers and
+   implementation clankers and design/review clankers are all aware of").
    **Then, before your first code change, getting started from the tech side and the style guide** (`docs/guide/processes/getting-started.md`
    and `docs/guide/style-guide.md` on `records`): each library from its own docs and files for agents, the repo's
    technical rules, and every rule the checks hold, in words, with why (devalbo, 2026-12-14).
@@ -278,7 +281,7 @@ wanted next is in [the backlog](docs/requirements.md).
   `dalbo-db-relay/` are ignored in case one lands here. **The JSON store is files, kept in git**
   (slice-003a3): its logs under `store/` in the root its config names, and the pages beside them, written by
   dalbo alone, never by hand. The shared store is the trio since 2026-12-15, its JSON store rooted in the records worktree's `docs/dalbo/system-of-record`, so every dalbo write needs that worktree there;
-  committing `store/` and the pages is the maintainer's, with no dalbo running, never `store/journal.jsonl`.
+  committing `store/` and the pages is the maintainer's, by `records checkpoint`, other dalbos free to run (slice-033b).
 - **Beliefs and profiles aren't in the new dalbo yet.** When they're back, they're suggested, then
   approved: the maintainer runs the exact command. Only people create profiles.
 - **Don't stop processes you didn't start**, such as a dev server on a port.
@@ -297,6 +300,7 @@ pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the m
 DALBO_TIMINGS=1 pnpm dalbo slices # with dalbo's own timings, each store and git command, on stderr
 pnpm dalbo usage                  # what's been run here, a line a command; --block <id> for a block's lines
 pnpm dalbo cmd <id> -- "<line>" … # a block of dalbo and git lines run and kept: a write, the maintainer runs it
+pnpm dalbo records checkpoint --subject "records: <line>" <paths>  # the store committed whole on records, each document by its path: a write, the maintainer runs it
 ```
 
 In a Claude Code session, devalbo may type `/dalbo <command>` for any dalbo command, built or
