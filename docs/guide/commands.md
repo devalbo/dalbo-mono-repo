@@ -132,9 +132,9 @@ dalbo
 │   ├── slik read <id>              marked read: the inbox line                             by hand (inbox.md); designed: item 25
 │   └── sliks [--from <agent>] [--to <agent>] [--unseen] [--owed]   every message, oldest first, who's seen it and what came of it; --unseen and --owed need --to   built: slice-012e
 ├── inbox --unread                  every agent with a message unseen: its count and its oldest, by agent; no agent, so the user's own shell can run it; a bare inbox is a usage error   built: slice-012e
-├── poll <agent>|--self  [--exit-code]  [--check]   the runner's new messages, what it owes, what came of what it sent, its slices changed; nothing to do, one line   by hand (/dalbo, messages.md) till slice-012f; built: slice-012d
+├── poll <agent>|--self  [--exit-code]  [--check]   the runner's new messages, what it owes, what came of what it sent, its slices changed; nothing to do, one line   built: slice-012d
 ├── poll <agent>|--self --wait <duration>   blocks till a message is new for it, or the time is up: the poll printed, or one line at expiry   wish: item 187
-├── sliks rx <agent>|--self           new messages whole, oldest first, then the ones printed marked seen, by id; a respond: line under each request owed   by hand (poll); built: slice-012d
+├── sliks rx <agent>|--self           new messages whole, oldest first, then the ones printed marked seen, by id; a respond: line under each request owed   built: slice-012d
 ├── sliks owed <agent>|--self         the direct requests it has seen and not answered, declined or superseded   built: slice-012d
 ├── sliks receipts <agent>|--self     what's happened to its messages since its last look: seen, responses, answers, superseded   built: slice-012d
 ├── highlight <slik>                words of a slik picked out, as what they are             by hand (observations/); wish: slice-003a2a's notes; reviewed 2026-12-20
@@ -203,9 +203,9 @@ dalbo
           in-candidate-being-checked, reworking-after-review, landed-on-parent, landed-on-main, dropped
 ```
 
-**The message commands, by hand till slice-012f's switch-over:** `poll`, `sliks rx`, `owed`, `receipts`, `inbox --unread`,
-`sliks` and `status` are built, but on the shared store each is refused `BOX_NOT_IMPORTED`, exit 2, while any box holds
-a message with no row, so each is done by hand as `/dalbo` says (cl-rv1, slice-012e's sign-off, N1).
+**The message commands run on the shared store since slice-012f's switch-over** (2026-12-22): `poll`, `sliks tx`, `rx`,
+`owed`, `receipts`, `inbox --unread`, `sliks` and `status`. Each is refused `BOX_NOT_IMPORTED`, exit 2, while any box holds
+a message with no row, so a file is never put in a box by hand ([messages](processes/messages.md)).
 
 In the archive, built there and not promoted yet (`archive/dalbo`, its `dalbo help`), each kept
 here until it's promoted, replaced or dropped:

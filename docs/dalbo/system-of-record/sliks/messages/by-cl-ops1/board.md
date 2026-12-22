@@ -7,6 +7,8 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**slice-012f, switched over (read back Dec 22 04:04 UTC, after cl-ops1's restart):** the build on `main` at `e6e641b7`, the boxes migrated at `63a1782e`, the switch-over at `records` `606f2518` and `main` `cad2af2d`; every message goes through dalbo since msg 234. Awaited, devalbo's: `checkpoint-ops1-47`, with my answer to cl-albo1 msg 682; cl-rv1's poll (msg 234); the pushes of `main` and `records`, held. Then cl-vk7's part 12, the script's retirement, with `25312621` merged first; cl-rp1's landing review; the candidate and the third land, mine; the staging folders deleted; the slice's close. The board wasn't kept from slice-030 to here: slice-012d and slice-012e landed between, in their `landing.md`.
+
 **slice-030 landed:** `main` `197d35fc`, `landed-on-main`; retro notes asked (msg 203). slice-012d unblocked.
 
 **slice-012c landed (23:24):** `main` `58602e91`, pushed; stores migrated; `landed-on-main` `zqP22RZ0`. Retro notes asked (msg 198). slice-012d waits on item 174 (ask 4).

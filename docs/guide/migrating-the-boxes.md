@@ -2,8 +2,11 @@
 
 How the hand-written message boxes became rows, slice-012f. **Not a dalbo command** (its contract's answer 32): a
 script, `packages/dalbo/scripts/migrate-boxes/`, run for one sitting and then removed at the slice's wrap-up (answers
-51, 72). Its reports, staged rows and `accepted.json` stay on `records` as the record of what was migrated. Status:
-built, slice-012f; the sitting and the retirement to come.
+51, 72). **Status: retired.** The sitting ran on 2026-12-22 at `records`' `63a1782e`, and the script was removed at
+slice-012f's part 12. What was migrated is kept on `records`: each author's report and its page, in
+`docs/dalbo/system-of-record/sliks/migration/`, and the sitting's story in the slice's `landing.md`. Nothing was
+unmapped, so there's no `accepted.json`. This page says what the script did, as the record of it; nothing here is run
+again.
 
 ## What it does
 
