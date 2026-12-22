@@ -7,23 +7,24 @@ acceptance tests from, and it's kept up to date as tests are written (devalbo, 2
 would be good for verifier to use as basis for writing acceptance tests and to be updated as tests
 are developed").
 
-| Command               | Contract                                                                             | On `main`                                                  |
-| --------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Every command         | [common.feature](common.feature): the author, the repo, Node, the stores, the usage  | built (slice-001); slice-002a's cases when slice-002 lands |
-| `dalbo slice add`     | [slice-add.feature](slice-add.feature)                                               | built (slice-001); slice-002a's cases when slice-002 lands |
-| `dalbo slice start`   | [slice-start.feature](slice-start.feature)                                           | **designed, not built on `main`**: slice-002a builds it    |
-| `dalbo slices`        | [slices.feature](slices.feature)                                                     | built (slice-001); slice-002a's cases when slice-002 lands |
-| `dalbo slice set`     | [slice-set.feature](slice-set.feature)                                               | built (slice-001); slice-002a's cases when slice-002 lands |
-| `dalbo slice assign`  | [slice-assign.feature](slice-assign.feature)                                         | built (slice-001); slice-002a's cases when slice-002 lands |
-| `dalbo facts copy`    | [facts-copy.feature](facts-copy.feature)                                             | **designed, not built on `main`**: slice-002a2 builds it   |
-| `dalbo init`          | [init.feature](init.feature)                                                         | built (slice-003a2c)                                       |
-| `dalbo facts migrate` | [facts-migrate.feature](facts-migrate.feature)                                       | built (slice-003a2c)                                       |
-| `dalbo facts export`  | [facts-export.feature](facts-export.feature)                                         | built (slice-003a2d)                                       |
-| `dalbo facts import`  | [facts-import.feature](facts-import.feature)                                         | built (slice-003a2d)                                       |
-| `dalbo pages render`  | [pages-render.feature](pages-render.feature): `@json-store` and `@no-json-store`     | **built on slice-012c's branch**                           |
-| `dalbo label`         | [label.feature](label.feature): its messages by `facts import`                       | **built on slice-012c's branch**                           |
-| `dalbo relay`         | [relay.feature](relay.feature)                                                       | built (slice-001); its port's refusals slice-012b's        |
-| `bin/scrubCheck.ts`   | [secrets-scan.feature](secrets-scan.feature): the secrets scan, `--repo` and `--row` | built (slice-024)                                          |
+| Command                | Contract                                                                             | On `main`                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Every command          | [common.feature](common.feature): the author, the repo, Node, the stores, the usage  | built (slice-001); slice-002a's cases when slice-002 lands |
+| Every command, at once | [store-held.feature](store-held.feature): a store another dalbo holds, or writes to  | **designed, not built on `main`**: slice-033 builds it     |
+| `dalbo slice add`      | [slice-add.feature](slice-add.feature)                                               | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice start`    | [slice-start.feature](slice-start.feature)                                           | **designed, not built on `main`**: slice-002a builds it    |
+| `dalbo slices`         | [slices.feature](slices.feature)                                                     | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice set`      | [slice-set.feature](slice-set.feature)                                               | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo slice assign`   | [slice-assign.feature](slice-assign.feature)                                         | built (slice-001); slice-002a's cases when slice-002 lands |
+| `dalbo facts copy`     | [facts-copy.feature](facts-copy.feature)                                             | **designed, not built on `main`**: slice-002a2 builds it   |
+| `dalbo init`           | [init.feature](init.feature)                                                         | built (slice-003a2c)                                       |
+| `dalbo facts migrate`  | [facts-migrate.feature](facts-migrate.feature)                                       | built (slice-003a2c)                                       |
+| `dalbo facts export`   | [facts-export.feature](facts-export.feature)                                         | built (slice-003a2d)                                       |
+| `dalbo facts import`   | [facts-import.feature](facts-import.feature)                                         | built (slice-003a2d)                                       |
+| `dalbo pages render`   | [pages-render.feature](pages-render.feature): `@json-store` and `@no-json-store`     | **built on slice-012c's branch**                           |
+| `dalbo label`          | [label.feature](label.feature): its messages by `facts import`                       | **built on slice-012c's branch**                           |
+| `dalbo relay`          | [relay.feature](relay.feature)                                                       | built (slice-001); its port's refusals slice-012b's        |
+| `bin/scrubCheck.ts`    | [secrets-scan.feature](secrets-scan.feature): the secrets scan, `--repo` and `--row` | built (slice-024)                                          |
 
 `dalbo help` has none yet. Two contracts are a check's own, not dalbo's, the secrets scan's
 (slice-024): the verification's [secrets-scan.feature](secrets-scan.feature), and the build's own

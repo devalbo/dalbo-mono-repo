@@ -1,0 +1,27 @@
+/**
+ * Loaded before dalbo by `NODE_OPTIONS` (makingSteps.ts): `writeFile`, which makes a file and then writes it, is held
+ * between the two for the first file whose path has `TEST_PAUSED_ON`, till `TEST_PAUSED_GO` is there. `TEST_PAUSED_AT`
+ * says it's held.
+ */
+import { existsSync, writeFileSync } from "node:fs";
+import fsp from "node:fs/promises";
+import { syncBuiltinESMExports } from "node:module";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const [on, at, go] = ["ON", "AT", "GO"].map((name) => process.env[`TEST_PAUSED_${name}`] ?? "");
+const written = fsp.writeFile;
+const pausing: typeof fsp.writeFile = async (path, data, options) => {
+  const named = typeof path === "string" && path.includes(on ?? "");
+  if (!named || at === undefined || go === undefined || existsSync(at)) {
+    await written(path, data, options);
+    return;
+  }
+  const how = typeof options === "object" && options !== null ? options : {};
+  const file = await fsp.open(path, how.flag ?? "w", how.mode);
+  writeFileSync(at, path);
+  while (!existsSync(go)) await sleep(10);
+  await file.writeFile(data);
+  await file.close();
+};
+fsp.writeFile = pausing;
+syncBuiltinESMExports();
