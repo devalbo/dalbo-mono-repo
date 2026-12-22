@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeSpan, said, valueSaid } from "../../../../src/facts/json/pageWords.ts";
+import { codeSpan, said, valueSaid } from "../../../../src/facts/json/pages/pageWords.ts";
 
 /** Chosen 5: a value written plain only when no Markdown reads it otherwise; else in a code span. */
 

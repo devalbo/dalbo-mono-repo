@@ -23,7 +23,7 @@ import {
 import { JSONL_FS, type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
-import { noProcesses } from "./scriptedGit.ts";
+import { withoutProcesses } from "./git/scriptedGit.ts";
 import { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { importingIn, type JsonStorage, jsonStorage } from "./jsonStores.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
@@ -244,7 +244,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const startsAsked: SliceStartAsked[] = [];
   const folder = fakeLayout(options, json.lock.port);
   const ctx: Context = {
-    processes: noProcesses(options.running),
+    ...withoutProcesses(options.running),
     files: filesOver(files, options.readOnly, options.links, bytes),
     code: codeOver(options.code ?? {}, startsAsked),
     facts: parityOver({

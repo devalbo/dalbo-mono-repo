@@ -1,5 +1,5 @@
 import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
-import { codeSpan, said, valueSaid } from "../../facts/json/pageWords.ts";
+import { codeSpan, said, valueSaid } from "../../facts/json/pages/pageWords.ts";
 import type { SliceNode, SlicePage, SlicePart, SlicesPage } from "../slices.ts";
 
 /**

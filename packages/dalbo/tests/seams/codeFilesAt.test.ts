@@ -16,7 +16,7 @@ import {
 import { type Commit, commitSchema } from "../../src/facts/kinds/brands.ts";
 import { CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
 import { codeOver } from "../helpers/fakeCode.ts";
-import { noProcesses } from "../helpers/scriptedGit.ts";
+import { noProcesses } from "../helpers/git/scriptedGit.ts";
 
 /**
  * slice-012f's S1 (its contract, answers 8 and 14): `Code.filesAt`, one set of cases held by each way it's served:

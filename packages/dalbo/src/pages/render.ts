@@ -4,7 +4,7 @@ import { commandWords, optionNamed } from "../catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { type WriteArgs, withOpened } from "../commands/storeAccess.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
-import type { PagesFound } from "../facts/json/pagesWritten.ts";
+import type { PagesFound } from "../facts/json/pages/pagesWritten.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 

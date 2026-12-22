@@ -1,4 +1,4 @@
-import { canonicalJson } from "../factId.ts";
+import { canonicalJson } from "../../factId.ts";
 
 /**
  * Words as the JSON store's pages write them (slice-003a3, Design 7; chosen 5): what dalbo writes is

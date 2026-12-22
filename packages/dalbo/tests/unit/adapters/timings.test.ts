@@ -13,7 +13,7 @@ import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { fakeContext, path } from "../../helpers/fakeContext.ts";
 import { idOf } from "../../helpers/idOf.ts";
-import { noProcesses } from "../../helpers/scriptedGit.ts";
+import { noProcesses } from "../../helpers/git/scriptedGit.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { wsAt } from "../../helpers/parts.ts";

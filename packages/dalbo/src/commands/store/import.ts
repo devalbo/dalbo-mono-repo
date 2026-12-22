@@ -11,7 +11,7 @@ import type { Agent } from "../../facts/sliceSchema.ts";
 import { JSONL_FS, type StoreFolder } from "../../facts/storeWhere.ts";
 import { jsonFilesAt, type JsonRoot } from "../../facts/json/jsonFiles.ts";
 import type { LockHold } from "../../facts/json/lockHeld.ts";
-import type { PageOf } from "../../facts/json/pagesWritten.ts";
+import type { PageOf } from "../../facts/json/pages/pagesWritten.ts";
 import { optionNamed } from "../../catalog/said.ts";
 import { askedFor } from "./init/asked.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";

@@ -40,6 +40,7 @@ import {
   toolOutputSchema,
 } from "./ports.ts";
 import { nodeClock } from "./node/lock.ts";
+import { gitCheckpoints } from "../commits/checkpoint.ts";
 
 /** Whether a process runs: one that's there but not ours to signal (`EPERM`) runs too. */
 const alive = (pid: Pid): boolean => {
@@ -253,6 +254,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   });
   return {
     processes,
+    checkpoints: gitCheckpoints(processes),
     files: nodeFiles,
     code: {
       ...gitCodeByHand(processes, print, paint),

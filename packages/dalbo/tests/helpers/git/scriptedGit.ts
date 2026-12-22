@@ -1,5 +1,7 @@
+import type { Context } from "../../../src/adapters/ports.ts";
+import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
 import { type ShownWords } from "dalbo-brands";
-import { gitCodeByHand } from "../../src/adapters/git.ts";
+import { gitCodeByHand } from "../../../src/adapters/git.ts";
 import {
   type Paint,
   pidSchema,
@@ -8,7 +10,7 @@ import {
   type ToolArg,
   type ToolInput,
   toolOutputSchema,
-} from "../../src/adapters/ports.ts";
+} from "../../../src/adapters/ports.ts";
 
 /**
  * `Code` in git, on processes that answer each git command from a script: no real git runs
@@ -60,3 +62,11 @@ export const noProcesses = (running: readonly number[] = []): Processes => ({
   pid: FAKE_PID,
   running: (pid) => Promise.resolve(pid === FAKE_PID || running.includes(pid)),
 });
+
+/** What a fake context runs programs by: none, and a checkpoint's git over the same. */
+export const withoutProcesses = (
+  running: Parameters<typeof noProcesses>[0],
+): Pick<Context, "processes" | "checkpoints"> => {
+  const processes = noProcesses(running);
+  return { processes, checkpoints: gitCheckpoints(processes) };
+};

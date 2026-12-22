@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { path } from "../../helpers/fakeContext.ts";
-import { out, scripted } from "../../helpers/scriptedGit.ts";
+import { out, scripted } from "../../helpers/git/scriptedGit.ts";
 
 /** V35, git's side: whether dalbo's own checkout is released, on scripted git (no real git runs). */
 

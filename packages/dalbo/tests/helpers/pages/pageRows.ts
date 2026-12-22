@@ -1,11 +1,11 @@
-import type { PageRow } from "../../src/pages/paths.ts";
-import { idOf } from "./idOf.ts";
+import type { PageRow } from "../../../src/pages/paths.ts";
+import { idOf } from "../idOf.ts";
 import {
   ownerSetFact,
   sliceAddedFact,
   sliceStartedOnBranchFact,
   stateSetFact,
-} from "./sliceFacts.ts";
+} from "../sliceFacts.ts";
 
 /**
  * The rows the golden pages are rendered from (slice-003a3, Design 7): slice-001 added, started,

@@ -12,7 +12,7 @@ import {
 import { slicePageQuery, slicesPageQuery } from "../../../../src/pages/slices.ts";
 import { slicePageText, slicesPageText } from "../../../../src/pages/templates/slices.ts";
 import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
-import { PAGE_ROWS } from "../../../helpers/pageRows.ts";
+import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 
 /** A slice's page as `pages.ts` rendered it before slice-012c's part 2: its query, then its template. */

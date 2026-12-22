@@ -216,6 +216,13 @@ export const OPTIONS = [
     line: "each lock's waits and holds, in place of the counts",
     mark: "safe",
   },
+  {
+    id: "subject",
+    word: "--subject",
+    kind: "text",
+    line: "the commit's one line",
+    mark: "safe",
+  },
   ...SLIKS_OPTIONS,
 ] as const;
 
@@ -234,6 +241,11 @@ export const GROUPS = [
     id: "pages",
     word: "pages",
     line: "the pages rendered from the rows",
+  },
+  {
+    id: "records",
+    word: "records",
+    line: "the store and its documents, kept in git",
   },
   {
     id: "sliks",

@@ -16,7 +16,7 @@ import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
 import { readAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
-import { everyPageIn, type PagesFound, pagesToWrite, rewritePages } from "./pagesWritten.ts";
+import { everyPageIn, type PagesFound, pagesToWrite, rewritePages } from "./pages/pagesWritten.ts";
 import type { LockWait } from "../lockWait.ts";
 import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
 import { type Clock, lockedOver, type LockHold, type LockPort } from "./lockHeld.ts";

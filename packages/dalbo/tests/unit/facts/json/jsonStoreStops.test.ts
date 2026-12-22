@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { JournalLeft } from "../../../../src/facts/json/jsonWrite.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
-import { everyPageIn } from "../../../../src/facts/json/pagesWritten.ts";
+import { everyPageIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
 import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
 import type { JsonStore } from "../../../../src/facts/json/jsonStore.ts";
 import type { DalboFacts } from "../../../../src/facts/schema.ts";

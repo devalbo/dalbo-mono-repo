@@ -1,3 +1,4 @@
+import type { Checkpoints } from "../commits/checkpoint.contract.ts";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
@@ -271,6 +272,7 @@ export interface Ask {
 
 export interface Context {
   readonly processes: Processes;
+  readonly checkpoints: Checkpoints;
   readonly files: Files;
   /** Where the code is kept: git, through its adapter. */
   readonly code: Code;

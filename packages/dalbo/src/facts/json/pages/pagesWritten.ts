@@ -1,16 +1,16 @@
 import { type Message, message } from "@optique/core/message";
 import { z } from "zod";
-import { fileTextSchema } from "../../adapters/ports.ts";
-import { canonicalJson } from "../factId.ts";
-import { whyOf } from "../storeWriteError.ts";
-import { type FileOps, type JsonPath, jsonPathSchema } from "./fileOps.ts";
-import type { JsonFiles } from "./jsonFiles.ts";
-import { readAll, readLogs } from "./jsonRead.ts";
-import { replayJournal } from "./jsonWrite.ts";
-import { FACTS } from "../schema.ts";
-import { isSlikPage, mayWrite, pagesTouched, pageText } from "../../pages/kinds.ts";
-import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
-import { type PagePath, pagePathSchema, type PageRow } from "../../pages/paths.ts";
+import { fileTextSchema } from "../../../adapters/ports.ts";
+import { canonicalJson } from "../../factId.ts";
+import { whyOf } from "../../storeWriteError.ts";
+import { type FileOps, type JsonPath, jsonPathSchema } from "../fileOps.ts";
+import type { JsonFiles } from "../jsonFiles.ts";
+import { readAll, readLogs } from "../jsonRead.ts";
+import { replayJournal } from "../jsonWrite.ts";
+import { FACTS } from "../../schema.ts";
+import { isSlikPage, mayWrite, pagesTouched, pageText } from "../../../pages/kinds.ts";
+import type { WorkspaceConfig } from "../../../workspace/workspaceConfig.ts";
+import { type PagePath, pagePathSchema, type PageRow } from "../../../pages/paths.ts";
 
 /**
  * The pages written, after a write's facts, under its lock (slice-003a3, Design 7, cl-rp1's 5): the

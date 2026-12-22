@@ -14,12 +14,12 @@ import {
   pagesToWrite,
   rewritePages,
   staleIn,
-} from "../../../../src/facts/json/pagesWritten.ts";
+} from "../../../../src/facts/json/pages/pagesWritten.ts";
 import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { JSON_ROOT, jsonStorage, pagePortsOver } from "../../../helpers/jsonStores.ts";
 import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
-import { PAGE_ROWS } from "../../../helpers/pageRows.ts";
+import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
 import { mayWrite } from "../../../../src/pages/kinds.ts";
 import { SLIK_GENERATED } from "../../../../src/pages/templates/sliks.ts";
 import { SLIK_ROWS } from "../../pages/slikFixture.ts";

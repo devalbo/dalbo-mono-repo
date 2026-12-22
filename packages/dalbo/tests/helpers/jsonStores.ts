@@ -2,7 +2,7 @@ import type { Message } from "@optique/core/message";
 import { workspaceConfigAt } from "../../src/workspace/workspaceConfig.ts";
 import { FACTS, type DalboFacts } from "../../src/facts/schema.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "../../src/facts/json/fileOps.ts";
-import type { RenderPorts } from "../../src/facts/json/pagesWritten.ts";
+import type { RenderPorts } from "../../src/facts/json/pages/pagesWritten.ts";
 import type { Facts } from "../../src/adapters/ports.ts";
 import { jsonBuiltAt } from "../../src/facts/layout/make.ts";
 import { madeStoreOf } from "../../src/facts/layout/version.ts";

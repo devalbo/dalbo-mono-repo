@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type FileOps, jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../src/facts/json/jsonFiles.ts";
-import { everyPage, pagesToWrite, staleIn } from "../../../src/facts/json/pagesWritten.ts";
+import { everyPage, pagesToWrite, staleIn } from "../../../src/facts/json/pages/pagesWritten.ts";
 import { pagePathSchema } from "../../../src/pages/paths.ts";
 import {
   FLAGS_FILE,
@@ -10,7 +10,7 @@ import {
 } from "../../../src/workspace/workspaceConfig.ts";
 import { JSON_ROOT, pagePortsOver } from "../../helpers/jsonStores.ts";
 import { memoryFileOps } from "../../helpers/memoryFileOps.ts";
-import { PAGE_ROWS } from "../../helpers/pageRows.ts";
+import { PAGE_ROWS } from "../../helpers/pages/pageRows.ts";
 import { SLIK_ROWS } from "./slikFixture.ts";
 
 /**
