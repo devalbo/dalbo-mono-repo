@@ -512,3 +512,12 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     `[msg 3, re cl-rv1 msg 2, after msg 2]` relates `after` to cl-vk7/2, the header's own writer's, and `re cl-rv1 msg 1, 2`
     to cl-rv1's 1 and 2. Over `main` at `e6e641b7`, before 78's build, it fails on the misread itself: cl-vk7/3's
     relations to cl-rv1/2 are `re` and `after`.
+39. **Answer 80** (devalbo, 2026-12-22: "let's keep the hook, but can we have it print a line that it's firing whenever it
+    fires?"), in place of 2 above: the hook is on, and `poll.feature`'s hook cases hold its line. **Blocked,** the line
+    heads `reason`: HOOK-02, 02b, 04, 06, 06b. **Going through,** `systemMessage` alone, any other field or plain text
+    failing: HOOK-03 and 03b (something to do), IMP-01h (refused), HOOK-01b (`DALBO_AUTHOR` unset). **Silent:** HOOK-01,
+    05, and two new, **05b** (another clanker's poll, which isn't the session's own) and **05c** (input it can't read).
+    **Two more new,** `poll` stood in for by a preload (`pollStandIn.ts`): **HOOK-07,** never ending, and **07b,** exiting
+    3, said as refused. Run untagged on the JSON store: over `d12251db`, before the build, 11 fail and the 4 silent ones
+    pass; over a scratch hook written from the answer, all 15 pass. The 11 are `@fails` until the build is merged in.
+    Whether Claude Code shows `systemMessage` for this event no scenario can say: devalbo's look, in a real session.
