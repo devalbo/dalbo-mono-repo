@@ -7,7 +7,7 @@ import { partsInMemory } from "../seams/looks/partsInMemory.ts";
 import { endsWithin, turnsGone } from "../seams/looks/turns.ts";
 
 /**
- * P-ORDER (slice-033, its contract's cases 6 to 8, 14 and 16; cl-rv1's verification): whatever order
+ * P-ORDER (slice-033, its contract's cases 6 to 8, 14, 16 and 20; cl-rv1's verification): whatever order
  * lists, a command's `exclusive` and other writers' rows come in, a list gives every row landed before
  * it began, says `STORE_PARITY` only of a kind with a row truly missing, and ends. A row lands whole,
  * under the lock, so none is partway in while `exclusive` is held (C14).
@@ -73,7 +73,7 @@ const bodyOver = async (
   parity: Stores["parity"],
   listing: (kind: Kind) => Promise<Listed>,
 ): Promise<readonly Listed[]> => {
-  await turnsGone(random.below(12));
+  await turnsGone(random.below(6));
   return parity.exclusive(async () => {
     const inside: Listed[] = [];
     for (let each = random.below(3); each > 0; each -= 1) {
@@ -106,8 +106,15 @@ const story = async (random: Random): Promise<void> => {
     await land(factOf(kind, n + 1), pause);
     landed[kind].push(SLICE(n + 1));
   });
-  const bodies = random.below(2) === 0 ? [bodyOver(random, parity, listing)] : [];
-  const all = await endsWithin(5000, Promise.all([...outside, ...bodies]));
+  // None, one, or two: never at once (C13), the second often begun while a list from the first's time still looks (C21).
+  const bodies = async (): Promise<readonly Listed[]> => {
+    const all: Listed[] = [];
+    for (let each = random.below(3); each > 0; each -= 1) {
+      all.push(...(await bodyOver(random, parity, listing)));
+    }
+    return all;
+  };
+  const all = await endsWithin(5000, Promise.all([...outside, bodies()]));
   await Promise.all(landings);
   for (const listed of all.flat()) judge(listed, stranded, landed);
 };

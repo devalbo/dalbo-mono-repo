@@ -21,7 +21,7 @@ import { AUTHOR, landingBetween, partsInMemory, type PartsOptions } from "./look
 import { endsWithin, turnsGone } from "./looks/turns.ts";
 
 /**
- * slice-033's parity at its seam (its contract, cases 6 to 10, 12, 14 and 16): `devParityStore` over
+ * slice-033's parity at its seam (its contract, cases 6 to 10, 12, 14, 16 and 20): `devParityStore` over
  * stores in memory, a row landing between two stores' lists every time, never by chance.
  */
 
@@ -138,6 +138,35 @@ describe.each(["pair", "trio"] as const)("lists at once, over the %s", (over) =>
     expect(await endsWithin(TURNS, body)).toEqual({ inside: 0, endedInside: false });
     expect(await endsWithin(TURNS, list)).toHaveLength(1);
   });
+});
+
+describe.each(["pair", "trio"] as const)("a look its body doesn't outlast, over the %s", (over) => {
+  it.each(["none", "another"] as const)(
+    "P17: begun by something else in a body, %s running as it ends: it looks again (case 20)",
+    async (next) => {
+      const { promise: nextRuns, resolve: runs } = Promise.withResolvers<null>();
+      const { parity, taken } = passing(over, {
+        // The row has landed; with another body to come, the look's other stores wait till it runs.
+        landed: async () => {
+          if (next === "another") await nextRuns;
+        },
+      });
+      const begun: Promise<readonly unknown[]>[] = [];
+      await parity.exclusive(async () => {
+        begun.push(endsWithin(TURNS, parity.list("sliceAdded")));
+        await turnsGone(20);
+      });
+      if (next === "another") {
+        await parity.exclusive(async () => {
+          runs(null);
+          await turnsGone(50);
+        });
+      }
+      expect((await Promise.all(begun)).map((rows) => rows.length)).toEqual([1]);
+      // Each body's, and the second look's.
+      expect(taken()).toBe(next === "another" ? 3 : 2);
+    },
+  );
 });
 
 describe("parity's hold", () => {

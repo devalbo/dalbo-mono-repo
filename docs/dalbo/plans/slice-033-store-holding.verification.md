@@ -297,3 +297,7 @@ As of the hand-off, 2026-12-22:
    files or the messages' rows, every moment in turn. B1: exit 0. B2: a file truly with no row is refused still, and is the one named. On today's code
    both fail, "after rows". `poll`, `sliks rx` and `sliks tx` look inside `exclusive`, where nobody else's send can land, so they aren't asked. Seen passing on a
    stand-in that lists the files first.
+4. **2026-12-22, from C21 and case 20** (cl-albo1 msg 737, answering P-ORDER's seed 7): **P17**, `storeParity.test.ts`, on the pair and the trio: a list begun by something else in a
+   command's body, which ends before the look does, with no other body running then, and with another: it looks again, and the row is given. P-ORDER has none, one or two
+   bodies, one after the other. Planted: the flag as it was, caught by both; any body taken for the same one, caught by P17 alone, never by P-ORDER's 300
+   seeds.
