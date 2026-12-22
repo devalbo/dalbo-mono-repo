@@ -6,7 +6,7 @@ import { type DalboFacts, type FactId, FACTS } from "../../../../src/facts/schem
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { FactStore } from "../../../../src/facts/store.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { waitOf } from "../../../helpers/memoryLock.ts";
+import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 import { heldOver, memoryStore, type Row } from "../../../helpers/memoryStore.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 

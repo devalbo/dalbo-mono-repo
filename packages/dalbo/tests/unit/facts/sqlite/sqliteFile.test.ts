@@ -15,7 +15,7 @@ import {
   type SqliteFile,
 } from "../../../../src/facts/sqliteStore.ts";
 import { SQLITE_TABLES } from "../../../../src/facts/sqliteTables.ts";
-import { waitOf } from "../../../helpers/memoryLock.ts";
+import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 
 let file: SqliteFile;

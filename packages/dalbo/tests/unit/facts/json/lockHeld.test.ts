@@ -2,9 +2,9 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
 import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { memoryLock, steppedClock } from "../../../helpers/memoryLock.ts";
+import { memoryLock, steppedClock } from "../../../helpers/locks/memoryLock.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { waitOf } from "../../../helpers/memoryLock.ts";
+import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 
 const folder = storeFolderSchema.parse("/stores/a");
 

@@ -16,7 +16,7 @@ import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
 import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
 import { defaultLabelsBlob } from "../../../../src/facts/kinds/files.ts";
-import { waitOf } from "../../../helpers/memoryLock.ts";
+import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());

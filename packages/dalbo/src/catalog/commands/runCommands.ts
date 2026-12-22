@@ -35,6 +35,10 @@ export const RUN_COMMANDS = [
         needed: false,
       },
       {
+        option: "locks",
+        needed: false,
+      },
+      {
         option: "author",
         needed: false,
       },

@@ -13,7 +13,7 @@ import type { RepoLists } from "../../src/facts/kinds/lists.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
 import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
-import { type MemoryLock, memoryLock, steppedClock } from "./memoryLock.ts";
+import { type MemoryLock, memoryLock, steppedClock } from "./locks/memoryLock.ts";
 import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /** The JSON store in memory, for its tests (slice-003a3, Design 11): its files, one lock, a clock. */

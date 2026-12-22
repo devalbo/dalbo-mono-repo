@@ -4,7 +4,7 @@ import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
-import { waitOf } from "../../helpers/memoryLock.ts";
+import { waitOf } from "../../helpers/locks/memoryLock.ts";
 
 /** A lock held past its wait, said once for every command, wherever it's met (slice-033, Where a held lock is said). */
 

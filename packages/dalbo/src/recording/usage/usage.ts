@@ -1,19 +1,19 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { Context, FilePath } from "../adapters/ports.ts";
-import { ofRepo } from "../commands/factRows.ts";
-import { type CommandResult, succeeded } from "../commands/result.ts";
-import { type ReadArgs, withStore } from "../commands/storeAccess.ts";
-import { factId } from "../facts/factId.ts";
+import type { Context, FilePath } from "../../adapters/ports.ts";
+import { ofRepo } from "../../commands/factRows.ts";
+import { type CommandResult, succeeded } from "../../commands/result.ts";
+import { type ReadArgs, withStore } from "../../commands/storeAccess.ts";
+import { factId } from "../../facts/factId.ts";
 import {
   type CommandName,
   type DurationMs,
   type Timestamp,
   timestampSchema,
-} from "../facts/kinds/brands.ts";
-import type { DalboFacts, StoredOf } from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
-import { pendingFileOf, type PendingRow, pendingRows } from "./pending.ts";
+} from "../../facts/kinds/brands.ts";
+import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
+import type { Agent } from "../../facts/sliceSchema.ts";
+import { pendingFileOf, type PendingRow, pendingRows } from "../pending.ts";
 
 /**
  * `dalbo usage` (slice-013a, Design 5): what's been run with dalbo, from the `commandRan` rows, a

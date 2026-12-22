@@ -209,6 +209,13 @@ export const OPTIONS = [
     line: "only this block's lines",
     mark: "safe",
   },
+  {
+    id: "locks",
+    word: "--locks",
+    kind: "no value",
+    line: "each lock's waits and holds, in place of the counts",
+    mark: "safe",
+  },
   ...SLIKS_OPTIONS,
 ] as const;
 

@@ -1,17 +1,17 @@
 import { object } from "@optique/core";
 import { describe, expect, it } from "vitest";
-import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
-import { factId } from "../../../src/facts/factId.ts";
+import { cliWordSchema, usageSchema } from "../../../../src/cli/words.ts";
+import { factId } from "../../../../src/facts/factId.ts";
 import {
   blobSchema,
   commandFreeTextSchema,
   commandNameSchema,
   dalboVersionSchema,
   machineNameSchema,
-} from "../../../src/facts/kinds/brands.ts";
-import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
-import { commandRow, type Ending } from "../../../src/recording/row.ts";
+} from "../../../../src/facts/kinds/brands.ts";
+import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
+import { commandRow, type Ending } from "../../../../src/recording/row.ts";
 import {
   type RanStored,
   renderUsage,
@@ -19,9 +19,9 @@ import {
   type UsageAsked,
   usageOf,
   withPending,
-} from "../../../src/recording/usage.ts";
-import { cli } from "../../helpers/cli.ts";
-import { workspace } from "../../helpers/sliceCommands.ts";
+} from "../../../../src/recording/usage/usage.ts";
+import { cli } from "../../../helpers/cli.ts";
+import { workspace } from "../../../helpers/sliceCommands.ts";
 
 /** dalbo usage (slice-013a, Designs 5 and 21): a line a command, from the rows and the pending file. */
 

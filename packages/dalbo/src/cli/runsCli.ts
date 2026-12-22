@@ -5,10 +5,11 @@ import { readBlock, renderBlock } from "../commands/cmd/blockView.ts";
 import { type RunLine, runBlock } from "../commands/cmd/runBlock.ts";
 import { commandNameSchema } from "../facts/kinds/brands.ts";
 import { agentSchema } from "../facts/sliceSchema.ts";
-import { argumentOf, nameOf, optionOf } from "../catalog/parsers.ts";
+import { argumentOf, flagOf, nameOf, optionOf } from "../catalog/parsers.ts";
+import { readLocksUsage, renderLocks } from "../recording/usage/locksUsage.ts";
 import { type Declared, recorded } from "../recording/recorded.ts";
 import { commandLineSchema } from "../recording/typed.ts";
-import { readUsage, renderUsage, sinceSchema } from "../recording/usage.ts";
+import { readUsage, renderUsage, sinceSchema } from "../recording/usage/usage.ts";
 import { WHY } from "../recording/why.ts";
 import { PASSED, refuse, settle } from "./args.ts";
 import { author, relay, writeOf } from "./sliceCli.ts";
@@ -30,6 +31,7 @@ const usageWords = merge(
       null,
     ),
     block: withDefault(optionOf("block", blockNameSchema, "BLOCK", BLOCK), null),
+    locks: withDefault(flagOf("locks"), false),
     author,
     relay,
   }),
@@ -41,6 +43,12 @@ export const USAGE_COMMAND = recorded(nameOf("usage"), usageWords, async (ctx, a
   if (asked.block !== null) {
     return settle(ctx, await readBlock(ctx, cwd, writeOf(asked), asked.block), (ran) => {
       ctx.print(renderBlock(ran));
+      return PASSED;
+    });
+  }
+  if (asked.locks) {
+    return settle(ctx, await readLocksUsage(ctx, cwd, writeOf(asked), asked), (lines) => {
+      ctx.print(renderLocks(lines));
       return PASSED;
     });
   }

@@ -6,7 +6,7 @@ import {
   type Watched,
   waitFor,
 } from "../../../../src/facts/evolu/waitFor.ts";
-import { steppedClock } from "../../../helpers/memoryLock.ts";
+import { steppedClock } from "../../../helpers/locks/memoryLock.ts";
 import { joined, wsAt } from "../../../helpers/parts.ts";
 
 /** A watched number the test changes. */

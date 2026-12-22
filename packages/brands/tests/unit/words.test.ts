@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import {
+  BrandRegistry,
+  branded,
+  orNone,
+  tableRow,
+  sentence,
+  withUnit,
+  wordOf,
+} from "../../src/index.ts";
+
+const registry = new BrandRegistry();
+const name = branded("Name", z.string().regex(/^[a-z]+(?: [a-z]+)*$/u), registry).schema();
+const whole = branded("Whole", z.int().min(0), registry).schema();
+const ms = withUnit(wordOf(whole), "ms");
+
+describe("words", () => {
+  it("a brand's word, from its schema alone, both ways", () => {
+    expect(wordOf(name).parse("ab")).toBe("ab");
+    expect(wordOf(whole).parse("61")).toBe(61);
+    expect(z.encode(wordOf(whole), whole.parse(61))).toBe("61");
+    for (const wrong of ["007", "x", "-1", "1.5", ""]) {
+      expect(() => wordOf(whole).parse(wrong)).toThrow();
+    }
+  });
+
+  it("a sentence: its pattern, its data and its words, the same three ways", () => {
+    const line = sentence("{who…}'s (a+b) {lock} took {wait…}, {hold…}", {
+      who: name,
+      lock: z.enum(["folder", "sq.lite"]),
+      wait: ms,
+      hold: orNone(ms, "-"),
+    });
+    for (const words of [
+      "slice add's (a+b) sq.lite took 61 ms, -",
+      "poll's (a+b) folder took 0 ms, 7 ms",
+    ]) {
+      expect(line.say(line.read(words))).toBe(words);
+      expect(line.captured(line.pattern.exec(words)?.slice(1) ?? [])).toEqual(line.read(words));
+    }
+    expect(line.read("poll's (a+b) folder took 0 ms, -")).toEqual({
+      who: "poll",
+      lock: "folder",
+      wait: 0,
+      hold: null,
+    });
+    expect(() => line.read("poll's (a+b) sqxlite took 0 ms, -")).toThrow("isn't");
+    expect(() => line.read("Poll's (a+b) folder took 0 ms, -")).toThrow();
+    expect(() => line.read("poll's (a+b) folder took 0 s, -")).toThrow();
+  });
+});
+
+describe("a sentence's slots, and a row", () => {
+  it("a sentence with no slots, and one whose slots and words differ", () => {
+    const still = sentence("nothing is staged", {});
+    expect(still.say(still.read("nothing is staged"))).toBe("nothing is staged");
+    expect(() => sentence("{a} b", {})).toThrow("has slots a");
+    expect(sentence("{who} is on", { who: name }).read("poll is on")).toEqual({ who: "poll" });
+  });
+
+  it("a row, however it's lined up", () => {
+    const cells = tableRow({ who: name, runs: wordOf(whole), hold: orNone(ms, "-") });
+    expect(cells.read("  slice add     12       -")).toEqual({
+      who: "slice add",
+      runs: 12,
+      hold: null,
+    });
+    expect(cells.say(cells.read("slice add   12   3 ms"))).toBe("slice add  12  3 ms");
+    expect(() => cells.read("slice add  12")).toThrow("has 2 cells");
+  });
+
+  it("never says what it couldn't read back", () => {
+    const text = branded("Text", z.string(), registry).schema();
+    const two = sentence("{a…} on {b…}", { a: text, b: text });
+    expect(() => two.say({ a: text.parse("x on y"), b: text.parse("z") })).toThrow("other data");
+    const one = sentence("{a} is on", { a: text });
+    expect(() => one.say({ a: text.parse("x y") })).toThrow("isn't");
+    const cells = tableRow({ a: text, b: orNone(text, "-") });
+    expect(() => cells.say({ a: text.parse("x  y"), b: null })).toThrow("has 3 cells");
+    expect(() => cells.say({ a: text.parse("x"), b: text.parse("-") })).toThrow("other data");
+  });
+});

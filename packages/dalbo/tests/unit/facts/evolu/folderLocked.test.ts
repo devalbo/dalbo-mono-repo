@@ -6,7 +6,7 @@ import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { type DalboFacts, type FactId, FACTS } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { memoryLock, steppedClock, waitOf } from "../../../helpers/memoryLock.ts";
+import { memoryLock, steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
 import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
