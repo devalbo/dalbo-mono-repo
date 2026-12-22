@@ -119,9 +119,9 @@ describe.each(["pair", "trio"] as const)("lists at once, over the %s", (over) =>
     const { promise: met, resolve: hasLanded } = Promise.withResolvers<null>();
     const { parity } = passing(over, {
       not: ["sliceStateSet"],
-      landed: () => {
+      landed: async () => {
         hasLanded(null);
-        return running;
+        await running;
       },
     });
     let ended = false;

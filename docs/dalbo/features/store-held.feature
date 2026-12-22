@@ -56,6 +56,21 @@ Feature: Any number of dalbos, one store
         slice-002  -  -  second
         """
 
+    # A look left open, read only, once made the write after it read only too (the contract's C26).
+    @HELD-10 @holds-sqlite
+    Scenario: SQLite's file open in another dalbo, holding no lock: a write goes on
+      Given another dalbo has SQLite's file open, holding no lock
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it says on stderr:
+        """
+        """
+      And it exits 0
+      And slices lists:
+        """
+        slice-001  -  -  first
+        slice-002  -  -  second
+        """
+
   Rule: Held past the wait, refused, and nothing written
 
     @HELD-03a @holds-sqlite

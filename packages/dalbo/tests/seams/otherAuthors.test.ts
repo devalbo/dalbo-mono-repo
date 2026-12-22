@@ -69,7 +69,9 @@ describe("the other authors, looked for at each list", () => {
 
   it("O2: two lists at once that both find it open it once, and close it once (case 15)", async () => {
     const { promise: waiting, resolve: open } = Promise.withResolvers<null>();
-    const { seen, others } = othersIn(() => waiting);
+    const { seen, others } = othersIn(async () => {
+      await waiting;
+    });
     seen.there = [OTHER];
     const store = everyEvoluStore(await storeOf(AUTHOR, "slice-001"), others);
     const both = Promise.all([slicesOf(store), slicesOf(store)]);

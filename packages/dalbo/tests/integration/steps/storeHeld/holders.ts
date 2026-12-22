@@ -57,8 +57,8 @@ export const started = async (args: readonly string[]): Promise<Other> => {
 
 const HOLD_SQLITE = join(import.meta.dirname, "holdSqlite.ts");
 
-/** A second process holding SQLite's file, or its write lock. */
-export const sqliteHeld = (file: string, how: "file" | "writing"): Promise<Other> =>
+/** A second process holding SQLite's file, or its write lock, or with the file open and no lock. */
+export const sqliteHeld = (file: string, how: "file" | "open" | "writing"): Promise<Other> =>
   started([HOLD_SQLITE, file, how]);
 
 /** A dalbo killed with SQLite open: its `-wal` and `-shm` are left. */

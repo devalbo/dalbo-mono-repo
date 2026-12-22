@@ -1,5 +1,5 @@
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -24,7 +24,7 @@ import { lockHolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 import { heldBy, killedWithOpen, letGo, sqliteHeld } from "./holders.ts";
 
 /**
- * slice-033's scenarios about a lock another dalbo holds (its contract, cases 1 to 3, 13, 17 and 18):
+ * slice-033's scenarios about a lock another dalbo holds (its contract, cases 1 to 3, 13, 17, 18 and 21):
  * a second process takes it and says so before any command starts, and lets go when told, so nothing
  * here waits a time and hopes.
  */
@@ -48,6 +48,12 @@ Given(/^dalbo waits (\d+) ms for a lock$/u, (world: Scenario, ms: string) => {
 
 Given("another dalbo holds SQLite's file", async (world: Scenario) => {
   heldBy(world, await sqliteHeld(sqliteOf(world), "file"));
+});
+
+Given("another dalbo has SQLite's file open, holding no lock", async (world: Scenario) => {
+  heldBy(world, await sqliteHeld(sqliteOf(world), "open"));
+  // An empty `-wal` is looked at another way, which wouldn't show the fault this is for.
+  expect(statSync(`${sqliteOf(world)}-wal`).size).toBeGreaterThan(0);
 });
 
 Given("another dalbo is writing to SQLite", async (world: Scenario) => {

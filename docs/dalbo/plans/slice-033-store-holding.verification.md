@@ -304,3 +304,6 @@ As of the hand-off, 2026-12-22:
 5. **2026-12-22, from software principle 14** (cl-albo1 msg 742): **a seed of P-ORDER didn't give the same order twice,** six orders in six runs, since the fake worked each row's id out on a thread, as dalbo does. It's
    worked out at once now, and six runs gave one order. No false failure was seen, with every core busy. The checks here still count turns of the event loop, as the bound past which a look is waiting on
    itself, and as P-ORDER's seeded schedule; nothing in them is on a thread or a timer, so a busy machine can't change what they say.
+6. **2026-12-22, from C24, C26 and case 21** (cl-albo1 msgs 745 and 751): `freshSteps.ts` gives `factsOver` its clock, and **HELD-10**, a write while another process has SQLite's file open and holds no lock, on SQLite and on the pair. My
+   first holder only read, and HELD-10 passed on the faulty build: a store is looked at the way that brought the fault on only with something in its `-wal`. The holder writes first now, and the step checks its own `-wal`. Run on both builds, each merged with these checks
+   in a throwaway clone: it fails at `b9e744b5`, "attempt to write a readonly database", and passes at `9bba6d60`.
