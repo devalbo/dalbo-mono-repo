@@ -1,5 +1,4 @@
 import { devParityStore } from "../../../src/facts/devParityStore.ts";
-import { factId } from "../../../src/facts/factId.ts";
 import type { JsonStore, JsonWritten } from "../../../src/facts/json/jsonStore.ts";
 import type { ParityParts } from "../../../src/facts/parity/writes.ts";
 import {
@@ -12,12 +11,14 @@ import {
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import type { FactStore, Written } from "../../../src/facts/store.ts";
 import { type HeldStore, JSONL_FS } from "../../../src/facts/storeWhere.ts";
+import { idOf } from "../../helpers/idOf.ts";
 import { heldOver, memoryStore, type Row } from "../../helpers/memoryStore.ts";
 import { type Gate, gate } from "./turns.ts";
 
 /**
  * Parity's stores in memory, the pair's or the trio's, under one lock: each list and each taking of
  * the lock counted, and a row landing as a write does, whole, holding the lock (the contract's C14).
+ * A row's id is worked out at once, not on a thread as dalbo's is, so a seed gives one order, however busy the machine.
  */
 
 export const AUTHOR = agentSchema.parse("agent-a");
@@ -122,8 +123,8 @@ export const partsInMemory = (
   const names: readonly HeldStore[] =
     over === "trio" ? ["sqlite", "evolu", JSONL_FS] : ["sqlite", "evolu"];
   const parts = partsOf(over, counted, rows.sqlite, askedOnce(lock, refusing));
-  const put = async (fact: Fact, name: HeldStore): Promise<FactId> => {
-    const id = await factId(fact, AUTHOR);
+  const put = (fact: Fact, name: HeldStore): FactId => {
+    const id = idOf(fact, AUTHOR);
     rows[name].set(id, { fact, author: AUTHOR });
     return id;
   };
@@ -136,12 +137,12 @@ export const partsInMemory = (
       landings += 1;
       return lock.run(async () => {
         for (const name of names) {
-          await put(fact, name);
+          put(fact, name);
           await between();
         }
       });
     },
-    strand: (fact) => put(fact, "sqlite"),
+    strand: (fact) => Promise.resolve(put(fact, "sqlite")),
   };
 };
 

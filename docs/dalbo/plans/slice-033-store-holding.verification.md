@@ -301,3 +301,6 @@ As of the hand-off, 2026-12-22:
    command's body, which ends before the look does, with no other body running then, and with another: it looks again, and the row is given. P-ORDER has none, one or two
    bodies, one after the other. Planted: the flag as it was, caught by both; any body taken for the same one, caught by P17 alone, never by P-ORDER's 300
    seeds.
+5. **2026-12-22, from software principle 14** (cl-albo1 msg 742): **a seed of P-ORDER didn't give the same order twice,** six orders in six runs, since the fake worked each row's id out on a thread, as dalbo does. It's
+   worked out at once now, and six runs gave one order. No false failure was seen, with every core busy. The checks here still count turns of the event loop, as the bound past which a look is waiting on
+   itself, and as P-ORDER's seeded schedule; nothing in them is on a thread or a timer, so a busy machine can't change what they say.
