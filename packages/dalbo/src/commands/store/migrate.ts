@@ -14,14 +14,7 @@ import type { Agent } from "../../facts/sliceSchema.ts";
 import type { StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandResult, succeeded } from "../result.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "../storeAccess.ts";
-import {
-  configIn,
-  entryFor,
-  type JudgedWhere,
-  lockedRefusal,
-  notSetUp,
-  refused,
-} from "./judged.ts";
+import { configIn, entryFor, type JudgedWhere, notSetUp, refused } from "./judged.ts";
 import { jsonRowInvalid, migrateFailed, oneAtATime, partway } from "./rebuildRefusals.ts";
 import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
@@ -293,8 +286,7 @@ export const migrate = async (
   const place = await placeOf(ctx, from, args);
   if (!place.success) return place;
   const where = await whereOf(ctx, place.data);
-  const held = await ctx.facts.holdingLock(where.folder, () =>
+  return ctx.facts.holdingLock(where.folder, () =>
     slowRefused(() => underLock(ctx, place.data, where, hash)),
   );
-  return held.held ? held.value : lockedRefusal(where.folder);
 };

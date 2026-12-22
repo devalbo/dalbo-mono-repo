@@ -1,7 +1,9 @@
 import { join } from "node:path";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
+import { appIn } from "../evolu/app.ts";
+import { madeWhole } from "../evolu/madeWhole.ts";
+import type { Making } from "./make.ts";
 import {
-  appIn,
   DALBO_EVOLU,
   type EvoluFolder,
   evoluFolderSchema,
@@ -9,7 +11,7 @@ import {
 } from "../evoluStore.ts";
 import { evoluRowsIn, OLD_EVOLU, sqliteRowsIn } from "../migrating/readOld.ts";
 import { type OldRow, type RewrittenRow, type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
-import { type GoneRow, rewriterOver } from "../evoluWriter.ts";
+import { type GoneRow, rewriterOver } from "../evolu/evoluWriter.ts";
 import {
   type DalboFacts,
   type FactId,
@@ -17,6 +19,10 @@ import {
   type FactType,
   factTypeNameSchema,
 } from "../schema.ts";
+import { bodyError } from "../parity/bodyError.ts";
+import { StoreLocked } from "../json/storeLocked.ts";
+import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
+import { type LockWait, timingOf } from "../lockWait.ts";
 import type { Agent } from "../sliceSchema.ts";
 import {
   DALBO_SQLITE,
@@ -36,8 +42,10 @@ import { EvoluBringUpFailed } from "./bringUpFailed.ts";
 export const bringUpSqlite = <S extends FactSchemas<S>>(
   schema: SqliteSchema<S>,
   file: SqliteFile,
+  lockWait: LockWait,
+  timing: LockTiming,
 ): void => {
-  makeSqliteStore(schema, file);
+  makeSqliteStore(schema, file, lockWait, timing);
 };
 
 /**
@@ -59,14 +67,12 @@ export const bringUpEvolu = async <S extends FactSchemas<S>>(
   );
   for (const author of authors) {
     try {
-      const reader = await open(schema, { folder, author });
-      try {
-        for (const type of types.slice(0, 1)) await reader.list(type);
-      } finally {
-        await reader.close();
-      }
+      await using reader = await open(schema, { folder, author });
+      for (const type of types.slice(0, 1)) await reader.list(type);
     } catch (error) {
-      throw new EvoluBringUpFailed(author, error);
+      // a lock held past its wait is every command's refusal, no author's database failing
+      const own = bodyError(error);
+      throw own instanceof StoreLocked ? error : new EvoluBringUpFailed(author, own);
     }
   }
   return authors;
@@ -83,16 +89,17 @@ export interface BroughtUp {
  * backup the caller made): every row read before the migrations run, then each old one deleted and
  * the rewritten kept, in one transaction.
  */
-const sqliteRewritten = async (file: SqliteFile, by: Rewriter): Promise<BroughtUp> => {
-  const rewrite = await rewriteOld(sqliteRowsIn(file), by);
-  bringUpSqlite(DALBO_SQLITE, file);
+const sqliteRewritten = async (
+  file: SqliteFile,
+  by: Rewriter,
+  lockWait: LockWait,
+  timing: LockTiming,
+): Promise<BroughtUp> => {
+  const rewrite = await rewriteOld(sqliteRowsIn(file, lockWait, timing), by);
+  bringUpSqlite(DALBO_SQLITE, file, lockWait, timing);
   if (rewrite.gone.length > 0) {
-    const store = openSqliteStore(DALBO_SQLITE, file, null);
-    try {
-      await store.rewrite(rewrite.gone, rewrite.written);
-    } finally {
-      await store.close();
-    }
+    await using store = openSqliteStore(DALBO_SQLITE, file, null, lockWait, timing);
+    await store.rewrite(rewrite.gone, rewrite.written);
   }
   return { authors: [], ids: rewrite.ids };
 };
@@ -125,14 +132,12 @@ const rewrittenIn = async (
   author: Agent,
   gone: readonly GoneRow[],
   rows: readonly RewrittenRow[],
+  running: Making["running"],
 ): Promise<void> => {
-  const { evolu, group, end } = await appIn(OLD_EVOLU.tables, folder, author);
-  try {
-    const ids = new Map(rows.map(({ id, fact }) => [id, fact]));
-    await rewriterOver<DalboFacts>(evolu, OLD_EVOLU.tables, group, author)(gone, ids);
-  } finally {
-    await end();
-  }
+  await madeWhole(OLD_EVOLU.tables, { folder, author }, running);
+  await using app = await appIn(OLD_EVOLU.tables, folder, author);
+  const ids = new Map(rows.map(({ id, fact }) => [id, fact]));
+  await rewriterOver<DalboFacts>(app.evolu, OLD_EVOLU.tables, app.group, author)(gone, ids);
 };
 
 /**
@@ -145,6 +150,7 @@ const rewrittenIn = async (
 const evoluRewritten = async (
   folder: EvoluFolder,
   by: Rewriter,
+  running: Making["running"],
 ): Promise<ReadonlyMap<FactId, FactId>> => {
   const held = await evoluRowsIn(folder);
   const rewrite = await rewriteOld(onceEach(held), by);
@@ -158,6 +164,7 @@ const evoluRewritten = async (
       author,
       goneHere.map(({ type, id }) => ({ type: factTypeNameSchema.parse(type), id })),
       rewrite.written.filter((row) => row.author === author),
+      running,
     );
   }
   return rewrite.ids;
@@ -172,11 +179,17 @@ export const bringUpIn = async (
   folder: StoreFolder,
   store: "sqlite" | "evolu",
   by: Rewriter,
+  given: Making,
 ): Promise<BroughtUp> => {
   if (store === "sqlite") {
-    return sqliteRewritten(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), by);
+    return sqliteRewritten(
+      sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
+      by,
+      given.lockWait,
+      timingOf(given),
+    );
   }
   const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
-  const ids = await evoluRewritten(evolu, by);
+  const ids = await evoluRewritten(evolu, by, given.running);
   return { authors: await bringUpEvolu(DALBO_EVOLU, evolu), ids };
 };

@@ -1,15 +1,13 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import type { Inferred } from "dalbo-brands";
 import { type Context, type FilePath, filePathSchema } from "../../adapters/ports.ts";
 import { failed } from "../../commands/result.ts";
 import { storeFolderOf } from "../../commands/storeAccess.ts";
 import { jsonRootIn } from "../../facts/layout/configRead.ts";
+import { type SlikNumber, slikNumberSchema } from "../../facts/kinds/brands.ts";
+import type { BoxFiles, BoxFilesRefusal } from "../../facts/storeHolding.contract.ts";
 import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
 import { BOXES_FOLDER } from "../../pages/paths.ts";
-import { type SlikRows, slikNamedSchema } from "../../pages/sliks.ts";
-import type { BoxesRefusal } from "../queries/views.contract.ts";
-
-type SlikNamed = Inferred<typeof slikNamedSchema>;
+import { slikNamedSchema } from "../../pages/sliks.ts";
 
 /**
  * Whether every box is imported (slice-012e, Design 0; answers 9 and 15): no `msg-<N>.md` under
@@ -39,30 +37,38 @@ const boxesIn = async (ctx: Context, folder: FilePath): Promise<readonly Box[]> 
     .toSorted((a, b) => (a.agent < b.agent ? -1 : 1));
 
 /** The numbers of a box's `msg-<N>.md`, lowest first; nothing else in it counts. */
-const numbersIn = async (ctx: Context, box: Box): Promise<readonly number[]> =>
+const numbersIn = async (ctx: Context, box: Box): Promise<readonly SlikNumber[]> =>
   (await ctx.files.list(box.folder))
     .flatMap((path) => {
       const found = /^msg-(?<n>\d+)\.md$/u.exec(nameOf(path))?.groups?.["n"];
-      return found === undefined ? [] : [Number(found)];
+      const number = slikNumberSchema.safeParse(Number(found));
+      return number.success ? [number.data] : [];
     })
     .toSorted((a, b) => a - b);
 
-export const boxesRefusal: BoxesRefusal = async (ctx, root, held) => {
+/** The messages with a file in a box: asked before the rows, never after (slice-033, C20). */
+export const boxFiles: BoxFiles = async (ctx, root) => {
   const jsonRoot = jsonRootIn((await ctx.facts.look(await storeFolderOf(ctx, root))).config);
-  if (jsonRoot === null) return null;
-  for (const box of await boxesIn(ctx, filePathSchema.parse(`${jsonRoot}/${BOXES_FOLDER}`))) {
-    const missing = (await numbersIn(ctx, box)).find(
-      (n) => !held.some(({ writer, number }) => writer === box.agent && number === n),
-    );
-    if (missing !== undefined)
-      return failed(
-        "BOX_NOT_IMPORTED",
-        message`${value(box.agent)}'s box holds msg-${String(missing)}.md, and the store has no row for it${lineBreak()}its messages are imported first (slice-012f)`,
-      );
-  }
-  return null;
+  if (jsonRoot === null) return [];
+  const boxes = await boxesIn(ctx, filePathSchema.parse(`${jsonRoot}/${BOXES_FOLDER}`));
+  const files = await Promise.all(
+    boxes.map(async (box) =>
+      (await numbersIn(ctx, box)).map((number) =>
+        slikNamedSchema.parse({ writer: box.agent, number }),
+      ),
+    ),
+  );
+  return files.flat();
 };
 
-/** What the rows hold, as `boxesRefusal` takes it: each message's writer and number. */
-export const heldIn = (rows: SlikRows): readonly SlikNamed[] =>
-  rows.sliks.map(({ writer, number }) => slikNamedSchema.parse({ writer, number }));
+export const boxFilesRefusal: BoxFilesRefusal = (files, held) => {
+  const missing = files.find(
+    (file) => !held.some(({ writer, number }) => writer === file.writer && number === file.number),
+  );
+  return missing === undefined
+    ? null
+    : failed(
+        "BOX_NOT_IMPORTED",
+        message`${value(missing.writer)}'s box holds msg-${String(missing.number)}.md, and the store has no row for it${lineBreak()}its messages are imported first (slice-012f)`,
+      );
+};

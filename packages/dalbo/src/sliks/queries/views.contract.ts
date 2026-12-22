@@ -1,6 +1,4 @@
 import type { Inferred } from "dalbo-brands";
-import type { Context, FilePath } from "../../adapters/ports.ts";
-import type { CommandResult } from "../../commands/result.ts";
 import type { timestampSchema } from "../../facts/kinds/brands.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";
 import type { MessagePage, SlikRows, slikNamedSchema } from "../../pages/sliks.ts";
@@ -53,15 +51,3 @@ export interface StandingLine {
 }
 export type Standing = readonly StandingLine[];
 export type StandingOf = (rows: SlikRows, slices: SliceRows) => Standing;
-
-/**
- * Behind `ctx.files`: `root` the repo's, as `boxRefusal`'s is, the JSON store's root found from its config; every box
- * under it, `held` the `<writer>/<N>` with a row; the first box by
- * agent in byte order with a `msg-<N>.md` not held, its lowest such `N`, refused `BOX_NOT_IMPORTED`; null with no JSON
- * store or no boxes (answers 9, 15). Called right after `slikRowsIn`; `tx` gives its own.
- */
-export type BoxesRefusal = (
-  ctx: Context,
-  root: FilePath,
-  held: readonly SlikNamed[],
-) => Promise<CommandResult<never> | null>;

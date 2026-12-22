@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -6,6 +7,8 @@ import { holdingLock, StoreLocked } from "../../../../src/facts/layout/lock.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { lockHolder, scratchFolder } from "../../../helpers/storeFiles.ts";
+import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;
@@ -15,12 +18,12 @@ beforeEach(() => {
 });
 
 const took = (waitMs: number): Promise<string> =>
-  holdingLock(folder, () => Promise.resolve("took it"), waitMs);
+  holdingLock(folder, () => Promise.resolve("took it"), waitOf(waitMs), NODE_TIMING);
 
 /** The lock held in this process until `letGo`, which waits for it to be let go. */
 const heldHere = async (): Promise<{ readonly letGo: () => Promise<void> }> => {
   const { promise, resolve } = Promise.withResolvers<void>();
-  const held = holdingLock(folder, () => promise);
+  const held = holdingLock(folder, () => promise, TEN_SECONDS, NODE_TIMING);
   await sleep(20);
   return {
     letGo: async () => {
@@ -39,9 +42,9 @@ const onlyTheLock = (): void => {
 describe("the lock, in one process (choice 2)", () => {
   it("runs its body, gives what it gave, and lets go however it ends", async () => {
     expect(await took(0)).toBe("took it");
-    await expect(holdingLock(folder, () => Promise.reject(new Error("refused")))).rejects.toThrow(
-      "refused",
-    );
+    await expect(
+      holdingLock(folder, () => Promise.reject(new Error("refused")), TEN_SECONDS, NODE_TIMING),
+    ).rejects.toThrow("refused");
     expect(await took(0)).toBe("took it");
     onlyTheLock();
   });

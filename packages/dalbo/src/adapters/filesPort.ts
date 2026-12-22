@@ -12,8 +12,6 @@ export interface Files {
   readonly writeBytes: (path: FilePath, bytes: Uint8Array) => Promise<void>;
   /** `path` absolute, each link followed; as it's written, made absolute, where there's none there. */
   readonly realPath: (path: FilePath) => Promise<FilePath>;
-  /** Adds `text` to the end of `path`, making it and its folders (slice-013a's pending file). */
-  readonly appendText: (path: FilePath, text: FileText) => Promise<void>;
   /** Moves `from` to `to`, at once; refused when `from` isn't there. */
   readonly rename: (from: FilePath, to: FilePath) => Promise<void>;
   /** Removes the file at `path`; nothing when it isn't there. */

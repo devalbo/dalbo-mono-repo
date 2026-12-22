@@ -2,8 +2,10 @@ import type { Message } from "@optique/core/message";
 import { workspaceConfigAt } from "../../src/workspace/workspaceConfig.ts";
 import { FACTS, type DalboFacts } from "../../src/facts/schema.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "../../src/facts/json/fileOps.ts";
-import type { RenderPorts } from "../../src/facts/json/pagesWritten.ts";
+import type { RenderPorts } from "../../src/facts/json/pages/pagesWritten.ts";
 import type { Facts } from "../../src/adapters/ports.ts";
+import { JUST_BUILT } from "../../src/commands/store/judged.ts";
+import type { StillCurrent } from "../../src/commits/checkpoint.contract.ts";
 import { jsonBuiltAt } from "../../src/facts/layout/make.ts";
 import { madeStoreOf } from "../../src/facts/layout/version.ts";
 import { jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";
@@ -13,7 +15,9 @@ import type { RepoLists } from "../../src/facts/kinds/lists.ts";
 import type { Agent } from "../../src/facts/sliceSchema.ts";
 import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
-import { type MemoryLock, memoryLock, steppedClock } from "./memoryLock.ts";
+import { timedBy } from "./locks/timed.ts";
+import { type MemoryLock, memoryLock, steppedClock } from "./locks/memoryLock.ts";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /** The JSON store in memory, for its tests (slice-003a3, Design 11): its files, one lock, a clock. */
 
@@ -29,6 +33,8 @@ export interface OpenOptions {
   readonly held?: LockHold | null;
   /** Where it's opened: the tests' root and lock folder, unless a judged store says (the fake `Facts`). */
   readonly at?: JsonPlace;
+  /** Whether its store is still current: passes, unless a test says otherwise. */
+  readonly stillCurrent?: StillCurrent;
 }
 
 /** Storage shared by every store opened on it, as one machine's disk and lock are. */
@@ -59,18 +65,26 @@ export const jsonStorage = (): JsonStorage => {
     last: () => last,
     open: (
       author,
-      { lists, stopAfter, held = null, at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER } } = {},
+      {
+        lists,
+        stopAfter,
+        held = null,
+        at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER },
+        stillCurrent = JUST_BUILT,
+      } = {},
     ) => {
       last = memoryFileOps(files, refusing);
       if (stopAfter !== undefined) last.stopAfter(stopAfter);
       const ports = {
         ops: last.ops,
         lock: lock.port,
-        clock: steppedClock(),
+        timing: timedBy(steppedClock()),
+        lockWait: TEN_SECONDS,
         said: (words: Message) => {
           said.push(words);
         },
         featureFlags: workspaceConfigAt(last.ops, at.root).featureFlags,
+        stillCurrent,
       };
       return openJsonStore(FACTS, at, ports, author, held, lists);
     },

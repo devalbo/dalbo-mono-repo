@@ -1,19 +1,21 @@
+import { timedBy } from "../../../helpers/locks/timed.ts";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
-import { holdLock } from "../../../../src/facts/json/lockHeld.ts";
+import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
 import { journalOf } from "../../../../src/facts/json/journal.ts";
 import { readAll } from "../../../../src/facts/json/jsonRead.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
 import { lineOf } from "../../../../src/facts/json/logs.ts";
 import { FACTS } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { type StoreFolder, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { JSON_ROOT, jsonStorage, LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
 import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
-import { steppedClock } from "../../../helpers/memoryLock.ts";
+import { steppedClock } from "../../../helpers/locks/memoryLock.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 /** Design 3: a torn last line dropped and said; a bad line before it refusing every read and write. */
 
@@ -103,10 +105,17 @@ describe("a bad line before the last (Design 3, amended)", () => {
   );
 });
 
+/** `body` holding `folder`'s lock, given the hold. */
+const underLock = (
+  storage: ReturnType<typeof jsonStorage>,
+  folder: StoreFolder,
+  body: (hold: LockHold) => Promise<void>,
+): Promise<void> => holdLock(storage.lock.port, timedBy(steppedClock()), folder, body, TEN_SECONDS);
+
 describe("the hold it's given (chosen 2)", () => {
   it("writes under a hold it was given, never taking the lock", async () => {
     const storage = jsonStorage();
-    await holdLock(storage.lock.port, steppedClock(), LOCK_FOLDER, async (hold) => {
+    await underLock(storage, LOCK_FOLDER, async (hold) => {
       const store = await storage.open(AUTHOR, { held: hold });
       const tries = storage.lock.tries();
       await store.write([sliceAddedFact()]);
@@ -118,7 +127,7 @@ describe("the hold it's given (chosen 2)", () => {
 
   it("writes nothing for facts it holds, and has nothing to undo", async () => {
     const storage = jsonStorage();
-    await holdLock(storage.lock.port, steppedClock(), LOCK_FOLDER, async (hold) => {
+    await underLock(storage, LOCK_FOLDER, async (hold) => {
       const store = await storage.open(AUTHOR, { held: hold });
       await store.writeHeld([sliceAddedFact()], hold);
       const files = new Map(storage.files);
@@ -133,7 +142,7 @@ describe("the hold it's given (chosen 2)", () => {
     const storage = jsonStorage();
     const store = await storage.open(AUTHOR);
     const other = storeFolderSchema.parse("/stores/other");
-    await holdLock(storage.lock.port, steppedClock(), other, async (hold) => {
+    await underLock(storage, other, async (hold) => {
       await expect(store.writeHeld([sliceAddedFact()], hold)).rejects.toThrow(
         "a hold of /stores/other's lock, not /stores/repo's",
       );

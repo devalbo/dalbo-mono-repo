@@ -3,7 +3,9 @@ import { z } from "zod";
 import {
   type Label,
   labelSchema,
+  LINE_STAGE,
   type MeasureName,
+  OWN_MEASURE,
   type SliceState,
   sliceStateSchema,
   type StageName,
@@ -109,8 +111,8 @@ export const runOutcomeSchema = z.enum([
 export const handledBySchema = z.enum(["dalbo", "clanker-by-hand"]);
 export const commandOutcomeSchema = z.enum(["done", "refused", "failed"]);
 export const turnKindSchema = z.enum(["reading", "working", "replying"]);
-export const measureUnitSchema = z.enum(["ms", "bytes", "tokens", "count"]);
-export const measureSourceSchema = z.enum(["daily", "hook", "by-hand"]);
+export const measureUnitSchema = z.enum(["ms", "bytes", "tokens", "count", "percent"]);
+export const measureSourceSchema = z.enum(["daily", "hook", "by-hand", "dalbo"]);
 
 /** Who may give a label: anyone, or only an agent the message it's on is to. */
 export const labelBySchema = z.enum(["anyone", "addressee"]);
@@ -258,15 +260,11 @@ export const DEFAULT_LISTS: RepoLists = {
   measures: [],
 };
 
-/** A stage every run may reach, whatever its list: `line-<n>`, a command block's nth line. */
-const LINE_STAGE = /^line-[1-9]\d*$/u;
-
-/**
- * Whether `word` is in `known`: a repo's list, checked at a write. A stage is in it also when it's a
- * `line-<n>`.
- */
+/** Whether `word` is in `known`, a repo's list, checked at a write; or is one dalbo takes whatever the list. */
 export const isKnown = (word: string, known: readonly string[], list: keyof RepoLists): boolean =>
-  known.includes(word) || (list === "stages" && LINE_STAGE.test(word));
+  known.includes(word) ||
+  (list === "stages" && LINE_STAGE.test(word)) ||
+  (list === "measures" && OWN_MEASURE.test(word));
 
 /** A brand's name, as a field's JSON Schema gives it. */
 export const brandNameSchema = defaultBranded("BrandName", z.string()).schema();

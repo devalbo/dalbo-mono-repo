@@ -4,13 +4,17 @@ import type { Usage } from "../cli/words.ts";
 import type { Context, FilePath } from "../adapters/ports.ts";
 import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
 import { findRoot } from "../commands/repoRoot.ts";
-import type { ErrorCode } from "../commands/result.ts";
+import type { CommandError, ErrorCode } from "../commands/result.ts";
+import { lockedError } from "../commands/store/refusals.ts";
+import { bodyError, closeErrorOf } from "../facts/parity/bodyError.ts";
+import { StoreLocked } from "../facts/json/storeLocked.ts";
 import { authorOf } from "../commands/storeChoice.ts";
 import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
 import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";
-import { keepPending, pendingFileOf, takePending } from "./pending.ts";
+import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
+import type { LockMeasure, MeasuresWaiting } from "./usage/lockTimings.contract.ts";
 import { commandRow, type Ending, type Ran } from "./row.ts";
 import { type HeldStore, type RepoId, repoIdSchema } from "../facts/storeWhere.ts";
 
@@ -19,7 +23,8 @@ import { type HeldStore, type RepoId, repoIdSchema } from "../facts/storeWhere.t
  * goes in the first write the command makes, with its author's pending rows; a run that makes none,
  * a read, or one whose write was refused, keeps its row in the pending file, for its author's next
  * write. A run with no author keeps nothing (18). A run whose output is kept (`--keep-output`) keeps
- * its row pending too, since its output isn't all printed when its write is made.
+ * its row pending too, since its output isn't all printed when its write is made. What its locks
+ * came to always waits in the pending file, since its last is let go after its write (slice-033a).
  */
 
 /** The repo's id a run's row names when its store was never judged; null outside a repo. */
@@ -64,7 +69,7 @@ interface Run {
   readonly recording: Recording;
   /** How the command prints on stdout: as dalbo does, and kept line by line when its output is. */
   readonly print: Context["print"];
-  readonly ended: (code: number | null) => Promise<void>;
+  readonly ended: (code: number | null, measures: readonly LockMeasure[]) => Promise<void>;
 }
 
 /** What a run is told of how it ends: the refusal first given, and whether its exit is a finding. */
@@ -78,6 +83,10 @@ const toldOf = () => {
   };
   return { told, refused, found };
 };
+
+/** A run's measures, every store still to be reached; null for a run that took no lock. */
+const waitingFrom = (measures: readonly LockMeasure[]): MeasuresWaiting | null =>
+  measures.length === 0 ? null : { measures: [...measures], missing: null };
 
 const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   const startedAt = ctx.now();
@@ -98,8 +107,9 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
       taken === null && printed === null
         ? await rowNow({ outcome: "done", refusalCode: null }, repoId)
         : null;
+    const waited = await Promise.all(pending.mine.map((row) => factsOf(row)));
     const joined: Joined = {
-      facts: [...(own === null ? [] : [own]), ...pending.mine.map(({ fact }) => fact)],
+      facts: [...(own === null ? [] : [own]), ...waited.flat()],
       settle: async (written) => {
         await pending.settle(written, into, holds);
         if (written && own !== null) {
@@ -109,13 +119,13 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
     };
     return joined;
   };
-  const ended = async (code: number | null): Promise<void> => {
-    if (taken?.missing.length === 0) return;
+  const ended: Run["ended"] = async (code, measures) => {
+    if (taken?.missing.length === 0 && measures.length === 0) return;
     const repoId = placed?.repoId ?? (await repoIdAt(ctx, cwd));
     if (repoId === null) return;
     const fact = taken?.fact ?? (await rowNow(endingOf(code, told.refusal, told.found), repoId));
     await keepPending(ctx, pendingFileOf(ctx.env, repoId), [
-      { fact, author: me, missing: taken?.missing ?? null },
+      { fact, author: me, missing: taken?.missing ?? null, locks: waitingFrom(measures) },
     ]);
   };
   const recording: Recording = {
@@ -129,9 +139,32 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
   return { recording, print: printedBy(ctx, printed), ended };
 };
 
+/** How a refusal is said, and the exit it gives: the CLI's `refuse`, given by who runs a command. */
+export type Refuse = (ctx: Context, error: CommandError) => number;
+
+/**
+ * `run`, a lock held past its wait said as the command's refusal, `STORE_LOCKED` (slice-033): once,
+ * here, for every command, wherever it met it: the look, the open, a list, a write, or the folder.
+ */
+const saidWhenLocked = async (
+  ctx: Context,
+  refuse: Refuse,
+  run: () => Promise<number>,
+): Promise<number> => {
+  try {
+    return await run();
+  } catch (thrown) {
+    const error = bodyError(thrown);
+    if (!(error instanceof StoreLocked)) throw thrown;
+    const closeError = closeErrorOf(thrown);
+    return refuse(ctx, { ...lockedError(error), ...(closeError === null ? {} : { closeError }) });
+  }
+};
+
 /**
  * Runs a declared command's body, recorded: one row, whatever it does, a throw included, passed on
- * unchanged. When the row can't be kept anywhere, that's said once, and the exit is the body's.
+ * unchanged but a lock held past its wait, refused by `refuse`. When the row can't be kept anywhere,
+ * that's said once, and the exit is the body's.
  */
 export const runRecorded = async <T>(
   ctx: Context,
@@ -139,21 +172,25 @@ export const runRecorded = async <T>(
   ran: Ran,
   asked: T,
   body: (ctx: Context, asked: T, cwd: FilePath, usage: Usage) => Promise<number>,
+  refuse: Refuse,
 ): Promise<number> => {
   const author = authorOf(ctx, givenAuthor(asked));
-  if (!author.success) return body(ctx, asked, cwd, ran.usage);
+  if (!author.success) {
+    try {
+      return await saidWhenLocked(ctx, refuse, () => body(ctx, asked, cwd, ran.usage));
+    } finally {
+      // asked and dropped, so the next command of a `dalbo cmd` has its own numbers alone
+      ctx.lockTimes.take();
+    }
+  }
   const run = runOf(ctx, cwd, ran, author.data);
   let code: number | null = null;
   try {
-    code = await body(
-      { ...ctx, print: run.print, recording: run.recording },
-      asked,
-      cwd,
-      ran.usage,
-    );
+    const inner = { ...ctx, print: run.print, recording: run.recording };
+    code = await saidWhenLocked(inner, refuse, () => body(inner, asked, cwd, ran.usage));
     return code;
   } finally {
-    await run.ended(code).catch((error: unknown) => {
+    await run.ended(code, ctx.lockTimes.take()).catch((error: unknown) => {
       ctx.printError(shownWords(`dalbo: this command wasn't recorded: ${String(error)}`));
     });
   }

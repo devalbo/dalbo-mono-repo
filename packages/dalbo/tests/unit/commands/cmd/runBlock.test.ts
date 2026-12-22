@@ -5,7 +5,7 @@ import { memoryStore } from "../../../helpers/memoryStore.ts";
 import { commitSchema } from "../../../../src/facts/sliceSchema.ts";
 import { type Fake, fakeContext } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
-import { out } from "../../../helpers/scriptedGit.ts";
+import { out } from "../../../helpers/git/scriptedGit.ts";
 import { workspace } from "../../../helpers/sliceCommands.ts";
 import { workspaceFiles } from "../../../helpers/fakeContext.ts";
 

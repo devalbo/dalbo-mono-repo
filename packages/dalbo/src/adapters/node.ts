@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
 import {
   access,
-  appendFile,
   mkdir,
   readdir,
   readFile,
@@ -22,6 +21,7 @@ import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
+import { type LockWait, lockWaitMsSchema, TEN_SECONDS } from "../facts/lockWait.ts";
 import { storeFolderSchema } from "../facts/storeWhere.ts";
 import { timestampSchema } from "../facts/kinds/brands.ts";
 import {
@@ -38,6 +38,9 @@ import {
   type Processes,
   toolOutputSchema,
 } from "./ports.ts";
+import { nodeClock } from "./node/lock.ts";
+import { gitCheckpoints } from "../commits/checkpoint.ts";
+import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 
 /** Whether a process runs: one that's there but not ours to signal (`EPERM`) runs too. */
 const alive = (pid: Pid): boolean => {
@@ -101,10 +104,6 @@ export const nodeFiles: Files = {
       (real) => filePathSchema.parse(real),
       () => filePathSchema.parse(absolute(path)),
     ),
-  appendText: async (path, text) => {
-    await mkdir(dirname(path), { recursive: true });
-    await appendFile(path, text, "utf8");
-  },
   rename: (from, to) => rename(from, to),
   remove: (path) => rm(path, { force: true }),
   list: (folder) =>
@@ -129,6 +128,7 @@ type VarName =
   | "TEST_DALBO_STORE_DIR"
   | "TEST_DALBO_NOW"
   | "TEST_DALBO_SYNC_WAIT_MS"
+  | "TEST_DALBO_LOCK_WAIT_MS"
   | "NO_COLOR"
   | "DALBO_TIMINGS"
   | "DALBO_AUTHOR"
@@ -171,6 +171,19 @@ const syncWaitOf = (testStoreDir: string | null, value: string | null): number |
   return Number(value);
 };
 
+/**
+ * `TEST_DALBO_LOCK_WAIT_MS`, how long dalbo waits for a store's lock, read under
+ * `TEST_DALBO_STORE_DIR` alone (slice-033, Design 1), so a test of a held lock takes a moment;
+ * ten seconds without it; refused when it isn't a whole number of milliseconds.
+ */
+const lockWaitOf = (testStoreDir: string | null, value: string | null): LockWait => {
+  if (testStoreDir === null || value === null) return TEN_SECONDS;
+  if (!/^\d{1,7}$/u.test(value))
+    throw new Error(`dalbo: TEST_DALBO_LOCK_WAIT_MS is not a whole number of ms, as 200: ${value}`);
+  const waitMs = lockWaitMsSchema.parse(Number(value));
+  return { ms: () => waitMs };
+};
+
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
 export const environmentFrom = (
   vars: Readonly<Record<string, string | undefined>>,
@@ -208,6 +221,12 @@ const printError: Context["printError"] = (words) => {
   process.stderr.write(`${words}\n`);
 };
 
+/** The processes, and git for a checkpoint, which runs by them. */
+const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints"> => ({
+  processes,
+  checkpoints: gitCheckpoints(processes),
+});
+
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
@@ -225,15 +244,22 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
   const env = environmentFrom(vars);
   const syncWaitMs = syncWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_SYNC_WAIT_MS"));
-  const facts = factsOver(
-    process,
-    (words) => {
+  // The run's own times always, and DALBO_TIMINGS' lines with them when it's set (slice-033a).
+  const { times, take } = gatheredLockTimes();
+  const facts = factsOver({
+    stopper: process,
+    said: (words) => {
       printError(sayError(words));
     },
+    lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
+    clock: nodeClock,
+    lockTimes: timing === null ? times : bothLockTimes(times, timing.lockTimes),
+    running: processes.running,
     syncWaitMs,
-  );
+  });
   return {
-    processes,
+    lockTimes: { take },
+    ...ranBy(processes),
     files: nodeFiles,
     code: {
       ...gitCodeByHand(processes, print, paint),

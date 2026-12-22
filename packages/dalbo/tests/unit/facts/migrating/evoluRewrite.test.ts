@@ -7,6 +7,7 @@ import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { ALBO1, OLD_MESSAGES, REWRITER, VK7 } from "../../../helpers/kindRowsFilled.ts";
 import { evoluOldAuthorMade, scratchFolder } from "../../../helpers/storeFiles.ts";
+import { factsGiven } from "../../../helpers/storeFiles.ts";
 
 /**
  * Evolu's older dalbo's rows rewritten in place, at its bring-up (slice-012c, R8: devalbo, "In
@@ -53,7 +54,7 @@ describe(
       await evoluOldAuthorMade(evolu(), VK7);
       await evoluOldAuthorMade(evolu(), ALBO1);
       const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
-      const up = await bringUpIn(store(), "evolu", REWRITER);
+      const up = await bringUpIn(store(), "evolu", REWRITER, factsGiven());
       expect(up.ids).toEqual(expected.ids);
       expect(up.authors.toSorted()).toEqual([ALBO1, REWRITER.runner, VK7].toSorted());
       expect(await heldNow()).toEqual({
@@ -65,15 +66,15 @@ describe(
 
     it("finds nothing to rewrite at a rerun, this dalbo's messages read as its own", async () => {
       await evoluOldAuthorMade(evolu(), VK7);
-      await bringUpIn(store(), "evolu", REWRITER);
-      expect((await bringUpIn(store(), "evolu", REWRITER)).ids.size).toBe(0);
+      await bringUpIn(store(), "evolu", REWRITER, factsGiven());
+      expect((await bringUpIn(store(), "evolu", REWRITER, factsGiven())).ids.size).toBe(0);
     });
 
     it("marks deleted each old row a database holds from a sync, every author's written once", async () => {
       await evoluOldAuthorMade(evolu(), VK7, "synced");
       await evoluOldAuthorMade(evolu(), ALBO1, "synced");
       const expected = await rewriteOld(OLD_MESSAGES, REWRITER);
-      expect((await bringUpIn(store(), "evolu", REWRITER)).ids).toEqual(expected.ids);
+      expect((await bringUpIn(store(), "evolu", REWRITER, factsGiven())).ids).toEqual(expected.ids);
       const held = await heldNow();
       expect(held[VK7]).toEqual(idsBy(expected.written, VK7));
       expect(held[ALBO1]).toEqual(idsBy(expected.written, ALBO1));
@@ -81,7 +82,7 @@ describe(
 
     it("refuses a rewrite whose row's author has no database here, nothing written", async () => {
       await evoluOldAuthorMade(evolu(), ALBO1, "synced");
-      await expect(bringUpIn(store(), "evolu", REWRITER)).rejects.toThrow(
+      await expect(bringUpIn(store(), "evolu", REWRITER, factsGiven())).rejects.toThrow(
         /^slikWritten \S+ is cl-vk7's, whose Evolu database isn't here to write it in$/u,
       );
       expect(await heldNow()).toEqual({ [ALBO1]: OLD_MESSAGES.map(({ id }) => id).toSorted() });

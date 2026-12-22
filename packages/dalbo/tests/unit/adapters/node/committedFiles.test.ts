@@ -8,7 +8,7 @@ import {
 import { filesOver } from "../../../helpers/fakeFiles.ts";
 import { codeOver } from "../../../helpers/fakeCode.ts";
 import { path } from "../../../helpers/fakeContext.ts";
-import { out, scripted } from "../../../helpers/scriptedGit.ts";
+import { out, scripted } from "../../../helpers/git/scriptedGit.ts";
 import { commitSchema } from "../../../../src/facts/sliceSchema.ts";
 
 /**

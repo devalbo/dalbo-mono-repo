@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
@@ -7,14 +8,18 @@ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
 import { JSONL_FS, STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { configOf, VERSION_3 } from "../../../helpers/storeConfigs.ts";
-import { lockHolder, SAID_NOTHING, scratchFolder } from "../../../helpers/storeFiles.ts";
+import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
+import { factsGiven, lockHolder, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
-import { storeConfigSchema } from "../../../../src/facts/layout/config.ts";
+import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
 import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
+import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
+import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
+import { defaultLabelsBlob } from "../../../../src/facts/kinds/files.ts";
+import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const facts = factsOver({ once: () => null }, SAID_NOTHING);
+const facts = factsOver(factsGiven());
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;
@@ -27,8 +32,8 @@ describe("a store made whole (choice 3)", () => {
   it("makes SQLite's file at this dalbo's newest, and closes it, leaving no -wal", async () => {
     await facts.make(folder, "sqlite", AUTHOR);
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_3 });
-    expect(facts.known).toEqual(VERSION_3);
+    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
+    expect(facts.known).toEqual(VERSION_4);
   });
 
   it("makes the author's Evolu database, its tables made by a list", async () => {
@@ -57,17 +62,15 @@ describe("the config written (choice 10)", () => {
 });
 
 describe("the lock through the facts (choice 2)", () => {
-  it("is held, giving what its body gave, and not held while another process keeps it", async () => {
-    expect(await facts.holdingLock(folder, () => Promise.resolve(7))).toEqual({
-      held: true,
-      value: 7,
-    });
+  it("is held, giving what its body gave, and is `StoreLocked` while another process keeps it", async () => {
+    expect(await facts.holdingLock(folder, () => Promise.resolve(7))).toBe(7);
+    const short = factsOver(factsGiven({ lockWait: waitOf(50) }));
     const other = await lockHolder(folder);
     try {
       const started = Date.now();
-      expect(await facts.holdingLock(folder, () => Promise.resolve(7), 50)).toEqual({
-        held: false,
-      });
+      await expect(short.holdingLock(folder, () => Promise.resolve(7))).rejects.toThrow(
+        StoreLocked,
+      );
       expect(Date.now() - started).toBeLessThan(2000);
     } finally {
       await other.release();
@@ -83,6 +86,24 @@ describe("the lock through the facts (choice 2)", () => {
   });
 });
 
+describe("the wait, given to what else waits for the store (slice-033, Design 1)", () => {
+  it("is the backup's and the bring-up's, SQLite held past it, and nothing is left whole", async () => {
+    await facts.make(folder, "sqlite", AUTHOR);
+    const short = factsOver(factsGiven({ lockWait: waitOf(20) }));
+    using holder = new DatabaseSync(sqliteIn(folder));
+    holder.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; CREATE TABLE held (x); COMMIT;");
+    const of: BackupOf = { repo: "a/repo", id: null, store: "sqlite" };
+    await expect(short.backUp(folder, of, Date.now())).rejects.toThrow(StoreLocked);
+    expect((await short.backups(folder, of)).whole).toEqual([]);
+    const by = {
+      runner: AUTHOR,
+      migration: migrationNameSchema.parse("20261220162356_facts"),
+      labelsBlob: await defaultLabelsBlob(),
+    };
+    await expect(short.bringUp(folder, "sqlite", by)).rejects.toThrow(StoreLocked);
+  });
+});
+
 describe("a lost SQLite file filled apart (choice 9)", () => {
   it("deletes one a stopped copy left, makes it current, and puts it in place once done", async () => {
     const left = join(folder, STORE_FILES.filling);
@@ -91,11 +112,11 @@ describe("a lost SQLite file filled apart (choice 9)", () => {
     const filling = await facts.fillSqlite(folder);
     expect(filling.store.folder).toBe(left);
     expect((await facts.look(storeFolderSchema.parse(left))).sqlite).toEqual({
-      migrations: VERSION_3,
+      migrations: VERSION_4,
     });
     await filling.done();
     expect(readdirSync(folder)).toEqual([STORE_FILES.sqlite]);
-    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_3 });
+    expect((await facts.look(folder)).sqlite).toEqual({ migrations: VERSION_4 });
   });
 });
 

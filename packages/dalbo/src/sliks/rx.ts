@@ -5,9 +5,9 @@ import type { WriteArgs } from "../commands/storeAccess.ts";
 import type { FactStore } from "../facts/store.ts";
 import { type DalboFacts, factOfSchema, FACTS } from "../facts/schema.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
-import { slikRowsOf, type SlikRows } from "../pages/sliks.ts";
+import { slikNamedSchema, slikRowsOf, type SlikRows } from "../pages/sliks.ts";
 import { notYou } from "./agentAsked.ts";
-import { boxesRefusal, heldIn } from "./reads/boxes.ts";
+import { boxFiles, boxFilesRefusal } from "./reads/boxes.ts";
 import { newSliks, type NewSliks } from "./queries/sliks.ts";
 
 /**
@@ -19,7 +19,7 @@ import { newSliks, type NewSliks } from "./queries/sliks.ts";
 const FACT = factOfSchema(FACTS);
 
 /** The rows a message's page is read from, each with its kind, as the pages take them. */
-export const slikRowsIn = async (store: FactStore<DalboFacts>): Promise<SlikRows> => {
+const slikRowsIn = async (store: FactStore<DalboFacts>): Promise<SlikRows> => {
   const [written, to, seen, relates, labelled] = await Promise.all([
     store.list("slikWritten"),
     store.list("slikAddressedTo"),
@@ -37,6 +37,22 @@ export const slikRowsIn = async (store: FactStore<DalboFacts>): Promise<SlikRows
 };
 
 /**
+ * The messages' rows, once every box is found imported; or the refusal. The boxes' files are listed
+ * first: a file is written after its row, so one listed has its row by the time the rows are read, and
+ * a message sent in between is no box left unimported (slice-033, C20). Every read goes through here.
+ */
+export const importedRowsIn = async (
+  ctx: Context,
+  root: FilePath,
+  store: FactStore<DalboFacts>,
+): Promise<CommandResult<SlikRows>> => {
+  const files = await boxFiles(ctx, root);
+  const rows = await slikRowsIn(store);
+  const held = rows.sliks.map(({ writer, number }) => slikNamedSchema.parse({ writer, number }));
+  return boxFilesRefusal(files, held) ?? succeeded(rows);
+};
+
+/**
  * Takes in `agent`'s new messages: `show` given them, then a `slikSeen` for each it was given; with
  * none, nothing written. Refused, `AGENT_NOT_YOU`, for an agent not the runner.
  */
@@ -49,9 +65,9 @@ export const takeSliks = (
 ): Promise<CommandResult<MaybeSigned<NewSliks>>> =>
   signAndMaybeWrite(ctx, from, args, async ({ me, at, store, root }) => {
     if (agent !== me) return notYou("sliks rx", agent, me);
-    const rows = await slikRowsIn(store);
-    const box = await boxesRefusal(ctx, root, heldIn(rows));
-    if (box !== null) return box;
+    const read = await importedRowsIn(ctx, root, store);
+    if (!read.success) return read;
+    const rows = read.data;
     const taken = newSliks(rows, agent);
     show(taken);
     const [first, ...rest] = taken.map(({ id }) =>

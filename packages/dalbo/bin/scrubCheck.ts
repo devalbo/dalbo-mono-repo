@@ -6,16 +6,17 @@
 //   has or would add, but the archives, stopping on each match no row of the list allows.
 // - `--row <file>:<line> --allowed <list>`: the row to fill in, once devalbo has accepted the line.
 // - `[<export zip>] [--pending <file>…] [--text <file>…]` (slice-012a, Design 4): the files it's named
-//   and nothing else; the rows read by kind and by file, and each the scrubber would change.
+//   and those beside a pending file named from it (slice-033a); the rows read by kind and by file, and each the scrubber would change.
 //
 // Exits 0 when it read and has nothing to say against it, 1 when it has, 2 when it can't read what it
 // was given, or was given nothing. Run from the repo's root.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { lstat, readFile, readlink } from "node:fs/promises";
+import { lstat, readdir, readFile, readlink } from "node:fs/promises";
 import { type FilePath, fileTextSchema } from "../src/adapters/ports.ts";
 import { cliWordSchema } from "../src/cli/words.ts";
 import { checkOf, exitOf, type Given } from "../src/secrets/check.ts";
+import { pendingGiven } from "../src/secrets/pendingBeside.ts";
 import { type Asked, askedOf, USAGE } from "../src/secrets/scan/asked.ts";
 import { type FilePorts, readAsCommitted } from "../src/secrets/scan/committed.ts";
 import { type GitList, gitListSchema } from "../src/secrets/scan/ports.ts";
@@ -67,6 +68,9 @@ const nodeFiles: FilePorts = {
 /** A file read as git commits it: a link as its target's path (A4). */
 const read = readAsCommitted(nodeFiles);
 
+/** A folder's names; none when it can't be listed, so what was named in it can't be read. */
+const namesIn = (folder: FilePath): Promise<readonly string[]> => readdir(folder).catch(() => []);
+
 /** A file's text, or null when it can't be read. */
 const given = (file: FilePath): Given => {
   try {
@@ -96,15 +100,20 @@ const answer = (lines: readonly string[], exit: 0 | 1 | 2): void => {
   process.exitCode = exit;
 };
 
-const files = ({ zip, pending, texts }: Extract<Asked, { is: "files" }>): void => {
+const files = async ({ zip, pending, texts }: Extract<Asked, { is: "files" }>): Promise<void> => {
   const bytes = zip === null ? null : zipAt(zip);
   if (zip !== null && bytes === null) {
     answer([`scrubCheck: ${zip} can't be read`], 2);
     return;
   }
+  const waiting = await pendingGiven({ names: namesIn, text: nodeFiles.text }, pending);
+  if (waiting === "changing") {
+    answer(["scrubCheck: the pending files kept changing while they were read: run it again"], 2);
+    return;
+  }
   const checked = checkOf(
     bytes,
-    pending.map((file) => given(file)),
+    waiting,
     texts.map((file) => given(file)),
   );
   answer(
@@ -115,7 +124,7 @@ const files = ({ zip, pending, texts }: Extract<Asked, { is: "files" }>): void =
 
 const asked = askedOf(process.argv.slice(2).map((word) => cliWordSchema.parse(word)));
 if (asked.is === "files") {
-  files(asked);
+  await files(asked);
 } else if (asked.is === "wrong") {
   answer([USAGE], 2);
 } else if (asked.is === "repo") {

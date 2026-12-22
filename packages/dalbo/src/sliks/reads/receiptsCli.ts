@@ -11,8 +11,7 @@ import { WHY } from "../../recording/why.ts";
 import { agentAsked, selfNotYou, whoWords } from "../agentAsked.ts";
 import { receipts, type Receipts } from "../queries/sliks.ts";
 import { sinceOf } from "../queries/since.ts";
-import { slikRowsIn } from "../rx.ts";
-import { boxesRefusal, heldIn } from "./boxes.ts";
+import { importedRowsIn } from "../rx.ts";
 import { POLL_LOOKS } from "../../poll/pollWords.ts";
 import { anyOf, lookedForBy, runsIn } from "./looks.ts";
 import { responseSaid } from "./owedCli.ts";
@@ -58,11 +57,10 @@ export const RECEIPTS = recorded(
     const read = await withStore(ctx, cwd, writeOf(asked), async (store, { me, repoId, root }) => {
       const mismatch = selfNotYou("sliks receipts", who.data, me);
       if (mismatch !== null) return mismatch;
-      const rows = await slikRowsIn(store);
-      const box = await boxesRefusal(ctx, root, heldIn(rows));
-      if (box !== null) return box;
+      const imported = await importedRowsIn(ctx, root, store);
+      if (!imported.success) return imported;
       const since = sinceOf(await runsIn(ctx, store, repoId), agent, RECEIPTS_LOOKS);
-      return succeeded(receipts(rows, agent, since));
+      return succeeded(receipts(imported.data, agent, since));
     });
     if (!read.success) return refuse(ctx, read.error);
     ctx.print(shownWords(`${said === null ? "" : "\n"}${receiptsShown(read.data)}`));

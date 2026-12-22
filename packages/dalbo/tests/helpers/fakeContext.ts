@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
   type Context,
@@ -23,7 +24,7 @@ import {
 import { JSONL_FS, type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
-import { noProcesses } from "./scriptedGit.ts";
+import { withoutProcesses } from "./git/scriptedGit.ts";
 import { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { importingIn, type JsonStorage, jsonStorage } from "./jsonStores.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
@@ -31,13 +32,14 @@ import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
 import { wsAt } from "./parts.ts";
+import type { ContextLockTimes } from "../../src/recording/usage/lockTimings.contract.ts";
 
 export { type FakeCode, gitBlobOf, ROOT_COMMIT } from "./fakeCode.ts";
 
 /** Paths as a test writes them, branded. */
 export const path = (raw: string): FilePath => filePathSchema.parse(raw);
 
-export interface FakeOptions extends FakeLayoutOptions {
+export interface FakeOptions extends FakeLayoutOptions, Partial<ContextLockTimes> {
   /** Files by path, as text. */
   readonly files?: Readonly<Record<string, string>>;
   readonly storeDir?: string;
@@ -52,11 +54,7 @@ export interface FakeOptions extends FakeLayoutOptions {
   readonly failing?: "sqlite" | "evolu";
   /** How many writes it refuses before taking them again, as a disk freed; always unless given. */
   readonly failTimes?: number;
-  /**
-   * The fact of a write the failing store refuses, counted from 1, keeping none of that write, as a
-   * store all or none does (slice-003a1, implementation, step 2); a write of fewer facts is taken.
-   * The first unless given.
-   */
+  /** The fact of a write the failing store refuses, from 1 (the first unless given), keeping none of it; fewer are taken. */
   readonly failAtFact?: number;
   /**
    * SQLite's COMMIT failing, as a full disk makes it, what it wrote undone (`heldOver`): at the end
@@ -130,12 +128,12 @@ const servedRelay: Context["facts"]["serveRelay"] = (_folder, _port, started) =>
 const jsonOpened = (
   json: JsonStorage,
   judged: JudgedStore,
-  { author, held }: Pick<StoreChoice, "author" | "held">,
+  { author, held, stillCurrent }: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
   return root === null
     ? Promise.reject(new Error("the fake opens the JSON store only at a judged root"))
-    : json.open(author, { held, at: { root, lockFolder: judged.folder } });
+    : json.open(author, { held, stillCurrent, at: { root, lockFolder: judged.folder } });
 };
 
 /** Opens SQLite's rows or Evolu's as a store in memory, the failing one failing as `options` say. */
@@ -190,6 +188,10 @@ const factsOver = (
       noted(judged, { kind: JSONL_FS, author: as.author });
       return jsonOpened(json, judged, as);
     },
+    openEvolu: (judged, { author, relay }) => {
+      noted(judged, { kind: "evolu", author, relay, held: null, stillCurrent: JUST_BUILT });
+      return Promise.resolve(open("evolu", author));
+    },
     openSqlite: (judged, author) => {
       noted(judged, { kind: "sqlite", author });
       return Promise.resolve(sqliteAs(author));
@@ -224,6 +226,8 @@ const envOf = (options: FakeOptions): Context["env"] => ({
   clanker: options.clanker === undefined ? null : envValueSchema.parse(options.clanker),
 });
 
+const inMemory = () => new Map<FactId, Row<DalboFacts>>();
+
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
 export const fakeContext = (options: FakeOptions = {}): Fake => {
   const say = sayOver(options);
@@ -231,16 +235,13 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const bytes = new Map<string, Uint8Array>();
   const [printed, printedError]: [ShownWords[], ShownWords[]] = [[], []];
   const opened: Opened[] = [];
-  const rows = {
-    sqlite: new Map<FactId, Row<DalboFacts>>(),
-    evolu: new Map<FactId, Row<DalboFacts>>(),
-  };
+  const rows = { sqlite: inMemory(), evolu: inMemory() };
   const json = jsonStorage();
   const clock = [...(options.clock ?? [0])];
   const startsAsked: SliceStartAsked[] = [];
   const folder = fakeLayout(options, json.lock.port);
   const ctx: Context = {
-    processes: noProcesses(options.running),
+    ...withoutProcesses(options.running),
     files: filesOver(files, options.readOnly, options.links, bytes),
     code: codeOver(options.code ?? {}, startsAsked),
     facts: parityOver({
@@ -260,6 +261,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     say,
     sayError: options.sayError ?? say,
     timings: { report: () => null },
+    lockTimes: options.lockTimes ?? { take: () => [] },
     ask: folder.ask,
   };
   return {

@@ -178,14 +178,14 @@ describe("dalbo init naming the repo (slice-003a2a, V30, G7)", () => {
   it("is refused while another dalbo holds the lock", async () => {
     const ran = await cli(fakeOn(NOTHING, { locked: true }), "init", "--store", "sqlite");
     expect(ran.code).toBe(2);
-    expect(ran.printed.join("\n")).toMatch(/STORE_LOCKED: another dalbo is making or migrating/u);
+    expect(ran.printed.join("\n")).toMatch(/STORE_LOCKED: another dalbo has been using the store/u);
   });
 
   it("is refused on a store set up while another dalbo holds the lock, naming nothing (slice-022a, A16)", async () => {
     const fake = fakeOn(SET_UP, { locked: true });
     const ran = await cli(fake, "init", "--store", "sqlite");
     expect(ran.code).toBe(2);
-    expect(ran.printed.join("\n")).toMatch(/STORE_LOCKED: another dalbo is making or migrating/u);
+    expect(ran.printed.join("\n")).toMatch(/STORE_LOCKED: another dalbo has been using the store/u);
     expect([...fake.rows.sqlite.values()].filter(({ fact }) => fact.type === "repoNamed")).toEqual(
       [],
     );

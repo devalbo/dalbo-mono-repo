@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../helpers/locks/timed.ts";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { getTableColumns } from "drizzle-orm";
@@ -16,9 +17,10 @@ import { V1_EVOLU_TABLES } from "../../../src/facts/v1/evoluTables.ts";
 import { V1_FACTS } from "../../../src/facts/v1/schemas.ts";
 import { V1_SQLITE_TABLES } from "../../../src/facts/v1/sqliteTables.ts";
 import { sqliteUpTo } from "../../helpers/invented.ts";
-import { VERSION_1, VERSION_3 } from "../../helpers/storeConfigs.ts";
+import { VERSION_1, VERSION_4 } from "../../helpers/storeConfigs.ts";
 import { v1SliceFact } from "../../helpers/v1Facts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 
 /**
  * What SQLite says of a table's columns: each one's name, type and whether it takes null, the
@@ -40,7 +42,7 @@ const columnsSchemaOf = (raw: DatabaseSync, table: string) =>
 describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
   it("has its three facts' tables as its five migrations made them, every column and CHECK", () => {
     const file = sqliteFileSchema.parse(join(tempFolder("dalbo-v1-"), "dalbo-db.sqlite"));
-    makeSqliteStore(sqliteUpTo(5), file);
+    makeSqliteStore(sqliteUpTo(5), file, TEN_SECONDS, NODE_TIMING);
     const raw = new DatabaseSync(file);
     for (const table of Object.values(V1_SQLITE_TABLES)) {
       const { name, checks } = getTableConfig(table);
@@ -75,10 +77,16 @@ describe("version 1, kept to read (slice-003a2a, implementation 11)", () => {
 /** A version-1 store's file, made at its five migrations, holding `facts` by devalbo. */
 const versionOneFile = async (facts: readonly ReturnType<typeof v1SliceFact>[]) => {
   const file = sqliteFileSchema.parse(join(tempFolder("dalbo-v1-"), "dalbo-db.sqlite"));
-  makeSqliteStore(sqliteUpTo(5), file);
-  const store = openSqliteStore(sqliteUpTo(5), file, agentSchema.parse("devalbo"));
+  makeSqliteStore(sqliteUpTo(5), file, TEN_SECONDS, NODE_TIMING);
+  const store = openSqliteStore(
+    sqliteUpTo(5),
+    file,
+    agentSchema.parse("devalbo"),
+    TEN_SECONDS,
+    NODE_TIMING,
+  );
   await store.write(facts);
-  await store.close();
+  await store[Symbol.asyncDispose]();
   return file;
 };
 
@@ -86,20 +94,22 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
   it("refuses this dalbo's migrations on a file whose version-1 tables hold a row, changing nothing", async () => {
     const file = await versionOneFile([v1SliceFact(), v1SliceFact({ slice: "slice-002" })]);
     expect(() => {
-      makeSqliteStore(DALBO_SQLITE, file);
+      makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     }).toThrow(VersionOneRowsHeld);
     expect(() => {
-      makeSqliteStore(DALBO_SQLITE, file);
+      makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
     }).toThrow(/holds 2 rows of version 1/u);
-    expect(await readMigrations(file)).toEqual({ migrations: VERSION_1 });
+    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_1 });
   });
 
   it("migrates one holding none, dropping version 1's tables; and version 1's own schemas pass", async () => {
     const held = await versionOneFile([v1SliceFact()]);
-    makeSqliteStore(sqliteUpTo(5), held);
+    makeSqliteStore(sqliteUpTo(5), held, TEN_SECONDS, NODE_TIMING);
     const empty = await versionOneFile([]);
-    makeSqliteStore(DALBO_SQLITE, empty);
-    expect(await readMigrations(empty)).toEqual({ migrations: VERSION_3 });
+    makeSqliteStore(DALBO_SQLITE, empty, TEN_SECONDS, NODE_TIMING);
+    expect(await readMigrations(empty, TEN_SECONDS, NODE_TIMING)).toEqual({
+      migrations: VERSION_4,
+    });
     const raw = new DatabaseSync(empty);
     const tables = raw
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'slice%'")

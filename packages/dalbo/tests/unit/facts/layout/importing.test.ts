@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../../../src/commands/store/judged.ts";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -8,7 +9,7 @@ import {
   STORE_FILES,
   storeFolderSchema,
 } from "../../../../src/facts/storeWhere.ts";
-import { SAID_NOTHING, scratchFolder } from "../../../helpers/storeFiles.ts";
+import { factsGiven, scratchFolder } from "../../../helpers/storeFiles.ts";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { type Importing, moved } from "../../../../src/facts/layout/make.ts";
@@ -16,7 +17,7 @@ import { factId } from "../../../../src/facts/factId.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const facts = factsOver({ once: () => null }, SAID_NOTHING);
+const facts = factsOver(factsGiven());
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;
@@ -62,7 +63,11 @@ const json = () => ({
 
 /** A slice's row kept in the JSON store being built. */
 const kept = async (importing: Importing) => {
-  const store = await facts.openJson(importing.store, { author: AUTHOR, held: null });
+  const store = await facts.openJson(importing.store, {
+    author: AUTHOR,
+    held: null,
+    stillCurrent: JUST_BUILT,
+  });
   const fact = sliceAddedFact();
   await store.keep([{ id: await factId(fact, AUTHOR), author: AUTHOR, fact }]);
 };

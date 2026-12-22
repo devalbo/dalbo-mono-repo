@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { pendingText } from "../../helpers/locks/pending/pendingText.ts";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -30,7 +31,7 @@ const pendingFact = z.looseObject({ fact: z.record(z.string(), z.unknown()) });
 
 /** The facts of the pending file's rows. */
 const pendingIn = (fake: Fake) =>
-  (fake.files.get(PENDING) ?? "")
+  pendingText(fake, PENDING)
     .split("\n")
     .filter((line) => line !== "")
     .map((line) => pendingFact.parse(JSON.parse(line)).fact);

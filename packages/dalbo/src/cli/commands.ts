@@ -25,6 +25,7 @@ import { formatUsage, formatUsageTerm } from "@optique/core/usage";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
 import { PAGES_GROUP, PAGES_RENDER } from "../pages/renderCli.ts";
+import { RECORDS_CHECKPOINT, RECORDS_GROUP } from "../commits/checkpointCli.ts";
 import { LABEL } from "../sliks/labelCli.ts";
 import { SLIKS_GROUP } from "../sliks/sliksCli.ts";
 import { INBOX } from "../sliks/reads/inboxCli.ts";
@@ -116,6 +117,7 @@ export const COMMANDS: readonly Declared[] = [
   FACTS_EXPORT,
   FACTS_IMPORT,
   PAGES_RENDER,
+  RECORDS_CHECKPOINT,
   LABEL,
   TX,
   RX,
@@ -138,6 +140,7 @@ const SLICE_TOP = groupOf("slice", SLICE_GROUP);
 const SLICES_TOP = commandOf("slices", SLICES.parser);
 const FACTS_TOP = groupOf("facts", FACTS_GROUP);
 const PAGES_TOP = groupOf("pages", PAGES_GROUP);
+const RECORDS_TOP = groupOf("records", RECORDS_GROUP);
 const LABEL_TOP = commandOf("label", LABEL.parser);
 const SLIKS_TOP = groupOf("sliks", SLIKS_GROUP);
 const POLL_TOP = commandOf("poll", POLL.parser);
@@ -155,6 +158,7 @@ export const ROOT = or(
   SLICES_TOP,
   FACTS_TOP,
   PAGES_TOP,
+  RECORDS_TOP,
   LABEL_TOP,
   SLIKS_TOP,
   POLL_TOP,
@@ -180,6 +184,7 @@ const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
   [commandWords("slices"), SLICES_TOP],
   [groupWords("facts"), FACTS_TOP],
   [groupWords("pages"), PAGES_TOP],
+  [groupWords("records"), RECORDS_TOP],
   [commandWords("label"), LABEL_TOP],
   [groupWords("sliks"), SLIKS_TOP],
   [commandWords("poll"), POLL_TOP],

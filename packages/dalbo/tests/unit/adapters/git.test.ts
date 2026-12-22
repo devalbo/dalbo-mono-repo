@@ -8,7 +8,7 @@ import {
   sliceIdSchema,
 } from "../../../src/facts/sliceSchema.ts";
 import { path } from "../../helpers/fakeContext.ts";
-import { out, scripted } from "../../helpers/scriptedGit.ts";
+import { out, scripted } from "../../helpers/git/scriptedGit.ts";
 
 const HERE = path("/r");
 const OLDEST = "fedcba9876543210fedcba9876543210fedcba98";

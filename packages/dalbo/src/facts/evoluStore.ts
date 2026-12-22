@@ -1,15 +1,6 @@
-import { randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import {
-  AppName,
-  createAppOwner,
-  createEvolu,
   createOwnerWebSocketTransport,
   createQueryBuilder,
-  createRun,
-  createSharedOwner,
-  OwnerSecret,
   RelayUrl,
   type SharedOwner,
 } from "@evolu/common";
@@ -19,18 +10,18 @@ import {
   type SyncState,
   syncStateToRelaySyncStates,
 } from "@evolu/common/local-first";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
-import { z } from "zod";
-import { nodeEvoluDeps } from "./evoluNode.ts";
+import { appIn } from "./evolu/app.ts";
 import {
   type AnyTables,
   EVOLU_TABLES,
   type EvoluTables,
   type FactsEvolu,
   fromEvolu,
-} from "./evoluTables.ts";
-import { writerOver } from "./evoluWriter.ts";
+} from "./evolu/evoluTables.ts";
+import type { EvoluFolder } from "./evolu/files.ts";
+import { madeWhole } from "./evolu/madeWhole.ts";
+import type { EvoluStoreGiven } from "./storeHolding.contract.ts";
+import { writerOver } from "./evolu/evoluWriter.ts";
 import type { RelayAddress } from "./relayAddress.ts";
 import type { Agent } from "./sliceSchema.ts";
 import {
@@ -46,19 +37,9 @@ import {
 import { type IdOf, withIds } from "./factId.ts";
 import type { RepoLists } from "./kinds/lists.ts";
 import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
-import { isNamed, STORE_FILES } from "./storeWhere.ts";
-import { RelaySlow, type Waited, waitFor } from "./waitFor.ts";
+import { RelaySlow, type TimedWait, type Waited, waitFor } from "./evolu/waitFor.ts";
 
-/** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
-export const evoluFolderSchema = defaultBranded(
-  "EvoluFolder",
-  z.string().refine(isNamed(STORE_FILES.evolu), `Evolu's folder is named ${STORE_FILES.evolu}`),
-).schema();
-export type EvoluFolder = Inferred<typeof evoluFolderSchema>;
-
-/** A file that keeps one secret: an author's, or the group's. */
-const secretFileSchema = defaultBranded("SecretFile", z.string().min(1)).schema();
-type SecretFile = Inferred<typeof secretFileSchema>;
+export { type EvoluFolder, evoluFolderSchema } from "./evolu/files.ts";
 
 /** What an Evolu store is opened with: the fact schemas, and the tables made from them. */
 export interface EvoluSchema<S extends FactSchemas<S>> {
@@ -73,26 +54,13 @@ export interface EvoluSchema<S extends FactSchemas<S>> {
 /** dalbo's facts, as the Evolu store keeps them. */
 export const DALBO_EVOLU: EvoluSchema<DalboFacts> = { facts: FACTS, tables: EVOLU_TABLES };
 
-/** What each author's Evolu app (and so their database file) is named after, with their name. */
-export const APP_PREFIX = "dalbo-db";
-
 /** How long a store waits for the relay before it reads, or before it closes after a write. */
 const SYNC_WAIT_MS = 5000;
 
-/** A secret kept in a file only this user can read, made on first use. */
-const secretIn = async (file: SecretFile): Promise<OwnerSecret> => {
-  const made = randomBytes(32).toString("base64url");
-  await writeFile(file, made, { mode: 0o600, flag: "wx" }).catch((error: unknown) => {
-    // Another agent made it first: theirs is the one.
-    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) {
-      throw error;
-    }
-  });
-  const text = await readFile(file, "utf8");
-  return OwnerSecret.orThrow(new Uint8Array(Buffer.from(text, "base64url")));
-};
-
-/** The rows of the group's own facts in one table: not deleted, which dalbo never does anyway. */
+/**
+ * The rows of the group's own facts in one table: not deleted, which dalbo never does anyway. Read from
+ * the file each time, never Evolu's cache, which another process's write doesn't empty (slice-033, Design 4).
+ */
 const rowsOf = (
   evolu: FactsEvolu,
   tables: AnyTables,
@@ -108,6 +76,7 @@ const rowsOf = (
         .where("ownerId", "=", group.id)
         .where("isDeleted", "is not", 1),
     ),
+    { cache: false },
   );
 
 /** This relay's status for the group: syncing, synced, unreachable, or failed. */
@@ -146,13 +115,13 @@ const SETTLED: ReadonlySet<string> = new Set(["Synced", ...OFFLINE]);
  * Without a relay, facts stay in this author's database and sync the next time it opens.
  */
 const syncedOver =
-  (evolu: FactsEvolu, deps: EvoluDeps, group: SharedOwner, url: RelayUrl, waitMs: number) =>
+  (evolu: FactsEvolu, deps: EvoluDeps, group: SharedOwner, url: RelayUrl, wait: TimedWait) =>
   (): Promise<Waited> => {
     const status = (state: SyncState | null) => relayStatus(state, evolu, group, url) ?? "";
     const waiting = waitFor(
       deps.syncState,
       (state) => SETTLED.has(status(state)),
-      waitMs,
+      wait,
       (state) => OFFLINE.has(status(state)),
     );
     evolu.requestSync(group.id);
@@ -167,42 +136,6 @@ export interface EvoluStoreOptions {
   readonly relay: RelayAddress;
   readonly syncWaitMs?: number;
 }
-
-/** The author's own owner, and the machine's group, from their secrets in the store's folder. */
-const ownersIn = async (folder: EvoluFolder, author: Agent) => {
-  await mkdir(join(folder, "authors"), { recursive: true });
-  const appOwner = createAppOwner(
-    await secretIn(secretFileSchema.parse(join(folder, "authors", `${author}.secret`))),
-  );
-  const group = createSharedOwner(
-    await secretIn(secretFileSchema.parse(join(folder, "group.secret"))),
-  );
-  return { appOwner, group };
-};
-
-/** An author's Evolu app over their own database in the store's folder, and how to end it. */
-export const appIn = async (tables: AnyTables, folder: EvoluFolder, author: Agent) => {
-  const { appOwner, group } = await ownersIn(folder, author);
-  // Evolu's Node driver opens `<name>.db` in the working directory; see evoluNode.ts.
-  const previous = process.cwd();
-  process.chdir(folder);
-  const deps = nodeEvoluDeps();
-  const run = createRun(deps);
-  // The author's own owner stays on this machine: only the group syncs.
-  const evolu = await run.ok(
-    createEvolu(tables, {
-      appName: AppName.orThrow(`${APP_PREFIX}-${author}`),
-      appOwner,
-      transports: [],
-    }),
-  );
-  const end = async () => {
-    await evolu[Symbol.asyncDispose]();
-    run[Symbol.dispose]();
-    process.chdir(previous);
-  };
-  return { evolu, deps, group, end };
-};
 
 /** Every fact of a type the group holds, parsed by its schema. */
 export const listerOver =
@@ -228,22 +161,28 @@ export const listerOver =
  */
 export const openEvoluStore = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
-  options: EvoluStoreOptions,
+  options: EvoluStoreGiven,
 ): Promise<FactStore<S>> => {
-  const { folder, author, syncWaitMs = SYNC_WAIT_MS } = options;
+  const { folder, author, clock, syncWaitMs: waitMs = SYNC_WAIT_MS } = options;
   const tables: AnyTables = schema.tables;
-  const { evolu, deps, group, end } = await appIn(tables, folder, author);
+  await madeWhole(tables, { folder, author }, options.running);
+  await using opening = new AsyncDisposableStack();
+  const { evolu, deps, group } = opening.use(await appIn(tables, folder, author));
   const url = RelayUrl.orThrow(options.relay);
   evolu.useOwner(group, {
     transports: [createOwnerWebSocketTransport({ url, ownerId: group.id })],
   });
-  const synced = syncedOver(evolu, deps, group, url, syncWaitMs);
+  const synced = syncedOver(evolu, deps, group, url, { waitMs, clock });
   // Reached and silent past the wait: refused, never read without the other authors' facts (A17);
   // a connection still being made is a relay not reached, and goes on as an unreachable one does.
   if ((await synced()) === "timed out" && connected(deps.syncState.get(), evolu, group, url)) {
-    await end();
-    throw new RelaySlow(url, syncWaitMs);
+    throw new RelaySlow(url, waitMs);
   }
+  // Closed, it syncs first, then ends its app, though that sync fails.
+  opening.defer(async () => {
+    await synced();
+  });
+  const opened = opening.move();
   const writeFresh = writerOver<S>(evolu, tables, group, author);
   return {
     batches: "all-or-none",
@@ -267,9 +206,6 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
     },
     list: listerOver(schema, evolu, group),
     exclusive: (body) => body(),
-    close: async () => {
-      await synced();
-      await end();
-    },
+    [Symbol.asyncDispose]: () => opened.disposeAsync(),
   };
 };

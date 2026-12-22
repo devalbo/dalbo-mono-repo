@@ -95,7 +95,7 @@ describe("facts copy's second look, once the lock is had (choice 9)", () => {
   it("is refused, STORE_LOCKED, with the lock held past the wait", async () => {
     const { fake, code, words } = await ran(SQLITE_LOST, { locked: true });
     expect(code).toBe(2);
-    expect(words).toMatch(/^dalbo: STORE_LOCKED: another dalbo is making or migrating the store/u);
+    expect(words).toMatch(/^dalbo: STORE_LOCKED: another dalbo has been using the store/u);
     expect(fake.layout.filled).toEqual([]);
   });
 

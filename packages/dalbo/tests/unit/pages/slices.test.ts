@@ -3,10 +3,11 @@ import { sliceIdSchema } from "../../../src/facts/kinds/brands.ts";
 import {
   slicePageQuery,
   slicePageSchema,
+  sliceRowsOf,
   slicesPageQuery,
   slicesPageSchema,
 } from "../../../src/pages/slices.ts";
-import { PAGE_ROWS } from "../../helpers/pageRows.ts";
+import { PAGE_ROWS } from "../../helpers/pages/pageRows.ts";
 
 /**
  * The slices' two pages as query functions (slice-012c, Design 2): the structure from the rows,
@@ -15,7 +16,7 @@ import { PAGE_ROWS } from "../../helpers/pageRows.ts";
 
 describe("the slices' pages, as structures", () => {
   it("makes slices.md's tree from the rows, each slice under its parent, and parses under its schema", () => {
-    const page = slicesPageQuery(PAGE_ROWS);
+    const page = slicesPageQuery(sliceRowsOf(PAGE_ROWS));
     expect(slicesPageSchema.parse(page)).toEqual(page);
     const tree = page.slices.map((node) => [
       node.slice,
@@ -34,7 +35,7 @@ describe("the slices' pages, as structures", () => {
   });
 
   it("makes a slice's page from the rows, its part and each subslice's, and parses under its schema", () => {
-    const page = slicePageQuery(PAGE_ROWS, sliceIdSchema.parse("slice-001"));
+    const page = slicePageQuery(sliceRowsOf(PAGE_ROWS), sliceIdSchema.parse("slice-001"));
     expect(slicePageSchema.parse(page)).toEqual(page);
     expect(page.part.known?.state).toBe("building");
     expect(page.part.facts.map((fact) => fact.type)).toEqual([

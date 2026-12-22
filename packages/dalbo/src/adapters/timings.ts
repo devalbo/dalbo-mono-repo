@@ -4,6 +4,7 @@ import type { DalboFacts } from "../facts/schema.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
+import type { LockTimes } from "../recording/usage/lockTimings.contract.ts";
 import type { Facts, Processes, Timings } from "./ports.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 
@@ -46,12 +47,35 @@ export interface Timing {
   readonly timings: Timings;
   readonly facts: (facts: Facts) => Facts;
   readonly processes: (processes: Processes) => Processes;
+  /** Each lock's waits and holds, a line for each; a refusal has none of its own (slice-033a). */
+  readonly lockTimes: LockTimes;
 }
+
+type Totals = Map<TimingLabel, { readonly count: number; readonly ms: number }>;
+
+/** `ms` more under `what`, counted. */
+const added = (totals: Totals, what: TimingLabel, ms: number): void => {
+  const before = totals.get(what) ?? { count: 0, ms: 0 };
+  totals.set(what, { count: before.count + 1, ms: before.ms + ms });
+};
+
+/** The locks' waits and holds, added to `totals` as they're told. */
+const lockTimesInto = (totals: Totals): LockTimes => ({
+  waited: (lock, ms) => {
+    added(totals, label(`${lock} lock wait`), ms);
+  },
+  held: (lock, ms) => {
+    added(totals, label(`${lock} lock held`), ms);
+  },
+  refused: () => {
+    // its wait is told; a refusal has no line of its own
+  },
+});
 
 /** Times `work` under `what`, adding it to `totals`. */
 const timed = async <R>(
   clock: Clock,
-  totals: Map<TimingLabel, { readonly count: number; readonly ms: number }>,
+  totals: Totals,
   what: TimingLabel,
   work: () => Promise<R>,
 ): Promise<R> => {
@@ -59,47 +83,65 @@ const timed = async <R>(
   try {
     return await work();
   } finally {
-    const before = totals.get(what) ?? { count: 0, ms: 0 };
-    totals.set(what, { count: before.count + 1, ms: before.ms + clock() - began });
+    added(totals, what, clock() - began);
   }
 };
 
-/** Timings on `clock`, from now: the stores and processes wrapped to record into them. */
+/** Runs `work`, its time added under `what`. */
+type Time = <R>(what: string, work: () => Promise<R>) => Promise<R>;
+
+/** What the JSON store does under its lock, timed by `time`; the lock's own wait is in none of its writes. */
+const heldByJson = (
+  inner: JsonStore<DalboFacts>,
+  time: Time,
+): Pick<JsonStore<DalboFacts>, "writeHeld" | "keepHeld" | "staging" | "everyPage"> => ({
+  writeHeld: (facts, hold) => time(`${JSONL_FS} writeHeld`, () => inner.writeHeld(facts, hold)),
+  keepHeld: (rows, hold) => time(`${JSONL_FS} keepHeld`, () => inner.keepHeld(rows, hold)),
+  staging: (body) => time(`${JSONL_FS} staging`, () => inner.staging(body)),
+  everyPage: (check) => time(`${JSONL_FS} everyPage`, () => inner.everyPage(check)),
+});
+
+/**
+ * Timings on `clock`, from now: the stores and processes wrapped to record into them. SQLite's held
+ * write is timed as its write is, Evolu's write within it.
+ */
 export const timingOn = (clock: Clock): Timing => {
   const began = clock();
-  const totals = new Map<TimingLabel, { readonly count: number; readonly ms: number }>();
-  const time = <R>(what: string, work: () => Promise<R>) => timed(clock, totals, label(what), work);
+  const totals: Totals = new Map();
+  const time: Time = (what, work) => timed(clock, totals, label(what), work);
   const store = (kind: string, inner: FactStore<DalboFacts>): FactStore<DalboFacts> => ({
     batches: inner.batches,
     write: (facts) => time(`${kind} write`, () => inner.write(facts)),
     keep: (rows) => time(`${kind} keep`, () => inner.keep(rows)),
     list: (type) => time(`${kind} list ${type}`, () => inner.list(type)),
     exclusive: (body) => inner.exclusive(body),
-    close: () => time(`${kind} close`, () => inner.close()),
+    [Symbol.asyncDispose]: () =>
+      time(`${kind} close`, async () => {
+        await inner[Symbol.asyncDispose]();
+      }),
   });
-  // SQLite's held write timed as its write is, Evolu's write within it.
   const sqliteStore = (inner: SqliteStore<DalboFacts>): SqliteStore<DalboFacts> => ({
     ...store("sqlite", inner),
     writeHeld: (facts, then) => time("sqlite writeHeld", () => inner.writeHeld(facts, then)),
     keepHeld: (rows, then) => time("sqlite keepHeld", () => inner.keepHeld(rows, then)),
     rewrite: (gone, rows) => time("sqlite rewrite", () => inner.rewrite(gone, rows)),
   });
-  // The JSON store's writes under the trio's hold the same; its lock's wait is in none of them.
   const jsonStore = (inner: JsonStore<DalboFacts>): JsonStore<DalboFacts> => ({
+    ...inner,
     ...store(JSONL_FS, inner),
-    locking: (body) => inner.locking(body),
-    writeHeld: (facts, hold) => time(`${JSONL_FS} writeHeld`, () => inner.writeHeld(facts, hold)),
-    keepHeld: (rows, hold) => time(`${JSONL_FS} keepHeld`, () => inner.keepHeld(rows, hold)),
-    everyPage: (check) => time(`${JSONL_FS} everyPage`, () => inner.everyPage(check)),
+    ...heldByJson(inner, time),
   });
   return {
     timings: { report: () => summary(totals, clock() - began) },
+    lockTimes: lockTimesInto(totals),
     facts: (facts) => ({
       ...facts,
       openSqlite: async (judged, author) =>
         sqliteStore(await time("sqlite open", () => facts.openSqlite(judged, author))),
       openJson: async (judged, as) =>
         jsonStore(await time(`${JSONL_FS} open`, () => facts.openJson(judged, as))),
+      openEvolu: async (judged, as) =>
+        store("evolu", await time("evolu open", () => facts.openEvolu(judged, as))),
       open: async (judged, choice) =>
         store(choice.kind, await time(`${choice.kind} open`, () => facts.open(judged, choice))),
     }),

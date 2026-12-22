@@ -1,3 +1,5 @@
+import { JUST_BUILT } from "../../src/commands/store/judged.ts";
+import { NODE_TIMING } from "./locks/timed.ts";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
@@ -13,6 +15,11 @@ import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { configOf } from "./storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
+import type { FactsTimed } from "../../src/recording/usage/lockTimings.contract.ts";
+import { UNTOLD } from "./locks/timed.ts";
+import { nodeProcesses } from "../../src/adapters/node.ts";
+import { nodeClock } from "../../src/adapters/node/lock.ts";
 
 /** A folder of its own for a test, inside one of its own, removed at its file's end (slice-022a, A13). */
 export const scratchFolder = (): { readonly folder: string } => {
@@ -118,7 +125,7 @@ export const evoluOldAuthorMade = async (
 
 /** A second process holding the folder's lock until it's released or killed. */
 export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
-  started("holdLock.ts", [folder]);
+  started("locks/holdLock.ts", [folder]);
 
 /**
  * A folder as a judged store, for tests of the stores themselves, below the judging: the folder
@@ -126,9 +133,29 @@ export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
  */
 export const judgedAt = async (folder: StoreFolder): Promise<JudgedStore> => {
   await mkdir(folder, { recursive: true });
-  makeSqliteStore(DALBO_SQLITE, sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)));
+  makeSqliteStore(
+    DALBO_SQLITE,
+    sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
+    TEN_SECONDS,
+    NODE_TIMING,
+  );
   return judgedStoreOf(folder, { is: "current" }, configOf("parity"));
 };
 
 /** Where a store's words go when a test doesn't look at them: nowhere. */
 export const SAID_NOTHING = (): void => undefined;
+
+/** What `factsOver` is given in a test, but for what the test says: hears no signal, says nothing, waits as dalbo does. */
+export const factsGiven = (but: Partial<FactsTimed> = {}): FactsTimed => ({
+  stopper: { once: () => null },
+  said: SAID_NOTHING,
+  lockWait: TEN_SECONDS,
+  clock: nodeClock,
+  lockTimes: UNTOLD,
+  running: nodeProcesses.running,
+  syncWaitMs: null,
+  ...but,
+});
+
+/** A store opened under no hold, by a test that has just made it. */
+export const UNHELD = { held: null, stillCurrent: JUST_BUILT } as const;

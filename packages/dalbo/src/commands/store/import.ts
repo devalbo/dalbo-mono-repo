@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "./judged.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { type Context, type FilePath, filePathSchema } from "../../adapters/ports.ts";
 import { checkedZip, type Manifest } from "../../facts/export/manifest.ts";
@@ -11,7 +12,7 @@ import type { Agent } from "../../facts/sliceSchema.ts";
 import { JSONL_FS, type StoreFolder } from "../../facts/storeWhere.ts";
 import { jsonFilesAt, type JsonRoot } from "../../facts/json/jsonFiles.ts";
 import type { LockHold } from "../../facts/json/lockHeld.ts";
-import type { PageOf } from "../../facts/json/pagesWritten.ts";
+import type { PageOf } from "../../facts/json/pages/pagesWritten.ts";
 import { optionNamed } from "../../catalog/said.ts";
 import { askedFor } from "./init/asked.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
@@ -21,7 +22,6 @@ import { type Building, differing, kindFilesOf } from "./export.ts";
 import { olderRowsOf, rowsOf, type RowsRead, type ZipRows } from "./importRows.ts";
 import { rewriterOf } from "./migrate.ts";
 import { REWRITES } from "../../facts/migrating/steps.ts";
-import { lockedRefusal } from "./judged.ts";
 import { slowRefused } from "./refusals.ts";
 import { suggested } from "../../catalog/said.ts";
 
@@ -94,9 +94,9 @@ interface ZipRead {
 }
 
 /**
- * The zip's rows, by the version it was exported at: this dalbo's, read; the one before slice-012c's
- * migration, read with its kinds and rewritten (slice-012c, R8; round 7, 24: "Rewrite on import");
- * null for any older.
+ * The zip's rows, by the version it was exported at: slice-012c's or later, read as they are, since
+ * no migration after it changes a row, only what one may say (slice-033a's); the one before it, read
+ * with its kinds and rewritten (slice-012c, R8; round 7, 24: "Rewrite on import"); null for any older.
  */
 const rowsAt = async (
   ctx: Context,
@@ -104,11 +104,12 @@ const rowsAt = async (
   checked: { readonly manifest: Manifest; readonly files: ReadonlyMap<ZipName, Uint8Array> },
 ): Promise<RowsRead | null> => {
   const known = ctx.facts.known.map(({ name }) => name);
-  const after = known.slice(known.indexOf(checked.manifest.version.name) + 1);
-  if (after.length === 0) return rowsOf(checked.files);
-  return after.length === 1 && after[0] === REWRITES
+  const [at, rewrites] = [known.indexOf(checked.manifest.version.name), known.indexOf(REWRITES)];
+  if (at === known.length - 1) return rowsOf(checked.files);
+  if (rewrites === -1 || at < rewrites - 1) return null;
+  return at < rewrites
     ? olderRowsOf(checked.files, await rewriterOf(place))
-    : null;
+    : rowsOf(checked.files);
 };
 
 /** The zip read, checked against its manifest, and its rows; or why it's refused. */
@@ -156,27 +157,26 @@ export const build = async (
   for (const store of keptBy(place.kind)) {
     await ctx.facts.make(importing.store.folder, store, place.me);
     for (const [author, kept] of rows.byAuthor) {
-      const opened = await ctx.facts.open(importing.store, {
+      await using opened = await ctx.facts.open(importing.store, {
         kind: store,
         author,
         relay: place.relay,
         held: null,
+        stillCurrent: JUST_BUILT,
       });
-      try {
-        await opened.keep(kept);
-      } finally {
-        await opened.close();
-      }
+      await opened.keep(kept);
     }
   }
   if (importing.store.jsonRoot === null) return;
   const { me: author, relay } = place;
-  const json = await ctx.facts.open(importing.store, { kind: JSONL_FS, author, relay, held: null });
-  try {
-    await json.keep([...rows.byAuthor.values()].flat());
-  } finally {
-    await json.close();
-  }
+  await using json = await ctx.facts.open(importing.store, {
+    kind: JSONL_FS,
+    author,
+    relay,
+    held: null,
+    stillCurrent: JUST_BUILT,
+  });
+  await json.keep([...rows.byAuthor.values()].flat());
 };
 
 /** Under the lock: the folder looked at again, the store built apart, checked, and put in place. */
@@ -236,12 +236,12 @@ const pagesOf = async (
   }: { readonly config: StoreConfig; readonly hold: LockHold; readonly root: JsonRoot },
 ): Promise<NonNullable<Imported["json"]>> => {
   const judged = madeStoreOf(place.folder, config);
-  const store = await ctx.facts.openJson(judged, { author: place.me, held: hold });
-  try {
-    return { root, pages: (await store.everyPage(false)).pages };
-  } finally {
-    await store.close();
-  }
+  await using store = await ctx.facts.openJson(judged, {
+    author: place.me,
+    held: hold,
+    stillCurrent: JUST_BUILT,
+  });
+  return { root, pages: (await store.everyPage(false)).pages };
 };
 
 /** Refused when the zip is another repo's: both known, and not the same. */
@@ -280,8 +280,7 @@ export const importFacts = async (
   if (!read.success) return read;
   const repo = await otherRepo(ctx, building, zip, read.data.manifest);
   if (!repo.success) return repo;
-  const done = await ctx.facts.holdingLock(building.folder, (hold) =>
+  return ctx.facts.holdingLock(building.folder, (hold) =>
     slowRefused(() => importUnderLock(ctx, building, { zip, read: read.data, hold })),
   );
-  return done.held ? done.value : lockedRefusal(building.folder);
 };

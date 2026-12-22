@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import { describe, expect, it } from "vitest";
 import { serveRelay, storeWhereOf, withStore, writeTo } from "../../../src/commands/storeAccess.ts";
 import { succeeded } from "../../../src/commands/result.ts";
@@ -64,9 +65,9 @@ describe("withStore (slice-002a2, Design 1)", () => {
     // opened over the fake's stores (parityOver).
     expect(fake.opened.map(({ choice }) => choice)).toEqual([
       { kind: "sqlite", author: ME },
-      { kind: "evolu", author: ME, relay: DALBO_RELAY, held: null },
+      { kind: "evolu", author: ME, relay: DALBO_RELAY, held: null, stillCurrent: JUST_BUILT },
       { kind: "sqlite", author: ME },
-      { kind: "evolu", author: ME, relay: OTHER_RELAY, held: null },
+      { kind: "evolu", author: ME, relay: OTHER_RELAY, held: null, stillCurrent: JUST_BUILT },
     ]);
   });
 
