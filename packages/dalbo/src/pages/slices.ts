@@ -104,6 +104,13 @@ export const ofKind = <F extends FactSchema>(
       : [];
   });
 
+/** What the rows say of the slices, read once (slice-033b): every slice's view, and its rows by the page they're on. */
+export interface SliceRows {
+  readonly views: readonly SliceView[];
+  /** Each page's slice, and under it each slice on that page with its rows, in the order given. */
+  readonly onPage: ReadonlyMap<SliceId, ReadonlyMap<SliceId, readonly PageRow[]>>;
+}
+
 /** Every slice the rows make, as `slices` shows them. */
 const viewsOf = (rows: readonly PageRow[]): readonly SliceView[] =>
   viewSlices({
@@ -146,6 +153,21 @@ const factOf = (row: PageRow): Inferred<typeof factShownSchema> => ({
 const oldestFirst = (a: PageRow, b: PageRow): number =>
   String(a.atTime).localeCompare(String(b.atTime)) || String(a.id).localeCompare(String(b.id));
 
+/** The rows read for the slices' pages, gone through once, however many pages are made from them. */
+export const sliceRowsOf = (rows: readonly PageRow[]): SliceRows => {
+  const onPage = new Map<SliceId, Map<SliceId, PageRow[]>>();
+  for (const row of rows) {
+    const slice = sliceOf(row);
+    if (slice === null) continue;
+    const parts = onPage.get(ownerOf(slice)) ?? new Map<SliceId, PageRow[]>();
+    onPage.set(ownerOf(slice), parts);
+    const theirs = parts.get(slice) ?? [];
+    parts.set(slice, theirs);
+    theirs.push(row);
+  }
+  return { views: viewsOf(rows), onPage };
+};
+
 const partOf = (
   slice: SliceId,
   views: readonly SliceView[],
@@ -155,34 +177,25 @@ const partOf = (
   return {
     slice,
     known: view === undefined ? null : knownOf(view),
-    facts: rows
-      .filter((row) => sliceOf(row) === slice)
-      .toSorted(oldestFirst)
-      .map((row) => factOf(row)),
+    facts: rows.toSorted(oldestFirst).map((row) => factOf(row)),
   };
 };
 
-/** A slice's page, from every row: the slice, then each of its purpose subslices. */
-export const slicePageQuery = (rows: readonly PageRow[], slice: SliceId): SlicePage => {
-  const views = viewsOf(rows);
-  const subslices = [
-    ...new Set(
-      rows.flatMap((row) => {
-        const of = sliceOf(row);
-        return of !== null && of !== slice && ownerOf(of) === slice ? [of] : [];
-      }),
-    ),
-  ].toSorted((a, b) => a.localeCompare(b, "en", { numeric: true }));
+/** A slice's page: the slice, then each of its purpose subslices. */
+export const slicePageQuery = ({ views, onPage }: SliceRows, slice: SliceId): SlicePage => {
+  const parts = [...(onPage.get(slice) ?? [])];
   return {
     slice,
-    part: partOf(slice, views, rows),
-    subslices: subslices.map((sub) => partOf(sub, views, rows)),
+    part: partOf(slice, views, parts.find(([of]) => of === slice)?.[1] ?? []),
+    subslices: parts
+      .filter(([of]) => of !== slice)
+      .toSorted(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))
+      .map(([sub, rows]) => partOf(sub, views, rows)),
   };
 };
 
-/** `slices.md`, from every row: each slice under its parent, a slice of no known parent at the top. */
-export const slicesPageQuery = (rows: readonly PageRow[]): SlicesPage => {
-  const views = viewsOf(rows);
+/** `slices.md`: each slice under its parent, a slice of no known parent at the top. */
+export const slicesPageQuery = ({ views }: SliceRows): SlicesPage => {
   const known = new Set(views.map((view) => view.slice));
   const under = (view: SliceView): SliceId | null => {
     const parent = parentIn(view);

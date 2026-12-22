@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "./judged.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { type Context, type FilePath, filePathSchema } from "../../adapters/ports.ts";
 import { checkedZip, type Manifest } from "../../facts/export/manifest.ts";
@@ -161,6 +162,7 @@ export const build = async (
         author,
         relay: place.relay,
         held: null,
+        stillCurrent: JUST_BUILT,
       });
       await opened.keep(kept);
     }
@@ -172,6 +174,7 @@ export const build = async (
     author,
     relay,
     held: null,
+    stillCurrent: JUST_BUILT,
   });
   await json.keep([...rows.byAuthor.values()].flat());
 };
@@ -233,7 +236,11 @@ const pagesOf = async (
   }: { readonly config: StoreConfig; readonly hold: LockHold; readonly root: JsonRoot },
 ): Promise<NonNullable<Imported["json"]>> => {
   const judged = madeStoreOf(place.folder, config);
-  await using store = await ctx.facts.openJson(judged, { author: place.me, held: hold });
+  await using store = await ctx.facts.openJson(judged, {
+    author: place.me,
+    held: hold,
+    stillCurrent: JUST_BUILT,
+  });
   return { root, pages: (await store.everyPage(false)).pages };
 };
 

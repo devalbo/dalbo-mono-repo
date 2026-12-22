@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type FileOps, jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../src/facts/json/jsonFiles.ts";
-import { everyPage, pagesToWrite, staleIn } from "../../../src/facts/json/pages/pagesWritten.ts";
+import { pagesToWrite, staleIn } from "../../../src/facts/json/pages/pagesWritten.ts";
 import { pagePathSchema } from "../../../src/pages/paths.ts";
 import {
   FLAGS_FILE,
@@ -10,6 +10,7 @@ import {
 } from "../../../src/workspace/workspaceConfig.ts";
 import { JSON_ROOT, pagePortsOver } from "../../helpers/jsonStores.ts";
 import { memoryFileOps } from "../../helpers/memoryFileOps.ts";
+import { everyPageOver, logged } from "../../helpers/pages/rendering.ts";
 import { PAGE_ROWS } from "../../helpers/pages/pageRows.ts";
 import { SLIK_ROWS } from "./slikFixture.ts";
 
@@ -108,15 +109,17 @@ describe("every page rendered, the flags always read (pages render, answer 1)", 
   const rows = [...PAGE_ROWS, ...SLIK_ROWS];
 
   it("walks the slik pages with it on, saying so", async () => {
-    const { ops } = holding(null);
-    const found = await everyPage(pagePortsOver(ops), FILES, rows, true);
+    const { ops, files } = holding(null);
+    logged(files, rows);
+    const found = await everyPageOver(ops, true);
     expect(found.sliksPages).toBe(true);
     expect(found.pages.map(({ page }) => page)).toContain(MSG_6);
   });
 
   it("walks the slices' two kinds alone with it off, saying so, and writes no slik page", async () => {
     const { ops, files } = holding('{ "sliksPages": false }');
-    const found = await everyPage(pagePortsOver(ops), FILES, rows, false);
+    logged(files, rows);
+    const found = await everyPageOver(ops, false);
     expect(found.sliksPages).toBe(false);
     expect(found.pages.map(({ page }) => page).filter((page) => slik(page))).toEqual([]);
     expect(found.pages.length).toBeGreaterThan(0);
@@ -124,9 +127,8 @@ describe("every page rendered, the flags always read (pages render, answer 1)", 
   });
 
   it("is refused FlagsInvalid over a bad file, with no slik row too", async () => {
-    const { ops } = holding("not the flags");
-    await expect(everyPage(pagePortsOver(ops), FILES, PAGE_ROWS, true)).rejects.toThrow(
-      FlagsInvalid,
-    );
+    const { ops, files } = holding("not the flags");
+    logged(files, PAGE_ROWS);
+    await expect(everyPageOver(ops, true)).rejects.toThrow(FlagsInvalid);
   });
 });

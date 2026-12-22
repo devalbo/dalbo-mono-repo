@@ -4,6 +4,8 @@ import { FACTS, type DalboFacts } from "../../src/facts/schema.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "../../src/facts/json/fileOps.ts";
 import type { RenderPorts } from "../../src/facts/json/pages/pagesWritten.ts";
 import type { Facts } from "../../src/adapters/ports.ts";
+import { JUST_BUILT } from "../../src/commands/store/judged.ts";
+import type { StillCurrent } from "../../src/commits/checkpoint.contract.ts";
 import { jsonBuiltAt } from "../../src/facts/layout/make.ts";
 import { madeStoreOf } from "../../src/facts/layout/version.ts";
 import { jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";
@@ -31,6 +33,8 @@ export interface OpenOptions {
   readonly held?: LockHold | null;
   /** Where it's opened: the tests' root and lock folder, unless a judged store says (the fake `Facts`). */
   readonly at?: JsonPlace;
+  /** Whether its store is still current: passes, unless a test says otherwise. */
+  readonly stillCurrent?: StillCurrent;
 }
 
 /** Storage shared by every store opened on it, as one machine's disk and lock are. */
@@ -61,7 +65,13 @@ export const jsonStorage = (): JsonStorage => {
     last: () => last,
     open: (
       author,
-      { lists, stopAfter, held = null, at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER } } = {},
+      {
+        lists,
+        stopAfter,
+        held = null,
+        at = { root: JSON_ROOT, lockFolder: LOCK_FOLDER },
+        stillCurrent = JUST_BUILT,
+      } = {},
     ) => {
       last = memoryFileOps(files, refusing);
       if (stopAfter !== undefined) last.stopAfter(stopAfter);
@@ -74,6 +84,7 @@ export const jsonStorage = (): JsonStorage => {
           said.push(words);
         },
         featureFlags: workspaceConfigAt(last.ops, at.root).featureFlags,
+        stillCurrent,
       };
       return openJsonStore(FACTS, at, ports, author, held, lists);
     },

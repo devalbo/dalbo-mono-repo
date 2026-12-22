@@ -1,29 +1,29 @@
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
-import { type FileOps, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
+import { fileTextSchema } from "../../../../../src/adapters/ports.ts";
+import { type FileOps, jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
+import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
 import {
   type PagePath,
   pagePathSchema,
   SLICES_PAGE,
   slicePageOf,
-} from "../../../../src/pages/paths.ts";
+} from "../../../../../src/pages/paths.ts";
 import {
-  everyPage,
   pagesToWrite,
   rewritePages,
   staleIn,
-} from "../../../../src/facts/json/pages/pagesWritten.ts";
-import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { JSON_ROOT, jsonStorage, pagePortsOver } from "../../../helpers/jsonStores.ts";
-import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
-import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
-import { mayWrite } from "../../../../src/pages/kinds.ts";
-import { SLIK_GENERATED } from "../../../../src/pages/templates/sliks.ts";
-import { SLIK_ROWS } from "../../pages/slikFixture.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+} from "../../../../../src/facts/json/pages/pagesWritten.ts";
+import { sliceIdSchema } from "../../../../../src/facts/kinds/brands.ts";
+import { agentSchema } from "../../../../../src/facts/sliceSchema.ts";
+import { JSON_ROOT, jsonStorage, pagePortsOver } from "../../../../helpers/jsonStores.ts";
+import { memoryFileOps } from "../../../../helpers/memoryFileOps.ts";
+import { everyPageOver, logged } from "../../../../helpers/pages/rendering.ts";
+import { PAGE_ROWS } from "../../../../helpers/pages/pageRows.ts";
+import { mayWrite } from "../../../../../src/pages/kinds.ts";
+import { SLIK_GENERATED } from "../../../../../src/pages/templates/sliks.ts";
+import { SLIK_ROWS } from "../../../pages/slikFixture.ts";
+import { sliceAddedFact, stateSetFact } from "../../../../helpers/sliceFacts.ts";
 
 /**
  * Design 7, cl-rp1's 5: the pages a write touches rewritten after its facts, under its hold; one
@@ -186,22 +186,24 @@ const MSG_6 = pagePathSchema.parse("sliks/messages/by-cl-vk7/msg-6.md");
 describe("every page rendered again (slice-012c, part 8: pages render)", () => {
   it("writes each page the rows put there, then finds each current, a page with no text left out", async () => {
     const { ops, files } = memoryFileOps();
-    const first = (await everyPage(pagePortsOver(ops), FILES, EVERY_ROW, false)).pages;
+    logged(files, EVERY_ROW);
+    const first = (await everyPageOver(ops, false)).pages;
     expect(new Set(first.map(({ found }) => found))).toEqual(new Set(["written"]));
     expect(first.map(({ page }) => page)).toContain(MSG_6);
     expect(first.map(({ page }) => page)).not.toContain("sliks/messages/by-cl-albo1/msg-9.md");
     expect(files.get(where(MSG_6))).toContain("[msg 6]: for the record");
-    const again = (await everyPage(pagePortsOver(ops), FILES, EVERY_ROW, false)).pages;
+    const again = (await everyPageOver(ops, false)).pages;
     expect(again.map(({ found }) => found)).toEqual(first.map(() => "current"));
   });
 
   it("checked, writes nothing, naming each page missing or stale", async () => {
     const { ops, files } = memoryFileOps();
-    await everyPage(pagePortsOver(ops), FILES, EVERY_ROW, false);
+    logged(files, EVERY_ROW);
+    await everyPageOver(ops, false);
     files.delete(where(MSG_6));
     files.set(where(MESSAGE_1), `changed\n\n${SLIK_GENERATED}\n`);
     const before = new Map(files);
-    const checked = (await everyPage(pagePortsOver(ops), FILES, EVERY_ROW, true)).pages;
+    const checked = (await everyPageOver(ops, true)).pages;
     expect(checked.filter(({ found }) => found !== "current")).toEqual([
       { page: MESSAGE_1, found: "stale" },
       { page: MSG_6, found: "missing" },
@@ -211,16 +213,14 @@ describe("every page rendered again (slice-012c, part 8: pages render)", () => {
 
   it("leaves a page kept by hand, says so, finds it stale and names it so", async () => {
     const { ops, files } = memoryFileOps();
+    logged(files, EVERY_ROW);
     files.set(where(MESSAGE_1), HAND_KEPT);
     const said: Message[] = [];
-    const { pages: found } = await everyPage(
-      pagePortsOver(ops, (words) => {
+    const { pages: found } = await everyPageOver(ops, false, {
+      said: (words) => {
         said.push(words);
-      }),
-      FILES,
-      SLIK_ROWS,
-      false,
-    );
+      },
+    });
     expect(found.filter(({ found: each }) => each !== "written")).toEqual([
       { page: MESSAGE_1, found: "stale" },
     ]);

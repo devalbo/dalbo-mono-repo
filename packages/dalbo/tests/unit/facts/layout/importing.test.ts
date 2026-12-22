@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../../../src/commands/store/judged.ts";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -62,7 +63,11 @@ const json = () => ({
 
 /** A slice's row kept in the JSON store being built. */
 const kept = async (importing: Importing) => {
-  const store = await facts.openJson(importing.store, { author: AUTHOR, held: null });
+  const store = await facts.openJson(importing.store, {
+    author: AUTHOR,
+    held: null,
+    stillCurrent: JUST_BUILT,
+  });
   const fact = sliceAddedFact();
   await store.keep([{ id: await factId(fact, AUTHOR), author: AUTHOR, fact }]);
 };

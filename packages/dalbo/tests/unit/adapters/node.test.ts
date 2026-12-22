@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import { spawnSync } from "node:child_process";
 import { mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -245,6 +246,7 @@ describe("nodeContext, the JSON store's words", () => {
       author: agentSchema.parse("cl-vk7"),
       relay: relayAddressSchema.parse(wsAt("localhost:9/")),
       held: null,
+      stillCurrent: JUST_BUILT,
     });
     await opened.list("agentAdded");
     expect(write).toHaveBeenCalledWith(

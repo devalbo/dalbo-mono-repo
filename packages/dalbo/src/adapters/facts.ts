@@ -67,7 +67,7 @@ const openSqliteOver =
  */
 const openJson = (
   judged: JudgedStore,
-  { author, held }: Pick<StoreChoice, "author" | "held">,
+  { author, held, stillCurrent }: Pick<StoreChoice, "author" | "held" | "stillCurrent">,
   given: Pick<FactsTimed, "said" | "lockWait" | "clock" | "lockTimes">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
@@ -83,6 +83,7 @@ const openJson = (
           lockWait: given.lockWait,
           said: given.said,
           featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
+          stillCurrent,
         },
         author,
         held,

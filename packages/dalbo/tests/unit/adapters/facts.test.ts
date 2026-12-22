@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { formatMessage, type Message } from "@optique/core/message";
 import { join } from "node:path";
@@ -60,6 +61,7 @@ describe("factsOver", () => {
         author: agentSchema.parse("agent-a"),
         relay: relayAddressSchema.parse(wsAt("localhost:9/")),
         held: null,
+        stillCurrent: JUST_BUILT,
       },
     );
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
@@ -74,6 +76,7 @@ describe("factsOver", () => {
         author: agentSchema.parse("agent-a"),
         relay: relayAddressSchema.parse(wsAt("localhost:9/")),
         held: null,
+        stillCurrent: JUST_BUILT,
       },
     );
     expect(await store.list("sliceAdded")).toEqual([]);
@@ -92,6 +95,7 @@ describe("factsOver", () => {
       author: agentSchema.parse("agent-a"),
       relay: address,
       held: null,
+      stillCurrent: JUST_BUILT,
     });
     expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
     await store[Symbol.asyncDispose]();
@@ -107,6 +111,7 @@ describe("factsOver, under parityOver (slice-002a2)", () => {
       author: agentSchema.parse("agent-a"),
       relay: relayAddressSchema.parse(wsAt("localhost:9/")),
       held: null,
+      stillCurrent: JUST_BUILT,
     };
     const parity = await facts.open(await judgedAt(folder), { kind: "parity", ...choice });
     expect(await parity.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
@@ -163,6 +168,7 @@ const JSON_CHOICE = {
   author: agentSchema.parse("agent-a"),
   relay: relayAddressSchema.parse(wsAt("localhost:9/")),
   held: null,
+  stillCurrent: JUST_BUILT,
 } as const;
 
 describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => {

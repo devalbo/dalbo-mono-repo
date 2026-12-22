@@ -1,26 +1,27 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { SliceId } from "../../../../src/facts/kinds/brands.ts";
-import { pagesTouched, pageText } from "../../../../src/pages/kinds.ts";
+import type { SliceId } from "../../../../../src/facts/kinds/brands.ts";
+import { pagesTouched, pageText } from "../../../../../src/pages/kinds.ts";
 import {
   type PageRow,
   pagePathSchema,
   pageSliceOf,
   SLICES_PAGE,
   slicePageOf,
-} from "../../../../src/pages/paths.ts";
-import { slicePageQuery, slicesPageQuery } from "../../../../src/pages/slices.ts";
-import { slicePageText, slicesPageText } from "../../../../src/pages/templates/slices.ts";
-import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
-import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+} from "../../../../../src/pages/paths.ts";
+import { slicePageQuery, sliceRowsOf, slicesPageQuery } from "../../../../../src/pages/slices.ts";
+import { slicePageText, slicesPageText } from "../../../../../src/pages/templates/slices.ts";
+import { sliceIdSchema } from "../../../../../src/facts/kinds/brands.ts";
+import { PAGE_ROWS } from "../../../../helpers/pages/pageRows.ts";
+import { sliceAddedFact, stateSetFact } from "../../../../helpers/sliceFacts.ts";
 
 /** A slice's page as `pages.ts` rendered it before slice-012c's part 2: its query, then its template. */
 const slicePage = (slice: SliceId, rows: readonly PageRow[]): string =>
-  slicePageText(slicePageQuery(rows, slice));
+  slicePageText(slicePageQuery(sliceRowsOf(rows), slice));
 
 /** `slices.md` the same. */
-const slicesPage = (rows: readonly PageRow[]): string => slicesPageText(slicesPageQuery(rows));
+const slicesPage = (rows: readonly PageRow[]): string =>
+  slicesPageText(slicesPageQuery(sliceRowsOf(rows)));
 
 /**
  * Design 7, chosen 4 and 5: the pages rendered from the rows, each equal to its golden page, which
@@ -28,7 +29,7 @@ const slicesPage = (rows: readonly PageRow[]): string => slicesPageText(slicesPa
  */
 
 const golden = (name: string): string =>
-  readFileSync(new URL(`pages/${name}`, import.meta.url), "utf8");
+  readFileSync(new URL(`golden/${name}`, import.meta.url), "utf8");
 const slice = (id: string) => sliceIdSchema.parse(id);
 const page = (path: string) => pagePathSchema.parse(path);
 

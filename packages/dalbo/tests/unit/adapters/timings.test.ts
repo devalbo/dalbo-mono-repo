@@ -1,3 +1,4 @@
+import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { describe, expect, it } from "vitest";
@@ -58,6 +59,7 @@ describe("dalbo's own timings", () => {
       author: agentSchema.parse("agent-a"),
       relay: relayAddressSchema.parse(wsAt("localhost:9/")),
       held: null,
+      stillCurrent: JUST_BUILT,
     });
     await store.write([sliceAddedFact()]);
     await store.write([sliceAddedFact()]);
@@ -148,20 +150,22 @@ describe("dalbo's own timings of the JSON store as the trio opens it (slice-003a
     const facts: Facts = timing.facts(fakeContext().ctx.facts);
     const author = agentSchema.parse("agent-a");
     const judged = judgedStoreOf(FOLDER, { is: "current" }, configOf("trio"));
-    const json = await facts.openJson(judged, { author, held: null });
+    const json = await facts.openJson(judged, { author, held: null, stillCurrent: JUST_BUILT });
     const kept = sliceAddedFact({ sliceId: "slice-002" });
     await json.locking(async (hold) => {
       await json.writeHeld([sliceAddedFact()], hold);
       await json.keepHeld([{ id: idOf(kept, author), author, fact: kept }], hold);
     });
     await json.everyPage(true);
+    await json.staging(() => Promise.resolve());
     expect(timing.timings.report()).toBe(
       [
-        "dalbo: timings, in ms, 18.0 in all:",
+        "dalbo: timings, in ms, 22.0 in all:",
         "  jsonl-fs open  2.0",
         "  jsonl-fs writeHeld  2.0",
         "  jsonl-fs keepHeld  2.0",
         "  jsonl-fs everyPage  2.0",
+        "  jsonl-fs staging  2.0",
       ].join("\n"),
     );
   });

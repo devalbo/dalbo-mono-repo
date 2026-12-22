@@ -1,19 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { JournalLeft } from "../../../../src/facts/json/jsonWrite.ts";
-import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
-import { everyPageIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
+import { everyPageOver } from "../../../helpers/pages/rendering.ts";
 import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
 import type { JsonStore } from "../../../../src/facts/json/jsonStore.ts";
 import type { DalboFacts } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { factOf } from "../../../helpers/kindFacts.ts";
-import {
-  JSON_ROOT,
-  type JsonStorage,
-  jsonStorage,
-  pagePortsOver,
-} from "../../../helpers/jsonStores.ts";
+import { JSON_ROOT, type JsonStorage, jsonStorage } from "../../../helpers/jsonStores.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 
 /**
@@ -153,7 +147,7 @@ describe("every page rendered over a write stopped with its journal left (slice-
     let storage = await stoppedAt(1);
     for (let count = 2; !storage.files.has(JOURNAL); count += 1) storage = await stoppedAt(count);
     const { ops } = memoryFileOps(storage.files);
-    const { pages } = await everyPageIn(pagePortsOver(ops), jsonFilesAt(JSON_ROOT), false);
+    const { pages } = await everyPageOver(ops, false);
     expect(storage.files.has(JOURNAL)).toBe(false);
     expect(pages.map(({ found }) => found)).toContain("written");
     expect(
