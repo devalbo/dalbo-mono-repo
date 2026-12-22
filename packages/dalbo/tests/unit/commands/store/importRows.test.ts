@@ -7,7 +7,7 @@ import { olderRowsOf, rowsOf } from "../../../../src/commands/store/importRows.t
 import { type OldRow, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { type ZipName, zipNameSchema } from "../../../../src/facts/export/zip.ts";
 import { type DalboFacts, type FactType } from "../../../../src/facts/schema.ts";
-import { olderTexts, ZIP, zipWith } from "../../../helpers/exportZips.ts";
+import { exportedOf, olderTexts, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { NOTHING } from "../../../helpers/fakeLayout.ts";
 import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
@@ -155,6 +155,11 @@ const KNOWN = [
   BEFORE,
   migrationSchema.parse({ name: REWRITES, hash: "2".repeat(64) }),
 ];
+/** Known with a migration after slice-012c's, which only widens what a row may say (slice-033a's). */
+const SINCE = [
+  ...KNOWN,
+  migrationSchema.parse({ name: "20261222195646_facts", hash: "3".repeat(64) }),
+];
 
 describe("facts import of a zip from the version before slice-012c's (R8; round 7, 24)", () => {
   it("builds the store from its rows rewritten, says each old id's new one, and checks it against them", async () => {
@@ -176,6 +181,17 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
     );
   });
 
+  it("rewrites them the same with a migration after it", async () => {
+    const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: BEFORE });
+    const { code, printed } = await cli(
+      into(zip, { store: "sqlite", known: SINCE }),
+      "facts",
+      "import",
+      "facts.zip",
+    );
+    expect([code, printed[1]]).toEqual([0, expect.stringMatching(/^dalbo: rewrote 5 rows/u)]);
+  });
+
   it("is refused, IMPORT_OLDER, for a zip from before that", async () => {
     const zip = await zipWith(olderTexts(OLD_MESSAGES), { version: VERSION_1.at(-1) });
     const { code, printed } = await cli(
@@ -185,6 +201,16 @@ describe("facts import of a zip from the version before slice-012c's (R8; round 
       "facts.zip",
     );
     expect([code, printed[0]]).toEqual([2, expect.stringMatching(/^dalbo: IMPORT_OLDER: /u)]);
+  });
+});
+
+describe("facts import of a zip from slice-012c's version, with a migration after it", () => {
+  it("reads its rows as they are, none rewritten, every id kept", async () => {
+    const texts = textsOf(await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
+    const zip = await zipWith(texts, { version: KNOWN.at(-1) });
+    const fake = into(zip, { store: "sqlite", known: SINCE });
+    const { code, printed } = await cli(fake, "facts", "import", "facts.zip");
+    expect([code, printed.at(-1)]).toEqual([0, "dalbo: checked: the store exports as the zip"]);
   });
 });
 

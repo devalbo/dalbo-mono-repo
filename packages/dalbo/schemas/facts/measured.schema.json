@@ -74,7 +74,7 @@
       "brand": "MeasureValue"
     },
     "measureUnit": { "type": "string", "enum": ["ms", "bytes", "tokens", "count"] },
-    "measuredBy": { "type": "string", "enum": ["daily", "hook", "by-hand"] },
+    "measuredBy": { "type": "string", "enum": ["daily", "hook", "by-hand", "dalbo"] },
     "fromSlikId": {
       "anyOf": [
         { "type": "string", "pattern": "^[\\w-]{22}$", "brand": "SlikId" },

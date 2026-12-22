@@ -391,6 +391,8 @@ From the repo's root: `pnpm dalbo <command>`.
   `dalbo-store-importing/`, checked by export with them, then its `store/` moved to `<root>/store/`,
   which must hold none (`IMPORT_NOT_EMPTY`, before and under the lock), and its pages rendered there
   by `pages render`'s function, through the write check (cl-albo1 msgs 499 and 504).
+  A zip from slice-012c's version or later is read as it is, since no migration after it changes a row, only what one
+  may say (slice-033a).
 - **`facts migrate` brings an older store up to this dalbo's version** (slice-003a2c, Design 2),
   one store a run, the one `DALBO_STORE` names (the pair refused, `STORE_REQUIRED`, saying the run
   for each), under the folder's lock, judged again there; a current one it says is, and leaves.

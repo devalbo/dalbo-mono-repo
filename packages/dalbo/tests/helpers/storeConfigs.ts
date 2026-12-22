@@ -40,6 +40,18 @@ export const VERSION_3: readonly Migration[] = [
   }),
 ];
 
+/**
+ * This dalbo's migrations since slice-033a: version 3's seven, then the eighth, which lets a measure
+ * be dalbo's own, `measuredBy` `dalbo`. Pinned as the others.
+ */
+export const VERSION_4: readonly Migration[] = [
+  ...VERSION_3,
+  migrationSchema.parse({
+    name: "20261222195646_facts",
+    hash: "61d4b4822229c0ffc9d286e4541707ef171bc2dc74e188d627e88ce76de27963",
+  }),
+];
+
 const newest = VERSION_1.at(-1);
 
 const sqlite = {
@@ -65,7 +77,7 @@ const THIS_REPO = { id: "a5e9d7879587", name: "dalbo-mono-repo" };
 /**
  * A config as `init` would write it, for the stores given; this repo's, unless `repo` says. At
  * version 1's newest migration, which the fakes know as theirs, unless `version` says: the real
- * dalbo's is `VERSION_3`'s.
+ * dalbo's is `VERSION_4`'s.
  */
 export const configOf = (
   stores: Held,

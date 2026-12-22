@@ -110,7 +110,7 @@ export const handledBySchema = z.enum(["dalbo", "clanker-by-hand"]);
 export const commandOutcomeSchema = z.enum(["done", "refused", "failed"]);
 export const turnKindSchema = z.enum(["reading", "working", "replying"]);
 export const measureUnitSchema = z.enum(["ms", "bytes", "tokens", "count"]);
-export const measureSourceSchema = z.enum(["daily", "hook", "by-hand"]);
+export const measureSourceSchema = z.enum(["daily", "hook", "by-hand", "dalbo"]);
 
 /** Who may give a label: anyone, or only an agent the message it's on is to. */
 export const labelBySchema = z.enum(["anyone", "addressee"]);

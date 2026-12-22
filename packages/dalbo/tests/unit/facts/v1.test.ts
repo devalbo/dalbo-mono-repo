@@ -17,7 +17,7 @@ import { V1_EVOLU_TABLES } from "../../../src/facts/v1/evoluTables.ts";
 import { V1_FACTS } from "../../../src/facts/v1/schemas.ts";
 import { V1_SQLITE_TABLES } from "../../../src/facts/v1/sqliteTables.ts";
 import { sqliteUpTo } from "../../helpers/invented.ts";
-import { VERSION_1, VERSION_3 } from "../../helpers/storeConfigs.ts";
+import { VERSION_1, VERSION_4 } from "../../helpers/storeConfigs.ts";
 import { v1SliceFact } from "../../helpers/v1Facts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
@@ -108,7 +108,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     const empty = await versionOneFile([]);
     makeSqliteStore(DALBO_SQLITE, empty, TEN_SECONDS, NODE_TIMING);
     expect(await readMigrations(empty, TEN_SECONDS, NODE_TIMING)).toEqual({
-      migrations: VERSION_3,
+      migrations: VERSION_4,
     });
     const raw = new DatabaseSync(empty);
     const tables = raw

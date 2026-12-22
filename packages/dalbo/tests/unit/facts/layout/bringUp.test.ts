@@ -36,7 +36,7 @@ import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import { DEFAULT_LISTS } from "../../../../src/facts/kinds/lists.ts";
 import { v1SliceFact } from "../../../helpers/v1Facts.ts";
 import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
-import { VERSION_1, VERSION_3 } from "../../../helpers/storeConfigs.ts";
+import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { wsAt } from "../../../helpers/parts.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { factsGiven } from "../../../helpers/storeFiles.ts";
@@ -186,7 +186,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     for (const kind of REBUILT) {
       expect(await now.list(kind), kind).toHaveLength(kind === "rowLabelled" ? 2 : 1);
     }
-    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_3 });
+    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toEqual({ migrations: VERSION_4 });
     await now.write([factOf("slikRelatesTo")]);
     expect(await now.list("slikRelatesTo")).toHaveLength(1);
     await now[Symbol.asyncDispose]();
@@ -198,7 +198,7 @@ describe("a store in a folder brought up, by its type (the adapter's port)", () 
     makeSqliteStore(sqliteUpTo(4), sqliteIn(place.folder), TEN_SECONDS, NODE_TIMING);
     expect(await bringUpIn(folder(), "sqlite", BY, factsGiven())).toEqual(NONE);
     expect(await readMigrations(sqliteIn(place.folder), TEN_SECONDS, NODE_TIMING)).toEqual({
-      migrations: VERSION_3,
+      migrations: VERSION_4,
     });
     expect(await bringUpIn(folder(), "evolu", BY, factsGiven())).toEqual(NONE);
   });

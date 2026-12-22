@@ -10,7 +10,7 @@ import {
 import type { Migration } from "../../../../src/facts/layout/config.ts";
 import { openedSqlite } from "../../../../src/facts/sqliteFile.ts";
 import { DALBO_SQLITE } from "../../../../src/facts/sqliteStore.ts";
-import { VERSION_1, VERSION_3 } from "../../../helpers/storeConfigs.ts";
+import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import {
   churningStore,
   holdingStore,
@@ -32,8 +32,8 @@ beforeEach(() => {
 const FOUR = VERSION_1.slice(0, 4);
 
 describe("this dalbo's migrations", () => {
-  it("are version 1's five, the sixth and the seventh, by name and hash, as drizzle reads them", () => {
-    expect(knownMigrations(DALBO_SQLITE.migrations)).toEqual(VERSION_3);
+  it("are version 1's five, the sixth, the seventh and the eighth, by name and hash, as drizzle reads them", () => {
+    expect(knownMigrations(DALBO_SQLITE.migrations)).toEqual(VERSION_4);
   });
 });
 
