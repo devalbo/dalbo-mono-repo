@@ -12,6 +12,8 @@ usage:
     dalbo facts import [--root FOLDER] [--author AGENT] [--relay URL] ZIP
   dalbo pages: the pages rendered from the rows
     dalbo pages render [--check] [--author AGENT]
+  dalbo records: the store and its documents, kept in git
+    dalbo records checkpoint --subject TEXT [--author AGENT] [PATH...]
   dalbo label [--reason TEXT] [--author AGENT] [--relay URL] SLIK LABEL
   dalbo sliks: messages: sent, taken in, owed, and what became of them
     dalbo sliks tx [(TEXT | --file FILE)] --to AGENTS [--re SLIK...] [--supersedes SLIK] [--about REFERENCE] [--label LABEL] [(--asks | --for-the-record)] [--author AGENT] [--relay URL]

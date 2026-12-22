@@ -3,7 +3,7 @@ import { filePathSchema } from "../adapters/ports.ts";
 import { type CommandResult, succeeded } from "../commands/result.ts";
 import { withOpened, type WriteArgs } from "../commands/storeAccess.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
-import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
+import { type JsonFiles, jsonFilesAt, jsonRootSchema } from "../facts/json/jsonFiles.ts";
 import type { PagesStaged } from "../facts/json/pages/pagesStaged.ts";
 import type { DalboFacts } from "../facts/schema.ts";
 import { jsonStoreOpened } from "../pages/render.ts";
@@ -40,11 +40,12 @@ interface Records {
   /** The store's root from there, `/` after it. */
   readonly from: string;
   readonly store: JsonStore<DalboFacts>;
+  /** Its files, their root with no link in it, as git names the top. */
+  readonly files: JsonFiles;
 }
 
 /** The paths asked for with nothing to commit at them: no change, or a file the store never commits. */
-const unchangedOf = async ({ ctx, top, store }: Records, { paths }: CheckpointAsked) => {
-  const files = jsonFilesAt(store.root);
+const unchangedOf = async ({ ctx, top, files }: Records, { paths }: CheckpointAsked) => {
   const may = mayStage(files, top, new Set());
   const changed = new Set(await ctx.checkpoints.changed(top, paths));
   return [...new Set(paths)].filter(
@@ -56,13 +57,12 @@ const unchangedOf = async ({ ctx, top, store }: Records, { paths }: CheckpointAs
 
 /** Under the lock: git looked at again, then all of a checkpoint's changed files staged. */
 const stagedUnder = async (
-  { ctx, top, from, store }: Records,
+  { ctx, top, from, files }: Records,
   { paths }: CheckpointAsked,
   { pages, keptAmong }: PagesStaged,
 ): Promise<CommandResult<Staging>> => {
   const refused = stateRefused(await ctx.checkpoints.state(top));
   if (refused !== null) return refused;
-  const files = jsonFilesAt(store.root);
   // Only a page git says has changed can be staged, so no other page's file is read under the lock.
   const paged = pages.map((page) => pageFrom(from, page));
   const changed = new Set(await ctx.checkpoints.changed(top, paged));
@@ -126,7 +126,9 @@ export const recordsCheckpoint: RecordsCheckpoint = (ctx, from, args: WriteArgs,
     jsonStoreOpened(ctx),
     async (store) => {
       const top = await topOf(ctx, store);
-      const at = rootFrom(jsonFilesAt(store.root), top);
-      return checkpointed({ ctx, top, from: at, store }, asked);
+      const files = jsonFilesAt(
+        jsonRootSchema.parse(await ctx.files.realPath(filePathSchema.parse(store.root))),
+      );
+      return checkpointed({ ctx, top, from: rootFrom(files, top), store, files }, asked);
     },
   );

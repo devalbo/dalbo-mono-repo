@@ -23,6 +23,8 @@ const FILES = jsonFilesAt(JSON_ROOT);
 const LINE = ["records", "checkpoint", "--subject", "records: a line"] as const;
 const PAGE = `${ROOT}/slices/slice-001/slice.md`;
 const name = (path: string): ChangedFile => changedFileSchema.parse(path);
+/** Where a path really is, when its first folder is a link, as macOS's `/var` is. */
+const real = (path: string) => filePathSchema.parse(`/private${path}`);
 const inJson = (path: string): JsonPath => jsonPathSchema.parse(`${TOP}/${path}`);
 
 /** The records, slice-001 in their store and its pages written; git over the same files. */
@@ -84,6 +86,18 @@ describe("a checkpoint", () => {
     const { printed } = await cli(at.fake, ...LINE);
     expect(printed[0]).toBe("dalbo: pages rendered again: 1");
     expect((await held(at))?.get(name(PAGE))).toBe(right);
+  });
+
+  it("finds the store in the repo when its root is written through a link, as git never gives it", async () => {
+    const at = await records();
+    const ctx = {
+      ...at.fake.ctx,
+      files: { ...at.fake.ctx.files, realPath: (path: string) => Promise.resolve(real(path)) },
+      code: { ...at.fake.ctx.code, repoRoot: () => Promise.resolve(real(TOP)) },
+    };
+    const { code } = await cli({ ...at.fake, ctx }, ...LINE);
+    expect(code).toBe(0);
+    expect((await held(at))?.has(name(PAGE))).toBe(true);
   });
 });
 
