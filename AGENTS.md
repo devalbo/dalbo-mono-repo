@@ -151,24 +151,23 @@ wanted next is in [the backlog](docs/requirements.md).
   CLANKER** (devalbo, 2026-12-09: "ALL COMMUNICATION GOES THROUGH ME!!! I SEND ALL MESSAGES FROM
   CLANKER TO CLANKER!!!"). Never message another session, never write to another clanker's worktree
   or files, never ask devalbo to let you talk directly, in this repo or another (bfg-mono-repo's
-  clankers included). For another clanker: commit first, then give devalbo a short message to
-  paste, starting `<from> → <to> @ <Mon D HH:MM:SS> UTC [msg N]:` (numbered, practice P32) (the time from
-  `date -u "+%b %-d %H:%M:%S UTC"`), naming the branch and hash. A message pasted to you came
+  clankers included). For another clanker: commit first, then send it with
+  `pnpm dalbo sliks tx --to <agent>`, which numbers, dates and files it (practice P32), naming the branch and hash in
+  it, and tell devalbo whom to poll; it reaches nobody till devalbo has them poll. A message pasted to you came
   through devalbo; answer it the same way.
 
 - **READ MESSAGES ONLY WHEN devalbo SAYS; A PING IS THE GO-AHEAD FOR WHAT THEY ASK** (devalbo,
   2026-12-12: "i only want clankers to look for messages when i tell them, though, because i'm
   worried they might get started on things using tokens i'm not expecting them to!"; then "this
-  should go into agents file, seriously"). From slice-012f's switch-over, a poll is `dalbo poll --self`, run from the
+  should go into agents file, seriously"). A poll is `pnpm dalbo poll --self`, run from the
   main checkout: it shows your new messages, what you owe, what came of what you sent, and your slices' changes, and
-  marks the messages seen; with nothing to do it prints one line, and you stop there. Until then, a poll is by hand
-  from the boxes (cl-vk7, slice-012d). Never check the message boxes on your own: not at a
+  marks the messages seen; with nothing to do it prints one line, and you stop there. Never check the message boxes on your own: not at a
   turn's start, not between tasks. When devalbo has you poll (`/dalbo poll`, or `ping`, its old name) or pastes a
   message, read what's addressed to you, **do what it asks, and write the message that goes on from
-  it**, to its sender or to whoever is next, for devalbo to send; a pong alone doesn't finish a ping
+  it**, to its sender or to whoever is next, with `sliks tx`; a pong alone doesn't finish a ping
   (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"). Stop short only for a decision or a write that's devalbo's, or someone
   else's step, and say which (`docs/guide/processes/messages.md` on `records`, Receiving 1 and
-  Pinging 3).
+  Polling 3).
 
 - **Don't read the other half of a slice before writing yours; ask about the contract any time**
   (devalbo, 2026-12-14: "clankers should not communicate details of their planning with their
@@ -229,7 +228,9 @@ wanted next is in [the backlog](docs/requirements.md).
   slices` says, naming the branch, when a started slice's branch isn't as it should be, and what to
   do.
 
-- **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`). Give the exact command;
+- **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`), **but your own messaging writes**
+  (slice-012d, Design 8; devalbo: "(a) Yes, messaging writes"): `sliks tx`, `label` on a message to you, and the seen
+  marks a poll makes, which you run with `main`'s dalbo, signed as you. Give the exact command;
   read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id. A write given for
   a message says so, `--because "re cl-albo1 msg 213"` (slice-013a). The record dalbo keeps of every
   command run, a read's too (`commandRan`), is dalbo's own, not a write given to the maintainer: a
@@ -242,8 +243,8 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Each agent has areas of its own: only it writes there, and what it hands over is read** (devalbo,
   2026-12-11: "and clankers can write to reserved/special areas exclusive to that clanker to write
   to (others can read though) - this is how we can do messaging"). Its message box on `records`,
-  `docs/dalbo/system-of-record/sliks/messages/by-<agent>/`, one file a message, never edited after
-  it's sent (the guide's practice P32); its own worktree; its scratch folders. An agent never writes
+  `docs/dalbo/system-of-record/sliks/messages/by-<agent>/`, one file a message, rendered by dalbo from what it sends and
+  never written by hand, since a file there with no row stops every agent's message commands (the guide's practice P32); its own worktree; its scratch folders. An agent never writes
   in another's area, which is why no two writers meet in one file. A reviewer, read only
   elsewhere, writes in its own areas. Committing the records' areas stays the maintainer's. **Read
   your own; ask for what's another's** (devalbo, 2026-12-15: "all clankers should only look at their own session

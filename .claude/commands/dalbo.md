@@ -11,10 +11,8 @@ clanker handles it?").
 
 1. **A read dalbo has, run it** (`slices`, `help`, and any command that writes nothing):
    `pnpm dalbo $ARGUMENTS` in the main checkout, which is on `main` and stays there, and report its
-   output as is. **Not the message commands, till slice-012f's switch-over** (`poll`, `sliks rx`, `owed`, `receipts`,
-   `inbox --unread`, `sliks`, `status`): each is built, but before the boxes are imported it
-   refuses `BOX_NOT_IMPORTED` (slice-012e; before it, "nothing new"), exit 2 without the usage; poll by hand, as 4
-   says (cl-rp1, slice-012d's landing review). A dalbo from anywhere else that isn't released finds an older shared store refused
+   output as is. **The message commands are among them** since slice-012f's
+   switch-over (2026-12-22): `poll`, `sliks rx`, `owed`, `receipts`, `inbox --unread`, `sliks`, `status`. A dalbo from anywhere else that isn't released finds an older shared store refused
    and can't migrate it (slice-003a2c, Design 4). A slice is started with `main`'s dalbo, run from
    the folder its branch is to be made in:
 
@@ -23,7 +21,9 @@ clanker handles it?").
    node <the main checkout>/packages/dalbo/bin/dalbo.ts slice start <slice> --plan-from <draft> --author devalbo
    ```
 
-2. **A write, never run.** Any command that writes (`slice add`, `assign`, `set`, and every command
+2. **A write, never run, but your own messaging writes** (slice-012d, Design 8; devalbo: "(a) Yes, messaging
+   writes"): `sliks tx`, `label` on a message to you, and the seen marks a poll makes, you run, signed as you. Any other
+   command that writes (`slice add`, `assign`, `set`, and every command
    to come that records a fact), built or not, is given to devalbo to run, as the exact command,
    starting with an absolute `cd`, and signed by whoever's act it is: `--author cl-rv1` for
    cl-rv1's approval, `--author devalbo` for devalbo's own (AGENTS.md: "The maintainer runs every
@@ -46,9 +46,9 @@ clanker handles it?").
    - Answer the way the command would: what it did, what it recorded, and what's next.
    - **`poll` isn't done at the pong.** It's devalbo's go-ahead for what the messages ask: read what's
      addressed to you, do it now, within your role, then write the message that goes on from it (the
-     answer to its sender, the hand-off to whoever is next) in your box, and tell devalbo whom to poll
+     answer to its sender, the hand-off to whoever is next) with `dalbo sliks tx`, and tell devalbo whom to poll
      (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"). Don't ask for a go-ahead first. Stop short only for a decision or a
-     write that's devalbo's, or someone else's step, and say which. Nothing new: `pong: nothing new`,
+     write that's devalbo's, or someone else's step, and say which. Nothing to do: dalbo's one line is the whole answer,
      and go on with your own unblocked work, if you were given any.
 
 4. **Give the errors the catalog gives; nothing implied** (devalbo, 2026-12-14: "clankers should give the same errors
@@ -57,10 +57,9 @@ clanker handles it?").
    - **`poll`** (alias `ping`, being retired) takes the runner's name or `--self`; with neither, refuse it:
      `AGENT_REQUIRED`. With `--self`, say first `--self is <you>, from DALBO_CLANKER`. A name that isn't you is refused. With `DALBO_CLANKER` unset, or not
      you, say so loudly, as AGENTS.md step 0 does. Typed as `ping`, end with: `ping is poll's old name, being retired`.
-     **From slice-012f's switch-over, `poll` is built** (slice-012d): it's then a read dalbo has, and
-     run as 1 says, from `main`'s checkout, its output reported as is; then do what its messages ask, as
-     above. It marks what it showed seen, so it's run once a poll. Its refusals are the ones above, in dalbo's
-     own words. Until the switch-over, the messages are the boxes' files, and a poll is by hand.
+     **It's a read dalbo has** (slice-012d), run as 1 says, from `main`'s checkout, its output reported; then do
+     what its messages ask, as above. It marks what it showed seen, so it's run once a poll, and its output read whole.
+     Its refusals are the ones above, in dalbo's own words.
    - **`inbox --unread`, `sliks` and `status`** (slice-012e) are reads dalbo has, run as 1 says; they take no agent
      but a filter, so none is implied. A bare `inbox` is its usage error, naming `--unread`.
    - **Any other command acting for one agent** (`backlog`) with none given is refused, as dalbo will refuse it:
@@ -73,7 +72,7 @@ clanker handles it?").
      exactly as the catalog lists it, then one line of the command you think was meant (`did you mean: dalbo poll
      --self`), and stop. Never run the guess; devalbo types it.
 
-5. **Log it.** Add a dated line to `docs/dalbo/system-of-record/by-hand.md` on `records` (the
+5. **Log what was done by hand;** a command dalbo ran, it keeps itself (`dalbo usage`). Add a dated line to `docs/dalbo/system-of-record/by-hand.md` on `records` (the
    records worktree): the command as typed, who handled it (your short name), what was done by
    hand, and the backlog item or slice that would build it. That log is how dalbo learns which
    manual processes are asked for most (backlog item 35).
