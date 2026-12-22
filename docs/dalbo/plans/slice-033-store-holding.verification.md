@@ -62,9 +62,9 @@ Read at `bf46ff28`, whose tests are `main`'s at `f125945f`.
 
 ## Holes in the existing tests
 
-| What isn't held, and where                                                                        | What could go wrong unseen                                                                                                                                                         | Decided           |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Two commands at once by one author on **Evolu alone**, today. No test has it (cl-rv1 msg 316, T8) | One is refused `STORE_WRITE_FAILED … database is locked`: 6 of 24 pairs on `main`. Nothing is lost in silence, but `STORE_LOCKED` isn't said, and the Goal says any number at once | asked, question 1 |
+| What isn't held, and where                                                                        | What could go wrong unseen                                                                                                                                                         | Decided                                          |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Two commands at once by one author on **Evolu alone**, today. No test has it (cl-rv1 msg 316, T8) | One is refused `STORE_WRITE_FAILED … database is locked`: 6 of 24 pairs on `main`. Nothing is lost in silence, but `STORE_LOCKED` isn't said, and the Goal says any number at once | Out, proposed by cl-albo1 (C1); waits on devalbo |
 
 ## Acceptance criteria
 
@@ -134,9 +134,15 @@ A store held open is one opened in the test's process, listed once, and listed a
   without it, exit 0; the folder is byte for byte as it was; no file of that author's is in the Evolu folder.
 - **FRESH-05 (case 14),** on the trio: `sliks`, a plain read listing five kinds at once, while messages are sent. Each run
   is exit 0. This one shows the wiring; P14 holds the law.
-- **FRESH-06:** a making folder whose maker is gone is cleared by that author's next command, which works.
+- **FRESH-06a and 06b (C2):** a making folder whose maker is gone is cleared by that author's next command, which works: when the author has no database
+  yet, and when there's one already, since a maker can be killed after its link.
 - **FRESH-07:** one whose maker is still running is left, and that author's command works beside it. The maker is a process of
   the test's own.
+- **SECRET-01 (C3):** a new author's first command is held between making a file under Evolu's `authors/` and writing it; a second by the same author
+  is run to its end, then the first let go. Both exit 0, both messages kept. Held by a preload in the test's own process, as `poll.feature`'s stand-in
+  is, on whichever file there is written first; if nothing is held, the check fails and says so. `group.secret` is made the same way: the units'.
+- **BACKUP-01 (C9):** a making folder there, its maker running, and an Evolu store a migration behind: `facts migrate`'s backup holds the authors'
+  databases and no `making-*`, and the making folder is as it was.
 - **FRESH-08 (contract's answer 4):** an empty file left by an older dalbo is completed by its author's next command, with no error.
 
 ## Together, by one author (integration)
@@ -223,25 +229,28 @@ To be read at sign-off against the plan's Affects. What I'd look for, from the d
 
 - Every check above built, passing on the head handed off; each seen failing without the feature, for its own reason,
   and on a planted fault.
-- **Each check of the two bugs seen failing on `main` every time,** ten runs of ten: HELD-01, HELD-03, FRESH-01 to 03, P6, P14.
+- **Each check of the two bugs seen failing on `main` every time,** ten runs of ten: HELD-01, HELD-03, FRESH-01 to 03, SECRET-01,
+  P6, P14.
 - **My checks tried on a stand-in I write from the contract, before the hand-off,** where one can be small: the seams' and
   the property's (my retro note on slice-012).
 - ALL-14 to 14f, COPY-09, J7 and TX-05 pass with no change to what they say.
 - Nothing regressed: the reconciler's `pnpm check` at the reconciled head.
 - The sign-off in `slices/slice-033/reviews/sign-off/by-cl-rv1.md`, naming each run.
 
-## Questions on the contract
+## Questions on the contract, answered
 
-Sent to cl-albo1 with the hand-off. The plan stands without the answers; the checks named wait on them.
+By cl-albo1 at the reconciliation (msg 714; the contract's C1 to C12, blob `201d6aed`):
 
-1. **Case 18 on Evolu alone** (AT-ONCE-01; the hole above): out, as I'd have it, or in?
-2. **The making folder's name and place, exactly** (FRESH-04, 06, 07): what's "named for its process's id"?
-3. **The run's row for a held lock** (HELD-06): kept pending, and written with the author's next write, as any refusal's is?
-4. **The step sentences** above: right as the contract's?
-5. **The test helpers and steps that call `close`** (17 files): the builder's to change, since its change is what stops
-   them compiling? I'd leave them alone, so the halves don't meet in one file.
-6. **How `factsOver` is given its `LockWait`:** a place in its arguments, for FRESH-01 to 03's open store.
+1. **Case 18's stores:** SQLite alone, the JSON store, the pair and the trio; Evolu alone out. Waits on devalbo. AT-ONCE-01 stands either way.
+2. **The making folder:** `making-<author>-<pid>-<unique>` in the Evolu store's folder (C2).
+3. **The run's row:** kept pending, written with that author's next write (C6).
+4. **The step sentences:** the contract's, as written (C12).
+5. **What calls `close`:** cl-vk7's to change, my steps included (C11).
+6. **`factsOver`:** takes one object, `FactsGiven` (C4).
 
 ## What went differently from the plan, and why
 
 ## Amendments
+
+1. **2026-12-22, from the reconciliation** (M2, G1, G2): FRESH-06 split in two; BACKUP-01 and SECRET-01 added; the questions answered above.
+   SECRET-01's fault was seen first on `main`, 3 of 3 (`slices/slice-033/checks/secret-half-made.mjs`).

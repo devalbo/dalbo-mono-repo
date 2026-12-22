@@ -7,8 +7,9 @@ Author: cl-vk7. Reviewer: cl-rv1.
 How the plan (`docs/dalbo/plans/slice-033-store-holding.md`) and its contract (`slices/slice-033/contract.md` on `records`,
 blob `10a38bba`; its code `src/facts/storeHolding.contract.ts`, `lockWait.ts` and `openableSqlite.ts`) are built, on
 `slice-033.implementation`, made by cl-vk7 from `slice-033-store-holding` at `bf46ff28`. It lands with the slice, after cl-albo1
-reconciles the plans and cl-ops1 the build. **State: the plan handed off, 2026-12-22; nothing built.** Written apart from the
-verification: none of cl-rv1's plan read. Paths are under `packages/dalbo/` unless they say otherwise.
+reconciles the plans and cl-ops1 the build. **State: amended to the reconciliation's round 1, 2026-12-22 (C1 to C12, `contract.md` blob
+`201d6aed`; the signatures at `bbbef470`, merged in); nothing built.** Handed off at `e6288567`, written apart from the
+verification: none of cl-rv1's plan read before then. Paths are under `packages/dalbo/` unless they say otherwise.
 
 ## Aligned with the code at hand
 
@@ -38,7 +39,9 @@ verification: none of cl-rv1's plan read. Paths are under `packages/dalbo/` unle
   - **The JSON store's `exclusive` clears its hold when it ends,** so one inside another would lose the outer's. One at a time in
     `devParityStore` is what keeps that from happening.
 - **What surprised me:** Evolu makes its file at the first read, not at the open (my msg 281), so the making has to list once.
-- **What the contract leaves open:** four things, sent to cl-albo1 with this hand-off, under "Asked of the slice owner" below.
+- **What the contract left open:** four things, answered since, under "Asked of the slice owner" below.
+- **Found while reviewing cl-rv1's plan, by trial:** `facts migrate` on a **version-1** SQLite store never waits on the file. It reads a copy, builds apart and renames, so with
+  the file held by another process both its runs exit 0. Case 17's `migrate` is the one that brings a store up in place, whose backup takes SQLite's lock.
 
 ## Where it lives
 
@@ -111,10 +114,16 @@ and the migrations' list use `NEVER` and `isBusy` themselves, their waits being 
 - A turn that fails doesn't stop the next. A command's `exclusive` asked for inside its own body would wait on itself for ever, so it throws, `can't happen`; the two callers there are (`signing.ts`:167 and 209) don't.
 - No Node API: the flag and the chain are plain values, so it runs in a browser.
 
-**`madeWhole`:** the author has a file, nothing. Otherwise the folders named for this author whose process isn't running are removed;
-`making-<author>-<pid>-<random>/` is made under Evolu's folder; the database is opened there, with the secrets read from the store's own folder, one type listed, and
-closed; the file is linked in, `EEXIST` meaning another made it first; the making folder is removed. The working folder goes back
-before the removal, since Evolu opens its file from there.
+**`madeWhole`,** at every open as an author, in this order:
+
+1. **Clear (C2):** each `making-<author>-<pid>-<unique>` of this author's whose process isn't running is removed, whether or not the author has a file. The name is
+   read from its end, so `cl`'s clearing never takes `cl-vk7`'s; one that doesn't read as a making folder is left.
+2. **The secrets, whole (C3):** where `authors/<author>.secret` or `group.secret` isn't there, it's written in this run's making folder, readable by this user
+   alone, and linked to its name; `EEXIST` means another made it first, and theirs is read. So one that's there is always whole. One an older dalbo left
+   empty is thrown, naming the file: it can't be guessed.
+3. **The database,** if the author has no file: opened in the making folder with the secrets from the store's own, one type listed, closed, and
+   its file linked in, `EEXIST` the same. The working folder goes back before the making folder is removed, since Evolu opens its file from there.
+4. **The making folder removed,** if this run made one. `<unique>` is letters and digits alone, so two opens in one process don't meet.
 
 **`everyEvoluStore(own, others)`:** each list asks `others.now()`, opens those not opened yet, and lists all. An author's open is kept as its
 promise, so two lists at once share it; one that fails is forgotten, for the next list to try. Closing waits for any still opening, then closes in the reverse of opening, `own` last.
@@ -127,6 +136,8 @@ promise, so two lists at once share it; one that fails is forgotten, for the nex
 
 **`exitOf`** catches what `runCli` throws, and `bin/dalbo.ts` hears `uncaughtException` the same way, since Evolu's workers can throw outside any call: the error whole
 on stderr, its cause and its suppressed one too, and exit 2.
+
+**`factsOver`** takes one object, `FactsGiven` (C4); every function in the contract's code is built as `export const <name>: <Type> = …`.
 
 **The ports, in tests:** `LockWait`, a few milliseconds; `OtherAuthors`, one that gives an author more the second time; `running`, a function;
 `ParityParts`, memory stores; `Clock`, the stepped one.
@@ -142,13 +153,16 @@ Each is a commit or more, compiling, its unit tests at 100% coverage. Each of th
 1. **Opening:** `openedSqlite`, `isBusy`, `lockedWhenBusy`, `holdingSqlite`; the seven calls; the lint rule narrowed to `sqliteFile.ts` and the contract's
    file; `LockWait` given all the way down, the defaults gone. `StoreLocked` gains `held`. `TEST_DALBO_LOCK_WAIT_MS`. **Bug 1 ends.**
 2. **An author's database, whole:** `madeWhole`. **First, a whole command over one made apart, with facts written and read back by another
-   process** (`sliks tx`, on Evolu alone and on the trio): if that fails, I stop and go to cl-albo1. Then the three callers, the clearing, and the backup's filter.
+   process** (`sliks tx`, on Evolu alone and on the trio): if that fails, I stop and go to cl-albo1. **In that
+   first trial, `checks/two-sends-24-pairs.mjs`,** a new author's 24 pairs on the trio: the prototype, with no `madeWhole`, failed 3, and this should fail none. Then the three
+   callers, the clearing whether or not there's a file (C2), the secrets made whole (C3), and the backup's filter (C9).
 3. **Fresh:** `cache: false`; `OtherAuthors` and `everyEvoluStore`.
 4. **Two looks:** `looksOver` and `devParityStore` on it. **Bug 2 ends.**
 5. **Holding:** the port's `holdingLock` gives the body's result or throws; `runRecorded` says it, once; the two catches and the four `held.held`
    go; `migrate`'s five catches, `bringUp`'s and `writeTo` pass it on; the refusal's words. `exitOf`, and `bin/dalbo.ts` on it.
 6. **Closing:** `FactStore` an `AsyncDisposable`; `appIn` too; `await using` in the commands, `AsyncDisposableStack` in `parityOver`, `everyEvoluStore` and
-   `differing`; `bodyError` where a refusal is told by its class; `close`, `end` and `using()` gone, from the tests and helpers too.
+   `differing`; `bodyError` where a refusal is told by its class; `close`, `end` and `using()` gone. The tests and helpers
+   that call `close`, steps included, in one commit of their own that changes nothing else in them (C11).
 7. **The docs,** those not already done with their part; the timings again; `slices/slice-033/checks/`' scripts run on the build;
    `pnpm check --force`; the hand-off.
 
@@ -176,14 +190,18 @@ A page on `records` is changed in the records worktree and named for the checkpo
 - **Risk: medium.** Every command opens its store this way. Where I'd look hardest: the queue in `looksOver` (a wait on itself), the making's working folder, and a
   catch that still hides `StoreLocked`. It asks cl-rv1 for the first two.
 
-## Asked of the slice owner
+## Asked of the slice owner, and answered
 
-1. **The signatures both halves call that aren't in the contract's code.** Tests call these directly, and each changes: `openSqliteStore`, `makeSqliteStore`, `holdLock`, `holdingLock` and
-   `readMigrations` (a `LockWait` in place of the number), `openEvoluStore` (who's running), `openJsonStore`'s ports, `factsOver`, `appIn`.
-2. **Files that move,** since `src/facts` is over its limit: the five and one above. `evoluStore.ts`, `evoluReader.ts` and `sqliteStore.ts` stay.
-3. **`migrate`'s own catches** say `MIGRATE_FAILED` for anything thrown, and name the backup made. Case 17 says `STORE_LOCKED`, which names none. Built as case 17 says, unless told otherwise.
-4. **A body that gives a refusal, then a close that fails:** neither of case 11's two. Built as the refusal said, then the close's error.
+cl-albo1 msg 713, 2026-12-22; each in `contract.md`.
+
+1. **The signatures both halves call:** in the contract's code (C4). `appIn` is mine.
+2. **The files that move:** as listed (C10).
+3. **`migrate`'s catches:** `STORE_LOCKED`, with no backup named; the next run names it (C7).
+4. **A refusal, then a close that fails:** the refusal, then the close's error, the refusal's exit (C8).
 
 ## What went differently from the plan, and why
 
 Filled in as the work goes.
+
+- **2026-12-22, round 1 of the reconciliation:** a dead maker's folder is cleared at every open, not only when the author has no file (M2); the secrets are made whole (G2), which
+  I'd read past in `secretIn`.
