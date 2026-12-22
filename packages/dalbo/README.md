@@ -568,6 +568,9 @@ From the repo's root: `pnpm dalbo <command>`.
 - **A lock held past its wait is `STORE_LOCKED`, said in one place** (slice-033): the store folder's or SQLite's, met at
   the look, the open, a list, a write or a migration's step, it's thrown as `StoreLocked` and refused by `runRecorded`
   for every command, exit 2, nothing written; no command catches it.
+- **Whatever waits is given its clock** (slice-033, the software principles' 14): `Clock` for a lock's tries, `AlarmClock`
+  for the relay's wait, which can be cancelled. Only `nodeClock` touches a real timer; a test steps its own by hand
+  (`steppedClock`), so its result never depends on the machine's load.
 - **A store closes by `await using`** (slice-033): a `FactStore` is an `AsyncDisposable`, with no `close` to forget, and
   several opened together go into one `AsyncDisposableStack`, closed in the reverse of opening, each of them though
   another's close fails. A close that fails never hides what the command failed on: the refusal is said, then `dalbo:

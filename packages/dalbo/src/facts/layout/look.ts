@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Clock } from "../json/lockHeld.ts";
 import type { LockWait } from "../lockWait.ts";
 import { sqliteFileSchema } from "../sqliteStore.ts";
 import type { StoreFolder } from "../storeWhere.ts";
@@ -23,13 +24,17 @@ const configText = (folder: StoreFolder): string | null => {
  * is there; changing nothing in it (slice-003a2c, Design 1). The relay's folder and the lock aren't
  * looked at: neither says what the folder holds.
  */
-export const lookAt = async (folder: StoreFolder, lockWait: LockWait): Promise<StoreSeen> => {
+export const lookAt = async (
+  folder: StoreFolder,
+  lockWait: LockWait,
+  clock: Clock,
+): Promise<StoreSeen> => {
   const file = sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite));
   const config = readConfig(configText(folder));
   const root = jsonRootIn(config);
   return {
     config,
-    sqlite: existsSync(file) ? await readMigrations(file, lockWait) : "absent",
+    sqlite: existsSync(file) ? await readMigrations(file, lockWait, clock) : "absent",
     evolu: existsSync(join(folder, STORE_FILES.evolu)) ? "there" : "absent",
     [JSONL_FS]:
       root !== null && existsSync(join(root, JSON_STORE_FILES.store)) ? "there" : "absent",

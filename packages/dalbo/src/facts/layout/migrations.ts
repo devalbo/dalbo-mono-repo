@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { NEVER } from "../lockWait.ts";
 import { type MigrationsUrl, migrationsUrlSchema } from "../openableSqlite.ts";
 import { errcodeOf, isBusy, openedSqlite, primary, sqliteLocked } from "../sqliteFile.ts";
+import type { Clock } from "../json/lockHeld.ts";
 import type { LockWait } from "../lockWait.ts";
 import type { ReadMigrations } from "../storeHolding.contract.ts";
 import type { MigrationsFolder, SqliteFile } from "../sqliteStore.ts";
@@ -135,9 +135,10 @@ export const retried = async (
   file: SqliteFile,
   once: () => readonly Migration[] | null,
   lockWait: LockWait,
+  clock: Clock,
 ): Promise<ListRead> => {
   const waitMs = lockWait.ms();
-  const until = Date.now() + waitMs;
+  const until = clock.now() + waitMs;
   for (;;) {
     let waited = "the files kept changing while they were read";
     let busy = false;
@@ -151,14 +152,14 @@ export const retried = async (
       waited = words;
       busy = isBusy(error);
     }
-    if (Date.now() >= until) {
+    if (clock.now() >= until) {
       if (busy) throw sqliteLocked(file, waitMs);
       return unreadable(`${waited}, still after ${String(waitMs)} ms`);
     }
-    await sleep(2);
+    await clock.sleep(2);
   }
 };
 
 /** A store's own list of migrations, changing nothing in its folder (choice 1). */
-export const readMigrations: ReadMigrations = (file, lockWait) =>
-  retried(file, () => tryList(file), lockWait);
+export const readMigrations: ReadMigrations = (file, lockWait, clock) =>
+  retried(file, () => tryList(file), lockWait, clock);

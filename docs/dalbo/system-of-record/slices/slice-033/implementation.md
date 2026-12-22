@@ -250,3 +250,5 @@ Filled in as the work goes.
   command. A promise returned without `await` from a function with `await using` settles after the store has closed: a test of mine did it, and none of `src` does.
 - **2026-12-22, async held to bfg's principle 11** ("Async behaviour apart from logic"), as devalbo asked ("review devalbo software principles for async/await behavior as well"): two waits older than the slice have
   their own timers, `retried` and `waitFor`. Both are given a clock in this slice, in a commit of its own, their signatures changed (devalbo: "it's ok to change signatures, do things the right way in the moment... it's preferred"; my msg 292 to cl-albo1).
+- **2026-12-22, C24:** `Clock` is as it was, `now` and `sleep`; the relay's wait takes `AlarmClock`, `Clock` with `later`, in `evolu/waitFor.ts`. `factsOver` is given it once, by `node.ts`. The unit tests of both waits
+  step it by hand, so they take no time and say exactly when each gives up.

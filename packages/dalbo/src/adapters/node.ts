@@ -39,6 +39,7 @@ import {
   type Processes,
   toolOutputSchema,
 } from "./ports.ts";
+import { nodeClock } from "./node/lock.ts";
 
 /** Whether a process runs: one that's there but not ours to signal (`EPERM`) runs too. */
 const alive = (pid: Pid): boolean => {
@@ -246,6 +247,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
       printError(sayError(words));
     },
     lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
+    clock: nodeClock,
     running: processes.running,
     syncWaitMs,
   });

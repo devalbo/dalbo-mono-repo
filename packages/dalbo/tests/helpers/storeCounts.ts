@@ -14,6 +14,7 @@ import { knownMigrations } from "../../src/facts/layout/migrations.ts";
 import { judge } from "../../src/facts/layout/version.ts";
 import { snapshot } from "./storeFiles.ts";
 import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
+import { nodeClock } from "../../src/adapters/node/lock.ts";
 
 /**
  * What a store folder holds, counted for the features' store steps (slice-002a3a, cl-rv1's V27;
@@ -32,7 +33,7 @@ const KNOWN = knownMigrations(DALBO_SQLITE.migrations);
 
 /** Whether each store the folder's config names is current: only then are its facts counted. */
 const isCurrent = async (store: FilePath): Promise<boolean> => {
-  const seen = await lookAt(storeFolderSchema.parse(store), TEN_SECONDS);
+  const seen = await lookAt(storeFolderSchema.parse(store), TEN_SECONDS, nodeClock);
   if (seen.config.is !== "read") return false;
   const ids = seen.config.config.stores.flatMap((entry) =>
     entry.type === "parity" ? [] : [entry.id],

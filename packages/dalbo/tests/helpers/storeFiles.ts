@@ -16,6 +16,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 import type { FactsGiven } from "../../src/facts/storeHolding.contract.ts";
 import { nodeProcesses } from "../../src/adapters/node.ts";
+import { nodeClock } from "../../src/adapters/node/lock.ts";
 
 /** A folder of its own for a test, inside one of its own, removed at its file's end (slice-022a, A13). */
 export const scratchFolder = (): { readonly folder: string } => {
@@ -145,6 +146,7 @@ export const factsGiven = (but: Partial<FactsGiven> = {}): FactsGiven => ({
   stopper: { once: () => null },
   said: SAID_NOTHING,
   lockWait: TEN_SECONDS,
+  clock: nodeClock,
   running: nodeProcesses.running,
   syncWaitMs: null,
   ...but,

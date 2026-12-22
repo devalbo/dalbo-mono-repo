@@ -32,7 +32,7 @@ import type { FactsGiven, FactsOver } from "../facts/storeHolding.contract.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { type DalboFacts, FACTS } from "../facts/schema.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
-import { nodeClock, nodeLock } from "./node/lock.ts";
+import { nodeLock } from "./node/lock.ts";
 import type { Facts, StoreChoice } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
@@ -67,7 +67,7 @@ const openSqliteOver =
 const openJson = (
   judged: JudgedStore,
   { author, held }: Pick<StoreChoice, "author" | "held">,
-  { said, lockWait }: Pick<FactsGiven, "said" | "lockWait">,
+  { said, lockWait, clock }: Pick<FactsGiven, "said" | "lockWait" | "clock">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
   return root === null
@@ -78,7 +78,7 @@ const openJson = (
         {
           ops: nodeFileOps,
           lock: nodeLock,
-          clock: nodeClock,
+          clock,
           lockWait,
           said,
           featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
@@ -103,11 +103,18 @@ const holdingOver =
  * was given, and no other store or command opens an author's database to make it so.
  */
 const openEvoluOver =
-  ({ syncWaitMs, running }: FactsGiven): Facts["openEvolu"] =>
+  ({ syncWaitMs, running, clock }: FactsGiven): Facts["openEvolu"] =>
   async (judged, { author, relay }) => {
     const folder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
     const waits = syncWaitMs === null ? {} : { syncWaitMs };
-    const own = await openEvoluStore(DALBO_EVOLU, { folder, author, relay, running, ...waits });
+    const own = await openEvoluStore(DALBO_EVOLU, {
+      folder,
+      author,
+      relay,
+      running,
+      clock,
+      ...waits,
+    });
     return everyEvoluStore(own, otherAuthorsIn(folder, author));
   };
 
@@ -130,7 +137,7 @@ const openerOver =
         folder: judged.folder,
         held,
         lock: nodeLock,
-        clock: nodeClock,
+        clock: given.clock,
         lockWait: given.lockWait,
       };
       return openEvoluOver(given)(judged, choice).then((store) => folderLocked(store, by));
@@ -149,10 +156,10 @@ const openerOver =
  */
 export const factsOver: FactsOver = (asGiven) => {
   const given: FactsGiven = { ...asGiven, said: saidOnce(asGiven.said) };
-  const { stopper, lockWait } = given;
+  const { stopper, lockWait, clock } = given;
   return {
     known: knownMigrations(DALBO_SQLITE.migrations),
-    look: (folder) => lookAt(folder, lockWait),
+    look: (folder) => lookAt(folder, lockWait, clock),
     holdingLock: holdingOver(lockWait),
     make: (folder, store, author) => makeStore(folder, store, author, given),
     fillSqlite: (folder) => fillingSqlite(folder, lockWait),

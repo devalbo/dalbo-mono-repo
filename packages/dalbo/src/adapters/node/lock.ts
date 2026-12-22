@@ -1,6 +1,7 @@
+import type { AlarmClock } from "../../facts/evolu/waitFor.ts";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { Clock, LockPort } from "../../facts/json/lockHeld.ts";
+import type { LockPort } from "../../facts/json/lockHeld.ts";
 import { NEVER } from "../../facts/lockWait.ts";
 import { lockFileSchema } from "../../facts/openableSqlite.ts";
 import { isBusy, openedSqlite } from "../../facts/sqliteFile.ts";
@@ -37,9 +38,15 @@ export const nodeLock: LockPort = {
 };
 
 /** Node's time and its wait. */
-export const nodeClock: Clock = {
+export const nodeClock: AlarmClock = {
   now: () => Date.now(),
   sleep: async (ms) => {
     await sleep(ms);
+  },
+  later: (run, ms) => {
+    const timer = setTimeout(run, ms);
+    return () => {
+      clearTimeout(timer);
+    };
   },
 };

@@ -6,6 +6,7 @@ import {
   type Watched,
   waitFor,
 } from "../../../../src/facts/evolu/waitFor.ts";
+import { steppedClock } from "../../../helpers/memoryLock.ts";
 import { joined, wsAt } from "../../../helpers/parts.ts";
 
 /** A watched number the test changes. */
@@ -33,17 +34,21 @@ const watched = (start: number) => {
 describe("waitFor", () => {
   it("resolves at once when the value is already done, and stops listening", async () => {
     const { store, listeners } = watched(1);
-    expect(await waitFor(store, (n) => n === 1, 10_000)).toBe("done");
+    expect(await waitFor(store, (n) => n === 1, { waitMs: 10_000, clock: steppedClock() })).toBe(
+      "done",
+    );
     expect(listeners.size).toBe(0);
   });
 
   it("resolves when a change makes it done, not before", async () => {
     const { store, set } = watched(0);
     const done = vi.fn<() => void>();
-    const waiting = waitFor(store, (n) => n === 2, 10_000).then((how) => {
-      done();
-      return how;
-    });
+    const waiting = waitFor(store, (n) => n === 2, { waitMs: 10_000, clock: steppedClock() }).then(
+      (how) => {
+        done();
+        return how;
+      },
+    );
     set(1);
     await Promise.resolve();
     expect(done).not.toHaveBeenCalled();
@@ -54,8 +59,13 @@ describe("waitFor", () => {
 
   it("gives up after the wait, saying it timed out (slice-022a, A17)", async () => {
     const { store, listeners } = watched(0);
-    expect(await waitFor(store, () => false, 5)).toBe("timed out");
+    const clock = steppedClock();
+    const waiting = waitFor(store, () => false, { waitMs: 5, clock });
+    await clock.sleep(4);
+    expect(listeners.size).toBe(1);
+    await clock.sleep(1);
     expect(listeners.size).toBe(0);
+    expect(await waiting).toBe("timed out");
   });
 });
 

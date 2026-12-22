@@ -40,6 +40,7 @@ import { wsAt } from "../../../helpers/parts.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { factsGiven } from "../../../helpers/storeFiles.ts";
 import { nodeProcesses } from "../../../../src/adapters/node.ts";
+import { nodeClock } from "../../../../src/adapters/node/lock.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const refusing = () => Promise.reject(new Error("file is not a database"));
@@ -72,7 +73,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     await older[Symbol.asyncDispose]();
     const before = await slicesIn(file);
     bringUpSqlite(V1_SQLITE(), file, TEN_SECONDS);
-    expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_1 });
+    expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({ migrations: VERSION_1 });
     expect(await slicesIn(file)).toEqual(before);
     expect(before).toHaveLength(1);
   });
@@ -85,7 +86,7 @@ describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
     await current[Symbol.asyncDispose]();
     const invented = INVENTED_SQLITE();
     bringUpSqlite(invented, file, TEN_SECONDS);
-    const list = await readMigrations(file, TEN_SECONDS);
+    const list = await readMigrations(file, TEN_SECONDS, nodeClock);
     expect("migrations" in list ? list.migrations.map((m) => m.name).at(-1) : list).toBe(
       "20261213120000_invented",
     );
@@ -121,6 +122,7 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
       folder: evolu(),
       author: AUTHOR,
       relay: NO_RELAY,
+      clock: nodeClock,
       running: nodeProcesses.running,
     });
     await own[Symbol.asyncDispose]();
@@ -183,7 +185,7 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
     for (const kind of REBUILT) {
       expect(await now.list(kind), kind).toHaveLength(kind === "rowLabelled" ? 2 : 1);
     }
-    expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_3 });
+    expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({ migrations: VERSION_3 });
     await now.write([factOf("slikRelatesTo")]);
     expect(await now.list("slikRelatesTo")).toHaveLength(1);
     await now[Symbol.asyncDispose]();
@@ -194,7 +196,7 @@ describe("a store in a folder brought up, by its type (the adapter's port)", () 
   it("brings SQLite up, no author for it; Evolu with none, none", async () => {
     makeSqliteStore(sqliteUpTo(4), sqliteIn(place.folder), TEN_SECONDS);
     expect(await bringUpIn(folder(), "sqlite", BY, factsGiven())).toEqual(NONE);
-    expect(await readMigrations(sqliteIn(place.folder), TEN_SECONDS)).toEqual({
+    expect(await readMigrations(sqliteIn(place.folder), TEN_SECONDS, nodeClock)).toEqual({
       migrations: VERSION_3,
     });
     expect(await bringUpIn(folder(), "evolu", BY, factsGiven())).toEqual(NONE);

@@ -37,7 +37,7 @@ import {
 import { type IdOf, withIds } from "./factId.ts";
 import type { RepoLists } from "./kinds/lists.ts";
 import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
-import { RelaySlow, type Waited, waitFor } from "./evolu/waitFor.ts";
+import { RelaySlow, type TimedWait, type Waited, waitFor } from "./evolu/waitFor.ts";
 
 export { type EvoluFolder, evoluFolderSchema } from "./evolu/files.ts";
 
@@ -115,13 +115,13 @@ const SETTLED: ReadonlySet<string> = new Set(["Synced", ...OFFLINE]);
  * Without a relay, facts stay in this author's database and sync the next time it opens.
  */
 const syncedOver =
-  (evolu: FactsEvolu, deps: EvoluDeps, group: SharedOwner, url: RelayUrl, waitMs: number) =>
+  (evolu: FactsEvolu, deps: EvoluDeps, group: SharedOwner, url: RelayUrl, wait: TimedWait) =>
   (): Promise<Waited> => {
     const status = (state: SyncState | null) => relayStatus(state, evolu, group, url) ?? "";
     const waiting = waitFor(
       deps.syncState,
       (state) => SETTLED.has(status(state)),
-      waitMs,
+      wait,
       (state) => OFFLINE.has(status(state)),
     );
     evolu.requestSync(group.id);
@@ -163,7 +163,7 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   options: EvoluStoreGiven,
 ): Promise<FactStore<S>> => {
-  const { folder, author, syncWaitMs = SYNC_WAIT_MS } = options;
+  const { folder, author, clock, syncWaitMs: waitMs = SYNC_WAIT_MS } = options;
   const tables: AnyTables = schema.tables;
   await madeWhole(tables, { folder, author }, options.running);
   await using opening = new AsyncDisposableStack();
@@ -172,11 +172,11 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   evolu.useOwner(group, {
     transports: [createOwnerWebSocketTransport({ url, ownerId: group.id })],
   });
-  const synced = syncedOver(evolu, deps, group, url, syncWaitMs);
+  const synced = syncedOver(evolu, deps, group, url, { waitMs, clock });
   // Reached and silent past the wait: refused, never read without the other authors' facts (A17);
   // a connection still being made is a relay not reached, and goes on as an unreachable one does.
   if ((await synced()) === "timed out" && connected(deps.syncState.get(), evolu, group, url)) {
-    throw new RelaySlow(url, syncWaitMs);
+    throw new RelaySlow(url, waitMs);
   }
   // Closed, it syncs first, then ends its app, though that sync fails.
   opening.defer(async () => {

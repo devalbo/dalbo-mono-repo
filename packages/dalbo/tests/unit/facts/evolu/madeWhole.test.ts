@@ -16,6 +16,7 @@ import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
 import { wsAt } from "../../../helpers/parts.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+import { nodeClock } from "../../../../src/adapters/node/lock.ts";
 
 /** An author's Evolu database, whole or not there (slice-033, Design 4; C2, C3, C17). */
 
@@ -35,7 +36,7 @@ const made = (author: Agent) => madeWhole(DALBO_EVOLU.tables, { folder, author }
 const making = async () => (await readdir(folder)).filter((name) => name.startsWith(MAKING));
 const leave = (name: string) => mkdir(join(folder, name), { recursive: true });
 const opened = (author: Agent) =>
-  openEvoluStore(DALBO_EVOLU, { folder, author, relay: NO_RELAY, running });
+  openEvoluStore(DALBO_EVOLU, { folder, author, relay: NO_RELAY, clock: nodeClock, running });
 
 describe("an author's database, made whole", () => {
   it("is there with its tables and its secrets, this user's alone, and nothing of its making", async () => {

@@ -20,6 +20,7 @@ import { VERSION_1, VERSION_3 } from "../../helpers/storeConfigs.ts";
 import { v1SliceFact } from "../../helpers/v1Facts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { nodeClock } from "../../../src/adapters/node/lock.ts";
 
 /**
  * What SQLite says of a table's columns: each one's name, type and whether it takes null, the
@@ -92,7 +93,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     expect(() => {
       makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS);
     }).toThrow(/holds 2 rows of version 1/u);
-    expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_1 });
+    expect(await readMigrations(file, TEN_SECONDS, nodeClock)).toEqual({ migrations: VERSION_1 });
   });
 
   it("migrates one holding none, dropping version 1's tables; and version 1's own schemas pass", async () => {
@@ -100,7 +101,7 @@ describe("the guard on a version-1 store's rows (slice-003a2a, Design 5)", () =>
     makeSqliteStore(sqliteUpTo(5), held, TEN_SECONDS);
     const empty = await versionOneFile([]);
     makeSqliteStore(DALBO_SQLITE, empty, TEN_SECONDS);
-    expect(await readMigrations(empty, TEN_SECONDS)).toEqual({ migrations: VERSION_3 });
+    expect(await readMigrations(empty, TEN_SECONDS, nodeClock)).toEqual({ migrations: VERSION_3 });
     const raw = new DatabaseSync(empty);
     const tables = raw
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'slice%'")
