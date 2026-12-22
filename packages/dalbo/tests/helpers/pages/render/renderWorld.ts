@@ -40,7 +40,7 @@ export interface RenderWorld {
   /** Its holds, the laws broken as it went, the store moved on, and the hold a write began to wait in, not let in since. */
   readonly course: Readonly<Course>;
   readonly said: readonly string[];
-  /** Pages a write touched while it ran. */
+  /** The pages of each row a write got into the logs while it ran. */
   readonly touched: ReadonlySet<PagePath>;
   readonly writes: { readonly done: number; readonly stopped: number };
   /** The pages the render itself wrote. */
@@ -92,13 +92,17 @@ const writerOver = (random: Random, { storage, rows, made }: Records) => {
   const write = async (stops: boolean): Promise<void> => {
     const kept = await next();
     const row = { ...kept.fact, id: kept.id, author: kept.author };
-    for (const page of pagesTouched([row], [...(await rows()), row])) touched.add(page);
     const stopAfter = random.below(45);
     try {
       await using store = await storage.open(AUTHOR, stops ? { stopAfter } : {});
       await store.keep([kept]);
     } catch (thrown) {
       if (!stops) throw thrown;
+    }
+    // Stopped before its row was in a log, it has touched nothing.
+    const held = await rows();
+    if (held.some(({ id }) => id === kept.id)) {
+      for (const page of pagesTouched([row], held)) touched.add(page);
     }
     if (stops && storage.last().done.length >= stopAfter) writes.stopped += 1;
     else writes.done += 1;

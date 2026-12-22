@@ -49,7 +49,7 @@ const reading = (files: Map<JsonPath, string>) => {
   const read = async () => {
     const text = logsText(files);
     if (text !== seen) {
-      const all = await readAll(memoryFileOps(files).ops, FILES, FACTS, () => null);
+      const all = await readAll(memoryFileOps(files).ops, FILES, FACTS, () => {});
       rows = all.rows.map(({ type, stored }) => ({ type, ...stored }));
       [seen, made] = [text, madeAlone(rows)];
     }

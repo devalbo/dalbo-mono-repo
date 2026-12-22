@@ -26,15 +26,14 @@ import { noGit } from "../helpers/git/noGit.ts";
 import { joined, wsAt } from "../helpers/parts.ts";
 
 /**
- * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of
- * slice-013a, R1 to R4, R8 to R12), as settled in the plan's Designs 15 to 25: what's kept is read back through `facts export`, as anyone outside
- * dalbo would read it.
+ * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of slice-013a, R1 to R4, R8 to
+ * R12), as settled in the plan's Designs 15 to 25: read back through `facts export`, as anyone outside dalbo would.
  */
 
 const SPAWNS_MS = 180_000;
 const AS = { DALBO_AUTHOR: "devalbo" } as const;
 
-/** The fields every row has, whatever the command (the data page, `commandRan`). */
+/** The fields every row has (the data page, `commandRan`). */
 const FILLED = [
   "id",
   "author",

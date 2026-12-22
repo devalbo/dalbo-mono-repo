@@ -88,15 +88,15 @@ const READY_MS = 30_000;
 export const runWhileHeld = async (world: Scenario, command: string): Promise<void> => {
   const journal = journalOf(world.folder);
   expect(existsSync(logsOf(world.folder)), "the store has its logs").toBe(true);
-  let ended = false;
+  const writer = { ended: false };
   const writing = world
     .run(`NODE_OPTIONS=--import=${HOLD} pnpm dalbo slice add --name held --author ${MAINTAINER}`)
     .finally(() => {
-      ended = true;
+      writer.ended = true;
     });
   const until = Date.now() + READY_MS;
   while (!existsSync(journal)) {
-    if (ended || Date.now() > until) {
+    if (writer.ended || Date.now() > until) {
       throw new Error(`the write was never seen partway\n${saidBy(await writing)}`);
     }
     await sleep(5);

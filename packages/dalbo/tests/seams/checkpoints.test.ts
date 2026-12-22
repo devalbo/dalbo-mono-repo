@@ -130,10 +130,7 @@ describe.each(WORLDS)("G-SAME, %s: a staging, then its commit", (_name, make) =>
     );
     if (staging.is !== "staged") return;
     const made = await checkpoints.commit(top, subject(), staging.tree);
-    expect(made).toMatchObject({
-      is: "committed",
-      commit: expect.stringMatching(/^[0-9a-f]{40}$/u),
-    });
+    expect(made.is === "committed" && made.commit).toMatch(/^[0-9a-f]{40}$/u);
     expect(await git.staged()).toEqual([]);
     const last = (await git.commits()).at(-1);
     expect(last?.subject).toBe(subject());

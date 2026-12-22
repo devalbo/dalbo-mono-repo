@@ -1,17 +1,17 @@
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { SHARED_LOCK } from "../../src/commits/checkpoint.contract.ts";
-import { everyPageShared } from "../../src/facts/json/pages/pagesShared.ts";
-import type { PagesFound } from "../../src/facts/json/pages/pagesWritten.ts";
-import { checkpointsMovedOn } from "../helpers/pages/render/movedOn.ts";
-import { FILES, pathOf, type Records, recordsBySeed } from "../helpers/pages/render/records.ts";
+import { SHARED_LOCK } from "../../../src/commits/checkpoint.contract.ts";
+import { everyPageShared } from "../../../src/facts/json/pages/pagesShared.ts";
+import type { PagesFound } from "../../../src/facts/json/pages/pagesWritten.ts";
+import { checkpointsMovedOn } from "../../helpers/pages/render/movedOn.ts";
+import { FILES, pathOf, type Records, recordsBySeed } from "../../helpers/pages/render/records.ts";
 import {
   PAGE_MS,
   type RenderWorld,
   renderWorld,
   STALE_MS,
-} from "../helpers/pages/render/renderWorld.ts";
-import { keptBySeed } from "../helpers/pages/rowsBySeed.ts";
+} from "../../helpers/pages/render/renderWorld.ts";
+import { keptBySeed } from "../../helpers/pages/rowsBySeed.ts";
 
 /**
  * P-RENDER (slice-033b's contract, cases 2 to 5 and 8): a render that shares its lock, over records and orders of things

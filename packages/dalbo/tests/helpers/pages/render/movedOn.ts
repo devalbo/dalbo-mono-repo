@@ -111,11 +111,11 @@ const checkpointMovedOn = async (at: number): Promise<MovedOnRun | null> => {
   for (const [path, text] of files) {
     await git.file(changedFileSchema.parse(path.slice(TOP.length)), fileTextSchema.parse(text));
   }
-  let left: ReadonlyMap<JsonPath, string> | null = null;
+  const were = new Map<JsonPath, string>();
   const times = onLettingGo(fake, at, () => {
     fake.layout.seen = seenAt(configWith(NEWER));
     files.set(FILES.journal, JOURNAL);
-    left = new Map(files);
+    for (const [path, text] of files) were.set(path, text);
   });
   const subject = checkpointSubjectSchema.parse("slice-001 records: moved on");
   const made = await recordsCheckpoint({ ...fake.ctx, checkpoints }, IN_REPO, WRITE, {
@@ -123,7 +123,6 @@ const checkpointMovedOn = async (at: number): Promise<MovedOnRun | null> => {
     paths: [],
   });
   if (times() < at) return null;
-  const were = new Map<JsonPath, string>(left ?? []);
   return {
     refused: made.success ? null : made.error.code,
     asAnOpen: await openRefused(),

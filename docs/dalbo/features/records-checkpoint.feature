@@ -245,10 +245,12 @@ Feature: dalbo records checkpoint
 
     @CHECK-17 @json-store
     Scenario: the store's lock held past the wait
-      Given another dalbo holds the store's folder
+      Given the page slices.md is as an older template wrote it
+      And another dalbo holds the store's folder
       And dalbo waits 200 ms for a lock
-      When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: held' --author devalbo"
+      When I run "pnpm dalbo records checkpoint --subject 'slice-001 records: held' --author devalbo", noting the pages
       Then it refuses, STORE_LOCKED
+      And no page changed
       And no commit is made
       And nothing is staged
 
