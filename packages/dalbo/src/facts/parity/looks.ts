@@ -29,15 +29,16 @@ const agreed = <S extends FactSchemas<S>, T extends FactType<S>>({ rows, gaps }:
 /**
  * A list that finds no gap takes no lock. One that does waits its turn, takes `exclusive` and looks
  * again: a command's `exclusive` and each second look go one at a time, since a store has one lock to
- * give. A list begun inside the command's own body looks once, as no other write lands there, and
- * never waits, which would be on itself.
+ * give. A list begun inside the command's own body looks once if that same body still runs as the look
+ * ends: no other write landed, and waiting would be on itself. One that outlasts the body looks again,
+ * though another body runs by then (C21).
  */
 export const looksOver = <S extends FactSchemas<S>>(
   look: Look<S>,
   exclusive: FactStore<S>["exclusive"],
 ): Looks<S> => {
-  // Whether a command's own body runs: a flag, not Node's async context, which browsers don't have.
-  let inside = false;
+  // Which command's own body runs, if any: not Node's async context, which browsers don't have.
+  let running: symbol | null = null;
   let last: Promise<unknown> = Promise.resolve();
   /** `work` once every turn before it has ended, however each ended. */
   const inTurn = <R>(work: () => Promise<R>): Promise<R> => {
@@ -47,27 +48,28 @@ export const looksOver = <S extends FactSchemas<S>>(
   };
   return {
     list: async (type) => {
-      const final = inside;
+      const begunIn = running;
       const first = await look(type);
-      if (final || first.gaps.length === 0) return agreed(first);
+      const outlasted = begunIn === null || begunIn !== running;
+      if (first.gaps.length === 0 || !outlasted) return agreed(first);
       return inTurn(() => exclusive(async () => agreed(await look(type))));
     },
-    // The body's own would wait on itself for ever. The flag can't tell it from another's asked for
+    // The body's own would wait on itself for ever. It can't be told from another's asked for
     // while the body runs, so that throws too: a command opens one store, and has one body (C13).
     exclusive: (body) =>
-      inside
-        ? Promise.reject(
-            new Error("can't happen: `exclusive` asked for while a command's body runs"),
-          )
-        : inTurn(() =>
+      running === null
+        ? inTurn(() =>
             exclusive(async () => {
-              inside = true;
+              running = Symbol("a command's body");
               try {
                 return await body();
               } finally {
-                inside = false;
+                running = null;
               }
             }),
+          )
+        : Promise.reject(
+            new Error("can't happen: `exclusive` asked for while a command's body runs"),
           ),
   };
 };

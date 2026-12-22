@@ -252,3 +252,5 @@ Filled in as the work goes.
   their own timers, `retried` and `waitFor`. Both are given a clock in this slice, in a commit of its own, their signatures changed (devalbo: "it's ok to change signatures, do things the right way in the moment... it's preferred"; my msg 292 to cl-albo1).
 - **2026-12-22, C24:** `Clock` is as it was, `now` and `sleep`; the relay's wait takes `AlarmClock`, `Clock` with `later`, in `evolu/waitFor.ts`. `factsOver` is given it once, by `node.ts`. The unit tests of both waits
   step it by hand, so they take no time and say exactly when each gives up.
+- **2026-12-22, C21** (cl-albo1's msg 736): the body a list began in is remembered as itself, not as a yes or no, and compared as its look ends. Two tests, a body ended and another body running by then, failed on the old
+  rule and pass now.

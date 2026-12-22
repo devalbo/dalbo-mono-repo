@@ -21,9 +21,11 @@ const LOCKED = new StoreLocked(storeFolderSchema.parse("/stores/a"), waitOf(40).
 /**
  * A pair in memory, and what happened in it, in order. Evolu is listed once SQLite's list is read, and
  * `between` runs between the two, as another command's write does, unless the lock is held: no write
- * lands then (C14).
+ * lands then (C14). A `gate` holds Evolu's list back until the test opens it.
  */
-const pair = (given: { between?: () => Promise<unknown>; locked?: boolean } = {}) => {
+const pair = (
+  given: { between?: () => Promise<unknown>; locked?: boolean; gate?: Promise<unknown> } = {},
+) => {
   const rows = {
     sqlite: new Map<FactId, Row<DalboFacts>>(),
     evolu: new Map<FactId, Row<DalboFacts>>(),
@@ -57,7 +59,7 @@ const pair = (given: { between?: () => Promise<unknown>; locked?: boolean } = {}
     evolu: {
       ...evolu,
       list: async (type) => {
-        await read;
+        await Promise.all([read, given.gate]);
         if (now.held === 0) await given.between?.();
         return evolu.list(type);
       },
@@ -121,6 +123,43 @@ describe("a list inside the command's own exclusive", () => {
       expect(await gapsOf(store.list("sliceAdded"))).toEqual(["slice-002 not in sqlite"]);
     });
     expect(log).toEqual(["exclusive", "list"]);
+  });
+});
+
+/** A list begun as a command's body runs, its look held at Evolu's list till `open`, the body long ended. */
+const begunInABody = async () => {
+  const gate = Promise.withResolvers<null>();
+  const made = pair({ gate: gate.promise });
+  const begun = await made.store.exclusive(() =>
+    Promise.resolve({ listing: made.store.list("sliceAdded") }),
+  );
+  return {
+    ...made,
+    listing: begun.listing,
+    open: () => {
+      gate.resolve(null);
+    },
+  };
+};
+
+describe("a list begun by something else while a command's body runs (C21; case 20)", () => {
+  it("looks again when the body has ended by the time its look does", async () => {
+    const { listing, open, sqlite, evolu, log } = await begunInABody();
+    await writtenBy([sqlite, evolu]);
+    open();
+    expect(await listing).toHaveLength(1);
+    expect(log).toEqual(["exclusive", "list", "exclusive", "list"]);
+  });
+
+  it("looks again when it's another body that runs by then", async () => {
+    const { store, listing, open, sqlite, evolu } = await begunInABody();
+    await store.exclusive(async () => {
+      await writtenBy([sqlite, evolu]);
+      open();
+      // The first look ends in here: turns of promises alone, no time.
+      for (let turn = 0; turn < 50; turn += 1) await Promise.resolve();
+    });
+    expect(await listing).toHaveLength(1);
   });
 });
 
