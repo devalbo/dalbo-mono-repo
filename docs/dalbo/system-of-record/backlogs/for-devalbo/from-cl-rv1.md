@@ -111,7 +111,7 @@
 - **Correction, 2026-12-16 04:16:** the watch kills were the plan's (Design 2, citing cl-vk7 msg 148, 8), not cl-vk7's proposal as
   written above; cl-vk7's point 8 qualified them (cl-vk7 msg 153; cl-rv1 msg 180).
 
-### cl-rv1 ask 5: slice-033, may tests of the real binary shorten its ten-second lock wait? - open
+### cl-rv1 ask 5: slice-033, may tests of the real binary shorten its ten-second lock wait? - dropped 2026-12-22 14:07
 
 - **Kind:** decide.
 - **Why:** slice-033 has a command wait ten seconds for another dalbo, then say `STORE_LOCKED`. A test of that through the
@@ -127,3 +127,5 @@
   - **B: one scenario that waits ten seconds, the rest in process.** Costs ten seconds a run, and the write's refusal
     and the other store sets aren't tested through the binary.
 - **Blocks:** nothing yet: slice-033's design can be approved either way; my verification plan's scenarios follow the answer.
+- **Closed:** dropped by cl-rv1, unanswered: slice-033's contract, blob `e02c3c03`, which I hadn't read when I asked, takes option B, one
+  integration test held past the real ten seconds, the rest in process. That's enough for its checks.

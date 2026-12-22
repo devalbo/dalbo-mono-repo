@@ -1,10 +1,10 @@
-# slice-NNN: many dalbos at once, tried hard, each daily
+# slice-031e: many dalbos at once, tried hard, each daily
 
-Branch `slice-NNN-<short>`. Checks by clanker-rv1, signing as `cl-rv1`; run by clanker-d-albo-ops1, `cl-ops1`. Decided by devalbo.
+Branch `slice-031e-daily`. Checks by clanker-rv1, signing as `cl-rv1`; run by clanker-d-albo-ops1, `cl-ops1`. Decided by devalbo.
 
 Affects: `packages/dalbo`: tests; the root's moon tasks; the dailies
 
-**State: drafted 2026-12-22, not approved yet.** For slice-031a, or a subslice beside it; not before slice-033 lands. Its id comes from `slice add`. Backlog item 201.
+**State: drafted 2026-12-22, not approved yet.** A subslice of slice-031, beside 031a (devalbo, 2026-12-22: "Its own subslice (Recommended)"); not before slice-033 lands. **slice-031e** (`BHU2z5no`), added 2026-12-22. Backlog item 201.
 
 ## Why this slice
 

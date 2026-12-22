@@ -13,7 +13,9 @@ its zod schema, and its type inferred from the schema** (devalbo, 2026-12-21: "z
 schemas as well"), each function's type over those; the schemas the build
 imports, never writes again; each new step sentence a stub (devalbo, 2026-12-21: "stub implementations of gherkin steps helpful (they match on expected data, but throw
 exceptions because they're not implemented or chained together)... we should do this going forward as well"): it matches its words, parses each capture into the
-branded type the contract gives it, and throws, the verifier writing its body in place. Both are committed on the slice's branch before the halves branch from it;
+branded type the contract gives it, and throws, the verifier writing its body in place. **Each sentence and each printed line is
+one definition, both ways** (`sentence`, `tableRow`), **and each exposed function a stub in its own file** (`notBuilt`), so the steps have something to run
+against (devalbo, 2026-12-22; [planning.md](../../../guide/processes/planning.md) 2). Both are committed on the slice's branch before the halves branch from it;
 this file keeps the meanings, the cases and the answers. **Done well, never changed** ("if the job was done well, those
 contract files wouldn't be changed (but it's ok to change them as clankers learn more about problem/testing it)").
 **The interactions and the data first, the words roughly** ("for UI elements and text (e.g. CLI wording) rough

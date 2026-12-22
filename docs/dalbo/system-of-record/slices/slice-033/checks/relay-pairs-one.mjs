@@ -6,6 +6,9 @@ const imp = (p) => import(join(pkg, p));
 const { openEvoluStore, DALBO_EVOLU } = await imp("src/facts/evoluStore.ts");
 const { holdingLock } = await imp("src/facts/layout/lock.ts");
 const { sliceAddedFact } = await imp("tests/helpers/sliceFacts.ts");
+const { nodeClock } = await imp("src/adapters/node/lock.ts");
+const { nodeProcesses } = await imp("src/adapters/node.ts");
+const { TEN_SECONDS } = await imp("src/facts/lockWait.ts");
 const fact = sliceAddedFact({ sliceName: `row ${n}` });
 while (Date.now() < Number(at));
 let step = "open";
@@ -14,13 +17,19 @@ try {
     folder: join(folder, "dalbo-db-evolu"),
     author,
     relay,
+    clock: nodeClock,
+    running: nodeProcesses.running,
   });
   step = "write";
-  await holdingLock(folder, async () => {
-    await s.write([fact]);
-  });
+  await holdingLock(
+    folder,
+    async () => {
+      await s.write([fact]);
+    },
+    TEN_SECONDS,
+  );
   step = "close";
-  await s.close();
+  await s[Symbol.asyncDispose]();
   step = "ok";
 } catch (e) {
   const c = e.cause ?? e;

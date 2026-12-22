@@ -103,6 +103,11 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-029](slices/slice-029/slice.md): maintenance: slice start's printed commit, merge bodies in the hook, the lifecycle page, the Node check compared whole; landed-on-main; cl-ops1
 - [slice-030](slices/slice-030/slice.md): `facts migrate's STORE_REQUIRED naming every store of the config`; landed-on-main; cl-ops1
 - [slice-031](slices/slice-031/slice.md): pnpm check faster: the scenarios made shorter (item 184); no state; no owner
+  - [slice-031a](slices/slice-031a/slice.md): every store held to one test, and an expected failure says why; no state; cl-albo1
+  - [slice-031b](slices/slice-031b/slice.md): the core behind the store interface, a package a store; no state; cl-albo1
+  - [slice-031c](slices/slice-031c/slice.md): dalbo starts faster; no state; cl-albo1
+  - [slice-031d](slices/slice-031d/slice.md): a scenario runs only where its store matters, results shared; no state; cl-albo1
+  - [slice-031e](slices/slice-031e/slice.md): many dalbos at once, tried hard, each daily; no state; cl-albo1
 - [slice-032](slices/slice-032/slice.md): spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186); backlog; no owner
 - [slice-033](slices/slice-033/slice.md): `two dalbo commands at once: database is locked, and a false STORE_PARITY`; building; cl-albo1
   - [slice-033.implementation](slices/slice-033/slice.md): `implementation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; building; cl-vk7

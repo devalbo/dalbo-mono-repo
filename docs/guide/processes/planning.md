@@ -44,7 +44,9 @@ flowchart TD
   backlog(["A slice off the backlog"]) --> started["1.1 Slice started<br/>(user)"]
   started --> design["1.2 Interviewed and designed<br/>(planner)"]
   design --> reviewed["1.3 Design reviewed<br/>(plan reviewer)"]
-  reviewed --> approved{"1.4 Approved?<br/>(user)"}
+  reviewed --> contract["1.4 Contract written, and agreed by the plan reviewer,<br/>builder and verifier<br/>(planner)"]
+  contract --> approved{"1.4 Approved?<br/>(user)"}
+  reviewed -->|"too small for multiple subslices: no contract"| approved
   back(["From building: the design is wrong"]) -->|"an amendment"| approved
   approved -->|"no"| design
   approved -->|"too small for multiple subslices"| small(["To building, with no reconciliation"])
@@ -161,7 +163,10 @@ flowchart TD
    2026-12-20, slice-027's retro proposal 5, cl-rp1's, only above low risk: "2 seems fine... as long as work can be
    checked afterwards, i think that outweighs "process" benefits"): an amendment at medium or high risk, even in a
    slice with no plan reviewer named; a low-risk one is checked afterwards, at the landing review.
-4. **Approved** by the user: the design, quoted in the plan's State line. **An approval names the version it covers,**
+4. **Approved** by the user: the design, quoted in the plan's State line. **With its contract, written and agreed first**
+   (devalbo, 2026-12-22, asked which comes first, slice-033a having gone one way and slice-031a the other: "Approve after contract (Recommended)"): the planner writes the
+   contract and its stubs (2, "The contract is code and a file"), the plan reviewer, builder and verifier agree it, and the
+   user approves the two once, so what's approved is what's built. A slice too small for multiple subslices has no contract to wait for. **An approval names the version it covers,**
    the plan's commit or blob, the user's and each reviewer's alike, so an amendment after it shows as unread (devalbo,
    2026-12-16, of slice-022a's retro, proposal 3: taken). **And the slice it's for, by its id and a link to its record** (devalbo,
    2026-12-20, at slice-024's approval: "slice ID/link should be part of approval record"), so the approval is found
@@ -200,6 +205,16 @@ A contract commit needs to compile, not a full `pnpm check` (devalbo, 2026-12-21
 make sure it'll compile"): `tsc`, and the scenarios of one feature to see a new step load. Each new step is a stub (devalbo, 2026-12-21: "stub implementations of gherkin steps helpful (they match on expected data, but throw
 exceptions because they're not implemented or chained together)... we should do this going forward as well"),
 its captures parsed into their branded types, so the contract's data compiles.
+**The stubs are code the steps can run against, and each sentence is defined once, both ways** (devalbo, 2026-12-22: "contracts should
+provide stubs for feature steps to execute against", "as part of design"; "this is where stub implementation can catch that relevant
+words can map to defined data structures"; "regexes/parsing should have converters to and from branded values inside contracts"):
+
+- **Each exposed function is a stub too,** in the file it will be in, typed by its contract, its body `notBuilt("<its name>")`; a new command is wired, its catalog entry and parser with it. None is left at a landing.
+- **Each step sentence and each printed line is one definition,** `sentence("it lists {command…} on the {lock} lock", {…})` or `tableRow({…})` (`packages/brands`): its pattern, its words read into branded data, and that data said in the same words. No pattern is written by hand. A brand's own word comes from its schema, `wordOf`, so nothing is added to a brand to have one ("ideally, these converters might already be part of library or factories just by virtue of how they were constructed as branded types").
+- **The command prints with the definition its test reads,** so the two can't drift.
+- **The contract's commit shows it:** it compiles; every sentence and line is read and said again the same; one scenario stops at `not built yet`, and one with a wrong value is refused by its brand. A word with no type to map to is a gap in the contract, found here.
+
+These come with slice-033a. Until it lands, a contract takes `packages/brands/src/words.ts` and `notBuilt.ts` beside it from its stubs.
 
 **A plan written a while ago is refreshed first** (devalbo, 2026-12-15: "if it's planned but in backlog, the first thing
 to do is refresh the plan to make sure it's up to date since it was written"): picked up from the backlog, its design is

@@ -113,6 +113,23 @@ writes it, as Evolu takes no other: `ws://localhost:4499/`, not `ws://localhost:
 `VALUE_INVALID` naming the way it's written (slice-012b, Design 10). Contract:
 `docs/dalbo/features/relay.feature`, on `main` since slice-012b landed (`a8d926a`).
 
+## How a store is opened, held and closed
+
+The same for every command (slice-033; built on its branch, not on `main` until it lands):
+
+- **Opened one way.** Every SQLite file is opened by `openedSqlite`, its wait for another's lock set before its first
+  statement. The wait is 10 seconds, given to whatever waits, never a default.
+- **Held past the wait, `STORE_LOCKED`,** whichever lock it was, the store folder's or SQLite's: exit 2, run it again.
+  A write refused so is in no store; a command that wrote and then lists can meet it after its write. On SQLite alone or the pair, only SQLite's own lock is taken; with a JSON store, or Evolu alone, the
+  folder's.
+- **An author's Evolu database appears whole or not at all:** made in a folder of its own, `making-<author>-…`, then
+  linked to its name. One left by a dalbo that was killed is cleared at that author's next open, and a backup leaves it out.
+- **A read takes no lock,** so it can list one store before another's write and the next after it. A difference it
+  finds is looked for once more with every writer held off, and `STORE_PARITY` is said only of one still there. The
+  other authors' databases are looked for at each list, so a new author's is never missed.
+- **Closed whatever happens,** in the reverse of opening. A close that fails is said on stderr after the command's own
+  refusal, never in place of it; when the command did all it was asked, it's a crash, exit 2.
+
 ## When a store goes wrong
 
 A store that's wrong is **restarted, never patched**: moved aside, and refilled from another store

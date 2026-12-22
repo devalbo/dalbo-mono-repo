@@ -102,7 +102,7 @@ own): a branch still moving isn't read for the landing until its hand-off names 
    run recorded at that commit). **Every Done when line ticked against its proof here,** at the hand-off, not left
    for the closeout (devalbo, 2026-12-14, of the retros' proposal 2: "yes, but claims are hopefully automated (or included in some other check) that integrity remains in case of error introduced in subsequent work"): a line's proof is a test or check where it can be, so later work that
    breaks it fails `pnpm check`, not a reader.
-2. Sends, through the user, `<reconciler> → <scribe> @ <time> UTC [msg N]: handing off <branch>
+2. Sends, with the entries `handed off` and `checked` ([messages](messages.md#sending) 3), through the user, `<reconciler> → <scribe> @ <time> UTC [msg N]: handing off <branch>
    at <full head>; pnpm check passed there (<its summary line>); risk <low|medium|high>; <what it
    changes, the tests searched and run>; <what's left undone, and where it went>.`
    ([P14](../practices.md), what a hand-off says).
@@ -307,14 +307,14 @@ template's line in place of one (slice-003a, 003a2, 003a2c, 014).
 1. **A note from each peer, kept as the slice goes** (devalbo, 2026-12-20: "maybe we should create place for retro notes
    to be put early in slice process"; asked whether it replaces the note sent at the end, "Replace the message"): each
    peer's own file, `slices/<slice>/retro-notes/by-<agent>.md` on `records`, its own area, begun when it first has
-   something to say: the builder, the verifier, each reviewer, the reconciler, the scribe and the slice owner. Dated
-   lines as things happen; once the slice has landed and the plan reviewer asks, each finishes its file in a few lines
+   something to say: the builder, the verifier, each reviewer, the reconciler, the scribe and the slice owner. From [its template](../../dalbo/system-of-record/templates/retro-note.md): dated
+   lines as things happen, the faults its writer found itself that no message has, and the checks it ran again; once the slice has landed and the plan reviewer asks, each finishes its file in a few lines
    from where it stood: **what went well, what didn't, what to do differently,** and says it's done. A peer with nothing
    to say says so there. No note is sent as a message. Each reads only its own until the retro is written, as the
    halves are kept apart, so each is its own view.
 2. **The retro, by the plan reviewer,** in `retro.md` in the slice's folder on `records`
    (`docs/dalbo/system-of-record/slices/<slice>/`), since it comes after the landing and the plan is on `main` by then;
-   the plan's `## Retro` names it when the plan is next changed. The notes taken in, each signed, with its own;
+   the plan's `## Retro` names it when the plan is next changed. From [its template](../../dalbo/system-of-record/templates/retro.md). **What came back is counted from the messages' entries,** by reason ([messages](messages.md#sending) 3; devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items for future harvesting"). The notes taken in, each signed, with its own;
    what the slice's story shows that no note says (a stop, a finding that came late, a time over its estimate).
    **A change to the process it suggests goes to the user as a proposal,** never straight into a rule (P15); what the
    user takes goes into the guide, quoted and dated, as any rule does.

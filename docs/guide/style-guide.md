@@ -130,7 +130,8 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
 
 **Fences, by folder** (`no-restricted-imports` and `no-restricted-properties`, each refusal saying why):
 
-- **`@evolu/*`** only in `packages/dalbo/src/facts/evolu*.ts` (slice-003a2a, Design 8).
+- **`@evolu/*`** only in `packages/dalbo/src/facts/evolu*.ts` and `src/facts/evolu/` (slice-003a2a, Design 8; the folder by slice-033).
+- **`node:sqlite`** only in `src/facts/sqliteFile.ts`: SQLite is opened one way, by `openedSqlite`, so no file is met before its wait is set (slice-033, Design 1, on its branch).
 - **`node:*`** refused in `src/facts/` but for its Node stores (`sqliteStore.ts` and the `layout/` files listed in the
   config) and Evolu's Node files; and refused in `src/facts/migrating/` but `readOld.ts` (slice-003a2a). Elsewhere in
   `src/` it isn't refused by the lint yet, though the rule is the same: `node:*` only in `src/adapters/` and Node's
@@ -149,6 +150,12 @@ scanner wouldn't; a feature names one for the runner to fill. A code idiom the s
 else, prose or code the scan stops on** is written otherwise where that reads as well, or goes to devalbo by its file and line:
 once accepted, `node packages/dalbo/bin/scrubCheck.ts --row <file>:<line> --allowed secrets-scan-allowed.approved.json` prints
 its row, to fill in with why and devalbo's words (slice-024, Design 5). A private key is never accepted.
+
+**What's opened is closed by `using`** (slice-033; by hand, no lint holds it): `using` or `await using` where it's opened, or
+an `AsyncDisposableStack` for several, never a `close` to remember. Changing a `try`/`finally` over, look at each opening for
+its `using`: one lost in that slice let every suite but one pass. In a function with `await using`, a promise is `return
+await`ed, or it settles after the close. **A wait is given, with its clock,** never a default parameter, and only the platform's
+clock touches a real timer ([software principle 14](software-principles.md#async-apart-from-logic)).
 
 **No rule disabled in the code** (`// oxlint-disable…`): a rule that's wrong here is changed in the config, asked of
 devalbo, with this page.

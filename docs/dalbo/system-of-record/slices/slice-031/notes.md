@@ -41,6 +41,8 @@ The interview, and then the design. Not measured yet: the time of integration, p
 **What the first answer finds in the code already:** the interface is there, `FactStore`, and so is a conformance test: `tests/helpers/factStoreContract.ts`, one set of cases the unit
 tests run against five stores, the memory store, SQLite, Evolu, the JSON store and the pair. What isn't: packages. The scenarios stand in for it, each command run whole on four stores.
 
+**Added to dalbo by devalbo, 2026-12-22,** cl-albo1 their owner: slice-031a `N4c2QWxP`, slice-031b `bfAkNtqm`, slice-031c `aoSF2yup`, slice-031d `amom7XZ7`, slice-031e `BHU2z5no`, the daily suite.
+
 **The subslices, in order** (proposed by cl-albo1 as sounder, packages, faster runs, start-up; devalbo, 2026-12-22: "how about doing 31d before 31c?", so start-up comes third; the letters follow the order):
 
 1. **031a, sounder:** the stores' conformance test completed, with what the four-store scenarios catch today that it doesn't; expected failures name their reason.
@@ -48,5 +50,7 @@ tests run against five stores, the memory store, SQLite, Evolu, the JSON store a
 3. **031c, start-up:** Node's compile cache, and Evolu loaded only for a store that needs it. One bundled file waits for dalbo's publishing.
 4. **031d, faster runs:** a scenario runs only where its store matters, narrower cache inputs, results shared between worktrees.
 
-**A daily suite beside `pnpm check`** (devalbo, 2026-12-22: "we should have a test suite for some of these to run as higher level daily tests"; "especially if they take chunks of time"): backlog item 201, proposed for 031a, drafted in [daily-many-at-once.plan-draft.md](daily-many-at-once.plan-draft.md). So there are three places for a
+**A daily suite beside `pnpm check`** (devalbo, 2026-12-22: "we should have a test suite for some of these to run as higher level daily tests"; "especially if they take chunks of time"): backlog item 201, a subslice of its own, beside 031a (devalbo, 2026-12-22: "Its own subslice (Recommended)"), drafted in [daily-many-at-once.plan-draft.md](daily-many-at-once.plan-draft.md). So there are three places for a
 check: `pnpm check`, what fails every time and is quick; the landing's full run; and the daily, what's found by chance or is slow.
+
+**For 031d, seen in 031a's trial, 2026-12-22:** the JSON store takes about 37 ms a new slice in one write (200 slices, 7.5 s, on a busy machine), against Evolu's 400 in 0.1 s: a log and a page of its own for each. An import or a scenario that makes many slices pays it. Not looked into.

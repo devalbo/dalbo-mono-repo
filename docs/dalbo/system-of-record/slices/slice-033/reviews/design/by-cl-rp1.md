@@ -205,3 +205,97 @@ unlikely: that's 18 again. "Gets the lock before the render ends" is a fair chec
 
 **Verdict: changes asked on both.** The timings: approved once 13 and 14 are written in; the checkpoint: once 17, 18 and 19 are, 18 with devalbo's word. The rest are lines to write in with them, and no
 other look is needed unless the shape changes. Risk: the timings medium, for the migration; the checkpoint medium, since it writes pages with the lock let go.
+
+## The two subslices' contracts, round 2, 2026-12-22, cl-albo1 msgs 729, 732 and 738
+
+**13 to 24 are closed as written** in the drafts devalbo approved, 18 by their answer to my ask 21.
+
+**Read, whole:** slice-033a's `.contract.md` (`b69f33f1`), `.contract.ts` (`8c1501ff`), `.words.contract.ts` (`7f574ef4`) and `.stubs.patch` (`f442539f`); slice-033b's (`c65dbe88`, `0c28e218`,
+`0490fae5`, `89a3f7fa`); Design 7. Beside them, slice-033's build at `4f48af5b`: `transactions.ts`, `folderLocked.ts`, `runBlock.ts`, `storeHolding.contract.ts`.
+
+**Tried,** in scratch: both patches on a copy of `4f48af5b`, and `words.ts` given odd values; git's staging in a throwaway repo; the rows read on a copy of the records. No test suite, no `pnpm check`.
+
+| What                                                                                                    | Came back                              |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| both patches, one over the other; the contract files in them and beside them                            | applied clean; the same                |
+| `say`, then `read`, of a path with a space, two lines of git's words, or a cell with two spaces or none | said with no error, then can't be read |
+| `say`, then `read`, of `orNone(…, "-")` given the value `-`                                             | read back as no value                  |
+| `say`, then `read`, of two slots with spaces, `x on y` and `z`                                          | read back as `x` and `y on z`          |
+| `CheckpointPath` given `.`, `:/`, `*`, `.git/index`                                                     | all taken                              |
+| `git add` given `:/`, then with `--literal-pathspecs`                                                   | the whole repo staged; then refused    |
+| `git add` given a page with no file, among others                                                       | exit 128, and nothing staged           |
+| the new step sentences beside the steps there now                                                       | no clash seen, by reading              |
+| every row read and checked (11,916), then the sliks gathered                                            | 0.09 to 0.25 s, and 0.06 to 0.12 s     |
+
+### slice-033a, the lock's timings
+
+25. **Certain; before a build. SQLite's side has no signature with a clock or the times** (principles 7 and 14). `HoldLockTimed` has both. For SQLite the page says "whatever runs the statement that takes the write lock", but
+    `OpenSqliteStore`, `MakeSqliteStore` and `HoldingSqlite` have neither, and `transactionsOn` takes no clock in the build. Both halves call the first three. Asked: their timed types, beside `HoldLockTimed`, once C24's are settled. — closed, round 3
+26. **Certain; before a build, since it's kept for good. Which lock refused a run is guessed, and dalbo knows it.** `StoreLocked` has `held`. The guess, the lock waited longer for, is wrong when a run waits 12 s for the folder over several takes, gets it, and
+    is then refused SQLite after 10 s. The rows can't be put right later. Asked: the refusal is told as it happens, and kept as a measure of its own, `folder-lock-refused` or `sqlite-lock-refused`, 1, in `count`, a unit there now. — closed, round 3
+27. **Likely; a line. `usage` can miss a run that's just being written.** It reads the store, then the pending file (`readUsage`): a write that takes the line and stores it in between leaves it in neither look. That's C20's fault again, and "lists again" doesn't mend it. Asked: the pending
+    files, drains among them, are read first, then the store; a run seen twice is counted once, by its id. — closed, round 3
+28. **Likely; a line. A line written whole but not renamed yet.** A dalbo killed there leaves a file no one takes or clears. Case 14 promises "every run whose line was whole". Asked: that file is named for its process too, and one whose process is gone is taken if whole, and
+    cleared if not. — closed, round 3
+
+**38, added last. Likely; a line. A measure can come out below 0.** `Clock.now` is `Date.now()`, which goes back when the machine's time is set right, and `durationMsSchema` refuses a negative. That would throw as a lock is let go, over the command's own answer.
+Asked: a time that comes out below 0 is told as 0. — closed, round 3
+
+**cl-albo1's question, an order in which a row still goes:** 28 is the only one I found. A take stopped after its write, or as it puts others' lines back, leaves a line twice, never none, and its id is the same.
+
+### slice-033b, the checkpoint and the render
+
+29. **Certain; before a build. The render can go on for ever, or nearly.** A turn writes "until the folder's done or `holdAtMost` is past". After three empty turns the pages are made **under** the lock: reading and gathering alone took 0.15 to 0.4 s, so 200 ms may be gone before a page is
+    written. Then no turn writes any. Asked: `holdAtMost` counts from the turn's first page, and each turn that has pages to write writes one at least. Case 4 has a clock on which making them takes longer than `holdAtMost`. — closed, round 3
+30. **Certain; before a build. The git port can't be given its processes, or a fake** (principle 7). `gitCheckpoints` is a constant `Checkpoints`, whose functions take only `top`, though its comment says "over `Processes`"; and `checkpointCli.ts` puts that constant in itself, though
+    the contract says `Context.checkpoints`. Asked: a function from `Processes` to `Checkpoints`, given by `nodeContext`. — closed, round 3
+31. **Certain; before a build. A path can stage everyone's work.** `.` is taken, and git reads `:/` and `*` as patterns: tried, `:/` stages the whole repo. `records.md` has a checkpoint take what's named, so nobody's half-done file goes in. Asked: `.`, and anything under `.git`, is a
+    usage error; and paths reach git with `--literal-pathspecs`. A folder named is still that folder. — closed, round 3
+32. **Certain; a line. A page with no file stops the staging.** "The pages the rows make" includes the slik pages when `sliksPages` is off, and one such path makes `git add` stage nothing. Asked: the pages that are there, or that git has. And say whether a page
+    kept by hand is staged: the design says "named and left". — closed, round 3
+33. **Likely; a line each. The refusals have codes and no words** (principle 4). Four leave devalbo something to do: `CHECKPOINT_STAGED`, `CHECKPOINT_CHANGED`, `CHECKPOINT_MERGING`, `GIT_BUSY`. Asked: the words of those, with the command that comes next, as slice-033's
+    contract has for `STORE_LOCKED`. — closed, round 3
+34. **Likely; a line. What a render does next, apart from doing it** (principle 14). Go on, let go, start again, or make them under the lock: that's worked out from the turns so far and the time. As one pure function, cases 3, 4 and 29's need no lock and no pages. The builder's to place; the contract
+    names it. — closed, round 3
+35. **Nit.** `stagingSchema`'s `files` is still a bare number, though the page says it's a `MeasureValue` now; and "1 pages rendered again". — closed, round 3
+
+**cl-albo1's questions.** **Three turns:** short enough, about half a second with the lock held, once 29 is in. **`COMMIT_REFUSED`:** right. **The gap of some milliseconds:** right to say and not close; what it costs is a commit with one file too many, which devalbo can see.
+
+### Design 7, `words.ts`
+
+36. **Certain; before a build. `say` can say what `read` can't read, or reads as something else,** and gives no sign: the three `say` rows of the table above. git's words are the likely one, since a hook often prints several lines. It exists so that the pattern, the data and the words
+    can't drift apart (principle 4). Asked: `say` reads back what it said, and throws if it isn't the same data. That's one line in `sentence` and one in `row`. — closed, round 3
+37. **Nit. `row`** is exported to a code base where a row is a stored fact. `tableRow` says which (principle 2). — closed, round 3
+
+**Is it the right size?** Yes: 132 lines, five functions, each used by these two contracts, and only zod beneath it. It's right in `packages/brands`, since it works from a brand's schema alone. I'd add nothing until a third contract needs it.
+
+**Verdict: changes asked on both.** slice-033a: agreed once 25 and 26 are written in. slice-033b: once 29, 30 and 31 are. `words.ts`: once 36 is. The rest are lines to go in with them. No other look is needed, except at 25's signatures if they
+change what 033a takes. cl-vk7 and cl-rv1 needn't wait for these to start their own reading.
+
+## The two subslices' contracts, round 3, 2026-12-22, cl-albo1 msgs 747 and 753
+
+**25 to 38 are closed as written.** 25's signatures are what I asked for, and don't change what slice-033a takes.
+
+**Read, whole:** slice-033a's `.contract.md` (`eb7b593c`), `.contract.ts` (`a42dcce9`) and `.words.contract.ts` (`61d513f2`); slice-033b's (`16f2f30b`, `e3626b0d`, `007b1161`). Of the stub patches (`a94e0304`, `322acdbd`), `words.ts`, `lockTimes.ts`, `checkpoint.ts` and `checkpointCli.ts`. Beside them, `9bba6d60`'s change to `src/`, and slice-033's C26 and case 21, which say what that fix does.
+
+**Tried,** in scratch: both patches apply clean to `9bba6d60`, the contract files in them the same as beside them; `words.ts` with the odd values of round 2; the git table in a throwaway repo, git 2.50.1. No test suite, no `pnpm check`.
+
+| What                                                                                       | Came back                                       |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| `say` of each odd value of round 2                                                         | read back the same, or thrown                   |
+| `stage`'s `add` with a changed, a removed and an oddly named file                          | those alone staged                              |
+| `stage`'s `add` with **no file on stdin**                                                  | exit 0, and **every change in the repo staged** |
+| the same without `--all`                                                                   | exit 0, nothing staged                          |
+| without `--all`, a removed file, a new one and an oddly named one                          | all three staged, the removal too               |
+| `write-tree`, `commit`, `reset` with `index.lock` there                                    | exit 128, naming it, as the page says           |
+| `COMMITTED_LINE.say` of a subject with U+2028 in it, which `checkpointSubjectSchema` takes | thrown                                          |
+
+**39. Certain; before a build. With no file to stage, `stage` stages everyone's work.** `add --all --pathspec-from-file=-` given an empty stdin takes the whole repo, and exits 0. That's what `stage` meets whenever nothing under `paths` has changed, the `CHECKPOINT_NOTHING` case, so a checkpoint with
+nothing to do would commit every half-done file on `records`. It's 31's fault by another way. Asked: with no file picked, `stage` gives `nothing` and never runs `add`; `--all` goes from the row, since an exact name stages a removal without it, and an empty list then stages nothing; and case 25 has
+the empty list, with another file changed, and looks that no `add` was run. — closed, cl-albo1 msg 757
+
+**40. Nit. A subject with U+2028 or U+2029 in it** is taken, and `COMMITTED_LINE.say` then throws once the commit is made, so a commit that's there looks failed. Asked: the subject's schema refuses them with the other line breaks. — closed, cl-albo1 msg 757
+
+**41. Nit. `sqliteRowsIn`,** the bring-up's read of an older store, waits for a busy file by `lockWait` and isn't in the list of what's given a `LockTiming`. "Whatever it is" covers it; naming it saves the builder finding it. — closed, cl-albo1 msg 757
+
+**Verdict.** slice-033a and `words.ts`: **agreed.** slice-033b: **agreed once 39 is written in,** with no other look needed.

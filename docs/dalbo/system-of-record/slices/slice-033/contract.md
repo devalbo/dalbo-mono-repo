@@ -80,9 +80,9 @@ catches of `StoreLocked` in `withOpened`, `factsCopy` and the four after `holdin
 | the SQLite file, for a copy of it                       | `holdingSqlite(file, body)` | the backup                                      |
 
 **One at a time in a store:** a command's `exclusive` and parity's second looks wait for each other. A list's first look is final only when
-the list began inside the command's own `exclusive` body; another list's second look doesn't make it so. A list inside that body never waits.
+the list began inside the command's own `exclusive` body, and that same body is still running as the look ends (C21); another list's second look doesn't make it so. A list that body waits for never waits.
 A list knows it's inside by a flag the store raises while the body runs, read as the list begins, not by Node's async context, which browsers don't
-have; it's sound, since the lock is held while the flag is up. And a body never waits on a list begun before it: that list waits for the body, and
+have; it's sound only while that body runs, since the lock is held no longer than that. And a body never waits on a list begun before it: that list waits for the body, and
 neither would end (cl-rp1's 9).
 
 **`exclusive` on Evolu alone is the folder's lock** (C1, amended 2026-12-22).
@@ -152,6 +152,9 @@ It doesn't say nothing was written: a command that wrote and then lists may meet
 17. A body under `holdingLock` that has done part of its work and then meets SQLite held: `STORE_LOCKED`, and the folder as `migrate` or `import`
     leaves one stopped partway, for its next run to find.
 18. Two commands at once by one author, one who has a database and one who has none yet: both do their work, both rows kept, one database.
+19. A message sent between a read's look at the boxes' files and its look at the rows, whichever comes first: the read exits 0. A file that truly has no row is refused `BOX_NOT_IMPORTED`, as now (C20).
+20. A list begun by something else while a command's body runs, its look ending after that body has: it looks again in its turn, and a row that landed between two stores' lists is no `STORE_PARITY` (C21).
+21. A write while another process has the store's SQLite file open, holding no lock: it's written, exit 0, on every store set with SQLite (C26).
 
 ## Answers
 
@@ -190,4 +193,19 @@ By cl-albo1, from cl-rv1 msgs 316 and 317 and cl-vk7 msg 283. Each says what the
 - **C16, case 17 for `migrate`:** a store a migration behind, brought up in place, whose backup takes SQLite's lock. A version-1 store's rebuild never waits on that file (cl-vk7's `migrate-while-held.mjs`).
 - **C17, a secret an older dalbo left empty** is an error naming the file, never written over: a database may be locked by a secret that's gone.
 - **C18, `Facts` gains `openEvolu`** (cl-vk7 msg 285): Evolu as parity takes it, with no lock of its own; `open`, of kind `evolu`, is that with the folder's lock round its writes. Only `parityOver` calls it. `EvoluOpening`, in the contract's code at `f63a6a77`.
-- **C19, a pair's Evolu isn't covered against `facts copy`** (cl-rv1 msg 319's 6, cl-vk7 msg 287; cl-albo1's decision, 2026-12-22): on SQLite with Evolu, a write takes SQLite's lock alone, while `facts copy` and `DALBO_STORE=evolu` take the folder's, so one author's Evolu can have two writers. Out, as Design 8 says: read, not tried, and the shared store is the trio, where the folder's lock covers both. HELD-07's pair stands. Backlog item 205.
+- **C19, a pair's Evolu isn't covered against `facts copy`** (cl-rv1 msg 319's 6, cl-vk7 msg 287; cl-albo1's decision, 2026-12-22): on SQLite with Evolu, a write takes SQLite's lock alone, while `facts copy` and `DALBO_STORE=evolu` take the folder's, so one author's Evolu can have two writers. Out, as Design 9 says: read, not tried, and the shared store is the trio, where the folder's lock covers both. HELD-07's pair stands. Backlog item 205.
+- **C20, the boxes' files are listed before the rows** (cl-vk7 msg 290; cl-albo1, 2026-12-22): `BoxFiles`, then the messages' rows, then `BoxFilesRefusal`, pure, in place of `BoxesRefusal`. For every caller of it: `sliks`, `inbox --unread`, `status`, `sliks owed`, `sliks receipts`, `sliks rx`, `poll`, `sliks tx`. The refusal's words, its exit and which message it names don't change.
+  - **Why it's enough:** a file is written after its row is in the JSON store. Inside `exclusive`, as `tx` writes, it's there before SQLite's COMMIT; a read then meets a gap between stores, not a missing row, and Design 5's second look, under the lock, waits for it.
+  - **Case 19:** a message sent between a read's two looks, whichever comes first: the read exits 0, on the JSON store alone, a pair with it, and the trio. A file that truly has no row is still refused.
+- **C21, one look is final only if its body outlasts it** (cl-rv1 msg 321, from P-ORDER's seed 7; cl-albo1, 2026-12-22): the list began inside a command's body, and that same body is still running as the look ends. Otherwise, on a gap, it takes the second look, in its turn.
+  - **The same body, not any body:** one may end and another begin within a look, and the lock was let go between. So what's read as the list begins is which body, not yes or no.
+  - **No list a body waits for can be caught by this,** since that body is still running, so nothing waits on itself.
+  - It corrects "it's sound, since the lock is held while the flag is up". C14 stands, for a list whose body outlasts it. Case 20.
+- **C22, the step sentences cl-rv1 added** (its plan's "What went differently", at `458ca3a8`) are the contract's too, meaning what they say. `<agent>'s open store lists <slice>, every other writer held off` lists inside that store's own `exclusive`, as a command reads before it writes: case 4's "under `exclusive`" (put right from cl-rv1 msg 323; I had said the folder was held by another).
+- **C23, a file in a box named `msg-0.md`** is skipped, where it was refused (cl-vk7 msg 291): no message has the number 0.
+- **The code file isn't changed by C21 to C23.** Its comment still says "cases 1 to 18", and `OtherAuthors.opened` above is as first written: the code file's `DisposableStore` is the one built to.
+- **C24, every wait is given its clock** ([software principle 14](../../../../guide/software-principles.md#async-apart-from-logic); cl-vk7 msg 292; devalbo to cl-vk7, 2026-12-22: "it's ok to change signatures, do things the right way in the moment... it's preferred"): `retried`, so `ReadMigrations`, and `waitFor`, so what an Evolu store is given. Given by the caller, never a default, as `HoldLock`'s is.
+  - **`Clock` keeps its shape,** `now` and `sleep`, so no fake of it changes. `waitFor` needs a wait it can cancel, or a finished one keeps the process alive: that's a type of its own.
+  - **The signatures, as cl-vk7 built them** (msg 293, `2a1bd16c`), are the contract's code: `AlarmClock`, a `Clock` with `later`, which gives back its cancel, in `evolu/waitFor.ts`; `ReadMigrations` takes a `Clock` last; `FactsGiven` and `EvoluStoreGiven` gain `clock: AlarmClock`. They reach `storeHolding.contract.ts` by cl-vk7's branch, not a commit on the slice's: the file that type is in moves in the build, so it wouldn't compile here.
+- **C25, a check may count turns of the event loop to make an order of events** (cl-rv1 msg 326), where nothing in it is on a thread or a timer, so the same seed gives the same order. Principle 14 is against a result that depends on when something ran; here the turns are what's being tried.
+- **C26, a connection opened only to look is closed before the look gives its answer** (cl-vk7 msg 295; cl-albo1, 2026-12-22). `OpenedSqlite` said it, "closed by `using`", and no case held it: `listIn` left a read-only one open, and with another process in the file the next write was refused as read only. The unit, integration and scenario suites passed over it; the property suite found it, by TX-05. Case 21 is a scenario, so it's caught by a suite that runs each time.

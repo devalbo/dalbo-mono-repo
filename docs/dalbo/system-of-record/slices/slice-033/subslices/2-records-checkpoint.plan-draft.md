@@ -58,11 +58,11 @@ One commit on `records`: the store's logs and pages as they were at one moment, 
    - **One lock still, not one a folder:** a single write touches several folders' logs and pages, so it would have to take many, in one order everywhere. And what must be all or nothing, `migrate`, `import`, the staging below, holds the lock throughout.
 2. **The steps:**
    1. Before the lock: the paths named are there or were, and changed; the pages rendered again where stale (devalbo), one kept by hand named and left.
-   2. **Under the store folder's lock:** a journal a stopped write left is replayed; nothing is staged already; then `git add` of the store's logs, its pages and the paths named, and `git write-tree`, which names what was staged.
+   2. **Under the store folder's lock:** a journal a stopped write left is replayed, and the pages it left stale written (cl-vk7's msg 300, 2026-12-22: without them its facts would be committed and its pages old, against the first Done when); nothing is staged already; then `git add` of the store's logs, its pages and the paths named, and `git write-tree`, which names what was staged.
    3. The lock let go.
    4. `git commit -m <subject>`, **with no paths,** so it holds what was staged. Just before it, `git write-tree` has to give the same tree (21): a `git add` by hand doesn't know dalbo's lock, and one made in between was committed when tried. Refused by git or a hook, what was staged is unstaged, and git's words are said.
 3. **What's always taken:** `store/`'s logs and the pages, from the JSON store's root. **And `by-hand.md`, whole,** as `records.md` has every checkpoint do (23). Never the journal or the stale list. Every other file is named by whoever calls it, as `records.md` has it.
-4. **Its git goes through a port of its own,** `Checkpoints`: `state()` (the branch, a merge under way, what's staged), `stage(paths)`, which gives the tree, `commit(subject, tree)`, `unstage()`, so no test runs real git.
+4. **Its git goes through a port of its own,** `Checkpoints`: `state()` (the branch, a merge under way, what's staged), `stage(paths, but)`, which gives the tree, `commit(subject, tree)`, `unstage()`, so no test runs real git.
 5. **Its own record** waits in the pending file, as a read's does, so the store is clean after.
 6. **It never pushes,** and never merges or checks out.
 7. **The maintainer runs it,** as every git write on `records`.
@@ -115,4 +115,5 @@ The scenarios above, over the fake port. By hand, once, in a scratch repo with r
 - **2026-12-22:** Interviewed; the answers are rows above, and the design says what they decided.
 - **2026-12-22:** Reviewed by cl-rp1 (msg 227), approved once 17, 18 and 19 were written in: they are, with 20 to 24.
 - **2026-12-22:** Approved by devalbo.
+- **2026-12-22:** Its contract reviewed by cl-rp1, cl-vk7 and cl-rv1; what they asked for is written in.
 - **Next:** its contract written as code, then started from slice-033's branch once slice-033a is merged there.

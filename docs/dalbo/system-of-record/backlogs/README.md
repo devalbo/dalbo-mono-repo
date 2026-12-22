@@ -27,7 +27,7 @@ Why:        what it unblocks, and what waits on it
 How:        the steps or the framed command block to run (P31), or what to read and decide
 Outcome:    what's true when it's done
 Done when:  how the agent will know: the output pasted back, a commit, a fact, an answer
-Asked:      when, and where it came from (a message, a review, a turn)
+Asked:      when, the day and the time in UTC, and where it came from (a message, a review, a turn)
 Framing:    for a question (kind decide): how it came up, the background, the options and what each
             costs, a recommendation and why; enough to answer it from here alone; where the same owner starts the
             next slice at once, the options name its first steps (devalbo, 2026-12-21, cl-rp1's ask 13, 8)
@@ -41,6 +41,6 @@ as well as asking in its turn: so every question waiting on devalbo is in one pl
 (backlog item 109), and the answer closes it, quoted.
 
 **Closed by the agent that asked,** when it sees "Done when" met (whoever's asked needn't
-edit anything): marked `done <time>` with what showed it, or `dropped <time>` with why. An ask that's
+edit anything): marked `done <time>` with what showed it, or `dropped <time>` with why, the time in UTC, as `Asked` is (devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items"), so how long it waited can be read. An ask that's
 waited a while is raised again in the agent's next reply; one the person answers differently than
 asked is closed with the answer, and a new one made if more is needed.

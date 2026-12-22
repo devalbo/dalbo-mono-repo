@@ -1,6 +1,6 @@
 # slice-NNN's implementation: how the design is built
 
-Template: implementation, version 5, 2026-12-14T01:04Z.
+Template: implementation, version 6, 2026-12-22T19:30Z.
 
 Author: <the builder, a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer: <the verifier>.
 
@@ -12,6 +12,7 @@ docs/dalbo/system-of-record/templates/reviews/implementation.md as the reviewer'
 who writes the verification plan.
 
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 6, 2026-12-22T19:30Z: the files it expects to change, listed (devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items for future harvesting").
 - 5, 2026-12-14T01:04Z: the docs a slice changes are its own work, the command catalog first (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work").
 - 4, 2026-12-13T14:33Z: the builder's alignment with the code at hand, first (devalbo, 2026-12-13: "pre "implementaiton plan written" should have some alignment of soul/capability/understanding with the code at hand").
 - 3, 2026-12-09T23:48Z: copied into dalbo-mono-repo from bfg-mono-repo (bf3243008); paths, the review files' place and caller names made dalbo's.
@@ -38,6 +39,8 @@ How design.md is built. <Its branch, and whether it lands alone or with its pare
 | <path> | <what> | <what>     |
 
 <Each folder's count against code-style-rule-49.>
+
+**Files it expects to change:** <each file there now, by path from the repo's root, one a line; a folder where it can't be said closer. Set beside the slices building at the same time, so two that meet in a file are known before either is built. Not corrected as the build goes: the retro compares.>
 
 ## The functions
 

@@ -1,0 +1,114 @@
+# slice-031a: every store held to one test, and an expected failure says why
+
+Branch `slice-031a-sounder`. Built by clanker-rv1, signing as `cl-rv1`; reviewed by clanker-vk7, `cl-vk7`. Decided by devalbo.
+
+Affects: `packages/vitest-preset`; `packages/dalbo`: its tests, and `store.ts`'s words; the Gherkin guide
+
+**State: approved** by devalbo, 2026-12-22: "yes, shared test sounds like parameterized test or gherkin scenario outlines"; reviewed by cl-rp1, cl-rv1 and cl-vk7. Not started. **slice-031a** (`N4c2QWxP`), added 2026-12-22. After slice-033 lands, since that moves the stores' tests.
+
+## Why this slice
+
+The scenarios run each command on four store sets, 8 minutes of every core, and they're what catches a store that behaves unlike the others. slice-031d is to run most of them on one. That's safe only if the stores' shared test, `factStoreContract`, catches what they would. Today it can't:
+
+- **It never runs on a real trio, the shared store's kind.** Its trio is three stores in memory. The pair is real; SQLite with the JSON store, and Evolu with it, are in neither.
+- **Its `exclusive` case passes with no lock at all:** it asks that the body runs and its write is kept, not that anyone else waits.
+- **One store open at a time.** slice-033's two bugs, a stale list and a false gap, need two.
+- **Tried on 13 planted faults, 2026-12-22:** it caught 1. All 846 store tests together missed 2, a JSON store and an Evolu store that never show what another wrote.
+- **A body that throws after its write** isn't said by the interface. Tried 2026-12-22 on a real pair: SQLite undoes it, Evolu keeps it, and the next list is `STORE_PARITY`. A command writes last, so it takes a process killed at the wrong moment, and `facts copy` mends it.
+
+And an expected failure takes any failure for the one expected: slice-012c's doubled steps passed for days as `@fails` scenarios (item 177).
+
+## Interview
+
+| When       | Asked                                                     | Answered, in their words                                                                                                                                                                                                                                                                                     | Leads to                        |
+| ---------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| 2026-12-21 | (a proposal in slice-012c's retro)                        | "@fails names its reason"                                                                                                                                                                                                                                                                                    | Design 4                        |
+| 2026-12-22 | What does an ordinary `pnpm check` run, of the four sets? | "i think we need to reorganize the software into subpackages or something so that the core behaviors are behind a store independent interface/implementation and the store specific stuff can run their specific checks against those, but more focused on exercising the store conformance to expectations" | Designs 1 to 3                  |
+| 2026-12-22 | How is slice-031 split?                                   | "i think i'd rather do multiple subslices, but first sounder, then faster"                                                                                                                                                                                                                                   | this one is first               |
+| 2026-12-22 | How does an expected failure name its reason?             | "Short tag, one file (Recommended)"                                                                                                                                                                                                                                                                          | Design 4                        |
+| 2026-12-22 | Where is the daily suite built?                           | "Its own subslice (Recommended)"                                                                                                                                                                                                                                                                             | not here: a subslice of its own |
+| 2026-12-22 | Who builds this one?                                      | "cl-rv1, cl-vk7 reviews (Recommended)"                                                                                                                                                                                                                                                                       | no halves                       |
+
+## Goal
+
+A store that breaks a promise fails one shared test, in seconds, whichever store it is. A test expected to fail passes only for the reason it gives.
+
+## Done when
+
+- [ ] `factStoreContract` runs on each store as a command opens it: SQLite, Evolu, the JSON store, the pair and the trio, all real; and on the memory store.
+- [ ] Each promise in `store.ts` has a case, or a line saying why not: a table in the contract, checked at review.
+- [ ] Each fault in `checks/planted-faults` is caught by the shared test alone.
+- [ ] An expected failure with no reason, an unknown one, or another failure than its own fails the run: a test each.
+- [ ] A run with setup files of its own still cleans its temp folders (item 132): a test.
+- [ ] `init.test.ts`'s V9 prints both runs when it fails, and its cause is found, or it's said that it wasn't (item 88).
+- [ ] What only `@e2e` scenarios hold is listed (item 171).
+- [ ] `gherkin.md`'s rule 9 and `building.md` say the new form, in the build's commits.
+- [ ] `pnpm check` passes, coverage 100%; the unit run's time before and after is given.
+
+## Design and contracts
+
+1. **The shared test is a parameterized one** (devalbo's word for it, 2026-12-22): one set of cases, run once for each kind of store, by Vitest's `describe.each`. A Gherkin `Scenario Outline` is the same idea for a command; these are below any command, at the store's interface, so they're unit tests.
+   **It opens a store as a command does:** `Facts.look`, judged, then `Facts.open`, so a lock put round a store from outside it, as Evolu's is, is tested too. Its storage gives two things more: another dalbo on the same storage, a process of its own, since SQLite's wait stops the process that waits; and the wait each is given.
+2. **The cases added,** each on every store unless said:
+   - **Another writer waits** while an `exclusive` body runs, and goes in after; past its wait, it's `StoreLocked` and nothing of it is written.
+   - **A list sees what another wrote** while both are open, by the same author and by one new since.
+   - **A read during a write** gives the facts from before it or after. Where SQLite is with another store, it waits for the write, and is `StoreLocked` past its wait. Made on purpose, not by chance.
+   - **A store looked at, then opened and written, while another dalbo has it open:** the fault at slice-033's `b9e744b5`, which none of the others catches (cl-vk7 msg 297).
+   - **A refused write leaves the open store usable.**
+   - **`write` refuses what `keep` does;** `keep` holds others off as `write` does; a refused write inside a body leaves its other writes (cl-rp1's 1 to 3).
+   - **500 facts about one slice in one write** are all there; every kind lists as empty in a new store.
+   - **A body that throws after a write:** undone, or kept, as its store declares (3).
+3. **What a body that throws leaves is held as it is,** by the test and in `store.ts`'s words, not as a member of `FactStore` (cl-rp1's 4): SQLite undoes its writes; the JSON store and Evolu keep them; SQLite with another may differ, a known fault, item 206. No store changes.
+4. **An expected failure names its reason.** One file, `expected-failures.json`: a key, the words it fails with, the backlog item that ends it, and why. A scenario is tagged `@fails @fails-with:<key>`; a unit test, `it.fails`, ends its name `(fails with <key>)`.
+   - **What fails the run:** no key, two, a key not in the file, or words that aren't in the error. A key nothing uses is found by a check of its own.
+   - **A check waiting on its build carries no mark,** as `building.md` has it (devalbo, 2026-12-21), so there is no key for one.
+   - **Tried 2026-12-22,** vitest 5.1.2, quickpickle 1.12.0: a setup file sees each expected failure's error after its test, and fails the file at its end; both kinds of test. The words are looked for in the error alone, never in the step's own text.
+5. **The preset's cleanup is added to a run's own setup files,** never replaced by them (item 132); 4's setup file goes in the same way.
+6. **The sweep of the 28 `@e2e` scenarios** is a page in this slice's folder: each, and what in `pnpm check` holds the same, or a case to add. No real git, as ever.
+7. **Not here:** the daily suite, a subslice of its own (devalbo); packages (031b); fewer scenario runs (031d), which waits for this; `Examples` tables (item 168), use cases as scenarios (147), `:memory:` SQLite (128), one seeded loop (142) and the rebuild's stops (133), each a small job of its own.
+
+## Implementation steps
+
+1. The setup files added, not replaced; expected failures with their reasons; the ones there now given theirs.
+2. The shared test through `Facts.open`, on the real pair and trio.
+3. The cases, one commit each, each seen failing on its planted fault.
+4. V9; the sweep; the docs; `pnpm check`; the hand-off.
+
+No halves: it's tests, and the planted faults are what checks them (planning.md, Exceptions). devalbo, 2026-12-22: "cl-rv1, cl-vk7 reviews (Recommended)".
+
+## Validation
+
+`checks/planted-faults`: one fault put in one store at a time, the shared test run alone on each. All caught.
+
+**A 14th fault,** the look's connection left open, tried by cl-vk7 at `c6ebfce3` on SQLite alone and the trio: the seven new cases pass over it, the eighth catches it.
+
+**Tried 2026-12-22, on the build at `e9de2750`,** with the new cases as a rough script (`checks/shared-cases`): 13 of 13 caught, and all 49 passed on the code as it is, seven kinds of store.
+
+## Timings
+
+The unit run alone, before and after, on a quiet machine.
+
+The trial, on a busy one: the new cases took 5 s on a store without Evolu, about 20 s on one with it. Each store is a test file of its own, so they run beside the others.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-22:** Drafted by cl-albo1, from the code at slice-033's build, `e9de2750`.
+- **2026-12-22:** The planted faults run, the new cases tried, the [contract](031a-sounder.contract.md) written as code.
+- **2026-12-22:** devalbo answered asks 25 to 27, each as recommended; sent for review to cl-rp1, cl-rv1 and cl-vk7.
+- **2026-12-22:** Reviewed by cl-vk7 (msg 297): right, with two changes and a type to move, all written in.
+- **2026-12-22:** Reviewed by cl-rp1 (msg 231), agreed once its 1, 2, 4 and 5 were in, and by cl-rv1 as its builder (msg 332): all written in.
+- **2026-12-22:** Approved by devalbo (ask 30): "yes, shared test sounds like parameterized test or gherkin scenario outlines".
+- **Next:** it starts once slice-033 lands.

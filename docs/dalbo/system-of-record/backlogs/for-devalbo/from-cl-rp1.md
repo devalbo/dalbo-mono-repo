@@ -433,7 +433,7 @@ the answers quoted.
 - **Waits on it:** nothing being built.
 - **Asked:** 2026-12-22, in my session.
 
-### cl-rp1 ask 21: may a page render let go of the lock within a folder too, not only between folders?
+### cl-rp1 ask 21: may a page render let go of the lock within a folder too, not only between folders? - closed
 
 - **Kind:** decide.
 - **Why:** you asked for the render's lock to be let go "at a directory level to give others a chance to access lock during longer
@@ -447,3 +447,5 @@ the answers quoted.
 - **Done when:** your answer, quoted here and in the checkpoint subslice's Design 1.
 - **Waits on it:** approving slice-033's checkpoint subslice.
 - **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, in cl-albo1's session (its msg 730): "yes, approve 33a and 33b with the 200 ms release". So (a).
+- **Closed:** 2026-12-22; it's in slice-033b's Design 1, quoted.

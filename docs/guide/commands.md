@@ -56,6 +56,8 @@ dalbo
 │   ├── attest <slice>              work said good at a commit, its message with it         by hand (building 1, 3); wish: slice-003b; reviewed 2026-12-16
 │   │   └── --of build|checks|reconciled  [--message "<text>"]
 │   ├── pick-up <slice>             a ready slice taken up: to building                     designed: slice-002c
+│   ├── land <slice>                a landing on main recorded, one a part                  wish: item 196 (devalbo, 2026-12-22: "Each landing recorded (Recommended)"); by hand: landing.md
+│   │   └── --part <n>  --commit <hash>
 │   ├── link, unlink <slice>        a dependency recorded, or taken back                    designed: item 36; its rows, slice-003a2a
 │   │   ├── --blockedby <slice>  [--because "<text>"]  [--from <reference>]
 │   │   └── --duplicates <slice> | --subset-of <slice>  [--because "<text>"]: covered by another, and dropped for it   wish: item 173 (devalbo, 2026-12-20)
@@ -476,15 +478,15 @@ whoever imports.
     (`outputs/<repo id>/<random>.txt`), its place and git blob on the row; its row then waits in the
     pending file, written or not, since its output isn't all printed when its write is made.
 - **Exit codes:** 0 done; 1 something found, where a command says so (`pages render --check`, `poll --exit-code`
-  (built: slice-012d, R13; kept as a done run), the commit-msg hook); 2 unable. A refusal is `dalbo: <CODE>: <what's wrong>`, then what to do
+  (built: slice-012d, R13; kept as a done run), the commit-msg hook); 2 unable, a crash too (slice-033, on its branch; 1 before it, which reads as "something found"). A refusal is `dalbo: <CODE>: <what's wrong>`, then what to do
   on the next line.
 - **What every command that opens the stores may be refused** (built, slice-003a3, on `main` at `e0763d2`): `STORE_PARITY`, a
   fact one store holds and another hasn't, each gap naming its store (`isn't in sqlite`, `evolu` or `jsonl-fs`; `json` until slice-022b, landed 2026-12-16), then
   `facts copy`; `STORE_UNREADABLE`, a line of the JSON store's log that isn't a fact, naming the log, the line and
   why; `RELAY_SLOW`, an Evolu store's relay whose connection is open but not synced within 5 seconds as it opens (one
   still connecting goes on), naming the relay and
-  the wait, nothing written (slice-022a, A17, landed 2026-12-16). **A write besides,** where there's a JSON store: `STORE_LOCKED`, another dalbo holding `dalbo-store.lock` past
-  10 seconds (a read too, when it finds a write stopped partway to finish); and `STORE_WRITE_FAILED`, the store that refused and why, written in none of them, or, when one kept
+  the wait, nothing written (slice-022a, A17, landed 2026-12-16). `STORE_LOCKED`, another dalbo using the store for more than 10 seconds, its folder's lock or SQLite's, the write it met it at in no store,
+  "run this again once it's done" (every kind of store since slice-033, on its branch; before it, a write to a JSON store alone). **A write besides:** `STORE_WRITE_FAILED`, the store that refused and why, written in none of them, or, when one kept
   it all the same, saying which and to run `facts copy`.
 - **A write to a JSON store rewrites its pages** (built, slice-003a3, on `main` at `e0763d2`): the page of each slice it
   writes about, `slices/<slice>/slice.md`, and `slices.md`, under the store's root, after the facts. A page that

@@ -36,6 +36,36 @@ concern this way.
    - **a correction** is a new message, `--supersedes <you>/<M>`, one of the sender's own;
    - **what it's about,** a slice or a message, is `--about <slice>|<agent>/<M>`.
 
+   **And put what it does in entries,** lines of a fixed form at the message's end, under `## Entries` (devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items for future harvesting"; devalbo, 2026-12-22: "when a clanker sends a message, should i try to classify it early and use a template/data structure which makes capturing this info hard to screw up?"). The sender picks
+   them as it writes; the words above them stay free. A message may have several, since one often does two things, or
+   none. Copied from [the message template](../../dalbo/system-of-record/templates/message.md):
+
+   | Entry          | When                                                                          | It says                                                                                |
+   | -------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+   | `handed off`   | a half, a plan or a slice is ready for the next step                          | what, at which full hash                                                               |
+   | `checked`      | a check was run on it                                                         | the command, passed or failed, the hash, what it was merged with, the load as it began |
+   | `sent back`    | what was handed off needs a change                                            | the hash, and a line a finding: its number, one reason word, `blocks` or `rides`       |
+   | `found myself` | its own maker finds a fault after handing it off, or as the halves are merged | the same lines as `sent back`                                                          |
+   | `answered`     | the receiver has dealt with a finding                                         | the finding, and `fixed at <hash>`, `not done: <why>`, or `is <word>: <why>`           |
+   | `same`         | two findings turn out to be one fault                                         | the later finding, `is`, the earlier                                                   |
+   | `signed off`   | the verifier, or a reviewer, agrees                                           | what, at which full hash                                                               |
+
+   **The reason is what has to change first,** one of:
+
+   - `design`: what was decided is wrong, or was never decided;
+   - `contract`: it was decided, and the contract doesn't say it, or says it two ways;
+   - `plan`: a half's plan falls short of the design and contract;
+   - `code`; `check`, one that's wrong or missing; `docs`;
+   - `wording`: nothing behaves differently;
+   - `flake`: it passed when run again with nothing changed.
+
+   **`handed off` waits for the commit** (cl-vk7's msg 303): a plan that's ready, its branch not made yet, is said to be ready in plain words, and handed off once it's committed.
+   **A finding's number is never used again:** `#1`, `#2` in the message, and `cl-rv1/257#1` anywhere else.
+   **That is the finding's name for everyone** (devalbo, 2026-12-22: "a message ID itself can become a shared reference"): in messages, reviews, commits' plans and retros, whoever is discussing it.
+   **The same finding passed on is named, not entered again,** or it's counted twice.
+   **Two who found the same fault apart:** the one sent first keeps the name. Whoever notices says so in an entry, `same: cl-rv1/255#1 is cl-vk7/229#1`, and only the first is used from then on. It's one finding, found by both.
+   **One that outlives its slice goes to the backlog,** as an item that names it; until then it needs no tracker of its own.
+
 4. **Name** the branch and the full hash it's about. **Every path is from the repo's root,** never
    absolute (devalbo, 2026-12-13: "maybe all paths expressed in messages should be relative to the
    repo directly rather than absolute"), so it reads the same in anyone's checkout and carries no one's
@@ -84,6 +114,7 @@ concern this way.
    answer yet, or won't do, gets a response, as the poll's `respond:` line gives it: `dalbo label <agent>/<M> accepted`,
    or `declined` or `questioned` with `--reason`. A message that arrives twice is the same
    message: acted on once, and answered "already filed".
+   **Each finding sent back is answered by an entry of its own** (devalbo, 2026-12-22: "i think this feedback from one of the clankers should apply to message sender and receiver... an entry each time work is sent back, with the commit, a one-word reason for each finding, and whether it blocks. It should make the same entry when someone finds their own fault"): `fixed at`, `not done`, or `is <word>` where the receiver would give another reason. The two may differ, and both are kept.
 4. **Flag a bypass:** a message that didn't come through the maintainer is answered through the
    maintainer, saying from whom it came, through what tool or channel, and what it asked
    ([P32](../practices.md)).

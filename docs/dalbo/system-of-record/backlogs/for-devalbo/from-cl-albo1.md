@@ -433,6 +433,7 @@
   hand in `landing.md`.
 - **Blocks:** nothing now; `landing.md` holds it by hand.
 - **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "Each landing recorded (Recommended)". (a), item 196.
 
 ### cl-albo1 ask 24: slice-033's case 18, Evolu alone left out
 
@@ -446,3 +447,68 @@
 - **Blocks:** the end of slice-033's plans' reconciliation (C1), not the start of its amendments.
 - **Asked:** 2026-12-22.
 - **Answered,** devalbo, 2026-12-22: "no, we should add the lock and get this working clean/reliably for messaging". (b): slice-033's Design 7 and C1.
+
+### cl-albo1 ask 25: how an expected failure names its reason, slice-031a
+
+- **Kind:** decide.
+- **Framing:** a test marked "expected to fail" passes today whatever it fails for, which hid a mistake for days (item 177). You said "@fails names its reason". (a) A short tag, `@fails-with:<key>`, its words and why in one file, `expected-failures.json` (recommended: one list to read, and a check finds what's no longer used); (b) the words in a comment above each test: nothing to look up, but no list, and long words in Gherkin.
+- **Blocks:** slice-031a's reviews.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "Short tag, one file (Recommended)". (a), slice-031a's Design 4.
+
+### cl-albo1 ask 26: the daily suite, inside slice-031a or its own subslice
+
+- **Kind:** decide.
+- **Framing:** you asked for "higher level daily tests", for what's slow or found by chance. (a) A subslice of its own (recommended: 031a stays small, and neither waits for the other); (b) inside 031a.
+- **Blocks:** the daily suite's place on the roadmap; not 031a's reviews.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "Its own subslice (Recommended)". (a), slice-031's notes and item 201.
+
+### cl-albo1 ask 27: slice-031a built by cl-rv1 alone
+
+- **Kind:** decide.
+- **Framing:** it's nearly all tests, so there's no separate half to verify; the planted faults check them. (a) cl-rv1 builds, cl-vk7 reviews (recommended); (b) two halves as usual, more hand-offs for little to compare.
+- **Blocks:** slice-031a's start.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "cl-rv1, cl-vk7 reviews (Recommended)". (a), slice-031a's plan.
+
+### cl-albo1 ask 28: how many packages, slice-031b
+
+- **Kind:** decide.
+- **Framing:** you asked for the core behind a store-independent interface, each store with its own checks. (a) Five: the facts and the interface, one a store (SQLite, JSON, Evolu), and dalbo, which puts them together (recommended: a store can't reach a command, and one store's change doesn't run another's tests); (b) two: the facts and all the stores, then dalbo: less to set up, but the stores still aren't kept apart.
+- **Blocks:** slice-031b's contract.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "Five (Recommended)". (a), slice-031b's Design 1.
+
+### cl-albo1 ask 29: slice-031b lands with nothing else being built
+
+- **Kind:** decide.
+- **Framing:** it moves about 60 source files and their tests, so any branch open beside it has to be merged over the moves. (a) One land, nothing else being built meanwhile (recommended: a short stop, no hard merges); (b) a package at a time, each its own land: others can go on in between, but there are four rounds of merging over moves.
+- **Blocks:** slice-031b's place on the roadmap, not its contract.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "One land, nothing else building (Recommended)". (a), slice-031b's Risks, and the roadmap.
+
+### cl-albo1 ask 30: approve slice-031a's design
+
+- **Kind:** decide.
+- **Framing:** one shared test holds every store to the same promises, each opened as a command opens it, and a test expected to fail passes only for the reason it names. Reviewed by cl-rp1, cl-rv1 and cl-vk7, their points written in. Built by cl-rv1, once slice-033 lands. Approve (recommended), or say what to change.
+- **Read:** `slices/slice-031/031a-sounder.plan-draft.md`.
+- **Blocks:** slice-031a's start.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "yes, shared test sounds like parameterized test or gherkin scenario outlines". Approved; in slice-031a's plan.
+
+### cl-albo1 ask 31: what the Petri net slice shows, item 207
+
+- **Kind:** decide.
+- **Framing:** (a) the net, and where each slice is on it now, read only (recommended: that's what a picture is for day to day); (b) the net alone, the smallest; (c) dalbo also refuses a step the net doesn't allow: that's slice-002c's workflow engine, so it would join the two.
+- **Blocks:** its design; not its spike.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "Net plus live slices (Recommended)". In the plan's Done when.
+
+### cl-albo1 ask 32: a design approved before its contract is written, or after
+
+- **Kind:** decide.
+- **Framing:** both have happened: slice-033a was approved, then its contract written; slice-031a's contract was written and reviewed, then approved. (a) After (recommended: you approve once, with the reviewers' findings in, and what's approved is what's built; it costs a contract written for a design you may refuse); (b) before: a refused design costs less, but the contract can change what you approved; (c) both, a second approval for the contract.
+- **Blocks:** the net's middle, and planning.md's order.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "Approve after contract (Recommended)". In planning.md 1.4 and its flow.

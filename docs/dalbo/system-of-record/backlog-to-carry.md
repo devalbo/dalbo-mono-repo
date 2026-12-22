@@ -980,7 +980,8 @@ closeout, in `retro.md` beside it (merging.md 5)."
      `slices` suggests `--state landed-on-parent` now that its branch is merged, which is wrong and isn't to be run.
      Wished: either a state of its own (`partly-landed`, its parts named), or each land recorded as a fact on the slice
      (`slice land <slice> --part <n> --commit <hash>`), shown in `slices` and its page, with `slices` making no suggestion
-     while a part waits. Kept by hand in `landing.md` till then. With item 191. For devalbo to choose.
+     while a part waits. Kept by hand in `landing.md` till then. With item 191. **Chosen, the second:** devalbo,
+     2026-12-22: "Each landing recorded (Recommended)". Not designed yet, nor given a slice.
 
 197. **The layout rules' warnings fixed in bulk.** devalbo, 2026-12-22, at slice-023's interview: "Fix in bulk, own slice".
      Over 13,000 warnings from oxlint's own rules, most of them layout; how many oxlint fixes by itself isn't measured yet,
@@ -1009,7 +1010,7 @@ closeout, in `retro.md` beside it (merging.md 5)."
      tests", then "especially if they take chunks of time". A suite of its own, not in `pnpm check`: `pnpm check` keeps the cases that fail every time, and this one holds what's found by chance or takes minutes. First in it, on every
      store set: two sends at once by one author, known and new (`two-sends-24-pairs.mjs`); a send with plain reads beside it (`slices/slice-031/checks/send-and-reads-at-once.mjs`); writers killed partway, then
      read; the lock's waits and holds. It says how many of how many failed, keeps the count, the seed and the machine's load a row a daily, and a failure becomes a case that fails every time, in `pnpm check`. It runs
-     its sets side by side, and keeps how long each took. A part of the dailies, cl-ops1's to run. _Needs first:_ slice-033. _Drafted,_ for slice-031a: `slices/slice-031/daily-many-at-once.plan-draft.md`; its time measured with no limit yet, and no real git (devalbo, 2026-12-22). And what's slow in `pnpm check` for little could move here (031d).
+     its sets side by side, and keeps how long each took. A part of the dailies, cl-ops1's to run. _Needs first:_ slice-033. _Drafted,_ a subslice of slice-031 of its own (devalbo, 2026-12-22): `slices/slice-031/daily-many-at-once.plan-draft.md`; its time measured with no limit yet, and no real git (devalbo, 2026-12-22). And what's slow in `pnpm check` for little could move here (031d).
 
 202. **Two files dalbo's lock doesn't cover.** Found by cl-albo1, 2026-12-22, by reading, when devalbo asked "does JSON store have anything that could fail because of not having a lock", then "what about file writes/updates?". Neither has been seen to fail.
      (a) **git:** the lock is between dalbos. A `git add` of `store/` while dalbo writes can commit part of a write, and a merge or checkout that replaces a log while dalbo appends to it can lose the line. Held by hand today: `records.md`, "no dalbo
@@ -1026,3 +1027,13 @@ closeout, in `retro.md` beside it (merging.md 5)."
 
 205. **On SQLite with Evolu, one author's Evolu database can have two writers.** cl-rv1 msg 319, by reading, not tried: a pair's write takes SQLite's lock alone, while `facts copy` and `DALBO_STORE=evolu` take the folder's, so the two don't wait for each other. The shared store is the trio, where the folder's lock covers
      both. Left out of slice-033 (its contract's C19). The fix: a pair's write takes the folder's lock too. _Needs first:_ slice-033; wanted when a repo runs the pair.
+
+206. **A body that throws leaves the same thing in every store.** cl-rp1 msg 231, of slice-031a, 2026-12-22. After a write, a body that throws has it undone in SQLite and kept in Evolu and the JSON store, so SQLite beside another is
+     `STORE_PARITY` till `facts copy`. Proposed: kept everywhere, since Evolu can't take back what it stored: SQLite commits the writes its body finished. It takes a cause of `STORE_PARITY` away. slice-031a's shared test holds
+     it as it is till then (`THROWN_BODY`, `differs`). _Needs first:_ slice-031a. For devalbo to choose when it's taken up.
+
+207. **A slice's life as a Petri net, drawn and checked.** devalbo, 2026-12-22: "i'd like to model the slice idea to design to contract to implementation to rework to merge into parent/main as a petrinet so it can be visualized... this
+     should be its own slice"; then "there'd have to be some spike stuff for library integration". A slice of its own, a spike of the libraries first. Drafted, with a first net: `slices/slice-011/lifecycle-net/`. Beside item 65
+     (slice-011), which starts from it. Its data and slice-003a2b's `workflows.json` are to be settled as one. devalbo, the same day: "and messages between clankers might be the tokens in the petri nets": a request would name the step it asks for. Then: checks as steps that take time, estimated from past runs, and the fields listed first (`fields.md` there), and clankers as tokens, so it shows who's free and what they could start while a check runs (`busy.md`). The load at a run's start is in slice-003a4's notes.
+
+208. **Messages that say what they do, in fields dalbo checks.** devalbo, 2026-12-22: "when a clanker sends a message, should i try to classify it early and use a template/data structure which makes capturing this info hard to screw up?"; "this can become its own slice". Each message's entries (handed off, checked, signed off, sent back with a reason a finding, found myself, answered) given as data to `sliks tx`, refused when wrong, kept as rows. By hand from the same day (messages.md, Sending 3). Drafted: `slices/slice-011/message-entries/plan-draft.md`. _Needs first:_ slice-033a. Item 207's net reads its rows. **A subslice of it: our history sorted by the same form, and drawn** (devalbo, the same day: "clankers to go through their histories with message sendback/reasoning schema/template and classify each message as an item (if it applies)... turn into a graph structure and maybe visualization"), needing nothing first. Drafted with a trial on slice-012d: `message-entries/history/`.

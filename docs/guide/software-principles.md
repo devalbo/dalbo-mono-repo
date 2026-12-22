@@ -6,8 +6,10 @@ the engineering principles devalbo's repositories share. Every rule of this guid
 building and verifying) is one of these put to work, and names which.
 
 **Where they come from:** devalbo's engineering doctrine, `docs/devalbo-principles/` in the local-first SPA template
-and the repos made from it, and as `docs/principles/` in bfg-mono-repo (its `SUMMARY.md`, at `c25d482c0`,
-2026-12-09), which carries the latest. They're stated here, adapted to dalbo, a CLI that will run in browsers, so that
+and the repos made from it, and as `docs/principles/` in bfg-mono-repo (at `c25d482c0`, 2026-12-09), which carries the
+latest: 1 to 13 from its `SUMMARY.md`; 14 to 17, and the rest of 6 and 13, from the 12 in its
+`principles/PRINCIPLES_AND_GOALS.md`, brought over on 2026-12-22, having been missed the day before (devalbo: "i'm wondering why
+albo1 didn't bring ALL principles over for reference?"). They're stated here, adapted to dalbo, a CLI that will run in browsers, so that
 every repo that brings dalbo in gets them with the tool (devalbo, 2026-12-21: "all of the stuff we've been doing should
 be framed in the context of that"; "it'd be good to state them in here, so other projects i work on get them included
 with this tool"). Each says what it is, then how dalbo holds it.
@@ -49,6 +51,10 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
 6. **Local-first and data-sovereign.** It works with no server; the data is its owner's, kept where they keep it;
    sync is added later, never required. _Here:_ the stores are files in git and local databases; Evolu syncs beside
    them.
+   - **Offline first:** the network carries changes; it never stands in the way of a read.
+   - **Exported whole, at any time, and imported back,** never piecemeal. _Here:_ `facts export` and `facts import`.
+   - **Sync added breaks nothing for one who never turns it on.** What to do about conflicts is designed before sync ships,
+     not after; what came from elsewhere is kept here, marked stale when the link is lost, and never deleted.
 7. **Layered and composable. Decomposability drives testability.** Operations are small commands returning
    structured results; one command surface serves people, scripts, agents and tests; platform differences and the
    clock are adapters injected as context, the seams. _Here:_ the contract's [seams](#seams) table.
@@ -66,6 +72,28 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
     what's out of date.
 13. **Adopt incrementally, retire deliberately.** Rigor where the risk is; an abstraction goes when its reason does;
     limits written honestly.
+    **Rigor is staged, and the stage is named:** what stage it is, what that puts off, and the event that ends the putting off. "A
+    deferred commitment with no trigger is an omission wearing a better word." While stored data is disposable, and says so, its shape changes freely, but it
+    carries its version from the first, one that isn't known is refused, and export works. Once anyone would be upset to lose it, a
+    change is a migration, designed before it ships. It's for what lasts over time only: never for correctness, types, tests or failing loudly.
+    _Here:_ the shared store is past that line, so its shape changes by `facts migrate`.
+14. **<a id="async-apart-from-logic"></a>Async behaviour apart from logic.** Logic is pure; time and scheduling come in through interfaces (devalbo,
+    2026-11-13: "separate async behavior from logical behavior and leverage interfaces for behavior... apply for all agents").
+    - **What happens next is worked out from what happened and when,** never by waiting: `(state, event, now)` gives the next state, the deadline it
+      holds and what to do. No `setTimeout`, `Date.now()` or "a turn later" in logic.
+    - **Whatever runs the logic is given its time:** a clock, and a "later" that can be cancelled; the platform's own, or in tests one stepped by hand. Only the
+      platform's touches real timers, in a few lines tested once.
+    - **A test never waits on the event loop for logic.** Real time, fake timers and waiting are for a real boundary (a process, a relay), and have a bound.
+    - **Why:** a result that depends on when a step ran tests the machine, not the code. When a check varies with load, look first for logic tangled with timing.
+
+    _Here:_ `Clock`, given to `holdLock`. _Not held yet:_ `retried` and `waitFor`, which slice-033 puts right.
+
+15. **Interoperable by default.** What leaves is readable without this code: established formats and vocabularies, a documented schema, so the data outlives the tool.
+    _Here:_ an export is a zip of CSVs; the store's logs are JSON a line; the pages are Markdown.
+16. **Minimal setup.** One clone and one install, or one command, and it runs: no account, no server, nothing to configure. Anything more is opt-in, and says so.
+    _Here:_ `dalbo init`; a relay only for one who wants it.
+17. **Legible to agents, and easy to try things in.** Clear types, the same patterns throughout, a steady command surface and written rules serve agents as they do people. Trying something breaks nothing.
+    **Working before polished:** rough edges are fine, broken foundations aren't. _Here:_ the catalog, AGENTS.md, and a scratch store for any trial.
 
 And from [principles.md](principles.md#two-way-doors): **prefer two-way doors.** A choice that can be walked back
 costs little when it's wrong; one that can't is asked first.
@@ -73,8 +101,9 @@ costs little when it's wrong; one that can't is asked first.
 ## How a slice puts them to work
 
 - **The contract, at the end of design** (planning.md section 2): types and branded types (1), as code that compiles
-  (2), zod schemas with their types inferred (5), refusals with their codes (4), and step stubs that parse their data
-  and throw (3, 4). Its interactions and data are exact; its words rough, since little depends on them directly.
+  (2), zod schemas with their types inferred (5), refusals with their codes (4), step stubs that parse their data
+  and throw (3, 4), each sentence one definition between words and branded data, both ways (1, 5), and function stubs
+  for them to run against. Its interactions and data are exact; its words rough, since little depends on them directly.
 - **<a id="seams"></a>The seams:** each port injected, the functions that take it, what it's asked and its fake (7,
   11). They're chosen at design by the planner, builder and verifier together, a design and testability decision
   (8), so the system stays composable and every seam is a two-way door: code can move across it, or parts be
@@ -82,18 +111,22 @@ costs little when it's wrong; one that can't is asked first.
 - **Where, how and when data persists, decided at design** (devalbo, 2026-12-21: "as a general rule, where/how/when data persists (if there aren't established patterns already) are some of the most important decisions to handle in DESIGN PHASE... once patterns are there, builder should leverage those, but shouldn't be pioneering new methods without design feedback"): the store's shapes are the system's
   most lasting choice, a one-way door where the code around them is two-way (6, 7); a design names each new thing kept
   and the pattern it follows, and the builder follows the patterns there, asking before a new one.
+- **Time is one of the seams** (14): whatever waits, retries or reads the time is given its clock in the contract, with the stepped one
+  its tests use, never a default.
 - **The halves apart:** the builder's unit tests carry the coverage (8); the verifier's scenarios, seam checks and
   planted faults assume it's broken (9).
 
 ## When in doubt
 
-| Situation                   | Default move                                                    |
-| --------------------------- | --------------------------------------------------------------- |
-| A type error at a call site | Fix the type where it's defined; parse or construct, never cast |
-| Untrusted input arrives     | Parse it at the boundary, with its schema; trust it after       |
-| A value "can't" be missing  | Throw; don't `!` it or default it away                          |
-| A test is hard to write     | Refactor the code, don't grow the test; find the missing seam   |
-| A change breaks a test      | Decide: wrong code or wrong expectation; never edit it silently |
-| A new operation             | A command returning a structured result, its adapters injected  |
-| A library                   | Portable, strictly typed, maintained; ask first, exact version  |
-| A real decision             | Write it down, with what was rejected and why, quoted and dated |
+| Situation                        | Default move                                                    |
+| -------------------------------- | --------------------------------------------------------------- |
+| A type error at a call site      | Fix the type where it's defined; parse or construct, never cast |
+| Untrusted input arrives          | Parse it at the boundary, with its schema; trust it after       |
+| A value "can't" be missing       | Throw; don't `!` it or default it away                          |
+| A test is hard to write          | Refactor the code, don't grow the test; find the missing seam   |
+| A change breaks a test           | Decide: wrong code or wrong expectation; never edit it silently |
+| Code that waits or asks the time | Give it a clock; step it by hand in tests                       |
+| A check varies with load         | Look first for logic tangled with timing (14)                   |
+| A new operation                  | A command returning a structured result, its adapters injected  |
+| A library                        | Portable, strictly typed, maintained; ask first, exact version  |
+| A real decision                  | Write it down, with what was rejected and why, quoted and dated |
