@@ -15,7 +15,7 @@ What both halves build to. The code beside this, `2-records-checkpoint.contract.
 - **`--check`** does 1 with the pages read under the same hold, compares after, and writes nothing.
 - **`StaleSettled`** takes out the names of the pages written and puts in those refused, reading the list again; every other name stays.
 - **A page kept by hand** is said once and named stale, as now. What `pages render` prints and its exits don't change.
-- **The store no longer current when a turn looks,** by the port `stillCurrent`, which `openJsonStore` is given (`JsonPortsShared`). It judges as an open does, `judgedFor`, so a rebuild stopped partway is found first; and it throws `StoreMovedOn` with the refusal an open would give now, `STORE_PARTWAY` and how to finish it among them. `EveryPageShared` lets it through, and the command is refused with it, the pages written so far whole. A version alone couldn't say partway (cl-vk7/308#8). The store knows neither `StoreVersion` nor `StoreMovedOn`.
+- **The store no longer current when a turn looks,** by the port `stillCurrent`, which `openJsonStore` is given (`JsonPortsShared`). It judges as an open does, `judgedFor`, so a rebuild stopped partway is found first; and it throws `StoreMovedOn` with the refusal an open would give now, `STORE_PARTWAY` and how to finish it among them. `EveryPageShared` lets it through, and the command is refused with it, the pages written so far whole. **So a refused `pages render` may have written some pages,** where today it has written none: the command's page and `stores.md` say so. A version alone couldn't say partway (cl-vk7/308#8). The store knows neither `StoreVersion` nor `StoreMovedOn`.
 
 ## The checkpoint
 
@@ -183,8 +183,8 @@ New ones; the rest are slice-033's, `pages-render.feature`'s and the common ones
 ## The fixtures
 
 - **The stand-in git,** `tests/integration/steps/standInGit.ts` extended: an index kept in a file of its own, each file's contents in it, `write-tree` a hash of it, and each call written down. **The verifier's.**
-- **`Checkpoints` in memory,** the same index with no process, for the units: `tests/helpers/git/`, beside `scriptedGit.ts`, moved there by the patch. **The builder's.**
-- **`manyPages(folders, pages)`,** rows that make that many, for cases 2 to 4: `tests/helpers/pages/`, beside `pageRows.ts`, moved there by the patch; both halves'. **No new helper goes in `tests/helpers` itself:** it's at its limit.
+- **`Checkpoints` in memory, and what drives it:** `memoryCheckpoints()`, in `tests/helpers/git/memoryCheckpoints.ts`, gives `checkpoints` and `git`, a `GitByHand` (`gitByHand.ts`, typed whole). **The stand-in git gives a `GitByHand` too,** so one set of cases holds both. The fake is the builder's, the stand-in cl-rv1's (cl-vk7/310#8).
+- **`manyPages(folders, pages)`,** rows that make that many, for cases 2 to 4: `tests/helpers/pages/`, beside `pageRows.ts`, moved there by the patch; **the builder's,** used by both. **No new helper goes in `tests/helpers` itself:** it's at its limit.
 
 ## Changes
 
@@ -195,3 +195,4 @@ New ones; the rest are slice-033's, `pages-render.feature`'s and the common ones
 - **2026-12-22, after cl-vk7 msg 300:** the folders, the moves in the patch; the staging writes the pages named stale; case 27.
 - **2026-12-22, after cl-rp1 msg 236** (its review's 42 and 43): the staging judges the store's version before it writes a page; a page that can't be written is said, once, and the checkpoint goes on. Cases 8 and 27. Agreed by cl-rp1 with the first in, no other look.
 - **2026-12-22, after cl-vk7 msg 308:** `stillCurrent` in place of `version`, and `StoreMovedOn` carries the refusal. It's slice-031b's port, taken now, so that slice has nothing to turn round here. Case 8.
+- **2026-12-22, after cl-vk7 msg 310:** the tests' `GitByHand`, `memoryCheckpoints` and `manyPages` named and typed, each with one owner. And said: a render refused partway may have written pages.
