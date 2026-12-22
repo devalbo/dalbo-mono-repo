@@ -123,6 +123,9 @@ taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, sli
 
 The reviews the slice's process asks, each at the pinned head:
 
+**Each request to land names the verifier's sign-off, and the commit it was given for** (devalbo, 2026-12-22, slice-012f's
+retro proposal 6: "Take it (Recommended)"), so a head that moved after it shows at once.
+
 **The plan reviewer starts reading once the reconciliation settles** (devalbo, 2026-12-21, after slice-012d's landing review was first asked at its hand-off: "i feel like we could have rp1 reviewing a little earlier, once we knew we were settling down on reconciliation fixes"; then "yes" to these words): when the verifier's first sign-off round
 comes back with only small findings, the reconciler tells the plan reviewer the head it's at, and the plan reviewer
 reads the slice there while the last fixes go in; at the hand-off it reviews only what changed since, naming both
@@ -242,6 +245,16 @@ merger's, and the reviewers' where they give one.
 ## 4. Land (slice-003c: `dalbo candidate land`)
 
 When the candidate's check passes, the user fast-forwards the target to it, refusing anything but a fast-forward, in two blocks (cl-ops1, its msg 51; devalbo, 2026-12-13: "ok for merging.md"):
+
+**A block for a land or a sitting lists its conditions, each with its proof** (devalbo, 2026-12-22, slice-012f's retro
+proposal 1: "take it, but ideally the command blocks would fail or abort if the conditions weren't being met anyway"):
+read from the plan's Done when and the newest answers, each beside what shows it's so, a commit, a message, a check's
+line. One not met, and the block isn't given. Why: slice-012f's sitting ran before devalbo's two reads. A block that
+stops itself is backlog item 212.
+
+**When one clanker both merges the halves and prepares the land, the plan reviewer reads the block before it's run,**
+and the commits `main` will get, in its landing review (devalbo, 2026-12-22, slice-012's retro proposal 1: "1 is fine, i
+think, since rp1 needs to review already anyway, right?").
 
 **Before the land block, the main checkout's `git status` is read** (devalbo, 2026-12-16, slice-022c's retro proposal 2:
 "ok"): anything uncommitted there is named to the user before the block is given, as an uncommitted `AGENTS.md` refused

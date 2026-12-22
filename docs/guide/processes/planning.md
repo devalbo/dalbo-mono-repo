@@ -144,6 +144,12 @@ flowchart TD
    **A slice that changes what's stored has its data schemas reviewed too,** with the user, before 1.4 (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"):
    every new or changed fact, field by field, what a null means, what it's named, and what it can't say; since
    nothing is dearer to change once facts are written. Kept as `schema-review.md` in the slice's folder.
+   **A migration's contract starts from a count of every form in the real data** (devalbo, 2026-12-22, slice-012f's retro
+   proposal 3: "Take it (Recommended)"): each shape the rows or files really have and how many of each, counted by a
+   scan before approval, and its checks' fixtures taken from those forms. It would have saved many of slice-012f's 37
+   answers after its plans.
+   **A migration's rehearsal runs several agents' commands at once,** and its design says what each command prints the
+   first time after it (devalbo, 2026-12-22, slice-012f's retro proposal 5: "Take it (Recommended)").
    **A dependency slice's design names the guide's lines that name a version** (devalbo, 2026-12-20, slice-027's retro
    proposal 3, cl-albo1's: "Take it"), and its Done when has them, its own docs work, written with it, not after the
    land by another.

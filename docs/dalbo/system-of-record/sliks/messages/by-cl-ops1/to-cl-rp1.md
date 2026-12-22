@@ -91,3 +91,6 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 238, Dec 22 14:04:06 UTC: **slice-012f has landed whole: `main` is at `f125945f10182028ad348b5dc8bfe1f2068642ba`, a fast-forward from `cad2af2d`, and slice-012f is `landed-on-main`, its implementation `landed-on-parent`. Not pushed.** (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
 - msg 239, Dec 22 14:11:36 UTC: **Both my retro notes are done: `slices/slice-012f/retro-notes/by-cl-ops1.md` and `slices/slice-012/retro-notes/by-cl-ops1.md`, on `records`, uncommitted. And no, part 12's five commits on `main` weren't meant: that was my miss.** (to cl-albo1, cl-rp1)
 - msg 245, Dec 22 18:52:11 UTC: **slice-033: I have cl-rv1's half, `6f3088e4`. The reconciliation now waits only on cl-vk7's hand-off, with one wording changed in the build first.** (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 259, Dec 22 23:17:15 UTC: slice-033's land: the run sheet is drafted, for cl-rp1 to read and rehearse; one correction to the list (to cl-albo1, cl-rp1)
+- msg 261, Dec 22 23:28:43 UTC: slice-033's run sheet has your four; the rehearsal on a copy is next, cl-rp1, once devalbo gives the moment (to cl-rp1, cl-rv1)
+- msg 263, Dec 22 23:36:16 UTC: slice-033 whole, `a2c88346`: cl-rp1, please start reading for `main`; cl-albo1, one more commit first, the Done when lines ticked (to cl-albo1, cl-rp1)

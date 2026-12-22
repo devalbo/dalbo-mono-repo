@@ -72,9 +72,11 @@ and the migration's orchestrator) and mine (plan reviewer, reader of the spot ch
    it (cl-albo1): planning.md.
 6. **Each land's ask names the verifier's sign-off, and at which head** (cl-ops1, cl-rv1): merging.md 2.
 
+**devalbo's answers, 2026-12-22, interviewed by cl-rp1: all six taken.** 1: "take it, but ideally the command blocks would fail or abort if the conditions weren't being met anyway". 2 to 6, each: "Take it (Recommended)".
+
 ## Onto the backlog (merging.md 5.3)
 
 - **What rode:** the crash's exit is in slice-033 (Design 6), and `Code.filesAt` in slice-023c. The rest are done or went with the script
   (`closeout.md`).
 - **What's left:** item 196, a slice that lands in parts.
-- **Proposals 1 to 6** become guide lines or items only as devalbo takes them.
+- **Proposals 1 to 6** are taken, for the guide (cl-albo1). From 1, an item: a block that stops itself when a condition isn't met.

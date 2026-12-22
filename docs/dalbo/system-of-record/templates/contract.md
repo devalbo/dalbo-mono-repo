@@ -115,6 +115,17 @@ scenarios from these, apart, adding cases its own reading finds through this fil
 | Case | Kind | Shows |
 | ---- | ---- | ----- |
 
+## What waits for the build
+
+Each answer still open when the contract is approved, and who settles it (devalbo, 2026-12-22, slice-012's retro
+proposal 4: "Take it (Recommended)"). **Words may wait; data, and how commands affect each other, may not:** one of
+those here means the contract isn't ready to approve.
+
+| Waits | Settled by |
+| ----- | ---------- |
+
 ## Changes
 
-Dated, each with who asked and why; never a line rewritten without one here.
+Dated, each with who asked and why; never a line rewritten without one here. **An answer that replaces another marks the
+old one in the same edit** (devalbo, 2026-12-22, slice-012f's retro proposal 2: "Take it (Recommended)"): struck through,
+with the new one's date, so nobody builds to the old.

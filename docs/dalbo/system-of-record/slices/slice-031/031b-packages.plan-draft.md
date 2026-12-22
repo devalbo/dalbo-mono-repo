@@ -4,7 +4,7 @@ Branch `slice-031b-packages`. Decided by devalbo.
 
 Affects: every package but `brands` and `limits`; `packages/dalbo` most of all; moon's tasks; the README and the guide's paths
 
-**State: drafted 2026-12-22, not approved yet.** **slice-031b** (`bfAkNtqm`). After slice-033 lands, since it changes most of these files, and slice-031a, which makes the test each store's package runs.
+**State: approved** by cl-rp1 (msg 247) and devalbo, 2026-12-22 ("31b - approved"), with its [contract](031b-packages.contract.md). Not started. **slice-031b** (`bfAkNtqm`). After slice-033 lands, since it changes most of these files, and slice-031a, which makes the test each store's package runs.
 
 ## Why this slice
 
@@ -23,15 +23,19 @@ Today all of it is one package, so nothing stops a command reaching into a store
 
 ## Goal
 
-A store is a package that knows the interface and nothing of commands. A command knows the interface and nothing of a store. A change to one store runs that store's tests and dalbo's; a change to a command runs no store's.
+A store is a package that knows the interface and nothing of commands. A command knows the interface and nothing of a store, but for those whose work is a store itself: opening, setting up, migrating, copying, exporting, importing, and saying why one refused. Those are ten files in `src/commands` today, and no check keeps an eleventh out (cl-rp1/241#5): `dalbo` may import all four packages, and a rule by file name would be one more list to keep. A change to one store runs that store's tests and dalbo's; a change to a command runs no store's.
 
 ## Done when
 
 - [ ] The five packages below, each importing only what the table lets it: moon's and the lint's to hold, each seen to refuse a wrong import.
-- [ ] Each store's package runs slice-031a's shared test on itself; the pair and the trio run it in `dalbo`.
-- [ ] Moved files are moved, not rewritten: each commit is a move, or a change, never both.
-- [ ] No behavior changes: every scenario, integration and property test passes unedited but for its import paths.
+- [ ] Each store's package runs slice-031a's shared test on itself; `dalbo` runs it on all seven, as a command opens them.
+- [ ] Moved files are moved, not rewritten: each commit is a move, or a change, never both, but for import paths.
+- [ ] No behavior changes: every scenario, integration and property test passes unedited but for its import paths; and `main`'s dalbo and this one, given the same commands, print and write the same.
 - [ ] `dalbo-facts` and `dalbo-store-json` import nothing of Node's: a lint rule.
+- [ ] A change in a package reruns the checks of every package that depends on it, seen; today moon passes them from its cache.
+- [ ] An uncommitted change in any of dalbo's packages counts as not released, so it can't migrate the shared store.
+- [ ] Every lint rule that names a path still refuses what it did, at the new path.
+- [ ] The same planted faults are caught by each store's own package, before and after.
 - [ ] A command's start is no slower than before.
 - [ ] The docs that name a moved path name the new one; `pnpm check` passes, coverage 100% in each package.
 
@@ -47,29 +51,33 @@ A store is a package that knows the interface and nothing of commands. A command
    | `dalbo-store-evolu`  | the Evolu store, its relay, its authors                                                                                | facts, `@evolu/*`             | 12 files, 1,200 lines   |
    | `dalbo`              | the commands; and what puts stores together: opening, setting up, migrating, the pair and trio, export                 | all four                      | 175 files, 21,200 lines |
 
-2. **The 23 wrong-way imports, each turned round:**
+2. **The wrong-way imports, 23 when drafted, each turned round:**
    - **Shared types that sit in `adapters/ports.ts`** (`FilePath`, `FileText`, `Pid`, `Processes`), 11 files: to `dalbo-facts`.
    - **slice-033's contract types,** 6 files: each to the package that builds it.
    - **The JSON store makes pages by calling `pages/`:** it's given the page maker instead, a port, `PagesOfRows`: which pages some rows touch, and each one's text. What a page says stays dalbo's.
    - **`WorkspaceConfig`,** for one flag: the flag's own type, from facts. **`parentOf`, `purposeSubsliceOf`:** to facts, since they read a slice's id. **`rewriteOld`,** used by the JSON store's rewrite: given to it by `migrate`.
 3. **A store's failure is said in its own words by that store.** `whyOf` looks inside drizzle's error today, from shared code. The SQLite store unwraps it as it throws, so facts needs no drizzle.
 4. **The pair and trio stay in `dalbo`.** They're what puts stores together, and know the JSON store's undo. A package of their own would import all three.
-5. **Tests move with what they test.** 35 or so unit files touch a store and something else: each is read, and goes with the store if the store is what it tests. The shared test's trial showed which cases a store owes.
-6. **Held by a check, not by care:** moon's layers (`library` may not import `tool`), each package's own dependencies, and a lint rule for what a package may import. No package reaches into another's `src/`: each has one entry, `src/index.ts`, and facts a second, `dalbo-facts/shared-test`.
+5. **The tests are untangled first, in place** (devalbo, 2026-12-22: "untangle the tests"), then move with what they test. The 22 files in the stores' own folders cover 93 to 98% of each store already, and are tied to dalbo mostly by shared helpers: the contract names each tie and its end.
+6. **Held by a check, not by care:** moon's layers (`library` may not import `tool`), each package's own dependencies, and two lint rules: `node:*`, and another package by its folder. No package reaches into another's `src/`: each has one entry, `src/index.ts`, and facts a second, `dalbo-facts/shared-test`.
 7. **Names in the data don't change:** `sqlite`, `evolu`, `jsonl-fs`, the store folder, the migrations' names and hashes. So no `facts migrate`.
 8. **Not here:** loading Evolu only when it's needed (031c), fewer scenarios (031d), a browser build, publishing.
 
 ## Implementation steps
 
-1. The 23 imports turned round, in place, with nothing moved: a commit each kind.
-2. `dalbo-facts` moved out; then SQLite, the JSON store, Evolu, a commit each, `pnpm check` after each.
-3. The boundary rules, each seen refusing.
-4. The docs' paths; the start-up time; the hand-off.
+1. What's tangled in the tests alone, in place: the helpers split, each store's gaps covered from its own folder.
+2. The wrong-way imports turned round, in place, a commit each kind, each with the tests' tie that waited on it. Then `tests.py` prints no tie but those that stay.
+3. `OWN_FOLDERS` and its cases; the check of each package.json. Both hold the packages there now (cl-rp1/247#1).
+4. `dalbo-facts` moved out; then SQLite, the JSON store, Evolu, a commit each, its row and its folder added to both in it, `pnpm check` after each. **Each fence moves in the commit that moves what it guards,** seen refusing there: a step later, and the checks between would pass with it gone (cl-vk7/308#3).
+5. The docs' paths; the start-up time; the hand-off.
 
 ## Risks
 
 - **Everything in flight collides with it.** It moves about 60 source files and their tests, so it's built and landed with nothing else being built. devalbo, 2026-12-22: "One land, nothing else building (Recommended)".
-- **A fact schema's migration is generated from the schemas,** which move to another package: `drizzle-kit generate` must find no change after the move. Step 2 checks it.
+- **A fact schema's migration is generated from the schemas,** which move to another package: `drizzle-kit generate` must find no change after the move. Step 4 checks it.
+
+- **devalbo's approved lists name files by path,** so rows change as files move, none of them a new exception: six in `secrets-scan-allowed.approved.json` (`evoluRelay.ts`, `kinds/brands.ts`, four of `relayAddress.ts`), and in `folder-sizes.approved.json` the folder `src/facts/kinds`, by its new path. The folders files leave, `src/facts`, `tests/helpers` and `tests/unit/facts`, go down to what's left. Approving this plan approves those; any other row is asked.
+- **Two dependencies move, none is added:** `@evolu/common` 8.30.0 for `dalbo-facts`' tests, `drizzle-orm` 1.0.0-rc.6 for one of `dalbo`'s. Approving this plan approves those too.
 
 ## Validation
 
@@ -96,4 +104,13 @@ Not measured yet: each package's unit run alone, against the one run now.
 
 - **2026-12-22:** Drafted by cl-albo1 from the imports at slice-033's build, `9bba6d60`.
 - **2026-12-22:** devalbo answered asks 28 and 29, each as recommended.
-- **Next:** its contract, written once slice-031a's shared test is agreed.
+- **2026-12-22:** Its contract written. Counted again with slice-033a's and 033b's contracts in: 24 imports, 19 files. Found: a changed package doesn't rerun its dependents' checks, on `main` too (item 210).
+- **2026-12-22:** devalbo: "untangle the tests". Now step 1, each tie named in the contract.
+- **2026-12-22:** cl-rp1 sent the contract back, three that block and four that ride (cl-rp1/241); all taken. The one that matters most: a migration not committed would have passed as released.
+- **2026-12-22:** cl-rp1 signed the plan off and agreed the contract (msg 243).
+- **2026-12-22:** cl-vk7 read it (msg 308): it can be built, once the order of the steps and the packages' rule were put right. Seven findings, all in.
+- **2026-12-22:** cl-rv1 read it (msg 346): two that block, six that ride, all in. The one that matters most: files kept free of Node today would have lost that, with nothing failing.
+- **2026-12-22:** agreed by cl-rp1 (msg 247), its two in.
+- **2026-12-22:** devalbo: "31b - approved", the plan and the contract.
+- **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): how a store's own package opens it, and by which lock, said in the contract.
+- **Next:** starts once slice-033 and slice-031a have landed.

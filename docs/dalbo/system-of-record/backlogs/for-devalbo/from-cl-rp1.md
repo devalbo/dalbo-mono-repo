@@ -398,7 +398,7 @@ the answers quoted.
   **Settled the same day,** devalbo in cl-albo1's session (its msg 691): "if it's not your fault and it's reasonable not to
   anticipate a failure, it's OK to throw". It's in principle 4 and slice-023's Design 2, so this ask is closed.
 
-### cl-rp1 ask 19: slice-012f's retro proposals 1 to 6: take each, or not?
+### cl-rp1 ask 19: slice-012f's retro proposals 1 to 6: take each, or not? - closed
 
 - **Kind:** decide.
 - **Why:** a retro's proposal is a rule only once you take it (P15). These are from `slices/slice-012f/retro.md`.
@@ -415,8 +415,12 @@ the answers quoted.
 - **Done when:** your answer to each, quoted here and in the retro, and the guide's lines written.
 - **Waits on it:** nothing being built.
 - **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, interviewed by cl-rp1. All six taken:
+  - 1: "take it, but ideally the command blocks would fail or abort if the conditions weren't being met anyway".
+  - 2 to 6, each: "Take it (Recommended)".
+- **Closed:** 2026-12-22; quoted in slice-012f's retro, the lines sent to cl-albo1 for the guide.
 
-### cl-rp1 ask 20: slice-012's retro proposals 1 to 5: take each, or not?
+### cl-rp1 ask 20: slice-012's retro proposals 1 to 5: take each, or not? - closed
 
 - **Kind:** decide.
 - **Why:** as ask 19's; from `slices/slice-012/retro.md`, over all six subslices.
@@ -432,6 +436,13 @@ the answers quoted.
 - **Done when:** your answer to each, quoted here and in the retro.
 - **Waits on it:** nothing being built.
 - **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, interviewed by cl-rp1. 1 to 4 taken, 5 not:
+  - 1: asked first "did not doing this cost anything or have any impact?". Told of slice-012f's last land, five commits on `main` for one, no lasting
+    harm found, and that I'd approved it without seeing that: "1 is fine, i think, since rp1 needs to review already anyway, right?". So I read the
+    block, in the landing review.
+  - 2, 3 and 4, each: "Take it (Recommended)".
+  - 5: "Leave as it is". The rule to write as you go stays, with nothing added to hold it.
+- **Closed:** 2026-12-22; quoted in slice-012's retro, the lines sent to cl-albo1.
 
 ### cl-rp1 ask 21: may a page render let go of the lock within a folder too, not only between folders? - closed
 
@@ -449,3 +460,18 @@ the answers quoted.
 - **Asked:** 2026-12-22, in my session.
 - **Answered:** 2026-12-22, devalbo, in cl-albo1's session (its msg 730): "yes, approve 33a and 33b with the 200 ms release". So (a).
 - **Closed:** 2026-12-22; it's in slice-033b's Design 1, quoted.
+
+### cl-rp1 ask 22: may I copy the shared store now, to rehearse slice-033's landing on the copy?
+
+- **Kind:** decide.
+- **Why:** slice-033's landing migrates the shared store, and is rehearsed on a copy first (its run sheet, C7). The copy has to be whole,
+  so no dalbo may write while it's taken.
+- **Framing:** what it needs is a few seconds with no clanker working and none being typed to. Then everyone goes on. The rehearsal
+  runs on the copy alone.
+  - The copy holds every message and the stores' secrets. It's kept in my scratch folder, readable by your account alone, and deleted
+    when the rehearsal's done.
+  - It's pointed at a copy of `records` before any command runs on it, and no relay is asked.
+- **Mine:** yes, at your next quiet moment.
+- **Done when:** you say everyone's idle, and to take it.
+- **Waits on it:** the rehearsal, and so slice-033's landing.
+- **Asked:** 2026-12-22, in my session.

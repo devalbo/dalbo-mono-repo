@@ -4,7 +4,7 @@ Branch `slice-031e-daily`. Checks by clanker-rv1, signing as `cl-rv1`; run by cl
 
 Affects: `packages/dalbo`: tests; the root's moon tasks; the dailies
 
-**State: drafted 2026-12-22, not approved yet.** A subslice of slice-031, beside 031a (devalbo, 2026-12-22: "Its own subslice (Recommended)"); not before slice-033 lands. **slice-031e** (`BHU2z5no`), added 2026-12-22. Backlog item 201.
+**State: approved** by cl-rp1 (msg 244) and devalbo, 2026-12-22: "yes, but i'm not sure how the test case(s) will be denoted/organized/findable/filtered". Design 8 answers the second half. Not started. A subslice of slice-031, any time after 031f (devalbo, 2026-12-22: "Its own subslice (Recommended)"); not before slice-033 lands. **slice-031e** (`BHU2z5no`), added 2026-12-22. Backlog item 201.
 
 ## Why this slice
 
@@ -26,27 +26,73 @@ Once a day, many real dalbos use one throwaway store hard, on every store set, a
 
 ## Done when
 
-- [ ] `pnpm daily`, the suite whole, on every store set, its duration kept; and none of it run by `pnpm check`.
+- [ ] `pnpm stress`, the suite whole, on every store set, its duration kept; and none of it run by `pnpm check`.
+- [ ] `pnpm daily` runs every kind of test, stress among them, and says each kind's result.
 - [ ] Each case below, seen failing on a dalbo with its fault planted; the first two on `main` as it was at `f125945f`.
 - [ ] A failure prints each process's output and exit, the seed, and the command that runs that case alone.
 - [ ] Each daily keeps a row: the case, the store set, tries, failures, the time taken, the machine's load.
 - [ ] The dailies' page has it as a part, and `run-parts.py` runs it.
+- [ ] `pnpm tests:list` names each daily case, and a kind with a config and no section fails a test.
 - [ ] Reviewed and approved at its head; `pnpm check` passes.
 
 ## Design and contracts
 
-1. **A kind of test of its own,** `packages/dalbo/tests/daily/`, with its own vitest config and moon task, `daily`, which `check` doesn't depend on. It counts toward no coverage.
+1. **A kind of test of its own,** scenarios in `docs/dalbo/features/stress/` (Design 8), with its own vitest config and moon task, `stress`, which `check` doesn't depend on. It counts toward no coverage.
 2. **Real dalbos on throwaway stores,** by the helpers the integration tests have; never the shared store.
 3. **The cases,** each many times over, in an order given by a seed:
    - **Two sends at once** by one author, one with a database and one new. Both kept.
    - **A send beside plain reads.** Each exits 0, nothing on stderr, and each run's record is kept.
    - **Five authors at work at once,** sending, labelling and polling, as clankers do. Every message is there once, every number is used once, the stores agree.
-   - **A writer killed at a point chosen by the seed.** The next command works, and what was being written is there whole or not at all.
+   - **A writer killed at a named step chosen by the seed,** stopped there as `pauseSecret.ts` stops one, not after a time, or the seed couldn't run the same kill again (cl-rp1/244#5). The next command works, and what was being written is there whole or not at all.
+   - **The first and third again with a relay running,** since Evolu writes what a sync brings without dalbo's lock; slice-033 tried that 40 times in all (cl-rp1/244#7).
    - **The lock timed:** the longest wait and hold in each run, once the timings subslice is in.
    - **No case makes a real git commit** (devalbo: "No, keep the rule"): the checkpoint is tested over a fake git, and once by hand.
+
+   **Each case says what its tries can rule out:** 60 with no failure rules out only a fault seen 1 time in 20 or more. **Each process has a bound,** past which it's a failure and not a wait (cl-rp1/244#6).
+
 4. **Any failure is a finding,** not a flake: nothing is tried again to make it pass. It becomes a case that fails every time, in `pnpm check`, with its fix.
 5. **Its time is measured, with no limit yet** (devalbo): each case has a set number of tries, and its duration is kept with its row, each daily. The store sets run side by side, on never more than half the machine's cores. A limit is set from what's measured, if one's wanted.
-6. **What's slow in `pnpm check` for little may move here,** one case at a time, each devalbo's to approve: slice-031's to propose, not this slice's.
+6. **`pnpm daily` runs all the daily's tests, a group of kinds** (devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types"): every kind `pnpm check` has, with `DALBO_TEST_RUN=daily`, so more tries and the ones tagged `daily+`; and `stress`. **One list of kinds,** so a new one joins by a line. From no cache. The scenarios run on all four store sets, by slice-031d's `scenarios-whole` once it's there (devalbo, 2026-12-22: "all four before landing and in dailies"). A kind that fails doesn't stop the others.
+7. **What's slow in `pnpm check` for little may move here,** one case at a time, each devalbo's to approve: slice-031's to propose, not this slice's.
+8. **How a case is written, found and run alone** (devalbo, 2026-12-22: "yes, but i'm not sure how the test case(s) will be denoted/organized/findable/filtered"). As the scenarios are now, so there's nothing new to learn:
+   - **Written in Gherkin, a file a subject,** in `docs/dalbo/features/stress/`: `sends-at-once`, `authors-at-once`, `writer-killed`, `with-a-relay`, `lock-times`. `pnpm check`'s config leaves that folder out. Its README lists every case: the ID, its one line, the tries, and what they rule out; a test holds it to the files.
+   - **Each case has an ID that never changes,** its tag, `@test-id:STRESS-01`. It's what a failure prints, what the day's row is kept under, and what a finding names. One more way of the same case is `STRESS-01b`.
+   - **Its other tags are slice-031f's,** the same as on any test. Its type, `stress`, is its folder's, and its phase, `daily+`, is its type's.
+   - **The tries are in the sentence,** so they're read with the case:
+
+     ```gherkin
+     @slice:031e @test-id:STRESS-01
+     Scenario: one author's two sends at once are both kept
+       Given an author who has sent before
+       When it sends two messages at once, 60 times
+       Then both are kept each time, each with a number of its own
+     ```
+
+   - **Found and filtered:**
+
+     | To                  | Command                                                                      |
+     | ------------------- | ---------------------------------------------------------------------------- |
+     | list them, none run | `pnpm stress:list`                                                           |
+     | run one case        | `pnpm stress --tagsFilter test-id:STRESS-01`                                 |
+     | run one subject     | `pnpm stress writer-killed`, its file                                        |
+     | on one store set    | `pnpm stress --tagsFilter test-id:STRESS-01 --project stress-on-evolu-store` |
+     | run a failure again | the line it printed: the same, with its seed in front                        |
+
+     **Tried on today's scenarios,** by tag, by file and by store set.
+
+   - **The tags are Vitest's own** (devalbo, 2026-12-22: "does the quickpickle use vite underneath? is there vite level tagging we could leverage?"). quickpickle, a Vite plugin over Vitest, only writes a scenario's tags into its title, so `-t @TX-02` finds text, and ran two scenarios for one. A Vite plugin of ours, in `dalbo-vitest-preset`, run after quickpickle, gives each generated test its tags as Vitest's `tags`. Tried in scratch on quickpickle 1.12.0 and Vitest 5.1.2: `TX-02` ran that one alone; `START-25 || TX-01c` combined; an ID not in the config's list was refused, with the list. No dependency added.
+     - **All of them** is `pnpm stress`: they've a config of their own.
+     - **The config's list of tags** is slice-031f's groups, and the IDs read from the files.
+     - **It leans on the text quickpickle generates,** so a test counts the tests tagged against the scenarios in the files, and fails if one is missed. It's dropped if quickpickle does this itself (item 213).
+     - **The plugin and the list of tags are a subslice before this one,** `031f-tags.plan-draft.md` (devalbo, 2026-12-22: "it's just a blocking subslice"), for `pnpm check`'s scenarios and these alike.
+
+   - **A property or other test tagged `daily+` isn't here:** its own kind has it, and `pnpm daily` runs that kind too.
+   - **In an inventory of the tests** (devalbo, 2026-12-22: "if i'm doing an inventory of tests/test coverage, how would i find the "daily" tests?"). Today's would miss them: `count-tests.py`, the dailies' part 12, reads four kinds' reports by name, and not the seams' either.
+     - **`pnpm tests:list`** lists every test of every kind, a heading and a count each: unit, seams, integration, property, scenarios, stress. It's the listing half of backlog item 79, `dalbo tests`. No test's body is run. It isn't made from `vitest list`, which finds an Outline once and not once a row (26 for `sliks-tx.feature`, where a run reports 47) and none in a contract suite's file: it's from a run that skips every test, and its counts are held to a real run's. It finds the kinds by each package's configs, `vitest.config.ts` for unit and `vitest.<kind>.config.ts` for the rest, so the next kind can't be left out.
+     - **Part 12 counts from the same list,** so stress and the seams get a section each in `docs/dalbo/system-of-record/tests.md`.
+     - **They're a kind of their own in the guide's "The kinds of test, and coverage",** and `docs/dalbo/features/README.md` links to `features/stress/`.
+     - **They add nothing to the coverage figure,** which is the unit tests' alone. What they cover is said by their README: what's pressed, and what the tries rule out.
+   - **How a case has done over the days** is its rows by ID, in the dailies' page: tries and failures, a column a day.
 
 ## Implementation steps
 
@@ -78,4 +124,8 @@ The suite's whole time, and the tries it gave each case.
 ## The story so far
 
 - **2026-12-22:** Drafted by cl-albo1.
-- **Next:** a review, then the plan approved.
+- **2026-12-22:** agreed by cl-rp1 (msg 244), its three lines in.
+- **2026-12-22:** approved by devalbo, who asked how the cases are named, found and filtered: Design 8.
+- **2026-12-22:** its tags as slice-031f settled them. Its scenarios say what's intended and expected (devalbo: "stress tests in gherkin are fine as long as they describe the intent/expectation"), by whatever helpers the other tests have.
+- **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)). **`pnpm daily` is the whole group, and this suite `pnpm stress`** (ask 46; devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types").
+- **Next:** starts once slice-033 and the tags' subslice have landed.

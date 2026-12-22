@@ -62,6 +62,7 @@ concern this way.
    **`handed off` waits for the commit** (cl-vk7's msg 303): a plan that's ready, its branch not made yet, is said to be ready in plain words, and handed off once it's committed.
    **A finding's number is never used again:** `#1`, `#2` in the message, and `cl-rv1/257#1` anywhere else.
    **That is the finding's name for everyone** (devalbo, 2026-12-22: "a message ID itself can become a shared reference"): in messages, reviews, commits' plans and retros, whoever is discussing it.
+   **A review that numbers its own findings gives this name beside each** (cl-rp1's msgs 236 and 237): the message is sent first, and the names written from the number `sliks tx` prints, never guessed.
    **The same finding passed on is named, not entered again,** or it's counted twice.
    **Two who found the same fault apart:** the one sent first keeps the name. Whoever notices says so in an entry, `same: cl-rv1/255#1 is cl-vk7/229#1`, and only the first is used from then on. It's one finding, found by both.
    **One that outlives its slice goes to the backlog,** as an item that names it; until then it needs no tracker of its own.

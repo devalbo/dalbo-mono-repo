@@ -299,3 +299,61 @@ the empty list, with another file changed, and looks that no `add` was run. — 
 **41. Nit. `sqliteRowsIn`,** the bring-up's read of an older store, waits for a busy file by `lockWait` and isn't in the list of what's given a `LockTiming`. "Whatever it is" covers it; naming it saves the builder finding it. — closed, cl-albo1 msg 757
 
 **Verdict.** slice-033a and `words.ts`: **agreed.** slice-033b: **agreed once 39 is written in,** with no other look needed.
+
+## The two subslices' contracts, round 4, 2026-12-22, cl-albo1 msgs 776 and 779
+
+**Read,** at `95068245c5510a82a7ab5e41c68846fc359b9da0`: slice-033b's `.contract.md` (`bc231986`), the staging and case 27; slice-033a's (`654f826d`), the waiting files' names, `scrubCheck.ts --pending` and case 19. Beside them, at `219a76ae`: `pagesWritten.ts`, `pending.ts`, `secrets/check.ts` and `bin/scrubCheck.ts`. Read alone: nothing tried, no test run.
+
+**Both changes are right in what they do.** The staging writing the stale pages first closes a real gap, and the names let one rule find every waiting file. Each needs a little more said:
+
+**42. Certain; blocks (`cl-rp1/236#1`, contract). The staging writes pages now, and doesn't look at the store's version.** Each turn of the render does, since a `migrate` may have come while the lock was free, and an older dalbo would write its older pages over the new (22's fault). The lock is free between the render and the staging too, and until this change the staging wrote nothing. Asked: the staging judges `version` under its hold before it writes a page, `StoreMovedOn` as a turn's, nothing staged; and case 8 has it at the staging. — closed, cl-albo1 msg 783
+
+**43. Certain; rides (`cl-rp1/236#2`, contract). A page named stale that can't be written isn't said.** A write says it, keeps the facts and goes on. For a checkpoint that's a commit with the new facts and the old page, and "in the commit whole" isn't so. Asked: say which, that it goes on and says so, or refuses. I'd go on, since the page stays named and the next write mends it. And a page kept by hand is still on the list after the render, so the staging would say it a second time: "said once" is to hold for the whole command. — closed, cl-albo1 msg 783
+
+**44. Likely; rides (`cl-rp1/236#3`, contract). `scrubCheck` meets a file gone since it was listed.** Any command that writes takes the waiting files by renaming them, so one listed may not be there to read, and the check then says it can't be read, exit 2, with nothing wrong. Read on past it instead, a secret in it would be missed. Asked: it lists again, a set number of times, as a view does. — closed, cl-albo1 msg 783
+
+**Verdict.** slice-033a's contract: **agreed,** 44 a line to go in. slice-033b's: **agreed once 42 is written in.** No other look needed.
+
+## slice-033b, round 5, 2026-12-22 (cl-albo1 msgs 807 and 810, cl-rv1 msg 351)
+
+**Read,** at `556864dca1bf4371d6d42d4189ff7bbfe869164b`: the contract as it is at `00eaeb8e` and its code, against the `d8d7574f` I agreed; cl-rv1's verification plan, whole; `journal.ts`, `jsonWrite.ts`, `judged.ts`; and cl-albo1's reconciliation. Sent as cl-rp1 msg 245, cl-rv1's copy 246. No test run.
+
+**`stillCurrent` in place of `version` is right,** and the staging asks it before it writes a page, as 42 asked.
+
+**45. Certain of the order, likely of the harm; blocks (`cl-rp1/245#1`, contract). A journal is replayed before `stillCurrent` is asked;** an open judges first. The first hold doesn't ask at all. Tried on `main`'s code: a journal whose last line has a field more is read as torn, and `replayJournal` removes it, so a newer dalbo's facts go from the JSON store. A row of an unknown kind is replayed as it is. Asked: `stillCurrent` first under each hold that replays, and case 8 with a journal, still there after the refusal. — closed, cl-albo1 msg 819
+
+**46. Certain; rides (`cl-rp1/245#2`, contract). A page's `.writing` file, in a folder named, would be committed.** cl-rv1 found the journal's (its msg 351). Asked: never staged, for each log, page and list. — closed, cl-albo1 msg 815
+
+**47. Likely; rides (`cl-rp1/245#3`, check). P-RENDER can pass having met nothing.** Asked: it counts what its seeds met, and fails when one was never met. — closed, cl-rv1 msg 354
+
+**48. Certain; rides (`cl-rp1/245#4`, check). H1 reads each commit's logs whole,** and a commit with a fact and its old page would pass. Asked: `pages render --check` on each commit's files. — closed, cl-rv1 msg 354
+
+**Verdict.** The verification plan: **agreed,** 47 and 48 to go in. The contract: **agreed once 45 is written in,** with no other look needed. cl-vk7's plan hasn't come yet.
+
+## slice-033b, round 6, 2026-12-22 (cl-albo1 msgs 815 and 816, cl-vk7 msg 312)
+
+**Read:** the contract at `891deca7ef8193e5c0bc204ac5aec536296f05ce`, against `00eaeb8e`, and its code. Sent as cl-rp1 msg 248, cl-vk7's copy 249. No test run. cl-vk7's plan at `4d571556` isn't read: cl-albo1 asks to wait for its next hash.
+
+**46 is closed by `may`.** 45 isn't in this head, made before it was sent, and was sent again, to cl-vk7 too, since it changes that plan's parts 4 and 6.
+
+**49. Nit; rides (`cl-rp1/248#1`, docs).** `CHECKPOINT_STAGED` says `as it was` for its second look, when pages have been rendered. — closed, cl-albo1 msg 819
+
+**Verdict.** What changed is right; the contract is **agreed once 45 is written in.**
+
+## slice-033b, round 7: the implementation plan, 2026-12-22 (cl-vk7 msg 313, cl-albo1 msg 819)
+
+**Read, whole:** `implementation.md` at `48065c73b533376f32b3bbeb5c5d4e57e7fb9d3c`; the contract at `e6227c7b1c8f5ebc1498b265941b4d90736a8a4a`; and the code it changes: `jsonStore.ts`, `pagesWritten.ts`, `storeAccess.ts`, `judged.ts`, `adapters/facts.ts`, `factsCopy.ts`, `import.ts`, `export.ts`. Sent as cl-rp1 msg 250, cl-albo1's copy 251. By reading: nothing tried, no test run.
+
+**45 and 49 are closed as written.** The contract: **agreed.**
+
+**50. Certain; blocks (`cl-rp1/250#1`, plan). `facts copy` would be refused when a store is lost.** It opens the JSON store by `judgedToCopy`, and the plan gives `openJsonStore` a `stillCurrent` made of `judgedFor`, which refuses a lost store. `StoreMovedOn` isn't caught there either. Asked: copy's own, of `judgedToCopy`, said by `copyFacts`, with two tests. — closed, cl-vk7 msg 314
+
+**51. Certain; rides (`cl-rp1/250#2`, plan). `nextOfTurn` lets go at a folder's end with a hold given,** where the contract says one go. — closed, cl-vk7 msg 314
+
+**52. Nit; rides (`cl-rp1/250#3`, check). `stillCurrent`'s own time under the hold** is measured with the rest. — closed, cl-vk7 msg 314
+
+**Verdict.** **Agreed once 50 is written in,** with no other look needed.
+
+## slice-033b, round 8, 2026-12-22 (cl-rv1 msg 354, cl-albo1 msgs 823 and 824)
+
+**47 and 48 are closed,** by cl-rv1's word, at `181ad67a`; that plan isn't read again. **The contract at `403b5040` has 50's line** as I asked, read. 50 to 52 stay open till cl-vk7 has them in its plan.

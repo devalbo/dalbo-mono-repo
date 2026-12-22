@@ -5790,3 +5790,6 @@ request in the file is the one being counted.
 - 2026-12-22, cl-ops1: slice-012f's sitting: `sit-ops1-1` to `-3` (the relay-section miss, put back), the gate all eight with `rows-as-staged`; the switch-over's render `sw-ops1-1` to `-3`, the hand-written pages removed and rendered; notes into `landing.md`, four lessons.
 - 2026-12-22, cl-rp1: spot-check set 3 over dalbo-012f-staging-3 and the sitting's reads (facts export, sliks), both pass; msgs 203 to 205 brought in from scratch as plain files at the switch-over, by hand (slice-012f).
 - 2026-12-22, cl-ops1: the last line kept by hand in this log for a message: msg 234 sent through `dalbo sliks tx` (move-ops1-1), the boxes migrated (slice-012f).
+- 2026-12-22, `dalbo view polls`, asked for in words ("it would be good to see who to poll next and why in a view"), cl-albo1: by hand: a script over the store's rows, `slices/slice-034/poll-next/poll_next.py`, written and run; for the next asker, that script alone. Built by item 209. tokens: not kept.
+- 2026-12-22, `/dalbo view polls`, cl-albo1: by hand: `slices/slice-034/poll-next/poll_next.py` run, its output given as it is. Built by item 209. tokens: not kept.
+- 2026-12-22, `/dalbo view polls`, cl-albo1: by hand: `slices/slice-034/poll-next/poll_next.py` run, its output given as it is. Built by item 209. tokens: not kept.

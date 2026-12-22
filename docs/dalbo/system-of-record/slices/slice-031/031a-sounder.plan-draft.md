@@ -35,10 +35,12 @@ A store that breaks a promise fails one shared test, in seconds, whichever store
 
 ## Done when
 
-- [ ] `factStoreContract` runs on each store as a command opens it: SQLite, Evolu, the JSON store, the pair and the trio, all real; and on the memory store.
+- [ ] `factStoreContract` runs on each store as a command opens it, all seven real: SQLite, Evolu, the JSON store, each two of them, and all three; and on the memory store.
 - [ ] Each promise in `store.ts` has a case, or a line saying why not: a table in the contract, checked at review.
 - [ ] Each fault in `checks/planted-faults` is caught by the shared test alone.
 - [ ] An expected failure with no reason, an unknown one, or another failure than its own fails the run: a test each.
+- [ ] A change in a package reruns the checks of each package that depends on it: seen for types, lint and each kind of test (item 210).
+- [ ] A scenario's step that fails on a dalbo command shows the command, its exit, and its stdout and stderr whole (item 219): a test, for a setup step and for a `Then`.
 - [ ] A run with setup files of its own still cleans its temp folders (item 132): a test.
 - [ ] `init.test.ts`'s V9 prints both runs when it fails, and its cause is found, or it's said that it wasn't (item 88).
 - [ ] What only `@e2e` scenarios hold is listed (item 171).
@@ -61,18 +63,22 @@ A store that breaks a promise fails one shared test, in seconds, whichever store
 3. **What a body that throws leaves is held as it is,** by the test and in `store.ts`'s words, not as a member of `FactStore` (cl-rp1's 4): SQLite undoes its writes; the JSON store and Evolu keep them; SQLite with another may differ, a known fault, item 206. No store changes.
 4. **An expected failure names its reason.** One file, `expected-failures.json`: a key, the words it fails with, the backlog item that ends it, and why. A scenario is tagged `@fails @fails-with:<key>`; a unit test, `it.fails`, ends its name `(fails with <key>)`.
    - **What fails the run:** no key, two, a key not in the file, or words that aren't in the error. A key nothing uses is found by a check of its own.
+   - **A change to that file reruns every kind of test:** it's an input of each task.
+   - **slice-031f renames `@fails`** and gives a TypeScript test the same tags, in place of the words in its name. The setup file sees the error the same way (tried 2026-12-22, a tag set to `fails` in Vitest's config).
    - **A check waiting on its build carries no mark,** as `building.md` has it (devalbo, 2026-12-21), so there is no key for one.
    - **Tried 2026-12-22,** vitest 5.1.2, quickpickle 1.12.0: a setup file sees each expected failure's error after its test, and fails the file at its end; both kinds of test. The words are looked for in the error alone, never in the step's own text.
 5. **The preset's cleanup is added to a run's own setup files,** never replaced by them (item 132); 4's setup file goes in the same way.
 6. **The sweep of the 28 `@e2e` scenarios** is a page in this slice's folder: each, and what in `pnpm check` holds the same, or a case to add. No real git, as ever.
-7. **Not here:** the daily suite, a subslice of its own (devalbo); packages (031b); fewer scenario runs (031d), which waits for this; `Examples` tables (item 168), use cases as scenarios (147), `:memory:` SQLite (128), one seeded loop (142) and the rebuild's stops (133), each a small job of its own.
+7. **A changed package reruns the checks of those that use it** (item 210; devalbo, 2026-12-22, ask 34: "2 - yes"). Today each task's inputs name its own package's files alone, so a change in `packages/brands` leaves dalbo's checks passing from moon's cache; a run with `--force` isn't fooled. Every task that reads code gets `{ project: "^", group: "sources" }`. Tried on the type check, moon 2.6.10: it reruns when a dependency changes, or a development one, and is still cached when nothing has.
+8. **A failure shows what dalbo printed** (item 219; devalbo, 2026-12-22: "i agree with 31a failures showing dalbo printed output"). `setUp` in `tests/helpers/featureWorld.ts` compares by `toMatchObject`, and Vitest leaves out what matched, the stderr too. Said once, in the helper every step runs dalbo by, not step by step.
+9. **Not here:** the daily suite, a subslice of its own (devalbo); packages (031b); fewer scenario runs (031d), which waits for this; `Examples` tables (item 168), use cases as scenarios (147), `:memory:` SQLite (128), one seeded loop (142) and the rebuild's stops (133), each a small job of its own.
 
 ## Implementation steps
 
 1. The setup files added, not replaced; expected failures with their reasons; the ones there now given theirs.
 2. The shared test through `Facts.open`, on the real pair and trio.
 3. The cases, one commit each, each seen failing on its planted fault.
-4. V9; the sweep; the docs; `pnpm check`; the hand-off.
+4. What dalbo printed, in a failure. The tasks' inputs, each seen rerunning; V9; the sweep; the docs; `pnpm check`; the hand-off.
 
 No halves: it's tests, and the planted faults are what checks them (planning.md, Exceptions). devalbo, 2026-12-22: "cl-rv1, cl-vk7 reviews (Recommended)".
 
@@ -111,4 +117,7 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 - **2026-12-22:** Reviewed by cl-vk7 (msg 297): right, with two changes and a type to move, all written in.
 - **2026-12-22:** Reviewed by cl-rp1 (msg 231), agreed once its 1, 2, 4 and 5 were in, and by cl-rv1 as its builder (msg 332): all written in.
 - **2026-12-22:** Approved by devalbo (ask 30): "yes, shared test sounds like parameterized test or gherkin scenario outlines".
+- **2026-12-22:** Item 210 added by devalbo (ask 34), after the approval: Design 7.
+- **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): the seven real stores said, and the reasons' file an input.
+- **2026-12-22:** item 219 added (ask 47; devalbo, 2026-12-22: "i agree with 31a failures showing dalbo printed output"): Design 8.
 - **Next:** it starts once slice-033 lands.

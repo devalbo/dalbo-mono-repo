@@ -57,6 +57,21 @@ What a body that throws leaves is held by the test and said in `exclusive`'s wor
 - **No key for a check that waits on its build:** those carry no mark (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged"; building.md).
 - **A test expected to fail that passes** fails, as Vitest has it now.
 
+## What a failed step shows
+
+Added 2026-12-22 (ask 47, item 219), after the reviews. Whatever a step expected of a dalbo command, its failure gives four things, each whole: the command as run, its exit, its stdout, its stderr. An author's secret in them is hidden, as dalbo's own output has it. Its layout is the builder's.
+
+## A check that reruns when it should
+
+Added 2026-12-22 (ask 34, item 210), after the reviews.
+
+- **Every task that reads code names `{ project: "^", group: "sources" }` among its inputs:** `typecheck`, `lint`, `coverage`, `property`, `integration`, `seams`, `scenarios`. **Each names `/packages/*/package.json` too,** as `lint` does now: a change to a dependency's `exports` otherwise reruns no types or tests (cl-rp1/241#7).
+- **Each kind of test names `/expected-failures.json` too:** a reason changed there otherwise leaves a pass in the cache.
+- **A test reads the task files,** and fails on a task that names its own `@group(sources)` and not those two, so a new task can't forget it.
+- **Seen by hand, once a task, and written in the hand-off:** nothing changed, cached; an export added to `packages/brands`, run again.
+- **It reaches a direct dependency, a development one too.** It isn't followed through a second (cl-rp1 tried it), so a package names each one it uses.
+- **`pnpm check` after a change to `packages/brands` will take longer than it does now.** That's the time it was wrongly saving.
+
 ## The seams
 
 | Given           | To                                                        | Its fake                                |

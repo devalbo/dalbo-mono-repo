@@ -10,11 +10,11 @@ M={
       Promise.resolve().then(() => {
         const c = ((client as any).stale ??= new Map()); if (c.has(type)) return c.get(type);'''),
   (F+'sqliteStore.ts','return rows.map((row) => parseStored(schema.facts[type], row));','const got = rows.map((row) => parseStored(schema.facts[type], row)); c.set(type, got); return got;')],
-'sqlite-refusal-not-undone':[(F+'sqlite/transactions.ts','''      } catch (error) {
-        undo(UNDO.transaction);
-        throw error;''','''      } catch (error) {
-        client.exec("COMMIT");
-        throw error;''')],
+'sqlite-refusal-not-undone':[(F+'sqlite/transactions.ts','''  } catch (error) {
+    undone(client, UNDO.transaction);
+    throw error;''','''  } catch (error) {
+    client.exec("COMMIT");
+    throw error;''')],
 'json-exclusive-no-lock':[(F+'json/jsonStore.ts','''    exclusive,
     everyPage''','''    exclusive: (body) => body(),
     everyPage''')],

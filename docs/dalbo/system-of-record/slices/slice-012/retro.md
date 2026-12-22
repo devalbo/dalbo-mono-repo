@@ -81,6 +81,12 @@ written down more than once, and slipped again. So the proposals below lean on a
 5. **A hand-off message names the sender's newest retro line** (all five of 012f's were begun late): merging.md 1. If there's none, it's written
    then. If you'd rather drop the daily note than hold it, that's the other honest answer.
 
+**devalbo's answers, 2026-12-22, interviewed by cl-rp1: 1 to 4 taken, 5 not.**
+
+- **1,** asked first "did not doing this cost anything or have any impact?", then: "1 is fine, i think, since rp1 needs to review already anyway, right?". cl-rp1 reads the block, in the landing review.
+- **2, 3 and 4,** each: "Take it (Recommended)".
+- **5:** "Leave as it is".
+
 ## Onto the backlog
 
 - slice-012 is whole: all six are on `main`. What each left is in its own closeout and retro.

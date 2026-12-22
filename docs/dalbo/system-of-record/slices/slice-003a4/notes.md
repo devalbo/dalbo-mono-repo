@@ -44,4 +44,4 @@ devalbo, 2026-12-22, of the Petri net slice (item 207): "we might need to add th
 
 - **Proposed:** two fields on `runStarted`, the machine's load as it began and its number of cores. Every run has them, so a field, not a `measured`.
 - **Why with this slice:** a run past can't be given its load, so it's there from the first check recorded.
-- **For devalbo:** a stored row's shape changes, so it's read field by field and agreed as an amendment before this is built. The rest the net needs: `slices/slice-011/lifecycle-net/fields.md`.
+- **For devalbo:** a stored row's shape changes, so it's read field by field and agreed as an amendment before this is built. The rest the net needs: `slices/slice-034/fields.md`.

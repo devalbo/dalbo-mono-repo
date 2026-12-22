@@ -512,3 +512,134 @@
 - **Blocks:** the net's middle, and planning.md's order.
 - **Asked:** 2026-12-22.
 - **Answered,** devalbo, 2026-12-22: "Approve after contract (Recommended)". In planning.md 1.4 and its flow.
+
+### cl-albo1 ask 33: a unit of `percent` for measurements, in slice-033a
+
+- **Kind:** decide.
+- **Framing:** you asked "are there other measurement types we might want to add while we're in there?" (you typed 31a; read as 33a, which changes that table). What's measured is a free name, so new ones never need a migration. The unit is a fixed list (`ms`, `bytes`, `tokens`, `count`), so a new one does, with everyone stopped. (a) Add `percent` in the migration 033a makes anyway (recommended: it holds a check's load at its start, as a share of the machine's cores, which you asked to have recorded, and coverage; one word more in the build); (b) leave it, and pay for a migration if it's wanted.
+- **Blocks:** nothing if answered before slice-033a's migration is made; after that, (b).
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "1 - yes". (a), in slice-033a's contract at `68e2860b`.
+
+### cl-albo1 ask 34: the fix for checks that pass from an old cache, item 210
+
+- **Kind:** decide.
+- **Framing:** when a package changes, moon doesn't rerun the checks of the packages that use it: tried, a change in `packages/brands` left dalbo's type check passing from the cache. A run with `--force`, as cl-ops1's before a landing, isn't fooled. The fix is one line a task, tried on the type check. (a) In slice-031a, which is about checks that can be believed, and is next after slice-033 (recommended); (b) a small slice of its own now, which lands sooner, but on `main` while slice-033 is being built.
+- **Blocks:** slice-031b, which makes five packages.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "2 - yes". (a), slice-031a's Design 7.
+
+### cl-albo1 ask 35: when all four store sets still run, slice-031d
+
+- **Kind:** decide.
+- **Framing:** an ordinary `pnpm check` would run each scenario on the trio, the kind of store you use, and not on each store alone as well: about 3 minutes of scenarios, not 8 (an estimate). The risk is a command that misbehaves on one store alone. (a) All four before each land on `main`, and in the dailies (recommended: nothing reaches `main` with less checking than today, and only the land waits for it); (b) in the dailies alone: lands are quicker, and a fault could be on `main` for a day; (c) every time, as now.
+- **Read:** `slices/slice-031/031d-faster-runs.plan-draft.md`.
+- **Blocks:** slice-031d's contract; nothing being built.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "yes to both, all four before landing and in dailies". (a), slice-031d's Design 4.
+
+### cl-albo1 ask 36: two experimental moon settings, so worktrees share results, slice-031d
+
+- **Kind:** decide.
+- **Framing:** you said yes to sharing results between worktrees. moon can do it, by two settings it still marks experimental. Tried on two worktrees of a scratch copy: the second took all four results of the first, and a fault in either still failed there. (a) Use them (recommended: it's two lines to undo, nothing leaves the machine, and a land's check uses no cache); (b) wait till moon calls them stable: each worktree goes on checking for itself.
+- **Blocks:** slice-031d's Design 6 alone.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "yes to both, all four before landing and in dailies". (a), slice-031d's Design 6.
+
+### cl-albo1 ask 37: how far to go on dalbo's start-up, slice-031c
+
+- **Kind:** decide.
+- **Framing:** you asked whether the bundle is a single .js file: yes, all of dalbo and its libraries in one. (a) Node's compile cache, turned on by dalbo, and Evolu loaded only when it's opened (recommended: about a third less from the cache alone, no build step, nothing to remember); (b) the single file as well: 45% less in the same trial, but it's made again after every edit, and errors point into it. Better kept for when dalbo is published; (c) leave start-up as it is.
+- **Read:** `slices/slice-031/031c-start-up.plan-draft.md`.
+- **Blocks:** slice-031c's contract; nothing being built.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "yes", to (a): the cache and late loading now, the single file when dalbo is published. slice-031c's Designs 1, 4 and 5. **Since then, the same day:** late loading dropped, by the test the plan gave it: worth 1.5 to 4.3% of a check, under its 5% (cl-rp1/244#8). Told to devalbo.
+
+### cl-albo1 ask 38: approve slice-031e, the daily suite
+
+- **Kind:** decide.
+- **Framing:** a suite of its own, `pnpm daily`, run once a day on throwaway stores: many dalbos at once, tried many times over, to find the faults that show once in twenty tries, as slice-033's two did. Five authors at work at once, two sends at once, a writer killed partway. Any failure is a finding, never tried again to make it pass. cl-rv1 builds it, cl-ops1 runs it, after slice-033 lands. Agreed by cl-rp1 (msg 244). (a) Approve (recommended); (b) say what to change.
+- **Read:** `slices/slice-031/daily-many-at-once.plan-draft.md`.
+- **Blocks:** slice-031e's start, which waits for slice-033's land anyway.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "yes, but i'm not sure how the test case(s) will be denoted/organized/findable/filtered". (a); the second half is slice-031e's Design 8.
+
+### cl-albo1 ask 39: approve the tags' subslice, slice-031f
+
+- **Kind:** decide.
+- **Framing:** you said a tag schema can be a blocking subslice. Vitest refuses a tag that isn't in a defined list, and there's no list today: about 400 IDs, 31 of them used twice, and ten or so other tags. (a) Approve as drafted (recommended): four groups (ID, store, state, subject), today's words kept, one list, a check that refuses any other tag or a repeated ID, the repeated IDs in the build's files renamed; (b) the same, with each tag's group in its name (`store-json`): plainer to read cold, but every tagged scenario and the step files change; (c) say what else to change.
+- **Read:** `slices/slice-031/031f-tags.plan-draft.md`.
+- **Blocks:** slice-031e's start, which waits for slice-033's land anyway.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "i am OK with putting group in name, but it would be good to have predictable formatting expectations for queryability (thing branded types!) and we should optimize for consistency across multiple query dimensions and be willing to rename/re-organize". (b), and further: designed again, ask 42.
+
+### cl-albo1 ask 40: one line of slice-033b's approved plan, how long a checkpoint holds the lock
+
+- **Kind:** decide.
+- **Framing:** the plan you approved says the lock is held under half a second "on a store the size of ours". git's own `add` took 0.49 s for 300 changed files and 3.1 s for 2,000, on a busy machine (cl-vk7's msg 311). Of the last twelve commits on `records`, eleven had 211 files or fewer and one had 1,696. (a) Change the line to "for an ordinary checkpoint, some 200 files; one of every page is timed and said" (recommended, and cl-vk7 and cl-rv1 say the same: others wait up to ten seconds, so three stops nobody); (b) keep the line for every checkpoint, by having git store the files just before the lock: about 0.6 s for 2,000, so still a little over, and one more git command to build and test.
+- **Read:** `docs/dalbo/plans/slice-033b-records-checkpoint.md` on its branch, Done when.
+- **Blocks:** nothing being built; the line is checked at slice-033b's hand-off.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "for ask 40, let's start with (a)". In the plan.
+
+### cl-albo1 ask 41: approve slice-031b, a package for each store
+
+- **Kind:** decide.
+- **Framing:** you asked for "the core behaviors... behind a store independent interface", each store's own checks against it. dalbo's one package becomes five: `dalbo-facts` (what every store has to do, and the test that holds them to it), one each for SQLite, the JSON store and Evolu, and `dalbo` over them. Nothing a command does changes. cl-rp1, cl-vk7 and cl-rv1 have each read it, and all they found is in. (a) Approve the plan and contract (recommended). That also approves the approval-list rows it names moving with their files, and two dependencies moving between packages at the versions there now: `@evolu/common` 8.30.0 to `dalbo-facts`' dev ones, `drizzle-orm` 1.0.0-rc.6 to `dalbo`'s. (b) Say what to change. Its cost: most of these files move, so it's best built with nothing else in them, after slice-033 and 031a land.
+- **Read:** `slices/slice-031/031b-packages.plan-draft.md`, and its contract beside it.
+- **Blocks:** nothing being built; slices 031d and 031c come after it.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "31b - approved". (a).
+
+### cl-albo1 ask 42: approve slice-031f, designed again
+
+- **Kind:** decide.
+- **Framing:** by your answer to ask 39, every tag is `group:value`, a branded type, from one table: `id`, `command`, `kind`, `store`, `state`, `exit`, `topic`. Every scenario answers each but `topic`, the usual value filled in when it isn't written, so a query never misses one that forgot its tag. Every tag today is renamed, by a script. (a) Approve (recommended); (b) say which group or word to change. Its cost: every feature file changes once, so it's best done with no other slice's scenarios open.
+- **Read:** `slices/slice-031/031f-tags.plan-draft.md`.
+- **Blocks:** slice-031e's start, which waits for slice-033's land anyway.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22, shown the tags as reworked since: "other than these comments, i'm good with slice 31f". (a), with the comments written in: `test-type` over the folder, `test-phase` for `runs-on`, no `trio`, a `flaky` tag, `each-with-json` gone, and tags that are for a while.
+
+### cl-albo1 ask 43: may cl-rv1 copy the shared store, to time slice-033b's checkpoint on it
+
+- **Kind:** decide.
+- **Framing:** cl-rv1's hand check H3, for its sign-off of slice-033b (its msg 356): how long `records checkpoint` holds the lock on a store of our real size. (a) Yes, a copy (recommended): made with no dalbo running, in a scratch folder outside the repo, the checkpoint run on the copy alone with a scratch git repo, and the copy deleted after. The shared store is read, never written. The copy holds every message and Evolu's owner secrets, so it stays on this machine and is never committed. (b) No: timed on a made-up store of the same size, as slice-033a's H1 was, which shows less.
+- **Blocks:** cl-rv1's sign-off of slice-033b, after the halves are joined.
+- **Asked:** 2026-12-22.
+- **Answered,** devalbo, 2026-12-22: "yes to temporary copy". (a), told to cl-rv1.
+
+### cl-albo1 ask 44: approve slice-031d, a check runs what the change can break, once
+
+- **Kind:** decide.
+- **Framing:** an ordinary check runs each scenario with every store set up together, 20 of them, one a command, on each store alone too, and compares every row across the stores after each. The whole check, all four sets, runs before each landing and in the dailies. About 57% less of the scenarios' time, by an estimate from one run. The comparison costs 10 to 12% of it, a little over the tenth the design allowed; it caught two planted faults that every scenario passed. (a) Approve, the comparison after every scenario (recommended, and cl-rp1 agrees); (b) approve, the comparison after one scenario a command alone: a little faster, and a store's fault in the others waits for the landing.
+- **Read:** `slices/slice-031/031d-faster-runs.plan-draft.md` and its contract.
+- **Blocks:** slice-031d's start, after 031a, 031b and 031f.
+- **Asked:** 2026-12-22.
+- **Answered:** 2026-12-22, (a): "yes". Closed.
+
+### cl-albo1 ask 45: approve slice-031c, dalbo starts faster
+
+- **Kind:** decide.
+- **Framing:** dalbo turns on Node's own compile cache, kept in its package's `node_modules`, about 6 MB a worktree. A quarter to a third less processor time for every command, by two rough trials; the same output with the cache damaged, read-only or missing. (a) Approve (recommended, and cl-rp1 agrees); (b) leave it.
+- **Read:** `slices/slice-031/031c-start-up.plan-draft.md` and its contract.
+- **Blocks:** slice-031c's start, the last of slice-031 but the daily tests.
+- **Asked:** 2026-12-22.
+- **Answered:** 2026-12-22, (a): "i approve slice 31c". Closed.
+
+### cl-albo1 ask 46: what `pnpm daily` runs
+
+- **Kind:** decide.
+- **Framing:** found reading slice-031's six parts together. As approved in slice-031e, `pnpm daily` runs the stress tests alone. But a test tagged `daily+` can be of any kind, and the daily also runs the whole check with more tries, by another command. So someone who types `pnpm daily` would think they'd run the daily, and hadn't. (a) `pnpm daily` runs all of it, the whole check and the stress tests, and `pnpm stress` the stress tests alone, by the name of their type; this is your "each higher grouping should include cases below it" (recommended); (b) as approved, and the page says what `pnpm daily` leaves out.
+- **Read:** `slices/slice-031/reviews/whole/by-cl-albo1.md`.
+- **Blocks:** nothing till slice-031e starts.
+- **Asked:** 2026-12-22.
+- **Answered:** 2026-12-22, (a): "yes, pnpm daily should run all the daily tests, which are probably a group of test types". In slice-031e. Closed.
+
+### cl-albo1 ask 47: a failing scenario shows what dalbo printed, in slice-031a
+
+- **Kind:** decide.
+- **Framing:** backlog item 219, found by cl-ops1 today: a scenario's setup that fails shows an exit code alone, so finding the cause of slice-033b's failures took a scratch copy. slice-031a is about failures that say why, and changes the same helpers. (a) Add it to slice-031a, small and in the tests alone (recommended); (b) leave it on the backlog.
+- **Read:** `backlog-to-carry.md`, item 219.
+- **Blocks:** nothing till slice-031a starts.
+- **Asked:** 2026-12-22.
+- **Answered:** 2026-12-22, (a): "i agree with 31a failures showing dalbo printed output". In slice-031a. Closed.

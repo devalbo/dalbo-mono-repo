@@ -32,14 +32,17 @@ context, the set-up to paste, the command, and the outcome against the one expec
 ## The rules
 
 1. **One behaviour per scenario.** A scenario has one `When`, and its `Then`s check what that one
-   action did. Two actions to check are two scenarios; the same action over several inputs is a
+   action did, but where a refusal's advice is followed to its end (rule 11), one goal and so one scenario. Two actions to check are two scenarios; the same action over several inputs is a
    `Scenario Outline` with an `Examples` table, one row each. **Error cases, above all, as an Outline** (devalbo, 2026-12-11: "also, for errors
    at least, scenario outlines are good ways to demonstrate expected error cases/conditions"): the
    ways a command is refused are one behaviour with many inputs, so they're one `Scenario Outline`,
    a row of `Examples` each (the input, the code, what it says to do, the exit), the table itself
    the list of every error condition, easy to read whole and to add to. A row whose outcome needs
    different steps is a scenario of its own.
-2. **Steps say what, not how.** A `Given` states the situation (`Given slice-001 has been added`),
+2. **Steps are literal enough to run by hand,** from the next slice on (devalbo, 2026-12-22: "as if a human who wasn't very
+   familiar with tooling was going to have to run the steps manually"): a `Given` gives the commands that make its state, or says where
+   to go and what to follow; the title says why ([test design](test-design.md#a-scenario-is-for-a-person)). **Before that, and in
+   the scenarios there now** (backlog item 216), steps say what, not how: a `Given` states the situation (`Given slice-001 has been added`),
    not the commands that make it (`Given I have run "pnpm dalbo slice add …"`); the step
    definition knows how. The one command a scenario is about is spelled out in its `When`, since
    the command is what the contract promises.

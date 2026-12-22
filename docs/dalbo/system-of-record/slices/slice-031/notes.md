@@ -1,5 +1,7 @@
 # slice-031, checks: faster, then sounder: notes for its design
 
+**Kept as they were written; the plans are what holds.** The order now: 031a, 031b, 031f, 031d, 031c, and 031e any time after 031f. 031c is the compile cache alone, since loading Evolu late saved too little.
+
 By cl-albo1, begun 2026-12-22. The slice is item 184, widened to its cluster in [backlog-clusters.md](../../backlog-clusters.md) (devalbo: "use that doc"). cl-rv1 owns the build
 (devalbo, 2026-12-21: "cl-rv1").
 
@@ -34,7 +36,7 @@ The interview, and then the design. Not measured yet: the time of integration, p
 | Asked                                                                                            | Answered, in devalbo's words                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | What does an ordinary `pnpm check` run, of the four store sets?                                  | "i think we need to reorganize the software into subpackages or something so that the core behaviors are behind a store independent interface/implementation and the store specific stuff can run their specific checks against those, but more focused on exercising the store conformance to expectations" |
-| How far to go on start-up: the cache and loading less, one bundled file, or not at all?          | asked back: "is #2 a single .js file?" Still to answer.                                                                                                                                                                                                                                                      |
+| How far to go on start-up: the cache and loading less, one bundled file, or not at all?          | asked back: "is #2 a single .js file?" It is. Then "yes" to the cache and loading less now, the single file when dalbo is published (ask 37).                                                                                                                                                                |
 | Does each kind of test rerun only when what it uses has changed, and do worktrees share results? | "Yes, and share results (Recommended)"                                                                                                                                                                                                                                                                       |
 | How is it split?                                                                                 | "i think i'd rather do multiple subslices, but first sounder, then faster"                                                                                                                                                                                                                                   |
 
@@ -52,5 +54,13 @@ tests run against five stores, the memory store, SQLite, Evolu, the JSON store a
 
 **A daily suite beside `pnpm check`** (devalbo, 2026-12-22: "we should have a test suite for some of these to run as higher level daily tests"; "especially if they take chunks of time"): backlog item 201, a subslice of its own, beside 031a (devalbo, 2026-12-22: "Its own subslice (Recommended)"), drafted in [daily-many-at-once.plan-draft.md](daily-many-at-once.plan-draft.md). So there are three places for a
 check: `pnpm check`, what fails every time and is quick; the landing's full run; and the daily, what's found by chance or is slow.
+
+**For 031c, tried 2026-12-22** in a scratch copy, the load near 300, so processor time and not the clock, the least of 7 or 8 runs of `help` ([the scripts](checks/start-up/cache-trial.mjs)):
+
+- **`help` loads 850 files,** 222 of them dalbo's; about 360 are Evolu's and what it brings, kysely most of all.
+- **By part:** Node 27 ms, zod 34, optique 31, drizzle 27, **Evolu 151, dalbo's own 350.** With the cache, dalbo's own is 198 and Evolu still 145. So the cache helps dalbo's own files and not Evolu, and loading Evolu only when it's opened would save about as much again.
+- **The cache turned on by dalbo itself,** `enableCompileCache` in a small first file: 630 ms of processor time to 490; the first run, which fills it, 840. On a quiet machine this morning it was 415 to 271.
+- **It didn't break:** two thirds of its files damaged, a folder it can't write to, and 12 commands at once from empty all printed the same as without it. 3.8 MB, and no bigger after a source file was edited three times.
+- **Not tried:** Evolu loaded late. Its constants and its code share files today; slice-031b's packages part them.
 
 **For 031d, seen in 031a's trial, 2026-12-22:** the JSON store takes about 37 ms a new slice in one write (200 slices, 7.5 s, on a busy machine), against Evolu's 400 in 0.1 s: a log and a page of its own for each. An import or a scenario that makes many slices pays it. Not looked into.

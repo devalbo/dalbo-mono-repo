@@ -71,6 +71,7 @@ here, quoted, and from then on the slice owner settles that kind itself.
 
 ## Planner
 
+- **Starts from [test design](../test-design.md)** (devalbo, 2026-12-22): its design says what could go wrong, and what kind of test catches it.
 - **Interviews** the user, and writes the design, every deciding answer quoted and dated
   ([planning](planning.md#1-the-design) 1.2).
 - **Keeps the slice's plan:** its story, its State line, its amendments, its closeout.
@@ -83,6 +84,7 @@ other's before both are handed off; answers questions about the design's contrac
 
 ## Plan reviewer
 
+- **Starts from [test design](../test-design.md)** (devalbo, 2026-12-22): for each promise, the test that fails if it's broken.
 - **Reviews the design** before it's approved ([planning](planning.md#1-the-design) 1.3, [reviews](reviews.md)).
 - **Reviews a slice going into `main`,** whole ([merging](merging.md) 2).
 - **Says of each finding** whether it holds the landing, and why, or rides ([P42](../practices.md)).
@@ -94,6 +96,7 @@ Writes nothing but its reviews, the closeout and the retro, and never reviews wh
 
 ## Builder
 
+- **Starts from [test design](../test-design.md)** (devalbo, 2026-12-22): what's hard to test is first a question about the code.
 - **Says how it stands to the code at hand** first: soul, capability, understanding ([planning](planning.md) 2.1).
 - **Writes the implementation plan,** and approves the verifier's ([planning](planning.md) 2.1, 3.3).
 - **Builds it,** with its unit tests, on `<slice>.implementation`, the contract merged in from the slice's branch, its docs changed with each step
@@ -108,6 +111,7 @@ plan before then; asks about the contract at any time ([planning](planning.md#2-
 
 ## Verifier
 
+- **Starts from [test design](../test-design.md)** (devalbo, 2026-12-22): what's tested, where and when, and scenarios a person new to dalbo could run.
 - **Analyses the tests there are** first: what they cover, what's new and where to test it, and any hole
   ([planning](planning.md) 2.1).
 - **Writes the verification plan** from the design and the code as it is, and approves the builder's
@@ -153,6 +157,8 @@ keep the trial above:
 - **The spot checks:** the plan reviewer's (cl-rp1), every box at every rehearsal and at the sitting, one reader who
   wrote neither the script nor any run (devalbo, 2026-12-21, of slice-012f: "maybe rp1 should be running the spot
   checks"; "cl-rp1 does them all").
+- **Staged first, and read:** the migration's rows are made apart from the shared store and read by someone who didn't
+  build it, before any store is written (devalbo, 2026-12-22, slice-012f's retro proposal 4: "Take it (Recommended)").
 - **A rehearsal's lesson:** a bug goes to the builder; one that's a design fault (the contract can't hold what the data
   is) goes to the slice owner, who changes the contract and sends it to both halves.
 - **The docs:** the builder's, with the code; checked at the plans' merge by the slice owner and at the build's by the

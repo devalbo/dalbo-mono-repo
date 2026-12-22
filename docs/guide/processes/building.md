@@ -107,6 +107,11 @@ a command's words, what a scenario may rely on) is welcome at any time, through 
 answer goes to both, and into the design when it changes it. **Why:** checks written against the build test what
 was built; written against the contract, they test what was asked, so where the two meet is the slice's evidence.
 
+**The verifier tries its checks on a small stand-in written from the contract,** before its hand-off (devalbo, 2026-12-22,
+slice-012's retro proposal 2: "Take it (Recommended)"): enough code to run each check, made from the contract and never
+from the build, and never handed over. In slice-012f's last part it was done, and every check passed on the real build
+the first time.
+
 **Done is said, never asked for** (devalbo, 2026-12-13: "if they think they're done their work, they should
 ping the reconciler... we need to make that explicit in the process"): each tells the reconciler at once,
 through the user, `<from> → <reconciler> @ <time> UTC [msg N]: done, <branch> at <full head>; pnpm

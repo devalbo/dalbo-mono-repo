@@ -66,9 +66,20 @@ going to be a thing").
    and `pages render` writes them again. A page kept by hand is named stale and stays as it is. Until dalbo gives it as
    a step of its own (`records checkpoint`).
 
-   **It holds the store's lock for about a minute** (57.4 s, 2026-12-22, and longer as pages are added; backlog item 203), and any other write meanwhile
+   **Once slice-033b lands, `records checkpoint` is the commit's block** (built on its branch, not on `main` until then):
+   it renders what's stale, takes the logs, the pages and `by-hand.md` itself, and each document only when it's named, so
+   there's no `git add`, no `pages render --check` and no holding clankers off; other dalbos may write as it runs. The
+   format check over `docs/` stays a block of its own before it, and so do the fences and the diff's size (3,
+   below), which it doesn't run. Run from the main checkout, each path from the top of the records' repo:
+
+   ```sh
+   cd <main checkout>
+   pnpm dalbo records checkpoint --subject "records: <one line>" --author devalbo docs/guide/commands.md
+   ```
+
+   **Until then, `pages render --check` holds the store's lock for about a minute** (57.4 s, 2026-12-22, and longer as pages are added; backlog item 203), and any other write meanwhile
    is refused `STORE_LOCKED` after ten seconds. So it's run only in a checkpoint's block, once devalbo has said no clanker is writing, and the block
-   says so before it. Until slice-033 lands.
+   says so before it.
 
    ```sh
    cd <main checkout>
@@ -158,7 +169,8 @@ going to be a thing").
 
    A failure stops the checkpoint for that file, not the others; it's named once fixed. A
    [doc smell](../concepts.md#smell-and-its-types) when it's found after a commit. **Designed:**
-   `dalbo records checkpoint` runs all three, and the dailies' part 3 runs the fences over every doc.
+   `dalbo records checkpoint` runs all three, and the dailies' part 3 runs the fences over every doc. As slice-033b
+   builds it, it runs none of them: they stay by hand.
 
 ## Archives
 

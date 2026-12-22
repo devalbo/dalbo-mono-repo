@@ -154,7 +154,7 @@ its row, to fill in with why and devalbo's words (slice-024, Design 5). A privat
 **What's opened is closed by `using`** (slice-033; by hand, no lint holds it): `using` or `await using` where it's opened, or
 an `AsyncDisposableStack` for several, never a `close` to remember. Changing a `try`/`finally` over, look at each opening for
 its `using`: one lost in that slice let every suite but one pass. In a function with `await using`, a promise is `return
-await`ed, or it settles after the close. **A wait is given, with its clock,** never a default parameter, and only the platform's
+await`ed, or it settles after the close. **A wait is given, with its clock** and, for a lock, whoever is told what it came to (`LockTiming`, slice-033a), never a default parameter, and only the platform's
 clock touches a real timer ([software principle 14](software-principles.md#async-apart-from-logic)).
 
 **No rule disabled in the code** (`// oxlint-disable…`): a rule that's wrong here is changed in the config, asked of
