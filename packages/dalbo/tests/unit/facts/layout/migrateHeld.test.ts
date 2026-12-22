@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
 import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -28,12 +29,12 @@ beforeEach(() => {
 const V1_SQLITE = () => sqliteUpTo(5);
 
 const written = async (file: SqliteFile, slice: string): Promise<void> => {
-  const store = openSqliteStore(V1_SQLITE(), file, AUTHOR, TEN_SECONDS);
+  const store = openSqliteStore(V1_SQLITE(), file, AUTHOR, TEN_SECONDS, NODE_TIMING);
   await store.write([v1SliceFact({ slice })]);
   await store[Symbol.asyncDispose]();
 };
 const slicesIn = async (file: SqliteFile): Promise<readonly string[]> => {
-  const store = openSqliteStore(V1_SQLITE(), file, null, TEN_SECONDS);
+  const store = openSqliteStore(V1_SQLITE(), file, null, TEN_SECONDS, NODE_TIMING);
   const facts = await store.list("slice");
   await store[Symbol.asyncDispose]();
   return facts.map((fact) => fact.slice).toSorted();
@@ -47,16 +48,17 @@ const bytesIn = (folder: string): number =>
 describe("facts migrate, between its steps (Design 2)", () => {
   it("keeps a write made after the copy and before the migrations, in the store alone (V28)", async () => {
     const file = sqliteIn(place.folder);
-    makeSqliteStore(sqliteUpTo(4), file, TEN_SECONDS);
+    makeSqliteStore(sqliteUpTo(4), file, TEN_SECONDS, NODE_TIMING);
     await written(file, "slice-001");
     const backup = await backUp(
       storeFolderSchema.parse(place.folder),
       { repo: "dalbo-mono-repo", id: null, store: "sqlite" },
       Date.UTC(2026, 11, 13),
       TEN_SECONDS,
+      NODE_TIMING,
     );
     await written(file, "slice-002");
-    bringUpSqlite(V1_SQLITE(), file, TEN_SECONDS);
+    bringUpSqlite(V1_SQLITE(), file, TEN_SECONDS, NODE_TIMING);
     expect(await slicesIn(file)).toEqual(["slice-001", "slice-002"]);
     expect(await slicesIn(sqliteIn(backup))).toEqual(["slice-001"]);
   });

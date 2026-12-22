@@ -1,4 +1,4 @@
-import { merge, multiple, object, withDefault } from "@optique/core";
+import { constant, merge, multiple, object, or, withDefault } from "@optique/core";
 import { shownWords } from "dalbo-brands";
 import { blockNameSchema, blockOf } from "../commands/cmd/block.ts";
 import { readBlock, renderBlock } from "../commands/cmd/blockView.ts";
@@ -22,6 +22,15 @@ import { suggested } from "../catalog/said.ts";
 
 const BLOCK = blockNameSchema.parse("checkpoint-1");
 
+/** A block's lines, or the locks' (slice-033a), in place of the counts: one or neither, never both. */
+const inPlace = withDefault(
+  or(
+    object({ block: optionOf("block", blockNameSchema, "BLOCK", BLOCK), locks: constant(false) }),
+    object({ block: constant(null), locks: flagOf("locks") }),
+  ),
+  { block: null, locks: false },
+);
+
 const usageWords = merge(
   object({
     command: withDefault(optionOf("command", commandNameSchema, "NAME", nameOf("slices")), null),
@@ -30,15 +39,13 @@ const usageWords = merge(
       optionOf("since", sinceSchema, "WHEN", sinceSchema.parse("2026-12-14")),
       null,
     ),
-    block: withDefault(optionOf("block", blockNameSchema, "BLOCK", BLOCK), null),
-    locks: withDefault(flagOf("locks"), false),
-    author,
-    relay,
   }),
+  inPlace,
+  object({ author, relay }),
   WHY,
 );
 
-/** `dalbo usage`: the table, or that nothing's been run; with `--block`, the block's lines. */
+/** `dalbo usage`: the table, or that nothing's been run; with `--block`, the block's lines, with `--locks`, the locks'. */
 export const USAGE_COMMAND = recorded(nameOf("usage"), usageWords, async (ctx, asked, cwd) => {
   if (asked.block !== null) {
     return settle(ctx, await readBlock(ctx, cwd, writeOf(asked), asked.block), (ran) => {

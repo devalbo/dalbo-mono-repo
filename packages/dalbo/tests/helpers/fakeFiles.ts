@@ -9,21 +9,14 @@ const followed = (at: string, links: Readonly<Record<string, string>>): string =
     posix.resolve(at),
   );
 
-/** Appending, renaming and removing, over the same map (slice-013a's pending file). */
-const changesOver = (
-  files: Map<string, string>,
-  readOnly: readonly string[],
-): Pick<Files, "appendText" | "rename" | "remove"> => ({
-  appendText: (at, text) => {
-    if (readOnly.some((folder) => at.startsWith(`${folder}/`))) {
-      return Promise.reject(new Error(`EACCES: permission denied, open '${at}'`));
-    }
-    files.set(at, (files.get(at) ?? "") + text);
-    return Promise.resolve();
-  },
+/** A file that isn't there, as Node says it. */
+const gone = (at: string): Error => Object.assign(new Error(`ENOENT: ${at}`), { code: "ENOENT" });
+
+/** Renaming and removing, over the same map (slice-013a's pending file). */
+const changesOver = (files: Map<string, string>): Pick<Files, "rename" | "remove"> => ({
   rename: (from, to) => {
     const text = files.get(from);
-    if (text === undefined) return Promise.reject(new Error(`ENOENT: ${from}`));
+    if (text === undefined) return Promise.reject(gone(from));
     files.delete(from);
     files.set(to, text);
     return Promise.resolve();
@@ -48,7 +41,7 @@ export const filesOver = (
   readText: (at) => {
     const text = files.get(at);
     return text === undefined
-      ? Promise.reject(new Error(`ENOENT: ${at}`))
+      ? Promise.reject(gone(at))
       : Promise.resolve(fileTextSchema.parse(text));
   },
   readBytes: (at) => {
@@ -66,7 +59,7 @@ export const filesOver = (
     files.set(at, text);
     return Promise.resolve();
   },
-  ...changesOver(files, readOnly),
+  ...changesOver(files),
   // as `readdir`: each file in the folder, and each folder in it once
   list: (folder) =>
     Promise.resolve(

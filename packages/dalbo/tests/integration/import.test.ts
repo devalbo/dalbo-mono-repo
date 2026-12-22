@@ -5,7 +5,7 @@ import type { FilePath } from "../../src/adapters/ports.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { exportedOf, textsOf, zipWith } from "../helpers/exportZips.ts";
-import { VERSION_3 } from "../helpers/storeConfigs.ts";
+import { VERSION_4 } from "../helpers/storeConfigs.ts";
 import {
   dalbo,
   freshWorkspace,
@@ -113,7 +113,7 @@ describe("facts import, every kind into real Evolu (cl-rp1's finding 5 on slice-
           author: at % 2 === 0 ? devalbo : clanker,
         })),
       ]);
-      const zip = await zipWith(textsOf(fake), { version: VERSION_3.at(-1) });
+      const zip = await zipWith(textsOf(fake), { version: VERSION_4.at(-1) });
       const into = await freshWorkspace();
       await writeFile(join(into, "given.zip"), zip);
       const env = { ...as("cl-albo1"), DALBO_STORE: "evolu" };

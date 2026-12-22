@@ -31,13 +31,14 @@ import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
 import { wsAt } from "./parts.ts";
+import type { ContextLockTimes } from "../../src/recording/usage/lockTimings.contract.ts";
 
 export { type FakeCode, gitBlobOf, ROOT_COMMIT } from "./fakeCode.ts";
 
 /** Paths as a test writes them, branded. */
 export const path = (raw: string): FilePath => filePathSchema.parse(raw);
 
-export interface FakeOptions extends FakeLayoutOptions {
+export interface FakeOptions extends FakeLayoutOptions, Partial<ContextLockTimes> {
   /** Files by path, as text. */
   readonly files?: Readonly<Record<string, string>>;
   readonly storeDir?: string;
@@ -52,11 +53,7 @@ export interface FakeOptions extends FakeLayoutOptions {
   readonly failing?: "sqlite" | "evolu";
   /** How many writes it refuses before taking them again, as a disk freed; always unless given. */
   readonly failTimes?: number;
-  /**
-   * The fact of a write the failing store refuses, counted from 1, keeping none of that write, as a
-   * store all or none does (slice-003a1, implementation, step 2); a write of fewer facts is taken.
-   * The first unless given.
-   */
+  /** The fact of a write the failing store refuses, from 1 (the first unless given), keeping none of it; fewer are taken. */
   readonly failAtFact?: number;
   /**
    * SQLite's COMMIT failing, as a full disk makes it, what it wrote undone (`heldOver`): at the end
@@ -228,6 +225,8 @@ const envOf = (options: FakeOptions): Context["env"] => ({
   clanker: options.clanker === undefined ? null : envValueSchema.parse(options.clanker),
 });
 
+const inMemory = () => new Map<FactId, Row<DalboFacts>>();
+
 /** A context of fakes: files in memory, git answering from fixed state, stores in memory. */
 export const fakeContext = (options: FakeOptions = {}): Fake => {
   const say = sayOver(options);
@@ -235,10 +234,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
   const bytes = new Map<string, Uint8Array>();
   const [printed, printedError]: [ShownWords[], ShownWords[]] = [[], []];
   const opened: Opened[] = [];
-  const rows = {
-    sqlite: new Map<FactId, Row<DalboFacts>>(),
-    evolu: new Map<FactId, Row<DalboFacts>>(),
-  };
+  const rows = { sqlite: inMemory(), evolu: inMemory() };
   const json = jsonStorage();
   const clock = [...(options.clock ?? [0])];
   const startsAsked: SliceStartAsked[] = [];
@@ -264,6 +260,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
     say,
     sayError: options.sayError ?? say,
     timings: { report: () => null },
+    lockTimes: options.lockTimes ?? { take: () => [] },
     ask: folder.ask,
   };
   return {

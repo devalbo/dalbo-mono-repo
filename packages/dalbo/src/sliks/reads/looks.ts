@@ -25,13 +25,13 @@ export const runsIn = async (
   store: FactStore<DalboFacts>,
   repoId: RepoId,
 ): Promise<readonly Ran[]> => {
+  const pending = (await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId)))
+    .filter(({ fact }) => fact.repoId === repoId)
+    .map(({ author, fact }) => ({ author, ran: fact }));
   const kept = ofRepo(await store.list("commandRan"), repoId).map((row) => ({
     author: row.author,
     ran: row,
   }));
-  const pending = (await rowsWaiting(ctx, pendingFileOf(ctx.env, repoId)))
-    .filter(({ fact }) => fact.repoId === repoId)
-    .map(({ author, fact }) => ({ author, ran: fact }));
   return [...kept, ...pending];
 };
 

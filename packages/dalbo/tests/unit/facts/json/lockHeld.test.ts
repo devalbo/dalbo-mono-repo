@@ -1,3 +1,4 @@
+import { timedBy, toldBy } from "../../../helpers/locks/timed.ts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
 import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
@@ -14,7 +15,7 @@ const ran = (hold: LockHold): Promise<string> => Promise.resolve(`ran under ${ho
 describe("holdLock, held and let go (chosen 2)", () => {
   it("runs its body given the hold, gives what it gave, and lets go", async () => {
     const lock = memoryLock();
-    expect(await holdLock(lock.port, steppedClock(), folder, ran, TEN_SECONDS)).toBe(
+    expect(await holdLock(lock.port, timedBy(steppedClock()), folder, ran, TEN_SECONDS)).toBe(
       "ran under /stores/a",
     );
     expect(lock.held.size).toBe(0);
@@ -24,7 +25,7 @@ describe("holdLock, held and let go (chosen 2)", () => {
     const lock = memoryLock();
     const failing = holdLock(
       lock.port,
-      steppedClock(),
+      timedBy(steppedClock()),
       folder,
       () => Promise.reject(new Error("refused")),
       TEN_SECONDS,
@@ -37,7 +38,7 @@ describe("holdLock, held and let go (chosen 2)", () => {
     const lock = memoryLock();
     const seen = await holdLock(
       lock.port,
-      steppedClock(),
+      timedBy(steppedClock()),
       folder,
       () => Promise.resolve([...lock.held]),
       TEN_SECONDS,
@@ -51,9 +52,9 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
     const lock = memoryLock();
     const clock = steppedClock(1000);
     await lock.port.tryTake(folder);
-    const refused = holdLock(lock.port, clock, folder, ran, waitOf(100));
+    const refused = holdLock(lock.port, timedBy(clock), folder, ran, waitOf(100));
     await expect(refused).rejects.toThrow(new StoreLocked(folder, waitOf(100).ms(), "folder"));
-    await expect(holdLock(lock.port, clock, folder, ran, waitOf(100))).rejects.toThrow(
+    await expect(holdLock(lock.port, timedBy(clock), folder, ran, waitOf(100))).rejects.toThrow(
       "another dalbo holds /stores/a/dalbo-store.lock, still after 100 ms",
     );
     expect(clock.slept.slice(0, 5)).toEqual([20, 20, 20, 20, 20]);
@@ -66,7 +67,9 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
     const clock = steppedClock(0, () => {
       if (clock.slept.length === 3) void release?.();
     });
-    expect(await holdLock(lock.port, clock, folder, ran, waitOf(1000))).toBe("ran under /stores/a");
+    expect(await holdLock(lock.port, timedBy(clock), folder, ran, waitOf(1000))).toBe(
+      "ran under /stores/a",
+    );
     expect(clock.slept).toEqual([20, 20, 20]);
   });
 
@@ -75,13 +78,50 @@ describe("holdLock, waiting by the clock (Design 11)", () => {
     const clock = steppedClock();
     const nested = holdLock(
       lock.port,
-      clock,
+      timedBy(clock),
       folder,
-      () => holdLock(lock.port, clock, folder, ran, waitOf(40)),
+      () => holdLock(lock.port, timedBy(clock), folder, ran, waitOf(40)),
       TEN_SECONDS,
     );
     await expect(nested).rejects.toThrow(StoreLocked);
     expect(lock.held.size).toBe(0);
+  });
+});
+
+describe("the folder's lock, told (slice-033a)", () => {
+  it("its wait as it's had, and its hold once it's let go, however the body ends", async () => {
+    const lock = memoryLock();
+    const release = await lock.port.tryTake(folder);
+    const clock = steppedClock(0, () => {
+      if (clock.slept.length === 3) void release?.();
+    });
+    const { timing, told } = toldBy(clock);
+    const failing = holdLock(
+      lock.port,
+      timing,
+      folder,
+      async () => {
+        await clock.sleep(7);
+        throw new Error("refused");
+      },
+      waitOf(1000),
+    );
+    await expect(failing).rejects.toThrow("refused");
+    expect(told).toEqual([
+      { what: "waited", lock: "folder", ms: 60 },
+      { what: "held", lock: "folder", ms: 7 },
+    ]);
+  });
+
+  it("its wait, then the refusal, and no hold", async () => {
+    const lock = memoryLock();
+    await lock.port.tryTake(folder);
+    const { timing, told } = toldBy(steppedClock());
+    await expect(holdLock(lock.port, timing, folder, ran, waitOf(40))).rejects.toThrow(StoreLocked);
+    expect(told).toEqual([
+      { what: "waited", lock: "folder", ms: 40 },
+      { what: "refused", lock: "folder", ms: null },
+    ]);
   });
 });
 

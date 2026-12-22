@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -42,6 +43,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
     const old = await readOldSqlite(
       sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
       TEN_SECONDS,
+      NODE_TIMING,
     );
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
     expect(slicesOf(old.sliceUpdate)).toEqual(["slice-002 cl-x"]);
@@ -58,11 +60,12 @@ describe("a version-1 SQLite store read for its rebuild", () => {
       file,
       agentSchema.parse("cl-x"),
       TEN_SECONDS,
+      NODE_TIMING,
     );
     try {
       await writer.write([v1SliceFact({ slice: "slice-003", name: "third" })]);
       expect(existsSync(`${file}-wal`)).toBe(true);
-      expect((await readOldSqlite(file, TEN_SECONDS)).slice).toHaveLength(3);
+      expect((await readOldSqlite(file, TEN_SECONDS, NODE_TIMING)).slice).toHaveLength(3);
     } finally {
       await writer[Symbol.asyncDispose]();
     }
@@ -74,6 +77,7 @@ describe("a version-1 SQLite store read for its rebuild", () => {
     const old = await readOldSqlite(
       sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
       TEN_SECONDS,
+      NODE_TIMING,
     );
     expect([old.slice.length, old.sliceUpdate, old.sliceStarted]).toEqual([2, [], []]);
   });
