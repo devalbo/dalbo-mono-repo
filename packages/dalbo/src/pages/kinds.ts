@@ -7,8 +7,14 @@ import {
   type PageRow,
   pageSliceOf,
 } from "./paths.ts";
-import { slicePageQuery, slicesPageQuery } from "./slices.ts";
-import { inboxPageQuery, indexPageQuery, messagePageQuery, slikRowsOf } from "./sliks.ts";
+import { slicePageQuery, type SliceRows, sliceRowsOf, slicesPageQuery } from "./slices.ts";
+import {
+  inboxPageQuery,
+  indexPageQuery,
+  messagePageQuery,
+  type SlikRows,
+  slikRowsOf,
+} from "./sliks.ts";
 import { slicePageText, slicesPageText } from "./templates/slices.ts";
 import { inboxPageText, indexPageText, messagePageText } from "./templates/sliks.ts";
 import { pagesTouchedBy } from "./touched.ts";
@@ -19,34 +25,58 @@ import { pagesTouchedBy } from "./touched.ts";
  * sliks' three: a message's page, an inbox, and a writer's index to one agent.
  */
 
+/** Rows as the pages read them, each kind's the first time a page asks, and then once (slice-033b). */
+export interface RowsRead {
+  readonly slices: () => SliceRows;
+  readonly sliks: () => SlikRows;
+}
+
+/** `make`'s answer, made the first time it's asked for and kept. */
+const once = <T>(make: () => T): (() => T) => {
+  let made: { readonly answer: T } | null = null;
+  return () => {
+    made ??= { answer: make() };
+    return made.answer;
+  };
+};
+
+export const rowsRead = (rows: readonly PageRow[]): RowsRead => ({
+  slices: once(() => sliceRowsOf(rows)),
+  sliks: once(() => slikRowsOf(rows)),
+});
+
 /** A slik page rendered from the rows; null for a path that's no slik page, or none the rows make. */
-const slikPageText = (page: PagePath, rows: readonly PageRow[]): FileText | null => {
+const slikPageText = (page: PagePath, { sliks }: RowsRead): FileText | null => {
   const message = messageOfPage(page);
   if (message !== undefined) {
-    const query = messagePageQuery(slikRowsOf(rows), message.writer, message.n);
+    const query = messagePageQuery(sliks(), message.writer, message.n);
     return query === null ? null : messagePageText(query);
   }
   const inbox = inboxOfPage(page);
   if (inbox !== undefined) {
-    const query = inboxPageQuery(slikRowsOf(rows), inbox);
+    const query = inboxPageQuery(sliks(), inbox);
     return query === null ? null : inboxPageText(query);
   }
   const index = indexOfPage(page);
   if (index !== undefined) {
-    const query = indexPageQuery(slikRowsOf(rows), index.writer, index.to);
+    const query = indexPageQuery(sliks(), index.writer, index.to);
     return query === null ? null : indexPageText(query);
   }
   return null;
 };
 
-/** A page rendered from the rows; null for a path that's no page, or one no row puts there. */
-export const pageText = (page: PagePath, rows: readonly PageRow[]): FileText | null => {
+/** A page rendered from rows read already; null for a path that's no page, or one no row puts there. */
+export const pageTextFrom = (page: PagePath, read: RowsRead): FileText | null => {
   const slice = pageSliceOf(page);
-  if (slice === undefined) return slikPageText(page, rows);
+  if (slice === undefined) return slikPageText(page, read);
   return slice === null
-    ? slicesPageText(slicesPageQuery(rows))
-    : slicePageText(slicePageQuery(rows, slice));
+    ? slicesPageText(slicesPageQuery(read.slices()))
+    : slicePageText(slicePageQuery(read.slices(), slice));
 };
+
+/** One page rendered from the rows, as `pageTextFrom`: for more than one, read the rows once. */
+export const pageText = (page: PagePath, rows: readonly PageRow[]): FileText | null =>
+  pageTextFrom(page, rowsRead(rows));
 
 /** The line every page dalbo renders carries, its generated-file marker: what it's from, and never edited by hand. */
 const GENERATED = /^Rendered by dalbo from .+ never edited by hand\./mu;

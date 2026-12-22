@@ -4,11 +4,19 @@ import { fileTextSchema } from "../../../adapters/ports.ts";
 import { canonicalJson } from "../../factId.ts";
 import { whyOf } from "../../storeWriteError.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "../fileOps.ts";
+import type { PageMade } from "../../../commits/checkpoint.contract.ts";
 import type { JsonFiles } from "../jsonFiles.ts";
 import { readAll, readLogs } from "../jsonRead.ts";
 import { replayJournal } from "../jsonWrite.ts";
 import { FACTS } from "../../schema.ts";
-import { isSlikPage, mayWrite, pagesTouched, pageText } from "../../../pages/kinds.ts";
+import {
+  isSlikPage,
+  mayWrite,
+  pagesTouched,
+  pageTextFrom,
+  rowsRead,
+} from "../../../pages/kinds.ts";
+import { pagesMade } from "./pagesMade.ts";
 import type { WorkspaceConfig } from "../../../workspace/workspaceConfig.ts";
 import { type PagePath, pagePathSchema, type PageRow } from "../../../pages/paths.ts";
 
@@ -62,18 +70,15 @@ export const keptWords = (page: PagePath): Message =>
   message`dalbo: ${page} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`;
 
 /**
- * One page rendered and written, synced, if the write check lets it be (`mayWrite`); said by
+ * One page's text written, synced, if the write check lets it be (`mayWrite`); said by
  * `said` and false, when it isn't.
  */
 const written = async (
   ops: FileOps,
   files: JsonFiles,
-  page: PagePath,
-  rows: readonly PageRow[],
+  { page, text }: PageMade,
   said: (words: Message) => void,
 ): Promise<boolean> => {
-  const text = pageText(page, rows);
-  if (text === null) return true;
   try {
     if (!mayWrite(page, await ops.read(pageAt(files, page)))) {
       said(keptWords(page));
@@ -137,8 +142,10 @@ export const rewritePages = async (
 ): Promise<readonly PagePath[]> => {
   if (pages.length === 0) return [];
   const left: PagePath[] = [];
+  const read = rowsRead(rows);
   for (const page of pages) {
-    if (!(await written(ops, files, page, rows, said))) left.push(page);
+    const text = pageTextFrom(page, read);
+    if (text !== null && !(await written(ops, files, { page, text }, said))) left.push(page);
   }
   try {
     await named(ops, files, left);
@@ -186,16 +193,14 @@ export const everyPage = async (
   const { sliksPages } = await featureFlags();
   const found: PageOf[] = [];
   const left: PagePath[] = [];
-  const pages = pagesTouched(rows, rows).filter(
-    (page) => (sliksPages || !isSlikPage(page)) && pageText(page, rows) !== null,
-  );
-  for (const page of pages) {
+  const pages = pagesMade(rows).filter(({ page }) => sliksPages || !isSlikPage(page));
+  for (const { page, text } of pages) {
     const present = await ops.read(pageAt(files, page));
-    if (present === pageText(page, rows)) {
+    if (present === text) {
       found.push({ page, found: "current" });
     } else if (check) {
       found.push({ page, found: present === null ? "missing" : "stale" });
-    } else if (await written(ops, files, page, rows, said)) {
+    } else if (await written(ops, files, { page, text }, said)) {
       found.push({ page, found: "written" });
     } else {
       left.push(page);

@@ -1,29 +1,29 @@
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
-import { type FileOps, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
+import { fileTextSchema } from "../../../../../src/adapters/ports.ts";
+import { type FileOps, jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
+import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
 import {
   type PagePath,
   pagePathSchema,
   SLICES_PAGE,
   slicePageOf,
-} from "../../../../src/pages/paths.ts";
+} from "../../../../../src/pages/paths.ts";
 import {
   everyPage,
   pagesToWrite,
   rewritePages,
   staleIn,
-} from "../../../../src/facts/json/pages/pagesWritten.ts";
-import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { JSON_ROOT, jsonStorage, pagePortsOver } from "../../../helpers/jsonStores.ts";
-import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
-import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
-import { mayWrite } from "../../../../src/pages/kinds.ts";
-import { SLIK_GENERATED } from "../../../../src/pages/templates/sliks.ts";
-import { SLIK_ROWS } from "../../pages/slikFixture.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+} from "../../../../../src/facts/json/pages/pagesWritten.ts";
+import { sliceIdSchema } from "../../../../../src/facts/kinds/brands.ts";
+import { agentSchema } from "../../../../../src/facts/sliceSchema.ts";
+import { JSON_ROOT, jsonStorage, pagePortsOver } from "../../../../helpers/jsonStores.ts";
+import { memoryFileOps } from "../../../../helpers/memoryFileOps.ts";
+import { PAGE_ROWS } from "../../../../helpers/pages/pageRows.ts";
+import { mayWrite } from "../../../../../src/pages/kinds.ts";
+import { SLIK_GENERATED } from "../../../../../src/pages/templates/sliks.ts";
+import { SLIK_ROWS } from "../../../pages/slikFixture.ts";
+import { sliceAddedFact, stateSetFact } from "../../../../helpers/sliceFacts.ts";
 
 /**
  * Design 7, cl-rp1's 5: the pages a write touches rewritten after its facts, under its hold; one
