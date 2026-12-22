@@ -91,7 +91,11 @@ Any number of dalbo commands run at once, and each does its work, waits its turn
 6. **A crash exits 2, never 1.** Node exits 1 for an uncaught throw, and 1 is `poll --exit-code`'s "something to do", so the poll
    hook calls a crash news (cl-rp1 msg 213). `bin/dalbo.ts` catches what's thrown, prints it whole on stderr, its stack too,
    since it's a bug to be read, and exits 2.
-7. **Not here:** a refusal returned rather than thrown (item 198); `poll --wait` (item 187), which needs 4 and 5.
+7. **Amended 2026-12-22: a store of Evolu alone takes the folder's lock to write,** the lock the JSON store and the trio take already. devalbo, asked whether to leave two commands
+   at once by one author on Evolu alone out of the promise: "no, we should add the lock and get this working clean/reliably for messaging". Evolu expects one owner of a database at a time; on Node its lock reaches one process only.
+   It's not Evolu's own lock made wider, which would hold each author's database for a whole command, readers too, and two commands opening the same two in different orders would wait on each other for ever.
+   Tried: 48 of 48 pairs kept both; without it, 10 of 24 had one refused.
+8. **Not here:** a refusal returned rather than thrown (item 198); `poll --wait` (item 187), which needs 4 and 5.
 
 **Tried** in a scratch copy of `main`, Designs 4 and 5 and the wait: 865 lists during a known and a new author's sends, all
 agreed; two sends at once, none of 40 crashed; a row deleted from SQLite still said `STORE_PARITY`. `using` typechecked, and ran on Node and
