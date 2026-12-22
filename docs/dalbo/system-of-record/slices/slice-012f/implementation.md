@@ -416,3 +416,7 @@ every lesson the script got wrong a finding I fix.
     `after msg 209` and `after msg 214` as cl-rv1's. Now a clause's first target with no writer is the header's own
     writer's, and a later one in its list takes the writer before it; a `;` relation is a clause of its own. Over every
     real header, those two change and no other. The header tests moved into `headers/`, for the folder's limit.
+26. **A leftover left** (cl-rv1's msg 309; answer 76, mine to categorize): a staging folder whose rows name a message
+    of an author with no rows file there throws from `stage/rows.ts`'s `idIn`, with its stack, exit 1, where a refusal
+    naming the file belongs. No block makes such a folder, only a run by hand into a folder of one's own, and the
+    script is retired at part 12; so it's left, not built, and no data turns on it.
