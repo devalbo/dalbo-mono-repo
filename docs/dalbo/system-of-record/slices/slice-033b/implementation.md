@@ -4,7 +4,7 @@ Template: implementation, version 5, 2026-12-14T01:04Z.
 
 Author: cl-vk7. Reviewer: cl-rv1.
 
-How [the design](../../../plans/slice-033b-records-checkpoint.md) (`2f865059`) and its [contract](contract.md) (at `00eaeb8e`) are built. Branch `slice-033b.implementation`, from the slice's branch with slice-033a merged in; it lands with slice-033. Written 2026-12-22 from the code at `925b2285`, and read again the same day against slice-033a's build at `7ea47d0f` and brought up to the contract as cl-albo1's msgs 805 and 809 have it.
+How [the design](../../../plans/slice-033b-records-checkpoint.md) (`2f865059`) and its [contract](contract.md) (at `00eaeb8e`) are built. Branch `slice-033b.implementation`, from the slice's branch with slice-033a merged in; it lands with slice-033. Written 2026-12-22 from the code at `925b2285`, and read again the same day against slice-033a's build at `7ea47d0f` brought up to the contract as cl-albo1's msgs 805 and 809 have it, and to cl-rv1's review, msg 349.
 
 ## Aligned with the code at hand
 
@@ -19,7 +19,8 @@ How [the design](../../../plans/slice-033b-records-checkpoint.md) (`2f865059`) a
   - **`judgedFor` looks for a rebuild stopped partway first,** `partwayIn`, which no `StoreVersion` says. So `stillCurrent` is `judgedFor` asked again, whole, and gives `STORE_PARTWAY` as an open does.
   - **What the staging can't afford under its hold:** timed on the records' own store, 13,656 rows and 1,995 pages, with the machine at load 83: the logs read 0.04 s, the pages the rows touch worked out 0.34 s, every page's file read 0.34 s. The last two together would pass the half second.
   - **And git's own part,** in a scratch repo of the records' files, load 56 to 59: `add` of 300 changed files 0.49 s, of 2,000 3.1 s; `write-tree` 0.15 to 0.4 s; `status` 0.04 s. The last twelve commits on `records` hold 3 to 211 files, but for one of 1,696. So a checkpoint after every page has changed holds the lock for seconds; no other does. Most of it is git writing each file's object: written ahead of the lock, `hash-object -w`, the same `add` took 0.09 s and 0.59 s. Not in the contract, so not built: said to cl-albo1.
-  - **A page kept by hand is always named stale once a render has been by,** so the ones to leave out are found in that list, not by reading every page.
+  - **The pages to leave out are found among those git says have changed,** a few, so no other page's file is read under the hold. Not in the stale list: a page somebody makes their own between the render and the staging isn't named there (cl-rv1/349#5).
+  - **A write killed partway leaves `<file>.writing`,** beside what it was writing and before its rename (`node/fileOps.ts`), so `store/` can hold more than its logs, the journal and the stale list (cl-rv1/349#1).
   - **The JSON store's root is a real path,** `init` makes it so, and so is git's top, so a page's path from the top is the one with the other taken off its front.
   - **`printRendered` orders by path already,** so pages found in byte order change nothing printed.
   - **Seemed wrong, now settled** (cl-albo1's msg 774): the folders over their limits, moved by the patch; and a write killed before its pages, which the staging now finishes, case 27.
@@ -55,8 +56,8 @@ staleSettled: (ops, files, { written, refused }) => Promise<void>;
 stillCurrentOf: (ctx: Context, where: JudgedWhere) => StillCurrent;
 /** `JsonStore.staging`: under the lock, a journal replayed, `stillCurrent` asked, the stale pages written; then `body`, still held. */
 staging: <R>(body: (staged: PagesStaged) => Promise<R>) => Promise<R>;
-/** Every page the rows make now; and those of them kept by hand. */
-interface PagesStaged { readonly pages: readonly PagePath[]; readonly kept: readonly PagePath[] }
+/** Every page the rows make now, the sliks' only with `sliksPages` on; and each file under `store/` that isn't a log. */
+interface PagesStaged { readonly pages: readonly PagePath[]; readonly notLogs: readonly JsonPath[] }
 /** One turn: under the lock, pages of one folder written till it says stop. */
 turnTaken: (ports, files, made: Made, left: readonly PageMade[], emptyTurns) => Promise<TurnDone>;
 /** git's status, pure. A name is a `ChangedFile`, any character in it. */
@@ -67,8 +68,8 @@ gitCheckpoints: (processes: Pick<Processes, "run">) => Checkpoints;
 recordsCheckpoint: (ctx, from, args, asked) => Promise<CommandResult<CheckpointMade>>;
 ```
 
-- **`nextOfTurn`, whole,** the first that holds: the logs changed, and `emptyTurns` 2: `make them held`; the logs changed: `make them again`; none left: `done`; none left in this folder: `let go`; `sharing` null, or no page written yet this turn, or under `holdAtMost`: `write a page`; else `let go`.
-- **`staging` is the store's own,** on the one the render was made through: it's opened, judged and recorded once, and its `locking` takes the folder's lock again. It keeps the logs' text and the pages of the last render: the text the same, the pages are those; changed, they're worked out again from the rows. `kept` is those named stale whose file `mayWrite` refuses.
+- **`nextOfTurn`, whole,** the first that holds: the logs changed, and `emptyTurns` 2: `make them held`; the logs changed: `make them again`; none left: `done`; none left in this folder: `let go`; `sharing` null, or no page written yet this turn, or under `holdAtMost`: `write a page`; else `let go`. **A page refused, kept by hand or not writable, is done with:** out of `left` and `leftInFolder` as a written one is, or its folder would never end.
+- **`staging` is the store's own,** on the one the render was made through: it's opened, judged and recorded once, and its `locking` takes the folder's lock again. It keeps the logs' text and the pages of the last render: the text the same, the pages are those; changed, they're worked out again from the rows. With `sliksPages` off the sliks' pages aren't among them, as the render doesn't look at them then: one is staged only inside a folder named.
 - **`pickedOf` by a set and a file's parent folders,** not each path against each change: a checkpoint asks for some 1,800 pages.
 
 ## The parts, in order
@@ -77,7 +78,7 @@ Each a commit or more, each compiling, its unit tests at 100%.
 
 0. **The stubs, with the folder moves in them:** the patch applied over slice-033a's, `sizes`, `exclusions` and `secrets-scan` run.
 1. **The pages made at once.** `pagesMade`: `slikRowsOf` and `viewsOf` once, the slices' rows grouped by their page's slice, each query given those in place of every row. `pageText` stays, over the same queries, so the two can't differ. `everyPage` uses it, still under one hold. **Timed alone here,** `pages render --check` on a copy of the shared store, before and after, and its answer the same.
-2. **`staleSettled`,** and `everyPage` through it: names taken out and put in, the list read again.
+2. **`staleSettled`,** and `everyPage` through it: names taken out and put in, the list read again. **The first hold also reads the pages the list names,** a few, each against its own `pageText`, and takes out those already right, as a render that wrote the list afresh did (cl-rv1/349#2). Nothing named, nothing read.
 3. **`--check` let go early:** the rows and the pages read under one hold, compared after.
 4. **The render that shares the lock.** `nextOfTurn` as a table of cases; then `everyPageShared`: the logs' text and the rows under a hold, let go; the pages made and compared; a turn a folder. Each turn replays a journal, asks `stillCurrent`, compares the logs' text, then writes. The page a turn is writing is read again before it's written, as `written` does now, so one kept by hand since is seen.
    - **`stillCurrent`** is made in `withOpened`, where the folder was judged, and goes by `StoreChoice` to `openJson`, beside `held`. `facts import`, which has just made the store and holds its lock, gives one that passes.
@@ -89,10 +90,13 @@ Each a commit or more, each compiling, its unit tests at 100%.
    1. The store judged, `JSON_STORE_REQUIRED`; the top by `ctx.code.repoRoot`, from the JSON store's root.
    2. `state`: `NOT_ON_RECORDS`, `CHECKPOINT_MERGING`, `CHECKPOINT_STAGED`. `changed`: `PATH_NOT_CHANGED`.
    3. The pages rendered, sharing the lock.
-   4. **`store.staging`,** which takes the lock again: a journal replayed; `stillCurrent` asked, which throws `StoreMovedOn` with nothing written or staged (case 8); the pages named stale written, as the next write would, one kept by hand left, one that can't be written said and left stale (case 27). Then, still held: `state` again; `stage`, of `store/`, `by-hand.md`, its `pages`, and what was asked for, but the journal, the stale list and its `kept`, less one named by itself. Let go.
+   4. **`store.staging`,** which takes the lock again: a journal replayed; `stillCurrent` asked, which throws `StoreMovedOn` with nothing written or staged (case 8); the pages named stale written, as the next write would, one kept by hand left, one that can't be written said and left stale (case 27). Then, still held: `state` again, refusing for the branch and a merge as well as for what's staged, since a commit with no paths would finish a merge begun meanwhile (cl-rv1/349#3); `stage`. Let go.
+      - **Staged:** `store/`, as a folder, so a log removed is staged as removed; `by-hand.md`; its `pages`; what was asked for.
+      - **Left out, even inside a folder named:** the journal and the stale list, there or not; every other file under `store/` that isn't a log, `notLogs`; each page's own `.writing`; and a page kept by hand, unless named by itself: those of `changed(pages)` whose file `mayWrite` refuses.
       - **Each page said once:** `said` is once a command already, by its words (`saidOnce`), but one page can fail for two reasons, so the store keeps the pages it has spoken of.
       - **A root in no git repo,** or not under the top git gives, is thrown, saying both.
       - **A unit test of its own that this is under the lock** (the reconciliation's G1): `stage` asked while a write waits, and the write let in only once it has answered. No scenario shows it.
+      - **And one a file `stage` is given,** for a `.writing` of each kind: the journal's, the stale list's, a log's and a page's, each left out.
    5. `commit`, given the tree. `changed`: nothing taken out. `refused` or `busy`: `unstage`, and what it said.
    - Its own run waits in the pending file, as a read's: it writes no fact.
 7. **Its words:** the entry, the parser, each refusal, `RENDERED_LINE` only when a page was written.
