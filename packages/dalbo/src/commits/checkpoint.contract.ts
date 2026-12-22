@@ -99,7 +99,7 @@ export type EveryPageShared = (
   check: boolean,
 ) => Promise<PagesFound>;
 
-/** The names of `written` taken out of the stale list, and `refused` put in, the list read again. Under the lock. */
+/** The names of `written`, those written or found right already, taken out of the stale list, and `refused` put in, the list read again. Under the lock. */
 export type StaleSettled = (
   ops: FileOps,
   files: JsonFiles,
@@ -127,6 +127,9 @@ export type CheckpointPath = Inferred<typeof checkpointPathSchema>;
 /** A changed file's name as git gives it, any character in it: nobody types it, so it's never refused. */
 export const changedFileSchema = defaultBranded("ChangedFile", z.string().min(1)).schema();
 export type ChangedFile = Inferred<typeof changedFileSchema>;
+
+/** Whether a changed file may be staged. False for the store's own files that aren't logs, a half-written one, a page kept by hand. */
+export type MayStage = (file: ChangedFile) => boolean;
 
 /** The commit's one line; the repo's own hook has its say on it too. */
 export const checkpointSubjectSchema = defaultBranded(
@@ -188,11 +191,11 @@ export interface Checkpoints {
     top: FilePath,
     paths: readonly CheckpointPath[],
   ) => Promise<readonly CheckpointPath[]>;
-  /** `paths` staged, removals too, never one of `but`; nothing left staged unless it's `staged`. None changed: `nothing`, and git asked to add nothing. */
+  /** What's changed under `paths` staged, removals too, but only what `may` says; nothing left staged unless it's `staged`. None changed: `nothing`, and git asked to add nothing. */
   readonly stage: (
     top: FilePath,
     paths: readonly CheckpointPath[],
-    but: readonly CheckpointPath[],
+    may: MayStage,
   ) => Promise<Staging>;
   /** What's staged committed, no path named, if it still makes `tree`. */
   readonly commit: (
@@ -202,6 +205,11 @@ export interface Checkpoints {
   ) => Promise<Committing>;
   /** Everything staged taken back out, the files as they are. */
   readonly unstage: (top: FilePath) => Promise<Unstaging>;
+}
+
+/** `Context`'s part of it, which it extends. */
+export interface ContextCheckpoints {
+  readonly checkpoints: Checkpoints;
 }
 
 /** The adapter, given what it runs git by: `nodeContext` makes it. The commands it runs are a table in `contract.md`. */
