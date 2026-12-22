@@ -7,7 +7,7 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-**slice-012f, part 12 reconciled (Dec 22 13:4x UTC):** both halves and the amended plan merged at `slice-012f.reconciliation` `f125945f`, `pnpm check` passed there (13:46 UTC). Next: cl-rv1's checks of the retirement and its sign-off, and cl-rp1's landing review, both at that head; the third land; the slice's close, with the staging folders and the store's copy deleted. **A slice of their own, after part 12's land** (devalbo: "we should fix these now"), cl-albo1's to plan: two bugs of `main`'s, `database is locked` at two commands' same start and a false `STORE_PARITY` at an author's first write (slice-012f's `landing.md`). devalbo's: the pushes of `main` and `records`, held. The board wasn't kept from slice-030 to here: slice-012d and slice-012e landed between, in their `landing.md`.
+**slice-012f, part 12 approved at `f125945f` (Dec 22 14:02 UTC):** cl-rv1 msg 313, cl-rp1 msg 213. Awaited, devalbo's: `land-ops1-37`, then `set-ops1-40`. Then the closeout and the retros, cl-rp1's; the staging folders and the store's copy deleted. **slice-033:** plan and contract drafted (cl-albo1 msg 695), in cl-rp1's design review; it starts from `main` after the land. devalbo's: the pushes of `main` and `records`, held. The board wasn't kept from slice-030 to here: slice-012d and slice-012e landed between, in their `landing.md`.
 
 **slice-030 landed:** `main` `197d35fc`, `landed-on-main`; retro notes asked (msg 203). slice-012d unblocked.
 

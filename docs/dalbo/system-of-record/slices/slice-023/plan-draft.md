@@ -4,9 +4,10 @@ Branch `slice-NNN-<short>`. Built by <clanker, to choose>, signing as `<short fo
 
 Affects: a new package of lint plugins (`packages/lint`), ported from bfg-mono-repo with their tests; the root's lint config for the dailies beside `oxlint.config.ts`; moon's tasks; the dailies' part 8; the style guide and the concepts. `pnpm check`'s gate is unchanged: nothing it passes today fails after. Risk: low, since nothing here gates and no code of dalbo's changes.
 
-**State: interviewed 2026-12-22; cl-rp1's round 1 taken in, its look at the changes next, then devalbo's approval.** Drafted
-2026-12-16 by cl-albo1. Its builder and reviewer are named closer to its start (devalbo, 2026-12-22: "let's designate that
-closer to implementation"). Added as slice-023 (`AenO_sww`).
+**State: approved by devalbo, 2026-12-22** ("Approve (Recommended)"), after cl-rp1's approval the same day (msg 214). It waits
+its turn, after slice-033 and slice-031, and is refreshed against the code then. Drafted 2026-12-16 by cl-albo1. Its builder
+and reviewer are named closer to its start (devalbo, 2026-12-22: "let's designate that closer to implementation"). Added as
+slice-023 (`AenO_sww`).
 
 ## Why this slice
 
@@ -60,6 +61,11 @@ part 2 exactly.
 
 ## Goal
 
+**Code and pattern smells, seen each day** (devalbo, 2026-12-22: "23 is going to be about code and pattern smells"). A code smell
+is in one place: a function too long, too many arguments, too complex. A pattern smell is a way of doing things the repo has
+settled against, wherever it turns up: a default argument, a refusal thrown, a bare string where a brand belongs. oxlint's own
+rules (023a) find mostly the first, bfg's plugins (023c) the second, and knip (023b) code nothing uses.
+
 Every check bfg-mono-repo holds its code to is run over dalbo-mono-repo's code with each daily, as warnings: each design rule
 counted by folder, the layout rules one total, so what's off shows and its trend is kept; nothing in `pnpm check` fails because of it.
 
@@ -101,14 +107,15 @@ counted by folder, the layout rules one total, so what's off shows and its trend
    **`no-throw`, for source and not tests:** in bfg it's the game engines' alone (devalbo, there, 2026-12-08: "Close:
    games only"), refusing every throw. Here there are three kinds (principle 4; cl-rp1's 1 to 3):
 
-   | The throw                                             | Held as                                                                                   |
-   | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-   | a refusal, an outcome the caller should handle        | returned as a typed result; a throw of it is counted                                      |
-   | a broken invariant                                    | `throw new Error(…)` under `// can't happen: <why>`: passes                               |
-   | the world outside failing (git, the machine, a relay) | `throw new Error(…)` under `// fails loudly: <why>`: passes, and is counted apart by name |
+   | The throw                                             | Held as                                                                                                                    |
+   | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+   | a refusal, an outcome the caller should handle        | returned as a typed result; a throw of it is counted                                                                       |
+   | a broken invariant                                    | `throw new Error(…)` under `// can't happen: <why>`: passes                                                                |
+   | the world outside failing (git, the machine, a relay) | `throw new Error(…)` under `// fails loudly: <why>`: passes `no-throw`, and is reported by `unwritable/throw-fails-loudly` |
 
    Its cases, each a test:
-   - **passes:** either comment, its why not empty, first in the comment block directly above, over one line or more; the
+   - **passes:** either comment, its why not empty, first in the comment block directly above the outermost
+     statement the throw is in on its line (above the `if`, for `if (…) throw new Error(…)`), over one line or more; the
      nearest `catch`'s own binding thrown on as it is;
    - **counted:** a throw with neither comment; a comment with nothing after its colon; **a named error class, whatever is
      above it,** since a class is named to be caught, and so is an outcome someone handles; a held value thrown later
@@ -117,18 +124,22 @@ counted by folder, the layout rules one total, so what's off shows and its trend
    **When the world outside may throw** (devalbo, 2026-12-22): "if it's not your fault and it's reasonable not to anticipate a
    failure, it's OK to throw". The rule can't judge that: it holds that a why is written, and the review reads the why
    against the test. `RelaySlow` fails it, since dalbo sets the wait and so expects it: it's counted, and becomes a result
-   in item 198's slice, as each like it does. cl-rp1 counts 88 lines with `throw` in `src`, `bin` and `scripts` at `cad2af2d`,
+   in item 198's slice, as each like it does.
+   **A second rule, `unwritable/throw-fails-loudly`,** reports each throw that passes by `// fails loudly:`, since oxlint's
+   output has only what's reported; it's counted under its own name, never as an offence (cl-rp1's 14).
+   **One named class passes, `StoreLocked`,** under `// fails loudly:` (devalbo, 2026-12-22: "yes, locks that take too long are ok
+   to throw with a timeout"): it's on a list in the rule's options, which only devalbo adds to. cl-rp1 counts 88 lines with `throw` in `src`, `bin` and `scripts` at `cad2af2d`,
    eight of them the migration script's, which part 12 of slice-012f removes.
 
 3. **Run with the dailies, warnings only.** A second config beside `oxlint.config.ts` (`oxlint.dailies.config.ts`), with
-   **every rule bfg has on,** at warn: bfg turns `style` and `perf` on whole and some 30 rules off by name, and those stay
-   off. A rule `pnpm check` already holds is left out, so nothing is counted twice (cl-rp1's 8). A moon task of its own,
+   **every rule bfg has on,** at warn: bfg turns `style` and `perf` on whole and some 30 rules off by name. Here **no category is
+   on: every rule is turned on by its name, from the list below,** so an oxlint upgrade adds none unseen (cl-rp1's 13). A rule `pnpm check` already holds is left out, so nothing is counted twice (cl-rp1's 8). A moon task of its own,
    `lint-dailies`, not in the gate, never failing on a warning.
    - **Each rule is marked `design` or `layout`,** in one TypeScript list. **The test** (cl-rp1's 9): a rule is layout when
      putting it right changes only blank lines, braces, or the order or grouping of statements, and no name, type, value or
      call. So `one-var` and `group-exports` are layout, `func-style` and `max-params` design. A unit test holds that each
-     rule the config names has a mark, and each mark a rule. A rule found with no mark, as an oxlint upgrade may bring, is
-     counted as design under `unmarked` (6).
+     rule the config names has a mark, and each mark a rule; another names each rule bfg's categories hold and the list
+     doesn't, so an upgrade's new rules are seen, and marked or left out with why (6, 13).
    - **The task counts, in TypeScript,** over oxlint's `-f json` parsed by a schema, and prints one JSON object, the contract
      below; `run-parts.py`'s part 8 only keeps it, in place of its own reading of `eslint(…)` lines (5).
    - **It passes `--type-aware`,** and fails when the rules oxlint ran aren't the number the list has on: without the flag
@@ -148,16 +159,14 @@ counted by folder, the layout rules one total, so what's off shows and its trend
      rulesRun: lintRuleCountSchema,
      /** Each design rule with a warning, by its full name, as `eslint/max-params`; then by folder. */
      design: z.record(lintRuleNameSchema, warningsByFolderSchema),
-     /** Rules found that the list doesn't mark: design, till they're marked. */
-     unmarked: z.record(lintRuleNameSchema, warningsByFolderSchema),
      /** Every layout rule's warnings, one number. */
      layoutTotal: warningCountSchema,
    });
    ```
 
    `warningsByFolderSchema` is a record of `lintFolderSchema` to `warningCountSchema`; a folder is `<package>/src/<folder>`,
-   as the smells' now, or `<package>/tests`. Every key in byte order. slice-023c adds `throwsFailingLoudly`, the passing
-   `// fails loudly:` throws, by folder.
+   as the smells' now, or `<package>/tests`. Every key in byte order. slice-023c adds no
+   key: its rules are counted in `design`, by name, so an older day's object still parses.
    **Exits:** 0 with the object printed, whatever it counted; 2, nothing printed, when oxlint couldn't run, its output
    didn't parse, or the rules run differ from the list.
 
@@ -221,3 +230,7 @@ The task's time over every package, said in the record: it runs each day, so it'
   answer to its ask 18; named classes never passing by a comment; the counts made by the task, their shape a contract;
   `--type-aware`, and the rules run held to the list; the smells' trend kept; a test for `layout`.
 - **2026-12-22:** devalbo's test for a throw when the world outside fails, in principle 4 and Design 2.
+- **2026-12-22:** approved by cl-rp1 at round 2 (msg 214), with 13 to 15 written in: rules turned on by name, never a category;
+  a second rule to count the throws that fail loudly; which line the comment is above.
+- **2026-12-22:** approved by devalbo.
+- **2026-12-22:** devalbo, after approving it: "23 is going to be about code and pattern smells"; said in the Goal. No rule added or taken out.

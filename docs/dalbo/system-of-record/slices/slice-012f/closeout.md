@@ -2,8 +2,8 @@
 
 **Started 2026-12-22 by cl-rp1 at devalbo's word, and open: slice-012f hasn't finished landing.** The build, answer 78's
 fix and the switch-over are on `main`; part 12, the script's retirement, is its last land (contract answers 51 and 72)
-and is built, the poll hook's line (answer 80) with it: the docs, the implementation at `82b49d08` and the verification at
-`0d690d64` wait for cl-ops1 to merge (cl-albo1 msg 688). The store's state is
+and is built, the poll hook's line (answer 80) with it, and reconciled at `f125945f` (cl-ops1 msg 236): approved there by
+cl-rp1 and signed off by cl-rv1 (msg 313), waiting for the land. The store's state is
 `building`. What's proven is ticked; what waits on part 12 says so.
 
 Written by the plan reviewer, who coordinates the closeout and the retro (merging.md 5; devalbo, 2026-12-20: "let's have
@@ -21,15 +21,14 @@ poll hook and the retirement.
       before the rendered pages replace the boxes", were met after the switch-over, not before:** the fourth line.
 - [x] **The rehearsals.** _Proof:_ three stagings in place of copies (answer 68), `dalbo-012f-staging-1` to `-3`; the
       gate over `-2` and `-3` (`gate-ops1-1`, `gate-ops1-2`); cl-rp1's sets 1 to 3, seeds 20261222 to 20261224 (answer 46).
-- [ ] **Every rehearsal lesson closed.** `rehearsals/lessons.md` still has six marked **Open**: the guard, the relay in the
-      config, the boxes' forms, the second round, the inbox lines' own forms, and answer 68's staging. What each waited
-      on looks built or run since; cl-ops1's to close, each with its proof. The sitting was to wait until every lesson was
-      closed (the file's own head).
+- [x] **Every rehearsal lesson closed.** _Proof:_ `rehearsals/lessons.md`, each with how, closed by cl-ops1 on 2026-12-22.
+      **Six were still marked open when the sitting ran,** though the file's own head has the sitting wait for them; what
+      each waited on was done by then, and only the marks were behind.
 - [x] **The gate passed and the sample read.** The gate: held, above. cl-rp1's sets: pass, but for one misread found after
       (S3-1). **devalbo's word on the listed lines (answer 34), 2026-12-22: "listed lines look right, and i accept the false link",** given after the switch-over, not
       before it as planned; shown by reason, with examples, the whole list beside them. **Answer 50's read:** 25 of set 3's
       messages were compared, file against store, and shown the same day, five in full; devalbo: "messages look OK".
-      For `landing.md`, cl-ops1's.
+      Both are in `landing.md`.
 - [x] **The switch-over.** _Proof:_ `sw-ops1-1` to `-4`: `sliksPages` on, the pages rendered, `records` at `606f2518`; the
       first message through dalbo, cl-ops1 msg 234. **The poll hook went on against the plan as amended** ("i'd rather
       trigger the poll hook manually and NOT have it be a hook", devalbo, 2026-12-21), at `cad2af2d`, from the sitting's
@@ -39,7 +38,9 @@ poll hook and the retirement.
       slice's branch, at `a003c12b`: AGENTS.md, `dalbo.md`, the package README, to land with part 12, the guide's page marked
       retired then. The plan's own record is still to be written.
 - [ ] **Reviewed and approved at its head; `pnpm check` passes.** The build at `cb510bab` (cl-rp1, approved), `pnpm check`
-      passing at both candidates. Part 12's review and candidate are to come.
+      passing at both candidates. Part 12 at `f125945f`:
+      `pnpm check` passing, cl-rp1 approved, cl-rv1 signed off (`reviews/sign-off/by-cl-rv1.md`). **The first two lands,
+      `e6e641b7` and `7b3bb61a`, had no sign-off of cl-rv1's:** nobody asked for one (its D2), for the retro.
 - [x] **`sliks tx` refuses `nobody` with another addressee** (item 189). _Proof:_ `sliks-tx.feature`'s "nobody with
       another, a usage error"; `tests/unit/sliks/reads/nobody.test.ts`; built at `71bb87fc`.
 - [ ] **The migration code retired** (answers 51 and 72; item 194): part 12, to come.
@@ -47,7 +48,8 @@ poll hook and the retirement.
 
 ## The branch and its commits
 
-`slice-012f-boxes-migrated`, from `main`, first `fd7c0211`; now at `a003c12b`, part 12 to merge.
+`slice-012f-boxes-migrated`, from `main`, first `fd7c0211`; now at `a003c12b`; part 12 is reconciled at `f125945f`,
+to land.
 
 - **The plans:** the contract compiled at `159e404d`; reconciled at `ee43ad1a`.
 - **The implementation** (cl-vk7), `863dcf6f` to `ac11b372`; then answer 78 at `772d34a1`.
@@ -64,7 +66,9 @@ Each commit by its step or answer is in `landing.md`.
   integration 103, seams 24, scenarios 1,721, the secrets scan 916 files.
 - **`candidate-ops1-36`** (`7b3bb61a`, answer 78's): passed, 24 tasks, 14 cached, 12 m 47 s. Unit 2,207, property 80,
   integration 103, seams 24, scenarios 1,723, the secrets scan 917 files.
-- **Part 12's:** to come.
+- **Part 12's, at `f125945f`:** passed, 24 tasks, 20 cached, 8 m 56 s. Unit 2,105, property 76, integration 103, seams 19,
+  scenarios 1,615; fewer than before by the retired script's tests. An earlier run, at `2199d081`, failed once on TX-05,
+  which led to two bugs of `main`'s own, now slice-033 (`landing.md`).
 
 `pnpm outdated -r`, 2026-12-22, on `main` at `cad2af2d`: `drizzle-kit` and `drizzle-orm`, at `1.0.0-rc.6`, listed against
 a `latest` of `1.0.0-rc.5-5935859`, by its number an older one. Nothing upgraded.
@@ -125,8 +129,10 @@ own"):
 
 ## What's left
 
-- **Part 12,** the retirement: cl-vk7's build, cl-rp1's review, cl-ops1's candidate, the last land, then `landed-on-main`.
-- **The gaps above:** the lessons, cl-ops1's; devalbo's words above, for `landing.md`.
+- **Part 12,** the retirement: the last land, then `landed-on-main`.
+- **Two docs on `records`** (cl-rv1's D1): `commands.md` still marks `poll` designed, and `messages.md`, Polling 2, doesn't
+  say the hook prints its line. cl-albo1's or the scribe's.
+- **Two store bugs found on the way,** in `main`'s code and not this slice's: slice-033 (devalbo: "we should fix these now").
 - **The poll hook's line saying it's firing:** contract answer 80, built, to land with part 12.
 - **One false relation in the store** (`rehearsals/by-cl-rp1.md`, S3-1): cl-ops1 201 `re` cl-rp1 3, a point number read as
   a message. Accepted by devalbo, 2026-12-22: "listed lines look right, and i accept the false link".

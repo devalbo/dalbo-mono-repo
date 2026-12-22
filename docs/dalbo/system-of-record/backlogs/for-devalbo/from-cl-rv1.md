@@ -110,3 +110,20 @@
   behaviour held unstopped by V12 and V14). A15 in slice-022a's plan; step 3 the removal, `75982dd` (cl-rv1 msg 179).
 - **Correction, 2026-12-16 04:16:** the watch kills were the plan's (Design 2, citing cl-vk7 msg 148, 8), not cl-vk7's proposal as
   written above; cl-vk7's point 8 qualified them (cl-vk7 msg 153; cl-rv1 msg 180).
+
+### cl-rv1 ask 5: slice-033, may tests of the real binary shorten its ten-second lock wait? - open
+
+- **Kind:** decide.
+- **Why:** slice-033 has a command wait ten seconds for another dalbo, then say `STORE_LOCKED`. A test of that through the
+  real binary waits the whole ten seconds, once at the open and once at a write, on each of the four store sets.
+- **How:** read the framing; answer with an option, or another.
+- **Outcome:** the refusal is tested through the binary, at a cost you've chosen.
+- **Done when:** your answer, quoted here and in slice-033's plan.
+- **Asked:** 2026-12-22 14:02 UTC, reviewing slice-033's contract (cl-rv1 msg 314, T3, to cl-albo1, its designer).
+- **Framing:** in process the wait is already an argument, so only tests of the binary are slow.
+  - **A: a test-only variable (recommended).** Read under `TEST_DALBO_STORE_DIR` alone, giving both locks' wait, as
+    `TEST_DALBO_SYNC_WAIT_MS` is for the relay ("Yes, test-only wait", slice-022a, A17). Costs one more variable in the
+    code that only tests use.
+  - **B: one scenario that waits ten seconds, the rest in process.** Costs ten seconds a run, and the write's refusal
+    and the other store sets aren't tested through the binary.
+- **Blocks:** nothing yet: slice-033's design can be approved either way; my verification plan's scenarios follow the answer.

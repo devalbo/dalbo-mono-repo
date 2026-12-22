@@ -281,3 +281,31 @@ trial. 81 is right: the staged rows repeat the store's, and I compared every one
 session showed `UserPromptSubmit says: poll hook fired: something to do, passed to cl-rp1`, and the model answered. So a
 `UserPromptSubmit` hook's `systemMessage` is shown, with that prefix, and the prompt goes through. Answer 80 holds as
 written; nothing is left to try before the land on that point. Not tried: `dalbo`'s own hook, which isn't built yet.
+
+## Part 12, the retirement, 2026-12-22, at `f125945f` (cl-ops1 msg 236)
+
+**Read:** `main` `cad2af2d..f125945f`, 98 files: every change to a file that stays, whole; the deletions by name; against
+contract answers 51, 72, 75 and 80 to 82, and AGENTS.md, `dalbo.md`, the README and the skill as they'll read after.
+
+**Looked for, beyond the checks** (none of which I ran again):
+
+- **Rows recorded with what's removed still read.** Four error codes leave `ERROR_CODES`. A stored `refusalCode` is parsed by
+  its pattern (`refusalCodeSchema`, `kinds/brands.ts`:193), not by that list, and no row in the shared store's logs has one of
+  the four. The 54 runs recorded as `scripts migrate-boxes` read by `commandNameSchema`, unchanged.
+- **Nothing left behind.** No file outside the records and plans names the script, its probe or its steps, but the software
+  principles' example of a name. `the slik pages are off`, still used by `pages-render.feature`, moved to `flagSteps.ts`.
+- **The hook, run by me** on an empty scratch store: refused, `DALBO_AUTHOR` unset, `DALBO_CLANKER` unset, another prompt;
+  each as answer 80 has it.
+
+**Findings, neither blocking:**
+
+16. **Certain; a nit here. Principle 4: a `poll` that crashes is said as "something to do".** Node exits 1 for an uncaught throw,
+    and 1 is `poll`'s own "something". Tried: `dalbo.ts` made to throw `database is locked`, and the hook printed
+    `poll hook fired: something to do, passed to cl-rp1`. The prompt goes through, so nothing is lost. It's slice-033's to
+    put right, not this part's: a crash caught in `bin/dalbo.ts` that exits 2 makes the hook's line true as it is. — open,
+    to slice-033
+17. **Nit. `Code.filesAt` has no caller now,** in `src` or `bin`; it was built for the script. Answers 51 and 81 keep it on
+    purpose, so it stays; slice-023b's knip will name it, and that's when to ask whether anything came to need it. — open,
+    to slice-023b
+
+**Verdict: approved at `f125945f`.** It lands once cl-rv1 signs off at the same head.

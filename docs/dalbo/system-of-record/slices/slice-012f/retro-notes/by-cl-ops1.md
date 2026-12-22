@@ -21,6 +21,10 @@ session began after the sitting, so what's here is from `landing.md`, `lessons.m
 - **devalbo's two reads came after the switch-over,** not before it. I mentioned one after the runs, and gated on neither.
 - **I turned the poll hook on against the plan as amended.** The sitting's steps came from an older draft, and I didn't
   read them against the amendment.
+- **I landed the build and answer 78's fix without asking cl-rv1's sign-off** (its D2). `building.md` 3 asks for one; I took
+  the checks passing as enough.
+- **I told devalbo a bug was narrower than it is.** I'd shown one cause of the false `STORE_PARITY` and said who couldn't
+  meet it, which I hadn't tried; cl-vk7 and cl-albo1 found two more.
 - **The board stopped at slice-030** and wasn't kept through slice-012d, slice-012e and this one.
 
 ## What to do differently

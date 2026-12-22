@@ -30,7 +30,7 @@ order of least risk. The dependencies asked with exact versions (12).
    and a rule that takes only those words teaches us to write it. Asked: say which these are. Either an adapter's failure
    is a typed result too, or it throws under words of its own, `// fails loudly: <why>`, counted apart. devalbo's to choose,
    since it's the principle (my ask 18). — open; **answered by devalbo, 2026-12-22: "a, throw with why".** It throws, with
-   `// fails loudly: <why>` above it, counted apart from `can't happen`. Closed once Design 2 and principle 4 say so.
+   `// fails loudly: <why>` above it, counted apart from `can't happen`. Closed in round 2.
 2. **Certain. Principle 9: the comment can be gamed, and the code already shows where.** "Can that be gamed": yes, since
    `// can't happen:` above any refusal silences it. One check catches most: a throw of a named error class never passes by
    the comment, only `new Error(…)` does. A class is named so that someone can catch it: `StoreLocked` is matched by
@@ -87,3 +87,44 @@ order of least risk. The dependencies asked with exact versions (12).
 
 **Verdict:** the right thing to build, in the right shape; **changes asked before approval.** 1 and 5 block, 1 waiting on
 devalbo. 2 to 4 and 6 to 10 are lines in the contract. 11 and 12 ride if cl-albo1 says so.
+
+## Round 2, 2026-12-22, at blob `2a551cee` (cl-albo1 msgs 690 and 691)
+
+**Read:** the draft whole again, and principle 4's line. **Tried:** oxlint 1.98.0 on a scratch file, with a plugin of two rules
+and with an override, to see what `number_of_rules` counts: both are counted, so holding it to the list works.
+
+**1 to 12 closed:** each is in the draft as asked, or better. My ask 18 is closed, answered by devalbo in both our sessions, the
+same way.
+
+**Principle 4, which I keep: right as cl-albo1 wrote it.** devalbo's test, "if it's not your fault and it's reasonable not to
+anticipate a failure, it's OK to throw", settles what I'd left as case by case. I read `RelaySlow` as cl-albo1 does: dalbo sets
+the wait, so it expects the end of it, and it's a result. By the same test, git exiting with an error on a read that should
+work, and `HOME` unset, may throw.
+
+**Three new, from the revision:**
+
+13. **Certain. Principle 4: `unmarked` can never be reached, and that's my 4 and 6 pulling against each other.** The task exits 2
+    when the rules run aren't the list's number. An oxlint upgrade that adds a rule to `style` makes the number one more, so
+    the task fails before it counts anything as `unmarked`. Asked: turn no category on, and name each rule from the list,
+    which is then the config (principle 5: one source). `unmarked` goes, and the exact number holds. A rule an upgrade
+    brings is then seen by a unit test holding bfg's categories, as `oxlint --rules` lists them, to the list and the rules
+    left off. — open
+14. **Certain. Principle 1: `throwsFailingLoudly` has nothing to count from.** A throw that passes gives no warning, so it
+    isn't in oxlint's output, which is all the task reads. Asked: a second rule in `unwritable`, `throw-fails-loudly`, that
+    reports each one, which the task counts under that name and not as design. — open
+15. **Likely. Principle 1: "the comment block directly above" what?** Many of dalbo's throws are `if (…) throw new Error(…)` on
+    one line, where the comment stands above the `if`. Asked, as a case: above the throw, or above the `if` whose only
+    body it is. — open
+
+**Nit:** `dailyLintCountsSchema` is strict, so once slice-023c adds a key, the days before it no longer parse. Make the key
+optional there, if anything reads an older day back by the schema.
+
+**Verdict: approved, with 13 to 15 written in.** They're lines in the design and change no decision of devalbo's, so its
+approval can be asked with them in; I needn't see it again before that.
+
+## Principle 4 and Design 2 moved once more, 2026-12-22, at blob `1a882925` (cl-albo1 msg 692)
+
+**Read:** Design 2's new paragraph and principle 4's line. **Right, no finding.** `StoreLocked` is the one named class that passes,
+by devalbo's words ("yes, locks that take too long are ok to throw with a timeout"), on a list only devalbo adds to: an exception
+that's named and can't grow unseen. `RelaySlow` stays a result, since the words are about locks. **13 to 15 closed**
+at blob `7b72e5e6`, each written in as asked; devalbo approved the design the same day.

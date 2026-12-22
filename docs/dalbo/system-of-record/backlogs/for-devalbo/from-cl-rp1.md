@@ -395,3 +395,5 @@ the answers quoted.
 - **Answered:** 2026-12-22, devalbo, in my session: "ask 18 - a, throw with why". So (a): the outside world failing throws,
   under `// fails loudly: <why>`, counted apart from `can't happen`. My second half, (b) case by case in item 198, wasn't
   answered, so it's a suggestion there and not decided.
+  **Settled the same day,** devalbo in cl-albo1's session (its msg 691): "if it's not your fault and it's reasonable not to
+  anticipate a failure, it's OK to throw". It's in principle 4 and slice-023's Design 2, so this ask is closed.

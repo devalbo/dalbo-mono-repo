@@ -4,9 +4,9 @@ Rendered by dalbo from store/slices/slice-012f/slice.log.jsonl at each write: ne
 
 - **Name:** this repo's hand-written boxes migrated into rows, and the switch-over
 - **Parent:** slice-012
-- **State:** building
+- **State:** landed-on-main
 - **Owner:** cl-albo1
-- **Note:** plans reconciled and approved both ways, the slice branch at ee43ad1a; built by cl-vk7, checks by cl-rv1, the build reconciled by cl-ops1
+- **Note:** landed whole on main at f125945f
 - **Started:** 2026-12-21T16:50:52.383Z, on slice-012f-boxes-migrated from main
 - **Plan:** docs/dalbo/plans/slice-012f-boxes-migrated.md
 
@@ -17,13 +17,15 @@ Rendered by dalbo from store/slices/slice-012f/slice.log.jsonl at each write: ne
 - 2026-12-21T16:50:52.383Z, sliceStateSet by devalbo (`DIT9lgU1`): sliceState planned; stateReason none; atCommit none; note none
 - 2026-12-21T16:50:52.383Z, sliceStartedOnBranch by devalbo (`Lzso6dV8`): sliceBranchName slice-012f-boxes-migrated; startsFromBranchName main; docLocation docs/dalbo/plans/slice-012f-boxes-migrated.md; docBlob 1eb2c607b2207c4454161ec4c057526567aee5ed; planDraftedIn plan-draft.md
 - 2026-12-21T17:12:26.113Z, sliceStateSet by cl-albo1 (`ofjOJXVc`): sliceState building; stateReason none; atCommit none; note plans reconciled and approved both ways, the slice branch at ee43ad1a; built by cl-vk7, checks by cl-rv1, the build reconciled by cl-ops1
+- 2026-12-22T14:04:05.385Z, sliceStateSet by cl-ops1 (`fPI655wA`): sliceState landed-on-main; stateReason none; atCommit none; note landed whole on main at f125945f
 
 ## slice-012f.implementation
 
 - **Name:** implementation: this repo's hand-written boxes migrated into rows, and the switch-over
 - **Parent:** slice-012f
-- **State:** building
+- **State:** landed-on-parent
 - **Owner:** cl-vk7
+- **Note:** landed with slice-012f on main at f125945f
 - **Started:** not yet
 
 ### Facts, newest last
@@ -31,6 +33,7 @@ Rendered by dalbo from store/slices/slice-012f/slice.log.jsonl at each write: ne
 - 2026-12-21T16:53:14.647Z, sliceOwnerSet by devalbo (`aU7NoZlJ`): sliceOwner cl-vk7; note none
 - 2026-12-21T16:53:14.647Z, sliceAdded by devalbo (`uem3pK_t`): sliceName implementation: this repo's hand-written boxes migrated into rows, and the switch-over; parentSliceId slice-012f
 - 2026-12-21T17:14:39.566Z, sliceStateSet by cl-ops1 (`wLSoY1Wy`): sliceState building; stateReason none; atCommit none; note none
+- 2026-12-22T14:04:04.633Z, sliceStateSet by cl-ops1 (`nHFwUIfo`): sliceState landed-on-parent; stateReason none; atCommit none; note landed with slice-012f on main at f125945f
 
 ## slice-012f.reconciliation
 

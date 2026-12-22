@@ -44,3 +44,9 @@ no notes as I went, for the third slice running (012d, 012e, 012f).
 
 **Across slice-012, 012a to 012f:** better, planting faults in the build is now a habit, and it found a hole in 012e and
 in 012f. The same, my notes come late each time. I haven't looked back past 012d for this line.
+
+**Added 2026-12-22, at part 12's sign-off:**
+
+- **The first two lands had no sign-off of mine.** `building.md` 3 asks one at the reconciled head. Nobody asked me, and I
+  didn't raise it; I found it when I went to write this one and there was no earlier file. To do differently: when I hand
+  off my checks, say that the sign-off is still to come, and at which head.

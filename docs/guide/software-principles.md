@@ -29,7 +29,7 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
 2. **Code is the primary artifact.** Code is written to be read; a comment saying what code does is a bug report
    against it. Comment only why. _Here:_ the contract is code and a file, not prose alone.
    **A name says which, not only what kind** (devalbo, 2026-12-21: "be a little more specific with these interface names (e.g. WorkspaceConfig instead of generic Config)... maybe this needs to be amended to principles if clankers keep forgetting"): `WorkspaceConfig`, not `Config`; `MigrationReportLine`, not
-   `ReportLine`; `migrateBoxes`, not `migrate`. A generic word (`Config`, `Data`, `Manager`, `Input`, `Line`, `Info`,
+   `ReportLine`; `openSqliteStore`, not `openStore`. A generic word (`Config`, `Data`, `Manager`, `Input`, `Line`, `Info`,
    `Item`) is qualified by what it's of, so a name read alone, in a stack trace or a search, says where it belongs.
 3. **Fix problems at the source, not the call site. No casts:** a value gets its type by being parsed (its schema, its
    brand) or built by a typed constructor, never `as`, in tests too.
@@ -41,7 +41,8 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
    `// fails loudly: <why>` (devalbo, 2026-12-22: "Throw, own words (Recommended)"). **The test for that one** (devalbo, the
    same day): "if it's not your fault and it's reasonable not to anticipate a failure, it's OK to throw". Both halves
    hold: a failure our own code caused is a bug to fix, and one a careful writer would expect, as a relay that's slow, is
-   a result. _Not held yet: item 198._
+   a result. **A lock held past its wait throws too,** saying how long it waited (devalbo, 2026-12-22: "yes, locks that take
+   too long are ok to throw with a timeout"). _Not held yet: item 198._
 5. **Validate at boundaries, trust the interior.** Untrusted input is parsed once, at the edge, into typed values.
    **Zod schemas are the source of truth**, types inferred from them, never kept beside them; every shape that crosses
    a boundary has a name. _Here:_ a contract's schemas and its types inferred from them are written at design.

@@ -68,8 +68,8 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-012e.implementation](slices/slice-012e/slice.md): implementation: inbox and sliks, the reads; status's message part; landed-on-parent; cl-vk7
     - [slice-012e.reconciliation](slices/slice-012e/slice.md): reconciliation: inbox and sliks, the reads; status's message part; landed-on-parent; cl-albo1
     - [slice-012e.verification](slices/slice-012e/slice.md): verification: inbox and sliks, the reads; status's message part; landed-on-parent; cl-rv1
-  - [slice-012f](slices/slice-012f/slice.md): this repo's hand-written boxes migrated into rows, and the switch-over; building; cl-albo1
-    - [slice-012f.implementation](slices/slice-012f/slice.md): implementation: this repo's hand-written boxes migrated into rows, and the switch-over; building; cl-vk7
+  - [slice-012f](slices/slice-012f/slice.md): this repo's hand-written boxes migrated into rows, and the switch-over; landed-on-main; cl-albo1
+    - [slice-012f.implementation](slices/slice-012f/slice.md): implementation: this repo's hand-written boxes migrated into rows, and the switch-over; landed-on-parent; cl-vk7
     - [slice-012f.reconciliation](slices/slice-012f/slice.md): reconciliation: this repo's hand-written boxes migrated into rows, and the switch-over; landed-on-parent; cl-ops1
     - [slice-012f.verification](slices/slice-012f/slice.md): verification: this repo's hand-written boxes migrated into rows, and the switch-over; landed-on-parent; cl-rv1
 - [slice-013](slices/slice-013/slice.md): every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status; no state; no owner

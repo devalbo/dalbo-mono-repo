@@ -122,7 +122,8 @@ clanker or agent" to check their messages, "might help to cut down on some of th
    nothing else reported, no status, no next steps (devalbo, 2026-12-20: "do we have a clean, low token message
    if a poll request comes back with nothing to do?"; then "ideally, if a clanker is using the tool, the error code would
    let it know to not do any real inference on it"). The poll hook, in `.claude/settings.json`, shows
-   that line itself and the model never runs; with anything to do, or a refusal, the prompt goes through. It acts on the
+   that line itself and the model never runs; with anything to do, or a refusal, the prompt goes through. Each time
+   it fires it prints a line of its own first, `poll hook fired:` and what it found. It acts on the
    session's own `/dalbo poll` and on no other prompt (devalbo, 2026-12-22: "let's keep the hook, but can we have it print a line that it's firing whenever it fires?").
 3. **Handled, then sent on:** the poll is the maintainer's go-ahead for what the messages ask
    (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"; and, the same day, after a pong that asked first: "why did you ask for my go-ahead?"). The receiver:
