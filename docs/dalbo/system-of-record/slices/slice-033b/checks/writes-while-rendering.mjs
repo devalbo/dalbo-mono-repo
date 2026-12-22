@@ -6,11 +6,22 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-const took = []; let refused = 0;
+const took = [];
+let refused = 0;
 while (!existsSync(process.argv[2])) {
   const from = performance.now();
-  const { status } = spawnSync("node", ["bin/dalbo.ts", "slice", "add", "--name", "while rendering"], { env: process.env });
-  took.push(Math.round(performance.now() - from)); if (status !== 0) refused += 1;
+  const { status } = spawnSync(
+    "node",
+    ["bin/dalbo.ts", "slice", "add", "--name", "while rendering"],
+    { env: process.env },
+  );
+  took.push(Math.round(performance.now() - from));
+  if (status !== 0) refused += 1;
 }
 took.sort((a, b) => a - b);
-console.log({ writes: took.length, refused, median: took[Math.floor(took.length / 2)], longest: took.at(-1) });
+console.log({
+  writes: took.length,
+  refused,
+  median: took[Math.floor(took.length / 2)],
+  longest: took.at(-1),
+});

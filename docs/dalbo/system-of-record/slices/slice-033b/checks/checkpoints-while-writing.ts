@@ -20,7 +20,11 @@ const top = join(scratch, "repo");
 const root = join(top, "docs/record");
 mkdirSync(root, { recursive: true });
 const cwd = join(worktree, "packages/dalbo");
-const env = { ...process.env, TEST_DALBO_STORE_DIR: join(scratch, "stores"), DALBO_AUTHOR: "devalbo" };
+const env = {
+  ...process.env,
+  TEST_DALBO_STORE_DIR: join(scratch, "stores"),
+  DALBO_AUTHOR: "devalbo",
+};
 const src = (path: string) => import(join(cwd, "src", path));
 const { pagesMade } = await src("facts/json/pages/pagesMade.ts");
 const { readIn } = await src("facts/json/jsonRead.ts");
@@ -81,7 +85,9 @@ const filesOf = async (commit: string) => {
   const files = readdirSync(at, { recursive: true, withFileTypes: true })
     .filter((each) => each.isFile())
     .map((each) => join(each.parentPath, each.name));
-  return new Map(files.map((file) => [relative(join(at, "docs/record"), file), readFileSync(file, "utf8")]));
+  return new Map(
+    files.map((file) => [relative(join(at, "docs/record"), file), readFileSync(file, "utf8")]),
+  );
 };
 
 const wrong: string[] = [];
@@ -91,7 +97,9 @@ for (const commit of commits) {
   const files = await filesOf(commit);
   const logs = [...files].filter(([name]) => name.endsWith(".log.jsonl"));
   for (const [name, text] of logs) if (!text.endsWith("\n")) wrong.push(`${commit}: ${name} torn`);
-  const odd = [...files.keys()].filter((name) => name.endsWith(".writing") || /^store\/(?!.*\.log\.jsonl$)/u.test(name));
+  const odd = [...files.keys()].filter(
+    (name) => name.endsWith(".writing") || /^store\/(?!.*\.log\.jsonl$)/u.test(name),
+  );
   for (const name of odd) wrong.push(`${commit}: ${name} committed`);
   // Read as dalbo reads them, each row checked: a page lists a row's fields in its schema's order.
   const texts = new Map(logs.map(([name, text]) => [name.slice("store/".length), text]));
@@ -100,7 +108,8 @@ for (const commit of commits) {
   };
   const rows = read.rows.map(({ type, stored }) => ({ type, ...stored }));
   const pages = pagesMade(rows) as { page: string; text: string }[];
-  for (const { page, text } of pages) if (files.get(page) !== text) wrong.push(`${commit}: ${page} isn't its logs'`);
+  for (const { page, text } of pages)
+    if (files.get(page) !== text) wrong.push(`${commit}: ${page} isn't its logs'`);
   if (rows.length < rowsLast) wrong.push(`${commit}: fewer rows than the one before`);
   rowsLast = rows.length;
 }
