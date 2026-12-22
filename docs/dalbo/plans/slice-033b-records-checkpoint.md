@@ -35,7 +35,7 @@ One commit on `records`: the store's logs and pages as they were at one moment, 
 ## Done when
 
 - [ ] A write made at the same time is in the commit whole, or not at all: a scenario, the write held partway on purpose.
-- [ ] The lock is held for the staging alone: with the first subslice's timings, under half a second on a store the size of ours.
+- [ ] The lock is held for the staging alone: with the first subslice's timings, under half a second for an ordinary checkpoint, some 200 files; one of every page, some 3 s, is timed and said (devalbo, 2026-12-22: "for ask 40, let's start with (a)"; `git hash-object -w` before the lock is there to take up if that proves too long).
 - [ ] `pages render --check` on a copy of the shared store takes under 2 s, and gives the same answer as before.
 - [ ] A write started during a long render gets the lock before the render ends, and both are whole: a check with a stepped clock.
 - [ ] A write killed between its facts and its pages, during a render, in a folder the render has passed: its page is still named stale after. A scenario.
