@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../helpers/locks/timed.ts";
 import { factId } from "../../../src/facts/factId.ts";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -160,7 +161,7 @@ Given(
 Given("SQLite holds a slice with no author", async (world: Scenario) => {
   const folder = storeOf(world.folder);
   await mkdir(folder, { recursive: true });
-  const store = openSqliteStore(DALBO_SQLITE, sqliteIn(folder), null, TEN_SECONDS);
+  const store = openSqliteStore(DALBO_SQLITE, sqliteIn(folder), null, TEN_SECONDS, NODE_TIMING);
   await store.write([sliceAddedFact({ sliceId: "slice-009" })]);
   await store[Symbol.asyncDispose]();
 });
@@ -191,7 +192,7 @@ Given(
     const fact = sliceAddedFact({ sliceName: "first" });
     const [first, second] = [agentSchema.parse(inSqlite), agentSchema.parse(inEvolu)];
     const id = await factId(fact, first);
-    const sqlite = openSqliteStore(DALBO_SQLITE, sqliteIn(folder), first, TEN_SECONDS);
+    const sqlite = openSqliteStore(DALBO_SQLITE, sqliteIn(folder), first, TEN_SECONDS, NODE_TIMING);
     await sqlite.keep([{ id, author: first, fact }]);
     await sqlite[Symbol.asyncDispose]();
     const evolu = await openEvoluStore(DALBO_EVOLU, {

@@ -1,6 +1,6 @@
 import { holdLock } from "../json/lockHeld.ts";
-import { nodeClock, nodeLock } from "../../adapters/node/lock.ts";
-import type { HoldingFolderLock } from "../storeHolding.contract.ts";
+import { nodeLock } from "../../adapters/node/lock.ts";
+import type { HoldingFolderLockTimed } from "../../recording/usage/lockTimings.contract.ts";
 
 export { StoreLocked } from "../json/storeLocked.ts";
 
@@ -11,5 +11,5 @@ export { StoreLocked } from "../json/storeLocked.ts";
  */
 
 /** Runs `body` holding the folder's lock, given the hold, and lets it go after, however it ends. */
-export const holdingLock: HoldingFolderLock = (folder, body, lockWait) =>
-  holdLock(nodeLock, nodeClock, folder, body, lockWait);
+export const holdingLock: HoldingFolderLockTimed = (folder, body, lockWait, timing) =>
+  holdLock(nodeLock, timing, folder, body, lockWait);

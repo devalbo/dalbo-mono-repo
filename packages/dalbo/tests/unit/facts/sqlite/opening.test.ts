@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
@@ -17,7 +18,7 @@ import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 let file: SqliteFile;
 beforeEach(() => {
   file = sqliteIn(scratchFolder().folder);
-  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS);
+  makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
 });
 
 /** Every reader and writer held off, as a store being opened or recovered holds them. */
@@ -44,7 +45,7 @@ describe("a SQLite store opened while its file is held", () => {
   it("waits for it as long as it's told, then says SQLite's lock was held", async () => {
     using holder = heldWhole();
     const { thrown, ms } = await refusedIn(() =>
-      openSqliteStore(DALBO_SQLITE, file, null, waitOf(120)),
+      openSqliteStore(DALBO_SQLITE, file, null, waitOf(120), NODE_TIMING),
     );
     expect(holder.isOpen).toBe(true);
     expect(thrown).toBeInstanceOf(StoreLocked);
@@ -55,7 +56,7 @@ describe("a SQLite store opened while its file is held", () => {
   it("is made, or brought up, no sooner", async () => {
     using holder = heldWhole();
     const { thrown } = await refusedIn(() => {
-      makeSqliteStore(DALBO_SQLITE, file, waitOf(20));
+      makeSqliteStore(DALBO_SQLITE, file, waitOf(20), NODE_TIMING);
     });
     expect(holder.isOpen).toBe(true);
     expect(thrown).toBeInstanceOf(StoreLocked);
@@ -64,7 +65,7 @@ describe("a SQLite store opened while its file is held", () => {
 
 describe("a SQLite store open, then its file held", () => {
   it("says so of a write, which keeps nothing, and works once it's let go", async () => {
-    const store = openSqliteStore(DALBO_SQLITE, file, null, waitOf(20));
+    const store = openSqliteStore(DALBO_SQLITE, file, null, waitOf(20), NODE_TIMING);
     const holder = new DatabaseSync(file);
     holder.exec("BEGIN IMMEDIATE");
     const { thrown } = await refusedIn(() => store.write([sliceAddedFact()]));

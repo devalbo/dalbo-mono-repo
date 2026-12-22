@@ -1,3 +1,4 @@
+import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -17,12 +18,12 @@ beforeEach(() => {
 });
 
 const took = (waitMs: number): Promise<string> =>
-  holdingLock(folder, () => Promise.resolve("took it"), waitOf(waitMs));
+  holdingLock(folder, () => Promise.resolve("took it"), waitOf(waitMs), NODE_TIMING);
 
 /** The lock held in this process until `letGo`, which waits for it to be let go. */
 const heldHere = async (): Promise<{ readonly letGo: () => Promise<void> }> => {
   const { promise, resolve } = Promise.withResolvers<void>();
-  const held = holdingLock(folder, () => promise, TEN_SECONDS);
+  const held = holdingLock(folder, () => promise, TEN_SECONDS, NODE_TIMING);
   await sleep(20);
   return {
     letGo: async () => {
@@ -42,7 +43,7 @@ describe("the lock, in one process (choice 2)", () => {
   it("runs its body, gives what it gave, and lets go however it ends", async () => {
     expect(await took(0)).toBe("took it");
     await expect(
-      holdingLock(folder, () => Promise.reject(new Error("refused")), TEN_SECONDS),
+      holdingLock(folder, () => Promise.reject(new Error("refused")), TEN_SECONDS, NODE_TIMING),
     ).rejects.toThrow("refused");
     expect(await took(0)).toBe("took it");
     onlyTheLock();

@@ -1,5 +1,8 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
+import type { FactsTimed, LockTiming } from "../recording/usage/lockTimings.contract.ts";
+import type { Clock } from "./json/lockHeld.ts";
+import { type DurationMs, durationMsSchema } from "./kinds/brands.ts";
 
 /**
  * How long dalbo waits for a lock, the store folder's and SQLite's alike (slice-033, Design 1). It's given to whatever
@@ -24,3 +27,13 @@ export const TEN_SECONDS: LockWait = { ms: () => lockWaitMsSchema.parse(10_000) 
 
 /** For the two whose wait is timed outside SQLite: the lock file (`holdLock`) and the migrations' list. */
 export const NEVER: LockWaitMs = lockWaitMsSchema.parse(0);
+
+/** The time since `from` by `clock`, in whole ms rounded down: how every wait and hold is told (slice-033a). */
+export const msSince = (clock: Pick<Clock, "now">, from: number): DurationMs =>
+  durationMsSchema.parse(Math.floor(clock.now() - from));
+
+/** What `factsOver` is given, as what times a lock: its clock and its times, together. */
+export const timingOf = ({
+  clock,
+  lockTimes,
+}: Pick<FactsTimed, "clock" | "lockTimes">): LockTiming => ({ clock, times: lockTimes });

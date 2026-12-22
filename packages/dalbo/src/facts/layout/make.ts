@@ -4,8 +4,8 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { madeWhole } from "../evolu/madeWhole.ts";
 import { DALBO_EVOLU, evoluFolderSchema } from "../evoluStore.ts";
-import type { LockWait } from "../lockWait.ts";
-import type { FactsGiven } from "../storeHolding.contract.ts";
+import type { FactsTimed, LockTiming } from "../../recording/usage/lockTimings.contract.ts";
+import { type LockWait, timingOf } from "../lockWait.ts";
 import type { Agent } from "../sliceSchema.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../storeWhere.ts";
@@ -16,8 +16,8 @@ import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts
 import { JSONL_FS } from "../storeWhere.ts";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
-/** What making, or bringing up, a store is given: how long to wait for a lock, and which processes run. */
-export type Making = Pick<FactsGiven, "lockWait" | "running">;
+/** What making, or bringing up, a store is given: how long to wait for a lock, what times it, and which processes run. */
+export type Making = Pick<FactsTimed, "lockWait" | "running" | "clock" | "lockTimes">;
 
 /**
  * A store made whole, then closed (slice-003a2c, implementation, choice 3): SQLite's file made and
@@ -35,6 +35,7 @@ export const makeStore = async (
       DALBO_SQLITE,
       sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
       given.lockWait,
+      timingOf(given),
     );
     return;
   }
@@ -68,12 +69,16 @@ export interface Filling {
  * 9): one a stopped copy left is deleted first, and a store made there. Once it's filled and closed,
  * `done` renames it into place, so one stopped partway is still missing, never a part-filled store.
  */
-export const fillingSqlite = async (folder: StoreFolder, lockWait: LockWait): Promise<Filling> => {
+export const fillingSqlite = async (
+  folder: StoreFolder,
+  lockWait: LockWait,
+  timing: LockTiming,
+): Promise<Filling> => {
   const at = storeFolderSchema.parse(join(folder, STORE_FILES.filling));
   const file = sqliteFileSchema.parse(join(at, STORE_FILES.sqlite));
   await rm(at, { recursive: true, force: true });
   await mkdir(at, { recursive: true });
-  makeSqliteStore(DALBO_SQLITE, file, lockWait);
+  makeSqliteStore(DALBO_SQLITE, file, lockWait, timing);
   return {
     store: madeStoreOf(at, null),
     done: async () => {

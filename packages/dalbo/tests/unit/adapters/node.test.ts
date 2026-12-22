@@ -100,14 +100,13 @@ describe("nodeFiles, for the pending file (slice-013a)", () => {
     folder = tempFolder("dalbo-pending-");
   });
 
-  it("appends, making the file and its folders; renames; removes, and nothing when it's gone", async () => {
+  it("writes, making the file's folders; renames; removes, and nothing when it's gone", async () => {
     const file = path(join(folder, "pending", "rows.jsonl"));
-    await nodeFiles.appendText(file, fileTextSchema.parse("one\n"));
-    await nodeFiles.appendText(file, fileTextSchema.parse("two\n"));
+    await nodeFiles.writeText(file, fileTextSchema.parse("one\n"));
     const aside = path(`${file}.aside`);
     await nodeFiles.rename(file, aside);
     expect(await nodeFiles.exists(file)).toBe(false);
-    expect(await nodeFiles.readText(aside)).toBe("one\ntwo\n");
+    expect(await nodeFiles.readText(aside)).toBe("one\n");
     await nodeFiles.remove(aside);
     await nodeFiles.remove(aside);
     expect(await nodeFiles.exists(aside)).toBe(false);
@@ -116,7 +115,7 @@ describe("nodeFiles, for the pending file (slice-013a)", () => {
 
   it("lists a folder's files, whole paths, none for no folder; and says which is a folder (slice-012b)", async () => {
     const pending = path(join(folder, "listed"));
-    await nodeFiles.appendText(path(join(pending, "a.jsonl")), fileTextSchema.parse("a\n"));
+    await nodeFiles.writeText(path(join(pending, "a.jsonl")), fileTextSchema.parse("a\n"));
     expect(await nodeFiles.list(pending)).toEqual([join(pending, "a.jsonl")]);
     expect(await nodeFiles.list(path(join(folder, "none")))).toEqual([]);
     expect(await nodeFiles.isFolder(pending)).toBe(true);

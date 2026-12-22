@@ -1,6 +1,6 @@
 import type { StoreFolder } from "../storeWhere.ts";
-import type { LockWait, LockWaitMs } from "../lockWait.ts";
-import type { HoldLock } from "../storeHolding.contract.ts";
+import { type LockWait, type LockWaitMs, msSince } from "../lockWait.ts";
+import type { HoldLockTimed, LockTiming } from "../../recording/usage/lockTimings.contract.ts";
 import { StoreLocked } from "./storeLocked.ts";
 
 /**
@@ -43,18 +43,25 @@ export type { LockHold };
 /** How often a held lock is tried again. */
 const RETRY_MS = 20;
 
-/** The lock taken, tried again every 20 ms until `waitMs` is out; then `StoreLocked`. */
+/** The lock taken, tried again every 20 ms until `waitMs` is out; then `StoreLocked`. Its wait told either way. */
 const taken = async (
   port: LockPort,
-  clock: Clock,
+  { clock, times }: LockTiming,
   folder: StoreFolder,
   waitMs: LockWaitMs,
 ): Promise<() => Promise<void>> => {
-  const until = clock.now() + waitMs;
+  const from = clock.now();
   for (;;) {
     const release = await port.tryTake(folder);
-    if (release !== null) return release;
-    if (clock.now() >= until) throw new StoreLocked(folder, waitMs, "folder");
+    if (release !== null) {
+      times.waited("folder", msSince(clock, from));
+      return release;
+    }
+    if (clock.now() >= from + waitMs) {
+      times.waited("folder", msSince(clock, from));
+      times.refused("folder");
+      throw new StoreLocked(folder, waitMs, "folder");
+    }
     await clock.sleep(RETRY_MS);
   }
 };
@@ -62,14 +69,17 @@ const taken = async (
 /**
  * Runs `body` holding `folder`'s lock, given the hold, and lets it go after, however `body` ends.
  * A take while this process holds it waits like any other, and is refused past the wait: a path
- * that forgets its hold fails loudly, and never deadlocks unseen (chosen 2).
+ * that forgets its hold fails loudly, and never deadlocks unseen (chosen 2). The hold is told once
+ * it's let go (slice-033a).
  */
-export const holdLock: HoldLock = async (port, clock, folder, body, lockWait) => {
-  const release = await taken(port, clock, folder, lockWait.ms());
+export const holdLock: HoldLockTimed = async (port, timing, folder, body, lockWait) => {
+  const release = await taken(port, timing, folder, lockWait.ms());
+  const from = timing.clock.now();
   try {
     return await body(new LockHold(folder));
   } finally {
     await release();
+    timing.times.held("folder", msSince(timing.clock, from));
   }
 };
 
@@ -78,7 +88,7 @@ export interface Locking {
   readonly folder: StoreFolder;
   readonly held: LockHold | null;
   readonly lock: LockPort;
-  readonly clock: Clock;
+  readonly timing: LockTiming;
   readonly lockWait: LockWait;
 }
 
@@ -91,11 +101,11 @@ export interface Locked {
 }
 
 /** The one rule for a store that takes the folder's lock itself: the JSON store, and Evolu alone (slice-033). */
-export const lockedOver = ({ folder, held, lock, clock, lockWait }: Locking): Locked => {
+export const lockedOver = ({ folder, held, lock, timing, lockWait }: Locking): Locked => {
   let inside: LockHold | null = null;
   const locking: Locked["locking"] = (body) => {
     const hold = held ?? inside;
-    return hold === null ? holdLock(lock, clock, folder, body, lockWait) : body(hold);
+    return hold === null ? holdLock(lock, timing, folder, body, lockWait) : body(hold);
   };
   return {
     locking,

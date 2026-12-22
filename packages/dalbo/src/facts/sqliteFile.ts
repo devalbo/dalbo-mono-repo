@@ -1,8 +1,9 @@
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { StoreLocked } from "./json/storeLocked.ts";
-import type { LockWaitMs } from "./lockWait.ts";
-import type { HoldingSqlite, IsBusy, OpenedSqlite } from "./storeHolding.contract.ts";
+import type { HoldingSqliteTimed, LockTiming } from "../recording/usage/lockTimings.contract.ts";
+import { type LockWaitMs, msSince } from "./lockWait.ts";
+import type { IsBusy, OpenedSqlite } from "./storeHolding.contract.ts";
 import type { SqliteFile } from "./sqliteStore.ts";
 import { storeFolderSchema } from "./storeWhere.ts";
 
@@ -50,26 +51,59 @@ export const sqliteLocked = (file: SqliteFile, waitMs: LockWaitMs): StoreLocked 
 
 /**
  * `run`, SQLite's busy thrown as `StoreLocked`: round whatever can wait for another's lock. A `run`
- * that gives a promise doesn't compile: its error would come after this had returned.
+ * that gives a promise doesn't compile: its error would come after this had returned. Ended busy, its
+ * wait and the refusal are told; any other way, nothing is (slice-033a).
  */
 export const lockedWhenBusy = <R>(
   file: SqliteFile,
   waitMs: LockWaitMs,
+  { clock, times }: LockTiming,
   run: () => R extends PromiseLike<unknown> ? never : R,
 ): R => {
+  const from = clock.now();
   try {
     return run();
   } catch (thrown) {
-    throw isBusy(thrown) ? sqliteLocked(file, waitMs) : thrown;
+    if (!isBusy(thrown)) throw thrown;
+    times.waited("sqlite", msSince(clock, from));
+    times.refused("sqlite");
+    throw sqliteLocked(file, waitMs);
   }
 };
 
-/** `body` with every other writer of the file held off, for the backup's copy. */
-export const holdingSqlite: HoldingSqlite = (file, waitMs, body) => {
-  // Closing ends the hold: its transaction wrote nothing, so there's nothing to keep or undo.
-  using holder = openedSqlite(file, { waitMs, readOnly: false });
-  lockedWhenBusy(file, waitMs, () => {
-    holder.exec("BEGIN IMMEDIATE");
+/**
+ * `take`, the statement that takes SQLite's write lock: its wait told, had or refused. Gives what
+ * tells the hold, called once the lock is let go.
+ */
+export const writeLocked = (
+  file: SqliteFile,
+  waitMs: LockWaitMs,
+  timing: LockTiming,
+  take: () => void,
+): (() => void) => {
+  const { clock, times } = timing;
+  const from = clock.now();
+  lockedWhenBusy(file, waitMs, timing, () => {
+    take();
   });
-  return body();
+  times.waited("sqlite", msSince(clock, from));
+  const had = clock.now();
+  return () => {
+    times.held("sqlite", msSince(clock, had));
+  };
+};
+
+/** `body` with every other writer of the file held off, for the backup's copy. */
+export const holdingSqlite: HoldingSqliteTimed = (file, waitMs, body, timing) => {
+  let letGo: (() => void) | null = null;
+  try {
+    // Closing ends the hold: its transaction wrote nothing, so there's nothing to keep or undo.
+    using holder = openedSqlite(file, { waitMs, readOnly: false });
+    letGo = writeLocked(file, waitMs, timing, () => {
+      holder.exec("BEGIN IMMEDIATE");
+    });
+    return body();
+  } finally {
+    letGo?.();
+  }
 };
