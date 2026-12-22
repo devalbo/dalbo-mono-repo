@@ -99,9 +99,12 @@ const HEADER = new RegExp(
 );
 const THIS_REPO = "dalbo-mono-repo";
 
-/** A clause's targets, each writerless one taking the writer before; and whether words stand around them (54). */
-const clauseTargets = (clause: string, before: NameWritten) => {
-  let writer = before;
+/**
+ * A clause's targets, and whether words stand around them (54). Its first target with no writer is the header's own
+ * writer's; a later one takes the writer of the target before it in the clause (answer 78).
+ */
+const clauseTargets = (clause: string, own: NameWritten) => {
+  let writer = own;
   const targets: TargetWritten[] = [];
   let spelled = false;
   for (const found of clause.matchAll(TARGET)) {
@@ -112,7 +115,7 @@ const clauseTargets = (clause: string, before: NameWritten) => {
   }
   const around = clause.replaceAll(TARGET, "").replaceAll(/[\s,]|\band\b/gu, "") !== "";
   // two targets under one word are written a tag each: `re a msg 1, b msg 2` as `re a msg 1, re b msg 2`
-  return { targets, spelled: spelled || targets.length > 1, around, writer };
+  return { targets, spelled: spelled || targets.length > 1, around };
 };
 
 /** What reading a header's clauses has found so far. */
@@ -120,6 +123,7 @@ interface ClausesState {
   readonly noted: boolean;
   readonly spelled: boolean;
   readonly wordStored: boolean;
+  /** The header's own writer, each clause's first target with no writer taking it (answer 78). */
   readonly writer: NameWritten;
 }
 
@@ -144,7 +148,7 @@ const clausesOf = (
       noted: state.noted || !kept || read.around,
       spelled: state.spelled || read.spelled,
       wordStored: state.wordStored || (kept && word[1] !== word[0]),
-      writer: read.writer,
+      writer: state.writer,
     };
   }
   return { relations, state };
