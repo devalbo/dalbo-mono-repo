@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { filesOf } from "../../src/facts/export/zip.ts";
-import { setUpJson } from "../helpers/jsonStoreHeld.ts";
-import { dalbo, relayForTests, setUpWorkspace } from "../helpers/realDalbo.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
-import { wsAt } from "../helpers/parts.ts";
+import { filesOf } from "../../../src/facts/export/zip.ts";
+import { setUpJson } from "../../helpers/jsonStoreHeld.ts";
+import { dalbo, relayForTests, setUpWorkspace } from "../../helpers/realDalbo.ts";
+import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
+import { wsAt } from "../../helpers/parts.ts";
 
 /** Four spawns to write, three to export. */
 const SPAWNS_MS = 120_000;

@@ -5,7 +5,8 @@ import { expect } from "vitest";
 import { type FilePath, filePathSchema, toolArgSchema } from "../../../src/adapters/ports.ts";
 import { filesOf, zipNameSchema, zipOf } from "../../../src/facts/export/zip.ts";
 import { rowsOfCsv } from "../../helpers/commandsRun.ts";
-import { dalbo, freshFolder, setUpWorkspace, storeOf } from "../../helpers/realDalbo.ts";
+import { pendingTextOf } from "../../helpers/locks/pendingFiles.ts";
+import { dalbo, freshFolder, setUpWorkspace } from "../../helpers/realDalbo.ts";
 
 /**
  * The files slice-012a's V8 gives `bin/scrubCheck.ts`, in dalbo's own row forms: an export's zip and
@@ -45,7 +46,7 @@ export const written = async (): Promise<Written> => {
   expect((await dalbo(workspace, ["facts", "export", zipPath], AS)).code).toBe(0);
   expect((await dalbo(workspace, ["slices", "--because", IN_PENDING], AS)).code).toBe(0);
   const zip = new Uint8Array(await readFile(zipPath));
-  const pending = await readFile(`${storeOf(workspace)}.pending.jsonl`, "utf8");
+  const pending = await pendingTextOf(workspace);
   expect(pending).toContain(IN_PENDING);
   const read = filesOf(zip);
   if (read.is === "refused") throw new Error(read.why);

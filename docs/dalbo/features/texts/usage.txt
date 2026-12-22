@@ -24,7 +24,7 @@ usage:
   dalbo status [--agent AGENT] [--author AGENT] [--relay URL]
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   dalbo relay [--port PORT]
-  dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--author AGENT] [--relay URL]
+  dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [--block BLOCK] [--locks] [--author AGENT] [--relay URL]
   dalbo cmd [--author AGENT] [--relay URL] BLOCK LINE...
   dalbo help
 
