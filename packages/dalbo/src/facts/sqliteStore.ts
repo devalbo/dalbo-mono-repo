@@ -1,6 +1,5 @@
 import type { IdOf } from "./factId.ts";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { drizzle } from "drizzle-orm/node-sqlite";
@@ -18,6 +17,8 @@ import {
   parseStored,
 } from "./schema.ts";
 import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./sqliteTables.ts";
+import type { LockWait, LockWaitMs } from "./lockWait.ts";
+import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "./sqliteFile.ts";
 import type { FactStore, KeptOf, Written } from "./store.ts";
 import { heldWrites, inserterOver } from "./sqlite/sqliteWrites.ts";
 import { type Transactions, transactionsOn } from "./sqlite/transactions.ts";
@@ -87,14 +88,18 @@ export interface SqliteStore<S extends FactSchemas<S>> extends FactStore<S> {
 /** Nothing to do before a write is kept. */
 const NOTHING = (): Promise<void> => Promise.resolve();
 
-/** The connection to the file: WAL, waiting `busyMs` for the lock, foreign keys on. */
-const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {
-  const client = new DatabaseSync(file);
-  client.exec(
-    `PRAGMA journal_mode = WAL; PRAGMA busy_timeout = ${String(busyMs)}; PRAGMA foreign_keys = ON;`,
-  );
-  return client;
-};
+/** The connection to the file: WAL, waiting `waitMs` for the lock, foreign keys on; closed again if it's refused. */
+const connectedTo = (file: SqliteFile, waitMs: LockWaitMs): SqliteConnection =>
+  lockedWhenBusy(file, waitMs, () => {
+    const client = openedSqlite(file, { waitMs, readOnly: false });
+    try {
+      client.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+    } catch (refused) {
+      client.close();
+      throw refused;
+    }
+    return client;
+  });
 
 const MEMORY = ":memory:";
 
@@ -120,7 +125,7 @@ export class VersionOneRowsHeld extends Error {
  * migrated onto a file whose version-1 tables hold a row, so no path can drop them. Once they're
  * dropped, or never made, it passes.
  */
-const refuseVersionOneRows = (client: DatabaseSync): void => {
+const refuseVersionOneRows = (client: SqliteConnection): void => {
   const tables = new Set(
     client
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
@@ -142,11 +147,15 @@ const refuseVersionOneRows = (client: DatabaseSync): void => {
 export const makeSqliteStore = <S extends FactSchemas<S>>(
   schema: SqliteSchema<S>,
   file: SqliteFile,
+  lockWait: LockWait,
 ): void => {
-  const client = connectedTo(file, 10_000);
+  const waitMs = lockWait.ms();
+  const client = connectedTo(file, waitMs);
   try {
-    if (!keepsVersionOne(schema)) refuseVersionOneRows(client);
-    migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
+    lockedWhenBusy(file, waitMs, () => {
+      if (!keepsVersionOne(schema)) refuseVersionOneRows(client);
+      migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
+    });
   } finally {
     client.close();
   }
@@ -167,7 +176,7 @@ const underLockOf =
 
 /** Each of `gone` deleted from every table: the migration's rewrite's (slice-012c, R8). */
 const removedFrom = <S extends FactSchemas<S>>(
-  client: DatabaseSync,
+  client: SqliteConnection,
   schema: SqliteSchema<S>,
   gone: readonly FactId[],
 ): void => {
@@ -181,7 +190,7 @@ const removedFrom = <S extends FactSchemas<S>>(
 /**
  * The facts in one SQLite file, through Drizzle on Node's own `node:sqlite`. Every agent on the
  * machine opens the same file: WAL lets them read while one writes, and each write is one immediate
- * transaction, so writers queue rather than fail (for up to `busyMs`, after which a write rejects).
+ * transaction, so writers queue rather than fail, for up to `lockWait`'s time; then it's `StoreLocked`.
  * The file is opened as it is, never migrated: only a store judged current is opened, and
  * `makeSqliteStore` makes one (slice-003a2c, choice 3); `:memory:`, made fresh each time, is. A write is all or
  * none: outside `exclusive`, its own transaction; under it, a savepoint, so a write refused partway
@@ -194,15 +203,16 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   schema: SqliteSchema<S>,
   file: SqliteFile,
   author: Agent | null,
-  busyMs = 10_000,
+  lockWait: LockWait,
 ): SqliteStore<S> => {
-  const client = connectedTo(file, busyMs);
+  const waitMs = lockWait.ms();
+  const client = connectedTo(file, waitMs);
   const held = { locked: false };
   const db = drizzle({ client });
   if (file === MEMORY) {
     migrate(db, { migrationsFolder: schema.migrations });
   }
-  const transactions = transactionsOn(client);
+  const transactions = transactionsOn(client, file, waitMs);
   const { transacted } = transactions;
   const underLock = underLockOf(transacted, held);
   const { writeHeld, keepHeld } = heldWrites(
@@ -217,10 +227,14 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
     writeHeld,
     keep: (rows) => keepHeld(rows, NOTHING),
     keepHeld,
-    list: async (type) => {
-      const rows: readonly unknown[] = await db.select().from(schema.tables[type]);
-      return rows.map((row) => parseStored(schema.facts[type], row));
-    },
+    list: (type) =>
+      Promise.resolve().then(() => {
+        // Synchronous, by `.all()`: awaited, SQLite's busy would come after `lockedWhenBusy` had returned.
+        const rows = lockedWhenBusy(file, waitMs, (): readonly unknown[] =>
+          db.select().from(schema.tables[type]).all(),
+        );
+        return rows.map((row) => parseStored(schema.facts[type], row));
+      }),
     rewrite: (gone, rows) =>
       underLock(async () => {
         removedFrom(client, schema, gone);

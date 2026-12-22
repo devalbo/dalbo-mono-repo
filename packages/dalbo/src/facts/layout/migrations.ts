@@ -4,7 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { DatabaseSync } from "node:sqlite";
+import { NEVER } from "../lockWait.ts";
+import { type MigrationsUrl, migrationsUrlSchema } from "../openableSqlite.ts";
+import { errcodeOf, isBusy, openedSqlite, primary, sqliteLocked } from "../sqliteFile.ts";
+import type { LockWait } from "../lockWait.ts";
+import type { ReadMigrations } from "../storeHolding.contract.ts";
 import type { MigrationsFolder, SqliteFile } from "../sqliteStore.ts";
 import type { Migration } from "./config.ts";
 import { migrationSchema } from "./config.ts";
@@ -43,12 +47,6 @@ const unreadable = (words: string): ListRead => ({ unreadable: sqliteWordsSchema
  * with `readonly_shm` is given read-only (8) when the `-wal` needs a recovery it can't write.
  */
 const MOMENTARY = new Set([5, 6, 8, 14]);
-const primary = (code: number): number => code % 256;
-
-const errcodeOf = (error: unknown): number | null =>
-  error instanceof Error && "errcode" in error && typeof error.errcode === "number"
-    ? error.errcode
-    : null;
 
 /** A file's inode, size and time, to tell whether it moved while it was read; null when absent. */
 const stamp = (path: string): string | null => {
@@ -68,8 +66,9 @@ const sizeOf = (path: string): number => {
   }
 };
 
-const listIn = (url: URL): readonly Migration[] => {
-  const db = new DatabaseSync(url, { readOnly: true });
+const listIn = (url: MigrationsUrl): readonly Migration[] => {
+  // no wait inside SQLite: `retried` times it, trying the files again as they are then
+  const db = openedSqlite(url, { waitMs: NEVER, readOnly: true });
   try {
     const table = db
       .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'")
@@ -84,10 +83,10 @@ const listIn = (url: URL): readonly Migration[] => {
   }
 };
 
-const urlOf = (path: string, query: string): URL => {
+const urlOf = (path: string, query: string): MigrationsUrl => {
   const url = pathToFileURL(path);
   url.search = query;
-  return url;
+  return migrationsUrlSchema.parse(url);
 };
 
 const isGone = (error: unknown): boolean =>
@@ -132,16 +131,20 @@ const tryList = (file: SqliteFile): readonly Migration[] | null => {
 
 /**
  * Tries `once` until it gives a list: a try that gives null (the files moved under it), and
- * SQLite's momentary errors, are tried again every 2 ms for up to `waitMs`; anything else, or a
- * momentary one past the wait, is the file unreadable, in SQLite's words.
+ * SQLite's momentary errors, are tried again every 2 ms for up to `lockWait`'s time. Busy past it,
+ * another dalbo holds `file`: `StoreLocked`, never unreadable (slice-033). Anything else, or
+ * another momentary one past the wait, is the file unreadable, in SQLite's words.
  */
 export const retried = async (
+  file: SqliteFile,
   once: () => readonly Migration[] | null,
-  waitMs: number,
+  lockWait: LockWait,
 ): Promise<ListRead> => {
+  const waitMs = lockWait.ms();
   const until = Date.now() + waitMs;
   for (;;) {
     let waited = "the files kept changing while they were read";
+    let busy = false;
     try {
       const list = once();
       if (list !== null) return { migrations: list };
@@ -150,8 +153,10 @@ export const retried = async (
       const words = (error instanceof Error ? error.message : String(error)) || "no words given";
       if (code === null || !MOMENTARY.has(primary(code))) return unreadable(words);
       waited = words;
+      busy = isBusy(error);
     }
     if (Date.now() >= until) {
+      if (busy) throw sqliteLocked(file, waitMs);
       return unreadable(`${waited}, still after ${String(waitMs)} ms`);
     }
     await sleep(2);
@@ -159,5 +164,5 @@ export const retried = async (
 };
 
 /** A store's own list of migrations, changing nothing in its folder (choice 1). */
-export const readMigrations = (file: SqliteFile, waitMs = 10_000): Promise<ListRead> =>
-  retried(() => tryList(file), waitMs);
+export const readMigrations: ReadMigrations = (file, lockWait) =>
+  retried(file, () => tryList(file), lockWait);

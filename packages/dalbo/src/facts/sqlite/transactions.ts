@@ -1,5 +1,7 @@
 import { CommitFailed } from "../commitFailed.ts";
-import type { SqliteConnection } from "../sqliteFile.ts";
+import type { LockWaitMs } from "../lockWait.ts";
+import { lockedWhenBusy, type SqliteConnection } from "../sqliteFile.ts";
+import type { SqliteFile } from "../sqliteStore.ts";
 
 /** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */
 const SAVEPOINT = "dalbo_write";
@@ -22,9 +24,14 @@ export interface Transactions {
 /**
  * The SQLite store's transactions on its connection. A failure can end the transaction itself (a
  * trigger's RAISE(ROLLBACK), a full disk), so it's undone only while it's still open; a failed
- * COMMIT is undone and thrown as `CommitFailed`.
+ * COMMIT is undone and thrown as `CommitFailed`. `BEGIN IMMEDIATE` is where a writer waits for
+ * another's: held past `waitMs`, it's `StoreLocked`, and nothing was written (slice-033).
  */
-export const transactionsOn = (client: SqliteConnection): Transactions => {
+export const transactionsOn = (
+  client: SqliteConnection,
+  file: SqliteFile,
+  waitMs: LockWaitMs,
+): Transactions => {
   const undo = (statements: Undo): void => {
     if (client.isTransaction) {
       client.exec(statements);
@@ -32,7 +39,9 @@ export const transactionsOn = (client: SqliteConnection): Transactions => {
   };
   return {
     transacted: async (body) => {
-      client.exec("BEGIN IMMEDIATE");
+      lockedWhenBusy(file, waitMs, () => {
+        client.exec("BEGIN IMMEDIATE");
+      });
       let result: Awaited<ReturnType<typeof body>>;
       try {
         result = await body();

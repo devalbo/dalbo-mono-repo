@@ -17,6 +17,7 @@ import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
 import { readAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
 import { everyPageIn, type PagesFound, pagesToWrite, rewritePages } from "./pagesWritten.ts";
+import type { LockWait } from "../lockWait.ts";
 import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
 import { type Clock, holdLock, type LockHold, type LockPort } from "./lockHeld.ts";
 
@@ -38,6 +39,8 @@ export interface JsonPorts {
   readonly ops: FileOps;
   readonly lock: LockPort;
   readonly clock: Clock;
+  /** How long a write waits for the folder's lock. */
+  readonly lockWait: LockWait;
   readonly said: (words: Message) => void;
   /** The workspace's feature flags, read where slik pages render (slice-012f, answer 52). */
   readonly featureFlags: WorkspaceConfig["featureFlags"];
@@ -98,8 +101,8 @@ const lockedIn =
   <R>(body: (hold: LockHold) => Promise<R>): Promise<R> => {
     const hold = opened.held ?? opened.inside;
     if (hold !== null) return body(hold);
-    const { lock, clock } = opened.ports;
-    return holdLock(lock, clock, opened.place.lockFolder, body);
+    const { lock, clock, lockWait } = opened.ports;
+    return holdLock(lock, clock, opened.place.lockFolder, body, lockWait);
   };
 
 /**

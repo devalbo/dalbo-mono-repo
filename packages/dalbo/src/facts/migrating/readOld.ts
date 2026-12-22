@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import { fieldKindsOf } from "../fieldKinds.ts";
 import { agentSchema } from "../sliceSchema.ts";
@@ -23,6 +22,8 @@ import {
 } from "../sqliteStore.ts";
 import { columnNameOf, tableNameOf } from "../sqliteTables.ts";
 import { factTypeNameSchema } from "../schema.ts";
+import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "../sqliteFile.ts";
+import type { LockWait, LockWaitMs } from "../lockWait.ts";
 import type { FactStore } from "../store.ts";
 import type { V1Facts } from "../v1/schemas.ts";
 import { V1_EVOLU, v1SqliteOf } from "../v1/stores.ts";
@@ -49,8 +50,8 @@ const listed = async (
 };
 
 /** The tables a SQLite file holds, by name. */
-const tablesIn = (file: string): ReadonlySet<string> => {
-  const db = new DatabaseSync(file, { readOnly: true });
+const tablesIn = (file: SqliteFile, waitMs: LockWaitMs): ReadonlySet<string> => {
+  const db = openedSqlite(file, { waitMs, readOnly: true });
   try {
     const rows = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
     return new Set(rows.map((row) => String(row["name"])));
@@ -60,14 +61,14 @@ const tablesIn = (file: string): ReadonlySet<string> => {
 };
 
 /** A version-1 SQLite file's rows, read from a copy made where nothing else can change it. */
-export const readOldSqlite = async (file: SqliteFile): Promise<OldRows> => {
+export const readOldSqlite = async (file: SqliteFile, lockWait: LockWait): Promise<OldRows> => {
   const folder = await mkdtemp(join(tmpdir(), "dalbo-old-"));
   try {
     const copy = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
     await writeFile(copy, await readFile(file));
     if (existsSync(`${file}-wal`)) await writeFile(`${copy}-wal`, await readFile(`${file}-wal`));
-    const tables = tablesIn(copy);
-    const store = openSqliteStore(v1SqliteOf(DALBO_SQLITE.migrations), copy, null);
+    const tables = tablesIn(copy, lockWait.ms());
+    const store = openSqliteStore(v1SqliteOf(DALBO_SQLITE.migrations), copy, null, lockWait);
     try {
       return await listed(store, (type) => tables.has(tableNameOf(factTypeNameSchema.parse(type))));
     } finally {
@@ -156,27 +157,33 @@ const checkedRow = (row: OldRow): OldRow => {
   return row;
 };
 
-/** Every row the store at `file` holds, each checked as a row of its kind; a row that isn't, thrown. */
-export const sqliteRowsIn = (file: SqliteFile): readonly OldRow[] => {
-  const db = new DatabaseSync(file, { readOnly: true });
-  try {
-    const names = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
-    return names.flatMap(({ name }) => {
-      const table = TABLES.get(String(name));
-      if (table === undefined) return [];
-      return db
-        .prepare(`SELECT * FROM "${String(name)}"`)
-        .all()
-        .map((columns) => {
-          const { id, author } = headSchema.parse(columns);
-          return checkedRow({
-            type: table.type,
-            id,
-            author,
-            fields: fieldsOf(columns, table.fields),
-          });
+/** Every row of each of the kinds' tables, each checked as a row of its kind. */
+const rowsOf = (db: SqliteConnection): readonly OldRow[] => {
+  const names = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
+  return names.flatMap(({ name }) => {
+    const table = TABLES.get(String(name));
+    if (table === undefined) return [];
+    return db
+      .prepare(`SELECT * FROM "${String(name)}"`)
+      .all()
+      .map((columns) => {
+        const { id, author } = headSchema.parse(columns);
+        return checkedRow({
+          type: table.type,
+          id,
+          author,
+          fields: fieldsOf(columns, table.fields),
         });
-    });
+      });
+  });
+};
+
+/** Every row the store at `file` holds, each checked as a row of its kind; a row that isn't, thrown. */
+export const sqliteRowsIn = (file: SqliteFile, lockWait: LockWait): readonly OldRow[] => {
+  const waitMs = lockWait.ms();
+  const db = openedSqlite(file, { waitMs, readOnly: true });
+  try {
+    return lockedWhenBusy(file, waitMs, () => rowsOf(db));
   } finally {
     db.close();
   }

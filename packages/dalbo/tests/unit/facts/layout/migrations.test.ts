@@ -17,6 +17,10 @@ import {
   sqliteIn,
   storeWithList,
 } from "../../../helpers/storeFiles.ts";
+import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { waitOf } from "../../../helpers/memoryLock.ts";
+import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
+import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 
 let place: ReturnType<typeof scratchFolder>;
 beforeEach(() => {
@@ -36,7 +40,7 @@ describe("a store's list, read changing nothing in its folder (choice 1; V8)", (
     const file = sqliteIn(place.folder);
     storeWithList(file, FOUR);
     const before = snapshot(place.folder);
-    expect(await readMigrations(file)).toEqual({ migrations: FOUR });
+    expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: FOUR });
     expect(snapshot(place.folder)).toEqual(before);
   });
 
@@ -50,7 +54,7 @@ describe("a store's list, read changing nothing in its folder (choice 1; V8)", (
         "dalbo-db.sqlite-shm",
         "dalbo-db.sqlite-wal",
       ]);
-      expect(await readMigrations(file)).toEqual({ migrations: VERSION_1 });
+      expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_1 });
       expect(snapshot(place.folder)).toEqual(before);
     } finally {
       await held.release();
@@ -67,14 +71,14 @@ describe("a store's list, from a -wal alone, an empty file, or what isn't one", 
     await held.release();
     const file = sqliteIn(place.folder);
     const before = snapshot(place.folder);
-    expect(await readMigrations(file)).toEqual({ migrations: VERSION_1 });
+    expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_1 });
     expect(snapshot(place.folder)).toEqual(before);
   });
 
   it("reads an empty file as a list of none: its making was stopped", async () => {
     const file = sqliteIn(place.folder);
     writeFileSync(file, "");
-    expect(await readMigrations(file)).toEqual({ migrations: [] });
+    expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: [] });
     expect(
       Object.entries(snapshot(place.folder)).map(([name, at]) => [name, at.split(" ")[0]]),
     ).toEqual([["dalbo-db.sqlite", "0"]]);
@@ -83,11 +87,13 @@ describe("a store's list, from a -wal alone, an empty file, or what isn't one", 
   it("refuses at once, in SQLite's words, what isn't a database or isn't a file (F2)", async () => {
     const file = sqliteIn(place.folder);
     writeFileSync(file, "not a database, but long enough to have a header's worth of bytes in it.");
-    expect(await readMigrations(file, 1000)).toEqual({ unreadable: "file is not a database" });
+    expect(await readMigrations(file, waitOf(1000))).toEqual({
+      unreadable: "file is not a database",
+    });
     rmSync(file);
     mkdirSync(file);
     const started = Date.now();
-    expect(await readMigrations(file, 1000)).toHaveProperty("unreadable");
+    expect(await readMigrations(file, waitOf(1000))).toHaveProperty("unreadable");
     expect(Date.now() - started).toBeLessThan(500);
   });
 });
@@ -100,7 +106,7 @@ describe("a store's list, read beside a busy store (choice 1)", () => {
       const until = Date.now() + 1000;
       let reads = 0;
       while (Date.now() < until) {
-        expect(await readMigrations(file)).toEqual({ migrations: VERSION_1 });
+        expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_1 });
         reads += 1;
       }
       expect(reads).toBeGreaterThan(10);
@@ -120,9 +126,14 @@ class NotAnError {
 const sqliteError = (errcode: number, message: string): Error =>
   Object.assign(new Error(message), { errcode });
 
-const locked = (): never => {
-  throw sqliteError(5, "database is locked");
-};
+/** The file a stubbed read is of. */
+const HELD = sqliteIn("/stores/a");
+
+const throwing =
+  (error: unknown): (() => never) =>
+  () => {
+    throw error;
+  };
 
 describe("what's tried again, and for how long (F2)", () => {
   it("tries SQLite's busy, locked, read-only and can't-open again, and a read the files moved under", async () => {
@@ -135,26 +146,30 @@ describe("what's tried again, and for how long (F2)", () => {
         if (tries === 1) throw sqliteError(errcode, "for a moment");
         return tries === 2 ? null : FOUR;
       };
-      expect(await retried(once, 1000)).toEqual({ migrations: FOUR });
+      expect(await retried(HELD, once, waitOf(1000))).toEqual({ migrations: FOUR });
       expect(tries).toBe(3);
     }
   });
 
   it("says it waited, and for what, once the wait is out", async () => {
-    expect(await retried(locked, 20)).toEqual({
-      unreadable: "database is locked, still after 20 ms",
+    const cantOpen = throwing(sqliteError(14, "unable to open database file"));
+    expect(await retried(HELD, cantOpen, waitOf(20))).toEqual({
+      unreadable: "unable to open database file, still after 20 ms",
     });
-    expect(await retried(() => null, 20)).toEqual({
+    expect(await retried(HELD, () => null, waitOf(20))).toEqual({
       unreadable: "the files kept changing while they were read, still after 20 ms",
     });
   });
-});
 
-const throwing =
-  (error: unknown): (() => never) =>
-  () => {
-    throw error;
-  };
+  it("says SQLite's lock was held, never that the file can't be read, once the wait is out (slice-033)", async () => {
+    for (const errcode of [5, 261]) {
+      const busy = throwing(sqliteError(errcode, "database is locked"));
+      await expect(retried(HELD, busy, waitOf(20))).rejects.toThrow(
+        new StoreLocked(storeFolderSchema.parse("/stores/a"), waitOf(20).ms(), "sqlite"),
+      );
+    }
+  });
+});
 
 describe("a copy's read (choice 1)", () => {
   it("is the files moved when one is gone by the time it's copied", () => {
@@ -178,13 +193,23 @@ describe("what isn't tried again (F2)", () => {
       tries += 1;
       throw sqliteError(11, "database disk image is malformed");
     };
-    expect(await retried(once, 1000)).toEqual({ unreadable: "database disk image is malformed" });
-    expect(tries).toBe(1);
-    expect(await retried(throwing(sqliteError(266, "disk I/O error")), 1000)).toEqual({
-      unreadable: "disk I/O error",
+    expect(await retried(HELD, once, waitOf(1000))).toEqual({
+      unreadable: "database disk image is malformed",
     });
-    expect(await retried(throwing(new Error("no code")), 1000)).toEqual({ unreadable: "no code" });
-    expect(await retried(throwing(new NotAnError()), 1000)).toEqual({ unreadable: "not an error" });
-    expect(await retried(throwing(new Error("")), 1000)).toEqual({ unreadable: "no words given" });
+    expect(tries).toBe(1);
+    expect(await retried(HELD, throwing(sqliteError(266, "disk I/O error")), waitOf(1000))).toEqual(
+      {
+        unreadable: "disk I/O error",
+      },
+    );
+    expect(await retried(HELD, throwing(new Error("no code")), waitOf(1000))).toEqual({
+      unreadable: "no code",
+    });
+    expect(await retried(HELD, throwing(new NotAnError()), waitOf(1000))).toEqual({
+      unreadable: "not an error",
+    });
+    expect(await retried(HELD, throwing(new Error("")), waitOf(1000))).toEqual({
+      unreadable: "no words given",
+    });
   });
 });

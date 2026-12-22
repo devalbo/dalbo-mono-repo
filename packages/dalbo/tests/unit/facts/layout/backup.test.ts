@@ -21,6 +21,7 @@ import {
 import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { scratchFolder, writingStore } from "../../../helpers/storeFiles.ts";
+import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 const ID = repoIdSchema.parse("0123456789ab");
 const SQLITE = { repo: "dalbo-mono-repo", id: ID, store: "sqlite" } as const;
@@ -60,7 +61,7 @@ describe("a store's backup (choice 8)", () => {
   it("copies SQLite through SQLite, with its permissions and the config, named for the repo and time", async () => {
     const file = sqliteWith(10);
     writeFileSync(join(folder, STORE_FILES.config), "{}");
-    const made = await backUp(folder, SQLITE, NOON);
+    const made = await backUp(folder, SQLITE, NOON, TEN_SECONDS);
     expect(made).toBe(
       join(
         dirname(place.folder),
@@ -81,7 +82,7 @@ describe("a store's backup (choice 8)", () => {
       setTimeout(resolve, 50);
     });
     const before = rowsIn(file);
-    const made = await backUp(folder, SQLITE, NOON);
+    const made = await backUp(folder, SQLITE, NOON, TEN_SECONDS);
     const after = rowsIn(file);
     await writer.release();
     const { refused } = COUNTS.parse(JSON.parse(readFileSync(counts, "utf8")));
@@ -100,7 +101,7 @@ describe("a store's backup: Evolu's, and its name (choice 8)", () => {
     });
     mkdirSync(join(folder, STORE_FILES.relay));
     writeFileSync(join(folder, STORE_FILES.relay, "relay.db"), "r");
-    const made = await backUp(folder, EVOLU, NOON);
+    const made = await backUp(folder, EVOLU, NOON, TEN_SECONDS);
     const secret = join(made, STORE_FILES.evolu, "authors", "cl-vk7.secret");
     expect([readFileSync(secret, "utf8"), statSync(secret).mode & 0o777]).toEqual(["s", 0o600]);
     expect(existsSync(join(made, STORE_FILES.relay, "relay.db"))).toBe(true);
@@ -108,8 +109,8 @@ describe("a store's backup: Evolu's, and its name (choice 8)", () => {
 
   it("takes the next free second for two in one, and leaves a stopped one -partial, uncounted", async () => {
     sqliteWith(1);
-    const first = await backUp(folder, SQLITE, NOON);
-    const second = await backUp(folder, SQLITE, NOON);
+    const first = await backUp(folder, SQLITE, NOON, TEN_SECONDS);
+    const second = await backUp(folder, SQLITE, NOON, TEN_SECONDS);
     expect(second.endsWith("2026-12-13T12-00-01Z")).toBe(true);
     mkdirSync(`${first.replace("12-00-00Z", "11-00-00Z")}-partial`);
     const listed = await backupsOf(folder, SQLITE);
@@ -123,10 +124,10 @@ describe("a store's backup: Evolu's, and its name (choice 8)", () => {
 
   it("finds a repo's by its id, its name changed, a store at a time; with no id, by its name", async () => {
     sqliteWith(1);
-    await backUp(folder, SQLITE, NOON);
+    await backUp(folder, SQLITE, NOON, TEN_SECONDS);
     expect((await backupsOf(folder, { ...SQLITE, repo: "renamed" })).whole).toHaveLength(1);
     expect((await backupsOf(folder, EVOLU)).whole).toHaveLength(0);
-    await backUp(folder, { ...SQLITE, id: null }, NOON);
+    await backUp(folder, { ...SQLITE, id: null }, NOON, TEN_SECONDS);
     const byName = await backupsOf(folder, { ...SQLITE, id: null });
     expect(byName.whole.map((each) => each.path.split("/").at(-1))).toEqual([
       "dalbo-mono-repo-sqlite-2026-12-13T12-00-00Z",
@@ -142,9 +143,9 @@ describe("a store's backup: its version, from its config (Design 2, V32)", () =>
   it("reads the store's version from the config copied with it, none where it names no such store", async () => {
     sqliteWith(1);
     writeFileSync(join(folder, STORE_FILES.config), JSON.stringify(configOf("sqlite", FAKE_REPO)));
-    await backUp(folder, SQLITE, NOON);
+    await backUp(folder, SQLITE, NOON, TEN_SECONDS);
     writeFileSync(join(folder, STORE_FILES.config), JSON.stringify(configOf("evolu", FAKE_REPO)));
-    await backUp(folder, SQLITE, NOON + 1000);
+    await backUp(folder, SQLITE, NOON + 1000, TEN_SECONDS);
     const versions = (await backupsOf(folder, SQLITE)).whole.map((each) => each.version);
     expect(versions).toEqual([VERSION_1.at(-1), null]);
   });

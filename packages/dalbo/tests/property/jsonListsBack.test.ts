@@ -16,6 +16,7 @@ import { factOf } from "../helpers/kindFacts.ts";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { sliceAddedFact, stateSetFact } from "../helpers/sliceFacts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /**
  * P1 (cl-rv1's verification of slice-003a3, Done when 2): any fact of any kind, kept in a JSON
@@ -73,6 +74,7 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) => {
       ops: nodeFileOps,
       lock: nodeLock,
       clock: nodeClock,
+      lockWait: TEN_SECONDS,
       said: (words) => {
         said.push(words);
       },

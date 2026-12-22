@@ -1,7 +1,6 @@
-import type { LockHold } from "../json/lockHeld.ts";
 import { holdLock } from "../json/lockHeld.ts";
 import { nodeClock, nodeLock } from "../../adapters/node/lock.ts";
-import type { StoreFolder } from "../storeWhere.ts";
+import type { HoldingFolderLock } from "../storeHolding.contract.ts";
 
 export { StoreLocked } from "../json/storeLocked.ts";
 
@@ -12,8 +11,5 @@ export { StoreLocked } from "../json/storeLocked.ts";
  */
 
 /** Runs `body` holding the folder's lock, given the hold, and lets it go after, however it ends. */
-export const holdingLock = <R>(
-  folder: StoreFolder,
-  body: (hold: LockHold) => Promise<R>,
-  waitMs = 10_000,
-): Promise<R> => holdLock(nodeLock, nodeClock, folder, body, waitMs);
+export const holdingLock: HoldingFolderLock = (folder, body, lockWait) =>
+  holdLock(nodeLock, nodeClock, folder, body, lockWait);

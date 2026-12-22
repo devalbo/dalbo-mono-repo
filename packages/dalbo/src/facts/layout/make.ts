@@ -4,6 +4,7 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openEvoluReader } from "../evoluReader.ts";
 import { DALBO_EVOLU, evoluFolderSchema } from "../evoluStore.ts";
+import type { LockWait } from "../lockWait.ts";
 import type { Agent } from "../sliceSchema.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../storeWhere.ts";
@@ -19,10 +20,19 @@ import { type JudgedStore, madeStoreOf } from "./version.ts";
  * migrated; Evolu's database for `author` opened as a reader is, one fact type listed, which makes
  * its tables, with no relay waited for.
  */
-export const makeStore = async (folder: StoreFolder, store: Kept, author: Agent): Promise<void> => {
+export const makeStore = async (
+  folder: StoreFolder,
+  store: Kept,
+  author: Agent,
+  lockWait: LockWait,
+): Promise<void> => {
   await mkdir(folder, { recursive: true });
   if (store === "sqlite") {
-    makeSqliteStore(DALBO_SQLITE, sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)));
+    makeSqliteStore(
+      DALBO_SQLITE,
+      sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
+      lockWait,
+    );
     return;
   }
   const evolu = await openEvoluReader(DALBO_EVOLU, {
@@ -62,12 +72,12 @@ export interface Filling {
  * 9): one a stopped copy left is deleted first, and a store made there. Once it's filled and closed,
  * `done` renames it into place, so one stopped partway is still missing, never a part-filled store.
  */
-export const fillingSqlite = async (folder: StoreFolder): Promise<Filling> => {
+export const fillingSqlite = async (folder: StoreFolder, lockWait: LockWait): Promise<Filling> => {
   const at = storeFolderSchema.parse(join(folder, STORE_FILES.filling));
   const file = sqliteFileSchema.parse(join(at, STORE_FILES.sqlite));
   await rm(at, { recursive: true, force: true });
   await mkdir(at, { recursive: true });
-  makeSqliteStore(DALBO_SQLITE, file);
+  makeSqliteStore(DALBO_SQLITE, file, lockWait);
   return {
     store: madeStoreOf(at, null),
     done: async () => {

@@ -546,6 +546,11 @@ From the repo's root: `pnpm dalbo <command>`.
   hasn't said it's synced within 5 seconds as a store opens is refused, `RELAY_SLOW`, naming the relay and the
   wait, since other authors' facts may be missing; nothing is written (slice-022a, A17). Tests give
   the wait as `TEST_DALBO_SYNC_WAIT_MS`, read under `TEST_DALBO_STORE_DIR` alone.
+- **SQLite is opened one way** (slice-033): `openedSqlite`, in `src/facts/sqliteFile.ts`, the only file in `src/` that
+  may import `node:sqlite` (the lint rule). Its wait for another's lock is there from the first statement on. How long
+  dalbo waits for a lock, the store folder's or SQLite's, is a `LockWait` given to whatever waits, never a default: ten
+  seconds, or in a test `TEST_DALBO_LOCK_WAIT_MS`, read under `TEST_DALBO_STORE_DIR` alone. Past it, `StoreLocked`,
+  naming which lock was held.
 - **Node as `.nvmrc` asks** (slice-002a1): a command on an older Node is refused before anything
   is opened, `NODE_TOO_OLD`, naming both versions and saying `nvm use`; `help` runs on any. The
   whole version is compared (slice-029): `.nvmrc`'s `26.15.1` refuses 26.14.0 and 26.15.0, its `26`

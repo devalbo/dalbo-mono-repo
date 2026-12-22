@@ -13,6 +13,9 @@ import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
 import { configOf } from "./storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
+import type { FactsGiven } from "../../src/facts/storeHolding.contract.ts";
+import { nodeProcesses } from "../../src/adapters/node.ts";
 
 /** A folder of its own for a test, inside one of its own, removed at its file's end (slice-022a, A13). */
 export const scratchFolder = (): { readonly folder: string } => {
@@ -126,9 +129,23 @@ export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
  */
 export const judgedAt = async (folder: StoreFolder): Promise<JudgedStore> => {
   await mkdir(folder, { recursive: true });
-  makeSqliteStore(DALBO_SQLITE, sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)));
+  makeSqliteStore(
+    DALBO_SQLITE,
+    sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
+    TEN_SECONDS,
+  );
   return judgedStoreOf(folder, { is: "current" }, configOf("parity"));
 };
 
 /** Where a store's words go when a test doesn't look at them: nowhere. */
 export const SAID_NOTHING = (): void => undefined;
+
+/** What `factsOver` is given in a test, but for what the test says: hears no signal, says nothing, waits as dalbo does. */
+export const factsGiven = (but: Partial<FactsGiven> = {}): FactsGiven => ({
+  stopper: { once: () => null },
+  said: SAID_NOTHING,
+  lockWait: TEN_SECONDS,
+  running: nodeProcesses.running,
+  syncWaitMs: null,
+  ...but,
+});

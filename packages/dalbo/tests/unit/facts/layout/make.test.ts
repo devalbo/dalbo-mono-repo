@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
@@ -8,13 +9,17 @@ import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
 import { JSONL_FS, STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { configOf, VERSION_3 } from "../../../helpers/storeConfigs.ts";
-import { lockHolder, SAID_NOTHING, scratchFolder } from "../../../helpers/storeFiles.ts";
+import { factsGiven, lockHolder, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
-import { storeConfigSchema } from "../../../../src/facts/layout/config.ts";
+import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
 import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
+import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
+import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
+import { defaultLabelsBlob } from "../../../../src/facts/kinds/files.ts";
+import { waitOf } from "../../../helpers/memoryLock.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-const facts = factsOver({ once: () => null }, SAID_NOTHING);
+const facts = factsOver(factsGiven());
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;
@@ -62,10 +67,11 @@ describe("the lock through the facts (choice 2)", () => {
       held: true,
       value: 7,
     });
+    const short = factsOver(factsGiven({ lockWait: waitOf(50) }));
     const other = await lockHolder(folder);
     try {
       const started = Date.now();
-      expect(await facts.holdingLock(folder, () => Promise.resolve(7), 50)).toEqual({
+      expect(await short.holdingLock(folder, () => Promise.resolve(7))).toEqual({
         held: false,
       });
       expect(Date.now() - started).toBeLessThan(2000);
@@ -80,6 +86,24 @@ describe("the lock through the facts (choice 2)", () => {
     await expect(facts.holdingLock(folder, () => Promise.resolve(null))).rejects.toThrow(
       "file is not a database",
     );
+  });
+});
+
+describe("the wait, given to what else waits for the store (slice-033, Design 1)", () => {
+  it("is the backup's and the bring-up's, SQLite held past it, and nothing is left whole", async () => {
+    await facts.make(folder, "sqlite", AUTHOR);
+    const short = factsOver(factsGiven({ lockWait: waitOf(20) }));
+    using holder = new DatabaseSync(sqliteIn(folder));
+    holder.exec("PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; CREATE TABLE held (x); COMMIT;");
+    const of: BackupOf = { repo: "a/repo", id: null, store: "sqlite" };
+    await expect(short.backUp(folder, of, Date.now())).rejects.toThrow(StoreLocked);
+    expect((await short.backups(folder, of)).whole).toEqual([]);
+    const by = {
+      runner: AUTHOR,
+      migration: migrationNameSchema.parse("20261220162356_facts"),
+      labelsBlob: await defaultLabelsBlob(),
+    };
+    await expect(short.bringUp(folder, "sqlite", by)).rejects.toThrow(StoreLocked);
   });
 });
 

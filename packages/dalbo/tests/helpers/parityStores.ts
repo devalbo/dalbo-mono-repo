@@ -11,12 +11,13 @@ import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";
 import { configOf, VERSION_3 } from "./storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "./parts.ts";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /** A store folder, and its two stores' places, as `DevParityStore` finds them: SQLite made. */
 export const freshStores = () => {
   const folder = storeFolderSchema.parse(tempFolder("dalbo-parity-"));
   const sqliteFile = sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
-  makeSqliteStore(DALBO_SQLITE, sqliteFile);
+  makeSqliteStore(DALBO_SQLITE, sqliteFile, TEN_SECONDS);
   return Promise.resolve({
     folder,
     sqliteFile,

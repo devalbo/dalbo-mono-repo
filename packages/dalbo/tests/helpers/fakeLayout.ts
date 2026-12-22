@@ -14,9 +14,8 @@ import {
   type StoreFolder,
   storeFolderSchema,
 } from "../../src/facts/storeWhere.ts";
-import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
-
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
+import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
 import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
 import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
 import { StoreUnreadable } from "../../src/facts/json/jsonRead.ts";
@@ -29,6 +28,7 @@ import {
   stopsAt,
 } from "./fakeRebuild.ts";
 import type { FactId } from "../../src/facts/schema.ts";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /**
  * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what
@@ -283,7 +283,8 @@ export const fakeLayout = (
       holdingLock: async <R>(folder: StoreFolder, body: (hold: LockHold) => Promise<R>) => {
         if (options.locked === true) return { held: false };
         options.underLock?.(layout);
-        return { held: true, value: await holdLock(lock, steppedClock(), folder, body) };
+        const value = await holdLock(lock, steppedClock(), folder, body, TEN_SECONDS);
+        return { held: true, value };
       },
       make: fakeMake(layout),
       fillSqlite: fakeFill(layout),
@@ -296,5 +297,4 @@ export const fakeLayout = (
     ask: fakeAsk(options.answers, layout),
   };
 };
-
 export const asked = (words: string): ShownWords => shownWords(words);

@@ -37,7 +37,6 @@ export interface FolderPorts {
   readonly holdingLock: <R>(
     folder: StoreFolder,
     body: (hold: LockHold) => Promise<R>,
-    waitMs?: number,
   ) => Promise<{ readonly held: true; readonly value: R } | { readonly held: false }>;
   /** Makes a store whole in `folder`, then closes it: `dalbo init`'s alone (choice 3). */
   readonly make: (folder: StoreFolder, store: Kept, author: Agent) => Promise<void>;

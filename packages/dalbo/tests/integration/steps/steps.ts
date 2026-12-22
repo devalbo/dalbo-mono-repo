@@ -14,7 +14,7 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
 import { agentSchema, sliceStateSchema } from "../../../src/facts/sliceSchema.ts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";
 import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { expanded } from "../../helpers/featureTexts.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
@@ -31,6 +31,8 @@ import { storeOf } from "../../helpers/realDalbo.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
 import { readOnly } from "../../helpers/storeFaults.ts";
 import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
+import { sqliteIn } from "../../helpers/storeFiles.ts";
+import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
@@ -156,11 +158,7 @@ Given(
 Given("SQLite holds a slice with no author", async (world: Scenario) => {
   const folder = storeOf(world.folder);
   await mkdir(folder, { recursive: true });
-  const store = openSqliteStore(
-    DALBO_SQLITE,
-    sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-    null,
-  );
+  const store = openSqliteStore(DALBO_SQLITE, sqliteIn(folder), null, TEN_SECONDS);
   await store.write([sliceAddedFact({ sliceId: "slice-009" })]);
   await store.close();
 });
@@ -191,11 +189,7 @@ Given(
     const fact = sliceAddedFact({ sliceName: "first" });
     const [first, second] = [agentSchema.parse(inSqlite), agentSchema.parse(inEvolu)];
     const id = await factId(fact, first);
-    const sqlite = openSqliteStore(
-      DALBO_SQLITE,
-      sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)),
-      first,
-    );
+    const sqlite = openSqliteStore(DALBO_SQLITE, sqliteIn(folder), first, TEN_SECONDS);
     await sqlite.keep([{ id, author: first, fact }]);
     await sqlite.close();
     const evolu = await openEvoluStore(DALBO_EVOLU, {

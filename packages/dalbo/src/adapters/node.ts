@@ -22,6 +22,7 @@ import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
+import { type LockWait, lockWaitMsSchema, TEN_SECONDS } from "../facts/lockWait.ts";
 import { storeFolderSchema } from "../facts/storeWhere.ts";
 import { timestampSchema } from "../facts/kinds/brands.ts";
 import {
@@ -129,6 +130,7 @@ type VarName =
   | "TEST_DALBO_STORE_DIR"
   | "TEST_DALBO_NOW"
   | "TEST_DALBO_SYNC_WAIT_MS"
+  | "TEST_DALBO_LOCK_WAIT_MS"
   | "NO_COLOR"
   | "DALBO_TIMINGS"
   | "DALBO_AUTHOR"
@@ -169,6 +171,19 @@ const syncWaitOf = (testStoreDir: string | null, value: string | null): number |
       `dalbo: TEST_DALBO_SYNC_WAIT_MS is not a whole number of ms, as 30000: ${value}`,
     );
   return Number(value);
+};
+
+/**
+ * `TEST_DALBO_LOCK_WAIT_MS`, how long dalbo waits for a store's lock, read under
+ * `TEST_DALBO_STORE_DIR` alone (slice-033, Design 1), so a test of a held lock takes a moment;
+ * ten seconds without it; refused when it isn't a whole number of milliseconds.
+ */
+const lockWaitOf = (testStoreDir: string | null, value: string | null): LockWait => {
+  if (testStoreDir === null || value === null) return TEN_SECONDS;
+  if (!/^\d{1,7}$/u.test(value))
+    throw new Error(`dalbo: TEST_DALBO_LOCK_WAIT_MS is not a whole number of ms, as 200: ${value}`);
+  const waitMs = lockWaitMsSchema.parse(Number(value));
+  return { ms: () => waitMs };
 };
 
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
@@ -225,13 +240,15 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
   const processes = timing === null ? nodeProcesses : timing.processes(nodeProcesses);
   const env = environmentFrom(vars);
   const syncWaitMs = syncWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_SYNC_WAIT_MS"));
-  const facts = factsOver(
-    process,
-    (words) => {
+  const facts = factsOver({
+    stopper: process,
+    said: (words) => {
       printError(sayError(words));
     },
+    lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
+    running: processes.running,
     syncWaitMs,
-  );
+  });
   return {
     processes,
     files: nodeFiles,

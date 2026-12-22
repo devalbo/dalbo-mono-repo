@@ -18,6 +18,7 @@ import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
 import { makeVersionOne, VERSION_1_FACTS } from "../../../helpers/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "../../../helpers/parts.ts";
+import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 /** A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of it. */
 
@@ -38,7 +39,10 @@ describe("a version-1 SQLite store read for its rebuild", () => {
     const store = await storeFolder();
     await makeVersionOne(store, "sqlite", NO_RELAY, undefined, FACTS);
     const before = await snapshotOf(store);
-    const old = await readOldSqlite(sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)));
+    const old = await readOldSqlite(
+      sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
+      TEN_SECONDS,
+    );
     expect(slicesOf(old.slice)).toEqual(["slice-001 devalbo", "slice-002 cl-x"]);
     expect(slicesOf(old.sliceUpdate)).toEqual(["slice-002 cl-x"]);
     expect(old.sliceStarted).toEqual([]);
@@ -53,11 +57,12 @@ describe("a version-1 SQLite store read for its rebuild", () => {
       v1SqliteOf(DALBO_SQLITE.migrations),
       file,
       agentSchema.parse("cl-x"),
+      TEN_SECONDS,
     );
     try {
       await writer.write([v1SliceFact({ slice: "slice-003", name: "third" })]);
       expect(existsSync(`${file}-wal`)).toBe(true);
-      expect((await readOldSqlite(file)).slice).toHaveLength(3);
+      expect((await readOldSqlite(file, TEN_SECONDS)).slice).toHaveLength(3);
     } finally {
       await writer.close();
     }
@@ -66,7 +71,10 @@ describe("a version-1 SQLite store read for its rebuild", () => {
   it("reads a table SQLite hasn't got, behind version 1's last migration, as no rows", async () => {
     const store = await storeFolder();
     await makeVersionOne(store, "sqlite", NO_RELAY, VERSION_1.length - 4, VERSION_1_FACTS);
-    const old = await readOldSqlite(sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)));
+    const old = await readOldSqlite(
+      sqliteFileSchema.parse(join(store, STORE_FILES.sqlite)),
+      TEN_SECONDS,
+    );
     expect([old.slice.length, old.sliceUpdate, old.sliceStarted]).toEqual([2, [], []]);
   });
 });

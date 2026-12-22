@@ -1,7 +1,9 @@
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { DatabaseSync } from "node:sqlite";
 import type { Clock, LockPort } from "../../facts/json/lockHeld.ts";
+import { NEVER } from "../../facts/lockWait.ts";
+import { lockFileSchema } from "../../facts/openableSqlite.ts";
+import { isBusy, openedSqlite } from "../../facts/sqliteFile.ts";
 import { STORE_FILES } from "../../facts/storeWhere.ts";
 
 /**
@@ -11,19 +13,14 @@ import { STORE_FILES } from "../../facts/storeWhere.ts";
  * open that file, or write to it: it holds no data, only the lock (cl-rp1's H).
  */
 
-/** SQLite's busy: the lock is another's. */
-const BUSY = 5;
-
-const isBusy = (error: unknown): boolean =>
-  error instanceof Error && "errcode" in error && error.errcode === BUSY;
-
 /**
- * One try, never a wait inside SQLite (a timeout of 0): SQLite's own wait blocks the whole process,
+ * One try, never a wait inside SQLite (`NEVER`): SQLite's own wait blocks the whole process,
  * so a holder in the same process could never finish. The wait is `holdLock`'s, by its clock.
  */
 export const nodeLock: LockPort = {
   tryTake: (folder) => {
-    const lock = new DatabaseSync(join(folder, STORE_FILES.lock), { timeout: 0 });
+    const file = lockFileSchema.parse(join(folder, STORE_FILES.lock));
+    const lock = openedSqlite(file, { waitMs: NEVER, readOnly: false });
     try {
       lock.exec("BEGIN EXCLUSIVE");
     } catch (error) {

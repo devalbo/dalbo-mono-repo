@@ -17,6 +17,7 @@ import {
   type FactType,
   factTypeNameSchema,
 } from "../schema.ts";
+import type { LockWait } from "../lockWait.ts";
 import type { Agent } from "../sliceSchema.ts";
 import {
   DALBO_SQLITE,
@@ -36,8 +37,9 @@ import { EvoluBringUpFailed } from "./bringUpFailed.ts";
 export const bringUpSqlite = <S extends FactSchemas<S>>(
   schema: SqliteSchema<S>,
   file: SqliteFile,
+  lockWait: LockWait,
 ): void => {
-  makeSqliteStore(schema, file);
+  makeSqliteStore(schema, file, lockWait);
 };
 
 /**
@@ -83,11 +85,15 @@ export interface BroughtUp {
  * backup the caller made): every row read before the migrations run, then each old one deleted and
  * the rewritten kept, in one transaction.
  */
-const sqliteRewritten = async (file: SqliteFile, by: Rewriter): Promise<BroughtUp> => {
-  const rewrite = await rewriteOld(sqliteRowsIn(file), by);
-  bringUpSqlite(DALBO_SQLITE, file);
+const sqliteRewritten = async (
+  file: SqliteFile,
+  by: Rewriter,
+  lockWait: LockWait,
+): Promise<BroughtUp> => {
+  const rewrite = await rewriteOld(sqliteRowsIn(file, lockWait), by);
+  bringUpSqlite(DALBO_SQLITE, file, lockWait);
   if (rewrite.gone.length > 0) {
-    const store = openSqliteStore(DALBO_SQLITE, file, null);
+    const store = openSqliteStore(DALBO_SQLITE, file, null, lockWait);
     try {
       await store.rewrite(rewrite.gone, rewrite.written);
     } finally {
@@ -172,9 +178,10 @@ export const bringUpIn = async (
   folder: StoreFolder,
   store: "sqlite" | "evolu",
   by: Rewriter,
+  lockWait: LockWait,
 ): Promise<BroughtUp> => {
   if (store === "sqlite") {
-    return sqliteRewritten(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), by);
+    return sqliteRewritten(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), by, lockWait);
   }
   const evolu = evoluFolderSchema.parse(join(folder, STORE_FILES.evolu));
   const ids = await evoluRewritten(evolu, by);

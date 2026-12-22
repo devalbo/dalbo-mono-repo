@@ -1,3 +1,4 @@
+import { type LockWait, lockWaitMsSchema } from "../../src/facts/lockWait.ts";
 import type { Clock, LockPort } from "../../src/facts/json/lockHeld.ts";
 import type { StoreFolder } from "../../src/facts/storeWhere.ts";
 
@@ -54,3 +55,6 @@ export const steppedClock = (start = 0, onSleep?: () => void): SteppedClock => {
     slept,
   };
 };
+
+/** A wait of `ms` for a lock, for a test that's to be refused by one. */
+export const waitOf = (ms: number): LockWait => ({ ms: () => lockWaitMsSchema.parse(ms) });

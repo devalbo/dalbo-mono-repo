@@ -15,6 +15,7 @@ import { VERSION_1 } from "./storeConfigs.ts";
 import { makeVersionOne } from "./versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "./parts.ts";
+import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /**
  * Stores on real files for slice-003a2c's checks (cl-rv1's verification): version 1's, by two
@@ -90,7 +91,12 @@ export const only = (files: Readonly<Record<string, string>>, start: string) =>
 
 /** Version 1's facts in SQLite, as a refused bring-up leaves them. */
 export const sqliteFacts = async (folder: string) => {
-  const store = openSqliteStore(v1SqliteOf(DALBO_SQLITE.migrations), sqliteIn(folder), null);
+  const store = openSqliteStore(
+    v1SqliteOf(DALBO_SQLITE.migrations),
+    sqliteIn(folder),
+    null,
+    TEN_SECONDS,
+  );
   const facts = await store.list("slice");
   await store.close();
   return facts.toSorted((a, b) => a.id.localeCompare(b.id));

@@ -84,6 +84,11 @@ export default defineConfig({
           {
             patterns: [
               {
+                group: ["node:sqlite"],
+                message:
+                  "dalbo opens SQLite one way: only src/facts/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
+              },
+              {
                 group: ["@evolu/*"],
                 message:
                   "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
@@ -140,9 +145,7 @@ export default defineConfig({
     },
     {
       files: [
-        "packages/dalbo/src/facts/sqliteFile.ts",
         "packages/dalbo/src/facts/sqliteStore.ts",
-        "packages/dalbo/src/facts/storeHolding.contract.ts",
         "packages/dalbo/src/facts/layout/backup.ts",
         "packages/dalbo/src/facts/layout/bringUp.ts",
         "packages/dalbo/src/facts/layout/lock.ts",
@@ -156,6 +159,11 @@ export default defineConfig({
           "error",
           {
             patterns: [
+              {
+                group: ["node:sqlite"],
+                message:
+                  "dalbo opens SQLite one way: only src/facts/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
+              },
               {
                 group: ["@evolu/*"],
                 message:
@@ -208,6 +216,11 @@ export default defineConfig({
           {
             patterns: [
               {
+                group: ["node:sqlite"],
+                message:
+                  "dalbo opens SQLite one way: only src/facts/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
+              },
+              {
                 group: ["**/v1/*"],
                 message:
                   "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
@@ -247,9 +260,39 @@ export default defineConfig({
           {
             patterns: [
               {
+                group: ["node:sqlite"],
+                message:
+                  "dalbo opens SQLite one way: only src/facts/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
+              },
+              {
                 group: ["@evolu/*"],
                 message:
                   "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: [
+        "packages/dalbo/src/facts/sqliteFile.ts",
+        "packages/dalbo/src/facts/storeHolding.contract.ts",
+      ],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: ["@evolu/*"],
+                message:
+                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
+              },
+              {
+                group: ["**/v1/*"],
+                message:
+                  "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
               },
             ],
           },

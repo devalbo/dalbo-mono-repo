@@ -27,12 +27,13 @@ import { bringUpIn } from "../facts/layout/bringUp.ts";
 import { knownMigrations } from "../facts/layout/migrations.ts";
 import { rebuildingIn } from "../facts/layout/rebuild.ts";
 import { readOldEvolu, readOldSqlite } from "../facts/migrating/readOld.ts";
-import type { Message } from "@optique/core/message";
 import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
 import { rewriteJson } from "../facts/json/jsonRewrite.ts";
 import { saidOnce } from "../facts/json/jsonRead.ts";
 import { type JsonStore, openJsonStore } from "../facts/json/jsonStore.ts";
 import { workspaceConfigAt } from "../workspace/workspaceConfig.ts";
+import type { LockWait } from "../facts/lockWait.ts";
+import type { FactsGiven, FactsOver } from "../facts/storeHolding.contract.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { type DalboFacts, FACTS } from "../facts/schema.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
@@ -52,14 +53,17 @@ export const untilStopped = (stopper: Stopper): Promise<void> =>
   });
 
 /** SQLite in the judged folder: the pair's, with its held write. */
-const openSqlite: Facts["openSqlite"] = (judged, author) =>
-  Promise.resolve(
-    openSqliteStore(
-      DALBO_SQLITE,
-      sqliteFileSchema.parse(join(judged.folder, STORE_FILES.sqlite)),
-      author,
-    ),
-  );
+const openSqliteOver =
+  (lockWait: LockWait): Facts["openSqlite"] =>
+  (judged, author) =>
+    Promise.resolve(
+      openSqliteStore(
+        DALBO_SQLITE,
+        sqliteFileSchema.parse(join(judged.folder, STORE_FILES.sqlite)),
+        author,
+        lockWait,
+      ),
+    );
 
 /**
  * The JSON store at the root the judged config names, its lock the store folder's (slice-003a3,
@@ -68,7 +72,7 @@ const openSqlite: Facts["openSqlite"] = (judged, author) =>
 const openJson = (
   judged: JudgedStore,
   { author, held }: Pick<StoreChoice, "author" | "held">,
-  said: (words: Message) => void,
+  { said, lockWait }: Pick<FactsGiven, "said" | "lockWait">,
 ): Promise<JsonStore<DalboFacts>> => {
   const root = judged.jsonRoot;
   return root === null
@@ -80,6 +84,7 @@ const openJson = (
           ops: nodeFileOps,
           lock: nodeLock,
           clock: nodeClock,
+          lockWait,
           said,
           featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
         },
@@ -89,31 +94,33 @@ const openJson = (
 };
 
 /** The lock held while `body` runs; not held, said, when another kept it past the wait. */
-const holding: Facts["holdingLock"] = async (folder, body, waitMs) => {
-  await mkdir(folder, { recursive: true });
-  try {
-    return { held: true, value: await holdingLock(folder, body, waitMs) };
-  } catch (error) {
-    if (error instanceof StoreLocked) return { held: false };
-    throw error;
-  }
-};
+const holdingOver =
+  (lockWait: LockWait): Facts["holdingLock"] =>
+  async (folder, body) => {
+    await mkdir(folder, { recursive: true });
+    try {
+      return { held: true, value: await holdingLock(folder, body, lockWait) };
+    } catch (error) {
+      if (error instanceof StoreLocked) return { held: false };
+      throw error;
+    }
+  };
 
 /** A store opened as `choice` says, in its judged folder: `parity` is opened by `parityOver`. */
 const openerOver =
-  (saying: (words: Message) => void, syncWaitMs: number | null): Facts["open"] =>
+  (given: FactsGiven): Facts["open"] =>
   (judged, choice) => {
     const { kind, author, relay } = choice;
     if (kind === "sqlite") {
-      return openSqlite(judged, author);
+      return openSqliteOver(given.lockWait)(judged, author);
     }
-    if (kind === JSONL_FS) return openJson(judged, choice, saying);
+    if (kind === JSONL_FS) return openJson(judged, choice, given);
     const evoluFolder = evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu));
     if (kind === "reader") {
       return openEvoluReader(DALBO_EVOLU, { folder: evoluFolder, author });
     }
     if (kind === "evolu") {
-      const waits = syncWaitMs === null ? {} : { syncWaitMs };
+      const waits = given.syncWaitMs === null ? {} : { syncWaitMs: given.syncWaitMs };
       return openEveryEvolu(evoluFolder, author, () =>
         openEvoluStore(DALBO_EVOLU, { folder: evoluFolder, author, relay, ...waits }),
       );
@@ -147,35 +154,33 @@ const openEveryEvolu = async (
  * group's secret), the relay in `dalbo-db-relay/`; the JSON store at the root its config names,
  * what it says of a torn line through `said`, once a command (slice-003a3, Design 3). `parity` is opened over these, by
  * `parityOver` (parity.ts), so each store is timed apart. `syncWaitMs`, an Evolu store's wait for
- * its relay, is given for tests alone (slice-022a, A17).
+ * its relay, is given for tests alone (slice-022a, A17). `lockWait` goes to everything that waits
+ * for a lock (slice-033, Design 1).
  */
-export const factsOver = (
-  stopper: Stopper,
-  said: (words: Message) => void,
-  syncWaitMs: number | null = null,
-): Facts => {
-  const saying = saidOnce(said);
+export const factsOver: FactsOver = (asGiven) => {
+  const given: FactsGiven = { ...asGiven, said: saidOnce(asGiven.said) };
+  const { stopper, lockWait } = given;
   return {
     known: knownMigrations(DALBO_SQLITE.migrations),
-    look: (folder) => lookAt(folder),
-    holdingLock: holding,
-    make: makeStore,
-    fillSqlite: fillingSqlite,
+    look: (folder) => lookAt(folder, lockWait),
+    holdingLock: holdingOver(lockWait),
+    make: (folder, store, author) => makeStore(folder, store, author, lockWait),
+    fillSqlite: (folder) => fillingSqlite(folder, lockWait),
     makeJson,
     importing: importingInto,
-    backUp,
+    backUp: (folder, of, now) => backUp(folder, of, now, lockWait),
     backups: backupsOf,
-    bringUp: bringUpIn,
+    bringUp: (folder, store, by) => bringUpIn(folder, store, by, lockWait),
     rewriteJson: (root, by) => rewriteJson(nodeFileOps, jsonFilesAt(root), by),
     readOld: (folder, store) =>
       store === "sqlite"
-        ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)))
+        ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), lockWait)
         : readOldEvolu(evoluFolderSchema.parse(join(folder, STORE_FILES.evolu))),
     rebuilding: (folder) => rebuildingIn(folder),
     writeConfig,
-    openSqlite,
-    openJson: (judged, as) => openJson(judged, as, saying),
-    open: openerOver(saying, syncWaitMs),
+    openSqlite: openSqliteOver(lockWait),
+    openJson: (judged, as) => openJson(judged, as, given),
+    open: openerOver(given),
     authorsIn: (judged) =>
       evoluAuthorsIn(evoluFolderSchema.parse(join(judged.folder, STORE_FILES.evolu))),
     serveRelay: async (folder, port, started) => {

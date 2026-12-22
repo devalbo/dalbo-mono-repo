@@ -36,6 +36,7 @@ import { v1SliceFact } from "../../../helpers/v1Facts.ts";
 import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 import { VERSION_1, VERSION_3 } from "../../../helpers/storeConfigs.ts";
 import { wsAt } from "../../../helpers/parts.ts";
+import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const refusing = () => Promise.reject(new Error("file is not a database"));
@@ -53,7 +54,7 @@ const V1_SQLITE = () => sqliteUpTo(VERSION_1.length);
 
 /** What the version-1 SQLite store at `file` holds of slices, by id, author and fields. */
 const slicesIn = async (file: ReturnType<typeof sqliteIn>) => {
-  const store = openSqliteStore(V1_SQLITE(), file, null);
+  const store = openSqliteStore(V1_SQLITE(), file, null, TEN_SECONDS);
   const rows = await store.list("slice");
   await store.close();
   return rows;
@@ -62,30 +63,30 @@ const slicesIn = async (file: ReturnType<typeof sqliteIn>) => {
 describe("SQLite brought up (Design 2, its 4; Design 3)", () => {
   it("from version 1's first four to all five, its facts unchanged", async () => {
     const file = sqliteIn(place.folder);
-    makeSqliteStore(sqliteUpTo(4), file);
-    const older = openSqliteStore(sqliteUpTo(4), file, AUTHOR);
+    makeSqliteStore(sqliteUpTo(4), file, TEN_SECONDS);
+    const older = openSqliteStore(sqliteUpTo(4), file, AUTHOR, TEN_SECONDS);
     await older.write([v1SliceFact()]);
     await older.close();
     const before = await slicesIn(file);
-    bringUpSqlite(V1_SQLITE(), file);
-    expect(await readMigrations(file)).toEqual({ migrations: VERSION_1 });
+    bringUpSqlite(V1_SQLITE(), file, TEN_SECONDS);
+    expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_1 });
     expect(await slicesIn(file)).toEqual(before);
     expect(before).toHaveLength(1);
   });
 
   it("to a schema with an invented fact: its table made, the facts there kept", async () => {
     const file = sqliteIn(place.folder);
-    makeSqliteStore(V1_SQLITE(), file);
-    const current = openSqliteStore(V1_SQLITE(), file, AUTHOR);
+    makeSqliteStore(V1_SQLITE(), file, TEN_SECONDS);
+    const current = openSqliteStore(V1_SQLITE(), file, AUTHOR, TEN_SECONDS);
     await current.write([v1SliceFact()]);
     await current.close();
     const invented = INVENTED_SQLITE();
-    bringUpSqlite(invented, file);
-    const list = await readMigrations(file);
+    bringUpSqlite(invented, file, TEN_SECONDS);
+    const list = await readMigrations(file, TEN_SECONDS);
     expect("migrations" in list ? list.migrations.map((m) => m.name).at(-1) : list).toBe(
       "20261213120000_invented",
     );
-    const store = openSqliteStore(invented, file, null);
+    const store = openSqliteStore(invented, file, null, TEN_SECONDS);
     expect([(await store.list("invented")).length, (await store.list("slice")).length]).toEqual([
       0, 1,
     ]);
@@ -160,18 +161,18 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
       measures: [measureNameSchema.parse("check-time")],
     };
     const sixth = { ...DALBO_SQLITE, migrations: migrationsUpTo(6), lists };
-    makeSqliteStore(sixth, file);
-    const older = openSqliteStore(sixth, file, AUTHOR);
+    makeSqliteStore(sixth, file, TEN_SECONDS);
+    const older = openSqliteStore(sixth, file, AUTHOR, TEN_SECONDS);
     await older.write(REBUILT.map((kind) => factOf(kind)));
     await older.close();
     // Its message is an older dalbo's, `replaces_slik_id` a column at the sixth: rewritten (R8),
     // and labelled `migrated` beside the label written.
-    expect((await bringUpIn(folder(), "sqlite", BY)).ids.size).toBe(1);
-    const now = openSqliteStore(DALBO_SQLITE, file, AUTHOR);
+    expect((await bringUpIn(folder(), "sqlite", BY, TEN_SECONDS)).ids.size).toBe(1);
+    const now = openSqliteStore(DALBO_SQLITE, file, AUTHOR, TEN_SECONDS);
     for (const kind of REBUILT) {
       expect(await now.list(kind), kind).toHaveLength(kind === "rowLabelled" ? 2 : 1);
     }
-    expect(await readMigrations(file)).toEqual({ migrations: VERSION_3 });
+    expect(await readMigrations(file, TEN_SECONDS)).toEqual({ migrations: VERSION_3 });
     await now.write([factOf("slikRelatesTo")]);
     expect(await now.list("slikRelatesTo")).toHaveLength(1);
     await now.close();
@@ -180,14 +181,16 @@ describe("the seventh migration, slikRelatesTo in place of slikAnswers (slice-01
 
 describe("a store in a folder brought up, by its type (the adapter's port)", () => {
   it("brings SQLite up, no author for it; Evolu with none, none", async () => {
-    makeSqliteStore(sqliteUpTo(4), sqliteIn(place.folder));
-    expect(await bringUpIn(folder(), "sqlite", BY)).toEqual(NONE);
-    expect(await readMigrations(sqliteIn(place.folder))).toEqual({ migrations: VERSION_3 });
-    expect(await bringUpIn(folder(), "evolu", BY)).toEqual(NONE);
+    makeSqliteStore(sqliteUpTo(4), sqliteIn(place.folder), TEN_SECONDS);
+    expect(await bringUpIn(folder(), "sqlite", BY, TEN_SECONDS)).toEqual(NONE);
+    expect(await readMigrations(sqliteIn(place.folder), TEN_SECONDS)).toEqual({
+      migrations: VERSION_3,
+    });
+    expect(await bringUpIn(folder(), "evolu", BY, TEN_SECONDS)).toEqual(NONE);
   });
 
   it("rejects when SQLite can't be brought up", async () => {
     writeFileSync(sqliteIn(place.folder), "x".repeat(4096));
-    await expect(bringUpIn(folder(), "sqlite", BY)).rejects.toThrow(/./u);
+    await expect(bringUpIn(folder(), "sqlite", BY, TEN_SECONDS)).rejects.toThrow(/./u);
   });
 });
