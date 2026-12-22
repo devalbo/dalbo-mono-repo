@@ -81,6 +81,11 @@ flowchart TD
    ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
    slice-003a3's retro proposal 3: "this can't hurt"): "once a command", "each write", "per read", never "once" alone;
    slice-003a3's Design 3 said a torn line "once a read", and one `slices` said it four times.
+   **Where, how and when data persists is decided at design** (devalbo, 2026-12-21: "as a general rule, where/how/when data persists (if there aren't established patterns already) are some of the most important decisions to handle in DESIGN PHASE... once patterns are there, builder should leverage those, but shouldn't be pioneering new methods without design feedback"): each new thing kept (a file, a row kind,
+   a config, a log, a page) says where it lives, in what form, under which schema, written when and by whom, read
+   when, and committed or not; where the repo already has a pattern for it, the design names the pattern and the
+   builder follows it; a new way of persisting, found needed at the build, goes back to the design as a question,
+   never pioneered in the code. slice-012f's feature flag was left "the builder's" and put back.
    **The design names each check's kind** (devalbo, 2026-12-20, slice-024's retro proposal 5, cl-rv1's): for each case
    the verification will hold, whether it's a scenario, a unit test, a property test or by hand, before the verifier
    builds; slice-024's `--row` cases were "a scenario each" for a bin no scenario could run, and the runner had to grow.
@@ -179,6 +184,14 @@ meanings and cases in `contract.md`, as the template says; the interactions and 
 elements and text (e.g. CLI wording) rough agreement is OK, but the interactions and data are important to get right
 early in process"; why: "not much other work _directly_ depends on that other than user opinion and it shouldn't be
 risky or impactful workwise to make tweaks at that level"). Done well, neither changes; each may, as the halves learn.
+**The contract puts the [software principles](../software-principles.md) to work** (devalbo, 2026-12-21: "all of
+the stuff we've been doing should be framed in the context of that"). **The contract names its seams:** each port injected, the exposed functions that take it, and the fake that stands
+in for it, so each subsystem can be verified on its own (devalbo, 2026-12-21: "as part of contracts, maybe we need to
+be explicit about what will be injected where, so subsystems can be verified more piecemeal"). The seams are chosen at design by the planner, builder and verifier together, for a system that's composable
+and two-way door friendly (devalbo, 2026-12-21: "the seams should really be a design and testability mutual decision... they should be such
+that the system is composable and can be re-organized/two-way door friendly"). The checks at the seams are the verifier's, from that table ("yes, i love the idea of "the seams"!"), in
+`tests/seams/`, a run of their own.
+**An answer that changes what a command prints changes the contract's examples in the same commit** (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 2).
 A contract commit needs to compile, not a full `pnpm check` (devalbo, 2026-12-21, of slice-012e's: "we just need to
 make sure it'll compile"): `tsc`, and the scenarios of one feature to see a new step load. Each new step is a stub (devalbo, 2026-12-21: "stub implementations of gherkin steps helpful (they match on expected data, but throw
 exceptions because they're not implemented or chained together)... we should do this going forward as well"),

@@ -199,6 +199,19 @@ Feature: dalbo sliks tx
         | a label not in the list        | pnpm dalbo sliks tx "hm" --to cl-rv1 --label pondering                     | LABEL_UNKNOWN      | pondering…                                          |
         | a label not one of the four    | pnpm dalbo sliks tx "ok" --to cl-rv1 --label accepted                      | LABEL_NOT_AT_ENTRY | accepted…: give nit, smell, wish, finding           |
 
+    @TX-04h
+    Scenario Outline: nobody with another, a usage error: --to <to> refused, VALUE_INVALID (slice-012f, item 189)
+      When cl-vk7 runs "pnpm dalbo sliks tx "to all" --to <to>"
+      Then it refuses, VALUE_INVALID, naming --to
+      And the stores hold 2 slikWritten facts
+      And the stores hold 2 slikAddressedTo facts
+
+      Examples:
+        | to                     |
+        | nobody,cl-rv1          |
+        | cl-rv1,nobody          |
+        | cl-rv1,nobody,devalbo  |
+
     @TX-04b
     Scenario: refused, TEXT_TOO_LONG, from --file: its length in code points, with commas
       Given a file long.md holds 64,001 characters

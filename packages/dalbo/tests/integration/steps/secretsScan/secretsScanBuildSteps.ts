@@ -4,11 +4,11 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { filePathSchema, fileTextSchema } from "../../../src/adapters/ports.ts";
-import { matchesIn } from "../../../src/secrets/scan/matches.ts";
-import type { Scenario } from "../../helpers/featureWorld.ts";
-import { standInList } from "../../helpers/realDalbo.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { filePathSchema, fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { matchesIn } from "../../../../src/secrets/scan/matches.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { standInList } from "../../../helpers/realDalbo.ts";
+import { joined, wsAt } from "../../../helpers/parts.ts";
 
 /**
  * The steps of the secrets scan, `--repo` and `--row` (docs/dalbo/features/secrets-scan-*.feature;

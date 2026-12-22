@@ -67,7 +67,7 @@ Read on `slice-012f-boxes-migrated` at `fd7c0211`, which is `main` at `ae4deda8`
 | Each refusal, its order, nothing written (the refusals table, answers 33, 39, 40)                                                                                       | `AGENT_NOT_YOU`'s words         | Integration, a scenario each, and the order where two apply at once                                                                          |
 | The gate: six conditions, a pass and `MIGRATION_GATE_FAILED` (answers 34, 37)                                                                                           | none                            | Integration: each condition failing alone, and all holding                                                                                   |
 | The guard, `MIGRATION_STORE_UNSAFE` (answers 39, 40)                                                                                                                    | none                            | Integration: a relay, a root outside, a proper copy; each with `--gate` too                                                                  |
-| The run recorded as `migrate boxes` (answer 28)                                                                                                                         | `usage`'s own scenarios         | Integration: `usage --agent <author>` shows the run                                                                                          |
+| The run recorded as `scripts migrate-boxes` (63)                                                                                                                        | `usage`'s own scenarios         | Integration: `usage --agent <author>` shows the run                                                                                          |
 | The report's place and page, appended a run at a time (answer 9)                                                                                                        | none                            | Integration                                                                                                                                  |
 | Portability: the same rows on each store of the trio; export then import, the same pages; another clock writes nothing (answer 17)                                      | COPY-06's and IMPORT-01's forms | Integration on the trio's set; the clock by `TEST_DALBO_NOW`                                                                                 |
 | The whole sitting, to an objective: five runs in two rounds, devalbo last, the gate, every read working                                                                 | none                            | e2e                                                                                                                                          |
@@ -94,7 +94,7 @@ From the plan's "Done when", each with the checks that show it:
   itself; run again, nothing written; the report): C1 to C9, R1 to R12, and the builder's units for the grammar. "Over
   every header in the five boxes" is shown by the rehearsals' gate (`every-header-read`), not by a check here: the
   scenarios hold fixtures, not the whole boxes.
-- **Each clanker's rehearsals:** by hand, below. Mine are of my box, and I read cl-vk7's sample too (answer 36).
+- **Each clanker's rehearsals:** by hand, below. Mine are of my box; the spot checks are cl-rp1's (answer 46).
 - **Every lesson closed:** L1, a scenario at each lesson the script got wrong, listed against it in `lessons.md`.
 - **The gate passed and the sample read:** G1 to G7 hold the gate itself. The real pass and the samples are by hand,
   in `landing.md`.
@@ -181,14 +181,15 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   - a range with one missing, the rest rows and the one listed.
 - **C9, the report and the run.** The report is `sliks/migration/<author>.jsonl` under the JSON store's root,
   appended at each run from its `run` line, with its page beside it. `usage --agent <author>` shows the run as
-  `migrate boxes`.
+  `scripts migrate-boxes`, what ran, never a command dalbo didn't have (answers 62, 63).
 
 ## Portability (integration, the trio's set)
 
 - **Y1, the same rows on each store.** After C1's run, `DALBO_STORE=sqlite`, `evolu` and `jsonl-fs` each give a
   `facts export` whose slik, relation and seen rows are the same, row for row, Evolu's per-author databases included.
 - **Y2, export then import.** That export imported into an empty store renders the same `msg-<N>.md` pages.
-- **Y3, another clock.** The run again with another `TEST_DALBO_NOW` writes nothing, with `written: 0`.
+- **Y3, another clock.** The run again with another `TEST_DALBO_NOW` writes nothing, with `written: 0`. Y3b, devalbo's
+  run again so: its seens, keyed by message and reader, written once at the first run's time (answer 47).
 
 ## The refusals (integration), each writing nothing
 
@@ -196,7 +197,8 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   (C6).
 - **R2** `AGENT_NOT_YOU`: `--author cl-vk7` with `DALBO_CLANKER=cl-rv1`.
 - **R3 to R5** `MIGRATION_STORE_UNSAFE`, after `AGENT_NOT_YOU` (answer 39):
-  - R3, a store whose config names a relay, refused naming `relay`, with no secret printed;
+  - R3, a relay answering at the address the store would sync to, refused naming the address, the run and the gate
+    (answer 57), the tests' running relay given as `--relay`, every other run an address nothing serves (answer 58);
   - R4, a `jsonl-fs` root outside the scratch folder, refused naming the root. This is reached under
     `TEST_DALBO_STORE_DIR` (answer 40);
   - R5, a proper copy, passing.
@@ -204,18 +206,40 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
   Each also with `--gate`.
 
 - **R6** `COMMIT_UNKNOWN`: a commit with no folder under `.code/`, after the guard (answer 33).
-- **R7** `FORM_UNKNOWN` (answer 45), each with the line named and nothing written from any line:
-  - an inbox line in no form of the grammar;
-  - a header with a relation word or target the grammar can't read;
-  - `msg-7.md` whose header says `[msg 8]`, both numbers named. `NUMBER_TWICE` stays R9's.
-- **R8** `TIME_UNPLACED`: a time no rule places, the line named.
+- **R7 and R8, now U1 to U5** (answer 67, devalbo's): what the grammar can't read is kept whole, an `unmapped` line, no
+  refusal, below.
 - **R9** `NUMBER_TWICE`: a writer's number in two files.
-- **R10, the order where two apply:** `AGENT_NOT_YOU` with a relay; the guard with an unknown commit; `FORM_UNKNOWN`
-  with `TIME_UNPLACED`. Each gives the first, as the table orders them.
+- **R10, the order where two apply:** `AGENT_NOT_YOU` with a relay; the guard with an unknown commit. Each gives the
+  first, as the table orders them.
 - **R11** `FLAGS_INVALID`: a `config/feature-flags.json` that doesn't parse, given where slik pages render (`sliks tx`,
   and `pages render --check`). Its pair, each taken over the same invalid file: a write that renders no slik page
   (`slice set`, its slice pages written), and a read (`slices`). Either refused means the flags are read at the open.
-- **R12, every refusal over the whole run:** a box with one bad line among good ones writes no row of any.
+- **R12, every refusal over the whole run:** taken by U2 (answer 67): a bad line among good ones is kept unmapped, the
+  good lines written.
+
+## What can't be mapped (integration, answer 67)
+
+- **U1:** a header the grammar can't read (an unknown relation word; a number not its file's; `nobody` with another)
+  is kept unmapped, its text in the file byte for byte, no message written from it, the rest of the box written.
+- **U2:** an inbox line whose time no rule places is kept unmapped, no seen from it, the good line's seen written, the
+  counts holding with it counted for its fate.
+- **U3:** a header and an inbox line at once, each kept, the run going on.
+- **U4:** a render that differs in a way no reason names (`→ a and b`): the row kept, the header's text kept unmapped.
+- **U5:** none over boxes the grammar holds.
+- **G8:** the gate fails `unmapped-accepted` on an unmapped line no `sliks/migration/accepted.json` names; once
+  devalbo's file names it, by path and line, every condition holds.
+
+## The rehearsals stage (integration, answer 68)
+
+- **S1:** a staged run writes its rows to `<folder>/<author>.rows.jsonl`, each with its kind, key, path and line, and
+  its report and page beside them; nothing in the store.
+- **S2:** the run order over a folder: cl-vk7 staged first waits on cl-rv1/1, its relation not staged; after cl-rv1's
+  staging, cl-vk7's next staging writes it and waits on nothing.
+- **S2b:** the whole order staged, the gate over it before the sitting: every condition, `rows-as-staged` held with
+  nothing written yet (answer 69).
+- **S3:** the whole order staged, then the sitting's runs at that commit in the same order: the gate over the staging
+  holds every condition, `rows-as-staged` among them.
+- **S4:** a row the sitting wrote taken out of the staging: the gate fails `rows-as-staged`.
 
 ## The gate (integration)
 
@@ -249,11 +273,13 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 
   The same cases hold for the fake, the `.code/` folder and the Node adapter.
 
-- **S2, the flags' seam:**
+- **S3, the relay's seam:** `ctx.facts.relayAnswers(address)` (answer 60), over Node's facts and the fake's: a relay
+  served at the tests' address answers, an address nothing serves doesn't; the fake answers only for `relaysAnswering`.
+- **S2, the flags' seam:** `workspaceConfigAt(ops, root)`, as the JSON store is given it (answers 52, 64), over
+  `nodeFileOps` and the memory fake, the root a `JsonRoot`, the flags file written through `writeWhole`:
   - the file absent, the defaults;
-  - present, off, then changed to on, the adapter reading each;
-  - one that doesn't parse, `FLAGS_INVALID`;
-  - no JSON root, the defaults.
+  - present, off, then changed to on, then removed, the adapter reading each;
+  - one that doesn't parse, `FLAGS_INVALID`.
 
 ## The property
 
@@ -293,20 +319,36 @@ each, `relationsNamed` and `inboxLines` are counted by hand from the fixture and
 ## By hand, once
 
 - **My rehearsals** (answer 37), each iteration in `slices/slice-012f/rehearsals/by-cl-rv1.md`:
-  - the whole sitting on my copy;
-  - `--gate`;
-  - spot-check sets of my box, each with a new seed, read from `facts export` with `sliks` for the view. Every set
-    holds one of each header form, each field read against the file by eye (answer 44): a list, a range, both
-    together, a `;` note, a `from`, and a target with no writer;
+  - my box staged into the shared rehearsal folder in my turn, as cl-ops1's block has it (answer 68), no copy of the
+    shared store made;
+  - `--gate --stage <folder>`;
+  - my note names the commit and the folder, through cl-ops1, for cl-rp1's spot checks of the staged rows and
+    devalbo's acceptance of the `unmapped` lines (answers 46, 67 and 68);
   - until I'm comfortable.
-- **cl-vk7's sample:** read beside `facts export` and `sliks`, field by field (answer 36).
-- **At the real sitting,** after devalbo's run and the gate: one more spot-check set of my box, in `landing.md`.
 - **The switch-over's block, read after it runs:**
   - `config/feature-flags.json` turned on in the `records` commit;
   - every `msg-<N>.md` in the commit is dalbo's render;
   - `inbox.md` and the indexes rendered over, the hand-written ones kept in git at the named commit;
   - `pages render --check` all current.
 - **A timing:** one real run of my box, with `DALBO_TIMINGS=1`, at a rehearsal. No limit is set; it's recorded.
+
+## At the retirement (answers 51, 72)
+
+The script is removed within the slice, its last part and third land, and every test of it goes with it (answer 72,
+devalbo: "(and tests)"); `pnpm check` passes after.
+
+- **Removed, and shown gone:** `scripts/migrate-boxes/` whole, with its exclusion and approval, and `scripts` from the
+  tooling if nothing else is there; the migration's error codes and contract file; its unit tests
+  (`tests/unit/sliks/migration/`); `docs/dalbo/features/migrate-boxes.feature`; `tests/integration/steps/migration/` but
+  for the flag's sentence; `tests/property/migrationOrder.test.ts`; `MIGRATE_BOXES` and `migrateBoxes` in
+  `tests/helpers/realDalbo.ts`; their lines in `vitest.scenarios.config.ts`; the fakes' parts only it used, and their
+  fixtures; the rehearsal folders, each by its owner. S3 in `tests/seams/`, with `relayAnswers` and the fake's
+  `relaysAnswering`, if nothing else probes a relay by then (answer 75).
+- **Kept, as dalbo's:** `Code.filesAt` and S1; the workspace config, its flag and S2; `pages-render.feature`'s flag cases
+  and R11; `sliks-tx.feature`'s TX-04h. `Given the slik pages are {on/off}` moves first into a steps file of its own,
+  since those cases use it. On `records`, the reports, `accepted.json` and the sitting's staged folder.
+- **Shown:** every kept check passes at the retirement's head; nothing outside `records`' record names the script,
+  `migrate-boxes`, `MIGRATION_` or `stagedRowSchema` (a search of the tree, its result in the review).
 
 ## What it changes that it didn't say
 
@@ -348,3 +390,125 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
    waits on cl-albo1: R7 and G6 take the answer.
 7. **Answer 45, after the cross-reviews:** R7 gains the unreadable header and the number not its file's, and G6's
    fixture is a file with no header line.
+8. **The fixtures are in the real lines' forms, numbered so each target is in the fixture** (at the build): each header,
+   inbox and `Read up to` line is in a form the boxes at `records` `f89dd671` hold, its words and numbers made small. The
+   real lines themselves are read at the rehearsals, by `every-header-read` and the spot checks.
+9. **The checks' readings, to be confirmed** (cl-rv1 msg 288, Q2 to Q6): `files` counts a box's files but its inbox and
+   indexes; `inboxLines` counts the lines that read, not a heading or prose; a `no-answer` line is seen as well as
+   listed, so it isn't in the inbox's identity; a `waiting` line's `message` is the target waited on; a file's final
+   newline is its line ending, not its body's.
+10. **R3 is `@designed`** (cl-rv1 msg 288, Q1): every store's config carries `relay.folder`, so what "a relay in the
+    store's config" names isn't yet a thing a scenario can make.
+11. **C8's `devalbo` as a target is held by its `to`:** `cl-rv1/2`, to `cl-vk7, devalbo`, is a row (C8) and devalbo's
+    seen of it is at the run's time (C6). A target `devalbo msg N` names a box devalbo hasn't, so it's the contract's
+    `no-box-here` or a row, a question I haven't asked; none is in the boxes.
+12. **`from` has no scenario:** no header at `f89dd671` holds it in a form I could find; the builder's unit case holds
+    the one the scan counted.
+13. **S1's and S2's fake** waits on its shape, cl-vk7's (msg 288): each is an `it.todo` till the reconciliation.
+14. **P1 is 4 seeds through the script's line,** each two sittings, 20 runs: its cost measured at the reconciliation,
+    `migrateBoxes` with the fake context if it runs past a minute.
+15. **E1 holds `inbox --unread`, `sliks` and `status` after,** each exit 0, and `sliks` refused before: the reads on
+    `records` boxes as the switch-over leaves them, but for the hand-written messages, which the block renders over.
+16. **After my hand-off, answers 46 to 56** (msgs 652 to 655): the spot checks are cl-rp1's, so my own sets and reading
+    cl-vk7's sample are gone (46); Y3b reruns devalbo's run on another clock (47); the retirement's checks, above (51);
+    S2 holds `workspaceConfigAt(files, root)`, not `ctx.workspaceConfig`, and no longer a store with no JSON root,
+    which reads no flags (52); C2d holds one inbox line of each kind cl-vk7 found (56); S1 holds the fake,
+    `fakeCode`'s `committed` (cl-vk7 msg 255), its refusal `CommitUnknown`.
+17. **Answer 57** (Q1 to Q8): R3 is a relay answering, not a config's field, and waits on Q9 (cl-rv1 msg 290); the
+    count step takes `inboxLines` and `linesSeen` by hand, each line counted once by its fate, and no longer adds up
+    the inbox's listed lines, since what's said of one message among several counts in neither. C2d gains its counts.
+18. **Answer 58** (Q9): every run passes `--relay`, `NO_RELAY` unless a scenario serves the tests'; R3 is out of
+    `@designed`, the run and the gate each refused naming the tests' relay.
+19. **Answer 59** (cl-vk7's readings of 56): C2d gains a `Seen … by ping, none to me:` line, its message `not-to-me`,
+    and a line naming messages only in parentheses, `reads-nothing`: 10 inbox lines, 7 seen.
+20. **Answer 60** (cl-vk7's Q1 to Q11): the count step holds `inboxLines = linesSeen +` the inbox's listed lines not
+    `forTheRecord`, an equality again (Q8); C3 gains a `to` in another order and a `→ nobody`, each
+    `to-in-byte-order`, and names every difference's reason, the page's `to` compared as a set (Q4); R13,
+    `DIFFERENCE_UNLISTED`, `@designed` till Q10 names a file that reaches it (Q5); S3 holds `ctx.facts.relayAnswers`
+    over Node's facts against the tests' relay and none, and over the fake's `relaysAnswering` (the seams).
+21. **Answers 61 and 62:** C3 gains a relation that waited a round, `relations-in-row-order`, the page's relations
+    compared as a set (61); R13 is a scenario again, `→ cl-albo1 and cl-rv1` refused `DIFFERENCE_UNLISTED`, beside
+    cl-vk7's unit case (62, reversing 61's "R13 leaves the scenarios"); C9 reads `usage` for `scripts/migrate-boxes`,
+    the record naming what ran (62).
+22. **Answer 63:** C9 reads `usage` for `scripts migrate-boxes`, the form `commandNameSchema` takes, in place of 62's
+    `scripts/migrate-boxes`.
+23. **Answer 64** (cl-ops1 msg 217): S2 holds `workspaceConfigAt` over the store's `FileOps`, not `Context`'s `Files`;
+    `FLAGS_INVALID` held as `FlagsInvalid`, whose message doesn't carry the code. Node's seams give `nodeContext` a
+    throwaway `HOME`, which it requires. Run over the merge at `ecbe1bd6` in a scratch copy: tsc clean, 24 seams pass.
+24. **Over the reconciliation at `071c42fe`** (cl-ops1 msg 219), five faults of my steps, each fixed: `rowsOfSlik`
+    looked a `slikWritten` up by a `slikId` it hasn't, keyed by its writer and number; "nothing is written" counted the
+    report's file, ` slik` matching `json file sliks/…`, now each store's slik kinds alone; R3's step said `it names`,
+    which the secrets scan's `it names (.+)` took as well; C9's leading `…` wanted a character before `scripts`; and
+    "the report names …'s difference" took its arguments wrong from a nested group, found once C3's round trip passed.
+    "a slikWritten twice" compared ids, always distinct, and now compares keys. Run over `071c42fe` in a scratch copy:
+    84 pass, and the 12 failing are cl-ops1's 5 to 8, for cl-albo1 (C7; R7, R10b, R12; R8; C2d).
+25. **Answer 65** (cl-ops1's 5 to 8): C7 holds a message already in the store as its file has it, left alone, and C7b one
+    that differs, refused `MESSAGE_DIFFERS` naming its file, nothing written; "the store holds these messages" takes an
+    optional `at` for it. A prose line that begins with a name is `reads-nothing` and counted, C2e, so R7 loses its
+    `mouth` example, R10b's `FORM_UNKNOWN` comes from a header's unknown word, and R12's bad line is an unplaced time,
+    `TIME_UNPLACED`. C3's field differences were my own fault, fixed at `0a5252b1`. Over `071c42fe` with these: 296
+    pass across the three features; C2d, C2e, C7b, R8 and R12 fail on each store, each on what answer 65 has cl-vk7
+    build.
+26. **Answer 66:** C7c holds a message already in the store with a relation its file at a later commit doesn't name,
+    refused `MESSAGE_DIFFERS` naming `relations`, nothing written; its second commit carries cl-rv1's inbox, without
+    which no year is read for cl-vk7's messages and the run is `FORM_UNKNOWN` first. Over `63fb161a` with `3cbe59be`'s
+    changes and C7c: 306 pass across the three features; C7c fails on each store, exit 1, the round trip's throw,
+    which answer 66 has cl-vk7 make the refusal.
+
+27. **Answer 67, devalbo's amendment:** `FORM_UNKNOWN`, `TIME_UNPLACED` and `DIFFERENCE_UNLISTED` become `unmapped`
+    lines, kept whole and accepted by name. R7, R8, R10b, R12, R13 and C8b go, replaced by U1 to U5; G8 is the gate's
+    seventh condition, failing then held once `accepted.json` names the line; "every condition" names
+    `unmapped-accepted`; the identities count a kept header among the files and a kept inbox line among the inbox's
+    lines, and a box's file kept unmapped is accounted for.
+28. **Answer 68, devalbo's amendment:** the rehearsals stage. S1 to S4 hold `--stage` and `rows-as-staged`; the report
+    readers read a staged run's report from its folder; "every condition" names `rows-as-staged` when the gate runs
+    over a staging. My own rehearsals become stagings, my note naming the folder and commit for cl-rp1 and cl-ops1, and
+    no copy of the shared store is made.
+29. **Answer 69** (Q15, Q16): answer 66 corrected, a relation named and not held yet is to write, C7c standing; S2b, the
+    gate over the staging before the sitting, `rows-as-staged` held with nothing written yet.
+30. **Answer 70** (cl-vk7's Q17 to Q20): the staged rows read to its shape, a key an object, devalbo's seens with no
+    path, a line a number; S1 also holds the message's key and no fact id. Over a scratch tree, `c693a220` with
+    cl-vk7's `f29e1b09` and my `400f04c4` laid over, two faults of my own in answer 67's steps showed: devalbo's
+    acceptance wrote `line` as a string, and "kept nothing unmapped" matched "kept (\S+) unmapped". Each fixed; every
+    case of answers 1 to 67 passes there, 100 on two stores, and S1 to S4 and S2b wait on answer 68's part.
+31. **The planted faults, over the build through answer 67** (the scratch tree of 30, a fault at a time in the script,
+    the cases meant to catch it run with it in and put back, on the JSON store):
+    - F1, a held message's time not compared: C7b fails. F2, its relations not compared: C7c fails.
+    - F3, `accepted.json` not read: G8 fails. F4, the relay not probed: R3 fails.
+    - F5, `to-in-byte-order` given as `whitespace`: C3 fails. F6, `reads-nothing` not listed: C2d and C2e fail.
+    - F7, a relation's waiting not reported: G4 fails; C5 doesn't, its waiting line given as well by a seen.
+    - F8, the `sliksPages` flag ignored: the pages' flag cases fail.
+    - F9, a seen's waiting not reported: nothing failed, every case's seen waiting beside a relation's. **C5c** is added:
+      a seen of a message not held yet, no relation waiting; it fails with F9, and passes put back.
+    - Each passes with its fault put back.
+32. **P1's cost:** 77s at the reconciliation's tree, 4 seeds one after another, each two sittings of 10 runs (~19s a
+    seed). Each seed and each sitting has a workspace of its own, so they run at once (`describe.concurrent`, the two
+    sittings in `Promise.all`): 17s, the same seeds, orders and checks.
+
+33. **Answers 71 to 73.** 71 moved the cleanup to a slice of its own, and 72 withdrew it; this plan never took 71. "At the
+    retirement" is written out to 72's scope, every test of the script with it. Answer 73: the staged row is the
+    contract's `stagedRowSchema`, `path` nullable (`e2b9cdb9`).
+34. **The planted faults over answer 68's build** (`838d991a` laid over the scratch tree of 30): G1, a row written and
+    not staged ignored: S4 fails. G4, the sitting always taken as run: S2b fails. G2, a row staged and not written
+    ignored, and G3, a row's fields not compared: nothing failed. **S4b** (a message row staged that the sitting didn't
+    write) and **S4c** (a staged message's text changed) are added; G2 fails S4b, G3 fails S4c, each passes put back.
+    S4 also names its line. Over that tree every case of the feature passed, 116 on two stores, before these.
+35. **Answer 74** (cl-rp1's 8 to 10, devalbo's decision on 8). **C1c:** `;` clauses that are relations, `follows` and
+    `adds to`, each a row with the word row 31 stores (`after`, `adds`). **C1d:** `;` clauses that aren't (`in place of`,
+    `merge …`), kept in the header line, no row. **C1e:** a `;` relation to a box not run yet waits, `of` a relation `from`
+    its file, and the next run writes it. The waiting step names `of` and `from`, and C5 and C5c use it. The count step
+    reads `listedFiles`, `listedRelations` and `listedLines`, each equal to the report's listings, `listed` gone; the
+    listings moved to `listingsOf` in the world. cl-ops1's lint fixes from `d1b71712` taken as written (`2f325e6a`). Over
+    the scratch tree without 74's build: 16 fail on the JSON store, each on 74's three parts, the rest passing.
+36. **Answer 75** (Q22): `relayAnswers`, `relaysAnswering` and S3 go at the retirement if nothing else probes a relay
+    by then, as "At the retirement" had it.
+37. **Answer 76** (devalbo: "let's not over implement the leftover stuff the clankers can categorize as best effort on
+    their own"): 74's 9 and 10 fall, and their checks with them: the waiting step's `of` and `from`, and the three listed
+    counts. The count step is back to its identities over the report's listings (`listingsOf` kept); C5, C5c and C1e
+    check a waiting line by its target alone. 74's 8 stays: C1c to C1e. Over the scratch tree without 8 built, C1c and C1e
+    fail, each on its `;` relation, and the other 61 cases pass on the JSON store. From here a leftover of form, detail,
+    shape or wording is mine to categorize, best effort, said here.
+38. **Answer 78** (cl-rp1's S1-1): **C1f**, a target with no writer takes its writer within its own clause:
+    `[msg 3, re cl-rv1 msg 2, after msg 2]` relates `after` to cl-vk7/2, the header's own writer's, and `re cl-rv1 msg 1, 2`
+    to cl-rv1's 1 and 2. Over `main` at `e6e641b7`, before 78's build, it fails on the misread itself: cl-vk7/3's
+    relations to cl-rv1/2 are `re` and `after`.

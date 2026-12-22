@@ -1,17 +1,17 @@
 import { spawn } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
-import { toolOutputSchema } from "../../../src/adapters/ports.ts";
-import type { Scenario } from "../../helpers/featureWorld.ts";
-import type { RealRun } from "../../helpers/realDalbo.ts";
-import { standInGit } from "./standInGit.ts";
+import { toolOutputSchema } from "../../../../src/adapters/ports.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
+import type { RealRun } from "../../../helpers/realDalbo.ts";
+import { standInGit } from "../standInGit.ts";
 
 /**
  * A secrets scan scenario's repo (slice-024): what its files hold, git's list of them, the allow
  * list's rows; and `bin/scrubCheck.ts` run there, a stand-in git first on its PATH.
  */
 
-const CHECK = join(import.meta.dirname, "..", "..", "..", "bin", "scrubCheck.ts");
+const CHECK = join(import.meta.dirname, "..", "..", "..", "..", "bin", "scrubCheck.ts");
 export const LIST = "secrets-scan-allowed.approved.json";
 export const WHY = "a made-up value, for a test";
 export const APPROVED = "devalbo, 2026-12-20: a test's words";

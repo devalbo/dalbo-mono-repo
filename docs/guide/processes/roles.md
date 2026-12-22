@@ -123,7 +123,10 @@ builder nothing of its plan before then; asks about the contract at any time
 
 ## Reconciler
 
-Often the [slice owner](#slice-owner), and today the planner as well. A planner isn't impartial here, having written the
+**Two reconciliations, two takers, on trial** (devalbo, 2026-12-21: "yes, let's try cl-ops1 running reconciliation for now", after "i don't need you tied up"): the plans' (planning 3) is the planner's, design work; the
+build's (building 2 to 4), the scribe's, who takes it on through the candidate and the land, so one run is both the
+reconciliation's last and the candidate's, and the planner is free for the next design. Before, often the [slice
+owner](#slice-owner), and the planner as well. A planner isn't impartial here, having written the
 design; what holds it is that both sides must
 say settled ([planning](planning.md) 3.2).
 
@@ -135,6 +138,22 @@ say settled ([planning](planning.md) 3.2).
 - **Brings the build and the checks together:** merges them, reviews, runs everything, and sends what's wrong
   back to whose it is ([building](building.md#2-brought-together) 2).
 - **Merges into the slice's branch** once it's signed off ([building](building.md) 4).
+
+**In a migration slice** ([concepts](../concepts.md#slice), its kind), the roles split this way (devalbo, 2026-12-21, of the split between cl-albo1 and cl-ops1 for slice-012f: "yes, but this arrangement of roles is somewhat unique to this (and other migration) scenario"); other kinds
+keep the trial above:
+
+- **The planner and slice owner** (cl-albo1): the design and contract; the start; the plans' reconciliation; every
+  contract question and change through the build; the slice's record and story; the retro.
+- **The reconciler** (cl-ops1): the build's reconciliation, the candidate and the land, and **the migration itself,
+  orchestrated:** the copies made safe, the rehearsals asked for and read, the lessons gathered, the sitting's blocks
+  written in order, the gate run, `landing.md` filled. Each data owner (each clanker, its own box) rehearses, runs and
+  checks its own.
+- **The state:** the reconciler signs the `slice set` for its own acts (signed off, candidate passed, landed), as its
+  act; the slice owner's story says each.
+- **A rehearsal's lesson:** a bug goes to the builder; one that's a design fault (the contract can't hold what the data
+  is) goes to the slice owner, who changes the contract and sends it to both halves.
+- **The docs:** the builder's, with the code; checked at the plans' merge by the slice owner and at the build's by the
+  reconciler.
 - **Decides it's done enough to land, and hands off** to the scribe ([merging](merging.md) 1).
 
 Doesn't sign off, and doesn't decide what neither side will settle: that goes to the slice owner.

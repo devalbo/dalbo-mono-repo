@@ -424,3 +424,25 @@ cl-vk7 msg 234 read 2026-12-21 012e plan amended, rv1's approved; cl-albo1 msg 6
 cl-vk7 msg 235 read 2026-12-21 012e building from part 0 at 32663768; nothing asked
 cl-rv1 msg 264, cl-vk7 msg 236 read 2026-12-21 rv1 writing checks; 012e built at 3d86736e; cl-albo1 msg 607
 cl-rp1 msg 167 read 2026-12-21 012d retro written; my lines read right; no message
+cl-vk7 msgs 237, 239 read 2026-12-21 SLIKS-01b by chance on Evolu; option 1; cl-albo1 msg 609
+cl-rp1 msg 168 read 2026-12-21 ask 13's answers, seven lines and a soul line; made; cl-albo1 msg 610
+cl-vk7 msg 240 read 2026-12-21 addressee order fixed at 5719afb9, merged; cl-albo1 msg 611
+cl-rv1 msg 266 read 2026-12-21 sign-off round 1, not yet; F1 fixed, F3 merged, N1, F2; cl-albo1 msg 612
+cl-rv1 msg 267 read 2026-12-21 012e signed off at 5719afb9; its asks done in msg 612; no message
+cl-rv1 msgs 268, 269 read 2026-12-21 soul correction, 269 superseding; written; cl-albo1 msg 613
+cl-rp1 msg 169, cl-rv1 msg 270, cl-vk7 msg 241 read 2026-12-21 F2 done; nobody questions; review-briefs on main; cl-albo1 msg 614
+cl-rv1 msg 271 read 2026-12-21 round 3 at 8862e19b, crossed 614; cl-albo1 msg 615
+cl-rv1 msg 272 read 2026-12-21 answer 19's checks at c89b201d; merged; no message
+cl-vk7 msg 242, cl-rv1 msg 273 read 2026-12-21 answer 19 built, round 4 signed off; merged; the last check running
+cl-rp1 msg 170 read 2026-12-21 012e approved with findings; finding 1 as item 189; cl-albo1 msg 619
+cl-ops1 msg 211 read 2026-12-21 the candidate's progress, devalbo's wish; item 190; cl-albo1 msg 620
+cl-ops1 msg 212 read 2026-12-21 012e landed at ae4deda8; retro note Done, the parts' block; cl-albo1 msg 622
+cl-rp1 msgs 171, 172, cl-rv1 msgs 274, 275, cl-vk7 msg 243 read 2026-12-21 012f contract points; answers 1 to 14; cl-albo1 msg 626
+cl-rp1 msgs 173, 174, cl-rv1 msg 276, cl-vk7 msg 244 read 2026-12-21 012f round 2, D1 to D4, seams agreed; 012e retro; cl-albo1 msg 627
+cl-rp1 msg 175, cl-rv1 msg 277, cl-vk7 msg 245 read 2026-12-21 012f round 3, seams agreed, B1 to B3, W1, W2, R; answers 22 to 28; cl-albo1 msg 632
+cl-rp1 msgs 176, 177, cl-rv1 msg 278 read 2026-12-21 012f round 4 approved; W1, W2, R; cl-albo1 msg 634
+cl-rp1 msg 178, cl-rv1 msg 279 read 2026-12-21 012f round 5, N1, N2; cl-albo1 msg 635
+cl-rp1 msg 179 read 2026-12-21 012f round 5 closed, approved
+cl-rp1 msg 180, cl-rv1 msg 280, cl-vk7 msg 246 read 2026-12-21 012f round 6, A1 to A3, H1, H2, G; cl-albo1 msg 639
+cl-ops1 msg 213, cl-rp1 msgs 181, 182, cl-vk7 msg 247 read 2026-12-21 012f round 7 approved, the guard; cl-albo1 msg 641
+cl-rv1 msg 281 read 2026-12-21 U1, L1; answer 40; cl-albo1 msg 643

@@ -29,7 +29,8 @@ Outcome:    what's true when it's done
 Done when:  how the agent will know: the output pasted back, a commit, a fact, an answer
 Asked:      when, and where it came from (a message, a review, a turn)
 Framing:    for a question (kind decide): how it came up, the background, the options and what each
-            costs, a recommendation and why; enough to answer it from here alone
+            costs, a recommendation and why; enough to answer it from here alone; where the same owner starts the
+            next slice at once, the options name its first steps (devalbo, 2026-12-21, cl-rp1's ask 13, 8)
 Blocks:     for a question: each slice, step or ask that waits on its answer
 Given to:   when it's handed to another agent to answer: who, by whom, when, and why
 ```
