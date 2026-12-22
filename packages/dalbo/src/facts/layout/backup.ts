@@ -108,14 +108,10 @@ export const backupsOf = async (folder: StoreFolder, of: BackupOf): Promise<Back
 const sqliteCopied = async (file: SqliteFile, into: string, lockWait: LockWait): Promise<void> => {
   const waitMs = lockWait.ms();
   holdingSqlite(file, waitMs, () => {
-    const copier = openedSqlite(file, { waitMs, readOnly: true });
-    try {
-      lockedWhenBusy(file, waitMs, () => {
-        copier.exec(`VACUUM INTO '${into.replaceAll("'", "''")}'`);
-      });
-    } finally {
-      copier.close();
-    }
+    using copier = openedSqlite(file, { waitMs, readOnly: true });
+    lockedWhenBusy(file, waitMs, () => {
+      copier.exec(`VACUUM INTO '${into.replaceAll("'", "''")}'`);
+    });
   });
   await chmod(into, (await stat(file)).mode);
 };

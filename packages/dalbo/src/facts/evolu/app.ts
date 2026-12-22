@@ -50,7 +50,7 @@ export const ownersIn = async (folder: EvoluFolder, author: Agent) => {
 };
 export type Owners = Awaited<ReturnType<typeof ownersIn>>;
 
-/** An author's Evolu app over the database in `at`, their owners given, and how to end it. */
+/** An author's Evolu app over the database in `at`, their owners given; ended by `await using`. */
 export const appAt = async (
   tables: AnyTables,
   at: EvoluFolder | FilePath,
@@ -58,24 +58,30 @@ export const appAt = async (
   { appOwner, group }: Owners,
   deps: EvoluDeps = nodeEvoluDeps(),
 ) => {
+  // Ended in the reverse of this, and so when making the app fails partway.
+  await using opening = new AsyncDisposableStack();
   // Evolu's Node driver opens `<name>.db` in the working directory; see evoluNode.ts.
   const previous = process.cwd();
   process.chdir(at);
-  const run = createRun(deps);
-  // The author's own owner stays on this machine: only the group syncs.
-  const evolu = await run.ok(
-    createEvolu(tables, {
-      appName: AppName.orThrow(`${APP_PREFIX}-${author}`),
-      appOwner,
-      transports: [],
-    }),
-  );
-  const end = async () => {
-    await evolu[Symbol.asyncDispose]();
-    run[Symbol.dispose]();
+  opening.defer(() => {
     process.chdir(previous);
-  };
-  return { evolu, deps, group, end };
+  });
+  const run = createRun(deps);
+  opening.defer(() => {
+    run[Symbol.dispose]();
+  });
+  // The author's own owner stays on this machine: only the group syncs.
+  const evolu = opening.use(
+    await run.ok(
+      createEvolu(tables, {
+        appName: AppName.orThrow(`${APP_PREFIX}-${author}`),
+        appOwner,
+        transports: [],
+      }),
+    ),
+  );
+  const opened = opening.move();
+  return { evolu, deps, group, [Symbol.asyncDispose]: () => opened.disposeAsync() };
 };
 
 /** An author's Evolu app over their own database in the store's folder, there already: `madeWhole` makes it. */

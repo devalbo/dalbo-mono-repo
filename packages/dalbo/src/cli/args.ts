@@ -40,6 +40,9 @@ export const refuse = (ctx: Context, error: CommandError): number => {
     ctx.print(error.output);
     ctx.printError(renderError(error, ctx.sayError));
   }
+  if (error.closeError !== undefined) {
+    ctx.printError(shownWords(`dalbo: closing the store failed too: ${error.closeError}`));
+  }
   return UNABLE;
 };
 

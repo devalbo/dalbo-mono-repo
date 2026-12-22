@@ -21,15 +21,15 @@ export const openEvoluReader = async <S extends FactSchemas<S>>(
   schema: EvoluSchema<S>,
   options: Pick<EvoluStoreOptions, "folder" | "author">,
 ): Promise<FactStore<S>> => {
-  const { evolu, group, end } = await appIn(schema.tables, options.folder, options.author);
+  const app = await appIn(schema.tables, options.folder, options.author);
   return {
     // It refuses every write, keeping none.
     batches: "all-or-none",
     write: () => Promise.reject(neverWritten(options.author)),
     keep: () => Promise.reject(neverWritten(options.author)),
-    list: listerOver(schema, evolu, group),
+    list: listerOver(schema, app.evolu, app.group),
     exclusive: (body) => body(),
-    close: end,
+    [Symbol.asyncDispose]: () => app[Symbol.asyncDispose](),
   };
 };
 
@@ -76,7 +76,7 @@ const openedOnce = (others: OtherAuthors) => {
   };
   return {
     now: async () => Promise.all((await others.now()).map((author) => opening(author))),
-    close: async () => {
+    [Symbol.asyncDispose]: async () => {
       await last;
       await opened.disposeAsync();
     },
@@ -103,9 +103,10 @@ export const everyEvoluStore = (
     list: async (type) =>
       together(await Promise.all([own, ...(await theirs.now())].map((store) => store.list(type)))),
     exclusive: (body) => own.exclusive(body),
-    close: async () => {
-      await theirs.close();
-      await own.close();
+    [Symbol.asyncDispose]: async () => {
+      await using closing = new AsyncDisposableStack();
+      closing.use(own);
+      closing.use(theirs);
     },
   };
 };

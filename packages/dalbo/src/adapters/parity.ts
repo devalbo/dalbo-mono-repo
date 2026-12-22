@@ -17,10 +17,18 @@ export const parityOver = (facts: Facts): Facts => ({
       return facts.open(judged, choice);
     }
     const { holds } = judged;
+    // One that fails to open closes those opened before it, in the reverse of opening (slice-033).
+    await using opened = new AsyncDisposableStack();
     // The JSON store first: the one whose opening can be refused, a journal replayed as it opens.
-    const json = holds.includes(JSONL_FS) ? await facts.openJson(judged, choice) : null;
-    const sqlite = holds.includes("sqlite") ? await facts.openSqlite(judged, choice.author) : null;
-    const evolu = holds.includes("evolu") ? await facts.openEvolu(judged, choice) : null;
+    const json = holds.includes(JSONL_FS) ? opened.use(await facts.openJson(judged, choice)) : null;
+    const sqlite = holds.includes("sqlite")
+      ? opened.use(await facts.openSqlite(judged, choice.author))
+      : null;
+    const evolu = holds.includes("evolu")
+      ? opened.use(await facts.openEvolu(judged, choice))
+      : null;
+    // All open: they're the parity store's to close now.
+    opened.move();
     return devParityStore({ sqlite, evolu, json });
   },
 });

@@ -69,18 +69,14 @@ const sizeOf = (path: string): number => {
 const listIn = (url: MigrationsUrl): readonly Migration[] => {
   // no wait inside SQLite: `retried` times it, trying the files again as they are then
   const db = openedSqlite(url, { waitMs: NEVER, readOnly: true });
-  try {
-    const table = db
-      .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'")
-      .get();
-    if (table === undefined) return [];
-    return db
-      .prepare("SELECT name, hash FROM __drizzle_migrations ORDER BY id")
-      .all()
-      .map((row) => migrationSchema.parse({ name: row["name"], hash: row["hash"] }));
-  } finally {
-    db.close();
-  }
+  const table = db
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'")
+    .get();
+  if (table === undefined) return [];
+  return db
+    .prepare("SELECT name, hash FROM __drizzle_migrations ORDER BY id")
+    .all()
+    .map((row) => migrationSchema.parse({ name: row["name"], hash: row["hash"] }));
 };
 
 const urlOf = (path: string, query: string): MigrationsUrl => {

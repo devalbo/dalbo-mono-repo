@@ -6,6 +6,7 @@ import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
 import { findRoot } from "../commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "../commands/result.ts";
 import { lockedError } from "../commands/store/refusals.ts";
+import { bodyError, closeErrorOf } from "../facts/parity/bodyError.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
 import { authorOf } from "../commands/storeChoice.ts";
 import type { FactOf, DalboFacts } from "../facts/schema.ts";
@@ -145,9 +146,11 @@ const saidWhenLocked = async (
 ): Promise<number> => {
   try {
     return await run();
-  } catch (error) {
-    if (error instanceof StoreLocked) return refuse(ctx, lockedError(error));
-    throw error;
+  } catch (thrown) {
+    const error = bodyError(thrown);
+    if (!(error instanceof StoreLocked)) throw thrown;
+    const closeError = closeErrorOf(thrown);
+    return refuse(ctx, { ...lockedError(error), ...(closeError === null ? {} : { closeError }) });
   }
 };
 

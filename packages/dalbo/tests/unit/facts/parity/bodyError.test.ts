@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { bodyError, closeErrorOf, closesSaid } from "../../../../src/facts/parity/bodyError.ts";
+
+/** A body's error told from its closes' (slice-033, Design 6; case 11). */
+
+/** What's thrown when `body` ends as it does over stores whose closes each throw their words. */
+const thrownBy = async (body: () => Promise<unknown>, ...closes: readonly string[]) => {
+  try {
+    await using opened = new AsyncDisposableStack();
+    for (const words of closes) opened.defer(() => Promise.reject(new Error(words)));
+    await body();
+  } catch (thrown) {
+    return thrown;
+  }
+  return null;
+};
+const BODY = new Error("the body's");
+const failing = () => Promise.reject(BODY);
+const worked = () => Promise.resolve();
+
+describe("a body's error, its stores closed after it", () => {
+  it("is as it is, with no close's, when every close works", async () => {
+    const thrown = await thrownBy(failing);
+    expect([bodyError(thrown), closeErrorOf(thrown)]).toEqual([BODY, null]);
+    expect(bodyError("no error")).toBe("no error");
+  });
+
+  it("is the body's, under every close's, those said in the order they closed", async () => {
+    const thrown = await thrownBy(failing, "opened first", "opened last");
+    expect(bodyError(thrown)).toBe(BODY);
+    expect(closeErrorOf(thrown)).toBe("Error: opened last\nError: opened first");
+  });
+
+  it("is none when the body worked: what's thrown is all the closes'", async () => {
+    expect(closesSaid(await thrownBy(worked, "the only one"))).toBe("Error: the only one");
+    expect(closesSaid(await thrownBy(worked, "first", "last"))).toBe("Error: last\nError: first");
+  });
+});

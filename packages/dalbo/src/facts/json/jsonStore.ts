@@ -198,6 +198,6 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     },
     exclusive,
     everyPage: (check) => locked(() => everyPageIn(ports, files, check)),
-    close: () => Promise.resolve(),
+    [Symbol.asyncDispose]: () => Promise.resolve(),
   };
 };

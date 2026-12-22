@@ -19,6 +19,7 @@ import {
   type FactType,
   factTypeNameSchema,
 } from "../schema.ts";
+import { bodyError } from "../parity/bodyError.ts";
 import { StoreLocked } from "../json/storeLocked.ts";
 import type { LockWait } from "../lockWait.ts";
 import type { Agent } from "../sliceSchema.ts";
@@ -64,15 +65,12 @@ export const bringUpEvolu = async <S extends FactSchemas<S>>(
   );
   for (const author of authors) {
     try {
-      const reader = await open(schema, { folder, author });
-      try {
-        for (const type of types.slice(0, 1)) await reader.list(type);
-      } finally {
-        await reader.close();
-      }
+      await using reader = await open(schema, { folder, author });
+      for (const type of types.slice(0, 1)) await reader.list(type);
     } catch (error) {
       // a lock held past its wait is every command's refusal, no author's database failing
-      throw error instanceof StoreLocked ? error : new EvoluBringUpFailed(author, error);
+      const own = bodyError(error);
+      throw own instanceof StoreLocked ? error : new EvoluBringUpFailed(author, own);
     }
   }
   return authors;
@@ -97,12 +95,8 @@ const sqliteRewritten = async (
   const rewrite = await rewriteOld(sqliteRowsIn(file, lockWait), by);
   bringUpSqlite(DALBO_SQLITE, file, lockWait);
   if (rewrite.gone.length > 0) {
-    const store = openSqliteStore(DALBO_SQLITE, file, null, lockWait);
-    try {
-      await store.rewrite(rewrite.gone, rewrite.written);
-    } finally {
-      await store.close();
-    }
+    await using store = openSqliteStore(DALBO_SQLITE, file, null, lockWait);
+    await store.rewrite(rewrite.gone, rewrite.written);
   }
   return { authors: [], ids: rewrite.ids };
 };
@@ -138,13 +132,9 @@ const rewrittenIn = async (
   running: Making["running"],
 ): Promise<void> => {
   await madeWhole(OLD_EVOLU.tables, { folder, author }, running);
-  const { evolu, group, end } = await appIn(OLD_EVOLU.tables, folder, author);
-  try {
-    const ids = new Map(rows.map(({ id, fact }) => [id, fact]));
-    await rewriterOver<DalboFacts>(evolu, OLD_EVOLU.tables, group, author)(gone, ids);
-  } finally {
-    await end();
-  }
+  await using app = await appIn(OLD_EVOLU.tables, folder, author);
+  const ids = new Map(rows.map(({ id, fact }) => [id, fact]));
+  await rewriterOver<DalboFacts>(app.evolu, OLD_EVOLU.tables, app.group, author)(gone, ids);
 };
 
 /**

@@ -51,13 +51,9 @@ const listed = async (
 
 /** The tables a SQLite file holds, by name. */
 const tablesIn = (file: SqliteFile, waitMs: LockWaitMs): ReadonlySet<string> => {
-  const db = openedSqlite(file, { waitMs, readOnly: true });
-  try {
-    const rows = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
-    return new Set(rows.map((row) => String(row["name"])));
-  } finally {
-    db.close();
-  }
+  using db = openedSqlite(file, { waitMs, readOnly: true });
+  const rows = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
+  return new Set(rows.map((row) => String(row["name"])));
 };
 
 /** A version-1 SQLite file's rows, read from a copy made where nothing else can change it. */
@@ -68,12 +64,8 @@ export const readOldSqlite = async (file: SqliteFile, lockWait: LockWait): Promi
     await writeFile(copy, await readFile(file));
     if (existsSync(`${file}-wal`)) await writeFile(`${copy}-wal`, await readFile(`${file}-wal`));
     const tables = tablesIn(copy, lockWait.ms());
-    const store = openSqliteStore(v1SqliteOf(DALBO_SQLITE.migrations), copy, null, lockWait);
-    try {
-      return await listed(store, (type) => tables.has(tableNameOf(factTypeNameSchema.parse(type))));
-    } finally {
-      await store.close();
-    }
+    await using store = openSqliteStore(v1SqliteOf(DALBO_SQLITE.migrations), copy, null, lockWait);
+    return await listed(store, (type) => tables.has(tableNameOf(factTypeNameSchema.parse(type))));
   } finally {
     await rm(folder, { recursive: true, force: true });
   }
@@ -96,12 +88,8 @@ const once = <R extends StoredHead>(lists: readonly (readonly R[])[]): R[] => {
 export const readOldEvolu = async (folder: EvoluFolder): Promise<OldRows> => {
   const each: OldRows[] = [];
   for (const author of await evoluAuthorsIn(folder)) {
-    const store = await openEvoluReader(V1_EVOLU, { folder, author });
-    try {
-      each.push(await listed(store, () => true));
-    } finally {
-      await store.close();
-    }
+    await using store = await openEvoluReader(V1_EVOLU, { folder, author });
+    each.push(await listed(store, () => true));
   }
   return {
     slice: once(each.map((rows) => rows.slice)),
@@ -181,12 +169,8 @@ const rowsOf = (db: SqliteConnection): readonly OldRow[] => {
 /** Every row the store at `file` holds, each checked as a row of its kind; a row that isn't, thrown. */
 export const sqliteRowsIn = (file: SqliteFile, lockWait: LockWait): readonly OldRow[] => {
   const waitMs = lockWait.ms();
-  const db = openedSqlite(file, { waitMs, readOnly: true });
-  try {
-    return lockedWhenBusy(file, waitMs, () => rowsOf(db));
-  } finally {
-    db.close();
-  }
+  using db = openedSqlite(file, { waitMs, readOnly: true });
+  return lockedWhenBusy(file, waitMs, () => rowsOf(db));
 };
 
 /**
@@ -228,21 +212,17 @@ export const evoluRowsIn = async (
 ): Promise<ReadonlyMap<Agent, readonly OldRow[]>> => {
   const held = new Map<Agent, readonly OldRow[]>();
   for (const author of await evoluAuthorsIn(folder)) {
-    const store = await openEvoluReader(OLD_EVOLU, { folder, author });
-    try {
-      const rows: OldRow[] = [];
-      for (const type of Object.keys(OLD_FACTS).filter(
-        (name): name is keyof typeof OLD_FACTS => name in OLD_FACTS,
-      )) {
-        for (const stored of await store.list(type)) rows.push(await evoluRowOf(type, stored));
-      }
-      held.set(
-        author,
-        rows.map((row) => checkedRow(row)),
-      );
-    } finally {
-      await store.close();
+    await using store = await openEvoluReader(OLD_EVOLU, { folder, author });
+    const rows: OldRow[] = [];
+    for (const type of Object.keys(OLD_FACTS).filter(
+      (name): name is keyof typeof OLD_FACTS => name in OLD_FACTS,
+    )) {
+      for (const stored of await store.list(type)) rows.push(await evoluRowOf(type, stored));
     }
+    held.set(
+      author,
+      rows.map((row) => checkedRow(row)),
+    );
   }
   return held;
 };

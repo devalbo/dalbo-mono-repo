@@ -568,6 +568,12 @@ From the repo's root: `pnpm dalbo <command>`.
 - **A lock held past its wait is `STORE_LOCKED`, said in one place** (slice-033): the store folder's or SQLite's, met at
   the look, the open, a list, a write or a migration's step, it's thrown as `StoreLocked` and refused by `runRecorded`
   for every command, exit 2, nothing written; no command catches it.
+- **A store closes by `await using`** (slice-033): a `FactStore` is an `AsyncDisposable`, with no `close` to forget, and
+  several opened together go into one `AsyncDisposableStack`, closed in the reverse of opening, each of them though
+  another's close fails. A close that fails never hides what the command failed on: the refusal is said, then `dalbo:
+  closing the store failed too: …` on stderr, with the refusal's exit. When the command did all it was asked, a failed
+  close is a crash, exit 2. In a function with `await using`, a promise returned is `return await`ed, or the store
+  closes before it's settled.
 - **A crash exits 2, never 1** (slice-033): 1 is `poll --exit-code`'s "something to do". What's thrown is printed whole
   on stderr, its stack and causes too (`src/adapters/node/exit.ts`).
 - **A read lists the boxes' files before the messages' rows** (slice-033): a message's file is written after its row, so

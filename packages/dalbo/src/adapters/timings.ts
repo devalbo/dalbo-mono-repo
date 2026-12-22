@@ -75,7 +75,10 @@ export const timingOn = (clock: Clock): Timing => {
     keep: (rows) => time(`${kind} keep`, () => inner.keep(rows)),
     list: (type) => time(`${kind} list ${type}`, () => inner.list(type)),
     exclusive: (body) => inner.exclusive(body),
-    close: () => time(`${kind} close`, () => inner.close()),
+    [Symbol.asyncDispose]: () =>
+      time(`${kind} close`, async () => {
+        await inner[Symbol.asyncDispose]();
+      }),
   });
   // SQLite's held write timed as its write is, Evolu's write within it.
   const sqliteStore = (inner: SqliteStore<DalboFacts>): SqliteStore<DalboFacts> => ({

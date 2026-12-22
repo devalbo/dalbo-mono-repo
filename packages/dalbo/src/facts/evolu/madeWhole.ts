@@ -72,23 +72,16 @@ const databaseMade = async (
   folder: EvoluFolder,
   author: Agent,
 ): Promise<void> => {
-  const platform = platformApart(making);
-  const { evolu, end } = await appAt(
-    tables,
-    making,
-    author,
-    await ownersIn(folder, author),
-    platform.deps,
-  );
-  try {
+  {
+    // Both ended here, before the linking: the app, then its platform.
+    await using platform = platformApart(making);
+    const owners = await ownersIn(folder, author);
+    await using app = await appAt(tables, making, author, owners, platform.deps);
     for (const type of Object.keys(tables).slice(0, 1)) {
-      await evolu.loadQuery(
+      await app.evolu.loadQuery(
         createQueryBuilder(tables)((db) => db.selectFrom(type).select("id").limit(1)),
       );
     }
-  } finally {
-    await end();
-    await platform[Symbol.asyncDispose]();
   }
   for (const name of (await readdir(making)).filter((each) => each.endsWith(".db"))) {
     await linkedAs(join(making, name), join(folder, name));

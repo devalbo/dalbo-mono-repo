@@ -66,14 +66,10 @@ export const lockedWhenBusy = <R>(
 
 /** `body` with every other writer of the file held off, for the backup's copy. */
 export const holdingSqlite: HoldingSqlite = (file, waitMs, body) => {
-  const holder = openedSqlite(file, { waitMs, readOnly: false });
-  try {
-    lockedWhenBusy(file, waitMs, () => {
-      holder.exec("BEGIN IMMEDIATE");
-    });
-    return body();
-  } finally {
-    // Closing ends the hold: its transaction wrote nothing, so there's nothing to keep or undo.
-    holder.close();
-  }
+  // Closing ends the hold: its transaction wrote nothing, so there's nothing to keep or undo.
+  using holder = openedSqlite(file, { waitMs, readOnly: false });
+  lockedWhenBusy(file, waitMs, () => {
+    holder.exec("BEGIN IMMEDIATE");
+  });
+  return body();
 };

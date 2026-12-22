@@ -246,3 +246,7 @@ Filled in as the work goes.
 - **2026-12-22, part 5:** the five catches in `migrate` don't each pass a held lock on: `migrateFailed`, which they all call, throws it. `runRecorded` is given the CLI's `refuse`.
 - **2026-12-22, C20** (cl-albo1's msg 733, from part 4's trial): the boxes' files listed before the rows. Every read goes through one function, `importedRowsIn`, so none can take them in the other order; `tx` lists
   its own. The five reads that take no lock failed on the old order, a message sent as its box is listed, and pass now. A `msg-0.md` is no message now, so it's skipped, where it was refused.
+- **2026-12-22, part 6:** an Evolu store's last sync is what its stack does first, so its app ends though that sync fails. Which error was the body's is told in one file, `parity/bodyError.ts`, for every
+  command. A promise returned without `await` from a function with `await using` settles after the store has closed: a test of mine did it, and none of `src` does.
+- **2026-12-22, async held to bfg's principle 11** ("Async behaviour apart from logic"), as devalbo asked ("review devalbo software principles for async/await behavior as well"): two waits older than the slice have
+  their own timers, `retried` and `waitFor`. Both are given a clock in this slice, in a commit of its own, their signatures changed (devalbo: "it's ok to change signatures, do things the right way in the moment... it's preferred"; my msg 292 to cl-albo1).

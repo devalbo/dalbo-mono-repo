@@ -5,6 +5,8 @@ import type { Context } from "../../adapters/ports.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import type { StoreConfig } from "../../facts/layout/config.ts";
 import type { GivenHash } from "../../facts/migrating/steps.ts";
+import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
+import { closedAfter } from "./refusals.ts";
 import { whyOf } from "../../facts/storeWriteError.ts";
 import type { MigrationName } from "../../facts/layout/config.ts";
 import type { RebuiltStore, Steps } from "../../facts/migrating/steps.ts";
@@ -131,11 +133,16 @@ export const migrateFailed = (
   error: unknown,
   backup: BackupPath | null,
 ): CommandResult<never> => {
-  if (error instanceof StoreLocked) throw error;
-  return failed(
-    "MIGRATE_FAILED",
-    message`${step}: ${whyOf(error)}${lineBreak()}${backup === null ? "nothing was changed: run it again" : message`nothing was lost: run it again; as it was before: ${value(backup)}`}`,
-  );
+  const own = bodyError(error);
+  if (own instanceof StoreLocked) throw error;
+  const refusal = {
+    success: false,
+    error: {
+      code: "MIGRATE_FAILED",
+      message: message`${step}: ${whyOf(own)}${lineBreak()}${backup === null ? "nothing was changed: run it again" : message`nothing was lost: run it again; as it was before: ${value(backup)}`}`,
+    },
+  } as const;
+  return closedAfter(refusal, closeErrorOf(error));
 };
 
 /**

@@ -15,6 +15,8 @@ import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version
 import { REBUILDS } from "../../facts/migrating/steps.ts";
 import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../../facts/storeWhere.ts";
+import type { ShownWords } from "dalbo-brands";
+import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
 import type { LockWaitMs } from "../../facts/lockWait.ts";
 import type { StoreLockedOf } from "../../facts/storeHolding.contract.ts";
 import { type CommandError, type CommandResult, failed } from "../result.ts";
@@ -108,6 +110,32 @@ export const flagsRefusal = ({ file, why }: FlagsInvalid): CommandResult<never> 
     message`${value(file)} can't be read as the feature flags: ${why}${lineBreak()}nothing was written: put it right, or remove it for every flag's default, and run it again`,
   );
 
+/** `refusal`, with what a store's close threw after it, if one did: `closed`, in words. */
+export const closedAfter = (
+  refusal: { readonly success: false; readonly error: CommandError },
+  closed: ShownWords | null,
+): CommandResult<never> =>
+  closed === null ? refusal : { success: false, error: { ...refusal.error, closeError: closed } };
+
+/**
+ * What a body threw, refused as `told` says of its error, whether or not its store's close failed after
+ * it (slice-033, case 11); thrown on whole when `told` knows it for no refusal.
+ */
+export const refusedBy = (
+  thrown: unknown,
+  told: (error: unknown) => CommandResult<never> | null,
+): CommandResult<never> => {
+  const refusal = told(bodyError(thrown));
+  if (refusal === null || refusal.success) throw thrown;
+  return closedAfter(refusal, closeErrorOf(thrown));
+};
+
+/** A relay silent past the wait, or the feature flags not readable, refused; null for anything else. */
+export const slowOrFlags = (error: unknown): CommandResult<never> | null => {
+  if (error instanceof RelaySlow) return relaySlowRefusal(error);
+  return error instanceof FlagsInvalid ? flagsRefusal(error) : null;
+};
+
 /**
  * `run`, a relay silent past the wait refused as `relaySlowRefusal` says, and the feature flags not readable as
  * `flagsRefusal` does, for a command under its lock.
@@ -117,10 +145,8 @@ export const slowRefused = async <T>(
 ): Promise<CommandResult<T>> => {
   try {
     return await run();
-  } catch (error) {
-    if (error instanceof RelaySlow) return relaySlowRefusal(error);
-    if (error instanceof FlagsInvalid) return flagsRefusal(error);
-    throw error;
+  } catch (thrown) {
+    return refusedBy(thrown, slowOrFlags);
   }
 };
 

@@ -45,10 +45,10 @@ export const devParityStore = <S extends FactSchemas<S>>(parts: ParityParts<S>):
     write,
     keep,
     ...looksOver<S>(look, exclusive),
-    close: async () => {
-      await evolu?.close();
-      await sqlite?.close();
-      await json?.close();
+    [Symbol.asyncDispose]: async () => {
+      // Each closed, though another's close fails.
+      await using closing = new AsyncDisposableStack();
+      for (const store of [json, sqlite, evolu]) closing.use(store);
     },
   };
 };

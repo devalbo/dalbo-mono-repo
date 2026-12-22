@@ -14,13 +14,13 @@ import type { Agent } from "../facts/sliceSchema.ts";
 import type { FactStore, KeptOf } from "../facts/store.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import { type JudgedWhere, judgedToCopy } from "./store/judged.ts";
-import { type Place, placeOf, using, whereOf, type WriteArgs } from "./storeAccess.ts";
+import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
-import { logUnreadable, relaySlowRefusal } from "./store/refusals.ts";
+import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
 import { RelaySlow } from "../facts/evolu/waitFor.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 
@@ -126,11 +126,17 @@ interface Side {
 type Open = (kind: HeldStore, author: Agent) => Promise<FactStore<DalboFacts>>;
 
 /** SQLite's side, or the JSON store's: opened to be read, and again only if there's something to keep. */
-const sideOf = async (open: Open, store: "sqlite" | typeof JSONL_FS, me: Agent): Promise<Side> => ({
-  store,
-  rows: await using(await open(store, me), heldIn),
-  keep: async (rows) => using(await open(store, me), (opened) => opened.keep(rows)),
-});
+const sideOf = async (open: Open, store: "sqlite" | typeof JSONL_FS, me: Agent): Promise<Side> => {
+  await using toRead = await open(store, me);
+  return {
+    store,
+    rows: await heldIn(toRead),
+    keep: async (rows) => {
+      await using toKeep = await open(store, me);
+      return await toKeep.keep(rows);
+    },
+  };
+};
 
 /** What a side lacks, of all the facts there are: those it takes, and those left. */
 const lackedBy = ({ store, rows }: Side, all: readonly Held[], me: Agent) => {
@@ -180,14 +186,13 @@ const copyBetween = async (
   const json = holds.includes(JSONL_FS) ? [await sideOf(open, JSONL_FS, me)] : [];
   if (!holds.includes("evolu")) return copyOver([...sqlite, ...json], me);
   // Evolu as its open gives it, every author's database read and kept to the runner's own (slice-030).
-  return using(await open("evolu", me), async (store) => {
-    const evolu: Side = {
-      store: "evolu",
-      rows: await heldIn(store),
-      keep: (kept) => store.keep(kept),
-    };
-    return copyOver([...sqlite, evolu, ...json], me);
-  });
+  await using store = await open("evolu", me);
+  const evolu: Side = {
+    store: "evolu",
+    rows: await heldIn(store),
+    keep: (kept) => store.keep(kept),
+  };
+  return await copyOver([...sqlite, evolu, ...json], me);
 };
 
 /**
@@ -256,9 +261,10 @@ export const copyFacts = async (
   const where = await whereOf(ctx, place.data);
   try {
     return await copied(ctx, place.data, where);
-  } catch (error) {
-    if (error instanceof StoreUnreadable) return logUnreadable(error, where.asMe);
-    if (error instanceof RelaySlow) return relaySlowRefusal(error);
-    throw error;
+  } catch (thrown) {
+    return refusedBy(thrown, (error) => {
+      if (error instanceof StoreUnreadable) return logUnreadable(error, where.asMe);
+      return error instanceof RelaySlow ? relaySlowRefusal(error) : null;
+    });
   }
 };

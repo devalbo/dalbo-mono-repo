@@ -152,25 +152,25 @@ const listingOf = (stores: readonly FactStore<DalboFacts>[]): Listing => ({
 
 /**
  * A store built, read as an export reads it: SQLite; every author's Evolu database, together; the
- * JSON store, as the runner.
+ * JSON store, as the runner. Each opened into `opened`, which closes them in the reverse, so one that
+ * fails to open leaves none open; one after another, since each Evolu database changes the working
+ * folder and puts back the one it found.
  */
 const openedToCheck = async (
   ctx: Context,
-  place: Building,
+  { me, relay }: Building,
   importing: Importing,
   store: Kept | typeof JSONL_FS,
+  opened: AsyncDisposableStack,
 ): Promise<readonly FactStore<DalboFacts>[]> => {
-  const { me, relay } = place;
-  if (store === JSONL_FS) {
-    return [
-      await ctx.facts.open(importing.store, { kind: JSONL_FS, author: me, relay, held: null }),
-    ];
+  const authors = store === "evolu" ? await ctx.facts.authorsIn(importing.store) : [me];
+  const kind = store === "evolu" ? "reader" : store;
+  const stores: FactStore<DalboFacts>[] = [];
+  for (const author of authors) {
+    const one = await ctx.facts.open(importing.store, { kind, author, relay, held: null });
+    stores.push(opened.use(one));
   }
-  const authors = store === "sqlite" ? [me] : await ctx.facts.authorsIn(importing.store);
-  const kind = store === "sqlite" ? "sqlite" : "reader";
-  return Promise.all(
-    authors.map((author) => ctx.facts.open(importing.store, { kind, author, relay, held: null })),
-  );
+  return stores;
 };
 
 /** Whether two files are the same, byte for byte. */
@@ -189,14 +189,11 @@ export const differing = async (
 ): Promise<string | null> => {
   const json = importing.store.jsonRoot === null ? [] : [JSONL_FS];
   for (const store of [...keptBy(place.kind), ...json]) {
-    const opened = await openedToCheck(ctx, place, importing, store);
-    try {
-      const again = await kindFiles(listingOf(opened));
-      const changed = again.find(({ name, bytes }) => !same(bytes, files.get(name)));
-      if (changed !== undefined) return `${store}'s ${changed.name}`;
-    } finally {
-      await Promise.all(opened.map((each) => each.close()));
-    }
+    await using opened = new AsyncDisposableStack();
+    const stores = await openedToCheck(ctx, place, importing, store, opened);
+    const again = await kindFiles(listingOf(stores));
+    const changed = again.find(({ name, bytes }) => !same(bytes, files.get(name)));
+    if (changed !== undefined) return `${store}'s ${changed.name}`;
   }
   return null;
 };

@@ -150,15 +150,11 @@ export const makeSqliteStore = <S extends FactSchemas<S>>(
   lockWait: LockWait,
 ): void => {
   const waitMs = lockWait.ms();
-  const client = connectedTo(file, waitMs);
-  try {
-    lockedWhenBusy(file, waitMs, () => {
-      if (!keepsVersionOne(schema)) refuseVersionOneRows(client);
-      migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
-    });
-  } finally {
-    client.close();
-  }
+  using client = connectedTo(file, waitMs);
+  lockedWhenBusy(file, waitMs, () => {
+    if (!keepsVersionOne(schema)) refuseVersionOneRows(client);
+    migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
+  });
 };
 
 /** `body` in one transaction, `held.locked` while it runs, so each write in it is a savepoint. */
@@ -241,7 +237,7 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
         await keepHeld(rows, NOTHING);
       }),
     exclusive: (body) => underLock(body),
-    close: () => {
+    [Symbol.asyncDispose]: () => {
       client.close();
       return Promise.resolve();
     },

@@ -166,7 +166,8 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   const { folder, author, syncWaitMs = SYNC_WAIT_MS } = options;
   const tables: AnyTables = schema.tables;
   await madeWhole(tables, { folder, author }, options.running);
-  const { evolu, deps, group, end } = await appIn(tables, folder, author);
+  await using opening = new AsyncDisposableStack();
+  const { evolu, deps, group } = opening.use(await appIn(tables, folder, author));
   const url = RelayUrl.orThrow(options.relay);
   evolu.useOwner(group, {
     transports: [createOwnerWebSocketTransport({ url, ownerId: group.id })],
@@ -175,9 +176,13 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
   // Reached and silent past the wait: refused, never read without the other authors' facts (A17);
   // a connection still being made is a relay not reached, and goes on as an unreachable one does.
   if ((await synced()) === "timed out" && connected(deps.syncState.get(), evolu, group, url)) {
-    await end();
     throw new RelaySlow(url, syncWaitMs);
   }
+  // Closed, it syncs first, then ends its app, though that sync fails.
+  opening.defer(async () => {
+    await synced();
+  });
+  const opened = opening.move();
   const writeFresh = writerOver<S>(evolu, tables, group, author);
   return {
     batches: "all-or-none",
@@ -201,9 +206,6 @@ export const openEvoluStore = async <S extends FactSchemas<S>>(
     },
     list: listerOver(schema, evolu, group),
     exclusive: (body) => body(),
-    close: async () => {
-      await synced();
-      await end();
-    },
+    [Symbol.asyncDispose]: () => opened.disposeAsync(),
   };
 };
