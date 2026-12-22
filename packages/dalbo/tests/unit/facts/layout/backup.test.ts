@@ -93,6 +93,17 @@ describe("a store's backup (choice 8)", () => {
   });
 });
 
+describe("a store's backup: what a making folder is (slice-033a, case 20)", () => {
+  it("keeps the secret of an author named making-x: only a making folder in the store's own is left out", async () => {
+    mkdirSync(join(folder, STORE_FILES.evolu, "authors"), { recursive: true });
+    writeFileSync(join(folder, STORE_FILES.evolu, "authors", "making-x.secret"), "s");
+    mkdirSync(join(folder, STORE_FILES.evolu, "making-making-x-42-a1"));
+    const made = await backUp(folder, EVOLU, NOON, TEN_SECONDS);
+    expect(readdirSync(join(made, STORE_FILES.evolu))).toEqual(["authors"]);
+    expect(readdirSync(join(made, STORE_FILES.evolu, "authors"))).toEqual(["making-x.secret"]);
+  });
+});
+
 describe("a store's backup: Evolu's, and its name (choice 8)", () => {
   it("copies Evolu's folder and the relay's as files, permissions kept, the secrets with them", async () => {
     mkdirSync(join(folder, STORE_FILES.evolu, "authors"), { recursive: true });
@@ -108,15 +119,6 @@ describe("a store's backup: Evolu's, and its name (choice 8)", () => {
     const secret = join(made, STORE_FILES.evolu, "authors", "cl-vk7.secret");
     expect([readFileSync(secret, "utf8"), statSync(secret).mode & 0o777]).toEqual(["s", 0o600]);
     expect(existsSync(join(made, STORE_FILES.relay, "relay.db"))).toBe(true);
-  });
-
-  it("keeps the secret of an author named making-x: only a making folder in the store's own is left out", async () => {
-    mkdirSync(join(folder, STORE_FILES.evolu, "authors"), { recursive: true });
-    writeFileSync(join(folder, STORE_FILES.evolu, "authors", "making-x.secret"), "s");
-    mkdirSync(join(folder, STORE_FILES.evolu, "making-making-x-42-a1"));
-    const made = await backUp(folder, EVOLU, NOON, TEN_SECONDS);
-    expect(readdirSync(join(made, STORE_FILES.evolu))).toEqual(["authors"]);
-    expect(readdirSync(join(made, STORE_FILES.evolu, "authors"))).toEqual(["making-x.secret"]);
   });
 
   it("takes the next free second for two in one, and leaves a stopped one -partial, uncounted", async () => {
