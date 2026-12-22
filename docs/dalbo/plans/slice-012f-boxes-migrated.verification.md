@@ -521,3 +521,8 @@ Found at sign-off by reading the whole change against the plan's "Affects". To b
     3, said as refused. Run untagged on the JSON store: over `d12251db`, before the build, 11 fail and the 4 silent ones
     pass; over a scratch hook written from the answer, all 15 pass. The 11 are `@fails` until the build is merged in.
     Whether Claude Code shows `systemMessage` for this event no scenario can say: devalbo's look, in a real session.
+40. **39's `@fails` marks are off,** put on in error: a check waiting on the build carries no mark (`building.md` 1).
+    **HOOK-05d** is added: any other prompt with `DALBO_AUTHOR` unset is silent, so the line never shows at every prompt.
+    Over the build at `82b49d08`, the 16 hook cases pass on every store they run on, 62 runs. **Faults planted in that
+    build,** on the JSON store, each caught: the author looked at before the prompt (05d alone); the line as plain text
+    (03, 07, 07b); the line below `poll`'s (02); a timeout said as refused (07); exit 3 said as something to do (07b).

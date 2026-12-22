@@ -228,7 +228,6 @@ Feature: dalbo poll
     The bin `bin/pollHook.ts` with Claude Code's input on stdin, the session's two variables set (Design 7, R13b,
     answer 30). Each case then polls, to see the news unmoved.
 
-    # @fails below: slice-012f's answer 80, the hook's line, until part 12's build is merged in.
     @HOOK-01
     Scenario: DALBO_CLANKER empty: the prompt through, silent
       When cl-rv1's session, its DALBO_CLANKER empty, submits "/dalbo poll --self"
@@ -236,7 +235,7 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it says "pong: 1 new"
 
-    @HOOK-02 @fails
+    @HOOK-02
     Scenario: nothing to do: blocked, the hook's line, then poll's
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo poll --self"
@@ -249,7 +248,7 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it says "nothing new for cl-rv1 since cl-vk7/181"
 
-    @HOOK-02b @fails
+    @HOOK-02b
     Scenario: typed by poll's old name: blocked, the last line saying so
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo ping --self"
@@ -261,14 +260,14 @@ Feature: dalbo poll
         ping is poll's old name, being retired
         """
 
-    @HOOK-03 @fails
+    @HOOK-03
     Scenario: something to do: the prompt through, the news still new
       When cl-rv1's session submits "/dalbo poll --self"
       Then the hook lets the prompt through, saying "poll hook fired: something to do, passed to cl-rv1"
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it says "pong: 1 new"
 
-    @HOOK-03b @fails
+    @HOOK-03b
     Scenario: a request owed, nothing else new: the prompt through
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -277,13 +276,13 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it says "  cl-vk7/182 @ … UTC: please review"
 
-    @HOOK-01b @fails
+    @HOOK-01b
     Scenario: DALBO_AUTHOR empty, nothing to do: the prompt through, never a block (answer 30)
       Given cl-rv1 has run sliks rx
       When cl-rv1's session, its DALBO_AUTHOR empty, submits "/dalbo poll --self"
       Then the hook lets the prompt through, saying "poll hook fired: DALBO_AUTHOR is unset, passed to cl-rv1"
 
-    @HOOK-04 @fails
+    @HOOK-04
     Scenario: an agent the store has never seen: blocked, none seen yet, so a misspelt name shows at once
       When cl-ops1's session submits "/dalbo poll --self"
       Then the hook blocks the prompt, showing:
@@ -293,7 +292,7 @@ Feature: dalbo poll
         nothing new for cl-ops1, none seen yet
         """
 
-    @HOOK-06 @fails
+    @HOOK-06
     Scenario: typed by name, nothing to do: blocked, the hook's line, then what that poll prints, no --self line (answer 14)
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo poll cl-rv1"
@@ -303,7 +302,7 @@ Feature: dalbo poll
         nothing new for cl-rv1 since cl-vk7/181
         """
 
-    @HOOK-06b @fails
+    @HOOK-06b
     Scenario: typed by name as ping: the same, then ping's last line
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo ping cl-rv1"
@@ -314,7 +313,7 @@ Feature: dalbo poll
         ping is poll's old name, being retired
         """
 
-    @IMP-01h @fails @json-store
+    @IMP-01h @json-store
     Scenario: a box not imported: poll refused, so the prompt through
       Given cl-rv1 has run sliks rx
       And the page sliks/messages/by-cl-vk7/msg-7.md holds:
@@ -329,6 +328,11 @@ Feature: dalbo poll
       When cl-rv1's session submits "/dalbo poll --self please"
       Then the hook lets the prompt through, silent
 
+    @HOOK-05d
+    Scenario: any other prompt, DALBO_AUTHOR empty: through, silent, the line for a poll alone
+      When cl-rv1's session, its DALBO_AUTHOR empty, submits "please review the plan"
+      Then the hook lets the prompt through, silent
+
     @HOOK-05b
     Scenario: another clanker's poll, not the session's own: through, silent
       When cl-rv1's session submits "/dalbo poll cl-vk7"
@@ -339,13 +343,13 @@ Feature: dalbo poll
       When cl-rv1's session gives the hook "not json"
       Then the hook lets the prompt through, silent
 
-    @HOOK-07 @fails
+    @HOOK-07
     Scenario: poll not ended in the hook's time: the prompt through, saying so
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo poll --self", poll never ending
       Then the hook lets the prompt through, saying "poll hook fired: poll didn't end in time, passed to cl-rv1"
 
-    @HOOK-07b @fails
+    @HOOK-07b
     Scenario: poll ending by a code of no meaning here: said as refused, never as something to do
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo poll --self", poll exiting 3
