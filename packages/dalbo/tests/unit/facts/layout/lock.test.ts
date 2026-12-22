@@ -7,7 +7,7 @@ import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { lockHolder, scratchFolder } from "../../../helpers/storeFiles.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { waitOf } from "../../../helpers/memoryLock.ts";
+import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;

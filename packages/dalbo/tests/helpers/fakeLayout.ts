@@ -20,7 +20,7 @@ import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
 import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
 import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
 import { StoreUnreadable } from "../../src/facts/json/jsonRead.ts";
-import { memoryLock, steppedClock } from "./memoryLock.ts";
+import { memoryLock, steppedClock } from "./locks/memoryLock.ts";
 import {
   type FakeRebuild,
   fakeRebuilding,

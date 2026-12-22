@@ -19,7 +19,7 @@ import {
   storeWithList,
 } from "../../../helpers/storeFiles.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { steppedClock, waitOf } from "../../../helpers/memoryLock.ts";
+import { steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
 import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { nodeClock } from "../../../../src/adapters/node/lock.ts";

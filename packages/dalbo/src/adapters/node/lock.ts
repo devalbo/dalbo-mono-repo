@@ -39,7 +39,7 @@ export const nodeLock: LockPort = {
 
 /** Node's time and its wait. */
 export const nodeClock: AlarmClock = {
-  now: () => Date.now(),
+  now: () => performance.now(),
   sleep: async (ms) => {
     await sleep(ms);
   },

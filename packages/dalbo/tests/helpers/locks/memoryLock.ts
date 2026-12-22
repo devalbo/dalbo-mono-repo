@@ -1,7 +1,7 @@
-import { type LockWait, lockWaitMsSchema } from "../../src/facts/lockWait.ts";
-import type { LockPort } from "../../src/facts/json/lockHeld.ts";
-import type { AlarmClock } from "../../src/facts/evolu/waitFor.ts";
-import type { StoreFolder } from "../../src/facts/storeWhere.ts";
+import { type LockWait, lockWaitMsSchema } from "../../../src/facts/lockWait.ts";
+import type { LockPort } from "../../../src/facts/json/lockHeld.ts";
+import type { AlarmClock } from "../../../src/facts/evolu/waitFor.ts";
+import type { StoreFolder } from "../../../src/facts/storeWhere.ts";
 
 /**
  * The lock and the clock in memory (slice-003a3, Design 11): a lock that's held or not, by folder,

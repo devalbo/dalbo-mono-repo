@@ -13,7 +13,7 @@ import type { FactStore } from "../../src/facts/store.ts";
 import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { fakeContext } from "../helpers/fakeContext.ts";
 import { jsonStorage, LOCK_FOLDER } from "../helpers/jsonStores.ts";
-import { steppedClock } from "../helpers/memoryLock.ts";
+import { steppedClock } from "../helpers/locks/memoryLock.ts";
 import { wsAt } from "../helpers/parts.ts";
 import { ownerSetFact, sliceAddedFact, stateSetFact } from "../helpers/sliceFacts.ts";
 import { configOf } from "../helpers/storeConfigs.ts";

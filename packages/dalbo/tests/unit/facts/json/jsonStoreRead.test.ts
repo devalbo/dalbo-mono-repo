@@ -12,7 +12,7 @@ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { type StoreFolder, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { JSON_ROOT, jsonStorage, LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
 import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
-import { steppedClock } from "../../../helpers/memoryLock.ts";
+import { steppedClock } from "../../../helpers/locks/memoryLock.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 

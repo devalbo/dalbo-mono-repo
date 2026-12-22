@@ -18,7 +18,7 @@ import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 import { failingCommitsIn, refusingIn } from "../../../helpers/storeFaults.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { waitOf } from "../../../helpers/memoryLock.ts";
+import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
 
 /** A store's file, made as `dalbo init` makes it. */

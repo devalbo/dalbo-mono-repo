@@ -122,7 +122,7 @@ export const evoluOldAuthorMade = async (
 
 /** A second process holding the folder's lock until it's released or killed. */
 export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
-  started("holdLock.ts", [folder]);
+  started("locks/holdLock.ts", [folder]);
 
 /**
  * A folder as a judged store, for tests of the stores themselves, below the judging: the folder

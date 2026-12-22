@@ -18,3 +18,6 @@ export {
 export type { FreeText, NonEmptyFreeText, ShownWords } from "./declaredLeaves.ts";
 export { isNfcText, NFC_TEXT, typedText } from "./nfcText.ts";
 export type { DeepReadonly, Immutable, Inferred } from "./inferred.ts";
+export { NotBuilt, notBuilt } from "./notBuilt.ts";
+export { orNone, sentence, tableRow, withUnit, wordOf } from "./words.ts";
+export type { Said, Sentence, Word } from "./words.ts";

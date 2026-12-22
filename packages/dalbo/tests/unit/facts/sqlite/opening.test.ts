@@ -10,7 +10,7 @@ import {
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { waitOf } from "../../../helpers/memoryLock.ts";
+import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 
 /** slice-033's bug 1: a file held while a store is opened is waited for, and then said as a held lock. */
 
