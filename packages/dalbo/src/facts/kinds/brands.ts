@@ -157,10 +157,17 @@ export const sliceStateSchema = wordOf("SliceState");
 export type SliceState = Inferred<typeof sliceStateSchema>;
 export const stageNameSchema = wordOf("StageName");
 export type StageName = Inferred<typeof stageNameSchema>;
+/** A stage every run may reach, whatever the repo's list: `line-<n>`, a command block's nth line. */
+export const LINE_STAGE = /^line-[1-9]\d*$/u;
 export const labelSchema = wordOf("Label");
 export type Label = Inferred<typeof labelSchema>;
 export const measureNameSchema = wordOf("MeasureName");
 export type MeasureName = Inferred<typeof measureNameSchema>;
+/**
+ * A measure dalbo takes of its own runs, whatever the repo's list (slice-033a): one refused would
+ * refuse its author's next write with it, and each one after.
+ */
+export const OWN_MEASURE = /^(?:folder|sqlite)-lock-(?:waited|longest-hold|refused)$/u;
 export const workflowNameSchema = wordOf("WorkflowName");
 export type WorkflowName = Inferred<typeof workflowNameSchema>;
 

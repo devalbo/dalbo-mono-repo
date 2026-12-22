@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { timingOn } from "../../../../src/adapters/timings.ts";
 import { type DurationMs, durationMsSchema } from "../../../../src/facts/kinds/brands.ts";
+import { isKnown } from "../../../../src/facts/kinds/lists.ts";
+import { LOCK_MEASURES } from "../../../../src/recording/usage/lockTimings.contract.ts";
 import { bothLockTimes, gatheredLockTimes } from "../../../../src/recording/usage/lockTimes.ts";
 import { takenLocks } from "../../../helpers/locks/takenLocks.ts";
 
@@ -51,6 +53,16 @@ describe("a run's lock times, gathered", () => {
     expect(take()).toEqual([
       { measureName: "sqlite-lock-longest-hold", measuredValue: 0, measureUnit: "ms" },
     ]);
+  });
+});
+
+describe("the names a run's measures have", () => {
+  it("are dalbo's own, taken whatever a repo's list says", () => {
+    const names = Object.values(LOCK_MEASURES).flatMap((each) => Object.values(each));
+    expect(names).toHaveLength(6);
+    expect(names.map((name) => isKnown(name, [], "measures"))).toEqual(names.map(() => true));
+    expect(isKnown("folder-lock-waited", [], "labels")).toBe(false);
+    expect(isKnown("slices-list", [], "measures")).toBe(false);
   });
 });
 

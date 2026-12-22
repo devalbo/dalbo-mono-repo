@@ -1,5 +1,5 @@
-import { notBuilt } from "dalbo-brands";
-import type { DurationMs } from "../../facts/kinds/brands.ts";
+import { factId } from "../../facts/factId.ts";
+import { type DurationMs, rowIdSchema } from "../../facts/kinds/brands.ts";
 import type { HeldLock } from "../../facts/storeHolding.contract.ts";
 import {
   type BothLockTimes,
@@ -75,4 +75,17 @@ export const bothLockTimes: BothLockTimes = (one, other) => ({
   },
 });
 
-export const measuredRows: MeasuredRows = () => notBuilt("measuredRows");
+export const measuredRows: MeasuredRows = async (run, author, measures) => {
+  const aboutId = rowIdSchema.parse(await factId(run, author));
+  return measures.map((measure) => ({
+    type: "measured",
+    repoId: run.repoId,
+    atTime: run.atTime,
+    aboutKind: "commandRan",
+    aboutId,
+    ...measure,
+    measuredBy: "dalbo",
+    fromSlikId: null,
+    fromSlikNamed: null,
+  }));
+};

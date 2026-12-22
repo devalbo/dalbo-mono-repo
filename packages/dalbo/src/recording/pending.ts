@@ -1,8 +1,10 @@
 import { shownWords } from "dalbo-brands";
 import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
+import type { DalboFacts, FactOf } from "../facts/schema.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
 import { type HeldStore, type RepoId, sharedBaseOf } from "../facts/storeWhere.ts";
 import { scrubbedRow } from "./row.ts";
+import { measuredRows } from "./usage/lockTimes.ts";
 import { putBeside, takenAside, textsWaiting } from "./usage/pendingFiles.ts";
 import { linesOf, type PendingRow, rowsIn } from "./usage/pendingLines.ts";
 
@@ -44,16 +46,32 @@ export interface Taken {
   ) => Promise<void>;
 }
 
+/** A row's facts for a write: the run, unless every store has it; then its measures, about it by its id. */
+export const factsOf = async ({
+  fact,
+  author,
+  missing,
+  locks,
+}: PendingRow): Promise<readonly FactOf<DalboFacts, "commandRan" | "measured">[]> => [
+  ...(missing?.length === 0 ? [] : [fact]),
+  ...(locks === null ? [] : await measuredRows(fact, author, locks.measures)),
+];
+
 const NOTHING_TAKEN: Taken = { mine: [], settle: () => Promise.resolve() };
 
-/** What a row still has to reach once it's written into `into`: null when nothing. */
+/** What a row and its measures still have to reach, each apart, once written into `into`: null when nothing. */
 const stillMissing = (
   row: PendingRow,
   into: readonly HeldStore[],
   holds: readonly HeldStore[],
 ): PendingRow | null => {
-  const missing = (row.missing ?? holds).filter((store) => !into.includes(store));
-  return missing.length === 0 ? null : { ...row, missing };
+  const left = (missing: PendingRow["missing"]) =>
+    (missing ?? holds).filter((store) => !into.includes(store));
+  const missing = left(row.missing);
+  const unmeasured = row.locks === null ? [] : left(row.locks.missing);
+  const locks =
+    row.locks === null || unmeasured.length === 0 ? null : { ...row.locks, missing: unmeasured };
+  return missing.length === 0 && locks === null ? null : { ...row, missing, locks };
 };
 
 /**
