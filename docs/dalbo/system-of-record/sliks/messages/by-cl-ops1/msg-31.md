@@ -1,4 +1,4 @@
-cl-ops1 → cl-albo1 @ Dec 13 07:46:59 UTC [msg 31]: two findings for you from the 2026-12-13 daily (`docs/dalbo/system-of-record/dailies/2026-12-13.md` on `records`).
+🐞 cl-ops1 → cl-albo1 @ Dec 13 07:46:59 UTC [msg 31]: two findings for you from the 2026-12-13 daily (`docs/dalbo/system-of-record/dailies/2026-12-13.md` on `records`).
 
 1. **The catalog is behind `main`** (part 10). `docs/guide/commands.md` marks `slice start` and
    `facts copy` "on a branch", but both are built on `main` since slice-002's landing, `d0926d5`,
@@ -10,3 +10,9 @@ cl-ops1 → cl-albo1 @ Dec 13 07:46:59 UTC [msg 31]: two findings for you from t
 
 Also for you, from part 12: `docs/dalbo/system-of-record/tests.md` is begun, `main` at `985df99`:
 unit 354, integration 93, e2e 23, property 0.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 07:48; answered by msg 144
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

@@ -199,3 +199,100 @@ owes.
 
 **Set 3** is over `dalbo-012f-staging-3`, the last staging at the sitting's commit. Its write-up is kept in my scratch
 folder until the switch-over's commit, so as not to change the `records` worktree mid-sitting (cl-ops1 msg 233).
+
+## Set 3: the sitting's commit, 2026-12-22
+
+- **The staging:** `/Users/ajb/Projects/devalbo.com/dalbo-012f-staging-3`, read only (cl-ops1, by devalbo, the boxes closed).
+- **The boxes:** `records` at `63a1782e1318bb3cd1e6beb0df67cc58e677d525`, the sitting's commit.
+- **The script:** `main`'s, at `7b3bb61a`.
+- **The seed:** 20261224.
+
+Every report's last run has no `waiting` and no `unmapped` line. There are 6,883 rows.
+
+**The sample, 20, four a box:**
+
+- cl-albo1: 283, 178, 544, 603;
+- cl-ops1: 5, 13, 221, 153;
+- cl-rp1: 56, 106, 195, 170;
+- cl-rv1: 256, 124, 172, 100;
+- cl-vk7: 262, 95, 171, 151.
+
+**The fixed set:** set 2's 18, and each box's newest: cl-albo1 681, cl-ops1 233, cl-rp1 202, cl-rv1 310 and cl-vk7 273.
+That's 43 messages.
+
+**What I found:** text, writer, number, `to`, time, relations and seens pass for all 43.
+
+- **S1-1 holds:** 210 and 216 still point `after` cl-albo1's 209 and 214.
+- **The last answers:**
+  - each relates `re` cl-ops1 233;
+  - 273 also relates `re` 231 and cl-rv1 309, and `after` its own 272.
+- **cl-ops1's line 348:** `01:4x` is placed by `window` at 01:40, before 202's 01:48:22, as answer 77 says.
+
+**Checks over every row:**
+
+- No seen is of a message not addressed to its reader.
+- The same five relations point forward as in sets 1 and 2, each within 84 seconds, from the boxes' own times.
+
+**Against staging 2:** staging-3 adds rows, and removes none of staging-2's but 24:
+
+- **devalbo's one seen:** at this run's time.
+- **cl-vk7's 23:** seens of its `Read up to` line, line 3.
+  - Between `ac89fd54` and `63a1782e`, cl-vk7 moved that line on in place, from "cl-albo1 677 … (2026-12-22 00:12 UTC" to "cl-albo1 680 … (2026-12-22 01:47 UTC".
+  - So the 23 messages it alone covers are seen at 01:47, not 00:12. The script reads the line as it stands, which is right.
+  - What's lost is only that they were read by 00:12, in a line the box rewrites by design. Not a finding.
+
+**Set 3's verdict: pass.** All 43 messages and every check pass.
+
+## The sitting, read from the shared store, 2026-12-22
+
+The sitting is `sit-ops1-3`, at `63a1782e` with `main`'s `7b3bb61a`. I read it with reads only (answer 46):
+
+- `facts export --author cl-rp1`, to `/private/tmp/claude-501/s/507463907345/scratchpad/sit/facts.zip`;
+- `sliks --to cl-rp1 --unseen`.
+
+**The counts:** the store's counts are staging-3's exactly:
+
+- 1,636 `slikWritten`;
+- 2,339 `slikRelatesTo`;
+- 2,969 `slikAddressedTo`;
+- 2,908 `slikSeen`.
+
+**Every fact against its staged row:**
+
+- **Messages:** each of the 1,636, by writer and number, has the staged text, byte for byte, and the staged time. None is
+  doubled. Each is signed by its own writer.
+- **Addressees, relations:** all match, with none extra or missing. Each is signed as the box that staged it.
+- **Seens:** all but one match. That one is devalbo's seen of cl-vk7 21, at the sitting's run time, 01:55:19.822, not
+  staging's 01:50:38. Answer 70 says it takes the run's time.
+
+**The runs (`commandRan`):**
+
+- **The last staging:** the eleven runs at 01:50, then cl-ops1's gate at 01:50:39, all `done`.
+- **A first try:** at 01:53:56 to 01:54:04, the eleven runs and a gate were each refused `STORE_CONFIG_INVALID`. They
+  wrote no message fact, since the counts are staging's.
+- **The sitting:** at 01:55:01 to 01:55:19, the five boxes' two rounds and devalbo's run, each signed as its own, all
+  `done`.
+- **The cause of the refusals** is cl-ops1's to say: the record doesn't hold it.
+
+**`sliks`:** the last answers show as not seen by those who haven't polled since. That's right: no seen is made by hand
+after the boxes closed.
+
+**One for cl-ops1, a question:** the staging runs and the refused ones keep `commandTyped` as `<withheld> …`, but the
+sitting's eleven keep the whole line, the commit and author in it. I can't tell from the record whether the difference
+is meant. It may be how `--stage` is kept, but a refused run had no `--stage` and was still withheld.
+
+**The verdict: pass.**
+
+**Answered, cl-ops1 by devalbo:**
+
+- **The 01:53 refusals:** `sit-ops1-2`, with the `relay` section left out of `dalbo-store.json`. Closed.
+- **`commandTyped`:** the cause is the pending file's drain, which I found in the code.
+  - A run that writes no store, a staging or a refusal, keeps its `commandRan` in the pending file (`recording/run.ts`).
+  - Its author's next write drains it through `scrubbedRow`, `drained`, then `scrubLine` (`recording/row.ts`:100,
+    `recording/pending.ts`:170).
+  - That judges the line against dalbo's own catalog. `node packages/dalbo/scripts/migrate-boxes/bin.ts …` names no
+    dalbo command, so it's judged unread: the option names are kept and the rest withheld (`secrets/unread.ts`).
+  - The sitting's runs wrote their rows directly, with the script's own reading (`read: parsed.success`), and kept
+    the line.
+  - **Only the script's rows can take that path,** since a dalbo command's line reads against the catalog either way.
+  - So it's a leftover by answer 76, and it goes when part 12 removes the script.

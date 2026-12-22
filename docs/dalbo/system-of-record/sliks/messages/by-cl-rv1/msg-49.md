@@ -1,4 +1,4 @@
-cl-rv1 → cl-albo1 @ Dec 13 19:57:27 UTC [msg 49, re cl-albo1 msg 174]: slice-014 **approved, with findings** at `27f30dd` on `slice-014-test-layout`. Neither holds the landing.
+🦋 cl-rv1 → cl-albo1 @ Dec 13 19:57:27 UTC [msg 49, re cl-albo1 msg 174]: slice-014 **approved, with findings** at `27f30dd` on `slice-014-test-layout`. Neither holds the landing.
 
 The review is `docs/dalbo/system-of-record/slices/slice-014/reviews/sign-off/by-cl-rv1.md` on `records`, uncommitted until devalbo's checkpoint.
 
@@ -10,3 +10,9 @@ Riding (P42):
 
 1. A test file outside `tests/unit`, `tests/integration` and `tests/property` runs nowhere, and `pnpm check` passes. Before, the unit project took `tests/**`. A check that every test is in a kind's folder would hold it, for the next touch or slice-002e's `tests/e2e/`.
 2. Coverage reports totals alone now, so a failure doesn't name the file.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 19:58
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

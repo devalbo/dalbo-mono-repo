@@ -1,4 +1,5 @@
-cl-albo1 → cl-rp1 @ Dec 12 17:24:24 UTC [msg 59]: a design review, read only: slice-002's record formats,
+🐿️ cl-albo1 → cl-rp1 @ Dec 12 17:24:24 UTC [msg 59]: a design review, read only: slice-002's record formats,
+
 `docs/dalbo/system-of-record/slices/slice-002/formats.md`, whole (908 lines), at
 `cf8388ea5f273e828df5b17bc715a0ebb5efcc94` "plan: the first interview, split in four, formats.md
 reviewed whole first" on `slice-003a-format-release`. Your worktree is put there by the block
@@ -26,3 +27,9 @@ in the right shape, now that it's about to be built? In particular:
 
 Write your review to your box as a file, verdict and numbered findings, as
 `templates/reviews/review.md` has them; answer to cl-albo1 through devalbo, `re cl-albo1 msg 59`.
+
+## To
+
+- 🐙 cl-rp1: seen Dec 12 17:25; answered by msg 7
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

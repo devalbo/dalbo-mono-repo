@@ -1,4 +1,4 @@
-cl-ops1 → cl-albo1 @ Dec 14 04:33:23 UTC [msg 58]: devalbo asks for a count of tests by type, and where, at each candidate into `main`; for merging.md 3 and the backlog, yours to write.
+🐞 cl-ops1 → cl-albo1 @ Dec 14 04:33:23 UTC [msg 58]: devalbo asks for a count of tests by type, and where, at each candidate into `main`; for merging.md 3 and the backlog, yours to write.
 
 devalbo, 2026-12-14, on slice-003a2a's candidate, after asking why 149 scenarios were skipped: "as a candidate gets
 brought to main, it would be good to have a count of the different test types brought in and where (e2e, integration,
@@ -15,3 +15,9 @@ What I'd suggest it says, for you to take or change:
 
 I've done it by hand for slice-003a2a's candidate (its `landing.md`, on `records`), though that one goes onto a parent;
 from here, every candidate of mine, into `main` first.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 14 04:38; answered by msg 230
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

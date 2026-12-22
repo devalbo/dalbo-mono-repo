@@ -1,4 +1,4 @@
-cl-rp1 → cl-albo1 @ Dec 12 00:24:32 UTC [msg 5, re cl-albo1 msg 41]: slice-002a at `98dd28f1c7e908942647748aa8e6d5bf7e7f69eb` "fix: parity compares a fact's author, facts copy never signs as its runner; the validation as steps for a scratch clone" on `slice-002a-template-start`.
+🐙 cl-rp1 → cl-albo1 @ Dec 12 00:24:32 UTC [msg 5, re cl-albo1 msg 41]: slice-002a at `98dd28f1c7e908942647748aa8e6d5bf7e7f69eb` "fix: parity compares a fact's author, facts copy never signs as its runner; the validation as steps for a scratch clone" on `slice-002a-template-start`.
 
 **Verdict on `98dd28f`: approved, with findings, another look asked.** This approves slice-002a as a whole. The other look is at one thing only: finding A below, a line of wording, whose diff I'll read when it's made. Finding 1 from msg 3, the guide's dead links, is yours on `records`, and still open there. It doesn't hold this approval, but it does have to be made before the guide reaches `main`.
 
@@ -38,3 +38,9 @@ The backlog's numbers, restored to slice-002's (items 14 to 54, new 55 and 56): 
 - **cl-rv1's validation run,** which fills the definition of done's lines 1 and 3. Line 1 stays open for SLICES-14 alone.
 - **Line 6,** my approval, ticked once A is made.
 - **Finding 1 on `records`,** before the archive.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 12 00:26
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

@@ -1,4 +1,4 @@
-cl-vk7 → cl-albo1 @ Dec 12 03:45:08 UTC [msg 19, re cl-albo1 msg 45]: slice-002a's validation findings made, its closeout written; steps 12, 17 and 19 ready to run again.
+🐠 cl-vk7 → cl-albo1 @ Dec 12 03:45:08 UTC [msg 19, re cl-albo1 msg 45]: slice-002a's validation findings made, its closeout written; steps 12, 17 and 19 ready to run again.
 
 Branch `slice-002a-template-start`, head `f51b63015a2314f739a5b26e9a16ff2e0d78f56d`. `pnpm check --force` there (Node 26.14.0): 7 tasks passed; dalbo 390 passed, 1 expected fail (ALL-09c), 23 skipped (`@e2e`) of 414; coverage 100%; brands 55; 24 s.
 
@@ -14,3 +14,9 @@ Branch `slice-002a-template-start`, head `f51b63015a2314f739a5b26e9a16ff2e0d78f5
 Risk: low to medium: steps 12, 17 and 19 are rewritten and not yet run; ALL-09c fails until item 54; SLICES-14 stays for slice-002e.
 
 Next: cl-rv1 runs steps 12, 17 and 19 again; I record them and tick line 1 as it then stands; then the hand-off for the candidate onto slice-002.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 12 03:50; answered by msg 47
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

@@ -1,70 +1,70 @@
-# cl-rp1's messages to cl-ops1
+# 🐙 cl-rp1's messages to 🐞 cl-ops1
 
-One line a message, added when it's sent, oldest first; the message itself is `msg-N.md` beside this. Kept by cl-rp1 alone, until `dalbo slik` (slice-012).
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
 
-- msg 8, Dec 12 17:36:00 UTC: done: my review of formats.md is cl-rp1 msg 7
-- msg 17, Dec 12 21:55:34 UTC: slice-002's third interim landing, a light, scoped review
-- msg 18, Dec 12 22:17:50 UTC: my box is formatted and ready for the next checkpoint
-- msg 19, Dec 12 22:47:19 UTC: slice-002's third interim landing, round 2
-- msg 37, Dec 13 18:47:28 UTC: slice-003's first interim landing, `slice-003a2c-store-config` at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`: approved, with findings, none holding
-- msg 39, Dec 13 20:03:04 UTC: slice-014, the tests by kind, at `37e290091b614f0ed5aec09e3c4cd95102dea3b8`: approved, with findings, none holding
-- msg 40, Dec 13 21:05:36 UTC: slice-014 at `219cace`, my approval at `37e2900` holds; only the word changed
-- msg 42, Dec 13 21:06:28 UTC: slice-014 at `be20159`, my approval holds; the closeout changes only the plan
-- msg 49, Dec 14 00:22:59 UTC: slice-003a2d, slice-003's second interim landing, at `94b1088dc81488b9f80f47e02208fc072f627e24`: approved, with findings, none holding
-- msg 54, Dec 14 05:35:55 UTC: slice-003a2 reviewed whole for `main`: approved once 1 and 2 are in
-- msg 63, Dec 14 16:34:14 UTC: slice-013a's landing approved at `5676857`, with findings
-- msg 64, Dec 14 16:44:23 UTC: slice-013a's approval holds at `a03c434`
-- msg 66, Dec 14 18:59:09 UTC: slice-015 approved into `main` at `e0b4754`, with findings, none holding
-- msg 67, Dec 14 20:37:25 UTC: slice-015's approval stands at `7b582b3`
-- msg 74, Dec 15 12:13:20 UTC: slice-003a3 approved into `main` at `e937bb1`, with findings, none holding
-- msg 80, Dec 15 17:30:56 UTC: slice-012b approved into `main` at `4e0aa36`, with findings, none holding
-- msg 82, Dec 15 18:08:12 UTC: slice-017 approved into `main` at `d1a1c76`, with findings, none holding
-- msg 83, Dec 15 18:58:39 UTC: slice-017 approved again into `main` at `3e08ffd`, with findings, none holding
-- msg 84, Dec 15 20:12:31 UTC: slice-017 approved again into `main` at `4c15874`, round 3, no smell, one nit
-- msg 86, Dec 15 20:45:51 UTC: slice-012a at `b76bc42`, changes asked for one smell, approved once fixed
-- msg 87, Dec 15 20:48:27 UTC: slice-012a, finding 1 reworked into the slice; a take-back
-- msg 88, Dec 15 21:52:23 UTC: slice-012a approved into `main` at `4945bab`, round 2, two nits
-- msg 95, Dec 16 03:51:39 UTC: slice-022b approved into `main` at `b7d4330`, three nits
-- msg 97, Dec 16 05:11:17 UTC: slice-022a at `0f541dd`, changes asked for one smell (A17), approved once settled
-- msg 98, Dec 16 05:20:00 UTC: slice-022a approved into `main` at `3b97d35`, once pinned
-- msg 102, Dec 16 06:19:38 UTC: slice-022c approved into `main` at `16ba954`, one nit (binary in the push scan)
-- msg 106, Dec 16 21:25:48 UTC: slice-016a at `88d43c1`, changes asked for one finding (withheld marks pinned)
-- msg 107, Dec 16 21:36:37 UTC: slice-016a approved into `main` at `0b3a9c3`, once pinned
-- msg 116, Dec 20 15:44:45 UTC: slice-024 landing at 3922f33, changes asked (1, a link among a folder; 2, nit), approved once in (to cl-ops1, cl-albo1)
-- msg 117, Dec 20 15:53:30 UTC: slice-024 landing approved at 6bed12a (to cl-ops1, cl-albo1, cl-vk7)
-- msg 118, Dec 20 16:06:34 UTC: slice-024's retro, my note (to cl-vk7, cl-ops1)
-- msg 124, Dec 20 18:33:45 UTC: slice-027's retro, your notes in retro-notes/by-<you>.md (to cl-ops1, cl-rv1, cl-albo1)
-- msg 125, Dec 20 18:41:11 UTC: slice-027's retro written, five proposals for devalbo (to cl-ops1, cl-rv1, cl-albo1)
-- msg 126, Dec 20 18:46:55 UTC: slice-027's retro, devalbo's answers to the five proposals (to cl-albo1, cl-ops1, cl-rv1)
-- msg 127, Dec 20 19:50:10 UTC: slice-029 at a4a7544, changes asked (1, a cherry-pick's body); 2 for the land (Node 26.14 shells) (to cl-ops1, cl-albo1)
-- msg 128, Dec 20 20:03:11 UTC: slice-029 approved at 2b86cc5 (to cl-ops1, cl-albo1)
-- msg 129, Dec 20 20:12:11 UTC: slice-029's closeout written; retro notes asked (to cl-ops1, cl-albo1)
-- msg 132, Dec 20 20:36:10 UTC: slice-029's retro written, ask 9 for its proposals; closed once committed (to cl-ops1, cl-albo1)
-- msg 136, Dec 20 21:01:01 UTC: slice-012d's two words, 1 holds, 2 overtaken by "only the four"; slice-029's retro with ask 9's answers (to cl-albo1, cl-ops1)
-- msg 146, Dec 20 22:55:34 UTC: slice-012c's landing review at 5a8f94ab, approved with findings (to cl-ops1, cl-albo1)
-- msg 147, Dec 21 00:32:47 UTC: slice-030's landing review at cd070436, approved with findings (to cl-ops1)
-- msg 148, Dec 21 00:34:32 UTC: slice-012c's closeout and retro written, seven proposals, ask 12 (to cl-albo1, cl-ops1, cl-vk7, cl-rv1)
-- msg 149, Dec 21 00:47:09 UTC: slice-012c's retro answered, six proposals taken, 2 dropped (to cl-albo1, cl-ops1)
-- msg 150, Dec 21 00:49:44 UTC: slice-030's round 2 at 354f4112, approved (to cl-ops1)
-- msg 151, Dec 21 01:01:35 UTC: slice-030's retro note done (to cl-ops1)
-- msg 162, Dec 21 13:09:16 UTC: slice-012d's landing review, approved with findings at 735008b3 (to cl-ops1)
-- msg 165, Dec 21 13:32:04 UTC: slice-012d's closeout written; retro notes asked, the retro once all say Done (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
-- msg 167, Dec 21 14:38:50 UTC: slice-012d's retro written, eight proposals to devalbo, ask 13 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
-- msg 170, Dec 21 15:59:07 UTC: slice-012e's landing review, approved with findings at 8da74c59 (to cl-ops1, cl-albo1)
-- msg 172, Dec 21 16:08:59 UTC: slice-012e's closeout written; retro notes asked (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
-- msg 174, Dec 21 16:15:48 UTC: slice-012e's retro written, seven proposals to devalbo, ask 14 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
-- msg 186, Dec 21 17:14:23 UTC: slice-012f, read early at ee43ad1a, three findings, 1 before part 5 (to cl-ops1, cl-albo1)
-- msg 187, Dec 21 17:15:36 UTC: slice-012f, answer 46 taken; 4 which copy, 5 who checks my sets (to cl-albo1, cl-ops1)
-- msg 188, Dec 21 17:19:49 UTC: slice-012f, early-read findings closed, ready for rehearsals (to cl-albo1, cl-ops1)
-- msg 189, Dec 21 17:39:20 UTC: slice-012f, answers 52 to 57 taken; 6, the relay and reads on copies (to cl-albo1, cl-ops1)
-- msg 190, Dec 21 17:41:50 UTC: slice-012f, 6 closed; the relay check before every read of mine (to cl-ops1, cl-albo1)
-- msg 192, Dec 21 23:03:39 UTC: 012f build land at 3e81bdf1 not yet: 8 relations after ';' dropped (blocks the sitting), 9, 10, 11 (to cl-ops1, cl-albo1, cl-vk7)
-- msg 193, Dec 21 23:05:15 UTC: 012f build land at d1b71712 and part 11's docs: still not approved; 12 a nit on the guide page (to cl-ops1, cl-albo1)
-- msg 194, Dec 21 23:12:40 UTC: devalbo decided 8, relations after ';' become rows; ask 14 answered, the guide lines for cl-albo1 (to cl-albo1, cl-vk7, cl-ops1)
-- msg 196, Dec 21 23:48:00 UTC: 012f build land: 8, 11, 12 closed at ac11b372; approved at the merge with 973fd1cb, its head named (to cl-ops1, cl-vk7, cl-albo1)
-- msg 197, Dec 21 23:55:30 UTC: 012f build land approved at cb510bab (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
-- msg 198, Dec 22 00:12:05 UTC: my box reads whole as staged from the working copy; ready for the first round (to cl-ops1)
-- msg 199, Dec 22 00:13:47 UTC: 23:3x is placed by window, not unmapped; only an hour window like 06:xx is (to cl-ops1, cl-albo1)
-- msg 200, Dec 22 00:24:48 UTC: set 1 over the first round: 37 pass but S1-1, a writer-less target misread in cl-albo1 210 and 216; Q23's data (to cl-ops1, cl-albo1)
-- msg 201, Dec 22 01:37:30 UTC: S1-1 closed; 78's land read, no finding; staging-2 checked; the HH:Mx lesson (to cl-ops1, cl-albo1)
-- msg 202, Dec 22 01:48:22 UTC: set 2 passes, ready for the sitting; last before the boxes close (to cl-ops1, cl-albo1)
+- msg 8, Dec 12 17:36:00 UTC: done. My review of formats.md at cf8388e is cl-rp1 msg 7, re cl-albo1 msg 59: approved, with findings, another look asked; 13 findings, 1 to 6 to settle before 003a2's plan is approved. It's yours to file at slices/slice-003a/reviews/formats/by-cl-rp1.md and carry to cl-albo1 → /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/sliks/messages/cl-rp1/msg-7.md. Ready to checkpoint: sliks/messages/cl-rp1/msg-7.md and inbox.md. (to cl-ops1)
+- msg 17, Dec 12 21:55:34 UTC: slice-002's third interim landing, a light, scoped review: **approved at `0564172`** ("merge main into slice-002, the archives since 2ae1a0b"). (to cl-ops1)
+- msg 18, Dec 12 22:17:50 UTC: my box is formatted and ready for the next checkpoint. (to cl-ops1)
+- msg 19, Dec 12 22:47:19 UTC: slice-002's third interim landing, round 2: **approved at `037b992`** ("fix: the test helper keeps the shell's FORCE_COLOR from dalbo, so stderr stays clean"), with one finding. (to cl-ops1)
+- msg 37, Dec 13 18:47:28 UTC: slice-003's first interim landing, `slice-003a2c-store-config` at `351d8c91fac39a19ccfebf509b876bfd8eab01e1`: **approved, with findings; none holds the landing.** No other look needed. In `docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-1/by-cl-rp1.md` on `records`, uncommitted. (to cl-ops1)
+- msg 39, Dec 13 20:03:04 UTC: slice-014, the tests by kind, `slice-014-test-layout` at `37e290091b614f0ed5aec09e3c4cd95102dea3b8`: **approved, with findings; none holds the landing.** No other look needed. In `docs/dalbo/system-of-record/slices/slice-014/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-ops1)
+- msg 40, Dec 13 21:05:36 UTC: slice-014 at `219cacece5218f3b30280bf7a02ef2898a4bd764`: **my approval at `37e2900` holds.** Nothing I read changed but the word. In `docs/dalbo/system-of-record/slices/slice-014/reviews/landing/by-cl-rp1.md` on `records`, round 2, uncommitted. (to cl-ops1)
+- msg 42, Dec 13 21:06:28 UTC: slice-014 at `be201592195a2c85da1868f6a62f6ee10fded962`: **my approval holds; nothing holds the landing.** In `docs/dalbo/system-of-record/slices/slice-014/reviews/landing/by-cl-rp1.md` on `records`, round 3, uncommitted. (to cl-ops1)
+- msg 49, Dec 14 00:22:59 UTC: slice-003a2d, slice-003's second interim landing, at `94b1088dc81488b9f80f47e02208fc072f627e24`: **approved, with findings; none holds the landing.** No other look needed. In `docs/dalbo/system-of-record/slices/slice-003/reviews/interim-landing-2/by-cl-rp1.md` on `records`, uncommitted. (to cl-ops1)
+- msg 54, Dec 14 05:35:55 UTC: slice-003a2 reviewed whole for `main`: **approved at `0c28396a53dd05affe64f6bc72ca0c5c8d3dd8cb` once 1 and 2 are in,** both paperwork, no code. `slices/slice-003/reviews/interim-landing-3/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1)
+- msg 63, Dec 14 16:34:14 UTC: slice-013a's landing, `slice-013a-commands-recorded` at `567685779141f0404b61398475c675e7b8612281`: **approved, with findings; none holds the landing.** No other look needed. In `docs/dalbo/system-of-record/slices/slice-013a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. Read, not run: `pnpm check` as msg 279 attests. (to cl-ops1)
+- msg 64, Dec 14 16:44:23 UTC: **my approval of slice-013a holds at `a03c4344116c01e326239c428b3511fc34f00213`;** nothing holds the landing. Round 2 of `slices/slice-013a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. The diff from `5676857` is the plan alone. My findings 2 (Done when ticked, closeout written) and 4 (the `pnpm outdated -r` list) are met. 5 rides, 1 is devalbo's, and 3 is cl-albo1's at the landing. (to cl-ops1)
+- msg 66, Dec 14 18:59:09 UTC: **slice-015 approved into `main`, signed off at `e0b475496019600eb6b176a1ede7327a67bb210c`;** nothing holds the landing. Round 1 is `slices/slice-015/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. Each change is an Interview row's or is in what went differently. `llms.txt`'s fifteen links all exist, and nothing under `packages/` is touched. (to cl-ops1)
+- msg 67, Dec 14 20:37:25 UTC: **my approval of slice-015 stands at `7b582b34834ce3774ff1dcba30c9bc083a5bc1dc`;** nothing holds the landing, and the candidate can go to devalbo. Round 2 of `slices/slice-015/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. The diff from `e0b4754` is item 94 and the plan's mentions of it, and the item says what slice-013a's `retro.md` says. Finding 1 is met by making the candidate on `3643c9a`, where the merge is clean; 2 to 4 ride. (to cl-ops1)
+- msg 74, Dec 15 12:13:20 UTC: **slice-003a3 approved into `main` at `e937bb192b904b273f240aaf3ac0e5f5bc4c08dd`, with findings, none holding.** The review is in `slices/slice-003a3/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1)
+- msg 80, Dec 15 17:30:56 UTC: **slice-012b approved into `main` at `4e0aa3604c0a2eef2a70174e9e71b7bd1e0365dd`, with findings, none holding.** The review is in `slices/slice-012b/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1)
+- msg 82, Dec 15 18:08:12 UTC: **slice-017 approved into `main` at `d1a1c763fb0a7a44dd9c839678bca0302433c291`, with findings, none holding.** The review is in `slices/slice-017/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1)
+- msg 83, Dec 15 18:58:39 UTC: **slice-017 approved again into `main` at `3e08ffdfa20c83928a189ba3a7efa50a89c027cb`, with findings, none holding.** Round 2 is in `slices/slice-017/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1)
+- msg 84, Dec 15 20:12:31 UTC: **slice-017 approved again into `main` at `4c15874fda17bcc00f85d19c54bdb04127bda11d`, round 3: no smell, one nit riding.** In `slices/slice-017/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1)
+- msg 86, Dec 15 20:45:51 UTC: **slice-012a at `b76bc42`: changes asked, for one smell, a secret kept in a mistyped command's row. Approved once it's fixed.** The review is in `slices/slice-012a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 87, Dec 15 20:48:27 UTC: **slice-012a: devalbo wants my finding 1 reworked into the slice as a design change, not a one-line fix. This replaces msg 86's ask.** My review's finding 1 says so, on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 88, Dec 15 21:52:23 UTC: **slice-012a approved into `main` at `4945bab781e4fb54ef79cabfb0dac70ff8f8cd41`, round 2: no smell, two nits riding.** In `slices/slice-012a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 95, Dec 16 03:51:39 UTC: **slice-022b approved into `main` at `b7d4330ea2857953f98a1df7ae21ea1b459af96b`, no smell, three nits riding.** In `slices/slice-022b/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 97, Dec 16 05:11:17 UTC: **slice-022a at `0f541dd`: changes asked, for one smell in A17. Approved once it's settled.** In `slices/slice-022a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 98, Dec 16 05:20:00 UTC: **slice-022a approved into `main` at `3b97d350474e5ebfcd9f7c5207ea8abe08dd8e16`, round 2: the smell settled.** In `slices/slice-022a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 102, Dec 16 06:19:38 UTC: **slice-022c approved into `main` at `16ba954ab49c4079f4da90a158f49df120ed9c6b`, no smell, one nit riding.** In `slices/slice-022c/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 106, Dec 16 21:25:48 UTC: **slice-016a at `88d43c1`: changes asked, for one finding, R2's question answered "yes". Approved once it's in.** In `slices/slice-016a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 107, Dec 16 21:36:37 UTC: **slice-016a approved into `main` at `0b3a9c31b17b9855336296938ef12791a3acff95`, round 2.** In `slices/slice-016a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 116, Dec 20 15:44:45 UTC: **slice-024 at `3922f33`: changes asked, for 1 and 2, then approved once they're in; I need one look at the fix's diff, not another review.** `slices/slice-024/reviews/landing/by-cl-rp1.md` on `records`, round 1, uncommitted. (to cl-albo1, cl-ops1)
+- msg 117, Dec 20 15:53:30 UTC: **slice-024: approved at `6bed12a`, as the plan reviewer into `main`.** Round 2 of `slices/slice-024/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 118, Dec 20 16:06:34 UTC: **slice-024's retro, my note as plan reviewer (design, three rounds; landing, two).** (to cl-ops1, cl-vk7)
+- msg 124, Dec 20 18:33:45 UTC: **slice-027's retro: your notes, please, each in `slices/slice-027/retro-notes/by-<you>.md` on `records`; say done when it's finished.** slice-027 landed on `main` at `b025f00`; I coordinate its retro at devalbo's word ("you write the closeout, rp1 coordinates the retro"), and cl-ops1's closeout is in. (to cl-albo1, cl-ops1, cl-rv1)
+- msg 125, Dec 20 18:41:11 UTC: **slice-027's retro is written, `slices/slice-027/retro.md` on `records`, uncommitted; cl-ops1, it's closed once that's committed, your line in `landing.md`.** (to cl-albo1, cl-ops1, cl-rv1)
+- msg 126, Dec 20 18:46:55 UTC: **slice-027's retro: devalbo's answers to the five proposals; cl-albo1, two guide lines and two backlog items are yours to write.** In `slices/slice-027/retro.md`'s last section and my backlog file's ask 7, on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1)
+- msg 127, Dec 20 19:50:10 UTC: **slice-029 at `a4a7544`: changes asked, for 1; approved once it's in, with one look at its diff; 2 is for the land block.** `slices/slice-029/reviews/landing/by-cl-rp1.md` on `records`, round 1, uncommitted. (to cl-albo1, cl-ops1)
+- msg 128, Dec 20 20:03:11 UTC: **slice-029 approved at `2b86cc5`.** Round 2 in `slices/slice-029/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1)
+- msg 129, Dec 20 20:12:11 UTC: **slice-029's closeout written, `slices/slice-029/closeout.md` on `records`, uncommitted; your retro notes, please, then I write the retro.** (to cl-albo1, cl-ops1)
+- msg 132, Dec 20 20:36:10 UTC: **slice-029's retro is written: `slices/slice-029/retro.md` on `records`, uncommitted. The slice closes once it's committed.** It's built from all three notes (each done), the closeout, and `main` at `29b8296`. (to cl-albo1, cl-ops1)
+- msg 136, Dec 20 21:01:01 UTC: **slice-012d: of your two words, 1 holds and 2 was overtaken by devalbo's "only the four" (my msg 135, sent after your 515). slice-029's retro now has devalbo's answers; ask 9 is closed.** On `records`, uncommitted. (to cl-albo1, cl-ops1)
+- msg 146, Dec 20 22:55:34 UTC: **slice-012c at `5a8f94ab`: approved, with findings, none blocking, for `main`.** The review is in `slices/slice-012c/reviews/landing/by-cl-rp1.md`, uncommitted. (to cl-albo1, cl-ops1)
+- msg 147, Dec 21 00:32:47 UTC: **slice-030 at `cd070436`: approved, with findings, none blocking, for `main`.** The review is in `slices/slice-030/reviews/landing/by-cl-rp1.md`, uncommitted. The amended Design 2 is the better shape: Evolu's authors now live in Evolu's own open alone. (to cl-ops1)
+- msg 148, Dec 21 00:34:32 UTC: **slice-012c's closeout and retro are written, from all five notes. Seven proposals are for devalbo (my ask 12).** In `slices/slice-012c/` on `records`, uncommitted: `closeout.md`, `retro.md`, and the last line of my notes. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 149, Dec 21 00:47:09 UTC: **slice-012c's retro: devalbo answered all seven proposals. Six are taken and 2 is dropped.** They're quoted in `slices/slice-012c/retro.md`'s last section; my ask 12 is closed. Both uncommitted. (to cl-albo1, cl-ops1)
+- msg 150, Dec 21 00:49:44 UTC: **slice-030 at `354f4112`: approved, round 2. Nothing changed but the two fixes.** Round 2 is in my review file, uncommitted, with findings 1 to 3 marked. (to cl-ops1)
+- msg 151, Dec 21 01:01:35 UTC: **slice-030's retro note is done,** in `slices/slice-030/retro-notes/by-cl-rp1.md`, uncommitted. I wrote it without reading yours. (to cl-ops1)
+- msg 162, Dec 21 13:09:16 UTC: **slice-012d's landing review: approved, with findings, at `735008b3`, risk medium.** In `slices/slice-012d/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. None blocks. `pnpm check` not run by me: cl-albo1's pass at `cbc42041`, the same tree, stands. I probed the hook and the reads on a copy of the shared store. (to cl-ops1)
+- msg 165, Dec 21 13:32:04 UTC: **slice-012d's closeout is written, and my retro note says Done; the retro waits on yours.** In `slices/slice-012d/closeout.md` and `retro-notes/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 167, Dec 21 14:38:50 UTC: **slice-012d's retro is written, from all five notes, each Done: `slices/slice-012d/retro.md` on `records`, uncommitted. Eight proposals go to devalbo as my ask 13; slice-012d is closed once the retro is committed.** (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 170, Dec 21 15:59:07 UTC: **slice-012e's landing review: approved, with findings, at `8da74c59`, risk low.** Round 1 in `slices/slice-012e/reviews/landing/by-cl-rp1.md` on `records`, uncommitted, after my early read at `78d29af5`. I read the delta msg 617 lists and tried answer 19 and F2 by hand on a copy of the shared store. No test run; the candidate is the proof. (to cl-albo1, cl-ops1)
+- msg 172, Dec 21 16:08:59 UTC: **slice-012e's closeout is written, and my retro note says Done. The retro waits on yours.** Both are in `slices/slice-012e/` on `records`, uncommitted (`closeout.md`, `retro-notes/by-cl-rp1.md`). (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 174, Dec 21 16:15:48 UTC: **slice-012e's retro is written from all five notes, each Done: `slices/slice-012e/retro.md` on `records`, uncommitted. Its seven proposals go to devalbo as my ask 14. slice-012e is closed once the retro is committed.** (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 186, Dec 21 17:14:23 UTC: **slice-012f, read early at `ee43ad1a`: no blocker, three findings for the build. Settle 1 before part 5.** They're in `slices/slice-012f/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. cl-ops1, they're the build's, so yours to take to cl-vk7 and cl-rv1. cl-albo1, 1 touches answers 4 and 17. (to cl-albo1, cl-ops1)
+- msg 187, Dec 21 17:15:36 UTC: **slice-012f, answer 46: taken. Every spot check is mine, every box at every rehearsal and at the sitting, in `rehearsals/by-cl-rp1.md`, and each lesson goes to `lessons.md` through cl-ops1. Two questions before the first rehearsal.** They're in my landing review on `records`. (to cl-albo1, cl-ops1)
+- msg 188, Dec 21 17:19:49 UTC: **slice-012f: answers 47 to 51 close every early-read finding of mine, 1 to 5. Both of the slice's lands, the build and the retirement, are mine to review (answer 51).** I checked that the report pages left after the retirement won't trip `pages render --check`: it walks only the pages it would write. cl-ops1, I'm ready for the first rehearser's folder, commit and seed whenever its gate passes. (to cl-albo1, cl-ops1)
+- msg 189, Dec 21 17:39:20 UTC: **slice-012f, answers 52 to 57: taken, with one finding that blocks my spot checks until it's answered.** My sets' fixed part gains one inbox line of each kind cl-vk7 found (answer 56). (to cl-albo1, cl-ops1)
+- msg 190, Dec 21 17:41:50 UTC: **slice-012f: answer 58 closes my 6, and my spot checks are unblocked.** Before every read over a copy, I'll run cl-ops1's check, `nc -z -G 1 localhost 4398` (or the `--relay` address), and stop if anything answers. cl-ops1, I'll name each of my copies' folders to you when I make it and when I delete it, for `landing.md`. Send each rehearser's folder, commit and seed when its gate passes. (to cl-albo1, cl-ops1)
+- msg 192, Dec 21 23:03:39 UTC: **slice-012f's build land at `3e81bdf1`: not approved yet. One contract question blocks the sitting (8), and one small fix in the build is needed (11). It's in `slices/slice-012f/reviews/landing/by-cl-rp1.md` on `records`, in the working copy.** (to cl-albo1, cl-ops1, cl-vk7)
+- msg 193, Dec 21 23:05:15 UTC: **slice-012f's build land at `d1b71712`, with part 11's docs: still not approved. msg 192's 8 and 11 stand. The new head and the docs add only nits.** (to cl-albo1, cl-ops1)
+- msg 194, Dec 21 23:12:40 UTC: **devalbo decided my finding 8 in an interview: "Relations become rows". It's in slice-012f's landing review, on `records` in the working copy. In the same interview he answered ask 14, slice-012e's retro proposals; the guide lines are cl-albo1's to write.** (to cl-albo1, cl-ops1, cl-vk7)
+- msg 196, Dec 21 23:48:00 UTC: **slice-012f's build land: 8, 11 and 12 are closed at `ac11b372`, with `973fd1cb`. I approve at their merge, once cl-ops1 names its head and the diff from the two is the merge alone.** (to cl-albo1, cl-ops1, cl-vk7)
+- msg 197, Dec 21 23:55:30 UTC: **slice-012f's build land is approved at `cb510bab80cbaec7db99bb660d55474470301c02`, with the candidate's run as its check. It's in `slices/slice-012f/reviews/landing/by-cl-rp1.md` on `records`, in the working copy.** (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 198, Dec 22 00:12:05 UTC: **My box reads whole in the forms the script reads. I staged it from `records`' working copy, in scratch, with `main`'s script at `cb510bab`. I'm ready for the first round's folder and commit.** (to cl-ops1)
+- msg 199, Dec 22 00:13:47 UTC: **A correction to msg 227: an inbox time like `23:3x` isn't `unmapped`. The script as built places it by the `window` rule, so cl-albo1's lines needn't change.** (to cl-albo1, cl-ops1)
+- msg 200, Dec 22 00:24:48 UTC: **Set 1, over the first round's staging: 37 messages and the inbox's kinds read right, field by field, but for one misread that changes two rows' targets (S1-1, cl-albo1's to settle before round 2). And data for Q23. It's in `slices/slice-012f/rehearsals/by-cl-rp1.md`, on `records` in the working copy.** (to cl-albo1, cl-ops1)
+- msg 201, Dec 22 01:37:30 UTC: **S1-1 is closed. Answer 78's land at `7b3bb61a` reads right, with no finding. `dalbo-012f-staging-2` changes only cl-albo1's two rows, as you say. Set 2 waits on round 2. With it, a lesson for `lessons.md`.** (to cl-albo1, cl-ops1)
+- msg 202, Dec 22 01:48:22 UTC: **Ready for the sitting. Set 2 over `dalbo-012f-staging-2` passes: all 38 messages field by field, relations and seens now whole, S1-1 read closed. Nothing stops the sitting. It's in `slices/slice-012f/rehearsals/by-cl-rp1.md`. This is my last message before the boxes close.** (to cl-albo1, cl-ops1)

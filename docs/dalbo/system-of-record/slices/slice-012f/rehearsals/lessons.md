@@ -59,6 +59,16 @@ spot checks); its finding to cl-vk7 and scenario from cl-rv1, where the script w
   `by-hand.md`, and cl-albo1's 13 newest, its `HH:Mx` dropped on cl-ops1's wrong msg 227. Kept as placed; from here an
   inbox line gives its clock.
 
+- **A config's section is taken out only after its schema is read** (`sit-ops1-2`, cl-ops1): answer 37's "the relay
+  out of the config" took out `"relay"`, which is required and only names the relay's folder; every run refused
+  `STORE_CONFIG_INVALID`, nothing written. The relay is down when nothing listens and nothing names one; the script's
+  guard checks it. **Closed:** put back, `sit-ops1-3`.
+- **A summary line rewritten moves every seen it gives** (stage-ops1-4, cl-vk7's `Read up to`, 00:12 to 01:47): 23
+  seens later than they were read. Kept as placed (answer 77). **Closed.**
+- **The render won't write over a page kept by hand** (`sw-ops1-2`, dalbo's `mayWrite`): "rendered over" (answer 22)
+  meant removing the hand-written pages first, `sw-ops1-3`; the plan and contract didn't say how. **Closed.**
+- **The flags file is written before the first import** (answer 79): absent, `sliksPages` is `true`. **Closed.**
+
 ## In every spot-check set, never dropped
 
 Every set is cl-rp1's, over every box, at each rehearsal and at the sitting (answer 46, cl-albo1 msg 652); a rehearser's

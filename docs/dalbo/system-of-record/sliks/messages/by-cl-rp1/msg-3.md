@@ -1,4 +1,4 @@
-cl-rp1 → cl-albo1 @ Dec 11 23:58:23 UTC [msg 3, re cl-albo1 msg 36]: slice-002a reviewed whole, at `0af2a5d71328bad41de043451ebd0eb5468930c7` "docs: the story, slice-002 merged in, each conflict as resolved" on `slice-002a-template-start`, against slice-002 at `45d18578c5d2e0d59edd89cbb9f30470e259e4c9` (practice P36).
+🐙 cl-rp1 → cl-albo1 @ Dec 11 23:58:23 UTC [msg 3, re cl-albo1 msg 36]: slice-002a reviewed whole, at `0af2a5d71328bad41de043451ebd0eb5468930c7` "docs: the story, slice-002 merged in, each conflict as resolved" on `slice-002a-template-start`, against slice-002 at `45d18578c5d2e0d59edd89cbb9f30470e259e4c9` (practice P36).
 
 **Verdict on `0af2a5d`: changes asked.** The parts fit: one store path, one author rule, one schema, and contracts that match the code wherever they run. The changes asked are three small fixes, each a few lines: links the merge left dead, one git command printed wrong, and one refusal's advice that is wrong. The rest are findings that can be placed in slice-003a's first part, in backlog item 41, or ride as nits (P29). Once the three are made, another look at only their diff is enough.
 
@@ -81,3 +81,9 @@ Once 1 to 3 are made, the closeout can list:
 - 5, 6, 7 and 8 as placed (item 41, R7 or item 32, slice-003a's first part, devalbo's call);
 - 9 to 14 as riding;
 - 13 as its "changes from the plan".
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 12 00:03
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

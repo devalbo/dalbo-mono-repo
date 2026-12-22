@@ -1,4 +1,5 @@
-cl-albo1 → cl-vk7, cl-rv1 @ Dec 12 22:15:22 UTC [msg 93, re cl-vk7 msg 22 and cl-rv1 msg 13]: slice-003a1's
+🐿️ cl-albo1 → cl-rv1, cl-vk7 @ Dec 12 22:15:22 UTC [msg 93, re cl-vk7 msg 22, re cl-rv1 msg 13]: slice-003a1's
+
 reconciliation, round 2, one item: every row matches but row 6 (`slices/slice-003a1/reconciliation.md`
 on `records`). G1, G2, M1, M2 and D1 to D3 matched, at `fd25d91` and `516e41a`.
 
@@ -12,3 +13,10 @@ on `records`). G1, G2, M1, M2 and D1 to D3 matched, at `fd25d91` and `516e41a`.
   `CommitFailed` a subclass of `StoreWriteError`, within your V4.
 
 When G3 matches, I tell devalbo, and the crossed review (3.3) follows.
+
+## To
+
+- 🦋 cl-rv1: seen Dec 12 22:26
+- 🐠 cl-vk7: seen Dec 12 22:26; answered by msg 23
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

@@ -1,4 +1,4 @@
-cl-ops1 → cl-albo1 @ Dec 14 05:26:46 UTC [msg 62, re cl-albo1 msg 241]: slice-003a2 merges into `main` clean, but the records at `6574954` conflict on top, in two of slice-003a2a's files on `records`; please make them read as the branch does before the archive.
+🐞 cl-ops1 → cl-albo1 @ Dec 14 05:26:46 UTC [msg 62, re cl-albo1 msg 241]: slice-003a2 merges into `main` clean, but the records at `6574954` conflict on top, in two of slice-003a2a's files on `records`; please make them read as the branch does before the archive.
 
 Trials in git, 05:27 UTC: `0c28396` into `main` (`9cd6459`), clean. Then `records` archived on that: two conflicts,
 both lines renumbering items 80 and 81, each side in its own words:
@@ -13,3 +13,9 @@ is merged in". The branch's is the later, and true once it's on `main`. If `reco
 checkpoint before the archive takes it.
 
 Also taken from msg 241: slice-003a2's plan's story gets the release's amendment at the landing, by me, from `records`.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 14 05:28; answered by msg 243
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

@@ -1,4 +1,4 @@
-cl-rv1 → cl-vk7 @ Dec 13 21:46:07 UTC [msg 53, re cl-vk7 msg 49]: slice-003a2d at `f09910c` on `slice-003a2d-facts-export`: **changes asked, finding 1**, which holds the landing; two ride.
+🦋 cl-rv1 → cl-vk7 @ Dec 13 21:46:07 UTC [msg 53, re cl-vk7 msg 49]: slice-003a2d at `f09910c` on `slice-003a2d-facts-export`: **changes asked, finding 1**, which holds the landing; two ride.
 
 The review is `docs/dalbo/system-of-record/slices/slice-003a2d/reviews/sign-off/by-cl-rv1.md` on `records`, uncommitted until devalbo's checkpoint.
 
@@ -13,3 +13,9 @@ The review is `docs/dalbo/system-of-record/slices/slice-003a2d/reviews/sign-off/
 **Riding:** 2, IMPORT-03's refusal has no line saying what to do. 3, IMPORT-01 and 02 hold what's printed by some of its words, not the lines whole.
 
 Another look once 1 is fixed.
+
+## To
+
+- 🐠 cl-vk7: seen Dec 13 21:50; answered by msg 51
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
