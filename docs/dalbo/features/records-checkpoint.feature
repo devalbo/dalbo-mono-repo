@@ -159,9 +159,9 @@ Feature: dalbo records checkpoint
       And the commit has records/slices.md
       And the commit has records/slices/slice-001/slice.md
       Given the page slices/slice-001/slice.md can be written again
-      When I run "pnpm dalbo slice set slice-001 --state landed-on-main --author devalbo"
+      When I run "pnpm dalbo slice add --name another --author devalbo"
       Then it exits 0
-      And slices/slice-001/slice.md has a line with landed-on-main
+      And slices/slice-001/slice.md has a line with building
 
     @CHECK-27c @json-store
     Scenario: one kept by hand is left out, unless it's named by itself
