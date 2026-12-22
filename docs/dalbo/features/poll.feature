@@ -328,6 +328,11 @@ Feature: dalbo poll
       When cl-rv1's session submits "/dalbo poll --self please"
       Then the hook lets the prompt through, silent
 
+    @HOOK-05d
+    Scenario: any other prompt, DALBO_AUTHOR empty: through, silent, the line for a poll alone
+      When cl-rv1's session, its DALBO_AUTHOR empty, submits "please review the plan"
+      Then the hook lets the prompt through, silent
+
     @HOOK-05b
     Scenario: another clanker's poll, not the session's own: through, silent
       When cl-rv1's session submits "/dalbo poll cl-vk7"
