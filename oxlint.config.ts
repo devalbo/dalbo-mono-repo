@@ -215,27 +215,6 @@ export default defineConfig({
       },
     },
     {
-      files: ["packages/dalbo/scripts/**/*.ts"],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            patterns: [
-              {
-                group: ["node:*"],
-                message:
-                  "a script's cores are pure, as dalbo's are: Node stays in its entry, bin.ts (slice-012f, answer 13)",
-              },
-            ],
-          },
-        ],
-      },
-    },
-    {
-      files: ["packages/dalbo/scripts/**/bin.ts"],
-      rules: { "no-restricted-imports": "off" },
-    },
-    {
       files: ["packages/dalbo/src/facts/migrating/*.ts"],
       rules: {
         "no-restricted-imports": [

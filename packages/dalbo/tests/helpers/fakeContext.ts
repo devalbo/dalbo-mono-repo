@@ -73,8 +73,6 @@ export interface FakeOptions extends FakeLayoutOptions {
   readonly store?: string;
   /** `DALBO_AUTHOR`, as the shell sets it; not set unless given. */
   readonly author?: string;
-  /** The addresses a relay answers at; none unless given. */
-  readonly relaysAnswering?: readonly string[];
   /** `DALBO_CLANKER`, unset when left out. */
   readonly clanker?: string;
   /** `DALBO_MACHINE`, as the shell sets it; not set unless given. */
@@ -199,7 +197,6 @@ const factsOver = (
     // Every author's Evolu rows are kept together here: a reader reads them all, as `authors` names.
     authorsIn: () => Promise.resolve((options.authors ?? []).map((raw) => agentSchema.parse(raw))),
     serveRelay: servedRelay,
-    relayAnswers: (address) => Promise.resolve(options.relaysAnswering?.includes(address) ?? false),
   };
 };
 

@@ -65,7 +65,7 @@ describe("the unit run", () => {
   it("holds coverage over src at the package's minimum, its exclusions left out", () => {
     expect(test?.coverage).toMatchObject({
       reportsDirectory: COVERAGE_FOLDER,
-      include: ["src/**/*.ts", "scripts/**/*.ts"],
+      include: ["src/**/*.ts"],
       exclude: ["src/**/*.d.ts", "src/left.ts"],
       thresholds: { lines: 90, branches: 90, functions: 90, statements: 90 },
     });

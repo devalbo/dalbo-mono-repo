@@ -5,5 +5,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["bin", "scripts", "src", "tests", "vitest.config.ts", "drizzle.config.ts"]
+  "include": ["bin", "src", "tests", "vitest.config.ts", "drizzle.config.ts"]
 }
