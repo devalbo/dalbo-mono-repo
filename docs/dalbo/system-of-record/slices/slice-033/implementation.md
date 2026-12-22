@@ -238,3 +238,6 @@ Filled in as the work goes.
 - **2026-12-22, found by the same trial:** two commands at once could both go to take the pending rows' file, and the second crashed, `ENOENT`, exit 1. The second goes on without it.
 - **2026-12-22, part 3's trial passed:** Evolu alone, two sends at once by one author, 24 pairs each of a known author and a new one, with a relay running and without: all
   96 pairs kept both. The JSON store's rule for its lock (a hold given, `exclusive`'s, or the lock taken) is shared with Evolu's as `lockedOver`, in `json/lockHeld.ts`.
+- **2026-12-22, part 4, with whole commands** (`checks/reads-while-sending.mjs`, on a trio, 25 seconds each, chance): one author sending without pause as three read. With one look, 2 of 30
+  `sliks` were refused `STORE_PARITY`; with two, none of 31. **Not in the contract, and left as it is, for cl-albo1:** the same run refused 2 reads of 46 `BOX_NOT_IMPORTED`. A plain read lists the
+  rows, then the boxes' files (`sliks/reads/boxes.ts`), with no lock, so a message sent between the two is a file with no row. The file isn't touched by this slice.
