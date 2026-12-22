@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // The poll hook (slice-012d, Design 7): a `UserPromptSubmit` hook, its settings entry in
-// `skills/dalbo-work/poll-hook.settings.json`. Reads Claude Code's input on stdin and prints a
-// block's JSON, or nothing; its decision is `src/poll/hook.ts`'s. It runs the dalbo beside it, by
-// `node`, never `pnpm` (its "Command failed" at a non-zero exit). Anything it can't read, or a poll
-// that doesn't end in time, lets the prompt through. Always exits 0.
+// `skills/dalbo-work/poll-hook.settings.json`. Reads Claude Code's input on stdin and prints its
+// decision's JSON, a block or its line alone (slice-012f, answer 80), or nothing; the decision is
+// `src/poll/hook.ts`'s. It runs the dalbo beside it, by `node`, never `pnpm` (its "Command failed"
+// at a non-zero exit). Anything it can't read lets the prompt through in silence; a poll that
+// doesn't end in time lets it through, saying so. Always exits 0.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { shownWords } from "dalbo-brands";

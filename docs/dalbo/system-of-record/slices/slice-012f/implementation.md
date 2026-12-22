@@ -416,3 +416,23 @@ every lesson the script got wrong a finding I fix.
     `after msg 209` and `after msg 214` as cl-rv1's. Now a clause's first target with no writer is the header's own
     writer's, and a later one in its list takes the writer before it; a `;` relation is a clause of its own. Over every
     real header, those two change and no other. The header tests moved into `headers/`, for the folder's limit.
+26. **A leftover left** (cl-rv1's msg 309; answer 76, mine to categorize): a staging folder whose rows name a message
+    of an author with no rows file there throws from `stage/rows.ts`'s `idIn`, with its stack, exit 1, where a refusal
+    naming the file belongs. No block makes such a folder, only a run by hand into a folder of one's own, and the
+    script is retired at part 12; so it's left, not built, and no data turns on it.
+27. **Part 12, the retirement, and what it kept** (answers 51, 71, 72 and 75; cl-ops1's msg 234): `scripts/` went
+    whole, with its unit tests, `migrate-boxes.feature` and the migration's steps, `migrationOrder`'s property check,
+    seam S3 with `relayAnswers`, its probe, its port and the fake's `relaysAnswering`, `MIGRATE_BOXES` and
+    `migrateBoxes`, the codes only it gave (`MIGRATION_STORE_UNSAFE`, `MIGRATION_GATE_FAILED`, `MESSAGE_DIFFERS`,
+    `NUMBER_TWICE`), and `scripts` from the tooling, `package.json`, the exclusions' approval and moon's sources as
+    they were before the slice. `Given the slik pages are on/off` moved first to `steps/sliks/flagSteps.ts`. Three
+    things the plan didn't name stay: `COMMIT_UNKNOWN`, which `Code.filesAt` gives; `node` among `usage`'s programs,
+    since the sitting's runs are rows that read with it; and `migrateBoxes` as the software principles' example of a
+    name. The seams run stays, with S1 and S2. No fake's fixture was the script's alone, and `committed` isn't a
+    fake's part. My rehearsal folders were in my scratch folder, removed. cl-rp1's two leftovers go with the script
+    (cl-ops1's msg 234): the parsers' plain `string` parameters were the script's, and `commandTyped`'s `<withheld>`
+    came only from a script's line drained through the pending file (cl-rp1's msg 205); no script is kept.
+28. **The poll hook says when it fires** (answer 80; cl-albo1's msg 684): built on top of part 12, in `src/poll/hook.ts`,
+    with its unit tests, the bin's words, and the README's and the dalbo-work skill's. As the answer has it, nothing
+    added. The hook's scenarios in `poll.feature` are cl-rv1's, so those that hold the old silence or the old first
+    line fail on my branch till they're merged.

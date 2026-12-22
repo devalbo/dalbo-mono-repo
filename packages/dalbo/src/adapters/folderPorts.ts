@@ -119,6 +119,4 @@ export interface Facts extends FolderPorts {
     port: number,
     started: (address: RelayAddress) => void,
   ) => Promise<void>;
-  /** Whether a relay answers at `address`, so a store there would sync (slice-012f, answer 57). */
-  readonly relayAnswers: (address: RelayAddress) => Promise<boolean>;
 }

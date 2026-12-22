@@ -10,7 +10,8 @@ import {
 
 /**
  * The poll hook (slice-012d, Design 7, R13b; POLL-08 and POLL-08c): the session's own `/dalbo poll`
- * blocked with `poll`'s lines at 0; let through at 1 and 2, and for a session without both variables.
+ * blocked with `poll`'s lines at 0; let through otherwise. Each time it fires, its line (slice-012f,
+ * answer 80); silent for any other prompt and for a session without `DALBO_CLANKER`.
  */
 
 const VK7 = envValueSchema.parse("cl-vk7");
@@ -29,15 +30,17 @@ const pollGiving = (code: number | null, stdout = IDLE) => {
 
 const prompt = (typed: string) => hookInputSchema.parse({ prompt: typed, session_id: "s" });
 
+const FIRED = "poll hook fired: nothing to do, answered without the model";
+
 const BLOCK = {
   decision: "block",
-  reason: "--self is cl-vk7, from DALBO_CLANKER\nnothing new for cl-vk7 since cl-rv1/1",
+  reason: `${FIRED}\n--self is cl-vk7, from DALBO_CLANKER\nnothing new for cl-vk7 since cl-rv1/1`,
   hookSpecificOutput: { hookEventName: "UserPromptSubmit", suppressOriginalPrompt: true },
 };
 
 describe("the poll hook at poll's 0 (POLL-08)", () => {
   it.each(["/dalbo poll --self", "  /dalbo  poll --self \n"])(
-    "%j: blocked with poll's lines, poll run as --self --exit-code --check",
+    "%j: blocked with the hook's line, then poll's, poll run as --self --exit-code --check",
     async (typed) => {
       const { ran, poll } = pollGiving(0);
       expect(await hookDecision(prompt(typed), SESSION, poll)).toEqual(BLOCK);
@@ -49,7 +52,7 @@ describe("the poll hook at poll's 0 (POLL-08)", () => {
     const { ran, poll } = pollGiving(0, "nothing new for cl-vk7 since cl-rv1/1\n");
     expect(await hookDecision(prompt("/dalbo poll cl-vk7"), SESSION, poll)).toEqual({
       ...BLOCK,
-      reason: "nothing new for cl-vk7 since cl-rv1/1",
+      reason: `${FIRED}\nnothing new for cl-vk7 since cl-rv1/1`,
     });
     expect(ran).toEqual([["poll", "cl-vk7", "--exit-code", "--check"]]);
     expect(hookPoll("cl-vk7")).toEqual(["poll", "cl-vk7", "--exit-code", "--check"]);
@@ -57,9 +60,10 @@ describe("the poll hook at poll's 0 (POLL-08)", () => {
 
   it("ping by name: run by name, then that it's poll's old name", async () => {
     const { ran, poll } = pollGiving(0, "nothing new for cl-vk7 since cl-rv1/1\n");
-    expect((await hookDecision(prompt("/dalbo ping cl-vk7"), SESSION, poll))?.reason).toBe(
-      "nothing new for cl-vk7 since cl-rv1/1\nping is poll's old name, being retired",
-    );
+    expect(await hookDecision(prompt("/dalbo ping cl-vk7"), SESSION, poll)).toEqual({
+      ...BLOCK,
+      reason: `${FIRED}\nnothing new for cl-vk7 since cl-rv1/1\nping is poll's old name, being retired`,
+    });
     expect(ran).toEqual([["poll", "cl-vk7", "--exit-code", "--check"]]);
   });
 
@@ -73,10 +77,16 @@ describe("the poll hook at poll's 0 (POLL-08)", () => {
 });
 
 describe("the poll hook lets the prompt through (POLL-08)", () => {
-  it.each([1, 2, null])("poll's %s: nothing printed", async (code) => {
-    expect(await hookDecision(prompt("/dalbo poll --self"), SESSION, pollGiving(code).poll)).toBe(
-      null,
-    );
+  it.each([
+    [1, "poll hook fired: something to do, passed to cl-vk7"],
+    [2, "poll hook fired: poll was refused, passed to cl-vk7"],
+    [70, "poll hook fired: poll was refused, passed to cl-vk7"],
+    [null, "poll hook fired: poll didn't end in time, passed to cl-vk7"],
+  ])("poll's %s: the hook's line alone, no decision (answer 80)", async (code, line) => {
+    const { poll } = pollGiving(code);
+    expect(await hookDecision(prompt("/dalbo poll --self"), SESSION, poll)).toEqual({
+      systemMessage: line,
+    });
   });
 
   it.each([
@@ -87,23 +97,30 @@ describe("the poll hook lets the prompt through (POLL-08)", () => {
     "dalbo poll --self",
     "please poll",
     "",
-  ])("%j: not the session's own poll, poll never run", async (typed) => {
+  ])("%j: not the session's own poll, silent, poll never run", async (typed) => {
     const { ran, poll } = pollGiving(0);
     expect(await hookDecision(prompt(typed), SESSION, poll)).toBe(null);
     expect(ran).toEqual([]);
   });
 
-  it("no DALBO_CLANKER: poll never run", async () => {
+  it("no DALBO_CLANKER: silent, poll never run", async () => {
     const { ran, poll } = pollGiving(0);
     const session = { clanker: null, author: VK7 };
     expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toBe(null);
     expect(ran).toEqual([]);
   });
 
-  it("no DALBO_AUTHOR (POLL-08c, answer 30): poll never run", async () => {
+  it("no DALBO_AUTHOR (POLL-08c, answer 30): poll never run, and the line says why", async () => {
     const { ran, poll } = pollGiving(0);
     const session = { clanker: VK7, author: null };
-    expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toBe(null);
+    expect(await hookDecision(prompt("/dalbo poll --self"), session, poll)).toEqual({
+      systemMessage: "poll hook fired: DALBO_AUTHOR is unset, passed to cl-vk7",
+    });
     expect(ran).toEqual([]);
+  });
+
+  it("another prompt with no DALBO_AUTHOR: silent", async () => {
+    const session = { clanker: VK7, author: null };
+    expect(await hookDecision(prompt("please poll"), session, pollGiving(0).poll)).toBe(null);
   });
 });
