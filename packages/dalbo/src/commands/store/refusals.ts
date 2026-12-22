@@ -7,7 +7,7 @@ import {
   value,
 } from "@optique/core/message";
 import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
-import { RelaySlow } from "../../facts/waitFor.ts";
+import { RelaySlow } from "../../facts/evolu/waitFor.ts";
 import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/config.ts";

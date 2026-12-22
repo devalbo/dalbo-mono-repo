@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
+import { appIn } from "../evolu/app.ts";
 import {
-  appIn,
   DALBO_EVOLU,
   type EvoluFolder,
   evoluFolderSchema,
@@ -9,7 +9,7 @@ import {
 } from "../evoluStore.ts";
 import { evoluRowsIn, OLD_EVOLU, sqliteRowsIn } from "../migrating/readOld.ts";
 import { type OldRow, type RewrittenRow, type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
-import { type GoneRow, rewriterOver } from "../evoluWriter.ts";
+import { type GoneRow, rewriterOver } from "../evolu/evoluWriter.ts";
 import {
   type DalboFacts,
   type FactId,

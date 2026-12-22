@@ -10,7 +10,7 @@ import {
 import type { FactStore } from "../facts/store.ts";
 import type { Agent } from "../facts/sliceSchema.ts";
 import { relayFolderSchema } from "../facts/relayAddress.ts";
-import { startRelay } from "../facts/evoluRelay.ts";
+import { startRelay } from "../facts/evolu/evoluRelay.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
 import { JSONL_FS, STORE_FILES } from "../facts/storeWhere.ts";
 import { holdingLock, StoreLocked } from "../facts/layout/lock.ts";

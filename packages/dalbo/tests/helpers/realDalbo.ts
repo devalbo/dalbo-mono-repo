@@ -17,7 +17,7 @@ import {
   relayFolderSchema,
   type RunningRelay,
 } from "../../src/facts/relayAddress.ts";
-import { startRelay } from "../../src/facts/evoluRelay.ts";
+import { startRelay } from "../../src/facts/evolu/evoluRelay.ts";
 import { wsAt } from "./parts.ts";
 
 /**

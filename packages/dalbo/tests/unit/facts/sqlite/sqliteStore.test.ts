@@ -1,21 +1,21 @@
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { FACTS, factTypeNameSchema, fieldNameSchema } from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { FACTS, factTypeNameSchema, fieldNameSchema } from "../../../../src/facts/schema.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
-} from "../../../src/facts/sqliteStore.ts";
-import { columnNameOf, type SqlName, tableNameOf } from "../../../src/facts/sqliteTables.ts";
-import { CommitFailed } from "../../../src/facts/commitFailed.ts";
-import { StoreWriteError } from "../../../src/facts/storeWriteError.ts";
-import { factStoreContract } from "../../helpers/factStoreContract.ts";
-import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
-import { failingCommitsIn, refusingIn } from "../../helpers/storeFaults.ts";
+} from "../../../../src/facts/sqliteStore.ts";
+import { columnNameOf, type SqlName, tableNameOf } from "../../../../src/facts/sqliteTables.ts";
+import { CommitFailed } from "../../../../src/facts/commitFailed.ts";
+import { StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
+import { factStoreContract } from "../../../helpers/factStoreContract.ts";
+import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+import { failingCommitsIn, refusingIn } from "../../../helpers/storeFaults.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /** A store's file, made as `dalbo init` makes it. */

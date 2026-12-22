@@ -10,26 +10,26 @@ import {
   type EvoluFolder,
   evoluFolderSchema,
   openEvoluStore,
-} from "../../../src/facts/evoluStore.ts";
+} from "../../../../src/facts/evoluStore.ts";
 import {
   type RelayAddress,
   relayAddressSchema,
   relayFolderSchema,
   type RunningRelay,
-} from "../../../src/facts/relayAddress.ts";
-import { startRelay } from "../../../src/facts/evoluRelay.ts";
-import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
-import { readOnly } from "../../helpers/storeFaults.ts";
-import { v1IdOf } from "../../helpers/idOf.ts";
-import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
-import { RelaySlow } from "../../../src/facts/waitFor.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/v1Facts.ts";
-import { factStoreContract } from "../../helpers/factStoreContract.ts";
-import { kindsContract } from "../../helpers/kindsContract.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+} from "../../../../src/facts/relayAddress.ts";
+import { startRelay } from "../../../../src/facts/evolu/evoluRelay.ts";
+import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
+import { readOnly } from "../../../helpers/storeFaults.ts";
+import { v1IdOf } from "../../../helpers/idOf.ts";
+import { V1_EVOLU } from "../../../../src/facts/v1/stores.ts";
+import { RelaySlow } from "../../../../src/facts/evolu/waitFor.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
+import { factStoreContract } from "../../../helpers/factStoreContract.ts";
+import { kindsContract } from "../../../helpers/kindsContract.ts";
+import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { wsAt } from "../../helpers/parts.ts";
+import { wsAt } from "../../../helpers/parts.ts";
 
 const freshFolder = (): Promise<EvoluFolder> =>
   Promise.resolve(evoluFolderSchema.parse(join(tempFolder("dalbo-evolu-"), STORE_FILES.evolu)));

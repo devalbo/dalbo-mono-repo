@@ -19,8 +19,8 @@ import {
 } from "./schema.ts";
 import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./sqliteTables.ts";
 import type { FactStore, KeptOf, Written } from "./store.ts";
-import { heldWrites, inserterOver } from "./sqliteWrites.ts";
-import { CommitFailed } from "./commitFailed.ts";
+import { heldWrites, inserterOver } from "./sqlite/sqliteWrites.ts";
+import { type Transactions, transactionsOn } from "./sqlite/transactions.ts";
 import { isNamed, STORE_FILES } from "./storeWhere.ts";
 
 /** SQLite's own name for a database in memory, with no file (tests). */
@@ -86,67 +86,6 @@ export interface SqliteStore<S extends FactSchemas<S>> extends FactStore<S> {
 
 /** Nothing to do before a write is kept. */
 const NOTHING = (): Promise<void> => Promise.resolve();
-
-/** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */
-const SAVEPOINT = "dalbo_write";
-
-/** What undoes a transaction, and what undoes a savepoint, leaving its transaction open. */
-const UNDO = {
-  transaction: "ROLLBACK",
-  savepoint: `ROLLBACK TO ${SAVEPOINT}; RELEASE ${SAVEPOINT}`,
-} as const;
-type Undo = (typeof UNDO)[keyof typeof UNDO];
-
-/** How the SQLite store runs a body all or none: its own transaction, or a savepoint within one. */
-interface Transactions {
-  /** `body` in a transaction of its own: committed once it resolves, undone if it throws. */
-  readonly transacted: <R>(body: () => Promise<R>) => Promise<R>;
-  /** `body` in a savepoint, within `exclusive`'s transaction: released, or undone if it throws. */
-  readonly savepointed: <R>(body: () => Promise<R>) => Promise<R>;
-}
-
-/**
- * The SQLite store's transactions on its connection. A failure can end the transaction itself (a
- * trigger's RAISE(ROLLBACK), a full disk), so it's undone only while it's still open; a failed
- * COMMIT is undone and thrown as `CommitFailed`.
- */
-const transactionsOn = (client: DatabaseSync): Transactions => {
-  const undo = (statements: Undo): void => {
-    if (client.isTransaction) {
-      client.exec(statements);
-    }
-  };
-  return {
-    transacted: async (body) => {
-      client.exec("BEGIN IMMEDIATE");
-      let result: Awaited<ReturnType<typeof body>>;
-      try {
-        result = await body();
-      } catch (error) {
-        undo(UNDO.transaction);
-        throw error;
-      }
-      try {
-        client.exec("COMMIT");
-      } catch (thrown) {
-        undo(UNDO.transaction);
-        throw new CommitFailed(thrown);
-      }
-      return result;
-    },
-    savepointed: async (body) => {
-      client.exec(`SAVEPOINT ${SAVEPOINT}`);
-      try {
-        const result = await body();
-        client.exec(`RELEASE ${SAVEPOINT}`);
-        return result;
-      } catch (error) {
-        undo(UNDO.savepoint);
-        throw error;
-      }
-    },
-  };
-};
 
 /** The connection to the file: WAL, waiting `busyMs` for the lock, foreign keys on. */
 const connectedTo = (file: SqliteFile, busyMs: number): DatabaseSync => {

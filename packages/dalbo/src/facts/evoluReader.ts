@@ -3,14 +3,8 @@ import { join } from "node:path";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import {
-  APP_PREFIX,
-  appIn,
-  type EvoluFolder,
-  type EvoluSchema,
-  type EvoluStoreOptions,
-  listerOver,
-} from "./evoluStore.ts";
+import { APP_PREFIX, appIn, type EvoluFolder } from "./evolu/app.ts";
+import { type EvoluSchema, type EvoluStoreOptions, listerOver } from "./evoluStore.ts";
 import type { DalboFacts, FactSchemas, FactType, StoredOf } from "./schema.ts";
 import { type Agent, agentSchema } from "./sliceSchema.ts";
 import type { FactStore } from "./store.ts";

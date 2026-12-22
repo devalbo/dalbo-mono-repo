@@ -5,8 +5,8 @@ import {
   settlesBatch,
   type Watched,
   waitFor,
-} from "../../../src/facts/waitFor.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+} from "../../../../src/facts/evolu/waitFor.ts";
+import { joined, wsAt } from "../../../helpers/parts.ts";
 
 /** A watched number the test changes. */
 const watched = (start: number) => {

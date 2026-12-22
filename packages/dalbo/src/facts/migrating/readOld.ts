@@ -10,7 +10,7 @@ import { FACTS, type FactSchema, factIdSchema, fieldNameSchema } from "../schema
 import { OLD_ANSWERS, OLD_FACTS, OLD_WRITTEN, type OldRow, rowWhy } from "./rewrite.ts";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import type { EvoluFolder, EvoluSchema } from "../evoluStore.ts";
-import { EVOLU_TABLES, evoluTableOf } from "../evoluTables.ts";
+import { EVOLU_TABLES, evoluTableOf } from "../evolu/evoluTables.ts";
 import { factId } from "../factId.ts";
 import type { Agent } from "../sliceSchema.ts";
 import type { OldRows } from "./classify.ts";

@@ -22,7 +22,7 @@ import type { LockHold } from "../facts/json/lockHeld.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
 import type { HeldStore } from "../facts/storeWhere.ts";
 import { logUnreadable, relaySlowRefusal } from "./store/refusals.ts";
-import { RelaySlow } from "../facts/waitFor.ts";
+import { RelaySlow } from "../facts/evolu/waitFor.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */

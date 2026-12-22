@@ -7,8 +7,8 @@ import {
   type TableId,
 } from "@evolu/common";
 import { z } from "zod";
-import { type FieldKind, fieldKindOf, fieldKindsOf } from "./fieldKinds.ts";
-import { agentSchema } from "./sliceSchema.ts";
+import { type FieldKind, fieldKindOf, fieldKindsOf } from "../fieldKinds.ts";
+import { agentSchema } from "../sliceSchema.ts";
 import {
   type DalboFacts,
   FACTS,
@@ -17,7 +17,7 @@ import {
   type FactType,
   fieldNameSchema,
   type FieldValue,
-} from "./schema.ts";
+} from "../schema.ts";
 
 /**
  * The id column of every Evolu table: a fact's content id (store.ts), which is in Evolu's id format

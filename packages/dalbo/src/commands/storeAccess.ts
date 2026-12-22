@@ -15,7 +15,7 @@ import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
-import { RelaySlow } from "../facts/waitFor.ts";
+import { RelaySlow } from "../facts/evolu/waitFor.ts";
 import { flagsRefusal, relaySlowRefusal } from "./store/refusals.ts";
 import { FlagsInvalid } from "../workspace/workspaceConfig.ts";
 import { type JudgedWhere, judgedFor, lockedRefusal } from "./store/judged.ts";

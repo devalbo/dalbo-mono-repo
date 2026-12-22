@@ -86,7 +86,7 @@ export default defineConfig({
               {
                 group: ["@evolu/*"],
                 message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts imports it (slice-003a2a, Design 8)",
+                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
               },
               {
                 group: ["**/v1/*"],
@@ -121,7 +121,7 @@ export default defineConfig({
               {
                 group: ["@evolu/*"],
                 message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts imports it (slice-003a2a, Design 8)",
+                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
               },
               {
                 group: ["node:*"],
@@ -159,7 +159,7 @@ export default defineConfig({
               {
                 group: ["@evolu/*"],
                 message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts imports it (slice-003a2a, Design 8)",
+                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
               },
               {
                 group: ["**/v1/*"],
@@ -172,7 +172,7 @@ export default defineConfig({
       },
     },
     {
-      files: ["packages/dalbo/src/facts/evolu*.ts"],
+      files: ["packages/dalbo/src/facts/evolu*.ts", "packages/dalbo/src/facts/evolu/*.ts"],
       rules: {
         "no-restricted-imports": [
           "error",
@@ -196,10 +196,11 @@ export default defineConfig({
     },
     {
       files: [
-        "packages/dalbo/src/facts/evoluNode.ts",
+        "packages/dalbo/src/facts/evolu/app.ts",
+        "packages/dalbo/src/facts/evolu/evoluNode.ts",
+        "packages/dalbo/src/facts/evolu/evoluRelay.ts",
         "packages/dalbo/src/facts/evoluReader.ts",
         "packages/dalbo/src/facts/evoluStore.ts",
-        "packages/dalbo/src/facts/evoluRelay.ts",
       ],
       rules: {
         "no-restricted-imports": [
@@ -226,7 +227,7 @@ export default defineConfig({
               {
                 group: ["@evolu/*"],
                 message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts imports it (slice-003a2a, Design 8)",
+                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
               },
               {
                 group: ["node:*"],
@@ -248,7 +249,7 @@ export default defineConfig({
               {
                 group: ["@evolu/*"],
                 message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts imports it (slice-003a2a, Design 8)",
+                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
               },
             ],
           },
