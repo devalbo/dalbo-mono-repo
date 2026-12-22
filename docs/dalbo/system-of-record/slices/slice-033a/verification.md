@@ -161,7 +161,7 @@ To be read at sign-off. What I'd look for:
 2. **2026-12-22, from cl-albo1's msg 782,** before the hand-off: `scrubCheck` lists again when a waiting file has gone, five looks at most: case 19's second half, the builder's unit test. A fault to plant at the sign-off: a file gone taken for an empty one.
 3. **2026-12-22, from cl-albo1's msgs 788, 791 and 793,** after the first hand-off, `a1016ba7`: the contract at `ada280c9`.
    - **G1, case 14:** in P-PENDING one run has an earlier one's process number, once that's over; and every name a waiting file has had is of the contract's form, its last part a UUID. Both, since every run there shares one process: a count kept by a module never starts over in it, so only the name shows it.
-   - **Case 10,** `tests/integration/locks/measureWords.test.ts`: a row by `dalbo` and one of 250 `percent` kept by a store of each kind and given back; SQLite refusing each before `facts migrate` and taking it after. LOCKS-10 stays as it was.
+   - **Case 10,** `tests/integration/exports/measureWords.test.ts`: a row by `dalbo` and one of 250 `percent` kept by a store of each kind and given back; SQLite refusing each before `facts migrate` and taking it after. LOCKS-10 stays as it was.
    - **Case 21,** the same file: `tests/helpers/locks/olderExport.zip`, exported by `main`'s dalbo at `f125945f`, imported into a store of each kind: every row there by its id, and none new but the import's own runs. It passes till the migration is in, so it was seen failing on a trial one with no change to the import, and passing with it.
 
 ## What went differently from the plan, and why
@@ -172,3 +172,4 @@ To be read at sign-off. What I'd look for:
 - **Tried on a stand-in before the hand-off, then removed:** P-PENDING passes on it, 1,000 seeds, and catches each of 15 faults planted in it, a count in place of the UUID among them, which loses a run's measures at seed 5 even with any name allowed. Cases 10 and 21 pass on a trial migration, and LOCKS-10 up to its last step. Of T-TOLD, `holdingSqlite`'s rows and the folder's but for "held off" pass on one; the rest are seen failing alone, for want of anything told.
 - **The help text the scenarios hold,** `features/texts/usage.txt`, gains `[--locks]`: the stubs added it to `help`, and ALL-05 to 07, ALL-17 and START-25 failed on it.
 - **Found writing them, for the contract:** the six measures' names aren't on dalbo's own list (`DEFAULT_LISTS.measures` is empty), and a write of one not on it is refused, `ValueUnknown`. LOCKS-09 and LOCKS-10 fail till they are.
+- **`tests/integration/export.test.ts` moved to `exports/`,** beside `measureWords.test.ts`, only its imports changed: the folder is at its approved most, 20, so a new file there takes an old one's place.
