@@ -1,3 +1,4 @@
+import type { OwnFolder } from "../workspace/ownFolders.ts";
 import type { ContextCheckpoints } from "../commits/checkpoint.contract.ts";
 import type { ContextLockTimes } from "../recording/usage/lockTimings.contract.ts";
 import { defaultBranded } from "dalbo-brands";
@@ -72,13 +73,15 @@ export type { Files };
 
 /**
  * Whether dalbo's own code is released (slice-003a2c, Design 4): its commit on the first-parent line
- * of its checkout's `main`, nothing under it uncommitted; not, by its commit or by its changes; or in
+ * of its checkout's `main`, nothing uncommitted in any folder of its own; not, by its commit or by its changes, the
+ * first folder that has them named; or in
  * no checkout, a package installed, which is released.
  */
 export type Landed =
   | { readonly is: "landed" }
   | { readonly is: "not-a-checkout" }
-  | { readonly is: "not-landed"; readonly why: "commit" | "changes" };
+  | { readonly is: "not-landed"; readonly why: "commit" }
+  | { readonly is: "not-landed"; readonly why: "changes"; readonly folder: OwnFolder };
 
 /** A file the first commit of a slice's branch added: its path in the repo, and its contents' hash. */
 export interface AddedFile {

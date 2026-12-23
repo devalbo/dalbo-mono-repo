@@ -1,3 +1,4 @@
+import { ownFolderSchema } from "../../../../src/workspace/ownFolders.ts";
 import { describe, expect, it } from "vitest";
 import type { Landed } from "../../../../src/adapters/ports.ts";
 import type { FilePath } from "../../../../src/facts/basics/paths.ts";
@@ -31,7 +32,11 @@ const OLDER: StoreSeen = {
   [JSONL_FS]: "absent",
 };
 const BY_COMMIT: Landed = { is: "not-landed", why: "commit" };
-const BY_CHANGES: Landed = { is: "not-landed", why: "changes" };
+const BY_CHANGES: Landed = {
+  is: "not-landed",
+  why: "changes",
+  folder: ownFolderSchema.parse("packages/facts"),
+};
 
 /** `args` run on `seen`, dalbo landed as `landed` says: what it printed, and which folders git was asked of. */
 const ran = async (
@@ -62,7 +67,7 @@ describe("an unreleased dalbo never migrates the shared store (V36)", () => {
     );
     expect([byCommit.landedAsked, byCommit.migrated]).toEqual([["/repo/packages/dalbo"], []]);
     expect((await ran(OLDER, BY_CHANGES, MIGRATE)).words).toMatch(
-      /^dalbo: DALBO_UNRELEASED: this dalbo isn't released: it has changes not committed under packages\/dalbo$/mu,
+      /^dalbo: DALBO_UNRELEASED: this dalbo isn't released: it has changes not committed in packages\/facts$/mu,
     );
     expect((await ran(OLDER, "fails", MIGRATE)).words).toMatch(
       /^dalbo: DALBO_UNRELEASED: this dalbo isn't released: git couldn't say whether it is: spawn git ENOENT$/mu,

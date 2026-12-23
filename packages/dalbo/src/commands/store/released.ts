@@ -28,7 +28,7 @@ export const unreleasedOn = async (
     if (landed.is !== "not-landed") return null;
     return landed.why === "commit"
       ? "its commit didn't land on main"
-      : "it has changes not committed under packages/dalbo";
+      : `it has changes not committed in ${landed.folder}`;
   } catch (error) {
     return `git couldn't say whether it is: ${whyOf(error)}`;
   }
