@@ -81,7 +81,9 @@ with the machine's load at 6 to 8, so not wholly quiet. By the clock, and in pro
 
 So about 60 ms off every command, and a quarter of its processor time. The cache takes 6.4 MB.
 
-SCENARIOS-HERE
+**All the scenarios an ordinary check runs,** 693 of them, all passing, by themselves with the load at 6 as each began: 317 s by the clock to
+270, and 2,473 s of processor time to 1,916, 23% less. A first run of the new code took 546 s, with another check beside it from
+partway, so it isn't used.
 
 ## Verification record
 
