@@ -42,8 +42,8 @@ import { nodeProcesses } from "../../../src/adapters/node.ts";
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
  * slice-002a3a's amends it, and one is added only by a plan that names it. A `Given` says the
  * situation and knows the commands that make it (the Gherkin style guide's rule 2). They run the
- * real binary, each scenario in a workspace and store of its own, and never git: the `@e2e`
- * scenarios' steps are slice-002e's to define.
+ * real binary, each scenario in a workspace and store of its own, and never git: the steps
+ * of those that need git (`@blocked-by:slice-002e`) are slice-002e's to define.
  */
 
 setWorldConstructor(Scenario);

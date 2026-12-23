@@ -16,16 +16,17 @@ import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
  */
 
 // `facts import`'s scenarios weren't in the JSON set, as it took no root (cl-albo1's msg 317); with
-// `--root` (slice-012c, item 166) a scenario about a JSON store is tagged `@json-store`, and runs only
-// in the sets with one; `@no-json-store`, only in those without. The import's others wait in the
+// `--root` (slice-012c, item 166) a scenario about a JSON store is tagged `@store-setup:with-json`, and runs only
+// in the sets with one; `@store-setup:without-json`, only in those without. The import's others wait in the
 // JSON set for the reconciliation to go through cl-rv1's sentences (msg 501).
 const WITH_JSON = new Set<string>([JSONL_FS, "parity"]);
 
 Before((world: Scenario) => {
   const json = WITH_JSON.has(setStore());
   const importing = world.info.feature.includes("dalbo facts import");
-  const wanted = world.tagsMatch(["@json-store"]) === null ? null : true;
-  const unwanted = world.tagsMatch(["@no-json-store"]) === null ? wanted : false;
+  const wanted =
+    world.tagsMatch(["@store-setup:with-json", "@store-setup:json-only"]) === null ? null : true;
+  const unwanted = world.tagsMatch(["@store-setup:without-json"]) === null ? wanted : false;
   const skipped = unwanted === null ? importing && setStore() === JSONL_FS : json !== unwanted;
   if (skipped) world.context.skip();
   return Promise.resolve();

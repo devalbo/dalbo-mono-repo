@@ -1,3 +1,4 @@
+@command:usage
 Feature: dalbo usage
 
   ```text
@@ -18,7 +19,7 @@ Feature: dalbo usage
 
   Rule: What's been run, by command
 
-    @USAGE-01
+    @slice:013a @test-id:USAGE-01
     Scenario: each command run, named with its runs
       Given these slices have been added:
         | slice     | name  |
@@ -28,7 +29,7 @@ Feature: dalbo usage
       Then what it prints names slice add, init and done
       And it exits 0
 
-    @USAGE-02
+    @slice:013a @test-id:USAGE-02
     Scenario: one command, by --command
       Given these slices have been added:
         | slice     | name |
@@ -42,7 +43,7 @@ Feature: dalbo usage
 
     # Another author's runs are in their own Evolu, reached by the relay, which no scenario runs: on
     # the pair, through SQLite (cl-vk7's msg 97).
-    @USAGE-03 @parity
+    @slice:013a @test-id:USAGE-03 @store-setup:sqlite-and-evolu
     Scenario: one agent's, by --agent
       Given these slices have been added:
         | slice     | name |
@@ -54,7 +55,7 @@ Feature: dalbo usage
       And it exits 0
 
     # --since takes an ISO date or time, UTC (Design 21).
-    @USAGE-04
+    @slice:013a @test-id:USAGE-04
     Scenario: nothing since a time to come
       Given these slices have been added:
         | slice     | name |
@@ -68,14 +69,14 @@ Feature: dalbo usage
     # cl-rv1's V5: Design 1 as amended (A2): a command not read keeps its names and options, each value withheld.
     # usage, not slices: a slice command is given the tests' relay, whose own word would be counted.
     # The author by DALBO_AUTHOR: words not read can't name one, and a row needs one (R9).
-    @USAGE-05
+    @slice:012a @test-id:USAGE-05
     Scenario: a mistyped --relay refused, its row kept with <withheld> in the secret's place
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo usage --rely {{a relay address with a login}}"
       Then it exits 2
       And the row kept of usage names --rely <withheld>
       And the row kept of usage doesn't name someone and a-secret
 
-    @USAGE-06
+    @slice:012a @test-id:USAGE-06
     Scenario: a mistyped option's value with no shape, kept as <withheld>
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo usage --rely hunter2"
       Then it exits 2
@@ -96,7 +97,7 @@ Feature: dalbo usage
     Written by cl-rv1, its verifier, from the contract's cases 1 to 10. No scenario looks at an exact time: a wait made on
     purpose is looked at for its least. Which sets a scenario runs on, by its tags, is `store-held.feature`'s.
 
-    @LOCKS-01 @trio
+    @slice:033 @test-id:LOCKS-01 @store-setup:all-together
     Scenario: the timings of a write name each lock's wait and hold
       When I run "DALBO_TIMINGS=1 pnpm dalbo slice add --name one --author devalbo"
       Then it exits 0
@@ -105,28 +106,28 @@ Feature: dalbo usage
       And the timings have sqlite lock wait
       And the timings have sqlite lock held
 
-    @LOCKS-02 @holds-sqlite @one-store
+    @slice:033 @test-id:LOCKS-02 @store-setup:sqlite-only
     Scenario: a write on SQLite takes SQLite's lock alone
       When I run "pnpm dalbo slice add --name one --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
       Then it lists slice add on the sqlite lock alone
       And it exits 0
 
-    @LOCKS-03 @json-store @one-store
+    @slice:033 @test-id:LOCKS-03 @store-setup:json-only
     Scenario: a write on the JSON store takes the folder's lock alone
       When I run "pnpm dalbo slice add --name one --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
       Then it lists slice add on the folder lock alone
       And it exits 0
 
-    @LOCKS-04 @parity
+    @slice:033 @test-id:LOCKS-04 @store-setup:sqlite-and-evolu
     Scenario: a write on SQLite and Evolu together takes SQLite's lock alone
       When I run "pnpm dalbo slice add --name one --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
       Then it lists slice add on the sqlite lock alone
       And it exits 0
 
-    @LOCKS-05 @trio
+    @slice:033 @test-id:LOCKS-05 @store-setup:all-together
     Scenario: a write on the three stores takes both
       When I run "pnpm dalbo slice add --name one --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
@@ -134,21 +135,21 @@ Feature: dalbo usage
       And it lists slice add on the sqlite lock
       And it exits 0
 
-    @LOCKS-06 @holds-evolu @one-store
+    @slice:033 @test-id:LOCKS-06 @store-setup:evolu-only
     Scenario: a write on Evolu takes the folder's lock alone
       When I run "pnpm dalbo slice add --name one --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
       Then it lists slice add on the folder lock alone
       And it exits 0
 
-    @LOCKS-07a
+    @slice:033 @test-id:LOCKS-07a
     Scenario: a read takes no lock, and has no line
       When I run "pnpm dalbo slices --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
       Then it lists no lock for slices
       And it exits 0
 
-    @LOCKS-07b
+    @slice:033 @test-id:LOCKS-07b
     Scenario: none of what's asked for took a lock
       When I run "pnpm dalbo slices --author devalbo"
       And I run "pnpm dalbo usage --locks --command slices --author devalbo"
@@ -158,13 +159,13 @@ Feature: dalbo usage
         """
       And it exits 0
 
-    @LOCKS-07c
+    @slice:033 @test-id:LOCKS-07c
     Scenario: with a block's lines, refused by the words alone
       When I run "pnpm dalbo usage --locks --block checkpoint-13 --author devalbo"
       Then what it prints names --locks
       And it exits 2
 
-    @LOCKS-08a @folder-locked
+    @slice:033 @test-id:LOCKS-08a @store-setup:folder-lock
     Scenario: refused by the folder's lock, its wait kept
       Given dalbo waits 200 ms for a lock
       And another dalbo holds the store's folder
@@ -176,7 +177,7 @@ Feature: dalbo usage
       And slice add's folder line has no hold
       And it lists slice add on the folder lock alone
 
-    @LOCKS-08b @holds-sqlite
+    @slice:033 @test-id:LOCKS-08b @store-setup:with-sqlite
     Scenario: refused as another writes to SQLite, its wait kept
       Given dalbo waits 200 ms for a lock
       And another dalbo is writing to SQLite
@@ -187,7 +188,7 @@ Feature: dalbo usage
       Then slice add's sqlite line has 1 refused, and a wait of at least 200 ms
       And slice add's sqlite line has no hold
 
-    @LOCKS-08c @holds-sqlite
+    @slice:033 @test-id:LOCKS-08c @store-setup:with-sqlite
     Scenario: refused as it opens SQLite's file, its wait kept
       Given dalbo waits 200 ms for a lock
       And another dalbo holds SQLite's file
@@ -199,7 +200,7 @@ Feature: dalbo usage
       And slice add's sqlite line has no hold
       And it lists slice add on the sqlite lock alone
 
-    @LOCKS-09a @holds-sqlite
+    @slice:033 @test-id:LOCKS-09a @store-setup:with-sqlite
     Scenario: what waited is written in by its author's next write, and reads the same
       When I run "pnpm dalbo slice add --name one --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
@@ -210,7 +211,7 @@ Feature: dalbo usage
       When I run "pnpm dalbo usage --locks --author devalbo"
       Then slice add's sqlite line is as it was before
 
-    @LOCKS-09b @folder-locked
+    @slice:033 @test-id:LOCKS-09b @store-setup:folder-lock
     Scenario: the same, of the folder's lock
       When I run "pnpm dalbo slice add --name one --author devalbo"
       And I run "pnpm dalbo usage --locks --author devalbo"
@@ -221,7 +222,7 @@ Feature: dalbo usage
       When I run "pnpm dalbo usage --locks --author devalbo"
       Then slice add's folder line is as it was before
 
-    @LOCKS-10 @holds-sqlite @one-store
+    @slice:033 @test-id:LOCKS-10 @store-setup:sqlite-only
     Scenario: a store from before, migrated, keeps every row and takes the measures
       Given a store from before slice-033a holding slice-001
       When I run "pnpm dalbo slices --author devalbo"

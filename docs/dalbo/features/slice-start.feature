@@ -1,3 +1,4 @@
+@command:slice-start
 Feature: dalbo slice start
 
   ```text
@@ -36,7 +37,7 @@ Feature: dalbo slice start
         {{short-template}}
         """
 
-    @START-01 @e2e
+    @slice:002a @test-id:START-01 @blocked-by:slice-002e
     Scenario: drafted from the template
       Given these slices have been added:
         | slice     | name     |
@@ -51,7 +52,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @START-02 @e2e
+    @slice:002a @test-id:START-02 @blocked-by:slice-002e
     Scenario: the plan it wrote
       Given these slices have been added:
         | slice     | name     |
@@ -65,7 +66,7 @@ Feature: dalbo slice start
         {{plan-written-slice-001}}
         """
 
-    @START-03 @e2e
+    @slice:002a @test-id:START-03 @blocked-by:slice-002e
     Scenario: from a plan's file
       Given these slices have been added:
         | slice     | name     |
@@ -94,7 +95,7 @@ Feature: dalbo slice start
         {{plan-written-slice-001}}
         """
 
-    @START-04 @e2e
+    @slice:002a @test-id:START-04 @blocked-by:slice-002e
     Scenario: a slice planned already
       Given these slices have been added:
         | slice     | name     |
@@ -112,7 +113,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @START-05 @e2e
+    @slice:002a @test-id:START-05 @blocked-by:slice-002e
     Scenario: a part, its parent started
       Given these slices have been added:
         | slice     | name     |
@@ -135,7 +136,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @START-06 @e2e
+    @slice:002a @test-id:START-06 @blocked-by:slice-002e
     Scenario: a part whose parent has no start, with --onto
       Given these slices have been added:
         | slice      | name   | parent    |
@@ -155,7 +156,7 @@ Feature: dalbo slice start
         """
       And it exits 0
 
-    @START-07 @e2e
+    @slice:002a @test-id:START-07 @blocked-by:slice-002e
     Scenario: a part whose parent is dropped, or landed
       Given these slices have been added:
         | slice     | name     |
@@ -190,7 +191,6 @@ Feature: dalbo slice start
     Everything is checked before anything is written, so a refusal leaves the stores and the working
     copy as they were. A plan read against the template is read against the short one.
 
-    @refusals
     Scenario Outline: refused: <case>
       Given these slices have been added:
         | slice     | name  |
@@ -212,7 +212,7 @@ Feature: dalbo slice start
         | START-18 | --plan-from a file that isn't there           | pnpm dalbo slice start slice-001 --plan-from /nope.md --author devalbo | PLAN_INVALID: no plan at /nope.md                  | give --plan-from a plan's file, or --title for dalbo to draft one |
         | START-24 | a title with no letters or digits, no --short | pnpm dalbo slice start slice-001 --title "!!!" --author devalbo        | PLAN_INVALID: the plan's title gives no short name | give --short                                                      |
 
-    @START-10
+    @slice:002a @test-id:START-10
     Scenario: a slice not added
       When I run:
         """
@@ -226,7 +226,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @START-11 @e2e
+    @slice:002a @test-id:START-11 @blocked-by:slice-002e
     Scenario: a slice started already
       Given these slices have been added:
         | slice     | name     |
@@ -246,7 +246,7 @@ Feature: dalbo slice start
       And nothing was written
       And the stores hold 1 sliceStartedOnBranch facts
 
-    @START-12
+    @slice:002a @test-id:START-12
     Scenario: a slice past planned
       Given these slices have been added:
         | slice     | name   |
@@ -266,7 +266,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @START-13
+    @slice:002a @test-id:START-13
     Scenario: a part whose parent has no start, no --onto
       Given these slices have been added:
         | slice      | name   | parent    |
@@ -287,7 +287,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @START-14 @e2e
+    @slice:002a @test-id:START-14 @blocked-by:slice-002e
     Scenario: --onto other than the parent's recorded branch
       Given these slices have been added:
         | slice     | name     |
@@ -309,7 +309,7 @@ Feature: dalbo slice start
       And nothing was written
       And the stores hold 1 sliceStartedOnBranch facts
 
-    @START-15 @e2e
+    @slice:002a @test-id:START-15 @blocked-by:slice-002e
     Scenario: --onto a branch that isn't there
       Given these slices have been added:
         | slice      | name   | parent    |
@@ -327,7 +327,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @START-16 @e2e
+    @slice:002a @test-id:START-16 @blocked-by:slice-002e
     Scenario: the branch there already
       Given these slices have been added:
         | slice     | name   |
@@ -346,7 +346,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @START-17 @e2e
+    @slice:002a @test-id:START-17 @blocked-by:slice-002e
     Scenario: a file at the plan's path already
       Given these slices have been added:
         | slice     | name  |
@@ -371,7 +371,7 @@ Feature: dalbo slice start
         """
       And nothing was written
 
-    @START-19
+    @slice:002a @test-id:START-19
     Scenario: the template itself, its title unfilled
       Given docs/dalbo/plans/TEMPLATE.md holds:
         """
@@ -389,7 +389,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @START-20
+    @slice:002a @test-id:START-20
     Scenario: a heading renamed
       Given docs/dalbo/plans/TEMPLATE.md holds:
         """
@@ -420,7 +420,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @START-21
+    @slice:002a @test-id:START-21
     Scenario: a plan naming another slice
       Given docs/dalbo/plans/TEMPLATE.md holds:
         """
@@ -452,7 +452,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @START-22
+    @slice:002a @test-id:START-22
     Scenario: a branch line half filled in
       Given docs/dalbo/plans/TEMPLATE.md holds:
         """
@@ -488,7 +488,7 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @START-23
+    @slice:002a @test-id:START-23
     Scenario: --short against the plan's own
       Given docs/dalbo/plans/TEMPLATE.md holds:
         """
@@ -521,7 +521,7 @@ Feature: dalbo slice start
 
     # slice-002a2, step 5: the template's Affects line, `## Retro` and `## Done when`, read by
     # readPlan; planFile.test.ts holds them too.
-    @START-26
+    @slice:002a @test-id:START-26
     Scenario Outline: refused: a plan without <without>
       Given these slices have been added:
         | slice     | name  |
@@ -545,7 +545,7 @@ Feature: dalbo slice start
     # Both or neither is refused by the parser, as every other argument mistake is: its words, then
     # the usage (devalbo, 2026-12-11: "go with A, the parser's default"). A row each, its id in the
     # table, as quickpickle read no tags on Examples until 1.12.0 (slice-027).
-    @START-25
+    @slice:002a @test-id:START-25
     Scenario Outline: refused when given <given>
       Given these slices have been added:
         | slice     | name  |
@@ -576,7 +576,7 @@ Feature: dalbo slice start
         {{short-template}}
         """
 
-    @START-30 @e2e
+    @slice:002a @test-id:START-30 @blocked-by:slice-002e
     Scenario: the plans folder not writable
       Given these slices have been added:
         | slice     | name   |
@@ -626,7 +626,7 @@ Feature: dalbo slice start
         {{short-template}}
         """
 
-    @START-31a @e2e
+    @test-id:START-31a @blocked-by:slice-002e
     Scenario: refused, the store read-only, nothing written
       Given these slices have been added:
         | slice     | name     |
@@ -645,7 +645,7 @@ Feature: dalbo slice start
       And nothing was written
 
     # START-31a's advice, followed (the Gherkin guide's rule 11).
-    @START-31b @e2e
+    @test-id:START-31b @blocked-by:slice-002e
     Scenario: run again, the store made writable, and it finishes
       Given these slices have been added:
         | slice     | name     |
@@ -668,7 +668,7 @@ Feature: dalbo slice start
 
     # START-30's advice, followed (the Gherkin guide's rule 11): the facts there already, the plan
     # written, git's commands given.
-    @START-32 @e2e
+    @test-id:START-32 @blocked-by:slice-002e
     Scenario: run again, the plans folder made writable, and the plan's written
       Given these slices have been added:
         | slice     | name     |
@@ -698,7 +698,7 @@ Feature: dalbo slice start
     branch, from its parent's, and no plan; the branch's command printed, with no commit (cl-rv1's
     verification of slice-003a2a, V21; built at its part 6).
 
-    @START-33 @e2e
+    @slice:003a2 @test-id:START-33 @blocked-by:slice-002e
     Scenario: started, its branch from its parent's
       Given these slices have been added:
         | slice       | name       |
@@ -725,7 +725,7 @@ Feature: dalbo slice start
     # Made by hand already, as clankers make their purpose branches (AGENTS.md, 2026-12-14): its
     # branch is its id, with no --short to name another, so it's switched to, not refused
     # (cl-vk7's choice, agreed by cl-albo1, msg 217).
-    @START-38 @e2e
+    @slice:003a2 @test-id:START-38 @blocked-by:slice-002e
     Scenario: started, its branch there already, switched to
       Given these slices have been added:
         | slice       | name       |
@@ -751,7 +751,7 @@ Feature: dalbo slice start
       And it exits 0
 
     # Its parent not started, there's no branch to start from (cl-vk7's review of the verification, 2).
-    @START-37
+    @slice:003a2 @test-id:START-37
     Scenario: refused, its parent not started
       Given these slices have been added:
         | slice                  | name                | parent    |
@@ -765,7 +765,6 @@ Feature: dalbo slice start
       And it exits 2
       And nothing was written
 
-    @refusals
     Scenario Outline: a plan's option refused with it: <option>
       Given these slices have been added:
         | slice                  | name                | parent    |

@@ -1,3 +1,4 @@
+@command:slices
 Feature: dalbo slices --changed
 
   ```text
@@ -24,7 +25,7 @@ Feature: dalbo slices --changed
 
   Rule: Each of its slices' facts since its last look, by whoever made it
 
-    @CHG-01
+    @slice:012d @test-id:CHG-01
     Scenario: a first look: every fact of its slice, the others' slices not
       Given slice-001 is planned
       When cl-rv1 runs "pnpm dalbo slices --changed --self"
@@ -38,7 +39,7 @@ Feature: dalbo slices --changed
         """
       And it exits 0
 
-    @CHG-01b
+    @slice:012d @test-id:CHG-01b
     Scenario: a state set by another since its last look
       Given cl-rv1 has run "pnpm dalbo slices --changed --self"
       And slice-001 is planned
@@ -50,7 +51,7 @@ Feature: dalbo slices --changed
           slice-001: state set to planned by devalbo at … UTC
         """
 
-    @CHG-01c
+    @slice:012d @test-id:CHG-01c
     Scenario: its own change too
       Given cl-rv1 has run "pnpm dalbo slices --changed --self"
       And cl-rv1 has run "pnpm dalbo slice set slice-001 --state planned --note "half done""
@@ -58,7 +59,7 @@ Feature: dalbo slices --changed
       Then it says "  slice-001: state set to planned by cl-rv1 at … UTC"
       And it says "  slice-001: note: half done by cl-rv1 at … UTC"
 
-    @CHG-01d
+    @slice:012d @test-id:CHG-01d
     Scenario: a slice it has a purpose subslice of, and the subslice
       Given cl-rv1 has run "pnpm dalbo slices --changed --self"
       And these slices have been added:
@@ -71,7 +72,7 @@ Feature: dalbo slices --changed
       And it says "  slice-002.verification: owner set to cl-rv1 by devalbo at … UTC"
       And it says "  slice-002: state set to planned by devalbo at … UTC"
 
-    @CHG-01e
+    @slice:012d @test-id:CHG-01e
     Scenario: nothing since its last look
       Given cl-rv1 has run "pnpm dalbo slices --changed --self"
       When cl-rv1 runs "pnpm dalbo slices --changed --self"
@@ -85,7 +86,7 @@ Feature: dalbo slices --changed
 
   Rule: --changed's look is its own: receipts' leaves it where it was
 
-    @CHG-02
+    @slice:012d @test-id:CHG-02
     Scenario: a sliks receipts run alone moves nothing of --changed's
       Given cl-rv1 has run "pnpm dalbo slices --changed --self"
       And slice-001 is planned
@@ -100,7 +101,7 @@ Feature: dalbo slices --changed
 
   Rule: --changed's usage: the agent beside it, as rx takes it (answer 26)
 
-    @CHG-03
+    @slice:012d @test-id:CHG-03
     Scenario: --changed with neither an agent nor --self: AGENT_REQUIRED
       When cl-rv1 runs "pnpm dalbo slices --changed"
       Then it prints:
@@ -110,7 +111,7 @@ Feature: dalbo slices --changed
         """
       And it exits 2
 
-    @CHG-03b
+    @slice:012d @test-id:CHG-03b
     Scenario Outline: a usage error: <case>
       When cl-rv1 runs "<command>"
       Then it says "<said>"

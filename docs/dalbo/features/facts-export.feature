@@ -1,3 +1,4 @@
+@command:facts-export
 Feature: dalbo facts export
 
   ```text
@@ -21,7 +22,7 @@ Feature: dalbo facts export
 
   Rule: Every row, out to one zip
 
-    @EXPORT-01
+    @slice:003a2d @test-id:EXPORT-01
     Scenario: the store's slices, exported
       Given these slices have been added:
         | slice     | name |
@@ -36,7 +37,7 @@ Feature: dalbo facts export
 
   Rule: Refused, nothing written
 
-    @EXPORT-02
+    @slice:003a2d @test-id:EXPORT-02
     Scenario: a file already there
       Given facts.zip holds:
         """

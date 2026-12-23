@@ -90,7 +90,7 @@ export class Scenario extends QuickPickleWorld {
   /** `Given no relay runs`: slice commands given an address nothing listens on, as on a machine with no relay (slice-030). */
   private relayless = false;
   /**
-   * A scenario about the pair (`@parity`, storeSteps.ts) or a store version 1 made, which was
+   * A scenario about the pair (`@store-setup:sqlite-and-evolu`, storeSteps.ts) or a store version 1 made, which was
    * SQLite and Evolu alone: in the parity set, set up as the pair, not the trio (slice-003a3).
    */
   private pairOnly = false;

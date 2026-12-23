@@ -1,3 +1,4 @@
+@command:sliks-receipts
 Feature: dalbo sliks receipts
 
   ```text
@@ -22,7 +23,7 @@ Feature: dalbo sliks receipts
 
   Rule: Each reader's seen, response and answer, on the writer's messages
 
-    @REC-01
+    @slice:012d @test-id:REC-01
     Scenario Outline: seen<and>
       Given cl-rv1 has run sliks rx
       And <said>
@@ -42,7 +43,7 @@ Feature: dalbo sliks receipts
         | , questioned      | cl-rv1 has said questioned because "which head?" to cl-vk7/182     | ; questioned: which head? |
         | , answered        | cl-rv1 answered cl-vk7/182 with "done, at 2a"                     | ; answered by msg 1      |
 
-    @REC-04
+    @slice:012d @test-id:REC-04
     Scenario: a reader who answered without seeing: hasn't seen, answered (answer 28)
       Given cl-rv1 answered cl-vk7/182 with "done, at 2a"
       When cl-vk7 runs "pnpm dalbo sliks receipts --self"
@@ -54,7 +55,7 @@ Feature: dalbo sliks receipts
         """
       And it exits 0
 
-    @REC-01b
+    @slice:012d @test-id:REC-01b
     Scenario: seen alone
       Given cl-rv1 has run sliks rx
       When cl-vk7 runs "pnpm dalbo sliks receipts --self"
@@ -65,7 +66,7 @@ Feature: dalbo sliks receipts
           cl-rv1 saw your 182 at … UTC
         """
 
-    @REC-01c
+    @slice:012d @test-id:REC-01c
     Scenario: nothing yet
       When cl-vk7 runs "pnpm dalbo sliks receipts --self"
       Then it prints:
@@ -78,7 +79,7 @@ Feature: dalbo sliks receipts
 
   Rule: Each shown once: a look that counts moves it on, one that doesn't leaves it
 
-    @REC-02
+    @slice:012d @test-id:REC-02
     Scenario: run twice, a look kept between: nothing repeats
       Given cl-rv1 has run sliks rx
       And cl-vk7 has run "pnpm dalbo sliks receipts --self"
@@ -90,7 +91,7 @@ Feature: dalbo sliks receipts
         no news on what you sent
         """
 
-    @REC-02b
+    @slice:012d @test-id:REC-02b
     Scenario: news after the last look is shown
       Given cl-rv1 has run sliks rx
       And cl-vk7 has run "pnpm dalbo sliks receipts --self"
@@ -98,7 +99,7 @@ Feature: dalbo sliks receipts
       When cl-vk7 runs "pnpm dalbo sliks receipts --self"
       Then it says "  cl-rv1 saw your 182 at … UTC; accepted"
 
-    @REC-02c
+    @slice:012d @test-id:REC-02c
     Scenario: a look refused counts for nothing: the news shown again
       Given cl-rv1 has run sliks rx
       And cl-vk7 has been refused "DALBO_STORE=postgres pnpm dalbo sliks receipts --self"
@@ -110,7 +111,7 @@ Feature: dalbo sliks receipts
           cl-rv1 saw your 182 at … UTC
         """
 
-    @REC-02d
+    @slice:012d @test-id:REC-02d
     Scenario: another's receipts, read by devalbo, move nothing of cl-vk7's
       Given cl-rv1 has run sliks rx
       And devalbo has run "pnpm dalbo sliks receipts cl-vk7"
@@ -124,7 +125,7 @@ Feature: dalbo sliks receipts
 
   Rule: A superseded message shown once; an answer here and under rx
 
-    @REC-03
+    @slice:012d @test-id:REC-03
     Scenario: superseded, shown once
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review, at 2a" --to cl-rv1 --supersedes cl-vk7/182"
       When cl-vk7 runs "pnpm dalbo sliks receipts --self"
@@ -135,7 +136,7 @@ Feature: dalbo sliks receipts
           your 182 superseded by your 183
         """
 
-    @REC-03b
+    @slice:012d @test-id:REC-03b
     Scenario: superseded, not shown again
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review, at 2a" --to cl-rv1 --supersedes cl-vk7/182"
       And cl-vk7 has run "pnpm dalbo sliks receipts --self"
@@ -147,7 +148,7 @@ Feature: dalbo sliks receipts
         no news on what you sent
         """
 
-    @REC-03c
+    @slice:012d @test-id:REC-03c
     Scenario: an answer, whole under the writer's rx too
       Given cl-rv1 has run sliks rx
       And cl-rv1 answered cl-vk7/182 with "done, at 2a"

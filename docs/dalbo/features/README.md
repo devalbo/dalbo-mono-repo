@@ -7,25 +7,25 @@ acceptance tests from, and it's kept up to date as tests are written (devalbo, 2
 would be good for verifier to use as basis for writing acceptance tests and to be updated as tests
 are developed").
 
-| Command                    | Contract                                                                             | On `main`                                           |
-| -------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------- |
-| Every command              | [common.feature](common.feature): the author, the repo, Node, the stores, the usage  | built (slice-001, slice-002a)                       |
-| Every command, at once     | [store-held.feature](store-held.feature): a store another dalbo holds, or writes to  | built (slice-033)                                   |
-| `dalbo slice add`          | [slice-add.feature](slice-add.feature)                                               | built (slice-001, slice-002a)                       |
-| `dalbo slice start`        | [slice-start.feature](slice-start.feature)                                           | built (slice-002a)                                  |
-| `dalbo slices`             | [slices.feature](slices.feature)                                                     | built (slice-001, slice-002a)                       |
-| `dalbo slice set`          | [slice-set.feature](slice-set.feature)                                               | built (slice-001, slice-002a)                       |
-| `dalbo slice assign`       | [slice-assign.feature](slice-assign.feature)                                         | built (slice-001, slice-002a)                       |
-| `dalbo facts copy`         | [facts-copy.feature](facts-copy.feature)                                             | built (slice-002a2)                                 |
-| `dalbo init`               | [init.feature](init.feature)                                                         | built (slice-003a2c)                                |
-| `dalbo facts migrate`      | [facts-migrate.feature](facts-migrate.feature)                                       | built (slice-003a2c)                                |
-| `dalbo facts export`       | [facts-export.feature](facts-export.feature)                                         | built (slice-003a2d)                                |
-| `dalbo facts import`       | [facts-import.feature](facts-import.feature)                                         | built (slice-003a2d)                                |
-| `dalbo pages render`       | [pages-render.feature](pages-render.feature): `@json-store` and `@no-json-store`     | built (slice-012c)                                  |
-| `dalbo label`              | [label.feature](label.feature): its messages by `facts import`                       | built (slice-012c)                                  |
-| `dalbo records checkpoint` | [records-checkpoint.feature](records-checkpoint.feature)                             | built (slice-033b)                                  |
-| `dalbo relay`              | [relay.feature](relay.feature)                                                       | built (slice-001); its port's refusals slice-012b's |
-| `bin/scrubCheck.ts`        | [secrets-scan.feature](secrets-scan.feature): the secrets scan, `--repo` and `--row` | built (slice-024)                                   |
+| Command                    | Contract                                                                                  | On `main`                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Every command              | [common.feature](common.feature): the author, the repo, Node, the stores, the usage       | built (slice-001, slice-002a)                       |
+| Every command, at once     | [store-held.feature](store-held.feature): a store another dalbo holds, or writes to       | built (slice-033)                                   |
+| `dalbo slice add`          | [slice-add.feature](slice-add.feature)                                                    | built (slice-001, slice-002a)                       |
+| `dalbo slice start`        | [slice-start.feature](slice-start.feature)                                                | built (slice-002a)                                  |
+| `dalbo slices`             | [slices.feature](slices.feature)                                                          | built (slice-001, slice-002a)                       |
+| `dalbo slice set`          | [slice-set.feature](slice-set.feature)                                                    | built (slice-001, slice-002a)                       |
+| `dalbo slice assign`       | [slice-assign.feature](slice-assign.feature)                                              | built (slice-001, slice-002a)                       |
+| `dalbo facts copy`         | [facts-copy.feature](facts-copy.feature)                                                  | built (slice-002a2)                                 |
+| `dalbo init`               | [init.feature](init.feature)                                                              | built (slice-003a2c)                                |
+| `dalbo facts migrate`      | [facts-migrate.feature](facts-migrate.feature)                                            | built (slice-003a2c)                                |
+| `dalbo facts export`       | [facts-export.feature](facts-export.feature)                                              | built (slice-003a2d)                                |
+| `dalbo facts import`       | [facts-import.feature](facts-import.feature)                                              | built (slice-003a2d)                                |
+| `dalbo pages render`       | [pages-render.feature](pages-render.feature): `@store-setup:with-json` and `without-json` | built (slice-012c)                                  |
+| `dalbo label`              | [label.feature](label.feature): its messages by `facts import`                            | built (slice-012c)                                  |
+| `dalbo records checkpoint` | [records-checkpoint.feature](records-checkpoint.feature)                                  | built (slice-033b)                                  |
+| `dalbo relay`              | [relay.feature](relay.feature)                                                            | built (slice-001); its port's refusals slice-012b's |
+| `bin/scrubCheck.ts`        | [secrets-scan.feature](secrets-scan.feature): the secrets scan, `--repo` and `--row`      | built (slice-024)                                   |
 
 `dalbo help` has none yet. Two contracts are a check's own, not dalbo's, the secrets scan's
 (slice-024): the verification's [secrets-scan.feature](secrets-scan.feature), and the build's own
@@ -36,7 +36,7 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
 ## How a contract is kept
 
 - **A contract is a Gherkin feature, and each entry a scenario,** tagged with its id
-  (`@START-07`): what's given, the command as it's pasted (`When I run "pnpm dalbo …"`, or in a doc
+  (`@test-id:START-07`): what's given, the command as it's pasted (`When I run "pnpm dalbo …"`, or in a doc
   string under `When I run:` when it holds quotes), what comes back, and the exit code. There's one
   copy, the one that runs.
 - **Written to [the Gherkin style guide](../../guide/gherkin.md)** (practice P35, on `records`):
@@ -46,10 +46,9 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
 - **An entry split into scenarios keeps its id, lettered** (`@ADD-03a`, `@ADD-03b`), so the
   numbering still traces.
 - **A command's refusals that share every step are one `Scenario Outline`,** a row each, its id in
-  the table's first column, `id`, the Outline's tag naming the group (`@refusals`, or `@START-25`
-  for START-25a and START-25b): quickpickle read no tags on `Examples` until 1.12.0, and that's how
-  they're written still (slice-027). A refusal that
-  needs steps of its own, or is `@e2e`, stays a scenario.
+  the table's first column, `id`, the Outline tagged with the group's where it has one (`@test-id:START-25`
+  for START-25a and START-25b). An `Examples` may have a tag of its own, its rows' alone (slice-031f). A refusal that
+  needs steps of its own, or git, stays a scenario.
 - **Shared texts are named once,** in [`texts/`](texts/), one file each: a scenario says the whole
   of one (`Then it prints the usage`) or places it in a doc string on a line of its own,
   `{{git-slice-001}}`, and the step puts the text in before comparing. One name goes within a
@@ -58,7 +57,8 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
 - **The scenario is the entry's test.** quickpickle runs it in vitest, in `pnpm check`, on the real
   binary with a workspace and store of its own, never real git. A unit test that holds an entry too
   is named in a comment above it. From `packages/dalbo`, `npx vitest run --config vitest.scenarios.config.ts`
-  runs them all, and `-t @START-07` one.
+  runs them all, `--tagsFilter test-id:START-07` one, `--tagsFilter slice:012d` a slice's, and
+  `../../docs/dalbo/features/label.feature:30` the one at that line, whatever its tags.
 - **Every scenario runs in each store's set** (slice-003a1, Design 1): four vitest projects,
   `scenarios-on-sqlite-store`, `scenarios-on-evolu-store`, `scenarios-on-jsonl-fs-store` (slice-003a3; slice-022b) and
   `scenarios-on-paired-stores` (named `features-sqlite`, `features-evolu` and `features-parity` until
@@ -66,7 +66,7 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
   Background says so, `Given the store is the set's`, which sets the scenario's store up with `dalbo
   init --store` and the set's store (slice-003a2c): the JSON store at `records/` in the scenario's
   folder, and in the parity set the trio, SQLite, Evolu and the JSON store, but the pair for a
-  scenario about it (`@parity`) or one starting from version 1, which was the pair's (slice-003a3). A
+  scenario about it (`@store-setup:sqlite-and-evolu`) or one starting from version 1, which was the pair's (slice-003a3). A
   write's line says `to {{store}}` (`sqlite`, `evolu`, `jsonl-fs`, or `sqlite, evolu and jsonl-fs`); `the
   stores hold N` counts the scenario's stores, and any other none; and after each scenario the store's
   folder, and the JSON store's root, hold none of the set's others, so a set whose store didn't reach
@@ -76,9 +76,15 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
   files, by name, size and content, when they aren't, since opening one would change it (slice-003a2c,
   G1). `Given
   DALBO_STORE is unset` runs dalbo's own default instead (ALL-19).
-- **`@parity` marks a scenario about the pair, or one store alone** (`STORE_PARITY`, `facts copy`,
-  the timings, a store made read-only), run in the parity set only: skipped in the others by the
-  steps, not by quickpickle's tags, as the projects share one transform of each feature.
+- **Every tag is `@group:value`, from one list** (slice-031f), the same on a TypeScript test, `{ tags: ["slice:012d"] }`:
+  the groups and their values are `TAG_GROUPS` in
+  [`tags.contract.ts`](../../../packages/vitest-preset/src/tags/tags.contract.ts), and `pnpm check` refuses any other
+  (`:test-tags`), naming the file and line. Tags add up from the Feature down, so a group that takes one value is said once.
+- **`@store-setup:` says which stores' sets a scenario runs on,** and every set where it isn't said. `sqlite-and-evolu` is
+  about the pair, or one store of it (`STORE_PARITY`, `facts copy`, the timings, a store made read-only), in the parity set
+  only; `all-together`, there too, on the trio; `with-sqlite`, `with-evolu` and `with-json`, that store's set and the parity
+  set; `sqlite-only` and the like, that store's alone; `without-json`, SQLite's and Evolu's; `single`, each but the parity
+  set; `folder-lock`, each but SQLite's. The steps skip the others, as the projects share one transform of each feature.
 - **The steps are few and fixed** (slice-002a3's plan, as slice-002a3a's and slice-002a2's amend it), in
   [`packages/dalbo/tests/integration/steps/steps.ts`](../../../packages/dalbo/tests/integration/steps/steps.ts),
   the store's in [`storeSteps.ts`](../../../packages/dalbo/tests/integration/steps/storeSteps.ts), and the
@@ -87,16 +93,17 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
 - **The words are the whole output,** line for line. `…` stands for what varies in a line (an id, a
   time, a path): one character or more of that line, never a line's end. Words are dalbo's
   promise: changing what an entry says changes the contract.
-- **`@storeless` marks a feature that opens no store** (slice-024, its secrets scan): run once, in the SQLite set, skipped
-  in the others by its steps, as `@parity` is. Its runs aren't `pnpm dalbo`: `When scrubCheck runs with <args>` runs the
+- **`@store-setup:none` marks what opens no store** (slice-024's secrets scan, the commit message's check): run once, in the
+  SQLite set, skipped in the others by the steps. The scan's runs aren't `pnpm dalbo`: `When scrubCheck runs with <args>` runs the
   bin in the scenario's folder, a stand-in git first on its PATH listing the files the `Given`s say, never real git.
-- **`@e2e` marks a scenario that needs git.** The integration tests skip it; slice-002e's e2e tier
+- **`@blocked-by:slice-002e` marks a scenario that needs git.** Every run skips what's `@blocked-by:` a slice or an item; slice-002e's e2e tier
   runs it, and defines the steps that make its branches (`slice-001's branch has been made with its
-  plan committed`, and the like), which nothing here defines. `@designed` and `@by-hand` mark a
-  command designed and not built, or done by hand: skipped until its code is there.
+  plan committed`, and the like), which nothing here defines. A
+  command designed and not built is `@blocked-by:` its slice, and one done by hand `@test-phase:by-hand`, skipped too.
+  `npx vitest list --config vitest.scenarios.config.ts --tagsFilter 'blocked-by:*'` lists them.
 - **No scenario is marked as expected to fail** (slice-031a; devalbo, 2026-12-22: "in general, i'm not a
-  fan of expected test failures"): one takes any failure for the one expected. `pnpm check` refuses `@fails`,
-  `@fails-…` and `@expect:…` in a feature's tags, run or not. A fault known and not mended is a backlog item, its
+  fan of expected test failures"): one takes any failure for the one expected. `pnpm check` refuses a
+  mark for one, as it does any tag that isn't in the list. A fault known and not mended is a backlog item, its
   scenario written with its fix; a check waiting on its build fails unmarked until it comes.
 - **A failed step shows the command,** its exit, and all it printed, any secret hidden (slice-031a).
 - **A slice's plan** says which entries it adds or changes, by id; approving the plan approves
@@ -108,7 +115,7 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
 
 ## Where they stand
 
-Every command here is built, so no scenario is `@designed`; the table's last column says by which slice.
+Every command here is built, so no scenario waits on its command; the table's last column says by which slice.
 
 Written 2026-12-07 by clanker-d-albo1 as Markdown tables, from what slice-002a1 built; made
 features 2026-12-11 by slice-002a3, the same 69 entries (compared by a command, in its
@@ -127,8 +134,8 @@ scenarios ([its plan](../plans/slice-002a2-parity-dalbo-author.md)):
   slice-003a1 made ALL-09a nothing written, Evolu's refusal undoing SQLite's held write, and added
   ALL-09d, its advice followed, and ALL-19, dalbo's default; then ran them in three sets: 87 passed
   in the parity set, ALL-09c not yet, 62 passed in each of the SQLite and Evolu sets, the 26
-  `@parity` skipped there.
-- **26 are `@e2e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
+  about the pair skipped there.
+- **26 need git, `@blocked-by:slice-002e`,** skipped until slice-002e and not run yet: START-01 to START-07, START-11,
   START-14 to START-17, START-30, START-31a, START-31b, START-32 (slice-003a1's, a start run
   again); SLICES-04 to SLICES-12, SLICES-14, and since, START-33 and START-38: 28. Until then unit tests hold
   them, each named in slice-031a's sweep (`slices/slice-031/e2e-sweep.md` on `records`), and slice-002a's validation in a scratch clone (its plan) shows all but SLICES-14 on real

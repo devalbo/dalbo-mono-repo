@@ -9,18 +9,22 @@ import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 /**
  * slice-012c's verification, the pages on disk (C4 to C6): the JSON store's root read as files, a page
  * by its path under the root, the sliks' under `sliks/messages/` as `records` keeps them (Design 2). Run
- * where there's a JSON store, its own set and the trio's (`@json-store`), the messages put in by
+ * where there's a JSON store, its own set and the trio's (`@store-setup:with-json`), the messages put in by
  * `facts import` (R9).
  */
 
-// The trio alone (slice-012c, R8's 22 and R9): the paired set, whose scenarios are the trio's but `@parity`'s.
+// The trio alone (slice-012c, R8's 22 and R9): the paired set, whose scenarios are the trio's but the pair's.
 Before((world: Scenario) => {
-  if (world.tagsMatch(["@trio"]) !== null && setStore() !== "parity") world.context.skip();
+  if (world.tagsMatch(["@store-setup:all-together"]) !== null && setStore() !== "parity")
+    world.context.skip();
   return Promise.resolve();
 });
 
 Before((world: Scenario) => {
-  if (world.tagsMatch(["@json-store"]) !== null && !["jsonl-fs", "parity"].includes(setStore())) {
+  if (
+    world.tagsMatch(["@store-setup:with-json"]) !== null &&
+    !["jsonl-fs", "parity"].includes(setStore())
+  ) {
     world.context.skip();
   }
   return Promise.resolve();
@@ -28,7 +32,10 @@ Before((world: Scenario) => {
 
 // A store with no JSON store (cl-albo1 msg 511): SQLite's set and Evolu's, the others holding one.
 Before((world: Scenario) => {
-  if (world.tagsMatch(["@no-json-store"]) !== null && !["sqlite", "evolu"].includes(setStore())) {
+  if (
+    world.tagsMatch(["@store-setup:without-json"]) !== null &&
+    !["sqlite", "evolu"].includes(setStore())
+  ) {
     world.context.skip();
   }
   return Promise.resolve();

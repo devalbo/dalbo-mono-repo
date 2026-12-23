@@ -52,21 +52,21 @@ Feature: Every dalbo command
 
     `dalbo help` prints the usage, whatever else is wrong, so it can always be read.
 
-    @ALL-05
+    @slice:002a @test-id:ALL-05
     Scenario: help on an older Node
       Given the repo's .nvmrc asks for Node 99
       When I run "pnpm dalbo help"
       Then it prints the usage
       And it exits 0
 
-    @ALL-06
+    @slice:002a @test-id:ALL-06
     Scenario: help
       When I run "pnpm dalbo help"
       Then it prints the usage
       And it exits 0
 
     # slice-016a, Design 7: a command's page, Optique's, from the catalog; no author, no store.
-    @ALL-30
+    @slice:016a @test-id:ALL-30
     Scenario: a command's help
       When I run "pnpm dalbo slices --help"
       Then it prints:
@@ -98,7 +98,7 @@ Feature: Every dalbo command
     A command runs as `--author`'s agent, else `DALBO_AUTHOR`'s; a command it suggests carries
     `--author` only when it was given (slice-002a2's validation, steps 3 and 4).
 
-    @ALL-02a
+    @slice:002a @test-id:ALL-02a
     Scenario: DALBO_AUTHOR names who writes
       When I run "DALBO_AUTHOR=devalbo pnpm dalbo slice add --name first"
       Then it prints:
@@ -108,7 +108,7 @@ Feature: Every dalbo command
       And it exits 0
       And the stores hold 1 sliceAdded facts
 
-    @ALL-02b
+    @slice:002a @test-id:ALL-02b
     Scenario: DALBO_AUTHOR names who reads
       Given these slices have been added:
         | slice     | name  |
@@ -120,7 +120,7 @@ Feature: Every dalbo command
         """
       And it exits 0
 
-    @ALL-11
+    @slice:002a @test-id:ALL-11
     Scenario: --author over DALBO_AUTHOR, kept in what it suggests
       Given these slices have been added:
         | slice     | name  |
@@ -135,7 +135,7 @@ Feature: Every dalbo command
         """
       And it exits 0
 
-    @ALL-13
+    @slice:002a @test-id:ALL-13
     Scenario: a suggestion after DALBO_AUTHOR named the author, without --author
       Given these slices have been added:
         | slice     | name  |
@@ -157,7 +157,7 @@ Feature: Every dalbo command
 
     # dalbo's own default, not the set's (slice-003a1, Design 2; the done-when's sixth line): the
     # pair, a write said to both and held by both.
-    @ALL-19 @parity
+    @test-id:ALL-19 @store-setup:sqlite-and-evolu
     Scenario: the pair, unless DALBO_STORE picks one
       Given DALBO_STORE is unset
       When I run:
@@ -175,7 +175,7 @@ Feature: Every dalbo command
     # every author's database read in its open (slice-030: no reader line of its own). No git line: the store's folder is given
     # (TEST_DALBO_STORE_DIR), so dalbo asks git nothing; run in a clone, `git rev-list` comes first
     # (cl-rv1's X2).
-    @ALL-18 @parity
+    @slice:002a @test-id:ALL-18 @store-setup:sqlite-and-evolu
     Scenario: the timings, each store's apart
       Given these slices have been added:
         | slice     | name  |
@@ -206,7 +206,7 @@ Feature: Every dalbo command
 
     # Each store alone, told apart by a fact SQLite holds and Evolu doesn't, which parity refuses
     # (ALL-14): it holds whether or not a relay syncs the authors' databases (cl-rv1's X1).
-    @ALL-15a @parity
+    @slice:002a @test-id:ALL-15a @store-setup:sqlite-and-evolu
     Scenario: SQLite alone
       Given these slices have been added:
         | slice     | name  |
@@ -220,7 +220,7 @@ Feature: Every dalbo command
         """
       And it exits 0
 
-    @ALL-15b @parity
+    @slice:002a @test-id:ALL-15b @store-setup:sqlite-and-evolu
     Scenario: Evolu alone
       Given these slices have been added:
         | slice     | name  |
@@ -240,7 +240,6 @@ Feature: Every dalbo command
     # values.test.ts holds ALL-08a and ALL-08b too; ALL-08b's value isn't from a list, but has a
     # rule of its own. ALL-01a and ALL-01b are slice-002a2's validation, step 2; ALL-12 its step 3,
     # ALL-16 its step 5.
-    @refusals
     Scenario Outline: refused: <case>
       When I run:
         """
@@ -264,7 +263,7 @@ Feature: Every dalbo command
         | ALL-16  | a DALBO_STORE that's no id in the config                | DALBO_STORE=postgres pnpm dalbo slices --author devalbo | VALUE_INVALID: DALBO_STORE: postgres isn't a store … names              | give …, or leave it unset                                                     |
         | ALL-16b | DALBO_STORE as the JSON store's old id (slice-022b, B3) | DALBO_STORE=json pnpm dalbo slices --author devalbo     | VALUE_INVALID: DALBO_STORE: json isn't a store … names                  | give …, or leave it unset                                                     |
 
-    @ALL-03
+    @slice:002a @test-id:ALL-03
     Scenario: run outside the repo
       Given I am outside the repo
       When I run "pnpm dalbo slices --author devalbo"
@@ -276,7 +275,7 @@ Feature: Every dalbo command
       And it exits 2
       And nothing was written
 
-    @ALL-04
+    @slice:002a @test-id:ALL-04
     Scenario: a Node older than the repo's .nvmrc asks for
       Given the repo's .nvmrc asks for Node 99
       When I run "pnpm dalbo slices --author devalbo"
@@ -288,7 +287,7 @@ Feature: Every dalbo command
       And it exits 2
       And nothing was written
 
-    @ALL-07
+    @slice:002a @test-id:ALL-07
     Scenario: a command dalbo doesn't have
       When I run "pnpm dalbo frobnicate"
       Then it prints the usage
@@ -296,7 +295,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # --store went in slice-002a2: Optique's words, then its suggestion, then the usage.
-    @ALL-17 @parity
+    @slice:002a @test-id:ALL-17 @store-setup:sqlite-and-evolu
     Scenario: --store given
       When I run "pnpm dalbo slices --store evolu --author devalbo"
       Then it prints:
@@ -319,7 +318,7 @@ Feature: Every dalbo command
     stored, which copying completes, as the refusal says (a unit test's, no scenario's: nothing a
     scenario can do makes a COMMIT fail).
 
-    @ALL-09a @parity
+    @slice:002a @test-id:ALL-09a @store-setup:sqlite-and-evolu
     Scenario: Evolu refuses a write, and SQLite's is undone
       Given these slices have been added:
         | slice     | name  |
@@ -339,7 +338,7 @@ Feature: Every dalbo command
       And Evolu holds 1 sliceAdded facts
 
     # ALL-09a's advice, followed (the Gherkin guide's rule 11).
-    @ALL-09d @parity
+    @test-id:ALL-09d @store-setup:sqlite-and-evolu
     Scenario: run again, as Evolu's refusal says
       Given these slices have been added:
         | slice     | name  |
@@ -357,7 +356,7 @@ Feature: Every dalbo command
       And SQLite holds 2 sliceAdded facts
       And Evolu holds 2 sliceAdded facts
 
-    @ALL-09b @parity
+    @slice:002a @test-id:ALL-09b @store-setup:sqlite-and-evolu
     Scenario: SQLite refuses a write
       Given these slices have been added:
         | slice     | name  |
@@ -378,7 +377,7 @@ Feature: Every dalbo command
       And Evolu holds 1 sliceAdded facts
 
     # ALL-09b's advice, followed (the Gherkin guide's rule 11).
-    @ALL-09c @parity
+    @slice:002a @test-id:ALL-09c @store-setup:sqlite-and-evolu
     Scenario: run again, as SQLite's refusal says
       Given these slices have been added:
         | slice     | name  |
@@ -395,7 +394,7 @@ Feature: Every dalbo command
       And it exits 0
 
     # Never "isn't a SQLite database", which would have a good store moved aside.
-    @ALL-09e @holds-sqlite
+    @slice:031a @test-id:ALL-09e @store-setup:with-sqlite
     Scenario: a read is refused too, before SQLite opens its file
       Given these slices have been added:
         | slice     | name  |
@@ -411,7 +410,7 @@ Feature: Every dalbo command
       And SQLite has left nothing beside its file
 
     # What a dalbo from before ALL-09b left behind: the file writable again, what's beside it not.
-    @ALL-09f @holds-sqlite
+    @slice:031a @test-id:ALL-09f @store-setup:with-sqlite
     Scenario: SQLite's -shm file left read-only: refused, naming it, then made writable
       Given these slices have been added:
         | slice     | name  |
@@ -434,7 +433,7 @@ Feature: Every dalbo command
       And it exits 0
 
     # SQLite has to make its -shm file in it.
-    @ALL-09g @holds-sqlite
+    @slice:031a @test-id:ALL-09g @store-setup:with-sqlite
     Scenario: the store's folder read-only: refused, naming it, then made writable
       Given these slices have been added:
         | slice     | name  |
@@ -456,7 +455,7 @@ Feature: Every dalbo command
       And it exits 0
 
     # Only ever held, never written: read-only, it still works.
-    @ALL-09h
+    @slice:031a @test-id:ALL-09h
     Scenario: the lock's file read-only: a read and a write both work
       Given these slices have been added:
         | slice     | name  |
@@ -477,7 +476,7 @@ Feature: Every dalbo command
     over: a fact missing from Evolu by its own author (slice-002a2's validation, steps 7 and 9, and
     cl-rv1's finding on step 9).
 
-    @ALL-14 @parity
+    @slice:002a @test-id:ALL-14 @store-setup:sqlite-and-evolu
     Scenario Outline: refused while the stores differ: <case>
       Given these slices have been added:
         | slice     | name   |
@@ -503,7 +502,7 @@ Feature: Every dalbo command
         | ALL-14c | slice set   | pnpm dalbo slice set slice-001 --state building --note "blocked" --author devalbo |
         | ALL-14d | slice assign | pnpm dalbo slice assign slice-002 cl-vk7 --author devalbo     |
 
-    @ALL-14e @parity
+    @slice:002a @test-id:ALL-14e @store-setup:sqlite-and-evolu
     Scenario: another author's gap, theirs to copy
       Given these slices have been added:
         | slice     | name  |
@@ -521,7 +520,7 @@ Feature: Every dalbo command
     # cl-rp1's finding 8 on slice-002a (devalbo: "let's compare for now, but be aware that
     # verification with ID would be nice to have"): parity compares a fact's author too. No command
     # writes one fact under two authors, so the step writes each store directly.
-    @ALL-14f @parity
+    @slice:002a @test-id:ALL-14f @store-setup:sqlite-and-evolu
     Scenario: one fact under two authors
       Given slice-001 has been written as devalbo's to SQLite and as cl-b's to Evolu
       When I run "pnpm dalbo slices --author devalbo"
@@ -535,7 +534,7 @@ Feature: Every dalbo command
 
     # ALL-14f's advice, and COPY-05's, followed (the Gherkin guide's rule 11): the store's folder
     # moved aside, the first command makes it again, empty.
-    @ALL-14g @parity
+    @slice:002a @test-id:ALL-14g @store-setup:sqlite-and-evolu
     Scenario: the stores started again
       Given slice-001 has been written as devalbo's to SQLite and as cl-b's to Evolu
       And the stores have been started again
@@ -550,7 +549,7 @@ Feature: Every dalbo command
 
     A command that would set what's set already says so, and writes nothing.
 
-    @ALL-10
+    @slice:002a @test-id:ALL-10
     Scenario: a command that sets nothing new (SET-09)
       Given these slices have been added:
         | slice     | name  |
@@ -574,7 +573,7 @@ Feature: Every dalbo command
     kept since slice-003a2c's steps 4 and 5 but for ALL-28, which says why above it.
 
     # S11 in slice-003a2c's verification: a new folder.
-    @ALL-20
+    @test-id:ALL-20
     Scenario: a store not set up
       Given the store hasn't been set up
       When I run "pnpm dalbo slices --author devalbo"
@@ -587,7 +586,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # S12's first half: stores version 1 made, which no config names yet.
-    @ALL-21
+    @test-id:ALL-21
     Scenario: a store version 1 made, not set up
       Given the store is version 1's
       When I run "pnpm dalbo slices --author devalbo"
@@ -600,7 +599,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # S2: a migration a newer dalbo, or a draft, applied.
-    @ALL-23
+    @test-id:ALL-23
     Scenario: a store from a dalbo this one doesn't know
       Given the store is version 1's
       And the store has been set up
@@ -615,7 +614,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # S3: SQLite's file deleted from a pair; facts copy fills it (S4, facts-copy.feature).
-    @ALL-24 @parity
+    @test-id:ALL-24 @store-setup:sqlite-and-evolu
     Scenario: a store its config names, lost
       Given these slices have been added:
         | slice     | name  |
@@ -630,7 +629,7 @@ Feature: Every dalbo command
       And it exits 2
 
     # S5: a config edited by hand, its first store's file (or Evolu's folder) renamed.
-    @ALL-25
+    @test-id:ALL-25
     Scenario: a config dalbo can't read
       Given these slices have been added:
         | slice     | name  |
@@ -647,7 +646,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # slice-022b, B3: a config written before the JSON store's type was renamed jsonl-fs.
-    @ALL-25b
+    @slice:022b @test-id:ALL-25b
     Scenario: a config with the JSON store's old type
       Given these slices have been added:
         | slice     | name  |
@@ -664,7 +663,7 @@ Feature: Every dalbo command
       And nothing was written
 
     # S18 in slice-003a2c's verification: one store, lost, none left to fill it from, and no backup.
-    @ALL-26 @one-store
+    @test-id:ALL-26 @store-setup:single
     Scenario: the one store, lost
       Given these slices have been added:
         | slice     | name  |
@@ -680,7 +679,7 @@ Feature: Every dalbo command
       And it exits 2
 
     # S19: Evolu's folder lost from the pair, its secrets with it, and no backup has them.
-    @ALL-27 @parity
+    @test-id:ALL-27 @store-setup:sqlite-and-evolu
     Scenario: Evolu's folder lost, with its secrets
       Given these slices have been added:
         | slice     | name  |
@@ -697,7 +696,7 @@ Feature: Every dalbo command
 
     # S20: a file in SQLite's place that isn't a database, in the pair, the other store to fill from.
     # dalbo's words, SQLite's reason after the design's (cl-albo1, at the reconciliation).
-    @ALL-28 @parity
+    @test-id:ALL-28 @store-setup:sqlite-and-evolu
     Scenario: SQLite's file, not a database
       Given these slices have been added:
         | slice     | name  |
@@ -717,7 +716,7 @@ Feature: Every dalbo command
     `--because "<words>"` and `--prompted-by <slik>` are taken by every command, kept on its
     `commandRan`, and change nothing it prints (cl-rv1's verification of slice-013a, R3).
 
-    @ALL-29
+    @slice:013a @test-id:ALL-29
     Scenario: a read with its reason, printed as without
       When I run:
         """
@@ -733,7 +732,7 @@ Feature: Every dalbo command
 
     # Written by cl-rv1 from the catalog's entries; made exact at the sign-off, ALL-30's form, from the build's pages
     # (`slices --help`'s is ALL-30's own).
-    @ALL-31
+    @slice:012d @test-id:ALL-31
     Scenario: sliks tx's page
       When I run "pnpm dalbo sliks tx --help"
       Then it prints:
@@ -766,7 +765,7 @@ Feature: Every dalbo command
       And it exits 0
       And nothing was written
 
-    @ALL-31b
+    @slice:012d @test-id:ALL-31b
     Scenario: sliks rx's page
       When I run "pnpm dalbo sliks rx --help"
       Then it prints:
@@ -790,7 +789,7 @@ Feature: Every dalbo command
       And it exits 0
       And nothing was written
 
-    @ALL-31c
+    @slice:012d @test-id:ALL-31c
     Scenario: sliks owed's page
       When I run "pnpm dalbo sliks owed --help"
       Then it prints:
@@ -814,7 +813,7 @@ Feature: Every dalbo command
       And it exits 0
       And nothing was written
 
-    @ALL-31d
+    @slice:012d @test-id:ALL-31d
     Scenario: sliks receipts's page
       When I run "pnpm dalbo sliks receipts --help"
       Then it prints:
@@ -838,7 +837,7 @@ Feature: Every dalbo command
       And it exits 0
       And nothing was written
 
-    @ALL-31e
+    @slice:012d @test-id:ALL-31e
     Scenario: poll's page
       When I run "pnpm dalbo poll --help"
       Then it prints:
@@ -869,7 +868,7 @@ Feature: Every dalbo command
 
     # Written by cl-rv1 from the guide's catalog entries; made exact at the sign-off, ALL-31's form, from the build's
     # pages at the reconciled head, aa3e9e2f.
-    @ALL-32
+    @slice:012e @test-id:ALL-32
     Scenario: inbox's page
       When I run "pnpm dalbo inbox --help"
       Then it prints:
@@ -891,7 +890,7 @@ Feature: Every dalbo command
         """
       And it exits 0
 
-    @ALL-32b
+    @slice:012e @test-id:ALL-32b
     Scenario: sliks' page: the group's, with its own command, the list
       When I run "pnpm dalbo sliks --help"
       Then it prints:
@@ -925,7 +924,7 @@ Feature: Every dalbo command
         """
       And it exits 0
 
-    @ALL-32c
+    @slice:012e @test-id:ALL-32c
     Scenario: status' page
       When I run "pnpm dalbo status --help"
       Then it prints:

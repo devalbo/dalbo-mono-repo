@@ -1,3 +1,4 @@
+@command:poll
 Feature: dalbo poll
 
   ```text
@@ -23,7 +24,7 @@ Feature: dalbo poll
 
   Rule: The four parts, in order, then the seen marks
 
-    @POLL-01
+    @slice:012d @test-id:POLL-01
     Scenario: --self, the four parts under their headings
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       When cl-rv1 runs "pnpm dalbo poll --self"
@@ -44,7 +45,7 @@ Feature: dalbo poll
       And cl-rv1 has seen cl-vk7/181
       And cl-rv1 has seen cl-vk7/182
 
-    @POLL-01b
+    @slice:012d @test-id:POLL-01b
     Scenario: the layout: a blank line between blocks, the --self line one, each part its heading then its lines
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it prints:
@@ -73,13 +74,13 @@ Feature: dalbo poll
 
   Rule: Who it's for: --self, or the runner's own name
 
-    @POLL-02
+    @slice:012d @test-id:POLL-02
     Scenario: by its own name: no --self line
       When cl-rv1 runs "pnpm dalbo poll cl-rv1"
       Then its first line is "## new"
       And it exits 0
 
-    @POLL-02b
+    @slice:012d @test-id:POLL-02b
     Scenario Outline: refused, <code>: <case>
       When cl-rv1 runs "<command>"
       Then it prints:
@@ -95,7 +96,7 @@ Feature: dalbo poll
         | neither given        | pnpm dalbo poll        | AGENT_REQUIRED | poll needs an agent: name one, or --self         | dalbo poll --self    |
         | another agent's name | pnpm dalbo poll cl-vk7 | AGENT_NOT_YOU  | cl-vk7 isn't who's running this: you're cl-rv1   | dalbo poll cl-rv1    |
 
-    @POLL-11 @CLANKER-03
+    @slice:012d @test-id:POLL-11
     Scenario Outline: --self with DALBO_CLANKER empty<case>: CLANKER_REQUIRED, its advice naming both variables
       When cl-rv1 runs "<command>"
       Then it prints:
@@ -111,7 +112,7 @@ Feature: dalbo poll
         |                     | DALBO_CLANKER="" pnpm dalbo poll --self             |
         | , with --exit-code  | DALBO_CLANKER="" pnpm dalbo poll --self --exit-code |
 
-    @POLL-11b @CLANKER-03
+    @slice:012e @test-id:POLL-11b
     Scenario: --self with DALBO_CLANKER not an agent's name: AGENT_INVALID, the same advice (answer 10)
       When cl-rv1 runs "DALBO_CLANKER=Bad.Name pnpm dalbo poll --self"
       Then it prints:
@@ -124,7 +125,7 @@ Feature: dalbo poll
 
   Rule: Nothing to do: one line
 
-    @POLL-04
+    @slice:012d @test-id:POLL-04
     Scenario: nothing to do since the last message seen
       Given cl-rv1 has run "pnpm dalbo poll --self"
       When cl-rv1 runs "pnpm dalbo poll --self"
@@ -136,7 +137,7 @@ Feature: dalbo poll
       And it exits 0
       And nothing is marked seen
 
-    @POLL-04b
+    @slice:012d @test-id:POLL-04b
     Scenario: nothing ever seen
       When cl-albo1 runs "pnpm dalbo poll cl-albo1"
       Then it prints:
@@ -147,7 +148,7 @@ Feature: dalbo poll
 
   Rule: --exit-code, for a script
 
-    @POLL-05
+    @slice:012d @test-id:POLL-05
     Scenario Outline: --exit-code <code>: <case>
       When <agent> runs "<command>"
       Then it exits <code>
@@ -157,13 +158,13 @@ Feature: dalbo poll
         | nothing to do   | cl-albo1 | pnpm dalbo poll cl-albo1 --exit-code        | 0    |
         | something to do | cl-rv1   | pnpm dalbo poll --self --exit-code          | 1    |
 
-    @POLL-05c
+    @slice:012d @test-id:POLL-05c
     Scenario: --exit-code 2: unable, its refusal said
       When cl-rv1 runs "pnpm dalbo poll cl-vk7 --exit-code"
       Then it says "dalbo: AGENT_NOT_YOU: cl-vk7 isn't who's running this: you're cl-rv1"
       And it exits 2
 
-    @POLL-05b
+    @slice:012d @test-id:POLL-05b
     Scenario: without --exit-code, news or not, 0
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it says "pong: 1 new"
@@ -171,7 +172,7 @@ Feature: dalbo poll
 
   Rule: A request owed is always something to do
 
-    @POLL-06
+    @slice:012d @test-id:POLL-06
     Scenario: a request owed, nothing else new: never the one line
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run "pnpm dalbo poll --self"
@@ -183,14 +184,14 @@ Feature: dalbo poll
 
   Rule: --check writes nothing, and its look doesn't count
 
-    @POLL-09
+    @slice:012d @test-id:POLL-09
     Scenario: --check marks nothing seen
       When cl-rv1 runs "pnpm dalbo poll --self --check"
       Then it says "pong: 1 new"
       And it exits 0
       And nothing is marked seen
 
-    @POLL-09b
+    @slice:012d @test-id:POLL-09b
     Scenario: after a --check, the next poll finds the news as it was
       Given cl-rv1 has run sliks rx
       And cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
@@ -200,7 +201,7 @@ Feature: dalbo poll
       Then it says "  cl-vk7 saw your 1 at … UTC"
       And it doesn't say "nothing new for"
 
-    @POLL-09c
+    @slice:012d @test-id:POLL-09c
     Scenario: the hook's own command, all three at once: something to do, 1, and nothing marked seen
       When cl-rv1 runs "pnpm dalbo poll --self --exit-code --check"
       Then it says "pong: 1 new"
@@ -209,7 +210,7 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it says "pong: 1 new"
 
-    @POLL-07
+    @slice:012d @test-id:POLL-07
     Scenario: --exit-code's 1 is a look done, though it writes nothing: it moves receipts' since
       Given cl-rv1 has run sliks rx
       And cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
@@ -228,14 +229,14 @@ Feature: dalbo poll
     The bin `bin/pollHook.ts` with Claude Code's input on stdin, the session's two variables set (Design 7, R13b,
     answer 30). Each case then polls, to see the news unmoved.
 
-    @HOOK-01
+    @slice:012d @test-id:HOOK-01
     Scenario: DALBO_CLANKER empty: the prompt through, silent
       When cl-rv1's session, its DALBO_CLANKER empty, submits "/dalbo poll --self"
       Then the hook lets the prompt through, silent
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it says "pong: 1 new"
 
-    @HOOK-02
+    @slice:012d @test-id:HOOK-02
     Scenario: nothing to do: blocked, the hook's line, then poll's
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo poll --self"
@@ -248,7 +249,7 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it says "nothing new for cl-rv1 since cl-vk7/181"
 
-    @HOOK-02b
+    @slice:012d @test-id:HOOK-02b
     Scenario: typed by poll's old name: blocked, the last line saying so
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo ping --self"
@@ -260,14 +261,14 @@ Feature: dalbo poll
         ping is poll's old name, being retired
         """
 
-    @HOOK-03
+    @slice:012d @test-id:HOOK-03
     Scenario: something to do: the prompt through, the news still new
       When cl-rv1's session submits "/dalbo poll --self"
       Then the hook lets the prompt through, saying "poll hook fired: something to do, passed to cl-rv1"
       When cl-rv1 runs "pnpm dalbo poll --self"
       Then it says "pong: 1 new"
 
-    @HOOK-03b
+    @slice:012d @test-id:HOOK-03b
     Scenario: a request owed, nothing else new: the prompt through
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -276,13 +277,13 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo sliks owed --self"
       Then it says "  cl-vk7/182 @ … UTC: please review"
 
-    @HOOK-01b
+    @slice:012d @test-id:HOOK-01b
     Scenario: DALBO_AUTHOR empty, nothing to do: the prompt through, never a block (answer 30)
       Given cl-rv1 has run sliks rx
       When cl-rv1's session, its DALBO_AUTHOR empty, submits "/dalbo poll --self"
       Then the hook lets the prompt through, saying "poll hook fired: DALBO_AUTHOR is unset, passed to cl-rv1"
 
-    @HOOK-04
+    @slice:012d @test-id:HOOK-04
     Scenario: an agent the store has never seen: blocked, none seen yet, so a misspelt name shows at once
       When cl-ops1's session submits "/dalbo poll --self"
       Then the hook blocks the prompt, showing:
@@ -292,7 +293,7 @@ Feature: dalbo poll
         nothing new for cl-ops1, none seen yet
         """
 
-    @HOOK-06
+    @slice:012e @test-id:HOOK-06
     Scenario: typed by name, nothing to do: blocked, the hook's line, then what that poll prints, no --self line (answer 14)
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo poll cl-rv1"
@@ -302,7 +303,7 @@ Feature: dalbo poll
         nothing new for cl-rv1 since cl-vk7/181
         """
 
-    @HOOK-06b
+    @slice:012e @test-id:HOOK-06b
     Scenario: typed by name as ping: the same, then ping's last line
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo ping cl-rv1"
@@ -313,7 +314,7 @@ Feature: dalbo poll
         ping is poll's old name, being retired
         """
 
-    @IMP-01h @json-store
+    @slice:012e @test-id:IMP-01h @store-setup:with-json
     Scenario: a box not imported: poll refused, so the prompt through
       Given cl-rv1 has run sliks rx
       And the page sliks/messages/by-cl-vk7/msg-7.md holds:
@@ -323,33 +324,33 @@ Feature: dalbo poll
       When cl-rv1's session submits "/dalbo poll --self"
       Then the hook lets the prompt through, saying "poll hook fired: poll was refused, passed to cl-rv1"
 
-    @HOOK-05
+    @slice:012d @test-id:HOOK-05
     Scenario: any other prompt: through, silent
       When cl-rv1's session submits "/dalbo poll --self please"
       Then the hook lets the prompt through, silent
 
-    @HOOK-05d
+    @slice:012f @test-id:HOOK-05d
     Scenario: any other prompt, DALBO_AUTHOR empty: through, silent, the line for a poll alone
       When cl-rv1's session, its DALBO_AUTHOR empty, submits "please review the plan"
       Then the hook lets the prompt through, silent
 
-    @HOOK-05b
+    @slice:012f @test-id:HOOK-05b
     Scenario: another clanker's poll, not the session's own: through, silent
       When cl-rv1's session submits "/dalbo poll cl-vk7"
       Then the hook lets the prompt through, silent
 
-    @HOOK-05c
+    @slice:012f @test-id:HOOK-05c
     Scenario: input the hook can't read: through, silent
       When cl-rv1's session gives the hook "not json"
       Then the hook lets the prompt through, silent
 
-    @HOOK-07
+    @slice:012f @test-id:HOOK-07
     Scenario: poll not ended in the hook's time: the prompt through, saying so
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo poll --self", poll never ending
       Then the hook lets the prompt through, saying "poll hook fired: poll didn't end in time, passed to cl-rv1"
 
-    @HOOK-07b
+    @slice:012f @test-id:HOOK-07b
     Scenario: poll ending by a code of no meaning here: said as refused, never as something to do
       Given cl-rv1 has run sliks rx
       When cl-rv1's session submits "/dalbo poll --self", poll exiting 3
@@ -357,7 +358,7 @@ Feature: dalbo poll
 
   Rule: Each query's since: its own looks, succeeded, kept or pending
 
-    @SINCE-01
+    @slice:012d @test-id:SINCE-01
     Scenario: a succeeded poll moves receipts' since, its run read before any write of its author's
       Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
       And cl-vk7 has run sliks rx
@@ -370,7 +371,7 @@ Feature: dalbo poll
         no news on what you sent
         """
 
-    @SINCE-01b
+    @slice:012d @test-id:SINCE-01b
     Scenario: a refused poll moves nothing
       Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
       And cl-vk7 has run sliks rx
@@ -378,7 +379,7 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo sliks receipts --self"
       Then it says "  cl-vk7 saw your 1 at … UTC"
 
-    @SINCE-02
+    @slice:012d @test-id:SINCE-02
     Scenario: a read naming another agent leaves that agent's since
       Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
       And cl-vk7 has run sliks rx
@@ -395,7 +396,7 @@ Feature: dalbo poll
 
   Rule: --self must be the signer (answer 27)
 
-    @SELF-01
+    @slice:012d @test-id:SELF-01
     Scenario: DALBO_CLANKER isn't the run's author: AGENT_NOT_YOU, and no since moved
       Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
       And cl-vk7 has run sliks rx
@@ -408,7 +409,7 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo sliks receipts --self"
       Then it says "  cl-vk7 saw your 1 at … UTC"
 
-    @SELF-01b
+    @slice:012d @test-id:SELF-01b
     Scenario Outline: the same refusal for <command>
       When I run "DALBO_CLANKER=cl-rv1 pnpm dalbo <command> --author cl-vk7"
       Then its second line is "dalbo: AGENT_NOT_YOU: cl-rv1 isn't who's running this: you're cl-vk7"
@@ -424,7 +425,7 @@ Feature: dalbo poll
 
   Rule: A request's round trip, as two clankers run it
 
-    @TRIP-01
+    @slice:012d @test-id:TRIP-01
     Scenario: sent, polled, accepted, answered, the answer polled, nothing owed
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review the plan" --to cl-rv1"
       When cl-rv1 runs "pnpm dalbo poll --self"
@@ -459,7 +460,7 @@ Feature: dalbo poll
     are `tx`'s (TX-07b). Every box is looked in, not the reader's; the first agent by byte order is named, with its
     lowest number that has no row. A page dalbo rendered from a row never counts.
 
-    @IMP-01 @json-store
+    @slice:012e @test-id:IMP-01 @store-setup:with-json
     Scenario Outline: <command>: refused, naming the box and file, nothing marked seen
       Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
         """
@@ -481,7 +482,7 @@ Feature: dalbo poll
         | pnpm dalbo sliks                   |
         | pnpm dalbo status                  |
 
-    @IMP-01b @json-store
+    @slice:012e @test-id:IMP-01b @store-setup:with-json
     Scenario: --self: its line first, the refusal right under it (answer 11)
       Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
         """
@@ -493,7 +494,7 @@ Feature: dalbo poll
       And it exits 2
       And nothing is marked seen
 
-    @IMP-01c @json-store
+    @slice:012e @test-id:IMP-01c @store-setup:with-json
     Scenario: two boxes: the first agent by byte order, its lowest number
       Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
         """
@@ -510,7 +511,7 @@ Feature: dalbo poll
       When cl-rv1 runs "pnpm dalbo sliks rx cl-rv1"
       Then it says "dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-3.md, and the store has no row for it"
 
-    @IMP-01f @json-store
+    @slice:012e @test-id:IMP-01f @store-setup:with-json
     Scenario: a row of that number by another writer doesn't count: the box's own agent's is needed
       Given the page sliks/messages/by-cl-albo1/msg-181.md holds:
         """
@@ -520,7 +521,7 @@ Feature: dalbo poll
       Then it says "dalbo: BOX_NOT_IMPORTED: cl-albo1's box holds msg-181.md, and the store has no row for it"
       And nothing is marked seen
 
-    @IMP-01d @json-store
+    @slice:012e @test-id:IMP-01d @store-setup:with-json
     Scenario: every page with its row: taken
       Given cl-vk7 has run "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       And cl-rv1 has run "pnpm dalbo pages render"
@@ -528,7 +529,7 @@ Feature: dalbo poll
       Then it says "pong: 2 new"
       And it exits 0
 
-    @IMP-01e @json-store
+    @slice:012e @test-id:IMP-01e @store-setup:with-json
     Scenario: the agent's refusals come first: another's name is AGENT_NOT_YOU, box or not
       Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
         """

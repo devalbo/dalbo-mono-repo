@@ -19,11 +19,14 @@ import { makeVersionOne } from "../../helpers/older/versionOne.ts";
  */
 
 // A scenario about one store alone, with no other to fill it from: the SQLite and Evolu sets, never
-// the pair's (as @parity is the pair's alone, storeSteps.ts).
+// the pair's (as `@store-setup:sqlite-and-evolu` is the pair's alone, storeSteps.ts); `-only`, that store's set and no other.
 Before((world: Scenario) => {
-  if (world.tagsMatch(["@one-store"]) !== null && setStore() === "parity") {
-    world.context.skip();
-  }
+  const about = (tag: string): boolean => world.tagsMatch([`@store-setup:${tag}`]) !== null;
+  const set = setStore();
+  if (about("single") && set === "parity") world.context.skip();
+  if (about("sqlite-only") && set !== "sqlite") world.context.skip();
+  if (about("evolu-only") && set !== "evolu") world.context.skip();
+  if (about("json-only") && set !== "jsonl-fs") world.context.skip();
   return Promise.resolve();
 });
 

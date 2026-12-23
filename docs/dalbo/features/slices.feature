@@ -1,3 +1,4 @@
+@command:slices
 Feature: dalbo slices
 
   ```text
@@ -21,7 +22,7 @@ Feature: dalbo slices
 
     Slices that were never started are listed from their facts alone, git never asked.
 
-    @SLICES-01
+    @slice:002a @test-id:SLICES-01
     Scenario: no slices
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
@@ -30,7 +31,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-02
+    @slice:002a @test-id:SLICES-02
     Scenario: slices, some parts
       Given these slices have been added:
         | slice      | name     | parent    |
@@ -62,7 +63,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-03a
+    @slice:002a @test-id:SLICES-03a
     Scenario: of a state
       Given these slices have been added:
         | slice     | name   |
@@ -76,7 +77,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-03b
+    @slice:002a @test-id:SLICES-03b
     Scenario: of an owner
       Given these slices have been added:
         | slice     | name   |
@@ -91,7 +92,7 @@ Feature: dalbo slices
       And it exits 0
 
     # These were never started; a started one's branch not looked at is slice-002e's to show, with git.
-    @SLICES-13
+    @slice:002a @test-id:SLICES-13
     Scenario: a slice landed or dropped
       Given these slices have been added:
         | slice     | name   |
@@ -109,7 +110,7 @@ Feature: dalbo slices
 
     # slice-030, Design 2 (item 175): each store read alone lists what it holds, whoever reads; Evolu
     # alone reads every author's database, as parity does, not the reader's own alone.
-    @SLICES-15
+    @slice:030 @test-id:SLICES-15
     Scenario: a slice added by one author, listed for another, no relay running
       Given no relay runs
       And these slices have been added:
@@ -137,7 +138,7 @@ Feature: dalbo slices
         | slice-001 | validate |
       And slice-001 has been started with the title "Validate slice start"
 
-    @SLICES-04 @e2e
+    @slice:002a @test-id:SLICES-04 @blocked-by:slice-002e
     Scenario: its branch made with the plan as written
       Given slice-001's branch has been made with its plan committed
       When I run "pnpm dalbo slices --author devalbo"
@@ -147,7 +148,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-05 @e2e
+    @slice:002a @test-id:SLICES-05 @blocked-by:slice-002e
     Scenario: its branch not made
       When I run "pnpm dalbo slices --author devalbo"
       Then it prints:
@@ -157,7 +158,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-06 @e2e
+    @slice:002a @test-id:SLICES-06 @blocked-by:slice-002e
     Scenario: its branch made, with no commit of its own
       Given slice-001's branch has been made with no commit of its own
       When I run "pnpm dalbo slices --author devalbo"
@@ -173,7 +174,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-07 @e2e
+    @slice:002a @test-id:SLICES-07 @blocked-by:slice-002e
     Scenario: its plan changed since the start
       Given docs/dalbo/plans/slice-001-validate-slice-start.md holds:
         """
@@ -199,7 +200,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-08 @e2e
+    @slice:002a @test-id:SLICES-08 @blocked-by:slice-002e
     Scenario: its branch not made, the plan not in the working copy
       Given slice-001's branch has been made with its plan committed
       And I am on main
@@ -216,7 +217,7 @@ Feature: dalbo slices
 
     # Its words are the code's, as slice-002a's validation showed them (cl-rv1's run, step 14):
     # "not its plan" opens the second line. Before, they put it on the first.
-    @SLICES-09 @e2e
+    @slice:002a @test-id:SLICES-09 @blocked-by:slice-002e
     Scenario: the branch's first commit doesn't add the plan
       Given slice-001's branch has been made with a first commit adding other.md
       When I run "pnpm dalbo slices --author devalbo"
@@ -228,7 +229,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-10 @e2e
+    @slice:002a @test-id:SLICES-10 @blocked-by:slice-002e
     Scenario: a part merged into its parent's branch
       Given slice-001's branch has been made with its plan committed
       And these slices have been added:
@@ -247,7 +248,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-11 @e2e
+    @slice:002a @test-id:SLICES-11 @blocked-by:slice-002e
     Scenario: a slice at the top merged into main
       Given slice-001's branch has been made with its plan committed
       And branch slice-001-validate-slice-start has been merged into main
@@ -260,7 +261,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @SLICES-12 @e2e
+    @slice:002a @test-id:SLICES-12 @blocked-by:slice-002e
     Scenario: the branch it started on is gone
       Given slice-001's branch has been made with its plan committed
       And these slices have been added:
@@ -282,7 +283,7 @@ Feature: dalbo slices
 
     # The first holds; ties at the same moment broken by fact id. Two stores, two machines: how the
     # second store's facts reach this one is slice-002e's to set up.
-    @SLICES-14 @e2e
+    @slice:002a @test-id:SLICES-14 @blocked-by:slice-002e
     Scenario: two starts of one slice
       Given slice-001 has been started on another machine with the title "Another"
       When I run "pnpm dalbo slices --author devalbo"

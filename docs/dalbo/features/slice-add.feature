@@ -1,3 +1,4 @@
+@command:slice-add
 Feature: dalbo slice add
 
   ```text
@@ -23,7 +24,7 @@ Feature: dalbo slice add
 
     The id follows the slices already there, so each scenario says which are.
 
-    @ADD-01
+    @slice:002a @test-id:ADD-01
     Scenario: a name and an author, no slices yet
       When I run:
         """
@@ -36,7 +37,7 @@ Feature: dalbo slice add
       And it exits 0
       And the stores hold 1 sliceAdded facts
 
-    @ADD-02
+    @slice:002a @test-id:ADD-02
     Scenario: another at the top
       Given these slices have been added:
         | slice     | name  |
@@ -51,7 +52,7 @@ Feature: dalbo slice add
         """
       And it exits 0
 
-    @ADD-03a
+    @slice:002a @test-id:ADD-03a
     Scenario: the first part under a parent
       Given these slices have been added:
         | slice     | name  |
@@ -66,7 +67,7 @@ Feature: dalbo slice add
         """
       And it exits 0
 
-    @ADD-03b
+    @slice:002a @test-id:ADD-03b
     Scenario: the next part under the same parent
       Given these slices have been added:
         | slice      | name   | parent    |
@@ -87,7 +88,6 @@ Feature: dalbo slice add
     A slice that can't be placed, or a write that doesn't say who, adds nothing.
 
     # sliceAdd.test.ts holds ADD-04 too.
-    @refusals
     Scenario Outline: refused: <case>
       When I run:
         """
@@ -108,7 +108,7 @@ Feature: dalbo slice add
 
     # slice-003a2a takes the plan out of slice add: the slice's start records it (sliceAdd.test.ts
     # holds it too).
-    @ADD-07
+    @slice:002a @test-id:ADD-07
     Scenario: with a plan's path
       When I run:
         """
@@ -123,7 +123,7 @@ Feature: dalbo slice add
       And nothing was written
 
     # sliceAdd.test.ts holds it too.
-    @ADD-05
+    @slice:002a @test-id:ADD-05
     Scenario: under a slice with every child id taken
       Given these slices have been added:
         | slice     | name  |
@@ -148,7 +148,7 @@ Feature: dalbo slice add
     kept or neither (devalbo, 2026-12-20: "Ride in 012c"). The owner is read as `slice assign` reads
     one.
 
-    @ADD-18
+    @slice:012c @test-id:ADD-18
     Scenario: a slice and its owner
       When I run:
         """
@@ -163,7 +163,7 @@ Feature: dalbo slice add
       And the stores hold 1 sliceAdded facts
       And the stores hold 1 sliceOwnerSet facts
 
-    @ADD-19
+    @slice:012c @test-id:ADD-19
     Scenario: an owner that isn't an agent, refused, and no slice added
       When I run:
         """
@@ -184,7 +184,7 @@ Feature: dalbo slice add
     from its parent when `--name` is left out (cl-rv1's verification of slice-003a2a, V20; built at
     its part 6).
 
-    @ADD-08
+    @slice:003a2 @test-id:ADD-08
     Scenario: named from its parent
       Given these slices have been added:
         | slice     | name  |
@@ -204,7 +204,7 @@ Feature: dalbo slice add
           slice-001.verification  -  -  verification: first  part of slice-001
         """
 
-    @ADD-09
+    @slice:003a2 @test-id:ADD-09
     Scenario: given a name
       Given these slices have been added:
         | slice     | name  |
@@ -221,7 +221,7 @@ Feature: dalbo slice add
 
     # A purpose subslice's first child: `.a`, with a dot, then levels as any slice's (cl-albo1 msg 182;
     # devalbo: "sounds good").
-    @ADD-14
+    @slice:003a2 @test-id:ADD-14
     Scenario: the first part under a purpose subslice
       Given these slices have been added:
         | slice                  | name                | parent    |
@@ -237,7 +237,6 @@ Feature: dalbo slice add
         """
       And it exits 0
 
-    @refusals
     Scenario Outline: a purpose refused: <case>
       Given these slices have been added:
         | slice                  | name                | parent    |
@@ -267,7 +266,7 @@ Feature: dalbo slice add
     `--owner` assigns the slice as it's added, in one write; an owner `slice assign` would refuse is refused here, and no
     slice is added. Written from slice-012c's design by its verifier.
 
-    @ADD-15
+    @slice:012c @test-id:ADD-15
     Scenario: a slice and its owner in one write
       When I run:
         """
@@ -286,7 +285,7 @@ Feature: dalbo slice add
         slice-001  -  cl-vk7  first
         """
 
-    @ADD-16
+    @slice:012c @test-id:ADD-16
     Scenario: a purpose subslice and its owner in one write
       Given these slices have been added:
         | slice     | name  |
@@ -308,7 +307,7 @@ Feature: dalbo slice add
           slice-001.verification  -  cl-rv1  verification: first  part of slice-001
         """
 
-    @ADD-17 @refusals
+    @slice:012c @test-id:ADD-17
     Scenario: an owner that can't be one: no slice added
       When I run:
         """

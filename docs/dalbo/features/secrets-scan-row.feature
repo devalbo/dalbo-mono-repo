@@ -1,3 +1,4 @@
+@command:secrets-scan
 Feature: the secrets scan's row for a line devalbo has accepted
 
   ```text
@@ -9,11 +10,11 @@ Feature: the secrets scan's row for a line devalbo has accepted
   left for the words: a row for each different match on the line, alone on stdout, and never the text
   matched; every other word is on stderr (slice-024, Design 5 and A2). Not a dalbo command: a check's own, run in this repo.
 
-  It opens no store, so it runs in one set alone, `@parity`.
+  It opens no store, so it runs in one set alone, `@store-setup:none`.
 
   Rule: A row for each different match on the line
 
-    @SCAN-01 @parity
+    @slice:024 @test-id:SCAN-ROW-01 @store-setup:none
     Scenario: one match, one row to fill in
       Given notes.md's line 2 holds a relay's address
       And devalbo has accepted nothing
@@ -24,7 +25,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
         """
       And it exits 0
 
-    @SCAN-02 @parity
+    @slice:024 @test-id:SCAN-ROW-02 @store-setup:none
     Scenario: two different matches, two rows
       Given notes.md's line 2 holds a relay's address and another relay's address
       And devalbo has accepted nothing
@@ -37,7 +38,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
       And what it says holds no address
       And it exits 0
 
-    @SCAN-03 @parity
+    @slice:024 @test-id:SCAN-ROW-03 @store-setup:none
     Scenario: a match accepted already, said by its row
       Given notes.md's line 2 holds a relay's address
       And devalbo has accepted a relay's address in notes.md
@@ -51,7 +52,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
 
   Rule: No row, saying why
 
-    @SCAN-04 @parity
+    @slice:024 @test-id:SCAN-ROW-04 @store-setup:none
     Scenario: nothing on the line the scan would stop on
       Given notes.md's line 2 holds nothing secret
       And devalbo has accepted nothing
@@ -63,7 +64,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
         """
       And it exits 1
 
-    @SCAN-05 @parity
+    @slice:024 @test-id:SCAN-ROW-05 @store-setup:none
     Scenario: a private key, never allowed
       Given notes.md's line 2 holds a private key's first line
       And devalbo has accepted nothing
@@ -75,7 +76,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
         """
       And it exits 1
 
-    @SCAN-06 @parity
+    @slice:024 @test-id:SCAN-06 @store-setup:none
     Scenario: a test value's file, never allowed
       Given tests/notes.md's line 2 holds a relay's address
       And devalbo has accepted nothing
@@ -89,7 +90,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
 
   Rule: Refused, when it can't look
 
-    @SCAN-07 @parity
+    @slice:024 @test-id:SCAN-ROW-07 @store-setup:none
     Scenario: a file that isn't there
       Given devalbo has accepted nothing
       When scrubCheck is run with --row gone.md:2 --allowed secrets-scan-allowed.approved.json
@@ -101,7 +102,7 @@ Feature: the secrets scan's row for a line devalbo has accepted
       And it exits 2
 
     # cl-rp1's 11: it needs the list, to say what's accepted already.
-    @SCAN-08 @parity
+    @slice:024 @test-id:SCAN-ROW-08 @store-setup:none
     Scenario: without the list
       Given notes.md's line 2 holds a relay's address
       When scrubCheck is run with --row notes.md:2
