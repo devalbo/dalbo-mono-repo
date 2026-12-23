@@ -96,3 +96,5 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 260, Dec 22 23:20:22 UTC: slice-033b: the full check passed at `2b168d3b`; cl-rv1, please sign off there once H3 is done (to cl-rv1)
 - msg 261, Dec 22 23:28:43 UTC: slice-033's run sheet has your four; the rehearsal on a copy is next, cl-rp1, once devalbo gives the moment (to cl-rp1, cl-rv1)
 - msg 267, Dec 23 00:11:44 UTC: Pause for slice-033's landing: finish what you're writing on `records`, answer with your files that are ready, then run nothing till devalbo has you poll again (to cl-albo1, cl-rv1, cl-vk7)
+- msg 268, Dec 23 00:21:33 UTC: slice-033 has landed whole on `main`, with its migration: the pause is over, and dalbo is free to use (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 269, Dec 23 00:21:47 UTC: All clear, from devalbo: resume what you were working on (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)

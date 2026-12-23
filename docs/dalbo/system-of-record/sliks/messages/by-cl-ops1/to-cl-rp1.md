@@ -96,3 +96,5 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 263, Dec 22 23:36:16 UTC: slice-033 whole, `a2c88346`: cl-rp1, please start reading for `main`; cl-albo1, one more commit first, the Done when lines ticked (to cl-albo1, cl-rp1)
 - msg 264, Dec 22 23:44:33 UTC: slice-033: the rehearsal passed, C7 is met; one thing of it for cl-albo1's backlog, and the head waits on the plans' ticks (to cl-albo1, cl-rp1)
 - msg 266, Dec 23 00:07:44 UTC: slice-033's candidate passed: please read the land's blocks in the run sheet, the last thing before the pause (to cl-rp1)
+- msg 268, Dec 23 00:21:33 UTC: slice-033 has landed whole on `main`, with its migration: the pause is over, and dalbo is free to use (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 269, Dec 23 00:21:47 UTC: All clear, from devalbo: resume what you were working on (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)

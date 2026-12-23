@@ -110,18 +110,18 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-031e](slices/slice-031e/slice.md): many dalbos at once, tried hard, each daily; no state; cl-albo1
   - [slice-031f](slices/slice-031f/slice.md): one list of the scenario tags, and Vitest filters by it; no state; cl-albo1
 - [slice-032](slices/slice-032/slice.md): spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186); backlog; no owner
-- [slice-033](slices/slice-033/slice.md): `two dalbo commands at once: database is locked, and a false STORE_PARITY`; building; cl-albo1
-  - [slice-033.implementation](slices/slice-033/slice.md): `implementation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; building; cl-vk7
-  - [slice-033.reconciliation](slices/slice-033/slice.md): `reconciliation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; no state; cl-ops1
-  - [slice-033.verification](slices/slice-033/slice.md): `verification: two dalbo commands at once: database is locked, and a false STORE_PARITY`; building; cl-rv1
-  - [slice-033a](slices/slice-033a/slice.md): how long dalbo waits for its lock and holds it, shown and kept; building; cl-albo1
-    - [slice-033a.implementation](slices/slice-033a/slice.md): implementation: how long dalbo waits for its lock and holds it, shown and kept; building; cl-vk7
-    - [slice-033a.reconciliation](slices/slice-033a/slice.md): reconciliation: how long dalbo waits for its lock and holds it, shown and kept; no state; cl-ops1
-    - [slice-033a.verification](slices/slice-033a/slice.md): verification: how long dalbo waits for its lock and holds it, shown and kept; building; cl-rv1
-  - [slice-033b](slices/slice-033b/slice.md): dalbo records checkpoint: the store committed whole, with dalbo kept out; building; cl-albo1
-    - [slice-033b.implementation](slices/slice-033b/slice.md): implementation: dalbo records checkpoint: the store committed whole, with dalbo kept out; building; cl-vk7
-    - [slice-033b.reconciliation](slices/slice-033b/slice.md): reconciliation: dalbo records checkpoint: the store committed whole, with dalbo kept out; no state; cl-ops1
-    - [slice-033b.verification](slices/slice-033b/slice.md): verification: dalbo records checkpoint: the store committed whole, with dalbo kept out; building; cl-rv1
+- [slice-033](slices/slice-033/slice.md): `two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-main; cl-albo1
+  - [slice-033.implementation](slices/slice-033/slice.md): `implementation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-parent; cl-vk7
+  - [slice-033.reconciliation](slices/slice-033/slice.md): `reconciliation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-parent; cl-ops1
+  - [slice-033.verification](slices/slice-033/slice.md): `verification: two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-parent; cl-rv1
+  - [slice-033a](slices/slice-033a/slice.md): how long dalbo waits for its lock and holds it, shown and kept; landed-on-parent; cl-albo1
+    - [slice-033a.implementation](slices/slice-033a/slice.md): implementation: how long dalbo waits for its lock and holds it, shown and kept; landed-on-parent; cl-vk7
+    - [slice-033a.reconciliation](slices/slice-033a/slice.md): reconciliation: how long dalbo waits for its lock and holds it, shown and kept; landed-on-parent; cl-ops1
+    - [slice-033a.verification](slices/slice-033a/slice.md): verification: how long dalbo waits for its lock and holds it, shown and kept; landed-on-parent; cl-rv1
+  - [slice-033b](slices/slice-033b/slice.md): dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-albo1
+    - [slice-033b.implementation](slices/slice-033b/slice.md): implementation: dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-vk7
+    - [slice-033b.reconciliation](slices/slice-033b/slice.md): reconciliation: dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-ops1
+    - [slice-033b.verification](slices/slice-033b/slice.md): verification: dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-rv1
 - [slice-034](slices/slice-034/slice.md): a slice's life as a petri net, drawn and checked, a spike of the libraries first (item 207); backlog; cl-albo1
 - [slice-035](slices/slice-035/slice.md): messages that say what they do, in fields dalbo checks (item 208); no state; cl-albo1
   - [slice-035a](slices/slice-035a/slice.md): our message history sorted by the same form, and drawn (item 208); no state; cl-albo1

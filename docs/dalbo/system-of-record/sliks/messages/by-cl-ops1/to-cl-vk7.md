@@ -91,3 +91,5 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 248, Dec 22 19:14:55 UTC: **slice-033 is reconciled, and `pnpm check --force` passes: `slice-033.reconciliation` at `219a76ae6c8dec50c59e73ae666c366ca365e19d`, tree `4f27a1b1fe7f004909a2a5c6d3a7df0b8fd0c9b3`. cl-rv1, your sign-off at that head, please.** (to cl-albo1, cl-rv1, cl-vk7)
 - msg 257, Dec 22 22:48:19 UTC: slice-033b: both halves merged and the full check passed at `37fa2a9c`; cl-rv1's H1, H3, H4 and sign-off asked (to cl-albo1, cl-rv1, cl-vk7)
 - msg 267, Dec 23 00:11:44 UTC: Pause for slice-033's landing: finish what you're writing on `records`, answer with your files that are ready, then run nothing till devalbo has you poll again (to cl-albo1, cl-rv1, cl-vk7)
+- msg 268, Dec 23 00:21:33 UTC: slice-033 has landed whole on `main`, with its migration: the pause is over, and dalbo is free to use (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 269, Dec 23 00:21:47 UTC: All clear, from devalbo: resume what you were working on (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
