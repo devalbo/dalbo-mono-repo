@@ -1,13 +1,7 @@
-import {
-  purposeSubsliceOf,
-  branchNameSchema,
-  commitSchema,
-  sliceNameSchema,
-  filePathSchema,
-} from "dalbo-facts";
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
+import { branchNameSchema, commitSchema, sliceNameSchema, filePathSchema } from "dalbo-facts";
 import { type PurposeStartAsked, startPurpose } from "../../../src/commands/slicePurpose.ts";
 import { listSlices } from "../../../src/commands/slicesListed.ts";
 import { planTitleSchema, shortNameSchema } from "../../../src/commands/planFile.ts";
@@ -283,13 +277,5 @@ describe("slice start on a purpose subslice: refused, its parent's branch or its
     });
     expect((await startIt(fake)).success).toBe(false);
     expect(fake.startsAsked).toEqual([]);
-  });
-});
-
-describe("purposeSubsliceOf", () => {
-  it("names the purpose of a purpose subslice, and none of a slice under one", () => {
-    expect(purposeSubsliceOf(id("slice-001.verification"))).toBe("verification");
-    expect(purposeSubsliceOf(id("slice-001.verification.a"))).toBeNull();
-    expect(purposeSubsliceOf(id("slice-001"))).toBeNull();
   });
 });

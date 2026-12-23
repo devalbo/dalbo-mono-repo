@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { relayAddressSchema } from "../../../src/stores/relayAddress.ts";
 import {
+  isNamed,
   repoIdSchema,
   sharedBaseOf,
   STORE_FILES,
@@ -56,5 +57,17 @@ describe("where a store is", () => {
     expect(Object.values(STORE_FILES).filter((name) => !/^dalbo-(db|store)\b/u.test(name))).toEqual(
       [],
     );
+  });
+
+  it("is told by its path's last part, whichever slash it's written with", () => {
+    const named = isNamed(STORE_FILES.sqlite);
+    expect(["/a/dalbo-db.sqlite", "C:\\a\\dalbo-db.sqlite"].map((path) => named(path))).toEqual([
+      true,
+      true,
+    ]);
+    expect(["/a/dalbo-db.sqlite/b", "/a/my-dalbo-db.sqlite"].map((path) => named(path))).toEqual([
+      false,
+      false,
+    ]);
   });
 });

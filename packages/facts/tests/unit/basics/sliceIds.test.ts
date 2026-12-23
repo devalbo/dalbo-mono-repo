@@ -7,6 +7,7 @@ import {
   parentOf,
   purposeChild,
   purposeOf,
+  purposeSubsliceOf,
 } from "../../../src/basics/sliceIds.ts";
 import { type SliceId, sliceIdSchema } from "../../../src/sliceSchema.ts";
 
@@ -102,5 +103,13 @@ describe("slice ids with a purpose, read and made (slice-003a2a, Design 6)", () 
     expect(purposeOf(id("slice-001.reconciliation.a1"))).toBe("reconciliation");
     expect(purposeChild(id("slice-003a1"), "verification")).toBe("slice-003a1.verification");
     expect(purposeChild(id("slice-001.verification.a"), "implementation")).toBeNull();
+  });
+});
+
+describe("purposeSubsliceOf", () => {
+  it("names the purpose of a purpose subslice, and none of a slice under one", () => {
+    expect(purposeSubsliceOf(id("slice-001.verification"))).toBe("verification");
+    expect(purposeSubsliceOf(id("slice-001.verification.a"))).toBeNull();
+    expect(purposeSubsliceOf(id("slice-001"))).toBeNull();
   });
 });
