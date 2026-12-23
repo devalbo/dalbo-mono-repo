@@ -7,10 +7,8 @@ import {
 } from "../../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { gatheredLockTimes, measuredRows } from "../../../../src/recording/usage/lockTimes.ts";
-import type {
-  LockTimes,
-  MeasuredStored,
-} from "../../../../src/recording/usage/lockTimings.contract.ts";
+import type { MeasuredStored } from "../../../../src/recording/usage/lockTimings.contract.ts";
+import type { LockTimes } from "../../../../src/facts/basics/lockTiming.ts";
 import { locksUsageOf, renderLocks } from "../../../../src/recording/usage/locksUsage.ts";
 import type { RanStored, UsageAsked } from "../../../../src/recording/usage/usage.ts";
 import { cli } from "../../../helpers/cli.ts";

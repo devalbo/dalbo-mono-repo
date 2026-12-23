@@ -1,6 +1,12 @@
-import type { DalboFacts, FactId, FactOf, FactSchemas, FactType } from "../../src/facts/schema.ts";
+import {
+  type DalboFacts,
+  type FactId,
+  type FactOf,
+  type FactSchemas,
+  type FactType,
+  parseStored,
+} from "../../src/facts/schema.ts";
 import type { RepoLists } from "../../src/facts/kinds/lists.ts";
-import { parseStored } from "../../src/facts/schema.ts";
 import { CommitFailed } from "../../src/facts/commitFailed.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
@@ -13,7 +19,7 @@ import {
   type Written,
   writtenOf,
 } from "../../src/facts/store.ts";
-import type { OtherAuthors } from "../../src/facts/storeHolding.contract.ts";
+import type { OtherAuthors } from "../../src/facts/evolu/given.ts";
 
 /** A fact a memory store holds, and who wrote it. */
 export interface Row<S extends FactSchemas<S>> {

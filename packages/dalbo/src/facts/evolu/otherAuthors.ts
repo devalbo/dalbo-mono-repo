@@ -1,7 +1,7 @@
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import { DALBO_EVOLU } from "../evoluStore.ts";
 import type { Agent } from "../sliceSchema.ts";
-import type { OtherAuthors } from "../storeHolding.contract.ts";
+import type { OtherAuthors } from "./given.ts";
 import type { EvoluFolder } from "./files.ts";
 
 /** Every author's database in `folder` but `runner`'s, as they are when each is asked (slice-033, Design 4). */

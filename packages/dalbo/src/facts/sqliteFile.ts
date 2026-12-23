@@ -3,11 +3,11 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { StoreLocked } from "./json/storeLocked.ts";
-import type { HoldingSqliteTimed, LockTiming } from "../recording/usage/lockTimings.contract.ts";
+import type { HoldingSqliteTimed, IsBusy, OpenedSqlite } from "./sqlite/given.ts";
+import type { LockTiming } from "./basics/lockTiming.ts";
 import { type LockWaitMs, msSince, NEVER } from "./lockWait.ts";
 import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
 import { StoreUnwritable, unwritablePathSchema } from "./sqlite/unwritable.ts";
-import type { IsBusy, OpenedSqlite } from "./storeHolding.contract.ts";
 import type { SqliteFile } from "./sqliteStore.ts";
 import { storeFolderSchema } from "./storeWhere.ts";
 

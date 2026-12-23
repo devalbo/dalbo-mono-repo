@@ -20,7 +20,7 @@ import {
 } from "./evolu/evoluTables.ts";
 import type { EvoluFolder } from "./evolu/files.ts";
 import { madeWhole } from "./evolu/madeWhole.ts";
-import type { EvoluStoreGiven } from "./storeHolding.contract.ts";
+import type { EvoluStoreGiven } from "./evolu/given.ts";
 import { writerOver } from "./evolu/evoluWriter.ts";
 import type { RelayAddress } from "./relayAddress.ts";
 import type { Agent } from "./sliceSchema.ts";

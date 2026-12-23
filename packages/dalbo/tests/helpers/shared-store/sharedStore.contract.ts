@@ -4,7 +4,7 @@ import { measureValueSchema } from "../../../src/facts/kinds/brands.ts";
 import type { LockWait } from "../../../src/facts/lockWait.ts";
 import type { DalboFacts, FactType } from "../../../src/facts/schema.ts";
 import type { Agent } from "../../../src/facts/sliceSchema.ts";
-import type { DisposableStore } from "../../../src/facts/storeHolding.contract.ts";
+import type { DisposableStore } from "../../../src/facts/store.ts";
 
 /** slice-031a's contract as code, for `packages/dalbo/tests/helpers/shared-store/sharedStore.contract.ts`: what the shared store test is given. */
 

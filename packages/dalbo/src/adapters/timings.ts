@@ -4,7 +4,7 @@ import type { DalboFacts } from "../facts/schema.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { SqliteStore } from "../facts/sqliteStore.ts";
 import type { FactStore } from "../facts/store.ts";
-import type { LockTimes } from "../recording/usage/lockTimings.contract.ts";
+import type { LockTimes } from "../facts/basics/lockTiming.ts";
 import type { Facts, Processes, Timings } from "./ports.ts";
 import { JSONL_FS } from "../facts/storeWhere.ts";
 

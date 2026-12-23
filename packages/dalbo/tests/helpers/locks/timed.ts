@@ -1,5 +1,5 @@
 import { realClock, type Clock } from "../../../src/facts/basics/clock.ts";
-import type { LockTimes, LockTiming } from "../../../src/recording/usage/lockTimings.contract.ts";
+import type { LockTimes, LockTiming } from "../../../src/facts/basics/lockTiming.ts";
 import { type LockTold, takenLocks } from "./takenLocks.ts";
 
 /** Told, and nothing made of it. */

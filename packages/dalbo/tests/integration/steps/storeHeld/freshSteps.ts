@@ -10,7 +10,7 @@ import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import type { DalboFacts } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { DisposableStore } from "../../../../src/facts/storeHolding.contract.ts";
+import type { DisposableStore } from "../../../../src/facts/store.ts";
 import { JSONL_FS, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
 import { NO_RELAY, storeOf } from "../../../helpers/realDalbo.ts";

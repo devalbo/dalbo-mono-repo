@@ -1,10 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
+import type { LockTiming } from "../basics/lockTiming.ts";
 import type { LockWait } from "../lockWait.ts";
 import { sqliteFileSchema } from "../sqliteStore.ts";
-import type { StoreFolder } from "../storeWhere.ts";
-import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../storeWhere.ts";
+import { type StoreFolder, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../storeWhere.ts";
 import { jsonRootIn, readConfig } from "./configRead.ts";
 import { readMigrations } from "./migrations.ts";
 import type { StoreSeen } from "./version.ts";

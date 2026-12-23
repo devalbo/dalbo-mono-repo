@@ -18,7 +18,7 @@ import {
   measureValueSchema,
 } from "../facts/kinds/brands.ts";
 import type { PagePath, PageRow } from "../pages/paths.ts";
-import type { JsonPortsTimed } from "../recording/usage/lockTimings.contract.ts";
+import type { JsonPortsTimed } from "../facts/json/given.ts";
 
 /**
  * slice-033b's contract as code: types and schemas, so it typechecks and runs nothing. What each does, the refusals and

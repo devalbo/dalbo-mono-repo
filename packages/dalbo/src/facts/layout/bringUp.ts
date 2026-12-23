@@ -21,8 +21,9 @@ import {
 } from "../schema.ts";
 import { bodyError } from "../parity/bodyError.ts";
 import { StoreLocked } from "../json/storeLocked.ts";
-import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
-import { type LockWait, timingOf } from "../lockWait.ts";
+import type { LockTiming } from "../basics/lockTiming.ts";
+import { type LockWait } from "../lockWait.ts";
+import { timingOf } from "../../recording/usage/timingOf.ts";
 import type { Agent } from "../sliceSchema.ts";
 import {
   DALBO_SQLITE,

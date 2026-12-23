@@ -1,0 +1,42 @@
+import type { LockHold, LockPort } from "../json/lockHeld.ts";
+import type { DurationMs } from "../kinds/brands.ts";
+import type { LockWait, LockWaitMs } from "../lockWait.ts";
+import type { StoreFolder } from "../storeWhere.ts";
+import type { Clock } from "./clock.ts";
+
+/** What every lock is timed and refused by, the folder's and SQLite's alike (slice-033 and 033a's contracts). */
+
+/** Whose lock was held past its wait: `StoreLocked`'s `held`, so its message names the right one. */
+export type HeldLock = "folder" | "sqlite";
+
+/** What `StoreLocked` says of itself, whichever lock it was. */
+export interface StoreLockedOf {
+  readonly folder: StoreFolder;
+  readonly waitMs: LockWaitMs;
+  readonly held: HeldLock;
+}
+
+/** Told each wait and each hold as it ends; asked for nothing, so whatever takes a lock can't be slowed by it. */
+export interface LockTimes {
+  /** A wait ended, the lock taken or refused: 0 for one that was free. */
+  readonly waited: (lock: HeldLock, ms: DurationMs) => void;
+  /** A hold let go, however its body ended. */
+  readonly held: (lock: HeldLock, ms: DurationMs) => void;
+  /** The lock not had within its wait, told after that wait, as `StoreLocked` is made: which lock is known, never guessed. */
+  readonly refused: (lock: HeldLock) => void;
+}
+
+/** What times a lock: given together to whatever waits for one. The clock never goes back, so no time is below 0. */
+export interface LockTiming {
+  readonly clock: Clock;
+  readonly times: LockTimes;
+}
+
+/** `holdLock`, given a `LockTiming`: slice-033a's. */
+export type HoldLockTimed = <R>(
+  port: LockPort,
+  timing: LockTiming,
+  folder: StoreFolder,
+  body: (hold: LockHold) => Promise<R>,
+  lockWait: LockWait,
+) => Promise<R>;

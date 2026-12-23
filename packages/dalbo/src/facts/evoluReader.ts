@@ -2,8 +2,8 @@ import { appIn } from "./evolu/app.ts";
 import { type EvoluSchema, type EvoluStoreOptions, listerOver } from "./evoluStore.ts";
 import type { DalboFacts, FactSchemas, FactType, StoredOf } from "./schema.ts";
 import type { Agent } from "./sliceSchema.ts";
-import type { DisposableStore, OtherAuthors } from "./storeHolding.contract.ts";
-import type { FactStore } from "./store.ts";
+import type { DisposableStore, FactStore } from "./store.ts";
+import type { OtherAuthors } from "./evolu/given.ts";
 
 export { type EvoluFile, evoluAuthorsIn, evoluFileOf, evoluFileSchema } from "./evolu/files.ts";
 

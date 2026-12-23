@@ -11,7 +11,7 @@ import {
   openSqliteStore,
   type SqliteFile,
 } from "../../../../src/facts/sqliteStore.ts";
-import type { LockTiming } from "../../../../src/recording/usage/lockTimings.contract.ts";
+import type { LockTiming } from "../../../../src/facts/basics/lockTiming.ts";
 import { steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
 import { NODE_TIMING, toldBy } from "../../../helpers/locks/timed.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";

@@ -9,7 +9,7 @@ import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
 import { type DalboFacts, type FactId, FACTS } from "../../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { FactStore } from "../../../../src/facts/store.ts";
-import type { OtherAuthors } from "../../../../src/facts/storeHolding.contract.ts";
+import type { OtherAuthors } from "../../../../src/facts/evolu/given.ts";
 import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
 import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
 import { wsAt } from "../../../helpers/parts.ts";

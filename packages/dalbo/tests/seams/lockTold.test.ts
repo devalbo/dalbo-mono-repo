@@ -11,22 +11,20 @@ import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 import { readOldSqlite, sqliteRowsIn } from "../../src/facts/migrating/readOld.ts";
 import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { holdingSqlite } from "../../src/facts/sqliteFile.ts";
-import {
-  DALBO_SQLITE,
-  makeSqliteStore,
-  openSqliteStore,
-  type SqliteFile,
-} from "../../src/facts/sqliteStore.ts";
-import type { HeldLock } from "../../src/facts/storeHolding.contract.ts";
+import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "../../src/facts/sqliteStore.ts";
+import type { SqliteFile } from "../../src/facts/sqliteStore.ts";
+import type { HeldLock } from "../../src/facts/basics/lockTiming.ts";
 import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import type {
   HoldingFolderLockTimed,
-  HoldingSqliteTimed,
-  MakeSqliteStoreTimed,
-  OpenSqliteStoreTimed,
   ReadOldSqliteTimed,
   SqliteRowsInTimed,
 } from "../../src/recording/usage/lockTimings.contract.ts";
+import type {
+  HoldingSqliteTimed,
+  MakeSqliteStoreTimed,
+  OpenSqliteStoreTimed,
+} from "../../src/facts/sqlite/given.ts";
 import { waitOf } from "../helpers/locks/memoryLock.ts";
 import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
 import { passedIn } from "../helpers/locks/passedIn.ts";

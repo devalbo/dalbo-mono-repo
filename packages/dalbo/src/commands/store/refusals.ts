@@ -19,7 +19,7 @@ import type { ShownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
 import type { StoreUnwritable } from "../../facts/sqlite/unwritable.ts";
 import type { LockWaitMs } from "../../facts/lockWait.ts";
-import type { StoreLockedOf } from "../../facts/storeHolding.contract.ts";
+import type { StoreLockedOf } from "../../facts/basics/lockTiming.ts";
 import { type CommandError, type CommandResult, failed } from "../result.ts";
 import type { JudgedWhere } from "./judged.ts";
 import { suggested } from "../../catalog/said.ts";

@@ -32,7 +32,7 @@ import {
 } from "../../commits/checkpoint.contract.ts";
 import type { LockWait } from "../lockWait.ts";
 import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
-import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
+import type { LockTiming } from "../basics/lockTiming.ts";
 import { lockedOver, type LockHold, type LockPort } from "./lockHeld.ts";
 
 /**

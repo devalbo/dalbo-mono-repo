@@ -1,6 +1,6 @@
 import { CommitFailed } from "../commitFailed.ts";
 import type { LockWaitMs } from "../lockWait.ts";
-import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
+import type { LockTiming } from "../basics/lockTiming.ts";
 import { type SqliteConnection, writeLocked } from "../sqliteFile.ts";
 import type { SqliteFile } from "../sqliteStore.ts";
 

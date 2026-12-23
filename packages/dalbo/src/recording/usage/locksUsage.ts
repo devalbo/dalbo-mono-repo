@@ -12,7 +12,7 @@ import {
   type RowId,
   rowIdSchema,
 } from "../../facts/kinds/brands.ts";
-import type { HeldLock } from "../../facts/storeHolding.contract.ts";
+import type { HeldLock } from "../../facts/basics/lockTiming.ts";
 import { pendingFileOf, runsWaiting } from "../pending.ts";
 import { measuredRows } from "./lockTimes.ts";
 import {

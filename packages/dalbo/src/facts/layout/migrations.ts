@@ -3,10 +3,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type {
-  LockTiming,
-  ReadMigrationsTimed,
-} from "../../recording/usage/lockTimings.contract.ts";
+import type { ReadMigrationsTimed } from "../../recording/usage/lockTimings.contract.ts";
+import type { LockTiming } from "../basics/lockTiming.ts";
 import { type LockWait, type LockWaitMs, msSince, NEVER } from "../lockWait.ts";
 import { StoreLocked } from "../json/storeLocked.ts";
 import { type MigrationsUrl, migrationsUrlSchema } from "../openableSqlite.ts";

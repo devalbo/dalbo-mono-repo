@@ -1,0 +1,42 @@
+import type { SqliteConnection } from "../sqliteFile.ts";
+import type { LockTiming } from "../basics/lockTiming.ts";
+import type { LockWait, LockWaitMs } from "../lockWait.ts";
+import type { OpenableSqlite } from "../openableSqlite.ts";
+import type { FactSchemas } from "../schema.ts";
+import type { Agent } from "../sliceSchema.ts";
+import type { SqliteFile, SqliteSchema, SqliteStore } from "../sqliteStore.ts";
+
+/** The SQLite store's part of slice-033 and 033a's contracts: how its file is opened, held and made. */
+
+/** How a SQLite file is opened: its wait always said, there from the first statement on. */
+export interface SqliteOpening {
+  readonly waitMs: LockWaitMs;
+  readonly readOnly: boolean;
+}
+
+/** `openedSqlite`, in `sqliteFile.ts`, the only file in `src/` that makes a `DatabaseSync`; closed by `using`. */
+export type OpenedSqlite = (file: OpenableSqlite, how: SqliteOpening) => SqliteConnection;
+
+/** `isBusy`: SQLite's busy, the result code's low byte 5, so 261 too. The one function that tells it. */
+export type IsBusy = (thrown: unknown) => boolean;
+
+/** slice-033's, each given a `LockTiming`: in place of the clock where it had one, last where it had none. */
+export type OpenSqliteStoreTimed = <S extends FactSchemas<S>>(
+  schema: SqliteSchema<S>,
+  file: SqliteFile,
+  author: Agent | null,
+  lockWait: LockWait,
+  timing: LockTiming,
+) => Omit<SqliteStore<S>, "close"> & AsyncDisposable;
+export type MakeSqliteStoreTimed = <S extends FactSchemas<S>>(
+  schema: SqliteSchema<S>,
+  file: SqliteFile,
+  lockWait: LockWait,
+  timing: LockTiming,
+) => void;
+export type HoldingSqliteTimed = <R>(
+  file: SqliteFile,
+  waitMs: LockWaitMs,
+  body: () => R,
+  timing: LockTiming,
+) => R;

@@ -18,7 +18,7 @@ import {
 } from "./schema.ts";
 import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./sqliteTables.ts";
 import type { LockWait, LockWaitMs } from "./lockWait.ts";
-import type { LockTiming } from "../recording/usage/lockTimings.contract.ts";
+import type { LockTiming } from "./basics/lockTiming.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection, writeLocked } from "./sqliteFile.ts";
 import { StoreLocked } from "./json/storeLocked.ts";
 import type { FactStore, KeptOf, Written } from "./store.ts";
