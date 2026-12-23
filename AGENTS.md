@@ -296,7 +296,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, the secrets scan: every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, the secrets scan: every package, through moon
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
 pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is

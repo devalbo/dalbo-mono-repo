@@ -237,4 +237,5 @@ The contract's cases, TAG-01 to TAG-11 and FENCE-1. cl-rv1 takes the scenarios' 
 - **2026-12-23:** slice-031b landed at `787e31c3`, so nothing is in its way. This put in the form `slice start` takes; the design isn't changed.
 - **2026-12-23:** built by cl-vk7 to step 7, but for the parser (ask 13), and then the whole check. The renames, `@parity`'s 66 and the 23 are listed in `slices/slice-031f/renamed.md` on `records`.
 - **2026-12-23:** cl-rv1/387, by the contract at `8f4851c1`: MIGRATE-06, 07, 12, 13 and 14 are `all-together` too, six with COPY-09. All 16 of the tests tagged so pass on the paired set, set up by their own steps.
-- **Next:** cl-albo1's answer to cl-vk7/339#1, the values each run's list has; then the whole check, and the hand-off to cl-rv1.
+- **2026-12-23:** by cl-albo1/932 and the contract at `87f9bed8`, a run's list has every value of the four closed groups. cl-rv1's 22 rows are in the fences' table (cl-rv1/392).
+- **Next:** the whole check, and the hand-off to cl-rv1.

@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tagsForVitest, testRunOf } from "../../../src/tags/forVitest.ts";
-import { settingsOf, tagsOfFeatures } from "../../../src/index.ts";
+import { settingsOf, TAG_GROUPS, tagsOfFeatures } from "../../../src/index.ts";
 import { tempFolder } from "../../../src/tempFolders.ts";
 import { FEATURE, filesOf, parseTo } from "../../helpers/tagged.ts";
 
@@ -18,11 +18,30 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+/** The open groups' alone, and what's wrong: the closed ones' are always there. */
+const CLOSED = /^(?:test-type|test-phase|flaky|store-setup):/u;
+const others = (tags: ReturnType<typeof tagsForVitest>) =>
+  tags.filter(({ name }) => !CLOSED.test(name));
+
 describe("a run's list of tags", () => {
+  it("has every value of the four closed groups, with no file at all", () => {
+    const listed = tagsForVitest([], "check");
+    const every = (["test-type", "test-phase", "flaky", "store-setup"] as const).flatMap((group) =>
+      TAG_GROUPS[group].options.map((value: string) => `${group}:${value}`),
+    );
+    expect(listed.map(({ name }) => name)).toEqual(every.toSorted());
+    expect(listed.filter(({ skip }) => skip === true).map(({ name }) => name)).toEqual([
+      "test-phase:by-hand",
+      "test-phase:daily+",
+      "test-type:stress",
+    ]);
+  });
+
   it.each(["check", "daily"] as const)("says what's skipped, in a %s", (run) => {
     const files = filesOf({ "a.ts": tagging(...STOPPED, ...DAILY, ...RUN) });
     const skipped = run === "check" ? [...STOPPED, ...DAILY] : STOPPED;
-    expect(tagsForVitest(files.values(), run)).toEqual(
+    const named = new Set([...STOPPED, ...DAILY, ...RUN]);
+    expect(tagsForVitest(files.values(), run).filter(({ name }) => named.has(name))).toEqual(
       [...STOPPED, ...DAILY, ...RUN]
         .toSorted()
         .map((name) => (skipped.includes(name) ? { name, skip: true } : { name })),
@@ -35,7 +54,7 @@ describe("a run's list of tags", () => {
       "b.ts": tagging("TX-02"),
       "c.ts": "const a = ;",
     });
-    expect(tagsForVitest(files.values(), "check")).toEqual([{ name: "TX-02" }]);
+    expect(others(tagsForVitest(files.values(), "check"))).toEqual([{ name: "TX-02" }]);
   });
 });
 
@@ -76,17 +95,16 @@ describe("a config's list", () => {
       "b/tests/unit/b.test.ts": tagging("slice:005"),
       "a/src/a.ts": tagging("slice:006"),
     });
-    expect(settingsOf(root, {}).test?.tags).toEqual(
+    expect(others(settingsOf(root, {}).test?.tags ?? [])).toEqual(
       ["slice:001", "slice:002", "slice:003", "slice:004"].map((name) => ({ name })),
     );
   });
 
   it("has a folder of features' tags, for the scenarios'", () => {
     const root = packagesWith({ "a/one.feature": "Feature: a", "a/texts/b.txt": "@slice:9" });
-    expect(tagsOfFeatures(root, parseTo(FEATURE)).map(({ name }) => name)).toEqual([
+    expect(others(tagsOfFeatures(root, parseTo(FEATURE))).map(({ name }) => name)).toEqual([
       "command:label",
       "slice:012d",
-      "store-setup:none",
       "test-id:AB-01",
       "test-id:AB-02",
     ]);

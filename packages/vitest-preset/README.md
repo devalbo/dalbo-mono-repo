@@ -29,5 +29,21 @@ a file per test file, never asserted on (slice-022a, Designs 1 and 4).
 that fails, so `DALBO_SEED=<seed>` runs it first; `generatedAsync` for a check that waits; `seededRandom` alone. A package
 runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/property.yml`; slice-022c, Design 3).
 
+**A test's tags** are one list for every kind of test (slice-031f): `@slice:012d` in a feature, `{ tags: ["slice:012d"] }` on a
+`test` or a `describe`. The groups and their values are `TAG_GROUPS` in `src/tags/tags.contract.ts`; most tests need none.
+
+- **`settingsOf` gives Vitest the list,** from the package's own tests and every package's `shared-test/`, so a run takes a
+  filter: `npx vitest run --tagsFilter 'slice:012d'`, `'test-id:TX-02*'`, `'slice:012d && !test-id:TX-02'`. To see what's
+  skipped, `npx vitest list --tagsFilter 'blocked-by:*'`; a skipped test that a `shared-test/` declares isn't shown.
+- **A tag can stop a test:** `blocked-by:` anything and `test-phase:by-hand` never run, and `test-phase:daily+` and
+  `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`, `check` where it isn't set, or `daily`; each
+  moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
+- **`featureTags`,** a plugin put after quickpickle's, gives a feature's scenarios their tags and their own lines, so
+  `a.feature:34` runs that one. `tagsOfFeatures` is their list.
+- **`tagFaults` and `tagsReport`** are the check, run by dalbo's `test-tags` task over every package's tests: a tag not in the
+  list, an ID used twice, a command that isn't in the catalog.
+
+It reads TypeScript by Vite's `parseSync`, so `vite` is a dependency, at the version Vitest has.
+
 **Where it came from:** bfg-mono-repo's `@brute-force-games/vitest-preset`, at `7ce6e0d`, copied and cut to what dalbo uses (devalbo, 2026-12-13: "i'm cool with adopting bfg monorepo patterns
 wholesale to expedite things"; "copy the preset in, you build it"): no DOM, stories, worker pool or blob reports; property tests a kind of a package's own, not a package of their own. slice-014.

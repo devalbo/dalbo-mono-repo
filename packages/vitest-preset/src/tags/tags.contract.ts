@@ -210,6 +210,7 @@ export const reportLineSchema = defaultBranded("ReportLine", z.string()).schema(
 export type TagsReport = (
   files: ReadonlyMap<TestFile, TaggedInFile>,
   faults: readonly TagFault[],
+  retired: readonly RetiredTag[],
 ) => {
   readonly lines: readonly Inferred<typeof reportLineSchema>[];
   readonly exit: 0 | 1;
@@ -228,7 +229,8 @@ export const testRunSchema = z.enum(["check", "daily"]);
 export type TestRun = Inferred<typeof testRunSchema>;
 /**
  * A run's `tags`: every one written in its own files **and in every package's `shared-test/`**, once, right or wrong,
- * since Vitest stops a file with a tag that isn't in the list. `skip` on `blocked-by:…` and `test-phase:by-hand`
+ * since Vitest stops a file with a tag that isn't in the list; and every value of the four closed groups, written or not,
+ * since it stops a filter that names one too. `skip` on `blocked-by:…` and `test-phase:by-hand`
  * always, and on `test-phase:daily+` and `test-type:stress` but in `daily`.
  */
 export type TagsForVitest = (files: Iterable<TaggedInFile>, run: TestRun) => TestTagDefinition[];

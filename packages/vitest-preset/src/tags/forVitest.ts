@@ -1,9 +1,15 @@
-import { type TagsForVitest, type TestRun, testRunSchema } from "./tags.contract.ts";
+import { tagOf } from "./tagOf.ts";
+import { TAG_GROUPS, type TagsForVitest, type TestRun, testRunSchema } from "./tags.contract.ts";
 
 /** What a run's config tells Vitest of the tags its files have (slice-031f, TAG-05). */
 
 /** Vitest stops a whole run on a name with one of these in it, so the file that has it is left to fail alone. */
 const VITEST_CANT_NAME = /[\s!()*|&]/u;
+
+/** Every tag of the groups whose values are few and known: listed whether written or not, or a filter naming one stops. */
+const CLOSED: readonly string[] = (
+  ["test-type", "test-phase", "flaky", "store-setup"] as const
+).flatMap((group) => TAG_GROUPS[group].options.map((value) => tagOf(group, value)));
 
 const stopped = (tag: string, run: TestRun): boolean =>
   tag.startsWith("blocked-by:") ||
@@ -14,7 +20,7 @@ export const tagsForVitest: TagsForVitest = (files, run) => {
   const written = [...files].flatMap((file) =>
     file.is === "read" ? file.tagged.flatMap(({ tags }) => tags.map(({ tag }) => tag)) : [],
   );
-  return [...new Set<string>(written)]
+  return [...new Set<string>([...written, ...CLOSED])]
     .filter((tag) => !VITEST_CANT_NAME.test(tag))
     .toSorted()
     .map((name) => (stopped(name, run) ? { name, skip: true } : { name }));
