@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import config from "../../../../oxlint.config.ts";
+import { type Linted, linting } from "../helpers/fences/linted.ts";
+import { FENCE_ROWS, fenceSchema } from "../helpers/fences/rows.ts";
+
+/**
+ * The lint's fences, held by a table of imports (slice-031f, FENCE-1): what each package may not import, refused by
+ * the repo's own config, and what's near it, let by. Until this, each was planted by hand, and each list tried found
+ * holes the one before had missed (cl-rp1/305).
+ */
+
+const lint = linting(FENCE_ROWS);
+
+/** A row that came out otherwise than the table says, and what was said of it. */
+const wrongIn = (linted: Linted) =>
+  FENCE_ROWS.flatMap((row, index) => {
+    const said = linted[index] ?? [];
+    const { refusedBy } = row;
+    const right =
+      refusedBy === null
+        ? said.length === 0
+        : said.length > 0 && said.every((words) => words.includes(refusedBy));
+    return right ? [] : [{ ...row, said }];
+  });
+
+/** Every message of a fence in the config, by the rule's own shape. */
+const fencedSchema = z.object({
+  "no-restricted-imports": z.tuple([
+    z.literal("error"),
+    z.object({ patterns: z.array(z.object({ message: z.string() })) }),
+  ]),
+});
+const messages = new Set(
+  config.overrides.flatMap(({ rules }) => {
+    const fenced = fencedSchema.safeParse(rules);
+    return fenced.success
+      ? fenced.data["no-restricted-imports"][1].patterns.map(({ message }) => message)
+      : [];
+  }),
+);
+
+describe("the lint's fences", () => {
+  it("has each row once", () => {
+    const written = FENCE_ROWS.map(({ at, code }) => `${at}\n${code}`);
+    expect(written.filter((row, index) => written.indexOf(row) !== index)).toEqual([]);
+  });
+
+  it("refuse each import the table refuses, by its own fence, and let the rest by", async () => {
+    expect(wrongIn(await lint(null))).toEqual([]);
+  });
+
+  it("are each in the table", () => {
+    const named = [...messages].map((message) =>
+      fenceSchema.options.filter((fence) => message.includes(fence)),
+    );
+    expect(named.every(({ length }) => length === 1)).toBe(true);
+    expect(new Set(named.flat())).toEqual(new Set(fenceSchema.options));
+  });
+
+  it.each(fenceSchema.options)("fail the rows they held, once taken out: %s", async (fence) => {
+    const wrong = wrongIn(await lint(fence));
+    const held = FENCE_ROWS.filter(({ refusedBy }) => refusedBy === fence);
+    expect(held.length).toBeGreaterThan(0);
+    expect(wrong.map(({ at, code }) => ({ at, code }))).toEqual(
+      held.map(({ at, code }) => ({ at, code })),
+    );
+  });
+});
