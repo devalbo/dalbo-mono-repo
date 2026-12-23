@@ -138,7 +138,9 @@ wanted next is in [the backlog](docs/requirements.md).
   and when something wasn't kept, rather than filling it in.
 - **Every string is branded** (`packages/brands`), tests included, moved and archived code too
   (devalbo, 2026-12-05: "non-branded types should never get committed, even if we don't have a check
-  to prevent it").
+  to prevent it"). **`naked-types` holds it** (slice-038b): a `string` or `number` written as a type fails, but in the files
+  `naked-types.approved.json` lists, whose counts only go down; it's devalbo's to approve, and a row never goes up without
+  their word.
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
   eventually, so don't want to rely on node only libraries"): `node:*` only in adapters and Node's
   stores, `@evolu/*` only in `packages/store-evolu`; web APIs, and async, in the core.
