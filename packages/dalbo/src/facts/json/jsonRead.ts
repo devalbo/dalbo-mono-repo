@@ -126,6 +126,17 @@ export const logTexts = async (ops: FileOps, files: JsonFiles): Promise<LogTexts
 const linesOf = (texts: LogTexts): ReadonlyMap<LogPath, LogRead> =>
   new Map([...texts].map(([log, text]) => [log, readLog(text)]));
 
+/** Each log's torn last line, said. */
+const tornSaid = (
+  files: JsonFiles,
+  logs: ReadonlyMap<LogPath, LogRead>,
+  said: ((words: Message) => void) | null,
+): void => {
+  for (const [log, read] of logs) {
+    if (read.torn !== null) said?.(tornWords(files.fromRoot(log), read.torn.dropped));
+  }
+};
+
 /** The logs' text, read already, checked; each torn last line said, by `said` when given. */
 export const readIn = <S extends FactSchemas<S>>(
   files: JsonFiles,
@@ -135,19 +146,47 @@ export const readIn = <S extends FactSchemas<S>>(
 ): StoreRead => {
   const logs = linesOf(texts);
   const rows = [...logs].flatMap(([log, read]) => checkedIn(files, schemas, log, read));
-  for (const [log, read] of logs) {
-    if (read.torn !== null) said?.(tornWords(files.fromRoot(log), read.torn.dropped));
-  }
+  tornSaid(files, logs, said);
   return { logs, rows };
 };
 
-/** Every log under `store/` read and checked, as `readIn`. */
-export const readAll = async <S extends FactSchemas<S>>(
+/** A log as it was last read: its whole text, and what that made. */
+interface LogKept {
+  readonly text: FileText;
+  readonly lines: LogRead;
+  readonly rows: readonly LoggedRow[];
+}
+
+/** Every log under `store/` read now and checked, as `readIn`. */
+export type ReadAll = () => Promise<StoreRead>;
+
+/**
+ * `ReadAll` for one open store, checking a log again only when it has changed (slice-036): every log's text is read each
+ * time and compared whole with what it was, so nothing another dalbo wrote is missed, and a log whose text is the same
+ * gives the rows it gave. Only a log that's right is kept, so a bad line refuses every read. What's kept is never changed.
+ */
+export const readingAll = <S extends FactSchemas<S>>(
   ops: FileOps,
   files: JsonFiles,
   schemas: S,
   said: ((words: Message) => void) | null,
-): Promise<StoreRead> => readIn(files, schemas, await logTexts(ops, files), said);
+): ReadAll => {
+  let kept: ReadonlyMap<LogPath, LogKept> = new Map();
+  const readNow = (log: LogPath, text: FileText): LogKept => {
+    const last = kept.get(log);
+    if (last?.text === text) return last;
+    const lines = readLog(text);
+    return { text, lines, rows: checkedIn(files, schemas, log, lines) };
+  };
+  return async () => {
+    const texts = await logTexts(ops, files);
+    const read = new Map([...texts].map(([log, text]) => [log, readNow(log, text)]));
+    kept = read;
+    const logs = new Map([...read].map(([log, { lines }]) => [log, lines]));
+    tornSaid(files, logs, said);
+    return { logs, rows: [...read.values()].flatMap(({ rows }) => rows) };
+  };
+};
 
 /** Every log's lines, unchecked: for a journal's replay, which needs each log's ids and torn line alone. */
 export const readLogs = async (
