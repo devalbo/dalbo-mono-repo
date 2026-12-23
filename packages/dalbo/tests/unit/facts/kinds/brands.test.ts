@@ -14,6 +14,7 @@ import {
   machineNameSchema,
   measureValueSchema,
   mergeMessageFreeTextSchema,
+  mostOf,
   noteFreeTextSchema,
   planSourceSchema,
   refusalCodeSchema,
@@ -143,5 +144,12 @@ describe("the kinds' brands: numbers, yes or no, and names (slice-003a2a)", () =
     expect(agentNameSchema.safeParse("cl-vk7").success).toBe(true);
     expect(rowIdSchema.safeParse("MtHWG-7GbtnFuy2RgEN2Fw").success).toBe(true);
     expect(rowIdSchema.safeParse("MtHWG").success).toBe(false);
+  });
+});
+
+describe("the most a text brand holds (slice-012a, A4)", () => {
+  it("is read from the brand, one with none refused", () => {
+    expect(mostOf(noteFreeTextSchema)).toBe(noteFreeTextSchema.maxLength);
+    expect(() => mostOf({ maxLength: null })).toThrow("a brand with no most has none to read");
   });
 });

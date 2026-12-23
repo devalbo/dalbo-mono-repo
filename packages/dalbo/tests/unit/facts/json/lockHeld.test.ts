@@ -1,6 +1,6 @@
 import { timedBy, toldBy } from "../../../helpers/locks/timed.ts";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
+import { holdLock, lockedOver, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
 import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { memoryLock, steppedClock } from "../../../helpers/locks/memoryLock.ts";
@@ -128,5 +128,47 @@ describe("the folder's lock, told (slice-033a)", () => {
 describe("a hold, made by holdLock alone (chosen 2)", () => {
   it("can't be made of a folder by hand", () => {
     expectTypeOf<{ readonly folder: typeof folder }>().not.toExtend<LockHold>();
+  });
+});
+
+/** A store's locking over a lock whose takes are counted, opened under `held`. */
+const over = (held: LockHold | null = null) => {
+  const lock = memoryLock();
+  const timing = timedBy(steppedClock());
+  return { lock, ...lockedOver({ folder, held, lock: lock.port, timing, lockWait: waitOf(0) }) };
+};
+
+describe("a store that takes its folder's lock itself (slice-033)", () => {
+  it("takes the lock for each write, and once for all those in its exclusive", async () => {
+    const { lock, locking, exclusive } = over();
+    expect(await locking(ran)).toBe("ran under /stores/a");
+    await locking(ran);
+    expect(lock.tries()).toBe(2);
+    expect(await exclusive(() => locking(ran))).toBe("ran under /stores/a");
+    expect(lock.tries()).toBe(3);
+  });
+
+  it("takes it again after an exclusive that failed", async () => {
+    const { lock, locking, exclusive } = over();
+    await expect(exclusive(() => Promise.reject(new Error("refused")))).rejects.toThrow("refused");
+    expect(lock.held.size).toBe(0);
+    await locking(ran);
+    expect(lock.tries()).toBe(2);
+  });
+
+  it("never takes it when opened under a hold", async () => {
+    const given = memoryLock();
+    const tries = await holdLock(
+      given.port,
+      timedBy(steppedClock()),
+      folder,
+      async (hold) => {
+        const { lock, locking, exclusive } = over(hold);
+        await exclusive(() => locking(ran));
+        return lock.tries();
+      },
+      TEN_SECONDS,
+    );
+    expect(tries).toBe(0);
   });
 });

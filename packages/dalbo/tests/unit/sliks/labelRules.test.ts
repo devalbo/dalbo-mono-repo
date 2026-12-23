@@ -4,6 +4,7 @@ import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import {
   checkLabelled,
   type Labelling,
+  labelledWhy,
   labelRefusal,
   type Said,
   standingOf,
@@ -129,5 +130,21 @@ describe("where an agent stands, a standing for each group (cl-albo1 msg 480)", 
     expect(writerRefusal(onSlik("status", "on part 6"), VK7, [], rows)?.code).toBe("ALREADY_SAID");
     expect(writerRefusal(onSlik("status", "on part 7"), VK7, [], rows)).toBeNull();
     expect(writerRefusal(onSlik("accepted"), VK7, [VK7], rows)?.code).toBe("ALREADY_SAID");
+  });
+});
+
+describe("a labelling told of, not thrown, as an import asks (slice-031b)", () => {
+  it("is why it's refused, and nothing for one taken or any other fact", () => {
+    const refused = onSlik("declined");
+    expect(labelledWhy({ type: "rowLabelled", ...refused })).toBe(
+      "declined: it needs a reason: say why",
+    );
+    expect(labelledWhy({ type: "rowLabelled", ...onSlik("accepted") })).toBeNull();
+    expect(labelledWhy({ type: "sliceAdded", ...refused })).toBeNull();
+  });
+
+  it("stands for nobody who hasn't said one of its group", () => {
+    expect(standingOf([said("accepted", RV1)], VK7, labelSchema.parse("accepted"))).toBeNull();
+    expect(standingOf([], VK7, labelSchema.parse("nit"))).toBeNull();
   });
 });

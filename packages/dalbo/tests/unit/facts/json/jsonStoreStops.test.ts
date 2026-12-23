@@ -66,6 +66,10 @@ const factsOperations = (operations: readonly string[]): number =>
 const pagesIn = (storage: JsonStorage): ReadonlyMap<string, string> =>
   new Map([...storage.files].filter(([path]) => !path.startsWith(`${JSON_ROOT}/store/`)));
 
+/** The logs, by path: not the pages named stale, which an undo leaves for the next write to put right. */
+const logsIn = (files: ReadonlyMap<string, string>): ReadonlyMap<string, string> =>
+  new Map([...files].filter(([path]) => path.endsWith(".log.jsonl")));
+
 /** The pages a store whole holding `held` of the write would have: the write all there, or not. */
 const pagesHeld = async (held: number): Promise<ReadonlyMap<string, string>> => {
   const storage = await started();
@@ -153,5 +157,31 @@ describe("every page rendered over a write stopped with its journal left (slice-
     expect(
       storage.files.get(jsonPathSchema.parse(`${JSON_ROOT}/slices/slice-001/slice.md`)),
     ).toContain("building");
+  });
+});
+
+describe("a write undone once it's done, as the pair undoes one another store refused", () => {
+  it("leaves every log as it was, and one it made gone", async () => {
+    const storage = await started();
+    const before = new Map(storage.files);
+    const store = await storage.open(AUTHOR);
+    await store.locking(async (hold) => {
+      const written = await store.writeHeld(WRITE, hold);
+      expect(await heldOf(store)).toBe(WRITE.length);
+      await written.undo();
+    });
+    expect(await heldOf(store)).toBe(0);
+    expect(logsIn(storage.files)).toEqual(logsIn(before));
+  });
+
+  it("stopped partway, is finished by the next open: all of the write is there, never some", async () => {
+    const storage = await started();
+    const store = await storage.open(AUTHOR);
+    await store.locking(async (hold) => {
+      const written = await store.writeHeld(WRITE, hold);
+      storage.last().stopAfter(3);
+      await expect(written.undo()).rejects.toThrow();
+    });
+    expect(await heldOf(await storage.open(AUTHOR))).toBe(WRITE.length);
   });
 });

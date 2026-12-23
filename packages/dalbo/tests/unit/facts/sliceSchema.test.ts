@@ -8,6 +8,7 @@ import {
   planSourceSchema,
   canMove,
   holdsState,
+  isSmelly,
   noteSchema,
   planPathSchema,
   repoSchema,
@@ -167,6 +168,18 @@ describe("the slice's state machine", () => {
     expect(canMove("building", "building")).toBe(false);
     const final = ["landed-on-parent", "landed-on-main"] as const;
     expect(SLICE_STATES.filter((to) => final.some((from) => canMove(from, to)))).toEqual([]);
+  });
+
+  it("smells a landing that skipped the building, and no other move", () => {
+    const smelly = SLICE_STATES.flatMap((from) =>
+      SLICE_STATES.filter((to) => isSmelly(from, to)).map((to) => `${from} ${to}`),
+    );
+    expect(smelly.toSorted()).toEqual([
+      "backlog landed-on-main",
+      "backlog landed-on-parent",
+      "planned landed-on-main",
+      "planned landed-on-parent",
+    ]);
   });
 
   it("holds landed-on-parent only for a subslice", () => {

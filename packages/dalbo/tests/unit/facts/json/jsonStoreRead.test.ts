@@ -5,7 +5,7 @@ import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
 import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
 import { journalOf } from "../../../../src/facts/json/journal.ts";
-import { readingAll } from "../../../../src/facts/json/jsonRead.ts";
+import { readingAll, saidOnce, tornWords } from "../../../../src/facts/json/jsonRead.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
 import { lineOf } from "../../../../src/facts/json/logs.ts";
 import { FACTS } from "../../../../src/facts/schema.ts";
@@ -46,6 +46,17 @@ describe("a log's torn last line (Design 3)", () => {
     const lines = storage.files.get(LOG)?.split("\n") ?? [];
     expect(lines).toHaveLength(3);
     expect(lines[1]).toMatch(/^\{"atCommit":null,/u);
+  });
+});
+
+describe("a command's words (Design 3, amended 2026-12-15)", () => {
+  it("are said once each, however many times its reads say them", () => {
+    const heard: string[] = [];
+    const said = saidOnce((words) => {
+      heard.push(formatMessage(words, { quotes: false }));
+    });
+    for (const log of ["a.log.jsonl", "b.log.jsonl", "a.log.jsonl"]) said(tornWords(log, 3));
+    expect(heard.map((words) => words.split(":")[1])).toEqual([" a.log.jsonl", " b.log.jsonl"]);
   });
 });
 
