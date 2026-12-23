@@ -20,6 +20,7 @@ store set, many times over (slice-031e). Run each day, and by `pnpm stress`; nev
 
 | To                  | Command                                                                      |
 | ------------------- | ---------------------------------------------------------------------------- |
+| run every kind      | `pnpm daily`, these last                                                     |
 | run them all        | `pnpm stress`                                                                |
 | run one file's      | `pnpm stress writer-killed`                                                  |
 | run one case        | `pnpm stress --tagsFilter test-id:STRESS-04`                                 |

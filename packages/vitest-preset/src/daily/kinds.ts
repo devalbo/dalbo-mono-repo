@@ -19,6 +19,18 @@ export const DAILY_KINDS = [
   "scenarios",
   "stress",
 ] as const satisfies readonly string[];
+type DailyKind = (typeof DAILY_KINDS)[number];
+
+/** The moon task that runs each kind in a daily, where it isn't the kind's own name: a kind left out doesn't compile. */
+export const DAILY_TASKS = {
+  unit: "coverage",
+  seams: "seams",
+  integration: "integration",
+  property: "property",
+  // Each on every store it could differ on (slice-031d).
+  scenarios: "scenarios-whole",
+  stress: "stress",
+} as const satisfies Readonly<Record<DailyKind, string>>;
 
 const CONFIG = /^vitest(?:\.(?<kind>[a-z-]+))?\.config\.ts$/u;
 
