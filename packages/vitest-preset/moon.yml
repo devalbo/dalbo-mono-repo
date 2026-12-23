@@ -1,2 +1,6 @@
 tags: ["library"]
 layer: "library"
+tasks:
+  # A test reads every task's inputs (slice-031a, item 210).
+  coverage:
+    inputs: ["/.moon/tasks/*.yml", "/packages/*/moon.yml"]

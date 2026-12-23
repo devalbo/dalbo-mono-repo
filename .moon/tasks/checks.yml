@@ -3,7 +3,11 @@
 # there's no dalbo verdict, so moon's own result is the check (slice-001's plan, Design §6).
 # Every task names /pnpm-lock.yaml, so a dependency's change runs it again rather than passing from
 # a cache of the old versions (devalbo, 2026-12-20: "locking dependencies is good as a rule";
-# slice-027, Design 4).
+# slice-027, Design 4). Each that reads code names the code of the packages it depends on too,
+# `{ project: "^", group: "sources" }`, a development one's among them, and every package.json, whose
+# `exports` say what's reached: named its own alone, a change in packages/brands left dalbo's checks
+# passing from the cache (slice-031a, item 210). One package deep: a package names each one it uses.
+# A test holds every task to it (packages/vitest-preset, tests/unit/taskInputs.test.ts).
 inheritedBy:
   tags: ["tool", "library"]
 fileGroups:
@@ -16,10 +20,12 @@ tasks:
     inputs:
       [
         "@group(sources)",
+        { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
         "tsconfig.json",
         "/tsconfig.base.json",
+        "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
   lint:
@@ -28,6 +34,7 @@ tasks:
     inputs:
       [
         "@group(sources)",
+        { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
         "/oxlint.config.ts",
@@ -42,10 +49,12 @@ tasks:
     inputs:
       [
         "@group(sources)",
+        { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
         "package.json",
         "vitest.config.ts",
+        "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
   # A file left out of coverage has devalbo's approval (slice-014, bfg-mono-repo's check).

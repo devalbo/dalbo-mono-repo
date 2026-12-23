@@ -16,10 +16,12 @@ tasks:
     inputs:
       [
         "@group(sources)",
+        { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
         "package.json",
         "vitest.integration.config.ts",
+        "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
   seams:
@@ -28,10 +30,12 @@ tasks:
     inputs:
       [
         "@group(sources)",
+        { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
         "package.json",
         "vitest.seams.config.ts",
+        "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
   scenarios:
@@ -40,10 +44,12 @@ tasks:
     inputs:
       [
         "@group(sources)",
+        { project: "^", group: "sources" },
         "@group(tests)",
         "@group(docs)",
         "bin/**/*",
         "package.json",
         "vitest.scenarios.config.ts",
+        "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]

@@ -1,0 +1,61 @@
+import { globSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Each task that reads code reruns when a package it depends on changes (slice-031a, item 210): moon
+ * gives the cache for a change no input names.
+ */
+
+const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
+const FILES = globSync([".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT });
+
+const OWN_CODE = /@group\(sources\)/u;
+const DEPENDED_ON = /\{ project: "\^", group: "sources" \}/u;
+const EVERY_MANIFEST = /"\/packages\/\*\/package\.json"/u;
+
+/** A file's tasks, each with its text, cut at each name under `tasks:`. */
+const tasksIn = (text: string): readonly (readonly [name: string, body: string])[] =>
+  (text.split(/^tasks:$/mu)[1] ?? "")
+    .split(/^ {2}(?=[\w-]+:$)/mu)
+    .slice(1)
+    .map((body) => [body.slice(0, body.indexOf(":")), body]);
+
+/** The tasks that name their own code and not what they depend on. */
+const lacking = (text: string): readonly string[] =>
+  tasksIn(text)
+    .filter(([, body]) => OWN_CODE.test(body))
+    .filter(([, body]) => !DEPENDED_ON.test(body) || !EVERY_MANIFEST.test(body))
+    .map(([name]) => name);
+
+/** A file of two tasks, the first with `inputs`. */
+const task = (inputs: string): string =>
+  `tasks:\n  built:\n    inputs: [${inputs}]\n  other:\n    inputs: []\n`;
+
+describe("a task's inputs", () => {
+  it("name, beside its own code, that of the packages it depends on, and every manifest", () => {
+    const read = FILES.map((file) => [file, readFileSync(join(ROOT, file), "utf8")] as const);
+    expect(read.flatMap(([file, text]) => lacking(text).map((name) => `${file}: ${name}`))).toEqual(
+      [],
+    );
+    const readers = read.flatMap(([, text]) =>
+      tasksIn(text).flatMap(([name, body]) => (OWN_CODE.test(body) ? [name] : [])),
+    );
+    expect(readers.toSorted()).toEqual([
+      "coverage",
+      "integration",
+      "lint",
+      "property",
+      "scenarios",
+      "seams",
+      "typecheck",
+    ]);
+  });
+
+  it("are found lacking when either is left out", () => {
+    expect(lacking(task('"@group(sources)", "/packages/*/package.json"'))).toEqual(["built"]);
+    expect(lacking(task('"@group(sources)", { project: "^", group: "sources" }'))).toEqual([
+      "built",
+    ]);
+  });
+});
