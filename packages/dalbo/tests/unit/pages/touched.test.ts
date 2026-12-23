@@ -8,9 +8,8 @@ import {
   indexPageOf,
   messageOfPage,
   messagePageOf,
-  pagePathSchema,
-  type PageRow,
 } from "../../../src/pages/paths.ts";
+import { pagePathSchema, type PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
 import { PAGES_OF, pagesTouchedBy } from "../../../src/pages/touched.ts";
 import { slikRowsOf } from "../../../src/pages/sliks.ts";
 import { slikNumberSchema } from "../../../src/facts/kinds/brands.ts";

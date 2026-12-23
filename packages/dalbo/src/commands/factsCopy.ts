@@ -19,7 +19,7 @@ import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
-import type { StillCurrent } from "../commits/checkpoint.contract.ts";
+import type { StillCurrent } from "../facts/json/pages/sharing.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import { type HeldStore, JSONL_FS } from "../facts/storeWhere.ts";
 import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";

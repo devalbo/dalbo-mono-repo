@@ -1,3 +1,4 @@
+import { PAGES } from "../pages/pagesMade.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { folderLocked } from "../facts/evolu/folderLocked.ts";
@@ -85,6 +86,7 @@ const openJson = (
           lockWait: given.lockWait,
           said: given.said,
           featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
+          pages: PAGES,
           stillCurrent,
         },
         author,

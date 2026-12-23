@@ -1,7 +1,7 @@
 import type { Kinds } from "../../../../src/facts/kinds/all.ts";
 import { timestampSchema } from "../../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { PageRow } from "../../../../src/pages/paths.ts";
+import type { PageRow } from "../../../../src/facts/json/pages/pagesOfRows.ts";
 import { slikRowsOf, type SlikRows } from "../../../../src/pages/sliks.ts";
 import { rawRowOf } from "../../../helpers/kindRows.ts";
 

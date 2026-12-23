@@ -1,0 +1,44 @@
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import type { FileText } from "../../basics/paths.ts";
+
+/**
+ * The pages, given to the JSON store by dalbo (slice-031b): the store decides when a page is written and keeps the stale
+ * list; which pages there are, and what each says, is the maker's.
+ */
+
+/** A page's path from the JSON store's root: `slices.md`, or `slices/<slice>/slice.md`. */
+export const pagePathSchema = defaultBranded("PagePath", z.string().min(1)).schema();
+export type PagePath = Inferred<typeof pagePathSchema>;
+
+/** A row as a log holds it: its kind, id and author among its fields. */
+export type PageRow = Readonly<Record<string, unknown>>;
+
+/** A page as its rows make it. */
+export interface PageMade {
+  readonly page: PagePath;
+  readonly text: FileText;
+}
+
+/** What some rows, read once, say of the pages. */
+export interface PagesRead {
+  /** A page's text; null for a path that's no page, or one no row puts there. */
+  readonly textOf: (page: PagePath) => FileText | null;
+  /** Every page the rows make, by path in byte order, each text the same as `textOf`'s (slice-033b). */
+  readonly made: () => readonly PageMade[];
+}
+
+/** All pure. */
+export interface PagesOfRows {
+  /** The pages `rows` touch, `held` every row the store has, to name by. */
+  readonly touched: (rows: readonly PageRow[], held: readonly PageRow[]) => readonly PagePath[];
+  /** The rows read once, for as many pages as are asked for: a write calls it once, however many it touches. */
+  readonly of: (rows: readonly PageRow[]) => PagesRead;
+  /** Whether dalbo may write there, given what the file holds now; null, no file. */
+  readonly mayWrite: (page: PagePath, present: FileText | null) => boolean;
+  /** Whether `sliksPages` turns this page off. */
+  readonly flagged: (page: PagePath) => boolean;
+}
+
+/** The one flag the store reads; `WorkspaceConfig`'s `featureFlags` is one. */
+export type PageFlags = () => Promise<{ readonly sliksPages: boolean }>;

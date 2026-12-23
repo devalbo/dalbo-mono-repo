@@ -2,7 +2,8 @@ import type { FilePath } from "../facts/basics/paths.ts";
 import { type JsonPath, jsonPathSchema } from "../facts/json/fileOps.ts";
 import type { JsonFiles } from "../facts/json/jsonFiles.ts";
 import { isSlikPage } from "../pages/kinds.ts";
-import { type PagePath, pagePathSchema, pageSliceOf } from "../pages/paths.ts";
+import { pageSliceOf } from "../pages/paths.ts";
+import { type PagePath, pagePathSchema } from "../facts/json/pages/pagesOfRows.ts";
 import {
   type ChangedFile,
   type CheckpointPath,

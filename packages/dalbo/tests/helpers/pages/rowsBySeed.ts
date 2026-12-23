@@ -1,6 +1,6 @@
 import type { Random } from "dalbo-vitest-preset";
 import { FACT_TYPES, type DalboFacts } from "../../../src/facts/schema.ts";
-import type { PageRow } from "../../../src/pages/paths.ts";
+import type { PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import type { KeptOf } from "../../../src/facts/store.ts";
 import { idOf } from "../idOf.ts";

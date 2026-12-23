@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type FileOps, jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../src/facts/json/jsonFiles.ts";
 import { pagesToWrite, staleIn } from "../../../src/facts/json/pages/pagesWritten.ts";
-import { pagePathSchema } from "../../../src/pages/paths.ts";
+import { pagePathSchema } from "../../../src/facts/json/pages/pagesOfRows.ts";
 import {
   FLAGS_FILE,
   FlagsInvalid,

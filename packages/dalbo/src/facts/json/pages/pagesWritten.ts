@@ -1,14 +1,5 @@
 import { type Message, message } from "@optique/core/message";
-import type { PageMade } from "../../../commits/checkpoint.contract.ts";
-import {
-  isSlikPage,
-  mayWrite,
-  pagesTouched,
-  pageTextFrom,
-  rowsRead,
-} from "../../../pages/kinds.ts";
-import type { PagePath, PageRow } from "../../../pages/paths.ts";
-import type { WorkspaceConfig } from "../../../workspace/workspaceConfig.ts";
+import type { PageFlags, PageMade, PagePath, PageRow, PagesOfRows } from "./pagesOfRows.ts";
 import { whyOf } from "../../storeWriteError.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "../fileOps.ts";
 import type { JsonFiles } from "../jsonFiles.ts";
@@ -39,18 +30,25 @@ export const pageAt = (files: JsonFiles, page: PagePath): JsonPath =>
 export const keptWords = (page: PagePath): Message =>
   message`dalbo: ${page} wasn't written: the file there has no "Rendered by dalbo" line, so it's kept by hand and left as it is; the facts are kept, and it's named in store/pages-stale.jsonl`;
 
+/** What a write's pages are written through: its files, and the flags that say whether slik pages are written. */
+export interface PagePorts {
+  readonly ops: FileOps;
+  readonly pages: PagesOfRows;
+  readonly featureFlags: PageFlags;
+}
+
 /**
  * One page's text written, synced, if the write check lets it be (`mayWrite`); said by
  * `said` and false, when it isn't.
  */
 export const written = async (
-  ops: FileOps,
+  { ops, pages }: Pick<PagePorts, "ops" | "pages">,
   files: JsonFiles,
   { page, text }: PageMade,
   said: PageSaid,
 ): Promise<boolean> => {
   try {
-    if (!mayWrite(page, await ops.read(pageAt(files, page)))) {
+    if (!pages.mayWrite(page, await ops.read(pageAt(files, page)))) {
       said(keptWords(page), page);
       return false;
     }
@@ -63,21 +61,15 @@ export const written = async (
   }
 };
 
-/** What a write's pages are written through: its files, and the flags that say whether slik pages are written. */
-export interface PagePorts {
-  readonly ops: FileOps;
-  readonly featureFlags: WorkspaceConfig["featureFlags"];
-}
-
 /**
  * The pages, the slik pages among them only with `sliksPages` on (slice-012f, answer 1): off, a slik fact renders
  * no page, and one named stale before is left for the switch-over's `pages render`.
  */
 const flagged = async (
-  pages: readonly PagePath[],
-  featureFlags: PagePorts["featureFlags"],
+  touched: readonly PagePath[],
+  { pages, featureFlags }: PagePorts,
 ): Promise<readonly PagePath[]> =>
-  (await featureFlags()).sliksPages ? pages : pages.filter((page) => !isSlikPage(page));
+  (await featureFlags()).sliksPages ? touched : touched.filter((page) => !pages.flagged(page));
 
 /**
  * The pages a write's rows touch named stale, with those stale already, before its facts are
@@ -85,15 +77,16 @@ const flagged = async (
  * write's among them, so a row names a message written before it. Those to write, in order.
  */
 export const pagesToWrite = async (
-  { ops, featureFlags }: PagePorts,
+  ports: PagePorts,
   files: JsonFiles,
   rows: readonly PageRow[],
   held: readonly PageRow[],
 ): Promise<readonly PagePath[]> => {
+  const { ops } = ports;
   const stale = staleIn(await ops.read(files.pagesStale));
-  const touched = [...new Set([...stale, ...pagesTouched(rows, held)])];
-  const pages = touched.some((page) => isSlikPage(page))
-    ? await flagged(touched, featureFlags)
+  const touched = [...new Set([...stale, ...ports.pages.touched(rows, held)])];
+  const pages = touched.some((page) => ports.pages.flagged(page))
+    ? await flagged(touched, ports)
     : touched;
   if (pages.some((page) => !stale.includes(page))) await named(ops, files, pages);
   return pages;
@@ -104,7 +97,7 @@ export const pagesToWrite = async (
  * each one not written said by `said`, and left named. Those not written, in order.
  */
 export const rewritePages = async (
-  ops: FileOps,
+  ports: Pick<PagePorts, "ops" | "pages">,
   files: JsonFiles,
   pages: readonly PagePath[],
   rows: readonly PageRow[],
@@ -112,13 +105,13 @@ export const rewritePages = async (
 ): Promise<readonly PagePath[]> => {
   if (pages.length === 0) return [];
   const left: PagePath[] = [];
-  const read = rowsRead(rows);
+  const read = ports.pages.of(rows);
   for (const page of pages) {
-    const text = pageTextFrom(page, read);
-    if (text !== null && !(await written(ops, files, { page, text }, said))) left.push(page);
+    const text = read.textOf(page);
+    if (text !== null && !(await written(ports, files, { page, text }, said))) left.push(page);
   }
   try {
-    await named(ops, files, left);
+    await named(ports.ops, files, left);
   } catch (thrown) {
     said(
       message`dalbo: store/pages-stale.jsonl wasn't written: ${whyOf(thrown)}; the facts are kept`,

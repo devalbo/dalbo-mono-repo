@@ -1,6 +1,4 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
-import { z } from "zod";
+import { type PagePath, pagePathSchema, type PageRow } from "../facts/json/pages/pagesOfRows.ts";
 import { sliceFolderOf } from "../facts/json/logs.ts";
 import {
   type SliceId,
@@ -15,14 +13,7 @@ import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
  * its path, and from a path back to its params, taken only if they build the same path again.
  */
 
-/** A page's path from the JSON store's root: `slices.md`, or `slices/<slice>/slice.md`. */
-export const pagePathSchema = defaultBranded("PagePath", z.string().min(1)).schema();
-export type PagePath = Inferred<typeof pagePathSchema>;
-
 export const SLICES_PAGE = pagePathSchema.parse("slices.md");
-
-/** A row as a log holds it: its kind, id and author among its fields. */
-export type PageRow = Readonly<Record<string, unknown>>;
 
 /** A slice's own page: a purpose subslice's is its slice's, whose folder its rows are in. */
 export const ownerOf = sliceFolderOf;

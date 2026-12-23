@@ -5,7 +5,7 @@ import { slikNumberSchema } from "../../../src/facts/kinds/brands.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { pageText } from "../../../src/pages/kinds.ts";
 import { markOf } from "../../../src/pages/marks.ts";
-import { pagePathSchema } from "../../../src/pages/paths.ts";
+import { pagePathSchema } from "../../../src/facts/json/pages/pagesOfRows.ts";
 import {
   inboxPageQuery,
   indexPageQuery,

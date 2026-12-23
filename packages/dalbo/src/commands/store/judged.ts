@@ -1,8 +1,12 @@
 import { envVar, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import type { Context } from "../../adapters/ports.ts";
-import type { StoreConfig, StoreEntry, StoreId } from "../../facts/layout/config.ts";
-import { storeIdSchema } from "../../facts/layout/config.ts";
+import {
+  type StoreConfig,
+  type StoreEntry,
+  type StoreId,
+  storeIdSchema,
+} from "../../facts/layout/config.ts";
 import type { ConfigRead } from "../../facts/layout/configRead.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import {
@@ -16,9 +20,16 @@ import {
 } from "./refusals.ts";
 import { partwayIn } from "./rebuildRefusals.ts";
 import { unreleasedOn } from "./released.ts";
-import type { JudgedStore, StoreVersion } from "../../facts/layout/version.ts";
-import { judge, judgedStoreOf, storesIn, toFillOf } from "../../facts/layout/version.ts";
-import type { StillCurrent, StoreMovedOnOf } from "../../commits/checkpoint.contract.ts";
+import {
+  type JudgedStore,
+  type StoreVersion,
+  judge,
+  judgedStoreOf,
+  storesIn,
+  toFillOf,
+} from "../../facts/layout/version.ts";
+import type { StoreMovedOnOf } from "../../commits/checkpoint.contract.ts";
+import type { StillCurrent } from "../../facts/json/pages/sharing.ts";
 import { type CommandError, type CommandResult, failed, succeeded } from "../result.ts";
 import {
   type HeldStore,

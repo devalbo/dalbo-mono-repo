@@ -24,14 +24,9 @@ import {
 } from "./pages/pagesWritten.ts";
 import { type RenderDone, renderShared } from "./pages/pagesShared.ts";
 import { type PagesStaged, stagingOver } from "./pages/pagesStaged.ts";
-import type { PagePath } from "../../pages/paths.ts";
-import {
-  SHARED_LOCK,
-  type SharedRenderPorts,
-  type StillCurrent,
-} from "../../commits/checkpoint.contract.ts";
+import type { PagePath, PageFlags, PagesOfRows } from "./pages/pagesOfRows.ts";
+import { SHARED_LOCK, type SharedRenderPorts, type StillCurrent } from "./pages/sharing.ts";
 import type { LockWait } from "../lockWait.ts";
-import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
 import type { LockTiming } from "../basics/lockTiming.ts";
 import { lockedOver, type LockHold, type LockPort } from "./lockHeld.ts";
 
@@ -57,7 +52,9 @@ export interface JsonPorts {
   readonly lockWait: LockWait;
   readonly said: (words: Message) => void;
   /** The workspace's feature flags, read where slik pages render (slice-012f, answer 52). */
-  readonly featureFlags: WorkspaceConfig["featureFlags"];
+  readonly featureFlags: PageFlags;
+  /** The pages its rows make, dalbo's to say (slice-031b). */
+  readonly pages: PagesOfRows;
   /** Asked under the lock before a journal is replayed as it opens, lists, renders or stages (slice-033b). */
   readonly stillCurrent: StillCurrent;
 }
@@ -150,7 +147,7 @@ const keptIn = async <S extends FactSchemas<S>>(
     ),
     undo,
     pages: async () => {
-      await rewritePages(ops, opened.files, pages, held, said);
+      await rewritePages(opened.ports, opened.files, pages, held, said);
     },
   };
 };

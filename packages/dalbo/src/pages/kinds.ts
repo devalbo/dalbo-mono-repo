@@ -1,12 +1,6 @@
 import type { FileText } from "../facts/basics/paths.ts";
-import {
-  inboxOfPage,
-  indexOfPage,
-  messageOfPage,
-  type PagePath,
-  type PageRow,
-  pageSliceOf,
-} from "./paths.ts";
+import { inboxOfPage, indexOfPage, messageOfPage, pageSliceOf } from "./paths.ts";
+import { type PagePath, type PageRow } from "../facts/json/pages/pagesOfRows.ts";
 import { slicePageQuery, type SliceRows, sliceRowsOf, slicesPageQuery } from "./slices.ts";
 import {
   inboxPageQuery,

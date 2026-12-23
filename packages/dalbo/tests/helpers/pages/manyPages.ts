@@ -1,5 +1,5 @@
 import type { MeasureValue } from "../../../src/facts/kinds/brands.ts";
-import type { PageRow } from "../../../src/pages/paths.ts";
+import type { PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
 import { idOf } from "../idOf.ts";
 import { rawRowOf } from "../kindRows.ts";
 

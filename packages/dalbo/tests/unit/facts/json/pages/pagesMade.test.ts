@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pagesMade } from "../../../../../src/facts/json/pages/pagesMade.ts";
+import { pagesMade } from "../../../../../src/pages/pagesMade.ts";
 import { pagesTouched, pageText } from "../../../../../src/pages/kinds.ts";
 import { PAGE_ROWS } from "../../../../helpers/pages/pageRows.ts";
 import { SLIK_ROWS } from "../../../pages/slikFixture.ts";

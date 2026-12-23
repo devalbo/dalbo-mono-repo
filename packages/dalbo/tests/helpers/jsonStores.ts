@@ -1,10 +1,11 @@
+import { PAGES } from "../../src/pages/pagesMade.ts";
 import type { Message } from "@optique/core/message";
 import { workspaceConfigAt } from "../../src/workspace/workspaceConfig.ts";
 import { FACTS, type DalboFacts } from "../../src/facts/schema.ts";
 import { type FileOps, type JsonPath } from "../../src/facts/json/fileOps.ts";
 import type { RenderPorts } from "../../src/facts/json/pages/pagesWritten.ts";
 import { JUST_BUILT } from "../../src/commands/store/judged.ts";
-import type { StillCurrent } from "../../src/commits/checkpoint.contract.ts";
+import type { StillCurrent } from "../../src/facts/json/pages/sharing.ts";
 import { jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";
 import { type JsonPlace, type JsonStore, openJsonStore } from "../../src/facts/json/jsonStore.ts";
 import type { LockHold } from "../../src/facts/json/lockHeld.ts";
@@ -81,6 +82,7 @@ export const jsonStorage = (): JsonStorage => {
           said.push(words);
         },
         featureFlags: workspaceConfigAt(last.ops, at.root).featureFlags,
+        pages: PAGES,
         stillCurrent,
       };
       return openJsonStore(FACTS, at, ports, author, held, lists);
@@ -95,5 +97,6 @@ export const pagePortsOver = (
 ): RenderPorts => ({
   ops,
   said,
+  pages: PAGES,
   featureFlags: workspaceConfigAt(ops, JSON_ROOT).featureFlags,
 });

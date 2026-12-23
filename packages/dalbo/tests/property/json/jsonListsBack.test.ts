@@ -1,3 +1,4 @@
+import { PAGES } from "../../../src/pages/pagesMade.ts";
 import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
@@ -80,6 +81,7 @@ const openedIn = (folder: FilePath, said: Message[], author: Agent) => {
         said.push(words);
       },
       featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
+      pages: PAGES,
       stillCurrent: JUST_BUILT,
     },
     author,

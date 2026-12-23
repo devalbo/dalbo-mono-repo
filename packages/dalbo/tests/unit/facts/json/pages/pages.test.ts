@@ -1,17 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { SliceId } from "../../../../../src/facts/kinds/brands.ts";
+import { type SliceId, sliceIdSchema } from "../../../../../src/facts/kinds/brands.ts";
 import { pagesTouched, pageText } from "../../../../../src/pages/kinds.ts";
-import {
-  type PageRow,
-  pagePathSchema,
-  pageSliceOf,
-  SLICES_PAGE,
-  slicePageOf,
-} from "../../../../../src/pages/paths.ts";
+import { pageSliceOf, SLICES_PAGE, slicePageOf } from "../../../../../src/pages/paths.ts";
+import { type PageRow, pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
 import { slicePageQuery, sliceRowsOf, slicesPageQuery } from "../../../../../src/pages/slices.ts";
 import { slicePageText, slicesPageText } from "../../../../../src/pages/templates/slices.ts";
-import { sliceIdSchema } from "../../../../../src/facts/kinds/brands.ts";
 import { PAGE_ROWS } from "../../../../helpers/pages/pageRows.ts";
 import { sliceAddedFact, stateSetFact } from "../../../../helpers/sliceFacts.ts";
 

@@ -1,6 +1,5 @@
-import type { SharedRenderPorts } from "../../../commits/checkpoint.contract.ts";
-import { isSlikPage, mayWrite, pagesTouched } from "../../../pages/kinds.ts";
-import type { PagePath } from "../../../pages/paths.ts";
+import type { SharedRenderPorts } from "./sharing.ts";
+import type { PagePath } from "./pagesOfRows.ts";
 import type { JsonFiles } from "../jsonFiles.ts";
 import { sameTexts } from "../jsonRead.ts";
 import { type RenderDone, rowsOf, textsHeld } from "./pagesShared.ts";
@@ -14,7 +13,7 @@ export interface PagesStaged {
 }
 
 const keptIn =
-  (ops: SharedRenderPorts["ops"], files: JsonFiles): PagesStaged["keptAmong"] =>
+  ({ ops, pages: { mayWrite } }: SharedRenderPorts, files: JsonFiles): PagesStaged["keptAmong"] =>
   async (pages) => {
     const kept: PagePath[] = [];
     for (const page of pages) {
@@ -36,14 +35,16 @@ export const stagingOver = <R>(
 ): Promise<R> =>
   ports.locking(async () => {
     const texts = await textsHeld(ports, files);
-    const keptAmong = keptIn(ports.ops, files);
+    const keptAmong = keptIn(ports, files);
     const stale = await pagesToWrite(ports, files, [], []);
     const same = last !== null && sameTexts(texts, last.texts);
     if (same && stale.length === 0) return body({ pages: last.pages, keptAmong });
     const rows = rowsOf(ports, files, texts);
-    await rewritePages(ports.ops, files, stale, rows, ports.said);
+    await rewritePages(ports, files, stale, rows, ports.said);
     if (same) return body({ pages: last.pages, keptAmong });
     const { sliksPages } = await ports.featureFlags();
-    const pages = pagesTouched(rows).filter((page) => sliksPages || !isSlikPage(page));
+    const pages = ports.pages
+      .touched(rows, rows)
+      .filter((page) => sliksPages || !ports.pages.flagged(page));
     return body({ pages, keptAmong });
   });

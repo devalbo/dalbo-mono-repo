@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
-import { pagesMade } from "../../../../../src/facts/json/pages/pagesMade.ts";
+import { pagesMade } from "../../../../../src/pages/pagesMade.ts";
 import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
 import { agentSchema } from "../../../../../src/facts/sliceSchema.ts";
-import { type PagePath, pagePathSchema } from "../../../../../src/pages/paths.ts";
+import { type PagePath, pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
 import { pageText } from "../../../../../src/pages/kinds.ts";
 import { logOf, placedSchema } from "../../../../../src/facts/json/logs.ts";
 import { idOf } from "../../../../helpers/idOf.ts";

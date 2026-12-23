@@ -13,7 +13,7 @@ import { FACTS } from "../facts/schema.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
 import { RESPONSES, standingOf } from "../sliks/labelRules.ts";
 import { agentIconSchema, hexColorSchema, markOf } from "./marks.ts";
-import type { PageRow } from "./paths.ts";
+import type { PageRow } from "../facts/json/pages/pagesOfRows.ts";
 import { ofKind } from "./slices.ts";
 
 /**

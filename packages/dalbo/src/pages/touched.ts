@@ -4,12 +4,11 @@ import {
   indexPageOf,
   inboxPageOf,
   messagePageOf,
-  type PagePath,
-  type PageRow,
   SLICES_PAGE,
   slicePageOf,
   sliceOf,
 } from "./paths.ts";
+import { type PagePath, type PageRow } from "../facts/json/pages/pagesOfRows.ts";
 import type { SlikRows } from "./sliks.ts";
 
 /**

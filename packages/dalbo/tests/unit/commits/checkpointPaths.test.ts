@@ -11,7 +11,7 @@ import {
   rootFrom,
 } from "../../../src/commits/checkpointPaths.ts";
 import { jsonFilesAt, jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
-import { pagePathSchema } from "../../../src/pages/paths.ts";
+import { pagePathSchema } from "../../../src/facts/json/pages/pagesOfRows.ts";
 
 /** slice-033b: which of the records' files a checkpoint takes, by name. */
 

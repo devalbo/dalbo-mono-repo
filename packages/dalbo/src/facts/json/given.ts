@@ -1,3 +1,4 @@
+import type { StillCurrent } from "./pages/sharing.ts";
 import type { LockTiming } from "../basics/lockTiming.ts";
 import type { LockWait } from "../lockWait.ts";
 import type { JsonPorts } from "./jsonStore.ts";
@@ -11,4 +12,9 @@ export interface JsonPortsGiven extends JsonPorts {
 
 export interface JsonPortsTimed extends Omit<JsonPortsGiven, "clock"> {
   readonly timing: LockTiming;
+}
+
+/** What `openJsonStore` is given, so its `everyPage` has `stillCurrent`; `sharing` it knows: null when opened under a hold. */
+export interface JsonPortsShared extends JsonPortsTimed {
+  readonly stillCurrent: StillCurrent;
 }

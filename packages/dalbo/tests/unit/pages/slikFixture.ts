@@ -1,4 +1,4 @@
-import type { PageRow } from "../../../src/pages/paths.ts";
+import type { PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
 import type { Kinds } from "../../../src/facts/kinds/all.ts";
 import { rawRowOf } from "../../helpers/kindRows.ts";
 

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { renderSharingSchema, SHARED_LOCK } from "../../../../../src/facts/json/pages/sharing.ts";
 import {
-  renderSharingSchema,
-  SHARED_LOCK,
-} from "../../../../../src/commits/checkpoint.contract.ts";
-import type { FileOps, JsonPath } from "../../../../../src/facts/json/fileOps.ts";
-import { jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
+  type FileOps,
+  type JsonPath,
+  jsonPathSchema,
+} from "../../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
-import { pagesMade } from "../../../../../src/facts/json/pages/pagesMade.ts";
+import { pagesMade } from "../../../../../src/pages/pagesMade.ts";
 import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
 import { measureValueSchema } from "../../../../../src/facts/kinds/brands.ts";
-import type { PagePath, PageRow } from "../../../../../src/pages/paths.ts";
+import type { PagePath, PageRow } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
 import { JSON_ROOT } from "../../../../helpers/jsonStores.ts";
 import { steppedClock } from "../../../../helpers/locks/memoryLock.ts";
 import { memoryFileOps } from "../../../../helpers/memoryFileOps.ts";

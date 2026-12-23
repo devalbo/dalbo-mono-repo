@@ -3,12 +3,8 @@ import { describe, expect, it } from "vitest";
 import { fileTextSchema } from "../../../../../src/facts/basics/paths.ts";
 import { type FileOps, jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
-import {
-  type PagePath,
-  pagePathSchema,
-  SLICES_PAGE,
-  slicePageOf,
-} from "../../../../../src/pages/paths.ts";
+import { SLICES_PAGE, slicePageOf } from "../../../../../src/pages/paths.ts";
+import { type PagePath, pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
 import {
   pagesToWrite,
   rewritePages,
@@ -82,7 +78,9 @@ describe("a page that can't be written", () => {
     };
     const failing = refusing(files, "writeWhole", where(SLICE_001));
     const pages = await pagesToWrite(pagePortsOver(failing), FILES, PAGE_ROWS, PAGE_ROWS);
-    expect(await rewritePages(failing, FILES, pages, PAGE_ROWS, say)).toEqual([SLICE_001]);
+    expect(await rewritePages(pagePortsOver(failing), FILES, pages, PAGE_ROWS, say)).toEqual([
+      SLICE_001,
+    ]);
     expect(plain(said)).toEqual([
       "dalbo: slices/slice-001/slice.md wasn't written: read-only; the facts are kept, and it's named in store/pages-stale.jsonl to be written at the next write",
     ]);
@@ -91,7 +89,7 @@ describe("a page that can't be written", () => {
     const { ops } = memoryFileOps(files);
     const next = await pagesToWrite(pagePortsOver(ops), FILES, [], []);
     expect(next).toEqual([SLICE_001]);
-    expect(await rewritePages(ops, FILES, next, PAGE_ROWS, say)).toEqual([]);
+    expect(await rewritePages(pagePortsOver(ops), FILES, next, PAGE_ROWS, say)).toEqual([]);
     expect(files.has(where(SLICE_001))).toBe(true);
     expect(files.has(FILES.pagesStale)).toBe(false);
   });
@@ -101,7 +99,7 @@ describe("a page that can't be written", () => {
     const said: Message[] = [];
     const failing = refusing(files, "remove", FILES.pagesStale);
     const pages = await pagesToWrite(pagePortsOver(failing), FILES, PAGE_ROWS, PAGE_ROWS);
-    const left = await rewritePages(failing, FILES, pages, PAGE_ROWS, (words) => {
+    const left = await rewritePages(pagePortsOver(failing), FILES, pages, PAGE_ROWS, (words) => {
       said.push(words);
     });
     expect(left).toEqual([]);
@@ -125,7 +123,7 @@ describe("the stale list", () => {
     files.set(FILES.pagesStale, '{"page":"roadmap.md"}\n');
     const { ops } = memoryFileOps(files);
     const pages = await pagesToWrite(pagePortsOver(ops), FILES, [], []);
-    expect(await rewritePages(ops, FILES, pages, PAGE_ROWS, () => {})).toEqual([]);
+    expect(await rewritePages(pagePortsOver(ops), FILES, pages, PAGE_ROWS, () => {})).toEqual([]);
     expect(files.has(where(pagePathSchema.parse("roadmap.md")))).toBe(false);
     expect(files.has(FILES.pagesStale)).toBe(false);
   });
@@ -140,7 +138,7 @@ describe("the write check (slice-012c, Design 2)", () => {
     files.set(where(MESSAGE_1), HAND_KEPT);
     const said: Message[] = [];
     const { ops } = memoryFileOps(files);
-    const left = await rewritePages(ops, FILES, [MESSAGE_1], SLIK_ROWS, (words) => {
+    const left = await rewritePages(pagePortsOver(ops), FILES, [MESSAGE_1], SLIK_ROWS, (words) => {
       said.push(words);
     });
     expect([left, files.get(where(MESSAGE_1))]).toEqual([[MESSAGE_1], HAND_KEPT]);
@@ -154,7 +152,9 @@ describe("the write check (slice-012c, Design 2)", () => {
     const files = memoryFileOps().files;
     files.set(where(MESSAGE_1), `old\n\n${SLIK_GENERATED}\n`);
     const { ops } = memoryFileOps(files);
-    expect(await rewritePages(ops, FILES, [MESSAGE_1], SLIK_ROWS, () => {})).toEqual([]);
+    expect(await rewritePages(pagePortsOver(ops), FILES, [MESSAGE_1], SLIK_ROWS, () => {})).toEqual(
+      [],
+    );
     expect(files.get(where(MESSAGE_1))).toContain("[msg 1]: the parent merged in");
   });
 

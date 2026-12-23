@@ -1,116 +1,26 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, Processes } from "../adapters/ports.ts";
-import type { FilePath, FileText } from "../facts/basics/paths.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";
-import type { FileOps } from "../facts/json/fileOps.ts";
-import type { JsonFiles } from "../facts/json/jsonFiles.ts";
-import type { LockHold } from "../facts/json/lockHeld.ts";
-import type { Clock } from "../facts/basics/clock.ts";
-import type { PagesFound, RenderPorts } from "../facts/json/pages/pagesWritten.ts";
+import type { PagesFound } from "../facts/json/pages/pagesWritten.ts";
 import {
   branchNameSchema,
   commitSchema,
-  type DurationMs,
-  durationMsSchema,
   type MeasureValue,
   measureValueSchema,
 } from "../facts/kinds/brands.ts";
-import type { PagePath, PageRow } from "../pages/paths.ts";
-import type { JsonPortsTimed } from "../facts/json/given.ts";
 
 /**
  * slice-033b's contract as code: types and schemas, so it typechecks and runs nothing. What each does, the refusals and
  * the cases are in `contract.md`. Changed only through the slice's owner.
  */
 
-// ---- The render
-
-/** A page as its rows make it. */
-export interface PageMade {
-  readonly page: PagePath;
-  readonly text: FileText;
-}
-
-/** Every page the rows make, by path: the rows gone through once, each text the same as `pageText(page, rows)`. */
-export type PagesMade = (rows: readonly PageRow[]) => readonly PageMade[];
-
-/** How a render shares the lock: given, never a default (devalbo). */
-export const renderSharingSchema = z.strictObject({
-  /** Let go once this long has passed since the turn's first page was begun, a page never cut in two. */
-  holdAtMost: durationMsSchema,
-  /** The wait before it's taken again: longer than a waiting dalbo's 20 ms. */
-  pause: durationMsSchema,
-});
-export type RenderSharing = Inferred<typeof renderSharingSchema>;
-/** What dalbo runs with. */
-export const SHARED_LOCK = renderSharingSchema.parse({ holdAtMost: 200, pause: 30 });
-
-/**
- * Asked first under each hold, before a journal is replayed, at each turn and as the staging begins: it looks and judges as an open does, a rebuild stopped
- * partway first. It throws when an open would be refused now, and what asked lets that through.
- */
-export type StillCurrent = () => Promise<void>;
-
-/** What a render that lets go is given: the lock to take as often as it needs, and the time. */
-export interface SharedRenderPorts extends RenderPorts {
-  readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
-  readonly clock: Clock;
-  /** Null when the caller holds the lock already, as `facts import` does: every page in one go, no pause. */
-  readonly sharing: RenderSharing | null;
-  readonly stillCurrent: StillCurrent;
-}
-
-/** What `openJsonStore` is given, so its `everyPage` has `stillCurrent`; `sharing` it knows: null when opened under a hold. */
-export interface JsonPortsShared extends JsonPortsTimed {
-  readonly stillCurrent: StillCurrent;
-}
-
 /** What `StillCurrent` throws: the refusal an open of the store would give now, for the command to give. */
 export interface StoreMovedOnOf extends Error {
   readonly refusal: CommandError;
 }
-
-/** What a turn has seen, as it has to choose. */
-export interface TurnSeen {
-  readonly logsChanged: boolean;
-  /** Pages still to write, in this folder and in all. */
-  readonly leftInFolder: MeasureValue;
-  readonly left: MeasureValue;
-  /** Since this turn's first page was begun; null before it. */
-  readonly writingFor: DurationMs | null;
-  /** Turns in a row, up to the one before this, that wrote no page: with 2, and the logs changed again, `make them held`. */
-  readonly emptyTurns: MeasureValue;
-}
-export const turnNextSchema = z.enum([
-  "write a page",
-  "let go",
-  "make them again",
-  "make them held",
-  "done",
-]);
-export type TurnNext = Inferred<typeof turnNextSchema>;
-/** Pure: what a render does next, apart from the doing. */
-export type NextOfTurn = (seen: TurnSeen, sharing: RenderSharing | null) => TurnNext;
-
-/** `JsonStore.everyPage`, over the ports: it takes the lock and lets go of it itself, by `sharing`. */
-export type EveryPageShared = (
-  ports: SharedRenderPorts,
-  files: JsonFiles,
-  check: boolean,
-) => Promise<PagesFound>;
-
-/** The names of `written`, those written or found right already, taken out of the stale list, and `refused` put in, the list read again. Under the lock. */
-export type StaleSettled = (
-  ops: FileOps,
-  files: JsonFiles,
-  settled: { readonly written: readonly PagePath[]; readonly refused: readonly PagePath[] },
-) => Promise<void>;
-
-// ---- The checkpoint
-
-/** A file or folder to commit, from the top of the repo that holds the JSON store; a folder's last `/` is dropped. */
 export const checkpointPathSchema = defaultBranded(
   "CheckpointPath",
   z

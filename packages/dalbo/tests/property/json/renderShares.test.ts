@@ -1,6 +1,6 @@
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { SHARED_LOCK } from "../../../src/commits/checkpoint.contract.ts";
+import { SHARED_LOCK } from "../../../src/facts/json/pages/sharing.ts";
 import { everyPageShared } from "../../../src/facts/json/pages/pagesShared.ts";
 import type { PagesFound } from "../../../src/facts/json/pages/pagesWritten.ts";
 import { checkpointsMovedOn } from "../../helpers/pages/render/movedOn.ts";

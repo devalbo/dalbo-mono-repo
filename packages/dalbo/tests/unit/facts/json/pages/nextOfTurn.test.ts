@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SHARED_LOCK, type TurnSeen } from "../../../../../src/commits/checkpoint.contract.ts";
+import { SHARED_LOCK, type TurnSeen } from "../../../../../src/facts/json/pages/sharing.ts";
 import { nextOfTurn } from "../../../../../src/facts/json/pages/pagesShared.ts";
 import { durationMsSchema, measureValueSchema } from "../../../../../src/facts/kinds/brands.ts";
 

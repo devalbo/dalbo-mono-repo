@@ -13,7 +13,8 @@ import {
 } from "../facts/kinds/brands.ts";
 import { FACTS, type FactSchema, type StoredHead, storedHeadSchema } from "../facts/schema.ts";
 import { agentSchema, planPathSchema, sliceStateSchema } from "../facts/sliceSchema.ts";
-import { ownerOf, type PageRow, pagePathSchema, slicePageOf, sliceOf } from "./paths.ts";
+import { ownerOf, slicePageOf, sliceOf } from "./paths.ts";
+import { type PageRow, pagePathSchema } from "../facts/json/pages/pagesOfRows.ts";
 
 /**
  * The slices' two pages as query functions (slice-012c, Design 2, moved from `facts/json/pages.ts`):

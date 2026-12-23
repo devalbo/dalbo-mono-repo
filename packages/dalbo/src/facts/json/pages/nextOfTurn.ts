@@ -1,4 +1,4 @@
-import type { NextOfTurn } from "../../../commits/checkpoint.contract.ts";
+import type { NextOfTurn } from "./sharing.ts";
 
 /** Turns in a row that found the logs changed and wrote nothing, before the pages are made under the lock. */
 const EMPTY_TURNS = 2;
