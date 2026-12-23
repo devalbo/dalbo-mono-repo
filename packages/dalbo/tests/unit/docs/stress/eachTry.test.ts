@@ -87,22 +87,23 @@ describe("what a case prints", () => {
   });
 });
 
-describe("the commands' records", () => {
-  const faults = (kept: Readonly<Record<string, number>>) =>
-    judgeRecords(
-      recordsKeptSchema.parse({
-        run: 5,
-        kept: Object.entries(kept).map(([store, records]) => ({ store, records })),
-      }),
-    ).map(({ is, store }) => (store === null ? is : `${is} in ${store}`));
+/** The faults in what each store kept of five commands. */
+const faultsIn = (kept: Readonly<Record<string, number>>) =>
+  judgeRecords(
+    recordsKeptSchema.parse({
+      run: 5,
+      kept: Object.entries(kept).map(([store, records]) => ({ store, records })),
+    }),
+  ).map(({ is, store }) => (store === null ? is : `${is} in ${store}`));
 
+describe("the commands' records", () => {
   it("are right with one a command, in every store", () => {
-    expect(faults({ sqlite: 5, evolu: 5 })).toEqual([]);
+    expect(faultsIn({ sqlite: 5, evolu: 5 })).toEqual([]);
   });
   it("fail a try with one lost, or one too many, or no store looked at", () => {
-    expect(faults({ sqlite: 5, evolu: 4 })).toEqual(["record-lost in evolu"]);
-    expect(faults({ sqlite: 6 })).toEqual(["record-lost in sqlite"]);
-    expect(faults({})).toEqual(["nothing-looked-at"]);
+    expect(faultsIn({ sqlite: 5, evolu: 4 })).toEqual(["record-lost in evolu"]);
+    expect(faultsIn({ sqlite: 6 })).toEqual(["record-lost in sqlite"]);
+    expect(faultsIn({})).toEqual(["nothing-looked-at"]);
   });
 });
 
