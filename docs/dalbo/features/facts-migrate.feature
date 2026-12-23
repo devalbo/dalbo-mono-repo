@@ -54,7 +54,7 @@ Feature: dalbo facts migrate
 
     # slice-030, Design 1 (item 174): the trio refused as the pair is, its advice a run for every
     # store the config holds, the JSON store's included, in the config's order.
-    @slice:030 @test-id:MIGRATE-13 @store-setup:sqlite-and-evolu
+    @slice:030 @test-id:MIGRATE-13 @store-setup:all-together
     Scenario: the trio, refused, naming a run for each of its three stores
       Given the store hasn't been set up
       And the trio has been set up
@@ -83,7 +83,7 @@ Feature: dalbo facts migrate
 
     # slice-030, Design 1 (devalbo: "we're making sure all 3 migrations work, right?"): each run the
     # advice names, run in its order, works, and the trio reads as before.
-    @slice:030 @test-id:MIGRATE-14 @store-setup:sqlite-and-evolu
+    @slice:030 @test-id:MIGRATE-14 @store-setup:all-together
     Scenario: the trio's three runs, as the advice names them, each run in turn
       Given the store hasn't been set up
       And the trio has been set up
@@ -130,7 +130,7 @@ Feature: dalbo facts migrate
     of no kind any dalbo had is refused, naming its log and line, and nothing is changed. Set up as
     the trio, in the parity set alone.
 
-    @test-id:MIGRATE-06 @store-setup:sqlite-and-evolu
+    @test-id:MIGRATE-06 @store-setup:all-together
     Scenario: a JSON store a migration behind, brought up
       Given the store hasn't been set up
       And the trio has been set up
@@ -146,7 +146,7 @@ Feature: dalbo facts migrate
       And it exits 0
       And the JSON store claims a version newer than the one before slice-012c's
 
-    @test-id:MIGRATE-07 @store-setup:sqlite-and-evolu
+    @test-id:MIGRATE-07 @store-setup:all-together
     Scenario Outline: an old row rewritten: <case>
       Given the store hasn't been set up
       And the trio has been set up
@@ -168,7 +168,7 @@ Feature: dalbo facts migrate
         | MIGRATE-10 | a row naming a message, its id the new  | slikSeen        | D   | slikSeen                            |
         | MIGRATE-11 | a label on one, its id the new          | rowLabelled     | G   | rowLabelled                         |
 
-    @slice:012c @test-id:MIGRATE-12 @store-setup:sqlite-and-evolu
+    @slice:012c @test-id:MIGRATE-12 @store-setup:all-together
     Scenario: a JSON store holding a row of no kind any dalbo had, refused
       Given the store hasn't been set up
       And the trio has been set up
