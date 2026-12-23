@@ -4,7 +4,7 @@ import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../../src/adapters/node/fileOps.ts";
 import { NODE_TIMING } from "../../helpers/locks/timed.ts";
-import { nodeLock } from "../../../src/adapters/node/lock.ts";
+import { nodeLock } from "../../../src/facts/sqlite/nodeLock.ts";
 import { type FilePath, filePathSchema } from "../../../src/facts/basics/paths.ts";
 import { FACT_TYPES, type DalboFacts, FACTS, type FactOf } from "../../../src/facts/schema.ts";
 import { canonicalJson, factId } from "../../../src/facts/factId.ts";

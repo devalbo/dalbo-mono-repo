@@ -6,13 +6,8 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONFIG_JSON_SCHEMA, configJsonSchema } from "../src/facts/layout/config.ts";
-import {
-  KIND_SCHEMAS_FOLDER,
-  kindJsonSchema,
-  kindSchemaFileOf,
-  LABELS_FILE,
-  labelsJson,
-} from "../src/facts/kinds/files.ts";
+import { kindJsonSchema, labelsJson } from "../src/facts/kinds/files.ts";
+import { KIND_SCHEMAS_FOLDER, kindSchemaFileOf, LABELS_FILE } from "../src/workspace/shippedFiles.ts";
 import { ROW_KINDS } from "../src/facts/kinds/lists.ts";
 
 const here = join(import.meta.dirname, "..");

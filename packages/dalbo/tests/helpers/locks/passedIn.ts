@@ -1,4 +1,4 @@
-import { nodeLock } from "../../../src/adapters/node/lock.ts";
+import { nodeLock } from "../../../src/facts/sqlite/nodeLock.ts";
 import { holdLock, lockedOver } from "../../../src/facts/json/lockHeld.ts";
 import type { LockWait } from "../../../src/facts/lockWait.ts";
 import type { StoreFolder } from "../../../src/facts/storeWhere.ts";

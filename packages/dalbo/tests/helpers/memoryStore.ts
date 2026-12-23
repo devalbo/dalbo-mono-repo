@@ -1,5 +1,4 @@
 import {
-  type DalboFacts,
   type FactId,
   type FactOf,
   type FactSchemas,
@@ -8,8 +7,7 @@ import {
 } from "../../src/facts/schema.ts";
 import type { RepoLists } from "../../src/facts/kinds/lists.ts";
 import { CommitFailed } from "../../src/facts/commitFailed.ts";
-import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
-import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
+import { type Agent } from "../../src/facts/sliceSchema.ts";
 import { withIds } from "../../src/facts/factId.ts";
 import {
   checkFacts,
@@ -19,12 +17,18 @@ import {
   type Written,
   writtenOf,
 } from "../../src/facts/store.ts";
-import type { OtherAuthors } from "../../src/facts/evolu/given.ts";
 
 /** A fact a memory store holds, and who wrote it. */
 export interface Row<S extends FactSchemas<S>> {
   readonly fact: FactOf<S>;
   readonly author: Agent | null;
+}
+
+/** A memory store whose writes can be held and undone, as the pair and the trio take one: SQLite's shape, and not its type. */
+export interface HeldInMemory<S extends FactSchemas<S>> extends FactStore<S> {
+  readonly writeHeld: (facts: readonly FactOf<S>[], then: () => Promise<void>) => Promise<Written>;
+  readonly keepHeld: (rows: readonly KeptOf<S>[], then: () => Promise<void>) => Promise<Written>;
+  readonly rewrite: (gone: readonly FactId[], rows: readonly KeptOf<S>[]) => Promise<void>;
 }
 
 /** Each rows map's lock: the end of the last exclusive body queued on it. */
@@ -171,7 +175,7 @@ export const heldOver = <S extends FactSchemas<S>>(
   store: FactStore<S>,
   rows: Map<FactId, Row<S>>,
   failingCommit: () => boolean = () => false,
-): SqliteStore<S> => {
+): HeldInMemory<S> => {
   const failed = (ids: Iterable<FactId>): CommitFailed => {
     undoIn(rows, ids);
     return new CommitFailed(new Error("disk full"));
@@ -179,9 +183,9 @@ export const heldOver = <S extends FactSchemas<S>>(
   // The ids written in the running exclusive body, for its COMMIT to undo; null outside one.
   let inBody: Set<FactId> | null = null;
   const held = heldBy(rows, () => inBody, failingCommit, failed);
-  const writeHeld: SqliteStore<S>["writeHeld"] = (facts, then) =>
+  const writeHeld: HeldInMemory<S>["writeHeld"] = (facts, then) =>
     held(() => store.write(facts), then);
-  const keepHeld: SqliteStore<S>["keepHeld"] = (kept, then) => held(() => store.keep(kept), then);
+  const keepHeld: HeldInMemory<S>["keepHeld"] = (kept, then) => held(() => store.keep(kept), then);
   return {
     ...store,
     write: (facts) => writeHeld(facts, () => Promise.resolve()),
@@ -215,21 +219,5 @@ export const commitFailing = (failing: boolean, times?: number): (() => boolean)
   return () => {
     asked += 1;
     return failing && (times === undefined || asked <= times);
-  };
-};
-
-/** Other authors' databases, each given once, named by where it is: `author-0`, `author-1`. */
-export const othersOf = (stores: readonly FactStore<DalboFacts>[]): OtherAuthors => {
-  const named = new Map(
-    stores.map((store, at) => [agentSchema.parse(`author-${String(at)}`), store]),
-  );
-  return {
-    now: () => Promise.resolve([...named.keys()]),
-    opened: (author) => {
-      const store = named.get(author);
-      return store === undefined
-        ? Promise.reject(new Error(`no database of ${author}'s`))
-        : Promise.resolve({ ...store, [Symbol.asyncDispose]: () => store[Symbol.asyncDispose]() });
-    },
   };
 };

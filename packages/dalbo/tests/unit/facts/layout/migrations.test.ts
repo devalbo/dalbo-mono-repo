@@ -1,5 +1,6 @@
-import { NODE_TIMING, timedBy } from "../../../helpers/locks/timed.ts";
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { StoreUnwritable } from "../../../../src/facts/sqlite/unwritable.ts";
+import { NODE_TIMING, timedBy, toldBy } from "../../../helpers/locks/timed.ts";
+import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   knownMigrations,
@@ -9,7 +10,7 @@ import {
 } from "../../../../src/facts/layout/migrations.ts";
 import type { Migration } from "../../../../src/facts/layout/config.ts";
 import { openedSqlite } from "../../../../src/facts/sqliteFile.ts";
-import { DALBO_SQLITE } from "../../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, makeSqliteStore } from "../../../../src/facts/sqliteStore.ts";
 import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import {
   churningStore,
@@ -246,5 +247,52 @@ describe("what isn't tried again (F2)", () => {
     ).toEqual({
       unreadable: "no words given",
     });
+  });
+});
+
+describe("a store's file that can't be written, on disk", () => {
+  it("isn't taken for one that's no database when its list is read", async () => {
+    const file = sqliteIn(scratchFolder().folder);
+    makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
+    chmodSync(file, 0o444);
+    await expect(readMigrations(file, TEN_SECONDS, NODE_TIMING)).rejects.toThrow(StoreUnwritable);
+    chmodSync(file, 0o644);
+    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toHaveProperty("migrations");
+  });
+});
+
+const WAITED = { what: "waited", lock: "sqlite", ms: 5 };
+
+const REFUSED = { what: "refused", lock: "sqlite", ms: null };
+
+const busy = (): Error => Object.assign(new Error("database is locked"), { errcode: 5 });
+
+/** What's told of a look busy at its first `tries`, on a clock moved by its own waits. */
+const looked = async (tries: number, waitMs: number) => {
+  let left = tries;
+  const { timing, told } = toldBy(steppedClock());
+  const once = () => {
+    left -= 1;
+    if (left >= 0) throw busy();
+    return [];
+  };
+  const ended = await retried(sqliteIn(place.folder), once, waitOf(waitMs), timing).catch(
+    (e: unknown) => e,
+  );
+  return { ended, told };
+};
+
+describe("a look at the migrations, told once as it ends", () => {
+  it("nothing when no try was busy; its whole wait when some were", async () => {
+    expect((await looked(0, 100)).told).toEqual([]);
+    const { ended, told } = await looked(3, 100);
+    expect(ended).toEqual({ migrations: [] });
+    expect(told).toEqual([{ ...WAITED, ms: 6 }]);
+  });
+
+  it("its wait, then the refusal, busy past it", async () => {
+    const { ended, told } = await looked(99, 10);
+    expect(ended).toBeInstanceOf(StoreLocked);
+    expect(told).toEqual([{ ...WAITED, ms: 10 }, REFUSED]);
   });
 });

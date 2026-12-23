@@ -1,5 +1,5 @@
 import { holdLock } from "../json/lockHeld.ts";
-import { nodeLock } from "../../adapters/node/lock.ts";
+import { nodeLock } from "../sqlite/nodeLock.ts";
 import type { HoldingFolderLockTimed } from "../../recording/usage/lockTimings.contract.ts";
 
 export { StoreLocked } from "../json/storeLocked.ts";

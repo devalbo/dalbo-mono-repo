@@ -1,7 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
-import { retried } from "../../../../src/facts/layout/migrations.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { holdingSqlite, lockedWhenBusy } from "../../../../src/facts/sqliteFile.ts";
 import {
@@ -145,33 +144,5 @@ describe("SQLite's lock, told of a migration", () => {
       makeSqliteStore(DALBO_SQLITE, file, waitOf(20), { ...timing, times });
     }).toThrow(StoreLocked);
     expect(told.map(({ what }) => what)).toEqual(["waited", "waited", "refused"]);
-  });
-});
-
-/** What's told of a look busy at its first `tries`, on a clock moved by its own waits. */
-const looked = async (tries: number, waitMs: number) => {
-  let left = tries;
-  const { timing, told } = toldBy(steppedClock());
-  const once = () => {
-    left -= 1;
-    if (left >= 0) throw busy();
-    return [];
-  };
-  const ended = await retried(file, once, waitOf(waitMs), timing).catch((e: unknown) => e);
-  return { ended, told };
-};
-
-describe("a look at the migrations, told once as it ends", () => {
-  it("nothing when no try was busy; its whole wait when some were", async () => {
-    expect((await looked(0, 100)).told).toEqual([]);
-    const { ended, told } = await looked(3, 100);
-    expect(ended).toEqual({ migrations: [] });
-    expect(told).toEqual([{ ...WAITED, ms: 6 }]);
-  });
-
-  it("its wait, then the refusal, busy past it", async () => {
-    const { ended, told } = await looked(99, 10);
-    expect(ended).toBeInstanceOf(StoreLocked);
-    expect(told).toEqual([{ ...WAITED, ms: 10 }, REFUSED]);
   });
 });

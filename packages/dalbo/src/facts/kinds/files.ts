@@ -11,19 +11,9 @@ import { DEFAULT_LABELS, type RowKind } from "./lists.ts";
  * git blob a `rowLabelled` names. A test holds each file equal to what this gives.
  */
 
-/** Where a kind's JSON Schema is written, in `packages/dalbo`. */
-export const KIND_SCHEMAS_FOLDER = "schemas/facts";
-
-/** A kind's JSON Schema's file, in `packages/dalbo`. */
-export const kindSchemaFileOf = (kind: RowKind): string =>
-  `${KIND_SCHEMAS_FOLDER}/${kind}.schema.json`;
-
 /** A kind's JSON Schema, as written to its file, then laid out by the formatter. */
 export const kindJsonSchema = (kind: RowKind): unknown =>
   z.toJSONSchema(KINDS[kind], { io: "input" });
-
-/** Where the labels dalbo ships are written, in `packages/dalbo`. */
-export const LABELS_FILE = "defaults/labels.json";
 
 /** The labels file's text, as the formatter leaves it, so its blob is the file's. */
 export const labelsJsonSchema = defaultBranded("LabelsJson", z.string()).schema();

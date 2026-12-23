@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
-import { KIND_SCHEMAS_FOLDER } from "../../src/facts/kinds/files.ts";
+import { KIND_SCHEMAS_FOLDER } from "../../src/workspace/shippedFiles.ts";
 import { dalbo, freshWorkspace, type RealRun, storeOf } from "./realDalbo.ts";
 import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 

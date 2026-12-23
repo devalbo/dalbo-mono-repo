@@ -25,7 +25,8 @@ import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schem
 import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { type FactStore } from "../../../../src/facts/store.ts";
 import { idOf } from "../../../helpers/idOf.ts";
-import { heldOver, memoryStore, othersOf, type Row } from "../../../helpers/memoryStore.ts";
+import { heldOver, memoryStore, type Row } from "../../../helpers/memoryStore.ts";
+import { othersOf } from "../../../helpers/evolu/othersOf.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 import { failingCommitsIn } from "../../../helpers/sqlite/sqliteFaults.ts";
 import { readOnly } from "../../../helpers/folders.ts";

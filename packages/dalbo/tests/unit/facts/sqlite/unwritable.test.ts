@@ -2,7 +2,6 @@ import { chmodSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { readMigrations } from "../../../../src/facts/layout/migrations.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { migrationsUrlSchema } from "../../../../src/facts/openableSqlite.ts";
 import { StoreUnwritable } from "../../../../src/facts/sqlite/unwritable.ts";
@@ -141,14 +140,6 @@ describe("a store's file that can't be written, on disk", () => {
         write(file);
       }).toThrow(`${dirname(file)} can't be written`);
     });
-  });
-
-  it("isn't taken for one that's no database when its list is read", async () => {
-    const file = made();
-    chmodSync(file, 0o444);
-    await expect(readMigrations(file, TEN_SECONDS, NODE_TIMING)).rejects.toThrow(StoreUnwritable);
-    chmodSync(file, 0o644);
-    expect(await readMigrations(file, TEN_SECONDS, NODE_TIMING)).toHaveProperty("migrations");
   });
 
   it("leaves what else is wrong with a path for SQLite to say", () => {

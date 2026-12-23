@@ -36,7 +36,7 @@ import type { LockTiming } from "../facts/basics/lockTiming.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { type DalboFacts, FACTS } from "../facts/schema.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
-import { nodeLock } from "./node/lock.ts";
+import { nodeLock } from "../facts/sqlite/nodeLock.ts";
 import type { Facts, StoreChoice } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */

@@ -146,6 +146,7 @@ export default defineConfig({
     {
       files: [
         "packages/dalbo/src/facts/sqliteStore.ts",
+        "packages/dalbo/src/facts/sqlite/nodeLock.ts",
         "packages/dalbo/src/facts/layout/backup.ts",
         "packages/dalbo/src/facts/layout/bringUp.ts",
         "packages/dalbo/src/facts/layout/lock.ts",

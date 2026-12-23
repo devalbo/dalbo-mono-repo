@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { tempFolder } from "dalbo-vitest-preset";
-import { nodeLock } from "../../src/adapters/node/lock.ts";
+import { nodeLock } from "../../src/facts/sqlite/nodeLock.ts";
 import { realClock } from "../../src/facts/basics/clock.ts";
 import { holdLock } from "../../src/facts/json/lockHeld.ts";
 import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
