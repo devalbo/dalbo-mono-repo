@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import type { DevCheckType } from "../src/daily/devCheck.contract.ts";
 import { DAILY_KINDS, DAILY_TASKS } from "../src/daily/kinds.ts";
 
 /**
@@ -8,10 +9,10 @@ import { DAILY_KINDS, DAILY_TASKS } from "../src/daily/kinds.ts";
  */
 
 const { stress, ...beside } = DAILY_TASKS;
-const kindsOf = (tasks: ReadonlySet<string>): string =>
+const kindsOf = (tasks: ReadonlySet<DevCheckType>): string =>
   DAILY_KINDS.filter((kind) => tasks.has(DAILY_TASKS[kind])).join(", ");
 
-const passes = (tasks: readonly string[]): boolean => {
+const passes = (tasks: readonly DevCheckType[]): boolean => {
   process.stdout.write(`daily: ${kindsOf(new Set(tasks))}\n`);
   const targets = tasks.map((task) => `:${task}`);
   const { status } = spawnSync(

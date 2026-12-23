@@ -104,7 +104,7 @@ tasks:
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
-  # A whole check's, `pnpm check:whole`, and a daily's: each on every store it could differ on, and never from the
+  # A whole check's, `pnpm check:all`, and a daily's: each on every store it could differ on, and never from the
   # cache, so an ordinary pass is never taken for one (slice-031d).
   scenarios-whole:
     command: "vitest"

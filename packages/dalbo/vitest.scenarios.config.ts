@@ -31,7 +31,7 @@ const RUN = testRunOf();
 /** `scenarios-whole`, run by its task with no `DALBO_TEST_RUN`, would be an ordinary check under another name. */
 if (process.env["DALBO_SCENARIOS"] === "whole" && RUN === "check") {
   throw new Error(
-    "the whole scenarios are run with DALBO_TEST_RUN, whole or daily: pnpm check:whole",
+    "the whole scenarios are run with DALBO_TEST_RUN, whole or daily: pnpm check:all",
   );
 }
 
