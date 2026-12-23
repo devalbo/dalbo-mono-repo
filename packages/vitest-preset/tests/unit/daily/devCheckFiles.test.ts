@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { devCheckPlacesSchema } from "../../../src/daily/devCheck.contract.ts";
 import { type DevCheckFiles, placesIn } from "../../../src/daily/devCheckFiles.ts";
@@ -96,6 +98,21 @@ describe("the checks a package runs", () => {
     expect(runs(own)).toEqual([]);
   });
 
+  // Turned off for every package at once (cl-rp1/443#1, cl-rv1/442#1).
+  it("aren't a shared one with no command, or noop, unless the package has its own", () => {
+    const SIZES = 'tags: ["library"]\ntasks:\n  lint:\n    command: "mine"\n';
+    for (const off of [
+      '    command: "noop"\n',
+      '    command: "noop now"\n',
+      '    command: " "\n',
+      "",
+    ]) {
+      const shared = SHARED.replace('    command: "oxlint"\n', off);
+      expect(runs('tags: ["library"]\n', shared)).toEqual(["coverage"]);
+      expect(runs(SIZES, shared)).toEqual(["lint", "coverage"]);
+    }
+  });
+
   it("aren't one it turns to noop", () => {
     expect(runs('tags: ["library"]\ntasks:\n  lint:\n    command: "noop"\n')).toEqual(["coverage"]);
   });
@@ -140,6 +157,24 @@ describe("a form of moon's that isn't one of those read is refused, by its file 
     const own =
       '# why\ntags: ["library"]\n\ntasks:\n  # one\n  sizes:\n    # two\n    command: "node"\n    options:\n      cache: false\n';
     expect(runs(own)).toEqual(["lint", "coverage", "sizes"]);
+  });
+});
+
+describe("this repo's own moon files", () => {
+  const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
+
+  it("have the root's held to the forms too", () => {
+    expect(() => saidOf(changed("moon.yml", "\ntasks:\n", "\ntasks: # why\n"))).toThrow(
+      "moon.yml has a line",
+    );
+  });
+
+  // A package moon is told to leave out loses every check, and its own file still says it has them (cl-rp1/443#3).
+  it("are of every package, none left out of moon's projects", () => {
+    const text = readFileSync(join(ROOT, ".moon/workspace.yml"), "utf8");
+    const projects = /^projects:\n(?<lines>(?: .*\n)*)/mu.exec(text)?.groups?.["lines"];
+    expect(projects).toBe('  globs:\n    - "packages/*"\n  sources:\n    root: "."\n');
+    expect(text.match(/^\S*projects\S*:/gmu)).toHaveLength(1);
   });
 });
 

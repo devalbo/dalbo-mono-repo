@@ -64,9 +64,11 @@ const bodiesIn = (text: Text) =>
 
 const tasksIn = (text: Text) => bodiesIn(text).map(({ name }) => name);
 
-/** What a task runs, as written: `noop` is moon's word for nothing, and null is a task that only adds to a shared one. */
-const commandIn = (body: Text) =>
-  /^ {4}(?:command|script): *"?(?<command>[^"\n]*)/mu.exec(body)?.groups?.["command"] ?? null;
+/** Whether a task runs anything, by its command as written: `noop` first is moon's word for nothing; null, it says none. */
+const runsIn = (body: Text) => {
+  const command = /^ {4}(?:command|script): "\s*(?<first>[^\s"]*)/mu.exec(body)?.groups?.["first"];
+  return command === undefined ? null : command !== "noop" && command !== "";
+};
 
 /** A list on its key's own line, `tags: ["library"]`, the key as far in as it's said; null where it isn't there. */
 const listIn = (text: Text, key: "tags" | "  tags" | "    include" | "    exclude") => {
@@ -86,7 +88,7 @@ const forTags = (shared: Text) => {
   return tags;
 };
 
-/** The shared tasks a package gets: by its tags, less what it leaves out. */
+/** The shared tasks a package gets, each with what's written in it: by its tags, less what it leaves out. */
 const inheritedBy = (own: Text, shared: readonly Text[]) => {
   const tags = [...(listIn(own, "tags") ?? [])];
   const workspace = under(own, "workspace");
@@ -99,22 +101,20 @@ const inheritedBy = (own: Text, shared: readonly Text[]) => {
       const wanted = forTags(text);
       return tags.some((tag) => wanted.has(tag));
     })
-    .flatMap((text) => tasksIn(text))
-    .filter((task) => (include === null || include.has(task)) && exclude?.has(task) !== true);
+    .flatMap((text) => bodiesIn(text))
+    .filter(({ name }) => (include === null || include.has(name)) && exclude?.has(name) !== true);
 };
 
 /**
- * What a package runs: a task its tags bring, or one of its own with a command. One that only adds inputs to a shared task
- * runs nothing once the tag is lost, and moon passes it all the same (tried, 2026-12-23), so it isn't counted.
+ * What a package runs: each task whose command, its own or else the shared one's its tags bring, is there and isn't `noop`.
+ * moon passes one with neither, with nothing run (tried, 2026-12-23): a package's that only adds inputs once its tag is lost,
+ * or a shared one turned off for all (cl-rp1/443#1). What a command then does isn't looked at.
  */
 const runBy = (own: Text, shared: readonly Text[]) => {
-  const runs = new Set<unknown>(inheritedBy(own, shared));
-  for (const { name, body } of bodiesIn(own)) {
-    const command = commandIn(body);
-    if (command === "noop") runs.delete(name);
-    else if (command !== null) runs.add(name);
-  }
-  return runs;
+  const runs = new Map<unknown, ReturnType<typeof runsIn>>();
+  for (const { name, body } of [...inheritedBy(own, shared), ...bodiesIn(own)])
+    runs.set(name, runsIn(body) ?? runs.get(name) ?? null);
+  return new Set([...runs].filter(([, does]) => does === true).map(([name]) => name));
 };
 
 /** Where each check runs, by moon's files, one that runs nowhere left out. dev-checks.json is this. */
