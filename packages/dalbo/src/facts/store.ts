@@ -101,16 +101,19 @@ export const checkKept = <S extends FactSchemas<S>>(
  * none of its facts, even one refused partway, under `exclusive` or not; SQLite, Evolu and the
  * tests' memory store. `completable`: a write it refuses may be kept in part, and copying the facts
  * over completes it, as the refusal says; the pair (`devParityStore`), whose one gap is SQLite's
- * COMMIT failing after Evolu stored. A reader that lists while a write is under way may see it
- * before it's kept (optimistic); none waits for another's write to end.
+ * COMMIT failing after Evolu stored. A list while a write is under way gives what was there before
+ * it or after, optimistically, waiting for nobody; but with SQLite beside another store it waits for
+ * the write to end, since SQLite has committed nothing while the other has the facts, and a list can't
+ * tell that from a real gap (slice-033).
  */
 export type Batches = "all-or-none" | "completable";
 
 /**
  * Where dalbo keeps its facts: the one interface every store supports (devalbo, 2026-12-05:
  * "ideally, there would be a store interface that both implementations would support"). SQLite and
- * Evolu implement it, and so does the tests' store in memory; one contract suite holds all three to
- * it (tests/helpers/factStoreContract.ts). A store is opened with its schema, `S`, which types what
+ * Evolu implement it, the JSON store, two or three of them together, and the tests' store in memory;
+ * one contract suite holds them all to it, each opened as a command opens it
+ * (tests/helpers/shared-store/factStoreContract.ts). A store is opened with its schema, `S`, which types what
  * it writes and lists.
  *
  * - A fact's id comes from its content, so writing the same fact again, from any agent, adds
@@ -135,9 +138,10 @@ export interface FactStore<S extends FactSchemas<S>> extends AsyncDisposable {
   readonly list: <T extends FactType<S>>(type: T) => Promise<readonly StoredOf<S, T>[]>;
   /**
    * Runs `body` with every other writer held off, so what it reads is still so when it writes (the
-   * next slice id, and the write that takes it). SQLite locks the file; Evolu can't lock across
-   * authors, so there it only runs `body`. A write within it is still all or none, whatever the body
-   * does after it (slice-003a1, Design 3).
+   * next slice id, and the write that takes it). SQLite locks its file; Evolu and the JSON store take
+   * the store folder's lock. A write within it is still all or none, and a write refused leaves the
+   * others (slice-003a1, Design 3). A body that throws after a write: SQLite undoes what it wrote; the
+   * JSON store and Evolu keep it; so with SQLite beside another they differ, till they're copied.
    */
   readonly exclusive: <R>(body: () => Promise<R>) => Promise<R>;
 }
