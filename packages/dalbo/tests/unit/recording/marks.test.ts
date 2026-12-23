@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { COMMANDS } from "../../../src/cli/commands.ts";
 import { SLICE_GROUP } from "../../../src/cli/sliceCli.ts";
-import { commandNameSchema } from "../../../src/facts/kinds/brands.ts";
+import { commandNameSchema } from "dalbo-facts";
 import {
   checkMarked,
   conflictWords,

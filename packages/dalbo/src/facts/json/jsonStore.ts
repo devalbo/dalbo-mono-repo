@@ -1,17 +1,25 @@
 import type { Message } from "@optique/core/message";
-import { withIds } from "../factId.ts";
-import { DEFAULT_LISTS, type RepoLists } from "../kinds/lists.ts";
-import { type FactOf, type FactSchemas, parseStored } from "../schema.ts";
-import type { Agent } from "../sliceSchema.ts";
 import {
+  withIds,
+  DEFAULT_LISTS,
+  type RepoLists,
+  type FactOf,
+  type FactSchemas,
+  parseStored,
+  type Agent,
   checkFacts,
   checkKept,
   type FactStore,
   type KeptOf,
   type Written,
   writtenOf,
-} from "../store.ts";
-import type { StoreFolder } from "../storeWhere.ts";
+  type StoreFolder,
+  type LockWait,
+  type LockTiming,
+  lockedOver,
+  type LockHold,
+  type LockPort,
+} from "dalbo-facts";
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
 import { type ReadAll, readingAll, readLogs } from "./jsonRead.ts";
@@ -26,9 +34,6 @@ import { type RenderDone, renderShared } from "./pages/pagesShared.ts";
 import { type PagesStaged, stagingOver } from "./pages/pagesStaged.ts";
 import type { PagePath, PageFlags, PagesOfRows } from "./pages/pagesOfRows.ts";
 import { SHARED_LOCK, type SharedRenderPorts, type StillCurrent } from "./pages/sharing.ts";
-import type { LockWait } from "../lockWait.ts";
-import type { LockTiming } from "../basics/lockTiming.ts";
-import { lockedOver, type LockHold, type LockPort } from "./lockHeld.ts";
 
 /**
  * The JSON store (slice-003a3): each fact a line of JSON in a log under its root's `store/`,

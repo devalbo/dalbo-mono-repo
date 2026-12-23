@@ -3,10 +3,8 @@ import type { Fake } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { changedShown } from "../../../../src/sliks/reads/changedCli.ts";
 import { changedSchema } from "../../../../src/sliks/queries/changed.ts";
-import { factOfSchema, FACTS } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { idOf } from "../../../helpers/idOf.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { factOfSchema, FACTS, agentSchema } from "dalbo-facts";
+import { idOf, rawRowOf } from "dalbo-facts/shared-test";
 import { rowsOf, txWorld } from "../txWorld.ts";
 
 /**

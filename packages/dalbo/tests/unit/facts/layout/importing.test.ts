@@ -3,19 +3,12 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import {
-  type StoreFolder,
-  STORE_FILES,
-  storeFolderSchema,
-} from "../../../../src/facts/storeWhere.ts";
+import { agentSchema, type StoreFolder, STORE_FILES, storeFolderSchema, factId } from "dalbo-facts";
 import { factsGiven } from "../../../helpers/storeFiles.ts";
-import { scratchFolder } from "../../../helpers/folders.ts";
+import { scratchFolder, sliceAddedFact } from "dalbo-facts/shared-test";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { type Importing, moved } from "../../../../src/facts/layout/make.ts";
-import { factId } from "../../../../src/facts/factId.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());

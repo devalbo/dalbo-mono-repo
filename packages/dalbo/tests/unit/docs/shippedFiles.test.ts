@@ -1,8 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { kindJsonSchema, labelsJson } from "../../../src/facts/kinds/files.ts";
-import { ROW_KINDS } from "../../../src/facts/kinds/lists.ts";
+import { kindJsonSchema, labelsJson, ROW_KINDS } from "dalbo-facts";
 import {
   KIND_SCHEMAS_FOLDER,
   kindSchemaFileOf,

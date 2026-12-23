@@ -1,6 +1,5 @@
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
-import type { Agent, Blob, PlanPath, SliceState } from "../facts/sliceSchema.ts";
+import type { FilePath, Agent, Blob, PlanPath, SliceState } from "dalbo-facts";
 import { type CommandResult, succeeded } from "./result.ts";
 import {
   type BranchSeen,

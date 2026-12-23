@@ -2,7 +2,7 @@ import { delimiter } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tempFolder } from "dalbo-vitest-preset";
 import { nodeProcesses } from "../../src/adapters/node.ts";
-import { type FilePath, filePathSchema, fileTextSchema } from "../../src/facts/basics/paths.ts";
+import { type FilePath, filePathSchema, fileTextSchema, branchNameSchema } from "dalbo-facts";
 import { gitCheckpoints } from "../../src/commits/checkpoint.ts";
 import {
   type ChangedFile,
@@ -14,7 +14,6 @@ import {
   type MayStage,
   type StagedTree,
 } from "../../src/commits/checkpoint.contract.ts";
-import { branchNameSchema } from "../../src/facts/kinds/brands.ts";
 import type { GitByHand } from "../helpers/git/gitByHand.ts";
 import { memoryCheckpoints } from "../helpers/git/memoryCheckpoints.ts";
 import { standInRepo } from "../helpers/git/standIn/standInRepo.ts";

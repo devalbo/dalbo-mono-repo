@@ -1,20 +1,25 @@
-import { NODE_TIMING } from "./locks/timed.ts";
+import { NODE_TIMING, snapshot } from "dalbo-facts/shared-test";
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { FilePath } from "../../src/facts/basics/paths.ts";
+import {
+  type FilePath,
+  type DalboFacts,
+  FACTS,
+  type FactId,
+  type FactType,
+  agentSchema,
+  type FactStore,
+  STORE_FILES,
+  storeFolderSchema,
+  TEN_SECONDS,
+} from "dalbo-facts";
 import { openEvoluReader } from "../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU, evoluFolderSchema } from "../../src/facts/evoluStore.ts";
-import { type DalboFacts, FACTS, type FactId, type FactType } from "../../src/facts/schema.ts";
-import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
-import type { FactStore } from "../../src/facts/store.ts";
-import { STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { lookAt } from "../../src/facts/layout/look.ts";
 import { knownMigrations } from "../../src/facts/layout/migrations.ts";
 import { judge } from "../../src/facts/layout/version.ts";
-import { snapshot } from "./folders.ts";
-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /**
  * What a store folder holds, counted for the features' store steps (slice-002a3a, cl-rv1's V27;

@@ -19,18 +19,28 @@ import {
   type FreshStores,
   sqliteAs,
 } from "../../../helpers/parityStores.ts";
-import { StoreWriteError, whyOf } from "../../../../src/facts/storeWriteError.ts";
+import {
+  StoreWriteError,
+  whyOf,
+  FACTS,
+  type DalboFacts,
+  type FactId,
+  type Agent,
+  agentSchema,
+  type FactStore,
+} from "dalbo-facts";
 import { DALBO_EVOLU } from "../../../../src/facts/evoluStore.ts";
-import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { type FactStore } from "../../../../src/facts/store.ts";
-import { idOf } from "../../../helpers/idOf.ts";
-import { heldOver, memoryStore, type Row } from "../../../helpers/memoryStore.ts";
+import {
+  idOf,
+  heldOver,
+  memoryStore,
+  type Row,
+  sliceAddedFact,
+  readOnly,
+  NO_RELAY,
+} from "dalbo-facts/shared-test";
 import { othersOf } from "../../../helpers/evolu/othersOf.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 import { failingCommitsIn } from "../../../helpers/sqlite/sqliteFaults.ts";
-import { readOnly } from "../../../helpers/folders.ts";
-import { NO_RELAY } from "../../../helpers/parts.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const AGENT_A = agentSchema.parse("agent-a");

@@ -4,8 +4,7 @@ import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
 import { type PagePath, pagePathSchema } from "../../../../src/facts/json/pages/pagesOfRows.ts";
 import { rewritePages, staleIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
-import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { sliceIdSchema, agentSchema } from "dalbo-facts";
 import { SLICES_PAGE, slicePageOf } from "../../../../src/pages/paths.ts";
 import { FLAGS_FILE } from "../../../../src/workspace/workspaceConfig.ts";
 import { JSON_ROOT } from "../../../helpers/json/jsonStores.ts";
@@ -14,7 +13,7 @@ import { logged } from "../../../helpers/json/rendering.ts";
 import { jsonStorage, pagePortsOver } from "../../../helpers/jsonStores.ts";
 import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
 import { everyPageOver } from "../../../helpers/pages/rendering.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { SLIK_ROWS } from "../slikFixture.ts";
 
 /** dalbo's own pages, through the JSON store it gives them to (slice-031b): the store's own tests use made-up ones. */

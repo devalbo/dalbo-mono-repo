@@ -4,11 +4,9 @@ import { JournalLeft } from "../../../../src/facts/json/jsonWrite.ts";
 import { everyPageOver, jsonStorage } from "../../../helpers/json/madeUp.ts";
 import { memoryFileOps } from "../../../helpers/json/memoryFileOps.ts";
 import type { JsonStore } from "../../../../src/facts/json/jsonStore.ts";
-import type { DalboFacts } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { factOf } from "../../../helpers/kindFacts.ts";
+import { type DalboFacts, agentSchema } from "dalbo-facts";
+import { factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT, type JsonStorage } from "../../../helpers/json/jsonStores.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 
 /**
  * Design 3 and 11: a write stopped after each of its file operations, and the replay of one

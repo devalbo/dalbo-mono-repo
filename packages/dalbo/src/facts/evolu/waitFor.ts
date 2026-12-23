@@ -1,4 +1,4 @@
-import type { AlarmClock } from "../basics/clock.ts";
+import type { AlarmClock } from "dalbo-facts";
 import { z } from "zod";
 
 /** A value that changes, and tells its listeners when it does (Evolu's stores). */

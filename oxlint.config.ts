@@ -7,6 +7,7 @@ import {
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
 import type { PackageLimits } from "./packages/limits/src/index.ts";
+import { PACKAGE_RULES } from "./packages/limits/src/packageRules/rules.ts";
 import { defineConfig } from "oxlint";
 import type { DummyRuleMap } from "oxlint";
 
@@ -45,8 +46,8 @@ const OTHER_SIZES: DummyRuleMap = {
 const TEMP_FOLDER_RULE =
   "a test's temp folder is made by dalbo-vitest-preset's tempFolder, which removes it at its file's end (slice-022a, A13)";
 
-/** An import a file may not make, and why, as `no-restricted-imports` takes it. */
-type Fence = { group: string[]; message: string };
+/** Imports a file may not make, and why, as `no-restricted-imports` takes them. */
+type Fence = { group: string[]; message: string } | { regex: string; message: string };
 
 /** The fences, each written once: an override takes those it holds, since the last to match a file replaces the rest. */
 const FENCES = {
@@ -70,11 +71,24 @@ const FENCES = {
     message:
       "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
   },
+  // Types let these two through (slice-031b): the first reaches past a package's entry, the second its package.json.
+  otherFolder: {
+    regex: String.raw`^(?:\.\./)+(?:packages/)?[\w-]+/(?:src|shared-test|tests)/`,
+    message:
+      "a package is imported by its name, through its entry, never by its folder (slice-031b)",
+  },
+  testsOnly: {
+    group: ["dalbo-*/shared-test", "dalbo-vitest-preset"],
+    message: "what tests share is for tests alone, never for src/ or bin/ (slice-031b)",
+  },
 } satisfies Readonly<Record<string, Fence>>;
 
-/** The rule that refuses each of `fences`, and nothing else. */
+/** The rule that refuses each of `fences`, and the two every package's own code holds. */
 const refusing = (...fences: readonly Fence[]): DummyRuleMap => ({
-  "no-restricted-imports": ["error", { patterns: [...fences] }],
+  "no-restricted-imports": [
+    "error",
+    { patterns: [...fences, FENCES.otherFolder, FENCES.testsOnly] },
+  ],
 });
 
 /** Evolu's own times, read nowhere but in its store. */
@@ -88,8 +102,8 @@ const NO_EVOLU_TIMES: DummyRuleMap = {
   ],
 };
 
-/** Node's ways to make a temp folder, each refused in a test. */
-const NO_TEMP_FOLDERS: DummyRuleMap = {
+/** What a test may not import: Node's ways to make a temp folder, and another package by its folder. */
+const IN_TESTS: DummyRuleMap = {
   "no-restricted-imports": [
     "error",
     {
@@ -98,6 +112,7 @@ const NO_TEMP_FOLDERS: DummyRuleMap = {
         importNames: ["mkdtemp", "mkdtempSync"],
         message: TEMP_FOLDER_RULE,
       })),
+      patterns: [FENCES.otherFolder],
     },
   ],
 };
@@ -133,6 +148,16 @@ export default defineConfig({
     ...OTHER_SIZES,
   },
   overrides: [
+    // Each package's own code, by its row in PACKAGE_RULES: Node only where the row says.
+    ...PACKAGE_RULES.map(({ folder, node }) => ({
+      files: [`${folder}/src/**/*.ts`, `${folder}/bin/**/*.ts`],
+      rules: refusing(...(node ? [] : [FENCES.node])),
+    })),
+    { files: ["packages/limits/bin/*.ts"], rules: refusing() },
+    {
+      files: ["packages/facts/src/**/*.ts"],
+      rules: { ...refusing(FENCES.node, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
+    },
     {
       files: ["packages/dalbo/src/**/*.ts"],
       rules: { ...refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
@@ -182,7 +207,7 @@ export default defineConfig({
       files: ["packages/dalbo/src/facts/sqliteFile.ts"],
       rules: refusing(FENCES.evolu, FENCES.v1),
     },
-    { files: ["packages/*/tests/**/*.ts"], rules: NO_TEMP_FOLDERS },
+    { files: ["packages/*/tests/**/*.ts", "packages/*/shared-test/**/*.ts"], rules: IN_TESTS },
     ...limitOverrides(workspacePackages(import.meta.dirname)),
   ],
 });

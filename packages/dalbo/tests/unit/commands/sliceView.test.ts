@@ -4,12 +4,7 @@ import { assignSlice, defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";
 import { listSlices } from "../../../src/commands/slicesListed.ts";
 import type { BranchStart } from "../../../src/adapters/ports.ts";
-import {
-  blobSchema,
-  commitSchema,
-  planPathSchema,
-  type SliceState,
-} from "../../../src/facts/sliceSchema.ts";
+import { blobSchema, commitSchema, planPathSchema, type SliceState } from "dalbo-facts";
 import {
   ALL,
   asked,
@@ -28,7 +23,7 @@ import {
   sliceAddedFact,
   sliceStartedOnBranchFact,
   stateSetFact,
-} from "../../helpers/sliceFacts.ts";
+} from "dalbo-facts/shared-test";
 
 describe("slices", () => {
   it("is empty before any slice is added", async () => {

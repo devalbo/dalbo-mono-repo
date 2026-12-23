@@ -1,13 +1,18 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type FileText, fileTextSchema } from "../basics/paths.ts";
-import { parentOf, purposeSubsliceOf } from "../basics/sliceIds.ts";
-import { canonicalJson } from "../factId.ts";
-import { CANDIDATE_KINDS } from "../kinds/candidates.ts";
-import { RUN_KINDS } from "../kinds/runs.ts";
-import { type SliceId, sliceIdSchema, timestampSchema } from "../kinds/brands.ts";
-import { factTypeNameSchema } from "../schema.ts";
+import {
+  type FileText,
+  fileTextSchema,
+  parentOf,
+  purposeSubsliceOf,
+  canonicalJson,
+  CANDIDATE_KINDS,
+  RUN_KINDS,
+  type SliceId,
+  sliceIdSchema,
+  timestampSchema,
+  factTypeNameSchema,
+} from "dalbo-facts";
 
 /**
  * The JSON store's logs, pure (slice-003a3, Designs 2, 3 and 11): which log a row goes in, a row's

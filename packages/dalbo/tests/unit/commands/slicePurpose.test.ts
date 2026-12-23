@@ -1,14 +1,18 @@
+import {
+  purposeSubsliceOf,
+  branchNameSchema,
+  commitSchema,
+  sliceNameSchema,
+  filePathSchema,
+} from "dalbo-facts";
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { purposeSubsliceOf } from "../../../src/facts/basics/sliceIds.ts";
 import { type PurposeStartAsked, startPurpose } from "../../../src/commands/slicePurpose.ts";
-import { branchNameSchema, commitSchema, sliceNameSchema } from "../../../src/facts/sliceSchema.ts";
-import { filePathSchema } from "../../../src/facts/basics/paths.ts";
 import { listSlices } from "../../../src/commands/slicesListed.ts";
 import { planTitleSchema, shortNameSchema } from "../../../src/commands/planFile.ts";
 import { ALL, asked, DEVALBO, id, IN_REPO, READ, WRITE } from "../../helpers/sliceCommands.ts";
-import { sliceStartedOnBranchFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
 import { plainError } from "../../helpers/plainError.ts";
 import type { CommandResult } from "../../../src/commands/result.ts";
 import { MAIN_HEAD, starting } from "../../helpers/sliceStarting.ts";

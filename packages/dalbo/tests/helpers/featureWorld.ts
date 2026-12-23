@@ -5,9 +5,13 @@ import { expect } from "vitest";
 import { existsSync } from "node:fs";
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
-import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
-import { JSONL_FS, STORE_FILES } from "../../src/facts/storeWhere.ts";
-import type { RelayAddress } from "../../src/facts/relayAddress.ts";
+import {
+  type FilePath,
+  filePathSchema,
+  JSONL_FS,
+  STORE_FILES,
+  type RelayAddress,
+} from "dalbo-facts";
 import { commandSchema, readCommand } from "./featureWords.ts";
 import {
   dalbo,
@@ -21,7 +25,7 @@ import {
 } from "./realDalbo.ts";
 import { jsonCounts, logsOf, rootOf } from "./jsonStoreHeld.ts";
 import { type Counts, storeCounts } from "./storeCounts.ts";
-import { RELAY_WITH_LOGIN } from "./parts.ts";
+import { RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
 
 /**
  * The features' world (docs/dalbo/features/): a scenario's workspace and store, the commands it

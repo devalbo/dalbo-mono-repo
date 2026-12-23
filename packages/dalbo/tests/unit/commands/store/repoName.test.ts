@@ -12,7 +12,7 @@ import {
   versionOneSeen,
 } from "../../../helpers/rebuildRuns.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import { JSONL_FS } from "dalbo-facts";
 
 /**
  * The config's repo, renamed or another's (cl-rv1's V38 on slice-003a2c, Design 1). Its name is

@@ -10,13 +10,12 @@ import {
   manifestSchema,
 } from "../../../../src/facts/export/manifest.ts";
 import { filesOf, type ZipFile, zipOf } from "../../../../src/facts/export/zip.ts";
-import { fieldNameSchema } from "../../../../src/facts/schema.ts";
+import { fieldNameSchema, filePathSchema } from "dalbo-facts";
 import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
 import { importOf } from "./sliksSteps.ts";
-import { filePathSchema } from "../../../../src/facts/basics/paths.ts";
 import { join } from "node:path";
 
 /**

@@ -1,22 +1,29 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
-import { type CommandResult, failed, succeeded } from "../commands/result.ts";
-import { type Signed, signAndWrite } from "../commands/signing.ts";
-import type { WriteArgs } from "../commands/storeAccess.ts";
-import { defaultLabelsBlob } from "../facts/kinds/files.ts";
 import {
+  type FilePath,
+  defaultLabelsBlob,
   rowIdSchema,
   type Label,
   type ReferenceFreeText,
   type SlikNumber,
   slikNumberSchema,
-} from "../facts/kinds/brands.ts";
-import { DEFAULT_LISTS } from "../facts/kinds/lists.ts";
-import { type DalboFacts, type FactOf, factOfSchema, FACTS } from "../facts/schema.ts";
-import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
-import type { FactStore } from "../facts/store.ts";
-import { type Labelling, type LabelRefused, labelRefusal, writerRefusal } from "./labelRules.ts";
+  DEFAULT_LISTS,
+  type DalboFacts,
+  type FactOf,
+  factOfSchema,
+  FACTS,
+  type Agent,
+  agentSchema,
+  type FactStore,
+  type Labelling,
+  type LabelRefused,
+  labelRefusal,
+  writerRefusal,
+} from "dalbo-facts";
+import { type CommandResult, failed, succeeded } from "../commands/result.ts";
+import { type Signed, signAndWrite } from "../commands/signing.ts";
+import type { WriteArgs } from "../commands/storeAccess.ts";
 
 /** A fact as a store takes it, each field by its schema. */
 const FACT = factOfSchema(FACTS);

@@ -1,16 +1,20 @@
 import { existsSync } from "node:fs";
-import { cp } from "node:fs/promises";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { madeWhole } from "../evolu/madeWhole.ts";
 import { DALBO_EVOLU, evoluFolderSchema } from "../evoluStore.ts";
 import type { FactsTimed } from "../../recording/usage/lockTimings.contract.ts";
-import type { LockTiming } from "../basics/lockTiming.ts";
-import { type LockWait } from "../lockWait.ts";
+import {
+  type LockTiming,
+  type LockWait,
+  type Agent,
+  type StoreFolder,
+  STORE_FILES,
+  storeFolderSchema,
+  JSONL_FS,
+} from "dalbo-facts";
 import { timingOf } from "../../recording/usage/timingOf.ts";
-import type { Agent } from "../sliceSchema.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
-import { type StoreFolder, STORE_FILES, storeFolderSchema, JSONL_FS } from "../storeWhere.ts";
 import { type Migration, type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts";

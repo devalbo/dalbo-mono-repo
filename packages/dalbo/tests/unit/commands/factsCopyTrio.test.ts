@@ -7,9 +7,11 @@ import {
   JSON_STORE_FILES,
   JSONL_FS,
   storeFolderSchema,
-} from "../../../src/facts/storeWhere.ts";
-import type { DalboFacts, FactOf } from "../../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
+  type DalboFacts,
+  type FactOf,
+  type Agent,
+  agentSchema,
+} from "dalbo-facts";
 import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
 import { cli } from "../../helpers/cli.ts";
 import {
@@ -19,9 +21,8 @@ import {
   workspaceFiles,
 } from "../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../helpers/fakeLayout.ts";
-import { idOf } from "../../helpers/idOf.ts";
+import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
-import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 
 /** `dalbo facts copy` over three stores, and a JSON store added by hand (slice-003a3, Designs 5 and 6). */

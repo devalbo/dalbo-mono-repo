@@ -1,14 +1,14 @@
-import { timestampSchema } from "../../../src/facts/kinds/brands.ts";
-import { describe, expect, it } from "vitest";
-import { printStartsAgain } from "../../../src/commands/sliceStartAgain.ts";
-import type { BranchSeen, SliceView } from "../../../src/commands/sliceView.ts";
 import {
+  timestampSchema,
   blobSchema,
   branchNameSchema,
   commitSchema,
   planPathSchema,
   sliceIdSchema,
-} from "../../../src/facts/sliceSchema.ts";
+} from "dalbo-facts";
+import { describe, expect, it } from "vitest";
+import { printStartsAgain } from "../../../src/commands/sliceStartAgain.ts";
+import type { BranchSeen, SliceView } from "../../../src/commands/sliceView.ts";
 import { fakeContext } from "../../helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
 

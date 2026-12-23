@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
 import { secretsIn } from "../../../../src/secrets/shapes.ts";
-import { withheldAs } from "../../../../src/secrets/withheld.ts";
-import { placeholdersIn } from "../../../../src/secrets/withheld.ts";
-import { joined } from "../../../helpers/parts.ts";
+import { withheldAs, placeholdersIn } from "../../../../src/secrets/withheld.ts";
+import { joined } from "dalbo-facts/shared-test";
 import { leaked, SECRETS } from "../../../property/secrets/secrets.ts";
 
 /**

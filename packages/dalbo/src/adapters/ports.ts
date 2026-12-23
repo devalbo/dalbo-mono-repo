@@ -1,24 +1,25 @@
 import type { OwnFolder } from "../workspace/ownFolders.ts";
 import type { ContextCheckpoints } from "../commits/checkpoint.contract.ts";
 import type { ContextLockTimes } from "../recording/usage/lockTimings.contract.ts";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred, ShownWords } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { RunId } from "../facts/kinds/brands.ts";
-import type { Recording } from "./recordingPorts.ts";
 import type {
+  RunId,
   Blob,
   BranchName,
   Commit,
   PlanPath,
   SliceId,
   SliceState,
-} from "../facts/sliceSchema.ts";
+  FilePath,
+  FileText,
+  Pid,
+  Running,
+  StoreFolder,
+} from "dalbo-facts";
+import type { Recording } from "./recordingPorts.ts";
 import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
-import type { FilePath, FileText } from "../facts/basics/paths.ts";
-import type { Pid, Running } from "../facts/basics/processes.ts";
-import type { StoreFolder } from "../facts/storeWhere.ts";
 import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
 

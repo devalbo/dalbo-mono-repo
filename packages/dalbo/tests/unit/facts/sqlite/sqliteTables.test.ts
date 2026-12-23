@@ -2,12 +2,7 @@ import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import {
-  FACT_TYPES,
-  FACTS,
-  factTypeNameSchema,
-  fieldNameSchema,
-} from "../../../../src/facts/schema.ts";
+import { FACT_TYPES, FACTS, factTypeNameSchema, fieldNameSchema } from "dalbo-facts";
 import {
   columnNameOf,
   SQLITE_TABLES,

@@ -1,8 +1,7 @@
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/facts/basics/paths.ts";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
+import { type FilePath, relayAddressSchema } from "dalbo-facts";
 import {
   AS,
   changed,
@@ -19,7 +18,7 @@ import { dalbo, freshWorkspace, relayForTests, storeOf } from "../helpers/realDa
 import { migrateEach } from "../helpers/rebuilt.ts";
 import { sqliteIn } from "../helpers/sqlite/sqliteFiles.ts";
 import { makeVersionOne } from "../helpers/older/versionOne.ts";
-import { wsAt } from "../helpers/parts.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 
 /**
  * slice-003a2c's refusals and `init` on real files, through the real binary (cl-rv1's

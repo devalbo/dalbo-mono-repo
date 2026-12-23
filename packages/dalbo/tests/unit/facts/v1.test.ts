@@ -1,18 +1,14 @@
-import { NODE_TIMING } from "../../helpers/locks/timed.ts";
+import { NODE_TIMING, v1IdOf, NO_RELAY } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
-import { realClock } from "../../../src/facts/basics/clock.ts";
+import { realClock, STORE_FILES, agentSchema, TEN_SECONDS } from "dalbo-facts";
 import { evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
-import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
-import { v1IdOf } from "../../helpers/idOf.ts";
-import { NO_RELAY } from "../../helpers/parts.ts";
 import { readMigrations } from "../../../src/facts/layout/migrations.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -27,7 +23,6 @@ import { sqliteUpTo } from "../../helpers/invented.ts";
 import { VERSION_1, VERSION_4 } from "../../helpers/storeConfigs.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/older/v1Facts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 
 /**
  * What SQLite says of a table's columns: each one's name, type and whether it takes null, the

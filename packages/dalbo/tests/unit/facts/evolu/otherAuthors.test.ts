@@ -5,16 +5,19 @@ import { evoluFolderSchema } from "../../../../src/facts/evolu/files.ts";
 import { otherAuthorsIn } from "../../../../src/facts/evolu/otherAuthors.ts";
 import { everyEvoluStore } from "../../../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU, openEvoluStore } from "../../../../src/facts/evoluStore.ts";
-import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
-import { type DalboFacts, type FactId, FACTS } from "../../../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { FactStore } from "../../../../src/facts/store.ts";
+import {
+  relayAddressSchema,
+  type DalboFacts,
+  type FactId,
+  FACTS,
+  type Agent,
+  agentSchema,
+  type FactStore,
+  STORE_FILES,
+  realClock,
+} from "dalbo-facts";
 import type { OtherAuthors } from "../../../../src/facts/evolu/given.ts";
-import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
-import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
-import { wsAt } from "../../../helpers/parts.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { realClock } from "../../../../src/facts/basics/clock.ts";
+import { memoryStore, type Row, wsAt, sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** The other authors' databases, looked for at each list (slice-033, Design 4; cases 4, 5 and 15). */
 

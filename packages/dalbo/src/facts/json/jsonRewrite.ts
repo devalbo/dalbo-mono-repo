@@ -1,9 +1,13 @@
 import { z } from "zod";
-import { type FileText, fileTextSchema } from "../basics/paths.ts";
+import {
+  type FileText,
+  fileTextSchema,
+  type OldRow,
+  type Rewrite,
+  factIdSchema,
+  agentSchema,
+} from "dalbo-facts";
 import type { OldRowsRewriter } from "./given.ts";
-import { type OldRow, type Rewrite } from "../basics/oldRows.ts";
-import { factIdSchema } from "../schema.ts";
-import { agentSchema } from "../sliceSchema.ts";
 import type { FileOps } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
 import { readLogs, StoreUnreadable } from "./jsonRead.ts";

@@ -1,6 +1,6 @@
 import { type SQL, sql } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
-import type { EnumLiteral } from "./basics/enumLiteral.ts";
+import type { EnumLiteral } from "dalbo-facts";
 
 /**
  * The CHECKs the SQLite tables put on their columns: Drizzle has no STRICT tables, so each

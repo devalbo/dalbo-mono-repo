@@ -1,6 +1,4 @@
-import { CommitFailed } from "../commitFailed.ts";
-import type { LockWaitMs } from "../lockWait.ts";
-import type { LockTiming } from "../basics/lockTiming.ts";
+import { CommitFailed, type LockWaitMs, type LockTiming } from "dalbo-facts";
 import { type SqliteConnection, writeLocked } from "../sqliteFile.ts";
 import type { SqliteFile } from "../sqliteStore.ts";
 

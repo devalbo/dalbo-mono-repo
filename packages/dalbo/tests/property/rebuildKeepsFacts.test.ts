@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
+import { relayAddressSchema } from "dalbo-facts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach, readsExpected, readsOf } from "../helpers/rebuilt.ts";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { v1SliceFact, v1SliceUpdateFact } from "../helpers/older/v1Facts.ts";
 import { type Authored, makeVersionOne } from "../helpers/older/versionOne.ts";
-import { wsAt } from "../helpers/parts.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 
 /**
  * P3 (cl-rv1's verification of slice-003a2a; migration.md 1 to 5): a version-1 store rebuilt by

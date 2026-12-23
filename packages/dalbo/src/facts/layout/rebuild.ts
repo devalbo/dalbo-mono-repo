@@ -8,7 +8,7 @@ import {
   stepsOf,
   stepsText,
 } from "../migrating/steps.ts";
-import { type StoreFolder, STORE_FILES } from "../storeWhere.ts";
+import { type StoreFolder, STORE_FILES } from "dalbo-facts";
 import { asideFor, type BackupOf, type BackupPath, backupPathSchema } from "./backup.ts";
 
 /**

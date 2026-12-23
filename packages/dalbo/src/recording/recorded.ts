@@ -1,8 +1,7 @@
 import type { Usage } from "../cli/words.ts";
 import { map, type Parser } from "@optique/core";
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
-import type { CommandName } from "../facts/kinds/brands.ts";
+import type { FilePath, CommandName } from "dalbo-facts";
 import { type Call, refuse } from "../cli/args.ts";
 import { checkMarked, knownCommand } from "./marks.ts";
 import { runRecorded } from "./run.ts";

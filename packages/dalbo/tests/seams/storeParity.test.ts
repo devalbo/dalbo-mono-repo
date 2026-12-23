@@ -1,24 +1,33 @@
 import { JUST_BUILT } from "../../src/commands/store/judged.ts";
-import { timedBy } from "../helpers/locks/timed.ts";
+import {
+  timedBy,
+  steppedClock,
+  wsAt,
+  ownerSetFact,
+  sliceAddedFact,
+  stateSetFact,
+} from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "../../src/adapters/parity.ts";
 import type { Facts } from "../../src/adapters/ports.ts";
 import { devParityStore } from "../../src/facts/devParityStore.ts";
-import { holdLock } from "../../src/facts/json/lockHeld.ts";
-import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
+import {
+  holdLock,
+  StoreLocked,
+  lockWaitMsSchema,
+  TEN_SECONDS,
+  relayAddressSchema,
+  type DalboFacts,
+  type FactOf,
+  type FactType,
+  type FactStore,
+  storeFolderSchema,
+} from "dalbo-facts";
 import { judgedStoreOf } from "../../src/facts/layout/version.ts";
-import { lockWaitMsSchema, TEN_SECONDS } from "../../src/facts/lockWait.ts";
 import { StoreParityError } from "../../src/facts/parity/gaps.ts";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
-import type { DalboFacts, FactOf, FactType } from "../../src/facts/schema.ts";
-import type { FactStore } from "../../src/facts/store.ts";
-import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { fakeContext } from "../helpers/fakeContext.ts";
 import { jsonStorage } from "../helpers/jsonStores.ts";
 import { LOCK_FOLDER } from "../helpers/json/jsonStores.ts";
-import { steppedClock } from "../helpers/locks/memoryLock.ts";
-import { wsAt } from "../helpers/parts.ts";
-import { ownerSetFact, sliceAddedFact, stateSetFact } from "../helpers/sliceFacts.ts";
 import { configOf } from "../helpers/storeConfigs.ts";
 import { AUTHOR, landingBetween, partsInMemory, type PartsOptions } from "./looks/partsInMemory.ts";
 import { endsWithin, turnsGone } from "./looks/turns.ts";

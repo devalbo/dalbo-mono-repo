@@ -1,6 +1,5 @@
 import type { Context } from "../../adapters/ports.ts";
-import { defaultLabelsBlob } from "../../facts/kinds/files.ts";
-import { type Timestamp, timestampSchema } from "../../facts/kinds/brands.ts";
+import { defaultLabelsBlob, type Timestamp, timestampSchema } from "dalbo-facts";
 import type { Migration, StoreConfig } from "../../facts/layout/config.ts";
 import { classify, type OldRows } from "../../facts/migrating/classify.ts";
 import { oldFilesOf } from "../../facts/migrating/oldFiles.ts";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { versionOneIdOf } from "../../../../src/facts/factId.ts";
-import { v1IdOf } from "../../../helpers/idOf.ts";
+import { versionOneIdOf } from "dalbo-facts";
+import { v1IdOf } from "dalbo-facts/shared-test";
 import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/older/v1Facts.ts";
 
 /** A version-1 fact's id, on facts made by version 1's own schemas. */

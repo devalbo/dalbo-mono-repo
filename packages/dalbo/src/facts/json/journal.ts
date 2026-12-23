@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { type FileText, fileTextSchema } from "../basics/paths.ts";
-import { factIdSchema } from "../schema.ts";
+import { type FileText, fileTextSchema, factIdSchema } from "dalbo-facts";
 import {
   type LogPath,
   type LogRead,

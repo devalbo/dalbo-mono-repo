@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { StoreLocked } from "../../../src/facts/json/storeLocked.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { StoreLocked, TEN_SECONDS, storeFolderSchema } from "dalbo-facts";
 import { StoreUnwritable, unwritablePathSchema } from "../../../src/facts/sqlite/unwritable.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
-import { waitOf } from "../../helpers/locks/memoryLock.ts";
+import { waitOf } from "dalbo-facts/shared-test";
 
 /** A lock held past its wait, said once for every command, wherever it's met (slice-033, Where a held lock is said). */
 

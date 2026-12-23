@@ -1,6 +1,14 @@
 import type { PageFlags, PagesOfRows } from "../../../src/facts/json/pages/pagesOfRows.ts";
 import type { Message } from "@optique/core/message";
-import { FACTS, type DalboFacts } from "../../../src/facts/schema.ts";
+import {
+  FACTS,
+  type DalboFacts,
+  type LockHold,
+  type RepoLists,
+  type Agent,
+  storeFolderSchema,
+  TEN_SECONDS,
+} from "dalbo-facts";
 import { type FileOps, type JsonPath } from "../../../src/facts/json/fileOps.ts";
 import type { RenderPorts } from "../../../src/facts/json/pages/pagesWritten.ts";
 import type { StillCurrent } from "../../../src/facts/json/pages/sharing.ts";
@@ -10,14 +18,8 @@ import {
   type JsonStore,
   openJsonStore,
 } from "../../../src/facts/json/jsonStore.ts";
-import type { LockHold } from "../../../src/facts/json/lockHeld.ts";
-import type { RepoLists } from "../../../src/facts/kinds/lists.ts";
-import type { Agent } from "../../../src/facts/sliceSchema.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
-import { timedBy } from "../locks/timed.ts";
-import { type MemoryLock, memoryLock, steppedClock } from "../locks/memoryLock.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { timedBy, type MemoryLock, memoryLock, steppedClock } from "dalbo-facts/shared-test";
 
 /** The JSON store in memory, for its tests (slice-003a3, Design 11): its files, one lock, a clock. */
 

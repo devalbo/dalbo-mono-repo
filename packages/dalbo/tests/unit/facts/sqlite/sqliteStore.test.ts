@@ -1,9 +1,17 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, sliceAddedFact, stateSetFact, waitOf } from "dalbo-facts/shared-test";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { FACTS, factTypeNameSchema, fieldNameSchema } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import {
+  FACTS,
+  factTypeNameSchema,
+  fieldNameSchema,
+  agentSchema,
+  CommitFailed,
+  StoreWriteError,
+  TEN_SECONDS,
+  StoreLocked,
+} from "dalbo-facts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -12,14 +20,8 @@ import {
   sqliteFileSchema,
 } from "../../../../src/facts/sqliteStore.ts";
 import { columnNameOf, type SqlName, tableNameOf } from "../../../../src/facts/sqliteTables.ts";
-import { CommitFailed } from "../../../../src/facts/commitFailed.ts";
-import { StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 import { failingCommitsIn, refusingIn } from "../../../helpers/sqlite/sqliteFaults.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { waitOf } from "../../../helpers/locks/memoryLock.ts";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
 
 /** A store's file, made as `dalbo init` makes it. */
 const freshFile = (): Promise<SqliteFile> => {

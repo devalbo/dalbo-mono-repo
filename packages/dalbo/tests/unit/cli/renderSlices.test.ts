@@ -1,22 +1,22 @@
-import { noteFreeTextSchema, timestampSchema } from "../../../src/facts/kinds/brands.ts";
-import { shownWords } from "dalbo-brands";
-import { describe, expect, it } from "vitest";
-import { formatMessage } from "@optique/core/message";
-import type { Paint, Say } from "../../../src/adapters/ports.ts";
-import { renderSigned, renderSlices } from "../../../src/cli/renderSlices.ts";
-import type { SliceView } from "../../../src/commands/sliceView.ts";
 import {
+  noteFreeTextSchema,
+  timestampSchema,
   blobSchema,
   branchNameSchema,
   commitSchema,
   planPathSchema,
   sliceIdSchema,
   sliceNameSchema,
-} from "../../../src/facts/sliceSchema.ts";
-import { idOf } from "../../helpers/idOf.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
-import type { HeldStore } from "../../../src/facts/storeWhere.ts";
-import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
+import { shownWords } from "dalbo-brands";
+import { describe, expect, it } from "vitest";
+import { formatMessage } from "@optique/core/message";
+import type { Paint, Say } from "../../../src/adapters/ports.ts";
+import { renderSigned, renderSlices } from "../../../src/cli/renderSlices.ts";
+import type { SliceView } from "../../../src/commands/sliceView.ts";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 const fact = sliceAddedFact();
 /** Words as they are, as on a pipe; and marked with their style, to see what's styled how. */

@@ -1,9 +1,6 @@
 import type { SqliteConnection } from "../sqliteFile.ts";
-import type { LockTiming } from "../basics/lockTiming.ts";
-import type { LockWait, LockWaitMs } from "../lockWait.ts";
+import type { LockTiming, LockWait, LockWaitMs, FactSchemas, Agent } from "dalbo-facts";
 import type { OpenableSqlite } from "../openableSqlite.ts";
-import type { FactSchemas } from "../schema.ts";
-import type { Agent } from "../sliceSchema.ts";
 import type { SqliteFile, SqliteSchema, SqliteStore } from "../sqliteStore.ts";
 
 /** The SQLite store's part of slice-033 and 033a's contracts: how its file is opened, held and made. */

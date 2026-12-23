@@ -1,7 +1,6 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { FileText } from "../basics/paths.ts";
+import type { FileText } from "dalbo-facts";
 
 /**
  * The JSON store's durability contract (slice-003a3, Design 11): the file operations it makes, in

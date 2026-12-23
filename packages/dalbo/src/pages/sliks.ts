@@ -1,5 +1,4 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
   becauseFreeTextSchema,
@@ -7,11 +6,13 @@ import {
   type SlikNumber,
   slikNumberSchema,
   timestampSchema,
-} from "../facts/kinds/brands.ts";
-import { SLIK_RELATIONS } from "../facts/kinds/sliks.ts";
-import { FACTS } from "../facts/schema.ts";
-import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
-import { RESPONSES, standingOf } from "../sliks/labelRules.ts";
+  SLIK_RELATIONS,
+  FACTS,
+  type Agent,
+  agentSchema,
+  RESPONSES,
+  standingOf,
+} from "dalbo-facts";
 import { agentIconSchema, hexColorSchema, markOf } from "./marks.ts";
 import type { PageRow } from "../facts/json/pages/pagesOfRows.ts";
 import { ofKind } from "./slices.ts";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
+import { fileTextSchema } from "dalbo-facts";
 import { journalOf, replayOf, rewriteJournalOf } from "../../../../src/facts/json/journal.ts";
 import {
   type LogPath,
@@ -8,7 +8,7 @@ import {
   logPathSchema,
   readLog,
 } from "../../../../src/facts/json/logs.ts";
-import { rowOf } from "../../../helpers/kindRows.ts";
+import { rowOf } from "dalbo-facts/shared-test";
 
 const text = (words: string) => fileTextSchema.parse(words);
 const log = (path: string): LogPath => logPathSchema.parse(path);

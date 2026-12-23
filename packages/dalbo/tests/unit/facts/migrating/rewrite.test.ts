@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { blobSchema } from "../../../../src/facts/kinds/brands.ts";
+import {
+  blobSchema,
+  type OldRow,
+  type Rewrite,
+  fieldKindsOf,
+  factIdSchema,
+  FACTS,
+  agentSchema,
+} from "dalbo-facts";
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import { NAMING, rewriteOld, RowOfNoKind } from "../../../../src/facts/migrating/rewrite.ts";
-import { type OldRow, type Rewrite } from "../../../../src/facts/basics/oldRows.ts";
-import { fieldKindsOf } from "../../../../src/facts/fieldKinds.ts";
-import { factIdSchema, FACTS } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 
 const [VK7, ALBO1, OPS1] = ["cl-vk7", "cl-albo1", "cl-ops1"].map((raw) => agentSchema.parse(raw));
 if (VK7 === undefined || ALBO1 === undefined || OPS1 === undefined) throw new Error("three agents");

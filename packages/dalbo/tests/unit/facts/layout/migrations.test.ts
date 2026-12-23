@@ -1,5 +1,13 @@
 import { StoreUnwritable } from "../../../../src/facts/sqlite/unwritable.ts";
-import { NODE_TIMING, timedBy, toldBy } from "../../../helpers/locks/timed.ts";
+import {
+  NODE_TIMING,
+  timedBy,
+  toldBy,
+  scratchFolder,
+  snapshot,
+  steppedClock,
+  waitOf,
+} from "dalbo-facts/shared-test";
 import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -18,11 +26,7 @@ import {
   sqliteIn,
   storeWithList,
 } from "../../../helpers/sqlite/sqliteFiles.ts";
-import { scratchFolder, snapshot } from "../../../helpers/folders.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { TEN_SECONDS, StoreLocked, storeFolderSchema } from "dalbo-facts";
 
 let place: ReturnType<typeof scratchFolder>;
 beforeEach(() => {
@@ -262,9 +266,7 @@ describe("a store's file that can't be written, on disk", () => {
 });
 
 const WAITED = { what: "waited", lock: "sqlite", ms: 5 };
-
 const REFUSED = { what: "refused", lock: "sqlite", ms: null };
-
 const busy = (): Error => Object.assign(new Error("database is locked"), { errcode: 5 });
 
 /** What's told of a look busy at its first `tries`, on a clock moved by its own waits. */

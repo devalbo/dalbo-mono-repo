@@ -1,6 +1,6 @@
 import { mkdir, readdir } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { storeFolderSchema } from "dalbo-facts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { lockHolder } from "../helpers/sqlite/sqliteFiles.ts";
 

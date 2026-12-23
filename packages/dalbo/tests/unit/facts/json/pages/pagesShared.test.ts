@@ -8,10 +8,10 @@ import {
 import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
 import { pagesMade, everyPageOver, renderingOver } from "../../../../helpers/json/madeUp.ts";
 import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
-import { measureValueSchema } from "../../../../../src/facts/kinds/brands.ts";
+import { measureValueSchema } from "dalbo-facts";
 import type { PagePath, PageRow } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
 import { JSON_ROOT } from "../../../../helpers/json/jsonStores.ts";
-import { steppedClock } from "../../../../helpers/locks/memoryLock.ts";
+import { steppedClock } from "dalbo-facts/shared-test";
 import { memoryFileOps } from "../../../../helpers/json/memoryFileOps.ts";
 import { manyPages } from "../../../../helpers/pages/manyPages.ts";
 import { logged } from "../../../../helpers/json/rendering.ts";

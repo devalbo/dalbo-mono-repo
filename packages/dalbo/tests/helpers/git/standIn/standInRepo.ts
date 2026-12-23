@@ -3,11 +3,7 @@ import { chmod, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { tempFolder } from "dalbo-vitest-preset";
-import {
-  type FilePath,
-  filePathSchema,
-  fileTextSchema,
-} from "../../../../src/facts/basics/paths.ts";
+import { type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import {
   changedFileSchema,
   checkpointSubjectSchema,

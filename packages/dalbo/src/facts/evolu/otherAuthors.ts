@@ -1,6 +1,6 @@
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import { DALBO_EVOLU } from "../evoluStore.ts";
-import type { Agent } from "../sliceSchema.ts";
+import type { Agent } from "dalbo-facts";
 import type { OtherAuthors } from "./given.ts";
 import type { EvoluFolder } from "./files.ts";
 

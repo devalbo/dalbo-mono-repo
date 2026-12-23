@@ -3,7 +3,7 @@ import { type DocPage, formatDocPage } from "@optique/core/doc";
 import type { Message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
+import type { FilePath } from "dalbo-facts";
 import { CATALOG } from "../catalog/catalog.ts";
 import { optionIn, wordOf } from "../catalog/ids.ts";
 import { commandOf, groupOf, nameOf } from "../catalog/parsers.ts";

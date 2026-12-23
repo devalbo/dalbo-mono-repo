@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commandFreeTextSchema, commandNameSchema } from "../../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { commandFreeTextSchema, commandNameSchema, agentSchema } from "dalbo-facts";
 import {
   renderUsage,
   sinceSchema,

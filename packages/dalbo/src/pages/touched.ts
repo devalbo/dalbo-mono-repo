@@ -1,5 +1,4 @@
-import { agentSchema } from "../facts/sliceSchema.ts";
-import type { DalboFacts, FactType } from "../facts/schema.ts";
+import { agentSchema, type DalboFacts, type FactType } from "dalbo-facts";
 import {
   indexPageOf,
   inboxPageOf,

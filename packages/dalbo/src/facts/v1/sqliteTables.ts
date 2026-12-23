@@ -1,4 +1,4 @@
-import { factTypeNameSchema } from "../schema.ts";
+import { factTypeNameSchema } from "dalbo-facts";
 import { sqliteTableOf, type SqliteTables } from "../sqliteTables.ts";
 import { V1_FACTS, type V1Facts } from "./schemas.ts";
 

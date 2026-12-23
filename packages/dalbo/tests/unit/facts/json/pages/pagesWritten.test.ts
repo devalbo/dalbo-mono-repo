@@ -14,7 +14,7 @@ import {
 import { jsonStorageOf, JSON_ROOT } from "../../../../helpers/json/jsonStores.ts";
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../../../src/facts/basics/paths.ts";
+import { fileTextSchema, agentSchema } from "dalbo-facts";
 import { type FileOps, jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
 import { type PagePath, pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
@@ -23,10 +23,9 @@ import {
   rewritePages,
   staleIn,
 } from "../../../../../src/facts/json/pages/pagesWritten.ts";
-import { agentSchema } from "../../../../../src/facts/sliceSchema.ts";
 import { memoryFileOps } from "../../../../helpers/json/memoryFileOps.ts";
 import { logged } from "../../../../helpers/json/rendering.ts";
-import { sliceAddedFact, stateSetFact } from "../../../../helpers/sliceFacts.ts";
+import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 /**
  * Design 7, cl-rp1's 5: the pages a write touches rewritten after its facts, under its hold; one

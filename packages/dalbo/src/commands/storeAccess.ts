@@ -3,24 +3,17 @@ import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
 import type { StoreChoice } from "../adapters/folderPorts.ts";
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
-import type { JudgedStore } from "../facts/layout/version.ts";
-import { StoreParityError } from "../facts/parity/gaps.ts";
-import { DALBO_RELAY, type RelayAddress } from "../facts/relayAddress.ts";
-import type { DalboFacts, FactOf } from "../facts/schema.ts";
-import type { Agent, Repo } from "../facts/sliceSchema.ts";
-import type { FactStore, Written } from "../facts/store.ts";
-import { findRoot, repoOf } from "./repoRoot.ts";
-import { type CommandResult, failed, succeeded } from "./result.ts";
-import { asMeOf, authorOf } from "./storeChoice.ts";
-import { StoreUnreadable } from "../facts/json/jsonRead.ts";
-import type { LockHold } from "../facts/json/lockHeld.ts";
-import { isForEveryCommand } from "../facts/sqlite/unwritable.ts";
-import { closedAfter, refusedBy, slowOrFlags, logUnreadable } from "./store/refusals.ts";
-import { closesSaid } from "../facts/parity/bodyError.ts";
-import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
-import { parityRefusal, refusalOf } from "./storeRefusals.ts";
 import {
+  type FilePath,
+  DALBO_RELAY,
+  type RelayAddress,
+  type DalboFacts,
+  type FactOf,
+  type Agent,
+  type Repo,
+  type FactStore,
+  type Written,
+  type LockHold,
   type HeldStore,
   type RepoId,
   type StoreFolder,
@@ -30,7 +23,18 @@ import {
   sharedBaseOf,
   storeFolderSchema,
   storeWhereSchema,
-} from "../facts/storeWhere.ts";
+} from "dalbo-facts";
+import type { JudgedStore } from "../facts/layout/version.ts";
+import { StoreParityError } from "../facts/parity/gaps.ts";
+import { findRoot, repoOf } from "./repoRoot.ts";
+import { type CommandResult, failed, succeeded } from "./result.ts";
+import { asMeOf, authorOf } from "./storeChoice.ts";
+import { StoreUnreadable } from "../facts/json/jsonRead.ts";
+import { isForEveryCommand } from "../facts/sqlite/unwritable.ts";
+import { closedAfter, refusedBy, slowOrFlags, logUnreadable } from "./store/refusals.ts";
+import { closesSaid } from "../facts/parity/bodyError.ts";
+import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
+import { parityRefusal, refusalOf } from "./storeRefusals.ts";
 
 /**
  * The one store a command opens, and where it is (slice-002a2, Design 1): `DevParityStore`, which

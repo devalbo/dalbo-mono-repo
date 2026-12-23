@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { repoScan } from "../../../../src/secrets/scan/repo.ts";
-import { joined, wsAt } from "../../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 import { fakeScan, hashOf, LIST, listOf, rowOf } from "./fakeScan.ts";
 
 /** The secrets scan over the repo, and its list of accepted matches (slice-024, Designs 2, 3, 7, 9). */

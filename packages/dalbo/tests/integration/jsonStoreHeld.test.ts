@@ -1,8 +1,7 @@
 import { chmod, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { canonicalJson, factId } from "../../src/facts/factId.ts";
-import { agentSchema } from "../../src/facts/sliceSchema.ts";
+import { canonicalJson, factId, agentSchema, JSONL_FS } from "dalbo-facts";
 import {
   AS,
   besideConfig,
@@ -18,7 +17,6 @@ import {
   withoutRan,
 } from "../helpers/jsonStoreHeld.ts";
 import { dalbo, freshWorkspace, relayForTests, storeOf } from "../helpers/realDalbo.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * slice-003a3's JSON store through the real binary, its files read as a person would (cl-rv1's

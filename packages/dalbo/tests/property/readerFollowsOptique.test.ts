@@ -8,7 +8,7 @@ import type { Declared } from "../../src/recording/recorded.ts";
 import { resolvedOf, splitWords, typedOf } from "../../src/recording/typed.ts";
 import { generated, type Random } from "dalbo-vitest-preset";
 import { type TraceEntry, tracedParse } from "./optiqueTrace.ts";
-import { wsAt } from "../helpers/parts.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 
 /**
  * slice-012b, Design 1: what's kept of a command is what Optique read, word for word by its trace,

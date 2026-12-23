@@ -1,9 +1,7 @@
-import type { Kinds } from "../../../../src/facts/kinds/all.ts";
-import { timestampSchema } from "../../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { type Kinds, timestampSchema, agentSchema } from "dalbo-facts";
 import type { PageRow } from "../../../../src/facts/json/pages/pagesOfRows.ts";
 import { slikRowsOf, type SlikRows } from "../../../../src/pages/sliks.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 
 /**
  * Rows of messages, built a row at a time for the query functions' tests (slice-012d, IF-01): each

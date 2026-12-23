@@ -3,16 +3,16 @@ import {
   referenceFreeTextSchema,
   labelSchema,
   slikNumberSchema,
-} from "../../../src/facts/kinds/brands.ts";
-import { factOfSchema, FACTS } from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+  factOfSchema,
+  FACTS,
+  agentSchema,
+  defaultLabelsBlob,
+} from "dalbo-facts";
 import { type LabelAsked, labelSlik, slikReferenceOf } from "../../../src/sliks/label.ts";
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { cli } from "../../helpers/cli.ts";
-import { defaultLabelsBlob } from "../../../src/facts/kinds/files.ts";
-import { idOf } from "../../helpers/idOf.ts";
+import { idOf, REPO_ID } from "dalbo-facts/shared-test";
 import { IN_REPO, WRITE, workspace } from "../../helpers/sliceCommands.ts";
-import { REPO_ID } from "../../helpers/sliceFacts.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 
 /**

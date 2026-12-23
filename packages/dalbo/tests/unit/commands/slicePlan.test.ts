@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../src/facts/basics/paths.ts";
+import { fileTextSchema } from "dalbo-facts";
 import { planTitleSchema } from "../../../src/commands/planFile.ts";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";

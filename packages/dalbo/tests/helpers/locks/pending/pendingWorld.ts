@@ -4,7 +4,7 @@ import type { Context } from "../../../../src/adapters/ports.ts";
 import { runCli } from "../../../../src/cli/commands.ts";
 import { cliWordSchema } from "../../../../src/cli/words.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
-import type { DalboFacts, FactId, FactOf } from "../../../../src/facts/schema.ts";
+import type { DalboFacts, FactId, FactOf } from "dalbo-facts";
 import {
   type ContextLockTimes,
   type LockMeasure,

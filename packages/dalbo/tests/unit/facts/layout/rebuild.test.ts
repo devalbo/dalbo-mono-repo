@@ -4,9 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { backupPathSchema } from "../../../../src/facts/layout/backup.ts";
 import { MIGRATING, rebuildingIn } from "../../../../src/facts/layout/rebuild.ts";
-import { timestampSchema } from "../../../../src/facts/kinds/brands.ts";
+import { timestampSchema, storeFolderSchema } from "dalbo-facts";
 import { reviewHashSchema, type Steps } from "../../../../src/facts/migrating/steps.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /** A rebuild's folder and its moves (slice-003a2a, implementation 5; G11). */

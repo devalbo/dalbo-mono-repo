@@ -1,19 +1,20 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context } from "../../adapters/ports.ts";
-import type { FilePath } from "../../facts/basics/paths.ts";
-import { ofRepo } from "../../commands/factRows.ts";
-import { type CommandResult, succeeded } from "../../commands/result.ts";
-import { type ReadArgs, withStore } from "../../commands/storeAccess.ts";
-import { factId } from "../../facts/factId.ts";
 import {
+  type FilePath,
+  factId,
   type CommandName,
   type DurationMs,
   type Timestamp,
   timestampSchema,
-} from "../../facts/kinds/brands.ts";
-import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
+  type DalboFacts,
+  type StoredOf,
+  type Agent,
+} from "dalbo-facts";
+import { ofRepo } from "../../commands/factRows.ts";
+import { type CommandResult, succeeded } from "../../commands/result.ts";
+import { type ReadArgs, withStore } from "../../commands/storeAccess.ts";
 import { pendingFileOf, runsWaiting } from "../pending.ts";
 import type { PendingRow } from "./pendingLines.ts";
 import { type Column, tableOf } from "./table.ts";

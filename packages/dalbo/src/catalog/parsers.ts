@@ -1,9 +1,15 @@
-import { command, flag, type HiddenVisibility, optional, type Parser } from "@optique/core";
-import type { NonEmptyString } from "@optique/core";
+import {
+  command,
+  flag,
+  type HiddenVisibility,
+  optional,
+  type Parser,
+  type NonEmptyString,
+} from "@optique/core";
 import { lineBreak, type Message, text } from "@optique/core/message";
 import type { z } from "zod";
 import { argument, option, value } from "../cli/args.ts";
-import { type CommandName, commandNameSchema } from "../facts/kinds/brands.ts";
+import { type CommandName, commandNameSchema } from "dalbo-facts";
 import { safe, withheld } from "../recording/marks.ts";
 import { CATALOG, CatalogInvalid } from "./catalog.ts";
 import {

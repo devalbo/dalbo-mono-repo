@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ANY_FACT } from "../../../../src/commands/factsCopy.ts";
-import { FACT_TYPES, type DalboFacts, type FactType } from "../../../../src/facts/schema.ts";
+import { FACT_TYPES, type DalboFacts, type FactType, type OldRow } from "dalbo-facts";
 import { columnsOf, kindFilesOf } from "../../../../src/commands/store/export.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rawRowOf, idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { olderRowsOf, rowsOf } from "../../../../src/commands/store/importRows.ts";
 import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
-import { type OldRow } from "../../../../src/facts/basics/oldRows.ts";
 import { type ZipName, zipNameSchema } from "../../../../src/facts/export/zip.ts";
 import { exportedOf, olderTexts, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.ts";
 import { cli } from "../../../helpers/cli.ts";
@@ -13,10 +12,8 @@ import { NOTHING } from "../../../helpers/fakeLayout.ts";
 import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { REWRITES } from "../../../../src/facts/migrating/steps.ts";
-import { idOf } from "../../../helpers/idOf.ts";
 import { OLD_MESSAGES, REWRITER } from "../../../helpers/older/oldMessages.ts";
 import { CLANKER, DEVALBO, workspace } from "../../../helpers/sliceCommands.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 const head = (type: FactType<DalboFacts>) => `${columnsOf(type).join(",")}\r\n`;
 

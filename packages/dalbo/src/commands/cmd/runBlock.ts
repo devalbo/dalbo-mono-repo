@@ -1,9 +1,8 @@
 import { shownWords } from "dalbo-brands";
 import { type Context, toolArgSchema, toolSchema } from "../../adapters/ports.ts";
-import { type FilePath } from "../../facts/basics/paths.ts";
-import { type CliWord, cliWordSchema, type Usage } from "../../cli/words.ts";
-import { factId } from "../../facts/factId.ts";
 import {
+  type FilePath,
+  factId,
   cacheIgnoredSchema,
   commitSchema,
   durationMsSchema,
@@ -15,9 +14,11 @@ import {
   targetsFreeTextSchema,
   timestampSchema,
   worktreeNameSchema,
-} from "../../facts/kinds/brands.ts";
-import type { DalboFacts, FactOf } from "../../facts/schema.ts";
-import type { RepoId } from "../../facts/storeWhere.ts";
+  type DalboFacts,
+  type FactOf,
+  type RepoId,
+} from "dalbo-facts";
+import { type CliWord, cliWordSchema, type Usage } from "../../cli/words.ts";
 import { type Conditions, conditionsOf } from "../../recording/conditions.ts";
 import { commandRow } from "../../recording/row.ts";
 import { scrubLine, scrubText, WITHHELD } from "../../recording/scrub.ts";

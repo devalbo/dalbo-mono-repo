@@ -1,9 +1,8 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, waitOf, scratchFolder } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { StoreLocked, TEN_SECONDS } from "dalbo-facts";
 import {
   holdingSqlite,
   isBusy,
@@ -16,8 +15,6 @@ import {
   type SqliteFile,
 } from "../../../../src/facts/sqliteStore.ts";
 import { SQLITE_TABLES } from "../../../../src/facts/sqliteTables.ts";
-import { waitOf } from "../../../helpers/locks/memoryLock.ts";
-import { scratchFolder } from "../../../helpers/folders.ts";
 import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 
 let file: SqliteFile;

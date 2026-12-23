@@ -11,21 +11,24 @@ import {
 } from "../evoluStore.ts";
 import { evoluRowsIn, OLD_EVOLU, sqliteRowsIn } from "../migrating/readOld.ts";
 import { type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
-import { type OldRow, type RewrittenRow } from "../basics/oldRows.ts";
-import { type GoneRow, rewriterOver } from "../evolu/evoluWriter.ts";
 import {
+  type OldRow,
+  type RewrittenRow,
   type DalboFacts,
   type FactId,
   type FactSchemas,
   type FactType,
   factTypeNameSchema,
-} from "../schema.ts";
+  StoreLocked,
+  type LockTiming,
+  type LockWait,
+  type Agent,
+  STORE_FILES,
+  type StoreFolder,
+} from "dalbo-facts";
+import { type GoneRow, rewriterOver } from "../evolu/evoluWriter.ts";
 import { bodyError } from "../parity/bodyError.ts";
-import { StoreLocked } from "../json/storeLocked.ts";
-import type { LockTiming } from "../basics/lockTiming.ts";
-import { type LockWait } from "../lockWait.ts";
 import { timingOf } from "../../recording/usage/timingOf.ts";
-import type { Agent } from "../sliceSchema.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -34,7 +37,6 @@ import {
   sqliteFileSchema,
   type SqliteSchema,
 } from "../sqliteStore.ts";
-import { STORE_FILES, type StoreFolder } from "../storeWhere.ts";
 import { EvoluBringUpFailed } from "./bringUpFailed.ts";
 
 /**

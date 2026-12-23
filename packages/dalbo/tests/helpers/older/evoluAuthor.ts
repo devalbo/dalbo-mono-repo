@@ -8,16 +8,13 @@ import { appIn } from "../../../src/facts/evolu/app.ts";
 import { evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
 import { writerOver } from "../../../src/facts/evolu/evoluWriter.ts";
 import { OLD_EVOLU } from "../../../src/facts/migrating/readOld.ts";
-import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
-import { factOfSchema } from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { relayAddressSchema, factOfSchema, agentSchema, realClock } from "dalbo-facts";
 import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
 import { OLD_MESSAGES } from "./oldMessages.ts";
 import { v1SliceFact } from "./v1Facts.ts";
-import { wsAt } from "../parts.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
 import { madeWhole } from "../../../src/facts/evolu/madeWhole.ts";
-import { realClock } from "../../../src/facts/basics/clock.ts";
 
 const [rawFolder, rawAuthor, old] = process.argv.slice(2);
 const folder = evoluFolderSchema.parse(rawFolder);

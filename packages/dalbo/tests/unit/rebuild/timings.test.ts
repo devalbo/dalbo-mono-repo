@@ -6,9 +6,8 @@ import { keepTimings, stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
 import { backupPathSchema } from "../../../src/facts/layout/backup.ts";
 import { rebuildingIn } from "../../../src/facts/layout/rebuild.ts";
-import { timestampSchema } from "../../../src/facts/kinds/brands.ts";
+import { timestampSchema, storeFolderSchema } from "dalbo-facts";
 import { reviewHashSchema, type Steps } from "../../../src/facts/migrating/steps.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 
 /**
  * slice-022a, Design 1, measured in process (cl-albo1 msgs 382 and 402): the rebuild's own steps on a

@@ -10,9 +10,11 @@ import {
   filePathSchema,
   type FileText,
   fileTextSchema,
-} from "../../src/facts/basics/paths.ts";
-import { type Blob, blobSchema, type Commit } from "../../src/facts/sliceSchema.ts";
-import { ROOT_COMMIT } from "./sliceFacts.ts";
+  type Blob,
+  blobSchema,
+  type Commit,
+} from "dalbo-facts";
+import { ROOT_COMMIT } from "dalbo-facts/shared-test";
 import { byteOrder, CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
 import { landedOver } from "./fakeLanded.ts";
 

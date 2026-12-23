@@ -1,10 +1,7 @@
 import type { Random } from "dalbo-vitest-preset";
-import { FACT_TYPES, type DalboFacts } from "../../../src/facts/schema.ts";
+import { FACT_TYPES, type DalboFacts, agentSchema, type KeptOf } from "dalbo-facts";
 import type { PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import type { KeptOf } from "../../../src/facts/store.ts";
-import { idOf } from "../idOf.ts";
-import { factOf } from "../kindFacts.ts";
+import { idOf, factOf } from "dalbo-facts/shared-test";
 
 /**
  * Rows by a seed, of every kind (slice-033b, P-PAGES): slices and messages few enough that rows meet on a page, and some

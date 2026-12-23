@@ -1,10 +1,8 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type Agent, agentSchema } from "../sliceSchema.ts";
-import { isNamed, STORE_FILES } from "../storeWhere.ts";
+import { type Agent, agentSchema, isNamed, STORE_FILES } from "dalbo-facts";
 
 /** The Evolu store's folder: the store folder's `dalbo-db-evolu`. */
 export const evoluFolderSchema = defaultBranded(

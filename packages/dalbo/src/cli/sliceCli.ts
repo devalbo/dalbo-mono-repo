@@ -4,20 +4,11 @@ import { lineBreak, message, value as valueOf } from "@optique/core/message";
 import type { InferValue } from "@optique/core/parser";
 import { shownWords } from "dalbo-brands";
 import { type Context } from "../adapters/ports.ts";
-import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
-import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
-import { type CommandResult, failed, succeeded } from "../commands/result.ts";
-import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
-import { purposeSubsliceOf } from "../facts/basics/sliceIds.ts";
-import { startPurpose } from "../commands/slicePurpose.ts";
-import { updateSlice } from "../commands/sliceSet.ts";
-import { type Started, startSlice } from "../commands/sliceStart.ts";
-import { printStartsAgain } from "../commands/sliceStartAgain.ts";
-import { listSlices } from "../commands/slicesListed.ts";
-import type { WriteArgs } from "../commands/storeAccess.ts";
-import { asMeOf } from "../commands/storeChoice.ts";
-import type { RelayAddress } from "../facts/relayAddress.ts";
 import {
+  type FilePath,
+  filePathSchema,
+  purposeSubsliceOf,
+  type RelayAddress,
   type Agent,
   agentSchema,
   branchNameSchema,
@@ -27,7 +18,17 @@ import {
   sliceIdSchema,
   sliceNameSchema,
   sliceStateSchema,
-} from "../facts/sliceSchema.ts";
+} from "dalbo-facts";
+import { planTitleSchema, shortNameSchema } from "../commands/planFile.ts";
+import { type CommandResult, failed, succeeded } from "../commands/result.ts";
+import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
+import { startPurpose } from "../commands/slicePurpose.ts";
+import { updateSlice } from "../commands/sliceSet.ts";
+import { type Started, startSlice } from "../commands/sliceStart.ts";
+import { printStartsAgain } from "../commands/sliceStartAgain.ts";
+import { listSlices } from "../commands/slicesListed.ts";
+import type { WriteArgs } from "../commands/storeAccess.ts";
+import { asMeOf } from "../commands/storeChoice.ts";
 import { recorded } from "../recording/recorded.ts";
 import { author, relay } from "../catalog/common.ts";
 import { argumentOf, commandOf, flagOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";

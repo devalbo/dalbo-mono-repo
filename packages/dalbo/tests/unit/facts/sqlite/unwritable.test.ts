@@ -2,7 +2,7 @@ import { chmodSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { TEN_SECONDS } from "dalbo-facts";
 import { migrationsUrlSchema } from "../../../../src/facts/openableSqlite.ts";
 import { StoreUnwritable } from "../../../../src/facts/sqlite/unwritable.ts";
 import { type Asking, checkWritable, openedSqlite } from "../../../../src/facts/sqliteFile.ts";
@@ -12,8 +12,7 @@ import {
   type SqliteFile,
   sqliteFileSchema,
 } from "../../../../src/facts/sqliteStore.ts";
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
-import { scratchFolder, snapshot } from "../../../helpers/folders.ts";
+import { NODE_TIMING, scratchFolder, snapshot } from "dalbo-facts/shared-test";
 import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 
 /** A SQLite file dalbo can't write, found before SQLite opens it (slice-031a, item 54). */

@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { ANY_FACT } from "../../../src/commands/factsCopy.ts";
-import { FACT_TYPES, FACTS } from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { idOf } from "../../helpers/idOf.ts";
-import { cli } from "../../helpers/cli.ts";
-import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
+import { FACT_TYPES, FACTS, agentSchema } from "dalbo-facts";
 import {
+  idOf,
   sliceAddedFact,
   sliceStartedOnBranchFact,
   stateSetFact,
-} from "../../helpers/sliceFacts.ts";
+} from "dalbo-facts/shared-test";
+import { cli } from "../../helpers/cli.ts";
+import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
 
 /** `dalbo facts copy` (slice-002a2, Design 5), on the fake's two stores. */

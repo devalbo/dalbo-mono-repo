@@ -1,4 +1,4 @@
-import type { RowKind } from "../facts/kinds/lists.ts";
+import type { RowKind } from "dalbo-facts";
 
 /** Where the files dalbo ships of its kinds are written (slice-003a2a, Design 7, G5); what each says is `kinds/files.ts`. */
 

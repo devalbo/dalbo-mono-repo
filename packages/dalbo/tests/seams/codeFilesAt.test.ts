@@ -11,8 +11,7 @@ import {
   type ToolInput,
   toolOutputSchema,
 } from "../../src/adapters/ports.ts";
-import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
-import { type Commit, commitSchema } from "../../src/facts/kinds/brands.ts";
+import { type FilePath, filePathSchema, type Commit, commitSchema } from "dalbo-facts";
 import { CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
 import { codeOver } from "../helpers/fakeCode.ts";
 import { noProcesses } from "../helpers/git/scriptedGit.ts";

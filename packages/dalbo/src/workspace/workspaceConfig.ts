@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
 import { type FileOps, type JsonPath, jsonPathSchema } from "../facts/json/fileOps.ts";
 import type { JsonRoot } from "../facts/json/jsonFiles.ts";
-import { whyOf } from "../facts/storeWriteError.ts";
+import { whyOf } from "dalbo-facts";
 
 /**
  * The workspace's config, one injected port (slice-012f's contract, answers 1 and 42; the guide's concepts, Workspace

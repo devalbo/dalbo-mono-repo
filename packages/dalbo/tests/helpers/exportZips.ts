@@ -1,17 +1,17 @@
 import { csvRowOf, exportFacts } from "../../src/commands/store/export.ts";
 import { csvOf } from "../../src/facts/export/csv.ts";
 import { OLD_FACTS } from "../../src/facts/migrating/rewrite.ts";
-import { type OldRow } from "../../src/facts/basics/oldRows.ts";
-import { manifestFileOf } from "../../src/facts/export/manifest.ts";
-import { filesOf, zipNameSchema, zipOf } from "../../src/facts/export/zip.ts";
-import type { Migration } from "../../src/facts/layout/config.ts";
 import {
+  type OldRow,
   type DalboFacts,
   type FactOf,
   type FactSchema,
   fieldNameSchema,
-} from "../../src/facts/schema.ts";
-import type { Agent } from "../../src/facts/sliceSchema.ts";
+  type Agent,
+} from "dalbo-facts";
+import { manifestFileOf } from "../../src/facts/export/manifest.ts";
+import { filesOf, zipNameSchema, zipOf } from "../../src/facts/export/zip.ts";
+import type { Migration } from "../../src/facts/layout/config.ts";
 import { path, seedBoth } from "./fakeContext.ts";
 import { FAKE_REPO } from "./fakeLayout.ts";
 import { IN_REPO, READ, workspace } from "./sliceCommands.ts";

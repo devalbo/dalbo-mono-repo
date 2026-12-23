@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { everyEvoluStore } from "../../src/facts/evoluReader.ts";
-import { type DalboFacts, FACTS } from "../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
-import type { DisposableStore } from "../../src/facts/store.ts";
+import { type DalboFacts, FACTS, type Agent, agentSchema, type DisposableStore } from "dalbo-facts";
 import type { OtherAuthors } from "../../src/facts/evolu/given.ts";
-import { memoryStore } from "../helpers/memoryStore.ts";
-import { sliceAddedFact } from "../helpers/sliceFacts.ts";
+import { memoryStore, sliceAddedFact } from "dalbo-facts/shared-test";
 import { AUTHOR } from "./looks/partsInMemory.ts";
 
 /**

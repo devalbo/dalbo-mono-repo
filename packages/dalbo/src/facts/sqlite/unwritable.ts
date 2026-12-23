@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { StoreLocked } from "../json/storeLocked.ts";
+import { StoreLocked } from "dalbo-facts";
 
 /**
  * A SQLite file dalbo can't write, found before SQLite opens it (slice-031a, item 54). SQLite writes

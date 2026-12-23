@@ -1,12 +1,17 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import { type Context } from "../../adapters/ports.ts";
-import { type FilePath, filePathSchema } from "../../facts/basics/paths.ts";
+import {
+  type FilePath,
+  filePathSchema,
+  type SlikNumber,
+  slikNumberSchema,
+  type Agent,
+  agentSchema,
+} from "dalbo-facts";
 import { failed } from "../../commands/result.ts";
 import { storeFolderOf } from "../../commands/storeAccess.ts";
 import { jsonRootIn } from "../../facts/layout/configRead.ts";
-import { type SlikNumber, slikNumberSchema } from "../../facts/kinds/brands.ts";
 import type { BoxFiles, BoxFilesRefusal } from "../../facts/storeHolding.contract.ts";
-import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
 import { BOXES_FOLDER } from "../../pages/paths.ts";
 import { slikNamedSchema } from "../../pages/sliks.ts";
 

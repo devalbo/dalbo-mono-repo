@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { FileText } from "../facts/basics/paths.ts";
+import type { FileText } from "dalbo-facts";
 
 /**
  * A merge's message, judged while a merge is in progress (slice-029, Design 2; devalbo: "Refuse any

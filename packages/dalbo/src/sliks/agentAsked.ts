@@ -4,7 +4,7 @@ import type { Context } from "../adapters/ports.ts";
 import { wordOf } from "../catalog/ids.ts";
 import { argumentOf, flagOf } from "../catalog/parsers.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
-import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
+import { type Agent, agentSchema } from "dalbo-facts";
 
 /**
  * The agent a command acts for (slice-012d; the catalog's `<agent>`): named in full, or `--self`,

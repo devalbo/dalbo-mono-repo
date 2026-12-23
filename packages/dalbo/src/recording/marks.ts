@@ -2,7 +2,7 @@ import { type Parser, parseSync } from "@optique/core";
 import type { Usage, UsageTerm } from "@optique/core/usage";
 import { defaultBranded, type Inferred, shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { CommandName } from "../facts/kinds/brands.ts";
+import type { CommandName } from "dalbo-facts";
 import type { CliWord } from "../cli/words.ts";
 import type { SecretKind } from "../secrets/shapes.ts";
 

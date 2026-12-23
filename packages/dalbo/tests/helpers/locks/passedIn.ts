@@ -1,8 +1,11 @@
 import { nodeLock } from "../../../src/facts/sqlite/nodeLock.ts";
-import { holdLock, lockedOver } from "../../../src/facts/json/lockHeld.ts";
-import type { LockWait } from "../../../src/facts/lockWait.ts";
-import type { StoreFolder } from "../../../src/facts/storeWhere.ts";
-import type { LockTiming } from "../../../src/facts/basics/lockTiming.ts";
+import {
+  holdLock,
+  lockedOver,
+  type LockWait,
+  type StoreFolder,
+  type LockTiming,
+} from "dalbo-facts";
 
 /** `body` under one hold of `folder`'s lock, passed to a store opened under it, and by that to what it runs in turn. */
 export const passedIn = (

@@ -7,11 +7,9 @@ import {
 } from "../../../src/commands/signing.ts";
 import { plainError } from "../../helpers/plainError.ts";
 import { shownWords } from "dalbo-brands";
-import type { DalboFacts, FactOf } from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { idOf } from "../../helpers/idOf.ts";
+import { type DalboFacts, type FactOf, agentSchema } from "dalbo-facts";
+import { idOf, REPO_ID, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { REPO_ID, sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 
 const ME = agentSchema.parse("clanker-d-albo-1");
 const IN_REPO = path("/repo/packages/p");

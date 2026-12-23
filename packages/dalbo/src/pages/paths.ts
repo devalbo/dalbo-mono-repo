@@ -5,8 +5,9 @@ import {
   sliceIdSchema,
   type SlikNumber,
   slikNumberSchema,
-} from "../facts/kinds/brands.ts";
-import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
+  type Agent,
+  agentSchema,
+} from "dalbo-facts";
 
 /**
  * The pages' paths, both ways (slice-003a3, Design 7; slice-012c, Design 2): from a page's params to

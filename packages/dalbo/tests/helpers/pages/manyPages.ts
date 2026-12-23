@@ -1,7 +1,6 @@
-import type { MeasureValue } from "../../../src/facts/kinds/brands.ts";
+import type { MeasureValue } from "dalbo-facts";
 import type { PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
-import { idOf } from "../idOf.ts";
-import { rawRowOf } from "../kindRows.ts";
+import { idOf, rawRowOf } from "dalbo-facts/shared-test";
 
 /** A message to no one, so it makes its own page and no other. */
 const message = (writer: string, number: number): PageRow => {

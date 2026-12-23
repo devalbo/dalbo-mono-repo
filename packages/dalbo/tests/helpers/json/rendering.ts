@@ -1,16 +1,13 @@
 import { SHARED_LOCK, type SharedRenderPorts } from "../../../src/facts/json/pages/sharing.ts";
 import type { FileOps, JsonPath } from "../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../src/facts/json/jsonFiles.ts";
-import { holdLock } from "../../../src/facts/json/lockHeld.ts";
-import { type Clock } from "../../../src/facts/basics/clock.ts";
+import { holdLock, type Clock, TEN_SECONDS } from "dalbo-facts";
 import { lineOf, logOf, placedSchema } from "../../../src/facts/json/logs.ts";
 import { everyPageShared } from "../../../src/facts/json/pages/pagesShared.ts";
 import type { RenderPorts } from "../../../src/facts/json/pages/pagesWritten.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 import type { PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
 import { JSON_ROOT, LOCK_FOLDER, STILL_CURRENT } from "./jsonStores.ts";
-import { memoryLock, steppedClock } from "../locks/memoryLock.ts";
-import { timedBy } from "../locks/timed.ts";
+import { memoryLock, steppedClock, timedBy } from "dalbo-facts/shared-test";
 
 /** A render over files in memory (slice-033b): its logs, its ports, and what a test does while the lock is free. */
 

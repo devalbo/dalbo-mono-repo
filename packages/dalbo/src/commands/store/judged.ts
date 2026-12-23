@@ -37,7 +37,7 @@ import {
   STORE_FILES,
   type StoreFolder,
   type StoreType,
-} from "../../facts/storeWhere.ts";
+} from "dalbo-facts";
 
 /**
  * A command's store judged, once, before anything opens it (slice-003a2c, Design 1; implementation,

@@ -1,19 +1,25 @@
-import type { OldRow, Rewrite, RewrittenRow } from "../basics/oldRows.ts";
-import type { OldRowsRewriter } from "../json/given.ts";
-import { z } from "zod";
-import { factId } from "../factId.ts";
-import { fieldKindsOf } from "../fieldKinds.ts";
 import {
+  type OldRow,
+  type Rewrite,
+  type RewrittenRow,
+  factId,
+  fieldKindsOf,
   becauseFreeTextSchema,
   type Blob,
   labelSchema,
   slikIdSchema,
   timestampSchema,
-} from "../kinds/brands.ts";
-import { KINDS } from "../kinds/all.ts";
+  KINDS,
+  type FactId,
+  factIdSchema,
+  factOfSchema,
+  FACTS,
+  type FactSchema,
+  type Agent,
+} from "dalbo-facts";
+import type { OldRowsRewriter } from "../json/given.ts";
+import { z } from "zod";
 import type { MigrationName } from "../layout/config.ts";
-import { type FactId, factIdSchema, factOfSchema, FACTS, type FactSchema } from "../schema.ts";
-import type { Agent } from "../sliceSchema.ts";
 
 /**
  * Old rows rewritten into this dalbo's schema (slice-012c, Design 7, R8; one code path for

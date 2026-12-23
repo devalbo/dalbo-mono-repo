@@ -2,7 +2,7 @@ import { merge, object } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { shownWords } from "dalbo-brands";
 import { type Context } from "../adapters/ports.ts";
-import { filePathSchema } from "../facts/basics/paths.ts";
+import { filePathSchema, JSONL_FS } from "dalbo-facts";
 import { initStoreSchema, type FoundStore } from "../facts/layout/setUp.ts";
 import type { StoreEntry } from "../facts/layout/config.ts";
 import { type InitSaid, init, type Named } from "../commands/store/init/init.ts";
@@ -14,7 +14,6 @@ import { PASSED, settle } from "./args.ts";
 import { author } from "./sliceCli.ts";
 import { recorded } from "../recording/recorded.ts";
 import { nameOf, valuedOf } from "../catalog/parsers.ts";
-import { JSONL_FS } from "../facts/storeWhere.ts";
 import { commandWords } from "../catalog/said.ts";
 
 const store = valuedOf("store", initStoreSchema, "STORE", JSONL_FS);

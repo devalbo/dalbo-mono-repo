@@ -4,10 +4,10 @@ import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
 import { bringUpIn } from "../../../../src/facts/layout/bringUp.ts";
 import { evoluRowsIn } from "../../../../src/facts/migrating/readOld.ts";
 import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { storeFolderSchema } from "dalbo-facts";
 import { ALBO1, OLD_MESSAGES, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
 import { evoluOldAuthorMade, factsGiven } from "../../../helpers/storeFiles.ts";
-import { scratchFolder } from "../../../helpers/folders.ts";
+import { scratchFolder } from "dalbo-facts/shared-test";
 
 /**
  * Evolu's older dalbo's rows rewritten in place, at its bring-up (slice-012c, R8: devalbo, "In

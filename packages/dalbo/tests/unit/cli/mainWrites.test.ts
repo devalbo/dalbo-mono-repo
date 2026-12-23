@@ -1,7 +1,7 @@
 import { formatMessage } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { commitSchema } from "../../../src/facts/sliceSchema.ts";
+import { commitSchema } from "dalbo-facts";
 import { fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";

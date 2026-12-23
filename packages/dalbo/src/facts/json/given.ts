@@ -1,7 +1,5 @@
-import type { OldRow, Rewrite } from "../basics/oldRows.ts";
+import type { OldRow, Rewrite, LockTiming, LockWait } from "dalbo-facts";
 import type { StillCurrent } from "./pages/sharing.ts";
-import type { LockTiming } from "../basics/lockTiming.ts";
-import type { LockWait } from "../lockWait.ts";
 import type { JsonPorts } from "./jsonStore.ts";
 
 /** The JSON store's part of slice-033 and 033a's contracts: what it's given. */

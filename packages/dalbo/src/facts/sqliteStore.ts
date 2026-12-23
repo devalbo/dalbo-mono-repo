@@ -1,13 +1,7 @@
-import type { IdOf } from "./factId.ts";
-import { join } from "node:path";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
-import { drizzle } from "drizzle-orm/node-sqlite";
-import { migrate } from "drizzle-orm/node-sqlite/migrator";
-import { z } from "zod";
-import type { Agent } from "./sliceSchema.ts";
-import type { RepoLists } from "./kinds/lists.ts";
 import {
+  type IdOf,
+  type Agent,
+  type RepoLists,
   type DalboFacts,
   FACTS,
   type FactId,
@@ -15,16 +9,25 @@ import {
   type FactSchemas,
   factTypeNameSchema,
   parseStored,
-} from "./schema.ts";
+  type LockWait,
+  type LockWaitMs,
+  type LockTiming,
+  StoreLocked,
+  type FactStore,
+  type KeptOf,
+  type Written,
+  isNamed,
+  STORE_FILES,
+} from "dalbo-facts";
+import { join } from "node:path";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { drizzle } from "drizzle-orm/node-sqlite";
+import { migrate } from "drizzle-orm/node-sqlite/migrator";
+import { z } from "zod";
 import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./sqliteTables.ts";
-import type { LockWait, LockWaitMs } from "./lockWait.ts";
-import type { LockTiming } from "./basics/lockTiming.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection, writeLocked } from "./sqliteFile.ts";
-import { StoreLocked } from "./json/storeLocked.ts";
-import type { FactStore, KeptOf, Written } from "./store.ts";
 import { heldWrites, inserterOver } from "./sqlite/sqliteWrites.ts";
 import { type Transactions, transactionsOn } from "./sqlite/transactions.ts";
-import { isNamed, STORE_FILES } from "./storeWhere.ts";
 
 /** SQLite's own name for a database in memory, with no file (tests). */
 const IN_MEMORY = ":memory:";

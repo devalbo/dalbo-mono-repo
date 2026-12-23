@@ -1,16 +1,14 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, wsAt } from "dalbo-facts/shared-test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
-import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { relayAddressSchema, agentSchema, STORE_FILES, TEN_SECONDS } from "dalbo-facts";
 import {
   DALBO_SQLITE,
   openSqliteStore,
   sqliteFileSchema,
 } from "../../../../src/facts/sqliteStore.ts";
-import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
 import { readOldEvolu, readOldSqlite } from "../../../../src/facts/migrating/readOld.ts";
 import { v1SqliteOf } from "../../../../src/facts/v1/stores.ts";
 import { snapshotOf } from "../../../helpers/rebuilt.ts";
@@ -18,8 +16,6 @@ import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/older/v1Facts.ts";
 import { makeVersionOne, VERSION_1_FACTS } from "../../../helpers/older/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { wsAt } from "../../../helpers/parts.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 /** A version-1 store read for its rebuild (slice-003a2a, implementation 5), changing none of it. */
 

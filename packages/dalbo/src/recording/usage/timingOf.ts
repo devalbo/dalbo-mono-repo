@@ -1,4 +1,4 @@
-import type { LockTiming } from "../../facts/basics/lockTiming.ts";
+import type { LockTiming } from "dalbo-facts";
 import type { FactsTimed } from "./lockTimings.contract.ts";
 
 /** What `factsOver` is given, as what times a lock: its clock and its times, together. */

@@ -3,15 +3,14 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/facts/basics/paths.ts";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
+import { type FilePath, relayAddressSchema } from "dalbo-facts";
 import { OLDER_ZIP } from "../helpers/older/olderZip.ts";
 import { refusedAs } from "../helpers/older/olderStores.ts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach } from "../helpers/rebuilt.ts";
 import { sqliteIn } from "../helpers/sqlite/sqliteFiles.ts";
 import { makeVersionOne } from "../helpers/older/versionOne.ts";
-import { wsAt } from "../helpers/parts.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 
 /**
  * What slice-003a2a's release changes beside `facts migrate` (cl-rv1's verification, V30, V31): the

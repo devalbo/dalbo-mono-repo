@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
-import type { FilePath } from "../../src/facts/basics/paths.ts";
+import type { FilePath } from "dalbo-facts";
 import { filesOf } from "../../src/facts/export/zip.ts";
 import { dalbo, freshFolder } from "./realDalbo.ts";
 

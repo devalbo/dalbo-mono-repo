@@ -1,6 +1,4 @@
-import { lockedOver, type Locking } from "../json/lockHeld.ts";
-import type { DalboFacts } from "../schema.ts";
-import type { FactStore } from "../store.ts";
+import { lockedOver, type Locking, type DalboFacts, type FactStore } from "dalbo-facts";
 
 /**
  * Evolu alone, its writes under the store folder's lock (slice-033, Design 7; C1; devalbo, 2026-12-22:

@@ -1,6 +1,6 @@
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
 import {
+  type FilePath,
   type DalboFacts,
   FACT_TYPES,
   FACTS,
@@ -10,9 +10,13 @@ import {
   factOfSchema,
   factTypeNameSchema,
   type StoredOf,
-} from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
-import type { FactStore, KeptOf } from "../facts/store.ts";
+  type Agent,
+  type FactStore,
+  type KeptOf,
+  type LockHold,
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
 import { type CommandResult, succeeded } from "./result.ts";
 import { type JudgedWhere, judgedToCopy, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
@@ -20,8 +24,6 @@ import type { JudgedStore } from "../facts/layout/version.ts";
 import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { StillCurrent } from "../facts/json/pages/sharing.ts";
-import type { LockHold } from "../facts/json/lockHeld.ts";
-import { type HeldStore, JSONL_FS } from "../facts/storeWhere.ts";
 import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
 import { RelaySlow } from "../facts/evolu/waitFor.ts";
 

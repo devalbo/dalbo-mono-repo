@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema } from "../../../../src/facts/basics/paths.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
+import { filePathSchema, agentSchema, repoIdSchema } from "dalbo-facts";
 import { pollFor } from "../../../../src/poll/poll.ts";
 import { pendingFileOf, rowsWaiting } from "../../../../src/recording/pending.ts";
 import { cli } from "../../../helpers/cli.ts";

@@ -3,10 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONFIG_FILE, storeConfigSchema } from "../../src/facts/layout/config.ts";
 import { writeConfig } from "../../src/facts/layout/make.ts";
-import { JSONL_FS, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { JSONL_FS, storeFolderSchema } from "dalbo-facts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
-import { generated, generatedAsync, type Random } from "dalbo-vitest-preset";
-import { tempFolder } from "dalbo-vitest-preset";
+import { generated, generatedAsync, type Random, tempFolder } from "dalbo-vitest-preset";
 
 /**
  * P1 (cl-rv1's verification of slice-003a2c, Design 1): a config the schema takes reads back as

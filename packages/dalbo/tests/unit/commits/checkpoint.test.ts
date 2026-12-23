@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema, fileTextSchema } from "../../../src/facts/basics/paths.ts";
+import { filePathSchema, fileTextSchema, branchNameSchema } from "dalbo-facts";
 import {
   type ChangedFile,
   changedFileSchema,
   type Checkpoints,
   gitWordsSchema,
 } from "../../../src/commits/checkpoint.contract.ts";
-import { branchNameSchema } from "../../../src/facts/kinds/brands.ts";
 import { type JsonPath, jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../src/facts/json/jsonFiles.ts";
 import { cli } from "../../helpers/cli.ts";

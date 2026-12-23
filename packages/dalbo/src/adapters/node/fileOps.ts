@@ -10,7 +10,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { fileTextSchema } from "../../facts/basics/paths.ts";
+import { fileTextSchema } from "dalbo-facts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "../../facts/json/fileOps.ts";
 
 /**

@@ -4,14 +4,10 @@ import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
 import { sizeOf } from "../../../../src/cli/migrateCli.ts";
 import { cli } from "../../../helpers/cli.ts";
-import type { FakeOptions } from "../../../helpers/fakeContext.ts";
-import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
+import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { JSONL_FS, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { factIdSchema } from "../../../../src/facts/schema.ts";
+import { StoreLocked, TEN_SECONDS, JSONL_FS, storeFolderSchema, factIdSchema } from "dalbo-facts";
 
 const BACKUP = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
 const FOURTH = VERSION_1.at(3);

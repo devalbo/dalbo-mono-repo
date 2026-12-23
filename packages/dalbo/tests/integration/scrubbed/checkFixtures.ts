@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
 import { toolArgSchema } from "../../../src/adapters/ports.ts";
-import { type FilePath, filePathSchema } from "../../../src/facts/basics/paths.ts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { filesOf, zipNameSchema, zipOf } from "../../../src/facts/export/zip.ts";
 import { rowsOfCsv } from "../../helpers/commandsRun.ts";
 import { pendingTextOf } from "../../helpers/locks/pending/pendingFiles.ts";

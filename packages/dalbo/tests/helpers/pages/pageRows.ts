@@ -1,11 +1,11 @@
 import type { PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
-import { idOf } from "../idOf.ts";
 import {
+  idOf,
   ownerSetFact,
   sliceAddedFact,
   sliceStartedOnBranchFact,
   stateSetFact,
-} from "../sliceFacts.ts";
+} from "dalbo-facts/shared-test";
 
 /**
  * The rows the golden pages are rendered from (slice-003a3, Design 7): slice-001 added, started,

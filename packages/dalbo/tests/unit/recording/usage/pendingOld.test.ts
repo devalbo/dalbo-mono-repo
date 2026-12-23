@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
 import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";
-import { joined } from "../../../helpers/parts.ts";
+import { joined } from "dalbo-facts/shared-test";
 import { workspace } from "../../../helpers/sliceCommands.ts";
 
 /** Lines an older dalbo left in the pending file itself, as its author's next write takes them in. */

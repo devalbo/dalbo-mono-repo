@@ -2,23 +2,29 @@ import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Usage } from "../cli/words.ts";
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
+import {
+  type FilePath,
+  StoreLocked,
+  type FactOf,
+  type DalboFacts,
+  type Agent,
+  agentSchema,
+  type HeldStore,
+  type RepoId,
+  repoIdSchema,
+} from "dalbo-facts";
 import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
 import { findRoot } from "../commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "../commands/result.ts";
 import { lockedError, unwritableError } from "../commands/store/refusals.ts";
 import { bodyError, closeErrorOf } from "../facts/parity/bodyError.ts";
-import { StoreLocked } from "../facts/json/storeLocked.ts";
 import { isForEveryCommand } from "../facts/sqlite/unwritable.ts";
 import { authorOf } from "../commands/storeChoice.ts";
-import type { FactOf, DalboFacts } from "../facts/schema.ts";
-import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
 import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";
 import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
 import type { LockMeasure, MeasuresWaiting } from "./usage/lockTimings.contract.ts";
 import { commandRow, type Ending, type Ran } from "./row.ts";
-import { type HeldStore, type RepoId, repoIdSchema } from "../facts/storeWhere.ts";
 
 /**
  * A command's run, recorded (slice-013a, Designs 2, 7, 9, 18 and 24, amended): its `commandRan`

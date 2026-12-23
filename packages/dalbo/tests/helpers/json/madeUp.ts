@@ -1,6 +1,5 @@
-import { idOf } from "../idOf.ts";
-import { rawRowOf } from "../kindRows.ts";
-import { fileTextSchema } from "../../../src/facts/basics/paths.ts";
+import { idOf, rawRowOf } from "dalbo-facts/shared-test";
+import { fileTextSchema } from "dalbo-facts";
 import {
   type PagePath,
   pagePathSchema,

@@ -3,9 +3,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { fieldKindsOf } from "../fieldKinds.ts";
-import { agentSchema, type Agent } from "../sliceSchema.ts";
 import {
+  fieldKindsOf,
+  agentSchema,
+  type Agent,
   FACTS,
   type FactSchema,
   factIdSchema,
@@ -13,13 +14,15 @@ import {
   type FactType,
   type StoredHead,
   factTypeNameSchema,
-} from "../schema.ts";
+  type OldRow,
+  factId,
+  type LockWaitMs,
+  type FactStore,
+} from "dalbo-facts";
 import { OLD_ANSWERS, OLD_FACTS, OLD_WRITTEN, rowWhy } from "./rewrite.ts";
-import { type OldRow } from "../basics/oldRows.ts";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import type { EvoluFolder, EvoluSchema } from "../evoluStore.ts";
 import { EVOLU_TABLES, evoluTableOf } from "../evolu/evoluTables.ts";
-import { factId } from "../factId.ts";
 import type { OldRows } from "./classify.ts";
 import {
   DALBO_SQLITE,
@@ -29,12 +32,10 @@ import {
 } from "../sqliteStore.ts";
 import { columnNameOf, tableNameOf } from "../sqliteTables.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "../sqliteFile.ts";
-import type { LockWaitMs } from "../lockWait.ts";
 import type {
   ReadOldSqliteTimed,
   SqliteRowsInTimed,
 } from "../../recording/usage/lockTimings.contract.ts";
-import type { FactStore } from "../store.ts";
 import type { V1Facts } from "../v1/schemas.ts";
 import { V1_EVOLU, v1SqliteOf } from "../v1/stores.ts";
 

@@ -1,4 +1,4 @@
-import type { FilePath, FileText } from "../facts/basics/paths.ts";
+import type { FilePath, FileText } from "dalbo-facts";
 
 /** The files dalbo reads and writes, through its adapter. */
 export interface Files {

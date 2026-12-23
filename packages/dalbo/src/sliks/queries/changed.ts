@@ -8,10 +8,13 @@ import {
   sliceStateWordSchema,
   type SliceId,
   timestampSchema,
-} from "../../facts/kinds/brands.ts";
-import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
-import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
-import { parentOf, purposeSubsliceOf } from "../../facts/basics/sliceIds.ts";
+  type DalboFacts,
+  type StoredOf,
+  type Agent,
+  agentSchema,
+  parentOf,
+  purposeSubsliceOf,
+} from "dalbo-facts";
 import type { SliceFacts } from "../../commands/sliceView.ts";
 
 /**

@@ -5,9 +5,12 @@ import { z } from "zod";
  * shows and the JSON store's pages render. `dalbo slices` itself is `slicesListed.ts`.
  */
 import type { AddedFile } from "../adapters/ports.ts";
-import type { NoteFreeText, Timestamp } from "../facts/kinds/brands.ts";
-import type { DalboFacts, FactType, StoredOf } from "../facts/schema.ts";
 import {
+  type NoteFreeText,
+  type Timestamp,
+  type DalboFacts,
+  type FactType,
+  type StoredOf,
   type Agent,
   agentSchema,
   type Blob,
@@ -20,8 +23,8 @@ import {
   type SliceId,
   type SliceName,
   type SliceState,
-} from "../facts/sliceSchema.ts";
-import type { RepoId } from "../facts/storeWhere.ts";
+  type RepoId,
+} from "dalbo-facts";
 import { newestFirst, ofRepo } from "./factRows.ts";
 
 /** How a slice started (`slice start`): its branch, the one it starts on, its plan, and when. */

@@ -6,8 +6,7 @@ import {
   type Watched,
   waitFor,
 } from "../../../../src/facts/evolu/waitFor.ts";
-import { steppedClock } from "../../../helpers/locks/memoryLock.ts";
-import { joined, wsAt } from "../../../helpers/parts.ts";
+import { steppedClock, joined, wsAt } from "dalbo-facts/shared-test";
 
 /** A watched number the test changes. */
 const watched = (start: number) => {

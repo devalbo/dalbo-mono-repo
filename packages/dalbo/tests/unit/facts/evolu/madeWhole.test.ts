@@ -1,4 +1,11 @@
-import type { Running } from "../../../../src/facts/basics/processes.ts";
+import {
+  type Running,
+  relayAddressSchema,
+  type Agent,
+  agentSchema,
+  STORE_FILES,
+  realClock,
+} from "dalbo-facts";
 import { chmod, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -11,12 +18,7 @@ import {
 import { linkedAs, madeWhole, MAKING } from "../../../../src/facts/evolu/madeWhole.ts";
 import { openEvoluReader } from "../../../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU, openEvoluStore } from "../../../../src/facts/evoluStore.ts";
-import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
-import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
-import { wsAt } from "../../../helpers/parts.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { realClock } from "../../../../src/facts/basics/clock.ts";
+import { wsAt, sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** An author's Evolu database, whole or not there (slice-033, Design 4; C2, C3, C17). */
 

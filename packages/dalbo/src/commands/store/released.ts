@@ -1,8 +1,6 @@
 import { join } from "node:path";
 import { type Context } from "../../adapters/ports.ts";
-import { filePathSchema } from "../../facts/basics/paths.ts";
-import { type RepoId, sharedBaseOf, type StoreFolder } from "../../facts/storeWhere.ts";
-import { whyOf } from "../../facts/storeWriteError.ts";
+import { filePathSchema, type RepoId, sharedBaseOf, type StoreFolder, whyOf } from "dalbo-facts";
 
 /**
  * Why this dalbo mustn't bring the store at `folder` up, said for a refusal; null when it may

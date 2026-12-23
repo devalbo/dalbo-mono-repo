@@ -1,18 +1,23 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { parentOf, purposeSubsliceOf } from "../facts/basics/sliceIds.ts";
-import { type SliceView, viewSlices } from "../commands/sliceView.ts";
 import {
+  parentOf,
+  purposeSubsliceOf,
   branchNameSchema,
   noteFreeTextSchema,
   type SliceId,
   sliceIdSchema,
   sliceNameSchema,
   timestampSchema,
-} from "../facts/kinds/brands.ts";
-import { FACTS, type FactSchema, type StoredHead, storedHeadSchema } from "../facts/schema.ts";
-import { agentSchema, planPathSchema, sliceStateSchema } from "../facts/sliceSchema.ts";
+  FACTS,
+  type FactSchema,
+  type StoredHead,
+  storedHeadSchema,
+  agentSchema,
+  planPathSchema,
+  sliceStateSchema,
+} from "dalbo-facts";
+import { type SliceView, viewSlices } from "../commands/sliceView.ts";
 import { ownerOf, slicePageOf, sliceOf } from "./paths.ts";
 import { type PageRow, pagePathSchema } from "../facts/json/pages/pagesOfRows.ts";
 

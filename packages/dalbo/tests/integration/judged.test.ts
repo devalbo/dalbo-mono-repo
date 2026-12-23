@@ -3,8 +3,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import type { FilePath } from "../../src/facts/basics/paths.ts";
-import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { type FilePath, storeFolderSchema } from "dalbo-facts";
 import {
   dalbo,
   freshWorkspace,

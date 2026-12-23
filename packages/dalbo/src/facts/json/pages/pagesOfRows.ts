@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { FileText } from "../../basics/paths.ts";
+import type { FileText } from "dalbo-facts";
 
 /**
  * The pages, given to the JSON store by dalbo (slice-031b): the store decides when a page is written and keeps the stale

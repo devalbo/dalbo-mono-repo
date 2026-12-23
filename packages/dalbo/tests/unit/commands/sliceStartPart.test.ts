@@ -2,12 +2,10 @@ import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { copyFacts } from "../../../src/commands/factsCopy.ts";
 import { startSlice } from "../../../src/commands/sliceStart.ts";
-import type { FactId } from "../../../src/facts/schema.ts";
-import type { Row } from "../../helpers/memoryStore.ts";
-import type { DalboFacts } from "../../../src/facts/schema.ts";
+import type { FactId, DalboFacts } from "dalbo-facts";
+import { type Row, sliceAddedFact } from "dalbo-facts/shared-test";
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { asked, IN_REPO, WRITE } from "../../helpers/sliceCommands.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { plainError } from "../../helpers/plainError.ts";
 import { start, starting } from "../../helpers/sliceStarting.ts";
 

@@ -13,6 +13,7 @@
     "@evolu/nodejs": "4.6.1",
     "@optique/core": "1.4.0",
     "dalbo-brands": "workspace:*",
+    "dalbo-facts": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "zod": "4.6.7"
   },

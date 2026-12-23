@@ -13,7 +13,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, readlink } from "node:fs/promises";
-import { type FilePath, fileTextSchema } from "../src/facts/basics/paths.ts";
+import { type FilePath, fileTextSchema } from "dalbo-facts";
 import { cliWordSchema } from "../src/cli/words.ts";
 import { checkOf, exitOf, type Given } from "../src/secrets/check.ts";
 import { pendingGiven } from "../src/secrets/pendingBeside.ts";

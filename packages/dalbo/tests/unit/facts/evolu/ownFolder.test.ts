@@ -15,12 +15,14 @@ import {
 import { madeWhole } from "../../../../src/facts/evolu/madeWhole.ts";
 import { openEvoluReader } from "../../../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU, listerOver, openEvoluStore } from "../../../../src/facts/evoluStore.ts";
-import { type DalboFacts, factIdSchema, factTypeNameSchema } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
-import { steppedClock } from "../../../helpers/locks/memoryLock.ts";
-import { NO_RELAY } from "../../../helpers/parts.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+import {
+  type DalboFacts,
+  factIdSchema,
+  factTypeNameSchema,
+  agentSchema,
+  STORE_FILES,
+} from "dalbo-facts";
+import { steppedClock, NO_RELAY, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 /** What the Evolu store does that dalbo asks of it when it reads others' databases or brings one up (slice-031b). */
 

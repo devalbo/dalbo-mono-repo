@@ -2,7 +2,7 @@ import { lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../adapters/ports.ts";
 import { checkedZip } from "../../facts/export/manifest.ts";
 import type { ZipName } from "../../facts/export/zip.ts";
-import type { Timestamp } from "../../facts/kinds/brands.ts";
+import type { Timestamp } from "dalbo-facts";
 import type { StoreConfig, StoreEntry } from "../../facts/layout/config.ts";
 import type { Importing } from "../../facts/layout/make.ts";
 import type { Rebuilding } from "../../facts/layout/rebuild.ts";

@@ -1,5 +1,12 @@
-import { argument as optiqueArgument, formatMessage, option as optiqueOption } from "@optique/core";
-import type { ArgumentOptions, HiddenVisibility, NonEmptyString, ValueParser } from "@optique/core";
+import {
+  argument as optiqueArgument,
+  formatMessage,
+  option as optiqueOption,
+  type ArgumentOptions,
+  type HiddenVisibility,
+  type NonEmptyString,
+  type ValueParser,
+} from "@optique/core";
 import {
   lineBreak,
   type Message,
@@ -12,11 +19,10 @@ import {
 import { shownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
+import { type FilePath, commandFreeTextSchema, mostOf } from "dalbo-facts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
 import type { Declared } from "../recording/recorded.ts";
 import { runRecorded } from "../recording/run.ts";
-import { commandFreeTextSchema, mostOf } from "../facts/kinds/brands.ts";
 import { renderError } from "./renderSlices.ts";
 import { type CliWord, quoted, type Usage } from "./words.ts";
 

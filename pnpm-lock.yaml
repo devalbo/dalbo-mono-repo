@@ -277,6 +277,9 @@ importers:
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(zod@4.6.7)
@@ -293,6 +296,22 @@ importers:
       quickpickle:
         specifier: 1.12.0
         version: 1.12.0(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0))(vitest@5.1.2)
+
+  packages/facts:
+    dependencies:
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@evolu/common':
+        specifier: 8.30.0
+        version: 8.30.0
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
 
   packages/limits:
     dependencies:

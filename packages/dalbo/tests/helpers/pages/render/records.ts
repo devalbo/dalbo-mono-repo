@@ -1,13 +1,10 @@
 import type { Random } from "dalbo-vitest-preset";
-import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
+import { fileTextSchema, type DalboFacts, FACTS, agentSchema, type KeptOf } from "dalbo-facts";
 import type { PageMade, PagePath, PageRow } from "../../../../src/facts/json/pages/pagesOfRows.ts";
 import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
 import { readingAll } from "../../../../src/facts/json/jsonRead.ts";
 import { staleIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
-import { type DalboFacts, FACTS } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { KeptOf } from "../../../../src/facts/store.ts";
 import { jsonStorage } from "../../jsonStores.ts";
 import { JSON_ROOT, type JsonStorage } from "../../json/jsonStores.ts";
 import { memoryFileOps } from "../../json/memoryFileOps.ts";

@@ -6,11 +6,11 @@ import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { knownMigrations } from "../../../../src/facts/layout/migrations.ts";
 import { DALBO_SQLITE } from "../../../../src/facts/sqliteStore.ts";
-import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
+import { STORE_FILES } from "dalbo-facts";
 import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
 import { changed } from "../../../helpers/heldStores.ts";
 import { dalbo, type RealRun, storeOf } from "../../../helpers/realDalbo.ts";
-import { snapshot } from "../../../helpers/folders.ts";
+import { snapshot } from "dalbo-facts/shared-test";
 import { goneProcess, heldBy, idling } from "./holders.ts";
 
 /**

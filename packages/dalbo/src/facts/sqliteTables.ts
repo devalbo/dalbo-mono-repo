@@ -1,5 +1,4 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import type { SQL } from "drizzle-orm";
 import {
   check,
@@ -11,8 +10,9 @@ import {
 } from "drizzle-orm/sqlite-core";
 import { z } from "zod";
 import { isBoolean, isInteger, isText, oneOf, orNull } from "./columns.ts";
-import { type FieldKind, fieldKindsOf } from "./fieldKinds.ts";
 import {
+  type FieldKind,
+  fieldKindsOf,
   type DalboFacts,
   FACTS,
   type FactSchema,
@@ -22,7 +22,7 @@ import {
   factTypeNameSchema,
   type FieldName,
   fieldNameSchema,
-} from "./schema.ts";
+} from "dalbo-facts";
 
 /**
  * The SQLite store's tables, made from the fact schemas (schema.ts) rather than written by hand:

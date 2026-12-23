@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import { storeFolderSchema } from "dalbo-facts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
 import { lockHolder, sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";

@@ -10,7 +10,7 @@ import {
   written,
   zipWith,
 } from "./checkFixtures.ts";
-import { joined, wssAt } from "../../helpers/parts.ts";
+import { joined, wssAt } from "dalbo-facts/shared-test";
 
 /**
  * slice-012a, V8: `bin/scrubCheck.ts` (Design 4, its use clarified at `0984d3b`, `--text` at

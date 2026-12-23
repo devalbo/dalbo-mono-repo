@@ -1,10 +1,14 @@
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
-import type { Clock } from "../../basics/clock.ts";
-import { type DurationMs, durationMsSchema, type MeasureValue } from "../../kinds/brands.ts";
+import {
+  type Clock,
+  type DurationMs,
+  durationMsSchema,
+  type MeasureValue,
+  type LockHold,
+} from "dalbo-facts";
 import type { FileOps } from "../fileOps.ts";
 import type { JsonFiles } from "../jsonFiles.ts";
-import type { LockHold } from "../lockHeld.ts";
 import type { PagePath } from "./pagesOfRows.ts";
 import type { PagesFound, RenderPorts } from "./pagesWritten.ts";
 

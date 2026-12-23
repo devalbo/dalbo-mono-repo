@@ -1,9 +1,6 @@
-import { blobSchema } from "../../../src/facts/kinds/brands.ts";
+import { blobSchema, type OldRow, factIdSchema, agentSchema } from "dalbo-facts";
 import { migrationNameSchema } from "../../../src/facts/layout/config.ts";
-import type { OldRow } from "../../../src/facts/basics/oldRows.ts";
-import { factIdSchema } from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { rawRowOf } from "../kindRows.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 
 /** An older dalbo's rows, for the tests that bring them up (slice-012c, R8); today's are `kindRowsFilled.ts`. */
 

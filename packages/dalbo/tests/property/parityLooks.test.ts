@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { StoreParityError } from "../../src/facts/parity/gaps.ts";
-import type { DalboFacts, FactId, FactOf } from "../../src/facts/schema.ts";
-import { ownerSetFact, sliceAddedFact, stateSetFact } from "../helpers/sliceFacts.ts";
+import type { DalboFacts, FactId, FactOf } from "dalbo-facts";
+import { ownerSetFact, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { partsInMemory } from "../seams/looks/partsInMemory.ts";
 import { endsWithin, turnsGone } from "../seams/looks/turns.ts";
 

@@ -1,4 +1,4 @@
-import type { FilePath } from "../../facts/basics/paths.ts";
+import type { FilePath } from "dalbo-facts";
 import { type AllowedRow, allowedAt, type Judged, judged } from "./allowed.ts";
 import { pathsIn } from "./files.ts";
 import { type Match, matchesIn, shown } from "./matches.ts";

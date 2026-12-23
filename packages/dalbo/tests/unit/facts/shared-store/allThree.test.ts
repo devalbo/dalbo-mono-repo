@@ -1,4 +1,4 @@
-import { freshStorage } from "../../../helpers/shared-store/real/freshStorage.ts";
-import { factStoreContract } from "../../../helpers/shared-store/factStoreContract.ts";
+import { freshStorage } from "../../../helpers/shared-store/freshStorage.ts";
+import { factStoreContract } from "dalbo-facts/shared-test";
 
 factStoreContract(freshStorage, "all three");

@@ -1,5 +1,4 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { JsonRoot } from "../json/jsonFiles.ts";
 import {
@@ -12,8 +11,13 @@ import {
   storesHeldBy,
 } from "./config.ts";
 import type { ConfigLine, ConfigRead, NewerStoreType } from "./configRead.ts";
-import type { HeldStore, RepoId, StoreFolder, StoreType } from "../storeWhere.ts";
-import { JSONL_FS } from "../storeWhere.ts";
+import {
+  type HeldStore,
+  type RepoId,
+  type StoreFolder,
+  type StoreType,
+  JSONL_FS,
+} from "dalbo-facts";
 
 /**
  * A store folder's version, judged from what was read of it, changing nothing (slice-003a2c, Design

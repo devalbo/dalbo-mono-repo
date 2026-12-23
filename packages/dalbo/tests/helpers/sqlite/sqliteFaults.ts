@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { type DalboFacts, type FactType, factTypeNameSchema } from "../../../src/facts/schema.ts";
+import { type DalboFacts, type FactType, factTypeNameSchema } from "dalbo-facts";
 import type { SqliteFile } from "../../../src/facts/sqliteStore.ts";
 import { type SqlName, tableNameOf } from "../../../src/facts/sqliteTables.ts";
 

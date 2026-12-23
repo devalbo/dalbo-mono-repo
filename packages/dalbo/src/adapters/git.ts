@@ -8,7 +8,9 @@ import {
   commitSchema,
   type PlanPath,
   planPathSchema,
-} from "../facts/sliceSchema.ts";
+  type FilePath,
+  filePathSchema,
+} from "dalbo-facts";
 import {
   type AddedFile,
   type BranchStart,
@@ -26,7 +28,6 @@ import {
   toolOutputSchema,
   toolSchema,
 } from "./ports.ts";
-import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
 import { gitFilesAt } from "./node/committedFiles.ts";
 
 /**

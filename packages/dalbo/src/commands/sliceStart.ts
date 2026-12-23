@@ -1,7 +1,8 @@
 import { lineBreak, type Message, message, value } from "@optique/core/message";
 import { type Context } from "../adapters/ports.ts";
-import { type FilePath, fileTextSchema } from "../facts/basics/paths.ts";
 import {
+  type FilePath,
+  fileTextSchema,
   type BranchName,
   branchNameSchema,
   type Blob,
@@ -10,13 +11,13 @@ import {
   type PlanSource,
   planPathSchema,
   type SliceId,
-} from "../facts/sliceSchema.ts";
+  parentOf,
+} from "dalbo-facts";
 import { fillPlan, type PlanText, type PlanTitle, type ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, type SomeSigned, signAndWriteWith } from "./signing.ts";
 import { factsIn } from "./sliceAdd.ts";
 import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
-import { parentOf } from "../facts/basics/sliceIds.ts";
 import { finishStart, PLANS, partStarted, planFor } from "./slicePlan.ts";
 import { type Again, againOf, firstStart, parentEnded } from "./sliceStartChecks.ts";
 import type { SliceFacts } from "./sliceView.ts";

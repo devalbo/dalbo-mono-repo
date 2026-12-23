@@ -31,7 +31,8 @@ export const PACKAGE_RULES: readonly PackageRule[] = [
   rule("dalbo-brands", "brands", [], false),
   rule("dalbo-limits", "limits", ["dalbo-brands"], false),
   rule("dalbo-vitest-preset", "vitest-preset", ["dalbo-brands"], true),
-  rule("dalbo", "dalbo", ["dalbo-brands"], true),
+  rule("dalbo-facts", "facts", ["dalbo-brands"], false),
+  rule("dalbo", "dalbo", ["dalbo-brands", "dalbo-facts"], true),
 ];
 
 /** The one package of this repo that may be in another's `devDependencies`: the tests' settings. */

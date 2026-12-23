@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { type SqliteFile, sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
-import type { StoreFolder } from "../../../src/facts/storeWhere.ts";
-import { type Helper, startedIn } from "../helperProcess.ts";
+import type { StoreFolder } from "dalbo-facts";
+import { type Helper, startedIn } from "dalbo-facts/shared-test";
 
 /** SQLite's own files, for a test: made with a list of migrations, and held or written by another process. */
 

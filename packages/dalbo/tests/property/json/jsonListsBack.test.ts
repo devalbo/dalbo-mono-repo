@@ -3,22 +3,27 @@ import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../../src/adapters/node/fileOps.ts";
-import { NODE_TIMING } from "../../helpers/locks/timed.ts";
+import { NODE_TIMING, factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { nodeLock } from "../../../src/facts/sqlite/nodeLock.ts";
-import { type FilePath, filePathSchema } from "../../../src/facts/basics/paths.ts";
-import { FACT_TYPES, type DalboFacts, FACTS, type FactOf } from "../../../src/facts/schema.ts";
-import { canonicalJson, factId } from "../../../src/facts/factId.ts";
+import {
+  type FilePath,
+  filePathSchema,
+  FACT_TYPES,
+  type DalboFacts,
+  FACTS,
+  type FactOf,
+  canonicalJson,
+  factId,
+  type Agent,
+  agentSchema,
+  storeFolderSchema,
+  TEN_SECONDS,
+} from "dalbo-facts";
 import { jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
 import { openJsonStore } from "../../../src/facts/json/jsonStore.ts";
 import { workspaceConfigAt } from "../../../src/workspace/workspaceConfig.ts";
-import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { loggedIn, rootOf } from "../../helpers/jsonStoreHeld.ts";
-import { factOf } from "../../helpers/kindFacts.ts";
-import { generatedAsync, type Random } from "dalbo-vitest-preset";
-import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
-import { tempFolder } from "dalbo-vitest-preset";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { generatedAsync, type Random, tempFolder } from "dalbo-vitest-preset";
 
 /**
  * P1 (cl-rv1's verification of slice-003a3, Done when 2): any fact of any kind, kept in a JSON

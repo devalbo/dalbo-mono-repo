@@ -6,10 +6,17 @@ import { folderLocked } from "../facts/evolu/folderLocked.ts";
 import { otherAuthorsIn } from "../facts/evolu/otherAuthors.ts";
 import { everyEvoluStore, evoluAuthorsIn, openEvoluReader } from "../facts/evoluReader.ts";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../facts/evoluStore.ts";
-import { relayFolderSchema } from "../facts/relayAddress.ts";
+import {
+  relayFolderSchema,
+  JSONL_FS,
+  STORE_FILES,
+  type LockWait,
+  type LockTiming,
+  type DalboFacts,
+  FACTS,
+} from "dalbo-facts";
 import { startRelay } from "../facts/evolu/evoluRelay.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
-import { JSONL_FS, STORE_FILES } from "../facts/storeWhere.ts";
 import { holdingLock } from "../facts/layout/lock.ts";
 import { lookAt } from "../facts/layout/look.ts";
 import {
@@ -29,12 +36,9 @@ import { rewriteJson } from "../facts/json/jsonRewrite.ts";
 import { saidOnce } from "../facts/json/jsonRead.ts";
 import { type JsonStore, openJsonStore } from "../facts/json/jsonStore.ts";
 import { workspaceConfigAt } from "../workspace/workspaceConfig.ts";
-import { type LockWait } from "../facts/lockWait.ts";
 import { timingOf } from "../recording/usage/timingOf.ts";
 import type { FactsTimed } from "../recording/usage/lockTimings.contract.ts";
-import type { LockTiming } from "../facts/basics/lockTiming.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
-import { type DalboFacts, FACTS } from "../facts/schema.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
 import { nodeLock } from "../facts/sqlite/nodeLock.ts";
 import type { Facts, StoreChoice } from "./ports.ts";

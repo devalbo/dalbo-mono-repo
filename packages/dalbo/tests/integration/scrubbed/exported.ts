@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect } from "vitest";
-import type { FilePath } from "../../../src/facts/basics/paths.ts";
+import type { FilePath } from "dalbo-facts";
 import { filesOf } from "../../../src/facts/export/zip.ts";
 import { type RanRow, rowsOfCsv } from "../../helpers/commandsRun.ts";
 import { dalbo, freshFolder } from "../../helpers/realDalbo.ts";

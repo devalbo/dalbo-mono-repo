@@ -1,20 +1,22 @@
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { NO_REPO_ID } from "../../../src/commands/storeAccess.ts";
-import { measureNameSchema, type SliceId } from "../../../src/facts/kinds/brands.ts";
-import { DEFAULT_LISTS } from "../../../src/facts/kinds/lists.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
-import { FACTS } from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import {
+  measureNameSchema,
+  type SliceId,
+  DEFAULT_LISTS,
+  TEN_SECONDS,
+  FACTS,
+  agentSchema,
+} from "dalbo-facts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   migrationsFolderSchema,
   openSqliteStore,
 } from "../../../src/facts/sqliteStore.ts";
-import { sliceAddedFact } from "../sliceFacts.ts";
+import { sliceAddedFact, NODE_TIMING } from "dalbo-facts/shared-test";
 import { sqliteIn } from "../sqlite/sqliteFiles.ts";
-import { NODE_TIMING } from "./timed.ts";
 
 /** The last migration before slice-033a's: named, so the store is as old whatever has come since. */
 const LAST_BEFORE = "20261220162356_facts";

@@ -1,9 +1,9 @@
 import { csvRowsOf, csvTextSchema } from "../../facts/export/csv.ts";
 import { type ZipName, zipNameSchema } from "../../facts/export/zip.ts";
-import { fieldKindsOf, valueAs } from "../../facts/fieldKinds.ts";
-import { OLD_FACTS, type Rewriter, rewriteOld, rowWhy } from "../../facts/migrating/rewrite.ts";
-import { type OldRow } from "../../facts/basics/oldRows.ts";
 import {
+  fieldKindsOf,
+  valueAs,
+  type OldRow,
   type DalboFacts,
   FACTS,
   type FactId,
@@ -12,10 +12,12 @@ import {
   type FactType,
   fieldNameSchema,
   FACT_TYPES,
-} from "../../facts/schema.ts";
-import type { KeptOf } from "../../facts/store.ts";
-import { labelledWhy } from "../../sliks/labelRules.ts";
-import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
+  type KeptOf,
+  labelledWhy,
+  type Agent,
+  agentSchema,
+} from "dalbo-facts";
+import { OLD_FACTS, type Rewriter, rewriteOld, rowWhy } from "../../facts/migrating/rewrite.ts";
 import { ANY_FACT } from "../factsCopy.ts";
 
 /**

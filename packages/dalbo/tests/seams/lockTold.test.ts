@@ -2,19 +2,21 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { tempFolder } from "dalbo-vitest-preset";
 import { nodeLock } from "../../src/facts/sqlite/nodeLock.ts";
-import { realClock } from "../../src/facts/basics/clock.ts";
-import { holdLock } from "../../src/facts/json/lockHeld.ts";
-import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
+import type { HeldLock, StoreFolder } from "dalbo-facts";
+import {
+  realClock,
+  holdLock,
+  StoreLocked,
+  TEN_SECONDS,
+  agentSchema,
+  storeFolderSchema,
+} from "dalbo-facts";
 import { holdingLock } from "../../src/facts/layout/lock.ts";
 import { readMigrations } from "../../src/facts/layout/migrations.ts";
-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 import { readOldSqlite, sqliteRowsIn } from "../../src/facts/migrating/readOld.ts";
-import { agentSchema } from "../../src/facts/sliceSchema.ts";
 import { holdingSqlite } from "../../src/facts/sqliteFile.ts";
-import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "../../src/facts/sqliteStore.ts";
 import type { SqliteFile } from "../../src/facts/sqliteStore.ts";
-import type { HeldLock } from "../../src/facts/basics/lockTiming.ts";
-import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "../../src/facts/sqliteStore.ts";
 import type {
   HoldingFolderLockTimed,
   ReadOldSqliteTimed,
@@ -25,12 +27,9 @@ import type {
   MakeSqliteStoreTimed,
   OpenSqliteStoreTimed,
 } from "../../src/facts/sqlite/given.ts";
-import { waitOf } from "../helpers/locks/memoryLock.ts";
+import { waitOf, takenLocks, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
 import { passedIn } from "../helpers/locks/passedIn.ts";
-import { takenLocks } from "../helpers/locks/takenLocks.ts";
-import { NODE_TIMING } from "../helpers/locks/timed.ts";
-import { sliceAddedFact } from "../helpers/sliceFacts.ts";
 import { lockHolder, sqliteIn } from "../helpers/sqlite/sqliteFiles.ts";
 
 /**

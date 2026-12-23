@@ -3,13 +3,17 @@ import { defaultBranded, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import { message, value } from "@optique/core/message";
 import { type Context } from "../adapters/ports.ts";
-import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
+import {
+  type FilePath,
+  filePathSchema,
+  labelSchema,
+  referenceFreeTextSchema,
+  JSONL_FS,
+} from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { argumentOf, flagOf, nameOf, optionOf, valuedOf } from "../catalog/parsers.ts";
 import { PASSED, refuse, settle } from "../cli/args.ts";
 import { author, relay, writeOf } from "../cli/sliceCli.ts";
-import { labelSchema, referenceFreeTextSchema } from "../facts/kinds/brands.ts";
-import { JSONL_FS } from "../facts/storeWhere.ts";
 import { messagePageOf } from "../pages/paths.ts";
 import { timeSaid } from "../pages/templates/sliks.ts";
 import { recorded } from "../recording/recorded.ts";

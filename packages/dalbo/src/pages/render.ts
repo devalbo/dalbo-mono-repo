@@ -1,13 +1,11 @@
 import { lineBreak, message, text } from "@optique/core/message";
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
+import { type FilePath, type DalboFacts, JSONL_FS } from "dalbo-facts";
 import { commandWords, optionNamed } from "../catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { type Opening, type WriteArgs, withOpened } from "../commands/storeAccess.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { PagesFound } from "../facts/json/pages/pagesWritten.ts";
-import type { DalboFacts } from "../facts/schema.ts";
-import { JSONL_FS } from "../facts/storeWhere.ts";
 
 /** What `pages render` found of each page, whether the slik pages are off, and whether it only looked (`--check`). */
 export interface Rendered extends PagesFound {

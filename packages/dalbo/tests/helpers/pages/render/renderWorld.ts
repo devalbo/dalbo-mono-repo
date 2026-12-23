@@ -5,16 +5,18 @@ import { type StoreMovedOnOf } from "../../../../src/commits/checkpoint.contract
 import { SHARED_LOCK, type SharedRenderPorts } from "../../../../src/facts/json/pages/sharing.ts";
 import type { FileOps, JsonPath } from "../../../../src/facts/json/fileOps.ts";
 import { journalOf } from "../../../../src/facts/json/journal.ts";
-import { holdLock, type LockPort } from "../../../../src/facts/json/lockHeld.ts";
-import { type Clock } from "../../../../src/facts/basics/clock.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import type { DalboFacts } from "../../../../src/facts/schema.ts";
-import type { KeptOf } from "../../../../src/facts/store.ts";
+import {
+  holdLock,
+  type LockPort,
+  type Clock,
+  TEN_SECONDS,
+  type DalboFacts,
+  type KeptOf,
+} from "dalbo-facts";
 import { pagesTouched } from "../../../../src/pages/kinds.ts";
 import type { PagePath } from "../../../../src/facts/json/pages/pagesOfRows.ts";
-import { factOf } from "../../kindFacts.ts";
+import { factOf, timedBy } from "dalbo-facts/shared-test";
 import { LOCK_FOLDER } from "../../json/jsonStores.ts";
-import { timedBy } from "../../locks/timed.ts";
 import { memoryFileOps } from "../../json/memoryFileOps.ts";
 import { keptAs, keptBySeed, pick } from "../rowsBySeed.ts";
 import { AUTHOR, FILES, logsText, pathOf, type Records } from "./records.ts";

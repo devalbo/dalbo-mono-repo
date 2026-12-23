@@ -4,7 +4,7 @@ import { argumentOf, commandOf, nameOf, optionOf } from "../catalog/parsers.ts";
 import { PASSED, settle } from "../cli/args.ts";
 import { author, writeOf } from "../cli/sliceCli.ts";
 import { recorded } from "../recording/recorded.ts";
-import { measureValueSchema } from "../facts/kinds/brands.ts";
+import { measureValueSchema } from "dalbo-facts";
 import { WHY } from "../recording/why.ts";
 import { checkpointPathSchema, checkpointSubjectSchema } from "./checkpoint.contract.ts";
 import { recordsCheckpoint } from "./checkpoint.ts";

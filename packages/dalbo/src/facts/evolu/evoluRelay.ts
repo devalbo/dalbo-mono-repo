@@ -6,8 +6,8 @@ import {
   relayAddressSchema,
   relayPortSchema,
   type RunningRelay,
-} from "../relayAddress.ts";
-import { STORE_FILES } from "../storeWhere.ts";
+  STORE_FILES,
+} from "dalbo-facts";
 import "./evoluNode.ts";
 
 /**

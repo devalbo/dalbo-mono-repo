@@ -4,24 +4,23 @@ import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import {
+  agentSchema,
   type StoreFolder,
   JSONL_FS,
   STORE_FILES,
   storeFolderSchema,
-} from "../../../../src/facts/storeWhere.ts";
+  defaultLabelsBlob,
+} from "dalbo-facts";
 import { judgedStoreOf, madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { factsGiven } from "../../../helpers/storeFiles.ts";
 import { lockHolder, sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
-import { scratchFolder } from "../../../helpers/folders.ts";
+import { scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
 import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
 import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
-import { defaultLabelsBlob } from "../../../../src/facts/kinds/files.ts";
-import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());

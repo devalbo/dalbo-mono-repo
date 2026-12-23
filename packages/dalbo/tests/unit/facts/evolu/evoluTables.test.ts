@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FACT_TYPES, FACTS } from "../../../../src/facts/schema.ts";
+import { FACT_TYPES, FACTS, KINDS } from "dalbo-facts";
 import { z } from "zod";
 import {
   EVOLU_TABLES,
@@ -9,9 +9,7 @@ import {
   fromEvolu,
   toEvolu,
 } from "../../../../src/facts/evolu/evoluTables.ts";
-import { KINDS } from "../../../../src/facts/kinds/all.ts";
-import { idOf } from "../../../helpers/idOf.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** Whether a column takes a value, by its Standard Schema, as Evolu asks it. */
 const takes = (column: EvoluTable[string] | undefined, value: unknown): boolean => {

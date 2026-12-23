@@ -1,4 +1,13 @@
-import type { Running } from "../../../../src/facts/basics/processes.ts";
+import {
+  type Running,
+  type RelayAddress,
+  relayAddressSchema,
+  relayFolderSchema,
+  type RunningRelay,
+  agentSchema,
+  STORE_FILES,
+  realClock,
+} from "dalbo-facts";
 import { chmod, mkdir, readdir, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { createServer as createHttpServer, type IncomingMessage } from "node:http";
@@ -12,21 +21,10 @@ import {
   evoluFolderSchema,
   openEvoluStore,
 } from "../../../../src/facts/evoluStore.ts";
-import {
-  type RelayAddress,
-  relayAddressSchema,
-  relayFolderSchema,
-  type RunningRelay,
-} from "../../../../src/facts/relayAddress.ts";
 import { startRelay } from "../../../../src/facts/evolu/evoluRelay.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
 import { RelaySlow } from "../../../../src/facts/evolu/waitFor.ts";
-import { kindsContract } from "../../../helpers/kindsContract.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+import { kindsContract, sliceAddedFact, wsAt } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
-import { wsAt } from "../../../helpers/parts.ts";
-import { realClock } from "../../../../src/facts/basics/clock.ts";
 
 const freshFolder = (): Promise<EvoluFolder> =>
   Promise.resolve(evoluFolderSchema.parse(join(tempFolder("dalbo-evolu-"), STORE_FILES.evolu)));

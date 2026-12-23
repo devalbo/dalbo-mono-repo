@@ -9,11 +9,10 @@ import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
 import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
-import { agentSchema } from "../../../../../src/facts/sliceSchema.ts";
+import { agentSchema } from "dalbo-facts";
 import { type PagePath, pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
 import { logOf, placedSchema } from "../../../../../src/facts/json/logs.ts";
-import { idOf } from "../../../../helpers/idOf.ts";
-import { sliceAddedFact } from "../../../../helpers/sliceFacts.ts";
+import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT, type JsonStorage, LOCK_FOLDER } from "../../../../helpers/json/jsonStores.ts";
 import { logged } from "../../../../helpers/json/rendering.ts";
 

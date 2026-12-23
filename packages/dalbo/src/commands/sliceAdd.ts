@@ -1,8 +1,9 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
-import { agentNameSchema, noteFreeTextSchema } from "../facts/kinds/brands.ts";
 import {
+  type FilePath,
+  agentNameSchema,
+  noteFreeTextSchema,
   type Agent,
   type Note,
   type PlanPath,
@@ -10,15 +11,18 @@ import {
   type SliceId,
   type SliceName,
   sliceNameSchema,
-} from "../facts/sliceSchema.ts";
-import type { RepoId } from "../facts/storeWhere.ts";
+  type RepoId,
+  nextChildId,
+  nextTopId,
+  parentOf,
+  purposeChild,
+  type FactStore,
+  type DalboFacts,
+} from "dalbo-facts";
 import { newestFirst } from "./factRows.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signed, signAndWrite, signAndWriteWith } from "./signing.ts";
-import { nextChildId, nextTopId, parentOf, purposeChild } from "../facts/basics/sliceIds.ts";
 import { type SliceFacts, sliceFactsOf } from "./sliceView.ts";
-import type { FactStore } from "../facts/store.ts";
-import type { DalboFacts } from "../facts/schema.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import { NAME_ASKED, optionNamed, suggested } from "../catalog/said.ts";
 

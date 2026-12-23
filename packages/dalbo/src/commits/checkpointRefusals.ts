@@ -1,13 +1,13 @@
 import { lineBreak, type Message, message, text } from "@optique/core/message";
 import { type CommandResult, failed } from "../commands/result.ts";
-import type { BranchName } from "../facts/kinds/brands.ts";
-import type {
-  ChangedFile,
-  CheckpointPath,
-  CheckpointState,
-  GitWords,
+import type { BranchName } from "dalbo-facts";
+import {
+  type ChangedFile,
+  type CheckpointPath,
+  type CheckpointState,
+  type GitWords,
+  RECORDS,
 } from "./checkpoint.contract.ts";
-import { RECORDS } from "./checkpoint.contract.ts";
 
 /** What each of `records checkpoint`'s refusals says (slice-033b; its contract's table). */
 

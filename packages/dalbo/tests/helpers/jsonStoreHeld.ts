@@ -1,12 +1,10 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { z } from "zod";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
-import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
+import { defaultBranded, type Inferred } from "dalbo-brands";
+import { type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
 import { KIND_SCHEMAS_FOLDER } from "../../src/workspace/shippedFiles.ts";
 import { dalbo, freshWorkspace, type RealRun, storeOf } from "./realDalbo.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * A JSON store on disk, read as a person would, by its files (cl-rv1's verification of slice-003a3,

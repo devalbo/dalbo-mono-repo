@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../src/facts/basics/paths.ts";
+import { fileTextSchema } from "dalbo-facts";
 import { mergeBodyRefusal } from "../../../src/commits/mergeMessage.ts";
 
 /**

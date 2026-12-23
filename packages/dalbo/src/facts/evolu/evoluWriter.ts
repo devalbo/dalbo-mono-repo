@@ -1,13 +1,13 @@
 import { createQueryBuilder, maxMutationSize, type SharedOwner, sqliteTrue } from "@evolu/common";
 import { type AnyTables, FACT_ROW_ID, type FactsEvolu, toEvolu } from "./evoluTables.ts";
-import type { Agent } from "../sliceSchema.ts";
 import {
+  type Agent,
   type FactId,
   type FactOf,
   type FactSchemas,
   type FactTypeName,
   factTypeNameSchema,
-} from "../schema.ts";
+} from "dalbo-facts";
 import { settlesBatch } from "./waitFor.ts";
 
 /**

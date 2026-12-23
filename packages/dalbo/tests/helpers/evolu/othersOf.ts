@@ -1,7 +1,5 @@
 import type { OtherAuthors } from "../../../src/facts/evolu/given.ts";
-import type { DalboFacts } from "../../../src/facts/schema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import type { FactStore } from "../../../src/facts/store.ts";
+import { type DalboFacts, agentSchema, type FactStore } from "dalbo-facts";
 
 /** Other authors' databases, each given once, named by where it is: `author-0`, `author-1`. */
 export const othersOf = (stores: readonly FactStore<DalboFacts>[]): OtherAuthors => {

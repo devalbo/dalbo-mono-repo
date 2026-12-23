@@ -10,7 +10,7 @@ import {
 import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
 import { type ShownWords } from "dalbo-brands";
 import { gitCodeByHand } from "../../../src/adapters/git.ts";
-import { pidSchema } from "../../../src/facts/basics/processes.ts";
+import { pidSchema } from "dalbo-facts";
 
 /**
  * `Code` in git, on processes that answer each git command from a script: no real git runs

@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
-import { KINDS, type Kinds } from "../../../../src/facts/kinds/all.ts";
+import { fileTextSchema, KINDS, type Kinds } from "dalbo-facts";
 import { lineOf, logOf, placedSchema, readLog } from "../../../../src/facts/json/logs.ts";
-import { emptyRawOf, fullRawOf } from "../../../helpers/kindRowsFilled.ts";
-import { rowOf } from "../../../helpers/kindRows.ts";
+import { emptyRawOf, fullRawOf, rowOf } from "dalbo-facts/shared-test";
 
 const ID = "MtHWG-7GbtnFuy2RgEN2Fw";
 const KIND_NAMES = Object.keys(KINDS).filter((name): name is keyof Kinds =>

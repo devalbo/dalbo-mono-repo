@@ -1,18 +1,11 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { beforeEach, describe, expect, it } from "vitest";
 import { holdingLock, StoreLocked } from "../../../../src/facts/layout/lock.ts";
-import {
-  type StoreFolder,
-  STORE_FILES,
-  storeFolderSchema,
-} from "../../../../src/facts/storeWhere.ts";
+import { type StoreFolder, STORE_FILES, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { lockHolder } from "../../../helpers/sqlite/sqliteFiles.ts";
-import { scratchFolder } from "../../../helpers/folders.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;

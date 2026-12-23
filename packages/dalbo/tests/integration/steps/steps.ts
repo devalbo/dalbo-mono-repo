@@ -1,5 +1,12 @@
-import { NODE_TIMING } from "../../helpers/locks/timed.ts";
-import { factId } from "../../../src/facts/factId.ts";
+import { NODE_TIMING, sliceAddedFact, readOnly } from "dalbo-facts/shared-test";
+import {
+  factId,
+  agentSchema,
+  sliceStateSchema,
+  STORE_FILES,
+  TEN_SECONDS,
+  realClock,
+} from "dalbo-facts";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {
@@ -14,11 +21,8 @@ import {
 import { expect } from "vitest";
 import { z } from "zod";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
-import { agentSchema, sliceStateSchema } from "../../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";
-import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { expanded } from "../../helpers/featureTexts.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { asShown } from "../../helpers/featureWords.ts";
 import { existsSync } from "node:fs";
 import {
@@ -30,12 +34,9 @@ import {
 } from "../../helpers/featureWorld.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
-import { readOnly } from "../../helpers/folders.ts";
 import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
 import { sqliteIn } from "../../helpers/sqlite/sqliteFiles.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
-import { realClock } from "../../../src/facts/basics/clock.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as

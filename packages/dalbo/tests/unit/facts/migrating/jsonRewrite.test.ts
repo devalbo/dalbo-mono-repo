@@ -1,14 +1,12 @@
 import { oldRowsRewriter, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { describe, expect, it } from "vitest";
-import { blobSchema } from "../../../../src/facts/kinds/brands.ts";
+import { blobSchema, FACTS, factIdSchema, agentSchema } from "dalbo-facts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
 import { readingAll, StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
 import { rewriteJson } from "../../../../src/facts/json/jsonRewrite.ts";
 import { lineOf, logOf, placedSchema } from "../../../../src/facts/json/logs.ts";
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
-import { FACTS, factIdSchema } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "../../../helpers/json/jsonStores.ts";
 import { memoryFileOps } from "../../../helpers/json/memoryFileOps.ts";
 

@@ -4,11 +4,16 @@ import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { beforeEach, describe, expect, it } from "vitest";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import {
+  StoreLocked,
+  TEN_SECONDS,
+  type DalboFacts,
+  factIdSchema,
+  agentSchema,
+  STORE_FILES,
+  storeFolderSchema,
+} from "dalbo-facts";
 import { lockFileSchema } from "../../../../src/facts/openableSqlite.ts";
-import { type DalboFacts, factIdSchema } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import {
   isForEveryCommand,
   StoreUnwritable,
@@ -24,10 +29,8 @@ import {
   type SqliteStore,
   VersionOneRowsHeld,
 } from "../../../../src/facts/sqliteStore.ts";
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+import { NODE_TIMING, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { refusingIn } from "../../../helpers/sqlite/sqliteFaults.ts";
-import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 
 /** What the SQLite store does that dalbo asks of it when it brings a store up or locks its folder (slice-031b). */
 

@@ -1,4 +1,4 @@
-import { fileTextSchema } from "../../../src/facts/basics/paths.ts";
+import { fileTextSchema } from "dalbo-facts";
 import type { FileOps, JsonPath } from "../../../src/facts/json/fileOps.ts";
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema } from "../../../src/facts/basics/paths.ts";
+import { filePathSchema } from "dalbo-facts";
 import {
   changedFileSchema,
   checkpointPathSchema,

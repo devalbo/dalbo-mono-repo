@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { type SliceId, sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
+import { type SliceId, sliceIdSchema } from "dalbo-facts";
 import { pagesTouched, pageText } from "../../../../src/pages/kinds.ts";
 import { pageSliceOf, SLICES_PAGE, slicePageOf } from "../../../../src/pages/paths.ts";
 import { type PageRow, pagePathSchema } from "../../../../src/facts/json/pages/pagesOfRows.ts";
 import { slicePageQuery, sliceRowsOf, slicesPageQuery } from "../../../../src/pages/slices.ts";
 import { slicePageText, slicesPageText } from "../../../../src/pages/templates/slices.ts";
 import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 /** A slice's page as `pages.ts` rendered it before slice-012c's part 2: its query, then its template. */
 const slicePage = (slice: SliceId, rows: readonly PageRow[]): string =>

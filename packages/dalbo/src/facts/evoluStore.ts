@@ -22,9 +22,9 @@ import type { EvoluFolder } from "./evolu/files.ts";
 import { madeWhole } from "./evolu/madeWhole.ts";
 import type { EvoluStoreGiven } from "./evolu/given.ts";
 import { writerOver } from "./evolu/evoluWriter.ts";
-import type { RelayAddress } from "./relayAddress.ts";
-import type { Agent } from "./sliceSchema.ts";
 import {
+  type RelayAddress,
+  type Agent,
   type DalboFacts,
   FACTS,
   type FactSchemas,
@@ -33,10 +33,14 @@ import {
   type FieldName,
   fieldNameSchema,
   parseStored,
-} from "./schema.ts";
-import { type IdOf, withIds } from "./factId.ts";
-import type { RepoLists } from "./kinds/lists.ts";
-import { checkFacts, checkKept, type FactStore, writtenOf } from "./store.ts";
+  type IdOf,
+  withIds,
+  type RepoLists,
+  checkFacts,
+  checkKept,
+  type FactStore,
+  writtenOf,
+} from "dalbo-facts";
 import { RelaySlow, type TimedWait, type Waited, waitFor } from "./evolu/waitFor.ts";
 
 export { type EvoluFolder, evoluFolderSchema } from "./evolu/files.ts";

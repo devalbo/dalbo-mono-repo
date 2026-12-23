@@ -1,7 +1,7 @@
 import { ownFolderSchema } from "../../../../src/workspace/ownFolders.ts";
 import { describe, expect, it } from "vitest";
 import type { Landed } from "../../../../src/adapters/ports.ts";
-import type { FilePath } from "../../../../src/facts/basics/paths.ts";
+import { type FilePath, JSONL_FS } from "dalbo-facts";
 import type { StoreConfig } from "../../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
@@ -9,7 +9,6 @@ import { cli } from "../../../helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 /** V36: an unreleased dalbo and the shared store, known by its folder (Design 4). */
 

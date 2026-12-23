@@ -1,9 +1,7 @@
 import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/facts/basics/paths.ts";
-import { agentSchema } from "../../src/facts/sliceSchema.ts";
-import { STORE_FILES } from "../../src/facts/storeWhere.ts";
+import { type FilePath, agentSchema, STORE_FILES, FACT_TYPES } from "dalbo-facts";
 import { exportedOf, textsOf, zipWith } from "../helpers/exportZips.ts";
 import { VERSION_4 } from "../helpers/storeConfigs.ts";
 import {
@@ -13,9 +11,7 @@ import {
   setUpWorkspace,
   storeOf,
 } from "../helpers/realDalbo.ts";
-import { stateSetFact } from "../helpers/sliceFacts.ts";
-import { factOf } from "../helpers/kindFacts.ts";
-import { FACT_TYPES } from "../../src/facts/schema.ts";
+import { stateSetFact, factOf } from "dalbo-facts/shared-test";
 
 /** Three spawns to write and export, then an import and an export a store. */
 const SPAWNS_MS = 180_000;

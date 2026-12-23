@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/facts/basics/paths.ts";
+import type { FilePath } from "dalbo-facts";
 import {
   codeOf,
   commandsIn,
@@ -23,7 +23,7 @@ import {
   storeOf,
 } from "../helpers/realDalbo.ts";
 import { noGit } from "../helpers/git/noGit.ts";
-import { joined, wsAt } from "../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /**
  * slice-013a's recording, through the real binary on real stores (cl-rv1's verification of slice-013a, R1 to R4, R8 to

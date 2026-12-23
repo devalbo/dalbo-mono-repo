@@ -5,7 +5,7 @@ import {
   durationMsSchema,
   measureValueSchema,
   sliceIdSchema,
-} from "../../facts/kinds/brands.ts";
+} from "dalbo-facts";
 
 /** slice-033a's words, each with the data it means: its step sentences, and what it prints. */
 

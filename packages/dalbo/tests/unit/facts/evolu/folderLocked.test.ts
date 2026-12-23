@@ -1,15 +1,25 @@
-import { timedBy } from "../../../helpers/locks/timed.ts";
+import {
+  timedBy,
+  memoryLock,
+  steppedClock,
+  waitOf,
+  memoryStore,
+  type Row,
+  sliceAddedFact,
+} from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
 import { folderLocked } from "../../../../src/facts/evolu/folderLocked.ts";
-import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { type DalboFacts, type FactId, FACTS } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { memoryLock, steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
-import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+import {
+  holdLock,
+  type LockHold,
+  StoreLocked,
+  TEN_SECONDS,
+  type DalboFacts,
+  type FactId,
+  FACTS,
+  agentSchema,
+  storeFolderSchema,
+} from "dalbo-facts";
 
 /** Evolu alone under the store folder's lock (slice-033, Design 7; C1). */
 

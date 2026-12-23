@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { storeOf } from "../../realDalbo.ts";
-import type { FilePath } from "../../../../src/facts/basics/paths.ts";
+import type { FilePath } from "dalbo-facts";
 
 /** What a workspace's pending file is named, whether or not it's there: beside the store a test gives. */
 export const pendingNameOf = (workspace: FilePath): string => `${storeOf(workspace)}.pending.jsonl`;

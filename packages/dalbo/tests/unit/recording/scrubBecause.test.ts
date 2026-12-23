@@ -3,7 +3,7 @@ import { pendingText } from "../../helpers/locks/pending/pendingText.ts";
 import { z } from "zod";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** Why a command was run, scrubbed before it's cut (slice-012a, Design 1). */
 

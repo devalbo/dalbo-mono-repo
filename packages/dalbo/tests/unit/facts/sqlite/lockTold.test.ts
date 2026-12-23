@@ -1,7 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { StoreLocked, TEN_SECONDS, type LockTiming } from "dalbo-facts";
 import { holdingSqlite, lockedWhenBusy } from "../../../../src/facts/sqliteFile.ts";
 import {
   DALBO_SQLITE,
@@ -10,11 +9,14 @@ import {
   openSqliteStore,
   type SqliteFile,
 } from "../../../../src/facts/sqliteStore.ts";
-import type { LockTiming } from "../../../../src/facts/basics/lockTiming.ts";
-import { steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
-import { NODE_TIMING, toldBy } from "../../../helpers/locks/timed.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { scratchFolder } from "../../../helpers/folders.ts";
+import {
+  steppedClock,
+  waitOf,
+  NODE_TIMING,
+  toldBy,
+  sliceAddedFact,
+  scratchFolder,
+} from "dalbo-facts/shared-test";
 import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 
 /** SQLite's lock, told where it's taken, refused and let go (slice-033a). */

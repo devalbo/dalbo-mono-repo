@@ -11,7 +11,7 @@ import {
   shortFromTitle,
   templateHeadings,
 } from "../../../src/commands/planFile.ts";
-import { branchNameSchema, sliceIdSchema } from "../../../src/facts/sliceSchema.ts";
+import { branchNameSchema, sliceIdSchema } from "dalbo-facts";
 import { plainError } from "../../helpers/plainError.ts";
 
 /**

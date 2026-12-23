@@ -7,15 +7,15 @@
     },
     {
       "folder": "packages/dalbo/src/facts",
-      "entries": 30
+      "entries": 18
     },
     {
-      "folder": "packages/dalbo/src/facts/kinds",
+      "folder": "packages/facts/src/kinds",
       "entries": 14
     },
     {
       "folder": "packages/dalbo/tests/helpers",
-      "entries": 47
+      "entries": 37
     },
     {
       "folder": "packages/dalbo/tests/integration",
@@ -23,15 +23,11 @@
     },
     {
       "folder": "packages/dalbo/tests/unit/commands",
-      "entries": 24
+      "entries": 23
     },
     {
       "folder": "packages/dalbo/tests/unit/commands/store",
       "entries": 14
-    },
-    {
-      "folder": "packages/dalbo/tests/unit/facts",
-      "entries": 17
     }
   ]
 }

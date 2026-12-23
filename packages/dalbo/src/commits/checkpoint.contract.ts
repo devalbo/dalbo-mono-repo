@@ -1,16 +1,16 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Context, Processes } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
-import type { CommandError, CommandResult } from "../commands/result.ts";
-import type { WriteArgs } from "../commands/storeAccess.ts";
-import type { PagesFound } from "../facts/json/pages/pagesWritten.ts";
 import {
+  type FilePath,
   branchNameSchema,
   commitSchema,
   type MeasureValue,
   measureValueSchema,
-} from "../facts/kinds/brands.ts";
+} from "dalbo-facts";
+import type { CommandError, CommandResult } from "../commands/result.ts";
+import type { WriteArgs } from "../commands/storeAccess.ts";
+import type { PagesFound } from "../facts/json/pages/pagesWritten.ts";
 
 /**
  * slice-033b's contract as code: types and schemas, so it typechecks and runs nothing. What each does, the refusals and

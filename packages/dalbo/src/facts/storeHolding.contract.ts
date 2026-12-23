@@ -1,21 +1,27 @@
-import type { DisposableStore } from "./store.ts";
-import type { Running } from "./basics/processes.ts";
+import type {
+  DisposableStore,
+  Running,
+  FilePath,
+  AlarmClock,
+  Clock,
+  LockWait,
+  LockWaitMs,
+  LockHold,
+  LockPort,
+  DalboFacts,
+  FactSchemas,
+  Agent,
+  StoreFolder,
+} from "dalbo-facts";
 import type { Message } from "@optique/core/message";
 import type { Stopper } from "../adapters/facts.ts";
 import type { Inferred } from "dalbo-brands";
 import type { Context, Facts, StoreChoice } from "../adapters/ports.ts";
-import type { FilePath } from "./basics/paths.ts";
 import type { CommandResult } from "../commands/result.ts";
 import type { slikNamedSchema } from "../pages/sliks.ts";
-import type { AlarmClock, Clock } from "./basics/clock.ts";
-import type { LockWait, LockWaitMs } from "./lockWait.ts";
-import type { LockHold, LockPort } from "./json/lockHeld.ts";
 import type { ListRead } from "./layout/migrations.ts";
 import type { JudgedStore } from "./layout/version.ts";
-import type { DalboFacts, FactSchemas } from "./schema.ts";
-import type { Agent } from "./sliceSchema.ts";
 import type { SqliteFile, SqliteSchema, SqliteStore } from "./sqliteStore.ts";
-import type { StoreFolder } from "./storeWhere.ts";
 
 /**
  * slice-033's contract as code: the signatures and structures both halves build to, types alone, so it typechecks and

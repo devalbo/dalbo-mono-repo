@@ -1,19 +1,21 @@
 import type { Context } from "../adapters/ports.ts";
-import type { FilePath } from "../facts/basics/paths.ts";
-import { type CommandResult, succeeded } from "../commands/result.ts";
-import { type Made, type Signing, signAndWriteWith, type SignedWith } from "../commands/signing.ts";
-import type { WriteArgs } from "../commands/storeAccess.ts";
-import { type SlikNumber, type Timestamp, slikNumberSchema } from "../facts/kinds/brands.ts";
-import { defaultLabelsBlob } from "../facts/kinds/files.ts";
-import { factId } from "../facts/factId.ts";
 import {
+  type FilePath,
+  type SlikNumber,
+  type Timestamp,
+  slikNumberSchema,
+  defaultLabelsBlob,
+  factId,
   type DalboFacts,
   type FactOf,
   factOfSchema,
   FACTS,
   type StoredOf,
-} from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
+  type Agent,
+} from "dalbo-facts";
+import { type CommandResult, succeeded } from "../commands/result.ts";
+import { type Made, type Signing, signAndWriteWith, type SignedWith } from "../commands/signing.ts";
+import type { WriteArgs } from "../commands/storeAccess.ts";
 import { linesOf, slikNamedSchema } from "../pages/sliks.ts";
 import { boxFiles, boxFilesRefusal } from "./reads/boxes.ts";
 import {

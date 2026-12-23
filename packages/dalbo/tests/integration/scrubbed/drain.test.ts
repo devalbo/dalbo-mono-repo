@@ -4,7 +4,7 @@ import { ranIn, rowsOf, writeIn } from "../../helpers/commandsRun.ts";
 import { pendingFilesOf, pendingTextOf } from "../../helpers/locks/pending/pendingFiles.ts";
 import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
 import { leaked, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
-import { joined } from "../../helpers/parts.ts";
+import { joined } from "dalbo-facts/shared-test";
 
 /**
  * slice-012a, V10, the drain (Design 4, after): a pending row in no store yet, `missing` null, with

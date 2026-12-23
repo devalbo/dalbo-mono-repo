@@ -4,13 +4,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ReadMigrationsTimed } from "../../recording/usage/lockTimings.contract.ts";
-import type { LockTiming } from "../basics/lockTiming.ts";
-import { type LockWait, type LockWaitMs, msSince, NEVER } from "../lockWait.ts";
-import { StoreLocked } from "../json/storeLocked.ts";
+import {
+  type LockTiming,
+  type LockWait,
+  type LockWaitMs,
+  msSince,
+  NEVER,
+  StoreLocked,
+  type Clock,
+} from "dalbo-facts";
 import { type MigrationsUrl, migrationsUrlSchema } from "../openableSqlite.ts";
 import { errcodeOf, isBusy, openedSqlite, primary, sqliteLocked } from "../sqliteFile.ts";
 import { StoreUnwritable } from "../sqlite/unwritable.ts";
-import type { Clock } from "../basics/clock.ts";
 import type { MigrationsFolder, SqliteFile } from "../sqliteStore.ts";
 import { type Migration, migrationSchema } from "./config.ts";
 import { type StoreSeen, sqliteWordsSchema } from "./version.ts";

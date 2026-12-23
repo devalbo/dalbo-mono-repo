@@ -1,18 +1,22 @@
 import { JUST_BUILT } from "./judged.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { type Context } from "../../adapters/ports.ts";
-import { type FilePath, filePathSchema } from "../../facts/basics/paths.ts";
+import {
+  type FilePath,
+  filePathSchema,
+  type FactId,
+  type Agent,
+  JSONL_FS,
+  type StoreFolder,
+  type LockHold,
+} from "dalbo-facts";
 import { checkedZip, type Manifest } from "../../facts/export/manifest.ts";
 import type { ZipName } from "../../facts/export/zip.ts";
 import type { Importing } from "../../facts/layout/make.ts";
 import { type Asked, type InitStore, keptBy, setUpFor } from "../../facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "../../facts/layout/version.ts";
 import type { StoreConfig } from "../../facts/layout/config.ts";
-import type { FactId } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
-import { JSONL_FS, type StoreFolder } from "../../facts/storeWhere.ts";
 import { jsonFilesAt, type JsonRoot } from "../../facts/json/jsonFiles.ts";
-import type { LockHold } from "../../facts/json/lockHeld.ts";
 import type { PageOf } from "../../facts/json/pages/pagesWritten.ts";
 import { optionNamed, suggested } from "../../catalog/said.ts";
 import { askedFor } from "./init/asked.ts";

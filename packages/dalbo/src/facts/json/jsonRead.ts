@@ -1,8 +1,13 @@
 import { type Message, message } from "@optique/core/message";
 import { z } from "zod";
-import type { FileText } from "../basics/paths.ts";
-import { type FactSchema, type FactSchemas, factIdSchema, type StoredHead } from "../schema.ts";
-import { agentSchema } from "../sliceSchema.ts";
+import {
+  type FileText,
+  type FactSchema,
+  type FactSchemas,
+  factIdSchema,
+  type StoredHead,
+  agentSchema,
+} from "dalbo-facts";
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot } from "./jsonFiles.ts";
 import { type LogPath, type LogRead, readLog } from "./logs.ts";

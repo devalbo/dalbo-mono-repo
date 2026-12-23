@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { versionOneIdOf } from "../../src/facts/factId.ts";
-import type { FactId } from "../../src/facts/schema.ts";
-import { blobSchema, timestampSchema } from "../../src/facts/kinds/brands.ts";
+import {
+  versionOneIdOf,
+  type FactId,
+  blobSchema,
+  timestampSchema,
+  type Agent,
+  agentSchema,
+  repoSchema,
+} from "dalbo-facts";
 import {
   type Classified,
   type ClassifyWith,
@@ -9,9 +15,8 @@ import {
   type OldRows,
 } from "../../src/facts/migrating/classify.ts";
 import { readNote } from "../../src/facts/migrating/notes.ts";
-import { type Agent, agentSchema, repoSchema } from "../../src/facts/sliceSchema.ts";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
-import { REPO_ID } from "../helpers/sliceFacts.ts";
+import { REPO_ID } from "dalbo-facts/shared-test";
 import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "../helpers/older/v1Facts.ts";
 
 /**

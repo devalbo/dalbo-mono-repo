@@ -4,7 +4,7 @@ import { WHY } from "../recording/why.ts";
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { type Context } from "../adapters/ports.ts";
-import { filePathSchema } from "../facts/basics/paths.ts";
+import { filePathSchema, type HeldStore, JSONL_FS } from "dalbo-facts";
 import { type CopyDone, copyFacts } from "../commands/factsCopy.ts";
 import { rowWords } from "../commands/storeRefusals.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
@@ -20,7 +20,6 @@ import { argumentOf, commandOf, nameOf, valuedOf } from "../catalog/parsers.ts";
 import { root } from "./initCli.ts";
 import { printWarning } from "./slicePrint.ts";
 import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
-import { type HeldStore, JSONL_FS } from "../facts/storeWhere.ts";
 import { suggested } from "../catalog/said.ts";
 
 /** Why a store doesn't take a fact with no author. */

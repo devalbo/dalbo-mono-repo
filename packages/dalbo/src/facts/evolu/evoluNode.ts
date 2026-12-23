@@ -19,7 +19,7 @@ import {
   startDbWorker,
 } from "@evolu/common/local-first";
 import { createNodeJsSqliteDriver } from "@evolu/nodejs";
-import type { FilePath } from "../basics/paths.ts";
+import type { FilePath } from "dalbo-facts";
 
 installPolyfills();
 

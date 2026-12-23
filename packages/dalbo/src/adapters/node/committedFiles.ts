@@ -1,5 +1,11 @@
 import { join } from "node:path";
-import { type Commit, commitSchema } from "../../facts/sliceSchema.ts";
+import {
+  type Commit,
+  commitSchema,
+  type FilePath,
+  filePathSchema,
+  fileTextSchema,
+} from "dalbo-facts";
 import type { Files } from "../filesPort.ts";
 import {
   type Code,
@@ -9,7 +15,6 @@ import {
   toolInputSchema,
   toolSchema,
 } from "../ports.ts";
-import { type FilePath, filePathSchema, fileTextSchema } from "../../facts/basics/paths.ts";
 
 /**
  * `Code.filesAt` (slice-012f, answer 8): every file under a folder as it stands at a commit, nothing

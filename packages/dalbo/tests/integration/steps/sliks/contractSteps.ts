@@ -1,7 +1,6 @@
 import { Given } from "quickpickle";
 import { expect } from "vitest";
-import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { sliceIdSchema, agentSchema } from "dalbo-facts";
 import { MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
 
 /**

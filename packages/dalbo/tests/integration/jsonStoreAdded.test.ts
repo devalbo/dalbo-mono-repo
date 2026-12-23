@@ -1,14 +1,13 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/facts/basics/paths.ts";
+import { type FilePath, JSONL_FS } from "dalbo-facts";
 import {
   storeConfigSchema,
   storeEntrySchema,
   withStoreAdded,
 } from "../../src/facts/layout/config.ts";
 import { dalbo, relayForTests, setUpWorkspace, storeOf } from "../helpers/realDalbo.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**
  * A JSON store added to the pair by hand, as the README's words say, then `facts copy`, on real

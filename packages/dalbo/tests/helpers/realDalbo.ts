@@ -3,17 +3,18 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { afterAll, beforeAll } from "vitest";
-import { STORE_FILES } from "../../src/facts/storeWhere.ts";
-import { toolArgSchema, type ToolOutput, toolOutputSchema } from "../../src/adapters/ports.ts";
-import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
 import {
+  STORE_FILES,
+  type FilePath,
+  filePathSchema,
   type RelayAddress,
   relayAddressSchema,
   relayFolderSchema,
   type RunningRelay,
-} from "../../src/facts/relayAddress.ts";
+} from "dalbo-facts";
+import { toolArgSchema, type ToolOutput, toolOutputSchema } from "../../src/adapters/ports.ts";
 import { startRelay } from "../../src/facts/evolu/evoluRelay.ts";
-import { wsAt } from "./parts.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 import { noteCommand, ranBy } from "./scenarioOutput.ts";
 
 /**

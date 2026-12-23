@@ -12,7 +12,7 @@ import {
   sliceIdSchema,
   sliceNameSchema,
   sliceStateSchema,
-} from "../sliceSchema.ts";
+} from "dalbo-facts";
 
 /**
  * Version 1's three facts (slice-001 to slice-003a2d), kept to read a store they wrote and nothing

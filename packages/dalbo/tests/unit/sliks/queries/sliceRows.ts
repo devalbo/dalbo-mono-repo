@@ -1,7 +1,6 @@
-import { KINDS, type Kinds } from "../../../../src/facts/kinds/all.ts";
-import { parseStored } from "../../../../src/facts/schema.ts";
+import { KINDS, type Kinds, parseStored } from "dalbo-facts";
 import type { SliceRows } from "../../../../src/sliks/queries/changed.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 import { at } from "./sliksRows.ts";
 
 /**

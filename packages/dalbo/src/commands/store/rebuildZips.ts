@@ -3,7 +3,7 @@ import { MANIFEST, manifestFileOf } from "../../facts/export/manifest.ts";
 import { type ZipFile, filesOf, zipOf } from "../../facts/export/zip.ts";
 import type { AnyKept, OldRows } from "../../facts/migrating/classify.ts";
 import { oldFilesOf } from "../../facts/migrating/oldFiles.ts";
-import { FACTS, parseStored } from "../../facts/schema.ts";
+import { FACTS, parseStored } from "dalbo-facts";
 import { kindFiles, type Listing } from "./export.ts";
 
 /**

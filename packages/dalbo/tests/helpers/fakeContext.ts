@@ -1,42 +1,42 @@
 import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
+import type { Context, Say, SliceStartAsked, StoreChoice } from "../../src/adapters/ports.ts";
+import { envValueSchema } from "../../src/adapters/ports.ts";
+import type {
+  Agent,
+  DalboFacts,
+  FactId,
+  FactOf,
+  FilePath,
+  StoreFolder,
+  Written,
+} from "dalbo-facts";
 import {
-  type Context,
-  envValueSchema,
-  type Say,
-  type SliceStartAsked,
-  type StoreChoice,
-} from "../../src/adapters/ports.ts";
-import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
-import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
+  filePathSchema,
+  FACTS,
+  relayAddressSchema,
+  JSONL_FS,
+  storeFolderSchema,
+  agentSchema,
+} from "dalbo-facts";
 import type { JsonStore } from "../../src/facts/json/jsonStore.ts";
-import type { Written } from "../../src/facts/store.ts";
 import type { JudgedStore } from "../../src/facts/layout/version.ts";
-import { idOf } from "./idOf.ts";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
-import {
-  type FakeLayout,
-  type FakeLayoutOptions,
-  fakeLayout,
-  type LayoutPorts,
-} from "./fakeLayout.ts";
-import { JSONL_FS, type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import type { Row } from "dalbo-facts/shared-test";
+import { idOf, commitFailing, heldOver, memoryStore, wsAt } from "dalbo-facts/shared-test";
+import type { FakeLayout, FakeLayoutOptions, LayoutPorts } from "./fakeLayout.ts";
+import { fakeLayout } from "./fakeLayout.ts";
 import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "./git/scriptedGit.ts";
-import { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
 import { jsonStorage } from "./jsonStores.ts";
 import { type JsonStorage } from "./json/jsonStores.ts";
 import { importingIn } from "./jsonImporting.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
-import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
-import { wsAt } from "./parts.ts";
 import type { ContextLockTimes } from "../../src/recording/usage/lockTimings.contract.ts";
 
 export { type FakeCode, gitBlobOf } from "./fakeCode.ts";
-export { ROOT_COMMIT } from "./sliceFacts.ts";
 
 /** Paths as a test writes them, branded. */
 export const path = (raw: string): FilePath => filePathSchema.parse(raw);

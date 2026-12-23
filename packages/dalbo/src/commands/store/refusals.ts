@@ -1,11 +1,5 @@
-import {
-  commandLine,
-  envVar,
-  lineBreak,
-  type Message,
-  message,
-  value,
-} from "@optique/core/message";
+import type { Message } from "@optique/core/message";
+import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
 import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
 import { RelaySlow } from "../../facts/evolu/waitFor.ts";
 import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
@@ -13,13 +7,11 @@ import type { BackupPath } from "../../facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/config.ts";
 import type { OlderWhy, StoreVersion, Unknown } from "../../facts/layout/version.ts";
 import { REBUILDS } from "../../facts/migrating/steps.ts";
-import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
-import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../../facts/storeWhere.ts";
+import type { LockWaitMs, RepoId, StoreFolder, StoreLockedOf } from "dalbo-facts";
+import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
 import type { StoreUnwritable } from "../../facts/sqlite/unwritable.ts";
-import type { LockWaitMs } from "../../facts/lockWait.ts";
-import type { StoreLockedOf } from "../../facts/basics/lockTiming.ts";
 import { type CommandError, type CommandResult, failed } from "../result.ts";
 import type { JudgedWhere } from "./judged.ts";
 import { suggested } from "../../catalog/said.ts";

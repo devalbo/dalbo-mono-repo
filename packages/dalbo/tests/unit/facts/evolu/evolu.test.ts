@@ -5,13 +5,9 @@ import {
   nodeEvoluDeps,
 } from "../../../../src/facts/evolu/evoluNode.ts";
 import { everyEvoluStore, together } from "../../../../src/facts/evoluReader.ts";
-import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { FactStore } from "../../../../src/facts/store.ts";
-import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
+import { FACTS, type DalboFacts, type FactId, agentSchema, type FactStore } from "dalbo-facts";
+import { memoryStore, type Row, idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { othersOf } from "../../../helpers/evolu/othersOf.ts";
-import { idOf } from "../../../helpers/idOf.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 
 describe("the Node platform for Evolu", () => {
   it("never deletes a database's files", async () => {

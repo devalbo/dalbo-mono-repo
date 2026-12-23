@@ -1,8 +1,12 @@
-import { type FileText, fileTextSchema } from "../../facts/basics/paths.ts";
-import { COMMANDS_RUN_KINDS } from "../../facts/kinds/commandsRun.ts";
-import type { DalboFacts, FactOf } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
-import type { HeldStore } from "../../facts/storeWhere.ts";
+import {
+  type FileText,
+  fileTextSchema,
+  COMMANDS_RUN_KINDS,
+  type DalboFacts,
+  type FactOf,
+  type Agent,
+  type HeldStore,
+} from "dalbo-facts";
 import { type MeasuresWaiting, pendingLineSchema } from "./lockTimings.contract.ts";
 
 /** A line of the pending files, read and written (slice-013a; slice-033a's measures with it). */

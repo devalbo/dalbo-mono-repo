@@ -21,9 +21,18 @@ import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
-import { type LockWait, lockWaitMsSchema, TEN_SECONDS } from "../facts/lockWait.ts";
-import { storeFolderSchema } from "../facts/storeWhere.ts";
-import { timestampSchema } from "../facts/kinds/brands.ts";
+import {
+  type LockWait,
+  lockWaitMsSchema,
+  TEN_SECONDS,
+  storeFolderSchema,
+  timestampSchema,
+  filePathSchema,
+  fileTextSchema,
+  type Pid,
+  pidSchema,
+  realClock,
+} from "dalbo-facts";
 import {
   type Context,
   type Environment,
@@ -34,9 +43,6 @@ import {
   type Processes,
   toolOutputSchema,
 } from "./ports.ts";
-import { filePathSchema, fileTextSchema } from "../facts/basics/paths.ts";
-import { type Pid, pidSchema } from "../facts/basics/processes.ts";
-import { realClock } from "../facts/basics/clock.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
 import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 

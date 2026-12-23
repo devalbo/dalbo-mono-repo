@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema, fileTextSchema } from "../../../src/facts/basics/paths.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { filePathSchema, fileTextSchema, agentSchema } from "dalbo-facts";
 import { checkOf, exitOf, type Given } from "../../../src/secrets/check.ts";
 import { exportedOf, textsOf, zipWith } from "../../helpers/exportZips.ts";
 import { ANY_FACT } from "../../../src/commands/factsCopy.ts";
-import { rawRowOf } from "../../helpers/kindRows.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { rawRowOf, joined, wsAt } from "dalbo-facts/shared-test";
 
 /**
  * `bin/scrubCheck.ts`'s judging (slice-012a, Design 4, before; C3): rows read by kind and by file,

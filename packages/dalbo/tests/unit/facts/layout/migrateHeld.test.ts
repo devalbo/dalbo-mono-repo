@@ -1,23 +1,20 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, scratchFolder } from "dalbo-facts/shared-test";
 import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
 import { backUp } from "../../../../src/facts/layout/backup.ts";
 import { bringUpEvolu, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { agentSchema, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import {
   makeSqliteStore,
   openSqliteStore,
   type SqliteFile,
 } from "../../../../src/facts/sqliteStore.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { INVENTED_EVOLU, sqliteUpTo } from "../../../helpers/invented.ts";
 import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
 import { evoluAuthorMade } from "../../../helpers/storeFiles.ts";
-import { scratchFolder } from "../../../helpers/folders.ts";
 import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 /** Two of cl-rv1's checks on slice-003a2c's `facts migrate`, below the command (V23, V28). */
 

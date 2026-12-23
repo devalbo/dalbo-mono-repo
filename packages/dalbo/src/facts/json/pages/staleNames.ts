@@ -1,8 +1,7 @@
 import { z } from "zod";
-import { fileTextSchema } from "../../basics/paths.ts";
+import { fileTextSchema, canonicalJson } from "dalbo-facts";
 import type { StaleSettled } from "./sharing.ts";
 import { type PagePath, pagePathSchema } from "./pagesOfRows.ts";
-import { canonicalJson } from "../../factId.ts";
 import type { FileOps } from "../fileOps.ts";
 import type { JsonFiles } from "../jsonFiles.ts";
 

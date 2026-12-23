@@ -5,7 +5,7 @@ import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { filesOf } from "../../../src/facts/export/zip.ts";
 import { CONFIG_FILE } from "../../../src/facts/layout/config.ts";
-import { JSONL_FS, STORE_FILES } from "../../../src/facts/storeWhere.ts";
+import { JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { rowsOf, rowsOfCsv } from "../../helpers/commandsRun.ts";
 import { MAINTAINER, Scenario, setStore } from "../../helpers/featureWorld.ts";
 import { logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";

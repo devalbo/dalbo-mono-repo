@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FACT_TYPES } from "../../../src/facts/schema.ts";
+import { FACT_TYPES, slikNumberSchema, agentSchema } from "dalbo-facts";
 import { pagesTouched } from "../../../src/pages/kinds.ts";
 import {
   inboxOfPage,
@@ -12,8 +12,6 @@ import {
 import { pagePathSchema, type PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
 import { PAGES_OF, pagesTouchedBy } from "../../../src/pages/touched.ts";
 import { slikRowsOf } from "../../../src/pages/sliks.ts";
-import { slikNumberSchema } from "../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { idOf, SLIK_ROWS } from "./slikFixture.ts";
 
 /**

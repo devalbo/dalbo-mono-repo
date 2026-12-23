@@ -1,4 +1,4 @@
-import type { FileText } from "../facts/basics/paths.ts";
+import type { FileText } from "dalbo-facts";
 import { inboxOfPage, indexOfPage, messageOfPage, pageSliceOf } from "./paths.ts";
 import { type PagePath, type PageRow } from "../facts/json/pages/pagesOfRows.ts";
 import { slicePageQuery, type SliceRows, sliceRowsOf, slicesPageQuery } from "./slices.ts";

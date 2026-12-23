@@ -1,6 +1,6 @@
 import { type Message, message } from "@optique/core/message";
 import type { PageFlags, PageMade, PagePath, PageRow, PagesOfRows } from "./pagesOfRows.ts";
-import { whyOf } from "../../storeWriteError.ts";
+import { whyOf } from "dalbo-facts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "../fileOps.ts";
 import type { JsonFiles } from "../jsonFiles.ts";
 import { named, staleIn } from "./staleNames.ts";

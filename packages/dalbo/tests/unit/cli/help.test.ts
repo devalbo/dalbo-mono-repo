@@ -2,12 +2,11 @@ import { flag, object } from "@optique/core";
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../../../src/catalog/catalog.ts";
 import { optionsOf, USAGE } from "../../../src/cli/commands.ts";
-import { type DalboFacts, FACTS, type FactType } from "../../../src/facts/schema.ts";
+import { type DalboFacts, FACTS, type FactType } from "dalbo-facts";
 import { cli } from "../../helpers/cli.ts";
 import type { Fake } from "../../helpers/fakeContext.ts";
-import { memoryStore } from "../../helpers/memoryStore.ts";
+import { memoryStore, wsAt } from "dalbo-facts/shared-test";
 import { workspace } from "../../helpers/sliceCommands.ts";
-import { wsAt } from "../../helpers/parts.ts";
 
 /**
  * slice-016a, Design 7: `--help` is Optique's help option, in the catalog; it prints the command's

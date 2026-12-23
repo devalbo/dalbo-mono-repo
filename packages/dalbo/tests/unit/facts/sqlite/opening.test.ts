@@ -1,18 +1,14 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, sliceAddedFact, scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
+import { StoreLocked, TEN_SECONDS } from "dalbo-facts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
   type SqliteFile,
 } from "../../../../src/facts/sqliteStore.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { scratchFolder } from "../../../helpers/folders.ts";
 import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 
 /** slice-033's bug 1: a file held while a store is opened is waited for, and then said as a held lock. */
 

@@ -1,9 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { LockTiming } from "../basics/lockTiming.ts";
-import type { LockWait } from "../lockWait.ts";
+import {
+  type LockTiming,
+  type LockWait,
+  type StoreFolder,
+  JSON_STORE_FILES,
+  JSONL_FS,
+  STORE_FILES,
+} from "dalbo-facts";
 import { sqliteFileSchema } from "../sqliteStore.ts";
-import { type StoreFolder, JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../storeWhere.ts";
 import { jsonRootIn, readConfig } from "./configRead.ts";
 import { readMigrations } from "./migrations.ts";
 import type { StoreSeen } from "./version.ts";

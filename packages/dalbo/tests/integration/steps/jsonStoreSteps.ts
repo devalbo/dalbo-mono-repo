@@ -4,11 +4,10 @@ import { dirname, join } from "node:path";
 import { Before, type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { FACT_TYPES } from "../../../src/facts/schema.ts";
+import { FACT_TYPES, JSONL_FS } from "dalbo-facts";
 import { MAINTAINER, type Scenario, setStore } from "../../helpers/featureWorld.ts";
 import { changed } from "../../helpers/heldStores.ts";
 import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
-import { JSONL_FS } from "../../../src/facts/storeWhere.ts";
 
 /**
  * The steps slice-003a3's scenarios add (cl-rv1's verification, W1 to W3): the JSON store at its

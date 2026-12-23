@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CHANGED_LOOKS } from "../../../../src/cli/sliceCli.ts";
-import { KINDS } from "../../../../src/facts/kinds/all.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { KINDS, agentSchema } from "dalbo-facts";
 import { POLL_LOOKS } from "../../../../src/poll/pollWords.ts";
 import { RECEIPTS_LOOKS } from "../../../../src/sliks/reads/receiptsCli.ts";
-import { rawRowOf } from "../../../helpers/kindRows.ts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 
 /**
  * A look kept with a value withheld (slice-012d, Design 6; slice-012a, A1): a `--relay` is kept as

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { commitSchema } from "../../../src/facts/sliceSchema.ts";
+import { commitSchema } from "dalbo-facts";
 import { seedBoth, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { sliceStartedOnBranchFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
 import { cli } from "../../helpers/cli.ts";
 import { DEVALBO, workspace } from "../../helpers/sliceCommands.ts";
 

@@ -1,4 +1,4 @@
-import { timedBy } from "../../../helpers/locks/timed.ts";
+import { timedBy, steppedClock, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
@@ -8,19 +8,21 @@ import {
   saidOnce,
   tornWords,
 } from "../../../../src/facts/json/jsonRead.ts";
-import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
+import {
+  holdLock,
+  type LockHold,
+  FACTS,
+  agentSchema,
+  type StoreFolder,
+  storeFolderSchema,
+  TEN_SECONDS,
+} from "dalbo-facts";
 import { journalOf } from "../../../../src/facts/json/journal.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
 import { lineOf } from "../../../../src/facts/json/logs.ts";
-import { FACTS } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { type StoreFolder, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { jsonStorage } from "../../../helpers/json/madeUp.ts";
 import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/json/jsonStores.ts";
 import { memoryFileOps } from "../../../helpers/json/memoryFileOps.ts";
-import { steppedClock } from "../../../helpers/locks/memoryLock.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 /** Design 3: a torn last line dropped and said; a bad line before it refusing every read and write. */
 

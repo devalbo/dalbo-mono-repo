@@ -1,15 +1,12 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { nodeProcesses } from "../../src/adapters/node.ts";
-import { realClock } from "../../src/facts/basics/clock.ts";
+import { realClock, TEN_SECONDS, STORE_FILES, type StoreFolder } from "dalbo-facts";
 import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import { type JudgedStore, judgedStoreOf } from "../../src/facts/layout/version.ts";
-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
-import { STORE_FILES, type StoreFolder } from "../../src/facts/storeWhere.ts";
 import type { FactsTimed } from "../../src/recording/usage/lockTimings.contract.ts";
-import { startedIn } from "./helperProcess.ts";
-import { NODE_TIMING, UNTOLD } from "./locks/timed.ts";
+import { startedIn, NODE_TIMING, UNTOLD } from "dalbo-facts/shared-test";
 import { configOf } from "./storeConfigs.ts";
 
 /** A store as `Facts` opens one: judged, and what `Facts` is given (slice-031b: SQLite's files are `sqlite/sqliteFiles.ts`). */

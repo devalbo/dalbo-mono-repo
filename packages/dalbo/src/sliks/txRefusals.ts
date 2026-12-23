@@ -8,10 +8,11 @@ import {
   type RowId,
   rowIdSchema,
   sliceIdSchema,
-} from "../facts/kinds/brands.ts";
-import { DEFAULT_LISTS } from "../facts/kinds/lists.ts";
-import type { DalboFacts, StoredOf } from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
+  DEFAULT_LISTS,
+  type DalboFacts,
+  type StoredOf,
+  type Agent,
+} from "dalbo-facts";
 import { slikReferenceOf } from "./label.ts";
 
 /**

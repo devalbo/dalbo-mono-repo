@@ -1,8 +1,6 @@
 import type { EveryPageShared, SharedRenderPorts, TurnNext } from "./sharing.ts";
 import type { PageMade, PagePath, PageRow, PagesOfRows } from "./pagesOfRows.ts";
-import { measureValueSchema } from "../../kinds/brands.ts";
-import { msSince } from "../../lockWait.ts";
-import { FACTS } from "../../schema.ts";
+import { measureValueSchema, msSince, FACTS } from "dalbo-facts";
 import type { JsonFiles } from "../jsonFiles.ts";
 import { type LogTexts, logTexts, readIn, readLogs, sameTexts } from "../jsonRead.ts";
 import { replayJournal } from "../jsonWrite.ts";

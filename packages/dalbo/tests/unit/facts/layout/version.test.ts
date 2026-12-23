@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
-import type { Migration, StoreId } from "../../../../src/facts/layout/config.ts";
-import { migrationSchema, storeIdSchema } from "../../../../src/facts/layout/config.ts";
-import type { ConfigRead } from "../../../../src/facts/layout/configRead.ts";
-import { readConfig } from "../../../../src/facts/layout/configRead.ts";
-import type { StoreSeen, StoreVersion } from "../../../../src/facts/layout/version.ts";
-import { judge, sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
-import { JSONL_FS, repoIdSchema } from "../../../../src/facts/storeWhere.ts";
-import { configOf, rawConfigOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import type { Held } from "../../../helpers/storeConfigs.ts";
+import {
+  type Migration,
+  type StoreId,
+  migrationSchema,
+  storeIdSchema,
+} from "../../../../src/facts/layout/config.ts";
+import { type ConfigRead, readConfig } from "../../../../src/facts/layout/configRead.ts";
+import {
+  type StoreSeen,
+  type StoreVersion,
+  judge,
+  sqliteWordsSchema,
+} from "../../../../src/facts/layout/version.ts";
+import { JSONL_FS, repoIdSchema } from "dalbo-facts";
+import { configOf, rawConfigOf, VERSION_1, type Held } from "../../../helpers/storeConfigs.ts";
 
 const UNREADABLE = { unreadable: sqliteWordsSchema.parse("file is not a database") };
 const REPO = repoIdSchema.parse("a5e9d7879587");
