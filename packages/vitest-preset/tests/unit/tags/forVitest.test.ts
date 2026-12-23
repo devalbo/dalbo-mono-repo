@@ -50,7 +50,7 @@ describe("a run's list of tags", () => {
 
   it("has a wrong tag once, but one Vitest would stop on, and passes over a broken file", () => {
     const files = filesOf({
-      "a.ts": tagging("TX-02", "sliks tx", "slice:*", "a&b"),
+      "a.ts": tagging("TX-02", "sliks tx", "slice:*", "a&b", "and", "Or", "not"),
       "b.ts": tagging("TX-02"),
       "c.ts": "const a = ;",
     });

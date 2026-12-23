@@ -27,13 +27,14 @@ export const linesOf = (text: TestFileText): ((offset: number) => Tagged["line"]
 
 const RUNS = ["ArrowFunctionExpression", "FunctionExpression"];
 
-/** A call's `tags`, or the node that hides them: a list not of plain strings, or options not written out here. */
+/** A call's `tags`, or the node that hides them: a list not of plain strings, or with an empty one, or options not written out here. */
 const tagsOf = ({ args }: DeclaringCall): { readonly tags: readonly AstNode[] } | AstNode => {
   const [, second, third] = args;
   if (second === undefined) return { tags: [] };
   if (second.type !== "ObjectExpression") {
-    const given = !RUNS.includes(second.type) && third !== undefined && RUNS.includes(third.type);
-    return given ? second : { tags: [] };
+    // With a third, the second is its options, but where it's the test itself and the third its time limit.
+    const isTheTest = third === undefined || RUNS.includes(second.type) || third.type === "Literal";
+    return isTheTest ? { tags: [] } : second;
   }
   const options = nodesOf(second, "properties");
   const spread = options.find(({ type }) => type === "SpreadElement");
@@ -41,7 +42,7 @@ const tagsOf = ({ args }: DeclaringCall): { readonly tags: readonly AstNode[] } 
   if (tags === undefined) return spread ?? { tags: [] };
   const lists = nodesOf(tags, "value").filter(({ type }) => type === "ArrayExpression");
   const words = lists.flatMap((list) => nodesOf(list, "elements"));
-  const plain = words.every((word) => word.type === "Literal" && wordOf(word) !== null);
+  const plain = words.every((word) => word.type === "Literal" && (wordOf(word) ?? "") !== "");
   return lists.length === 1 && plain ? { tags: words } : tags;
 };
 

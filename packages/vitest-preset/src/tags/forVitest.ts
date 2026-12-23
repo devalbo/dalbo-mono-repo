@@ -3,8 +3,8 @@ import { TAG_GROUPS, type TagsForVitest, type TestRun, testRunSchema } from "./t
 
 /** What a run's config tells Vitest of the tags its files have (slice-031f, TAG-05). */
 
-/** Vitest stops a whole run on a name with one of these in it, so the file that has it is left to fail alone. */
-const VITEST_CANT_NAME = /[\s!()*|&]/u;
+/** Vitest stops a whole run on a name like these, a word of its filters' too, so the file that has it is left to fail alone. */
+const VITEST_CANT_NAME = /[\s!()*|&]|^(?:and|or|not)$/iu;
 
 /** Every tag of the groups whose values are few and known: listed whether written or not, or a filter naming one stops. */
 const CLOSED: readonly string[] = (

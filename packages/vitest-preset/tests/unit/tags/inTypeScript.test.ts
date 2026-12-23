@@ -80,9 +80,12 @@ describe("a test's options", () => {
     [`it("a", { tags: ["slice:012d", tag] }, () => {});`],
     [`it("a", { tags: [\`slice:\${one}\`] }, () => {});`],
     [`it("a", { tags: [7] }, () => {});`],
+    [`it("a", { tags: [""] }, () => {});`],
     [`it("a", { tags: "slice:012d" }, () => {});`],
     [`it("a", { ...shared }, () => {});`],
     [`it("a", options, () => {});`],
+    [`it("a", OPTIONS, run);`],
+    [`it("a", OPTIONS, runs(1));`],
   ])("aren't read where they aren't plain strings, and its file's others are: %s", (line) => {
     expect(read(line, `it("b", { tags: ["slice:012d"] }, () => {});`)).toEqual(
       found([carrying("test", 1, []), carrying("test", 2, ["slice:012d"])], [1]),
