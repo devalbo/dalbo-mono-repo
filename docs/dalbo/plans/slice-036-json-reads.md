@@ -24,13 +24,17 @@ A command that lists several kinds from the JSON store checks each row once, and
 
 ## Done when
 
-- [ ] A second list in one command, no log changed, checks no row again: a unit test that counts the checks.
-- [ ] Every list still reads every log's text: a unit test that counts the reads.
-- [ ] A log another dalbo has written to between two lists is checked again, and its new row is listed; so is a log that's new, and one that's gone: a unit test each.
-- [ ] A line that can't be read refuses every list, not only the first; a torn last line is said once a command, as now: a unit test each.
-- [ ] A fault planted, the kept rows used without comparing the text, fails a test.
-- [ ] On the shared store's size, the JSON store's lists take less than half of what they do for `slices` and `poll`: timed before and after, medians of ten, on a quiet machine.
-- [ ] Nothing printed, written or refused differs: every scenario passes unedited; `pnpm check` passes, coverage 100%.
+- [x] A second list in one command, no log changed, checks no row again: a unit test that counts the checks.
+- [x] Every list still reads every log's text: a unit test that counts the reads.
+- [x] A log another dalbo has written to between two lists is checked again, and its new row is listed; so is a log that's new, and one that's gone: a unit test each.
+- [x] A line that can't be read refuses every list, not only the first; a torn last line is said once a command, as now: a unit test each.
+- [x] A fault planted, the kept rows used without comparing the text, fails a test.
+- [x] On the shared store's size, the JSON store's lists take less than half of what they do for `slices` and `poll`: timed before and after, medians of ten, on a quiet machine.
+- [x] Nothing printed, written or refused differs: every scenario passes unedited; `pnpm check` passes, coverage 100%.
+- [x] The rows come in the order of the logs as this read found them, a new or changed log among them: a unit test (cl-rp1/273#1).
+- [x] A log changed with its length the same is checked again: a unit test (cl-rp1/273#2).
+
+The tests are `tests/unit/facts/json/readOnce.test.ts`; the times, below; the rest, the full check in the verification record. No feature file is changed.
 
 ## Design and contracts
 
@@ -68,8 +72,9 @@ What each printed was the same, before and after.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                                     | Verified by                             | Came back                                                                                                                                   |
+| ---- | ------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, 2 | `438b21dd1681bc3afc28ad805f69cf9d21ab63ad` | cl-vk7, `pnpm check --force`, 12 m 37 s | passed: 24 tasks; unit 2,312 and 1 expected fail, integration 114, property 85, seams 104, scenarios 1,759 and 1 expected fail, 808 skipped |
 
 ## What went differently from the plan, and why
 
@@ -88,4 +93,5 @@ What each printed was the same, before and after.
 
 - **2026-12-23:** found by cl-ops1 (msg 271), the way settled and tried by cl-albo1, approved by devalbo.
 - **2026-12-23:** added as slice-036 (`3LSQFMgs`).
-- **Next:** cl-vk7 builds it.
+- **2026-12-23:** built by cl-vk7; cl-rp1 read the plan (msg 273), and its two cases are in Done when (cl-albo1, msg 864).
+- **Next:** cl-rp1 reviews it.
