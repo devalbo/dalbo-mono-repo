@@ -47,8 +47,8 @@ const notIn = (tasks: ReadonlySet<string>) =>
 describe("the task a daily runs each kind by", () => {
   const ROOT = join(PACKAGES, "..");
   const TASKS = new Set(
-    globSync([".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT }).flatMap((file) =>
-      tasksIn(readFileSync(join(ROOT, file), "utf8")),
+    globSync(["moon.yml", ".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT }).flatMap(
+      (file) => tasksIn(readFileSync(join(ROOT, file), "utf8")),
     ),
   );
 

@@ -49,3 +49,14 @@ export const enoughFor = (needs: number, setting: DalbosAtOnce): void => {
   if (needs > setting)
     throw new Error(`the case runs ${needs} dalbos at once, and the setting is ${setting}`);
 };
+
+/**
+ * That a case's dalbos were running together: `most` is the most there were at any moment of any try. Of the case and
+ * not of each try, whose starts are up to 40 ms apart by its seed: one may fall short by chance, with nothing wrong.
+ */
+export const wereTogether = (most: number, needs: number): void => {
+  if (most !== needs)
+    throw new Error(
+      `at most ${most} dalbos were at a store together, and the case is for ${needs}`,
+    );
+};

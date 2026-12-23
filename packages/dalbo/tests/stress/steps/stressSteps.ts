@@ -9,7 +9,6 @@ import { judgeRecords, judgeSends } from "../judging/judged.ts";
 import {
   judgeKept,
   judgeRelay,
-  judgeTogether,
   type Kept,
   keptByLabelling,
   keptByPolling,
@@ -17,6 +16,7 @@ import {
   locksRead,
   type LongestLocks,
 } from "../judging/rowsKept.ts";
+import { wereTogether } from "../judging/setting.ts";
 import { type OneTry, StressCase } from "./stressWorld.ts";
 
 /** The steps of the cases that send at once (docs/dalbo/features/stress/; slice-031e). The killed writer's are its own. */
@@ -103,9 +103,8 @@ interface Sent {
   readonly words: string;
 }
 
-/** What a try asks: how many dalbos together, the messages they send, and what else is to be kept. */
+/** What a try asks: the messages it sends, and what else is to be kept. */
 interface Asked {
-  readonly needs: number;
   readonly sends: readonly Sent[];
   readonly more?: readonly Kept[];
 }
@@ -116,9 +115,9 @@ interface Asked {
  */
 const judged = async (
   world: StressCase,
-  { folder, relayKept, mostTogether }: OneTry,
+  { folder, relayKept }: OneTry,
   ran: readonly Ran[],
-  { needs, sends, more = [] }: Asked,
+  { sends, more = [] }: Asked,
 ): Promise<Tried> => {
   const was = await beforeOf(world);
   const added = newIn(await heldIn(folder, world.set), was);
@@ -145,7 +144,6 @@ const judged = async (
       ...judgeKept({ was: first, added, asked }),
       ...judgeRecords(records),
       ...judgeRelay(relayKept()),
-      ...judgeTogether(mostTogether(), needs),
     ],
   };
 };
@@ -159,14 +157,19 @@ const tryAll = async (
 ): Promise<void> => {
   await beforeOf(world);
   const wanted: Tries = triesSchema.parse(tries);
+  let most = 0;
+  const one = (seed: Seed): Promise<Tried> =>
+    world.inACopy(async (here) => {
+      const tried = await run(here, seed);
+      most = Math.max(most, here.mostTogether());
+      return tried;
+    });
   await world.make(
     needs,
-    () =>
-      eachTry({ tries: wanted, first: world.firstSeed, atOnce: 1 }, (seed) =>
-        world.inACopy((one) => run(one, seed)),
-      ),
+    () => eachTry({ tries: wanted, first: world.firstSeed, atOnce: 1 }, one),
     locks,
   );
+  wereTogether(most, needs);
 };
 
 const sentBy = (by: string, words: string): Sent => ({ by, words });
@@ -180,7 +183,7 @@ When("it sends two messages at once, {int} times", (world: StressCase, tries: nu
       seed,
       sends.map((sent) => async () => [await one.run(txOf(sent))]),
     );
-    return judged(world, one, ran, { needs, sends });
+    return judged(world, one, ran, { sends });
   });
 });
 
@@ -197,7 +200,7 @@ When("it sends a message beside three reads, {int} times", (world: StressCase, t
       [txOf(send), ...READS].map((args) => async () => [await one.run(args)]),
     );
     const ran = [...together, await one.run(txOf(after))];
-    return judged(world, one, ran, { needs, sends: [send, after] });
+    return judged(world, one, ran, { sends: [send, after] });
   });
 });
 
@@ -238,7 +241,7 @@ When(
           await one.run(["label", answers, "accepted", "--author", sent.by]),
           await one.run(["poll", sent.by, "--author", sent.by]),
         ]);
-        const tried = await judged(world, one, await atOnce(seed, works), { needs, sends, more });
+        const tried = await judged(world, one, await atOnce(seed, works), { sends, more });
         const usage = await one.run(["usage", "--locks", "--author", EARLIER]);
         const read = locksRead(usage, longest);
         ({ longest } = read);

@@ -101,12 +101,6 @@ export const judgeKept = ({
 export const judgeRelay = (kept: number | null): readonly TryFault[] =>
   kept === 0 ? [fault("nothing-looked-at", "the relay kept no message")] : [];
 
-/** That a try's dalbos were running together: `most` is the most there were at any moment. */
-export const judgeTogether = (most: number, needs: number): readonly TryFault[] =>
-  most === needs
-    ? []
-    : [fault("nothing-looked-at", `${most} dalbos were at the store together, and not ${needs}`)];
-
 /** `usage --locks`' columns, a line a command and a lock: the longest wait, and the longest hold. */
 const LOCK_LINE = /\d+ ms\s+(?<wait>\d+) ms\s+\d+ ms\s+(?<hold>\d+) ms$/gmu;
 export interface LongestLocks {

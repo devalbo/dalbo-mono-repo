@@ -4,6 +4,7 @@ import {
   dalbosAtOnceSchema,
   enoughFor,
   settingIn,
+  wereTogether,
 } from "../../../stress/judging/setting.ts";
 import { gateOf, holding } from "../../../stress/running/gate.ts";
 
@@ -53,6 +54,15 @@ describe("a case", () => {
     }).toThrow("the case runs 4 dalbos at once, and the setting is 3");
     expect(() => {
       enoughFor(4, placesOf(4));
+    }).not.toThrow();
+  });
+
+  it("is refused where its dalbos were never all together, in any try", () => {
+    expect(() => {
+      wereTogether(5, 6);
+    }).toThrow("at most 5 dalbos were at a store together, and the case is for 6");
+    expect(() => {
+      wereTogether(6, 6);
     }).not.toThrow();
   });
 });

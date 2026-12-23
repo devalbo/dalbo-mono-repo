@@ -3,7 +3,6 @@ import { ranSchema } from "../../../stress/judging/judged.contract.ts";
 import {
   judgeKept,
   judgeRelay,
-  judgeTogether,
   keptByLabelling,
   keptByPolling,
   keptBySending,
@@ -117,15 +116,6 @@ describe("a try's relay", () => {
     expect(judgeRelay(14)).toEqual([]);
     expect(judgeRelay(null)).toEqual([]);
     expect(judgeRelay(0)).toMatchObject([{ is: "nothing-looked-at" }]);
-  });
-});
-
-describe("how many dalbos a try had together", () => {
-  it("is as many as it's for: fewer is a fault, naming both, though all else is right", () => {
-    expect(judgeTogether(6, 6)).toEqual([]);
-    expect(judgeTogether(5, 6)).toMatchObject([
-      { is: "nothing-looked-at", what: "5 dalbos were at the store together, and not 6" },
-    ]);
   });
 });
 
