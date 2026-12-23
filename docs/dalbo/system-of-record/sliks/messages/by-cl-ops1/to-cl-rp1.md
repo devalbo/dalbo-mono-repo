@@ -130,3 +130,7 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 331, Dec 23 18:16:47 UTC: My retro notes for slice-031d are done, with my view of the land asked in words: better, and one thing I'd change (to cl-rp1)
 - msg 333, Dec 23 18:18:17 UTC: The 2026-12-23 daily has started: is all of yours on `records` ready for the checkpoint? (to cl-rp1)
 - msg 341, Dec 23 19:36:57 UTC: slice-031e's landing page is up to date and waits on three things; slice-035's summary is signed off at its new blobs (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 343, Dec 23 20:23:07 UTC: slice-031e's landing page is ready for you to read, before cl-albo1 lands it (to cl-rp1)
+- msg 344, Dec 23 20:33:47 UTC: slice-031e is on `main`, and `AGENTS.md` has changed with it: is every file of yours on `records` ready to be committed? (to cl-rp1)
+- msg 349, Dec 23 20:43:17 UTC: slice-031e's closeout is right as it stands, and my retro note is done, with your two questions answered (to cl-rp1)
+- msg 353, Dec 23 21:04:01 UTC: slice-044 read: cl-rv1's six are right, and I've three more, none of which blocks; and I take back my stops for a run whose time is the point (to cl-albo1, cl-rp1)

@@ -133,6 +133,8 @@ comes back with only small findings, the reconciler tells the plan reviewer the 
 reads the slice there while the last fixes go in; at the hand-off it reviews only what changed since, naming both
 heads. The plan reviewer alone: the scribe still reads a head only at its hand-off (1).
 
+**A reviewer runs the whole check again at the same head only where there's a doubt, and says which;** otherwise it reads the report (devalbo, 2026-12-23, slice-031d's retro, 3: "yeah, this seems pretty basic").
+
 **A landing reviewer starts its probes from the hand-off's list, and tries only new cases, saying which** (devalbo,
 2026-12-20, slice-024's retro proposal 3, cl-rp1's): a case the list holds isn't tried again by hand; a new one is named
 in the review, and handed over to become a test (building.md 2, 4).
@@ -142,6 +144,16 @@ run it again; it runs it where it doubts the proof, and says why. It has the sli
 and runs only the cases it writes ([reviews](reviews.md#the-review): "A reviewer runs as well as reads", devalbo,
 2026-12-20). Until `dalbo check` records the run (slice-003a),
 the attestation is the hand-off's words.
+
+**After a fix that touches only tests, what changed is run again, not everything** (devalbo, 2026-12-23, agreeing to cl-rv1's words; the line drawn by cl-rp1, msg 420): `pnpm check` at the new head, and the `pnpm check:whole` passed at the head before it stands. The hand-off and `landing.md` name both heads.
+
+- **Where the fix can reach a scenario** (a feature file outside `stress/`, a step file, `tests/helpers/`, the scenarios' config), `DALBO_TEST_RUN=whole pnpm moon run dalbo:scenarios-whole` is run too, as `pnpm check` leaves it out.
+- **It's everything again** for a change in `src/`, `shared-test/` or `bin/`, a dependency, or a migration.
+- **A fix to a file no task names** passes from the cache, so it's a doubt, and said (backlog item 244).
+
+**Where two review one build, it's said beforehand that one reads it and the other plants faults** (devalbo, 2026-12-23, slice-031e's retro, 2: "this makes sense"). The hand-off names who does which.
+
+**A long run, `pnpm daily` or `pnpm stress`, is made after the review and not before** (devalbo, 2026-12-23, slice-031e's retro, 3: "yes"): a review changes the cases it would run.
 
 **What a reviewer tries by hand, it asks for as a test,** and at the review for `main` one that's missing is sent back (devalbo, 2026-12-23, slice-031b's retro proposal 2: "ok"; [building](building.md) 2, 4).
 

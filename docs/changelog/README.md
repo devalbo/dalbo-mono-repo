@@ -15,11 +15,11 @@ which commit, what was measured, what a reader has to do, as an install, and wha
 it gives and why; then its scenarios and the guide's pages. **Each slice landed links its landing page beside its plan.**
 The landing page is for the team, so its words are said again for a reader who wasn't there.
 
-| Day                         | Range                | In short                                                                                                              |
-| --------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [2026-12-23](2026-12-23.md) | `c7c83638..415819e9` | slice-036, 031a, 031b, 031f and 031d: faster lists, the stores in packages, tests found by their tags, shorter checks |
-| [2026-12-22](2026-12-22.md) | `197d35fc..c7c83638` | slice-012d, 012e, 012f and 033: messages through dalbo, two commands at once, records committed by dalbo              |
-| [2026-12-21](2026-12-21.md) | `8676f09..197d35fc`  | slice-027, 029, 012c and 030: labels and pages for messages, Evolu read whole                                         |
-| [2026-12-20](2026-12-20.md) | `969801a..8676f09`   | the secrets scan in every `pnpm check`, its accepted lines approved                                                   |
-| [2026-12-17](2026-12-17.md) | `93f9ebc..969801a`   | every command's help and parsing made from one catalog                                                                |
-| [2026-12-16](2026-12-16.md) | `e0763d2..93f9ebc`   | secrets scrubbed from the record; a store kept as files in git; size limits                                           |
+| Day                         | Range                | In short                                                                                                                                         |
+| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [2026-12-23](2026-12-23.md) | `c7c83638..33f9c8d3` | slice-036, 031a, 031b, 031f, 031d and 031e: faster lists, the stores in packages, tests found by their tags, shorter checks, many dalbos at once |
+| [2026-12-22](2026-12-22.md) | `197d35fc..c7c83638` | slice-012d, 012e, 012f and 033: messages through dalbo, two commands at once, records committed by dalbo                                         |
+| [2026-12-21](2026-12-21.md) | `8676f09..197d35fc`  | slice-027, 029, 012c and 030: labels and pages for messages, Evolu read whole                                                                    |
+| [2026-12-20](2026-12-20.md) | `969801a..8676f09`   | the secrets scan in every `pnpm check`, its accepted lines approved                                                                              |
+| [2026-12-17](2026-12-17.md) | `93f9ebc..969801a`   | every command's help and parsing made from one catalog                                                                                           |
+| [2026-12-16](2026-12-16.md) | `e0763d2..93f9ebc`   | secrets scrubbed from the record; a store kept as files in git; size limits                                                                      |

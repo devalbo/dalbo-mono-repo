@@ -105,6 +105,11 @@ describe("what switches nothing off", () => {
     ["opened by two stars, the formatter's", "/** oxfmt-ignore */"],
     ["a comment that turns the lint on again", "/* oxlint-enable no-eval */"],
     ["a longer word, coverage's", "/* v8 ignore nextly */"],
+    ["a longer word, the lint's", "/* oxlint-disabled no-eval */"],
+    ["a longer word, the lint's other name", "// eslint-disabled"],
+    ["a longer word, the lint's for a line", "// oxlint-disable-next-lines no-eval"],
+    ["a longer word, the formatter's", "// oxfmt-ignored"],
+    ["a longer word, the formatter's other name", "/* prettier-ignored */"],
   ])("isn't found: %s", (_name, text) => {
     expect(foundIn(`${text}\n${CODE}\n`)).toEqual([]);
   });

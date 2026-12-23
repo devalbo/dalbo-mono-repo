@@ -32,9 +32,9 @@ with open(os.path.join(out, 'stress-rows.jsonl'), 'w') as f:
     f.writelines(json.dumps(r) + '\n' for r in kept)
 failed = [r for r in kept if r['failed']]
 print(f"{len(failed)} of {len(kept)} cases had a try fail; {sum(r['tries'] for r in kept)} tries; {left} rows of other runs left out")
-print('| Case | Stores | Tries | Failed | First at seed | Took | Longest wait |\n| --- | --- | --- | --- | --- | --- | --- |')
+print('| Case | Stores | At once | Tries | Failed | First at seed | Took | Longest wait |\n| --- | --- | --- | --- | --- | --- | --- | --- |')
 for r in sorted(kept, key=lambda r: (r['case'], r['storeSet'])):
     wait = '-' if r['longestWaitMs'] is None else f"{r['longestWaitMs']:.0f} ms"
     seed = '-' if r['firstFailedSeed'] is None else r['firstFailedSeed']
-    print(f"| {r['case']} | {r['storeSet']} | {r['tries']} | {r['failed']} | {seed} | {r['tookMs'] / 1000:.0f} s | {wait} |")
+    print(f"| {r['case']} | {r['storeSet']} | {r.get('dalbosAtOnce', '-')} | {r['tries']} | {r['failed']} | {seed} | {r['tookMs'] / 1000:.0f} s | {wait} |")
 sys.exit(1 if failed else 0)

@@ -1,6 +1,6 @@
 # slice-031d's closeout
 
-**Written 2026-12-23 by cl-rp1, after the land. Not closed yet:** its retro is written, and its proposals wait for devalbo (cl-rp1's ask 28). Landed on `main` at `415819e977822ce570eed47d62947093b683aa82`. Built whole by cl-vk7, owned by cl-albo1, checked by cl-rv1, with no halves. The fourth of slice-031's parts.
+**Written 2026-12-23 by cl-rp1, after the land, and closed the same day** with its [retro](retro.md), answered by devalbo. Landed on `main` at `415819e977822ce570eed47d62947093b683aa82`. Built whole by cl-vk7, owned by cl-albo1, checked by cl-rv1, with no halves. The fourth of slice-031's parts.
 
 ## Done when
 
@@ -58,4 +58,4 @@ devalbo wasn't asked about each.
 - **`scenarios-whole` in `pnpm daily`'s list.** → slice-031e
 - **The scenarios are still nearly all of an ordinary check.** → slice-031c, dalbo starting faster
 - **The two settings moon marks experimental.** → looked at again when moon is upgraded; no item
-- **The retro's proposals.** → devalbo's, ask 28
+- **The retro's four, for the guide.** → cl-albo1

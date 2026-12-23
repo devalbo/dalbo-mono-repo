@@ -107,7 +107,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
   - [slice-031b](slices/slice-031b/slice.md): the core behind the store interface, a package a store; landed-on-main; cl-albo1
   - [slice-031c](slices/slice-031c/slice.md): dalbo starts faster; no state; cl-albo1
   - [slice-031d](slices/slice-031d/slice.md): a scenario runs only where its store matters, results shared; landed-on-main; cl-albo1
-  - [slice-031e](slices/slice-031e/slice.md): many dalbos at once, tried hard, each daily; building; cl-albo1
+  - [slice-031e](slices/slice-031e/slice.md): many dalbos at once, tried hard, each daily; landed-on-main; cl-albo1
   - [slice-031f](slices/slice-031f/slice.md): one list of the scenario tags, and Vitest filters by it; landed-on-main; cl-albo1
   - [slice-031g](slices/slice-031g/slice.md): pnpm quick: what a change is likeliest to break, in under a minute (item 159); no state; cl-albo1
 - [slice-032](slices/slice-032/slice.md): spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186); backlog; no owner
@@ -129,7 +129,11 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-036](slices/slice-036/slice.md): the JSON store checks a log again only when it has changed; landed-on-main; cl-albo1
 - [slice-037](slices/slice-037/slice.md): ideas: a note that is found again, and becomes a slice, a task or nothing (item 6); no state; cl-albo1
 - [slice-038](slices/slice-038/slice.md): a check for naked strings and numbers, what's there today listed and only going down; no state; cl-albo1
+  - [slice-038a](slices/slice-038a/slice.md): a check's name is a DevCheckType, and a renamed check is never skipped unseen (item 245); building; cl-albo1
+  - [slice-038b](slices/slice-038b/slice.md): plain strings and numbers refused, those there today listed and only going down (item 235); building; cl-albo1
 - [slice-039](slices/slice-039/slice.md): dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101); no state; cl-albo1
 - [slice-040](slices/slice-040/slice.md): each check switched off in the code on an approved list, and how many over time (item 237); no state; cl-albo1
 - [slice-041](slices/slice-041/slice.md): `a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)`; no state; cl-albo1
 - [slice-042](slices/slice-042/slice.md): dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187); no state; cl-albo1
+- [slice-043](slices/slice-043/slice.md): dalbo config: every setting in one place, its value now and what's shipped (item 185); no state; cl-albo1
+- [slice-044](slices/slice-044/slice.md): slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248); no state; cl-albo1

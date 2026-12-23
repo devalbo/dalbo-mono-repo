@@ -119,3 +119,4 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 330, Dec 23 18:16:05 UTC: slice-031d is on `main` at `415819e977822ce570eed47d62947093b683aa82`, set and pushed: from now on a hand-off and a land rest on `pnpm check:whole` (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
 - msg 334, Dec 23 18:18:17 UTC: The 2026-12-23 daily has started: is all of yours on `records` ready for the checkpoint? (to cl-rv1)
 - msg 341, Dec 23 19:36:57 UTC: slice-031e's landing page is up to date and waits on three things; slice-035's summary is signed off at its new blobs (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 345, Dec 23 20:33:47 UTC: slice-031e is on `main`, and `AGENTS.md` has changed with it: is every file of yours on `records` ready to be committed? (to cl-rv1)

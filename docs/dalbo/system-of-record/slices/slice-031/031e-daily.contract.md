@@ -13,21 +13,27 @@ The [design](daily-many-at-once.plan-draft.md)'s, approved by devalbo 2026-12-22
 | `pnpm tests:list`                            | every test of every kind, a heading and a count each; no body run                                                                            |
 | `pnpm daily`                                 | every kind in `DAILY_KINDS`, from no cache, with `DALBO_TEST_RUN=daily`; the scenarios by `scenarios-whole`; one kind failing stops no other |
 
-`stress` is a moon task of `packages/dalbo`, never cached, and not in `pnpm check`. The store sets run side by side, on at most half the cores.
+`stress` is a moon task of `packages/dalbo`, never cached, and not in `pnpm check`. **How hard it presses is a setting, `dalbosAtOnce`: how many real dalbos are at one store together, 6** (devalbo, 2026-12-23: "we should make stress test level configurable, and having 5 dalbos going at once is a fine maximum for now"; "let's say 6, rather"; then "why are we worrying about duration of stress tests? i'd think it would be more focused on load at a given point in time", and "yes" to its being the load on one store). It takes the place of "half the cores".
+
+- **STRESS-03 and 05b have that many authors,** all on the one store, so a higher setting presses harder. Each of their tries runs with no other case beside it, so the load is the number set.
+- **The others have the number their own fault needs,** two sends, a send and three reads, a writer killed. They may run side by side, each on its own store, with never more than `dalbosAtOnce` dalbos in all. A setting too low for one fails it, naming both numbers: never made smaller, nor left out.
+- **In `packages/dalbo/tests/stress/stress.json`,** a whole number from 2, read through a schema and branded; `DALBO_STRESS_AT_ONCE=10 pnpm stress` for one run. Neither there, or either wrong, is refused, and nothing is assumed in the code.
+- **Each row keeps the setting it ran at,** so what breaks at 10 and not at 6 is seen as that. **That as many were at the store together is judged over all of a case's tries,** since one may fall short by chance (cl-vk7/372); a case that falls short fails, with 0 tries failed in its row. A send refused `STORE_LOCKED` fails at any setting: it's what says where the limit is.
+- **How long it takes is kept, and nothing is held to it.** A command past its own 60 s is still a failure, as one that never ends.
 
 ## The cases
 
 In `docs/dalbo/features/stress/`, a file a subject. The tries are first guesses, changed once they're timed.
 
-| ID         | File              | What                                                                                                                                                                                           | Sets             | Tries       |
-| ---------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------- |
-| STRESS-01  | `sends-at-once`   | an author who has sent before, two sends at once: both kept, each its own number                                                                                                               | all four         | 60          |
-| STRESS-01b | `sends-at-once`   | the same, by an author with no database yet                                                                                                                                                    | those with Evolu | 60          |
-| STRESS-02  | `sends-at-once`   | a send beside three plain reads: each exits 0, stderr empty, each run's record kept                                                                                                            | all four         | 60          |
-| STRESS-03  | `authors-at-once` | five authors sending, labelling and polling: each message once, each number once, the stores agree, none refused `STORE_LOCKED`. Its row keeps the longest wait and hold, from `usage --locks` | all four         | 20          |
-| STRESS-04  | `writer-killed`   | a writer killed before each of its steps in turn: what it was writing is there whole or not at all                                                                                             | all four         | a step each |
-| STRESS-05  | `with-a-relay`    | STRESS-01 with a relay running                                                                                                                                                                 | those with Evolu | 60          |
-| STRESS-05b | `with-a-relay`    | STRESS-03 with a relay running                                                                                                                                                                 | those with Evolu | 20          |
+| ID         | File              | What                                                                                                                                                                                                         | Sets             | Tries       |
+| ---------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ----------- |
+| STRESS-01  | `sends-at-once`   | an author who has sent before, two sends at once: both kept, each its own number                                                                                                                             | all four         | 60          |
+| STRESS-01b | `sends-at-once`   | the same, by an author with no database yet                                                                                                                                                                  | those with Evolu | 60          |
+| STRESS-02  | `sends-at-once`   | a send beside three plain reads: each exits 0, stderr empty, each run's record kept                                                                                                                          | all four         | 60          |
+| STRESS-03  | `authors-at-once` | `dalbosAtOnce` authors, 6, sending, labelling and polling: each message once, each number once, the stores agree, none refused `STORE_LOCKED`. Its row keeps the longest wait and hold, from `usage --locks` | all four         | 20          |
+| STRESS-04  | `writer-killed`   | a writer killed before each of its steps in turn: what it was writing is there whole or not at all                                                                                                           | all four         | a step each |
+| STRESS-05  | `with-a-relay`    | STRESS-01 with a relay running                                                                                                                                                                               | those with Evolu | 60          |
+| STRESS-05b | `with-a-relay`    | STRESS-03 with a relay running                                                                                                                                                                               | those with Evolu | 20          |
 
 **60 tries with no failure rule out a fault seen 1 time in 20 or more,** 19 times in 20; 20 tries, 1 in 7. `RulesOut` works it out, and the folder's README and `stress:list` say it.
 
@@ -85,19 +91,16 @@ STRESS-01 on evolu: 3 of 60 tries failed, the first at seed 17
 
 ## The cases that check this
 
-| Case      | How         | What                                                                                                                                                                                                                                      |
-| --------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DAILY-01  | unit        | `StepFor`: seeds 1 to the number of steps reach each once; one past the last begins again                                                                                                                                                 |
-| DAILY-02  | unit        | `RulesOut`: 60 gives 20, 20 gives 7, 1 gives 1                                                                                                                                                                                            |
-| DAILY-03  | unit        | every package's configs give a kind in `DAILY_KINDS`; one made up fails                                                                                                                                                                   |
-| DAILY-04  | unit        | the stress README's table is the files' IDs, tries and titles, a title being the scenario's own words; where one is, by file and line, is `stress:list`'s to say (cl-vk7/342#1)                                                           |
-| DAILY-01b | unit        | what judges a try, given a lost message, a number used twice, a slice half there, a refusal: failed, each                                                                                                                                 |
-| DAILY-01c | unit        | every function of `node:fs` that changes a file, in any package's `src/`, is counted by the module                                                                                                                                        |
-| DAILY-04b | unit        | no config or task of `pnpm check`'s reaches `features/stress/`                                                                                                                                                                            |
-| DAILY-05  | integration | `tests:list`'s counts are a real run's, an Outline a row each                                                                                                                                                                             |
-| DAILY-06  | by hand     | each STRESS case fails on a dalbo with its fault planted; STRESS-01 and 02 on `main` as it was at `f125945f`. By hand, since each takes a faulted copy and many tries                                                                     |
-| DAILY-07  | by hand     | `pnpm daily` goes on past a kind that fails, and exits as failed. By hand, since moon reads git                                                                                                                                           |
-| DAILY-08  | by hand     | three whole runs on the build: none fails; the time each took. By hand: the first before the hand-off, the other two after it and before the land (devalbo, 2026-12-23, asked just that by cl-rv1: "yes"), and each day after is the test |
+| Case      | How         | What                                                                                                                                                                            |
+| --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DAILY-01  | unit        | `StepFor`: seeds 1 to the number of steps reach each once; one past the last begins again                                                                                       |
+| DAILY-02  | unit        | `RulesOut`: 60 gives 20, 20 gives 7, 1 gives 1                                                                                                                                  |
+| DAILY-03  | unit        | every package's configs give a kind in `DAILY_KINDS`; one made up fails                                                                                                         |
+| DAILY-04  | unit        | the stress README's table is the files' IDs, tries and titles, a title being the scenario's own words; where one is, by file and line, is `stress:list`'s to say (cl-vk7/342#1) |
+| DAILY-01b | unit        | what judges a try, given a lost message, a number used twice, a slice half there, a refusal: failed, each                                                                       |
+| DAILY-01c | unit        | every function of `node:fs` that changes a file, in any package's `src/`, is counted by the module                                                                              |
+| DAILY-04b | unit        | no config or task of `pnpm check`'s reaches `features/stress/`                                                                                                                  |
+| DAILY-05  | integration | `tests:list`'s counts are a real run's, an Outline a row each                                                                                                                   |
 
 **cl-vk7 writes DAILY-01 to 05 from this, before cl-rv1 builds what they check** (slice-031b's retro, proposal 1; cl-rp1/322, who'd be reviewing its own tests): while slice-031f is reviewed, on stand-ins, in `checks/daily/`; 01b and 01c first; DAILY-05 once `tests:list` is there. **What judges a try is the build's own,** its types in cl-vk7's `judged.contract.ts` a start and no part of this (cl-vk7/342#2). What slice-031f's review sends back comes before them.
 
@@ -120,3 +123,5 @@ STRESS-01 on evolu: 3 of 60 tries failed, the first at seed 17
 - **2026-12-23:** the order, by devalbo's word: beside slice-031d, not after 031c. Nothing it promises changed.
 - **2026-12-23:** who writes DAILY-01 to 05. Nothing it promises changed.
 - **2026-12-23:** cl-vk7/342's two: a title, not a line, in the README's table; what judges a try is the build's.
+- **2026-12-23:** `dalbosAtOnce`, the load on one store, 6, a setting and a field of each row, in place of "half the cores" (devalbo; cl-vk7/372#3, cl-rv1/428).
+- **2026-12-23:** DAILY-06, 07 and 08 taken out: they ask for runs, and that isn't a contract's to ask (devalbo: "contract asking for certain test runs seems an overuse of what my understanding a "contract" is"; cl-rv1/430). 06 and 07 were done by hand and are in the plan; 08's third daily isn't waited for, and each day after is the test.

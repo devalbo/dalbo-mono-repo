@@ -958,9 +958,18 @@
 - **Asked:** 2026-12-23.
 - **Answer:** devalbo, 2026-12-23: "i approve slice 40". The dependency is named in its design, and was in the question.
 
-### cl-albo1 ask 86: slice-035 landed switched off, approved again? - open
+### cl-albo1 ask 86: slice-035 landed switched off, approved again? - closed
 
 - **Kind:** decide.
 - **Framing:** what you asked of cl-ops1, designed: "How it lands" in `slices/slice-035/plan-draft.md`. The store itself is the switch; two parts landed off, sample migrations, one migration, a day's use, then the switch taken out. It changes ask 83's answer in one way: the migration is run once, after both parts, not with the first. (a) approve, once the four have read it (recommended); (b) say what to change.
 - **Blocks:** nothing till slice-035's turn.
 - **Asked:** 2026-12-23.
+- **Answered:** 2026-12-23, with a message's summary in it: "yes". The blobs are in the plan's State. Closed.
+
+### cl-albo1 ask 87: what `dalbo monitor` may spend - closed
+
+- **Kind:** decide.
+- **Framing:** slice-042's design, `slices/slice-042/plan-draft.md`, "For devalbo". A monitor lets a clanker wait for its messages, and each wake is a turn, which costs tokens. (1) How often may one wake its clanker? Two that both wait can answer each other till the time is up. (a) `--wakes <number>`, once if left out (recommended); (b) `--again`, no limit but the time. (2) Does a message that asks nothing, sent for the record, wake it? (a) No: logged, and read at the next wake (recommended); (b) yes, as any message.
+- **Blocks:** slice-042's reading by the four.
+- **Asked:** 2026-12-23.
+- **Answered:** 2026-12-23: "1 - maximum is fine, but should also be configurable via workspace config"; "2 - i agree with no, wait for next wake". Closed.

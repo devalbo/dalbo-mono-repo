@@ -42,7 +42,7 @@ Once a day, many real dalbos use one throwaway store hard, on every store set, a
 3. **The cases,** each many times over, in an order given by a seed:
    - **Two sends at once** by one author, one with a database and one new. Both kept.
    - **A send beside plain reads.** Each exits 0, nothing on stderr, and each run's record is kept.
-   - **Five authors at work at once,** sending, labelling and polling, as clankers do. Every message is there once, every number is used once, the stores agree.
+   - **As many authors as the setting, 6, at work at once on one store,** sending, labelling and polling, as clankers do. Every message is there once, every number is used once, the stores agree.
    - **A writer killed at a named step chosen by the seed,** stopped there as `pauseSecret.ts` stops one, not after a time, or the seed couldn't run the same kill again (cl-rp1/244#5). The next command works, and what was being written is there whole or not at all.
    - **The first and third again with a relay running,** since Evolu writes what a sync brings without dalbo's lock; slice-033 tried that 40 times in all (cl-rp1/244#7).
    - **The lock timed:** the longest wait and hold in each run, once the timings subslice is in.
@@ -51,7 +51,7 @@ Once a day, many real dalbos use one throwaway store hard, on every store set, a
    **Each case says what its tries can rule out:** 60 with no failure rules out only a fault seen 1 time in 20 or more. **Each process has a bound,** past which it's a failure and not a wait (cl-rp1/244#6).
 
 4. **Any failure is a finding,** not a flake: nothing is tried again to make it pass. It becomes a case that fails every time, in `pnpm check`, with its fix.
-5. **Its time is measured, with no limit yet** (devalbo): each case has a set number of tries, and its duration is kept with its row, each daily. The store sets run side by side, on never more than half the machine's cores. A limit is set from what's measured, if one's wanted.
+5. **Its time is measured, with no limit yet** (devalbo): each case has a set number of tries, and its duration is kept with its row, each daily. The store sets run side by side, with never more than 6 dalbos at once, a setting (devalbo, 2026-12-23; half the machine's cores till then). What's looked for is load at a moment, and not time. A limit is set from what's measured, if one's wanted.
 6. **`pnpm daily` runs all the daily's tests, a group of kinds** (devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types"): every kind `pnpm check` has, with `DALBO_TEST_RUN=daily`, so more tries and the ones tagged `daily+`; and `stress`. **One list of kinds,** so a new one joins by a line. From no cache. The scenarios run on all four store sets, by slice-031d's `scenarios-whole` once it's there (devalbo, 2026-12-22: "all four before landing and in dailies"). A kind that fails doesn't stop the others.
 7. **What's slow in `pnpm check` for little may move here,** one case at a time, each devalbo's to approve: slice-031's to propose, not this slice's.
 8. **How a case is written, found and run alone** (devalbo, 2026-12-22: "yes, but i'm not sure how the test case(s) will be denoted/organized/findable/filtered"). As the scenarios are now, so there's nothing new to learn:

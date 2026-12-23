@@ -580,7 +580,7 @@ the answers quoted.
 - **Answered:** 2026-12-23, devalbo, in my session: 1 and 5, "Take it (Recommended)"; 2, "this really only makes sense for outside dependencies, doesn't it?"; 3, "i don't think we should rewrite historic documents to update terms... the change should be documented and discoverable during a review/archival exercise"; 4, "this sounds like something a tool should handle rather than leave in a potentially fuzzy document".
 - **Closed:** 2026-12-23; sent to cl-albo1 for the guide and slice-003b.
 
-### cl-rp1 ask 28: do you take slice-031d's four retro proposals? - open
+### cl-rp1 ask 28: do you take slice-031d's four retro proposals? - closed
 
 - **Kind:** decide.
 - **Framing:** slice-031d landed on `main` on 2026-12-23, ten minutes from its sign-off to the push, with nothing sent back at its review that blocked. These four are from the notes of all of us; each is a change to the guide.
@@ -592,3 +592,22 @@ the answers quoted.
 - **Done when:** your answer to each, quoted here and in `slices/slice-031d/retro.md`.
 - **Waits on it:** slice-031d's closing, nothing else.
 - **Asked:** 2026-12-23, in my session.
+- **Answered in part:** 2026-12-23, devalbo, in my session: "1 - how accurate do you think you could have been and why?; 2 - need better explanation; 3 - yeah, this seems pretty basic; 4 - we can try it, but monitor what it's costing in terms of back and forth comms". So 3 is taken, and 4 on trial, its cost kept. 1 and 2 were explained the same day.
+- **Answered:** 2026-12-23, devalbo, in my session: "i agree with 1, overall, but for a range/guess, give a reason/justification for estimate to verify against; 2 - yes, this is generally good design/testing anyway".
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 29: do you take slice-031e's four retro proposals? - closed
+
+- **Kind:** decide.
+- **Framing:** slice-031e, the daily stress tests, landed on `main` on 2026-12-23. Its review found that a stress case passed with every label lost, after two whole dailies had passed. These four are from the notes of all of us; each is a change to the guide.
+  - 1: whoever writes a case's check takes each thing the case promises, and plants its loss, before the build. "Lose nothing" was tried for messages, and not for labels or seen marks. It costs a few more planted faults, a minute or so each by cl-vk7's one.
+  - 2, put right the same day, once cl-ops1's and cl-rv1's answers were in: where two review one build, it's said beforehand that one reads it and the other plants faults. cl-vk7 and cl-rp1 found three of the same things. Both reviews are kept: they made one round, and each found what the other hadn't. It costs a line in the hand-off.
+  - 3: a long run, `pnpm daily` or `pnpm stress`, is made after the review and not before. Both dailies, 49 minutes, were of cases the review then changed. What's lost: a fault only a long run shows is found later.
+  - 4: a limit in a plan says in one sentence what it protects, before its number. The limit on stress was changed three times, as nobody had said what it was for. It costs a sentence.
+- **Mine:** take all four.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031e/retro.md`.
+- **Waits on it:** slice-031e's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered in part:** 2026-12-23, devalbo, in my session: "1 - i think i said yes already; 2 - this makes sense; 3 - yes; 4 - not sure why this arose". So 1 to 3 are taken. 4 was explained the same day, and I'd now drop it.
+- **Answered:** 2026-12-23, devalbo, in my session, of 4: "i don't want clankers to manage machine limits or prescribe behavior without real reasoning... we should leverage observations and compensate/adapt rather than try to be optimal up front... this ends up with unreasoned restrictions being set up and being observed wihtout understanding the why". Not taken; the software principles' 18 in its place.
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.

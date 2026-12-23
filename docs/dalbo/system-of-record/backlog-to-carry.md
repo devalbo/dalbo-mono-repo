@@ -33,6 +33,7 @@ msg 115); it leaves this page once slice-017 lands.
      each agent, people and clankers alike, what it's on and what it waits on; one agent's line opens to its own view,
      what waits on it: the decisions asked of it, the reviews and approvals it owes, the messages to it unanswered, the
      writes given it to run. The same structure at each level, in the terminal and in slice-021's plugin.
+     **Every clanker in two lines, `dalbo view clankers`** (devalbo, 2026-12-23: "i think we're getting close to needing a way to show status of all clankers in one or two lines in a view"). The first, what each is on and when it last did anything; the second, whom to poll. cl-albo1's trial from the rows, `slices/slice-039/by-hand/view_clankers.py`. **What each is on is inferred from what it does, and never asked of it** (devalbo, the same day: "status should really be able to be inferred by clanker actions/commands"): its last act, a commit on a slice's branch or a message, by its entries and what it's about. `agent status` (item 115) is then for what no act shows, as being away. **What would make it sure:** each run keeping the branch and the slice it was run on, as `commandRan` doesn't today; and the acts of slice-035, in place of reading a message's words.
      **The tables cl-albo1 answers with, from the slices' rows** (devalbo, 2026-12-23, of the roadmap's: "can we make a
      dalbo view command with subcommands to show these tables populated from slice data?"). cl-albo1's proposal, a
      subcommand each: `dalbo view roadmap`, what's building, then what's next in order, with what each waits for and what it
@@ -840,6 +841,14 @@ designed._
      feature flags. This item moves the rest behind it: `dalbo/workflows.json` (the workflows' state machines),
      `dalbo/branches.json`, `dalbo-store.json`, and item 148's agents' names; each section's place decided at its design,
      kept where it is unless the design says why not. The guide's concepts, under Workspace config. _Needs first:_ slice-012f.
+
+     **Every knob in one place, and a way to see them** (devalbo, 2026-12-23, of `dalbo monitor`: "feel like we need a workspace config section or subsection of code area with corresponding interface to examine what knobs/dials are available for customization"). **slice-043** (`MU9hzQHk`), made the same day, as the first part of this item and before slice-042, whose `monitor` section is its first new user:
+
+     - **In the code,** `packages/dalbo/src/workspace/`, a file a section. Each knob is declared once: its name (`monitor.wakes`), what it does in a line, its type, and what's shipped. A setting that isn't declared there can't be read.
+     - **To see them,** `dalbo config`: every knob, a line each, with its value now, what's shipped, and where the value is from. `dalbo config monitor.wakes` says one whole, with what it may be. A read, and nothing's changed by it.
+     - **To change one,** the section's file in `config/` on `records`, by hand at first; a name or a value it doesn't know is refused, by name.
+     - **First in it:** the feature flags, which there are, and `monitor`. The rest of this item's files move in later, one by one.
+
 186. **Spike: D2 for the graphs dalbo draws, slices and what each needs first.** Added as slice-032 (`L_q3qhKM`), no owner yet; **linked with slice-020** (devalbo, 2026-12-21: "link it up with
      20"), whose "what it needs first" is the graph this spike draws, by a note on each till item 36's `slice link` records it. **Its edges are item 36's, as designed** (devalbo, 2026-12-21: "i think we have dependency syntax
      planned as well"): `slice link <slice> --blockedby <slice|item>` (`needs` the same word), read by `slice blockedby`,
@@ -872,7 +881,7 @@ designed._
      message to several agents wakes; and AGENTS.md's two rules it meets, "ALL COMMUNICATION GOES THROUGH THE
      MAINTAINER" and "READ MESSAGES ONLY WHEN devalbo SAYS", whose change is devalbo's. Catalogued as a wish.
 
-     **Interviewed 2026-12-23, whole:**
+     **slice-042** (`hwdJwEUq`), made 2026-12-23. **Interviewed the same day, whole:**
 
      - **A command of its own, `dalbo monitor`, and no option of `poll`** ("i think the monitor thing is along the terminology i wanted rather than modify poll"). `--wait` above is dropped.
      - **What wakes it:** "the results of a poll query that aren't empty", but never a receipt alone, nor what was owed before it began. A new message or a change to the agent's slices does.
@@ -1046,7 +1055,7 @@ closeout, in `retro.md` beside it (merging.md 5)."
      approved. Its design asks what the link looks like, for any fact and not approvals alone, and where it opens (the terminal, GitHub, a
      page). _Needs first:_ slice-002c, which makes an approval a fact. _Near:_ slice-019 (documents reached by reference), slice-026 (pages as routes).
 
-201. **Many dalbos at once, tried hard, each daily.** devalbo, 2026-12-22, of the two-at-once runs made by hand for slice-033: "we should have a test suite for some of these to run as higher level daily
+201. ~~**Many dalbos at once, tried hard, each daily.**~~ **Closed by slice-031e** (2026-12-23): `pnpm daily` and `pnpm stress`. devalbo, 2026-12-22, of the two-at-once runs made by hand for slice-033: "we should have a test suite for some of these to run as higher level daily
      tests", then "especially if they take chunks of time". A suite of its own, not in `pnpm check`: `pnpm check` keeps the cases that fail every time, and this one holds what's found by chance or takes minutes. First in it, on every
      store set: two sends at once by one author, known and new (`two-sends-24-pairs.mjs`); a send with plain reads beside it (`slices/slice-031/checks/send-and-reads-at-once.mjs`); writers killed partway, then
      read; the lock's waits and holds. It says how many of how many failed, keeps the count, the seed and the machine's load a row a daily, and a failure becomes a case that fails every time, in `pnpm check`. It runs
@@ -1359,3 +1368,37 @@ closeout, in `retro.md` beside it (merging.md 5)."
 - **It goes by who reads, not who runs** (devalbo, 2026-12-23: "yeah, it's going to be tricky to figure out "who" is setting it"). dalbo can tell a person's terminal from a clanker's session by `DALBO_CLANKER`. It can't tell a line devalbo typed as `/dalbo`, which a clanker runs and devalbo reads.
 - **Two slash commands, so dalbo never guesses** (devalbo, the same day: "yeah, we might need /dalbo and another slash command to handle the intention aspect"). `/dalbo` stays literal: the line as typed, its output as is. The other takes what's meant, in words or as a line: the clanker works out the command, adds what helps a person, shows the exact line it ran, and gives a write to devalbo as now. Its name is devalbo's to choose; cl-albo1 suggests `/ask-dalbo`. It's a file in `.claude/commands/`, so it needs nothing of dalbo's, and can come before the setting.
 - _Needs first:_ slice-039, and a second view, so there's more than one flag to set.
+- **`/ask-dalbo` goes by itself, and no longer with slice-038** (devalbo, 2026-12-23: "i don't know that we need the ask-dalbo implementation with it"). The draft devalbo approved is [ask-dalbo.md](slices/slice-038/ask-dalbo.md); its marks are still devalbo's to pick. It's one file and a line in `AGENTS.md` beside `/dalbo`'s: a small docs slice, or carried by the next one that changes the slash commands.
+
+244. **A check that a test reads only the files its task names.** cl-rp1/398, 2026-12-23. moon takes a test's pass from its cache unless a file its task names has changed, so a test that reads another passes when what it guards is broken. Traced once, by hand, in slice-031d; the same day slice-031e had three more, found by reading (398#2).
+
+- **What it'd do:** each kind of test run once with the files it opens written down, the dalbos it starts too, and each one its task doesn't name refused. cl-vk7 traced them so for slice-031d.
+- **When:** daily, not in each check, since it's a run of every kind.
+- _Needs first:_ nothing.
+
+245. **A renamed check is never skipped unseen: `DevCheckType`.** From slice-031d's review and slices 031e's and 038's messages, 2026-12-23. `moon run` and `moon exec` drop a task that isn't there with no word, and exit 0, so a check since renamed stops running and everything passes. Designed as part of slice-038, and taken out as another job (devalbo: "unrelated tasks in a slice complicate verification").
+
+- **Which check it is has a type of its own, `DevCheckType`,** branded and from one closed list, `DEV_CHECK_TYPES`: `typecheck`, `lint`, `coverage`, `scenarios`, `scenarios-whole` and the rest that a script of the root's runs (devalbo, 2026-12-23, of a renamed check being skipped with no word: "check "types" should really be branded"; then, of its name, "let's call them DevCheckType"). They're plain strings today, in `DAILY_TASKS` and `daily.ts` (slice-031e) and in `package.json`.
+- **In the code,** whatever names a check takes a `DevCheckType`, `DAILY_TASKS`' values too, so a wrong one doesn't compile.
+- **Outside it,** where no compiler looks, NAKED-05 reads the names in `check` and `check:whole` through the schema, so one that isn't in the list is refused by name; and holds each in the list to a task in a `moon.yml` or `.moon/tasks/`. So a rename is made in all three places or fails.
+- slice-031g's `MoonTask`, a package's task as `dalbo:coverage`, is another thing, and takes its second half from this.
+- **Its case, once NAKED-05,** to be named for its own slice: the root's `package.json`: `check` and `check:whole` the same but for `scenarios` and `scenarios-whole`; a task in one alone, each way, fails; a task named that no `moon.yml` nor `.moon/tasks/` has, in both, fails, by the reading slice-031e has for `DAILY_TASKS`; a name that is no `DevCheckType`, refused by name; a `DevCheckType` with no task, fails; `check:whole` with `--force` and `DALBO_TEST_RUN=whole`. cl-rv1's first half is written, `slices/slice-038/checks/sameTasks.test.ts`, and moves with it.
+- **The root's `moon.yml` is one of the files read** (cl-vk7/372#1): `format`, `sizes`, `secrets-scan`, `package-rules` and `limits` are only there. slice-031e's reading has it, at `d44d90ac`.
+- **The other way round too** (cl-vk7/372#2): a task in moon's files that isn't a `DevCheckType`, or a `DevCheckType` that none of `check`, `check:whole`, `daily` and `stress` runs, fails, being a check nobody runs. None today.
+- **Built as** cl-vk7 tried it: the list in `packages/vitest-preset` beside `DAILY_TASKS`, and a function that takes one of its words and gives the branded one, with no cast.
+- _Needs first:_ slice-031e on `main`, for its reading of `DAILY_TASKS`. Small, and next after it.
+- **slice-038a** (`VJKJfp_9`), 2026-12-23, part of slice-038; its plan is `slices/slice-038/038a-check-names.plan-draft.md`.
+
+246. **`AGENTS.md` says cl-albo1 may run a git write once devalbo has said go.** cl-rp1/398#5, 2026-12-23. It says so of dalbo's writes alone (slice-031e), and the last land's merge and push were run so. Where any other git write "is the trigger to give the maintainer the command instead", add: "**or cl-albo1 runs it, as with a dalbo write, once devalbo has seen its plan and said go**". One sentence, for the next slice of `AGENTS.md`'s own.
+
+247. **A design queue beside the roadmap.** devalbo, 2026-12-23: "in addition to roadmap, we might also need a design/review queue... then, clankers that have some free time can do design reviews so they're not interering with work going into main". By hand since that day, "The design queue" in `roadmap.md`.
+
+- **What it'd be:** each design waiting to be made or read, in order, with who has read it and who hasn't, from the slices' rows and the reviews'. `dalbo view designs`, and in a poll that finds nothing, a line naming the first that's yours.
+- **It shows who owes what for each slice** (devalbo, the same day: "design queue should show who owes what for each slice, btw"): a column for each clanker and for devalbo, with what's owed now apart from what waits on it. Green for done, red for owed, white for what waits (devalbo, the same day: "this is pretty good"). By hand in `roadmap.md`.
+- **What makes it one:** a slice with a plan and no approval; a reader's yes or findings, at a version (slices 002c, 003b, 035).
+- _Needs first:_ item 101, slice-035.
+
+248. **`slice start` in one go.** The folder, the branch, the plan's commit, the install and `building`, by one command. devalbo, 2026-12-06: "have me do the git commits for now, and we can have dalbo take over as we progress"; and 2026-12-23, "sure" to its being written up, after the same nine lines were run three times in a day. slice-044, drafted: it's defined by what `slice start` does now, and held to it by tests (devalbo, the same day: "don't delete any functionality we already have... tests should be able to assert equivalence of operations").
+
+- **Gathers:** "dalbo makes a slice's branch itself" (`docs/requirements.md`, not numbered). Items 40, 179 and 180 stay their own.
+- _Needs first:_ nothing. Its one setting would be shown by slice-043.

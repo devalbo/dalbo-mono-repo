@@ -45,6 +45,13 @@ describe("a naked type", () => {
     ["Number, with a capital", "export type A = Number;", ["n@17"]],
     ["what String gives", "export type A = ReturnType<typeof String>;", ["s@17"]],
     ["what Number gives", "export type A = ReturnType<typeof Number>;", ["n@17"]],
+    ["what a list of strings holds", "export type A = string[][number];", ["s@17"]],
+    ["a tuple of one", "export type A = [number];", ["n@18"]],
+    ["a map's key", "export type A = Map<number, B>;", ["n@21"]],
+    ["an index's, by number", "export interface A { [b: number]: C }", ["n@26"]],
+    ["a record's by string", "export type A = B[string];", ["s@19"]],
+    ["an index with something beside it", `export type A = B[number | "c"];`, ["n@19"]],
+    ["an index by Number, with a capital", "export type A = B[Number];", ["n@19"]],
   ])("is found as %s", (_name, text, places) => {
     expect(at(text)).toEqual(places);
   });
@@ -75,6 +82,10 @@ describe("what only looks like one", () => {
     ["what another function gives", "export type A = ReturnType<typeof b>;"],
     ["another's String", "export type A = z.String;"],
     ["a literal", `export type A = "string" | 3;`],
+    // `X[number]` says "one of this list's items", and no brand could go there (Design 1, cl-vk7/376).
+    ["a list's index", "export type A = (typeof B)[number];"],
+    ["a named list's index", "export type A = B[number];"],
+    ["the index of a list within another's", `export type A = B["c"][number][number];`],
   ])("is let by: %s", (_name, text) => {
     expect(at(text)).toEqual([]);
   });

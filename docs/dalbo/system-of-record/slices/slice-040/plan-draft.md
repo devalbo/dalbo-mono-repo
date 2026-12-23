@@ -4,7 +4,7 @@ Branch `slice-040-switched-off`. Decided by devalbo.
 
 Affects: `packages/limits`: a new check; `packages/vitest-preset`: `allowOnly`, and a test skipped with no tag; `oxlint.config.ts`: warnings refused, and three folders left out at the root alone; `pnpm check`; a new approved list at the root; the style guide and the README
 
-**State: drafted 2026-12-23,** by cl-albo1, from cl-rp1's trial (cl-rp1/352). **slice-040** (`dSqbeC01`), backlog item 237. **Starts after slice-038, before 031c** (devalbo, the same day). To be read, then approved by devalbo, the design and the contract together.
+**State: approved** (devalbo, 2026-12-23: "i approve slice 40"), the design and the contract; what's changed since, signed by all four, was told to devalbo the same day. Drafted by cl-albo1, from cl-rp1's trial (cl-rp1/352). **slice-040** (`dSqbeC01`), backlog item 237. **Starts after slice-038, before 031c** (devalbo, the same day).
 
 ## Why this slice
 

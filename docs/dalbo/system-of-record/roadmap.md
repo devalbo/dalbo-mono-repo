@@ -138,7 +138,7 @@ stores; "who's who" and `dalbo monitor` for the gaps. The order is kept there, n
 closed: the poll hook is kept (devalbo, 2026-12-22).
 
 **The critical path now** (2026-12-23): slices 031d and 031e, building side by side, 031e landing second (devalbo, 2026-12-23, asked "Do you want cl-rv1 to build slice-031e at the same time as cl-vk7 builds slice-031d, once 031f has landed?": "yes"); then slice-038, the naked types check, put before 031c by devalbo the same day (ask 80: "1 - yes; 2- yes"), over the earlier "don't change order... let's just get all of 31 done"; then slice-040, the checks switched off; then 031c, 031g (the quick check), slice-039 (`dalbo view roadmap`), slice-041 (the qualified failure), item 232, slice-020, slice-002e's first part, 035, 002c, 003b and 003c.
-**Now, 2026-12-23:** slice-031d landed on `main` at `415819e9`, and is pushed. **Built:** 031e by cl-rv1, landing next. **For devalbo to approve:** how slice-035 lands. **Approved, waiting their turn:** slices 038, 040, 039, 041, 031c, 031g, slice-020, and 035, 002c and 003b. **To be designed:** item 232, slice-002e's first part, slice-003c.
+**Now, 2026-12-23:** slice-031d landed on `main` at `415819e9`, and is pushed. **Built:** 031e by cl-rv1, landing next. **Approved 2026-12-23:** how slice-035 lands. **Approved, waiting their turn:** slices 038, 040, 039, 041, 031c, 031g, slice-020, and 035, 002c and 003b. **To be designed:** item 232, slice-002e's first part, slice-003c.
 **Not set:** where slice-023, slice-013b and slice-003a4 go among those. cl-albo1 suggests after slice-003b.
 
 **Blockers now** (devalbo, 2026-12-15: track "why a slice can't start" as soon as it's known; by hand until item 105), each
@@ -180,19 +180,38 @@ in every plan (15), P8 by devalbo recording each started slice's workflow at 003
 
 By hand, and the one place it's kept, since no row has it (item 101): `dalbo view roadmap plan` is made from this table (`slices/slice-039/by-hand/view_roadmap.py plan`), each state read from the store.
 
-| #   | Slice              | What you get                                    | Where it is                                        |
-| --- | ------------------ | ----------------------------------------------- | -------------------------------------------------- |
-| 1   | slice-031e         | many dalbos at once, tested hard every day      | handed off at `ea2eb00f`, being reviewed by cl-vk7 |
-| 2   | slice-038          | plain, untyped strings and numbers get caught   | approved, next to build                            |
-| 3   | slice-040          | every switched-off check listed, with its trend | approved                                           |
-| 4   | slice-031c         | dalbo starts faster                             | approved                                           |
-| 5   | slice-031g         | `pnpm quick`, a check in under a minute         | approved                                           |
-| 6   | slice-039          | this view, made by dalbo                        | approved; flavors being added                      |
-| 7   | slice-041          | tests for things not built yet                  | approved                                           |
-| 8   | item 232           | run only the checks you want, where you want    | an interview with devalbo                          |
-| 9   | slice-020          | why a slice can't start                         | approved                                           |
-| 10  | slice-002e, part 1 | the groundwork slice-035 waits for              | to be designed                                     |
-| 11  | slice-035          | messages that say what they do                  | its summary being read, then devalbo's approval    |
-| 12  | slice-002c         | approvals recorded by command                   | approved, waits for slice-035                      |
-| 13  | slice-003b         | hand-offs and reviews by command                | approved, waits for slice-035                      |
-| 14  | slice-003c         | landing by command                              | to be designed                                     |
+| #   | Slice              | What you get                                            | Where it is                                          |
+| --- | ------------------ | ------------------------------------------------------- | ---------------------------------------------------- |
+| 1   | slice-038b         | plain, untyped strings and numbers get caught           | being built by cl-vk7; its list waits for slice-038a |
+| 2   | slice-038a         | a renamed check is never skipped unseen: `DevCheckType` | started; its tests by cl-rv1, the build by cl-vk7    |
+| 3   | slice-040          | every switched-off check listed, with its trend         | approved                                             |
+| 4   | slice-031c         | dalbo starts faster                                     | approved                                             |
+| 5   | slice-031g         | `pnpm quick`, a check in under a minute                 | approved                                             |
+| 6   | slice-039          | this view, made by dalbo                                | approved; flavors being added                        |
+| 7   | slice-041          | tests for things not built yet                          | approved                                             |
+| 8   | item 232           | run only the checks you want, where you want            | an interview with devalbo                            |
+| 9   | slice-020          | why a slice can't start                                 | approved                                             |
+| 10  | slice-002e, part 1 | the groundwork slice-035 waits for                      | to be designed                                       |
+| 11  | slice-035          | messages that say what they do                          | approved, waits for slice-020 and slice-002e, part 1 |
+| 12  | slice-002c         | approvals recorded by command                           | approved, waits for slice-035                        |
+| 13  | slice-003b         | hand-offs and reviews by command                        | approved, waits for slice-035                        |
+| 14  | slice-003c         | landing by command                                      | to be designed                                       |
+
+### The design queue
+
+**What's to be designed or read ahead of its turn, for whoever has time free** (devalbo, 2026-12-23: "in addition to roadmap, we might also need a design/review queue... then, clankers that have some free time can do design reviews so they're not interering with work going into main"). In order. **Work on the way to `main` comes first, always:** a build, its checks, its review, its land. With none of that yours or waiting for you, take the first here you haven't done. It's read alone, so it runs no test and needs no quiet machine.
+
+**Who owes what** (devalbo, the same day: "design queue should show who owes what for each slice, btw"). 🔴 is owed now, 🟢 is done, ⚪ waits for a 🔴 in its row, and a `-` owes nothing (devalbo, the same day: "can we try with green/red coloring for done/not done items?"). The words stay beside the color, for whoever can't tell the two apart. Whoever does theirs says so by a message, and cl-albo1 changes the row.
+
+| Place | Design                                       | cl-albo1                                                                  | cl-vk7                                | cl-rv1                     | cl-rp1                             | cl-ops1                    | devalbo                |
+| ----- | -------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------- | -------------------------- | ---------------------------------- | -------------------------- | ---------------------- |
+| D1    | slice-043, `dalbo config`                    | 🔴 a new version, answering all four                                      | 🟢 read: 5 block, as cl-rv1 (msg 382) | 🟢 read: 5 block (msg 436) | 🟢 read: 1 blocks (msgs 424, 434)  | 🟢 read: 2 block (msg 348) | ⚪ approve             |
+| D2    | slice-042, `dalbo monitor`                   | 🔴 a new version, answering all four, its wake's prompt a part of its own | 🟢 read: 3 block (msg 382)            | 🟢 read: 5 block (msg 438) | 🟢 read: 3 block (msgs 425 to 434) | 🟢 read: 3 block (msg 348) | ⚪ approve             |
+| D3    | slice-044, `slice start` in one go           | 🟢 its contract; ⚪ then answer all four                                  | 🔴 read it                            | 🔴 read it                 | 🔴 read it                         | 🔴 read it                 | ⚪ approve             |
+| D4    | slice-039, the roadmap view's three flavors  | 🔴 into its contract                                                      | ⚪ read                               | ⚪ read                    | ⚪ read                            | ⚪ read                    | ⚪ approve             |
+| D5    | slice-002e, part 1, what slice-035 waits for | 🔴 ask devalbo the questions, then design it                              | ⚪ read                               | ⚪ read                    | ⚪ read                            | ⚪ read                    | ⚪ answer, and approve |
+| D6    | the contracts of slices 031g and 035         | 🔴 bring them up to the contract check                                    | -                                     | -                          | -                                  | -                          | -                      |
+
+Each one's plan is `slices/<slice>/plan-draft.md`, its contract beside it. slice-031g's is in `slices/slice-031/`.
+
+slices 042 and 043 are designed and not on the short list (devalbo, the same day): a yes here builds nothing.

@@ -45,12 +45,20 @@ export const afterKillSchema = z.discriminatedUnion("is", [
 ]);
 export type AfterKill = Inferred<typeof afterKillSchema>;
 
-/** One case, on one store set, one day: a line of `stress-rows.jsonl`. */
+/**
+ * How hard the cases press: how many real dalbos are at one store together, in `stress.json`, or `DALBO_STRESS_AT_ONCE` for
+ * one run (devalbo, 2026-12-23). Two at least, since one alone is no load.
+ */
+export const dalbosAtOnceSchema = defaultBranded("DalbosAtOnce", z.int().min(2)).schema();
+export type DalbosAtOnce = Inferred<typeof dalbosAtOnceSchema>;
+
+/** One case, on one store set, one day: a line of `stress-rows.jsonl`. Lines from before 2026-12-23 have no `dalbosAtOnce`. */
 export const stressRowSchema = z.strictObject({
   atTime: defaultBranded("StressRunAt", z.iso.datetime()).schema(),
   atCommit: defaultBranded("StressCommit", z.string().regex(/^[0-9a-f]{40}$/u)).schema(),
   case: stressIdSchema,
   storeSet: storeSetNameSchema,
+  dalbosAtOnce: dalbosAtOnceSchema,
   tries: triesSchema,
   failed: failedTriesSchema,
   seed: seedSchema,

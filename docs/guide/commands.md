@@ -106,6 +106,7 @@ dalbo
 ├── status [--agent <agent>]       each agent the rows name: its messages unseen and owed; its slices part a stub till item 101's view   built: slice-012e; the slices part, item 101; the paths, item 117
 ├── view <name>                     a named view, one question answered from the facts      wish: item 101
 │   ├── critical-path               the steps left to the top of the order landing: who holds the next, who waits, who goes on   by hand (concepts, "The critical path"); wish: item 117
+│   ├── clankers                 every clanker in two lines: what each is on and when it last did anything; whom to poll   named: item 101; a script by hand
 │   ├── polls                       each agent: poll it now, and why; it can wait; it needs none        by hand (slices/slice-034/poll-next/poll_next.py); wish: item 209, 2026-12-22
 │   ├── roadmap [short|full] [--show-grid] [--format table|markdown]   the slices open now: short, or every one and column, with what isn't built yet   by hand (slices/slice-039/by-hand/view_roadmap.py); designed: slice-039; the flavors proposed
 │   ├── roadmap plan [--show-grid]          the order meant, and what each slice gives   by hand (slices/slice-039/by-hand/view_roadmap.py plan); wish: item 101, 2026-12-23
@@ -139,8 +140,10 @@ dalbo
 │   └── sliks [--from <agent>] [--to <agent>] [--unseen] [--owed]   every message, oldest first, who's seen it and what came of it; --unseen and --owed need --to   built: slice-012e
 ├── inbox --unread                  every agent with a message unseen: its count and its oldest, by agent; no agent, so the user's own shell can run it; a bare inbox is a usage error   built: slice-012e
 ├── poll <agent>|--self  [--exit-code]  [--check]   the runner's new messages, what it owes, what came of what it sent, its slices changed; nothing to do, one line   built: slice-012d
-├── monitor <agent>|--self --for <duration> [--again]   waits till there's a new message for it or a change to its slices, then prints its poll; a line when the time is up; receipts only logged   wish: item 187, interviewed; its options proposed
-│   └── stop <agent>|--all       ends its monitor, and its going on after a message   wish: item 187
+├── config [<knob>]              every setting of the workspace, its value now, what's shipped and where the value is from; or one, whole   named: slice-043
+├── monitor <agent>|--self --for <duration> [--wakes N]   waits till there's a new message for it or a change to its slices, then prints its poll; a line when the time is up; receipts only logged   wish: slice-042, interviewed; its options proposed
+│   ├── resume <id>              goes on after a wake, with the time and wakes it has left   wish: slice-042
+│   └── stop <agent>|--all       ends its monitor, and its going on after a message   wish: slice-042
 ├── sliks rx <agent>|--self           new messages whole, oldest first, then the ones printed marked seen, by id; a respond: line under each request owed   built: slice-012d
 ├── sliks owed <agent>|--self         the direct requests it has seen and not answered, declined or superseded   built: slice-012d
 ├── sliks receipts <agent>|--self     what's happened to its messages since its last look: seen, responses, answers, superseded   built: slice-012d

@@ -4,7 +4,7 @@ Branch `slice-035-message-entries`. Decided by devalbo.
 
 Affects: `packages/dalbo`: nine new kinds of row, so a `facts migrate`, and their data pages; `sliks tx`, the message pages, `poll`; the guide's messages page and templates
 
-**State: drafted 2026-12-22, approved 2026-12-23, by devalbo.** It's slice-035 (`ahZ2Mxh-`), added 2026-12-22. Its questions are answered; the design signed off by cl-rp1, 2026-12-23. devalbo approves it with its contract.
+**State: drafted 2026-12-22, approved 2026-12-23, by devalbo.** It's slice-035 (`ahZ2Mxh-`), added 2026-12-22. Its questions are answered; the design signed off by cl-rp1, 2026-12-23. **Approved again as revised, with its contract, 2026-12-23, by devalbo,** asked "Do you approve slice-035's revised design and contract, including message summaries, landing switched off with one migration at the end?": "yes". The plan at blob `a043244b23ec92f2e92e1da894f6104e27c360c7`; the contract's `contract.md` at `0f184473e0b78347edeac559306c9f11fa54947b`, `commands.md` at `ac5295e2987b1acc2bda2eaed653ff29e70699e9`, `summary.contract.ts` at `f1d07764ec0bbba10c992d354afc72b9cc5a53c7`. The switch-on is a go of its own, asked then.
 
 ## Why this slice
 
@@ -215,4 +215,5 @@ devalbo, 2026-12-23, to cl-ops1 (318): "about slice 35, i want to use feature fl
 - **2026-12-23:** cl-vk7 agrees to how it lands (363). cl-rv1's last two (414) are in: an import is as its zip was, and `--awaited` reads the old entries in, by a review first.
 - **2026-12-23:** how it lands signed off by cl-vk7 (364), cl-ops1 (323) and cl-rp1 (374), whose riders are in. `going-back.md` is written by cl-ops1 and signed off by cl-rp1, to be rehearsed. ACT-64 and 65 are seen failing before their fixes (devalbo, through cl-ops1/324).
 - **2026-12-23:** devalbo, asked to approve how it lands: "i think the generic message should let optional summary be added (and if it's not there, it can be retroactively inferred from message content itself)". "A message's summary", a ninth kind, `summary.contract.ts`, ACT-67 and 68. Read by the four the same day (cl-rv1/422, cl-ops1/338, cl-vk7/368, cl-rp1/392), and theirs all taken in; cl-rp1's first was the one that blocked. Then approved with the rest.
+- **2026-12-23:** approved again by devalbo, with "How it lands" and a message's summary, all four having signed it.
 - **Next:** it starts once slice-031's parts have landed, and dalbo installs in another repo, which come first (ask 68).

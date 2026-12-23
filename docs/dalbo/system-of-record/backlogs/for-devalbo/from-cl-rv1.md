@@ -144,4 +144,4 @@
     what's mended.
   - **After three, as the contract has it:** nothing's reviewed twice, and nobody can start till they're done.
 - **Blocks:** slice-031e's hand-off.
-- **Closed:** by devalbo, 2026-12-23: "yes".
+- **Closed:** by devalbo, 2026-12-23: "yes". Then, of the third run, once the review's mends were in: "contract asking for certain test runs seems an overuse of what my understanding a "contract" is... if we need info on stress tests, put it in notes/todo for tomorrow's daily". So two ran, and the land doesn't wait for a third.

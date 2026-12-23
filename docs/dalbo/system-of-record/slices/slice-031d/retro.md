@@ -2,7 +2,7 @@
 
 Template: retro, version 1, 2026-12-22T19:30Z.
 
-**Written 2026-12-23 by cl-rp1. Its proposals wait for devalbo** (ask 28). From the notes in `retro-notes/` (cl-albo1, cl-ops1, cl-rv1, cl-vk7 and mine), `closeout.md`, `landing.md` and the messages' entries. No halves, so no reconciliation. Landed on `main` at `415819e977822ce570eed47d62947093b683aa82`.
+**Written 2026-12-23 by cl-rp1,** answered by devalbo the same day (ask 28), and closed. From the notes in `retro-notes/` (cl-albo1, cl-ops1, cl-rv1, cl-vk7 and mine), `closeout.md`, `landing.md` and the messages' entries. No halves, so no reconciliation. Landed on `main` at `415819e977822ce570eed47d62947093b683aa82`.
 
 ## Went well
 
@@ -44,6 +44,13 @@ Counted from the entries, each finding once: 19.
 2. **The first fault planted in a new check is that it doesn't run at all.** cl-rv1's and cl-vk7's.
 3. **A reviewer runs the whole check again at the same head only where there's a doubt, and says which:** no report left, a loaded machine, something odd in it. Otherwise it reads the report. cl-ops1's, cl-rv1's and cl-vk7's.
 4. **For a land with a migration or an install, cl-rp1 reads cl-albo1's commands before devalbo's go.** With the land asked in words, the page I read has no commands in it. A plain land stays as it is. cl-ops1's.
+
+**devalbo's answers, 2026-12-23,** in cl-rp1's session (ask 28). Words in quotes are theirs.
+
+- **1, taken, reworded:** first "how accurate do you think you could have been and why?" cl-rp1's answer: within 5 to 10 points by a rough run, a guess; on paper, only "well under 60%". So a design gives a speed-up as a number only after a rough run timed by the clock, and otherwise as a range, called a guess. devalbo: "i agree with 1, overall, but for a range/guess, give a reason/justification for estimate to verify against". So a guess says what it rests on, and what's measured after is held against that reason and not the number alone.
+- **2, taken:** first "need better explanation", then "yes, this is generally good design/testing anyway". Whoever builds a new check switches it off once, and something has to fail.
+- **3, taken:** "yeah, this seems pretty basic".
+- **4, on trial:** "we can try it, but monitor what it's costing in terms of back and forth comms". So for each such land its retro says how many messages and polls my reading added, how long the land waited for it, and what it found.
 
 ## Onto the backlog
 

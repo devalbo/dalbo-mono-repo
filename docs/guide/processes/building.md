@@ -80,6 +80,7 @@ against moves. A finding that asks for a test gives the fault to try. Both halve
 substring match would have failed with no feature there and still passed a longer, wrong line; and the catalog's test
 was sound until the catalog became the only source of the scrubber's marks, then compared it with itself.
 
+**Whoever builds a new check switches it off once, and something has to fail** ([test design](../test-design.md)).
 **On trial: a new check is run on the right code first, where it must pass, then on its fault, where it must fail** (devalbo, 2026-12-23,
 slice-036's retro, cl-rp1's ask 24, 1: "we can try it, but we should record how much time it adds"). slice-036's first test of the rows' order
 failed on both, so it showed nothing. For a new feature the run on the right code comes once it's built. A comparison by random tries says how
@@ -156,7 +157,7 @@ is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
 news". Where order matters, sort by a key of the rows' own; where it doesn't, compare without order ([Gherkin rule
 16](../gherkin.md)).
 
-**A full check needs its worktree left alone till it ends** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 4): no edit, checkout or format in the
+**A full check, `pnpm daily` and `pnpm stress` each need their worktree left alone till they end, and no other whole check or stress run beside the last two, as it could fail a case** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 4): no edit, checkout or format in the
 worktree while `pnpm check:whole` or `pnpm check` runs there; a change mid-run makes its result say nothing about either state.
 
 ## 2. Brought together

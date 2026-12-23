@@ -28,6 +28,10 @@ the rest to the build. A design question that's neither goes to the backlog, not
 
 - **In:** a slice taken off the backlog; or, from [building](building.md#2-brought-together), a design found
   wrong as it's built, back to 1.4 for an amendment.
+- **How big: "how simple is it to verify?"** (devalbo, 2026-12-23: "unrelated tasks in a slice complicate verification, so prefer lots of smaller pieces and organize them up later"). **What belongs together is one change in how the work goes, checked together,** wherever in the repo it is: "coherent/related verifications in the same parts of the work process, not necessarily repo... updating agent/process docs because of a change in behavior is part of same "change set" or release notes you'd want to send" (devalbo, the same day).
+  - **The test: would it be one note to those it touches?** The code, its tests, `AGENTS.md`, the guide and the catalog for one change in behaviour are one slice, and splitting them off is as wrong as adding something else.
+  - **What would be a note of its own is a slice of its own,** never carried because this one lands next. The pieces are grouped after, under a parent slice.
+  - **A parent has the goal, in words somebody could be told; each distinct thing to check is a subslice of it.** A small fix that tags along is one too, never a line in another's plan: "fixing nits to tagalong is understandable, but they should probably be denoted as a subslice to show it's a distinct thing to check/consider/reason about" (devalbo, 2026-12-23).
 - **Out, to another slice or subslice:** a design question too big to settle here (3.2), planned on its own.
 - **Out, to [building](building.md):** the implementation and verification plans approved and merged into the slice's branch (3.3). A slice too
   small for multiple subslices goes there from 1.4 ([Exceptions](#exceptions)).
@@ -126,6 +130,7 @@ flowchart TD
    R12, and slice-030's Design 2, each reached the builder first. Backlog item 176 has `dalbo handoff` flag one missed.
    **An amendment that keeps something the design withheld goes back to the design reviewer,** and is named to the leak
    test's author, before it's built (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposal 1: "Take it"; slice-012a's leak came from one).
+   **A speed-up is given as a number only after a rough run, timed by the clock.** Untried, it's a range, called a guess, with the reason it rests on (devalbo, 2026-12-23, slice-031d's retro, 1: "for a range/guess, give a reason/justification for estimate to verify against"). What's measured after is held against that reason, and not the number alone.
    **A count the plan leans on is taken again the day its slice starts** (devalbo, 2026-12-23, slice-031b's retro proposal 4: "yes"),
    on the code it starts from: slice-031b's imports to turn round were 23 when drafted, and 44.
    **A slice that adds a package, or a dependency from outside, says in its plan what each checkout runs after the merge** (devalbo, 2026-12-23, slice-031b's retro
@@ -291,7 +296,7 @@ contract branch was wanted so the temptation to peek is less: "Slice branch = de
 the reconciler write it, the plan, its amendments and `contract.md` beside the plan (each answer given the halves, the
 refusals' codes, the output's words, a shared runner's step sentences). Both halves build on their purpose branches,
 never on the slice's; a contract change is one commit there, each half merging the slice's branch in to have it, so
-neither needs the other's branch to know what it builds to. **The contract holds the tests' words and data, not
+neither needs the other's branch to know what it builds to. **A contract says what the parts promise each other, and never which runs are made, or how often** (devalbo, 2026-12-23: "contract asking for certain test runs seems an overuse of what my understanding a "contract" is... if we need info on stress tests, put it in notes/todo for tomorrow's daily"). A run that's wanted goes in the plan's Validation, with what it would tell us that nothing else has. **The contract holds the tests' words and data, not
 their scenarios** (devalbo, 2026-12-20, asked how much of the tests goes into it, after "as part of contract design, the
 gherkin/scenarios can be written, right, since there should be agreement on steps and data?": "Steps, data, cases"):
 the step sentences every scenario is written in, the shared fixtures and the exact output and refusal words, and each
@@ -306,6 +311,8 @@ step whose implementation surprises the builder, or a meaning the two read apart
 design found before it's built around; it's raised as a contract question as soon as it's seen, never worked around
 quietly on either side. From the slice after slice-012c, whose branches are left
 as they were begun.
+
+**A plan that asks for a test run says what the run would tell us that we don't already know** (devalbo, 2026-12-23, agreeing to cl-rv1's words). Whoever is asked to make one with no reason beside it asks first.
 
 1. **Two purpose subslices, onto the slice's branch** ([concepts: subslice](../concepts.md#subslice)),
    each its own branch, one writer, one file:

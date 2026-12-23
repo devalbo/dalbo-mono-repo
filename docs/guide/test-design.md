@@ -40,7 +40,7 @@ From the [software principles](software-principles.md), by their numbers there:
 | **e2e**         | a person's goal, over several commands and real git                    | `docs/dalbo/features/e2e/`                                                                       | the verifier |
 | **stress**      | what goes wrong once in many tries: writers at once, one killed        | `docs/dalbo/features/stress/`                                                                    | the verifier |
 
-_In use:_ the first four. _Agreed:_ e2e's folder (slice-002e), stress (slice-031e).
+_In use:_ the first four, and stress. _Agreed:_ e2e's folder (slice-002e).
 
 - **What every store owes is one shared test,** run on each store, below any command. A scenario is for a command's behaviour, not for finding a store that differs. _Agreed: slice-031a, slice-031d._
 - **Coverage counts `tests/unit/` alone,** so nothing else goes in it. In the other folders a test may be put where it's handy and sorted out later, its type said by its tag (devalbo, 2026-12-22).
@@ -53,7 +53,7 @@ Two phases, and the daily runs everything the check does. _In use, since slice-0
 
 - **`check+`: it fails every time something's wrong.** Nearly every test. Too slow for a check is a reason to make it faster.
 - **`daily+`: it fails only sometimes,** so it's tried many times.
-- **The daily is a group of kinds, not a kind** (devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types"). `pnpm daily` runs them all, with more tries, and `pnpm stress` the stress tests alone. _Agreed: slice-031e._
+- **The daily is a group of kinds, not a kind** (devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types"). `pnpm daily` runs them all, with more tries, and `pnpm stress` the stress tests alone. **Stress runs last in `pnpm daily`, and by itself:** beside the scenarios its tries would be slowed past their bounds.
 - **No test is marked for a landing** (devalbo, 2026-12-22: "i don't think we need tests marked for landing... that's implied by being on the verification branch"). There, the same tests are run whole: from no cache, and on every store set.
 - **How hard it's tried is the run's, not a tag:** a property test runs a few cases in a check, more in the whole one, most in the daily.
 - **A fault met once in fifty tries isn't found by a check that tries once.** Say in the test how many tries there are, and what they rule out.
@@ -70,6 +70,8 @@ Two phases, and the daily runs everything the check does. _In use, since slice-0
 - **Every scenario runs alone,** and sets up its own state (devalbo, 2026-12-23, slice-031a's retro, cl-rp1's ask 25, 1: "each scenario should be independently runnable and desired states should be set up as // Arrange or Given statements"). **Test tooling that must hold something across scenarios has a test that runs two,** as `failedSteps.ts` does: its list of commands carried over from one scenario to the next, and no test of one could see it.
 - **One goal a scenario.** That's what keeps full wording from growing without end.
 - **A stress test says what's intended and expected,** as any scenario does: how many tries, and what holds each time.
+- **Stress, how it's run:** `pnpm stress` runs every case on every store set; `pnpm stress <file>` one file's; `pnpm stress --tagsFilter test-id:STRESS-04` one case; `--project stress-on-evolu-store` one store set; `pnpm stress:list` names each case, its tries and what they rule out, and runs none. A failure prints the line that runs it again, its seed in it. **Not beside another whole check or stress run,** which may fail a case; anything else may go on.
+- **How hard it presses is `dalbosAtOnce`,** how many dalbos are at one store together: 6, in `packages/dalbo/tests/stress/stress.json`, or `DALBO_STRESS_AT_ONCE=10 pnpm stress` for one run. It's load at a moment that's looked for, and not time (devalbo, 2026-12-23).
 
 ```gherkin
 Scenario: Getting back to work when my stores don't match
@@ -122,6 +124,8 @@ Every value: `TAG_GROUPS`, in `packages/vitest-preset/src/tags/tags.contract.ts`
 ## Does the test test anything
 
 - **Seen to fail first,** on the fault it's for, or on the feature's absence ([building](processes/building.md) 1).
+- **Whoever builds a new check switches it off once, and something has to fail** (devalbo, 2026-12-23, slice-031d's retro, 2: "yes, this is generally good design/testing anyway"). If nothing does, nothing would say that it had stopped working.
+- **Whoever writes a case's check takes each thing the case promises, and plants its loss, before the build** (devalbo, 2026-12-23, slice-031e's retro, 1: "i think i said yes already").
 - **A fault planted, then taken out:** the verifier's surest check. On 2026-12-22 a store was made to drop a note's last letter, and all five scenarios on that command passed.
 - **A planted fault nothing catches may have changed nothing.** Before calling the check weak, or the fault harmless, print what the program says with it in: a second layer may be hiding it (cl-rv1, 2026-12-22, who met one of each that day).
 - **A setup that tidies its input hides the faults in it.** A path made real first never meets the link a person's would go through, and that was a fault in slice-033b (cl-vk7, 2026-12-22).

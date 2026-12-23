@@ -48,7 +48,7 @@ concern this way.
    | `found myself` | its own maker finds a fault after handing it off, or as the halves are merged | the same lines as `sent back`                                                          |
    | `answered`     | the receiver has dealt with a finding                                         | the finding, and `fixed at <hash>`, `not done: <why>`, or `is <word>: <why>`           |
    | `same`         | two findings turn out to be one fault                                         | the later finding, `is`, the earlier                                                   |
-   | `signed off`   | the verifier, or a reviewer, agrees                                           | what, at which full hash                                                               |
+   | `signed off`   | the verifier, or a reviewer, agrees                                           | what, at which full hash, the one that was read, never a branch's name                 |
 
    **The reason is what has to change first,** one of:
 
@@ -134,6 +134,8 @@ concern this way.
    2026-12-14: "questions about contract ARE allowed and encouraged, however!";
    [planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once)).
 
+**With nothing of yours on the way to `main`, take from the design queue** (devalbo, 2026-12-23): the first in `docs/dalbo/system-of-record/roadmap.md`, "The design queue", that wants you and that you haven't done. One, then say so; a poll's work comes before the next.
+
 **Between polls, keep working** (devalbo, 2026-12-13: clankers are "a little too hesitant to keep
 working continuously"). Waiting for the maintainer is for polls and for reading messages unasked,
 not for every finished step: once given the go-ahead, an agent carries on into whatever is its own
@@ -206,6 +208,7 @@ that"). What a clanker runs itself, it still does: its reads, its own messages, 
    **A routine command isn't rehearsed first:** "the docs, experience, and your knowledge should be what guides routine
    operations" (devalbo, 2026-12-23). A scratch store is for a command that's new to us, or one that could stop halfway
    and be hard to put right.
+   **On trial, for a land with a migration or an install: cl-rp1 reads the commands before devalbo's go** (devalbo, 2026-12-23, slice-031d's retro, 4: "we can try it, but monitor what it's costing in terms of back and forth comms"). cl-rp1 keeps, in that land's retro, the messages and polls it added, how long the land waited, and what it found.
 3. **devalbo says go,** for that plan alone. If a command changes, or `main` moves, devalbo sees it again.
 4. **The run:** the commands devalbo was shown, to the letter (devalbo, 2026-12-23: "the dalbo commands you show me should be literally what you run"), one block at a time, what each prints read before the next. At the
    first thing that differs it stops, mends nothing, and says so.

@@ -17,7 +17,7 @@ slice-031b's three written in 2026-12-23, right after it landed at `787e31c3`, f
 
 - [x] **AGENTS.md, on `main`, with the next change to it, cl-albo1:** under "Ask before adding or upgrading a dependency": "**and a reviewer who isn't its builder approves each one a slice adds, one between our own packages too** (devalbo, 2026-12-23: "dependencies added should be approved by someone other than builder as well")".
 - [x] **slice-031f, cl-albo1** (2026-12-23, for its land)**:** `docs/guide/gherkin.md`'s rule 9 and its examples, and `test-design.md`'s tags, from its contract.
-- [ ] **AGENTS.md, on `main`, with the same change, cl-albo1:** under "The maintainer runs every dalbo write": "**or cl-albo1 runs it, asked in words by a message, once devalbo has seen its plan and said go: the guide's `processes/messages.md`, "Something to be run"** (devalbo, 2026-12-23: "after i take a look at your plan for running them")". And the same in `.claude/commands/dalbo.md`, point 2.
+- [x] **AGENTS.md, on `main`, with the same change, cl-albo1** (landed with slice-031e)**:** under "The maintainer runs every dalbo write": "**or cl-albo1 runs it, asked in words by a message, once devalbo has seen its plan and said go: the guide's `processes/messages.md`, "Something to be run"** (devalbo, 2026-12-23: "after i take a look at your plan for running them")". And the same in `.claude/commands/dalbo.md`, point 2.
 
 ## slice-031d: the guide's words, once it lands
 
@@ -34,9 +34,17 @@ By cl-albo1, 2026-12-23, from cl-vk7/358 and cl-ops1/319. **Written in 2026-12-2
 
 ## slice-031e: the guide's words, once it lands
 
-By cl-albo1, 2026-12-23, from cl-rv1/426. **Held here till it's on `main`.** `processes/dailies.md` and `run-parts.py` are cl-ops1's, by the contract.
+By cl-albo1, 2026-12-23, from cl-rv1/426. **In the guide since 2026-12-23, once it was on `main` at `33f9c8d3`,** with a line of `dalbosAtOnce`. `processes/dailies.md` and `run-parts.py` are cl-ops1's, by the contract.
 
-- [ ] **`test-design.md`, "In use":** stress goes from _Agreed_ to _In use_; "_Agreed: slice-031e._" comes off the daily's line, and it gains: "**Stress runs last in `pnpm daily`, and by itself:** beside the scenarios its tries would be slowed past their bounds."
-- [ ] **`test-design.md`, stress, how it's run:** "`pnpm stress` runs every case on every store set; `pnpm stress <file>` one file's; `pnpm stress --tagsFilter test-id:STRESS-04` one case; `--project stress-on-evolu-store` one store set; `pnpm stress:list` names each case, its tries and what they rule out, and runs none. A failure prints the line that runs it again, its seed in it. **Leave the machine to it:** a heavy run beside it spoils its times and may fail a case."
-- [ ] **`processes/building.md`, a full check needs its worktree left alone:** `pnpm daily` and `pnpm stress` with it, and the machine left quiet too.
-- [ ] **`check-estimates/README.md`:** `daily` is `pnpm daily`, and `stress` `pnpm stress`, "once slice-031e has built it" off both. The first times: 24 m 33 s for the daily, 13 m 3 s of it stress.
+- [x] **`test-design.md`, "In use":** stress goes from _Agreed_ to _In use_; "_Agreed: slice-031e._" comes off the daily's line, and it gains: "**Stress runs last in `pnpm daily`, and by itself:** beside the scenarios its tries would be slowed past their bounds."
+- [x] **`test-design.md`, stress, how it's run:** "`pnpm stress` runs every case on every store set; `pnpm stress <file>` one file's; `pnpm stress --tagsFilter test-id:STRESS-04` one case; `--project stress-on-evolu-store` one store set; `pnpm stress:list` names each case, its tries and what they rule out, and runs none. A failure prints the line that runs it again, its seed in it. **Leave the machine to it:** a heavy run beside it spoils its times and may fail a case."
+- [x] **`processes/building.md`, a full check needs its worktree left alone:** `pnpm daily` and `pnpm stress` with it, and the machine left quiet too.
+- [x] **`check-estimates/README.md`:** `daily` is `pnpm daily`, and `stress` `pnpm stress`, "once slice-031e has built it" off both. The first times: 24 m 33 s for the daily, 13 m 3 s of it stress.
+
+## slice-038a: the guide's words, once it lands
+
+By cl-albo1, 2026-12-23. **Held here till it's on `main`,** since the command is `check:whole` till then.
+
+- [ ] **`check:whole` becomes `check:all`** in `processes/building.md`, `processes/merging.md` and `check-estimates/README.md`. `processes/dailies.md` is cl-ops1's; each `by-cl-*.md` and what's past stay as they are.
+- [ ] **`processes/merging.md`, the reviewer:** "**A line gone from `dev-checks.json` is asked about by name:** a package has lost a check."
+- [ ] **`AGENTS.md`, on `main`, with the next change to it, cl-albo1:** "**No limit on the machine, and no rule for how to behave, without its reason beside it; asked for one that has none, ask why** (devalbo, 2026-12-23: "i don't want clankers to manage machine limits or prescribe behavior without real reasoning"; the software principles, 18)."
