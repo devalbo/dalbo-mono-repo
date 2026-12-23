@@ -1,5 +1,13 @@
-import { settingsOf, setupFilesWith, testReportOf } from "dalbo-vitest-preset";
-import { quickpickle } from "quickpickle";
+import { join } from "node:path";
+import {
+  featureTags,
+  type ParseGherkin,
+  settingsOf,
+  setupFilesWith,
+  tagsOfFeatures,
+  testReportOf,
+} from "dalbo-vitest-preset";
+import { parseGherkin, quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
 
 /**
@@ -18,10 +26,19 @@ const SET_NAMES = {
   parity: "scenarios-on-paired-stores",
 } as const;
 
+const FEATURES = join(import.meta.dirname, "..", "..", "docs", "dalbo", "features");
+/** Given to the preset, which hasn't quickpickle. Its second word is whether the text is Markdown. */
+const parse: ParseGherkin = (text) => parseGherkin(text, false);
+const TAGS = tagsOfFeatures(FEATURES, parse);
+
 const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguration => ({
-  plugins: [quickpickle({ skipTags: ["@e2e", "@designed", "@by-hand"], stepTimeout: 60_000 })],
+  plugins: [
+    quickpickle({ skipTags: ["@e2e", "@designed", "@by-hand"], stepTimeout: 60_000 }),
+    featureTags(parse),
+  ],
   test: {
     name: SET_NAMES[kind],
+    tags: TAGS,
     include: ["../../docs/dalbo/features/**/*.feature"],
     setupFiles: setupFilesWith([
       "tests/integration/steps/steps.ts",

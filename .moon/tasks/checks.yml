@@ -7,7 +7,8 @@
 # `{ project: "^", group: "sources" }`, a development one's among them, and every package.json, whose
 # `exports` say what's reached: named its own alone, a change in packages/brands left dalbo's checks
 # passing from the cache (slice-031a, item 210). One package deep: a package names each one it uses.
-# A test holds every task to it (packages/vitest-preset, tests/unit/taskInputs.test.ts).
+# Each that runs Vitest names DALBO_TEST_RUN, which says what's skipped, so a daily never takes a check's
+# pass from the cache (slice-031f). A test holds every task to it (packages/vitest-preset, tests/unit/taskInputs.test.ts).
 inheritedBy:
   tags: ["tool", "library"]
 fileGroups:
@@ -48,6 +49,7 @@ tasks:
     args: ["run", "--coverage"]
     inputs:
       [
+        "$DALBO_TEST_RUN",
         "@group(sources)",
         { project: "^", group: "sources" },
         "@group(tests)",

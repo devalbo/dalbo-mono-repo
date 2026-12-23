@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -27,7 +27,9 @@ const VITEST = join(
 
 /** A run by the preset's settings over one planted test file. */
 const runOver = (source: string) => {
-  const root = tempFolder("planted-");
+  // A folder deeper: a run looks beside its package for others (preset.test.ts, packageWith).
+  const root = join(tempFolder("planted-"), "package");
+  mkdirSync(root);
   writeFileSync(join(root, "planted.test.ts"), source);
   const env = { ...process.env, PLANTED_ROOT: root, NO_COLOR: "1", VITEST: "" };
   const { status, stdout, stderr } = spawnSync(VITEST, ["run", "--config", CONFIG], {

@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { passedIn, smallPackage } from "./smallRun.ts";
+
+/** A feature's scenarios as Vitest has them: their tags, and their own lines (slice-031f, TAG-06). */
+
+const FEATURE = `# @slice:999 isn't a tag, in a comment
+@slice:012d
+Feature: small
+
+  Background:
+    Given it passes
+
+  @test-id:AB-01
+  Scenario: plain
+    Given it passes with:
+      """
+      @slice:998
+      Scenario: not one, in a doc string
+      """
+
+  @store-setup:none
+  Rule: a rule
+
+    @command:label @test-phase:check+
+    Scenario Outline: row <n>
+      Given <n> passes
+
+      @test-id:AB-02
+      Examples: the first
+        | n |
+        | 1 |
+        | 2 |
+
+      @test-id:AB-03 @blocked-by:slice-002e
+      Examples: the second
+        | n |
+        | 3 |
+
+    Scenario: last
+      Given it passes
+`;
+const small = smallPackage({ "a/features/small.feature": FEATURE });
+const lineOf = (words: string): number =>
+  FEATURE.split("\n").findIndex((line) => line.includes(words)) + 1;
+
+describe("a feature's scenarios", () => {
+  it("each have the tags of all they're under, an Outline's rows their own Examples'", async () => {
+    const tests = await small.ran();
+    const under = ["slice:012d", "store-setup:none"];
+    const outline = [...under, "command:label", "test-phase:check+"];
+    expect(tests.map(({ status, tags }) => ({ status, tags }))).toEqual([
+      { status: "passed", tags: ["slice:012d", "test-id:AB-01"] },
+      { status: "passed", tags: [...outline, "test-id:AB-02"] },
+      { status: "passed", tags: [...outline, "test-id:AB-02"] },
+      { status: "skipped", tags: [...outline, "test-id:AB-03", "blocked-by:slice-002e"] },
+      { status: "passed", tags: under },
+    ]);
+  });
+
+  it.each([
+    ["Scenario: plain", ["Scenario: plain"]],
+    ["Scenario: last", ["Scenario: last"]],
+  ])("is run alone by its file and line: %s", async (words, titles) => {
+    const tests = await small.ran([`features/small.feature:${lineOf(words)}`]);
+    expect(passedIn(tests)).toEqual(titles);
+  });
+
+  it("is run by its line though a tag would skip it, an Outline's rows all together", async () => {
+    const tests = await small.ran([`features/small.feature:${lineOf("Scenario Outline")}`]);
+    expect(passedIn(tests)).toEqual(["1", "2", "3"].map((row) => `Scenario Outline: row ${row}`));
+  });
+});

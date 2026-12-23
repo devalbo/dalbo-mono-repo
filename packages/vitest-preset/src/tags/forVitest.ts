@@ -1,0 +1,28 @@
+import { type TagsForVitest, type TestRun, testRunSchema } from "./tags.contract.ts";
+
+/** What a run's config tells Vitest of the tags its files have (slice-031f, TAG-05). */
+
+/** Vitest stops a whole run on a name with one of these in it, so the file that has it is left to fail alone. */
+const VITEST_CANT_NAME = /[\s!()*|&]/u;
+
+const stopped = (tag: string, run: TestRun): boolean =>
+  tag.startsWith("blocked-by:") ||
+  tag === "test-phase:by-hand" ||
+  (run !== "daily" && ["test-phase:daily+", "test-type:stress"].includes(tag));
+
+export const tagsForVitest: TagsForVitest = (files, run) => {
+  const written = [...files].flatMap((file) =>
+    file.is === "read" ? file.tagged.flatMap(({ tags }) => tags.map(({ tag }) => tag)) : [],
+  );
+  return [...new Set<string>(written)]
+    .filter((tag) => !VITEST_CANT_NAME.test(tag))
+    .toSorted()
+    .map((name) => (stopped(name, run) ? { name, skip: true } : { name }));
+};
+
+/** Which run this is, by `DALBO_TEST_RUN`: a check where it isn't set; any other word stops the run. */
+export const testRunOf = (raw: string = process.env["DALBO_TEST_RUN"] ?? ""): TestRun => {
+  const run = testRunSchema.safeParse(raw === "" ? "check" : raw);
+  if (run.success) return run.data;
+  throw new Error(`DALBO_TEST_RUN is ${testRunSchema.options.join(" or ")}, not ${raw}`);
+};
