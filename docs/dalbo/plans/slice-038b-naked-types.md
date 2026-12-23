@@ -32,12 +32,12 @@ $ pnpm check
 
 ## Done when
 
-- [ ] A `string` or `number` written as a type in a file not listed fails `pnpm check`, by file, line and column (NAKED-01).
-- [ ] A listed file may only go down: more fails, fewer fails till its row is lowered, none fails till its row is off (NAKED-02).
-- [ ] The files that have to have them say why, and only go down as well (NAKED-03).
-- [ ] Nothing hides one: a comment that turns the lint off, a file not read or not parsed, each fails (NAKED-04).
-- [ ] Every file there on the day is listed at its count, and nothing else in the code has changed.
-- [ ] Its time is given, alone and in `pnpm check`.
+- [x] A `string` or `number` written as a type in a file not listed fails `pnpm check`, by file, line and column (NAKED-01).
+- [x] A listed file may only go down: more fails, fewer fails till its row is lowered, none fails till its row is off (NAKED-02).
+- [x] The files that have to have them say why, and only go down as well (NAKED-03).
+- [x] Nothing hides one: a comment that turns the lint off, a file not read or not parsed, each fails (NAKED-04).
+- [x] Every file there on the day is listed at its count, and nothing else in the code has changed.
+- [x] Its time is given, alone and in `pnpm check`.
 - [ ] The style guide, `packages/limits`' README and `AGENTS.md`'s rule name it.
 
 ## Design and contracts
@@ -86,12 +86,23 @@ $ pnpm check
 
 The check alone, and `pnpm check` before and after. cl-vk7's trial: 0.8 s over `packages/dalbo/src`.
 
+**Built, 2026-12-23,** over all 917 files: 0.4 s by itself, 2.4 s in a whole check with everything else beside it, and from the cache
+where nothing it reads has changed. It runs beside the rest, so a check is no longer for it: `pnpm check:all` was 10 m 45 s with it, and
+10 m 59 s to 11 m 35 s in slice-038a's three without.
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit     | Verified by         | Came back                                                                                                                                                                                                                                                                          |
+| ---- | ---------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `63062b45` | cl-vk7, its builder | cl-rv1's cases pass, 195 tests in `limits`, coverage 100%                                                                                                                                                                                                                          |
+| 2    | `11be036b` | cl-vk7              | `pnpm check:all` passed, 46 tasks in 10 m 45 s; a naked type planted in each package's `src/` and tests and at the root, a comment that turns the lint off, a file that doesn't parse, the rule off, the plugin or the lint not there, a row too high and a row twice: each caught |
 
 ## What went differently from the plan, and why
+
+- **`forGood` is empty.** No file is known yet to need its naked types. Both kinds of row only go down, so a file is put there when somebody
+  clears it and can't take the last ones out.
+- **The list was made after the build,** from `main` with slice-038a in it, so it's right the day it's approved. A land on `main` before
+  this one may change a count, and the check says which.
 
 ## Closeout
 
@@ -113,4 +124,5 @@ The check alone, and `pnpm check` before and after. cl-vk7's trial: 0.8 s over `
 - **When what's listed is cleared, later:** every type a file needs is there first, and then the file is gone through once.
 - **2026-12-23:** what of step 2 needs nothing of slice-038a's: the task `naked-types` in the root's `moon.yml`, and `AGENTS.md`'s rule. Tried with a list made for it and not kept: 2,979 in 601 of 908 files, 0.4 s alone, cached the second time; one planted in every package's `src/` and tests and at the root, each named.
 - **2026-12-23:** `main` with slice-038a merged in. `naked-types` in `check`, `check:all` and `DEV_CHECK_TYPES`; the list made by a script, 2,992 naked types in 605 of 917 files, `forGood` empty, and marked not approved. Next: the whole check, and devalbo's word on the list.
-- **Next:** started before slice-031e lands, at devalbo's word; built by cl-vk7. No heavy run while cl-rv1's stress runs.
+- **2026-12-23:** the whole check passed, and handed off to cl-rp1 and cl-rv1. The list waits for devalbo's word (cl-vk7's ask 15).
+- **Next:** both sign; devalbo's words go in the list's `approval`, and `naked-types`, `format` and `secrets-scan` are run again.
