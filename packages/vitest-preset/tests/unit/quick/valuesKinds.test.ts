@@ -4,7 +4,7 @@ import { valuesWritten } from "../../../src/quick/valuesWritten.ts";
 
 /** What QUICK-01c doesn't meet: the kinds of value JSON has no word for, and a thing named and so not gone into (slice-031g). */
 
-const textOf = (it: unknown): string => valuesWritten({ it }, new Set()).text;
+const textOf = (value: unknown): string => valuesWritten({ value }, new Set()).text;
 
 describe("a value JSON has no word for", () => {
   it("is other from each like it", () => {
