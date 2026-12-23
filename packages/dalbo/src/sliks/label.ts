@@ -1,5 +1,6 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { type Signed, signAndWrite } from "../commands/signing.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";

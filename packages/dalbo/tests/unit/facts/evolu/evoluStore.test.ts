@@ -26,7 +26,7 @@ import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "../../../helpers/parts.ts";
 import { nodeProcesses } from "../../../../src/adapters/node.ts";
-import { nodeClock } from "../../../../src/adapters/node/lock.ts";
+import { realClock } from "../../../../src/facts/basics/clock.ts";
 
 const freshFolder = (): Promise<EvoluFolder> =>
   Promise.resolve(evoluFolderSchema.parse(join(tempFolder("dalbo-evolu-"), STORE_FILES.evolu)));
@@ -54,7 +54,7 @@ kindsContract("evolu", async () => {
   return (author, lists) =>
     openEvoluStore(
       { ...DALBO_EVOLU, lists },
-      { folder, author, relay: relayAddress(), clock: nodeClock, running: nodeProcesses.running },
+      { folder, author, relay: relayAddress(), clock: realClock, running: nodeProcesses.running },
     );
 });
 
@@ -66,7 +66,7 @@ describe("the evolu store's folder", () => {
         folder,
         author: AGENT_A,
         relay: relayAddress(),
-        clock: nodeClock,
+        clock: realClock,
         running: nodeProcesses.running,
       })
     )[Symbol.asyncDispose]();
@@ -81,7 +81,7 @@ describe("the evolu store's folder", () => {
         folder,
         author: AGENT_A,
         relay: relayAddress(),
-        clock: nodeClock,
+        clock: realClock,
         running: nodeProcesses.running,
       })
     )[Symbol.asyncDispose]();
@@ -100,7 +100,7 @@ describe("the evolu store's folder", () => {
         folder,
         author: AGENT_A,
         relay: relayAddress(),
-        clock: nodeClock,
+        clock: realClock,
         running: nodeProcesses.running,
       }),
     ).rejects.toThrow(/EACCES/u);
@@ -114,7 +114,7 @@ describe("the evolu store's exclusive, alone", () => {
       folder: await freshFolder(),
       author: AGENT_A,
       relay: relayAddress(),
-      clock: nodeClock,
+      clock: realClock,
       running: nodeProcesses.running,
     });
     expect(await store.exclusive(() => Promise.resolve("done"))).toBe("done");
@@ -128,7 +128,7 @@ describe("the evolu store's syncing", () => {
       folder,
       author: AGENT_A,
       relay: NO_RELAY,
-      clock: nodeClock,
+      clock: realClock,
       running: nodeProcesses.running,
       syncWaitMs: 200,
     });
@@ -139,7 +139,7 @@ describe("the evolu store's syncing", () => {
         folder,
         author: AGENT_A,
         relay: relayAddress(),
-        clock: nodeClock,
+        clock: realClock,
         running: nodeProcesses.running,
       })
     )[Symbol.asyncDispose]();
@@ -147,7 +147,7 @@ describe("the evolu store's syncing", () => {
       folder,
       author: AGENT_B,
       relay: relayAddress(),
-      clock: nodeClock,
+      clock: realClock,
       running: nodeProcesses.running,
     });
     expect(await other.list("sliceAdded")).toHaveLength(1);
@@ -161,7 +161,7 @@ describe("the evolu store's syncing", () => {
         folder: await freshFolder(),
         author: AGENT_A,
         relay: relayAddress(),
-        clock: nodeClock,
+        clock: realClock,
         running: nodeProcesses.running,
       })
     )[Symbol.asyncDispose]();
@@ -208,7 +208,7 @@ const openedOn = async (at: RelayAddress) =>
     folder: await freshFolder(),
     author: AGENT_A,
     relay: at,
-    clock: nodeClock,
+    clock: realClock,
     running: nodeProcesses.running,
     syncWaitMs: 300,
   });

@@ -1,7 +1,8 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Usage } from "../cli/words.ts";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
 import { findRoot } from "../commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "../commands/result.ts";

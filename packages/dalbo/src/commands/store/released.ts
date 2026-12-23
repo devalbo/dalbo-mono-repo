@@ -1,5 +1,6 @@
 import { join } from "node:path";
-import { type Context, filePathSchema } from "../../adapters/ports.ts";
+import { type Context } from "../../adapters/ports.ts";
+import { filePathSchema } from "../../facts/basics/paths.ts";
 import { type RepoId, sharedBaseOf, type StoreFolder } from "../../facts/storeWhere.ts";
 import { whyOf } from "../../facts/storeWriteError.ts";
 

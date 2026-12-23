@@ -1,6 +1,7 @@
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import {
   type Agent,
   canMove,
@@ -20,7 +21,7 @@ import {
 import type { RepoId } from "../facts/storeWhere.ts";
 import { type SomeFacts, type SomeSigned, signAndMaybeWrite } from "./signing.ts";
 import { addedIds, factsIn } from "./sliceAdd.ts";
-import { parentOf } from "./sliceIds.ts";
+import { parentOf } from "../facts/basics/sliceIds.ts";
 import { stateOf } from "./sliceView.ts";
 import type { WriteArgs } from "./storeAccess.ts";
 import { optionNamed, suggested } from "../catalog/said.ts";

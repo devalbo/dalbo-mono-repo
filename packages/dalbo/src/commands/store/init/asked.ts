@@ -1,12 +1,7 @@
 import { lineBreak, message, text, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import {
-  type Answer,
-  type Choice,
-  type Context,
-  type FilePath,
-  filePathSchema,
-} from "../../../adapters/ports.ts";
+import { type Answer, type Choice, type Context } from "../../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../../facts/basics/paths.ts";
 import { optionNamed } from "../../../catalog/said.ts";
 import { type JsonRoot, jsonRootSchema } from "../../../facts/json/jsonFiles.ts";
 import {

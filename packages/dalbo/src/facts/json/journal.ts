@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
+import { type FileText, fileTextSchema } from "../basics/paths.ts";
 import { factIdSchema } from "../schema.ts";
 import {
   type LogPath,

@@ -5,7 +5,7 @@ import { expect } from "vitest";
 import { existsSync } from "node:fs";
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
-import { type FilePath, filePathSchema } from "../../src/adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
 import { JSONL_FS, STORE_FILES } from "../../src/facts/storeWhere.ts";
 import type { RelayAddress } from "../../src/facts/relayAddress.ts";
 import { commandSchema, readCommand } from "./featureWords.ts";

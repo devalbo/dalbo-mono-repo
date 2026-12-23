@@ -11,7 +11,7 @@ import {
 } from "../../facts/kinds/brands.ts";
 import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
 import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
-import { parentOf, purposeSubsliceOf } from "../../commands/sliceIds.ts";
+import { parentOf, purposeSubsliceOf } from "../../facts/basics/sliceIds.ts";
 import type { SliceFacts } from "../../commands/sliceView.ts";
 
 /**

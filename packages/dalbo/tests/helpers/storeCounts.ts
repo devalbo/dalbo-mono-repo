@@ -2,7 +2,7 @@ import { NODE_TIMING } from "./locks/timed.ts";
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { FilePath } from "../../src/adapters/ports.ts";
+import type { FilePath } from "../../src/facts/basics/paths.ts";
 import { openEvoluReader } from "../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU, evoluFolderSchema } from "../../src/facts/evoluStore.ts";
 import { type DalboFacts, FACTS, type FactId, type FactType } from "../../src/facts/schema.ts";

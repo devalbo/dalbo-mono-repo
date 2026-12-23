@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { nodeProcesses } from "../../src/adapters/node.ts";
-import { nodeClock } from "../../src/adapters/node/lock.ts";
+import { realClock } from "../../src/facts/basics/clock.ts";
 import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import { type JudgedStore, judgedStoreOf } from "../../src/facts/layout/version.ts";
 import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
@@ -54,7 +54,7 @@ export const factsGiven = (but: Partial<FactsTimed> = {}): FactsTimed => ({
   stopper: { once: () => null },
   said: SAID_NOTHING,
   lockWait: TEN_SECONDS,
-  clock: nodeClock,
+  clock: realClock,
   lockTimes: UNTOLD,
   running: nodeProcesses.running,
   syncWaitMs: null,

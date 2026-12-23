@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/adapters/ports.ts";
+import type { FilePath } from "../../src/facts/basics/paths.ts";
 import {
   codeOf,
   commandsIn,

@@ -1,7 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { tempFolder } from "dalbo-vitest-preset";
-import { nodeClock, nodeLock } from "../../src/adapters/node/lock.ts";
+import { nodeLock } from "../../src/adapters/node/lock.ts";
+import { realClock } from "../../src/facts/basics/clock.ts";
 import { holdLock } from "../../src/facts/json/lockHeld.ts";
 import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
 import { holdingLock } from "../../src/facts/layout/lock.ts";
@@ -72,7 +73,7 @@ const placeOf = ({ unmade = false }: Pick<Taker, "unmade">): Place => {
 /** Times told to a list, with Node's clock: a clock too, for those given one in the timing's place till the build. */
 const timed = () => {
   const { times, told } = takenLocks();
-  return { timing: { ...nodeClock, clock: nodeClock, times }, told };
+  return { timing: { ...realClock, clock: realClock, times }, told };
 };
 type Timed = ReturnType<typeof timed>["timing"];
 

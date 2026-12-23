@@ -1,5 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { type FilePath, type FileText, fileTextSchema } from "../adapters/ports.ts";
+import { type FilePath, type FileText, fileTextSchema } from "../facts/basics/paths.ts";
 import { cliWordSchema, commandLineSchema, quoted, splitWords } from "../cli/words.ts";
 import { rowsOf } from "../commands/store/importRows.ts";
 import { MANIFEST } from "../facts/export/manifest.ts";

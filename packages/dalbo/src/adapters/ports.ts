@@ -15,6 +15,8 @@ import type {
 } from "../facts/sliceSchema.ts";
 import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
+import type { FilePath, FileText } from "../facts/basics/paths.ts";
+import type { Pid, Running } from "../facts/basics/processes.ts";
 import type { StoreFolder } from "../facts/storeWhere.ts";
 import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
@@ -25,24 +27,13 @@ import type { Files } from "./filesPort.ts";
  * the rest (streaming, the merge's git, the history), for the slices that bring back what uses them.
  */
 
-/** A path on this machine, to a file or a folder. */
-export const filePathSchema = defaultBranded("FilePath", z.string().min(1)).schema();
-export type FilePath = Inferred<typeof filePathSchema>;
-
 /** A variable's value as the environment gives it, not yet read as what it names. */
 export const envValueSchema = defaultBranded("EnvValue", z.string().min(1)).schema();
 export type EnvValue = Inferred<typeof envValueSchema>;
 
-/** What a file holds, as text. */
-export const fileTextSchema = defaultBranded("FileText", z.string()).schema();
-export type FileText = Inferred<typeof fileTextSchema>;
-
 /** A program to run: a name on the PATH (`git`), or a path to one. */
 export const toolSchema = defaultBranded("Tool", z.string().min(1)).schema();
 
-/** A process's id, as the system gives it. */
-export const pidSchema = defaultBranded("Pid", z.int().min(1)).schema();
-export type Pid = Inferred<typeof pidSchema>;
 export type Tool = Inferred<typeof toolSchema>;
 
 /** One argument to a program, as it gets it. */
@@ -74,7 +65,7 @@ export interface Processes {
   /** This run's own process (slice-012b, Design 6: a drain's file is named for it). */
   readonly pid: Pid;
   /** Whether a process is still running: a drain whose run is gone is taken in by the next. */
-  readonly running: (pid: Pid) => Promise<boolean>;
+  readonly running: Running;
 }
 
 export type { Files };

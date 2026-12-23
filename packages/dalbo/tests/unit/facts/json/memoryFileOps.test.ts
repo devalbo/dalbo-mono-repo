@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { memoryFileOps, Stopped } from "../../../helpers/memoryFileOps.ts";
 

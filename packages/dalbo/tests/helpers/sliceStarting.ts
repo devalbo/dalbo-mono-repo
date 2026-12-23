@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { BranchStart, FilePath } from "../../src/adapters/ports.ts";
+import type { BranchStart } from "../../src/adapters/ports.ts";
+import type { FilePath } from "../../src/facts/basics/paths.ts";
 import type { PlanTitle } from "../../src/commands/planFile.ts";
 import { type StartAsked, startSlice } from "../../src/commands/sliceStart.ts";
 import { type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";

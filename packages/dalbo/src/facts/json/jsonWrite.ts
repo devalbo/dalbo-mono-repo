@@ -1,4 +1,4 @@
-import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
+import { type FileText, fileTextSchema } from "../basics/paths.ts";
 import type { FileOps } from "./fileOps.ts";
 import type { JsonFiles } from "./jsonFiles.ts";
 import { journalOf, replayOf } from "./journal.ts";

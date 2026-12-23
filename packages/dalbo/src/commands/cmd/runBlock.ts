@@ -1,5 +1,6 @@
 import { shownWords } from "dalbo-brands";
-import { type Context, type FilePath, toolArgSchema, toolSchema } from "../../adapters/ports.ts";
+import { type Context, toolArgSchema, toolSchema } from "../../adapters/ports.ts";
+import { type FilePath } from "../../facts/basics/paths.ts";
 import { type CliWord, cliWordSchema, type Usage } from "../../cli/words.ts";
 import { factId } from "../../facts/factId.ts";
 import {

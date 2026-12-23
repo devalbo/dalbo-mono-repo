@@ -1,8 +1,8 @@
+import type { Running } from "../../../../src/facts/basics/processes.ts";
 import { chmod, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Processes } from "../../../../src/adapters/ports.ts";
 import {
   type EvoluFolder,
   evoluFileOf,
@@ -16,7 +16,7 @@ import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
 import { wsAt } from "../../../helpers/parts.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { nodeClock } from "../../../../src/adapters/node/lock.ts";
+import { realClock } from "../../../../src/facts/basics/clock.ts";
 
 /** An author's Evolu database, whole or not there (slice-033, Design 4; C2, C3, C17). */
 
@@ -25,7 +25,7 @@ const VK7 = agentSchema.parse("cl-vk7");
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));
 
 /** Process 1 alone runs, so a folder of any other's was left by one that's gone. */
-const running: Processes["running"] = (pid) => Promise.resolve(Number(pid) === 1);
+const running: Running = (pid) => Promise.resolve(Number(pid) === 1);
 
 let folder: EvoluFolder;
 beforeEach(() => {
@@ -36,7 +36,7 @@ const made = (author: Agent) => madeWhole(DALBO_EVOLU.tables, { folder, author }
 const making = async () => (await readdir(folder)).filter((name) => name.startsWith(MAKING));
 const leave = (name: string) => mkdir(join(folder, name), { recursive: true });
 const opened = (author: Agent) =>
-  openEvoluStore(DALBO_EVOLU, { folder, author, relay: NO_RELAY, clock: nodeClock, running });
+  openEvoluStore(DALBO_EVOLU, { folder, author, relay: NO_RELAY, clock: realClock, running });
 
 describe("an author's database, made whole", () => {
   it("is there with its tables and its secrets, this user's alone, and nothing of its making", async () => {

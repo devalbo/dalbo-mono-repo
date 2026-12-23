@@ -3,7 +3,7 @@ import { pendingText } from "../../helpers/locks/pending/pendingText.ts";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { filePathSchema, type FileText, fileTextSchema } from "../../../src/adapters/ports.ts";
+import { filePathSchema, type FileText, fileTextSchema } from "../../../src/facts/basics/paths.ts";
 import {
   type Blob,
   blobSchema,

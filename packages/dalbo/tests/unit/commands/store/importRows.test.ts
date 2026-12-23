@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { FACT_TYPES, ANY_FACT } from "../../../../src/commands/factsCopy.ts";
+import { ANY_FACT } from "../../../../src/commands/factsCopy.ts";
+import { FACT_TYPES, type DalboFacts, type FactType } from "../../../../src/facts/schema.ts";
 import { columnsOf, kindFilesOf } from "../../../../src/commands/store/export.ts";
 import { rawRowOf } from "../../../helpers/kindRows.ts";
 import { olderRowsOf, rowsOf } from "../../../../src/commands/store/importRows.ts";
 import { type OldRow, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { type ZipName, zipNameSchema } from "../../../../src/facts/export/zip.ts";
-import { type DalboFacts, type FactType } from "../../../../src/facts/schema.ts";
 import { exportedOf, olderTexts, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { NOTHING } from "../../../helpers/fakeLayout.ts";

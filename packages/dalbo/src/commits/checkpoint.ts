@@ -1,5 +1,5 @@
-import type { Context, FilePath } from "../adapters/ports.ts";
-import { filePathSchema } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
 import { type CommandResult, succeeded } from "../commands/result.ts";
 import { withOpened, type WriteArgs } from "../commands/storeAccess.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";

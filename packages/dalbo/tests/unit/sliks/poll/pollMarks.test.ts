@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema } from "../../../../src/adapters/ports.ts";
+import { filePathSchema } from "../../../../src/facts/basics/paths.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
 import { pollFor } from "../../../../src/poll/poll.ts";

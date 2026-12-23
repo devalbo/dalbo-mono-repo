@@ -3,9 +3,8 @@ import {
   changedFileSchema,
   checkpointSubjectSchema,
 } from "../../../../src/commits/checkpoint.contract.ts";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
-import type { JsonPath } from "../../../../src/facts/json/fileOps.ts";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
+import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import {
   type JsonRoot,
   jsonFilesAt,

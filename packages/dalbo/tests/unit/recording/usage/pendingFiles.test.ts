@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type Context, filePathSchema, fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { type Context } from "../../../../src/adapters/ports.ts";
+import { filePathSchema, fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import { pendingRowOf } from "../../../../src/recording/usage/pendingLines.ts";
 import { rowsWaiting, runsWaiting } from "../../../../src/recording/pending.ts";
 import { cli } from "../../../helpers/cli.ts";

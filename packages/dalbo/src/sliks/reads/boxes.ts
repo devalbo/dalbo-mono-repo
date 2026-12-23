@@ -1,5 +1,6 @@
 import { lineBreak, message, value } from "@optique/core/message";
-import { type Context, type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type Context } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../facts/basics/paths.ts";
 import { failed } from "../../commands/result.ts";
 import { storeFolderOf } from "../../commands/storeAccess.ts";
 import { jsonRootIn } from "../../facts/layout/configRead.ts";

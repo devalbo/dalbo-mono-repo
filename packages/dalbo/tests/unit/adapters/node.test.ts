@@ -7,13 +7,9 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { nodeContext, nodeFiles, nodeProcesses } from "../../../src/adapters/node.ts";
-import {
-  fileTextSchema,
-  pidSchema,
-  toolArgSchema,
-  toolInputSchema,
-  toolSchema,
-} from "../../../src/adapters/ports.ts";
+import { toolArgSchema, toolInputSchema, toolSchema } from "../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../src/facts/basics/paths.ts";
+import { pidSchema } from "../../../src/facts/basics/processes.ts";
 import { path } from "../../helpers/fakeContext.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { storeConfigSchema } from "../../../src/facts/layout/config.ts";

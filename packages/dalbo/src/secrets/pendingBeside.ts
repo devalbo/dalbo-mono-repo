@@ -1,4 +1,4 @@
-import { type FilePath, filePathSchema } from "../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
 import type { Given } from "./check.ts";
 import type { FilePorts } from "./scan/committed.ts";
 

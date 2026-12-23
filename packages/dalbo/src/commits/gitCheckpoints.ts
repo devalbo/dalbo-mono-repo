@@ -1,5 +1,4 @@
 import {
-  type FilePath,
   type ProcessOutput,
   type Processes,
   type ToolArg,
@@ -8,6 +7,7 @@ import {
   toolInputSchema,
   toolSchema,
 } from "../adapters/ports.ts";
+import { type FilePath } from "../facts/basics/paths.ts";
 import { commitSchema, measureValueSchema } from "../facts/kinds/brands.ts";
 import {
   type CheckpointPath,

@@ -1,4 +1,4 @@
-import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../facts/basics/paths.ts";
 import type { GitList } from "./ports.ts";
 
 /** Which files the secrets scan reads, of those git lists (slice-024, Design 2). */

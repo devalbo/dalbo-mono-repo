@@ -1,9 +1,11 @@
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
-import type { Context, FilePath } from "../../adapters/ports.ts";
+import type { Context } from "../../adapters/ports.ts";
+import type { FilePath } from "../../facts/basics/paths.ts";
 import type { CommandResult } from "../../commands/result.ts";
 import type { ReadArgs } from "../../commands/storeAccess.ts";
-import type { Clock, LockHold, LockPort } from "../../facts/json/lockHeld.ts";
+import type { LockHold, LockPort } from "../../facts/json/lockHeld.ts";
+import type { Clock } from "../../facts/basics/clock.ts";
 import {
   type DurationMs,
   measureNameSchema,

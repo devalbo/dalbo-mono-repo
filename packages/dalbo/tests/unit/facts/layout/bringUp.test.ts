@@ -42,7 +42,7 @@ import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { wsAt } from "../../../helpers/parts.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { nodeProcesses } from "../../../../src/adapters/node.ts";
-import { nodeClock } from "../../../../src/adapters/node/lock.ts";
+import { realClock } from "../../../../src/facts/basics/clock.ts";
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const refusing = () => Promise.reject(new Error("file is not a database"));
@@ -124,7 +124,7 @@ describe("Evolu brought up (Design 2, its 5; cl-rv1's F3)", () => {
       folder: evolu(),
       author: AUTHOR,
       relay: NO_RELAY,
-      clock: nodeClock,
+      clock: realClock,
       running: nodeProcesses.running,
     });
     await own[Symbol.asyncDispose]();

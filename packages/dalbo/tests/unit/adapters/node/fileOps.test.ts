@@ -2,7 +2,7 @@ import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "
 import { dirname, join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../../../src/adapters/node/fileOps.ts";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { scratchFolder } from "../../../helpers/folders.ts";
 

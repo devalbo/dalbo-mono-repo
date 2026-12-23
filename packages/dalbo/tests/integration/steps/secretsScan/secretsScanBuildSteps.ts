@@ -4,7 +4,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { filePathSchema, fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { filePathSchema, fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import { matchesIn } from "../../../../src/secrets/scan/matches.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { standInList } from "../../../helpers/realDalbo.ts";

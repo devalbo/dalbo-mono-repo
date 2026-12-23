@@ -1,4 +1,4 @@
-import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
+import { type FileText, fileTextSchema } from "../../facts/basics/paths.ts";
 import type { InboxPage, IndexPage, Marked, MessagePage } from "../sliks.ts";
 
 /**

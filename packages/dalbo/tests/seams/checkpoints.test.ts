@@ -2,7 +2,7 @@ import { delimiter } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tempFolder } from "dalbo-vitest-preset";
 import { nodeProcesses } from "../../src/adapters/node.ts";
-import { type FilePath, filePathSchema, fileTextSchema } from "../../src/adapters/ports.ts";
+import { type FilePath, filePathSchema, fileTextSchema } from "../../src/facts/basics/paths.ts";
 import { gitCheckpoints } from "../../src/commits/checkpoint.ts";
 import {
   type ChangedFile,

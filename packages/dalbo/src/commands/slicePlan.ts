@@ -1,7 +1,8 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { join, resolve } from "node:path";
-import { type Context, type FilePath, filePathSchema, fileTextSchema } from "../adapters/ports.ts";
+import { type Context } from "../adapters/ports.ts";
+import { type FilePath, filePathSchema, fileTextSchema } from "../facts/basics/paths.ts";
 import { type Again, sourceOf } from "./sliceStartChecks.ts";
 import {
   type BranchName,

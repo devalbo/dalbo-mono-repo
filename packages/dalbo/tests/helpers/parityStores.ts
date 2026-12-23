@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Facts } from "../../src/adapters/ports.ts";
 import { copyFacts } from "../../src/commands/factsCopy.ts";
 import { nodeProcesses } from "../../src/adapters/node.ts";
-import { nodeClock } from "../../src/adapters/node/lock.ts";
+import { realClock } from "../../src/facts/basics/clock.ts";
 import {
   DALBO_EVOLU,
   type EvoluFolder,
@@ -60,7 +60,7 @@ export const evoluAlone = (folder: EvoluFolder, author: Agent) =>
     folder,
     author,
     relay: NO_RELAY,
-    clock: nodeClock,
+    clock: realClock,
     running: nodeProcesses.running,
   });
 

@@ -5,14 +5,13 @@ import { describe, expect, it } from "vitest";
 import { gitCodeByHand } from "../../src/adapters/git.ts";
 import { nodeContext } from "../../src/adapters/node.ts";
 import {
-  type FilePath,
-  filePathSchema,
   type ProcessOutput,
   type Processes,
   type ToolArg,
   type ToolInput,
   toolOutputSchema,
 } from "../../src/adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
 import { type Commit, commitSchema } from "../../src/facts/kinds/brands.ts";
 import { CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
 import { codeOver } from "../helpers/fakeCode.ts";

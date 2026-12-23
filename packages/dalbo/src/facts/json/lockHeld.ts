@@ -15,12 +15,6 @@ export interface LockPort {
   readonly tryTake: (folder: StoreFolder) => Promise<(() => Promise<void>) | null>;
 }
 
-/** The time, and a wait, from the context: Node's, or a test's stepped one. */
-export interface Clock {
-  readonly now: () => number;
-  readonly sleep: (ms: number) => Promise<void>;
-}
-
 /**
  * The lock, held: passed down to what runs under it, never counted (chosen 2), so a write given it
  * never takes the lock again and nothing else in the process can. Its type is exported, its class

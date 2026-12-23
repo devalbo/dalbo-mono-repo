@@ -1,10 +1,10 @@
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { purposeSubsliceOf } from "../../../src/commands/sliceIds.ts";
+import { purposeSubsliceOf } from "../../../src/facts/basics/sliceIds.ts";
 import { type PurposeStartAsked, startPurpose } from "../../../src/commands/slicePurpose.ts";
 import { branchNameSchema, commitSchema, sliceNameSchema } from "../../../src/facts/sliceSchema.ts";
-import { filePathSchema } from "../../../src/adapters/ports.ts";
+import { filePathSchema } from "../../../src/facts/basics/paths.ts";
 import { listSlices } from "../../../src/commands/slicesListed.ts";
 import { planTitleSchema, shortNameSchema } from "../../../src/commands/planFile.ts";
 import { ALL, asked, DEVALBO, id, IN_REPO, READ, WRITE } from "../../helpers/sliceCommands.ts";

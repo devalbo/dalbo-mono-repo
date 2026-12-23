@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema, fileTextSchema } from "../../../src/adapters/ports.ts";
+import { filePathSchema, fileTextSchema } from "../../../src/facts/basics/paths.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { checkOf, exitOf, type Given } from "../../../src/secrets/check.ts";
 import { exportedOf, textsOf, zipWith } from "../../helpers/exportZips.ts";

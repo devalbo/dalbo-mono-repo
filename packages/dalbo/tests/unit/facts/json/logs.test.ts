@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import { KINDS, type Kinds } from "../../../../src/facts/kinds/all.ts";
 import { lineOf, logOf, placedSchema, readLog } from "../../../../src/facts/json/logs.ts";
 import { emptyRawOf, fullRawOf } from "../../../helpers/kindRowsFilled.ts";

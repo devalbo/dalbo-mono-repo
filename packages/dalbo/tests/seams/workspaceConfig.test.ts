@@ -1,6 +1,6 @@
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../src/facts/basics/paths.ts";
 import { nodeFileOps } from "../../src/adapters/node/fileOps.ts";
 import { type FileOps, type JsonPath, jsonPathSchema } from "../../src/facts/json/fileOps.ts";
 import { type JsonRoot, jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";

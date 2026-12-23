@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect } from "vitest";
 import { z } from "zod";
-import type { FilePath } from "../../src/adapters/ports.ts";
+import type { FilePath } from "../../src/facts/basics/paths.ts";
 import { evoluAuthorsIn, openEvoluReader } from "../../src/facts/evoluReader.ts";
 import { evoluFolderSchema } from "../../src/facts/evoluStore.ts";
 import { V1_EVOLU, v1SqliteOf } from "../../src/facts/v1/stores.ts";

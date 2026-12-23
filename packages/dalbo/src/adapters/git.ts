@@ -12,8 +12,6 @@ import {
   type AddedFile,
   type BranchStart,
   type Code,
-  type FilePath,
-  filePathSchema,
   type Landed,
   type Paint,
   type ProcessOutput,
@@ -27,6 +25,7 @@ import {
   toolOutputSchema,
   toolSchema,
 } from "./ports.ts";
+import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
 import { gitFilesAt } from "./node/committedFiles.ts";
 
 /**

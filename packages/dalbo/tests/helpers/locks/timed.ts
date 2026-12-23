@@ -1,5 +1,4 @@
-import { nodeClock } from "../../../src/adapters/node/lock.ts";
-import type { Clock } from "../../../src/facts/json/lockHeld.ts";
+import { realClock, type Clock } from "../../../src/facts/basics/clock.ts";
 import type { LockTimes, LockTiming } from "../../../src/recording/usage/lockTimings.contract.ts";
 import { type LockTold, takenLocks } from "./takenLocks.ts";
 
@@ -16,7 +15,7 @@ export const UNTOLD: LockTimes = {
 };
 
 /** Node's clock, and nobody told (slice-033a). */
-export const NODE_TIMING: LockTiming = { clock: nodeClock, times: UNTOLD };
+export const NODE_TIMING: LockTiming = { clock: realClock, times: UNTOLD };
 
 /** `clock`, and nobody told. */
 export const timedBy = (clock: Clock): LockTiming => ({ clock, times: UNTOLD });

@@ -1,7 +1,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/adapters/ports.ts";
+import type { FilePath } from "../../src/facts/basics/paths.ts";
 import {
   storeConfigSchema,
   storeEntrySchema,

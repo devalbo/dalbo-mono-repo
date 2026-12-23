@@ -1,5 +1,5 @@
 import type { BranchName } from "../../../src/facts/kinds/brands.ts";
-import type { FileText } from "../../../src/adapters/ports.ts";
+import type { FileText } from "../../../src/facts/basics/paths.ts";
 import type {
   ChangedFile,
   CheckpointSubject,

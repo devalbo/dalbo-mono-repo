@@ -1,6 +1,6 @@
 import { REPO_ID } from "../../helpers/sliceFacts.ts";
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../src/facts/basics/paths.ts";
 import { shortNameSchema } from "../../../src/commands/planFile.ts";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
 import { updateSlice } from "../../../src/commands/sliceSet.ts";

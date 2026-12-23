@@ -2,7 +2,8 @@ import { SHARED_LOCK, type SharedRenderPorts } from "../../../src/commits/checkp
 import { JUST_BUILT } from "../../../src/commands/store/judged.ts";
 import type { FileOps, JsonPath } from "../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../src/facts/json/jsonFiles.ts";
-import { type Clock, holdLock } from "../../../src/facts/json/lockHeld.ts";
+import { holdLock } from "../../../src/facts/json/lockHeld.ts";
+import { type Clock } from "../../../src/facts/basics/clock.ts";
 import { lineOf, logOf, placedSchema } from "../../../src/facts/json/logs.ts";
 import { everyPageShared } from "../../../src/facts/json/pages/pagesShared.ts";
 import type { RenderPorts } from "../../../src/facts/json/pages/pagesWritten.ts";

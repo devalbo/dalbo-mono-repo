@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema } from "../../../src/adapters/ports.ts";
+import { filePathSchema } from "../../../src/facts/basics/paths.ts";
 import {
   changedFileSchema,
   checkpointPathSchema,

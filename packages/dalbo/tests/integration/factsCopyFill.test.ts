@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/adapters/ports.ts";
+import type { FilePath } from "../../src/facts/basics/paths.ts";
 import { dalbo, relayForTests, setUpWorkspace, storeOf } from "../helpers/realDalbo.ts";
 
 /** Each case spawns dalbo up to six times, one making the pair. */

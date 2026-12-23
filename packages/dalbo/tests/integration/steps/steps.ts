@@ -35,7 +35,7 @@ import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
 import { sqliteIn } from "../../helpers/sqlite/sqliteFiles.ts";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
-import { nodeClock } from "../../../src/adapters/node/lock.ts";
+import { realClock } from "../../../src/facts/basics/clock.ts";
 
 /**
  * The features' steps (docs/dalbo/features/), all of them: each is named in slice-002a3's plan, as
@@ -199,7 +199,7 @@ Given(
       folder: evoluFolderSchema.parse(join(folder, STORE_FILES.evolu)),
       author: second,
       relay: world.relay,
-      clock: nodeClock,
+      clock: realClock,
       running: nodeProcesses.running,
     });
     await evolu.keep([{ id, author: second, fact }]);

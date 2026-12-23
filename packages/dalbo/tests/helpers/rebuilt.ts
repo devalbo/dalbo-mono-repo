@@ -3,7 +3,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { expect } from "vitest";
 import { z } from "zod";
-import type { FilePath } from "../../src/adapters/ports.ts";
+import type { FilePath } from "../../src/facts/basics/paths.ts";
 import { dalbo, type RealRun, storeOf } from "./realDalbo.ts";
 import type { Authored } from "./older/versionOne.ts";
 

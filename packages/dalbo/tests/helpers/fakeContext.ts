@@ -2,13 +2,12 @@ import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
   type Context,
-  type FilePath,
   envValueSchema,
-  filePathSchema,
   type Say,
   type SliceStartAsked,
   type StoreChoice,
 } from "../../src/adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
 import { type DalboFacts, FACTS, type FactId, type FactOf } from "../../src/facts/schema.ts";
 import type { JsonStore } from "../../src/facts/json/jsonStore.ts";
 import type { Written } from "../../src/facts/store.ts";

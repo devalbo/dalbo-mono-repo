@@ -1,7 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { FactsTimed, LockTiming } from "../recording/usage/lockTimings.contract.ts";
-import type { Clock } from "./json/lockHeld.ts";
+import type { Clock } from "./basics/clock.ts";
 import { type DurationMs, durationMsSchema } from "./kinds/brands.ts";
 
 /**

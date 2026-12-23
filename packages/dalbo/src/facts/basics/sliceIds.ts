@@ -1,4 +1,4 @@
-import { PURPOSES, type Purpose, type SliceId, sliceIdSchema } from "../facts/sliceSchema.ts";
+import { PURPOSES, type Purpose, type SliceId, sliceIdSchema } from "../sliceSchema.ts";
 
 /**
  * Slice ids, as bfg-mono-repo numbers its work items: `slice-` and three digits for a top-level

@@ -1,6 +1,7 @@
 import { message, text } from "@optique/core/message";
 import { shownWords, type ShownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../../adapters/ports.ts";
+import type { Context } from "../../adapters/ports.ts";
+import type { FilePath } from "../../facts/basics/paths.ts";
 import { runIdSchema } from "../../facts/kinds/brands.ts";
 import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
 import type { CliWord } from "../../cli/words.ts";

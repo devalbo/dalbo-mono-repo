@@ -11,7 +11,8 @@ import {
 } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import type { CommandError, CommandResult } from "../commands/result.ts";
 import type { Declared } from "../recording/recorded.ts";
 import { runRecorded } from "../recording/run.ts";

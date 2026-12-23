@@ -1,4 +1,4 @@
-import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
+import { FACT_TYPES } from "../../../src/facts/schema.ts";
 import { Before, Given, Then } from "quickpickle";
 import { readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";

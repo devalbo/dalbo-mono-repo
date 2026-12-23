@@ -17,7 +17,7 @@ import { v1SliceFact } from "./older/v1Facts.ts";
 import { wsAt } from "./parts.ts";
 import { nodeProcesses } from "../../src/adapters/node.ts";
 import { madeWhole } from "../../src/facts/evolu/madeWhole.ts";
-import { nodeClock } from "../../src/adapters/node/lock.ts";
+import { realClock } from "../../src/facts/basics/clock.ts";
 
 const [rawFolder, rawAuthor, old] = process.argv.slice(2);
 const folder = evoluFolderSchema.parse(rawFolder);
@@ -41,7 +41,7 @@ if (old === "old" || old === "synced") {
     folder,
     author,
     relay,
-    clock: nodeClock,
+    clock: realClock,
     running: nodeProcesses.running,
   });
   await store.write([v1SliceFact()]);

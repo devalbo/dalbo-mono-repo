@@ -1,6 +1,6 @@
 import { type Inferred, nonEmptyFreeText } from "dalbo-brands";
 import { z } from "zod";
-import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../facts/basics/paths.ts";
 import { sha256Schema } from "../../facts/export/manifest.ts";
 import { holdsTestValues } from "./files.ts";
 import type { Match } from "./matches.ts";

@@ -14,7 +14,7 @@ import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
 import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
 import { wsAt } from "../../../helpers/parts.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { nodeClock } from "../../../../src/adapters/node/lock.ts";
+import { realClock } from "../../../../src/facts/basics/clock.ts";
 
 /** The other authors' databases, looked for at each list (slice-033, Design 4; cases 4, 5 and 15). */
 
@@ -78,7 +78,7 @@ describe("the other authors in a real folder (C15)", () => {
         folder,
         author,
         relay: relayAddressSchema.parse(wsAt("localhost:9/")),
-        clock: nodeClock,
+        clock: realClock,
         running: () => Promise.resolve(true),
       });
     const own = await as(VK7);

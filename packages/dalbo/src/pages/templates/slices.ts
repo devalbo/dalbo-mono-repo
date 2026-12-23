@@ -1,4 +1,4 @@
-import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
+import { type FileText, fileTextSchema } from "../../facts/basics/paths.ts";
 import { codeSpan, said, valueSaid } from "../../facts/json/pages/pageWords.ts";
 import type { SliceNode, SlicePage, SlicePart, SlicesPage } from "../slices.ts";
 

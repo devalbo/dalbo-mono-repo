@@ -2,7 +2,8 @@ import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { join } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
+import { type Context } from "../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
 import { findRoot } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 

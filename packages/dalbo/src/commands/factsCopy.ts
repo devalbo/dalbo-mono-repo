@@ -1,10 +1,11 @@
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import {
   type DalboFacts,
+  FACT_TYPES,
   FACTS,
   type FactId,
   type FactOf,
-  type FactType,
   type FactTypeName,
   factOfSchema,
   factTypeNameSchema,
@@ -20,18 +21,12 @@ import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { StillCurrent } from "../commits/checkpoint.contract.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
-import type { HeldStore } from "../facts/storeWhere.ts";
+import { type HeldStore, JSONL_FS } from "../facts/storeWhere.ts";
 import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
 import { RelaySlow } from "../facts/evolu/waitFor.ts";
-import { JSONL_FS } from "../facts/storeWhere.ts";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
 export const ANY_FACT = factOfSchema(FACTS);
-
-/** dalbo's fact types, from its schema. */
-export const FACT_TYPES: readonly FactType<DalboFacts>[] = Object.keys(FACTS).filter(
-  (name): name is FactType<DalboFacts> => name in FACTS,
-);
 
 /** A fact as one store or another holds it: its type, its row, and the fact again. */
 interface Held {

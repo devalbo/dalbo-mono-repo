@@ -16,7 +16,7 @@ import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
 import { importOf } from "./sliksSteps.ts";
-import { filePathSchema } from "../../../../src/adapters/ports.ts";
+import { filePathSchema } from "../../../../src/facts/basics/paths.ts";
 import { join } from "node:path";
 
 /**

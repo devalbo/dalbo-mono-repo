@@ -1,4 +1,5 @@
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import { type CommandResult, succeeded } from "../commands/result.ts";
 import { type MaybeSigned, signAndMaybeWrite } from "../commands/signing.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";

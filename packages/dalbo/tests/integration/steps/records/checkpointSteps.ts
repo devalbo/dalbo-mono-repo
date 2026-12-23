@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Before, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import { changedFileSchema } from "../../../../src/commits/checkpoint.contract.ts";
 import { CHECKPOINT_SENTENCES } from "../../../../src/commits/checkpointWords.contract.ts";
 import { branchNameSchema } from "../../../../src/facts/kinds/brands.ts";

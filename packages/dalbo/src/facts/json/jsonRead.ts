@@ -1,6 +1,6 @@
 import { type Message, message } from "@optique/core/message";
 import { z } from "zod";
-import type { FileText } from "../../adapters/ports.ts";
+import type { FileText } from "../basics/paths.ts";
 import { type FactSchema, type FactSchemas, factIdSchema, type StoredHead } from "../schema.ts";
 import { agentSchema } from "../sliceSchema.ts";
 import type { FileOps } from "./fileOps.ts";

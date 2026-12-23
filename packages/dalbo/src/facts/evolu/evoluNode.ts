@@ -19,7 +19,7 @@ import {
   startDbWorker,
 } from "@evolu/common/local-first";
 import { createNodeJsSqliteDriver } from "@evolu/nodejs";
-import type { FilePath } from "../../adapters/ports.ts";
+import type { FilePath } from "../basics/paths.ts";
 
 installPolyfills();
 

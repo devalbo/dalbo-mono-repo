@@ -1,5 +1,6 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import { agentNameSchema, noteFreeTextSchema } from "../facts/kinds/brands.ts";
 import {
   type Agent,
@@ -14,7 +15,7 @@ import type { RepoId } from "../facts/storeWhere.ts";
 import { newestFirst } from "./factRows.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signed, signAndWrite, signAndWriteWith } from "./signing.ts";
-import { nextChildId, nextTopId, parentOf, purposeChild } from "./sliceIds.ts";
+import { nextChildId, nextTopId, parentOf, purposeChild } from "../facts/basics/sliceIds.ts";
 import { type SliceFacts, sliceFactsOf } from "./sliceView.ts";
 import type { FactStore } from "../facts/store.ts";
 import type { DalboFacts } from "../facts/schema.ts";

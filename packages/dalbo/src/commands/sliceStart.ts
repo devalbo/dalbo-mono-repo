@@ -1,5 +1,6 @@
 import { lineBreak, type Message, message, value } from "@optique/core/message";
-import { type Context, type FilePath, fileTextSchema } from "../adapters/ports.ts";
+import { type Context } from "../adapters/ports.ts";
+import { type FilePath, fileTextSchema } from "../facts/basics/paths.ts";
 import {
   type BranchName,
   branchNameSchema,
@@ -15,7 +16,7 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, type SomeSigned, signAndWriteWith } from "./signing.ts";
 import { factsIn } from "./sliceAdd.ts";
 import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";
-import { parentOf } from "./sliceIds.ts";
+import { parentOf } from "../facts/basics/sliceIds.ts";
 import { finishStart, PLANS, partStarted, planFor } from "./slicePlan.ts";
 import { type Again, againOf, firstStart, parentEnded } from "./sliceStartChecks.ts";
 import type { SliceFacts } from "./sliceView.ts";

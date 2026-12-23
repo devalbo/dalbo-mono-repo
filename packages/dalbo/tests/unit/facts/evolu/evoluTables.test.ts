@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
+import { FACT_TYPES, FACTS } from "../../../../src/facts/schema.ts";
 import { z } from "zod";
-import { FACTS } from "../../../../src/facts/schema.ts";
 import {
   EVOLU_TABLES,
   type EvoluTable,

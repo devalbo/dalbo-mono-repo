@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import { journalOf, replayOf, rewriteJournalOf } from "../../../../src/facts/json/journal.ts";
 import {
   type LogPath,

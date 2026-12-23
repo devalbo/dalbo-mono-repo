@@ -11,7 +11,7 @@ import {
   storeTypeSchema,
   storeWhereSchema,
 } from "../../../src/facts/storeWhere.ts";
-import { filePathSchema } from "../../../src/adapters/ports.ts";
+import { filePathSchema } from "../../../src/facts/basics/paths.ts";
 import { RELAY_WITH_LOGIN, wsAt } from "../../helpers/parts.ts";
 
 /** What's said of an address refused; undefined of one taken. */

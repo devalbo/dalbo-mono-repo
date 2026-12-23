@@ -16,11 +16,12 @@ import {
   type FactSchema,
   type FactType,
   fieldNameSchema,
+  FACT_TYPES,
 } from "../../facts/schema.ts";
 import type { KeptOf } from "../../facts/store.ts";
 import { labelledWhy } from "../../sliks/labelRules.ts";
 import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
-import { ANY_FACT, FACT_TYPES } from "../factsCopy.ts";
+import { ANY_FACT } from "../factsCopy.ts";
 
 /**
  * The rows of a zip `facts import` takes (slice-003a2d, Design 3): each kind's CSV read back as

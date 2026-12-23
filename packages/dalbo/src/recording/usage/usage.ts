@@ -1,6 +1,7 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { Context, FilePath } from "../../adapters/ports.ts";
+import type { Context } from "../../adapters/ports.ts";
+import type { FilePath } from "../../facts/basics/paths.ts";
 import { ofRepo } from "../../commands/factRows.ts";
 import { type CommandResult, succeeded } from "../../commands/result.ts";
 import { type ReadArgs, withStore } from "../../commands/storeAccess.ts";

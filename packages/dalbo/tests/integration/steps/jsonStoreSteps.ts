@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { Before, type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { FACT_TYPES } from "../../../src/commands/factsCopy.ts";
+import { FACT_TYPES } from "../../../src/facts/schema.ts";
 import { MAINTAINER, type Scenario, setStore } from "../../helpers/featureWorld.ts";
 import { changed } from "../../helpers/heldStores.ts";
 import { loggedIn, logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";

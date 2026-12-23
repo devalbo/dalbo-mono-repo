@@ -16,7 +16,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "../../helpers/parts.ts";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
-import { nodeClock } from "../../../src/adapters/node/lock.ts";
+import { realClock } from "../../../src/facts/basics/clock.ts";
 
 /** The 36 kinds in SQLite and in the pair (slice-003a2a, part 4); in memory and Evolu, by theirs. */
 
@@ -74,7 +74,7 @@ kindsContract("DevParityStore", () => {
           folder: evolu,
           author,
           relay: NO_RELAY,
-          clock: nodeClock,
+          clock: realClock,
           running: nodeProcesses.running,
         },
       ),

@@ -1,8 +1,9 @@
+import { type Running, pidSchema } from "../basics/processes.ts";
 import { randomBytes } from "node:crypto";
 import { access, link, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { createQueryBuilder } from "@evolu/common";
-import { type FilePath, filePathSchema, pidSchema, type Processes } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../basics/paths.ts";
 import type { Agent } from "../sliceSchema.ts";
 import { appAt, ownersIn, secretFilesOf } from "./app.ts";
 import { platformApart } from "./evoluNode.ts";
@@ -29,11 +30,7 @@ const madeBy = (name: string) => {
 };
 
 /** This author's making folders whose process is gone, removed: killed before it could, it left them. */
-const clearLeft = async (
-  folder: EvoluFolder,
-  author: Agent,
-  running: Processes["running"],
-): Promise<void> => {
+const clearLeft = async (folder: EvoluFolder, author: Agent, running: Running): Promise<void> => {
   for (const name of await readdir(folder)) {
     const by = madeBy(name);
     if (by?.author === author && !(await running(by.pid))) {
@@ -96,7 +93,7 @@ const databaseMade = async (
 export const madeWhole = async (
   tables: AnyTables,
   { folder, author }: { readonly folder: EvoluFolder; readonly author: Agent },
-  running: Processes["running"],
+  running: Running,
 ): Promise<void> => {
   await mkdir(join(folder, "authors"), { recursive: true });
   await clearLeft(folder, author, running);

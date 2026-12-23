@@ -1,4 +1,5 @@
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import type { Agent, Blob, PlanPath, SliceState } from "../facts/sliceSchema.ts";
 import { type CommandResult, succeeded } from "./result.ts";
 import {

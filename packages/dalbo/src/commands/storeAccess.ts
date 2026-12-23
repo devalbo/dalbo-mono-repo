@@ -2,7 +2,8 @@ import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
 import type { StoreChoice } from "../adapters/folderPorts.ts";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { StoreParityError } from "../facts/parity/gaps.ts";
 import { DALBO_RELAY, type RelayAddress } from "../facts/relayAddress.ts";
@@ -15,10 +16,9 @@ import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
 import { isForEveryCommand } from "../facts/sqlite/unwritable.ts";
-import { closedAfter, refusedBy, slowOrFlags } from "./store/refusals.ts";
+import { closedAfter, refusedBy, slowOrFlags, logUnreadable } from "./store/refusals.ts";
 import { closesSaid } from "../facts/parity/bodyError.ts";
 import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
-import { logUnreadable } from "./store/refusals.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
 import {
   type HeldStore,

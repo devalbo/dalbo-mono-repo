@@ -98,3 +98,8 @@ export const parseStored = <F extends FactSchema>(
   const { id, author, ...fields } = storedHeadSchema.parse(row);
   return { ...schema.parse(fields), id, author };
 };
+
+/** dalbo's fact types, from its schema. */
+export const FACT_TYPES: readonly FactType<DalboFacts>[] = Object.keys(FACTS).filter(
+  (name): name is FactType<DalboFacts> => name in FACTS,
+);

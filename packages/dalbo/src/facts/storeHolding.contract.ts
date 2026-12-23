@@ -1,15 +1,17 @@
+import type { Running } from "./basics/processes.ts";
 import type { DatabaseSync } from "node:sqlite";
 import type { Message } from "@optique/core/message";
 import type { Stopper } from "../adapters/facts.ts";
 import type { Inferred } from "dalbo-brands";
-import type { Context, Facts, FilePath, Processes, StoreChoice } from "../adapters/ports.ts";
+import type { Context, Facts, StoreChoice } from "../adapters/ports.ts";
+import type { FilePath } from "./basics/paths.ts";
 import type { CommandResult } from "../commands/result.ts";
 import type { slikNamedSchema } from "../pages/sliks.ts";
-import type { AlarmClock } from "./evolu/waitFor.ts";
+import type { AlarmClock, Clock } from "./basics/clock.ts";
 import type { EvoluStoreOptions } from "./evoluStore.ts";
 import type { JsonPorts } from "./json/jsonStore.ts";
 import type { LockWait, LockWaitMs } from "./lockWait.ts";
-import type { Clock, LockHold, LockPort } from "./json/lockHeld.ts";
+import type { LockHold, LockPort } from "./json/lockHeld.ts";
 import type { ListRead } from "./layout/migrations.ts";
 import type { JudgedStore } from "./layout/version.ts";
 import type { OpenableSqlite } from "./openableSqlite.ts";
@@ -67,7 +69,7 @@ export interface FactsGiven {
   readonly lockWait: LockWait;
   /** What every wait outside SQLite is timed by. */
   readonly clock: AlarmClock;
-  readonly running: Processes["running"];
+  readonly running: Running;
   /** An Evolu store's wait for the relay; null, its own. */
   readonly syncWaitMs: number | null;
 }
@@ -112,7 +114,7 @@ export interface JsonPortsGiven extends JsonPorts {
 /** `openEvoluStore`'s options: `running` and `clock` as in `FactsGiven`. */
 export interface EvoluStoreGiven extends EvoluStoreOptions {
   readonly clock: AlarmClock;
-  readonly running: Processes["running"];
+  readonly running: Running;
 }
 
 /** `bodyError`: the body's error from a `SuppressedError`, any other as it is; used wherever a refusal is told by class. */

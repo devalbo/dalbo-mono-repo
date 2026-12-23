@@ -4,14 +4,12 @@ import type { Files } from "../filesPort.ts";
 import {
   type Code,
   type CommittedFile,
-  type FilePath,
-  filePathSchema,
-  fileTextSchema,
   type Processes,
   toolArgSchema,
   toolInputSchema,
   toolSchema,
 } from "../ports.ts";
+import { type FilePath, filePathSchema, fileTextSchema } from "../../facts/basics/paths.ts";
 
 /**
  * `Code.filesAt` (slice-012f, answer 8): every file under a folder as it stands at a commit, nothing

@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../../src/adapters/ports.ts";
+import type { FilePath } from "../../../src/facts/basics/paths.ts";
 import { sliceIdSchema } from "../../../src/facts/kinds/brands.ts";
 import { knownMigrations } from "../../../src/facts/layout/migrations.ts";
 import { DALBO_SQLITE } from "../../../src/facts/sqliteStore.ts";

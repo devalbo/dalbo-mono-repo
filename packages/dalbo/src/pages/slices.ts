@@ -1,7 +1,7 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { parentOf, purposeSubsliceOf } from "../commands/sliceIds.ts";
+import { parentOf, purposeSubsliceOf } from "../facts/basics/sliceIds.ts";
 import { type SliceView, viewSlices } from "../commands/sliceView.ts";
 import {
   branchNameSchema,

@@ -1,7 +1,8 @@
 import { JUST_BUILT } from "./judged.ts";
 import { lineBreak, message, value } from "@optique/core/message";
 import { z } from "zod";
-import type { Context, FilePath } from "../../adapters/ports.ts";
+import type { Context } from "../../adapters/ports.ts";
+import type { FilePath } from "../../facts/basics/paths.ts";
 import { csvOf, type CsvRow } from "../../facts/export/csv.ts";
 import { type Counted, manifestFileOf } from "../../facts/export/manifest.ts";
 import { type ZipName, zipNameSchema, zipOf } from "../../facts/export/zip.ts";
@@ -11,10 +12,10 @@ import {
   type FactType,
   type FieldName,
   fieldNameSchema,
+  FACT_TYPES,
 } from "../../facts/schema.ts";
 import { timestampSchema } from "../../facts/kinds/brands.ts";
 import type { FactStore, KeptOf } from "../../facts/store.ts";
-import { FACT_TYPES } from "../factsCopy.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type Place, type ReadArgs, storeWhereOf, withStore } from "../storeAccess.ts";
 import { together } from "../../facts/evoluReader.ts";

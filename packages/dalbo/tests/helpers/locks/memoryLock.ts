@@ -1,6 +1,6 @@
 import { type LockWait, lockWaitMsSchema } from "../../../src/facts/lockWait.ts";
 import type { LockPort } from "../../../src/facts/json/lockHeld.ts";
-import type { AlarmClock } from "../../../src/facts/evolu/waitFor.ts";
+import type { AlarmClock } from "../../../src/facts/basics/clock.ts";
 import type { StoreFolder } from "../../../src/facts/storeWhere.ts";
 
 /**

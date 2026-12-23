@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path";
 import { z } from "zod";
-import { type Context, type FilePath, type FileText, filePathSchema } from "../adapters/ports.ts";
+import { type Context } from "../adapters/ports.ts";
+import { type FilePath, type FileText, filePathSchema } from "../facts/basics/paths.ts";
 import { type Repo, repoSchema } from "../facts/sliceSchema.ts";
 
 /** The workspace root: the nearest folder at or above `from` holding pnpm-workspace.yaml. */

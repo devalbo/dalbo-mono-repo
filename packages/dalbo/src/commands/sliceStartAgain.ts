@@ -1,7 +1,8 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { join } from "node:path";
 import { told } from "../cli/told.ts";
-import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
+import { type Context } from "../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
 import { findRoot } from "./repoRoot.ts";
 import type { SliceView } from "./sliceView.ts";
 import { suggested } from "../catalog/said.ts";

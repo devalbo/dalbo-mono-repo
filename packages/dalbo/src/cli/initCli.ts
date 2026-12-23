@@ -1,10 +1,10 @@
 import { merge, object } from "@optique/core";
 import { WHY } from "../recording/why.ts";
 import { shownWords } from "dalbo-brands";
-import { type Context, filePathSchema } from "../adapters/ports.ts";
-import { initStoreSchema } from "../facts/layout/setUp.ts";
+import { type Context } from "../adapters/ports.ts";
+import { filePathSchema } from "../facts/basics/paths.ts";
+import { initStoreSchema, type FoundStore } from "../facts/layout/setUp.ts";
 import type { StoreEntry } from "../facts/layout/config.ts";
-import type { FoundStore } from "../facts/layout/setUp.ts";
 import { type InitSaid, init, type Named } from "../commands/store/init/init.ts";
 import { lineBreak, message, text } from "@optique/core/message";
 import { told } from "./told.ts";

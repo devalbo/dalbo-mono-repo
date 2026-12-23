@@ -2,13 +2,15 @@ import { createHash } from "node:crypto";
 import {
   type BranchStart,
   type Code,
+  type Landed,
+  type SliceStartAsked,
+} from "../../src/adapters/ports.ts";
+import {
   type FilePath,
   filePathSchema,
   type FileText,
   fileTextSchema,
-  type Landed,
-  type SliceStartAsked,
-} from "../../src/adapters/ports.ts";
+} from "../../src/facts/basics/paths.ts";
 import { type Blob, blobSchema, type Commit } from "../../src/facts/sliceSchema.ts";
 import { ROOT_COMMIT } from "./sliceFacts.ts";
 import { byteOrder, CommitUnknown } from "../../src/adapters/node/committedFiles.ts";

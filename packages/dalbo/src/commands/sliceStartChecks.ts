@@ -1,9 +1,9 @@
 import { commandLine, lineBreak, type Message, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
-import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
-import type { StoredOf } from "../facts/schema.ts";
-import type { DalboFacts } from "../facts/schema.ts";
+import { type Context } from "../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
+import type { StoredOf, DalboFacts } from "../facts/schema.ts";
 import type { Timestamp } from "../facts/kinds/brands.ts";
 import {
   type Agent,
@@ -15,7 +15,7 @@ import {
   type SliceId,
 } from "../facts/sliceSchema.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
-import { parentOf } from "./sliceIds.ts";
+import { parentOf } from "../facts/basics/sliceIds.ts";
 import { ENDED, type SliceFacts, stateOf } from "./sliceView.ts";
 import { optionNamed, suggested } from "../catalog/said.ts";
 

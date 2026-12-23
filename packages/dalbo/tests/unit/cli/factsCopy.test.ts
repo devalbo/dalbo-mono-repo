@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ANY_FACT, FACT_TYPES } from "../../../src/commands/factsCopy.ts";
-import { FACTS } from "../../../src/facts/schema.ts";
+import { ANY_FACT } from "../../../src/commands/factsCopy.ts";
+import { FACT_TYPES, FACTS } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { cli } from "../../helpers/cli.ts";

@@ -1,4 +1,4 @@
-import type { FilePath } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import { type JsonPath, jsonPathSchema } from "../facts/json/fileOps.ts";
 import type { JsonFiles } from "../facts/json/jsonFiles.ts";
 import { isSlikPage } from "../pages/kinds.ts";

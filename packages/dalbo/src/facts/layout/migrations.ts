@@ -12,12 +12,10 @@ import { StoreLocked } from "../json/storeLocked.ts";
 import { type MigrationsUrl, migrationsUrlSchema } from "../openableSqlite.ts";
 import { errcodeOf, isBusy, openedSqlite, primary, sqliteLocked } from "../sqliteFile.ts";
 import { StoreUnwritable } from "../sqlite/unwritable.ts";
-import type { Clock } from "../json/lockHeld.ts";
+import type { Clock } from "../basics/clock.ts";
 import type { MigrationsFolder, SqliteFile } from "../sqliteStore.ts";
-import type { Migration } from "./config.ts";
-import { migrationSchema } from "./config.ts";
-import type { StoreSeen } from "./version.ts";
-import { sqliteWordsSchema } from "./version.ts";
+import { type Migration, migrationSchema } from "./config.ts";
+import { type StoreSeen, sqliteWordsSchema } from "./version.ts";
 
 /**
  * Migrations: this dalbo's, from its folder, and a store's, from its own list, read while changing

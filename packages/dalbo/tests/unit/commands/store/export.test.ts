@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assignSlice, defineSlice } from "../../../../src/commands/sliceAdd.ts";
-import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
+import { FACT_TYPES } from "../../../../src/facts/schema.ts";
 import { columnsOf, exportFacts } from "../../../../src/commands/store/export.ts";
 import { sha256Of } from "../../../../src/facts/export/manifest.ts";
 import { filesOf } from "../../../../src/facts/export/zip.ts";

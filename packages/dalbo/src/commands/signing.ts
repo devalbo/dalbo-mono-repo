@@ -1,5 +1,6 @@
 import type { ShownWords } from "dalbo-brands";
-import type { FilePath, Context } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import type { DalboFacts, FactId, FactOf } from "../facts/schema.ts";
 import { type Timestamp, timestampSchema } from "../facts/kinds/brands.ts";
 import type { Agent, Repo } from "../facts/sliceSchema.ts";

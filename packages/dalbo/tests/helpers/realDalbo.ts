@@ -4,13 +4,8 @@ import { basename, dirname, join } from "node:path";
 import { stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { afterAll, beforeAll } from "vitest";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
-import {
-  type FilePath,
-  filePathSchema,
-  toolArgSchema,
-  type ToolOutput,
-  toolOutputSchema,
-} from "../../src/adapters/ports.ts";
+import { toolArgSchema, type ToolOutput, toolOutputSchema } from "../../src/adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../src/facts/basics/paths.ts";
 import {
   type RelayAddress,
   relayAddressSchema,

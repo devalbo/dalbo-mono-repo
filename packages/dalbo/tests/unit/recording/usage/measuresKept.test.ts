@@ -6,7 +6,7 @@ import { timingOn } from "../../../../src/adapters/timings.ts";
 import { bothLockTimes, gatheredLockTimes } from "../../../../src/recording/usage/lockTimes.ts";
 import type { LockTimesGathered } from "../../../../src/recording/usage/lockTimings.contract.ts";
 import { rowsIn } from "../../../../src/recording/usage/pendingLines.ts";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake, FakeOptions } from "../../../helpers/fakeContext.ts";
 import { leaveWaiting, pendingText } from "../../../helpers/locks/pending/pendingText.ts";

@@ -1,5 +1,6 @@
 import type { ShownWords } from "dalbo-brands";
-import { type Context, type FilePath, filePathSchema } from "../adapters/ports.ts";
+import { type Context } from "../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../facts/basics/paths.ts";
 import { type Blob, type DocLocation, docLocationSchema } from "../facts/kinds/brands.ts";
 import { type RepoId, sharedBaseOf } from "../facts/storeWhere.ts";
 import { blobOf } from "./conditions.ts";

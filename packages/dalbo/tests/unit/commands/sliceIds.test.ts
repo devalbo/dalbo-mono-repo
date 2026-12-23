@@ -7,7 +7,7 @@ import {
   parentOf,
   purposeChild,
   purposeOf,
-} from "../../../src/commands/sliceIds.ts";
+} from "../../../src/facts/basics/sliceIds.ts";
 import { type SliceId, sliceIdSchema } from "../../../src/facts/sliceSchema.ts";
 
 const id = (raw: string): SliceId => sliceIdSchema.parse(raw);

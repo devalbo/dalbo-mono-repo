@@ -7,7 +7,8 @@ import {
 } from "../../../../src/commits/checkpoint.contract.ts";
 import type { FileOps, JsonPath } from "../../../../src/facts/json/fileOps.ts";
 import { journalOf } from "../../../../src/facts/json/journal.ts";
-import { type Clock, holdLock, type LockPort } from "../../../../src/facts/json/lockHeld.ts";
+import { holdLock, type LockPort } from "../../../../src/facts/json/lockHeld.ts";
+import { type Clock } from "../../../../src/facts/basics/clock.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import type { DalboFacts } from "../../../../src/facts/schema.ts";
 import type { KeptOf } from "../../../../src/facts/store.ts";

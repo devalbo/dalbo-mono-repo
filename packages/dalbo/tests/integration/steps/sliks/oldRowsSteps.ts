@@ -6,16 +6,14 @@ import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { loggedIn, logsOf } from "../../../helpers/jsonStoreHeld.ts";
 import { rawRowOf } from "../../../helpers/kindRows.ts";
 import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
-import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
+import { FACT_TYPES, factIdSchema, factOfSchema, FACTS } from "../../../../src/facts/schema.ts";
 import { columnsOf } from "../../../../src/commands/store/export.ts";
 import { csvRowsOf, csvTextSchema } from "../../../../src/facts/export/csv.ts";
 import { filesOf } from "../../../../src/facts/export/zip.ts";
 import { knownMigrations } from "../../../../src/facts/layout/migrations.ts";
-import { factIdSchema } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { DALBO_SQLITE } from "../../../../src/facts/sqliteStore.ts";
 import { exportedOf, olderTexts, textsOf, zipWith } from "../../../helpers/exportZips.ts";
-import { factOfSchema, FACTS } from "../../../../src/facts/schema.ts";
 
 /**
  * The steps slice-012c's part 3c adds (cl-vk7's, named at the hand-off): a JSON store holding the

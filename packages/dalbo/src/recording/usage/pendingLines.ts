@@ -1,4 +1,4 @@
-import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
+import { type FileText, fileTextSchema } from "../../facts/basics/paths.ts";
 import { COMMANDS_RUN_KINDS } from "../../facts/kinds/commandsRun.ts";
 import type { DalboFacts, FactOf } from "../../facts/schema.ts";
 import type { Agent } from "../../facts/sliceSchema.ts";

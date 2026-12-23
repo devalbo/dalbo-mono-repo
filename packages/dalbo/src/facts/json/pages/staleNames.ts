@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fileTextSchema } from "../../../adapters/ports.ts";
+import { fileTextSchema } from "../../basics/paths.ts";
 import type { StaleSettled } from "../../../commits/checkpoint.contract.ts";
 import { type PagePath, pagePathSchema } from "../../../pages/paths.ts";
 import { canonicalJson } from "../../factId.ts";

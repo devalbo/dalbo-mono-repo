@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { FilePath, Landed } from "../../../../src/adapters/ports.ts";
+import type { Landed } from "../../../../src/adapters/ports.ts";
+import type { FilePath } from "../../../../src/facts/basics/paths.ts";
 import type { StoreConfig } from "../../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
 import { cli } from "../../../helpers/cli.ts";
-import type { FakeOptions } from "../../../helpers/fakeContext.ts";
-import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
+import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";

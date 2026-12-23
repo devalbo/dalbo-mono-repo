@@ -30,15 +30,13 @@ import {
   type EnvValue,
   envValueSchema,
   type Files,
-  filePathSchema,
-  fileTextSchema,
-  type Pid,
-  pidSchema,
   type ProcessOutput,
   type Processes,
   toolOutputSchema,
 } from "./ports.ts";
-import { nodeClock } from "./node/lock.ts";
+import { filePathSchema, fileTextSchema } from "../facts/basics/paths.ts";
+import { type Pid, pidSchema } from "../facts/basics/processes.ts";
+import { realClock } from "../facts/basics/clock.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
 import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 
@@ -252,7 +250,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
       printError(sayError(words));
     },
     lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
-    clock: nodeClock,
+    clock: realClock,
     lockTimes: timing === null ? times : bothLockTimes(times, timing.lockTimes),
     running: processes.running,
     syncWaitMs,

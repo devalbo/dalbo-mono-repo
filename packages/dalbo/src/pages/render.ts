@@ -1,5 +1,6 @@
 import { lineBreak, message, text } from "@optique/core/message";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import { commandWords, optionNamed } from "../catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { type Opening, type WriteArgs, withOpened } from "../commands/storeAccess.ts";

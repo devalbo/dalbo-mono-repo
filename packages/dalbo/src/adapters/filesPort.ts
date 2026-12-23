@@ -1,4 +1,4 @@
-import type { FilePath, FileText } from "./ports.ts";
+import type { FilePath, FileText } from "../facts/basics/paths.ts";
 
 /** The files dalbo reads and writes, through its adapter. */
 export interface Files {

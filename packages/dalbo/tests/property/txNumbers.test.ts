@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
-import type { FilePath } from "../../src/adapters/ports.ts";
+import type { FilePath } from "../../src/facts/basics/paths.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { rootOf } from "../helpers/jsonStoreHeld.ts";
 import { dalbo, freshWorkspace } from "../helpers/realDalbo.ts";

@@ -1,6 +1,7 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { FilePath } from "../facts/basics/paths.ts";
 import { docLocationSchema, sliceStateSchema as kindStateSchema } from "../facts/kinds/brands.ts";
 import type {
   Blob,

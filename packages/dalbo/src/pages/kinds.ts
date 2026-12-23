@@ -1,4 +1,4 @@
-import type { FileText } from "../adapters/ports.ts";
+import type { FileText } from "../facts/basics/paths.ts";
 import {
   inboxOfPage,
   indexOfPage,

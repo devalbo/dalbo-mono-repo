@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { fileTextSchema } from "../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../src/facts/basics/paths.ts";
 import {
   type ChangedFile,
   type Checkpoints,

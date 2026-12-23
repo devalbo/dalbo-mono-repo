@@ -1,5 +1,5 @@
 import type { Random } from "dalbo-vitest-preset";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import type { PageMade } from "../../../../src/commits/checkpoint.contract.ts";
 import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";

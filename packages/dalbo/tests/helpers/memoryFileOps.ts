@@ -1,4 +1,4 @@
-import { fileTextSchema } from "../../src/adapters/ports.ts";
+import { fileTextSchema } from "../../src/facts/basics/paths.ts";
 import type { FileOps, JsonPath } from "../../src/facts/json/fileOps.ts";
 
 /**

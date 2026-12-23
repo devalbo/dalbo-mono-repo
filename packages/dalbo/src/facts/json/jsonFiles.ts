@@ -1,7 +1,7 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
+import { type FileText, fileTextSchema } from "../basics/paths.ts";
 import { JSON_STORE_FILES } from "../storeWhere.ts";
 import { type JsonPath, jsonPathSchema } from "./fileOps.ts";
 import { type LogPath, logPathSchema } from "./logs.ts";

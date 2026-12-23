@@ -1,8 +1,8 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
-import { parentOf, purposeSubsliceOf } from "../../commands/sliceIds.ts";
+import { type FileText, fileTextSchema } from "../basics/paths.ts";
+import { parentOf, purposeSubsliceOf } from "../basics/sliceIds.ts";
 import { canonicalJson } from "../factId.ts";
 import { CANDIDATE_KINDS } from "../kinds/candidates.ts";
 import { RUN_KINDS } from "../kinds/runs.ts";

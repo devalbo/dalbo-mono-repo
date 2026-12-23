@@ -8,7 +8,7 @@ import {
   createSharedOwner,
   OwnerSecret,
 } from "@evolu/common";
-import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../basics/paths.ts";
 import type { Agent } from "../sliceSchema.ts";
 import { nodeEvoluDeps } from "./evoluNode.ts";
 import type { AnyTables } from "./evoluTables.ts";

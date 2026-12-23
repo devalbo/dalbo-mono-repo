@@ -1,4 +1,4 @@
-import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "../../facts/basics/paths.ts";
 import type { CliWord } from "../../cli/words.ts";
 import { type Place, placeSchema } from "./row.ts";
 

@@ -1,5 +1,6 @@
 import { shownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../../adapters/ports.ts";
+import type { Context } from "../../adapters/ports.ts";
+import type { FilePath } from "../../facts/basics/paths.ts";
 import { refuse, PASSED } from "../../cli/args.ts";
 import { ofRepo } from "../../commands/factRows.ts";
 import { succeeded } from "../../commands/result.ts";

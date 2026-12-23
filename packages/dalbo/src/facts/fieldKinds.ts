@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { enumLiteralSchema } from "./enumLiteral.ts";
+import { enumLiteralSchema } from "./basics/enumLiteral.ts";
 import { brandNameSchema } from "./kinds/lists.ts";
 import { type FactSchema, type FieldName, fieldNameSchema, type FieldValue } from "./schema.ts";
 

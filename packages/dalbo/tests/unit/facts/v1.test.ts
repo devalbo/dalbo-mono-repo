@@ -5,7 +5,7 @@ import { getTableColumns } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
-import { nodeClock } from "../../../src/adapters/node/lock.ts";
+import { realClock } from "../../../src/facts/basics/clock.ts";
 import { evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
 import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
@@ -144,7 +144,7 @@ describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () 
       folder,
       author: agentSchema.parse("agent-a"),
       relay: NO_RELAY,
-      clock: nodeClock,
+      clock: realClock,
       running: nodeProcesses.running,
     });
     const large = v1SliceUpdateFact({ note: "x".repeat(1_000_000) });
