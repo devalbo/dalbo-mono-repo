@@ -23,7 +23,7 @@ next, is in the guide's processes, mapped by [the slice lifecycle](docs/dalbo/sl
 ```sh
 pnpm install
 pnpm check          # every check, through moon, each run again only when something it reads has changed
-pnpm check:whole    # every check from no cache, and each scenario on every store it could differ on: before a land
+pnpm check:all      # every check from no cache, and each scenario on every store it could differ on: before a land
 pnpm daily          # every kind of test, more tries than a check's, and many dalbos at once: once a day
 pnpm dalbo help
 ```

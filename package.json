@@ -6,10 +6,11 @@
   "scripts": {
     "dalbo": "node packages/dalbo/bin/dalbo.ts",
     "check": "moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :secrets-scan",
-    "check:whole": "DALBO_TEST_RUN=whole moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :secrets-scan --force",
+    "check:all": "DALBO_TEST_RUN=whole moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :secrets-scan --force",
     "daily": "node packages/vitest-preset/bin/daily.ts",
     "stress": "moon run dalbo:stress --",
     "stress:list": "node packages/dalbo/tests/stress/list.ts",
+    "dev-checks:write": "node packages/vitest-preset/bin/devChecks.ts",
     "tests:list": "node packages/vitest-preset/bin/testsList.ts",
     "check:times": "node archive/dalbo/bin/dalbo.ts times",
     "check:exceptions": "node archive/dalbo/bin/dalbo.ts exceptions",
