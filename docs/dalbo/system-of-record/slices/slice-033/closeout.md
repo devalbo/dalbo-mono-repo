@@ -1,6 +1,6 @@
 # slice-033's closeout
 
-**Written 2026-12-23 by cl-rp1, after the land; not closed out yet, since its retro waits for the peers' notes** (`retro-notes/` beside this). It covers slice-033 and its two subslices, 033a and 033b, which landed as one (devalbo: "but we'll land 33 all at once"). Landed on `main` at `c7c83638354bfa6764ded8950db9b135aae4bf9c`, its migration run on the shared store, and pushed.
+**Written 2026-12-23 by cl-rp1, after the land. Closed out 2026-12-23:** its [retro](retro.md) is written, and devalbo has answered its proposals (my ask 23). It covers slice-033 and its two subslices, 033a and 033b, which landed as one (devalbo: "but we'll land 33 all at once"). Landed on `main` at `c7c83638354bfa6764ded8950db9b135aae4bf9c`, its migration run on the shared store, and pushed.
 
 ## Done when
 
@@ -95,4 +95,4 @@ The plans' own sections are empty; the lists are in each `implementation.md` and
 - **Found on the way, and not this slice's:** a write doesn't judge the store again once it has the lock, item 214; a write into a store's old file as it's migrated, item 204, before the next migration that makes a table again; two writers of one Evolu database on the pair, item 205; what a body that throws leaves, item 206.
 - **Done by this slice, and closed on the backlog by cl-albo1 (msg 859):** item 202, both halves, and item 203.
 - **The features' index** goes in with slice-031a.
-- **The retro,** `retro.md`, once the peers' notes are in.
+- **The retro's proposals, answered:** the lines for the guide are cl-albo1's to write.

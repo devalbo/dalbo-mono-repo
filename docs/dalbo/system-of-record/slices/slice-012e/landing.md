@@ -54,3 +54,4 @@ oldest first.
   ask 14. The parts' `landed-on-parent` given (records `c14bcb38`). **Closed** with the retro's commit, the next
   checkpoint.
 - **2026-12-21, closed:** the retro committed in `records` `1ea27990`.
+- **2026-12-23, archived:** `records` at `1c250d6b43b656fe06ce3a5828c30081c511c2a9` onto `main`, `8c3e3b2b22315050638bd98f5dffffee4d982bd6` (`archive-ops1-15`, devalbo), the 2026-12-22 daily's; pushed.

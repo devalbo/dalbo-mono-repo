@@ -127,7 +127,7 @@ The same for every command (slice-033):
 - **A read takes no lock,** so it can list one store before another's write and the next after it. A difference it
   finds is looked for once more with every writer held off, and `STORE_PARITY` is said only of one still there. The
   other authors' databases are looked for at each list, so a new author's is never missed.
-- **A long render shares the lock** (slice-033b, on its branch until it lands): `pages render`, and `--check`, read the
+- **A long render shares the lock** (slice-033b): `pages render`, and `--check`, read the
   logs under the lock and make and compare the pages without it, then write a folder's pages a turn, letting the lock go
   between turns. A write made meanwhile is seen at the next turn, and the pages are made again from it. A process that
   never stops writing slows a render a lot, and isn't itself refused. **A render refused at a later turn,** `STORE_LOCKED`

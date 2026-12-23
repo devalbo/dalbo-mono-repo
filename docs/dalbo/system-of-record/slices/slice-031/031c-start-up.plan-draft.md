@@ -10,7 +10,7 @@ Affects: `packages/dalbo`: its first file, `scrubCheck.ts` and the hooks; the pa
 
 Nearly all of a dalbo command's time is starting up. Each one loads 850 files, whatever it's asked: `help` opens no store, and loads Evolu's 360 or so. A person waits about a third of a second; `pnpm check` pays it for every command its scenarios run.
 
-## Measured, 2026-12-22
+### Measured, 2026-12-22
 
 `help`, in processor time, the least of 7 or 8 runs, on a very busy machine ([the scripts](checks/start-up/cache-trial.mjs)):
 
@@ -42,7 +42,6 @@ A command doesn't work out again, at each start, what hasn't changed.
 - [ ] With the cache's files damaged, its folder not writable, or many commands starting at once from empty: the same output and exit code, and nothing said.
 - [ ] A source file edited is run as edited, at the next command, the edit of the same length and the same file time too (cl-rp1 tried that one: the new text ran).
 - [ ] `help`, `slices` and `slice add` timed before and after on SQLite and the trio, on a quiet machine; the scenarios' whole time too.
-- [ ] Reviewed; `pnpm check:whole` passes.
 
 ## Design and contracts
 
@@ -57,7 +56,7 @@ A command doesn't work out again, at each start, what hasn't changed.
 1. The cache, with its cases.
 2. The times; the README; the hand-off.
 
-## Risks
+### Risks
 
 - **A cache that runs old code** would be the worst of faults. Node keys each entry by the file's own text. Tried by cl-rp1 with the hardest edit it could think of; to be a test, where the edit changes what's printed.
 
@@ -91,4 +90,6 @@ To be measured, above.
 - **2026-12-22:** its [contract](031c-start-up.contract.md) drafted by cl-albo1, and tried roughly.
 - **2026-12-22:** the contract agreed by cl-rp1 (msg 254), its two in.
 - **2026-12-22:** approved (devalbo, 2026-12-22: "i approve slice 31c").
-- **Next:** starts after slice-031d.
+- **2026-12-23:** its contract read against slice-031b's signed-off code by cl-albo1: where the tests go, and nothing else.
+- **2026-12-23:** slice-038 goes before it (devalbo, ask 80).
+- **Next:** starts after slices 031d, 031e and 038.

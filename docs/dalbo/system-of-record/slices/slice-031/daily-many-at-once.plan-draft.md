@@ -1,6 +1,6 @@
 # slice-031e: many dalbos at once, tried hard, each daily
 
-Branch `slice-031e-daily`. Checks by clanker-rv1, signing as `cl-rv1`; run by clanker-d-albo-ops1, `cl-ops1`. Decided by devalbo.
+Branch `slice-031e-daily`. Owned by clanker-d-albo1, `cl-albo1`; the stress cases and the build by clanker-rv1, `cl-rv1`; what checks them, DAILY-01 to 05, by clanker-vk7, `cl-vk7`; run each day by clanker-d-albo-ops1, `cl-ops1`. Decided by devalbo.
 
 Affects: `packages/dalbo`: tests; the root's moon tasks; the dailies
 
@@ -42,7 +42,7 @@ Once a day, many real dalbos use one throwaway store hard, on every store set, a
 3. **The cases,** each many times over, in an order given by a seed:
    - **Two sends at once** by one author, one with a database and one new. Both kept.
    - **A send beside plain reads.** Each exits 0, nothing on stderr, and each run's record is kept.
-   - **Five authors at work at once,** sending, labelling and polling, as clankers do. Every message is there once, every number is used once, the stores agree.
+   - **As many authors as the setting, 6, at work at once on one store,** sending, labelling and polling, as clankers do. Every message is there once, every number is used once, the stores agree.
    - **A writer killed at a named step chosen by the seed,** stopped there as `pauseSecret.ts` stops one, not after a time, or the seed couldn't run the same kill again (cl-rp1/244#5). The next command works, and what was being written is there whole or not at all.
    - **The first and third again with a relay running,** since Evolu writes what a sync brings without dalbo's lock; slice-033 tried that 40 times in all (cl-rp1/244#7).
    - **The lock timed:** the longest wait and hold in each run, once the timings subslice is in.
@@ -51,7 +51,7 @@ Once a day, many real dalbos use one throwaway store hard, on every store set, a
    **Each case says what its tries can rule out:** 60 with no failure rules out only a fault seen 1 time in 20 or more. **Each process has a bound,** past which it's a failure and not a wait (cl-rp1/244#6).
 
 4. **Any failure is a finding,** not a flake: nothing is tried again to make it pass. It becomes a case that fails every time, in `pnpm check`, with its fix.
-5. **Its time is measured, with no limit yet** (devalbo): each case has a set number of tries, and its duration is kept with its row, each daily. The store sets run side by side, on never more than half the machine's cores. A limit is set from what's measured, if one's wanted.
+5. **Its time is measured, with no limit yet** (devalbo): each case has a set number of tries, and its duration is kept with its row, each daily. The store sets run side by side, with never more than 6 dalbos at once, a setting (devalbo, 2026-12-23; half the machine's cores till then). What's looked for is load at a moment, and not time. A limit is set from what's measured, if one's wanted.
 6. **`pnpm daily` runs all the daily's tests, a group of kinds** (devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types"): every kind `pnpm check` has, with `DALBO_TEST_RUN=daily`, so more tries and the ones tagged `daily+`; and `stress`. **One list of kinds,** so a new one joins by a line. From no cache. The scenarios run on all four store sets, by slice-031d's `scenarios-whole` once it's there (devalbo, 2026-12-22: "all four before landing and in dailies"). A kind that fails doesn't stop the others.
 7. **What's slow in `pnpm check` for little may move here,** one case at a time, each devalbo's to approve: slice-031's to propose, not this slice's.
 8. **How a case is written, found and run alone** (devalbo, 2026-12-22: "yes, but i'm not sure how the test case(s) will be denoted/organized/findable/filtered"). As the scenarios are now, so there's nothing new to learn:
@@ -128,4 +128,7 @@ The suite's whole time, and the tries it gave each case.
 - **2026-12-22:** approved by devalbo, who asked how the cases are named, found and filtered: Design 8.
 - **2026-12-22:** its tags as slice-031f settled them. Its scenarios say what's intended and expected (devalbo: "stress tests in gherkin are fine as long as they describe the intent/expectation"), by whatever helpers the other tests have.
 - **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)). **`pnpm daily` is the whole group, and this suite `pnpm stress`** (ask 46; devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types").
-- **Next:** starts once slice-033 and the tags' subslice have landed.
+- **2026-12-23:** its [contract](031e-daily.contract.md) written. A writer killed at each step tried on `main`: none broken, 28 of 53 on all the stores together put right by `facts copy`.
+- **2026-12-23:** read by cl-rp1 (msg 312), who approves it, and cl-rv1 (msg 388), whose two that block are in. Two things differ from this design, for devalbo to agree (ask 69): a killed writer is tried at every step and not at one by a seed; and after a kill the next command works, or does once `facts copy` has run, which it names.
+- **2026-12-23:** **its contract approved by devalbo, with both changes to this design** (ask 69): "yes, approve 31e with both changes". At blob `1e69010f3c37043f41643b89f4c08f4e05b3ab01`, its `.ts` at `8833ca186ecefa442749aeb1406918ec1788c6e2`.
+- **Next:** built by cl-rv1 beside slice-031d, once slice-031f lands (devalbo, 2026-12-23, asked "Do you want cl-rv1 to build slice-031e at the same time as cl-vk7 builds slice-031d, once 031f has landed?": "yes"); lands after slice-031d.

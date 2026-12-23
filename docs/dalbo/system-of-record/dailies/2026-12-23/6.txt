@@ -1,0 +1,80 @@
+dalbo: timings, in ms, 346.5 in all:
+  git rev-list ×10  101.8
+  jsonl-fs open  0.2
+  sqlite open  1.2
+  evolu open  29.1
+  sqlite list sliceAdded  3.3
+  jsonl-fs list sliceAdded  116.9
+  evolu list sliceAdded  135.4
+  sqlite list sliceStateSet  1.0
+  jsonl-fs list sliceStateSet  11.3
+  evolu list sliceStateSet  24.0
+  sqlite list sliceOwnerSet  0.6
+  evolu list sliceOwnerSet  10.4
+  jsonl-fs list sliceOwnerSet  13.8
+  sqlite list sliceStartedOnBranch  0.5
+  evolu list sliceStartedOnBranch  11.9
+  jsonl-fs list sliceStartedOnBranch  17.9
+  evolu close  1.3
+  sqlite close  0.6
+  jsonl-fs close  0.0
+  git rev-parse ×6  62.4
+  git ls-tree  10.3
+  git diff-tree ×2  21.0
+real 0.66
+user 0.81
+sys 0.19
+
+dalbo: timings, in ms, 360.4 in all:
+  git rev-list ×10  115.0
+  jsonl-fs open  0.3
+  sqlite open  1.1
+  evolu open  31.9
+  sqlite list sliceAdded  2.6
+  jsonl-fs list sliceAdded  115.7
+  evolu list sliceAdded  136.3
+  sqlite list sliceStateSet  0.6
+  evolu list sliceStateSet  18.8
+  jsonl-fs list sliceStateSet  22.9
+  sqlite list sliceOwnerSet  0.4
+  evolu list sliceOwnerSet  12.5
+  jsonl-fs list sliceOwnerSet  19.8
+  sqlite list sliceStartedOnBranch  0.4
+  jsonl-fs list sliceStartedOnBranch  8.5
+  evolu list sliceStartedOnBranch  12.3
+  evolu close  1.3
+  sqlite close  0.5
+  jsonl-fs close  0.0
+  git rev-parse ×6  61.8
+  git ls-tree  14.5
+  git diff-tree ×2  24.1
+real 0.67
+user 0.84
+sys 0.19
+
+dalbo: timings, in ms, 341.6 in all:
+  git rev-list ×10  100.7
+  jsonl-fs open  0.2
+  sqlite open  0.9
+  evolu open  28.6
+  sqlite list sliceAdded  2.7
+  jsonl-fs list sliceAdded  119.0
+  evolu list sliceAdded  134.4
+  sqlite list sliceStateSet  0.6
+  evolu list sliceStateSet  18.8
+  jsonl-fs list sliceStateSet  23.0
+  sqlite list sliceOwnerSet  0.5
+  jsonl-fs list sliceOwnerSet  8.8
+  evolu list sliceOwnerSet  16.0
+  sqlite list sliceStartedOnBranch  0.5
+  jsonl-fs list sliceStartedOnBranch  11.8
+  evolu list sliceStartedOnBranch  15.4
+  evolu close  1.2
+  sqlite close  0.6
+  jsonl-fs close  0.0
+  git rev-parse ×6  63.6
+  git ls-tree  11.1
+  git diff-tree ×2  19.7
+real 0.64
+user 0.80
+sys 0.18

@@ -18,6 +18,11 @@ For everyone who designs, builds, verifies or reviews a slice (devalbo, 2026-12-
 From the [software principles](software-principles.md), by their numbers there:
 
 - **Hard to test means badly factored (8).** Refactor the code; don't grow the test.
+- **Refactor code and tests relentlessly, never both at once (8)** (devalbo, 2026-12-23: "we should be ok with refactoring
+  code and tests relentlessly... just not at the same time"). While the code moves, the tests stand still and say whether
+  it still does the same; while the tests move, the code does. So each is a commit of its own, its tests passing before
+  the other starts. A new behaviour isn't a refactor: its test and its code come together, as building has it. Nor is a
+  name or a path that both must follow in one commit, with nothing else in it.
 - **Assume it's broken until verified (9).** Passing isn't proof until it has been seen to fail.
 - **Decomposable is testable (7).** Each port is a seam, with its fake, named in the contract by the designer, the builder and the verifier together.
 - **Logic apart from time (14).** A test steps a clock; it doesn't wait. One that varies with the machine's load is first a question about the code.
@@ -26,16 +31,16 @@ From the [software principles](software-principles.md), by their numbers there:
 
 ## Which kind of test
 
-| Kind            | What it catches                                                        | Where                                        | Whose        |
-| --------------- | ---------------------------------------------------------------------- | -------------------------------------------- | ------------ |
-| **unit**        | one function's logic; no code left untested                            | `tests/unit/`                                | the builder  |
-| **property**    | a law broken by a case nobody thought of                               | `tests/property/`                            | the verifier |
-| **seams**       | a part and its port disagreeing, a real one and its fake differing     | `tests/seams/`                               | the verifier |
-| **integration** | what the real binary and real stores do: a command's scenarios, mostly | `docs/dalbo/features/`, `tests/integration/` | the verifier |
-| **e2e**         | a person's goal, over several commands and real git                    | `docs/dalbo/features/e2e/`                   | the verifier |
-| **stress**      | what goes wrong once in many tries: writers at once, one killed        | `docs/dalbo/features/stress/`                | the verifier |
+| Kind            | What it catches                                                        | Where                                                                                            | Whose        |
+| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------ |
+| **unit**        | one function's logic; no code left untested                            | `tests/unit/`                                                                                    | the builder  |
+| **property**    | a law broken by a case nobody thought of                               | `tests/property/`                                                                                | the verifier |
+| **seams**       | a part and its port disagreeing, a real one and its fake differing     | `tests/seams/`                                                                                   | the verifier |
+| **integration** | what the real binary and real stores do: a command's scenarios, mostly | `docs/dalbo/features/`, `tests/integration/`, and `packages/store-tests` for the stores together | the verifier |
+| **e2e**         | a person's goal, over several commands and real git                    | `docs/dalbo/features/e2e/`                                                                       | the verifier |
+| **stress**      | what goes wrong once in many tries: writers at once, one killed        | `docs/dalbo/features/stress/`                                                                    | the verifier |
 
-_In use:_ the first four. _Agreed:_ e2e's folder (slice-002e), stress (slice-031e).
+_In use:_ the first four, and stress. _Agreed:_ e2e's folder (slice-002e).
 
 - **What every store owes is one shared test,** run on each store, below any command. A scenario is for a command's behaviour, not for finding a store that differs. _Agreed: slice-031a, slice-031d._
 - **Coverage counts `tests/unit/` alone,** so nothing else goes in it. In the other folders a test may be put where it's handy and sorted out later, its type said by its tag (devalbo, 2026-12-22).
@@ -44,11 +49,11 @@ _In use:_ the first four. _Agreed:_ e2e's folder (slice-002e), stress (slice-031
 
 ## When it runs
 
-Two phases, and the daily runs everything the check does. _Agreed: slice-031f; today everything but the dailies is in `pnpm check`._
+Two phases, and the daily runs everything the check does. _In use, since slice-031f: a test tagged `daily+` is left out of a check, and none is yet._
 
 - **`check+`: it fails every time something's wrong.** Nearly every test. Too slow for a check is a reason to make it faster.
 - **`daily+`: it fails only sometimes,** so it's tried many times.
-- **The daily is a group of kinds, not a kind** (devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types"). `pnpm daily` runs them all, with more tries, and `pnpm stress` the stress tests alone. _Agreed: slice-031e._
+- **The daily is a group of kinds, not a kind** (devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types"). `pnpm daily` runs them all, with more tries, and `pnpm stress` the stress tests alone. **Stress runs last in `pnpm daily`, and by itself:** beside the scenarios its tries would be slowed past their bounds.
 - **No test is marked for a landing** (devalbo, 2026-12-22: "i don't think we need tests marked for landing... that's implied by being on the verification branch"). There, the same tests are run whole: from no cache, and on every store set.
 - **How hard it's tried is the run's, not a tag:** a property test runs a few cases in a check, more in the whole one, most in the daily.
 - **A fault met once in fifty tries isn't found by a check that tries once.** Say in the test how many tries there are, and what they rule out.
@@ -62,8 +67,11 @@ Two phases, and the daily runs everything the check does. _Agreed: slice-031f; t
 - **What a step turns on is given exactly:** the command, the file, the name, the code it exits with.
 - **The rest may be described,** as long as it says where to go and what to follow (devalbo: "most other stuff can be "descriptive" in the what but need to give a sense of where to go/what to follow").
 - **A refusal's advice is followed, and works.** That may take a second `When`, and it's worth it.
+- **Every scenario runs alone,** and sets up its own state (devalbo, 2026-12-23, slice-031a's retro, cl-rp1's ask 25, 1: "each scenario should be independently runnable and desired states should be set up as // Arrange or Given statements"). **Test tooling that must hold something across scenarios has a test that runs two,** as `failedSteps.ts` does: its list of commands carried over from one scenario to the next, and no test of one could see it.
 - **One goal a scenario.** That's what keeps full wording from growing without end.
 - **A stress test says what's intended and expected,** as any scenario does: how many tries, and what holds each time.
+- **Stress, how it's run:** `pnpm stress` runs every case on every store set; `pnpm stress <file>` one file's; `pnpm stress --tagsFilter test-id:STRESS-04` one case; `--project stress-on-evolu-store` one store set; `pnpm stress:list` names each case, its tries and what they rule out, and runs none. A failure prints the line that runs it again, its seed in it. **Not beside another whole check or stress run,** which may fail a case; anything else may go on.
+- **How hard it presses is `dalbosAtOnce`,** how many dalbos are at one store together: 6, in `packages/dalbo/tests/stress/stress.json`, or `DALBO_STRESS_AT_ONCE=10 pnpm stress` for one run. It's load at a moment that's looked for, and not time (devalbo, 2026-12-23).
 
 ```gherkin
 Scenario: Getting back to work when my stores don't match
@@ -91,48 +99,56 @@ _In use_ for scenarios written from the next slice on. Those already being writt
 
 ## Tags
 
-**None is required, and each says what a person decided that a run can't find out.** How it exited, how long it took and which stores it had are the run's to record. One form, `group:value`, and one meaning on every kind of test: `@slice:012d` in Gherkin, `{ tags: ["slice:012d"] }` in TypeScript. _Agreed: slice-031f. Until it lands, the tags are those of [writing Gherkin](gherkin.md), rule 9._
+**None is required, and each says what a person decided that a run can't find out.** How it exited, how long it took and which stores it had are the run's to record. One form, `group:value`, and one meaning on every kind of test: `@slice:012d` in Gherkin, `{ tags: ["slice:012d"] }` in TypeScript. _In use, since slice-031f._ How a scenario has them, and how some are run: [writing Gherkin](gherkin.md), rule 9.
 
-| Group         | Says                                                             | Such as                                                | Left out                |
-| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------ | ----------------------- |
-| `slice`       | the slices it was written for, or changed by                     | `slice:012d`                                           | not known               |
-| `test-id`     | which test it is, for good, beside its file and line             | `test-id:TX-02`                                        | known by file and title |
-| `command`     | what it tests                                                    | `command:sliks-tx`                                     | not known               |
-| `test-type`   | its kind, where the folder doesn't say it                        | `test-type:property`                                   | the folder's            |
-| `test-phase`  | the first phase it runs in                                       | `test-phase:check+`, `daily+`, `by-hand`               | its type's usual one    |
-| `store-setup` | the stores it's set up with                                      | `store-setup:all-together`, `with-json`, `sqlite-only` | any                     |
-| `blocked-by`  | what has to come first; it's skipped till then                   | `blocked-by:slice-002e`, `blocked-by:item-54`          | nothing                 |
-| `flaky`       | it has failed with nothing wrong, and what it seems sensitive to | `flaky:load`, `timing`, `order`, `relay`, `unknown`    | not known to be         |
+| Group         | Says                                                                                                  | Such as                                                        | Left out                |
+| ------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------- |
+| `slice`       | the slices it was written for, or changed by                                                          | `slice:012d`                                                   | not known               |
+| `test-id`     | which test it is, for good, beside its file and line                                                  | `test-id:TX-02`                                                | known by file and title |
+| `command`     | what it tests                                                                                         | `command:sliks-tx`                                             | not known               |
+| `test-type`   | its kind, where the folder doesn't say it                                                             | `test-type:property`                                           | the folder's            |
+| `test-phase`  | the first phase it runs in                                                                            | `test-phase:check+`, `daily+`, `by-hand`                       | its type's usual one    |
+| `store-setup` | the stores it's set up with; left out, all together in an ordinary check and every set in a whole one | `store-setup:all-together`, `each`, `with-json`, `sqlite-only` | any                     |
+| `blocked-by`  | what has to come first; it's skipped till then                                                        | `blocked-by:slice-002e`, `blocked-by:item-54`                  | nothing                 |
+| `flaky`       | it has failed with nothing wrong, and what it seems sensitive to                                      | `flaky:load`, `timing`, `order`, `relay`, `unknown`            | not known to be         |
 
-Every value, and the sets each `store-setup` runs on: [slice-031f](../dalbo/system-of-record/slices/slice-031/031f-tags.plan-draft.md).
+Every value: `TAG_GROUPS`, in `packages/vitest-preset/src/tags/tags.contract.ts`. The sets each `store-setup` runs on: [slice-031f](../dalbo/system-of-record/slices/slice-031/031f-tags.plan-draft.md).
 
 - **Use them to start a slice:** find the tests there already for its command and the slices it builds on, and say in the plan what you take from them (devalbo: "work/patterns on a slice could be useful/be leveraged for the future").
 - **Suggest one** in a hand-off: the question it would answer, and three tests it fits. They're decided together when the slice closes.
 - **One for a while is fine,** through a migration, say, if its row says from the start what ends it. Then it's taken off, and its row stays, marked retired.
 - **`flaky` excuses nothing.** The test runs, and fails when it fails. It's for finding them when there's time to look, and seeing what they share.
-- **A wrong tag is refused; a missing one never is.**
+- **A wrong tag is refused; a missing one never is.** `pnpm check` names it by its file and line.
+- **What a filter would skip is asked with `vitest list`,** since a run says `skipped` of what was asked for and of the rest alike. **A test run by its file and line runs whatever its tags.**
 
 ## Does the test test anything
 
 - **Seen to fail first,** on the fault it's for, or on the feature's absence ([building](processes/building.md) 1).
+- **Whoever builds a new check switches it off once, and something has to fail** (devalbo, 2026-12-23, slice-031d's retro, 2: "yes, this is generally good design/testing anyway"). If nothing does, nothing would say that it had stopped working.
+- **Whoever writes a case's check takes each thing the case promises, and plants its loss, before the build** (devalbo, 2026-12-23, slice-031e's retro, 1: "i think i said yes already").
 - **A fault planted, then taken out:** the verifier's surest check. On 2026-12-22 a store was made to drop a note's last letter, and all five scenarios on that command passed.
 - **A planted fault nothing catches may have changed nothing.** Before calling the check weak, or the fault harmless, print what the program says with it in: a second layer may be hiding it (cl-rv1, 2026-12-22, who met one of each that day).
 - **A setup that tidies its input hides the faults in it.** A path made real first never meets the link a person's would go through, and that was a fault in slice-033b (cl-vk7, 2026-12-22).
 - **Read to have run:** passed, and not skipped, in the set it's for. A scenario that's skipped holds nothing.
-- **No test is expected to fail** (devalbo, 2026-12-22: "in general, i'm not a fan of expected test failures"; 2026-12-23, asked to stop allowing them: "yes"). A fault known and not mended is a backlog item, and its test is written with its fix. _Agreed: slice-031a, whose check refuses a mark; two are on `main` till then._
+- **No test is expected to fail** (devalbo, 2026-12-22: "in general, i'm not a fan of expected test failures"; 2026-12-23, asked to stop allowing them: "yes"). A fault known and not mended is a backlog item, and its test is written with its fix. `pnpm check` refuses a mark (slice-031a).
+- **Something wanted and not built yet is different from a fault** (devalbo, 2026-12-23: "one case for "failing tests" is making assertions that we want to work at some point, but aren't implemented yet", then "i'd be OK if slice planning sets up failing test cases"). Its test may be written at planning, from the contract, and fail till the slice builds it. Two places for one:
+  - **In the slice's `checks/`, or on its branch:** unmarked, failing till it's built.
+  - **On `main`, ahead of its slice:** from slice-039, tagged `not-built:` that slice, run, let by only while it fails because it isn't built, and failing the check the day it passes. Not `blocked-by:`, which is a test that can't be run yet.
+- **Whoever designs or reviews a slice looks for the tests already waiting for it** (devalbo, 2026-12-23: "part of design/review should be checking for existing test cases of this type"): each tagged `blocked-by:` or `not-built:` with its id. The design says what becomes of each: runs and passes when it lands, changed and why, or moved to another slice. The review sees that none is left naming it.
+- **A new refusal is tried on what works today** (devalbo, 2026-12-23, the same ask, 2: "Take it (Recommended)"): `main` and the build side by side, on the same stores. Nothing that works on `main` is refused, unless the design says so. The builder does it, before the hand-off.
 - **No order it didn't ask for,** and no wait where a clock could be stepped.
-- **A failure shows what the program said:** its output and its errors, not an exit code alone. (Today a scenario's setup leaves them out: slice-031a.)
+- **A failure shows what the program said:** its output and its errors, not an exit code alone. Its setup's steps too (slice-031a).
 - **A test changed to pass is a decision:** wrong code, or wrong expectation? Say which.
 
 ## What each of you looks at
 
-| You're                       | Ask                                                                                                                                                                                                                |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **designing**                | What could go wrong here, and which kind of test catches it? Is every seam named, with its fake? Does anything need a step no command can make? Which behaviours does this reverse, and which tests hold them now? |
-| **building**                 | Is what's hard to test telling me about my code? Is time a clock I was given? Do the unit tests hold the logic, and leave behaviour to the scenarios?                                                              |
-| **verifying**                | Do my tests come from the contract, not the build? Has each been seen to fail? Could someone new run my scenarios? What needs many tries, and is it in the daily?                                                  |
-| **reviewing**                | For each promise, which test fails if it's broken? What is held only by a skipped one? Which test would still pass with the feature gone? Is a long scenario hiding a design fault?                                |
-| **reconciling, and landing** | Is each failure the code, the check, or the join of the two? Are there as many tests of each kind as on `main`, or more? Is each skip accounted for?                                                               |
+| You're                       | Ask                                                                                                                                                                                                                                                         |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **designing**                | What could go wrong here, and which kind of test catches it? Is every seam named, with its fake? Does anything need a step no command can make? Which behaviours does this reverse, and which tests hold them now? Which tests wait for this slice already? |
+| **building**                 | Is what's hard to test telling me about my code? Is time a clock I was given? Do the unit tests hold the logic, and leave behaviour to the scenarios?                                                                                                       |
+| **verifying**                | Do my tests come from the contract, not the build? Has each been seen to fail? Could someone new run my scenarios? What needs many tries, and is it in the daily?                                                                                           |
+| **reviewing**                | For each promise, which test fails if it's broken? What is held only by a skipped one? Which test would still pass with the feature gone? Is a long scenario hiding a design fault? Is any test still waiting for this slice?                               |
+| **reconciling, and landing** | Is each failure the code, the check, or the join of the two? Are there as many tests of each kind as on `main`, or more? Is each skip accounted for?                                                                                                        |
 
 ## Finding out later
 

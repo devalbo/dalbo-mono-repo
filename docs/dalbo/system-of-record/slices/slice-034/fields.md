@@ -101,12 +101,13 @@ devalbo, 2026-12-22: "do you think the message contents capture enough to be abl
 | 3. what a check covered   | mostly                                                   | of 132 commits named beside `pnpm check`, 124 are still in git; of 635 in the landing records, 586. From a commit, git gives its files and what it was merged with. That it passed is in words |
 | 4. questions to devalbo   | those asked in a dialog, yes; those in files, by the day | 33 dialogs, 65 questions, all timed: half answered within about a minute, the longest 14. Of 78 asks in files, 30 have a time asked and 8 a time answered                                      |
 
-**What the others found, for slice-012d,** each from its own messages (cl-vk7's msg 301, cl-rv1's 336, cl-rp1's 235; cl-ops1's to come):
+**What the others found, for slice-012d,** each from its own messages (cl-vk7's msg 301, cl-rv1's 336, cl-rp1's 235, cl-ops1's 273):
 
 - **The reasons are there in sentences, and the one word is always worked out after.** cl-vk7: five returns, every reason written. cl-rv1: five. cl-rp1: 61 findings, none with a word, and it couldn't tell `design` from `contract` in the 40 that were one or the other.
 - **Counting messages would be wrong:** one return was told in two messages, and one message asked for a review and returned nothing.
 - **The biggest rework never came back at all:** 55 of cl-rv1's cases failed at its own merge of the build, 52 by its own checks. It's one paragraph.
 - **`plan` was missing** from the words I gave them. **Finding numbers start again each round:** "finding 1" of slice-012d is nine things.
+- **Which full checks ran can be found, and why each ran can't.** cl-ops1: two, at `cbc42041` and `e30ac829`, their commits written; that neither ran again only because `main` had moved had to be worked out from git. How much came from the cache is written, 14 of 23 tasks; which, isn't. **A check needs two fields more: why it ran, and what came from the cache.**
 
 ### What sends a token back
 

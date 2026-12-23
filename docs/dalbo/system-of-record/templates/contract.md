@@ -33,6 +33,7 @@ other slices call, and what the tests reach (devalbo, 2026-12-21: "these methods
 exposed functinoality"). A helper inside a file is the builder's, named in its plan, never here.
 
 - **Its name, specific** ([software principles](../../../guide/software-principles.md) 2): `WorkspaceConfig`, not `Config`.
+- **An outside library's function it names:** run on a real file of ours, and the dependency it needs, with its exact version (devalbo, 2026-12-23).
 - **Its signature,** as TypeScript: each parameter and the result by its **branded type** (`Agent`, `Timestamp`,
   `SlikNumber`, never a bare `string` or `number`), `async` or not, and a `CommandResult<…>` where it can refuse.
 - **The structure it gives,** its zod schema, written in the `*.contract.ts` at design, its type `Inferred<typeof …>`.
@@ -110,7 +111,7 @@ Each shared fixture: its path, what it holds, and how it's made (by a command, n
 **A row names one command and one place;** one that would name two is two cases (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 3).
 
 Every case, by its id, its kind (scenario, unit, property, by hand) and what it shows; the verifier writes the
-scenarios from these, apart, adding cases its own reading finds through this file.
+scenarios from these, apart, adding cases its own reading finds through this file. **One by hand says why it can't be a test** (devalbo, 2026-12-23, slice-031b's retro proposal 2). **A new check's or rule's are what's refused and what's let by,** each a row, for the verifier to write as tests before it's built, halves or none (proposal 1).
 
 | Case | Kind | Shows |
 | ---- | ---- | ----- |

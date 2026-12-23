@@ -1,9 +1,10 @@
 # What's new, <yyyy-mm-dd>
 
 <!--
-Template: changelog, version 3, 2026-12-21. Written to `docs/changelog/<yyyy-mm-dd>.md` with each daily, part 0 (the
-guide's `processes/dailies.md`, step 3), and a line for it at the top of `docs/changelog/README.md`. For a reader who
-wasn't there: what changed for them, in their words, never the slice's own.
+Template: changelog, version 5, 2026-12-23. Written to `docs/changelog/<yyyy-mm-dd>.md`, each land
+adding its own lines (the guide's `processes/merging.md`, 4), finished with the daily, part 0 (`processes/dailies.md`, step 3), and a line for it at the top of `docs/changelog/README.md`. For a reader who
+wasn't there: what changed for them, in their words, never the slice's own. Written from the slice's landing page first,
+then its plan.
 
 Each line is a feature and its benefit: **what's new or different**, in bold, then what it gives the reader, in their
 terms, then the slice it came with, always, and where to read more (its scenarios in `docs/dalbo/features/`, its row in the
@@ -12,6 +13,8 @@ Changed, Fixed, Removed or refused. A section with nothing in it says "Nothing n
 same.
 
 Versions (newest first; a change bumps the number and the date, and says what changed):
+- 5, 2026-12-23: written from the slice's landing page first, then its plan, and linked to both (devalbo, 2026-12-23: "do clankers writing
+  release notes refer to the landing page? if not, they should include it in their reference process").
 - 3, 2026-12-21: every line names the slice it came with, a guide line the slice whose retro or land gave it; a list of
   the slices landed, each with its plan and merge, before the sections (devalbo, 2026-12-21: "in the daily changelog, it
   would be good to attribute features/changes to the slices that they were associated with").
@@ -26,7 +29,7 @@ Versions (newest first; a change bumps the number and the date, and says what ch
 
 ## The slices landed
 
-- **<slice>, <its title, in a reader's words>** ([plan](../dalbo/plans/<plan file>)): merged at `<merge>`.
+- **<slice>, <its title, in a reader's words>** ([plan](../dalbo/plans/<plan file>), [landing](../dalbo/system-of-record/slices/<slice>/landing.md)): merged at `<merge>`.
 
 ## For anyone running dalbo
 
