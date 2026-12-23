@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { DalboFacts, FactId } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import type { Batches, FactStore } from "../../../src/facts/store.ts";
+import { AGENT_A, AGENT_B, refusalOf } from "./cases.ts";
+import { withAnother } from "./holding.ts";
+import { writingAlone } from "./writes.ts";
 import { keepingRows, keepingRefused } from "./keeping.ts";
 import { idOf } from "../idOf.ts";
 import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "../sliceFacts.ts";
@@ -28,8 +31,6 @@ const using = async <T>(
   }
 };
 
-const AGENT_A = agentSchema.parse("agent-a");
-const AGENT_B = agentSchema.parse("agent-b");
 const AGENT_C = agentSchema.parse("agent-c");
 
 /** Rows in the order of their ids, so two lists can be compared whatever order a store gave. */
@@ -171,13 +172,6 @@ const sharingBetweenAuthors = (fresh: Fresh) => {
   });
 };
 
-/** What a promise was refused with, or null. */
-const refusalOf = (doing: Promise<unknown>): Promise<unknown> =>
-  doing.then(
-    () => null,
-    (error: unknown) => error,
-  );
-
 /** The two places a command writes from. */
 const WHERE: readonly (readonly [
   string,
@@ -245,6 +239,11 @@ export const factStoreContract = (...stores: readonly SharedStore[]): void => {
     });
     describe("batches, all or none", () => {
       allOrNone(kind, fresh);
+      writingAlone(kind, fresh);
+    });
+    // No other process can open the memory store.
+    describe.skipIf(kind === "memory")("beside another dalbo", () => {
+      withAnother(kind, fresh);
     });
   });
 };
