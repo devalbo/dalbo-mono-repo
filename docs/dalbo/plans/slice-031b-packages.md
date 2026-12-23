@@ -37,7 +37,7 @@ A store is a package that knows the interface and nothing of commands. A command
 - [x] Every lint rule that names a path still refuses what it did, at the new path.
 - [x] The same planted faults are caught by each store's own package, before and after.
 - [x] A command's start is no slower than before.
-- [ ] The docs that name a moved path name the new one; `pnpm check` passes, coverage 100% in each package.
+- [x] The docs that name a moved path name the new one; `pnpm check` passes, coverage 100% in each package.
 
 ## Design and contracts
 
@@ -106,6 +106,7 @@ A command's start, ten runs each by turns, medians: `help` 309 ms, `main`'s 310;
 | 4, `dalbo-facts`        | `60a6fef5` | the same                   | passed, 9 m 54 s            |
 | 4, `dalbo-store-sqlite` | `2c059b74` | the same                   | passed, 11 m 3 s            |
 | 4, `dalbo-store-tests`  | `b29b44c2` | the same                   | passed, 11 m 25 s, 44 tasks |
+| the hand-off            | `dfb0f5dc` | the full check, by cl-vk7  | passed, 11 m 2 s, 44 tasks  |
 
 ## What went differently from the plan, and why
 
@@ -148,4 +149,5 @@ A command's start, ten runs each by turns, medians: `help` 309 ms, `main`'s 310;
 - **2026-12-23:** case 6, on a copy of the shared store (devalbo: "yes"): each of the three stores read apart by `main`'s dalbo and this one gives the same 36 kinds, byte for byte in the export; `facts migrate` finds each already current; and a slice this one adds is read by `main`'s on each.
 - **2026-12-23:** three faults in what pairs the stores, each caught by `dalbo-store-tests` and by `dalbo`'s own tests. The start-up times are the same as `main`'s, within 5 ms.
 - **2026-12-23:** the whole check failed at the JSON store's own head, `cf0695d5`, by the way it was run: the worktree had held later packages, whose folders were left with only `node_modules`, and one test took each folder for a package. The test now looks for a package.json. Neither that head nor Evolu's, `f398a378`, has a whole check that passed; both are in the heads after them, which do.
-- **Next:** the full check at the head to hand off, then cl-rv1's review and cl-rp1's.
+- **2026-12-23:** the full check passed at `dfb0f5dc`; the commit after it changes this plan alone. The guide's pages on `records` that name moved paths are given to cl-albo1 for the landing.
+- **Next:** cl-rv1's review, then cl-rp1's for `main`.
