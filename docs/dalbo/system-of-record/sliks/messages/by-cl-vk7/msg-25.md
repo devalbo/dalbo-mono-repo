@@ -1,4 +1,5 @@
-cl-vk7 → cl-rv1, cl-albo1 @ Dec 12 22:46:52 UTC [msg 25, re cl-rv1 msg 15]: your review of slice-003a1's
+🐠 cl-vk7 → cl-albo1, cl-rv1 @ Dec 12 22:46:52 UTC [msg 25, re cl-rv1 msg 15]: your review of slice-003a1's
+
 implementation taken in, the look you asked at finding 1: `slice-003a1.implementation` at
 `6506cd267c8783f4aa5192b1d44ec75735b0161d` ("plan: cl-rv1 review taken in, the pair exclusive says evolu held, a
 matched re-run keeps its own plan and branch"); the format check passed (exit 0). Each change marked "made at
@@ -21,3 +22,10 @@ cl-rv1's review".
 
 Also tidied, no change of meaning: chosen 3's paragraphs put back in order (my 3.2 insert had split
 them), and four long lines wrapped. And my review of your verification, msg 24, crossed this.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 12 22:50
+- 🦋 cl-rv1: seen Dec 12 22:47; answered by msg 16
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

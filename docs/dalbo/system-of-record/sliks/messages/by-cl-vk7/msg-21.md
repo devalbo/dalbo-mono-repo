@@ -1,4 +1,5 @@
-cl-vk7 → devalbo @ Dec 12 21:56:04 UTC [msg 21, re cl-albo1 msg 82]: slice-003a1's implementation is
+🐠 cl-vk7 → devalbo @ Dec 12 21:56:04 UTC [msg 21, re cl-albo1 msg 82]: slice-003a1's implementation is
+
 written, on `slice-003a1.implementation` at `ec64699` ("plan: the implementation, six steps,
 savepoint and held write chosen"). Not for cl-rv1 until both parts are merged (planning.md, 2.2).
 
@@ -22,3 +23,9 @@ passed (exit 0); nothing else on the branch changed.
   `{{store}}`), rule 8 (the Background step as built), rule 9 (`@parity`); concepts.md, a batch.
 
 Next: merged by you, then cl-rv1 and I check the two parts against each other (3.2).
+
+## To
+
+- 🦜 devalbo: seen Dec 22 01:55
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

@@ -102,7 +102,7 @@ own): a branch still moving isn't read for the landing until its hand-off names 
    run recorded at that commit). **Every Done when line ticked against its proof here,** at the hand-off, not left
    for the closeout (devalbo, 2026-12-14, of the retros' proposal 2: "yes, but claims are hopefully automated (or included in some other check) that integrity remains in case of error introduced in subsequent work"): a line's proof is a test or check where it can be, so later work that
    breaks it fails `pnpm check`, not a reader.
-2. Sends, through the user, `<reconciler> → <scribe> @ <time> UTC [msg N]: handing off <branch>
+2. Sends, with the entries `handed off` and `checked` ([messages](messages.md#sending) 3), through the user, `<reconciler> → <scribe> @ <time> UTC [msg N]: handing off <branch>
    at <full head>; pnpm check passed there (<its summary line>); risk <low|medium|high>; <what it
    changes, the tests searched and run>; <what's left undone, and where it went>.`
    ([P14](../practices.md), what a hand-off says).
@@ -122,6 +122,9 @@ taken back before it moves** (devalbo, 2026-12-14, of the daily's finding 9, sli
 ## 2. Review (slice-003b: `dalbo review`)
 
 The reviews the slice's process asks, each at the pinned head:
+
+**Each request to land names the verifier's sign-off, and the commit it was given for** (devalbo, 2026-12-22, slice-012f's
+retro proposal 6: "Take it (Recommended)"), so a head that moved after it shows at once.
 
 **The plan reviewer starts reading once the reconciliation settles** (devalbo, 2026-12-21, after slice-012d's landing review was first asked at its hand-off: "i feel like we could have rp1 reviewing a little earlier, once we knew we were settling down on reconciliation fixes"; then "yes" to these words): when the verifier's first sign-off round
 comes back with only small findings, the reconciler tells the plan reviewer the head it's at, and the plan reviewer
@@ -205,8 +208,8 @@ pnpm --dir ../dalbo-mono-repo-candidate install                            # bef
 git -C ../dalbo-mono-repo-candidate merge --no-ff -m "<slice> <one line>" <head>
 ```
 
-Into `main`, the records are archived with it ([the records](records.md)), so they land with the
-work. A conflict stops it: the branch goes back to its builder, and nothing in the target has
+Into `main`, the records are archived beside it ([the records](records.md)): an archive goes onto `main` by itself, before or after the land and
+never in the same one, as slice-012d's and 012e's did (cl-rp1, slice-023's 23), so a land stays one commit (4). A conflict stops it: the branch goes back to its builder, and nothing in the target has
 changed.
 
 The scribe then runs, in the candidate worktree, `pnpm install` where a lockfile or `package.json`
@@ -243,6 +246,16 @@ merger's, and the reviewers' where they give one.
 
 When the candidate's check passes, the user fast-forwards the target to it, refusing anything but a fast-forward, in two blocks (cl-ops1, its msg 51; devalbo, 2026-12-13: "ok for merging.md"):
 
+**A block for a land or a sitting lists its conditions, each with its proof** (devalbo, 2026-12-22, slice-012f's retro
+proposal 1: "take it, but ideally the command blocks would fail or abort if the conditions weren't being met anyway"):
+read from the plan's Done when and the newest answers, each beside what shows it's so, a commit, a message, a check's
+line. One not met, and the block isn't given. Why: slice-012f's sitting ran before devalbo's two reads. A block that
+stops itself is backlog item 212.
+
+**When one clanker both merges the halves and prepares the land, the plan reviewer reads the block before it's run,**
+and the commits `main` will get, in its landing review (devalbo, 2026-12-22, slice-012's retro proposal 1: "1 is fine, i
+think, since rp1 needs to review already anyway, right?").
+
 **Before the land block, the main checkout's `git status` is read** (devalbo, 2026-12-16, slice-022c's retro proposal 2:
 "ok"): anything uncommitted there is named to the user before the block is given, as an uncommitted `AGENTS.md` refused
 slice-022c's merge while the block's `slice set` ran on.
@@ -251,6 +264,16 @@ slice-022c's merge while the block's `slice set` ran on.
 3, cl-ops1's and cl-rp1's: "Take it"): Node, pnpm or a tool, each clanker's session on an older one listed in the land
 block's message, with its restart from `souls/STARTING.md`; slice-029 raised Node to 26.15.1, and the sessions on
 26.14 were found after.
+
+**A land on `main` is one commit on its first-parent line** (devalbo, 2026-12-22, of slice-012f's part 12, which went on as five, one
+of them failing `pnpm check`: "Yes, one commit each"): the candidate is one `merge --no-ff` onto `main`'s head, whatever was merged or fixed on
+the way kept on the merge's second parent. One check, and still one `--no-ff` merge onto `main`, its tree the same as the checked head's
+(cl-ops1's words, msg 239): a check that serves for the reconciliation and the candidate both doesn't do away with the merge. So every commit on that line is one `pnpm check` passed at, or an archive, which goes on by itself with the format check. This is run first, and
+the land's block isn't unless it prints `1`:
+
+```sh
+git --no-pager rev-list --first-parent --count main..<candidate commit>
+```
 
 **First the land, and the target's new head shown.** Onto `main`, which the main checkout always has checked out, a fast-forward there; onto a parent checked out nowhere, without a checkout:
 
@@ -297,14 +320,14 @@ template's line in place of one (slice-003a, 003a2, 003a2c, 014).
 1. **A note from each peer, kept as the slice goes** (devalbo, 2026-12-20: "maybe we should create place for retro notes
    to be put early in slice process"; asked whether it replaces the note sent at the end, "Replace the message"): each
    peer's own file, `slices/<slice>/retro-notes/by-<agent>.md` on `records`, its own area, begun when it first has
-   something to say: the builder, the verifier, each reviewer, the reconciler, the scribe and the slice owner. Dated
-   lines as things happen; once the slice has landed and the plan reviewer asks, each finishes its file in a few lines
+   something to say: the builder, the verifier, each reviewer, the reconciler, the scribe and the slice owner. From [its template](../../dalbo/system-of-record/templates/retro-note.md): dated
+   lines as things happen, the faults its writer found itself that no message has, and the checks it ran again; once the slice has landed and the plan reviewer asks, each finishes its file in a few lines
    from where it stood: **what went well, what didn't, what to do differently,** and says it's done. A peer with nothing
    to say says so there. No note is sent as a message. Each reads only its own until the retro is written, as the
    halves are kept apart, so each is its own view.
 2. **The retro, by the plan reviewer,** in `retro.md` in the slice's folder on `records`
    (`docs/dalbo/system-of-record/slices/<slice>/`), since it comes after the landing and the plan is on `main` by then;
-   the plan's `## Retro` names it when the plan is next changed. The notes taken in, each signed, with its own;
+   the plan's `## Retro` names it when the plan is next changed. From [its template](../../dalbo/system-of-record/templates/retro.md). **What came back is counted from the messages' entries,** by reason ([messages](messages.md#sending) 3; devalbo, 2026-12-22: "we should update our retros and messaging to better capture those items for future harvesting"). The notes taken in, each signed, with its own;
    what the slice's story shows that no note says (a stop, a finding that came late, a time over its estimate).
    **A change to the process it suggests goes to the user as a proposal,** never straight into a rule (P15); what the
    user takes goes into the guide, quoted and dated, as any rule does.

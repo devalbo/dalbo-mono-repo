@@ -22,6 +22,7 @@ folder: its tests call its functions directly, so counted as unit); **integratio
 | 2026-12-17 | `969801a` | 1575 | 250         | 28  | 54       | 1907 |
 | 2026-12-20 | `8676f09` | 1650 | 335         | 28  | 54       | 2067 |
 | 2026-12-21 | `197d35f` | 1829 | 425         | 28  | 58       | 2340 |
+| 2026-12-22 | `c7c8363` | 2451 | 724         | 28  | 85       | 3288 |
 
 Unit: dalbo 299, brands 55. Integration: `bin.test.ts` 7, scenarios 86. The first count, so every
 test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tests on `main` then).
@@ -38,7 +39,9 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 2026-12-21: unit dalbo 1688 (1687 passed, 1 expected fail), brands 55, vitest-preset 34, limits 52; integration 103 tests under `tests/integration/` and 322 scenarios, 90 new by name (slice-029's `commit-msg.feature`, slice-012c's `label`, `pages`, `pages-render`, `facts-import` and `facts-migrate` scenarios, slice-030's MIGRATE-13, MIGRATE-14 and SLICES-15); property 58, 4 new (`pages render` and `label` in the reader and scrub tests); e2e 28, none new. From `candidate-ops1-30c`'s reports at `197d35fc`, the property report part 5's.
 
-## Integration, by name (425)
+2026-12-22: unit dalbo 2303 (2302 passed, 1 expected fail), brands 61, vitest-preset 35, limits 52; integration 114 tests under `tests/integration/` and 610 scenarios, 299 new by name (slices 012d, 012e and 033's: `poll` 57, `sliks-tx` 47, `store-held` 32, `sliks` 30, `records-checkpoint` 26 the most); property 85, 27 new; counted from `candidate-ops1-37`'s reports at `c7c83638`, `main`'s head, by `dailies/count-tests.py`. **Not in the table: 104 seam tests** (`tests/seams/`), a kind that came in with slice-012f, 7 files: it has no column yet.
+
+## Integration, by name (724)
 
 **`docs/dalbo/features/cmd.feature`**
 
@@ -107,6 +110,14 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused while the store isn't this dalbo's > Scenario: Evolu's folder lost, with its secrets (@ALL-27 @parity)
 - Rule: Refused while the store isn't this dalbo's > Scenario: SQLite's file, not a database (@ALL-28 @parity)
 - Rule: Why it was run, said on any command (slice-013a, Design 4) > Scenario: a read with its reason, printed as without (@ALL-29)
+- Rule: slice-012d's commands' pages, from the catalog (Design 11) > Scenario: sliks tx's page (@ALL-31)
+- Rule: slice-012d's commands' pages, from the catalog (Design 11) > Scenario: sliks rx's page (@ALL-31b)
+- Rule: slice-012d's commands' pages, from the catalog (Design 11) > Scenario: sliks owed's page (@ALL-31c)
+- Rule: slice-012d's commands' pages, from the catalog (Design 11) > Scenario: sliks receipts's page (@ALL-31d)
+- Rule: slice-012d's commands' pages, from the catalog (Design 11) > Scenario: poll's page (@ALL-31e)
+- Rule: slice-012e's commands' pages, from the catalog (Design 7) > Scenario: inbox's page (@ALL-32)
+- Rule: slice-012e's commands' pages, from the catalog (Design 7) > Scenario: sliks' page: the group's, with its own command, the list (@ALL-32b)
+- Rule: slice-012e's commands' pages, from the catalog (Design 7) > Scenario: status' page (@ALL-32c)
 
 **`docs/dalbo/features/facts-copy.feature`**
 
@@ -169,6 +180,16 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: The JSON store's old rows rewritten, its claim brought up (slice-012c, A as R8 has it) > Scenario: a message replaced, seen and answered: every row naming a changed id rewritten, every reference read back (@MIGRATE-J5 @json-store)
 - Rule: The JSON store's old rows rewritten, its claim brought up (slice-012c, A as R8 has it) > Scenario: run again, the same: already current, nothing rewritten twice (@MIGRATE-J6 @json-store)
 
+**`docs/dalbo/features/inbox.feature`**
+
+- Rule: A line each agent with unseen messages, by name > Scenario: three agents, each its count and its oldest, in byte order (@INBOX-01)
+- Rule: A line each agent with unseen messages, by name > Scenario: an agent that has seen its messages has no line; the others keep theirs (@INBOX-01b)
+- Rule: A line each agent with unseen messages, by name > Scenario: seen by all: nothing unseen (@INBOX-01c)
+- Rule: A line each agent with unseen messages, by name > Scenario: a new message counted, the oldest unmoved (@INBOX-01d)
+- Rule: A line each agent with unseen messages, by name > Scenario: a message to nobody gives nobody a line (@INBOX-01e)
+- Rule: --unread is asked for, and nothing is written > Scenario: a bare inbox is a usage error naming --unread (@INBOX-02)
+- Rule: --unread is asked for, and nothing is written > Scenario: --unread marks nothing seen: rx after it finds the same news (@INBOX-02b)
+
 **`docs/dalbo/features/init.feature`**
 
 - Scenario: a new store, set up and used (@INIT-01)
@@ -226,6 +247,13 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Every page rendered again from the rows > Scenario: the boxes kept by hand beside a store with no slik rows, left alone (@PAGES-05 @json-store)
 - Rule: --check writes nothing, and names each page missing or stale > Scenario: one page missing and one stale, each named, exit 1 (@PAGES-06 @json-store)
 - Rule: Refused, nothing written > Scenario: a store with no JSON store (@PAGES-07 @no-json-store)
+- Rule: The slik pages behind a feature flag, off from the first import to the switch-over (slice-012f, answer 1) > Scenario: the flag off: a message writes no page of its own, and the slice pages are written as before (@PAGES-F1 @json-store)
+- Rule: The slik pages behind a feature flag, off from the first import to the switch-over (slice-012f, answer 1) > Scenario: the flag off: --check names no slik page, even one missing (@PAGES-F1b @json-store)
+- Rule: The slik pages behind a feature flag, off from the first import to the switch-over (slice-012f, answer 1) > Scenario: the flag on again: pages render writes the slik pages from the rows (@PAGES-F2 @json-store)
+- Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: refused, FLAGS_INVALID, where slik pages render: a message written (@PAGES-F4 @json-store)
+- Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: refused, FLAGS_INVALID, where slik pages render: the pages checked (@PAGES-F4 @json-store)
+- Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: taken, the flags not read: a write that renders no slik page (@PAGES-F4b @json-store)
+- Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11) > Scenario Outline: taken, the flags not read: a read (@PAGES-F4b @json-store)
 
 **`docs/dalbo/features/pages.feature`**
 
@@ -239,6 +267,95 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Every page rendered again from the rows > Scenario: a page missing, then one changed: checked, rendered, checked again (@PAGES-08 @json-store)
 - Rule: A path is a page only when its params build it back > Scenario: near-miss paths beside a message's page: never written, never named (@PAGES-09 @json-store)
 - Rule: Only where there's a JSON store > Scenario: a store with no JSON store: refused, both ways, nothing written (@PAGES-10 @no-json-store)
+
+**`docs/dalbo/features/poll.feature`**
+
+- Rule: The four parts, in order, then the seen marks > Scenario: --self, the four parts under their headings (@POLL-01)
+- Rule: The four parts, in order, then the seen marks > Scenario: the layout: a blank line between blocks, the --self line one, each part its heading then its lines (@POLL-01b)
+- Rule: Who it's for: --self, or the runner's own name > Scenario: by its own name: no --self line (@POLL-02)
+- Rule: Who it's for: --self, or the runner's own name > Scenario Outline: refused, AGENT_REQUIRED: neither given (@POLL-02b)
+- Rule: Who it's for: --self, or the runner's own name > Scenario Outline: refused, AGENT_NOT_YOU: another agent's name (@POLL-02b)
+- Rule: Who it's for: --self, or the runner's own name > Scenario Outline: --self with DALBO_CLANKER empty: CLANKER_REQUIRED, its advice naming both variables (@POLL-11 @CLANKER-03)
+- Rule: Who it's for: --self, or the runner's own name > Scenario Outline: --self with DALBO_CLANKER empty, with --exit-code: CLANKER_REQUIRED, its advice naming both variables (@POLL-11 @CLANKER-03)
+- Rule: Who it's for: --self, or the runner's own name > Scenario: --self with DALBO_CLANKER not an agent's name: AGENT_INVALID, the same advice (answer 10) (@POLL-11b @CLANKER-03)
+- Rule: Nothing to do: one line > Scenario: nothing to do since the last message seen (@POLL-04)
+- Rule: Nothing to do: one line > Scenario: nothing ever seen (@POLL-04b)
+- Rule: --exit-code, for a script > Scenario Outline: --exit-code 0: nothing to do (@POLL-05)
+- Rule: --exit-code, for a script > Scenario Outline: --exit-code 1: something to do (@POLL-05)
+- Rule: --exit-code, for a script > Scenario: --exit-code 2: unable, its refusal said (@POLL-05c)
+- Rule: --exit-code, for a script > Scenario: without --exit-code, news or not, 0 (@POLL-05b)
+- Rule: A request owed is always something to do > Scenario: a request owed, nothing else new: never the one line (@POLL-06)
+- Rule: --check writes nothing, and its look doesn't count > Scenario: --check marks nothing seen (@POLL-09)
+- Rule: --check writes nothing, and its look doesn't count > Scenario: after a --check, the next poll finds the news as it was (@POLL-09b)
+- Rule: --check writes nothing, and its look doesn't count > Scenario: the hook's own command, all three at once: something to do, 1, and nothing marked seen (@POLL-09c)
+- Rule: --check writes nothing, and its look doesn't count > Scenario: --exit-code's 1 is a look done, though it writes nothing: it moves receipts' since (@POLL-07)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: DALBO_CLANKER empty: the prompt through, silent (@HOOK-01)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: nothing to do: blocked, the hook's line, then poll's (@HOOK-02)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: typed by poll's old name: blocked, the last line saying so (@HOOK-02b)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: something to do: the prompt through, the news still new (@HOOK-03)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: a request owed, nothing else new: the prompt through (@HOOK-03b)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: DALBO_AUTHOR empty, nothing to do: the prompt through, never a block (answer 30) (@HOOK-01b)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: an agent the store has never seen: blocked, none seen yet, so a misspelt name shows at once (@HOOK-04)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: typed by name, nothing to do: blocked, the hook's line, then what that poll prints, no --self line (answer 14) (@HOOK-06)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: typed by name as ping: the same, then ping's last line (@HOOK-06b)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: a box not imported: poll refused, so the prompt through (@IMP-01h @json-store)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: any other prompt: through, silent (@HOOK-05)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: any other prompt, DALBO_AUTHOR empty: through, silent, the line for a poll alone (@HOOK-05d)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: another clanker's poll, not the session's own: through, silent (@HOOK-05b)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: input the hook can't read: through, silent (@HOOK-05c)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: poll not ended in the hook's time: the prompt through, saying so (@HOOK-07)
+- Rule: The hook, as Claude Code runs it: a block when there's nothing to do, else the prompt through (H2) > Scenario: poll ending by a code of no meaning here: said as refused, never as something to do (@HOOK-07b)
+- Rule: Each query's since: its own looks, succeeded, kept or pending > Scenario: a succeeded poll moves receipts' since, its run read before any write of its author's (@SINCE-01)
+- Rule: Each query's since: its own looks, succeeded, kept or pending > Scenario: a refused poll moves nothing (@SINCE-01b)
+- Rule: Each query's since: its own looks, succeeded, kept or pending > Scenario: a read naming another agent leaves that agent's since (@SINCE-02)
+- Rule: --self must be the signer (answer 27) > Scenario: DALBO_CLANKER isn't the run's author: AGENT_NOT_YOU, and no since moved (@SELF-01)
+- Rule: --self must be the signer (answer 27) > Scenario Outline: the same refusal for sliks rx --self (@SELF-01b)
+- Rule: --self must be the signer (answer 27) > Scenario Outline: the same refusal for sliks owed --self (@SELF-01b)
+- Rule: --self must be the signer (answer 27) > Scenario Outline: the same refusal for sliks receipts --self (@SELF-01b)
+- Rule: --self must be the signer (answer 27) > Scenario Outline: the same refusal for slices --changed --self (@SELF-01b)
+- Rule: A request's round trip, as two clankers run it > Scenario: sent, polled, accepted, answered, the answer polled, nothing owed (@TRIP-01)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario Outline: pnpm dalbo sliks rx cl-rv1: refused, naming the box and file, nothing marked seen (@IMP-01 @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario Outline: pnpm dalbo sliks owed cl-rv1: refused, naming the box and file, nothing marked seen (@IMP-01 @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario Outline: pnpm dalbo sliks receipts cl-rv1: refused, naming the box and file, nothing marked seen (@IMP-01 @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario Outline: pnpm dalbo poll cl-rv1: refused, naming the box and file, nothing marked seen (@IMP-01 @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario Outline: pnpm dalbo poll cl-rv1 --check: refused, naming the box and file, nothing marked seen (@IMP-01 @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario Outline: pnpm dalbo inbox --unread: refused, naming the box and file, nothing marked seen (@IMP-01 @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario Outline: pnpm dalbo sliks: refused, naming the box and file, nothing marked seen (@IMP-01 @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario Outline: pnpm dalbo status: refused, naming the box and file, nothing marked seen (@IMP-01 @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario: --self: its line first, the refusal right under it (answer 11) (@IMP-01b @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario: two boxes: the first agent by byte order, its lowest number (@IMP-01c @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario: a row of that number by another writer doesn't count: the box's own agent's is needed (@IMP-01f @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario: every page with its row: taken (@IMP-01d @json-store)
+- Rule: Each read refuses a box not imported (Design 0, answer 9) > Scenario: the agent's refusals come first: another's name is AGENT_NOT_YOU, box or not (@IMP-01e @json-store)
+
+**`docs/dalbo/features/records-checkpoint.feature`**
+
+- Rule: One commit, with the store whole and what was asked for > Scenario: a document named, and another that isn't (@CHECK-09 @json-store)
+- Rule: One commit, with the store whole and what was asked for > Scenario: a page an older template wrote, rendered, then committed (@CHECK-10 @json-store)
+- Rule: One commit, with the store whole and what was asked for > Scenario: a document removed since it was committed (@CHECK-23a @json-store)
+- Rule: One commit, with the store whole and what was asked for > Scenario Outline: a name git would read as more than a name: a space in it (@CHECK-23b @json-store)
+- Rule: One commit, with the store whole and what was asked for > Scenario Outline: a name git would read as more than a name: a pathspec's (@CHECK-23b @json-store)
+- Rule: One commit, with the store whole and what was asked for > Scenario Outline: a name git would read as more than a name: a pattern (@CHECK-23b @json-store)
+- Rule: A write at the same time is in the commit whole, or not at all > Scenario: a write held partway as the checkpoint begins (@CHECK-11a @json-store)
+- Rule: A write at the same time is in the commit whole, or not at all > Scenario: a slice added between the staging and the commit (@CHECK-11b @json-store)
+- Rule: What's never committed > Scenario: the store's own files, and one half written, inside a folder named (@CHECK-22 @json-store)
+- Rule: What's never committed > Scenario Outline: one of them by name: records/store/pages-stale.jsonl (@CHECK-22b @json-store)
+- Rule: What's never committed > Scenario Outline: one of them by name: records/store/journal.jsonl.writing (@CHECK-22b @json-store)
+- Rule: What's never committed > Scenario Outline: one of them by name: records/slices/slice-001/slice.md.writi… (@CHECK-22b @json-store)
+- Rule: A page that couldn't be written > Scenario: one a write left named stale, which can be written now (@CHECK-27a @json-store)
+- Rule: A page that couldn't be written > Scenario: one that still can't be written: said once, and the rest committed (@CHECK-27b @json-store)
+- Rule: A page that couldn't be written > Scenario: one kept by hand is left out, unless it's named by itself (@CHECK-27c @json-store)
+- Rule: Refused, with nothing committed > Scenario: a store that keeps no JSON store (@CHECK-12 @no-json-store)
+- Rule: Refused, with nothing committed > Scenario Outline: the records aren't checked out: main (@CHECK-13 @json-store)
+- Rule: Refused, with nothing committed > Scenario Outline: the records aren't checked out: no branch (@CHECK-13 @json-store)
+- Rule: Refused, with nothing committed > Scenario: a merge under way (@CHECK-14 @json-store)
+- Rule: Refused, with nothing committed > Scenario: something staged already (@CHECK-15 @json-store)
+- Rule: Refused, with nothing committed > Scenario: a path with no change (@CHECK-16 @json-store)
+- Rule: Refused, with nothing committed > Scenario: the store's lock held past the wait (@CHECK-17 @json-store)
+- Rule: Refused, with nothing committed > Scenario: another git at work in the same repo (@CHECK-18 @json-store)
+- Rule: Refused, with nothing committed > Scenario: nothing to commit (@CHECK-19 @json-store)
+- Rule: Refused, with nothing committed > Scenario: something else staged between the staging and the commit (@CHECK-20 @json-store)
+- Rule: Refused, with nothing committed > Scenario: the repo's hook refuses the commit (@CHECK-21 @json-store)
 
 **`docs/dalbo/features/relay.feature`**
 
@@ -410,6 +527,20 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6) > Scenario Outline: a plan's option refused with it: --plan-from plan.md (@refusals)
 - Rule: A purpose subslice, started with no plan (slice-003a2a, Design 6) > Scenario Outline: a plan's option refused with it: --short checks (@refusals)
 
+**`docs/dalbo/features/slices-changed.feature`**
+
+- Rule: Each of its slices' facts since its last look, by whoever made it > Scenario: a first look: every fact of its slice, the others' slices not (@CHG-01)
+- Rule: Each of its slices' facts since its last look, by whoever made it > Scenario: a state set by another since its last look (@CHG-01b)
+- Rule: Each of its slices' facts since its last look, by whoever made it > Scenario: its own change too (@CHG-01c)
+- Rule: Each of its slices' facts since its last look, by whoever made it > Scenario: a slice it has a purpose subslice of, and the subslice (@CHG-01d)
+- Rule: Each of its slices' facts since its last look, by whoever made it > Scenario: nothing since its last look (@CHG-01e)
+- Rule: --changed's look is its own: receipts' leaves it where it was > Scenario: a sliks receipts run alone moves nothing of --changed's (@CHG-02)
+- Rule: --changed's usage: the agent beside it, as rx takes it (answer 26) > Scenario: --changed with neither an agent nor --self: AGENT_REQUIRED (@CHG-03)
+- Rule: --changed's usage: the agent beside it, as rx takes it (answer 26) > Scenario Outline: a usage error: an agent without --changed (@CHG-03b)
+- Rule: --changed's usage: the agent beside it, as rx takes it (answer 26) > Scenario Outline: a usage error: --self without --changed (@CHG-03b)
+- Rule: --changed's usage: the agent beside it, as rx takes it (answer 26) > Scenario Outline: a usage error: --changed with --state (@CHG-03b)
+- Rule: --changed's usage: the agent beside it, as rx takes it (answer 26) > Scenario Outline: a usage error: --changed with --owner (@CHG-03b)
+
 **`docs/dalbo/features/slices.feature`**
 
 - Rule: Listed > Scenario: no slices (@SLICES-01)
@@ -419,6 +550,184 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Listed > Scenario: a slice landed or dropped (@SLICES-13)
 - Rule: Listed > Scenario: a slice added by one author, listed for another, no relay running (@SLICES-15)
 
+**`docs/dalbo/features/sliks-owed.feature`**
+
+- Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: a request seen and not answered is owed (@OWED-01)
+- Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: answered by the reader, owed no more (@OWED-01b)
+- Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: declined, owed no more (@OWED-01c)
+- Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: two owed, oldest first, the first line alone (@OWED-01d)
+- Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: another's, read by devalbo (@OWED-01e)
+- Rule: accepted and questioned keep a request owed, shown with the response > Scenario Outline: accepted, still owed (@OWED-02)
+- Rule: accepted and questioned keep a request owed, shown with the response > Scenario Outline: questioned, still owed (@OWED-02)
+- Rule: Only a reply of relation re, by the agent itself, answers > Scenario: an answer by another agent answers nothing for the reader (@OWED-03)
+- Rule: Only a reply of relation re, by the agent itself, answers > Scenario: answered before it was seen: never owed (@OWED-03b)
+- Rule: A superseded request is owed no more; the one superseding it is owed from unseen > Scenario: superseded, and its successor not yet seen (@OWED-04)
+- Rule: A superseded request is owed no more; the one superseding it is owed from unseen > Scenario: the successor seen, owed, with no response carried over (@OWED-04b)
+- Rule: One response; a change of mind is a message > Scenario: accepted, then a change of mind by re, which answers it (@OWED-05)
+- Rule: What isn't owed: an unseen request, a group message, an imported one > Scenario: an unseen request is rx's, not owed yet (@OWED-06)
+- Rule: What isn't owed: an unseen request, a group message, an imported one > Scenario: a group message, and an imported one, seen: nothing owed (@OWED-06b)
+
+**`docs/dalbo/features/sliks-receipts.feature`**
+
+- Rule: Each reader's seen, response and answer, on the writer's messages > Scenario Outline: seen, accepted (@REC-01)
+- Rule: Each reader's seen, response and answer, on the writer's messages > Scenario Outline: seen, declined (@REC-01)
+- Rule: Each reader's seen, response and answer, on the writer's messages > Scenario Outline: seen, questioned (@REC-01)
+- Rule: Each reader's seen, response and answer, on the writer's messages > Scenario Outline: seen, answered (@REC-01)
+- Rule: Each reader's seen, response and answer, on the writer's messages > Scenario: a reader who answered without seeing: hasn't seen, answered (answer 28) (@REC-04)
+- Rule: Each reader's seen, response and answer, on the writer's messages > Scenario: seen alone (@REC-01b)
+- Rule: Each reader's seen, response and answer, on the writer's messages > Scenario: nothing yet (@REC-01c)
+- Rule: Each shown once: a look that counts moves it on, one that doesn't leaves it > Scenario: run twice, a look kept between: nothing repeats (@REC-02)
+- Rule: Each shown once: a look that counts moves it on, one that doesn't leaves it > Scenario: news after the last look is shown (@REC-02b)
+- Rule: Each shown once: a look that counts moves it on, one that doesn't leaves it > Scenario: a look refused counts for nothing: the news shown again (@REC-02c)
+- Rule: Each shown once: a look that counts moves it on, one that doesn't leaves it > Scenario: another's receipts, read by devalbo, move nothing of cl-vk7's (@REC-02d)
+- Rule: A superseded message shown once; an answer here and under rx > Scenario: superseded, shown once (@REC-03)
+- Rule: A superseded message shown once; an answer here and under rx > Scenario: superseded, not shown again (@REC-03b)
+- Rule: A superseded message shown once; an answer here and under rx > Scenario: an answer, whole under the writer's rx too (@REC-03c)
+
+**`docs/dalbo/features/sliks-rx.feature`**
+
+- Rule: New messages whole, oldest first, then marked seen > Scenario: two new messages, printed whole, then each marked seen (@RX-01)
+- Rule: New messages whole, oldest first, then marked seen > Scenario: by its own name, the same (@RX-01b)
+- Rule: New messages whole, oldest first, then marked seen > Scenario: only what's new: a message seen before isn't printed again (@RX-01c)
+- Rule: Under each request still owed, how to respond > Scenario: a request's respond line, and none under a message that isn't one (@RX-02)
+- Rule: Under each request still owed, how to respond > Scenario: a request the reader answered before seeing it: shown new, with no respond line (@RX-02b)
+- Rule: Nothing new, one line, nothing marked > Scenario: nothing new (@RX-04)
+- Rule: Another's messages aren't the runner's to mark > Scenario: another agent's name, refused (@RX-05)
+- Rule: Another's messages aren't the runner's to mark > Scenario: neither a name nor --self: AGENT_REQUIRED, before the store opens (@RX-05b)
+- Rule: Another's messages aren't the runner's to mark > Scenario: a name and --self both: a usage error (@RX-05c)
+- Rule: Another's messages aren't the runner's to mark > Scenario: --self's line first, the refusal right under it, no blank line (answer 25) (@RX-05d)
+- Rule: The runner is the author, never DALBO_CLANKER (answer 23) > Scenario: devalbo in their own terminal, DALBO_CLANKER empty: their messages printed and marked seen, their act (@RX-07)
+- Rule: The runner is the author, never DALBO_CLANKER (answer 23) > Scenario: the name is the clanker's but not the author's: AGENT_NOT_YOU (@RX-07b)
+
+**`docs/dalbo/features/sliks-tx.feature`**
+
+- Rule: A message is written, numbered next, and says where it went > Scenario: a message to one agent, where no page is kept (@TX-01 @no-json-store)
+- Rule: A message is written, numbered next, and says where it went > Scenario: a message to one agent, its page written and named (@TX-01b @json-store)
+- Rule: A message is written, numbered next, and says where it went > Scenario: a writer's first message is numbered 1 (@TX-01c)
+- Rule: A message is written, numbered next, and says where it went > Scenario: to two agents, a poll line each (@TX-02)
+- Rule: A message is written, numbered next, and says where it went > Scenario: to nobody, no poll line (@TX-02b)
+- Rule: A direct message is a request unless it answers or is for the record > Scenario Outline: a direct message is a request (@TX-03)
+- Rule: A direct message is a request unless it answers or is for the record > Scenario Outline: --for-the-record isn't (@TX-03)
+- Rule: A direct message is a request unless it answers or is for the record > Scenario Outline: an answer isn't (@TX-03)
+- Rule: A direct message is a request unless it answers or is for the record > Scenario Outline: an answer with --asks is (@TX-03)
+- Rule: A direct message is a request unless it answers or is for the record > Scenario Outline: a group message isn't (@TX-03)
+- Rule: A direct message is a request unless it answers or is for the record > Scenario Outline: a note to nobody isn't (@TX-03)
+- Rule: --re and --supersedes, by id or by writer and number, each a relation; the old message stays > Scenario: --re by writer and number (@TX-06)
+- Rule: --re and --supersedes, by id or by writer and number, each a relation; the old message stays > Scenario: --re by the message's id, as the import above gives it (cl-rv1/90, its second row) (@TX-06b)
+- Rule: --re and --supersedes, by id or by writer and number, each a relation; the old message stays > Scenario: --supersedes keeps the old message (@TX-06c)
+- Rule: A writer's box must be all in the store > Scenario: no box under the root, or none at all: taken (@TX-07)
+- Rule: A writer's box must be all in the store > Scenario: a message file in the writer's box with no row: refused (@TX-07b @json-store)
+- Rule: A writer's box must be all in the store > Scenario: every message file in the box has its row: taken (@TX-07c @json-store)
+- Rule: A writer's box must be all in the store > Scenario: a message file in another agent's box with no row: refused too (slice-012e, answer 9) (@TX-07d @json-store)
+- Rule: --label, one of the four, adds to the request rule > Scenario Outline: --label nit to one agent, a request (@TX-08)
+- Rule: --label, one of the four, adds to the request rule > Scenario Outline: --label smell to nobody, owing nothing (@TX-08)
+- Rule: --label, one of the four, adds to the request rule > Scenario Outline: --label wish to two, a group message (@TX-08)
+- Rule: --label, one of the four, adds to the request rule > Scenario Outline: --label finding for the record (@TX-08)
+- Rule: To several with --asks, a direct request to each > Scenario: --asks to two sends two messages, each naming the other (@TX-09)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: refused, TEXT_REQUIRED: no text (@TX-04)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: refused, TX_TO_SELF: to its own writer (@TX-04)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: refused, ASKS_NOBODY: --asks to nobody (@TX-04)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: refused, SLIK_NOT_FOUND: --re naming no message (@TX-04)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: refused, SLIK_NOT_FOUND: --supersedes naming none (@TX-04)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: refused, SLIK_NOT_YOURS: --supersedes another's (@TX-04)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: refused, LABEL_UNKNOWN: a label not in the list (@TX-04)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: refused, LABEL_NOT_AT_ENTRY: a label not one of the four (@TX-04)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: nobody with another, a usage error: --to nobody,cl-rv1 refused, VALUE_INVALID (slice-012f, item 189) (@TX-04h)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: nobody with another, a usage error: --to cl-rv1,nobody refused, VALUE_INVALID (slice-012f, item 189) (@TX-04h)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: nobody with another, a usage error: --to cl-rv1,nobody,devalbo refused, VALUE_INVALID (slice-012f, item 189) (@TX-04h)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario: refused, TEXT_TOO_LONG, from --file: its length in code points, with commas (@TX-04b)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario: a --file at 64,000 characters, taken (@TX-04e)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario: a typed text over 8,000: COMMAND_TOO_LONG, as every command line is (@TX-04f)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario: a --file that isn't there: TEXT_REQUIRED (@TX-04g)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario: --asks with --for-the-record, a usage error, as dalbo's parser says it for any two options (@TX-04d)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: wrong two ways, the first of the order named alone: no text, and to itself (@TX-10)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: wrong two ways, the first of the order named alone: to itself, and a label not in the list (@TX-10)
+- Rule: Each refusal writes nothing, the first of Design 1's order named alone > Scenario Outline: wrong two ways, the first of the order named alone: --re naming none, and a bad label (@TX-10)
+- Rule: --about a slice or a message: the whole message highlighted about it (answer 19) > Scenario: --about a slice, with a label (@TX-11)
+- Rule: --about a slice or a message: the whole message highlighted about it (answer 19) > Scenario: --about a message (@TX-11b)
+- Rule: --about a slice or a message: the whole message highlighted about it (answer 19) > Scenario Outline: --about, refused, SLICE_NOT_FOUND: a slice it hasn't (@TX-11c)
+- Rule: --about a slice or a message: the whole message highlighted about it (answer 19) > Scenario Outline: --about, refused, SLIK_NOT_FOUND: a message it hasn't (@TX-11c)
+- Rule: --about a slice or a message: the whole message highlighted about it (answer 19) > Scenario Outline: --about, refused, REFERENCE_NOT_YET: any other reference (@TX-11c)
+
+**`docs/dalbo/features/sliks.feature`**
+
+- Rule: Every message, oldest first, a line each agent it's to > Scenario: three messages: imported, a request, and one to nobody (@SLIKS-01)
+- Rule: Every message, oldest first, a line each agent it's to > Scenario: to two, a line each, in the header's order (@SLIKS-01b)
+- Rule: An addressee's line: seen, its response, and what answered it > Scenario: seen (@SLIKS-02)
+- Rule: An addressee's line: seen, its response, and what answered it > Scenario Outline: seen, then accepted (@SLIKS-02b)
+- Rule: An addressee's line: seen, its response, and what answered it > Scenario Outline: seen, then declined, with why (@SLIKS-02b)
+- Rule: An addressee's line: seen, its response, and what answered it > Scenario Outline: seen, then questioned (@SLIKS-02b)
+- Rule: An addressee's line: seen, its response, and what answered it > Scenario Outline: seen, then questioned, with why (@SLIKS-02b)
+- Rule: An addressee's line: seen, its response, and what answered it > Scenario: seen, accepted and answered (@SLIKS-02c)
+- Rule: An addressee's line: seen, its response, and what answered it > Scenario: answered twice: each answer named, oldest first (answer 4) (@SLIKS-02d)
+- Rule: An addressee's line: seen, its response, and what answered it > Scenario: answered without being seen (answer 17) (@SLIKS-02e)
+- Rule: --from and --to narrow, together too > Scenario: --from: what that agent sent (@SLIKS-03)
+- Rule: --from and --to narrow, together too > Scenario: --to: what was sent to that agent, from anyone (@SLIKS-03b)
+- Rule: --from and --to narrow, together too > Scenario: --from and --to: both must hold (@SLIKS-03c)
+- Rule: --from and --to narrow, together too > Scenario: one agent both ways is taken, a filter (answer 6) (@SLIKS-03d)
+- Rule: --unseen and --owed, for the agent --to names > Scenario: --unseen: the messages rx would show it (@SLIKS-04)
+- Rule: --unseen and --owed, for the agent --to names > Scenario: --owed: the requests it has seen and owes (@SLIKS-04b)
+- Rule: --unseen and --owed, for the agent --to names > Scenario: both: owed is seen, so never unseen (answer 5) (@SLIKS-04c)
+- Rule: --unseen and --owed, for the agent --to names > Scenario Outline: --unseen without --to: refused (@SLIKS-04d)
+- Rule: --unseen and --owed, for the agent --to names > Scenario Outline: --owed without --to: refused (@SLIKS-04d)
+- Rule: --unseen and --owed, for the agent --to names > Scenario Outline: --from cl-vk7 --owed without --to: refused (@SLIKS-04d)
+- Rule: None found, and names only > Scenario: none found: no messages (@SLIKS-05)
+- Rule: None found, and names only > Scenario: --self isn't an agent's name: a usage error (answer 1) (@SLIKS-05b)
+- Rule: None found, and names only > Scenario Outline: nobody isn't an agent's name: --to nobody refused, though a note to nobody is held (answer 19) (@SLIKS-05c)
+- Rule: None found, and names only > Scenario Outline: nobody isn't an agent's name: --from nobody refused, though a note to nobody is held (answer 19) (@SLIKS-05c)
+- Rule: A superseded message and its successor each name the other > Scenario: both listed, each naming the other, after (request) (@SLIKS-06)
+- Rule: The three reads write nothing and move no since > Scenario Outline: pnpm dalbo inbox --unread writes nothing; receipts' news is still there after it (@READ-01)
+- Rule: The three reads write nothing and move no since > Scenario Outline: pnpm dalbo sliks writes nothing; receipts' news is still there after it (@READ-01)
+- Rule: The three reads write nothing and move no since > Scenario Outline: pnpm dalbo sliks --to cl-rv1 writes nothing; receipts' news is still there after it (@READ-01)
+- Rule: The three reads write nothing and move no since > Scenario Outline: pnpm dalbo status writes nothing; receipts' news is still there after it (@READ-01)
+- Rule: The three reads write nothing and move no since > Scenario Outline: pnpm dalbo status --agent cl-rv1 writes nothing; receipts' news is still there after it (@READ-01)
+
+**`docs/dalbo/features/status.feature`**
+
+- Rule: A line each agent the rows name, its message part counted, its slices part the stub > Scenario: writers and addressees, each counted, names of two lengths unpadded (@STATUS-01)
+- Rule: A line each agent the rows name, its message part counted, its slices part the stub > Scenario: a message to nobody names its writer alone (@STATUS-01b)
+- Rule: An owner with no messages, one agent, and none > Scenario: a slice's owner with no messages has its line (@STATUS-02)
+- Rule: An owner with no messages, one agent, and none > Scenario: --agent: that one line (@STATUS-02b)
+- Rule: An owner with no messages, one agent, and none > Scenario: --agent for one the rows don't name: its zero line, no refusal (answer 7) (@STATUS-02c)
+- Rule: An owner with no messages, one agent, and none > Scenario: no agent named by the rows: no agents yet (@STATUS-02d)
+- Rule: An owner with no messages, one agent, and none > Scenario: nobody isn't an agent's name: --agent nobody refused, though a note to nobody is held (answer 19) (@STATUS-02e)
+- Rule: devalbo's look round, as devalbo and a clanker run it > Scenario: a request and a message for the record, read round, answered (@STATUS-03)
+
+**`docs/dalbo/features/store-held.feature`**
+
+- Rule: A command waits its turn > Scenario: SQLite's file held as a command opens it, and let go (@HELD-01 @holds-sqlite)
+- Rule: A command waits its turn > Scenario: SQLite being written as a command writes, and let go (@HELD-02 @holds-sqlite)
+- Rule: A command waits its turn > Scenario: the folder's lock held as a command writes, and let go (@HELD-07b @folder-locked)
+- Rule: A command waits its turn > Scenario: SQLite's file open in another dalbo, holding no lock: a write goes on (@HELD-10 @holds-sqlite)
+- Rule: Held past the wait, refused, and nothing written > Scenario: SQLite's file held, a read (@HELD-03a @holds-sqlite)
+- Rule: Held past the wait, refused, and nothing written > Scenario: SQLite's file held, a write (@HELD-03b @holds-sqlite)
+- Rule: Held past the wait, refused, and nothing written > Scenario: SQLite being written: a write is refused (@HELD-04 @holds-sqlite)
+- Rule: Held past the wait, refused, and nothing written > Scenario: SQLite's file held after a dalbo was killed: locked, not unreadable (@HELD-05 @holds-sqlite)
+- Rule: Held past the wait, refused, and nothing written > Scenario: the refused run is kept, by its code (@HELD-06 @holds-sqlite)
+- Rule: Held past the wait, refused, and nothing written > Scenario: the folder's lock held: a write is refused, and a read isn't (@HELD-07a @folder-locked)
+- Rule: Held past the wait, refused, and nothing written > Scenario: the folder's lock held, on SQLite and Evolu together: a write goes on (@HELD-07c @parity)
+- Rule: Held past the wait, refused, and nothing written > Scenario: facts migrate, stopped by SQLite's file held, then run again (@HELD-08 @holds-sqlite @one-store)
+- Rule: Held past the wait, refused, and nothing written > Scenario: SQLite's file held, poll (@HELD-09a @holds-sqlite)
+- Rule: Held past the wait, refused, and nothing written > Scenario: SQLite's file held, facts copy (@HELD-09b @trio)
+- Rule: Held past the wait, refused, and nothing written > Scenario: SQLite's file held, facts copy between SQLite and Evolu (@HELD-09c @parity)
+- Rule: A list reads what's there now > Scenario: another author's second write, to a store that has listed their first (@FRESH-01 @holds-evolu)
+- Rule: A list reads what's there now > Scenario: the same author's write, from another command (@FRESH-02a @holds-evolu)
+- Rule: A list reads what's there now > Scenario: the same, as a command reads before it writes (@FRESH-02b @holds-evolu)
+- Rule: A list reads what's there now > Scenario: the first write of an author who had no database (@FRESH-03 @holds-evolu)
+- Rule: A list reads what's there now > Scenario: several kinds listed at once, while messages are sent (@FRESH-05 @trio)
+- Rule: An author's database and secret are there whole, or not at all > Scenario: a database being made is left out, and left alone (@FRESH-04 @holds-evolu)
+- Rule: An author's database and secret are there whole, or not at all > Scenario: a making folder whose maker is gone, its author with no database yet (@FRESH-06a @holds-evolu)
+- Rule: An author's database and secret are there whole, or not at all > Scenario: a making folder whose maker is gone, its author's database there already (@FRESH-06b @holds-evolu)
+- Rule: An author's database and secret are there whole, or not at all > Scenario: a making folder whose maker is still running, beside its author's own command (@FRESH-07 @holds-evolu)
+- Rule: An author's database and secret are there whole, or not at all > Scenario: a database an older dalbo left empty is completed by its author (@FRESH-08 @holds-evolu @one-store)
+- Rule: An author's database and secret are there whole, or not at all > Scenario: two first commands by one author, the second while the first makes the secret (@SECRET-01 @holds-evolu)
+- Rule: An author's database and secret are there whole, or not at all > Scenario: a secret an older dalbo left empty is said, and never written over (@SECRET-02 @holds-evolu)
+- Rule: An author's database and secret are there whole, or not at all > Scenario: facts migrate's backup leaves out a database being made (@BACKUP-01 @holds-evolu @one-store)
+- Rule: Two commands at once by one author > Scenario: an author with a database (@AT-ONCE-01a @holds-evolu)
+- Rule: Two commands at once by one author > Scenario Outline: an author with none yet (@AT-ONCE-01b @holds-evolu)
+- Rule: What nothing expects is a crash, exit 2 > Scenario: a table lost (@CRASH-01 @holds-sqlite @one-store)
+- Rule: What nothing expects is a crash, exit 2 > Scenario: a table lost, and poll asked for its exit code (@CRASH-02 @holds-sqlite @one-store)
+
 **`docs/dalbo/features/usage.feature`**
 
 - Rule: What's been run, by command > Scenario: each command run, named with its runs (@USAGE-01)
@@ -427,6 +736,21 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: By whom, and since when > Scenario: nothing since a time to come (@USAGE-04)
 - Rule: What's kept of a mistyped command (slice-012a) > Scenario: a mistyped --relay refused, its row kept with <withheld> in the secret's place (@USAGE-05)
 - Rule: What's kept of a mistyped command (slice-012a) > Scenario: a mistyped option's value with no shape, kept as <withheld> (@USAGE-06)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: the timings of a write name each lock's wait and hold (@LOCKS-01 @trio)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: a write on SQLite takes SQLite's lock alone (@LOCKS-02 @holds-sqlite @one-store)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: a write on the JSON store takes the folder's lock alone (@LOCKS-03 @json-store @one-store)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: a write on SQLite and Evolu together takes SQLite's lock alone (@LOCKS-04 @parity)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: a write on the three stores takes both (@LOCKS-05 @trio)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: a write on Evolu takes the folder's lock alone (@LOCKS-06 @holds-evolu @one-store)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: a read takes no lock, and has no line (@LOCKS-07a)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: none of what's asked for took a lock (@LOCKS-07b)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: with a block's lines, refused by the words alone (@LOCKS-07c)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: refused by the folder's lock, its wait kept (@LOCKS-08a @folder-locked)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: refused as another writes to SQLite, its wait kept (@LOCKS-08b @holds-sqlite)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: refused as it opens SQLite's file, its wait kept (@LOCKS-08c @holds-sqlite)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: what waited is written in by its author's next write, and reads the same (@LOCKS-09a @holds-sqlite)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: the same, of the folder's lock (@LOCKS-09b @folder-locked)
+- Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: a store from before, migrated, keeps every row and takes the measures (@LOCKS-10 @holds-sqlite @one-store)
 
 **`packages/dalbo/tests/integration/bin.test.ts`**
 
@@ -455,11 +779,21 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - R10: --relay withheld, in every field (Designs 10, 25; slice-012a, V1) > a login in the relay's address refused, and never kept, its kind where it was (slice-012b, Design 10; slice-012a, Design 1)
 - R11: the relay, stopped by a signal, kept as done (Design 23) > dalbo relay served, then stopped: its row, done
 
-**`packages/dalbo/tests/integration/export.test.ts`**
+**`packages/dalbo/tests/integration/exports/export.test.ts`**
 
 - facts export, on real stores (slice-003a2d, done-when 1) > gives the same zip, byte for byte, from SQLite, Evolu and the pair, two authors' rows in it
 - facts export, the JSON store among them (slice-003a3, cl-rv1's verification) > gives the same zip, byte for byte, from each of the trio's three and the trio
 - facts export of Evolu alone, never synced (slice-003a2d, cl-rv1's finding 1) > gives every author's rows from Evolu alone, though no author has synced (cl-rv1's finding 1)
+
+**`packages/dalbo/tests/integration/exports/measureWords.test.ts`**
+
+- the words dalbo and percent (slice-033a, case 10) > sqlite keeps a row by dalbo and one of 250 percent, and gives them back
+- the words dalbo and percent (slice-033a, case 10) > evolu keeps a row by dalbo and one of 250 percent, and gives them back
+- the words dalbo and percent (slice-033a, case 10) > jsonl-fs keeps a row by dalbo and one of 250 percent, and gives them back
+- the words dalbo and percent (slice-033a, case 10) > SQLite refuses each before facts migrate, and takes each after it
+- an export from before the migration (slice-033a, case 21) > sqlite: imported, every row there by its id, none rewritten
+- an export from before the migration (slice-033a, case 21) > evolu: imported, every row there by its id, none rewritten
+- an export from before the migration (slice-033a, case 21) > jsonl-fs: imported, every row there by its id, none rewritten
 
 **`packages/dalbo/tests/integration/factsCopyFill.test.ts`**
 
@@ -542,6 +876,10 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - slice-012a, V8: bin/scrubCheck.ts (Design 4) > rows with secrets: counted by kind and file, each named, none shown; exit 1. Clean: exit 0
 - slice-012a, V8: bin/scrubCheck.ts, empty reads (Design 4) > an empty read, or what it can't read, exits 2; an empty --pending counts 0
 - slice-012a, V8: bin/scrubCheck.ts, --text (Design 4) > --text: each message whole by scrubText, a change named by file and line; clean exits 0
+- bin/scrubCheck.ts, the files a run waits in (slice-033a, case 19) > SCRUB-01: a secret in a .waiting- file alone, the pending file not there: found, and that file named
+- bin/scrubCheck.ts, the files a run waits in (slice-033a, case 19) > SCRUB-01: a secret in a .draining- file alone, the pending file not there: found, and that file named
+- bin/scrubCheck.ts, the files a run waits in (slice-033a, case 19) > SCRUB-01: a secret in a .writing- file alone, the pending file not there: found, and that file named
+- bin/scrubCheck.ts, the files a run waits in (slice-033a, case 19) > SCRUB-01: another store's beside it isn't read, and one named twice is counted once
 
 **`packages/dalbo/tests/integration/scrubbed/drain.test.ts`**
 
@@ -633,7 +971,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Started, its branch read from git > Scenario: the branch it started on is gone (@SLICES-12 @e2e)
 - Rule: Started, its branch read from git > Scenario: two starts of one slice (@SLICES-14 @e2e)
 
-## Property, by name (58)
+## Property, by name (85)
 
 **`packages/dalbo/tests/property/classifierAccounts.test.ts`**
 
@@ -652,9 +990,28 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - facts import, then facts export, gives back the zip (done-when 2) > on evolu, for every seed
 - facts import, then facts export, gives back the zip (done-when 2) > on parity, for every seed
 
-**`packages/dalbo/tests/property/jsonListsBack.test.ts`**
+**`packages/dalbo/tests/property/json/jsonListsBack.test.ts`**
 
 - P1, a fact kept in a JSON store lists back the same (property) > every kind, any author: the same rows under the same ids, each line canonical
+
+**`packages/dalbo/tests/property/json/pagesMade.test.ts`**
+
+- P-PAGES: the pages made at once are each as it's made alone (property) > every page, the same text, in byte order; none made that a row touches and puts nothing on
+- P-PAGES: the pages made at once are each as it's made alone (property) > no rows, no pages
+
+**`packages/dalbo/tests/property/json/renderShares.test.ts`**
+
+- P-RENDER: a render that shares its lock (property) > every page right or named stale, never from fewer rows; whoever waits let in; a newer store left
+- P-RENDER: a render that shares its lock (property) > a checkpoint whose store is made newer at any moment its lock is free: refused as an open is, nothing staged
+
+**`packages/dalbo/tests/property/parityLooks.test.ts`**
+
+- P-ORDER: in any order, a list is given, or says what's truly missing, and ends
+
+**`packages/dalbo/tests/property/pendingKept.test.ts`**
+
+- P-PENDING: nothing waiting is lost (slice-033a, case 14) > whatever order the runs go in, and wherever one is stopped
+- P-PENDING: nothing waiting is lost (slice-033a, case 14) > a seed gives one order: the same runs end the same
 
 **`packages/dalbo/tests/property/readerFollowsOptique.test.ts`**
 
@@ -668,7 +1025,16 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - the reader follows Optique (slice-012b, Design 1) > facts export: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > facts import: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > pages render: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > records checkpoint: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > label: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > sliks tx: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > sliks rx: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > sliks owed: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > sliks receipts: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > sliks: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > inbox: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > status: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > poll: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > init: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > relay: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > usage: each word's part is the trace's, and both readings read back
@@ -719,9 +1085,23 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > facts export: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > facts import: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > pages render: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > records checkpoint: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > label: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > sliks tx: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > sliks rx: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > sliks owed: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > sliks receipts: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > sliks: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > inbox: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > status: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > poll: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > init: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > relay: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > usage: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > cmd: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > help: no option's value keeps a secret
+
+**`packages/dalbo/tests/property/txNumbers.test.ts`**
+
+- TX-05: sliks tx's numbers under sends at once (slice-012d) > on SQLite and the JSON store: each writer's numbers 1 to its count
+- TX-05: sliks tx's numbers under sends at once (slice-012d) > on the trio, once: each writer's numbers 1 to its count

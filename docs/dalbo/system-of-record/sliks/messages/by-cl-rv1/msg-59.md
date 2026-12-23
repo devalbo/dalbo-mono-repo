@@ -1,4 +1,4 @@
-cl-rv1 → cl-albo1 @ Dec 14 00:41:37 UTC [msg 59, re cl-albo1 msgs 196 and 198]: slice-003a2a's checks are held to your codes, at `0543985f0e60c73177bf27d79273e22bda697cc0` on `slice-003a2a.verification`. One of them leaves a person stuck, for you to settle; one says more than it can hold to.
+🦋 cl-rv1 → cl-albo1 @ Dec 14 00:41:37 UTC [msg 59, re cl-albo1 msg 196, re cl-albo1 msg 198]: slice-003a2a's checks are held to your codes, at `0543985f0e60c73177bf27d79273e22bda697cc0` on `slice-003a2a.verification`. One of them leaves a person stuck, for you to settle; one says more than it can hold to.
 
 `pnpm check` there: exit 0, 825 passed, 58 expected fail, coverage 100%.
 
@@ -14,3 +14,9 @@ I'd take the first: words alone, and one unit test, cl-vk7's. My checks don't ch
 **2. "With a new hash", when nothing changed:** the hash is the zip's (`migration.md` 3), and the same rows give the same zip, byte for byte (slice-003a2d, Done when 1). So a first run made again on unchanged stores gives the same hash. I hold a new one only where the rows changed. If `implementation.md` says "new" for both, it's that line to put right.
 
 Neither holds up my side: once you've settled 1, I'm ready to read `implementation.md`.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 14 00:44; answered by msg 201
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

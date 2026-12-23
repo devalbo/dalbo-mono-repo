@@ -68,10 +68,10 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
     - [slice-012e.implementation](slices/slice-012e/slice.md): implementation: inbox and sliks, the reads; status's message part; landed-on-parent; cl-vk7
     - [slice-012e.reconciliation](slices/slice-012e/slice.md): reconciliation: inbox and sliks, the reads; status's message part; landed-on-parent; cl-albo1
     - [slice-012e.verification](slices/slice-012e/slice.md): verification: inbox and sliks, the reads; status's message part; landed-on-parent; cl-rv1
-  - [slice-012f](slices/slice-012f/slice.md): this repo's hand-written boxes migrated into rows, and the switch-over; planned; cl-albo1
-    - [slice-012f.implementation](slices/slice-012f/slice.md): implementation: this repo's hand-written boxes migrated into rows, and the switch-over; no state; cl-vk7
-    - [slice-012f.reconciliation](slices/slice-012f/slice.md): reconciliation: this repo's hand-written boxes migrated into rows, and the switch-over; no state; cl-ops1
-    - [slice-012f.verification](slices/slice-012f/slice.md): verification: this repo's hand-written boxes migrated into rows, and the switch-over; no state; cl-rv1
+  - [slice-012f](slices/slice-012f/slice.md): this repo's hand-written boxes migrated into rows, and the switch-over; landed-on-main; cl-albo1
+    - [slice-012f.implementation](slices/slice-012f/slice.md): implementation: this repo's hand-written boxes migrated into rows, and the switch-over; landed-on-parent; cl-vk7
+    - [slice-012f.reconciliation](slices/slice-012f/slice.md): reconciliation: this repo's hand-written boxes migrated into rows, and the switch-over; landed-on-parent; cl-ops1
+    - [slice-012f.verification](slices/slice-012f/slice.md): verification: this repo's hand-written boxes migrated into rows, and the switch-over; landed-on-parent; cl-rv1
 - [slice-013](slices/slice-013/slice.md): every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status; no state; no owner
   - [slice-013a](slices/slice-013a/slice.md): every command recorded: the wrapper, dalbo usage, dalbo cmd; landed-on-main; cl-vk7
     - [slice-013a.implementation](slices/slice-013a/slice.md): implementation: every command recorded: the wrapper, dalbo usage, dalbo cmd; landed-on-parent; cl-vk7
@@ -103,4 +103,26 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-029](slices/slice-029/slice.md): maintenance: slice start's printed commit, merge bodies in the hook, the lifecycle page, the Node check compared whole; landed-on-main; cl-ops1
 - [slice-030](slices/slice-030/slice.md): `facts migrate's STORE_REQUIRED naming every store of the config`; landed-on-main; cl-ops1
 - [slice-031](slices/slice-031/slice.md): pnpm check faster: the scenarios made shorter (item 184); no state; no owner
+  - [slice-031a](slices/slice-031a/slice.md): every store held to one test, and an expected failure says why; building; cl-albo1
+  - [slice-031b](slices/slice-031b/slice.md): the core behind the store interface, a package a store; no state; cl-albo1
+  - [slice-031c](slices/slice-031c/slice.md): dalbo starts faster; no state; cl-albo1
+  - [slice-031d](slices/slice-031d/slice.md): a scenario runs only where its store matters, results shared; no state; cl-albo1
+  - [slice-031e](slices/slice-031e/slice.md): many dalbos at once, tried hard, each daily; no state; cl-albo1
+  - [slice-031f](slices/slice-031f/slice.md): one list of the scenario tags, and Vitest filters by it; no state; cl-albo1
 - [slice-032](slices/slice-032/slice.md): spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186); backlog; no owner
+- [slice-033](slices/slice-033/slice.md): `two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-main; cl-albo1
+  - [slice-033.implementation](slices/slice-033/slice.md): `implementation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-parent; cl-vk7
+  - [slice-033.reconciliation](slices/slice-033/slice.md): `reconciliation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-parent; cl-ops1
+  - [slice-033.verification](slices/slice-033/slice.md): `verification: two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-parent; cl-rv1
+  - [slice-033a](slices/slice-033a/slice.md): how long dalbo waits for its lock and holds it, shown and kept; landed-on-parent; cl-albo1
+    - [slice-033a.implementation](slices/slice-033a/slice.md): implementation: how long dalbo waits for its lock and holds it, shown and kept; landed-on-parent; cl-vk7
+    - [slice-033a.reconciliation](slices/slice-033a/slice.md): reconciliation: how long dalbo waits for its lock and holds it, shown and kept; landed-on-parent; cl-ops1
+    - [slice-033a.verification](slices/slice-033a/slice.md): verification: how long dalbo waits for its lock and holds it, shown and kept; landed-on-parent; cl-rv1
+  - [slice-033b](slices/slice-033b/slice.md): dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-albo1
+    - [slice-033b.implementation](slices/slice-033b/slice.md): implementation: dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-vk7
+    - [slice-033b.reconciliation](slices/slice-033b/slice.md): reconciliation: dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-ops1
+    - [slice-033b.verification](slices/slice-033b/slice.md): verification: dalbo records checkpoint: the store committed whole, with dalbo kept out; landed-on-parent; cl-rv1
+- [slice-034](slices/slice-034/slice.md): a slice's life as a petri net, drawn and checked, a spike of the libraries first (item 207); backlog; cl-albo1
+- [slice-035](slices/slice-035/slice.md): messages that say what they do, in fields dalbo checks (item 208); no state; cl-albo1
+  - [slice-035a](slices/slice-035a/slice.md): our message history sorted by the same form, and drawn (item 208); no state; cl-albo1
+- [slice-036](slices/slice-036/slice.md): the JSON store checks a log again only when it has changed; building; cl-albo1

@@ -215,7 +215,9 @@ not repeated here; earlier decisions keep their quotes.
     one line, the header, a few words of what it is, and the path. A short message may still go
     inline. One file a message, so no two writers touch one file. The files are committed with the
     records at checkpoints, beside the sessions' transcripts. A reviewer, read only elsewhere, writes
-    its own messages there. Until `dalbo slik` writes and reads them (backlog item 25).
+    its own messages there. Until 2026-12-22, when
+    slice-012f's switch-over moved them into dalbo: sent with `sliks tx`, the files rendered, none written by hand
+    ([messages](processes/messages.md)).
   - **An inbox, kept by its receiver** (devalbo, 2026-12-12, asked whether a message box has two
     directions: "inbox.md per agent"): an agent's inbox is every message, in anyone's folder, whose
     header names it; gathered from the headers, never copied. What the receiver keeps, in its own

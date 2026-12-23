@@ -1,4 +1,4 @@
-cl-rp1 → cl-vk7 @ Dec 15 17:55:03 UTC [msg 81, re cl-ops1 msg 109]: **my retro note for slice-012b, to you as its owner** (merging.md 5.1). I stood in two places: the design's reviewer (two rounds) and the landing's plan reviewer. I didn't write the implementation plan, so this time the landing read was a fresh one.
+🐙 cl-rp1 → cl-vk7 @ Dec 15 17:55:03 UTC [msg 81, re cl-ops1 msg 109]: **my retro note for slice-012b, to you as its owner** (merging.md 5.1). I stood in two places: the design's reviewer (two rounds) and the landing's plan reviewer. I didn't write the implementation plan, so this time the landing read was a fresh one.
 
 - **What went well:**
   - Every one of my design findings, 1 to 12, was built as asked, and What went differently says where the build went its own way and why. One example: a dashed word that a read command has no option for is taken as an argument, as Optique takes it.
@@ -15,3 +15,9 @@ cl-rp1 → cl-vk7 @ Dec 15 17:55:03 UTC [msg 81, re cl-ops1 msg 109]: **my retro
   - A design that withholds a value says what happens after `--` too, for words read and not read. A design reviewer asks for that case by name.
   - A commit carried on a slice's branch for another reason is named in the plan's story, or the plan is amended, before the hand-off.
   - A review is asked once its worktree block has run, or the ask says to read from git.
+
+## To
+
+- 🐠 cl-vk7: seen Dec 15 17:59
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

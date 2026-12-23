@@ -54,6 +54,14 @@ flowchart TD
 dalbo slices`, its state and owners, as a hand-off does ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1, step 0);
 what isn't so goes to the user to set right before the step goes on.
 
+**Each half starts its build from the reconciled plans** (devalbo, 2026-12-21: "before implementation/verification build starts, clankers should rebase against reconciliation branch"): before its first build commit, the builder and the
+verifier each bring the reconciliation branch's head, where both plans were reconciled and approved, into its own
+purpose branch, so both build from one agreed base, each with the other's plan and every amendment. Brought in by a
+merge, never a rebase: this repo's rule (AGENTS.md: "never a rebase"), so no shared commit is rewritten; the head named
+in the message that says the plans are reconciled. **Why:** it holds the most up-to-date contract, step sentences and the rest (devalbo,
+2026-12-21: "since it would have the most up to date contracts, feature steps, etc"), where a purpose branch holds them
+as they were at its own start.
+
 **A new check runs once over the whole repo as it is** (devalbo, 2026-12-16, slice-022c's retro proposal 1: "yes, checks
 are generally good"): a check a slice adds over the repo or a push is run over everything it will meet, its result in the
 design before approval and again in the record at the build, so its exclusions are measured, not listed from memory, and
@@ -99,6 +107,11 @@ a command's words, what a scenario may rely on) is welcome at any time, through 
 answer goes to both, and into the design when it changes it. **Why:** checks written against the build test what
 was built; written against the contract, they test what was asked, so where the two meet is the slice's evidence.
 
+**The verifier tries its checks on a small stand-in written from the contract,** before its hand-off (devalbo, 2026-12-22,
+slice-012's retro proposal 2: "Take it (Recommended)"): enough code to run each check, made from the contract and never
+from the build, and never handed over. In slice-012f's last part it was done, and every check passed on the real build
+the first time.
+
 **Done is said, never asked for** (devalbo, 2026-12-13: "if they think they're done their work, they should
 ping the reconciler... we need to make that explicit in the process"): each tells the reconciler at once,
 through the user, `<from> → <reconciler> @ <time> UTC [msg N]: done, <branch> at <full head>; pnpm
@@ -115,6 +128,13 @@ is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
   and the done message says so, naming each check failing and the part of the design it waits on, never a summary
   line alone. Once the build is merged in, one that still fails is named, with why.
 
+**No code or test relies on an order it didn't ask for** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 3): "hoping for a certain sorting is bad
+news". Where order matters, sort by a key of the rows' own; where it doesn't, compare without order ([Gherkin rule
+16](../gherkin.md)).
+
+**A full check needs its worktree left alone till it ends** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 4): no edit, checkout or format in the
+worktree while `pnpm check` runs there; a change mid-run makes its result say nothing about either state.
+
 ## 2. Brought together
 
 **The reconciler merges the halves; the verifier signs off after** (devalbo, 2026-12-20, slice-024's retro proposal 6,
@@ -122,7 +142,9 @@ cl-rv1's: written in the verification template's rule 9 and section 1, and kept)
 is of its half alone, and is asked again at the reconciled head.
 
 By the reconciler, on the reconciliation branch, its git writes its own
-([planning](planning.md#3-brought-together)), when both have said done; with one in, it says who it waits on.
+([planning](planning.md#3-brought-together)), when both have said done; with one in, it says who it waits on. **It gives
+the parts' states as each half says done** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 6): which parts are in, which merged, which wait, in its
+message and in `landing.md`.
 
 1. Both merged onto the reconciliation branch, and what came in reviewed: each as it says done and whenever it moves, and
    both in one merge once both have, as in [planning](planning.md#3-brought-together) 3 (devalbo, 2026-12-14: "actively merge in

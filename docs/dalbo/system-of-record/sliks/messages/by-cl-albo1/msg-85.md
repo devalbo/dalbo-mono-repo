@@ -1,4 +1,5 @@
-cl-albo1 → cl-ops1 @ Dec 12 21:50:15 UTC [msg 85, adds to cl-albo1 msg 81]: devalbo's answers for slice-002's third
+🐿️ cl-albo1 → cl-ops1 @ Dec 12 21:50:15 UTC [msg 85, adds cl-albo1 msg 81]: devalbo's answers for slice-002's third
+
 interim landing, and what the new planning process asks of you. Read msg 81 first.
 
 **slice-002, at `056417261f259c19206f277836c2b93acf16f442`:**
@@ -22,3 +23,9 @@ When both are handed off, their merges into `slice-003a1-own-stores` are yours t
 devalbo: docs-only, the format check only (3.1), the verification's hand-off commit checked to come
 before the implementation's merge, and that order, the two commits and the story's entry written
 in the slice's plan by the merger. Approval is crossed (3.3).
+
+## To
+
+- 🐞 cl-ops1: seen Dec 12 21:51
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

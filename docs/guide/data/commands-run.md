@@ -6,7 +6,7 @@ Part of [the data](README.md), which has the rules, the fixed lists and the type
 
 - **`commandRan`:** somebody asked for this, and this is how it went. Reads too.
 
-- **`measured`:** any measurement, of anything or nothing yet, by a name from the repo's list, `dalbo/measures.json`. One taken often and looked at earns a column of its own; most never do. It's the measurable part of a slik, read out of it ahead of time: the sender writes what it is and why, and the number is kept beside, pointing to those words (devalbo, "so measured just does the work of having pre-parsed the measurable parts out of the slik message"; devalbo, 2026-12-13: "senders of measurements might want to provide some context text about what's being sent in and why"; "do we need a way to record spurious measurements which might or might not be useful later as a higher level concept?").
+- **`measured`:** any measurement, of anything or nothing yet, by a name from the repo's list, `dalbo/measures.json`, or one dalbo takes itself of every run, whatever that list says (below). One taken often and looked at earns a column of its own; most never do. It's the measurable part of a slik, read out of it ahead of time: the sender writes what it is and why, and the number is kept beside, pointing to those words (devalbo, "so measured just does the work of having pre-parsed the measurable parts out of the slik message"; devalbo, 2026-12-13: "senders of measurements might want to provide some context text about what's being sent in and why"; "do we need a way to record spurious measurements which might or might not be useful later as a higher level concept?").
 - **`workSpent`:** what a clanker's turn took, about the slik it was answering, written by a hook when the turn ends.
 
 ```mermaid
@@ -30,8 +30,8 @@ erDiagram
     RowId aboutId "or none, the bucket for later"
     MeasureName measureName "one of the list"
     MeasureValue measuredValue
-    MeasureUnit measureUnit "ms, bytes, tokens, count"
-    MeasureSource measuredBy "daily, hook, by-hand"
+    MeasureUnit measureUnit "ms, bytes, tokens, count, percent"
+    MeasureSource measuredBy "daily, hook, by-hand, dalbo"
     SlikId fromSlikId "or none, the words it was read out of"
     SlikName fromSlikNamed "or none, as hand-kept till slice-012"
   }
@@ -117,10 +117,17 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
   where Optique took it so; `--` ends the options; `resolvedToCommand` has `--` before its positionals when one begins
   with `-`. Words dalbo couldn't read are read the same way, each word that begins with a dash an option of its own, so
   `--note --relay hunter2` keeps `hunter2` out.
+- **What a run's locks came to** (slice-033a, on its branch) is `measured` about its `commandRan`, `measuredBy` `dalbo`:
+  `folder-lock-waited` and `sqlite-lock-waited`, its waits added up, in `ms`; `folder-lock-longest-hold` and
+  `sqlite-lock-longest-hold`, in `ms`; `folder-lock-refused` and `sqlite-lock-refused`, a `count`. A lock it never waited for
+  gives none. They wait in the pending file with their run, since its last hold ends after its own write, and go in with its
+  author's next. `dalbo usage --locks` reads them.
 - **Kept in the repo's own store,** never sent anywhere. **Built** (slice-013a, on `main`): a write's row goes in that
   command's own write; a read's, or one whose store couldn't be written, waits in the pending file
   (`~/.local/share/dalbo/pending/<repo id>.jsonl`, a JSON row a line), written in at its author's next write, each
   row once, its id the same in every store. A write drains the file into one of its run's own (`.draining-<pid>-<random>`);
   one left by a run that's gone is taken in by the next write, anyone's, each author's rows kept for theirs
-  (slice-012b). `dalbo usage` reads the pending file with the store, a row in both, or in the file twice, counted once. With no author,
+  (slice-012b). **Each line is a file of its own** (slice-033a), named from the pending file: written whole as
+  `<repo id>.jsonl.writing-<pid>-<random>`, then renamed `.waiting-<pid>-<random>` to be seen, and taken by renaming it
+  `.draining-…`, so nothing is added to a file a write is taking. `dalbo usage` reads what's waiting and then the store, a row in both, or waiting twice, counted once. With no author,
   nothing is kept. Before slice-013a, `by-hand.md` was this, by hand.

@@ -1,4 +1,5 @@
-cl-albo1 → cl-rp1 @ Dec 12 19:19:52 UTC [msg 68]: please review slice-003a1's plan, read only, as
+🐿️ cl-albo1 → cl-rp1 @ Dec 12 19:19:52 UTC [msg 68]: please review slice-003a1's plan, read only, as
+
 the reviewers' briefs (`docs/dalbo/review-briefs.md` on `main`) have it.
 
 - **The plan:** `docs/dalbo/plans/slice-003a1-own-stores.md` on `slice-003a1-own-stores` at
@@ -11,3 +12,9 @@ the reviewers' briefs (`docs/dalbo/review-briefs.md` on `main`) have it.
   four done-when lines are each checkable by their proof.
 - **Answer:** your findings as a review file in your area (`slices/slice-003a/reviews/` or your
   box), then a slik to me through devalbo. The plan is approved by devalbo after your review.
+
+## To
+
+- 🐙 cl-rp1: seen Dec 12 19:31; answered by msg 10, msg 12
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

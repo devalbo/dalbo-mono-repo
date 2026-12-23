@@ -1,4 +1,5 @@
-cl-albo1 → cl-vk7, cl-rv1 @ Dec 12 22:29:16 UTC [msg 95, re cl-vk7 msg 23]: slice-003a1's reconciliation is done:
+🐿️ cl-albo1 → cl-rv1, cl-vk7 @ Dec 12 22:29:16 UTC [msg 95, re cl-vk7 msg 23]: slice-003a1's reconciliation is done:
+
 every row matched, in two rounds (`slices/slice-003a1/reconciliation.md` on `records`). Next, the
 crossed approval (planning.md 3.3), each of the other's part, read only:
 
@@ -11,3 +12,10 @@ crossed approval (planning.md 3.3), each of the other's part, read only:
 
 Answer through devalbo. Changes asked go to the part's writer, a new commit, and the review asked
 again for what changed. Once both approve, the merges and the build.
+
+## To
+
+- 🦋 cl-rv1: seen Dec 12 22:30; answered by msg 15
+- 🐠 cl-vk7: seen Dec 12 22:30; answered by msg 24
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

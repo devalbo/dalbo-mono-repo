@@ -1,0 +1,111 @@
+{
+  "places": {
+    "idea": ["An idea", "idea"],
+    "designing": ["Design to write", "design"],
+    "design-written": ["Design to review", "design"],
+    "design-reviewed": ["Design agreed", "design"],
+    "contract-written": ["Contract to agree", "contract"],
+    "contract-agreed": ["Both to approve", "contract"],
+    "to-build": ["Code to build or rework", "build"],
+    "to-check": ["Checks to write or rework", "build"],
+    "built": ["Code handed off", "build"],
+    "checks-written": ["Checks handed off", "build"],
+    "alone": ["Small slice to build", "build"],
+    "reconciled": ["Halves together, to sign off", "build"],
+    "signed-off": ["Signed off", "merge"],
+    "handed-off": ["To review for landing", "merge"],
+    "reviewed": ["To check as a candidate", "merge"],
+    "fixing": ["A fix to make", "merge"],
+    "ready": ["Ready to land", "merge"],
+    "landed": ["Landed", "merge"]
+  },
+  "transitions": {
+    "start": ["Start", "user", ["idea"], ["designing"]],
+    "design": ["Write the design", "planner", ["designing"], ["design-written"]],
+    "design-changes": [
+      "Ask for changes",
+      "plan reviewer",
+      ["design-written"],
+      ["designing"],
+      "rework"
+    ],
+    "review-design": ["Agree the design", "plan reviewer", ["design-written"], ["design-reviewed"]],
+    "small-refused": [
+      "Too small for halves: say what to change",
+      "user",
+      ["design-reviewed"],
+      ["designing"],
+      "rework"
+    ],
+    "approve-small": ["Approve: too small for halves", "user", ["design-reviewed"], ["alone"]],
+    "contract": [
+      "Write the contract and its stubs",
+      "planner",
+      ["design-reviewed"],
+      ["contract-written"]
+    ],
+    "contract-changes": [
+      "Ask for changes",
+      "reviewer, builder, verifier",
+      ["contract-written"],
+      ["design-reviewed"],
+      "rework"
+    ],
+    "agree": [
+      "Agree the contract",
+      "reviewer, builder, verifier",
+      ["contract-written"],
+      ["contract-agreed"]
+    ],
+    "refused": ["Say what to change", "user", ["contract-agreed"], ["designing"], "rework"],
+    "approve": [
+      "Approve both, and split in two",
+      "user",
+      ["contract-agreed"],
+      ["to-build", "to-check"]
+    ],
+    "build": ["Build", "builder", ["to-build"], ["built"]],
+    "check": ["Write the checks", "verifier", ["to-check"], ["checks-written"]],
+    "reconcile": ["Bring both together", "reconciler", ["built", "checks-written"], ["reconciled"]],
+    "rework-code": [
+      "The code is wrong",
+      "reconciler or verifier",
+      ["reconciled"],
+      ["to-build", "checks-written"],
+      "rework"
+    ],
+    "rework-check": [
+      "A check is wrong",
+      "reconciler or verifier",
+      ["reconciled"],
+      ["built", "to-check"],
+      "rework"
+    ],
+    "amend": ["The design is wrong", "slice owner", ["reconciled"], ["design-reviewed"], "rework"],
+    "sign-off": ["Sign off", "verifier", ["reconciled"], ["signed-off"]],
+    "hand-off": [
+      "Merge into the slice's branch, hand off",
+      "reconciler",
+      ["signed-off"],
+      ["handed-off"]
+    ],
+    "build-alone": ["Build, hand off", "builder", ["alone"], ["handed-off"]],
+    "review": ["Approve for landing", "reviewers, user", ["handed-off"], ["reviewed"]],
+    "review-changes": ["Ask for changes", "reviewers, user", ["handed-off"], ["fixing"], "rework"],
+    "candidate": ["pnpm check passes", "scribe", ["reviewed"], ["ready"]],
+    "candidate-fails": ["It fails, or conflicts", "scribe", ["reviewed"], ["fixing"], "rework"],
+    "fix": ["Fix, nothing it does changed", "builder", ["fixing"], ["handed-off"], "rework"],
+    "fix-behaviour": ["Fix, what it does changed", "builder", ["fixing"], ["reconciled"], "rework"],
+    "land-parent": ["Land on the parent", "user", ["ready"], ["landed"]],
+    "land-main": ["Land on main", "user", ["ready"], ["landed"]]
+  },
+  "start": "idea",
+  "end": "landed",
+  "groups": {
+    "idea": "Idea",
+    "design": "Design",
+    "contract": "Contract",
+    "build": "Implementation and rework",
+    "merge": "Merge into the parent or main"
+  }
+}

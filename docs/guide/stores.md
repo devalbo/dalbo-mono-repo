@@ -84,7 +84,7 @@ fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`. A read comes from o
   names, `pages-stale.jsonl`. Renderings for people, `slices.md` and each slice's `slices/<slice>/slice.md`, are
   written outside it, beside `store/`, by every write; `roadmap.md` stays kept by hand. So are the sliks' pages
   (slice-012c): a message's `msg-<N>.md`, an `inbox.md` and a `to-<agent>.md`, in `sliks/messages/by-<agent>/`, each
-  only where a slik row puts it, so none over the boxes kept by hand until the switch-over (slice-012f). **The write
+  only where a slik row puts it; the boxes kept by hand were replaced by these at slice-012f's switch-over (2026-12-22). **The write
   check:** dalbo writes a path beside `store/` only if it's a page of one of the five kinds and the file there is
   absent or carries the "Rendered by dalbo … never edited by hand" line; a file without it is left as it is, the
   write saying so, its facts kept, the page named stale.
@@ -112,6 +112,31 @@ syncing. A command can name another relay with `--relay <ws url>`, written as th
 writes it, as Evolu takes no other: `ws://localhost:4499/`, not `ws://localhost:4499`, refused
 `VALUE_INVALID` naming the way it's written (slice-012b, Design 10). Contract:
 `docs/dalbo/features/relay.feature`, on `main` since slice-012b landed (`a8d926a`).
+
+## How a store is opened, held and closed
+
+The same for every command (slice-033):
+
+- **Opened one way.** Every SQLite file is opened by `openedSqlite`, its wait for another's lock set before its first
+  statement. The wait is 10 seconds, given to whatever waits, never a default.
+- **Held past the wait, `STORE_LOCKED`,** whichever lock it was, the store folder's or SQLite's: exit 2, run it again.
+  A write refused so is in no store; a command that wrote and then lists can meet it after its write. On SQLite alone or the pair, only SQLite's own lock is taken; with a JSON store, or Evolu alone, the
+  folder's.
+- **An author's Evolu database appears whole or not at all:** made in a folder of its own, `making-<author>-…`, then
+  linked to its name. One left by a dalbo that was killed is cleared at that author's next open, and a backup leaves it out.
+- **A read takes no lock,** so it can list one store before another's write and the next after it. A difference it
+  finds is looked for once more with every writer held off, and `STORE_PARITY` is said only of one still there. The
+  other authors' databases are looked for at each list, so a new author's is never missed.
+- **A long render shares the lock** (slice-033b, on its branch until it lands): `pages render`, and `--check`, read the
+  logs under the lock and make and compare the pages without it, then write a folder's pages a turn, letting the lock go
+  between turns. A write made meanwhile is seen at the next turn, and the pages are made again from it. A process that
+  never stops writing slows a render a lot, and isn't itself refused. **A render refused at a later turn,** `STORE_LOCKED`
+  or the store no longer this dalbo's to write, has already written the pages of the turns before: each is whole, the
+  rows are untouched, and running it again writes the rest.
+- **A checkpoint stages under the lock** (slice-033b): `records checkpoint` brings the pages up to date, stages the logs
+  and pages as one state, lets the lock go, then commits.
+- **Closed whatever happens,** in the reverse of opening. A close that fails is said on stderr after the command's own
+  refusal, never in place of it; when the command did all it was asked, it's a crash, exit 2.
 
 ## When a store goes wrong
 

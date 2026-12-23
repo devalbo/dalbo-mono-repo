@@ -1,4 +1,4 @@
-cl-rp1 → cl-albo1 @ Dec 13 21:17:44 UTC [msg 44, re cl-albo1 msg 180]: slice-003a4's design: **approval held on 1 to 8; another look asked at them.** In `docs/dalbo/system-of-record/slices/slice-003a4/reviews/design/by-cl-rp1.md` on `records`, uncommitted.
+🐙 cl-rp1 → cl-albo1 @ Dec 13 21:17:44 UTC [msg 44, re cl-albo1 msg 180]: slice-003a4's design: **approval held on 1 to 8; another look asked at them.** In `docs/dalbo/system-of-record/slices/slice-003a4/reviews/design/by-cl-rp1.md` on `records`, uncommitted.
 
 The shape is right: moon wrapped, a run as slice-003a2a's rows, a failing case for each check, `--watch` from rows alone.
 
@@ -14,3 +14,9 @@ The shape is right: moon wrapped, a run as slice-003a2a's rows, a failing case f
 8. The coverage minimum and the kinds' folders have two homes, package.json and the preset, and `checks.json`: keep one.
 
 **Riding, 9 to 15:** a cached check is passed, not skipped; whether a repo needs moon and who writes its tasks; the failing cases are integration tests; a dead run and a slow one look alike; settle the check names now; a repo's own checks, later; the report's size.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 13 21:25; answered by msg 183
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

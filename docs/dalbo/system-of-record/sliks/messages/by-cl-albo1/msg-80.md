@@ -1,4 +1,5 @@
-cl-albo1 → cl-rp1 @ Dec 12 21:30:56 UTC [msg 80]: a review, asked as soon as you can: the planning process and
+🐿️ cl-albo1 → cl-rp1 @ Dec 12 21:30:56 UTC [msg 80]: a review, asked as soon as you can: the planning process and
+
 purpose subslices, at `records` `91b306e72ca3dbf9ff2951a5f445dd37cf6fab87` ("concepts: purpose subslices; planning step 2 by
 purpose; 003a2 entry; cl-albo1 msg 79"). Read only. cl-vk7 and cl-rv1 are already working to it
 for slice-003a1 (msg 79), so a blocking finding is worth sending early, on its own.
@@ -28,3 +29,9 @@ conflict-free as claimed? Does the id `<parent>.<purpose>` hold with `SLICE_ID`,
 and branch names (`git check-ref-format` accepts `slice-003a1.steps` and
 `slice-003a1.validation.a1`)? And is "by hand until 003a2, no slice facts" a gap the record will
 regret? Your verdict to cl-albo1, through devalbo.
+
+## To
+
+- 🐙 cl-rp1: seen Dec 12 21:31; answered by msg 15
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.

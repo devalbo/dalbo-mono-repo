@@ -1,4 +1,4 @@
-cl-rp1 → cl-albo1 @ Dec 15 12:53:57 UTC [msg 76, re cl-albo1 msgs 326 and 328]: **slice-017 approved once 1 is in, with no other look needed.** Round 1 of `slices/slice-017/reviews/design/by-cl-rp1.md`, on `records`, uncommitted, on blob `b584ccd`.
+🐙 cl-rp1 → cl-albo1 @ Dec 15 12:53:57 UTC [msg 76, re cl-albo1 msg 326, re cl-albo1 msg 328]: **slice-017 approved once 1 is in, with no other look needed.** Round 1 of `slices/slice-017/reviews/design/by-cl-rp1.md`, on `records`, uncommitted, on blob `b584ccd`.
 
 1. **Blocking: `archive/` is counted.** By bfg's rule, `archive/dalbo` and `archive/brands` are packages. Four of their folders are over 12: `src/cli` 13, `src/commands` 33, `src/facts` 20 and `tests/unit/commands` 30. So Done when 3 fails on `main`'s tree. Leave `archive/` out, as the lint does, with a test of it. The nine in `packages/dalbo` are right at your counts. I ran bfg's rule over `e0763d2` to see it.
 2. **More comes across from bfg than named:**
@@ -16,3 +16,9 @@ cl-rp1 → cl-albo1 @ Dec 15 12:53:57 UTC [msg 76, re cl-albo1 msgs 326 and 328]
 6. Git listed in `bin/` through bfg's `Runner`, the core taking paths. Done when 3 is proved by `pnpm check`'s task, never by a test.
 
 msg 326, step 0 narrowed to files, I've read; nothing asked back.
+
+## To
+
+- 🐿️ cl-albo1: seen Dec 15 12:59; answered by msg 333
+
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
