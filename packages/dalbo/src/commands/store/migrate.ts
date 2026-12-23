@@ -7,7 +7,8 @@ import type { MigrationName, StoreConfig, StoreEntry } from "../../facts/layout/
 import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
 import { judge, type StoreSeen, storesIn } from "../../facts/layout/version.ts";
 import { defaultLabelsBlob } from "../../facts/kinds/files.ts";
-import type { Rewrite, Rewriter } from "../../facts/migrating/rewrite.ts";
+import type { Rewriter } from "../../facts/migrating/rewrite.ts";
+import type { Rewrite } from "../../facts/basics/oldRows.ts";
 import type { BroughtUp } from "../../facts/layout/bringUp.ts";
 import { type GivenHash, REBUILDS, REWRITES } from "../../facts/migrating/steps.ts";
 import type { FactId } from "../../facts/schema.ts";

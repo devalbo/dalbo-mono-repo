@@ -40,3 +40,6 @@ export type HoldingSqliteTimed = <R>(
   body: () => R,
   timing: LockTiming,
 ) => R;
+
+/** SQLite's own error, from under drizzle's; any other as it is. All the store throws or rejects with goes through it (slice-031b). */
+export type SqliteReason = (thrown: unknown) => unknown;

@@ -1,3 +1,4 @@
+import { sqliteReason } from "./sqlite/reason.ts";
 import { accessSync, constants, lstatSync, realpathSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -109,7 +110,8 @@ export const sqliteLocked = (file: SqliteFile, waitMs: LockWaitMs): StoreLocked 
 /**
  * `run`, SQLite's busy thrown as `StoreLocked`: round whatever can wait for another's lock. A `run`
  * that gives a promise doesn't compile: its error would come after this had returned. Ended busy, its
- * wait and the refusal are told; any other way, nothing is (slice-033a).
+ * wait and the refusal are told; any other way, nothing is (slice-033a). What it throws is SQLite's own, never
+ * drizzle's round it (slice-031b).
  */
 export const lockedWhenBusy = <R>(
   file: SqliteFile,
@@ -121,7 +123,7 @@ export const lockedWhenBusy = <R>(
   try {
     return run();
   } catch (thrown) {
-    if (!isBusy(thrown)) throw thrown;
+    if (!isBusy(thrown)) throw sqliteReason(thrown);
     times.waited("sqlite", msSince(clock, from));
     times.refused("sqlite");
     throw sqliteLocked(file, waitMs);

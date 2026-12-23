@@ -10,7 +10,8 @@ import {
   type EvoluSchema,
 } from "../evoluStore.ts";
 import { evoluRowsIn, OLD_EVOLU, sqliteRowsIn } from "../migrating/readOld.ts";
-import { type OldRow, type RewrittenRow, type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
+import { type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
+import { type OldRow, type RewrittenRow } from "../basics/oldRows.ts";
 import { type GoneRow, rewriterOver } from "../evolu/evoluWriter.ts";
 import {
   type DalboFacts,

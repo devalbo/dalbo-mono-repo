@@ -1,13 +1,8 @@
 import { csvRowsOf, csvTextSchema } from "../../facts/export/csv.ts";
 import { type ZipName, zipNameSchema } from "../../facts/export/zip.ts";
 import { fieldKindsOf, valueAs } from "../../facts/fieldKinds.ts";
-import {
-  OLD_FACTS,
-  type OldRow,
-  type Rewriter,
-  rewriteOld,
-  rowWhy,
-} from "../../facts/migrating/rewrite.ts";
+import { OLD_FACTS, type Rewriter, rewriteOld, rowWhy } from "../../facts/migrating/rewrite.ts";
+import { type OldRow } from "../../facts/basics/oldRows.ts";
 import {
   type DalboFacts,
   FACTS,

@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { blobSchema } from "../../../../src/facts/kinds/brands.ts";
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
-import {
-  NAMING,
-  type OldRow,
-  type Rewrite,
-  rewriteOld,
-  RowOfNoKind,
-} from "../../../../src/facts/migrating/rewrite.ts";
+import { NAMING, rewriteOld, RowOfNoKind } from "../../../../src/facts/migrating/rewrite.ts";
+import { type OldRow, type Rewrite } from "../../../../src/facts/basics/oldRows.ts";
 import { fieldKindsOf } from "../../../../src/facts/fieldKinds.ts";
 import { factIdSchema, FACTS } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";

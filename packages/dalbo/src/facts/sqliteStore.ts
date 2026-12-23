@@ -142,6 +142,19 @@ const refuseVersionOneRows = (client: SqliteConnection): void => {
   if (rows > 0) throw new VersionOneRowsHeld(rows);
 };
 
+/** The schema's migrations run on the file, one held off refused as any lock's is, and any failure said in SQLite's words. */
+const migrated = <S extends FactSchemas<S>>(
+  client: SqliteConnection,
+  { migrations }: SqliteSchema<S>,
+  file: SqliteFile,
+  waitMs: LockWaitMs,
+  timing: LockTiming,
+): void => {
+  lockedWhenBusy(file, waitMs, timing, () => {
+    migrate(drizzle({ client }), { migrationsFolder: migrations });
+  });
+};
+
 /**
  * Makes `file` a store at this dalbo's version: its tables made, or brought up, by the schema's
  * migrations (slice-003a2c, choice 3). Run only by `dalbo init`, and by `facts migrate` to come.
@@ -163,9 +176,7 @@ export const makeSqliteStore = <S extends FactSchemas<S>>(
     client.exec("BEGIN IMMEDIATE; ROLLBACK");
   });
   try {
-    lockedWhenBusy(file, waitMs, timing, () => {
-      migrate(drizzle({ client }), { migrationsFolder: schema.migrations });
-    });
+    migrated(client, schema, file, waitMs, timing);
   } catch (thrown) {
     // refused after all, by one that got in between: never held, so no hold is told
     if (!(thrown instanceof StoreLocked)) letGo();
@@ -224,7 +235,7 @@ export const openSqliteStore = <S extends FactSchemas<S>>(
   const held = { locked: false };
   const db = drizzle({ client });
   if (file === MEMORY) {
-    migrate(db, { migrationsFolder: schema.migrations });
+    migrated(client, schema, file, waitMs, timing);
   }
   const transactions = transactionsOn(client, file, waitMs, timing);
   const { transacted } = transactions;

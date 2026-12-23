@@ -1,14 +1,8 @@
-import { DrizzleQueryError } from "drizzle-orm";
 import type { HeldStore } from "./storeWhere.ts";
 
-/**
- * Why something failed, in its own words: an error's message, or what was thrown. Drizzle's error
- * is the query it ran, so it's SQLite's reason under it that's given.
- */
-export const whyOf = (thrown: unknown): string => {
-  const reason: unknown = thrown instanceof DrizzleQueryError ? thrown.cause : thrown;
-  return reason instanceof Error ? reason.message : String(reason);
-};
+/** Why something failed, in its own words: an error's message, or what was thrown. */
+export const whyOf = (thrown: unknown): string =>
+  thrown instanceof Error ? thrown.message : String(thrown);
 
 /**
  * A write one of the stores under `DevParityStore` didn't take: which, and why, so the refusal can

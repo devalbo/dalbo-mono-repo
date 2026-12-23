@@ -1,3 +1,4 @@
+import { oldRowsRewriter, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { describe, expect, it } from "vitest";
 import { blobSchema } from "../../../../src/facts/kinds/brands.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
@@ -5,7 +6,6 @@ import { readingAll, StoreUnreadable } from "../../../../src/facts/json/jsonRead
 import { rewriteJson } from "../../../../src/facts/json/jsonRewrite.ts";
 import { lineOf, logOf, placedSchema } from "../../../../src/facts/json/logs.ts";
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
-import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { FACTS, factIdSchema } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { rawRowOf } from "../../../helpers/kindRows.ts";
@@ -80,14 +80,14 @@ const storeOf = (rows: readonly (typeof OLD)[number][]) => {
 /** The files after a whole run, and the operations it made. */
 const wholeRun = async () => {
   const memory = memoryFileOps(storeOf(OLD));
-  await rewriteJson(memory.ops, FILES, BY);
+  await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
   return { files: new Map(memory.files), done: [...memory.done] };
 };
 
 describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
   it("leaves every row this dalbo's, the old ones gone and the rewrite's written", async () => {
     const memory = memoryFileOps(storeOf(OLD));
-    const rewrite = await rewriteJson(memory.ops, FILES, BY);
+    const rewrite = await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
     const expected = await rewriteOld(OLD, BY);
     expect(rewrite.ids).toEqual(expected.ids);
     const read = await readingAll(memory.ops, FILES, FACTS, null)();
@@ -100,7 +100,7 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
   it("does nothing to a store with no old row: a rerun reads, and writes nothing", async () => {
     const { files } = await wholeRun();
     const memory = memoryFileOps(new Map(files));
-    const again = await rewriteJson(memory.ops, FILES, BY);
+    const again = await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
     expect(again.gone).toEqual([]);
     expect(memory.files).toEqual(files);
     expect(memory.done.filter((op) => !/^(?:read|list) /u.test(op))).toEqual([]);
@@ -112,7 +112,7 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
     const memory = memoryFileOps(storeOf(OLD.filter(({ type }) => type !== "repoNamed")));
     const day = FILES.at(logOf(placedSchema.parse({ type: "rowLabelled", atTime: at(15, 5) })));
     expect(memory.files.has(day)).toBe(false);
-    await rewriteJson(memory.ops, FILES, BY);
+    await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
     expect(memory.files.get(day)).toMatch(/"label":"migrated"/u);
   });
 
@@ -124,7 +124,7 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
     const path = FILES.at(logOf(placedSchema.parse(fact)));
     files.set(path, `${files.get(path) ?? ""}${lineOf({ ...fact, id, author })}`);
     const memory = memoryFileOps(files);
-    await rewriteJson(memory.ops, FILES, BY);
+    await rewriteJson(memory.ops, FILES, oldRowsRewriter(BY));
     const read = await readingAll(memory.ops, FILES, FACTS, null)();
     expect(read.rows.filter(({ stored }) => stored.id === id)).toHaveLength(1);
   });
@@ -134,9 +134,9 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
     for (let count = 0; count < whole.done.length; count += 1) {
       const stopped = memoryFileOps(storeOf(OLD));
       stopped.stopAfter(count);
-      await rewriteJson(stopped.ops, FILES, BY).catch(() => null);
+      await rewriteJson(stopped.ops, FILES, oldRowsRewriter(BY)).catch(() => null);
       const next = memoryFileOps(stopped.files);
-      await rewriteJson(next.ops, FILES, BY);
+      await rewriteJson(next.ops, FILES, oldRowsRewriter(BY));
       expect(next.files, `stopped after ${String(count)}`).toEqual(whole.files);
     }
   });
@@ -162,7 +162,7 @@ const refused = async (row: object, why: RegExp) => {
   files.set(path, `${files.get(path) ?? ""}${lineOf(row)}`);
   const before = new Map(files);
   const memory = memoryFileOps(files);
-  await unreadable(rewriteJson(memory.ops, FILES, BY), line, why);
+  await unreadable(rewriteJson(memory.ops, FILES, oldRowsRewriter(BY)), line, why);
   expect(memory.files).toEqual(before);
 };
 
@@ -184,6 +184,6 @@ describe("the JSON store's rewrite refuses a row it can't read, changing nothing
     const line = (files.get(path) ?? "").split("\n").length;
     files.set(path, `${files.get(path) ?? ""}{not JSON\n`);
     const memory = memoryFileOps(files);
-    await unreadable(rewriteJson(memory.ops, FILES, BY), line, /^not JSON/u);
+    await unreadable(rewriteJson(memory.ops, FILES, oldRowsRewriter(BY)), line, /^not JSON/u);
   });
 });

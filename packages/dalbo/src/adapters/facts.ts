@@ -1,3 +1,4 @@
+import { oldRowsRewriter } from "../facts/migrating/rewrite.ts";
 import { PAGES } from "../pages/pagesMade.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -175,7 +176,7 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     backUp: (folder, of, now) => backUp(folder, of, now, lockWait, timing),
     backups: backupsOf,
     bringUp: (folder, store, by) => bringUpIn(folder, store, by, given),
-    rewriteJson: (root, by) => rewriteJson(nodeFileOps, jsonFilesAt(root), by),
+    rewriteJson: (root, by) => rewriteJson(nodeFileOps, jsonFilesAt(root), oldRowsRewriter(by)),
     readOld: (folder, store) =>
       store === "sqlite"
         ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), lockWait, timing)

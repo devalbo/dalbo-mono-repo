@@ -1,6 +1,6 @@
 import { blobSchema } from "../../../src/facts/kinds/brands.ts";
 import { migrationNameSchema } from "../../../src/facts/layout/config.ts";
-import type { OldRow } from "../../../src/facts/migrating/rewrite.ts";
+import type { OldRow } from "../../../src/facts/basics/oldRows.ts";
 import { factIdSchema } from "../../../src/facts/schema.ts";
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { rawRowOf } from "../kindRows.ts";

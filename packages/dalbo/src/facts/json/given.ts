@@ -1,3 +1,4 @@
+import type { OldRow, Rewrite } from "../basics/oldRows.ts";
 import type { StillCurrent } from "./pages/sharing.ts";
 import type { LockTiming } from "../basics/lockTiming.ts";
 import type { LockWait } from "../lockWait.ts";
@@ -17,4 +18,11 @@ export interface JsonPortsTimed extends Omit<JsonPortsGiven, "clock"> {
 /** What `openJsonStore` is given, so its `everyPage` has `stillCurrent`; `sharing` it knows: null when opened under a hold. */
 export interface JsonPortsShared extends JsonPortsTimed {
   readonly stillCurrent: StillCurrent;
+}
+
+/** Its old rows' rewrite, given by `facts migrate`, who runs it bound in already (slice-031b). */
+export interface OldRowsRewriter {
+  /** Why a row can't be read, as this dalbo's or an older one's; null when it can. */
+  readonly whyNot: (row: OldRow) => string | null;
+  readonly rewrite: (rows: readonly OldRow[]) => Promise<Rewrite>;
 }

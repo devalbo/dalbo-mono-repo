@@ -4,10 +4,10 @@ import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import {
   OLD_WRITTEN,
   KIND_NAMING,
-  type OldRow,
   rewriteOld,
   rowWhy,
 } from "../../../../src/facts/migrating/rewrite.ts";
+import { type OldRow } from "../../../../src/facts/basics/oldRows.ts";
 import { factIdSchema } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { rawRowOf } from "../../../helpers/kindRows.ts";

@@ -16,7 +16,7 @@ import { measureUnitSchema } from "../../facts/kinds/lists.ts";
 import type { LockWait } from "../../facts/lockWait.ts";
 import type { ListRead } from "../../facts/layout/migrations.ts";
 import type { OldRows } from "../../facts/migrating/classify.ts";
-import type { OldRow } from "../../facts/migrating/rewrite.ts";
+import type { OldRow } from "../../facts/basics/oldRows.ts";
 import type { DalboFacts, FactOf, StoredOf } from "../../facts/schema.ts";
 import { agentSchema, type Agent } from "../../facts/sliceSchema.ts";
 import type { SqliteFile } from "../../facts/sqliteStore.ts";

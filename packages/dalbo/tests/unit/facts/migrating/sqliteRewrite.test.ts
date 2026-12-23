@@ -3,7 +3,8 @@ import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { bringUpIn } from "../../../../src/facts/layout/bringUp.ts";
 import { sqliteRowsIn } from "../../../../src/facts/migrating/readOld.ts";
-import { type OldRow, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
+import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
+import { type OldRow } from "../../../../src/facts/basics/oldRows.ts";
 import { factTypeNameSchema, fieldNameSchema } from "../../../../src/facts/schema.ts";
 import {
   DALBO_SQLITE,

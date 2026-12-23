@@ -1,3 +1,4 @@
+import { sqliteReason } from "./reason.ts";
 import { getTableColumns, sql } from "drizzle-orm";
 import type { drizzle } from "drizzle-orm/node-sqlite";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
@@ -61,7 +62,7 @@ export const inserterOver =
         )
         .map(({ id }) => id);
     } catch (thrown) {
-      throw new StoreWriteError("sqlite", thrown);
+      throw new StoreWriteError("sqlite", sqliteReason(thrown));
     }
   };
 

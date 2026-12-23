@@ -1,3 +1,5 @@
+import type { OldRow, Rewrite, RewrittenRow } from "../basics/oldRows.ts";
+import type { OldRowsRewriter } from "../json/given.ts";
 import { z } from "zod";
 import { factId } from "../factId.ts";
 import { fieldKindsOf } from "../fieldKinds.ts";
@@ -10,15 +12,7 @@ import {
 } from "../kinds/brands.ts";
 import { KINDS } from "../kinds/all.ts";
 import type { MigrationName } from "../layout/config.ts";
-import {
-  type DalboFacts,
-  type FactId,
-  factIdSchema,
-  type FactOf,
-  factOfSchema,
-  FACTS,
-  type FactSchema,
-} from "../schema.ts";
+import { type FactId, factIdSchema, factOfSchema, FACTS, type FactSchema } from "../schema.ts";
 import type { Agent } from "../sliceSchema.ts";
 
 /**
@@ -30,28 +24,6 @@ import type { Agent } from "../sliceSchema.ts";
  * `RowId`, is rewritten with the new one, in time order, until none names an old id. Each row
  * written gets a `migrated` label, its time the row's, its author the migration's runner.
  */
-
-/** A row as a store holds it, of any kind this dalbo or an older one wrote. */
-export interface OldRow {
-  readonly type: string;
-  readonly id: FactId;
-  readonly author: Agent | null;
-  readonly fields: Readonly<Record<string, unknown>>;
-}
-
-/** A row written by the rewrite, with its id, and the old row it was made from, if any. */
-export interface RewrittenRow {
-  readonly fact: FactOf<DalboFacts>;
-  readonly id: FactId;
-  readonly author: Agent;
-}
-
-/** What the rewrite did: the old rows gone, the rows written, and each old id's new one. */
-export interface Rewrite {
-  readonly gone: readonly FactId[];
-  readonly written: readonly RewrittenRow[];
-  readonly ids: ReadonlyMap<FactId, FactId>;
-}
 
 /** A row of no kind any schema had: refused, naming it, nothing changed. */
 export class RowOfNoKind extends Error {
@@ -258,3 +230,9 @@ export const rewriteOld = async (rows: readonly OldRow[], by: Rewriter): Promise
   while (await namingAnew(work, others));
   return { gone: work.gone, written: work.written, ids: work.ids };
 };
+
+/** `facts migrate`'s rewrite as the JSON store is given it, who runs it bound in (slice-031b). */
+export const oldRowsRewriter = (by: Rewriter): OldRowsRewriter => ({
+  whyNot: rowWhy,
+  rewrite: (rows) => rewriteOld(rows, by),
+});

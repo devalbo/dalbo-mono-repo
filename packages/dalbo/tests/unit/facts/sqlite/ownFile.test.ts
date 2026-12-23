@@ -1,3 +1,5 @@
+import { DrizzleQueryError } from "drizzle-orm";
+import { sqliteReason } from "../../../../src/facts/sqlite/reason.ts";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -69,7 +71,7 @@ describe("a file whose version-1 tables hold a row (slice-003a2a, Design 5)", ()
     };
     expect(() => {
       makeSqliteStore(keeping, file, TEN_SECONDS, NODE_TIMING);
-    }).not.toThrow(VersionOneRowsHeld);
+    }).toThrow(/^table .* already exists$/u);
   });
 });
 
@@ -97,6 +99,25 @@ describe("the rows of an older dalbo rewritten (slice-012c, R8)", () => {
     const gone = (await store.list("sliceAdded")).map(({ id }) => id);
     await expect(store.rewrite(gone, [KEPT])).rejects.toThrow("refused by the test");
     expect(await store.list("sliceAdded")).toHaveLength(2);
+    await store[Symbol.asyncDispose]();
+  });
+});
+
+describe("what SQLite refuses (slice-031b, case 7)", () => {
+  it("is said in SQLite's words, never as the query drizzle ran", async () => {
+    const own = new Error("no such table: a");
+    expect(sqliteReason(new DrizzleQueryError("select 1", [], own))).toBe(own);
+    const bare = new DrizzleQueryError("select 1", []);
+    for (const other of [own, bare, "words"]) expect(sqliteReason(other)).toBe(other);
+    makeSqliteStore(DALBO_SQLITE, file, TEN_SECONDS, NODE_TIMING);
+    const store = openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING);
+    const raw = new DatabaseSync(file);
+    raw.exec("DROP TABLE slice_added");
+    raw.close();
+    await expect(store.list("sliceAdded")).rejects.toThrow(/^no such table: slice_added$/u);
+    await expect(store.write([sliceAddedFact()])).rejects.toThrow(
+      "sqlite didn't take them (no such table: slice_added)",
+    );
     await store[Symbol.asyncDispose]();
   });
 });

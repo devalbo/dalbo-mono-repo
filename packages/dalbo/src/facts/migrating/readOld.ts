@@ -4,16 +4,23 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 import { fieldKindsOf } from "../fieldKinds.ts";
-import { agentSchema } from "../sliceSchema.ts";
-import { FACTS, type FactSchema, factIdSchema, fieldNameSchema } from "../schema.ts";
-import { OLD_ANSWERS, OLD_FACTS, OLD_WRITTEN, type OldRow, rowWhy } from "./rewrite.ts";
+import { agentSchema, type Agent } from "../sliceSchema.ts";
+import {
+  FACTS,
+  type FactSchema,
+  factIdSchema,
+  fieldNameSchema,
+  type FactType,
+  type StoredHead,
+  factTypeNameSchema,
+} from "../schema.ts";
+import { OLD_ANSWERS, OLD_FACTS, OLD_WRITTEN, rowWhy } from "./rewrite.ts";
+import { type OldRow } from "../basics/oldRows.ts";
 import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
 import type { EvoluFolder, EvoluSchema } from "../evoluStore.ts";
 import { EVOLU_TABLES, evoluTableOf } from "../evolu/evoluTables.ts";
 import { factId } from "../factId.ts";
-import type { Agent } from "../sliceSchema.ts";
 import type { OldRows } from "./classify.ts";
-import type { FactType, StoredHead } from "../schema.ts";
 import {
   DALBO_SQLITE,
   openSqliteStore,
@@ -21,7 +28,6 @@ import {
   sqliteFileSchema,
 } from "../sqliteStore.ts";
 import { columnNameOf, tableNameOf } from "../sqliteTables.ts";
-import { factTypeNameSchema } from "../schema.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "../sqliteFile.ts";
 import type { LockWaitMs } from "../lockWait.ts";
 import type {

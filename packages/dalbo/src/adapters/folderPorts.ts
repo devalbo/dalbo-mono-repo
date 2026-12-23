@@ -1,7 +1,8 @@
 import type { StillCurrent } from "../facts/json/pages/sharing.ts";
 import type { HoldingLock } from "../facts/storeHolding.contract.ts";
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
-import type { Rewrite, Rewriter } from "../facts/migrating/rewrite.ts";
+import type { Rewriter } from "../facts/migrating/rewrite.ts";
+import type { Rewrite } from "../facts/basics/oldRows.ts";
 import type { BroughtUp } from "../facts/layout/bringUp.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "../facts/layout/make.ts";
