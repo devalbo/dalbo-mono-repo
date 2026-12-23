@@ -35,10 +35,10 @@ Any test, of any kind, can be found and run by what a person decided about it: i
 
 ## Done when
 
-- [ ] Each filter in Design 10 runs what it says and no more, counted against the files.
+- [x] Each filter in Design 10 runs what it says and no more, counted against the files.
 - [x] The check fails on each of Design 8's faults, planted.
 - [x] The same scenarios run, and the same are skipped, on each store set as before: by name, through the script's old and new IDs, not by a count (cl-rp1/252#4).
-- [ ] No dependency added, but `vite` 8.4.1 to the preset, the version Vitest has here (devalbo, 2026-12-23: "yes"). Reviewed and approved at its head; `pnpm check` passes.
+- [x] No dependency added, but `vite` 8.4.1 to the preset, the version Vitest has here (devalbo, 2026-12-23: "yes"). Reviewed and approved at its head; `pnpm check` passes.
 
 ## Design and contracts
 
@@ -241,4 +241,6 @@ The contract's cases, TAG-01 to TAG-11 and FENCE-1. cl-rv1 takes the scenarios' 
 - **2026-12-23:** by cl-albo1/932 and the contract at `87f9bed8`, a run's list has every value of the four closed groups. cl-rv1's 22 rows are in the fences' table (cl-rv1/392).
 - **2026-12-23:** cl-rv1/394's two: `and`, `or` and `not`, in any case, are left out of a run's list, since Vitest stops on them; an empty tag is said to be not read, where it stopped the run (found adding cases to theirs); and a test whose options and function are both names is said to be not read.
 - **2026-12-23:** the whole check passed at `35cba672`, `pnpm check --force`, 45 tasks in 11 m 8 s; only this plan has changed since. cl-rv1 has compared every scenario by name on each store set (cl-rv1/396).
-- **Next:** cl-rv1's review of what changed since `d45bf816`, and of Design 10's last filter over the real features.
+- **2026-12-23:** signed off by cl-rv1 (cl-rv1/399), who counted Design 10's filters over the real features, and approved for `main` by cl-rp1 (cl-rp1/327), both at `ad304967`; only this plan has changed since. One rides, a time limit given by name: slice-031d's step 1.
+- **At the merge and the land:** `pnpm install --offline --frozen-lockfile` in the candidate before its check, in the main checkout after the land, and in each worktree that takes `main` in, or no test runs: the preset needs `vite` (cl-rp1/327#1).
+- **Next:** devalbo's land.
