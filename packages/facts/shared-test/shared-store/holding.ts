@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
 import { TEN_SECONDS } from "../../src/stores/lockWait.ts";
-import { AGENT_A, otherOn, SHORT, slice } from "./cases.ts";
+import { AGENT_A, otherApartOn, otherOn, SHORT, slice } from "./cases.ts";
 import type { Fresh } from "./factStoreContract.ts";
 import { type SharedStore, THROWN_BODY } from "./sharedStore.contract.ts";
 
-/** Two dalbos on one store: who waits, and what each sees (slice-031a). Each other dalbo is a process. */
+/** Two dalbos on one store: who waits, and what each sees (slice-031a). Which other dalbo each asks for is what its case needs. */
 
 const DONE = { is: "done" };
 const LOCKED = { is: "refused", error: "StoreLocked" };
@@ -40,8 +40,8 @@ const seeingOthers = (fresh: Fresh): void => {
   it("lists what's there now: what another wrote since, by the same author and by another", async () => {
     const storage = await fresh();
     await using store = await storage.open(AGENT_A, TEN_SECONDS);
-    await using same = await otherOn(storage, TEN_SECONDS, AGENT_A);
-    await using another = await otherOn(storage);
+    await using same = await otherApartOn(storage, AGENT_A);
+    await using another = await otherApartOn(storage);
     expect(await store.list("sliceAdded")).toEqual([]);
     for (const [at, other] of [same, another, same, another].entries()) {
       expect(await (await other.begin("write")).ended).toEqual(DONE);
@@ -53,7 +53,7 @@ const seeingOthers = (fresh: Fresh): void => {
     const storage = await fresh();
     await using store = await storage.open(AGENT_A, TEN_SECONDS);
     expect(await store.list("sliceAdded")).toEqual([]);
-    await using other = await otherOn(storage);
+    await using other = await otherApartOn(storage);
     expect(await (await other.begin("write")).ended).toEqual(DONE);
     expect(await store.list("sliceAdded")).toHaveLength(1);
   });

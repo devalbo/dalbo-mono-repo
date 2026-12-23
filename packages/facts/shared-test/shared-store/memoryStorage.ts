@@ -9,6 +9,7 @@ export const memoryStorage = (): SharedStorage => {
   return {
     open: (author) => Promise.resolve(memoryStore(FACTS, rows, author, { refusing })),
     other: null,
+    otherApart: null,
     refusing: (type) => {
       refusing.add(type);
       return Promise.resolve(() => {

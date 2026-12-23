@@ -53,9 +53,11 @@ export const freshStorage: FreshStorage = async (store) => {
   if (store === "memory") return memoryStorage();
   const top = tempFolder("dalbo-shared-");
   await madeIn(top, store, MAKER);
+  const other = otherDalboIn(top, store);
   return {
     open: openIn(top, store),
-    other: otherDalboIn(top, store),
+    other,
+    otherApart: other,
     refusing: refusingFor(top, store),
   };
 };

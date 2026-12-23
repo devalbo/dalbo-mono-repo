@@ -11,6 +11,7 @@ export { NODE_TIMING, timedBy, toldBy, UNTOLD } from "./locks/timed.ts";
 export { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
 export { idOf, v1IdOf } from "./rows/idOf.ts";
 export { factOf } from "./rows/kindFacts.ts";
+export { fieldsOf, type JsonField, KIND_NAMES } from "./rows/kindFields.ts";
 export { rawRowOf, rowOf } from "./rows/kindRows.ts";
 export { emptyRawOf, fullRawOf } from "./rows/kindRowsFilled.ts";
 export { joined, NO_RELAY, RELAY_WITH_LOGIN, wsAt, wssAt } from "./rows/parts.ts";

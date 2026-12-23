@@ -23,9 +23,11 @@ export const openIn =
 export const freshStorage: FreshStorage = () => {
   const folder = tempFolder("dalbo-sqlite-");
   makeSqliteStore(DALBO_SQLITE, sqliteIn(folder), TEN_SECONDS, NODE_TIMING);
+  const other = otherRunning(join(import.meta.dirname, "otherDalbo.ts"), folder);
   return Promise.resolve({
     open: openIn(folder),
-    other: otherRunning(join(import.meta.dirname, "otherDalbo.ts"), folder),
+    other,
+    otherApart: other,
     refusing: (type) => {
       const lift = refusingIn(sqliteIn(folder), type);
       return Promise.resolve(() => {

@@ -1,5 +1,5 @@
 import { type LockWait, TEN_SECONDS } from "../../src/stores/lockWait.ts";
-import { agentSchema } from "../../src/sliceSchema.ts";
+import { type Agent, agentSchema } from "../../src/sliceSchema.ts";
 import { waitOf } from "../locks/memoryLock.ts";
 import { sliceAddedFact } from "../rows/sliceFacts.ts";
 import type { OtherDalbo, SharedStorage } from "./sharedStore.contract.ts";
@@ -22,12 +22,25 @@ export const refusalOf = (doing: Promise<unknown>): Promise<unknown> =>
     (error: unknown) => error,
   );
 
-/** Another dalbo on `storage`, B's, waiting as dalbo does unless `lockWait` says. */
+/** Another dalbo by `maker`, B's, waiting as dalbo does unless `lockWait` says. */
+const otherBy = (
+  maker: SharedStorage["other"],
+  lockWait: LockWait,
+  author: Agent,
+): Promise<OtherDalbo> => {
+  if (maker === null) throw new Error("the memory store has no other dalbo");
+  return maker(author, lockWait);
+};
+
+/** Another dalbo on `storage`. */
 export const otherOn = (
   { other }: SharedStorage,
   lockWait: LockWait = TEN_SECONDS,
   author = AGENT_B,
-): Promise<OtherDalbo> => {
-  if (other === null) throw new Error("the memory store has no other dalbo");
-  return other(author, lockWait);
-};
+): Promise<OtherDalbo> => otherBy(other, lockWait, author);
+
+/** Another dalbo on `storage`, a process of its own where the store could otherwise be told of its writes. */
+export const otherApartOn = (
+  { otherApart }: SharedStorage,
+  author = AGENT_B,
+): Promise<OtherDalbo> => otherBy(otherApart, TEN_SECONDS, author);

@@ -83,6 +83,12 @@ export interface SharedStorage {
   /** None for `memory`, which no other process can open: its cases with another dalbo aren't run. */
   readonly other: ((author: Agent, lockWait: LockWait) => Promise<OtherDalbo>) | null;
   /**
+   * The other dalbo that's always a process of its own, or as good as one: what's listed is what it wrote, seen by looking,
+   * never by being told (slice-031b). Two Evolu stores in one process learn of each other's writes through Evolu itself, so
+   * a store that never looked again would pass. The same as `other` where that's already apart.
+   */
+  readonly otherApart: SharedStorage["other"];
+  /**
    * From now till it's lifted, a write with a fact of that type is refused by every store in the set, each by a real
    * fault of its own: SQLite's trigger; the JSON store's and Evolu's folders read only, which refuses any write.
    */

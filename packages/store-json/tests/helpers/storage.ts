@@ -35,9 +35,11 @@ export const freshStorage: FreshStorage = () => {
     };
     return openJsonStore(FACTS, { root: JSON_ROOT, lockFolder: LOCK_FOLDER }, ports, author, null);
   };
+  const other = otherHere(open);
   return Promise.resolve({
     open,
-    other: otherHere(open),
+    other,
+    otherApart: other,
     refusing: (type) => {
       refusing.add(type);
       return Promise.resolve(() => {
