@@ -30,7 +30,10 @@ const stressOn = (name: string, stores: string): TestProjectInlineConfiguration 
     name,
     tags: TAGS,
     include: ["../../docs/dalbo/features/stress/*.feature"],
-    setupFiles: setupFilesWith(["tests/stress/stressSteps.ts", "tests/stress/killedSteps.ts"]),
+    setupFiles: setupFilesWith([
+      "tests/stress/steps/stressSteps.ts",
+      "tests/stress/steps/killedSteps.ts",
+    ]),
     env: { DALBO_STRESS_STORES: stores },
     testTimeout: A_CASE_MS,
     hookTimeout: 60_000,

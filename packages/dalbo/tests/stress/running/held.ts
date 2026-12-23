@@ -2,8 +2,8 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import type { FilePath } from "dalbo-facts";
 import { z } from "zod";
-import { envIn } from "../helpers/realDalbo.ts";
-import { storeSetNameSchema, type StressRow } from "./daily.contract.ts";
+import { envIn } from "../../helpers/realDalbo.ts";
+import { storeSetNameSchema, type StressRow } from "../judging/daily.contract.ts";
 
 /**
  * What each store of a stress case has, every row, read past dalbo's commands (slice-031e): by a process of its own,

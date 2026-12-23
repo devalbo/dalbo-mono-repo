@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 /** What the packages' own code takes from `node:fs` (slice-031e, DAILY-01c): each name, by where from. */
 
-const PACKAGES = join(import.meta.dirname, "..", "..", "..");
+const PACKAGES = join(import.meta.dirname, "..", "..", "..", "..");
 const FROM_FS =
   /^(?:import|export)\s+(?<type>type\s+)?(?<taken>[^;"]*?)\s*from\s+"(?:node:)?fs(?<promises>\/promises)?"/gmu;
 const OTHER_WAYS = /(?:import|require|getBuiltinModule)\(\s*"(?:node:)?fs(?:\/promises)?"/u;

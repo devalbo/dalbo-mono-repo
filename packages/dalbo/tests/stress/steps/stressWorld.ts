@@ -5,18 +5,18 @@ import { type FilePath, filePathSchema, relayFolderSchema, STORE_FILES } from "d
 import { startRelay } from "dalbo-store-evolu";
 import { firstSeed, tempFolder } from "dalbo-vitest-preset";
 import { QuickPickleWorld } from "quickpickle";
-import { rootOf } from "../helpers/jsonStoreHeld.ts";
-import { freshWorkspace, NO_RELAY, storeOf } from "../helpers/realDalbo.ts";
-import { bounded } from "./bounded.ts";
+import { rootOf } from "../../helpers/jsonStoreHeld.ts";
+import { freshWorkspace, NO_RELAY, storeOf } from "../../helpers/realDalbo.ts";
+import { bounded } from "../running/bounded.ts";
 import {
   seedSchema,
   storeSetNameSchema,
   type StressRow,
   stressRowSchema,
-} from "./daily.contract.ts";
-import { countsOf, type Outcome, saidOf } from "./eachTry.ts";
-import type { StoreSet } from "./held.ts";
-import type { Ran } from "./judged.contract.ts";
+} from "../judging/daily.contract.ts";
+import { countsOf, type Outcome, saidOf } from "../judging/eachTry.ts";
+import type { StoreSet } from "../running/held.ts";
+import type { Ran } from "../judging/judged.contract.ts";
 
 /** A stress case: the store every try starts from, a copy each, and its row once they're made (slice-031e). */
 

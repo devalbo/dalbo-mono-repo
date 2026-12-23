@@ -4,17 +4,17 @@ import { pathToFileURL } from "node:url";
 import { tempFolder } from "dalbo-vitest-preset";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { triesSchema, type WriterStep, writerStepSchema } from "./daily.contract.ts";
-import { eachTry } from "./eachTry.ts";
-import { heldIn, type HeldRows } from "./held.ts";
-import { afterRunsSchema, killedTriedSchema, type Ran } from "./judged.contract.ts";
-import { judgeAfterKill, judgeKilled, judgeWasKilled } from "./judged.ts";
+import { triesSchema, type WriterStep, writerStepSchema } from "../judging/daily.contract.ts";
+import { eachTry } from "../judging/eachTry.ts";
+import { heldIn, type HeldRows } from "../running/held.ts";
+import { afterRunsSchema, killedTriedSchema, type Ran } from "../judging/judged.contract.ts";
+import { judgeAfterKill, judgeKilled, judgeWasKilled } from "../judging/judged.ts";
 import type { OneTry, RunHere, StressCase } from "./stressWorld.ts";
-import { stepFor } from "./tries.ts";
+import { stepFor } from "../judging/tries.ts";
 
 /** STRESS-04's steps: a writer killed before each of its steps, and what's there after (slice-031e). */
 
-const MODULE = pathToFileURL(join(import.meta.dirname, "killedAtAStep.ts")).href;
+const MODULE = pathToFileURL(join(import.meta.dirname, "..", "killing", "killedAtAStep.ts")).href;
 /** With an owner, it's two rows, so one left half there can be seen. */
 const adding = (name: string): readonly string[] => [
   "slice",

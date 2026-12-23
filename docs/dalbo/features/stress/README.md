@@ -42,5 +42,5 @@ tries, the failures, the time and the machine's load.
 ## Adding one
 
 A scenario in a file here, tagged `@slice:` and `@test-id:STRESS-<nn>`, its tries in its words (`60 times`), its steps in
-`packages/dalbo/tests/stress/`, and its row above. What judges a try is a function of its own there, `judged.ts`, and is given
+`packages/dalbo/tests/stress/`, and its row above. What judges a try is a function of its own there, `judging/judged.ts`, and is given
 each fault by a unit test: a case that can't fail is no test. See it fail on a dalbo with its fault planted.

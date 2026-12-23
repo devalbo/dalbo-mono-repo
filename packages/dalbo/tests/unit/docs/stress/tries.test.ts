@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { rulesOut, stepFor } from "../../../stress/tries.ts";
-import { seedSchema, triesSchema, writerStepSchema } from "../../../stress/daily.contract.ts";
+import { rulesOut, stepFor } from "../../../stress/judging/tries.ts";
+import {
+  seedSchema,
+  triesSchema,
+  writerStepSchema,
+} from "../../../stress/judging/daily.contract.ts";
 
 /** DAILY-01 and DAILY-02 (slice-031e): which step a seed kills before, and what a number of tries rules out. */
 

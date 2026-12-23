@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { judgeAfterKill, judgeKilled, judgeSends } from "../../../stress/judged.ts";
+import { judgeAfterKill, judgeKilled, judgeSends } from "../../../stress/judging/judged.ts";
 import {
   afterRunsSchema,
   killedTriedSchema,
   ranSchema,
   sendsTriedSchema,
-} from "../../../stress/judged.contract.ts";
+} from "../../../stress/judging/judged.contract.ts";
 
 /** DAILY-01b (slice-031e): each thing a stress case looks for, given to what judges its try, fails it. */
 

@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type StressCase, stressCasesIn } from "./cases.ts";
-import { rulesOut } from "./tries.ts";
+import { type StressCase, stressCasesIn } from "./judging/cases.ts";
+import { rulesOut } from "./judging/tries.ts";
 
 /** `pnpm stress:list` (slice-031e): each stress case, where it is, its tries and what they rule out. None is run. */
 

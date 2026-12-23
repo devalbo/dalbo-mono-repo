@@ -4,10 +4,14 @@ import {
   seedSchema,
   stressIdSchema,
   triesSchema,
-} from "../../../stress/daily.contract.ts";
-import { countsOf, eachTry, saidOf, type Tried } from "../../../stress/eachTry.ts";
-import { ranSchema, recordsKeptSchema, tryFaultSchema } from "../../../stress/judged.contract.ts";
-import { judgeRecords, judgeWasKilled } from "../../../stress/judged.ts";
+} from "../../../stress/judging/daily.contract.ts";
+import { countsOf, eachTry, saidOf, type Tried } from "../../../stress/judging/eachTry.ts";
+import {
+  ranSchema,
+  recordsKeptSchema,
+  tryFaultSchema,
+} from "../../../stress/judging/judged.contract.ts";
+import { judgeRecords, judgeWasKilled } from "../../../stress/judging/judged.ts";
 
 /** A stress case's tries, a seed each, and what a failed one prints (slice-031e). */
 

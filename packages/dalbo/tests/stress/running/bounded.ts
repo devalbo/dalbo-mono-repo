@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import type { FilePath, RelayAddress } from "dalbo-facts";
-import { BIN, envIn } from "../helpers/realDalbo.ts";
-import { type Ran, ranSchema } from "./judged.contract.ts";
+import { BIN, envIn } from "../../helpers/realDalbo.ts";
+import { type Ran, ranSchema } from "../judging/judged.contract.ts";
 
 /** One of a stress case's commands, run on the real binary (slice-031e): past its bound, it's killed, and that's a failure. */
 

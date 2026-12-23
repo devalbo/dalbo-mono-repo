@@ -2,11 +2,11 @@ import { Before, Given, setWorldConstructor, Then, When } from "quickpickle";
 import { seededRandom } from "dalbo-vitest-preset";
 import { expect } from "vitest";
 import type { FilePath } from "dalbo-facts";
-import { type Seed, type Tries, triesSchema } from "./daily.contract.ts";
-import { eachTry, type Tried } from "./eachTry.ts";
-import { heldIn, type HeldRows, type Row } from "./held.ts";
-import { type Ran, recordsKeptSchema, sendsTriedSchema } from "./judged.contract.ts";
-import { judgeRecords, judgeSends } from "./judged.ts";
+import { type Seed, type Tries, triesSchema } from "../judging/daily.contract.ts";
+import { eachTry, type Tried } from "../judging/eachTry.ts";
+import { heldIn, type HeldRows, type Row } from "../running/held.ts";
+import { type Ran, recordsKeptSchema, sendsTriedSchema } from "../judging/judged.contract.ts";
+import { judgeRecords, judgeSends } from "../judging/judged.ts";
 import { type Locks, type OneTry, StressCase } from "./stressWorld.ts";
 
 /** The steps of the cases that send at once (docs/dalbo/features/stress/; slice-031e). The killed writer's are its own. */

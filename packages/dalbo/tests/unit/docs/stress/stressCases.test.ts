@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { stressCasesIn, stressRowsIn } from "../../../stress/cases.ts";
+import { stressCasesIn, stressRowsIn } from "../../../stress/judging/cases.ts";
 
 /** DAILY-04 (slice-031e): the stress README's table is the files' IDs, tries and titles, so neither says what isn't so. */
 

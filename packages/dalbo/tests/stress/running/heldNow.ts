@@ -13,9 +13,9 @@ import {
 import { NODE_TIMING } from "dalbo-facts/shared-test";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluReader } from "dalbo-store-evolu";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
-import { loggedIn } from "../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../helpers/realDalbo.ts";
-import { storeSetNameSchema } from "./daily.contract.ts";
+import { loggedIn } from "../../helpers/jsonStoreHeld.ts";
+import { storeOf } from "../../helpers/realDalbo.ts";
+import { storeSetNameSchema } from "../judging/daily.contract.ts";
 import { type OneStore, type Row, rowSchema, storesOf } from "./held.ts";
 
 /** Prints every row each store has, as JSON: `node heldNow.ts <workspace> <store set>` (slice-031e; see held.ts). */
