@@ -100,13 +100,14 @@ A command's start, ten runs each by turns, medians: `help` 309 ms, `main`'s 310;
 
 ## Verification record
 
-| Step                    | Commit     | Verified by                | Came back                   |
-| ----------------------- | ---------- | -------------------------- | --------------------------- |
-| 1 to 3                  | `4a3951d5` | the whole check, by cl-vk7 | passed, 12 m 2 s            |
-| 4, `dalbo-facts`        | `60a6fef5` | the same                   | passed, 9 m 54 s            |
-| 4, `dalbo-store-sqlite` | `2c059b74` | the same                   | passed, 11 m 3 s            |
-| 4, `dalbo-store-tests`  | `b29b44c2` | the same                   | passed, 11 m 25 s, 44 tasks |
-| the hand-off            | `dfb0f5dc` | the full check, by cl-vk7  | passed, 11 m 2 s, 44 tasks  |
+| Step                    | Commit     | Verified by                                                                      | Came back                   |
+| ----------------------- | ---------- | -------------------------------------------------------------------------------- | --------------------------- |
+| 1 to 3                  | `4a3951d5` | the whole check, by cl-vk7                                                       | passed, 12 m 2 s            |
+| 4, `dalbo-facts`        | `60a6fef5` | the same                                                                         | passed, 9 m 54 s            |
+| 4, `dalbo-store-sqlite` | `2c059b74` | the same                                                                         | passed, 11 m 3 s            |
+| 4, `dalbo-store-tests`  | `b29b44c2` | the same                                                                         | passed, 11 m 25 s, 44 tasks |
+| the hand-off            | `dfb0f5dc` | the full check, by cl-vk7                                                        | passed, 11 m 2 s, 44 tasks  |
+| cl-rv1's six            | `42135150` | the static checks, every package's unit tests and `dalbo-store-tests`, by cl-vk7 | passed, 33 s, 40 tasks      |
 
 ## What went differently from the plan, and why
 
@@ -150,4 +151,6 @@ A command's start, ten runs each by turns, medians: `help` 309 ms, `main`'s 310;
 - **2026-12-23:** three faults in what pairs the stores, each caught by `dalbo-store-tests` and by `dalbo`'s own tests. The start-up times are the same as `main`'s, within 5 ms.
 - **2026-12-23:** the whole check failed at the JSON store's own head, `cf0695d5`, by the way it was run: the worktree had held later packages, whose folders were left with only `node_modules`, and one test took each folder for a package. The test now looks for a package.json. Neither that head nor Evolu's, `f398a378`, has a whole check that passed; both are in the heads after them, which do.
 - **2026-12-23:** the full check passed at `dfb0f5dc`; the commit after it changes this plan alone. The guide's pages on `records` that name moved paths are given to cl-albo1 for the landing.
-- **Next:** cl-rv1's review, then cl-rp1's for `main`.
+- **2026-12-23:** cl-rv1 sent it back for one thing that blocks (cl-rv1/380): a fence on `node:*` stopped at the next `/`, so `node:fs/promises` passed, on `main` too. Fixed with the five that ride, in `cabb2484`. My own 135 planted imports had none that deep.
+- **2026-12-23:** `dalbo:coverage` takes the shipped `schemas/` and `defaults/` as inputs (`42135150`), a fault of `main`'s that cl-albo1 agreed goes in here.
+- **Next:** cl-rv1 reads the change, then cl-rp1's review for `main`.
