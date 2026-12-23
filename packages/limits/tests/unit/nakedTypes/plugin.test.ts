@@ -30,6 +30,13 @@ describe("the rule", () => {
     ["type A = ReturnType;", []],
     ["type A = z.String;", []],
     ["type A = Brand<Other>;", []],
+    ["type A = (typeof KINDS)[number];", []],
+    ["type A = B[number][number];", []],
+    ["type A = string[][number];", [STRING]],
+    ["type A = B[string];", [STRING]],
+    ["type A = [number];", [NUMBER]],
+    ["type A = B[number | string];", [NUMBER, STRING]],
+    ["type A = { [b: number]: C };", [NUMBER]],
   ])("says of %s what it finds", (text, said) => {
     expect(saidOf(text)).toEqual(said);
   });

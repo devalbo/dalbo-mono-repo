@@ -42,7 +42,7 @@ $ pnpm check
 
 ## Design and contracts
 
-1. **What's refused:** the words `string` and `number` as a type, anywhere one can be: a parameter, a field, a result, `string[]`, `Record<string, …>`, `as string`. Not `typeof x === "string"`, a value; nor `z.string()`, which is a call (8).
+1. **What's refused:** the words `string` and `number` as a type, anywhere one can be: a parameter, a field, a result, `string[]`, `Record<string, …>`, `as string`. **Let by: `number` as a list's index alone, `X[number]`,** which says "one of this list's items": no value is a plain number there, and no brand could take its place (cl-vk7/376, 2026-12-23, by cl-albo1; 41 of the 2,807 on `main`). `{ [b: number]: C }`, a tuple's `[number]` and `Map<number, B>` stay refused. Not `typeof x === "string"`, a value; nor `z.string()`, which is a call (8).
 2. **Where:** each package's TypeScript, its config files too, and the scripts at the root. Not `archive/`, nor what's generated.
 3. **How it's found:** by cl-vk7's rule, a lint plugin of our own in the oxlint we have, by `jsPlugins`. Nothing to install. **A run of its own,** with a config of its own, `src/nakedTypes/oxlint.json`, and `--format json`: in `pnpm check`'s own lint, every listed file would fail. The rule's kept in `slices/slice-031d/checks/naked-types/`.
 4. **How it's judged:** by `packages/limits`, beside `folder-sizes`: the finding is a port, and the judging is pure, over files, counts and rows. So the lint finds, and never decides. **It can't go quiet** (cl-vk7/352, cl-rp1/349, cl-rv1/406):

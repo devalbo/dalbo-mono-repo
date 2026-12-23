@@ -17,6 +17,9 @@ interface Reference {
   readonly typeName: Name;
   readonly typeArguments?: { readonly params: readonly Argument[] } | null;
 }
+interface Indexed {
+  readonly indexType: unknown;
+}
 interface Context {
   readonly report: (found: {
     readonly node: unknown;
@@ -44,12 +47,17 @@ const noNakedTypes = {
     const refuse = (word: Word, node: unknown): void => {
       context.report({ node, message: `a naked ${word}: give it its brand` });
     };
+    /** The `number` of each `X[number]`, which says "one of this list's items": seen before the word within it is. */
+    const indexes = new Set<unknown>();
     return {
+      TSIndexedAccessType: ({ indexType }: Indexed) => {
+        indexes.add(indexType);
+      },
       TSStringKeyword: (node: unknown) => {
         refuse("string", node);
       },
       TSNumberKeyword: (node: unknown) => {
-        refuse("number", node);
+        if (!indexes.has(node)) refuse("number", node);
       },
       TSTypeReference: (node: Reference) => {
         const word = BY_NAME.get(nameOf(node));

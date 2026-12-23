@@ -35,7 +35,7 @@ and no fewer, so one store can't come to depend on another, or on `dalbo`. In `d
 whether its `src/` may use `node:*`, is for the lint.
 
 **naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in
-each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`).
+each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.
 `naked-types.approved.json` lists each file that had some when the check came in, at its count, which only goes down; a file
 that has to have them is in `forGood` too, with why. A file that's moved has its row's path changed in the same commit. The
 finding is a lint plugin of our own, `src/nakedTypes/plugin.ts`, run by itself with the `oxlint.json` beside it, and what it
