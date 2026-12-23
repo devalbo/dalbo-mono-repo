@@ -1,10 +1,10 @@
-# slice-031a: every store held to one test, and an expected failure says why
+# slice-031a: every store held to one test, and no test expected to fail
 
 Branch `slice-031a-sounder`. Built by clanker-rv1, signing as `cl-rv1`; reviewed by clanker-vk7, `cl-vk7`. Decided by devalbo.
 
-Affects: `packages/vitest-preset`; `packages/dalbo`: its tests, and `store.ts`'s words; the Gherkin guide
+Affects: `packages/vitest-preset`; `packages/dalbo`: its tests, `store.ts`'s words, how SQLite is opened, what `facts migrate` writes; the Gherkin guide
 
-**State: approved** by devalbo, 2026-12-22: "yes, shared test sounds like parameterized test or gherkin scenario outlines"; reviewed by cl-rp1, cl-rv1 and cl-vk7. Started, and held till slice-033's migration is done. **slice-031a** (`N4c2QWxP`), added 2026-12-22. Built on slice-033's final code, and landed after it.
+**State: approved** by devalbo, 2026-12-22: "yes, shared test sounds like parameterized test or gherkin scenario outlines"; reviewed by cl-rp1, cl-rv1 and cl-vk7. Building, since slice-033 landed. **slice-031a** (`N4c2QWxP`), added 2026-12-22. Built on slice-033's final code, and landed after it.
 
 ## Why this slice
 
@@ -16,29 +16,32 @@ The scenarios run each command on four store sets, 8 minutes of every core, and 
 - **Tried on 13 planted faults, 2026-12-22:** it caught 1. All 846 store tests together missed 2, a JSON store and an Evolu store that never show what another wrote.
 - **A body that throws after its write** isn't said by the interface. Tried 2026-12-22 on a real pair: SQLite undoes it, Evolu keeps it, and the next list is `STORE_PARITY`. A command writes last, so it takes a process killed at the wrong moment, and `facts copy` mends it.
 
-And an expected failure takes any failure for the one expected: slice-012c's doubled steps passed for days as `@fails` scenarios (item 177).
+And an expected failure takes any failure for the one expected: slice-012c's doubled steps passed for days as `@fails` scenarios (item 177). Two are left, and **both faults behind them are mended here** (devalbo, 2026-12-23).
 
 ## Interview
 
-| When       | Asked                                                     | Answered, in their words                                                                                                                                                                                                                                                                                     | Leads to                        |
-| ---------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
-| 2026-12-21 | (a proposal in slice-012c's retro)                        | "@fails names its reason"                                                                                                                                                                                                                                                                                    | Design 4                        |
-| 2026-12-22 | What does an ordinary `pnpm check` run, of the four sets? | "i think we need to reorganize the software into subpackages or something so that the core behaviors are behind a store independent interface/implementation and the store specific stuff can run their specific checks against those, but more focused on exercising the store conformance to expectations" | Designs 1 to 3                  |
-| 2026-12-22 | How is slice-031 split?                                   | "i think i'd rather do multiple subslices, but first sounder, then faster"                                                                                                                                                                                                                                   | this one is first               |
-| 2026-12-22 | How does an expected failure name its reason?             | "Short tag, one file (Recommended)"                                                                                                                                                                                                                                                                          | Design 4                        |
-| 2026-12-22 | Where is the daily suite built?                           | "Its own subslice (Recommended)"                                                                                                                                                                                                                                                                             | not here: a subslice of its own |
-| 2026-12-22 | Who builds this one?                                      | "cl-rv1, cl-vk7 reviews (Recommended)"                                                                                                                                                                                                                                                                       | no halves                       |
+| When       | Asked                                                                            | Answered, in their words                                                                                                                                                                                                                                                                                     | Leads to                            |
+| ---------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| 2026-12-21 | (a proposal in slice-012c's retro)                                               | "@fails names its reason"                                                                                                                                                                                                                                                                                    | Design 4                            |
+| 2026-12-22 | What does an ordinary `pnpm check` run, of the four sets?                        | "i think we need to reorganize the software into subpackages or something so that the core behaviors are behind a store independent interface/implementation and the store specific stuff can run their specific checks against those, but more focused on exercising the store conformance to expectations" | Designs 1 to 3                      |
+| 2026-12-22 | How is slice-031 split?                                                          | "i think i'd rather do multiple subslices, but first sounder, then faster"                                                                                                                                                                                                                                   | this one is first                   |
+| 2026-12-22 | How does an expected failure name its reason?                                    | "Short tag, one file (Recommended)"                                                                                                                                                                                                                                                                          | Design 4                            |
+| 2026-12-23 | Mend both known faults here, and allow no test that's expected to fail? (ask 52) | "yes"                                                                                                                                                                                                                                                                                                        | Design 4, in place of the two above |
+| 2026-12-22 | Where is the daily suite built?                                                  | "Its own subslice (Recommended)"                                                                                                                                                                                                                                                                             | not here: a subslice of its own     |
+| 2026-12-22 | Who builds this one?                                                             | "cl-rv1, cl-vk7 reviews (Recommended)"                                                                                                                                                                                                                                                                       | no halves                           |
 
 ## Goal
 
-A store that breaks a promise fails one shared test, in seconds, whichever store it is. A test expected to fail passes only for the reason it gives.
+A store that breaks a promise fails one shared test, in seconds, whichever store it is. No test is expected to fail.
 
 ## Done when
 
 - [ ] `factStoreContract` runs on each store as a command opens it, all seven real: SQLite, Evolu, the JSON store, each two of them, and all three; and on the memory store.
 - [ ] Each promise in `store.ts` has a case, or a line saying why not: a table in the contract, checked at review.
 - [ ] Each fault in `checks/planted-faults` is caught by the shared test alone.
-- [ ] An expected failure with no reason, an unknown one, or another failure than its own fails the run: a test each.
+- [ ] A dalbo whose SQLite file is read-only is refused in words that say what to do, for a write and for a read, and works again once they're followed (item 54): ALL-09c passes, and so does each case in the contract.
+- [ ] `facts migrate` writes the repo's name as it is now: V38 passes.
+- [ ] A test or scenario marked as expected to fail is refused by `pnpm check`: a test for each way of marking one; and none is left.
 - [ ] A change in a package reruns the checks of each package that depends on it: seen for types, lint and each kind of test (item 210).
 - [ ] A scenario's step that fails on a dalbo command shows the command, its exit, and its stdout and stderr whole (item 219): a test, for a setup step and for a `Then`.
 - [ ] A run with setup files of its own still cleans its temp folders (item 132): a test.
@@ -61,13 +64,13 @@ A store that breaks a promise fails one shared test, in seconds, whichever store
    - **500 facts about one slice in one write** are all there; every kind lists as empty in a new store.
    - **A body that throws after a write:** undone, or kept, as its store declares (3).
 3. **What a body that throws leaves is held as it is,** by the test and in `store.ts`'s words, not as a member of `FactStore` (cl-rp1's 4): SQLite undoes its writes; the JSON store and Evolu keep them; SQLite with another may differ, a known fault, item 206. No store changes.
-4. **An expected failure names its reason.** One file, `expected-failures.json`: a key, the words it fails with, the backlog item that ends it, and why. A scenario is tagged `@fails @fails-with:<key>`; a unit test, `it.fails`, ends its name `(fails with <key>)`.
-   - **What fails the run:** no key, two, a key not in the file, or words that aren't in the error. A key nothing uses is found by a check of its own.
-   - **A change to that file reruns every kind of test:** it's an input of each task.
-   - **slice-031f renames `@fails`** and gives a TypeScript test the same tags, in place of the words in its name. The setup file sees the error the same way (tried 2026-12-22, a tag set to `fails` in Vitest's config).
-   - **A check waiting on its build carries no mark,** as `building.md` has it (devalbo, 2026-12-21), so there is no key for one.
-   - **Tried 2026-12-22,** vitest 5.1.2, quickpickle 1.12.0: a setup file sees each expected failure's error after its test, and fails the file at its end; both kinds of test. The words are looked for in the error alone, never in the step's own text.
-5. **The preset's cleanup is added to a run's own setup files,** never replaced by them (item 132); 4's setup file goes in the same way.
+4. **No test is expected to fail** (devalbo, 2026-12-22: "in general, i'm not a fan of expected test failures"; 2026-12-23, asked to fix both and stop allowing them: "yes"). It takes the place of a file of reasons and a judge of each failure, designed and approved here before.
+   - **A read-only SQLite file is refused before SQLite opens it** (item 54). Tried 2026-12-23 ([the script](checks/read-only/try.mjs)): opening one, even to read, leaves a read-only `-shm` file beside it, and that's what breaks each later command. Asked first, nothing is left, and the next command works.
+   - **`facts migrate` writes the repo's name as it is now** (V38), when it brings a store up.
+   - **A check refuses every way of marking one.** A fault known and not mended is a backlog item, and its test is written with its fix.
+   - **A check that waits on its build still carries no mark,** as `building.md` has it.
+
+5. **The preset's cleanup is added to a run's own setup files,** never replaced by them (item 132); item 132's own test holds it.
 6. **The sweep of the 28 `@e2e` scenarios** is a page in this slice's folder: each, and what in `pnpm check` holds the same, or a case to add. No real git, as ever.
 7. **A changed package reruns the checks of those that use it** (item 210; devalbo, 2026-12-22, ask 34: "2 - yes"). Today each task's inputs name its own package's files alone, so a change in `packages/brands` leaves dalbo's checks passing from moon's cache; a run with `--force` isn't fooled. Every task that reads code gets `{ project: "^", group: "sources" }`. Tried on the type check, moon 2.6.10: it reruns when a dependency changes, or a development one, and is still cached when nothing has.
 8. **A failure shows what dalbo printed** (item 219; devalbo, 2026-12-22: "i agree with 31a failures showing dalbo printed output"). `setUp` in `tests/helpers/featureWorld.ts` compares by `toMatchObject`, and Vitest leaves out what matched, the stderr too. Said once, in the helper every step runs dalbo by, not step by step.
@@ -75,7 +78,7 @@ A store that breaks a promise fails one shared test, in seconds, whichever store
 
 ## Implementation steps
 
-1. The setup files added, not replaced; expected failures with their reasons; the ones there now given theirs.
+1. The setup files added, not replaced; the two faults mended, a commit each, its test unmarked in it; the check that refuses a mark.
 2. The shared test through `Facts.open`, on the real pair and trio.
 3. The cases, one commit each, each seen failing on its planted fault.
 4. What dalbo printed, in a failure. The tasks' inputs, each seen rerunning; V9; the sweep; the docs; `pnpm check`; the hand-off.
@@ -123,4 +126,8 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 - **2026-12-22:** read again on slice-033's final code, `a2c88346`: the contract compiles and lints there, and the planted faults apply, three of them brought to its lines. **It starts from that commit, before slice-033 lands** (devalbo, asked for something to do while the landing is rehearsed: "can we get something else flowing through now?"). slice-033's code is reviewed and signed off; what the landing changes comes in by merging `main`. It lands after slice-033, never before.
 - **2026-12-22:** started by devalbo, then held, nothing built (devalbo: "we should probably finish migration before 31?").
 - **2026-12-23:** cl-rp1/263#2 in the contract: an expected failure's words are looked for in what was wrong, not in what the command printed.
-- **Next:** the build, once slice-033 has landed and its migration is done: `main` merged in first.
+- **2026-12-23:** slice-033 landed and migrated, `main` at `c7c83638`: the build goes on. Step 1's expected failures waited for devalbo (ask 52).
+- **2026-12-23:** devalbo: "yes" (ask 52). Design 4 is two mends and a check, and the mechanism is gone; cl-rp1/263#2 and #3 go with it.
+- **2026-12-23:** cl-rv1 read it again and can build it as written (msg 362); cl-vk7/318#1 in the contract, the other dalbo ending with its test.
+- **2026-12-23:** cl-rp1 built the read-only mend in scratch (msg 270): three that block and three that ride, all in the contract. As first written, dalbo would have said to move a good store aside.
+- **Next:** cl-rv1 builds it, whole.

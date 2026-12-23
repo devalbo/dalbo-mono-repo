@@ -54,7 +54,7 @@ One scenario for each command, each `each`:
 | ALL-34a, 34b, 34c | `json-only`       | the same                                  | lists                                     | goes in                 |
 | ALL-35a, 35b, 35c | `sqlite-only`     | the same is wanted; exits 1, Node's stack | the same is wanted; exits 1, Node's stack | goes in                 |
 
-A scenario each, tagged by what it does on `main` (cl-rp1/254#4): ALL-35a and 35b carry `expect:fail`, `fails-with:sqlite-read-only` and `blocked-by:item-54`; 35c passes, and carries none of them.
+A scenario each. ALL-35a and 35b crash on `main`, exit 1, till slice-031a mends item 54, which lands before this; so all nine pass from the start, and none is marked.
 
 ## The rows compared
 
@@ -87,7 +87,7 @@ After every scenario on the all-together project, for every run:
 | `scenarios`       | the features, ordinary            | `sources`, `helpers`, `tests/integration/steps`, `written`, `bin`, `docs`, `/.nvmrc`        |
 | `scenarios-whole` | the features, whole               | the same, and never cached; its report its own, `scenarios-whole-tests.json` (cl-rp1/254#5) |
 
-- **The table is `packages/dalbo`'s.** Each store's package and `dalbo-facts` have `coverage`, and `seams` or `property` where they've any, by the same rows. **Every row also names `/expected-failures.json` and `/packages/*/package.json`** (slice-031a).
+- **The table is `packages/dalbo`'s.** Each store's package and `dalbo-facts` have `coverage`, and `seams` or `property` where they've any, by the same rows. **Every row also names `/packages/*/package.json`** (slice-031a).
 - **`helpers`** is `tests/helpers/**`; **`written`** is `schemas/**` and `defaults/**`, which no task names today; **`docs`** as it is now. slice-031a's rule adds each package's dependencies' sources.
 - **The list is a first reading, by search.** Step 1's trace of what each run opens settles it, the dalbos it starts too. What the trace finds is added; nothing's taken out on the search's word.
 - **An integration test edited reruns `integration` alone;** a step file, both it and the scenarios, unless the trace shows `integration` never reads `steps/`.

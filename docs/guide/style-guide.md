@@ -131,7 +131,7 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
 **Fences, by folder** (`no-restricted-imports` and `no-restricted-properties`, each refusal saying why):
 
 - **`@evolu/*`** only in `packages/dalbo/src/facts/evolu*.ts` and `src/facts/evolu/` (slice-003a2a, Design 8; the folder by slice-033).
-- **`node:sqlite`** only in `src/facts/sqliteFile.ts`: SQLite is opened one way, by `openedSqlite`, so no file is met before its wait is set (slice-033, Design 1, on its branch).
+- **`node:sqlite`** only in `src/facts/sqliteFile.ts`: SQLite is opened one way, by `openedSqlite`, so no file is met before its wait is set (slice-033, Design 1).
 - **`node:*`** refused in `src/facts/` but for its Node stores (`sqliteStore.ts` and the `layout/` files listed in the
   config) and Evolu's Node files; and refused in `src/facts/migrating/` but `readOld.ts` (slice-003a2a). Elsewhere in
   `src/` it isn't refused by the lint yet, though the rule is the same: `node:*` only in `src/adapters/` and Node's

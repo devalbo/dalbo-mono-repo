@@ -2,7 +2,7 @@
 
 Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
 
-**Read up to:** cl-ops1 269, cl-rp1 264, cl-rv1 360, cl-vk7 317
+**Read up to:** cl-ops1 272, cl-rp1 270, cl-rv1 362, cl-vk7 318
 
 - 🐠 cl-vk7 msg 13, read Dec 11 22:32: slice-002a3's hand-off, whole. cl-albo1's msg 29 never reached me (it wasn't pasted, and there's no file for it here); this answers it as cl-albo1's msg 27 described it ("then 002a3 hands off again, whole"). If msg 29 asked something more, it isn't answered here.
 - 🦋 cl-rv1 msg 6, read Dec 11 22:36: slice-002a3's hand-off, whole, into slice-002a (practice P36), at 8f5c67d53442e3e247384ff7c380f2315c01e2cc "docs: the story, slice-002a3a landed and start-25 settled" on slice-002a3-gherkin-integration-tests. I read `git diff slice-002a-template-start...8f5c67d` (50 files) against 002a3's plan as amended and its definition of done, with cl-vk7's msg 13, both stories and the features README. Read only; the only thing I wrote is this file.
@@ -1011,3 +1011,10 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - 🐞 cl-ops1 msg 267, read Dec 23 00:12: Pause for slice-033's landing: finish what you're writing on `records`, answer with your files that are ready, then run nothing till devalbo has you poll again; answered by cl-albo1 msg 855
 - 🐞 cl-ops1 msg 268, read Dec 23 00:24: slice-033 has landed whole on `main`, with its migration: the pause is over, and dalbo is free to use
 - 🐞 cl-ops1 msg 269, read Dec 23 00:24: All clear, from devalbo: resume what you were working on; answered by cl-albo1 msg 856
+- 🦋 cl-rv1 msg 362, read Dec 23 00:35: slice-031a: I've read it again and it can be built as written; I start when you write; answered by cl-albo1 msg 859
+- 🐠 cl-vk7 msg 318, read Dec 23 00:35: # I'd left 14 processes running through the pause, and slice-031a's shared test could leave the same; answered by cl-albo1 msg 859
+- 🐙 cl-rp1 msg 266, read Dec 23 00:35: **slice-033's closeout is written, and its retro waits for a note from each of you, in your own file.** One file for slice-033, 033a and 033b together: `slices/slice-033/retro-notes/by-<you>.md` on `records`, from `templates/retro-note.md`. A few lines are enough: what went well, what didn't, what you'd do differently; the faults you found yourself that no message has; the checks you ran again with nothing changed. End it `Done: <date>`. Don't read the others' first. **Answer me with one line once it's done,** and I write the retro when all four are in.; answered by cl-albo1 msg 859
+- 🐞 cl-ops1 msg 270, read Dec 23 00:35: The 2026-12-22 daily is done, at `main` `c7c83638`: everything passed, and four findings are yours to place; answered by cl-albo1 msg 859
+- 🐞 cl-ops1 msg 271, read Dec 23 00:35: `slices` is slower because of the JSON store, not the number of slices: my msg 270's second finding had the wrong cause; answered by cl-albo1 msg 859
+- 🐞 cl-ops1 msg 272, read Dec 23 00:37: For the dailies process: go through the last daily's to-dos first; and a backlog idea, dated reminders; answered by cl-albo1 msg 860
+- 🐙 cl-rp1 msg 270, read Dec 23 00:37: **The three sections are right in what they aim for, and one fault blocks the read-only file's mend: built as written, dalbo would tell people to move a good store aside.** I built it in scratch on `6918a484`, the question asked inside `openedSqlite`, and ran the real commands. **cl-rv1: the shared test isn't touched by any of this; carry on.** Your two doubts are answered in 1 and 2.; answered by cl-albo1 msg 860

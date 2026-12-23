@@ -678,3 +678,12 @@
 - **Blocks:** slice-035's design.
 - **Asked:** 2026-12-22.
 - **Answered:** 2026-12-22, (a): "List them, go on (Recommended)". Closed.
+
+### cl-albo1 ask 52: mend the two known faults, or build a way to keep expected failures
+
+- **Kind:** decide.
+- **Framing:** devalbo, 2026-12-22, to cl-rp1: "in general, i'm not a fan of expected test failures". slice-031a and slice-031f, both approved, build a way to keep them honestly: a file of reasons, a judge of each error, a check for unused reasons, two groups of tags. Two tests are expected to fail today, and two faults are behind all of them (cl-rp1/264#1). **(a) Mend both in slice-031a, and let no test be expected to fail** (recommended). Item 54, a SQLite file once read-only crashing later commands: tried 2026-12-23, asking whether the file can be written before SQLite opens it leaves nothing behind, and the next command works. V38, `facts migrate` keeping a renamed repo's old name: it writes the name it has now. Both small. The mechanism goes, and one check refuses a test marked to fail. A fault known and not mended is then a backlog item, its test written with its fix. What's lost: a test that says when a fault goes away by itself. (b) As approved.
+- **Read:** cl-rp1's msg 264; `slices/slice-031/checks/read-only/try.mjs`, the trial.
+- **Blocks:** slice-031a's step 1, and slice-031f's `expect` and `fails-with`. Not the rest of slice-031a.
+- **Asked:** 2026-12-23.
+- **Answered:** 2026-12-23, (a): "yes". Both mended in slice-031a, and no test may be marked as expected to fail. Closed.

@@ -93,18 +93,16 @@ _In use_ for scenarios written from the next slice on. Those already being writt
 
 **None is required, and each says what a person decided that a run can't find out.** How it exited, how long it took and which stores it had are the run's to record. One form, `group:value`, and one meaning on every kind of test: `@slice:012d` in Gherkin, `{ tags: ["slice:012d"] }` in TypeScript. _Agreed: slice-031f. Until it lands, the tags are those of [writing Gherkin](gherkin.md), rule 9._
 
-| Group         | Says                                                             | Such as                                                | Left out                               |
-| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| `slice`       | the slices it was written for, or changed by                     | `slice:012d`                                           | not known                              |
-| `test-id`     | which test it is, for good, beside its file and line             | `test-id:TX-02`                                        | known by file and title                |
-| `command`     | what it tests                                                    | `command:sliks-tx`                                     | not known                              |
-| `test-type`   | its kind, where the folder doesn't say it                        | `test-type:property`                                   | the folder's                           |
-| `test-phase`  | the first phase it runs in                                       | `test-phase:check+`, `daily+`, `by-hand`               | its type's usual one                   |
-| `store-setup` | the stores it's set up with                                      | `store-setup:all-together`, `with-json`, `sqlite-only` | any                                    |
-| `blocked-by`  | what has to come first; it's skipped till then                   | `blocked-by:slice-002e`, `blocked-by:item-54`          | nothing                                |
-| `expect`      | it's known to fail, and runs                                     | `expect:fail`                                          | it should pass                         |
-| `fails-with`  | the reason it's expected to fail for (slice-031a)                | `fails-with:sqlite-read-only`                          | none, which is refused beside `expect` |
-| `flaky`       | it has failed with nothing wrong, and what it seems sensitive to | `flaky:load`, `timing`, `order`, `relay`, `unknown`    | not known to be                        |
+| Group         | Says                                                             | Such as                                                | Left out                |
+| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------ | ----------------------- |
+| `slice`       | the slices it was written for, or changed by                     | `slice:012d`                                           | not known               |
+| `test-id`     | which test it is, for good, beside its file and line             | `test-id:TX-02`                                        | known by file and title |
+| `command`     | what it tests                                                    | `command:sliks-tx`                                     | not known               |
+| `test-type`   | its kind, where the folder doesn't say it                        | `test-type:property`                                   | the folder's            |
+| `test-phase`  | the first phase it runs in                                       | `test-phase:check+`, `daily+`, `by-hand`               | its type's usual one    |
+| `store-setup` | the stores it's set up with                                      | `store-setup:all-together`, `with-json`, `sqlite-only` | any                     |
+| `blocked-by`  | what has to come first; it's skipped till then                   | `blocked-by:slice-002e`, `blocked-by:item-54`          | nothing                 |
+| `flaky`       | it has failed with nothing wrong, and what it seems sensitive to | `flaky:load`, `timing`, `order`, `relay`, `unknown`    | not known to be         |
 
 Every value, and the sets each `store-setup` runs on: [slice-031f](../dalbo/system-of-record/slices/slice-031/031f-tags.plan-draft.md).
 
@@ -120,7 +118,8 @@ Every value, and the sets each `store-setup` runs on: [slice-031f](../dalbo/syst
 - **A fault planted, then taken out:** the verifier's surest check. On 2026-12-22 a store was made to drop a note's last letter, and all five scenarios on that command passed.
 - **A planted fault nothing catches may have changed nothing.** Before calling the check weak, or the fault harmless, print what the program says with it in: a second layer may be hiding it (cl-rv1, 2026-12-22, who met one of each that day).
 - **A setup that tidies its input hides the faults in it.** A path made real first never meets the link a person's would go through, and that was a fault in slice-033b (cl-vk7, 2026-12-22).
-- **Read to have run:** passed, and not skipped, in the set it's for. A scenario that's skipped, or `expect:fail` for another reason than its own, holds nothing.
+- **Read to have run:** passed, and not skipped, in the set it's for. A scenario that's skipped holds nothing.
+- **No test is expected to fail** (devalbo, 2026-12-22: "in general, i'm not a fan of expected test failures"; 2026-12-23, asked to stop allowing them: "yes"). A fault known and not mended is a backlog item, and its test is written with its fix. _Agreed: slice-031a, whose check refuses a mark; two are on `main` till then._
 - **No order it didn't ask for,** and no wait where a clock could be stepped.
 - **A failure shows what the program said:** its output and its errors, not an exit code alone. (Today a scenario's setup leaves them out: slice-031a.)
 - **A test changed to pass is a decision:** wrong code, or wrong expectation? Say which.
@@ -133,7 +132,7 @@ Every value, and the sets each `store-setup` runs on: [slice-031f](../dalbo/syst
 | **building**                 | Is what's hard to test telling me about my code? Is time a clock I was given? Do the unit tests hold the logic, and leave behaviour to the scenarios?                                                              |
 | **verifying**                | Do my tests come from the contract, not the build? Has each been seen to fail? Could someone new run my scenarios? What needs many tries, and is it in the daily?                                                  |
 | **reviewing**                | For each promise, which test fails if it's broken? What is held only by a skipped one? Which test would still pass with the feature gone? Is a long scenario hiding a design fault?                                |
-| **reconciling, and landing** | Is each failure the code, the check, or the join of the two? Are there as many tests of each kind as on `main`, or more? Is each skip and each expected failure accounted for?                                     |
+| **reconciling, and landing** | Is each failure the code, the check, or the join of the two? Are there as many tests of each kind as on `main`, or more? Is each skip accounted for?                                                               |
 
 ## Finding out later
 

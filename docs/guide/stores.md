@@ -115,7 +115,7 @@ writes it, as Evolu takes no other: `ws://localhost:4499/`, not `ws://localhost:
 
 ## How a store is opened, held and closed
 
-The same for every command (slice-033; built on its branch, not on `main` until it lands):
+The same for every command (slice-033):
 
 - **Opened one way.** Every SQLite file is opened by `openedSqlite`, its wait for another's lock set before its first
   statement. The wait is 10 seconds, given to whatever waits, never a default.

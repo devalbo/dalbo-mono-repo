@@ -494,7 +494,7 @@ whoever imports.
     (`outputs/<repo id>/<random>.txt`), its place and git blob on the row; its row then waits in the
     pending file, written or not, since its output isn't all printed when its write is made.
 - **Exit codes:** 0 done; 1 something found, where a command says so (`pages render --check`, `poll --exit-code`
-  (built: slice-012d, R13; kept as a done run), the commit-msg hook); 2 unable, a crash too (slice-033, on its branch; 1 before it, which reads as "something found"). A refusal is `dalbo: <CODE>: <what's wrong>`, then what to do
+  (built: slice-012d, R13; kept as a done run), the commit-msg hook); 2 unable, a crash too (slice-033; 1 before it, which reads as "something found"). A refusal is `dalbo: <CODE>: <what's wrong>`, then what to do
   on the next line.
 - **What every command that opens the stores may be refused** (built, slice-003a3, on `main` at `e0763d2`): `STORE_PARITY`, a
   fact one store holds and another hasn't, each gap naming its store (`isn't in sqlite`, `evolu` or `jsonl-fs`; `json` until slice-022b, landed 2026-12-16), then
@@ -502,7 +502,7 @@ whoever imports.
   why; `RELAY_SLOW`, an Evolu store's relay whose connection is open but not synced within 5 seconds as it opens (one
   still connecting goes on), naming the relay and
   the wait, nothing written (slice-022a, A17, landed 2026-12-16). `STORE_LOCKED`, another dalbo using the store for more than 10 seconds, its folder's lock or SQLite's, the write it met it at in no store,
-  "run this again once it's done" (every kind of store since slice-033, on its branch; before it, a write to a JSON store alone). **A write besides:** `STORE_WRITE_FAILED`, the store that refused and why, written in none of them, or, when one kept
+  "run this again once it's done" (every kind of store since slice-033; before it, a write to a JSON store alone). **A write besides:** `STORE_WRITE_FAILED`, the store that refused and why, written in none of them, or, when one kept
   it all the same, saying which and to run `facts copy`.
 - **A write to a JSON store rewrites its pages** (built, slice-003a3, on `main` at `e0763d2`): the page of each slice it
   writes about, `slices/<slice>/slice.md`, and `slices.md`, under the store's root, after the facts. A page that

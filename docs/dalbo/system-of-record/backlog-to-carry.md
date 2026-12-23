@@ -1015,13 +1015,13 @@ closeout, in `retro.md` beside it (merging.md 5)."
      read; the lock's waits and holds. It says how many of how many failed, keeps the count, the seed and the machine's load a row a daily, and a failure becomes a case that fails every time, in `pnpm check`. It runs
      its sets side by side, and keeps how long each took. A part of the dailies, cl-ops1's to run. _Needs first:_ slice-033. _Drafted,_ a subslice of slice-031 of its own (devalbo, 2026-12-22): `slices/slice-031/daily-many-at-once.plan-draft.md`; its time measured with no limit yet, and no real git (devalbo, 2026-12-22). And what's slow in `pnpm check` for little could move here (031d).
 
-202. **Two files dalbo's lock doesn't cover.** Found by cl-albo1, 2026-12-22, by reading, when devalbo asked "does JSON store have anything that could fail because of not having a lock", then "what about file writes/updates?". Neither has been seen to fail.
+202. ~~**Two files dalbo's lock doesn't cover.**~~ **Closed by slice-033** (2026-12-23), (a) in 033b and (b) in 033a. Found by cl-albo1, 2026-12-22, by reading, when devalbo asked "does JSON store have anything that could fail because of not having a lock", then "what about file writes/updates?". Neither has been seen to fail.
      (a) **git:** the lock is between dalbos. A `git add` of `store/` while dalbo writes can commit part of a write, and a merge or checkout that replaces a log while dalbo appends to it can lose the line. Held by hand today: `records.md`, "no dalbo
      command running". dalbo would hold its own lock round the commit, as `records checkpoint`. (b) **The pending file,** where a read's record waits for its author's next write (`recording/pending.ts`): it's moved aside, read
      and removed, with no lock, so a row being added at that moment can go with it. What's lost is a line of `dalbo usage`, never a message or a slice. 40 rounds of a send and four reads at once lost none.
      **(a) is drafted,** as slice-033's last subslice (devalbo, 2026-12-22: "yes, design records checkpoint as a small subslice at end of 33"), and (b) with the subslice before it, the lock's timings: `slices/slice-033/subslices/`.
 
-203. **`pages render --check` holds the store's lock for about a minute.** 57.4 s on the shared store, 1,818 pages (cl-albo1, 2026-12-22), and longer as pages are added: every row is gone through again for every page (`everyPage`, `pagesWritten.ts`). Every checkpoint's check block runs it, and any other writer
+203. ~~**`pages render --check` holds the store's lock for about a minute.**~~ **Closed by slice-033b** (2026-12-23): 1.62 s, and no longer held throughout. It was 57.4 s on the shared store, 1,818 pages (cl-albo1, 2026-12-22), and longer as pages are added: every row is gone through again for every page (`everyPage`, `pagesWritten.ts`). Every checkpoint's check block runs it, and any other writer
      meanwhile is refused after ten seconds. Until it's fixed, run it with nobody else writing. In slice-033's last subslice, step 1 (devalbo, 2026-12-22: "As two subslices").
 
 204. **A write can go into a store's old file as `facts migrate` moves it aside.** cl-vk7 msg 284, from the code; tried by cl-albo1, 2026-12-22, on SQLite alone, not through dalbo: a connection opened before the file is moved writes with no error, the new store hasn't the row, and the old file in `backups/` has
@@ -1114,3 +1114,17 @@ closeout, in `retro.md` beside it (merging.md 5)."
      begun together, one poll waited 8.7 s for the folder's lock, where 10 s is refused `STORE_LOCKED`; each poll holds it about 1.6 s. Five
      clankers polled together is an ordinary day. Not timed on `main`, so whether slice-033 made it longer isn't known. **To do:** what a poll does while
      it holds the lock, by `usage --locks` once slice-033a has landed; then hold it for the seen marks' write alone.
+
+221. **The JSON store checks every row again for each kind it lists.** cl-ops1, 2026-12-23 (msg 271), after devalbo asked which store had made `slices` slower. A list
+     reads and checks all 15,281 rows, some 45 ms each time: `slices` asks for 4 kinds, `poll` for 12, and every message sent makes each a little slower. **cl-albo1's
+     proposal:** read every log's text again each time, as now, so nothing is ever stale and parity's second look stays fresh; but where a log's text is the same as this
+     command last read, keep the rows already checked. **Tried 2026-12-23,** on the shared store's logs, from a fresh start each time ([the script](slices/slice-031/checks/json-reads/repeated.mts)):
+     4 lists 131 ms, then 53; 12 lists 353 ms, then 77. That's the reading and checking alone, not a command. Small, in the JSON store alone; before slice-031b moves it. **A slice of its own, slice-036,** cl-vk7's (devalbo, 2026-12-23: "yes, include json store fix"): `slices/slice-031/json-reads.plan-draft.md`.
+
+222. **A stopped test run leaves its dalbos running.** cl-ops1 and cl-vk7, 2026-12-23 (msgs 270 and 318): 14 processes from trials, hours old, idle, each in a throwaway store. All since
+     stopped or gone. The shared test's own is in slice-031a's contract: its other dalbo exits when its parent does. **To do:** the same for every helper that starts a dalbo and holds
+     it, and a line in the dailies that counts what's left.
+
+223. **A reminder with a date, kept by dalbo.** cl-ops1, 2026-12-23 (msg 272), after devalbo said "put the migration deletion check as a todo to review in tomorrow's daily" and asked how it's kept. What to come back to, when, and for whom; it shows
+     in that agent's `poll`, or the daily, from that day until it's closed, with what came of it. By hand till then: the "To review in the next daily" section of a daily's page, read first by the next ([the dailies](../../guide/processes/dailies.md)). **To design:** the
+     command, and whether it's a label on a message to oneself, with a date, or a kind of row of its own. _Needs first:_ nothing; beside slice-035, whose open findings show in `poll` the same way.

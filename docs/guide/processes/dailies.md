@@ -60,6 +60,8 @@ hash. By `dailies/run-parts.py`, cl-ops1's, for the scripted parts, until `dalbo
 
 ## The steps
 
+**First, the last daily's to-dos** (cl-ops1 msg 272; devalbo, 2026-12-22: "put the migration deletion check as a todo to review in tomorrow's daily"). Read the last daily page's "To review in the next daily" section, if it has one. Do each, and say in today's page what came of it. One still open is carried into today's own section, with its words and its first date. That section is the page's last, there only when it holds something: each to-do a checkbox, with who asked, their words, what to check, and what waits on the user. By hand till dalbo keeps reminders (item 223).
+
 1. **Ask** the user, once a day, for what the scribe can't run itself: its worktree at
    `main`'s head (`git switch --detach main`, a git write), any part that reaches the network, and
    part 11's `git fetch origin`, run first, so the day's parts read origin as it is.
