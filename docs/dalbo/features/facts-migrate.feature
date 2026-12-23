@@ -1,3 +1,4 @@
+@command:facts-migrate
 Feature: dalbo facts migrate
 
   ```text
@@ -24,7 +25,7 @@ Feature: dalbo facts migrate
   Rule: Refused, nothing written
 
     # S12: a folder no dalbo has set up, refused as by any command.
-    @MIGRATE-01
+    @test-id:MIGRATE-01
     Scenario: a store not set up
       Given the store hasn't been set up
       When I run "pnpm dalbo facts migrate --author devalbo"
@@ -37,7 +38,7 @@ Feature: dalbo facts migrate
       And nothing was written
 
     # S8: a store from a dalbo this one doesn't know, refused before anything's copied.
-    @MIGRATE-02 @parity
+    @test-id:MIGRATE-02 @store-setup:sqlite-and-evolu
     Scenario: a store from a dalbo this one doesn't know
       Given the store is version 1's
       And the store has been set up
@@ -53,7 +54,7 @@ Feature: dalbo facts migrate
 
     # slice-030, Design 1 (item 174): the trio refused as the pair is, its advice a run for every
     # store the config holds, the JSON store's included, in the config's order.
-    @MIGRATE-13 @parity
+    @slice:030 @test-id:MIGRATE-13 @store-setup:all-together
     Scenario: the trio, refused, naming a run for each of its three stores
       Given the store hasn't been set up
       And the trio has been set up
@@ -68,7 +69,7 @@ Feature: dalbo facts migrate
       And the JSON store claims the version before slice-012c's
 
     # S10: as every command, the author first.
-    @MIGRATE-04
+    @test-id:MIGRATE-04
     Scenario: no author
       When I run "pnpm dalbo facts migrate"
       Then it prints:
@@ -82,7 +83,7 @@ Feature: dalbo facts migrate
 
     # slice-030, Design 1 (devalbo: "we're making sure all 3 migrations work, right?"): each run the
     # advice names, run in its order, works, and the trio reads as before.
-    @MIGRATE-14 @parity
+    @slice:030 @test-id:MIGRATE-14 @store-setup:all-together
     Scenario: the trio's three runs, as the advice names them, each run in turn
       Given the store hasn't been set up
       And the trio has been set up
@@ -107,7 +108,7 @@ Feature: dalbo facts migrate
         """
 
     # S7: current, so nothing is copied or changed.
-    @MIGRATE-05 @parity
+    @test-id:MIGRATE-05 @store-setup:sqlite-and-evolu
     Scenario: a store that's current
       Given these slices have been added:
         | slice     | name  |
@@ -129,7 +130,7 @@ Feature: dalbo facts migrate
     of no kind any dalbo had is refused, naming its log and line, and nothing is changed. Set up as
     the trio, in the parity set alone.
 
-    @MIGRATE-06 @parity
+    @test-id:MIGRATE-06 @store-setup:all-together
     Scenario: a JSON store a migration behind, brought up
       Given the store hasn't been set up
       And the trio has been set up
@@ -145,7 +146,7 @@ Feature: dalbo facts migrate
       And it exits 0
       And the JSON store claims a version newer than the one before slice-012c's
 
-    @MIGRATE-07 @parity
+    @test-id:MIGRATE-07 @store-setup:all-together
     Scenario Outline: an old row rewritten: <case>
       Given the store hasn't been set up
       And the trio has been set up
@@ -167,7 +168,7 @@ Feature: dalbo facts migrate
         | MIGRATE-10 | a row naming a message, its id the new  | slikSeen        | D   | slikSeen                            |
         | MIGRATE-11 | a label on one, its id the new          | rowLabelled     | G   | rowLabelled                         |
 
-    @MIGRATE-12 @parity
+    @slice:012c @test-id:MIGRATE-12 @store-setup:all-together
     Scenario: a JSON store holding a row of no kind any dalbo had, refused
       Given the store hasn't been set up
       And the trio has been set up
@@ -188,9 +189,9 @@ Feature: dalbo facts migrate
     nothing changed (cl-albo1 msgs 463, 473, 477, 478). Every row naming a changed id is rewritten too; a label's time
     is its row's, its author the runner; a rerun is the same (R8's 21 to 23, msg 480). Every `slikWritten` gets a new
     id, `replacesSlikId` among its hashed fields, and every row naming one follows (msg 484). The old rows are fixtures written by `main`'s JSON store, which
-    the new code can't write; the unknown kind's by hand, its fault. Written by cl-rv1, slice-012c's verifier. In the JSON store's own set (`@json-store`).
+    the new code can't write; the unknown kind's by hand, its fault. Written by cl-rv1, slice-012c's verifier. In the JSON store's own set (`@store-setup:with-json`).
 
-    @MIGRATE-J1 @json-store
+    @slice:012c @test-id:MIGRATE-J1 @store-setup:with-json
     Scenario: no old row: the claim brought up
       Given these slices have been added:
         | slice     | name  |
@@ -208,7 +209,7 @@ Feature: dalbo facts migrate
         slice-001  -  -  first
         """
 
-    @MIGRATE-J2 @json-store
+    @slice:012c @test-id:MIGRATE-J2 @store-setup:with-json
     Scenario: a slikAnswers rewritten as a slikRelatesTo of relation re
       Given these slices have been added:
         | slice     | name  |
@@ -223,7 +224,7 @@ Feature: dalbo facts migrate
       And its logs hold a slikRelatesTo of relation re, labelled migrated because "slikAnswers answ0AAAAAAAAAAAAAAAAA, rewritten by …"
       And the JSON store's logs hold 1 slikRelatesTo
 
-    @MIGRATE-J3 @json-store
+    @slice:012c @test-id:MIGRATE-J3 @store-setup:with-json
     Scenario: a slikWritten replacing another rewritten, its relation a slikRelatesTo of relation supersedes
       Given these slices have been added:
         | slice     | name  |
@@ -240,7 +241,7 @@ Feature: dalbo facts migrate
       And the JSON store's logs hold 1 slikRelatesTo
       And every slikWritten in its logs has a new id, labelled migrated
 
-    @MIGRATE-J4 @json-store
+    @slice:012c @test-id:MIGRATE-J4 @store-setup:with-json
     Scenario: a row of no kind any schema had: refused, naming it, nothing changed
       Given these slices have been added:
         | slice     | name  |
@@ -256,7 +257,7 @@ Feature: dalbo facts migrate
       And it exits 2
       And the JSON store still claims the version before slice-012c's
 
-    @MIGRATE-J5 @json-store
+    @slice:012c @test-id:MIGRATE-J5 @store-setup:with-json
     Scenario: a message replaced, seen and answered: every row naming a changed id rewritten, every reference read back
       Given these slices have been added:
         | slice     | name  |
@@ -276,7 +277,7 @@ Feature: dalbo facts migrate
       And its logs hold a slikRelatesTo of relation supersedes, labelled migrated because "slikWritten slik2AAAAAAAAAAAAAAAAA, rewritten by …"
       And its logs hold a slikRelatesTo of relation re, labelled migrated because "slikAnswers answ0AAAAAAAAAAAAAAAAA, rewritten by …"
 
-    @MIGRATE-J6 @json-store
+    @slice:012c @test-id:MIGRATE-J6 @store-setup:with-json
     Scenario: run again, the same: already current, nothing rewritten twice
       Given these slices have been added:
         | slice     | name  |

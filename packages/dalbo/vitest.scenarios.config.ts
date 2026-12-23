@@ -1,15 +1,23 @@
-import { settingsOf, setupFilesWith, testReportOf } from "dalbo-vitest-preset";
-import { quickpickle } from "quickpickle";
+import { join } from "node:path";
+import {
+  featureTags,
+  type ParseGherkin,
+  settingsOf,
+  setupFilesWith,
+  tagsOfFeatures,
+  testReportOf,
+} from "dalbo-vitest-preset";
+import { parseGherkin, quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
 
 /**
  * The commands' contracts, the scenarios, run on the real binary (slice-002a3), a set for each
  * store, `kind` (slice-003a1, Design 1): its project named for the store it runs on, so a failure
  * says which (`scenarios-on-…`, `features-…` until slice-003a2a; devalbo: "use the store-based names"). No
- * coverage: only unit tests count toward it (slice-014). `@e2e` scenarios need git: slice-002e runs
- * them. `@designed` and `@by-hand` have no code to run yet (the Gherkin style guide's rule 9).
- * `@parity`, a scenario about the pair or one store alone, runs in the parity set only: skipped by
- * the steps (storeSteps.ts), as the projects share one transform of each feature, so one skip list.
+ * coverage: only unit tests count toward it (slice-014). What a tag stops from running is in its
+ * list of tags (slice-031f): what's `blocked-by:` anything, as the scenarios that need git are by
+ * slice-002e, and `test-phase:by-hand`. Which sets a scenario runs on, `store-setup:`, is held by the
+ * steps, as the projects share one transform of each feature, so one list.
  */
 const SET_NAMES = {
   sqlite: "scenarios-on-sqlite-store",
@@ -18,10 +26,16 @@ const SET_NAMES = {
   parity: "scenarios-on-paired-stores",
 } as const;
 
+const FEATURES = join(import.meta.dirname, "..", "..", "docs", "dalbo", "features");
+/** Given to the preset, which hasn't quickpickle. Its second word is whether the text is Markdown. */
+const parse: ParseGherkin = (text) => parseGherkin(text, false);
+const TAGS = tagsOfFeatures(FEATURES, parse);
+
 const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguration => ({
-  plugins: [quickpickle({ skipTags: ["@e2e", "@designed", "@by-hand"], stepTimeout: 60_000 })],
+  plugins: [quickpickle({ stepTimeout: 60_000 }), featureTags(parse)],
   test: {
     name: SET_NAMES[kind],
+    tags: TAGS,
     include: ["../../docs/dalbo/features/**/*.feature"],
     setupFiles: setupFilesWith([
       "tests/integration/steps/steps.ts",

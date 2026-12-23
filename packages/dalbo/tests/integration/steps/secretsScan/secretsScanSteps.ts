@@ -12,11 +12,12 @@ import { hexOf } from "../standInGit.ts";
  * The secrets scan's steps (slice-024, A2 1: "Scenarios, runner widened"): files and git's list put in
  * place, the allow list written, `bin/scrubCheck.ts` run in the scenario's folder with a stand-in git
  * first on its PATH, and what it said read. Its scenarios open no store, so they run once, in the
- * SQLite set (`@storeless`).
+ * SQLite set (`@store-setup:none`), as every scenario that opens none does.
  */
 
 Before((world: Scenario) => {
-  if (world.tagsMatch(["@storeless"]) !== null && setStore() !== "sqlite") world.context.skip();
+  if (world.tagsMatch(["@store-setup:none"]) !== null && setStore() !== "sqlite")
+    world.context.skip();
   return Promise.resolve();
 });
 

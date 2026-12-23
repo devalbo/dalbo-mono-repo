@@ -1,3 +1,4 @@
+@command:sliks
 Feature: dalbo sliks, the list
 
   ```text
@@ -24,7 +25,7 @@ Feature: dalbo sliks, the list
 
   Rule: Every message, oldest first, a line each agent it's to
 
-    @SLIKS-01
+    @slice:012e @test-id:SLIKS-01
     Scenario: three messages: imported, a request, and one to nobody
       Given cl-rv1 has run "pnpm dalbo sliks tx "please review" --to cl-vk7"
       And cl-albo1 has run "pnpm dalbo sliks tx "a note" --to nobody --label smell"
@@ -39,7 +40,7 @@ Feature: dalbo sliks, the list
         """
       And it exits 0
 
-    @SLIKS-01b
+    @slice:012e @test-id:SLIKS-01b
     Scenario: to two, a line each, in the header's order
       Given cl-albo1 has run "pnpm dalbo sliks tx "heads up" --to cl-rv1,devalbo"
       And cl-rv1 has run sliks rx
@@ -53,7 +54,7 @@ Feature: dalbo sliks, the list
 
   Rule: An addressee's line: seen, its response, and what answered it
 
-    @SLIKS-02
+    @slice:012e @test-id:SLIKS-02
     Scenario: seen
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -61,7 +62,7 @@ Feature: dalbo sliks, the list
       Then it says "    cl-rv1: seen … UTC"
       And it doesn't say "    cl-rv1: not seen"
 
-    @SLIKS-02b
+    @slice:012e @test-id:SLIKS-02b
     Scenario Outline: seen, then <response>
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -76,7 +77,7 @@ Feature: dalbo sliks, the list
         | questioned           | questioned                       | questioned            |
         | questioned, with why | questioned --reason "which head" | questioned: which head |
 
-    @SLIKS-02c
+    @slice:012e @test-id:SLIKS-02c
     Scenario: seen, accepted and answered
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -85,7 +86,7 @@ Feature: dalbo sliks, the list
       When devalbo runs "pnpm dalbo sliks --from cl-vk7"
       Then it says "    cl-rv1: seen … UTC; accepted; answered by cl-rv1/1"
 
-    @SLIKS-02d
+    @slice:012e @test-id:SLIKS-02d
     Scenario: answered twice: each answer named, oldest first (answer 4)
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run sliks rx
@@ -94,7 +95,7 @@ Feature: dalbo sliks, the list
       When devalbo runs "pnpm dalbo sliks --from cl-vk7"
       Then it says "    cl-rv1: seen … UTC; answered by cl-rv1/1, cl-rv1/2"
 
-    @SLIKS-02e
+    @slice:012e @test-id:SLIKS-02e
     Scenario: answered without being seen (answer 17)
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/182"
@@ -103,7 +104,7 @@ Feature: dalbo sliks, the list
 
   Rule: --from and --to narrow, together too
 
-    @SLIKS-03
+    @slice:012e @test-id:SLIKS-03
     Scenario: --from: what that agent sent
       Given cl-rv1 has run "pnpm dalbo sliks tx "please review" --to cl-vk7"
       When devalbo runs "pnpm dalbo sliks --from cl-rv1"
@@ -113,7 +114,7 @@ Feature: dalbo sliks, the list
             cl-vk7: not seen
         """
 
-    @SLIKS-03b
+    @slice:012e @test-id:SLIKS-03b
     Scenario: --to: what was sent to that agent, from anyone
       Given cl-rv1 has run "pnpm dalbo sliks tx "please review" --to cl-vk7"
       And cl-albo1 has run "pnpm dalbo sliks tx "merge it" --to cl-rv1"
@@ -126,7 +127,7 @@ Feature: dalbo sliks, the list
             cl-rv1: not seen
         """
 
-    @SLIKS-03c
+    @slice:012e @test-id:SLIKS-03c
     Scenario: --from and --to: both must hold
       Given cl-albo1 has run "pnpm dalbo sliks tx "merge it" --to cl-rv1"
       When devalbo runs "pnpm dalbo sliks --from cl-albo1 --to cl-rv1"
@@ -136,7 +137,7 @@ Feature: dalbo sliks, the list
             cl-rv1: not seen
         """
 
-    @SLIKS-03d
+    @slice:012e @test-id:SLIKS-03d
     Scenario: one agent both ways is taken, a filter (answer 6)
       When devalbo runs "pnpm dalbo sliks --from cl-rv1 --to cl-rv1"
       Then it prints:
@@ -152,7 +153,7 @@ Feature: dalbo sliks, the list
       And cl-rv1 has run sliks rx
       And cl-albo1 has run "pnpm dalbo sliks tx "and this" --to cl-rv1"
 
-    @SLIKS-04
+    @slice:012e @test-id:SLIKS-04
     Scenario: --unseen: the messages rx would show it
       When devalbo runs "pnpm dalbo sliks --to cl-rv1 --unseen"
       Then it prints:
@@ -162,7 +163,7 @@ Feature: dalbo sliks, the list
         """
       And nothing is marked seen
 
-    @SLIKS-04b
+    @slice:012e @test-id:SLIKS-04b
     Scenario: --owed: the requests it has seen and owes
       When devalbo runs "pnpm dalbo sliks --to cl-rv1 --owed"
       Then it prints:
@@ -171,7 +172,7 @@ Feature: dalbo sliks, the list
             cl-rv1: seen … UTC
         """
 
-    @SLIKS-04c
+    @slice:012e @test-id:SLIKS-04c
     Scenario: both: owed is seen, so never unseen (answer 5)
       When devalbo runs "pnpm dalbo sliks --to cl-rv1 --unseen --owed"
       Then it prints:
@@ -180,7 +181,7 @@ Feature: dalbo sliks, the list
         """
       And it exits 0
 
-    @SLIKS-04d
+    @slice:012e @test-id:SLIKS-04d
     Scenario Outline: <option> without --to: refused
       When devalbo runs "pnpm dalbo sliks <option>"
       Then it refuses, AGENT_REQUIRED, naming --to
@@ -194,7 +195,7 @@ Feature: dalbo sliks, the list
 
   Rule: None found, and names only
 
-    @SLIKS-05
+    @slice:012e @test-id:SLIKS-05
     Scenario: none found: no messages
       When devalbo runs "pnpm dalbo sliks --from cl-ops1"
       Then it prints:
@@ -203,14 +204,14 @@ Feature: dalbo sliks, the list
         """
       And it exits 0
 
-    @SLIKS-05b
+    @slice:012e @test-id:SLIKS-05b
     Scenario: --self isn't an agent's name: a usage error (answer 1)
       When cl-rv1 runs "pnpm dalbo sliks --to --self"
       Then it exits 2
       And its first line is "…--self…"
       And it doesn't say "--self is cl-rv1, from DALBO_CLANKER"
 
-    @SLIKS-05c
+    @slice:012e @test-id:SLIKS-05c
     Scenario Outline: nobody isn't an agent's name: <option> nobody refused, though a note to nobody is held (answer 19)
       Given cl-albo1 has run "pnpm dalbo sliks tx "a note" --to nobody --label smell"
       When devalbo runs "pnpm dalbo sliks <option> nobody"
@@ -224,7 +225,7 @@ Feature: dalbo sliks, the list
 
   Rule: A superseded message and its successor each name the other
 
-    @SLIKS-06
+    @slice:012e @test-id:SLIKS-06
     Scenario: both listed, each naming the other, after (request)
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-vk7 has run "pnpm dalbo sliks tx "please review again" --to cl-rv1 --supersedes cl-vk7/182"
@@ -241,7 +242,7 @@ Feature: dalbo sliks, the list
 
   Rule: The three reads write nothing and move no since
 
-    @READ-01
+    @slice:012e @test-id:READ-01
     Scenario Outline: <command> writes nothing; receipts' news is still there after it
       Given cl-rv1 has run "pnpm dalbo sliks tx "done" --to cl-vk7 --re cl-vk7/181"
       And cl-vk7 has run sliks rx

@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -19,9 +19,13 @@ import {
 } from "../../src/index.ts";
 import { tempFolder } from "../../src/tempFolders.ts";
 
-/** A package folder of its own, its package.json holding `manifest`. */
+/**
+ * A package folder, its package.json holding `manifest`; in a folder of its own, since a run looks for a `shared-test/`
+ * in every package beside its own, and the system's temp folder has thousands of folders.
+ */
 const packageWith = (manifest: object): string => {
-  const root = tempFolder("preset-");
+  const root = join(tempFolder("preset-"), "package");
+  mkdirSync(root);
   writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
   return root;
 };

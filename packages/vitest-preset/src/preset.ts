@@ -7,6 +7,7 @@ import { z } from "zod";
 import { refusedByExit, refusingExpectedFailures } from "./expectedFailures.ts";
 import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
 import type { TestKind } from "./reports.ts";
+import { tagsOfPackage } from "./tags/ofRun.ts";
 
 /**
  * Every package's Vitest settings, copied from bfg-mono-repo's preset (its src/preset.ts at
@@ -73,7 +74,7 @@ const reportersWith = (own: TestUserConfig["reporters"] = "default") => [
 
 /**
  * The settings every run shares, `test` laid over them: its setup files after the cleanup, its
- * reporters beside the one that refuses a test expected to fail.
+ * reporters beside the one that refuses a test expected to fail, and the list of its package's tags.
  */
 export const settingsOf = (root: string, test: TestUserConfig): ViteUserConfig =>
   defineConfig({
@@ -81,6 +82,7 @@ export const settingsOf = (root: string, test: TestUserConfig): ViteUserConfig =
     test: {
       testTimeout: TEST_TIMEOUT_MS,
       hookTimeout: TEST_TIMEOUT_MS,
+      tags: tagsOfPackage(root),
       ...test,
       setupFiles: setupFilesWith(test.setupFiles),
       reporters: reportersWith(test.reporters),

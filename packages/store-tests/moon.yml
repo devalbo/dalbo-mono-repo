@@ -11,6 +11,7 @@ tasks:
     args: ["run", "--config", "vitest.integration.config.ts"]
     inputs:
       [
+        "$DALBO_TEST_RUN",
         "@group(sources)",
         { project: "^", group: "sources" },
         "@group(tests)",

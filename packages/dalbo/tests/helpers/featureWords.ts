@@ -41,7 +41,7 @@ const needsShell = (command: FeatureCommand): boolean =>
 
 /**
  * `NAME=value … pnpm dalbo <args>`, read; anything else throws, git above all: a scenario that
- * needs git is tagged `@e2e`, and the integration tests never run it.
+ * needs git is tagged `@blocked-by:slice-002e`, and the integration tests never run it.
  */
 export const readCommand = (command: FeatureCommand): DalboCommand => {
   const words = command.match(WORD) ?? [];

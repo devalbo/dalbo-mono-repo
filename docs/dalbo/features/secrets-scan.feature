@@ -1,4 +1,4 @@
-@storeless
+@command:secrets-scan @store-setup:none
 Feature: the secrets scan, bin/scrubCheck.ts
 
   ```text
@@ -16,7 +16,7 @@ Feature: the secrets scan, bin/scrubCheck.ts
   takes out. `--row` prints the row for a line devalbo has accepted. Never the text: a stop says its file,
   line and kind. Exits 0 clean, 1 a stop or a row refused, 2 when it can't read what it was given.
 
-  It opens no store, so its scenarios run once, in the SQLite set (`@storeless`). git is a stand-in the
+  It opens no store, so its scenarios run once, in the SQLite set (`@store-setup:none`). git is a stand-in the
   steps put first on the PATH, listing the files the scenario says. Every secret is a name the runner
   fills, `{{the API key}}`, never written here whole; `{{the API key's hash, first 8}}` is its row's.
 A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes)` bytes that aren't text.
@@ -26,7 +26,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: It reads every file git tracks or would add, but the two archives
 
-    @SCAN-01
+    @slice:024 @test-id:SCAN-01
     Scenario: a stop in each file read, by its file, line and kind
       Given the repo holds:
         | file                              | holds                   | as            |
@@ -54,7 +54,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       And nothing of a secret, nor of its hash, is said
       And it exits 1
 
-    @SCAN-02
+    @slice:024 @test-id:SCAN-02
     Scenario: neither archive, nor a file git ignores
       Given the repo holds:
         | file                             | holds               | as             |
@@ -66,7 +66,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       Then nothing of a secret, nor of its hash, is said
       And it exits 0
 
-    @SCAN-03
+    @slice:024 @test-id:SCAN-03
     Scenario Outline: a name git would quote is read: <case>
       Given the repo holds:
         | file      | holds               |
@@ -88,7 +88,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: What it leaves out it counts, and an empty read is never a pass
 
-    @SCAN-04
+    @slice:024 @test-id:SCAN-04
     Scenario: an empty file and one gone, left out and counted
       Given the repo holds:
         | file      | holds          | as                |
@@ -102,7 +102,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         """
       And it exits 0
 
-    @SCAN-05
+    @slice:024 @test-id:SCAN-05
     Scenario: bytes that aren't text are read as text
       Given the repo holds:
         | file  | holds                                 |
@@ -114,7 +114,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         """
       And it exits 1
 
-    @SCAN-06a
+    @slice:024 @test-id:SCAN-06a
     Scenario: refused when git can't list the files
       Given the repo holds:
         | file      | holds          |
@@ -125,13 +125,13 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       And it says why, not how it's used
       And it exits 2
 
-    @SCAN-06b
+    @slice:024 @test-id:SCAN-06b
     Scenario: refused when git lists nothing
       When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
       Then it says why, not how it's used
       And it exits 2
 
-    @SCAN-06c
+    @slice:024 @test-id:SCAN-06c
     Scenario: refused when every file is empty, gone or left out
       Given the repo holds:
         | file         | holds          | as                |
@@ -142,7 +142,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       Then it says why, not how it's used
       And it exits 2
 
-    @SCAN-07
+    @slice:024 @test-id:SCAN-07
     Scenario: refused when a file is there and can't be read, by its name
       Given the repo holds:
         | file      | holds          | as                    |
@@ -154,7 +154,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       And it exits 2
 
     # A3, 1: git's bytes for it can't be read back as its path.
-    @SCAN-08
+    @slice:024 @test-id:SCAN-08
     Scenario: refused when git lists a name that isn't UTF-8, never counted gone
       Given the repo holds:
         | file      | holds          |
@@ -167,7 +167,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: A link is read as the path git commits, never followed (A4)
 
-    @SCAN-29a
+    @slice:024 @test-id:SCAN-29a
     Scenario: a link to a folder passes
       Given the repo holds:
         | file      | holds          |
@@ -177,7 +177,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       Then nothing is left out
       And it exits 0
 
-    @SCAN-29b
+    @slice:024 @test-id:SCAN-29b
     Scenario: a link's target holding a secret isn't read
       Given the repo holds:
         | file      | holds          |
@@ -188,7 +188,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       And nothing of a secret, nor of its hash, is said
       And it exits 0
 
-    @SCAN-29c
+    @slice:024 @test-id:SCAN-29c
     Scenario: a link whose own path has a secret's shape stops, its target not there
       Given the repo holds:
         | file      | holds          |
@@ -205,7 +205,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: A match with its row passes, while what the scrubber takes out of it is unchanged
 
-    @SCAN-09
+    @slice:024 @test-id:SCAN-09
     Scenario Outline: allowed: <case>
       Given the repo holds:
         | file | holds    |
@@ -229,7 +229,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         | SCAN-09c | twice in its file                     | {{the API key}} / (blank) / {{the API key}}                     | 2     | 3    |
         | SCAN-09d | after another name                    | {{the API key}} / {{the API key, named as a token}}     | 2     | 2    |
 
-    @SCAN-10
+    @slice:024 @test-id:SCAN-10
     Scenario: the scrubber's own words for a secret are no match
       Given the repo holds:
         | file | holds                                       |
@@ -237,7 +237,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
       Then it exits 0
 
-    @SCAN-11
+    @slice:024 @test-id:SCAN-11
     Scenario Outline: a row passes its own match alone: <case>
       Given the repo holds:
         | file | holds    |
@@ -262,7 +262,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: A row the list may not hold is refused, by its file and its hash's first 8
 
-    @SCAN-12
+    @slice:024 @test-id:SCAN-12
     Scenario Outline: refused: <case>
       Given the repo holds:
         | file     | holds     |
@@ -285,7 +285,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         | SCAN-12e | a test value's               | packages/p/tests/unit/a.test.ts  | {{the API key}}                                                                | {{the API key}} | packages/p/tests/unit/a.test.ts  | other.md | the API key                |
         | SCAN-12f | a feature's                  | docs/dalbo/features/a.feature    | {{the API key}}                                                                | {{the API key}} | docs/dalbo/features/a.feature    | other.md | the API key                |
 
-    @SCAN-13
+    @slice:024 @test-id:SCAN-13
     Scenario: refused when listed twice
       Given the repo holds:
         | file | holds           |
@@ -299,7 +299,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       And it exits 1
 
     # A2, 2: a row pasted from --row unfilled never passes a match.
-    @SCAN-14
+    @slice:024 @test-id:SCAN-14
     Scenario Outline: a list that can't be used: <case>
       Given the repo holds:
         | file | holds           |
@@ -322,7 +322,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         | SCAN-14e | no approval         | [{ "file": "a.md", "sha256": "{{the API key's hash}}", "why": "prose" }]                                     |
         | SCAN-14f | a hash that isn't one | [{ "file": "a.md", "sha256": "4p1K", "why": "prose", "approved": "devalbo, 2026-12-20: yes" }]             |
 
-    @SCAN-14g
+    @slice:024 @test-id:SCAN-14g
     Scenario: refused when the list isn't there
       Given the repo holds:
         | file      | holds          |
@@ -335,7 +335,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: --row prints a row for each different match on the line, and asks git nothing
 
-    @SCAN-15
+    @slice:024 @test-id:SCAN-15
     Scenario Outline: rows printed: <case>
       Given the repo holds:
         | file | holds   |
@@ -352,7 +352,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         | id       | case          | holds                                   | first       | second          |
         | SCAN-15a | two different | {{the API key}} {{another API key}}     | the API key | another API key |
 
-    @SCAN-16
+    @slice:024 @test-id:SCAN-16
     Scenario: two equal matches on the line, one row
       Given the repo holds:
         | file | holds                                              |
@@ -364,7 +364,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         | a.md | the API key |
       And it exits 0
 
-    @SCAN-17
+    @slice:024 @test-id:SCAN-17
     Scenario: a match already allowed: no row for it, its row's first 8 said; the other's printed
       Given the repo holds:
         | file | holds                               |
@@ -380,7 +380,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       And it names {{the API key's hash, first 8}}
       And it exits 0
 
-    @SCAN-18
+    @slice:024 @test-id:SCAN-18
     Scenario Outline: no row: <case>
       Given the repo holds:
         | file   | holds   |
@@ -399,7 +399,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         | SCAN-18d | a feature's file        | docs/dalbo/features/a.feature | {{the API key}}                   | docs/dalbo/features/a.feature:1 | 1    |
         | SCAN-18e | a file that isn't there | a.md                          | {{the API key}}                   | b.md:1                          | 2    |
 
-    @SCAN-19
+    @slice:024 @test-id:SCAN-19
     Scenario: refused without --allowed, saying so
       Given the repo holds:
         | file | holds           |
@@ -411,7 +411,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: A line accepted, from its stop to its pass, and taken back
 
-    @SCAN-20
+    @slice:024 @test-id:SCAN-20
     Scenario Outline: a stop names its place and kind: <secret>
       Given the repo holds:
         | file | holds              |
@@ -433,7 +433,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         | SCAN-20e | the API key     | a named secret  |
         | SCAN-20f | a private key   | a private key   |
 
-    @SCAN-21
+    @slice:024 @test-id:SCAN-21
     Scenario Outline: its row, as --row prints it and filled in, lets it pass: <secret>
       Given the repo holds:
         | file | holds            |
@@ -455,7 +455,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
         | SCAN-21d | a bearer's token | a token         |
         | SCAN-21e | the API key     | a named secret  |
 
-    @SCAN-22
+    @slice:024 @test-id:SCAN-22
     Scenario Outline: the secret taken out, its row is refused: <secret>
       Given the repo holds:
         | file | holds            |
@@ -474,14 +474,14 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: Never the text, nor a hash but a refused row's first 8
 
-    @SCAN-23
+    @slice:024 @test-id:SCAN-23
     Scenario: every secret on the list a stop
       Given the repo holds every secret on the list, a file each
       When scrubCheck runs with --repo --allowed secrets-scan-allowed.approved.json
       Then nothing of a secret, nor of its hash, is said
       And it exits 1
 
-    @SCAN-24
+    @slice:024 @test-id:SCAN-24
     Scenario: every secret on the list allowed, but a private key, still a stop
       Given the repo holds every secret on the list, a file each
       And the allow list holds a row for each, but a private key's
@@ -492,7 +492,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
   Rule: Run by hand over a file, it reads no list
 
     # A3, 2: a stop names its kind, --text's as --repo's.
-    @SCAN-25
+    @slice:024 @test-id:SCAN-25
     Scenario: a stop, though the list there allows it
       Given the repo holds:
         | file | holds               |
@@ -508,7 +508,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       And nothing of a secret, nor of its hash, is said
       And it exits 1
 
-    @SCAN-26
+    @slice:024 @test-id:SCAN-26
     Scenario: a clean file
       Given the repo holds:
         | file | holds          |
@@ -516,13 +516,13 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
       When scrubCheck runs with --text a.md
       Then it exits 0
 
-    @SCAN-27
+    @slice:024 @test-id:SCAN-27
     Scenario: refused when the file isn't there
       When scrubCheck runs with --text a.md
       Then it exits 2
 
     # A2, 6.
-    @SCAN-28
+    @slice:024 @test-id:SCAN-28
     Scenario: --allowed beside --text, refused with the usage
       Given the repo holds:
         | file | holds               |

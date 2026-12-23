@@ -1,3 +1,4 @@
+@command:slice-set
 Feature: dalbo slice set
 
   ```text
@@ -28,7 +29,7 @@ Feature: dalbo slice set
     What's given is written as a `sliceStateSet` or a `sliceOwnerSet`, or both; what isn't stays as
     it was.
 
-    @SET-01
+    @slice:002a @test-id:SET-01
     Scenario: a move the lifecycle allows
       Given these slices have been added:
         | slice     | name  |
@@ -45,7 +46,7 @@ Feature: dalbo slice set
         slice-001  building  -  first
         """
 
-    @SET-02a
+    @slice:002a @test-id:SET-02a
     Scenario: the owner alone
       Given these slices have been added:
         | slice     | name  |
@@ -63,7 +64,7 @@ Feature: dalbo slice set
         """
 
     # Two rows since slice-003a2a, one a kind, at the same time and with the same note.
-    @SET-02c
+    @slice:003a2 @test-id:SET-02c
     Scenario: a state and an owner together
       Given these slices have been added:
         | slice     | name  |
@@ -85,7 +86,7 @@ Feature: dalbo slice set
         slice-001  building  cl-vk7  first  note: go
         """
 
-    @SET-04a
+    @slice:002a @test-id:SET-04a
     Scenario: back to planned from building
       Given these slices have been added:
         | slice     | name  |
@@ -98,7 +99,7 @@ Feature: dalbo slice set
         """
       And it exits 0
 
-    @SET-04b
+    @slice:002a @test-id:SET-04b
     Scenario: back to backlog from dropped
       Given these slices have been added:
         | slice     | name   |
@@ -117,7 +118,7 @@ Feature: dalbo slice set
     A landing that was never `building` is allowed and called a smell, with what would have kept
     the record.
 
-    @SET-03a
+    @slice:002a @test-id:SET-03a
     Scenario: a landing from backlog
       Given these slices have been added:
         | slice     | name   |
@@ -133,7 +134,7 @@ Feature: dalbo slice set
         """
       And it exits 0
 
-    @SET-03b
+    @slice:002a @test-id:SET-03b
     Scenario: a landing from planned
       Given these slices have been added:
         | slice     | name  |
@@ -152,7 +153,7 @@ Feature: dalbo slice set
 
     A state the slice is in already is said, and no fact is written for it (ALL-10).
 
-    @SET-09
+    @slice:002a @test-id:SET-09
     Scenario: the state it's in already
       Given these slices have been added:
         | slice     | name   |
@@ -173,7 +174,7 @@ Feature: dalbo slice set
 
     Nothing to set, a slice not added, or a move the lifecycle doesn't allow, sets nothing.
 
-    @SET-05
+    @slice:002a @test-id:SET-05
     Scenario: nothing given
       Given these slices have been added:
         | slice     | name  |
@@ -189,7 +190,7 @@ Feature: dalbo slice set
 
     # A note went on a slice by itself in version 1; since slice-003a2a it goes on a set (cl-vk7's
     # choice, to be agreed with cl-albo1: the plan's "What went differently").
-    @SET-02b
+    @slice:002a @test-id:SET-02b
     Scenario: a note alone
       Given these slices have been added:
         | slice     | name  |
@@ -206,7 +207,7 @@ Feature: dalbo slice set
       And it exits 2
       And nothing was written
 
-    @SET-06
+    @slice:002a @test-id:SET-06
     Scenario: a slice not added
       When I run "pnpm dalbo slice set slice-009 --state building --author devalbo"
       Then it prints:
@@ -217,7 +218,7 @@ Feature: dalbo slice set
       And it exits 2
       And nothing was written
 
-    @SET-07
+    @slice:002a @test-id:SET-07
     Scenario: landed-on-parent at the top
       Given these slices have been added:
         | slice     | name   |
@@ -232,7 +233,7 @@ Feature: dalbo slice set
       And it exits 2
       And nothing was written
 
-    @SET-08a
+    @slice:002a @test-id:SET-08a
     Scenario: out of dropped to a landing
       Given these slices have been added:
         | slice     | name   |
@@ -249,7 +250,7 @@ Feature: dalbo slice set
       And it exits 2
       And nothing was written
 
-    @SET-08b
+    @slice:002a @test-id:SET-08b
     Scenario: out of a landing
       Given these slices have been added:
         | slice     | name  |

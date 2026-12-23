@@ -1,3 +1,4 @@
+@command:inbox
 Feature: dalbo inbox --unread
 
   ```text
@@ -23,7 +24,7 @@ Feature: dalbo inbox --unread
 
   Rule: A line each agent with unseen messages, by name
 
-    @INBOX-01
+    @slice:012e @test-id:INBOX-01
     Scenario: three agents, each its count and its oldest, in byte order
       When devalbo runs "pnpm dalbo inbox --unread"
       Then it prints:
@@ -34,7 +35,7 @@ Feature: dalbo inbox --unread
         """
       And it exits 0
 
-    @INBOX-01b
+    @slice:012e @test-id:INBOX-01b
     Scenario: an agent that has seen its messages has no line; the others keep theirs
       Given cl-rv1 has run sliks rx
       When devalbo runs "pnpm dalbo inbox --unread"
@@ -44,7 +45,7 @@ Feature: dalbo inbox --unread
           devalbo: 1 unseen, the oldest cl-vk7/182 @ Dec 20 14:00:02 UTC
         """
 
-    @INBOX-01c
+    @slice:012e @test-id:INBOX-01c
     Scenario: seen by all: nothing unseen
       Given cl-rv1 has run sliks rx
       And cl-vk7 has run sliks rx
@@ -56,13 +57,13 @@ Feature: dalbo inbox --unread
         """
       And it exits 0
 
-    @INBOX-01d
+    @slice:012e @test-id:INBOX-01d
     Scenario: a new message counted, the oldest unmoved
       Given cl-albo1 has run "pnpm dalbo sliks tx "and this" --to cl-rv1"
       When devalbo runs "pnpm dalbo inbox --unread"
       Then it says "  cl-rv1: 3 unseen, the oldest cl-vk7/181 @ Dec 20 14:00:00 UTC"
 
-    @INBOX-01e
+    @slice:012e @test-id:INBOX-01e
     Scenario: a message to nobody gives nobody a line
       Given cl-rv1 has run sliks rx
       And cl-vk7 has run sliks rx
@@ -76,14 +77,14 @@ Feature: dalbo inbox --unread
 
   Rule: --unread is asked for, and nothing is written
 
-    @INBOX-02
+    @slice:012e @test-id:INBOX-02
     Scenario: a bare inbox is a usage error naming --unread
       When devalbo runs "pnpm dalbo inbox"
       Then it exits 2
       And its first line is "…--unread…"
       And nothing is marked seen
 
-    @INBOX-02b
+    @slice:012e @test-id:INBOX-02b
     Scenario: --unread marks nothing seen: rx after it finds the same news
       When cl-rv1 runs "pnpm dalbo inbox --unread"
       Then it exits 0

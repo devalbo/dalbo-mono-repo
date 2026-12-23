@@ -1,3 +1,4 @@
+@command:status
 Feature: dalbo status
 
   ```text
@@ -19,7 +20,7 @@ Feature: dalbo status
 
   Rule: A line each agent the rows name, its message part counted, its slices part the stub
 
-    @STATUS-01
+    @slice:012e @test-id:STATUS-01
     Scenario: writers and addressees, each counted, names of two lengths unpadded
       Given the store holds these messages:
         | message    | to     | text          |
@@ -37,7 +38,7 @@ Feature: dalbo status
         """
       And it exits 0
 
-    @STATUS-01b
+    @slice:012e @test-id:STATUS-01b
     Scenario: a message to nobody names its writer alone
       Given cl-albo1 has run "pnpm dalbo sliks tx "a note" --to nobody --label smell"
       When devalbo runs "pnpm dalbo status"
@@ -48,7 +49,7 @@ Feature: dalbo status
 
   Rule: An owner with no messages, one agent, and none
 
-    @STATUS-02
+    @slice:012e @test-id:STATUS-02
     Scenario: a slice's owner with no messages has its line
       Given slice slice-001 is owned by cl-ops1
       When devalbo runs "pnpm dalbo status"
@@ -57,7 +58,7 @@ Feature: dalbo status
           cl-ops1  messages: 0 unseen, 0 owed  slices: in item 101's view, not yet
         """
 
-    @STATUS-02b
+    @slice:012e @test-id:STATUS-02b
     Scenario: --agent: that one line
       Given the store holds these messages:
         | message    | to     | text          |
@@ -68,7 +69,7 @@ Feature: dalbo status
           cl-rv1  messages: 1 unseen, 0 owed  slices: in item 101's view, not yet
         """
 
-    @STATUS-02c
+    @slice:012e @test-id:STATUS-02c
     Scenario: --agent for one the rows don't name: its zero line, no refusal (answer 7)
       Given the store holds these messages:
         | message    | to     | text          |
@@ -80,7 +81,7 @@ Feature: dalbo status
         """
       And it exits 0
 
-    @STATUS-02d
+    @slice:012e @test-id:STATUS-02d
     Scenario: no agent named by the rows: no agents yet
       When devalbo runs "pnpm dalbo status"
       Then it prints:
@@ -89,7 +90,7 @@ Feature: dalbo status
         """
       And it exits 0
 
-    @STATUS-02e
+    @slice:012e @test-id:STATUS-02e
     Scenario: nobody isn't an agent's name: --agent nobody refused, though a note to nobody is held (answer 19)
       Given cl-albo1 has run "pnpm dalbo sliks tx "a note" --to nobody --label smell"
       When devalbo runs "pnpm dalbo status --agent nobody"
@@ -98,7 +99,7 @@ Feature: dalbo status
 
   Rule: devalbo's look round, as devalbo and a clanker run it
 
-    @STATUS-03
+    @slice:012e @test-id:STATUS-03
     Scenario: a request and a message for the record, read round, answered
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       And cl-vk7 has run "pnpm dalbo sliks tx "for the record" --to devalbo --for-the-record"

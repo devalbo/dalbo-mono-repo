@@ -14,6 +14,10 @@ const OWN_CODE = /@group\(sources\)/u;
 const DEPENDED_ON = /\{ project: "\^", group: "sources" \}/u;
 const EVERY_MANIFEST = /"\/packages\/\*\/package\.json"/u;
 
+const RUNS_VITEST = /command: "vitest"/u;
+/** What says which run it is, and so which tests are skipped (slice-031f). */
+const WHICH_RUN = /"\$DALBO_TEST_RUN"/u;
+
 /** A file's tasks, each with its text, cut at each name under `tasks:`. */
 const tasksIn = (text: string): readonly (readonly [name: string, body: string])[] =>
   (text.split(/^tasks:$/mu)[1] ?? "")
@@ -51,6 +55,16 @@ describe("a task's inputs", () => {
       "seams",
       "typecheck",
     ]);
+  });
+
+  it("name which run it is, in every task that runs Vitest", () => {
+    const running = FILES.flatMap((file) =>
+      tasksIn(readFileSync(join(ROOT, file), "utf8"))
+        .filter(([, body]) => RUNS_VITEST.test(body))
+        .map(([name, body]) => ({ file, name, named: WHICH_RUN.test(body) })),
+    );
+    expect(running.length).toBeGreaterThan(5);
+    expect(running.filter(({ named }) => !named)).toEqual([]);
   });
 
   it("are found lacking when either is left out", () => {

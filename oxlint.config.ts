@@ -1,4 +1,5 @@
 import { globSync, readFileSync } from "node:fs";
+import { builtinModules } from "node:module";
 import { dirname, join } from "node:path";
 import {
   limitOverrides,
@@ -51,11 +52,13 @@ type Fence = { group: string[]; message: string } | { regex: string; message: st
 
 /**
  * The fences, each written once: an override takes those it holds, since the last to match a file replaces the rest.
- * A `*` stops at a `/`, so one on a name takes what's deeper too, as `node:fs/promises` (cl-rv1/380#1).
+ * A `*` stops at a `/`, so one on a name takes what's deeper too, as `node:fs/promises` (cl-rv1/380#1). A `group` matches
+ * at any depth, as .gitignore does, so Node's bare names are a `regex`: `events` alone would refuse our `./events`
+ * (cl-rv1/385#2). Each is held by packages/limits/tests/unit/fences.test.ts, whose table a new one's rows go in.
  */
 const FENCES = {
   node: {
-    group: ["node:*", "node:*/**"],
+    regex: String.raw`^(?:node:|(?:${builtinModules.join("|")})(?:/|$))`,
     message:
       "dalbo is to run in browsers: a file free of Node stays free of it, and Node is put behind an adapter or a Node store (slice-003a2a, Design 8; slice-031b)",
   },
@@ -80,6 +83,11 @@ const FENCES = {
     message:
       "a package is imported by its name, through its entry, never by its folder (slice-031b)",
   },
+  ownTests: {
+    regex: String.raw`^(?:\.\./)+(?:shared-test|tests)/`,
+    message:
+      "a package's tests, and what they share, are never for its own src/ or bin/ (slice-031f)",
+  },
   testsOnly: {
     group: ["dalbo/shared-test", "dalbo-*/shared-test", "dalbo-vitest-preset"],
     message: "what tests share is for tests alone, never for src/ or bin/ (slice-031b)",
@@ -96,11 +104,11 @@ const FENCES = {
   },
 } satisfies Readonly<Record<string, Fence>>;
 
-/** The rule that refuses each of `fences`, and the two every package's own code holds. */
+/** The rule that refuses each of `fences`, and the three every package's own code holds. */
 const refusing = (...fences: readonly Fence[]): DummyRuleMap => ({
   "no-restricted-imports": [
     "error",
-    { patterns: [...fences, FENCES.otherFolder, FENCES.testsOnly] },
+    { patterns: [...fences, FENCES.otherFolder, FENCES.testsOnly, FENCES.ownTests] },
   ],
 });
 

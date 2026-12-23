@@ -1,3 +1,4 @@
+@command:slice-assign
 Feature: dalbo slice assign
 
   ```text
@@ -23,7 +24,7 @@ Feature: dalbo slice assign
 
     The owner is written as a `sliceOwnerSet`, and `slices` shows it.
 
-    @ASSIGN-01
+    @slice:002a @test-id:ASSIGN-01
     Scenario: the agent after the slice
       When I run "pnpm dalbo slice assign slice-001 cl-vk7 --author devalbo"
       Then it prints:
@@ -36,7 +37,7 @@ Feature: dalbo slice assign
         slice-001  -  cl-vk7  first
         """
 
-    @ASSIGN-02
+    @slice:002a @test-id:ASSIGN-02
     Scenario: the agent as --owner, with a note
       When I run:
         """
@@ -57,7 +58,6 @@ Feature: dalbo slice assign
     An agent missing or given twice, or a slice not added, assigns no one.
 
     # sliceAdd.test.ts holds ASSIGN-05 too.
-    @refusals
     Scenario Outline: refused: <case>
       When I run:
         """

@@ -1,3 +1,4 @@
+@command:sliks-tx
 Feature: dalbo sliks tx
 
   ```text
@@ -13,8 +14,8 @@ Feature: dalbo sliks tx
   request; to nobody, a note. Each refusal is `dalbo: <CODE>: <why>` on stdout, exit 2, nothing written, the first in
   Design 1's order alone.
 
-  Every case runs on every set, but for what a page on disk shows (`@json-store`) and the header and lines where no
-  page is kept (`@no-json-store`). Each is set up by slice-012c's `Given the store holds these messages:` or by `tx`
+  Every case runs on every set, but for what a page on disk shows (`@store-setup:with-json`) and the header and lines where no
+  page is kept (`@store-setup:without-json`). Each is set up by slice-012c's `Given the store holds these messages:` or by `tx`
   runs of its own, never by the two-agent fixture (A7).
 
   Background:
@@ -26,7 +27,7 @@ Feature: dalbo sliks tx
 
   Rule: A message is written, numbered next, and says where it went
 
-    @TX-01 @no-json-store
+    @slice:012d @test-id:TX-01 @store-setup:without-json
     Scenario: a message to one agent, where no page is kept
       When cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       Then it prints:
@@ -38,7 +39,7 @@ Feature: dalbo sliks tx
       And the stores hold 3 slikWritten facts
       And the stores hold 3 slikAddressedTo facts
 
-    @TX-01b @json-store
+    @slice:012d @test-id:TX-01b @store-setup:with-json
     Scenario: a message to one agent, its page written and named
       When cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       Then it prints:
@@ -51,13 +52,13 @@ Feature: dalbo sliks tx
       And sliks/messages/by-cl-vk7/msg-182.md is dalbo's page
       And sliks/messages/by-cl-vk7/msg-182.md has a line with "cl-vk7 → " and "msg 182" and "is the head right?"
 
-    @TX-01c
+    @slice:012d @test-id:TX-01c
     Scenario: a writer's first message is numbered 1
       When cl-ops1 runs "pnpm dalbo sliks tx "the daily is out" --to cl-rv1"
       Then it says "cl-ops1 → cl-rv1 @ … UTC [msg 1]: the daily is out"
       And it exits 0
 
-    @TX-02
+    @slice:012d @test-id:TX-02
     Scenario: to two agents, a poll line each
       When cl-vk7 runs "pnpm dalbo sliks tx "the build is merged" --to cl-rv1,cl-albo1"
       Then it says "cl-vk7 → cl-rv1, cl-albo1 @ … UTC [msg 182]: the build is merged"
@@ -66,7 +67,7 @@ Feature: dalbo sliks tx
       And it exits 0
       And the stores hold 4 slikAddressedTo facts
 
-    @TX-02b
+    @slice:012d @test-id:TX-02b
     Scenario: to nobody, no poll line
       When cl-vk7 runs "pnpm dalbo sliks tx "a note to self" --to nobody"
       Then it says "cl-vk7 → nobody @ … UTC [msg 182]: a note to self"
@@ -76,7 +77,7 @@ Feature: dalbo sliks tx
 
   Rule: A direct message is a request unless it answers or is for the record
 
-    @TX-03
+    @slice:012d @test-id:TX-03
     Scenario Outline: <case>
       When cl-vk7 runs "<command>"
       Then it exits 0
@@ -93,20 +94,20 @@ Feature: dalbo sliks tx
 
   Rule: --re and --supersedes, by id or by writer and number, each a relation; the old message stays
 
-    @TX-06
+    @slice:012d @test-id:TX-06
     Scenario: --re by writer and number
       When cl-vk7 runs "pnpm dalbo sliks tx "yes, that head" --to cl-rv1 --re cl-rv1/90"
       Then it says "cl-vk7 → cl-rv1 @ … UTC [msg 182, re cl-rv1 msg 90]: yes, that head"
       And it exits 0
       And cl-vk7/182 relates to cl-rv1/90 as re
 
-    @TX-06b
+    @slice:012d @test-id:TX-06b
     Scenario: --re by the message's id, as the import above gives it (cl-rv1/90, its second row)
       When cl-vk7 runs "pnpm dalbo sliks tx "yes, that head" --to cl-rv1 --re slik1AAAAAAAAAAAAAAAAA"
       Then it exits 0
       And cl-vk7/182 relates to cl-rv1/90 as re
 
-    @TX-06c
+    @slice:012d @test-id:TX-06c
     Scenario: --supersedes keeps the old message
       When cl-vk7 runs "pnpm dalbo sliks tx "the fix is in, at 2a" --to cl-rv1 --supersedes cl-vk7/181"
       Then it says "cl-vk7 → cl-rv1 @ … UTC [msg 182, supersedes cl-vk7 msg 181]: the fix is in, at 2a"
@@ -116,12 +117,12 @@ Feature: dalbo sliks tx
 
   Rule: A writer's box must be all in the store
 
-    @TX-07
+    @slice:012d @test-id:TX-07
     Scenario: no box under the root, or none at all: taken
       When cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       Then it exits 0
 
-    @TX-07b @json-store
+    @slice:012d @test-id:TX-07b @store-setup:with-json
     Scenario: a message file in the writer's box with no row: refused
       Given the page sliks/messages/by-cl-vk7/msg-7.md holds:
         """
@@ -131,13 +132,13 @@ Feature: dalbo sliks tx
       Then it refuses, BOX_NOT_IMPORTED, naming cl-vk7
       And the stores hold 2 slikWritten facts
 
-    @TX-07c @json-store
+    @slice:012d @test-id:TX-07c @store-setup:with-json
     Scenario: every message file in the box has its row: taken
       When cl-vk7 runs "pnpm dalbo pages render"
       And cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       Then it exits 0
 
-    @TX-07d @json-store
+    @slice:012e @test-id:TX-07d @store-setup:with-json
     Scenario: a message file in another agent's box with no row: refused too (slice-012e, answer 9)
       Given the page sliks/messages/by-cl-albo1/msg-3.md holds:
         """
@@ -149,7 +150,7 @@ Feature: dalbo sliks tx
 
   Rule: --label, one of the four, adds to the request rule
 
-    @TX-08
+    @slice:012d @test-id:TX-08
     Scenario Outline: --label <label> <case>
       When cl-vk7 runs "<command>"
       Then it exits 0
@@ -165,7 +166,7 @@ Feature: dalbo sliks tx
 
   Rule: To several with --asks, a direct request to each
 
-    @TX-09
+    @slice:012d @test-id:TX-09
     Scenario: --asks to two sends two messages, each naming the other
       When cl-vk7 runs "pnpm dalbo sliks tx "please approve" --to cl-rv1,cl-albo1 --asks"
       Then its first line is "cl-vk7 → cl-rv1 @ … UTC [msg 182, also asked of cl-albo1]: please approve"
@@ -178,7 +179,7 @@ Feature: dalbo sliks tx
 
   Rule: Each refusal writes nothing, the first of Design 1's order named alone
 
-    @TX-04
+    @slice:012d @test-id:TX-04
     Scenario Outline: refused, <code>: <case>
       When cl-vk7 runs:
         """
@@ -199,7 +200,7 @@ Feature: dalbo sliks tx
         | a label not in the list        | pnpm dalbo sliks tx "hm" --to cl-rv1 --label pondering                     | LABEL_UNKNOWN      | pondering…                                          |
         | a label not one of the four    | pnpm dalbo sliks tx "ok" --to cl-rv1 --label accepted                      | LABEL_NOT_AT_ENTRY | accepted…: give nit, smell, wish, finding           |
 
-    @TX-04h
+    @slice:012f @test-id:TX-04h
     Scenario Outline: nobody with another, a usage error: --to <to> refused, VALUE_INVALID (slice-012f, item 189)
       When cl-vk7 runs "pnpm dalbo sliks tx "to all" --to <to>"
       Then it refuses, VALUE_INVALID, naming --to
@@ -212,7 +213,7 @@ Feature: dalbo sliks tx
         | cl-rv1,nobody          |
         | cl-rv1,nobody,devalbo  |
 
-    @TX-04b
+    @slice:012d @test-id:TX-04b
     Scenario: refused, TEXT_TOO_LONG, from --file: its length in code points, with commas
       Given a file long.md holds 64,001 characters
       When cl-vk7 runs "pnpm dalbo sliks tx --file long.md --to cl-rv1"
@@ -220,34 +221,34 @@ Feature: dalbo sliks tx
       And it says "TEXT_TOO_LONG: the text is 64,001 characters, over 64,000"
       And the stores hold 2 slikWritten facts
 
-    @TX-04e
+    @slice:012d @test-id:TX-04e
     Scenario: a --file at 64,000 characters, taken
       Given a file long.md holds 64,000 characters
       When cl-vk7 runs "pnpm dalbo sliks tx --file long.md --to cl-rv1"
       Then it exits 0
       And the stores hold 3 slikWritten facts
 
-    @TX-04f
+    @slice:012d @test-id:TX-04f
     Scenario: a typed text over 8,000: COMMAND_TOO_LONG, as every command line is
       When cl-vk7 sends a text of 8,001 characters to cl-rv1
       Then it refuses, COMMAND_TOO_LONG
       And the stores hold 2 slikWritten facts
 
-    @TX-04g
+    @slice:012d @test-id:TX-04g
     Scenario: a --file that isn't there: TEXT_REQUIRED
       When cl-vk7 runs "pnpm dalbo sliks tx --file missing.md --to cl-rv1"
       Then it refuses, TEXT_REQUIRED
       And it says "TEXT_REQUIRED: no text: no file at …missing.md"
       And the stores hold 2 slikWritten facts
 
-    @TX-04d
+    @slice:012d @test-id:TX-04d
     Scenario: --asks with --for-the-record, a usage error, as dalbo's parser says it for any two options
       When cl-vk7 runs "pnpm dalbo sliks tx "both?" --to cl-rv1 --asks --for-the-record"
       Then it says "…--asks… and …--for-the-record… cannot be used together."
       And it exits 2
       And the stores hold 2 slikWritten facts
 
-    @TX-10
+    @slice:012d @test-id:TX-10
     Scenario Outline: wrong two ways, the first of the order named alone: <case>
       When cl-vk7 runs:
         """
@@ -264,7 +265,7 @@ Feature: dalbo sliks tx
 
   Rule: --about a slice or a message: the whole message highlighted about it (answer 19)
 
-    @TX-11
+    @slice:012d @test-id:TX-11
     Scenario: --about a slice, with a label
       Given these slices have been added:
         | slice     | name  |
@@ -274,13 +275,13 @@ Feature: dalbo sliks tx
       And cl-vk7/182 is highlighted whole about slice-001
       And cl-vk7/182 is labelled smell
 
-    @TX-11b
+    @slice:012d @test-id:TX-11b
     Scenario: --about a message
       When cl-vk7 runs "pnpm dalbo sliks tx "see this one" --to cl-rv1 --about cl-rv1/90"
       Then it exits 0
       And cl-vk7/182 is highlighted whole about cl-rv1/90
 
-    @TX-11c
+    @slice:012d @test-id:TX-11c
     Scenario Outline: --about, refused, <code>: <case>
       When cl-vk7 runs "pnpm dalbo sliks tx "about it" --to cl-rv1 --about <reference>"
       Then it refuses, <code>, naming <reference>

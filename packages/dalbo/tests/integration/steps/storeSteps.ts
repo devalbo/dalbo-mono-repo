@@ -17,7 +17,7 @@ import { storeOf } from "../../helpers/realDalbo.ts";
 // A scenario about the pair, or one store alone, in the parity set only (slice-003a1, chosen 8),
 // and set up there as the pair, the trio being the set's other scenarios' (slice-003a3).
 Before((world: Scenario) => {
-  if (world.tagsMatch(["@parity"]) === null) return Promise.resolve();
+  if (world.tagsMatch(["@store-setup:sqlite-and-evolu"]) === null) return Promise.resolve();
   if (setStore() === "parity") world.aboutThePair();
   else world.context.skip();
   return Promise.resolve();

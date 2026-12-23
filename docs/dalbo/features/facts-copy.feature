@@ -1,4 +1,4 @@
-@parity
+@command:facts-copy
 Feature: dalbo facts copy
 
   ```text
@@ -34,7 +34,7 @@ Feature: dalbo facts copy
     What one side holds and the other doesn't is copied over (slice-002a2's validation, steps 8 and
     9).
 
-    @COPY-02
+    @slice:002a @test-id:COPY-02 @store-setup:sqlite-and-evolu
     Scenario: a fact in Evolu alone, copied to SQLite
       Given slice-001 "first" has been added to Evolu alone
       When I run "pnpm dalbo facts copy --author devalbo"
@@ -48,7 +48,7 @@ Feature: dalbo facts copy
     # ALL-14's advice, followed (the Gherkin guide's rule 11), and STORE_WRITE_FAILED's when Evolu
     # holds what SQLite's failed COMMIT didn't keep (slice-003a1): the store as they leave it,
     # copied, and the commands run again.
-    @COPY-03a
+    @slice:002a @test-id:COPY-03a @store-setup:sqlite-and-evolu
     Scenario: the running author's fact in SQLite alone, copied to their Evolu database
       Given slice-001 "half written" has been added to SQLite alone
       When I run "pnpm dalbo facts copy --author devalbo"
@@ -64,7 +64,7 @@ Feature: dalbo facts copy
         """
 
     # ALL-14e's and COPY-04's advice, followed (rule 11): cl-b runs what they were told to.
-    @COPY-03b
+    @slice:002a @test-id:COPY-03b @store-setup:sqlite-and-evolu
     Scenario: another author's fact in SQLite alone, copied by them
       Given these slices have been added:
         | slice     | name  |
@@ -82,7 +82,7 @@ Feature: dalbo facts copy
         slice-001  -  cl-b  first  note: cl-b, in sqlite alone
         """
 
-    @COPY-06
+    @slice:002a @test-id:COPY-06 @store-setup:sqlite-and-evolu
     Scenario Outline: after a copy, every store lists the same: <store>
       Given slice-001 "half written" has been added to SQLite alone
       And facts copy has been run
@@ -106,7 +106,7 @@ Feature: dalbo facts copy
     Design 1). cl-rv1's check, written before the code, and kept since slice-003a2c's step 5.
 
     # S4 in slice-003a2c's verification: ALL-24's advice followed.
-    @COPY-08
+    @test-id:COPY-08 @store-setup:sqlite-and-evolu
     Scenario: SQLite's file lost, filled
       Given these slices have been added:
         | slice     | name  |
@@ -126,10 +126,10 @@ Feature: dalbo facts copy
 
     The trio (slice-003a3, Designs 5 and 6): SQLite, Evolu and the JSON store. cl-rv1's checks,
     written before the code. The parity set is the trio's, but for a scenario about the pair,
-    `@parity`, set up as the pair: so COPY-09 sets up the trio itself, and COPY-10 adds to the pair.
+    `@store-setup:sqlite-and-evolu`, set up as the pair: so COPY-09 sets up the trio itself, and COPY-10 adds to the pair.
 
     # W1 in slice-003a3's verification.
-    @COPY-09
+    @slice:003a3 @test-id:COPY-09 @store-setup:all-together
     Scenario: a fact in SQLite alone, copied to the other two
       Given the store hasn't been set up
       And the trio has been set up
@@ -145,7 +145,7 @@ Feature: dalbo facts copy
       And the JSON store holds 1 sliceAdded facts
 
     # W3 in slice-003a3's verification: no command adds a store yet, so a person edits the config.
-    @COPY-10
+    @slice:003a3 @test-id:COPY-10 @store-setup:sqlite-and-evolu
     Scenario: the JSON store added by hand, then filled
       Given these slices have been added:
         | slice     | name  |
@@ -168,7 +168,7 @@ Feature: dalbo facts copy
 
   Rule: Nothing to copy
 
-    @COPY-01
+    @slice:002a @test-id:COPY-01 @store-setup:sqlite-and-evolu
     Scenario: the stores agree
       Given these slices have been added:
         | slice     | name  |
@@ -186,7 +186,7 @@ Feature: dalbo facts copy
     A fact no Evolu database of the running author's may take is said, with who copies it or what
     to do, and the copy still succeeds.
 
-    @COPY-04
+    @slice:002a @test-id:COPY-04 @store-setup:sqlite-and-evolu
     Scenario: another author's fact in SQLite alone
       Given these slices have been added:
         | slice     | name  |
@@ -201,7 +201,7 @@ Feature: dalbo facts copy
       And it exits 0
       And nothing was written
 
-    @COPY-05
+    @slice:002a @test-id:COPY-05 @store-setup:sqlite-and-evolu
     Scenario: a fact with no author in SQLite alone
       Given SQLite holds a slice with no author
       When I run "pnpm dalbo facts copy --author devalbo"
@@ -215,7 +215,7 @@ Feature: dalbo facts copy
 
   Rule: Refused, nothing written
 
-    @COPY-07
+    @slice:002a @test-id:COPY-07 @store-setup:sqlite-and-evolu
     Scenario: no author (ALL-01)
       When I run "pnpm dalbo facts copy"
       Then it prints:

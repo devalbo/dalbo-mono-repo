@@ -1,3 +1,4 @@
+@command:commit-msg
 Feature: the commit-msg hook's merges
 
   ```text
@@ -12,11 +13,11 @@ Feature: the commit-msg hook's merges
   leaving it to commitlint, as an edited message's `#` lines are git's help, stripped after the hook.
   Whether one is in progress is a stand-in git's here, as no test runs real git.
 
-  It opens no store, so it runs in one set alone, `@parity`.
+  It opens no store, so it runs in one set alone, `@store-setup:none`.
 
   Rule: A merge's message is its subject alone
 
-    @MSG-01 @parity
+    @slice:029 @test-id:MSG-01 @store-setup:none
     Scenario: a merge with its subject alone
       Given a merge is in progress
       And the commit's message is:
@@ -27,7 +28,7 @@ Feature: the commit-msg hook's merges
       Then it prints nothing
       And it exits 0
 
-    @MSG-02 @parity
+    @slice:029 @test-id:MSG-02 @store-setup:none
     Scenario: a conflicted merge committed with --no-edit, git's conflict lines kept
       Given a merge is in progress
       And the commit's message is:
@@ -44,7 +45,7 @@ Feature: the commit-msg hook's merges
         """
       And it exits 1
 
-    @MSG-03 @parity
+    @slice:029 @test-id:MSG-03 @store-setup:none
     Scenario: a merge with a body of words
       Given a merge is in progress
       And the commit's message is:
@@ -60,7 +61,7 @@ Feature: the commit-msg hook's merges
         """
       And it exits 1
 
-    @MSG-06 @parity
+    @slice:029 @test-id:MSG-06 @store-setup:none
     Scenario: a conflicted cherry-pick committed with --no-edit, git's conflict lines kept
       Given a cherry-pick is in progress
       And the commit's message is:
@@ -77,7 +78,7 @@ Feature: the commit-msg hook's merges
         """
       And it exits 1
 
-    @MSG-07 @parity
+    @slice:029 @test-id:MSG-07 @store-setup:none
     Scenario: a revert with a body of words
       Given a revert is in progress
       And the commit's message is:
@@ -95,7 +96,7 @@ Feature: the commit-msg hook's merges
 
   Rule: Outside a merge, the message is commitlint's
 
-    @MSG-04 @parity
+    @slice:029 @test-id:MSG-04 @store-setup:none
     Scenario: a commit written in the editor, git's help lines in it
       Given no merge is in progress
       And the commit's message is:
@@ -108,7 +109,7 @@ Feature: the commit-msg hook's merges
       Then it prints nothing
       And it exits 0
 
-    @MSG-05 @parity
+    @slice:029 @test-id:MSG-05 @store-setup:none
     Scenario: git can't say
       Given git can't say where the repo is
       And the commit's message is:

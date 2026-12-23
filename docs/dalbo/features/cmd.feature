@@ -1,3 +1,4 @@
+@command:cmd
 Feature: dalbo cmd
 
   ```text
@@ -19,7 +20,7 @@ Feature: dalbo cmd
 
   Rule: A block run, a line at a time
 
-    @CMD-01
+    @slice:013a @test-id:CMD-01
     Scenario: every line run, each a command of the block
       When I run:
         """
@@ -35,7 +36,7 @@ Feature: dalbo cmd
   Rule: A push is never run
 
     # Done when 7, as Design 19 settles it: the whole block checked first, nothing run.
-    @CMD-02
+    @slice:013a @test-id:CMD-02
     Scenario: a push refused at its line, no line run
       When I run:
         """
@@ -46,7 +47,6 @@ Feature: dalbo cmd
       And nothing was written
 
     # Design 12: no shell, no -C with a push, no alias; each refused at its line, before anything runs.
-    @refusals
     Scenario Outline: a line it won't run, refused: <line>
       When I run:
         """
@@ -66,7 +66,7 @@ Feature: dalbo cmd
   Rule: How far it got
 
     # A line that fails as it runs stops the block there, as && would (Design 6).
-    @CMD-07
+    @slice:013a @test-id:CMD-07
     Scenario: the block's lines, by dalbo usage --block
       When I run:
         """
@@ -80,7 +80,7 @@ Feature: dalbo cmd
         """
 
     # cl-rv1's V6: slice-012a, Design 1, a block's dalbo line judged as a command of its own.
-    @CMD-08
+    @slice:012a @test-id:CMD-08
     Scenario: a mistyped --relay in a block's line, read back with <withheld> in its place
       When I run:
         """

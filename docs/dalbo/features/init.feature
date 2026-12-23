@@ -1,3 +1,4 @@
+@command:init
 Feature: dalbo init
 
   ```text
@@ -15,7 +16,7 @@ Feature: dalbo init
     Given the store is the set's
 
   # S14, and E2 in slice-003a2c's verification: a new repo's store, set up, used, then set up again.
-  @INIT-01
+  @test-id:INIT-01
   Scenario: a new store, set up and used
     Given the store hasn't been set up
     When I run init for the set's store
@@ -37,7 +38,7 @@ Feature: dalbo init
 
   # S15: stores version 1 made, kept at the version read, unchanged; then older, as slice-003a2a's
   # migration rebuilds them, and current once rebuilt.
-  @INIT-02
+  @test-id:INIT-02
   Scenario: a store version 1 made, set up
     Given the store is version 1's
     When I run init for the set's store
@@ -54,7 +55,7 @@ Feature: dalbo init
     Then what it prints names slice-002  -  -  second
 
   # S17: no terminal to ask in, and no --store.
-  @INIT-03
+  @test-id:INIT-03
   Scenario: not in a terminal, no store named
     Given the store hasn't been set up
     And dalbo isn't run in a terminal
@@ -67,9 +68,9 @@ Feature: dalbo init
     And it exits 2
     And nothing was written
 
-  # W2 in slice-003a3's verification (its Design 6), written before the code. Tagged @parity to run
+  # W2 in slice-003a3's verification (its Design 6), written before the code. Tagged @store-setup:sqlite-and-evolu to run
   # once, as it names its own store, not the set's.
-  @INIT-04 @parity
+  @slice:003a3 @test-id:INIT-04 @store-setup:sqlite-and-evolu
   Scenario: a JSON store, made at the root given, and used
     Given the store hasn't been set up
     And DALBO_STORE is unset
@@ -85,7 +86,7 @@ Feature: dalbo init
       """
     And the JSON store holds 1 sliceAdded facts
 
-  @INIT-05 @parity
+  @slice:003a3 @test-id:INIT-05 @store-setup:sqlite-and-evolu
   Scenario: a JSON store with no root given
     Given the store hasn't been set up
     And DALBO_STORE is unset
@@ -95,7 +96,7 @@ Feature: dalbo init
     And nothing was written
 
   # slice-022b, B3: the JSON store's old name, typed.
-  @INIT-06
+  @slice:022b @test-id:INIT-06
   Scenario: the JSON store's old name
     Given the store hasn't been set up
     When I run "pnpm dalbo init --store json --author devalbo"

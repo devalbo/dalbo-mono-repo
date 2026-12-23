@@ -28,14 +28,14 @@ import { heldBy, letGo } from "./holders.ts";
  * here waits a time and hopes.
  */
 
-// Which sets a scenario is about, beside `@parity`, `@one-store` and `@trio`: those with SQLite; those with
+// Which sets a scenario is about, beside the pair's, one store's and all together's: those with SQLite; those with
 // Evolu; those whose writes take the folder's lock, every one but SQLite alone.
 Before((world: Scenario) => {
   const set = setStore();
-  const about = (tag: string): boolean => world.tagsMatch([tag]) !== null;
-  if (about("@holds-sqlite") && set !== "sqlite" && set !== "parity") world.context.skip();
-  if (about("@holds-evolu") && set !== "evolu" && set !== "parity") world.context.skip();
-  if (about("@folder-locked") && set === "sqlite") world.context.skip();
+  const about = (tag: string): boolean => world.tagsMatch([`@store-setup:${tag}`]) !== null;
+  if (about("with-sqlite") && set !== "sqlite" && set !== "parity") world.context.skip();
+  if (about("with-evolu") && set !== "evolu" && set !== "parity") world.context.skip();
+  if (about("folder-lock") && set === "sqlite") world.context.skip();
   return Promise.resolve();
 });
 

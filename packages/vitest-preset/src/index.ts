@@ -49,3 +49,19 @@ export { removeTempFolders, tempFolder, tempPrefixSchema } from "./tempFolders.t
 export type { Remove, TempPrefix } from "./tempFolders.ts";
 export { firstSeed, generated, generatedAsync, seededRandom } from "./seeded.ts";
 export type { Random } from "./seeded.ts";
+export { tagFaults } from "./tags/faults.ts";
+export { testRunOf } from "./tags/forVitest.ts";
+export { taggedInFeature } from "./tags/inFeature.ts";
+export { taggedInTypeScript } from "./tags/inTypeScript.ts";
+export { tagsOfFeatures } from "./tags/ofRun.ts";
+export { featureTags } from "./tags/plugin.ts";
+export { tagsReport } from "./tags/report.ts";
+export { tagOf } from "./tags/tagOf.ts";
+export { RETIRED, TAG_GROUPS, testFileSchema, testFileTextSchema } from "./tags/tags.contract.ts";
+export type {
+  ParseGherkin,
+  TaggedInFile,
+  TestFile,
+  TestRun,
+  TestTag,
+} from "./tags/tags.contract.ts";

@@ -1,3 +1,4 @@
+@command:pages-render
 Feature: dalbo pages render
 
   ```text
@@ -21,7 +22,7 @@ Feature: dalbo pages render
 
   Rule: Every page rendered again from the rows
 
-    @PAGES-01 @json-store
+    @slice:012c @test-id:PAGES-RENDER-01 @store-setup:with-json
     Scenario: every page current, after the writes that made them
       Given these slices have been added:
         | slice     | name |
@@ -34,7 +35,7 @@ Feature: dalbo pages render
         """
       And it exits 0
 
-    @PAGES-02 @json-store
+    @slice:012c @test-id:PAGES-RENDER-02 @store-setup:with-json
     Scenario: a page gone, written again
       Given these slices have been added:
         | slice     | name |
@@ -49,7 +50,7 @@ Feature: dalbo pages render
       And it exits 0
       And the page slices/slice-001/slice.md is there
 
-    @PAGES-03 @json-store
+    @slice:012c @test-id:PAGES-RENDER-03 @store-setup:with-json
     Scenario: a page an older template wrote, written as this one writes it
       Given these slices have been added:
         | slice     | name |
@@ -69,7 +70,7 @@ Feature: dalbo pages render
         """
       And it exits 0
 
-    @PAGES-04 @json-store
+    @slice:012c @test-id:PAGES-RENDER-04 @store-setup:with-json
     Scenario: a page kept by hand, left as it is
       Given these slices have been added:
         | slice     | name |
@@ -89,7 +90,7 @@ Feature: dalbo pages render
         kept by hand
         """
 
-    @PAGES-05 @json-store
+    @slice:012c @test-id:PAGES-RENDER-05 @store-setup:with-json
     Scenario: the boxes kept by hand beside a store with no slik rows, left alone
       Given these slices have been added:
         | slice     | name |
@@ -111,7 +112,7 @@ Feature: dalbo pages render
 
   Rule: --check writes nothing, and names each page missing or stale
 
-    @PAGES-06 @json-store
+    @slice:012c @test-id:PAGES-RENDER-06 @store-setup:with-json
     Scenario: one page missing and one stale, each named, exit 1
       Given these slices have been added:
         | slice     | name |
@@ -130,7 +131,7 @@ Feature: dalbo pages render
 
   Rule: Refused, nothing written
 
-    @PAGES-07 @no-json-store
+    @slice:012c @test-id:PAGES-RENDER-07 @store-setup:without-json
     Scenario: a store with no JSON store
       When I run "pnpm dalbo pages render --author devalbo"
       Then it prints:
@@ -146,7 +147,7 @@ Feature: dalbo pages render
     Written by cl-rv1, slice-012f's verifier. `config/feature-flags.json` in the JSON store's root, written as a file
     (answer 25); absent, every flag its default, the slik pages on (F3, held by TX-01b as it is).
 
-    @PAGES-F1 @json-store
+    @slice:012f @test-id:PAGES-F1 @store-setup:with-json
     Scenario: the flag off: a message writes no page of its own, and the slice pages are written as before
       Given the slik pages are off
       And these slices have been added:
@@ -158,7 +159,7 @@ Feature: dalbo pages render
       And the page sliks/messages/by-cl-vk7/msg-1.md isn't there
       And the page slices.md is there
 
-    @PAGES-F1b @json-store
+    @slice:012f @test-id:PAGES-F1b @store-setup:with-json
     Scenario: the flag off: --check names no slik page, even one missing
       Given cl-vk7 has run "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       And sliks/messages/by-cl-vk7/msg-1.md is deleted
@@ -167,7 +168,7 @@ Feature: dalbo pages render
       Then it exits 0
       And it doesn't say "sliks/messages/"
 
-    @PAGES-F2 @json-store
+    @slice:012f @test-id:PAGES-F2 @store-setup:with-json
     Scenario: the flag on again: pages render writes the slik pages from the rows
       Given the slik pages are off
       And cl-vk7 has run "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
@@ -179,7 +180,7 @@ Feature: dalbo pages render
 
   Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11)
 
-    @PAGES-F4 @json-store
+    @slice:012f @test-id:PAGES-F4 @store-setup:with-json
     Scenario Outline: refused, FLAGS_INVALID, where slik pages render: <case>
       Given records/config/feature-flags.json holds:
         """
@@ -194,7 +195,7 @@ Feature: dalbo pages render
         | a message written   | pnpm dalbo sliks tx "is the head right?" --to cl-rv1 |
         | the pages checked   | pnpm dalbo pages render --check --author devalbo     |
 
-    @PAGES-F4b @json-store
+    @slice:012f @test-id:PAGES-F4b @store-setup:with-json
     Scenario Outline: taken, the flags not read: <case>
       Given these slices have been added:
         | slice     | name |
