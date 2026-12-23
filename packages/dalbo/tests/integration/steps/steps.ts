@@ -30,9 +30,9 @@ import {
 } from "../../helpers/featureWorld.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
-import { readOnly } from "../../helpers/storeFaults.ts";
+import { readOnly } from "../../helpers/folders.ts";
 import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
-import { sqliteIn } from "../../helpers/storeFiles.ts";
+import { sqliteIn } from "../../helpers/sqlite/sqliteFiles.ts";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
 import { nodeClock } from "../../../src/adapters/node/lock.ts";

@@ -8,7 +8,7 @@ import { cli, type Ran } from "./cli.ts";
 import { type Fake, fakeContext, type FakeOptions, workspaceFiles } from "./fakeContext.ts";
 import { FAKE_REPO } from "./fakeLayout.ts";
 import { configOf, VERSION_1, VERSION_2 } from "./storeConfigs.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "./v1Facts.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "./older/v1Facts.ts";
 import { JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /**

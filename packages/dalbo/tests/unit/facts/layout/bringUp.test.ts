@@ -34,12 +34,13 @@ import {
 } from "../../../../src/facts/kinds/brands.ts";
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import { DEFAULT_LISTS } from "../../../../src/facts/kinds/lists.ts";
-import { v1SliceFact } from "../../../helpers/v1Facts.ts";
-import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
+import { evoluAuthorMade, factsGiven } from "../../../helpers/storeFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { wsAt } from "../../../helpers/parts.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { factsGiven } from "../../../helpers/storeFiles.ts";
 import { nodeProcesses } from "../../../../src/adapters/node.ts";
 import { nodeClock } from "../../../../src/adapters/node/lock.ts";
 

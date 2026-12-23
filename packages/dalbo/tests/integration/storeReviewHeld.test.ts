@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { onSqlite } from "../helpers/heldStores.ts";
-import { AUTHORS, refusedAs, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/olderStores.ts";
+import { AUTHORS, refusedAs, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/older/olderStores.ts";
 import { VERSION_1 } from "../helpers/storeConfigs.ts";
 import { dalbo, freshWorkspace } from "../helpers/realDalbo.ts";
 import {

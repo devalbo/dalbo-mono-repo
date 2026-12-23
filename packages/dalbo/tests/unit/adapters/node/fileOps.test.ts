@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../../../src/adapters/node/fileOps.ts";
 import { fileTextSchema } from "../../../../src/adapters/ports.ts";
 import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { scratchFolder } from "../../../helpers/storeFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
 
 let place: ReturnType<typeof scratchFolder>;
 beforeEach(() => {

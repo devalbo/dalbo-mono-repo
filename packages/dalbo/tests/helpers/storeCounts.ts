@@ -13,7 +13,7 @@ import { STORE_FILES, storeFolderSchema } from "../../src/facts/storeWhere.ts";
 import { lookAt } from "../../src/facts/layout/look.ts";
 import { knownMigrations } from "../../src/facts/layout/migrations.ts";
 import { judge } from "../../src/facts/layout/version.ts";
-import { snapshot } from "./storeFiles.ts";
+import { snapshot } from "./folders.ts";
 import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /**

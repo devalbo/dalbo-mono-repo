@@ -1,24 +1,24 @@
-import { NODE_TIMING } from "./locks/timed.ts";
+import { NODE_TIMING } from "../locks/timed.ts";
 import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { evoluFolderSchema, openEvoluStore } from "../../src/facts/evoluStore.ts";
-import type { RelayAddress } from "../../src/facts/relayAddress.ts";
-import { agentSchema } from "../../src/facts/sliceSchema.ts";
+import { evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
+import type { RelayAddress } from "../../../src/facts/relayAddress.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import {
   DALBO_SQLITE,
   migrationsFolderSchema,
   makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
-} from "../../src/facts/sqliteStore.ts";
-import { STORE_FILES } from "../../src/facts/storeWhere.ts";
-import { V1_EVOLU, v1SqliteOf } from "../../src/facts/v1/stores.ts";
+} from "../../../src/facts/sqliteStore.ts";
+import { STORE_FILES } from "../../../src/facts/storeWhere.ts";
+import { V1_EVOLU, v1SqliteOf } from "../../../src/facts/v1/stores.ts";
 import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "./v1Facts.ts";
-import { VERSION_1 } from "./storeConfigs.ts";
+import { VERSION_1 } from "../storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
-import { nodeProcesses } from "../../src/adapters/node.ts";
-import { nodeClock } from "../../src/adapters/node/lock.ts";
+import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { nodeProcesses } from "../../../src/adapters/node.ts";
+import { nodeClock } from "../../../src/adapters/node/lock.ts";
 
 /**
  * A store as version 1 made it (cl-rv1's verification of slice-003a2c, "version 1"), by `v1/`'s

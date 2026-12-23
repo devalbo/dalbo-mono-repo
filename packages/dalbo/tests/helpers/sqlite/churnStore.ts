@@ -2,7 +2,7 @@
 // SQLite file given with `__drizzle_migrations` holding the rows on its argv (name=hash), says
 // "ready", then until its stdin closes opens the file, writes to a table of its own, checkpoints
 // every third time, and closes it, without pause: the list never changes, the files under it do.
-// Run by `churningStore` in `storeFiles.ts`.
+// Run by `churningStore` in `sqliteFiles.ts`.
 import { DatabaseSync } from "node:sqlite";
 
 const [file, ...rows] = process.argv.slice(2);

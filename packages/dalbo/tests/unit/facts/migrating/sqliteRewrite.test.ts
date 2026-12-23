@@ -14,8 +14,9 @@ import { columnNameOf, tableNameOf } from "../../../../src/facts/sqliteTables.ts
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { migrationsUpTo } from "../../../helpers/invented.ts";
 import { factOf } from "../../../helpers/kindFacts.ts";
-import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "../../../helpers/kindRowsFilled.ts";
-import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { factsGiven } from "../../../helpers/storeFiles.ts";
 

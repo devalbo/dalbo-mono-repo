@@ -20,10 +20,7 @@ import {
 import { startRelay } from "../../../../src/facts/evolu/evoluRelay.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
-import { v1IdOf } from "../../../helpers/idOf.ts";
-import { V1_EVOLU } from "../../../../src/facts/v1/stores.ts";
 import { RelaySlow } from "../../../../src/facts/evolu/waitFor.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
 import { kindsContract } from "../../../helpers/kindsContract.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -169,34 +166,6 @@ describe("the evolu store's syncing", () => {
       })
     )[Symbol.asyncDispose]();
     expect(process.cwd()).toBe(before);
-  });
-});
-
-describe("the evolu store's batch, all or none (slice-003a1, Design 3, V8)", () => {
-  it("refuses a batch with a fact over maxMutationSize before its first upsert, storing none", async () => {
-    const folder = await freshFolder();
-    // Every kind's text has a maximum since slice-003a2a, so none of the 36 reaches Evolu's
-    // 640,000 bytes; version 1's note has none, so the refusal is met through its schema. Evolu
-    // packs plain text, so a million characters measure about 750,000 bytes.
-    const store = await openEvoluStore(V1_EVOLU, {
-      folder,
-      author: AGENT_A,
-      relay: NO_RELAY,
-      clock: nodeClock,
-      running: nodeProcesses.running,
-    });
-    const large = v1SliceUpdateFact({ note: "x".repeat(1_000_000) });
-    const refused = await store.write([v1SliceFact(), large]).catch((error: unknown) => error);
-    expect(await store.list("slice")).toEqual([]);
-    expect(await store.list("sliceUpdate")).toEqual([]);
-    // The refusal names the fact and both sizes (V20).
-    expect(refused instanceof Error ? refused.message : refused).toMatch(
-      new RegExp(
-        `^sliceUpdate ${v1IdOf(large).slice(0, 8)} is \\d+ bytes, over Evolu's maxMutationSize \\(640000\\)$`,
-        "u",
-      ),
-    );
-    await store[Symbol.asyncDispose]();
   });
 });
 

@@ -26,7 +26,8 @@ import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "./git/scriptedGit.ts";
 import { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
-import { importingIn, type JsonStorage, jsonStorage } from "./jsonStores.ts";
+import { type JsonStorage, jsonStorage } from "./jsonStores.ts";
+import { importingIn } from "./jsonImporting.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
@@ -34,7 +35,8 @@ import { formatMessage } from "@optique/core/message";
 import { wsAt } from "./parts.ts";
 import type { ContextLockTimes } from "../../src/recording/usage/lockTimings.contract.ts";
 
-export { type FakeCode, gitBlobOf, ROOT_COMMIT } from "./fakeCode.ts";
+export { type FakeCode, gitBlobOf } from "./fakeCode.ts";
+export { ROOT_COMMIT } from "./sliceFacts.ts";
 
 /** Paths as a test writes them, branded. */
 export const path = (raw: string): FilePath => filePathSchema.parse(raw);

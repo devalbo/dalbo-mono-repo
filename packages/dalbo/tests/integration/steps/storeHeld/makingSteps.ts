@@ -10,7 +10,7 @@ import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
 import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
 import { changed } from "../../../helpers/heldStores.ts";
 import { dalbo, type RealRun, storeOf } from "../../../helpers/realDalbo.ts";
-import { snapshot } from "../../../helpers/storeFiles.ts";
+import { snapshot } from "../../../helpers/folders.ts";
 import { goneProcess, heldBy, idling } from "./holders.ts";
 
 /**

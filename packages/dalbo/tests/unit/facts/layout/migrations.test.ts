@@ -14,11 +14,10 @@ import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import {
   churningStore,
   holdingStore,
-  scratchFolder,
-  snapshot,
   sqliteIn,
   storeWithList,
-} from "../../../helpers/storeFiles.ts";
+} from "../../../helpers/sqlite/sqliteFiles.ts";
+import { scratchFolder, snapshot } from "../../../helpers/folders.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
 import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";

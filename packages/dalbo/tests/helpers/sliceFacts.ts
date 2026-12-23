@@ -1,11 +1,14 @@
 import { FACTS, type DalboFacts, type FactOf } from "../../src/facts/schema.ts";
 import { repoIdSchema } from "../../src/facts/storeWhere.ts";
-import { ROOT_COMMIT } from "./fakeCode.ts";
+import { type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
 
 /**
  * The slice rows as the commands write them (slice-003a2a), each parsed, so every field is
  * branded; `fields` override. Version 1's are in `v1Facts.ts`.
  */
+
+/** The fake repo's first commit, and its moniker's fallback, the first 12 of it. */
+export const ROOT_COMMIT: Commit = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
 
 /** The fake repo's id: its first commit's start, as `storeWhereOf` makes it. */
 export const REPO_ID = repoIdSchema.parse(ROOT_COMMIT.slice(0, 12));

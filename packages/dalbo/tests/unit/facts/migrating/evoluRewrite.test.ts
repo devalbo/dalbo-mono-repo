@@ -5,9 +5,9 @@ import { bringUpIn } from "../../../../src/facts/layout/bringUp.ts";
 import { evoluRowsIn } from "../../../../src/facts/migrating/readOld.ts";
 import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { ALBO1, OLD_MESSAGES, REWRITER, VK7 } from "../../../helpers/kindRowsFilled.ts";
-import { evoluOldAuthorMade, scratchFolder } from "../../../helpers/storeFiles.ts";
-import { factsGiven } from "../../../helpers/storeFiles.ts";
+import { ALBO1, OLD_MESSAGES, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
+import { evoluOldAuthorMade, factsGiven } from "../../../helpers/storeFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
 
 /**
  * Evolu's older dalbo's rows rewritten in place, at its bring-up (slice-012c, R8: devalbo, "In

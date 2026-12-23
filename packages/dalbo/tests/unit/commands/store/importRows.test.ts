@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FACT_TYPES } from "../../../../src/commands/factsCopy.ts";
+import { FACT_TYPES, ANY_FACT } from "../../../../src/commands/factsCopy.ts";
 import { columnsOf, kindFilesOf } from "../../../../src/commands/store/export.ts";
-import { ANY_FACT } from "../../../../src/commands/factsCopy.ts";
 import { rawRowOf } from "../../../helpers/kindRows.ts";
 import { olderRowsOf, rowsOf } from "../../../../src/commands/store/importRows.ts";
 import { type OldRow, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
@@ -14,7 +13,7 @@ import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { REWRITES } from "../../../../src/facts/migrating/steps.ts";
 import { idOf } from "../../../helpers/idOf.ts";
-import { OLD_MESSAGES, REWRITER } from "../../../helpers/kindRowsFilled.ts";
+import { OLD_MESSAGES, REWRITER } from "../../../helpers/older/oldMessages.ts";
 import { CLANKER, DEVALBO, workspace } from "../../../helpers/sliceCommands.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 

@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { judgedAt, factsGiven, UNHELD } from "../../../helpers/storeFiles.ts";
 import { parityOver } from "../../../../src/adapters/parity.ts";
-import { everyEvoluStore } from "../../../../src/facts/evoluReader.ts";
+import {
+  everyEvoluStore,
+  evoluAuthorsIn,
+  evoluFileOf,
+  openEvoluReader,
+} from "../../../../src/facts/evoluReader.ts";
 import { devParityStore } from "../../../../src/facts/devParityStore.ts";
 import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
 import {
@@ -15,7 +20,6 @@ import {
   sqliteAs,
 } from "../../../helpers/parityStores.ts";
 import { StoreWriteError, whyOf } from "../../../../src/facts/storeWriteError.ts";
-import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU } from "../../../../src/facts/evoluStore.ts";
 import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
@@ -23,7 +27,8 @@ import { type FactStore } from "../../../../src/facts/store.ts";
 import { idOf } from "../../../helpers/idOf.ts";
 import { heldOver, memoryStore, othersOf, type Row } from "../../../helpers/memoryStore.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { failingCommitsIn, readOnly } from "../../../helpers/storeFaults.ts";
+import { failingCommitsIn } from "../../../helpers/sqlite/sqliteFaults.ts";
+import { readOnly } from "../../../helpers/folders.ts";
 import { NO_RELAY } from "../../../helpers/parts.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */

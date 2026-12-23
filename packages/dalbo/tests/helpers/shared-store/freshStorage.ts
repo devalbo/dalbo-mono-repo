@@ -5,8 +5,9 @@ import { type DalboFacts, FACTS, type FactId } from "../../../src/facts/schema.t
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { JSONL_FS, STORE_FILES } from "../../../src/facts/storeWhere.ts";
 import { memoryStore, type Row } from "../memoryStore.ts";
-import { readOnly, refusingIn } from "../storeFaults.ts";
-import { sqliteIn } from "../storeFiles.ts";
+import { refusingIn } from "../sqlite/sqliteFaults.ts";
+import { readOnly } from "../folders.ts";
+import { sqliteIn } from "../sqlite/sqliteFiles.ts";
 import { otherDalboIn } from "./otherDalbo.ts";
 import { HOLDS, jsonRootIn, madeIn, openIn, type RealStore, storeFolderIn } from "./realStores.ts";
 import type { FreshStorage, SharedStorage } from "./sharedStore.contract.ts";

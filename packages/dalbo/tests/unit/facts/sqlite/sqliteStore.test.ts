@@ -15,7 +15,7 @@ import { columnNameOf, type SqlName, tableNameOf } from "../../../../src/facts/s
 import { CommitFailed } from "../../../../src/facts/commitFailed.ts";
 import { StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
-import { failingCommitsIn, refusingIn } from "../../../helpers/storeFaults.ts";
+import { failingCommitsIn, refusingIn } from "../../../helpers/sqlite/sqliteFaults.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { waitOf } from "../../../helpers/locks/memoryLock.ts";

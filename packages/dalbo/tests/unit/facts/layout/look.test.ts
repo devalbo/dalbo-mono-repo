@@ -3,15 +3,16 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { lookAt } from "../../../../src/facts/layout/look.ts";
-import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
 import {
+  type StoreFolder,
   JSON_STORE_FILES,
   JSONL_FS,
   STORE_FILES,
   storeFolderSchema,
 } from "../../../../src/facts/storeWhere.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { scratchFolder, snapshot, sqliteIn, storeWithList } from "../../../helpers/storeFiles.ts";
+import { scratchFolder, snapshot } from "../../../helpers/folders.ts";
+import { sqliteIn, storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 let place: ReturnType<typeof scratchFolder>;

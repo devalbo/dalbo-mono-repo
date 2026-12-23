@@ -5,12 +5,12 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
 import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
-import { OLDER_ZIP } from "../helpers/olderZip.ts";
-import { refusedAs } from "../helpers/olderStores.ts";
+import { OLDER_ZIP } from "../helpers/older/olderZip.ts";
+import { refusedAs } from "../helpers/older/olderStores.ts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach } from "../helpers/rebuilt.ts";
-import { sqliteIn } from "../helpers/storeFiles.ts";
-import { makeVersionOne } from "../helpers/versionOne.ts";
+import { sqliteIn } from "../helpers/sqlite/sqliteFiles.ts";
+import { makeVersionOne } from "../helpers/older/versionOne.ts";
 import { wsAt } from "../helpers/parts.ts";
 
 /**

@@ -4,9 +4,13 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { beforeEach, describe, expect, it } from "vitest";
 import { holdingLock, StoreLocked } from "../../../../src/facts/layout/lock.ts";
-import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
-import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { lockHolder, scratchFolder } from "../../../helpers/storeFiles.ts";
+import {
+  type StoreFolder,
+  STORE_FILES,
+  storeFolderSchema,
+} from "../../../../src/facts/storeWhere.ts";
+import { lockHolder } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 

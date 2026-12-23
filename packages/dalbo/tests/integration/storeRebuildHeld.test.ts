@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { keepTimings, stopwatch } from "dalbo-vitest-preset";
 import { afterAll, describe, expect, it } from "vitest";
-import { AUTHORS, KINDS, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/olderStores.ts";
+import { AUTHORS, KINDS, ROWS, SPAWNS_MS, versionOneIn } from "../helpers/older/olderStores.ts";
 import { dalbo, spawnTimings } from "../helpers/realDalbo.ts";
 import {
   asideOf,

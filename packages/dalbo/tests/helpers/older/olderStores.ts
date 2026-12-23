@@ -1,11 +1,11 @@
 import { expect } from "vitest";
-import type { FilePath } from "../../src/adapters/ports.ts";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
-import { dalbo, freshWorkspace, type RealRun, storeOf } from "./realDalbo.ts";
-import type { Kind } from "./rebuilt.ts";
+import type { FilePath } from "../../../src/adapters/ports.ts";
+import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
+import { dalbo, freshWorkspace, type RealRun, storeOf } from "../realDalbo.ts";
+import type { Kind } from "../rebuilt.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "./v1Facts.ts";
 import { type Authored, makeVersionOne } from "./versionOne.ts";
-import { wsAt } from "./parts.ts";
+import { wsAt } from "../parts.ts";
 
 /** The version-1 stores slice-003a2a's checks bring up, and how they read a refusal (cl-rv1's). */
 

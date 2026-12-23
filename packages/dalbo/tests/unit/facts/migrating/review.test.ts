@@ -14,7 +14,11 @@ import {
 } from "../../../../src/facts/migrating/steps.ts";
 import { type Agent, agentSchema, repoSchema } from "../../../../src/facts/sliceSchema.ts";
 import { REPO_ID } from "../../../helpers/sliceFacts.ts";
-import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
+import {
+  v1SliceFact,
+  v1SliceStartedFact,
+  v1SliceUpdateFact,
+} from "../../../helpers/older/v1Facts.ts";
 
 /** What the first run writes beside the store: `old.zip`'s files, `review.md`, `steps.json`. */
 

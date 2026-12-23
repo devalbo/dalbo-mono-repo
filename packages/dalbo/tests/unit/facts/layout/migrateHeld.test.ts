@@ -13,8 +13,10 @@ import {
 } from "../../../../src/facts/sqliteStore.ts";
 import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { INVENTED_EVOLU, sqliteUpTo } from "../../../helpers/invented.ts";
-import { v1SliceFact } from "../../../helpers/v1Facts.ts";
-import { evoluAuthorMade, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
+import { evoluAuthorMade } from "../../../helpers/storeFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 /** Two of cl-rv1's checks on slice-003a2c's `facts migrate`, below the command (V23, V28). */

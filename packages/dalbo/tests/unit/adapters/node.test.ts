@@ -23,7 +23,8 @@ import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { JSONL_FS, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "../../helpers/parts.ts";
-import { lockHolder, scratchFolder } from "../../helpers/storeFiles.ts";
+import { lockHolder } from "../../helpers/sqlite/sqliteFiles.ts";
+import { scratchFolder } from "../../helpers/folders.ts";
 
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));

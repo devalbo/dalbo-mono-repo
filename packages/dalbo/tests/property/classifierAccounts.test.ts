@@ -12,7 +12,7 @@ import { readNote } from "../../src/facts/migrating/notes.ts";
 import { type Agent, agentSchema, repoSchema } from "../../src/facts/sliceSchema.ts";
 import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { REPO_ID } from "../helpers/sliceFacts.ts";
-import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "../helpers/v1Facts.ts";
+import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "../helpers/older/v1Facts.ts";
 
 /**
  * P4 (cl-rv1's verification of slice-003a2a; migration.md 2, "What becomes what"): the classifier

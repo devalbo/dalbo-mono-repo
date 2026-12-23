@@ -9,7 +9,11 @@ import {
 import { readNote } from "../../../../src/facts/migrating/notes.ts";
 import { type Agent, agentSchema, repoSchema } from "../../../../src/facts/sliceSchema.ts";
 import { REPO_ID } from "../../../helpers/sliceFacts.ts";
-import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
+import {
+  v1SliceFact,
+  v1SliceStartedFact,
+  v1SliceUpdateFact,
+} from "../../../helpers/older/v1Facts.ts";
 
 /** The classifier (slice-003a2a, implementation 6): version 1's rows into the kinds, pure. */
 

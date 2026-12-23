@@ -3,7 +3,7 @@ import { canonicalJson, factId, versionOneIdOf, withIds } from "../../../src/fac
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { idOf, v1IdOf } from "../../helpers/idOf.ts";
 import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/v1Facts.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/older/v1Facts.ts";
 
 describe("canonicalJson", () => {
   it("sorts object keys at every depth, and keeps array order", () => {

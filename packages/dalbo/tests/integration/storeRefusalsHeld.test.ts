@@ -17,8 +17,8 @@ import {
 } from "../helpers/heldStores.ts";
 import { dalbo, freshWorkspace, relayForTests, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach } from "../helpers/rebuilt.ts";
-import { sqliteIn } from "../helpers/storeFiles.ts";
-import { makeVersionOne } from "../helpers/versionOne.ts";
+import { sqliteIn } from "../helpers/sqlite/sqliteFiles.ts";
+import { makeVersionOne } from "../helpers/older/versionOne.ts";
 import { wsAt } from "../helpers/parts.ts";
 
 /**

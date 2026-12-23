@@ -21,7 +21,8 @@ import {
 } from "../../../../src/facts/storeWhere.ts";
 import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { scratchFolder, writingStore } from "../../../helpers/storeFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
+import { writingStore } from "../../../helpers/sqlite/sqliteFiles.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 
 const ID = repoIdSchema.parse("0123456789ab");

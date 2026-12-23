@@ -1,13 +1,10 @@
 import type { Message } from "@optique/core/message";
 import { workspaceConfigAt } from "../../src/workspace/workspaceConfig.ts";
 import { FACTS, type DalboFacts } from "../../src/facts/schema.ts";
-import { type FileOps, type JsonPath, jsonPathSchema } from "../../src/facts/json/fileOps.ts";
+import { type FileOps, type JsonPath } from "../../src/facts/json/fileOps.ts";
 import type { RenderPorts } from "../../src/facts/json/pages/pagesWritten.ts";
-import type { Facts } from "../../src/adapters/ports.ts";
 import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import type { StillCurrent } from "../../src/commits/checkpoint.contract.ts";
-import { jsonBuiltAt } from "../../src/facts/layout/make.ts";
-import { madeStoreOf } from "../../src/facts/layout/version.ts";
 import { jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";
 import { type JsonPlace, type JsonStore, openJsonStore } from "../../src/facts/json/jsonStore.ts";
 import type { LockHold } from "../../src/facts/json/lockHeld.ts";
@@ -90,35 +87,6 @@ export const jsonStorage = (): JsonStorage => {
     },
   };
 };
-
-/**
- * The fake importing port given the JSON store's part (slice-012c, item 166): the store built apart
- * holds a JSON store at a root of its own in `storage`, its `store/` moved to the root given once
- * done, as `importingInto` does on disk.
- */
-export const importingIn = <F extends Pick<Facts, "importing">>(
-  facts: F,
-  storage: JsonStorage,
-): F => ({
-  ...facts,
-  importing: async (folder, json) => {
-    const importing = await facts.importing(folder, null);
-    if (json === null) return importing;
-    const built = jsonRootSchema.parse(`${importing.store.folder}/json`);
-    return {
-      ...importing,
-      store: madeStoreOf(importing.store.folder, jsonBuiltAt(built, json.version)),
-      done: async () => {
-        for (const [path, text] of storage.files) {
-          if (!path.startsWith(`${built}/store/`)) continue;
-          storage.files.delete(path);
-          storage.files.set(jsonPathSchema.parse(`${json.root}${path.slice(built.length)}`), text);
-        }
-        await importing.done();
-      },
-    };
-  },
-});
 
 /** The ports a write's pages, and `pages render`'s, go through, over `ops` at the test root: the flags read there. */
 export const pagePortsOver = (

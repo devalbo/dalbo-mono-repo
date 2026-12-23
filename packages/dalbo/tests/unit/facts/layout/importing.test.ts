@@ -9,7 +9,8 @@ import {
   STORE_FILES,
   storeFolderSchema,
 } from "../../../../src/facts/storeWhere.ts";
-import { factsGiven, scratchFolder } from "../../../helpers/storeFiles.ts";
+import { factsGiven } from "../../../helpers/storeFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { type Importing, moved } from "../../../../src/facts/layout/make.ts";

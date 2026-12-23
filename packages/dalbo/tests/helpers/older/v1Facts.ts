@@ -1,5 +1,5 @@
-import type { FactOf } from "../../src/facts/schema.ts";
-import { V1_FACTS, type V1Facts } from "../../src/facts/v1/schemas.ts";
+import type { FactOf } from "../../../src/facts/schema.ts";
+import { V1_FACTS, type V1Facts } from "../../../src/facts/v1/schemas.ts";
 
 /** Version 1's facts, as its commands wrote them (slice-003a2a, G10): for the stores it made. */
 

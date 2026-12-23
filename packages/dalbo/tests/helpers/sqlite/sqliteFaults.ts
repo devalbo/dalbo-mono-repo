@@ -1,11 +1,7 @@
-import { chmod, readdir, stat } from "node:fs/promises";
-import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { type DalboFacts, type FactType, factTypeNameSchema } from "../../src/facts/schema.ts";
-import type { EvoluFolder } from "../../src/facts/evoluStore.ts";
-import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
-import type { SqliteFile } from "../../src/facts/sqliteStore.ts";
-import { type SqlName, tableNameOf } from "../../src/facts/sqliteTables.ts";
+import { type DalboFacts, type FactType, factTypeNameSchema } from "../../../src/facts/schema.ts";
+import type { SqliteFile } from "../../../src/facts/sqliteStore.ts";
+import { type SqlName, tableNameOf } from "../../../src/facts/sqliteTables.ts";
 
 /**
  * Real faults in a SQLite database, made beside the store that has it open (slice-003a1's plan,
@@ -40,29 +36,6 @@ export const refusingIn = (
   ]);
   return () => {
     madeIn(file, [`DROP TRIGGER refuse_${table};`]);
-  };
-};
-
-/**
- * A folder and everything in it made read-only, as a full or locked disk refuses a write; gives what
- * makes each writable again, as it was. Evolu's database is encrypted, so no trigger can be put in
- * it: this is how its database is made to fail (slice-003a1, implementation, chosen 7's fallback).
- */
-export const readOnly = async (folder: EvoluFolder | JsonRoot): Promise<() => Promise<void>> => {
-  const paths = [
-    ...(await readdir(folder, { recursive: true })).map((each) => join(folder, each)),
-    folder,
-  ];
-  const modes = await Promise.all(
-    paths.map(async (path) => [path, (await stat(path)).mode] as const),
-  );
-  for (const path of paths) {
-    await chmod(path, 0o555);
-  }
-  return async () => {
-    for (const [path, mode] of modes.toReversed()) {
-      await chmod(path, mode);
-    }
   };
 };
 

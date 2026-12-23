@@ -32,7 +32,7 @@ import { passedIn } from "../helpers/locks/passedIn.ts";
 import { takenLocks } from "../helpers/locks/takenLocks.ts";
 import { NODE_TIMING } from "../helpers/locks/timed.ts";
 import { sliceAddedFact } from "../helpers/sliceFacts.ts";
-import { lockHolder, sqliteIn } from "../helpers/storeFiles.ts";
+import { lockHolder, sqliteIn } from "../helpers/sqlite/sqliteFiles.ts";
 
 /**
  * T-TOLD (slice-033a's contract, its first bullets; cl-rv1's verification): whatever waits for a lock tells the same

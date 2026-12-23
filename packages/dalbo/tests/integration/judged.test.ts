@@ -13,7 +13,7 @@ import {
   setUpWorkspaceIn,
   storeOf,
 } from "../helpers/realDalbo.ts";
-import { lockHolder } from "../helpers/storeFiles.ts";
+import { lockHolder } from "../helpers/sqlite/sqliteFiles.ts";
 
 /** Each case spawns dalbo three times, one of them making the pair. */
 const SPAWNS_MS = 60_000;

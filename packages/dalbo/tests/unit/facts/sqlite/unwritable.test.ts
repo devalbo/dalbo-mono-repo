@@ -14,7 +14,8 @@ import {
   sqliteFileSchema,
 } from "../../../../src/facts/sqliteStore.ts";
 import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
-import { scratchFolder, snapshot, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { scratchFolder, snapshot } from "../../../helpers/folders.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 
 /** A SQLite file dalbo can't write, found before SQLite opens it (slice-031a, item 54). */
 

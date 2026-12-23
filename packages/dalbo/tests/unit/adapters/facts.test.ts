@@ -20,7 +20,7 @@ import {
   storeConfigSchema,
 } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { makeVersionOne } from "../../helpers/versionOne.ts";
+import { makeVersionOne } from "../../helpers/older/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "../../helpers/parts.ts";
 

@@ -15,8 +15,8 @@ import { readOldEvolu, readOldSqlite } from "../../../../src/facts/migrating/rea
 import { v1SqliteOf } from "../../../../src/facts/v1/stores.ts";
 import { snapshotOf } from "../../../helpers/rebuilt.ts";
 import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
-import { makeVersionOne, VERSION_1_FACTS } from "../../../helpers/versionOne.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/older/v1Facts.ts";
+import { makeVersionOne, VERSION_1_FACTS } from "../../../helpers/older/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "../../../helpers/parts.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";

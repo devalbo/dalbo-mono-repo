@@ -5,14 +5,19 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
-import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
-import { JSONL_FS, STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import {
+  type StoreFolder,
+  JSONL_FS,
+  STORE_FILES,
+  storeFolderSchema,
+} from "../../../../src/facts/storeWhere.ts";
+import { judgedStoreOf, madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
-import { factsGiven, lockHolder, scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { factsGiven } from "../../../helpers/storeFiles.ts";
+import { lockHolder, sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
 import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
-import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
 import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
 import { defaultLabelsBlob } from "../../../../src/facts/kinds/files.ts";

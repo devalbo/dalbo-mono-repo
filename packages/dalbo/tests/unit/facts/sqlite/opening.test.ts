@@ -9,7 +9,8 @@ import {
   type SqliteFile,
 } from "../../../../src/facts/sqliteStore.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
 import { waitOf } from "../../../helpers/locks/memoryLock.ts";
 

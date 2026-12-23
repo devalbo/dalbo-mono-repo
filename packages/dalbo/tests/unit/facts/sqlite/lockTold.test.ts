@@ -15,7 +15,8 @@ import type { LockTiming } from "../../../../src/recording/usage/lockTimings.con
 import { steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
 import { NODE_TIMING, toldBy } from "../../../helpers/locks/timed.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { scratchFolder } from "../../../helpers/folders.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 
 /** SQLite's lock, told where it's taken, refused and let go (slice-033a). */
 

@@ -5,7 +5,7 @@ import { expect } from "vitest";
 import { z } from "zod";
 import type { FilePath } from "../../src/adapters/ports.ts";
 import { dalbo, type RealRun, storeOf } from "./realDalbo.ts";
-import type { Authored } from "./versionOne.ts";
+import type { Authored } from "./older/versionOne.ts";
 
 /**
  * What slice-003a2a's checks see of a store rebuilt by `facts migrate` (cl-rv1's verification of

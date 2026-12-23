@@ -13,7 +13,7 @@ import {
   openSqliteStore,
 } from "../../../src/facts/sqliteStore.ts";
 import { sliceAddedFact } from "../sliceFacts.ts";
-import { sqliteIn } from "../storeFiles.ts";
+import { sqliteIn } from "../sqlite/sqliteFiles.ts";
 import { NODE_TIMING } from "./timed.ts";
 
 /** The last migration before slice-033a's: named, so the store is as old whatever has come since. */

@@ -22,7 +22,7 @@ import { MAINTAINER, type Scenario, setStore } from "../../../helpers/featureWor
 import { killedWithOpen, sqliteHeld } from "../../../helpers/locks/otherProcess.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { lockHolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+import { lockHolder, sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
 import { heldBy, letGo } from "./holders.ts";
 
 /**

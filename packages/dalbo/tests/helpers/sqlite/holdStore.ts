@@ -1,7 +1,7 @@
 // A second process for tests of reading a store that's in use (slice-003a2c, step 2): opens the
 // SQLite file given, makes `__drizzle_migrations` with the rows given on its argv as name=hash,
 // keeps every write in the `-wal` (no checkpoint), says "ready", and holds the file open until its
-// stdin closes. Run by `holdingStore` in `storeFiles.ts`.
+// stdin closes. Run by `holdingStore` in `sqliteFiles.ts`.
 import { DatabaseSync } from "node:sqlite";
 
 const [file, ...rows] = process.argv.slice(2);

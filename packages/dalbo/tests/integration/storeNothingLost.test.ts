@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { FilePath } from "../../src/adapters/ports.ts";
 import { textsOf } from "../helpers/exportZips.ts";
-import { KINDS, SPAWNS_MS, versionOneIn } from "../helpers/olderStores.ts";
+import { KINDS, SPAWNS_MS, versionOneIn } from "../helpers/older/olderStores.ts";
 import { dalbo, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach, storesOfKind } from "../helpers/rebuilt.ts";
 
