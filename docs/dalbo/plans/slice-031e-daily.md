@@ -117,7 +117,7 @@ First runs, 2026-12-23, beside other clankers' checks, the machine's load 7 to 2
 | STRESS-05         |         | 95        |          | 185          |
 | STRESS-05b        |         | 212       |          | 221          |
 
-**DAILY-08, three whole runs of `pnpm daily`,** at `540140b1204b0e7cd5c5c83ec74acf292c74f91a`, the other two before the land (devalbo, 2026-12-23, asked "Shall I hand off after the first run passes, and do the other two before it lands?": "yes"):
+**DAILY-08, three whole runs of `pnpm daily`,** at `540140b1204b0e7cd5c5c83ec74acf292c74f91a`, the second after the hand-off (devalbo, 2026-12-23, asked "Shall I hand off after the first run passes, and do the other two before it lands?": "yes"). **There's no third before the land:** the next is the ordinary daily after it, and what to look at there is on its list (devalbo, 2026-12-23: "contract asking for certain test runs seems an overuse of what my understanding a "contract" is... if we need info on stress tests, put it in notes/todo for tomorrow's daily"):
 
 | Run | Began (UTC)      | Took      | The kinds but stress | Stress    | Came back                                                                         |
 | --- | ---------------- | --------- | -------------------- | --------- | --------------------------------------------------------------------------------- |
@@ -154,10 +154,11 @@ The first's stress cases, by themselves, three files at a time, the load 8 to 35
 
 ## Verification record
 
-| Step | Commit     | Verified by                     | Came back                                                                      |
-| ---- | ---------- | ------------------------------- | ------------------------------------------------------------------------------ |
-| 1, 2 | `4c1e2c49` | cl-rv1; DAILY-01 to 05 cl-vk7's | the static checks and unit tests passed; DAILY-05 passed; DAILY-06 above       |
-| 3    | `540140b1` | cl-rv1                          | `pnpm check:whole` passed, 45 tasks, 11 m 57 s; `pnpm daily` passed, 24 m 33 s |
+| Step               | Commit     | Verified by                     | Came back                                                                      |
+| ------------------ | ---------- | ------------------------------- | ------------------------------------------------------------------------------ |
+| 1, 2               | `4c1e2c49` | cl-rv1; DAILY-01 to 05 cl-vk7's | the static checks and unit tests passed; DAILY-05 passed; DAILY-06 above       |
+| 3                  | `540140b1` | cl-rv1                          | `pnpm check:whole` passed, 45 tasks, 11 m 57 s; `pnpm daily` passed, 24 m 33 s |
+| the review's mends | `d44d90ac` | cl-rv1                          | `pnpm check:whole` passed, 45 tasks, 11 m 14 s                                 |
 
 ## What went differently from the plan, and why
 
@@ -169,7 +170,7 @@ The first's stress cases, by themselves, three files at a time, the load 8 to 35
 - **`pnpm daily` runs stress last and by itself,** where the design has it as one kind among the rest: beside the scenarios its tries would be slowed past their bounds, and its times be no use to compare. So it's two runs of moon, by a small script, `packages/vitest-preset/bin/daily.ts`, and either failing fails it.
 - **Its list is `DAILY_TASKS`,** a moon task a kind beside `DAILY_KINDS`: a kind left out doesn't compile.
 - **The dailies' page and `run-parts.py` are out of Done when,** the contract having them as cl-ops1's, at the landing.
-- **DAILY-08's second and third runs are after the hand-off,** at devalbo's word, and before the land.
+- **DAILY-08 is two runs and not three,** at devalbo's word (Timings). Both were made before the review's mends: five authors, and a lost label not seen. As the cases are now, they've had two tries each on every store set, STRESS-04 none since its places at the gate, and tomorrow's daily is their first whole run.
 - **The first whole check failed after 77 s:** the test that loads every config ran past its 15 s, everything beginning at once at a load of 34. It has 60 s; alone it takes 1.5 s.
 - **`tests/unit/docs/` isn't linted,** on `main` either: the lint skips any folder named `docs`. Linted under another name, one fault of this slice's was found and mended. The hole itself is cl-albo1's to place (cl-rv1/421#1).
 
@@ -199,3 +200,4 @@ The first's stress cases, by themselves, three files at a time, the load 8 to 35
 - **2026-12-23:** STRESS-04 with its two-row write passes on every store set, killed at each step, none failed: SQLite 20 tries in 34 s, the JSON store 30 in 55 s, Evolu 249 in 274 s, all together 331 in 593 s. The first two ran with the load at about 130 to 147, the others from 68 down to 17 and 24, so the times are not to be compared. **Left,** once slice-031d has landed: `pnpm daily`, DAILY-07 and DAILY-08.
 - **2026-12-23:** `main` merged in, with slice-031d. `pnpm daily` built, DAILY-07 done, `pnpm check:whole` and the first whole daily passed at `540140b1`. Two lines for cl-albo1 beside it, in `AGENTS.md` and `.claude/commands/dalbo.md` (cl-albo1/1063). No approved list, dependency or `src/` of dalbo's changed. **Handed off to cl-vk7 for review.** Left before the land: DAILY-08's second and third runs.
 - **2026-12-23:** read by cl-rp1 (396) and cl-vk7 (370), who both sent it back for the same thing: a lost label wasn't seen. Mended with all that rode, and the setting devalbo asked for beside it, at 6. The second daily passed before it.
+- **2026-12-23:** `pnpm check:whole` passed at `d44d90ac`, the mends in. The third daily was stopped in its second minute, and isn't waited for: devalbo's word, in Timings. **Left before the land:** cl-vk7's and cl-rp1's yes.
