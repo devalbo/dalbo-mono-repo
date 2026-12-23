@@ -10,16 +10,18 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
+import { getCompileCacheDir } from "node:module";
 import { dirname, join, resolve as absolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { askOver } from "./ask.ts";
 import { checkoutCommit } from "./node/checkout.ts";
+import { compileCacheState } from "./node/compileCache.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
 import { gitCodeByHand } from "./git.ts";
 import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
-import { NO_TIMINGS, timingOn } from "./timings.ts";
+import { NO_TIMINGS, type Timing, timingOn, withCompileCache } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
 import {
   type LockWait,
@@ -231,6 +233,10 @@ const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints">
   checkpoints: gitCheckpoints(processes),
 });
 
+/** The timings taken, if any, and whether Node's compile cache was on (slice-031c). */
+const timingsSaid = (timing: Timing | null): Context["timings"] =>
+  withCompileCache(timing?.timings ?? NO_TIMINGS, compileCacheState(getCompileCacheDir()));
+
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
@@ -281,7 +287,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
     paint,
     say,
     sayError,
-    timings: timing?.timings ?? NO_TIMINGS,
+    timings: timingsSaid(timing),
     ask: askOver(process.stdin, process.stderr),
   };
 };

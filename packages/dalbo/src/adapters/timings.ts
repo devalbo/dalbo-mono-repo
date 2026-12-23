@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type DalboFacts, type FactStore, type LockTimes, JSONL_FS } from "dalbo-facts";
 import type { JsonStore } from "dalbo-store-json";
 import type { SqliteStore } from "dalbo-store-sqlite";
+import type { CompileCacheState } from "./compileCache.contract.ts";
 import type { Facts, Processes, Timings } from "./ports.ts";
 
 /**
@@ -24,6 +25,14 @@ export type Clock = () => number;
 
 /** Timings that record nothing and report nothing: dalbo when they aren't asked for. */
 export const NO_TIMINGS: Timings = { report: () => null };
+
+/** `timings`, and last whether Node's compile cache was on (slice-031c). */
+export const withCompileCache = (timings: Timings, state: CompileCacheState): Timings => ({
+  report: () => {
+    const report = timings.report();
+    return report === null ? null : shownWords(`${report}\n  compile cache: ${state}`);
+  },
+});
 
 /** Each label's count and total, in the order first timed, and how long the whole took. */
 const summary = (
