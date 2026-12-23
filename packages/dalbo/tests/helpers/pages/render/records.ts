@@ -3,7 +3,7 @@ import { fileTextSchema } from "../../../../src/adapters/ports.ts";
 import type { PageMade } from "../../../../src/commits/checkpoint.contract.ts";
 import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
-import { readAll } from "../../../../src/facts/json/jsonRead.ts";
+import { readingAll } from "../../../../src/facts/json/jsonRead.ts";
 import { staleIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
 import { type DalboFacts, FACTS } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
@@ -49,7 +49,7 @@ const reading = (files: Map<JsonPath, string>) => {
   const read = async () => {
     const text = logsText(files);
     if (text !== seen) {
-      const all = await readAll(memoryFileOps(files).ops, FILES, FACTS, () => {});
+      const all = await readingAll(memoryFileOps(files).ops, FILES, FACTS, () => {})();
       rows = all.rows.map(({ type, stored }) => ({ type, ...stored }));
       [seen, made] = [text, madeAlone(rows)];
     }

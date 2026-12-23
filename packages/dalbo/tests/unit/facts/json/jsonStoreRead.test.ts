@@ -5,7 +5,7 @@ import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
 import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
 import { journalOf } from "../../../../src/facts/json/journal.ts";
-import { readAll } from "../../../../src/facts/json/jsonRead.ts";
+import { readingAll } from "../../../../src/facts/json/jsonRead.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
 import { lineOf } from "../../../../src/facts/json/logs.ts";
 import { FACTS } from "../../../../src/facts/schema.ts";
@@ -69,7 +69,7 @@ describe("a log listed and gone by its read (Design 3)", () => {
     const memory = memoryFileOps();
     const files = jsonFilesAt(JSON_ROOT);
     const ops = { ...memory.ops, list: () => Promise.resolve([LOG]) };
-    expect((await readAll(ops, files, FACTS, null)).rows).toEqual([]);
+    expect((await readingAll(ops, files, FACTS, null)()).rows).toEqual([]);
   });
 });
 

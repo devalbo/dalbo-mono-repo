@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blobSchema } from "../../../../src/facts/kinds/brands.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
-import { readAll, StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
+import { readingAll, StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
 import { rewriteJson } from "../../../../src/facts/json/jsonRewrite.ts";
 import { lineOf, logOf, placedSchema } from "../../../../src/facts/json/logs.ts";
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
@@ -90,7 +90,7 @@ describe("the JSON store's old rows rewritten (slice-012c, R8)", () => {
     const rewrite = await rewriteJson(memory.ops, FILES, BY);
     const expected = await rewriteOld(OLD, BY);
     expect(rewrite.ids).toEqual(expected.ids);
-    const read = await readAll(memory.ops, FILES, FACTS, null);
+    const read = await readingAll(memory.ops, FILES, FACTS, null)();
     const ids = read.rows.map(({ stored }) => stored.id).toSorted((x, y) => (x < y ? -1 : 1));
     const kept = [idOf("E"), idOf("G"), ...expected.written.map(({ id }) => id)];
     expect(ids).toEqual(kept.toSorted((x, y) => (x < y ? -1 : 1)));
@@ -125,7 +125,7 @@ describe("the JSON store's rewrite, where its rows go (slice-012c, R8)", () => {
     files.set(path, `${files.get(path) ?? ""}${lineOf({ ...fact, id, author })}`);
     const memory = memoryFileOps(files);
     await rewriteJson(memory.ops, FILES, BY);
-    const read = await readAll(memory.ops, FILES, FACTS, null);
+    const read = await readingAll(memory.ops, FILES, FACTS, null)();
     expect(read.rows.filter(({ stored }) => stored.id === id)).toHaveLength(1);
   });
 
