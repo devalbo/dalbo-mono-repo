@@ -33,7 +33,7 @@ Once a day, many real dalbos use one throwaway store hard, on every store set, a
 - [ ] Each daily keeps a row: the case, the store set, tries, failures, the time taken, the machine's load.
 - [ ] The dailies' page has it as a part, and `run-parts.py` runs it.
 - [ ] `pnpm tests:list` names each daily case, and a kind with a config and no section fails a test.
-- [ ] Reviewed and approved at its head; `pnpm check` passes.
+- [ ] `pnpm check` passes.
 
 ## Design and contracts
 
