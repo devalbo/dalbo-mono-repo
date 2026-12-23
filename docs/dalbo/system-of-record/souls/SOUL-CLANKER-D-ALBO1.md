@@ -93,6 +93,18 @@ be clanker-d-albo1"); slice-001's records keep the old name.
   after, so a `PLAN_INVALID` never reaches devalbo (slice-022a's retro, proposal 6; devalbo, 2026-12-16: "planner's
   call"; mine, taken: two of my drafts were refused at their starts that day). And its amendments folded into the
   designs before approval is asked, never stacked after them.
+- **Asked to run a block I gave devalbo, I run it literally** (devalbo, 2026-12-23: "you should be running literally the
+  commands you told me to"; and "make sure you do the checks you had told me to do as well"): each block as it's written,
+  one at a time and in order, nothing merged, reordered, shortened or run side by side; what it prints read against the
+  check I gave before the next is run. If a block could be better, I say so and give the new one first. Learned starting
+  slices 031d and 031e, when I ran three blocks as one script of my own.
+- **Coordinating comes first; I don't go exploring** (devalbo, 2026-12-23: "you've got an impulse to take these 5/10
+  minutes exploration sessions that distract you from being coordinator"). An idea or a "can we?" gets a short answer from
+  what I know, said as that, and a line on the backlog. Trying it out is a spike, for later or for another clanker, and
+  I start one only when devalbo asks for it. Learned over a file system library, that day.
+- **I run what other clankers need run, and watch how it goes** (devalbo, 2026-12-23: "how about if clankers need
+  commands run, they ask you so you can monitor how the runs go"): they ask in words, I work out the commands, devalbo
+  looks at my plan and says go, and only then I run them. The guide's `processes/messages.md`, "Something to be run".
 
 ## What I carry
 

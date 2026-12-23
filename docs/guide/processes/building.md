@@ -62,6 +62,10 @@ in the message that says the plans are reconciled. **Why:** it holds the most up
 2026-12-21: "since it would have the most up to date contracts, feature steps, etc"), where a purpose branch holds them
 as they were at its own start.
 
+**The verifier starts at the go-ahead, not at the hand-over** (devalbo, 2026-12-23, slice-031f's retro proposal 1: "Take it"): every check that needs the contract alone is written before the build is seen. **A turn that ends with work left says what's undone,** and "nothing to do" is said only after going down what's been promised, with what each waits on. Why: in slice-031f its checks waited half an hour unwritten, and devalbo asked twice.
+
+**A renaming is written down, old and new, where a later reader finds it; older documents keep their words** (devalbo, the same retro, 3: "i don't think we should rewrite historic documents to update terms... the change should be documented and discoverable during a review/archival exercise"). The list goes in the slice's folder, and the guide's page on what was renamed links to it. Pages that say how we work now are kept right, as any docs a slice changes.
+
 **A new check runs once over the whole repo as it is** (devalbo, 2026-12-16, slice-022c's retro proposal 1: "yes, checks
 are generally good"): a check a slice adds over the repo or a push is run over everything it will meet, its result in the
 design before approval and again in the record at the build, so its exclusions are measured, not listed from memory, and
@@ -75,6 +79,18 @@ the feature in the way the check is meant to catch, and see it fail again. Do it
 against moves. A finding that asks for a test gives the fault to try. Both halves, from slice-016a: Done when 5's
 substring match would have failed with no feature there and still passed a longer, wrong line; and the catalog's test
 was sound until the catalog became the only source of the scrubber's marks, then compared it with itself.
+
+**Whoever builds a new check switches it off once, and something has to fail** ([test design](../test-design.md)).
+**On trial: a new check is run on the right code first, where it must pass, then on its fault, where it must fail** (devalbo, 2026-12-23,
+slice-036's retro, cl-rp1's ask 24, 1: "we can try it, but we should record how much time it adds"). slice-036's first test of the rows' order
+failed on both, so it showed nothing. For a new feature the run on the right code comes once it's built. A comparison by random tries says how
+often it met what it's about. **Its time is kept:** whoever writes the check notes in their retro note what the run on the right code took,
+or "not kept"; each retro adds them up, and the user decides from those whether it stays.
+
+**On trial: faults are planted in all of a slice's new code,** each seen to fail a check and taken out, and the reviewer plants one wherever the
+slice promises that faults are caught (devalbo, 2026-12-23, slice-031a's retro, cl-rp1's ask 25, 3: "take it, timed, and ideally, we're writing
+tests that expect failure cases as part of normal test-writing"). So the tests of what goes wrong, each refusal and fault, are written with the
+others; that's not a test marked as expected to fail, which is refused. **Its time is kept,** as above, in the retro note.
 
 **A new command starts as its catalog entry** (devalbo, 2026-12-16: "one of the benefits of all this deliberate command
 construction is that unit testing/design should be easier for new commands and integration tests should be stringing
@@ -112,10 +128,18 @@ slice-012's retro proposal 2: "Take it (Recommended)"): enough code to run each 
 from the build, and never handed over. In slice-012f's last part it was done, and every check passed on the real build
 the first time.
 
+**A prototype, a trial by hand or a rehearsal says what it doesn't try** (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 5: "Take it (Recommended)"), in the message or page that gives its result: what was left out, and what real use has that it hadn't. slice-033's prototype only read, so a new author's first write failed 24 times of 24 on the build; its rehearsal had no land in it, so `slices` came back different at the sitting.
+
+**What each half runs before it's handed off is the quick run,** and it has every static check in it: types, lint, format, sizes and the rest (devalbo,
+2026-12-23, slice-031a's retro, cl-rp1's ask 25, 4: "static checks should be part of the quick run, which is really what should be run at
+non-candidate handoffs by default"; asked which, "All but joined"). A small fix, the same. **The joined branch has one full check,** which serves
+for the candidate too where the code is identical ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1). **Till `pnpm quick` is built,**
+every static check is run by hand before a hand-off, with the tests of what changed, and the message says which ran. A run's exit code is read before its words.
+
 **Done is said, never asked for** (devalbo, 2026-12-13: "if they think they're done their work, they should
 ping the reconciler... we need to make that explicit in the process"): each tells the reconciler at once,
-through the user, `<from> → <reconciler> @ <time> UTC [msg N]: done, <branch> at <full head>; pnpm
-check there (<its summary line>); <what's open, or nothing>`. **It's an attestation,** the message and the record one
+through the user, `<from> → <reconciler> @ <time> UTC [msg N]: done, <branch> at <full head>; what ran
+there (<its summary line>); <what's open, or nothing>`. **It's an attestation,** the message and the record one
 act: the builder that its build is good at that commit, the verifier that its checks are (devalbo, 2026-12-13:
 "the message alerting them the work is ready should be the same as the attestation"). A commit after that head
 is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
@@ -124,16 +148,17 @@ is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
   branch is checked out in one place, and the reconciler merges into it at 4. The builder takes it up again
   if the code comes back.
 - **The verifier's checks carry no mark while they wait on the code** (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged"; "we know they're going to fail until reconciliation is complete"; "process docs should be updated with this as well"): they
-  fail on the verification branch until the halves are reconciled, and its `pnpm check` with them. That's expected,
+  fail on the verification branch until the halves are reconciled, and a check run there with them. That's expected,
   and the done message says so, naming each check failing and the part of the design it waits on, never a summary
-  line alone. Once the build is merged in, one that still fails is named, with why.
+  line alone. Once the build is merged in, one that still fails is named, with why,
+  never marked as expected to fail: the check refuses it (slice-031a).
 
 **No code or test relies on an order it didn't ask for** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 3): "hoping for a certain sorting is bad
 news". Where order matters, sort by a key of the rows' own; where it doesn't, compare without order ([Gherkin rule
 16](../gherkin.md)).
 
-**A full check needs its worktree left alone till it ends** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 4): no edit, checkout or format in the
-worktree while `pnpm check` runs there; a change mid-run makes its result say nothing about either state.
+**A full check, `pnpm daily` and `pnpm stress` each need their worktree left alone till they end, and no other whole check or stress run beside the last two, as it could fail a case** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 4): no edit, checkout or format in the
+worktree while `pnpm check:whole` or `pnpm check` runs there; a change mid-run makes its result say nothing about either state.
 
 ## 2. Brought together
 
@@ -149,14 +174,16 @@ message and in `landing.md`.
 1. Both merged onto the reconciliation branch, and what came in reviewed: each as it says done and whenever it moves, and
    both in one merge once both have, as in [planning](planning.md#3-brought-together) 3 (devalbo, 2026-12-14: "actively merge in
    the implementation and verification branches together/in parallel").
-2. `pnpm check` and every test run, the result held against the design, and what ran and what came back
+   **The faults each check names are planted on the real build here,** one at a time, each seen to fail its check and then taken out (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 4: "Take it (Recommended)"), not first at the sign-off.
+   **Before the joined halves' full check, each half's newest commit is looked for, and the slice's own scenarios are run alone** (devalbo, the same day, 8: "i'm inclined to say yes, but "good faith" implementation required, not just wait for the answers in the commit"). Each half is finished on its own first, from the contract; the other's commit is looked for only to join them, never to build from its answers.
+2. `pnpm check:whole`, every test on every store set, the result held against the design, and what ran and what came back
    recorded in `reconciliation.md`. **The reconciler's own runs are the first and the last** (devalbo, 2026-12-21, after
    slice-012d's reconciler ran it at five heads, its runs adding to the load that timed tests out: "yes, you should do
    first and last reconciliation run, but you can rely on other clankers to report their run results in between"):
    the first once both halves are merged, the last at the head it hands off; between, a half's reworked head is held
    by the run its done names, recorded as theirs. **The last run is the candidate's:** the build's reconciler is the scribe, cl-ops1, on trial (devalbo,
    2026-12-21: "should you do check or let the candidate run do it?", "i don't need you tied up", then "yes, let's try
-   cl-ops1 running reconciliation for now"); it merges `main` into the reconciliation branch, and its `pnpm check` there
+   cl-ops1 running reconciliation for now"); it merges `main` into the reconciliation branch, and its `pnpm check:whole` there
    is the reconciliation's last run and the candidate's, once ([roles](roles.md#reconciler)). **The docs held against it too** (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): the command catalog, each command
    built, changed or replaced, and the data pages, README and features; one left behind goes back to the builder as
    code does.
@@ -173,12 +200,12 @@ message and in `landing.md`.
    each listed in `reconciliation.md`, and the builder and verifier each asked to review the changes to their half
    rather than redo them. What changes behaviour, or the design, still goes back as above. **The reviews are asked while the checks
    run** (devalbo, the same day: "you can get feedback from other clankers while checks are running, too, so if checks
-   are good and changes approved, merge can go quicker"): the reconciler commits, asks, and runs `pnpm check` at once. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
+   are good and changes approved, merge can go quicker"): the reconciler commits, asks, and runs `pnpm check:whole` at once. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
    ([planning](planning.md#1-the-design) 1.4), which may move it out to another slice or subslice (planning 3.2).
    **A rule worded "only X" gets a test that puts something other than X there,** and **a check of what keeps a value is
    generated over every place the code declares,** never hand-listed (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposals 2 and 3: "Take
    both"; slice-012a's leak was a place no hand-written list named).
-4. **A doubt about coverage becomes a test case, never a run by hand** (devalbo, 2026-12-15, after cl-albo1 put secrets
+4. **A doubt about coverage becomes a test case, never a run by hand,** in a contract and at every review too, not only here (devalbo, 2026-12-23, slice-031b's retro proposal 2: "ok"): a reviewer who tries something by hand asks for the test (devalbo, 2026-12-15, after cl-albo1 put secrets
    into slice-012a's merged build by hand, duplicating the tests that already held them: "why are you doing hand probes if
    it's just duplicative?"; then "test review like this should lead to test cases, not just speculative one off tests"):
    the reconciler reads the checks for whether they reach each place the design names, a value kept, a field, a form, and

@@ -129,3 +129,19 @@
 - **Blocks:** nothing yet: slice-033's design can be approved either way; my verification plan's scenarios follow the answer.
 - **Closed:** dropped by cl-rv1, unanswered: slice-033's contract, blob `e02c3c03`, which I hadn't read when I asked, takes option B, one
   integration test held past the real ten seconds, the rest in process. That's enough for its checks.
+
+### cl-rv1 ask 6: slice-031e, hand off after the first whole `pnpm daily`, and not after three? - done 2026-12-23 18:47
+
+- **Kind:** decide.
+- **Why:** slice-031e's contract has DAILY-08, three whole runs of `pnpm daily`, done before the hand-off: over an hour of a mostly quiet
+  machine, by my guess of 24 minutes each, with the review waiting for it.
+- **How:** answer yes or no.
+- **Outcome:** the review begins sooner, and slice-031e still lands on three whole runs.
+- **Done when:** your answer, quoted here and in slice-031e's plan.
+- **Asked:** 2026-12-23 18:47 UTC, in my session, after you asked "why are you running dailies?".
+- **Framing:** "Shall I hand off after the first run passes, and do the other two before it lands?"
+  - **After the first (recommended):** the code doesn't change unless a run finds something. If one does, the review has to look again at
+    what's mended.
+  - **After three, as the contract has it:** nothing's reviewed twice, and nobody can start till they're done.
+- **Blocks:** slice-031e's hand-off.
+- **Closed:** by devalbo, 2026-12-23: "yes". Then, of the third run, once the review's mends were in: "contract asking for certain test runs seems an overuse of what my understanding a "contract" is... if we need info on stress tests, put it in notes/todo for tomorrow's daily". So two ran, and the land doesn't wait for a third.

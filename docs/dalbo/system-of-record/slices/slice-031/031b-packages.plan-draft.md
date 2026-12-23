@@ -1,10 +1,10 @@
 # slice-031b: the core behind the store interface, a package a store
 
-Branch `slice-031b-packages`. Decided by devalbo.
+Branch `slice-031b-packages`. Built by clanker-vk7, signing as `cl-vk7`; reviewed by clanker-rv1, `cl-rv1`, and for `main` by clanker-rp1, `cl-rp1`. Decided by devalbo.
 
 Affects: every package but `brands` and `limits`; `packages/dalbo` most of all; moon's tasks; the README and the guide's paths
 
-**State: approved** by cl-rp1 (msg 247) and devalbo, 2026-12-22 ("31b - approved"), with its [contract](031b-packages.contract.md). Not started. **slice-031b** (`bfAkNtqm`). After slice-033 lands, since it changes most of these files, and slice-031a, which makes the test each store's package runs.
+**State: approved** by cl-rp1 (msg 247) and devalbo, 2026-12-22 ("31b - approved"), with its contract, `docs/dalbo/system-of-record/slices/slice-031/031b-packages.contract.md` and `.ts` on `records`. **slice-031b** (`bfAkNtqm`). After slice-033 lands, since it changes most of these files, and slice-031a, which makes the test each store's package runs.
 
 ## Why this slice
 
@@ -41,7 +41,7 @@ A store is a package that knows the interface and nothing of commands. A command
 
 ## Design and contracts
 
-1. **Five packages** (sizes at `9bba6d60`'s code, by [the script](checks/packages/split.py)):
+1. **Five packages** (sizes at `9bba6d60`'s code, by the script, `checks/packages/split.py` beside the contract):
 
    | Package              | Holds                                                                                                                  | May import                    | Today                   |
    | -------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------- |
@@ -59,7 +59,7 @@ A store is a package that knows the interface and nothing of commands. A command
 3. **A store's failure is said in its own words by that store.** `whyOf` looks inside drizzle's error today, from shared code. The SQLite store unwraps it as it throws, so facts needs no drizzle.
 4. **The pair and trio stay in `dalbo`.** They're what puts stores together, and know the JSON store's undo. A package of their own would import all three.
 5. **The tests are untangled first, in place** (devalbo, 2026-12-22: "untangle the tests"), then move with what they test. The 22 files in the stores' own folders cover 93 to 98% of each store already, and are tied to dalbo mostly by shared helpers: the contract names each tie and its end.
-6. **Held by a check, not by care:** moon's layers (`library` may not import `tool`), each package's own dependencies, and two lint rules: `node:*`, and another package by its folder. No package reaches into another's `src/`: each has one entry, `src/index.ts`, and facts a second, `dalbo-facts/shared-test`.
+6. **Held by a check, not by care:** moon's layers (`library` may not import `tool`), each package's own dependencies, and two lint rules: `node:*`, and another package by its folder. No package reaches into another's `src/`: each has one entry, `src/index.ts`, and facts a second, `dalbo-facts/shared-test`. **Amended by devalbo, 2026-12-23:** each store's package has a second too, for tests alone ("i approve"), and the tests of the stores together are a package of their own, `dalbo-store-tests`, made last ("actually, let's move teh cross-store tests into its own package,too"), with `dalbo/shared-test` for it to open a store by.
 7. **Names in the data don't change:** `sqlite`, `evolu`, `jsonl-fs`, the store folder, the migrations' names and hashes. So no `facts migrate`.
 8. **Not here:** loading Evolu only when it's needed (031c), fewer scenarios (031d), a browser build, publishing.
 
@@ -71,7 +71,7 @@ A store is a package that knows the interface and nothing of commands. A command
 4. `dalbo-facts` moved out; then SQLite, the JSON store, Evolu, a commit each, its row and its folder added to both in it, `pnpm check` after each. **Each fence moves in the commit that moves what it guards,** seen refusing there: a step later, and the checks between would pass with it gone (cl-vk7/308#3).
 5. The docs' paths; the start-up time; the hand-off.
 
-## Risks
+### Risks
 
 - **Everything in flight collides with it.** It moves about 60 source files and their tests, so it's built and landed with nothing else being built. devalbo, 2026-12-22: "One land, nothing else building (Recommended)".
 - **A fact schema's migration is generated from the schemas,** which move to another package: `drizzle-kit generate` must find no change after the move. Step 4 checks it.
@@ -112,7 +112,9 @@ Not measured yet: each package's unit run alone, against the one run now.
 - **2026-12-22:** cl-rv1 read it (msg 346): two that block, six that ride, all in. The one that matters most: files kept free of Node today would have lost that, with nothing failing.
 - **2026-12-22:** agreed by cl-rp1 (msg 247), its two in.
 - **2026-12-22:** devalbo: "31b - approved", the plan and the contract.
-- **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): how a store's own package opens it, and by which lock, said in the contract.
+- **2026-12-22:** read with the other five by cl-albo1 (`reviews/whole/by-cl-albo1.md` beside the contract): how a store's own package opens it, and by which lock, said in the contract.
 - **2026-12-22:** counted again on slice-033's final code: 44 wrong-way imports in 27 files, not 24 in 19, and where each goes named in the contract (cl-rp1/262#2). Step 2 is about twice what it was.
 - **2026-12-23:** cl-rp1's read of the whole slice (msg 263) and cl-vk7's of the 44 imports (msg 317), one that blocks from each, both in the contract: Evolu's other dalbo a process of its own for the two list cases; `PagesOfRows.of(rows)`, the rows read once a write.
-- **Next:** starts once slice-033 and slice-031a have landed.
+- **2026-12-23:** its contract's code typechecks on slice-033's final code (cl-albo1). slice-036 changed two of the JSON store's files, `jsonRead.ts` and `jsonStore.ts`, and added no import between packages.
+- **2026-12-23:** slice-031a landed at `956e2367`, so nothing is in its way. Built whole by cl-vk7, no halves: it promises no new behavior, and every check there is holds it.
+- **Next:** cl-vk7 builds it, with nothing else being built.

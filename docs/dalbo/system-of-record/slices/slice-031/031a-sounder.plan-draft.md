@@ -130,4 +130,4 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 - **2026-12-23:** devalbo: "yes" (ask 52). Design 4 is two mends and a check, and the mechanism is gone; cl-rp1/263#2 and #3 go with it.
 - **2026-12-23:** cl-rv1 read it again and can build it as written (msg 362); cl-vk7/318#1 in the contract, the other dalbo ending with its test.
 - **2026-12-23:** cl-rp1 built the read-only mend in scratch (msg 270): three that block and three that ride, all in the contract. As first written, dalbo would have said to move a good store aside.
-- **Next:** cl-rv1 builds it, whole.
+- **2026-12-23:** built by cl-rv1, reviewed by cl-vk7 and cl-rp1, landed at `956e2367`. The guide's words written in.

@@ -1,6 +1,8 @@
 import { basename } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
+import { devCheck } from "./devChecks.ts";
+import type { DevCheckType } from "./devCheck.contract.ts";
 
 /** The kinds of test a daily runs, in one list, and which kind a package's config is (slice-031e's contract). */
 
@@ -21,16 +23,16 @@ export const DAILY_KINDS = [
 ] as const satisfies readonly string[];
 type DailyKind = (typeof DAILY_KINDS)[number];
 
-/** The moon task that runs each kind in a daily, where it isn't the kind's own name: a kind left out doesn't compile. */
-export const DAILY_TASKS = {
-  unit: "coverage",
-  seams: "seams",
-  integration: "integration",
-  property: "property",
+/** The check that runs each kind in a daily, by its moon task, where it isn't the kind's own name: a kind left out doesn't compile. */
+export const DAILY_TASKS: Readonly<Record<DailyKind, DevCheckType>> = {
+  unit: devCheck("coverage"),
+  seams: devCheck("seams"),
+  integration: devCheck("integration"),
+  property: devCheck("property"),
   // Each on every store it could differ on (slice-031d).
-  scenarios: "scenarios-whole",
-  stress: "stress",
-} as const satisfies Readonly<Record<DailyKind, string>>;
+  scenarios: devCheck("scenarios-whole"),
+  stress: devCheck("stress"),
+};
 
 const CONFIG = /^vitest(?:\.(?<kind>[a-z-]+))?\.config\.ts$/u;
 

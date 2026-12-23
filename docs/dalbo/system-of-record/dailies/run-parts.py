@@ -4,7 +4,7 @@
 # during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
-#   parts: 3 4 5 6 8 9 10 11 13 14 17 19 (all, by default); 3, 10, 13, 14 and 19 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#   parts: 3 4 5 6 8 9 10 11 13 14 17 19 20 22 (all, by default); 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
 #
 # Writes, beside this file, in <date>/:
 #   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
@@ -13,7 +13,7 @@
 import hashlib, json, os, platform, random, re, subprocess, sys, time
 
 date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
-wanted = sys.argv[3:] or ['3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19']
+wanted = sys.argv[3:] or ['3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22']
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, date)
 os.makedirs(out, exist_ok=True)
@@ -104,7 +104,8 @@ def smells(text, codes):
         rules[m.group(2)] = rules.get(m.group(2), 0) + 1
         f = re.sub(r'^packages/([^/]+)/src/([^/:]+)(/.*)?$', r'\1/src/\2', m.group(1))
         folders[f] = folders.get(f, 0) + 1
-    return {'warnings': sum(rules.values()), 'by_rule': rules, 'by_folder': folders}
+    off = {k: int(n) for k, n in re.findall(r'^  (\S.*): (\d+)$', text.split('switched off: ', 1)[1], re.M)}
+    return {'warnings': sum(rules.values()), 'by_rule': rules, 'by_folder': folders, 'switched_off': off}
 
 
 def branches(text, codes):
@@ -195,11 +196,11 @@ parts = {
         'print(next(r[\'version\'] for r in json.load(sys.stdin) if r[\'version\'].startswith(\'v$major.\')))")"',
     ], outdated),
     '5': lambda: run('5', f'fresh property seed {seed}',
-                     [f'DALBO_SEED={seed} npx moon run :property'],  # every package tagged `property` (slice-022c)
+                     [f'DALBO_SEED={seed} DALBO_TEST_RUN=daily npx moon run :property'],  # every package tagged `property` (slice-022c), those tagged `test-phase:daily+` too (slice-031f)
                      property_) | {'seed': seed},
     '6': lambda: run('6', 'a timing', ['/usr/bin/time -p node packages/dalbo/bin/dalbo.ts slices >/dev/null'] * 3,
                      timings, env={'DALBO_TIMINGS': '1'}),
-    '8': lambda: run('8', 'code smells', ['npx oxlint -c .oxlintrc.smells.json packages'], smells),
+    '8': lambda: run('8', 'code smells', ['npx oxlint -c .oxlintrc.smells.json packages', f'python3 -I {os.path.join(here, "count-switched-off.py")} {tree}'], smells),
     '9': lambda: run('9', 'branches', [BRANCHES], branches),
     '17': lambda: run('17', 'the backlog', ['echo "=== slices"; node packages/dalbo/bin/dalbo.ts slices'], backlog),
 }
@@ -217,6 +218,22 @@ parts['13'] = lambda: run('13', 'findings riding', [f'{TOOL("check-findings.py")
 parts['14'] = lambda: run('14', 'sessions scanned', [f'{TOOL("check-sessions.py")} {os.path.join(RECORDS, "docs/dalbo/system-of-record/sliks")}'],
                           lines_first)
 parts['19'] = lambda: run('19', 'command ideas aged', [f'{TOOL("check-named.py")} {RECORDS} {date}'], lines_first)
+parts['20'] = lambda: run('20', "the guide's tags against the code's", [f'{TOOL("check-tags.py")} {RECORDS} {tree}'], lines_first)
+parts['22'] = lambda: run('22', "what's not built yet", [f'{TOOL("check-waiting.py")} {tree}'], lines_first)
+
+
+def daily(text, codes):
+    # each half's own line, and stress-rows.py's first; a kind that fails is named in 24.txt by moon's summary
+    return {'halves': re.findall(r'^daily: (.+): (passed|failed)', text, re.M),
+            'stress': re.findall(r'^\d+ of \d+ cases had a try fail.*$|^no rows at .*$', text, re.M)}
+
+
+# Every kind of test, stress last (slice-031e), some 25 minutes: named by hand, once it's on `main`, in place of part 5,
+# since its property tests are in it. One seed for them all; a failure says its own.
+if '24' in wanted:
+    SEED = str(random.randrange(1, 100000))
+    parts['24'] = lambda: run('24', f'every kind of test, seed {SEED}',
+                              ['pnpm daily', f'{TOOL("stress-rows.py")} {date} {tree} {utc()}'], daily, env={'DALBO_SEED': SEED})
 parts['11'] = parts['9']
 runs = []
 for p in wanted:

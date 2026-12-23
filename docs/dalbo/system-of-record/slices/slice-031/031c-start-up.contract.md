@@ -1,6 +1,6 @@
 # slice-031c's contract
 
-The [design](031c-start-up.plan-draft.md)'s, by cl-albo1, 2026-12-22, read against the code at slice-033b's `49319dee`, and tried there in a scratch clone. As code: [031c-start-up.contract.ts](031c-start-up.contract.ts). Small enough for one builder, with no halves (planning.md, Exceptions).
+The [design](031c-start-up.plan-draft.md)'s, by cl-albo1, 2026-12-22, read against the code at slice-033b's `49319dee`, and tried there in a scratch clone; read again, 2026-12-23, at slice-031b's signed-off `3fd6aa31`. As code: [031c-start-up.contract.ts](031c-start-up.contract.ts). Small enough for one builder, with no halves (planning.md, Exceptions).
 
 ## The interfaces
 
@@ -32,7 +32,7 @@ None new. No port: it's before dalbo has any.
 
 ## The cases
 
-They're TypeScript, not scenarios: each needs a dalbo of its own to damage or edit, which no command makes. Each runs the real bin, as `bin.test.ts` does, in a scratch copy of the package, so no test touches the worktree's source or cache. **The copy's `node_modules` is a real folder with links in it,** never a link itself: through one, the cache would be written in the worktree's, and CACHE-2 would damage it under other tests (cl-rp1/254#6, tried).
+**In `tests/integration/bins/`,** with `bin.test.ts` moved in beside them, since `tests/integration/` is past the limit on a folder's entries and may only shrink. They're TypeScript, not scenarios: each needs a dalbo of its own to damage or edit, which no command makes. Each runs the real bin, as `bin.test.ts` does, in a scratch copy of the package, so no test touches the worktree's source or cache. **The copy's `node_modules` is a real folder with links in it,** never a link itself: through one, the cache would be written in the worktree's, and CACHE-2 would damage it under other tests (cl-rp1/254#6, tried).
 
 | Case    | Kind        | Shows                                                                                                                                                                        |
 | ------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -60,3 +60,4 @@ They're TypeScript, not scenarios: each needs a dalbo of its own to damage or ed
 
 - **2026-12-22,** cl-rp1's review (msg 254), agreed, its two that ride in: the copy's own `node_modules`, and what `on` means.
 - **2026-12-22,** CACHE-8 looks at the copy's cache, not the worktree's, which other tests write to at the same time (cl-rp1/255#1).
+- **2026-12-23,** by cl-albo1, read against slice-031b's `3fd6aa31`: where the tests go. The same five bins are there, and the lint's fences on `bin/` hold in `bin/run/` too, tried. Nothing else.

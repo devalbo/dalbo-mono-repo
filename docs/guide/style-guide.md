@@ -59,8 +59,8 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
 
 ## How it's run
 
-`pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :scenarios :exclusions :format
-:sizes :limits :secrets-scan`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.98.0, with
+`pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format
+:sizes :limits :package-rules :secrets-scan`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.98.0, with
 `oxlint-tsgolint` 7.1.2000 for the type-aware rules, which reads deprecations too), so rules that need types (`strict-boolean-expressions`,
 `no-unsafe-*`) hold. `docs/` and `archive/` aren't linted. **Tests are linted as code is,** every limit included: a `describe` is a
 function, so one over 50 lines is refused, and a test file is split into `describe`s by subject (cl-vk7's msg 99).
@@ -130,14 +130,14 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
 
 **Fences, by folder** (`no-restricted-imports` and `no-restricted-properties`, each refusal saying why):
 
-- **`@evolu/*`** only in `packages/dalbo/src/facts/evolu*.ts` and `src/facts/evolu/` (slice-003a2a, Design 8; the folder by slice-033).
-- **`node:sqlite`** only in `src/facts/sqliteFile.ts`: SQLite is opened one way, by `openedSqlite`, so no file is met before its wait is set (slice-033, Design 1).
-- **`node:*`** refused in `src/facts/` but for its Node stores (`sqliteStore.ts` and the `layout/` files listed in the
-  config) and Evolu's Node files; and refused in `src/facts/migrating/` but `readOld.ts` (slice-003a2a). Elsewhere in
+- **`@evolu/*`** only in `packages/store-evolu/src/` (slice-003a2a, Design 8; a package of its own since slice-031b).
+- **`node:sqlite`** only in `packages/store-sqlite/src/sqliteFile.ts`: SQLite is opened one way, by `openedSqlite`, so no file is met before its wait is set (slice-033, Design 1).
+- **`node:*`** nowhere in `dalbo-facts` or `dalbo-store-json`. In `dalbo-store-sqlite`, only `sqliteFile.ts`, `sqliteStore.ts` and `nodeLock.ts`; in `dalbo-store-evolu`, only four files of `src/node/`; in `packages/dalbo/src/facts/`, only six of `layout/`'s and `migrating/readOld.ts`: each named in the config. Elsewhere in dalbo's
   `src/` it isn't refused by the lint yet, though the rule is the same: `node:*` only in `src/adapters/` and Node's
   stores (AGENTS.md; backlog item 86).
-- **`src/facts/v1/`** imported only by the migration that rebuilds a version-1 store (slice-003a2a, chosen 11).
-- **`createdAt`, `updatedAt`** never read outside Evolu's files: dalbo reads a row's `atTime` (slice-003a2a, G1).
+- **`v1/`** imported only by the migration that rebuilds a version-1 store (slice-003a2a, chosen 11).
+- **`createdAt`, `updatedAt`** never read outside `packages/store-evolu/src/`: dalbo reads a row's `atTime` (slice-003a2a, G1).
+- **A package is imported by its name, never by its folder,** and what tests share (`…/shared-test`, `dalbo-vitest-preset`) never from a `src/` or a `bin/` (slice-031b). Which package may use which is `packages/limits/src/packageRules/rules.ts`, held by `:package-rules`.
 - **`mkdtemp` and `mkdtempSync`** refused in every package's `tests/`: a test's temp folder is made by
   `dalbo-vitest-preset`'s `tempFolder`, which removes it at its file's end, so no run leaves its folders behind (slice-022a,
   A13; devalbo, of some 100,000 left in the system's temp folder: "why can't we delete the leftover tmp folders now?").

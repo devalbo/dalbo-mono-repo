@@ -112,5 +112,5 @@ The check alone, and `pnpm check` before and after. cl-vk7's trial: 0.8 s over `
 - **2026-12-23:** a subslice, slice-038b, after 038a: "having devchecktype replacement ready to go makes sense from only having to look at the lines of code one time each" (devalbo).
 - **When what's listed is cleared, later:** every type a file needs is there first, and then the file is gone through once.
 - **2026-12-23:** what of step 2 needs nothing of slice-038a's: the task `naked-types` in the root's `moon.yml`, and `AGENTS.md`'s rule. Tried with a list made for it and not kept: 2,979 in 601 of 908 files, 0.4 s alone, cached the second time; one planted in every package's `src/` and tests and at the root, each named.
-- **Still to come, once slice-038a is on `main`:** the list, for devalbo to approve; `check` and `check:all`; `DEV_CHECK_TYPES`; the times; the hand-off.
+- **2026-12-23:** `main` with slice-038a merged in. `naked-types` in `check`, `check:all` and `DEV_CHECK_TYPES`; the list made by a script, 2,992 naked types in 605 of 917 files, `forGood` empty, and marked not approved. Next: the whole check, and devalbo's word on the list.
 - **Next:** started before slice-031e lands, at devalbo's word; built by cl-vk7. No heavy run while cl-rv1's stress runs.

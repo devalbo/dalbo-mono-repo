@@ -1,0 +1,45 @@
+  # In view.feature, under "What dalbo can't fill is said" (QUAL-02). The slice waits for nothing, since a link is
+  # slice-020's own to make: a `Given` that needs one couldn't qualify (Design 9).
+
+    @slice:041 @test-id:QUAL-02 @not-built:slice-020
+    Scenario: what a slice waits for, of one that waits for nothing
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      When I run "pnpm dalbo view roadmap --author devalbo"
+      Then slice-001's WAITS FOR is "-"
+
+  # In common.feature, beside ALL-07, a command dalbo doesn't have (QUAL-03).
+
+    @slice:041 @test-id:QUAL-03
+    Scenario Outline: a command dalbo is to have, <case>
+      Given these slices have been added:
+        | slice     | name   |
+        | slice-001 | first  |
+        | slice-002 | second |
+      When I run "<command>"
+      Then it prints:
+        """
+        dalbo: NOT_BUILT: <named> isn't built yet: dalbo's slice-020 brings it
+        """
+      And it exits 2
+      And nothing was written
+
+      Examples:
+        | case                         | command                                                                       | named      |
+        | by itself                    | pnpm dalbo next --author devalbo                                              | next       |
+        | with an option it's to have  | pnpm dalbo next --all --author devalbo                                        | next       |
+        | under a command that's built | pnpm dalbo slice link slice-002 --blockedby slice-001 --author devalbo | slice link |
+        | with no author               | pnpm dalbo next                                                               | next       |
+
+    @slice:041 @test-id:QUAL-03b
+    Scenario Outline: a word nobody has planned is the usage error, as it was
+      When I run "<command>"
+      Then it exits 2
+      And it doesn't say "NOT_BUILT"
+
+      Examples:
+        | command                                    |
+        | pnpm dalbo frobnicate --author devalbo     |
+        | pnpm dalbo nexts --author devalbo          |
+        | pnpm dalbo slice frobnicate --author devalbo |

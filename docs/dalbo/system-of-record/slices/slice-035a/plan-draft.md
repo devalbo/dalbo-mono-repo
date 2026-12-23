@@ -39,6 +39,14 @@ For the slices already landed, what came back, why, and who found it: as data, c
 6. **When a clanker is free,** never before building: a long check running elsewhere is a good time for it.
 7. **The examples are settled first,** and everyone sorts by them.
 
+**Conversations are DAGs, with content and addresses** (devalbo, 2026-12-23: "i feel like message series/conversations are becoming DAGs with content"; "and addresses"). Counted from the rows that day, by cl-albo1: 2,563 messages, 4,123 links between them, and no loop. 1,007 messages link to more than one, so a conversation joins again as well as branching, and isn't a tree or a thread. 62 have no link at all.
+
+- **A node:** a message, and from slice-035 a finding, `cl-vk7/370#1`. Its content is its words and its entries.
+- **Its addresses:** its name, `cl-vk7/370`; its id, which is its content's, so it can't be changed unseen; and whom it's to.
+- **A line:** `re`, `supersedes`, `corrects`, `adds`, `after`; and from slice-035, a finding's answer, and a sign-off's wait on one.
+- **So the graph is there already,** in the rows, and only the drawing and the asking are to be made: everything a message led to, what a commit rests on, and the ends nobody has taken up.
+- **For the interview:** whether that's this slice, for history, or a view of its own for today's, `dalbo view conversation <agent>/<N>`.
+
 ## For devalbo, at its interview
 
 - The three points the examples still raise about the form ([examples](examples.md), the end).
