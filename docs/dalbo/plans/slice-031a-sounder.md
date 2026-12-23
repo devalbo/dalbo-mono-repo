@@ -36,17 +36,17 @@ A store that breaks a promise fails one shared test, in seconds, whichever store
 
 ## Done when
 
-- [ ] `factStoreContract` runs on each store as a command opens it, all seven real: SQLite, Evolu, the JSON store, each two of them, and all three; and on the memory store.
-- [ ] Each promise in `store.ts` has a case, or a line saying why not: a table in the contract, checked at review.
-- [ ] Each fault in `checks/planted-faults` is caught by the shared test alone.
-- [ ] A dalbo whose SQLite file is read-only is refused in words that say what to do, for a write and for a read, and works again once they're followed (item 54): ALL-09c passes, and so does each case in the contract.
-- [ ] `facts migrate` writes the repo's name as it is now: V38 passes.
-- [ ] A test or scenario marked as expected to fail is refused by `pnpm check`: a test for each way of marking one; and none is left.
-- [ ] A change in a package reruns the checks of each package that depends on it: seen for types, lint and each kind of test (item 210).
-- [ ] A scenario's step that fails on a dalbo command shows the command, its exit, and its stdout and stderr whole (item 219): a test, for a setup step and for a `Then`.
-- [ ] A run with setup files of its own still cleans its temp folders (item 132): a test.
-- [ ] `init.test.ts`'s V9 prints both runs when it fails, and its cause is found, or it's said that it wasn't (item 88).
-- [ ] What only `@e2e` scenarios hold is listed (item 171).
+- [x] `factStoreContract` runs on each store as a command opens it, all seven real: SQLite, Evolu, the JSON store, each two of them, and all three; and on the memory store.
+- [x] Each promise in `store.ts` has a case, or a line saying why not: a table in the contract, checked at review.
+- [x] Each fault in `checks/planted-faults` is caught by the shared test alone.
+- [x] A dalbo whose SQLite file is read-only is refused in words that say what to do, for a write and for a read, and works again once they're followed (item 54): ALL-09c passes, and so does each case in the contract.
+- [x] `facts migrate` writes the repo's name as it is now: V38 passes.
+- [x] A test or scenario marked as expected to fail is refused by `pnpm check`: a test for each way of marking one; and none is left.
+- [x] A change in a package reruns the checks of each package that depends on it: seen for types, lint and each kind of test (item 210).
+- [x] A scenario's step that fails on a dalbo command shows the command, its exit, and its stdout and stderr whole (item 219): a test, for a setup step and for a `Then`.
+- [x] A run with setup files of its own still cleans its temp folders (item 132): a test.
+- [x] `init.test.ts`'s V9 prints both runs when it fails, and its cause is found, or it's said that it wasn't (item 88).
+- [x] What only `@e2e` scenarios hold is listed (item 171).
 - [ ] `gherkin.md`'s rule 9 and `building.md` say the new form, in the build's commits.
 - [ ] `pnpm check` passes, coverage 100%; the unit run's time before and after is given.
 
@@ -95,7 +95,12 @@ No halves: it's tests, and the planted faults are what checks them (planning.md,
 
 ## Timings
 
-The unit run alone, before and after, on a quiet machine.
+The unit run alone, with coverage, before (`main` at `aedd2136`) and after (this branch with it merged in), 2026-12-23, three each, turn about, the load 2 at the start:
+
+|        | Tests | Runs                   | Median |
+| ------ | ----- | ---------------------- | ------ |
+| before | 2,313 | 32.4 s, 25.9 s, 26.2 s | 26.2 s |
+| after  | 2,468 | 26.2 s, 26.6 s, 26.3 s | 26.3 s |
 
 The trial, on a busy one: the new cases took 5 s on a store without Evolu, about 20 s on one with it. Each store is a test file of its own, so they run beside the others.
 
@@ -122,6 +127,7 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 - **The check on marks is in every run, not a run of its own.** The preset's settings ask Vitest at each run's end, so no test is collected twice, and a run of one file refuses a mark too. A feature's tags are read apart, by the Gherkin parser quickpickle has, since `@e2e` scenarios and `@fails-sqlite` never reach Vitest as a mark.
 - **V9's cause was found already,** in slice-022a (its A16), and mended there: the repo's name was written after `init` let the lock go. What was left was its last two assertions, which didn't print both runs.
 - **The failed step's words come from a hook,** not from `setUp`: it covers every step, one that ran out of time too, and shows a command still running as that.
+- **The guide's words are written after the landing,** not in the build's commits: `gherkin.md`, `building.md`, `merging.md` and `commands.md` are cl-albo1's to write on `records`, and say what's true only once this lands. They're in `slices/slice-031/for-the-landing.md` there.
 - **The trio of memory stores and the JSON store's old tests no longer run the contract:** the real ones do.
 
 ## Closeout
@@ -146,4 +152,5 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 - **2026-12-23:** cl-rp1/263#2 in the contract: an expected failure's words are looked for in what was wrong, not in what the command printed.
 - **2026-12-23:** slice-033 landed and migrated, `main` at `c7c83638`: the build goes on. Step 1's expected failures waited for devalbo (ask 52).
 - **2026-12-23:** devalbo: "yes" (ask 52). Design 4 is two mends and a check, and the mechanism is gone; cl-rp1/263#2 and #3 go with it.
-- **Next:** steps 2 and 3, the shared test and its cases.
+- **2026-12-23:** built whole by cl-rv1. slice-036 landed first, `main` at `aedd2136`, and is merged in.
+- **Next:** the full check, then cl-vk7's review.
