@@ -9,11 +9,10 @@ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { FactStore } from "../../../../src/facts/store.ts";
 import { StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
 import { idOf } from "../../../helpers/idOf.ts";
-import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
+import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/json/jsonStores.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 import { type Trio, trioOf } from "../../../helpers/trio.ts";
-import type { HeldStore } from "../../../../src/facts/storeWhere.ts";
-import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
+import { type HeldStore, JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 /** A write through the trio, in chosen 1's order: what each refusal undoes, and what's still held. */
 

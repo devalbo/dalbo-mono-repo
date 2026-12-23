@@ -3,8 +3,8 @@ import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
 import { staleSettled } from "../../../../../src/facts/json/pages/pagesShared.ts";
 import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
 import { pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
-import { JSON_ROOT } from "../../../../helpers/jsonStores.ts";
-import { memoryFileOps } from "../../../../helpers/memoryFileOps.ts";
+import { JSON_ROOT } from "../../../../helpers/json/jsonStores.ts";
+import { memoryFileOps } from "../../../../helpers/json/memoryFileOps.ts";
 
 /** slice-033b: the stale list settled by a render that let writes in, so a name it didn't see stays. */
 

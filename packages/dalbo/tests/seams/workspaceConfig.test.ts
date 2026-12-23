@@ -10,7 +10,7 @@ import {
   FlagsInvalid,
   workspaceConfigAt,
 } from "../../src/workspace/workspaceConfig.ts";
-import { memoryFileOps } from "../helpers/memoryFileOps.ts";
+import { memoryFileOps } from "../helpers/json/memoryFileOps.ts";
 
 /**
  * slice-012f's S2 (its contract, answers 1, 25, 42 and 52): the flags' port as the JSON store is given it,

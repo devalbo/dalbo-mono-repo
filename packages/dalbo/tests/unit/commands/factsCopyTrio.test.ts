@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import { withStoreAdded } from "../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../src/facts/layout/version.ts";
-import type { HeldStore } from "../../../src/facts/storeWhere.ts";
-import { JSON_STORE_FILES, JSONL_FS } from "../../../src/facts/storeWhere.ts";
+import {
+  type HeldStore,
+  JSON_STORE_FILES,
+  JSONL_FS,
+  storeFolderSchema,
+} from "../../../src/facts/storeWhere.ts";
 import type { DalboFacts, FactOf } from "../../../src/facts/schema.ts";
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { cli } from "../../helpers/cli.ts";
 import {
   type Fake,
@@ -17,7 +20,7 @@ import {
 } from "../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../helpers/fakeLayout.ts";
 import { idOf } from "../../helpers/idOf.ts";
-import { JSON_ROOT } from "../../helpers/jsonStores.ts";
+import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
 import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 

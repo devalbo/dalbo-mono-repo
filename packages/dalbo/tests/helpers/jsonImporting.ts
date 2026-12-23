@@ -3,7 +3,7 @@ import { jsonPathSchema } from "../../src/facts/json/fileOps.ts";
 import { jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";
 import { jsonBuiltAt } from "../../src/facts/layout/make.ts";
 import { madeStoreOf } from "../../src/facts/layout/version.ts";
-import type { JsonStorage } from "./jsonStores.ts";
+import type { JsonStorage } from "./json/jsonStores.ts";
 
 /**
  * The fake importing port given the JSON store's part (slice-012c, item 166): the store built apart

@@ -117,4 +117,5 @@ Not measured yet: each package's unit run alone, against the one run now.
 - **2026-12-23:** cl-rp1's read of the whole slice (msg 263) and cl-vk7's of the 44 imports (msg 317), one that blocks from each, both in the contract: Evolu's other dalbo a process of its own for the two list cases; `PagesOfRows.of(rows)`, the rows read once a write.
 - **2026-12-23:** its contract's code typechecks on slice-033's final code (cl-albo1). slice-036 changed two of the JSON store's files, `jsonRead.ts` and `jsonStore.ts`, and added no import between packages.
 - **2026-12-23:** slice-031a landed at `956e2367`, so nothing is in its way. Built whole by cl-vk7, no halves: it promises no new behavior, and every check there is holds it.
+- **2026-12-23:** steps 1 and 2 built, in place, by cl-vk7: the 44 wrong-way imports are none, and no store's own test needs dalbo or another store. The JSON store's page tests are on two made-up kinds of page, dalbo's real ones through the store kept beside `src/pages`' tests. The four quicker suites pass and no test's name is lost; the whole check and the scenarios are still to run.
 - **Next:** cl-vk7 builds it, with nothing else being built.

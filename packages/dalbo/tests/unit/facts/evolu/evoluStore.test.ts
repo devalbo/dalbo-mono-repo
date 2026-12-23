@@ -1,3 +1,4 @@
+import type { Running } from "../../../../src/facts/basics/processes.ts";
 import { chmod, mkdir, readdir, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { createServer as createHttpServer, type IncomingMessage } from "node:http";
@@ -25,7 +26,6 @@ import { kindsContract } from "../../../helpers/kindsContract.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt } from "../../../helpers/parts.ts";
-import { nodeProcesses } from "../../../../src/adapters/node.ts";
 import { realClock } from "../../../../src/facts/basics/clock.ts";
 
 const freshFolder = (): Promise<EvoluFolder> =>
@@ -47,6 +47,9 @@ afterAll(async () => {
   await relay.running?.stop();
 });
 
+/** Every maker of a folder still runs: none is taken over here (`madeWhole.test.ts` has those). */
+const running: Running = () => Promise.resolve(true);
+
 const relayAddress = (): RelayAddress => relay.running?.address ?? NO_RELAY;
 
 kindsContract("evolu", async () => {
@@ -54,7 +57,7 @@ kindsContract("evolu", async () => {
   return (author, lists) =>
     openEvoluStore(
       { ...DALBO_EVOLU, lists },
-      { folder, author, relay: relayAddress(), clock: realClock, running: nodeProcesses.running },
+      { folder, author, relay: relayAddress(), clock: realClock, running },
     );
 });
 
@@ -67,7 +70,7 @@ describe("the evolu store's folder", () => {
         author: AGENT_A,
         relay: relayAddress(),
         clock: realClock,
-        running: nodeProcesses.running,
+        running,
       })
     )[Symbol.asyncDispose]();
     expect((await stat(join(folder, "authors", "agent-a.secret"))).mode & 0o777).toBe(0o600);
@@ -82,7 +85,7 @@ describe("the evolu store's folder", () => {
         author: AGENT_A,
         relay: relayAddress(),
         clock: realClock,
-        running: nodeProcesses.running,
+        running,
       })
     )[Symbol.asyncDispose]();
     // Evolu adds the author's owner id to the name.
@@ -101,7 +104,7 @@ describe("the evolu store's folder", () => {
         author: AGENT_A,
         relay: relayAddress(),
         clock: realClock,
-        running: nodeProcesses.running,
+        running,
       }),
     ).rejects.toThrow(/EACCES/u);
     await chmod(join(folder, "authors"), 0o700);
@@ -115,7 +118,7 @@ describe("the evolu store's exclusive, alone", () => {
       author: AGENT_A,
       relay: relayAddress(),
       clock: realClock,
-      running: nodeProcesses.running,
+      running,
     });
     expect(await store.exclusive(() => Promise.resolve("done"))).toBe("done");
   });
@@ -129,7 +132,7 @@ describe("the evolu store's syncing", () => {
       author: AGENT_A,
       relay: NO_RELAY,
       clock: realClock,
-      running: nodeProcesses.running,
+      running,
       syncWaitMs: 200,
     });
     expect(await offline.write([sliceAddedFact()])).toMatchObject({ written: 1, skipped: 0 });
@@ -140,7 +143,7 @@ describe("the evolu store's syncing", () => {
         author: AGENT_A,
         relay: relayAddress(),
         clock: realClock,
-        running: nodeProcesses.running,
+        running,
       })
     )[Symbol.asyncDispose]();
     const other = await openEvoluStore(DALBO_EVOLU, {
@@ -148,7 +151,7 @@ describe("the evolu store's syncing", () => {
       author: AGENT_B,
       relay: relayAddress(),
       clock: realClock,
-      running: nodeProcesses.running,
+      running,
     });
     expect(await other.list("sliceAdded")).toHaveLength(1);
     await other[Symbol.asyncDispose]();
@@ -162,7 +165,7 @@ describe("the evolu store's syncing", () => {
         author: AGENT_A,
         relay: relayAddress(),
         clock: realClock,
-        running: nodeProcesses.running,
+        running,
       })
     )[Symbol.asyncDispose]();
     expect(process.cwd()).toBe(before);
@@ -209,7 +212,7 @@ const openedOn = async (at: RelayAddress) =>
     author: AGENT_A,
     relay: at,
     clock: realClock,
-    running: nodeProcesses.running,
+    running,
     syncWaitMs: 300,
   });
 

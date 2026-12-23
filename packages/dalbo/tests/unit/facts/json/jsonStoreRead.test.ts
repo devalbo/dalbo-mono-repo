@@ -2,17 +2,22 @@ import { timedBy } from "../../../helpers/locks/timed.ts";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
+import {
+  StoreUnreadable,
+  readingAll,
+  saidOnce,
+  tornWords,
+} from "../../../../src/facts/json/jsonRead.ts";
 import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
 import { journalOf } from "../../../../src/facts/json/journal.ts";
-import { readingAll, saidOnce, tornWords } from "../../../../src/facts/json/jsonRead.ts";
 import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
 import { lineOf } from "../../../../src/facts/json/logs.ts";
 import { FACTS } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { type StoreFolder, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
-import { JSON_ROOT, jsonStorage, LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
-import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
+import { jsonStorage } from "../../../helpers/json/madeUp.ts";
+import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/json/jsonStores.ts";
+import { memoryFileOps } from "../../../helpers/json/memoryFileOps.ts";
 import { steppedClock } from "../../../helpers/locks/memoryLock.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";

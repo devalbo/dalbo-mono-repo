@@ -1,30 +1,27 @@
+import {
+  MADE_UP,
+  MADE_UP_ROWS,
+  SLICE_001,
+  pagesMade,
+  jsonStorage,
+} from "../../../../helpers/json/madeUp.ts";
 import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
-import { pagesMade } from "../../../../../src/pages/pagesMade.ts";
 import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
 import { agentSchema } from "../../../../../src/facts/sliceSchema.ts";
 import { type PagePath, pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
-import { pageText } from "../../../../../src/pages/kinds.ts";
 import { logOf, placedSchema } from "../../../../../src/facts/json/logs.ts";
 import { idOf } from "../../../../helpers/idOf.ts";
 import { sliceAddedFact } from "../../../../helpers/sliceFacts.ts";
-import { FLAGS_FILE } from "../../../../../src/workspace/workspaceConfig.ts";
-import {
-  JSON_ROOT,
-  type JsonStorage,
-  jsonStorage,
-  LOCK_FOLDER,
-} from "../../../../helpers/jsonStores.ts";
-import { PAGE_ROWS } from "../../../../helpers/pages/pageRows.ts";
-import { logged } from "../../../../helpers/pages/rendering.ts";
-import { SLIK_ROWS } from "../../../pages/slikFixture.ts";
+import { JSON_ROOT, type JsonStorage, LOCK_FOLDER } from "../../../../helpers/json/jsonStores.ts";
+import { logged } from "../../../../helpers/json/rendering.ts";
 
 /** slice-033b: the JSON store's own pages, rendered and staged from, and its journal, never replayed on a store moved on. */
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const FILES = jsonFilesAt(JSON_ROOT);
-const ROWS = [...PAGE_ROWS, ...SLIK_ROWS];
+const ROWS = MADE_UP_ROWS;
 const at = (page: PagePath): JsonPath => jsonPathSchema.parse(`${JSON_ROOT}/${page}`);
 const MADE = pagesMade(ROWS);
 const PATHS = MADE.map(({ page }) => page);
@@ -36,8 +33,8 @@ const LATE = { ...LATE_FACT, id: idOf(LATE_FACT, AUTHOR), author: AUTHOR };
 const LATE_PAGE = pagePathSchema.parse("slices/slice-050/slice.md");
 
 /** A storage whose logs hold `ROWS`. */
-const holding = (): JsonStorage => {
-  const storage = jsonStorage();
+const holding = (sliksPages = true): JsonStorage => {
+  const storage = jsonStorage(sliksPages);
   logged(storage.files, ROWS);
   return storage;
 };
@@ -122,7 +119,7 @@ describe("a staging", () => {
     const [there, pages] = await store.staging((staged) =>
       Promise.resolve([storage.files.get(at(FIRST)), staged.pages] as const),
     );
-    expect(there).toBe(pageText(FIRST, [...ROWS, ...more]));
+    expect(there).toBe(MADE_UP.of([...ROWS, ...more]).textOf(FIRST));
     expect(pages.includes(LATE_PAGE)).toBe(more.length > 0);
     expect(storage.files.has(FILES.pagesStale)).toBe(false);
   });
@@ -151,15 +148,11 @@ describe("what a staging leaves, and what it says", () => {
     expect(storage.said.length).toBe(2);
   });
 
-  it("gives no slik page with sliksPages off", async () => {
-    const storage = holding();
-    storage.files.set(
-      jsonPathSchema.parse(`${JSON_ROOT}/${FLAGS_FILE}`),
-      '{ "sliksPages": false }',
-    );
+  it("gives no page its flag turns off", async () => {
+    const storage = holding(false);
     const store = await storage.open(AUTHOR);
     const pages = await store.staging((staged) => Promise.resolve(staged.pages));
     expect(pages.filter((page) => page.startsWith("sliks/"))).toEqual([]);
-    expect(pages).toContain("slices.md");
+    expect(pages).toContain(SLICE_001);
   });
 });

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Agent } from "../../../src/facts/sliceSchema.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
 import { JournalLeft } from "../../../src/facts/json/jsonWrite.ts";
 import { StoreWriteError } from "../../../src/facts/storeWriteError.ts";
@@ -10,7 +9,7 @@ import { withStore, writeTo } from "../../../src/commands/storeAccess.ts";
 import { asMeOf } from "../../../src/commands/storeChoice.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { idOf } from "../../helpers/idOf.ts";
-import { JSON_ROOT } from "../../helpers/jsonStores.ts";
+import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
 import { plainResult } from "../../helpers/plainError.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
 import { TRIO_SEEN } from "../../helpers/trio.ts";

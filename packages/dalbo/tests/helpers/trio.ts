@@ -5,12 +5,12 @@ import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
 import type { StoreSeen } from "../../src/facts/layout/version.ts";
 import type { FactStore } from "../../src/facts/store.ts";
-import { type JsonStorage, jsonStorage } from "./jsonStores.ts";
-import type { MemoryFileOps } from "./memoryFileOps.ts";
+import { jsonStorage } from "./jsonStores.ts";
+import { type JsonStorage } from "./json/jsonStores.ts";
+import type { MemoryFileOps } from "./json/memoryFileOps.ts";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
 import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
-import type { HeldStore } from "../../src/facts/storeWhere.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
+import { type HeldStore, JSONL_FS } from "../../src/facts/storeWhere.ts";
 
 /** `DevParityStore` over stores in memory, two or three of them (slice-003a3, Design 5 and chosen 1). */
 

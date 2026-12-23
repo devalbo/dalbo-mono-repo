@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { pagesMade } from "../../../../../src/pages/pagesMade.ts";
-import { pagesTouched, pageText } from "../../../../../src/pages/kinds.ts";
-import { PAGE_ROWS } from "../../../../helpers/pages/pageRows.ts";
-import { SLIK_ROWS } from "../../../pages/slikFixture.ts";
+import { pagesMade } from "../../../../src/pages/pagesMade.ts";
+import { pagesTouched, pageText } from "../../../../src/pages/kinds.ts";
+import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
+import { SLIK_ROWS } from "../slikFixture.ts";
 
 /** slice-033b, Design 1: every page made from the rows read once, each as `pageText` makes it alone. */
 

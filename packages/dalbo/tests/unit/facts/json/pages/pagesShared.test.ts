@@ -6,15 +6,15 @@ import {
   jsonPathSchema,
 } from "../../../../../src/facts/json/fileOps.ts";
 import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
-import { pagesMade } from "../../../../../src/pages/pagesMade.ts";
+import { pagesMade, everyPageOver, renderingOver } from "../../../../helpers/json/madeUp.ts";
 import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
 import { measureValueSchema } from "../../../../../src/facts/kinds/brands.ts";
 import type { PagePath, PageRow } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
-import { JSON_ROOT } from "../../../../helpers/jsonStores.ts";
+import { JSON_ROOT } from "../../../../helpers/json/jsonStores.ts";
 import { steppedClock } from "../../../../helpers/locks/memoryLock.ts";
-import { memoryFileOps } from "../../../../helpers/memoryFileOps.ts";
+import { memoryFileOps } from "../../../../helpers/json/memoryFileOps.ts";
 import { manyPages } from "../../../../helpers/pages/manyPages.ts";
-import { everyPageOver, logged, renderingOver } from "../../../../helpers/pages/rendering.ts";
+import { logged } from "../../../../helpers/json/rendering.ts";
 import { everyPageShared } from "../../../../../src/facts/json/pages/pagesShared.ts";
 
 /** slice-033b, Design 1: a render that lets the lock go between its turns, and what a write can do meanwhile. */

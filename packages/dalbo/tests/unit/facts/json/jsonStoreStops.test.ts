@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import { JournalLeft } from "../../../../src/facts/json/jsonWrite.ts";
-import { everyPageOver } from "../../../helpers/pages/rendering.ts";
-import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
+import { everyPageOver, jsonStorage } from "../../../helpers/json/madeUp.ts";
+import { memoryFileOps } from "../../../helpers/json/memoryFileOps.ts";
 import type { JsonStore } from "../../../../src/facts/json/jsonStore.ts";
 import type { DalboFacts } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { factOf } from "../../../helpers/kindFacts.ts";
-import { JSON_ROOT, type JsonStorage, jsonStorage } from "../../../helpers/jsonStores.ts";
+import { JSON_ROOT, type JsonStorage } from "../../../helpers/json/jsonStores.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 
 /**
@@ -156,7 +156,7 @@ describe("every page rendered over a write stopped with its journal left (slice-
     expect(pages.map(({ found }) => found)).toContain("written");
     expect(
       storage.files.get(jsonPathSchema.parse(`${JSON_ROOT}/slices/slice-001/slice.md`)),
-    ).toContain("building");
+    ).toContain("sliceStateSet ");
   });
 });
 

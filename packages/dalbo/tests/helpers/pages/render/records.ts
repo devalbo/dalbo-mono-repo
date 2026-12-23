@@ -8,8 +8,9 @@ import { staleIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
 import { type DalboFacts, FACTS } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { KeptOf } from "../../../../src/facts/store.ts";
-import { JSON_ROOT, jsonStorage, type JsonStorage } from "../../jsonStores.ts";
-import { memoryFileOps } from "../../memoryFileOps.ts";
+import { jsonStorage } from "../../jsonStores.ts";
+import { JSON_ROOT, type JsonStorage } from "../../json/jsonStores.ts";
+import { memoryFileOps } from "../../json/memoryFileOps.ts";
 import { madeAlone } from "../madeAlone.ts";
 
 /** The records a render finds (slice-033b, P-RENDER): the logs, and each page right, out of date, gone, by hand or not writable. */

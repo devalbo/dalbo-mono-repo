@@ -13,7 +13,7 @@ import { cli } from "../../helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { NOTHING } from "../../helpers/fakeLayout.ts";
 import { memoryCheckpoints } from "../../helpers/git/memoryCheckpoints.ts";
-import { JSON_ROOT } from "../../helpers/jsonStores.ts";
+import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
 
 /** `records checkpoint` (slice-033b, Design 2), over a store in memory and git in memory. */
 

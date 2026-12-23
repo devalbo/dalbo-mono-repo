@@ -8,9 +8,11 @@ import {
   FlagsInvalid,
   workspaceConfigAt,
 } from "../../../src/workspace/workspaceConfig.ts";
-import { JSON_ROOT, pagePortsOver } from "../../helpers/jsonStores.ts";
-import { memoryFileOps } from "../../helpers/memoryFileOps.ts";
-import { everyPageOver, logged } from "../../helpers/pages/rendering.ts";
+import { pagePortsOver } from "../../helpers/jsonStores.ts";
+import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
+import { memoryFileOps } from "../../helpers/json/memoryFileOps.ts";
+import { everyPageOver } from "../../helpers/pages/rendering.ts";
+import { logged } from "../../helpers/json/rendering.ts";
 import { PAGE_ROWS } from "../../helpers/pages/pageRows.ts";
 import { SLIK_ROWS } from "./slikFixture.ts";
 

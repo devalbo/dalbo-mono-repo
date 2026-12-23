@@ -10,7 +10,7 @@ import { cli } from "../../../helpers/cli.ts";
 import { exportedOf, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.ts";
 import { path } from "../../../helpers/fakeContext.ts";
 import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
-import { LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
+import { LOCK_FOLDER } from "../../../helpers/json/jsonStores.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import {
   CLANKER,

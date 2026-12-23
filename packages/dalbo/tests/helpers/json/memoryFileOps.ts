@@ -1,5 +1,5 @@
-import { fileTextSchema } from "../../src/facts/basics/paths.ts";
-import type { FileOps, JsonPath } from "../../src/facts/json/fileOps.ts";
+import { fileTextSchema } from "../../../src/facts/basics/paths.ts";
+import type { FileOps, JsonPath } from "../../../src/facts/json/fileOps.ts";
 
 /**
  * The JSON store's file operations in memory (slice-003a3, Design 11): each operation recorded, in

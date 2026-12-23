@@ -9,8 +9,8 @@ import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import { FACTS, factIdSchema } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { rawRowOf } from "../../../helpers/kindRows.ts";
-import { JSON_ROOT } from "../../../helpers/jsonStores.ts";
-import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
+import { JSON_ROOT } from "../../../helpers/json/jsonStores.ts";
+import { memoryFileOps } from "../../../helpers/json/memoryFileOps.ts";
 
 /**
  * The JSON store's old rows rewritten through its journal (slice-012c, R8; round 7, 23): every row

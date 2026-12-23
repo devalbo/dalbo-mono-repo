@@ -11,7 +11,7 @@ import {
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import type { FactStore, Written } from "../../../src/facts/store.ts";
 import { type HeldStore, JSONL_FS } from "../../../src/facts/storeWhere.ts";
-import { JSON_ROOT } from "../../helpers/jsonStores.ts";
+import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
 import { idOf } from "../../helpers/idOf.ts";
 import { heldOver, memoryStore, type Row } from "../../helpers/memoryStore.ts";
 import { type Gate, gate } from "./turns.ts";

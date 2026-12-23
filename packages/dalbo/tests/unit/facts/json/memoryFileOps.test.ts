@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fileTextSchema } from "../../../../src/facts/basics/paths.ts";
 import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { memoryFileOps, Stopped } from "../../../helpers/memoryFileOps.ts";
+import { memoryFileOps, Stopped } from "../../../helpers/json/memoryFileOps.ts";
 
 const log = jsonPathSchema.parse("/root/store/slices/slice-1/slice.log.jsonl");
 const journal = jsonPathSchema.parse("/root/store/journal.jsonl");

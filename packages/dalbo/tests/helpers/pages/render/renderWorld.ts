@@ -13,9 +13,9 @@ import type { KeptOf } from "../../../../src/facts/store.ts";
 import { pagesTouched } from "../../../../src/pages/kinds.ts";
 import type { PagePath } from "../../../../src/facts/json/pages/pagesOfRows.ts";
 import { factOf } from "../../kindFacts.ts";
-import { LOCK_FOLDER } from "../../jsonStores.ts";
+import { LOCK_FOLDER } from "../../json/jsonStores.ts";
 import { timedBy } from "../../locks/timed.ts";
-import { memoryFileOps } from "../../memoryFileOps.ts";
+import { memoryFileOps } from "../../json/memoryFileOps.ts";
 import { keptAs, keptBySeed, pick } from "../rowsBySeed.ts";
 import { AUTHOR, FILES, logsText, pathOf, type Records } from "./records.ts";
 
