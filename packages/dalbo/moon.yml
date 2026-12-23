@@ -10,7 +10,8 @@ fileGroups:
     ["/docs/dalbo/slice-lifecycle.md", "/docs/dalbo/plans/TEMPLATE.md", "/docs/dalbo/features/**/*"]
 tasks:
   coverage:
-    inputs: ["@group(docs)"]
+    # The files dalbo ships beside its code, which tests hold to it (cl-vk7/329#8).
+    inputs: ["@group(docs)", "schemas/**/*", "defaults/**/*"]
   # Each kind of test but unit runs apart, with no coverage (slice-014; dalbo-vitest-preset).
   integration:
     command: "vitest"
