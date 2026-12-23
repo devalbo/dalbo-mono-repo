@@ -1,7 +1,7 @@
 import { basename } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { devCheck } from "./devCheck.ts";
+import { devCheck } from "./devChecks.ts";
 import type { DevCheckType } from "./devCheck.contract.ts";
 
 /** The kinds of test a daily runs, in one list, and which kind a package's config is (slice-031e's contract). */

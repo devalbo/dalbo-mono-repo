@@ -40,7 +40,7 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
 - **The checks are one list,** `DEV_CHECK_TYPES` (`src/daily/devCheck.contract.ts`): in code a check is named by
   `devCheck("coverage")`, and a word that isn't in the list doesn't compile. `dev-checks.json` at the root is where each
-  runs, by moon's files, written by `node packages/vitest-preset/bin/devChecks.ts`: a package gone from a check is a line in its
+  runs, by moon's files, written by `pnpm dev-checks:write`: a package gone from a check is a line in its
   diff. A package's task that only adds inputs to a shared one doesn't count, as moon runs nothing for it once the tag is
   lost, and passes (slice-038a).
 - **The daily's kinds are one list,** `DAILY_KINDS`, each with its moon task in `DAILY_TASKS` (`src/daily/kinds.ts`): a kind

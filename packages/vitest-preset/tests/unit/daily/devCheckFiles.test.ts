@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { checkedPackageSchema } from "../../../src/daily/devCheck.contract.ts";
+import { devCheckPlacesSchema } from "../../../src/daily/devCheck.contract.ts";
 import { type DevCheckFiles, placesIn } from "../../../src/daily/devCheckFiles.ts";
+import { changed, OURS, saidOf } from "./asked.ts";
 
 /** How moon's files are read for where each check runs (slice-038a, Design 8), on files made up here. */
 
@@ -13,12 +14,41 @@ tasks:
     command: "vitest"
 `;
 
-type Text = DevCheckFiles["packageJson"];
+type Text = DevCheckFiles[string];
 /** Which of lint, coverage and sizes one package runs, its moon.yml as given. */
-const runs = (own: Text, shared: readonly Text[] = [SHARED]) => {
-  const places = placesIn({ shared, own: new Map([[checkedPackageSchema.parse("one"), own]]) });
-  return (["lint", "coverage", "sizes"] as const).filter((check) => places[check].length > 0);
+const runs = (own: Text, shared: Text = SHARED) => {
+  const root = 'tasks:\n  format:\n    command: "oxfmt"\n';
+  const places = placesIn({
+    "moon.yml": root,
+    ".moon/tasks/checks.yml": shared,
+    "packages/one/moon.yml": own,
+  });
+  return (["lint", "coverage", "sizes"] as const).filter((check) => places[check] !== undefined);
 };
+
+describe("dev-checks.json", () => {
+  it("is what moon's files say", () => {
+    const kept = devCheckPlacesSchema.parse(JSON.parse(OURS["dev-checks.json"] ?? ""));
+    expect(kept, "to write it again, and then read its diff: pnpm dev-checks:write").toEqual(
+      placesIn(OURS),
+    );
+  });
+
+  // A whole record of the list would fail to parse there, and name nothing (cl-rp1/423#1).
+  it("has a check that runs nowhere named, by either of the two", () => {
+    const { seams: _seams, ...kept } = devCheckPlacesSchema.parse(
+      JSON.parse(OURS["dev-checks.json"] ?? ""),
+    );
+    expect(saidOf({ ...OURS, "dev-checks.json": JSON.stringify(kept) })).toEqual([
+      "runs-elsewhere seams dalbo new",
+    ]);
+    expect(saidOf(changed("packages/dalbo/moon.yml", "\n  seams:\n", "\n  seam:\n"))).toEqual([
+      "no-task seams",
+      "runs-elsewhere seams dalbo gone",
+      "task-not-listed seam",
+    ]);
+  });
+});
 
 describe("the checks a package runs", () => {
   it.each([
@@ -56,14 +86,14 @@ describe("the checks a package runs", () => {
 
 describe("a form of moon's this doesn't read is refused, never passed over", () => {
   it.each([
-    ["tags a line each", "tags:\n  - library\n", [SHARED], /tags isn't written/u],
+    ["tags a line each", "tags:\n  - library\n", SHARED, /tags isn't written/u],
     [
       "a task renamed",
       'tags: ["library"]\nworkspace:\n  inheritedTasks:\n    rename:\n      lint: "linted"\n',
-      [SHARED],
+      SHARED,
       /renamed/u,
     ],
-    ["shared by no tag", 'tags: ["library"]\n', [SHARED.replace("tags", "layers")], /which tags/u],
+    ["shared by no tag", 'tags: ["library"]\n', SHARED.replace("tags", "layers"), /which tags/u],
   ])("%s", (_, own, shared, said) => {
     expect(() => runs(own, shared)).toThrow(said);
   });

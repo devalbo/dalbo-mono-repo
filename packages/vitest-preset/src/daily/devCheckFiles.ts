@@ -18,19 +18,29 @@ import { DAILY_TASKS } from "./kinds.ts";
  */
 
 type Names = Parameters<DevCheckProblems>[0];
-type Package = DevCheckPlaces["lint"][number];
 const textSchema = z.string();
 type Text = z.output<typeof textSchema>;
 
-/** Each file's text: the root's by its name, and moon's by its path. */
-export interface DevCheckFiles {
-  readonly packageJson: Text;
-  /** `.moon/tasks/*.yml`, each text. */
-  readonly shared: readonly Text[];
-  /** The root's moon.yml, and each package's, by its folder's name. */
-  readonly own: ReadonlyMap<Package, Text>;
-  readonly kept: Text;
-}
+/** Each file's text by its path from the root: package.json, dev-checks.json, moon.yml, `.moon/tasks/`'s and each package's. */
+export type DevCheckFiles = Readonly<Record<Text, Text>>;
+
+const textAt = (files: DevCheckFiles, file: Text) => {
+  const text = files[file];
+  if (text === undefined) throw new Error(`${file} isn't there`);
+  return text;
+};
+const sharedIn = (files: DevCheckFiles) =>
+  Object.entries(files)
+    .filter(([file]) => file.startsWith(".moon/tasks/"))
+    .map(([, text]) => text);
+/** The root's moon.yml, and each package's, by its folder's name. */
+const ownIn = (files: DevCheckFiles) => [
+  { name: checkedPackageSchema.parse("root"), text: textAt(files, "moon.yml") },
+  ...Object.entries(files).flatMap(([file, text]) => {
+    const name = /^packages\/(?<name>[^/]+)\/moon\.yml$/u.exec(file)?.groups?.["name"];
+    return name === undefined ? [] : [{ name: checkedPackageSchema.parse(name), text }];
+  }),
+];
 
 /** The lines under a key at the left, up to the next one. */
 const under = (text: Text, key: "tasks" | "inheritedBy" | "workspace") =>
@@ -55,11 +65,10 @@ const commandIn = (body: Text) =>
 const listIn = (text: Text, key: "tags" | "  tags" | "    include" | "    exclude") => {
   const line = new RegExp(String.raw`^${key}:(?<list>.*)$`, "mu").exec(text)?.groups?.["list"];
   if (line === undefined) return null;
-  try {
-    return new Set(z.array(z.string()).parse(JSON.parse(line)));
-  } catch {
+  const list = /^\s*(?<list>\[[^\]]*\])\s*(?:#.*)?$/u.exec(line)?.groups?.["list"];
+  if (list === undefined)
     throw new Error(`moon's ${key.trim()} isn't written as this reads it, ["one", "two"]: ${line}`);
-  }
+  return new Set(z.array(z.string()).parse(JSON.parse(list)));
 };
 
 /** Which packages' tags bring a shared file's tasks: moon has other ways to say it, and none is guessed at. */
@@ -101,21 +110,22 @@ const runBy = (own: Text, shared: readonly Text[]) => {
   return runs;
 };
 
-/** Where each check runs, by moon's files. dev-checks.json is this. */
-export const placesIn = ({
-  shared,
-  own,
-}: Pick<DevCheckFiles, "shared" | "own">): DevCheckPlaces => {
-  const runs = [...own].map(([name, text]) => ({ name, tasks: runBy(text, shared) }));
-  return z.record(z.enum(DEV_CHECK_TYPES), z.array(checkedPackageSchema)).parse(
+/** Where each check runs, by moon's files, one that runs nowhere left out. dev-checks.json is this. */
+export const placesIn = (files: DevCheckFiles): DevCheckPlaces => {
+  const shared = sharedIn(files);
+  const runs = ownIn(files).map(({ name, text }) => ({ name, tasks: runBy(text, shared) }));
+  return devCheckPlacesSchema.parse(
     Object.fromEntries(
-      DEV_CHECK_TYPES.map((check) => [
-        check,
-        runs
-          .filter(({ tasks }) => tasks.has(check))
-          .map(({ name }) => name)
-          .toSorted(),
-      ]),
+      DEV_CHECK_TYPES.map(
+        (check) =>
+          [
+            check,
+            runs
+              .filter(({ tasks }) => tasks.has(check))
+              .map(({ name }) => name)
+              .toSorted(),
+          ] as const,
+      ).filter(([, names]) => names.length > 0),
     ),
   );
 };
@@ -132,7 +142,7 @@ const OURS: ReadonlySet<unknown> = new Set(["check", "check:all", "daily", "stre
 
 /** All `devCheckProblems` is given, from the files. */
 export const devCheckNamesIn = (files: DevCheckFiles): Names => {
-  const { scripts } = scriptsSchema.parse(JSON.parse(files.packageJson));
+  const { scripts } = scriptsSchema.parse(JSON.parse(textAt(files, "package.json")));
   const allScript = scriptTextSchema.parse(scripts["check:all"]);
   return {
     scripts: {
@@ -141,9 +151,11 @@ export const devCheckNamesIn = (files: DevCheckFiles): Names => {
       daily: Object.values(DAILY_TASKS).map((task) => checkNameFoundSchema.parse(task)),
       stress: namedIn(textSchema.parse(scripts["stress"])),
     },
-    tasks: [...files.shared, ...files.own.values()].flatMap((text) => tasksIn(text)),
+    tasks: [...sharedIn(files), ...ownIn(files).map(({ text }) => text)].flatMap((text) =>
+      tasksIn(text),
+    ),
     placesNow: placesIn(files),
-    placesKept: devCheckPlacesSchema.parse(JSON.parse(files.kept)),
+    placesKept: devCheckPlacesSchema.parse(JSON.parse(textAt(files, "dev-checks.json"))),
     allScript,
     otherMoonScripts: Object.entries(scripts)
       .filter(([name, script]) => !OURS.has(name) && /\bmoon\s+(?:run|exec)\b/u.test(script))

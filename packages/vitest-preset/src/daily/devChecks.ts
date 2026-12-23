@@ -1,5 +1,5 @@
-import { devCheck } from "./devCheck.ts";
 import {
+  type DevCheck,
   DEV_CHECK_TYPES,
   type DevCheckProblem,
   type DevCheckProblems,
@@ -7,7 +7,10 @@ import {
   devCheckTypeSchema,
 } from "./devCheck.contract.ts";
 
-/** Every way the list of checks, the root's scripts and moon's files disagree (slice-038a, Design 3 and 8). */
+/** The checks by name, and every way their list, the root's scripts and moon's files disagree (slice-038a, Design 2, 3 and 8). */
+
+/** A check named in our own code: a word that isn't in `DEV_CHECK_TYPES` doesn't compile. */
+export const devCheck: DevCheck = (word) => devCheckTypeSchema.parse(word);
 
 type Names = Parameters<DevCheckProblems>[0];
 type Script = keyof Names["scripts"];
@@ -70,8 +73,8 @@ const apart = ({ scripts }: Names): readonly DevCheckProblem[] =>
 
 const moved = ({ placesNow, placesKept }: Names): readonly DevCheckProblem[] =>
   DEV_CHECK_TYPES.flatMap((word) => {
-    const now = placesNow[word];
-    const kept = placesKept[word];
+    const now = placesNow[word] ?? [];
+    const kept = placesKept[word] ?? [];
     const check = devCheck(word);
     return [
       ...kept

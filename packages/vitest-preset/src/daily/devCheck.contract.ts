@@ -54,11 +54,11 @@ export const checkedPackageSchema = defaultBranded(
  * `dev-checks.json` at the root: where each check runs, by moon's files as they are, tags and all. Committed, so a package
  * that loses a check, by its tag or its task, is a line in the diff a reviewer reads, and in the history after.
  */
-export const devCheckPlacesSchema = z.record(
-  // The list's own words: a branded one is no key, and the whole type would come out as `{}`.
-  z.enum(DEV_CHECK_TYPES),
-  z.array(checkedPackageSchema).min(1),
-);
+export const devCheckPlacesSchema = z
+  // The list's own words: a branded one is no key, and the whole type would come out as `{}`. Partial, so a check that runs
+  // nowhere is left out and then named as a problem, where a whole record would only fail to parse (cl-rp1/423#1).
+  .partialRecord(z.enum(DEV_CHECK_TYPES), z.array(checkedPackageSchema).min(1))
+  .refine((places) => Object.keys(places).length > 0, "no check runs anywhere");
 export type DevCheckPlaces = Inferred<typeof devCheckPlacesSchema>;
 
 /** A way the list, the scripts and moon's files disagree. Each is what a rename in one place alone looks like. */
