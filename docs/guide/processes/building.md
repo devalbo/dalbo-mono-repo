@@ -76,6 +76,12 @@ against moves. A finding that asks for a test gives the fault to try. Both halve
 substring match would have failed with no feature there and still passed a longer, wrong line; and the catalog's test
 was sound until the catalog became the only source of the scrubber's marks, then compared it with itself.
 
+**On trial: a new check is run on the right code first, where it must pass, then on its fault, where it must fail** (devalbo, 2026-12-23,
+slice-036's retro, cl-rp1's ask 24, 1: "we can try it, but we should record how much time it adds"). slice-036's first test of the rows' order
+failed on both, so it showed nothing. For a new feature the run on the right code comes once it's built. A comparison by random tries says how
+often it met what it's about. **Its time is kept:** whoever writes the check notes in their retro note what the run on the right code took,
+or "not kept"; each retro adds them up, and the user decides from those whether it stays.
+
 **A new command starts as its catalog entry** (devalbo, 2026-12-16: "one of the benefits of all this deliberate command
 construction is that unit testing/design should be easier for new commands and integration tests should be stringing
 together commands (using gherkin) for "known use cases""; asked whether this is the default for new commands, "yeah").
@@ -128,7 +134,8 @@ is a new one. Before saying it (both: devalbo, 2026-12-13, asked of it: "yeah"):
 - **The verifier's checks carry no mark while they wait on the code** (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged"; "we know they're going to fail until reconciliation is complete"; "process docs should be updated with this as well"): they
   fail on the verification branch until the halves are reconciled, and its `pnpm check` with them. That's expected,
   and the done message says so, naming each check failing and the part of the design it waits on, never a summary
-  line alone. Once the build is merged in, one that still fails is named, with why.
+  line alone. Once the build is merged in, one that still fails is named, with why,
+  never marked as expected to fail: the check refuses it (slice-031a).
 
 **No code or test relies on an order it didn't ask for** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 3): "hoping for a certain sorting is bad
 news". Where order matters, sort by a key of the rows' own; where it doesn't, compare without order ([Gherkin rule

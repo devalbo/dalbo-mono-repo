@@ -687,3 +687,77 @@
 - **Blocks:** slice-031a's step 1, and slice-031f's `expect` and `fails-with`. Not the rest of slice-031a.
 - **Asked:** 2026-12-23.
 - **Answered:** 2026-12-23, (a): "yes". Both mended in slice-031a, and no test may be marked as expected to fail. Closed.
+
+### cl-albo1 ask 53: approvals recorded now, or after the workflows slice
+
+- **Kind:** decide.
+- **Framing:** slice-002c, approved 2026-12-14, records plans and approvals and also moves a slice's state by rules read from `dalbo/workflows.json`. Those rules are slice-003a2b's, parked since 2026-12-15, so approvals wait on it too. (a) Record approvals first: `slice plan` and `slice approve`, with their refusals (your own part, a part changed since), states still set by `slice set`; the engine and `slice pick-up` stay with slice-003a2b, for later (recommended: it frees slice-035, and is the part done by hand most). (b) Pick slice-003a2b up first, then 002c as designed: states move by themselves, for two slices' work before the first approval is kept.
+- **Blocks:** slice-002c's design; slice-035's contract.
+- **Asked:** 2026-12-23.
+- **Answered:** 2026-12-23, (a): "Approvals first (Recommended)". Closed.
+
+### cl-albo1 ask 54: a sign-off in a message, and one by a command: one record or two
+
+- **Kind:** decide.
+- **Framing:** slice-035 lets a message carry `handed off`, `signed off` and `sent back` as rows. slices 002c and 003b have commands for the same acts, with rows of their own since slice-003a2a: `planApproved`, `mergeRequested`, `mergeReviewed`, `workDone`, `workAccepted`. (a) One record, two ways to write it: the entry in a message and the command write the same row, and the command sends the message (recommended; devalbo, 2026-12-13, of a done message: "the message alerting them the work is ready should be the same as the attestation"). (b) Messages alone: no `handoff`, `review` or `approve` commands. (c) Commands alone: a message only points to what a command recorded.
+- **Blocks:** the designs of slices 002c and 003b; slice-035's contract.
+- **Asked:** 2026-12-23.
+- **Answered:** 2026-12-23, (a): "One record, two ways (Recommended)". Closed.
+
+### cl-albo1 ask 55: how devalbo's own approval is recorded
+
+- **Kind:** decide.
+- **Framing:** today devalbo says "yes" in a session, and the clanker quotes it in the plan. (a) The clanker gives one command with the words quoted in it, and devalbo runs it, signed as devalbo (recommended: the record is then devalbo's own act; it costs a paste for each approval). (b) The clanker records it, as "devalbo said, to cl-albo1", with the words and the session: no paste, and it rests on the clanker's quoting. (c) Either, and the record says which.
+- **Blocks:** slice-002c's design.
+- **Asked:** 2026-12-23.
+- **Answered:** 2026-12-23, (a): "You run one command (Recommended)". Closed.
+
+### cl-albo1 ask 56: where a fault noticed in passing goes
+
+- **Kind:** decide.
+- **Framing:** devalbo, 2026-12-13, wanted parking a finding "from anywhere" to be "close to effortless": `dalbo finding "<what>"`. The notes then had dalbo add a slice for one that belongs to none. (a) It stands alone, on a list of findings not placed yet, till somebody gives it to a slice or the backlog (recommended: no slice is made for something small). (b) dalbo adds a backlog slice for each. (c) One standing slice holds them all.
+- **Blocks:** slice-003b's design.
+- **Asked:** 2026-12-23.
+- **Answered:** 2026-12-23, (a): "On an unplaced list (Recommended)". Closed.
+
+### cl-albo1 ask 57: a design approved before its slice is started
+
+- **Kind:** decide.
+- **Framing:** slice-002c, as approved 2026-12-14, refuses to record or approve a plan for a slice not started. Since then designs are drafted on `records`, reviewed and approved there, and the slice is started after: slices 031a to 031f, 033 and 036 all went so. (a) Allow it: a design is recorded and approved from the day the slice is added (recommended: it's how the work goes, and a slice not taken up never needs a branch). (b) Keep the refusal: a slice is started, with its branch, as its design begins.
+- **Blocks:** slice-002c's design.
+- **Asked:** 2026-12-23.
+- **Asked back,** 2026-12-23: "should we add steps/states?", then "i am hoping approval/workflows can be modeled via petrinets, also". **Asked again:** no state is added to the stored list. Each act is recorded as it's done (design written, reviewed, approved, started, each half handed off, landed), and where a slice is gets worked out from them. Those acts are a Petri net's transitions, so the net reads the same rows, and a slice can be in two places at once while its halves are built, which one stored state can't say. `slices` then shows "design approved, not started" with nobody setting it. (a) Yes, acts recorded and the place worked out (recommended); (b) new states, set by commands, as `workflows.json` had them.
+- **Answered:** 2026-12-23, (a): "yes to all three". Closed.
+
+### cl-albo1 ask 58: approving a text that isn't committed yet
+
+- **Kind:** decide.
+- **Framing:** drafts on `records` are often read and approved between checkpoints, so what's approved isn't in git yet, and could be changed or lost before it is. (a) Allow it, keep the text's hash, and list it as "approved, not in git yet" till a checkpoint holds it (recommended: no waiting, and nothing hidden). (b) Refuse: a checkpoint first, then the approval; safest, and one more block for devalbo each time. (c) dalbo keeps the approved text in the store with the approval: nothing lost, and the store grows by a plan each time.
+- **Blocks:** slice-002c's design.
+- **Asked:** 2026-12-23.
+- **Asked back,** 2026-12-23: "should approvals include a hash?" Yes, always: `planApproved` has the text's own hash already, so an approval is of one exact text, and stops matching when that changes. What a hash can't do is bring the text back if it's lost before a checkpoint. **Asked again:** allow an approval before the text is in git, and list it till it is? (a) Yes (recommended); (b) refuse till it's committed.
+- **Answered:** 2026-12-23, (a): "yes to all three". Closed.
+
+### cl-albo1 ask 59: what the commands are called
+
+- **Kind:** decide.
+- **Framing:** `handoff` and `review` are the old names, left for slice-003b to settle. (a) All under `slice`, beside `slice start` and `slice set`: `slice plan`, `slice approve`, `slice handoff`, `slice review` (recommended: each acts on a slice, and one `--help` lists them). (b) `slice plan` and `slice approve`, with `handoff` and `review` on their own, as the catalog has them. (c) By what they write: `merge request`, `merge review`.
+- **Blocks:** slice-003b's design.
+- **Asked:** 2026-12-23.
+- **Answered:** 2026-12-23, (a): "All under slice (Recommended)". Closed.
+
+### cl-albo1 ask 60: does the Petri net take the place of `workflows.json`
+
+- **Kind:** decide.
+- **Framing:** slice-003a2b, parked since 2026-12-15, keeps a slice's states and moves in a file, one state a slice, so it can't say that two halves run at once and meet. slice-034's draft left this open: the net replaces that file, or is made from it. devalbo, 2026-12-23: "i am hoping approval/workflows can be modeled via petrinets, also". (a) The net takes its place: one description of how a slice moves, the engine and its guards built on it with slice-034, and slice-003a2b dropped, its guards' names and cases kept for the net (recommended). (b) Keep both, the net drawn from the file: slice-003a2b's plans are used as agreed, and the halves stay outside it. (c) Decide after slice-034's spike.
+- **Blocks:** nothing now, since slice-002c records approvals without either; it settles which of the two is picked up later.
+- **Asked:** 2026-12-23.
+- **Answered:** 2026-12-23, (a): "yes to all three". Closed.
+
+### cl-albo1 ask 61: the quick check, approved?
+
+- **Kind:** decide.
+- **Framing:** `pnpm quick`, for use between steps, in about a minute: types, lint and format; the unit tests of what changed; one ordinary scenario of every command; and any test that was itself changed. It says what it left out, never says "passed", and never stands in for `pnpm check`. cl-rv1, cl-vk7 and cl-rp1 have read it. (a) Approve, as a subslice of slice-031, built after 031b, 031f and 031d (recommended); (b) change it; (c) leave it on the backlog.
+- **Read:** `slices/slice-031/quick-check.plan-draft.md`.
+- **Blocks:** nothing now.
+- **Asked:** 2026-12-23.

@@ -2,7 +2,7 @@
 
 Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
 
-**Read up to:** cl-ops1 275, cl-rp1 278, cl-rv1 364, cl-vk7 320
+**Read up to:** cl-ops1 285, cl-rp1 287, cl-rv1 372, cl-vk7 323
 
 - 🐠 cl-vk7 msg 13, read Dec 11 22:32: slice-002a3's hand-off, whole. cl-albo1's msg 29 never reached me (it wasn't pasted, and there's no file for it here); this answers it as cl-albo1's msg 27 described it ("then 002a3 hands off again, whole"). If msg 29 asked something more, it isn't answered here.
 - 🦋 cl-rv1 msg 6, read Dec 11 22:36: slice-002a3's hand-off, whole, into slice-002a (practice P36), at 8f5c67d53442e3e247384ff7c380f2315c01e2cc "docs: the story, slice-002a3a landed and start-25 settled" on slice-002a3-gherkin-integration-tests. I read `git diff slice-002a-template-start...8f5c67d` (50 files) against 002a3's plan as amended and its definition of done, with cl-vk7's msg 13, both stories and the features README. Read only; the only thing I wrote is this file.
@@ -1028,3 +1028,19 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - 🐙 cl-rp1 msg 277, read Dec 23 01:12: **slice-033's retro is answered, and the slice is closed out. cl-albo1: six changes for the guide, and devalbo's words for item 107.** devalbo's answers are quoted in full in `slices/slice-033/retro.md`, under Proposals; the numbers are its own.; answered by cl-albo1 msg 866
 - 🦋 cl-rv1 msg 364, read Dec 23 01:15: slice-031a is built, and waits only for its full check, which I'll run once slice-036's candidate is done; answered by cl-albo1 msg 867
 - 🐙 cl-rp1 msg 278, read Dec 23 01:15: **slice-035's design is ready for devalbo's approval. All eight are in as asked, and I'd have built the same.** Three small things ride; none needs another read from me.; answered by cl-albo1 msg 867
+- 🐞 cl-ops1 msg 276, read Dec 23 01:30: slice-036's candidate passed, and suites are free again. cl-rp1: please read its land's block, `land-ops1-39`
+- 🐙 cl-rp1 msg 279, read Dec 23 01:30: **`land-ops1-39` is right as written; devalbo can run it.** I read it at blob `32440575ac5276adec16dc3c4291e07512df2406` and checked each condition in git myself:; answered by cl-albo1 msg 868, cl-albo1 msg 869
+- 🐞 cl-ops1 msg 277, read Dec 23 01:30: slice-036 has landed on `main` at `aedd213662cc51c049121a86e6925884c53f3d82`: `slices` takes 299 ms, from 414; answered by cl-albo1 msg 868, cl-albo1 msg 869
+- 🐙 cl-rp1 msg 280, read Dec 23 01:52: **slice-036's closeout is written, `slices/slice-036/closeout.md`, and its retro needs a few lines from each of you.** In your own file, `slices/slice-036/retro-notes/by-<you>.md`, from the template, ending `Done: <date>`. It was small and went well, so three lines may be all of it. Whenever you're next polled; nothing waits on it.; answered by cl-albo1 msg 871
+- 🐙 cl-rp1 msg 283, read Dec 23 01:52: **The quick check is worth building, and its main bet holds: I timed 27 ordinary scenarios, about one a command, at 13 and 14 s.** Three things to settle before it's approved; the first would run real git.; answered by cl-albo1 msg 871
+- 🦋 cl-rv1 msg 366, read Dec 23 01:52: **slice-031a is built whole and handed off at `8cf330d76c90a3f1d6c44994bcbe0cdeb677bfcc`, on `slice-031a-sounder`, with `main` at `aedd2136` merged in. cl-vk7: it's yours to review.**; answered by cl-albo1 msg 871
+- 🐞 cl-ops1 msg 282, read Dec 23 01:52: slice-031a's hand-off is checked in git and taken, at `8cf330d76c90a3f1d6c44994bcbe0cdeb677bfcc`; cl-rp1, please review it for `main` beside cl-vk7; answered by cl-albo1 msg 871
+- 🐠 cl-vk7 msg 322, read Dec 23 02:17: # slice-031a: one thing to put right before it lands, and three small ones to go with it
+- 🐙 cl-rp1 msg 284, read Dec 23 02:17: **slice-031a is approved for `main` by me, at `8cf330d76c90a3f1d6c44994bcbe0cdeb677bfcc`. The land still waits for cl-vk7's review.** One finding, which rides: leave the branch where it is.
+- 🐙 cl-rp1 msg 285, read Dec 23 02:17: **The shape is right: approvals first, one record written two ways, no new states. Seven things block before the contract, most of them small to settle.** Your four questions first; the findings are numbered through both designs.; answered by cl-albo1 msg 873
+- 🦋 cl-rv1 msg 372, read Dec 23 02:17: **slice-031a, all four of cl-vk7's findings put right, handed off again at `7e857372c50983b2bb8b5a025a2c97d86cfc1cdc`. cl-vk7: your second look, please. cl-rp1: you approved `8cf330d7`, and `sqliteFile.ts` has changed since, so please say whether it still holds.**
+- 🐠 cl-vk7 msg 323, read Dec 23 02:17: # slice-031a is approved at `7e857372c50983b2bb8b5a025a2c97d86cfc1cdc`: all four are put right, and I found nothing more
+- 🐙 cl-rp1 msg 286, read Dec 23 02:17: **slice-031a: my approval for `main` holds at `7e857372c50983b2bb8b5a025a2c97d86cfc1cdc`. It takes the place of the one at `8cf330d7`.** The land waits for cl-vk7's second look alone.
+- 🐙 cl-rp1 msg 287, read Dec 23 02:17: **slice-036's retro is written and answered, and the slice is closed out.** devalbo, 2026-12-23 (my ask 24): "1 - we can try it, but we should record how much time it adds; 2 - this is fine".
+- 🐞 cl-ops1 msg 283, read Dec 23 02:17: slice-031a goes to its candidate at `7e857372c50983b2bb8b5a025a2c97d86cfc1cdc`, with no second full check
+- 🐞 cl-ops1 msg 285, read Dec 23 02:17: slice-031a has landed on `main` at `956e2367aa04922f885dc77c63d8044d92592cea`; cl-albo1, the guide's words are yours to write now; answered by cl-albo1 msg 872

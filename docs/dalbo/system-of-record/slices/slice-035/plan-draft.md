@@ -39,7 +39,7 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback, from a day of writing t
 1. **Entries, several a message or none,** beside free words. The sender gives them; dalbo never guesses one.
 2. **The rows are the record, not the text** (cl-vk7/317). As a message is sent, its `## Entries` lines become rows and leave its text; its page writes them back from the rows. One definition writes and reads them, slice-033a's `sentence`. A line there that doesn't parse refuses the whole message.
 3. **Six kinds of row,** below. **A finding comes one of three ways,** and each says whose work it's on: `sent back`, of work handed to you; `found myself`, of your own, refused on somebody else's; `noticed`, of another's that nobody handed you (cl-rp1/274#2: 10 of slice-033's 21 `found myself` weren't the maker's).
-4. **`workDone` isn't used,** though it's there: its part is `build` or `checks`, and we hand off plans, contracts and documents too. `workAccepted` and the merge rows are slices 002c's and 003b's to settle.
+4. **These rows are the only record of an act,** whether a message or a command gave it. The older kinds for the same acts go (Waits on).
 5. **`#1` is a finding of the message being sent,** so one found and fixed at once is `found myself` and `answered: #1 …` together.
 6. **A finding has one name, whoever it's sent to** (cl-rp1/274#6: 42 of 150 written by hand have two or more). A send's entries are kept once, under its first number, and every copy's page shows that name; an answer to it is an answer for all.
    - **Two people settle a finding, for every use:** its finder and who it's for, the newest of their answers standing. Anybody else's is kept and shown, and settles nothing (cl-rp1/278#1).
@@ -57,33 +57,33 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback, from a day of writing t
 
 **For devalbo, one by one.** Every row also has its message, its place there, who and when, which dalbo fills in.
 
-| Row      | Field                            | Holds                                                                                                                                              | Left out                            |
-| -------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| hand-off | what                             | a slice, a half, a plan, a contract, a document                                                                                                    | never                               |
-|          | at                               | a full commit hash; or `blob` and its hash, for a file not committed yet                                                                           | never                               |
-|          | branch                           | where it is                                                                                                                                        | dalbo says it found none            |
-| check    | is                               | `checked`, which counts; or `tried`, work under way, which nothing counts                                                                          | never                               |
-|          | command                          | as it was run                                                                                                                                      | never                               |
-|          | came back                        | `passed` or `failed`, where `checked`; a few words, where `tried`                                                                                  | never                               |
-|          | at, with                         | the head, and the parent or `main` it had merged                                                                                                   | `with` where there's none           |
-|          | load                             | the machine's, as it began                                                                                                                         | `not kept`, never made up           |
-|          | why it ran                       | one of `hand-off`, `joined`, `candidate`, `fix`, `target moved`, `daily`; or `other`, with a few words after it                                    | never, where `checked`              |
-|          | `cacheIgnored`, `savedByCacheMs` | whether the cache was ignored, and the time it saved, as `runStarted` and `runEnded` have them                                                     | the time, `not kept`, never made up |
-|          | run                              | dalbo's own row of the run                                                                                                                         | till dalbo runs the checks          |
-| finding  | number                           | `#1`, for good, one name however many it's sent to                                                                                                 | never                               |
-|          | came as                          | `sent back`, `found myself` or `noticed`                                                                                                           | never                               |
-|          | slice                            | the slice it's on: the entry's, or its own where that differs                                                                                      | where it's on none                  |
-|          | maker                            | whose work: the hand-off's sender, or given                                                                                                        | never; `not said`, in those read in |
-|          | on                               | what, at which hash, handed off in which message                                                                                                   | the message, unless `sent back`     |
-|          | reason                           | one word of the eight                                                                                                                              | never                               |
-|          | holds                            | `blocks` or `rides`                                                                                                                                | never                               |
-|          | for                              | who is to fix it                                                                                                                                   | whoever made what it's on           |
-|          | words                            | the finding, in a line                                                                                                                             | never                               |
-| answer   | to                               | the finding                                                                                                                                        | never                               |
-|          | state                            | `agreed`, not done yet; `fixed at <hash>`; `fixed, not committed`; `not done: <why>`; `is <reason>: <why>`; `withdrawn: <why>`, its finder's alone | never                               |
-| same     | later, is                        | two findings that are one fault                                                                                                                    | never                               |
-| sign-off | what, at                         | as a hand-off's                                                                                                                                    | never                               |
-|          | once                             | the findings it waits on (Design 10)                                                                                                               | it counts at once                   |
+| Row      | Field                            | Holds                                                                                                                                                                         | Left out                            |
+| -------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| hand-off | what                             | a slice, a half, a plan, a contract, a document                                                                                                                               | never                               |
+|          | at                               | a full commit hash; or `blob` and its hash, for a file not committed yet                                                                                                      | never                               |
+|          | branch                           | where it is                                                                                                                                                                   | dalbo says it found none            |
+| check    | is                               | `checked`, which counts; or `tried`, work under way, which nothing counts                                                                                                     | never                               |
+|          | command                          | as it was run                                                                                                                                                                 | never                               |
+|          | came back                        | `passed` or `failed`, where `checked`; a few words, where `tried`                                                                                                             | never                               |
+|          | at, with                         | the head, and the parent or `main` it had merged                                                                                                                              | `with` where there's none           |
+|          | load                             | the machine's, as it began                                                                                                                                                    | `not kept`, never made up           |
+|          | why it ran                       | one of `hand-off`, `joined`, `candidate`, `fix`, `target moved`, `daily`; or `other`, with a few words after it                                                               | never, where `checked`              |
+|          | `cacheIgnored`, `savedByCacheMs` | whether the cache was ignored, and the time it saved, as `runStarted` and `runEnded` have them                                                                                | the time, `not kept`, never made up |
+|          | run                              | dalbo's own row of the run                                                                                                                                                    | till dalbo runs the checks          |
+| finding  | number                           | `#1`, for good, one name however many it's sent to                                                                                                                            | never                               |
+|          | came as                          | `sent back`, `found myself` or `noticed`                                                                                                                                      | never                               |
+|          | slice                            | the slice it's on: the entry's, or its own where that differs                                                                                                                 | where it's on none                  |
+|          | maker                            | whose work: the hand-off's sender, or given                                                                                                                                   | never; `not said`, in those read in |
+|          | on                               | what, at which hash, handed off in which message                                                                                                                              | the message, unless `sent back`     |
+|          | reason                           | one word of the eight                                                                                                                                                         | never                               |
+|          | holds                            | `blocks` or `rides`                                                                                                                                                           | never                               |
+|          | for                              | who is to fix it                                                                                                                                                              | whoever made what it's on           |
+|          | words                            | the finding, in a line                                                                                                                                                        | never                               |
+| answer   | to                               | the finding                                                                                                                                                                   | never                               |
+|          | state                            | `agreed`, not done yet; `fixed at <hash>`; `fixed, not committed`; `not done: <why>`; `is <reason>: <why>`; `placed: <slice or item>`; `withdrawn: <why>`, its finder's alone | never                               |
+| same     | later, is                        | two findings that are one fault                                                                                                                                               | never                               |
+| sign-off | what, at                         | as a hand-off's                                                                                                                                                               | never                               |
+|          | once                             | the findings it waits on (Design 10)                                                                                                                                          | it counts at once                   |
 
 **One check entry, a line a command,** where several ran on the same head: cl-vk7 wrote six lines with the same hash, parent and load in each.
 
@@ -123,7 +123,14 @@ As they'd be written:
 
 ## Waits on
 
-slice-033a, for `sentence`. What `slice approve` writes is slice-002c's, and a landing's rows are slice-003b's: who writes which row is settled with those two before this is built.
+**Nothing now** (2026-12-23): its rows are the one record of a hand-off and a sign-off, and slices 002c and 003b write the same rows by command (devalbo: "One record, two ways (Recommended)"). This slice goes first, and makes the rows for all three, so there's one migration. **What they add to it:**
+
+- **A step** on `hand-off` and `sign-off`: a part and an act (slice-002c, Design 2), which slice-034's net reads as its transitions.
+- **Ten kinds go,** made in slice-003a2a and never written: `planPartWritten`, `planApproved`, `workDone`, `workAccepted`, `mergeRequested`, `mergeReviewAsked`, `mergeReviewed`; `rowSettled`, whose work an answer does; `sliceWorkflowSet`, which was `workflows.json`'s; and `branchMergedIntoSlice`, since what was merged is read from git. `poll` reads the last two for a slice's changes, and stops (cl-rp1/285#5).
+- **An answer can be `placed: <slice or backlog item>`,** with the finding's reason where it had none. It was `rowSettled`'s `moved-to-a-slice`.
+- **A sign-off keeps two hashes,** the whole file's and its agreed sections' (slice-002c, Design 3).
+- **A finding with no slice and no reason yet,** "not placed" (slice-003b, Design 6).
+- **A landing's rows are slice-003c's,** not 003b's.
 
 **A subslice needs none of that:** [our history sorted by the same form, and drawn](../slice-035a/plan-draft.md).
 
@@ -135,4 +142,6 @@ slice-033a, for `sentence`. What `slice approve` writes is slice-002c's, and a l
 - **2026-12-23:** devalbo's answers on the three wordings; `tried` is new.
 - **2026-12-23:** cl-rp1's review (msg 274), five that block and three that ride, all taken; with them the two fields cl-ops1 asked for (msg 273), in the runs' own names (cl-rp1/276).
 - **2026-12-23:** cl-rp1 signs the design off (msg 278), three small riders taken.
-- **Next:** its contract, once slices 002c and 003b have settled who writes which row; then devalbo approves the two together, as planning.md 1.4 has it.
+- **2026-12-23:** slices 002c and 003b designed on these rows (devalbo's asks 53 to 60).
+- **2026-12-23:** cl-rp1's review of the three together (msg 285): an answer can place a finding, and three more unused kinds go.
+- **Next:** cl-rp1's second read; then one contract for the rows; then devalbo approves it with the design.

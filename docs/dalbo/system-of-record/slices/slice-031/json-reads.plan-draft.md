@@ -78,4 +78,4 @@ A command that lists several kinds from the JSON store checks each row once, and
 - **2026-12-23:** added as slice-036 (`3LSQFMgs`).
 - **2026-12-23:** cl-rp1 found no way a kept row can be wrong (msg 273), and two cases to hold, added to Done when.
 - **2026-12-23:** built, at `dcd25f98` (cl-vk7/320); the lists take 38% of what they did.
-- **Next:** cl-rp1's review, then the land.
+- **2026-12-23:** landed as slice-036, `aedd2136`.

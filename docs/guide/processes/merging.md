@@ -110,7 +110,9 @@ own): a branch still moving isn't read for the landing until its hand-off names 
 **A slice with no reconciliation,** one too small for multiple subslices ([building](building.md#exceptions)),
 is still handed off to the scribe for its candidate, by its builder, the same way (devalbo, 2026-12-13:
 "and for small slices, it should still be handed off to integrator for candidate merging"; the
-integrator is the scribe, in this work).
+integrator is the scribe, in this work). **Its plan may say instead that the reviewer's approval for `main` is that hand-off**
+(devalbo, 2026-12-23, slice-036's retro, cl-rp1's ask 24, 2: "this is fine"); without that line, it's handed off as above. Either way the
+scribe asks the owner, before the land, that nothing more is to go in.
 
 The scribe adds a dated line to the slice's `landing.md`, on `records` (never on the slice's
 branch, where it would move the head it pins): the branch, the full head, the check's summary, the
@@ -216,7 +218,7 @@ The scribe then runs, in the candidate worktree, `pnpm install` where a lockfile
 changed, then `pnpm check`, the full check (and, once slice-002e is in, the e2e tier). The result
 goes in the slice's `landing.md`: the candidate's commit, each check's summary, the time, and why
 any earlier try failed. **Into `main`, the tests counted by kind** (devalbo, 2026-12-14: "as a candidate gets brought to main, it would be good to have a count of the different test types brought in and where (e2e, integration, etc)"):
-unit, property, integration, the scenarios by store set, and e2e, each passed, expected to fail and skipped, the
+unit, property, integration, the scenarios by store set, and e2e, each passed and skipped, the
 target's last check against the candidate's and the difference; the skipped by their tag (`@e2e`, `@parity`,
 `@designed`, `@by-hand`); and the test files added, changed and removed, by folder. By hand until
 `dalbo candidate build` writes it (backlog item 79).

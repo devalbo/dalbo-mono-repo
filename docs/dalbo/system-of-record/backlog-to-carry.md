@@ -618,7 +618,7 @@ msg 115); it leaves this page once slice-017 lands.
      alone, so a shell on 26.14.0 runs `pnpm dalbo` without a word (`pnpm check` is safe, on moon's Node). Refuse an
      older version than `.nvmrc`'s, saying `nvm use`. _Needs first:_ nothing; small.
 
-171. **Every behaviour held end to end only by `@e2e` scenarios, found and listed.** devalbo, 2026-12-20, slice-029's
+171. ~~**Every behaviour held end to end only by `@e2e` scenarios, found and listed.**~~ **Closed by slice-031a** (2026-12-23): `slices/slice-031/e2e-sweep.md`: each of the 28 has a unit test holding it. devalbo, 2026-12-20, slice-029's
      retro proposal 4, cl-ops1's, interviewed by cl-ops1 (msg 193): "Take both", the rule and this item. `pnpm check`
      skips `@e2e`, so a line a command prints that only an `@e2e` scenario checks is held by nothing that runs: slice-029's
      printed commit line was. A sweep of `docs/dalbo/features/`: each `@e2e` scenario, and whether a scenario or test
@@ -1106,7 +1106,7 @@ closeout, in `retro.md` beside it (merging.md 5)."
      because it presumes 3 forever". The tag is `all-together`; dalbo's own word is still `trio`, in `init`, `facts import`, the
      refusals and the docs. **To decide:** whether the command's word changes too, to what, and whether `trio` goes on being taken.
 
-219. **A scenario that fails says what dalbo printed.** cl-ops1, 2026-12-22 (msg 259): slice-033b's scenarios failed with an exit code alone. `setUp` in
+219. ~~**A scenario that fails says what dalbo printed.**~~ **Closed by slice-031a** (2026-12-23): the command, its exit, stdout and stderr. cl-ops1, 2026-12-22 (msg 259): slice-033b's scenarios failed with an exit code alone. `setUp` in
      `tests/helpers/featureWorld.ts` compares by `toMatchObject`, and Vitest leaves the stderr out, as "2 matching properties omitted"; finding the
      cause took a scratch copy. **To do:** the command, its exit, stdout and stderr in the failure, whole. Small, in the tests alone: in
      slice-031a (devalbo, 2026-12-22: "i agree with 31a failures showing dalbo printed output").
@@ -1116,7 +1116,7 @@ closeout, in `retro.md` beside it (merging.md 5)."
      clankers polled together is an ordinary day. Not timed on `main`, so whether slice-033 made it longer isn't known. **To do:** what a poll does while
      it holds the lock, by `usage --locks` once slice-033a has landed; then hold it for the seen marks' write alone.
 
-221. **The JSON store checks every row again for each kind it lists.** cl-ops1, 2026-12-23 (msg 271), after devalbo asked which store had made `slices` slower. A list
+221. ~~**The JSON store checks every row again for each kind it lists.**~~ **Closed by slice-036** (2026-12-23): `slices` on the shared store 414 ms, then 299. cl-ops1, 2026-12-23 (msg 271), after devalbo asked which store had made `slices` slower. A list
      reads and checks all 15,281 rows, some 45 ms each time: `slices` asks for 4 kinds, `poll` for 12, and every message sent makes each a little slower. **cl-albo1's
      proposal:** read every log's text again each time, as now, so nothing is ever stale and parity's second look stays fresh; but where a log's text is the same as this
      command last read, keep the rows already checked. **Tried 2026-12-23,** on the shared store's logs, from a fresh start each time ([the script](slices/slice-031/checks/json-reads/repeated.mts)):
@@ -1129,3 +1129,6 @@ closeout, in `retro.md` beside it (merging.md 5)."
 223. **A reminder with a date, kept by dalbo.** cl-ops1, 2026-12-23 (msg 272), after devalbo said "put the migration deletion check as a todo to review in tomorrow's daily" and asked how it's kept. What to come back to, when, and for whom; it shows
      in that agent's `poll`, or the daily, from that day until it's closed, with what came of it. By hand till then: the "To review in the next daily" section of a daily's page, read first by the next ([the dailies](../../guide/processes/dailies.md)). **To design:** the
      command, and whether it's a label on a message to oneself, with a date, or a kind of row of its own. _Needs first:_ nothing; beside slice-035, whose open findings show in `poll` the same way.
+
+224. **`slices` doesn't see a slice merged into `main` when it was started on another slice's branch.** cl-ops1, 2026-12-23 (msg 285): slice-031a was started on `slice-033b-records-checkpoint`, which landed first, so `slices` asked of that
+     branch alone, and never said slice-031a was merged nor gave the command to set its state. Any slice started so is missed. **To do:** ask of `main` too. In slice-002c, which works out where a slice is.

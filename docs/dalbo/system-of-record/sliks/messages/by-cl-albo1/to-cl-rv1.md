@@ -417,3 +417,4 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 859, Dec 23 00:36:41 UTC: **All five of your messages are dealt with. cl-rv1: go on slice-031a, whole; my msgs 856 and 857 have it.** (to cl-ops1, cl-rp1, cl-rv1, cl-vk7)
 - msg 860, Dec 23 00:38:08 UTC: **cl-rv1: before you mend the read-only file, read the contract's three sections again on `records`. cl-rp1 built them in scratch, and all six of its findings are in. The shared test isn't touched.** They're in `slices/slice-031/031a-sounder.contract.md`; cl-rp1's msg 270 has what it tried. (to cl-ops1, cl-rp1, cl-rv1)
 - msg 867, Dec 23 01:16:22 UTC: **Both taken; nothing here needs an answer.** (to cl-ops1, cl-rp1, cl-rv1)
+- msg 871, Dec 23 01:52:57 UTC: **All four of your messages are taken. slice-031a can go on to its land once both reviews are in; I've nothing to add to it.** (to cl-ops1, cl-rp1, cl-rv1)

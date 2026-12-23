@@ -11,7 +11,9 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 **slice-033's land, its run sheet** (Dec 22 23:17 UTC): `slices/slice-033/run-sheet.md`, read by cl-rp1 (msgs 256, 258), its four put in (msg 261). Rehearsed on a copy, and passed (cl-rp1 msg 259). **`records` committed** at `62e814c5` (`checkpoint-ops1-55`), not pushed.
 
-**slice-036, the JSON store's reads: landed on `main`** at `aedd2136` (`slices/slice-036/landing.md`); `slices` went from 414 ms to 299. With devalbo: `set-ops1-42`, `checkpoint-ops1-59`, `push-ops1-35`. Left: its closeout, cl-rp1's; item 221's closing, cl-albo1's. **Next to land: slice-031a,** built by cl-rv1, its full check to come with `main` merged in, then cl-vk7's review.
+**slice-031a landed on `main`** at `956e2367`, set and pushed (`slices/slice-031a/landing.md`). `checkpoint-ops1-60` with devalbo: it, slice-036's close, the guide, and every file said ready up to cl-albo1 msg 872. Left: 031a's closeout and retro, cl-rp1's to open; the archive onto `main`, with the 2026-12-23 daily.
+
+**slice-036, the JSON store's reads: landed on `main`** at `aedd2136` (`slices/slice-036/landing.md`); `slices` went from 414 ms to 299. Set, committed (`becf4745`) and pushed. Closed out (cl-rp1 msg 287), item 221 closed.
 
 **The 2026-12-22 daily is done** (Dec 23 00:30 UTC), at `main` `c7c83638`: `dailies/2026-12-22.md`, its changelog `docs/changelog/2026-12-22.md`; six findings, placed (msg 270). The next starts from `c7c83638`. Archived onto `main` at `8c3e3b2b`, pushed. Committed and pushed at `ff6e643c`; finding 3 corrected since, for the next checkpoint.
 

@@ -42,7 +42,7 @@ flowchart LR
   b12f --> b31["031<br/>pnpm check faster<br/>next, not designed"]
   b31 --> b13b["013b<br/>the hook, usage across frameworks"]
   b13b --> b12h["012's hook part<br/>split out, after 013b"]
-  b12h --> b2b["003a2b<br/>workflows.json, moves checked<br/>parked, its plans agreed"]
+  b12h --> b2b["003a2b<br/>workflows.json, moves checked<br/>dropped, the net takes its place"]
   b2b --> b4["003a4<br/>dalbo check, runs, verdict"]
   b4 --> c2["002c<br/>plan, approve, pick-up"]
   c2 --> c3b["003b<br/>handoff, review"]
@@ -83,10 +83,10 @@ flowchart LR
 | 23  | slice-023              | code and pattern smells, as bfg keeps them (item 131)                                                                                                    | 012e           | interviewed 2026-12-22, in four subslices (023a the smells and their trend, 023b oxlint's own rules, 023c knip, 023d bfg's plugins); all four approved 2026-12-22; builder and reviewer named closer to its start |
 | 24  | slice-013b             | the hook, `workSpent`, `measured`, `slik take`; for any agent framework                                                                                  | 013a           | design approved                                                                                                                                                                                                   |
 | 25  | slice-012's hook part  | what slice-012 does with slice-013b's hook and `slik take`                                                                                               | 012d, 013b     | split out; slice-012's Designs 9, 10 and its hook commands                                                                                                                                                        |
-| 26  | slice-003a2b           | `dalbo/workflows.json`, states read from it, moves checked; the tests' git seam                                                                          | 003a2a         | parked, `backlog`; its plans agreed and amended 2026-12-15 (Design 11)                                                                                                                                            |
+| 26  | slice-003a2b           | `dalbo/workflows.json`, states read from it, moves checked; the tests' git seam                                                                          | 003a2a         | dropped (devalbo, 2026-12-23): slice-034's net takes its place                                                                                                                                                    |
 | 27  | slice-003a4            | `dalbo check` (`--all`), `runs`, `verdict`                                                                                                               | 003a2a         | design approved                                                                                                                                                                                                   |
-| 28  | slice-002c             | `slice plan`, `slice approve`, `slice pick-up`, the workflow engine and its guards                                                                       | 003a2b, 013a   | design approved                                                                                                                                                                                                   |
-| 29  | slice-003b             | `handoff`, `handoffs`, `review`; approvals carried                                                                                                       | 003a           | not designed                                                                                                                                                                                                      |
+| 28  | slice-002c             | `slice plan`, `slice approve`; where a slice is, worked out                                                                                              | 035            | redesigned 2026-12-23, with cl-rp1 for review                                                                                                                                                                     |
+| 29  | slice-003b             | `slice handoff`, `slice review`, `finding`, `findings`; a sign-off carried over a merge                                                                  | 002c           | drafted 2026-12-23, with cl-rp1 for review                                                                                                                                                                        |
 | 30  | slice-003c             | `dalbo candidate` build, show, list, retry, abandon, land                                                                                                | 003b           | not designed                                                                                                                                                                                                      |
 | 31  | slice-002d             | `agent add`, roles                                                                                                                                       | 002c           | not designed                                                                                                                                                                                                      |
 | 32  | slice-002e             | the cycles tested end to end                                                                                                                             | 002c           | not designed                                                                                                                                                                                                      |
@@ -100,7 +100,7 @@ flowchart LR
 
 **slice-002b, decisions, is parked** (devalbo, 2026-12-13: "as long as we have approvals and doc versions, i
 think we should see if we can get away without directly recording decisions"): `slices/slice-002b/notes.md`.
-slice-002c needs slice-003a2b and slice-013a (its plan's Design 1), not the whole of slice-003a.
+slice-002c needs slice-035's rows alone, since its redesign of 2026-12-23; then slice-003b.
 
 slice-002f is dropped, folded into 003a3 (devalbo, 2026-12-11: "i am ok with folding it in").
 
@@ -115,7 +115,7 @@ slice-016a, slice-024 and slice-012c to 012f have landed. So:
    (devalbo, 2026-12-22): 031a sounder, 031b packages, 031c start-up, [drafted](slices/slice-031/031c-start-up.plan-draft.md), 031d faster runs, [drafted](slices/slice-031/031d-faster-runs.plan-draft.md), to come before 031c; and 031e, the daily suite (item 201), beside 031a; [its notes](slices/slice-031/notes.md). 031a is approved (devalbo, 2026-12-22), and starts once slice-033 lands. 031b's contract is written, in review (2026-12-22); it untangles the tests first, waits for slice-033's and 031a's lands, and is built and landed with nothing else being built (devalbo, 2026-12-22: "One land, nothing else building (Recommended)").
 4. **slice-023,** code and pattern smells, as bfg keeps them (`AenO_sww`; item 131; devalbo,
    2026-12-16: "draft slice to be done after sliks"): interviewed 2026-12-22, four subslices; then items 197 (layout fixed in bulk), 198 (the design rules as gates) and 199 (`#src` imports).
-5. **slice-003a2b:** parked, `backlog`, its plans agreed, until devalbo picks it up again.
+5. **slice-003a2b:** dropped (devalbo, 2026-12-23: "yes to all three"): its engine and guards are slice-034's, its stand-in for git and a parent's worked-out state slice-002c's.
 
 **What comes after, by cluster** (devalbo, 2026-12-22: "use that doc"): [backlog-clusters.md](backlog-clusters.md) groups the whole backlog by theme and by the code it
 touches, and "The slices this suggests" there is the order after slice-033: checks (slice-031, widened), slices, code rules (slice-023), the backlog in dalbo, blocks,
@@ -124,14 +124,14 @@ stores; "who's who" and `poll --wait` for the gaps. The order is kept there, not
 **With no slice yet, proposed after slice-012f** (cl-albo1; devalbo's to order): item 187, `poll --wait`. Item 195 is
 closed: the poll hook is kept (devalbo, 2026-12-22).
 
-**The critical path now** (2026-12-22, after slice-012f's land): slice-033, `building` since 2026-12-22: cl-vk7 builds and cl-rv1 writes its checks, apart; then cl-ops1 reconciles; slice-033 is on its own branch, signed off, at `219a76ae`; slice-033a is started, both halves at work from `cefcd60d`, then slice-033b the same way; then one land, with a `facts migrate` sitting.
-**Next:** slice-033 lands: slice-033b is signed off at `2b168d3b` (cl-rv1/359); left are its merge, AGENTS.md's words, cl-rp1's rehearsal and review, and the candidate. Then slice-031, all of it designed: every subslice approved by devalbo, 2026-12-22. Its order: 031a, 031b, 031f, 031d, 031c; 031e any time after 031f.
+**The critical path now** (2026-12-23, after slice-031a's land at `956e2367`): slice-031b, started next, with nothing else being built. slice-033 landed at `c7c83638`, and slice-036 at `aedd2136`.
+**Next:** 031f, 031d and 031c; 031e any time after 031f. All are designed and approved by devalbo, 2026-12-22. The quick check (item 159) is drafted, reviewed, for devalbo's approval. After slice-031: slice-035, 002c, 003b, in that order, one contract for their rows and one migration; their designs are with cl-rp1.
 
 **Blockers now** (devalbo, 2026-12-15: track "why a slice can't start" as soon as it's known; by hand until item 105), each
 with how it's known cleared:
 
 - **slice-031's start:** its design, and devalbo's interview.
-- **slice-003a2b's build:** devalbo picking it up again (a trigger).
+- **slice-034, the net:** devalbo picking it up (a trigger).
 - **slice-018, slice-019:** not designed or not reviewed (to monitor: a plan approved).
 - **slice-021:** needs item 101's views, which have no slice yet (to monitor: that slice added and landed).
 

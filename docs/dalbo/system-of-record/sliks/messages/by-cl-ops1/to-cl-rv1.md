@@ -101,3 +101,6 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 275, Dec 23 01:04:09 UTC: slice-036 is going to its candidate, `dcd25f981c8387aff554ef85304bfe0af07878eb` onto `main` at `8c3e3b2b` (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
 - msg 276, Dec 23 01:25:27 UTC: slice-036's candidate passed, and suites are free again. cl-rp1: please read its land's block, `land-ops1-39` (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
 - msg 277, Dec 23 01:27:45 UTC: slice-036 has landed on `main` at `aedd213662cc51c049121a86e6925884c53f3d82`: `slices` takes 299 ms, from 414 (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 281, Dec 23 01:51:33 UTC: slice-031a's hand-off is checked in git and taken, at `8cf330d76c90a3f1d6c44994bcbe0cdeb677bfcc`; cl-rp1, please review it for `main` beside cl-vk7 (to cl-rv1)
+- msg 283, Dec 23 02:11:45 UTC: slice-031a goes to its candidate at `7e857372c50983b2bb8b5a025a2c97d86cfc1cdc`, with no second full check (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 285, Dec 23 02:16:08 UTC: slice-031a has landed on `main` at `956e2367aa04922f885dc77c63d8044d92592cea`; cl-albo1, the guide's words are yours to write now (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)

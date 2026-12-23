@@ -77,15 +77,16 @@ context, the set-up to paste, the command, and the outcome against the one expec
 9. **Tags, as fixed:** each scenario is tagged with its contract id (`@START-25`), unique and kept
    across rewrites; `@e2e` for what needs real git (skipped until slice-002e); `@designed` for a
    command designed and not built, `@by-hand` for one done by hand (both skipped until the code is
-   there); `@fails`, with a comment saying why and who decides, for what the code doesn't yet do and isn't being
-   built to do. **Never for a check waiting on a build in flight:** a verifier's checks fail unmarked till the
+   there). **No scenario is marked as expected to fail** (devalbo,
+   2026-12-22: "in general, i'm not a fan of expected test failures"): `pnpm check` refuses `@fails`, `@fails-…` and `@expect:…`, run or not
+   (slice-031a). A fault known and not mended is a backlog item, its scenario written with its fix. A verifier's checks fail unmarked till the
    reconciliation, the done message naming them (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged"; "we know they're going to fail until reconciliation is complete"; "process docs should be updated with this as well").
    **In an Outline, a row's id is a column** (devalbo, 2026-12-11: "yes, build the outlines now
    with the id column"): quickpickle read only an Outline's first `Examples` table and no
    tags on one until 1.12.0 (cl-vk7's msg 9; slice-027), so a row carries its contract id in a column named
    `id`, the table's first, and the Outline's own tag names the group (`@START-25` on an Outline
    whose rows are `START-25a` and `START-25b`). One `Examples` table an Outline; the form kept since, until item 168 converts it. A row that needs
-   `@e2e` or `@fails` can't carry it, so it stays a scenario of its own.
+   `@e2e` can't carry it, so it stays a scenario of its own.
 10. **Written before the code, when it can be** (devalbo, 2026-12-11: "we can start with
     gherkin/feature files, even if we don't have code to back it up"): a command's scenarios are
     written when it's designed, tagged `@designed`, and run once it's built.
@@ -128,7 +129,7 @@ inside quotes, the whole usage twice, the Rule's "nothing written" unchecked, an
 second case never reads.
 
 ```gherkin
-@START-25 @fails
+@START-25
 Scenario: both --plan-from and --title, or neither
   Given I have run "pnpm dalbo slice add --name "first" --author devalbo"
   And plan.md holds:

@@ -500,3 +500,20 @@ the answers quoted.
   reviewer reading beside the planners; 3 replaced by roughing a contract in early; 6 left, a number that matters being a check's; 7 to item 107;
   8 taken, with each half built in good faith first.
 - **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 24: do you take slice-036's two retro proposals? - closed
+
+- **Kind:** decide.
+- **Why:** slice-036, the faster JSON store, is landed and its retro written. What it proposes isn't a rule till you take it.
+- **Framing:** it went well, so there are only two:
+  - 1: a new check is run on the right code first, where it must pass, then with its fault planted, where it must fail. Today the guide
+    asks only that it's seen to fail. cl-vk7 had a test that failed on both, which would have looked like proof. It costs one more run of
+    that test, seconds.
+  - 2: in a slice with no halves, the plan may say that the reviewer's approval is also the hand-off to cl-ops1. It saves you a message
+    and a poll. **It changes what you decided:** you said on 2026-12-13 "for small slices, it should still be handed off to integrator for candidate merging", by its builder. It costs a moment where the owner says nothing more is to go in, so cl-ops1 still asks that before the land.
+- **Mine:** take both.
+- **Done when:** your answer to each, quoted here and in `slices/slice-036/retro.md`.
+- **Waits on it:** slice-036's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, in my session: "1 - we can try it, but we should record how much time it adds; 2 - this is fine".
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.

@@ -119,7 +119,7 @@ Every value, and the sets each `store-setup` runs on: [slice-031f](../dalbo/syst
 - **A planted fault nothing catches may have changed nothing.** Before calling the check weak, or the fault harmless, print what the program says with it in: a second layer may be hiding it (cl-rv1, 2026-12-22, who met one of each that day).
 - **A setup that tidies its input hides the faults in it.** A path made real first never meets the link a person's would go through, and that was a fault in slice-033b (cl-vk7, 2026-12-22).
 - **Read to have run:** passed, and not skipped, in the set it's for. A scenario that's skipped holds nothing.
-- **No test is expected to fail** (devalbo, 2026-12-22: "in general, i'm not a fan of expected test failures"; 2026-12-23, asked to stop allowing them: "yes"). A fault known and not mended is a backlog item, and its test is written with its fix. _Agreed: slice-031a, whose check refuses a mark; two are on `main` till then._
+- **No test is expected to fail** (devalbo, 2026-12-22: "in general, i'm not a fan of expected test failures"; 2026-12-23, asked to stop allowing them: "yes"). A fault known and not mended is a backlog item, and its test is written with its fix. `pnpm check` refuses a mark (slice-031a).
 - **No order it didn't ask for,** and no wait where a clock could be stepped.
 - **A failure shows what the program said:** its output and its errors, not an exit code alone. (Today a scenario's setup leaves them out: slice-031a.)
 - **A test changed to pass is a decision:** wrong code, or wrong expectation? Say which.

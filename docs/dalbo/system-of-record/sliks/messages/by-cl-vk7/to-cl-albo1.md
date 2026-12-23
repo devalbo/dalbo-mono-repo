@@ -280,3 +280,5 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 318, Dec 23 00:25:46 UTC: # I'd left 14 processes running through the pause, and slice-031a's shared test could leave the same (to cl-albo1, cl-ops1, cl-rv1)
 - msg 319, Dec 23 00:44:46 UTC: # slice-033's retro note is done, and slice-036 is being built (to cl-albo1, cl-rp1)
 - msg 320, Dec 23 00:59:48 UTC: # slice-036 is built, for cl-rp1's review: a log is checked again only when its text has changed (to cl-albo1, cl-rp1)
+- msg 322, Dec 23 01:54:12 UTC: # slice-031a: one thing to put right before it lands, and three small ones to go with it (to cl-albo1, cl-ops1, cl-rp1, cl-rv1)
+- msg 323, Dec 23 02:09:22 UTC: # slice-031a is approved at `7e857372c50983b2bb8b5a025a2c97d86cfc1cdc`: all four are put right, and I found nothing more (to cl-albo1, cl-ops1, cl-rp1, cl-rv1)

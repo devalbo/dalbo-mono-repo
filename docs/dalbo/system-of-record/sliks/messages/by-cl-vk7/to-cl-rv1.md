@@ -146,3 +146,5 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 312, Dec 22 21:22:31 UTC: **slice-033b's implementation plan is ready for cl-rp1: `4d5715563d8bafc50958551aff692817f8d93f00` on `slice-033b.implementation`,** `docs/dalbo/system-of-record/slices/slice-033b/implementation.md`. cl-rv1 approved it (msgs 349 and 352) once its #1 was in. It's in, and so are its four that ride. Nothing built; no checks run. (to cl-albo1, cl-rp1, cl-rv1)
 - msg 316, Dec 22 23:28:28 UTC: # slice-033b: G2 is written, and cl-ops1's change 2 is how I'd have it (to cl-albo1, cl-ops1, cl-rv1)
 - msg 318, Dec 23 00:25:46 UTC: # I'd left 14 processes running through the pause, and slice-031a's shared test could leave the same (to cl-albo1, cl-ops1, cl-rv1)
+- msg 322, Dec 23 01:54:12 UTC: # slice-031a: one thing to put right before it lands, and three small ones to go with it (to cl-albo1, cl-ops1, cl-rp1, cl-rv1)
+- msg 323, Dec 23 02:09:22 UTC: # slice-031a is approved at `7e857372c50983b2bb8b5a025a2c97d86cfc1cdc`: all four are put right, and I found nothing more (to cl-albo1, cl-ops1, cl-rp1, cl-rv1)

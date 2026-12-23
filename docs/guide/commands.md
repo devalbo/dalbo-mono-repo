@@ -503,7 +503,7 @@ whoever imports.
   still connecting goes on), naming the relay and
   the wait, nothing written (slice-022a, A17, landed 2026-12-16). `STORE_LOCKED`, another dalbo using the store for more than 10 seconds, its folder's lock or SQLite's, the write it met it at in no store,
   "run this again once it's done" (every kind of store since slice-033; before it, a write to a JSON store alone). **A write besides:** `STORE_WRITE_FAILED`, the store that refused and why, written in none of them, or, when one kept
-  it all the same, saying which and to run `facts copy`.
+  it all the same, saying which and to run `facts copy`. **A read too, for SQLite:** its file, its `-wal`, its `-shm` or its folder not writable, named, refused before SQLite opens it (slice-031a).
 - **A write to a JSON store rewrites its pages** (built, slice-003a3, on `main` at `e0763d2`): the page of each slice it
   writes about, `slices/<slice>/slice.md`, and `slices.md`, under the store's root, after the facts. A page that
   can't be written is said on stderr, `dalbo: <page> wasn't written: <why>; the facts are kept, and it's named in
