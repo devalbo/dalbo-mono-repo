@@ -4,7 +4,7 @@ Branch `slice-031d-faster-runs`. Owned by clanker-d-albo1, `cl-albo1`; built by 
 
 Affects: moon's tasks and its workspace file; `packages/dalbo`: the scenarios' config, tags and steps; the Gherkin guide; `building.md`, `merging.md`; the dailies
 
-**State: building,** steps 1 and 2 written at `d0e23cca`; step 3, the planted faults, is next. Approved (devalbo, 2026-12-22, asked "Do you approve slice-031d, with the comparison after every scenario?": "yes"). Started once slices 031a, 031b and 031f had landed. **slice-031d** (`amom7XZ7`). After slice-031a, which makes it safe, and slice-031b, whose packages say which change reaches which store. Before slice-031c (devalbo, 2026-12-22: "how about doing 31d before 31c?").
+**State: built, handed off to cl-rv1,** 2026-12-23; its whole check is run at the head handed off, and named in the hand-off. Approved (devalbo, 2026-12-22, asked "Do you approve slice-031d, with the comparison after every scenario?": "yes"). Started once slices 031a, 031b and 031f had landed. **slice-031d** (`amom7XZ7`). After slice-031a, which makes it safe, and slice-031b, whose packages say which change reaches which store. Before slice-031c (devalbo, 2026-12-22: "how about doing 31d before 31c?").
 
 ## Why this slice
 
@@ -46,15 +46,15 @@ An ordinary `pnpm check` runs each check once, on the store dalbo really uses, a
 
 ## Done when
 
-- [ ] An ordinary check runs each scenario on all the stores together, and on a store alone only those tagged for it.
-- [ ] A row that Evolu or the JSON store alone keeps wrongly fails a scenario on all the stores together: planted in each, for a field of its own.
-- [ ] `pnpm check:whole` runs every scenario on all four sets, from no cache.
-- [ ] Each fault in slice-031a's `checks/planted-faults`, and each new one in how a store is opened, fails an ordinary check.
-- [ ] An edit to a unit test reruns the unit tests and no other kind; one to a feature, the scenarios alone. A table of edits and what each reran.
-- [ ] A check passed in one worktree is taken in another at the same files, and a fault in either still fails there.
-- [ ] No test reads a file its task doesn't name.
-- [ ] The time before and after, each on a quiet machine: whole, ordinary, and ordinary after one edit of each kind.
-- [ ] `pnpm check:whole` passes.
+- [x] An ordinary check runs each scenario on all the stores together, and on a store alone only those tagged for it.
+- [x] A row that Evolu or the JSON store alone keeps wrongly fails a scenario on all the stores together: planted in each, for a field of its own.
+- [x] `pnpm check:whole` runs every scenario on all four sets, from no cache.
+- [x] Each fault in slice-031a's `checks/planted-faults`, and each new one in how a store is opened, fails an ordinary check.
+- [x] An edit to a unit test reruns the unit tests and no other kind; one to a feature, the scenarios alone. A table of edits and what each reran.
+- [x] A check passed in one worktree is taken in another at the same files, and a fault in either still fails there.
+- [x] No test reads a file its task doesn't name.
+- [x] The time before and after, each on a quiet machine: whole, ordinary, and ordinary after one edit of each kind.
+- [x] `pnpm check:whole` passes.
 
 ## Design and contracts
 
@@ -97,12 +97,36 @@ The planted faults; the table of edits; two real worktrees, one after the other 
 
 ## Timings
 
-To be measured before and after. slice-031c then takes about a third off what's left, by its own trial.
+Each `pnpm check` on this machine, by the clock, at `653d1ba1`; the load is the minute's before it started, some of it the check before's own.
+
+| Check                                | Time      | Load | Ran again, beside the lint, types, tags, format and scan |
+| ------------------------------------ | --------- | ---- | -------------------------------------------------------- |
+| before, slice-031f's, every set      | 11 m 8 s  | 4    | everything                                               |
+| ordinary, nothing cached             | 6 m 34 s  | 7    | everything                                               |
+| ordinary, nothing changed            | 1 s       | 16   | nothing                                                  |
+| ordinary, a unit test edited         | 28 s      | 15   | the unit tests                                           |
+| ordinary, a seam test edited         | 10 s      | 14   | the seams                                                |
+| ordinary, a property test edited     | 27 s      | 14   | the property tests                                       |
+| ordinary, an integration test edited | 48 s      | 11   | the integration tests                                    |
+| ordinary, a feature edited           | 5 m 12 s  | 37   | the scenarios                                            |
+| whole, a trial at `a9147a71`         | 13 m 25 s | 94   | everything, beside another clanker's stress runs         |
+
+- **41% less, not the 57% designed for,** and the scenarios take 6 m 33 s, not about 3. They're 693 runs where there were 1,770, 61% fewer; but those left are the slowest, on all three stores, each with every row compared after it, and the other kinds of test run beside them. The design's figures were each scenario's own times summed, not the clock's.
+- **The scenarios are the whole of an ordinary check:** no other task takes more than 2 m 10 s. A feature's edit, or a source file's, costs nearly all of it still.
+- cl-rv1 and cl-rp1 each ran a few seconds of tests within the second row's time.
+- The whole check at the head handed off is in `check-estimates/by-cl-vk7.md`. slice-031c then takes about a third off what's left, by its own trial.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                 | Commit     | Verified by                                                                                                     | Came back                                                                                                                                                                     |
+| ------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, the rows compared                 | `e67cdcb8` | a note's last letter dropped by the JSON store alone, then by Evolu alone, ASSIGN-02 on all the stores together | each failed; with neither, passed                                                                                                                                             |
+| 2, what each kind reads              | `1ae04f02` | every kind traced, the scenarios too; 14 edits in a scratch copy                                                | each reads what its task names, once two files were named; each edit reran its own kind and no other, a step's the integration tests and the scenarios, a helper's every kind |
+| 2, passes shared                     | `d0e23cca` | two scratch worktrees, seven tasks; a fault in each; both at once                                               | the second took all seven, 4.6 s then 0.3 s; the fault failed in each, twice in the first; both passed                                                                        |
+| 3, slice-031a's faults, and new ones | `5b3dbc2d` | 17 planted, one at a time (`slices/slice-031d/checks/planted-faults/` on `records`)                             | 17 caught by the unit tests, the seams or the stores' shared tests, all in an ordinary check                                                                                  |
+| 3, the whole run                     | `a9147a71` | `pnpm check:whole`, held scenario by scenario and set by set against slice-031f's                               | passed, 45 tasks, 1,782 scenario runs; three imports off Evolu alone, mended at `653d1ba1`                                                                                    |
+| 3, the mend                          | `653d1ba1` | the import scenarios on all four sets                                                                           | 48 passed, 12 skipped                                                                                                                                                         |
+| 3, tests for the daily               | `653d1ba1` | a test tagged `test-phase:daily+` of each kind, in a scratch copy                                               | skipped in a check and a whole run, run in a daily                                                                                                                            |
 
 ## What went differently from the plan, and why
 
@@ -110,6 +134,8 @@ To be measured before and after. slice-031c then takes about a third off what's 
 - **No kind of test imports another's (KINDS-1) is a fence in the lint, not a unit test.** A unit test that reads every kind's files would run all the unit tests again at any test's edit (cl-vk7/347).
 - **The two settings alone didn't share `lint`.** Its config was given by a whole path, `$workspaceRoot`, which is in the task's hash, so no other worktree would ever take its pass. It's relative now, as is `exclusions`' own, and a test keeps whole paths out of every task.
 - **Steps 1, 2 and the shared cache were written together,** since moon's tasks are one file: the tags and `check:whole` came before the reads were all traced.
+- **Four import scenarios use the set's own store,** where the command was typed with no `--root`. Tagged `with-sqlite` first, three of them stopped running on Evolu alone, and only the whole run's comparison showed it. They run on the JSON store alone now as well, which they never did.
+- **The scenarios take twice the time estimated,** as Timings says.
 
 ## Closeout
 
@@ -134,4 +160,7 @@ To be measured before and after. slice-031c then takes about a third off what's 
 - **2026-12-23:** the unit, property, seam and integration runs traced: each reads only what its task names, but for the root's `package.json`, which vite and npm look at, and the test files read for their tags.
 - **2026-12-23:** fourteen edits tried in a scratch copy: a unit test's reruns the unit tests and no other kind, a feature's the scenarios alone.
 - **2026-12-23:** two scratch worktrees, seven tasks: all seven taken by the second, 4.6 s then 0.3 s; a fault failed in each, twice in the first; both at once passed.
-- **Next:** the scenarios' own reads traced; slice-031a's planted faults; the times; the hand-off.
+- **2026-12-23:** the scenarios traced, and the root's `moon.yml` and the archive's `package.json` named, which nothing had named. slice-031a's planted faults and new ones: 17 of 17 caught.
+- **2026-12-23:** the whole run passed at `a9147a71`, beside cl-rv1's stress runs. Held against slice-031f's, it showed three imports no longer run on Evolu alone; mended at `653d1ba1`.
+- **2026-12-23:** the times taken: 11 m 8 s is 6 m 34 s, and 10 to 48 s after an edit to any test but a feature.
+- **Next:** cl-rv1 checks it.
