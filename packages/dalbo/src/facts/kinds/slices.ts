@@ -11,7 +11,7 @@ import {
   planSourceSchema,
   sliceIdSchema,
   sliceNameSchema,
-  sliceStateSchema,
+  sliceStateWordSchema,
   timestampSchema,
   workflowNameSchema,
 } from "./brands.ts";
@@ -31,7 +31,7 @@ export const SLICE_KINDS = {
   }),
   sliceStateSet: z.strictObject({
     ...OF_A_SLICE,
-    sliceState: sliceStateSchema,
+    sliceState: sliceStateWordSchema,
     stateReason: stateReasonSchema.nullable(),
     atCommit: commitSchema.nullable(),
     note: noteFreeTextSchema.nullable(),

@@ -5,7 +5,7 @@ import {
   branchNameSchema,
   noteFreeTextSchema,
   sliceIdSchema,
-  sliceStateSchema,
+  sliceStateWordSchema,
   type SliceId,
   timestampSchema,
 } from "../../facts/kinds/brands.ts";
@@ -27,7 +27,7 @@ export interface SliceRows extends SliceFacts {
 
 /** What a change was, for its words (answer 2): a state, an owner, a note, a start, or a kind. */
 const changeSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("state"), state: sliceStateSchema }),
+  z.strictObject({ kind: z.literal("state"), state: sliceStateWordSchema }),
   z.strictObject({ kind: z.literal("owner"), owner: agentNameSchema }),
   z.strictObject({ kind: z.literal("note"), note: noteFreeTextSchema }),
   z.strictObject({ kind: z.literal("started"), branch: branchNameSchema }),

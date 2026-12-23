@@ -6,8 +6,8 @@ import {
   LINE_STAGE,
   type MeasureName,
   OWN_MEASURE,
-  type SliceState,
-  sliceStateSchema,
+  type SliceStateWord,
+  sliceStateWordSchema,
   type StageName,
 } from "./brands.ts";
 
@@ -240,7 +240,7 @@ export const rulesOf = (word: Label): LabelRules =>
 
 /** A repo's own lists: the words a row of it may take, checked when it's written. */
 export interface RepoLists {
-  readonly states: readonly SliceState[];
+  readonly states: readonly SliceStateWord[];
   readonly labels: readonly Label[];
   readonly stages: readonly StageName[];
   readonly measures: readonly MeasureName[];
@@ -253,7 +253,7 @@ export interface RepoLists {
  */
 export const DEFAULT_LISTS: RepoLists = {
   states: ["planned", "backlog", "building", "landed-on-parent", "landed-on-main", "dropped"].map(
-    (raw) => sliceStateSchema.parse(raw),
+    (raw) => sliceStateWordSchema.parse(raw),
   ),
   labels: DEFAULT_LABELS.map((defined) => defined.label),
   stages: [],

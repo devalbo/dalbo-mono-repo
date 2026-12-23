@@ -153,8 +153,9 @@ const wordOf = <B extends string>(name: B) =>
     z.string().max(250).regex(WORD, `${name} is lowercase letters, digits and single dashes`),
   ).schema();
 
-export const sliceStateSchema = wordOf("SliceState");
-export type SliceState = Inferred<typeof sliceStateSchema>;
+/** A slice's state as its row holds it: a word of the repo's own list. `sliceSchema.ts` has the closed set the moves are made of. */
+export const sliceStateWordSchema = wordOf("SliceState");
+export type SliceStateWord = Inferred<typeof sliceStateWordSchema>;
 export const stageNameSchema = wordOf("StageName");
 export type StageName = Inferred<typeof stageNameSchema>;
 /** A stage every run may reach, whatever the repo's list: `line-<n>`, a command block's nth line. */

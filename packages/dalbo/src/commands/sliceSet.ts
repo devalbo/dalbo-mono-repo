@@ -15,7 +15,7 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import {
   agentNameSchema,
   noteFreeTextSchema,
-  sliceStateSchema as kindStateSchema,
+  sliceStateWordSchema,
   type Timestamp,
 } from "../facts/kinds/brands.ts";
 import type { RepoId } from "../facts/storeWhere.ts";
@@ -108,7 +108,7 @@ const rowsOf = (
           {
             type: "sliceStateSet",
             ...of,
-            sliceState: kindStateSchema.parse(state),
+            sliceState: sliceStateWordSchema.parse(state),
             stateReason: null,
             atCommit: null,
             note: said,
