@@ -56,8 +56,7 @@ integration tests should live"; "the breakdown/layers should be part of intro do
    command's own scenarios test its entry; scenarios that run commands together test the system.
    **The features come first, before any code** (devalbo, 2026-12-11: "we can start with
    gherkin/feature files, even if we don't have code to back it up"): a designed command's
-   scenarios are written as soon as it's designed, tagged with where it stands (`@designed`, or
-   `@by-hand`), and skipped until the code is there; then the tag comes off and they run. So the
+   scenarios are written as soon as it's designed, tagged with where it stands (`@blocked-by:` the slice that builds it, or `@test-phase:by-hand`), and skipped until the code is there; then the tag comes off and they run. So the
    expectations exist before the code, and a command run by hand can be checked against them
    too.
 5. **The code,** tied to the catalog by its constants (backlog item 46): it does what the catalog

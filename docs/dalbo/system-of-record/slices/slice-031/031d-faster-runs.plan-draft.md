@@ -1,6 +1,6 @@
 # slice-031d: a check runs what the change can break, once
 
-Branch `slice-031d-faster-runs`. Decided by devalbo.
+Branch `slice-031d-faster-runs`. Owned by clanker-d-albo1, `cl-albo1`; built by clanker-vk7, `cl-vk7`; checked by clanker-rv1, `cl-rv1`. Decided by devalbo.
 
 Affects: moon's tasks and its workspace file; `packages/dalbo`: the scenarios' config, tags and steps; the Gherkin guide; `building.md`, `merging.md`; the dailies
 
@@ -14,7 +14,7 @@ Affects: moon's tasks and its workspace file; `packages/dalbo`: the scenarios' c
 - **Any edit to a test reruns every kind of test.** Each kind's inputs name all of `tests/`, so a unit test's comment reruns the scenarios.
 - **Each worktree runs it all for itself.** Five clankers check the same commit five times.
 
-## Measured
+### Measured
 
 This morning's run, slice-033's code at `bf46ff28`, split by set ([sets.py](checks/store-sets/sets.py)); its times are each scenario's own, summed:
 
@@ -83,7 +83,9 @@ An ordinary `pnpm check` runs each check once, on the store dalbo really uses, a
 3. The planted faults, each caught by the ordinary check.
 4. The shared cache; the docs; the times; the hand-off.
 
-## Risks
+**Rides with step 1** (cl-rv1/399#1): one row in `inTypeScript.test.ts`, a time limit given by name after a test written out, `it("a", () => {…}, SLOW)`, let by. And two docs on `main`: `docs/dalbo/features/README.md`, line 34, the secrets scans in SQLite's set and not the parity set's, and line 46, `@test-id:ADD-03a` (cl-rp1/324#2); and `AGENTS.md`, under "Ask before adding or upgrading a dependency", the words in [for-the-landing.md](for-the-landing.md) (#4). **No test is tagged `test-phase:daily+` till slice-031e lands,** since only the property tests are run in a daily yet, so it'd run nowhere (#3).
+
+### Risks
 
 - **A command that behaves differently on one store,** where neither the shared test nor an `each` scenario looks. `check:whole` finds it at the land, later than today and before `main`. **Not known: how often one set alone has caught a fault.** cl-rp1 knew of three, each about opening, migrating or locking, none about a command's words; Design 3 has each now. It looked for one of order too, SQLite's rows turned round under eleven commands, and found none.
 - **A scenario that fails by chance** is met less often in ordinary checks. The dailies run all four.
@@ -121,4 +123,5 @@ To be measured before and after. slice-031c then takes about a third off what's 
 - **2026-12-22:** the contract agreed by cl-rp1 (msg 254), its five in; a tenth and a little over accepted, after every scenario.
 - **2026-12-22:** approved, walked through first (devalbo, 2026-12-22, asked "Do you approve slice-031d, with the comparison after every scenario?": "yes"). The comparison stays on every scenario, over Design 1's tenth.
 - **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): today's tag names, and the scenarios one task, as the contract has them.
+- **2026-12-23:** its contract read against slice-031b's signed-off code by cl-albo1: placements and the tasks table, and nothing devalbo approved.
 - **Next:** starts after slice-031f.

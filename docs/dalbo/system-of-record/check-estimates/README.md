@@ -8,12 +8,12 @@ Before a clanker starts one of the named check runs below, it says how long it'l
 
 1. **Which checks: the named ones, and no others** (devalbo, 2026-12-22: "only do this for named types of check runs, btw, not quick or ad hoc"):
 
-   | Name         | What it is                                                                                  |
-   | ------------ | ------------------------------------------------------------------------------------------- |
-   | `candidate`  | a candidate's full check, before it lands                                                   |
-   | `full-check` | the whole `pnpm check` at a head that's relied on: a hand-off, a reconciliation, a sign-off |
-   | `daily`      | the dailies' run of the checks; `pnpm daily` once slice-031e has built it                   |
-   | `stress`     | `pnpm stress`, once slice-031e has built it                                                 |
+   | Name         | What it is                                                                              |
+   | ------------ | --------------------------------------------------------------------------------------- |
+   | `candidate`  | a candidate's full check, before it lands                                               |
+   | `full-check` | `pnpm check:whole` at a head that's relied on: a hand-off, a reconciliation, a sign-off |
+   | `daily`      | the dailies' run of the checks; `pnpm daily` once slice-031e has built it               |
+   | `stress`     | `pnpm stress`, once slice-031e has built it                                             |
 
    **Not** one test file, one kind of test, a run while building, a planted fault or a trial, however long it takes. A new name is added here first.
 

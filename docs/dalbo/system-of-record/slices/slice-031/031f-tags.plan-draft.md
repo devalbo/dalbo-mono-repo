@@ -1,12 +1,12 @@
 # slice-031f: one list of the scenarios' tags, and Vitest filters by it
 
-Branch: named when it's started. Owned by clanker-d-albo1, `cl-albo1`; its builder and checker are named at its start. Decided by devalbo.
+Branch `slice-031f-tags`. Owned by clanker-d-albo1, `cl-albo1`; built by clanker-vk7, `cl-vk7`; checked by clanker-rv1, `cl-rv1`. Decided by devalbo.
 
 Affects: `packages/vitest-preset`; each package's vitest configs; `packages/dalbo`: the scenarios' config and steps; `docs/dalbo/features/`; the guide's Gherkin page
 
-**State: approved** by devalbo, 2026-12-22 (ask 42): "other than these comments, i'm good with slice 31f". Not started. A subslice of slice-031, which slice-031e waits for (devalbo, 2026-12-22: "and if we need to figure out a tag schema for this project before we can do this, that's fine... it's just a blocking subslice"). After 031a, which changes the expected-failure marks, and 031b, which lands with nothing else building. **slice-031f** (`_-_mRaBP`), added 2026-12-22.
+**State: approved** by devalbo, 2026-12-22 (ask 42): "other than these comments, i'm good with slice 31f". A subslice of slice-031, which slice-031e waits for (devalbo, 2026-12-22: "and if we need to figure out a tag schema for this project before we can do this, that's fine... it's just a blocking subslice"). After 031a, which changes the expected-failure marks, and 031b, which lands with nothing else building. **slice-031f** (`_-_mRaBP`), added 2026-12-22.
 
-## Why
+## Why this slice
 
 Vitest filters by its own tags, combined (`a && !b`), and refuses a tag its config doesn't define. quickpickle only writes tags into titles. So the tags need one list, and today there's none.
 
@@ -17,7 +17,32 @@ Vitest filters by its own tags, combined (`a && !b`), and refuses a tag its conf
 - **State:** `e2e` 28 times, `fails` once, `fails-sqlite` once; `designed` and `by-hand` are in the guide and used nowhere.
 - **Subject:** `refusals`, 18 times, all in few files; nothing else.
 
-## Design
+## Interview
+
+| When       | Asked                 | Answered, in their words                                                        | Leads to     |
+| ---------- | --------------------- | ------------------------------------------------------------------------------- | ------------ |
+| 2026-12-22 | How are tags named?   | "it would be good to have predictable formatting expectations for queryability" | Design 1     |
+| 2026-12-22 | Which are required?   | "none of these should be required, right?"                                      | Design 3     |
+| 2026-12-22 | When does a test run? | "each higher grouping should include cases below it"                            | Design 4     |
+| 2026-12-22 | Approved?             | "other than these comments, i'm good with slice 31f"                            | the whole    |
+| 2026-12-23 | Its contract?         | "1 - ok" (ask 65)                                                               | the contract |
+
+Each other answer is quoted beside what it decided, below.
+
+## Goal
+
+Any test, of any kind, can be found and run by what a person decided about it: its slice, its ID, its command, its type, when it runs. One list says which tags there are, and `pnpm check` refuses a wrong one.
+
+## Done when
+
+- [ ] Each filter in Design 10 runs what it says and no more, counted against the files.
+- [ ] The check fails on each of Design 8's faults, planted.
+- [ ] The same scenarios run, and the same are skipped, on each store set as before: by name, through the script's old and new IDs, not by a count (cl-rp1/252#4).
+- [ ] No dependency added. Reviewed and approved at its head; `pnpm check` passes.
+
+## Design and contracts
+
+**The contract is what's built to,** `docs/dalbo/system-of-record/slices/slice-031/031f-tags.contract.md` and `.ts` on `records`: where it and this differ, it's right.
 
 **Settled with devalbo,** 2026-12-22, the IDs "good enough for now".
 
@@ -51,6 +76,9 @@ Vitest filters by its own tags, combined (`a && !b`), and refuses a tag its conf
      | `property`             | `P-` and words                                               | `P-RENDER`, as now                  |
      | `seams`                | `S-` and words                                               | `S-LOCK-HELD`                       |
      | `integration`          | `I-` and words                                               | `I-STORE-REFUSED`                   |
+     | `e2e`                  | `E-` and words                                               | `E-SLICE-WHOLE`                     |
+     | `stress`               | `T-` and words                                               | `T-MANY-WRITERS`                    |
+     | in a `shared-test/`    | `C-` and words                                               | `C-WRITE-TWICE`                     |
 
      One of another type's form is refused.
 
@@ -133,7 +161,7 @@ A filter finds what's written: a stress test, at `daily+` by its type and with n
 
 11. **Results are read from the reports, with no database** (devalbo: "just store stuff in report for now... querying across reports has been good enough in the past"). Vitest's JSON report has each test's tags, state and duration in it. A small file of each full run is kept, as bfg does, and a script reads across them: backlog item 215.
 
-## Examples
+### Examples
 
 | Scenario                                                        | Now                               | Written                                                   | The run records                               |
 | --------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
@@ -143,16 +171,38 @@ A filter finds what's written: a stress test, at `daily+` by its type and with n
 | `slice-start`: "the plan it wrote"                              | `@START-02 @e2e`                  | `@test-id:START-02 @blocked-by:slice-002e`                | nothing: it doesn't run                       |
 | `common`: "run again, as SQLite's refusal says"                 | `@ALL-09c @parity`                | `@test-id:ALL-09c @store-setup:sqlite-and-evolu`          | exits 2, then 0: refused, its advice followed |
 
-## Done when
+## Implementation steps
 
-- [ ] Each filter in Design 10 runs what it says and no more, counted against the files.
-- [ ] The check fails on each of Design 8's faults, planted.
-- [ ] The same scenarios run, and the same are skipped, on each store set as before: by name, through the script's old and new IDs, not by a count (cl-rp1/252#4).
-- [ ] No dependency added. Reviewed and approved at its head; `pnpm check` passes.
+cl-vk7's order (msg 337):
 
-## Steps
+1. **The lint's fences,** a commit of its own: `fences.test.ts`, its table in a file beside it, seen failing on today's config first; the two new fences; the two files in `dalbo-limits:coverage`'s inputs.
+2. **Before any tag changes:** each of the four store sets run alone, a report each, for TAG-09. cl-rv1 takes them.
+3. **The tags' own code** in the preset, `src/tags/`: the groups, the two readers, the faults, the report, Vitest's list (TAG-01 to 05, TAG-11).
+4. **The list and `DALBO_TEST_RUN`** in every config, an input of every test task, and the plugin (TAG-06, 07). The old tags still work.
+5. **The renames, by a script, in one commit,** with the steps that ask by tag. `@parity`'s 66 read one by one before it, and listed.
+6. **`dalbo:test-tags`** in `pnpm check` (TAG-08), then each file's `command`.
+7. **After:** the four sets again, compared by name (TAG-09); a `daily+` property test (TAG-10); faults planted; the hand-off. The guide's page is cl-albo1's, at the landing.
 
-1. The brands and the table of groups. 2. The script, and its renames in one commit; IDs made unique. 3. Each file's `command`; `@parity` read one by one. 4. The plugin and the config. 5. The check. 6. The guide's page.
+## Validation
+
+The contract's cases, TAG-01 to TAG-11 and FENCE-1. cl-rv1 takes the scenarios' reports on each store set at the commit this starts from, and compares them by name after the renames. `pnpm check`, whole, at the head handed off.
+
+## Timings
+
+Not measured yet: the check of the tags, alone; and `pnpm check` before and after.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
 
 ## The story so far
 
@@ -172,4 +222,10 @@ A filter finds what's written: a stress test, at `daily+` by its type and with n
 - **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): `DALBO_TEST_RUN` comes here; START-31b isn't made to run; `expect:fail` as a TypeScript tag, tried; the catalog is the code's.
 - **2026-12-23:** cl-rp1/263#3 to #5 in: `fails-with` only beside `expect:fail`; the phases' `skip` first; `DALBO_TEST_RUN` set in the dailies and an input of each test task.
 - **2026-12-23:** `expect` and `fails-with` taken out: no test is expected to fail (devalbo: "yes", ask 52). cl-rp1/263#3 and #4 go with them.
-- **Next:** starts once slice-033 has landed, after slice-031b.
+- **2026-12-23:** devalbo: "yes, let's do 31f", built by cl-vk7 and checked by cl-rv1. Its [contract](031f-tags.contract.md) written, and tried on slice-031b's tree. Two things it corrects: `CLANKER-03` isn't two cases but a second ID on two scenarios, so it comes off; and the guide's table can't be held by a test on a branch, so a daily script does it.
+- **2026-12-23:** cl-rv1's reading of the contract (msg 379), its six in. An e2e and a stress test in TypeScript had no form of ID: `E-` and `T-`.
+- **2026-12-23:** cl-vk7's (msg 330) and cl-rp1's (msg 301), fifteen, all in. Found by both, apart: a tag on a shared test would have stopped each store's run. cl-rp1 approves with its four in as asked.
+- **2026-12-23:** **the contract approved by devalbo** (ask 65): "1 - ok".
+- **2026-12-23:** cl-rp1's three riders on slice-031b's fences (msg 303) are its first commit, by cl-albo1.
+- **2026-12-23:** slice-031b landed at `787e31c3`, so nothing is in its way. This put in the form `slice start` takes; the design isn't changed.
+- **Next:** cl-vk7 builds it, the fences first.

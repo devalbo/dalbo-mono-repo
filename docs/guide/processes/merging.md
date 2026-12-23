@@ -43,7 +43,7 @@ flowchart TD
   answered -->|"holds the landing: changes"| fix["Fixed on the slice's branch<br/>(builder, or the scribe only to unblock)"]
   answered -->|"approved; the rest rides"| candidate
   candidate -->|"a conflict"| fix
-  candidate --> check{"3. pnpm check passes?<br/>(scribe)"}
+  candidate --> check{"3. pnpm check:whole passes?<br/>(scribe)"}
   check -->|"no"| fix
   fix --> does{"3. Changes what the slice or subslice does?<br/>(nobody named)"}
   does -->|"yes"| again(["To building: signed off again, then back here"])
@@ -97,13 +97,13 @@ own): a branch still moving isn't read for the landing until its hand-off names 
    covers", planning.md 1.4).
 
 1. Sees that the slice's branch is at the commit the verifier signed off, or a clean merge past it (devalbo,
-   2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and `pnpm check` pass at
-   the head it hands off, nothing uncommitted (slice-003a: `dalbo check`, the
-   run recorded at that commit). **Every Done when line ticked against its proof here,** at the hand-off, not left
+   2026-12-13: "Check it at the hand-off"; by hand, then `dalbo handoff`'s to refuse), and `pnpm check:whole` pass at the head it hands off, nothing uncommitted (slice-003a: `dalbo check`, the
+   run recorded at that commit). **This is the finished branch's one full check,** and it serves for the candidate where the code is identical; each half's hand-off before it
+   has the quick run ([building](building.md) 1; devalbo, 2026-12-23, slice-031a's retro, cl-rp1's ask 25, 4: "All but joined"). **Every Done when line ticked against its proof here,** at the hand-off, not left
    for the closeout (devalbo, 2026-12-14, of the retros' proposal 2: "yes, but claims are hopefully automated (or included in some other check) that integrity remains in case of error introduced in subsequent work"): a line's proof is a test or check where it can be, so later work that
    breaks it fails `pnpm check`, not a reader.
 2. Sends, with the entries `handed off` and `checked` ([messages](messages.md#sending) 3), through the user, `<reconciler> → <scribe> @ <time> UTC [msg N]: handing off <branch>
-   at <full head>; pnpm check passed there (<its summary line>); risk <low|medium|high>; <what it
+   at <full head>; pnpm check:whole passed there (<its summary line>); risk <low|medium|high>; <what it
    changes, the tests searched and run>; <what's left undone, and where it went>.`
    ([P14](../practices.md), what a hand-off says).
 
@@ -137,11 +137,13 @@ heads. The plan reviewer alone: the scribe still reads a head only at its hand-o
 2026-12-20, slice-024's retro proposal 3, cl-rp1's): a case the list holds isn't tried again by hand; a new one is named
 in the review, and handed over to become a test (building.md 2, 4).
 
-**`pnpm check` is run once, by whoever hands off, and attested** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof (1). A reviewer reads it and needn't
-run it again; it runs it where it doubts the proof, and says why. That's `pnpm check` whole, and the slice's new tests with it: the candidate runs the canned tests; a reviewer explores,
+**`pnpm check:whole` is run once, by whoever hands off, and attested** (devalbo, 2026-12-14, of the retros' proposal 1: "in a high trust environment, this check really only needs to happen on one side, not both, so maybe a proof is enough (entity doing handoff should be able to attest this was done, maybe?)"): the hand-off's summary line, at the full head, is the proof (1). A reviewer reads it and needn't
+run it again; it runs it where it doubts the proof, and says why. It has the slice's new tests in it: the candidate runs the canned tests; a reviewer explores,
 and runs only the cases it writes ([reviews](reviews.md#the-review): "A reviewer runs as well as reads", devalbo,
 2026-12-20). Until `dalbo check` records the run (slice-003a),
 the attestation is the hand-off's words.
+
+**What a reviewer tries by hand, it asks for as a test,** and at the review for `main` one that's missing is sent back (devalbo, 2026-12-23, slice-031b's retro proposal 2: "ok"; [building](building.md) 2, 4).
 
 - **Into `main`:** a plan reviewer and a verifier, from their briefs, in rounds the user
   passes between them. **A landing reviewer may be one who planned or built the slice** (devalbo, 2026-12-15,
@@ -214,16 +216,17 @@ Into `main`, the records are archived beside it ([the records](records.md)): an 
 never in the same one, as slice-012d's and 012e's did (cl-rp1, slice-023's 23), so a land stays one commit (4). A conflict stops it: the branch goes back to its builder, and nothing in the target has
 changed.
 
+**A slice that adds a package, or a dependency from outside (slice-031f's `vite`, cl-rp1/324#1): the install comes before the merge's commit** (devalbo, 2026-12-23, slice-031b's retro proposal 3: "yes"): `merge --no-ff --no-commit`, then `pnpm install --offline --frozen-lockfile`, then the commit. The `commit-msg` hook runs the merged-in code, which needs the new package. The land runs the same install right after its fast-forward, and no dalbo command between.
+
 The scribe then runs, in the candidate worktree, `pnpm install` where a lockfile or `package.json`
-changed, then `pnpm check`, the full check (and, once slice-002e is in, the e2e tier). The result
+changed, then `pnpm check:whole`, the full check, everything from no cache and each scenario on every store it could differ on (slice-031d). **It's run again only where the candidate's tree isn't the one that passed;** one that differs in the slice's plan alone is taken as the same, and `landing.md` says so, with the names of the files that differ (and, once slice-002e is in, the e2e tier). The result
 goes in the slice's `landing.md`: the candidate's commit, each check's summary, the time, and why
 any earlier try failed. **Into `main`, the tests counted by kind** (devalbo, 2026-12-14: "as a candidate gets brought to main, it would be good to have a count of the different test types brought in and where (e2e, integration, etc)"):
-unit, property, integration, the scenarios by store set, and e2e, each passed and skipped, the
-target's last check against the candidate's and the difference; the skipped by their tag (`@e2e`, `@parity`,
-`@designed`, `@by-hand`); and the test files added, changed and removed, by folder. By hand until
+unit, property, integration, the scenarios by store set, from a whole run, the only one that has all four, and e2e, each passed and skipped, the
+target's last check against the candidate's and the difference; the skipped by their tag (`blocked-by:…`, `test-phase:by-hand`, and what a `store-setup:…` leaves out of a set); and the test files added, changed and removed, by folder. By hand until
 `dalbo candidate build` writes it (backlog item 79).
 
-**The candidate's `pnpm check` is the secrets scan before its push** (slice-024, from its own land on:
+**The candidate's `pnpm check:whole` is the secrets scan before its push** (slice-024, from its own land on:
 Designs 1 and 6): `secrets-scan` reads every file git has or would add, but the archives, so nothing is
 scanned ahead and no block has a line for it. Its line goes in `landing.md` with the check's summary, and the block pushes the
 commit that check ran at; a head that moves is checked again. What it stops on goes to devalbo by file and line before the
@@ -245,6 +248,10 @@ copy and before the shared store's.
 merger's, and the reviewers' where they give one.
 
 ## 4. Land (slice-003c: `dalbo candidate land`)
+
+**Before a land, devalbo is shown each row an approved list gains or has raised** (devalbo, 2026-12-23, "ok", of a clanker being able to write a row
+and devalbo's name in it): the scribe reads `git --no-pager diff main <head> -- '*.approved.json'`, and says each in words: what's let by, where, and why.
+One devalbo didn't approve doesn't land. None is said too: "no approved list gains anything". A row lowered or taken off needs no word.
 
 When the candidate's check passes, the user fast-forwards the target to it, refusing anything but a fast-forward, in two blocks (cl-ops1, its msg 51; devalbo, 2026-12-13: "ok for merging.md"):
 
@@ -270,7 +277,7 @@ block's message, with its restart from `souls/STARTING.md`; slice-029 raised Nod
 **A land on `main` is one commit on its first-parent line** (devalbo, 2026-12-22, of slice-012f's part 12, which went on as five, one
 of them failing `pnpm check`: "Yes, one commit each"): the candidate is one `merge --no-ff` onto `main`'s head, whatever was merged or fixed on
 the way kept on the merge's second parent. One check, and still one `--no-ff` merge onto `main`, its tree the same as the checked head's
-(cl-ops1's words, msg 239): a check that serves for the reconciliation and the candidate both doesn't do away with the merge. So every commit on that line is one `pnpm check` passed at, or an archive, which goes on by itself with the format check. This is run first, and
+(cl-ops1's words, msg 239): a check that serves for the reconciliation and the candidate both doesn't do away with the merge. So every commit on that line is one `pnpm check:whole` passed at (`pnpm check`, before slice-031d), or an archive, which goes on by itself with the format check. This is run first, and
 the land's block isn't unless it prints `1`:
 
 ```sh
@@ -300,8 +307,11 @@ pnpm dalbo slice set <slice> --state <landed-on-main|landed-on-parent> --author 
 
 `dalbo candidate land` will do both, in that order (slice-003c).
 
-The scribe adds the landing to `landing.md`: the target, the commit it's at, and the slice's new
-state. The closeout follows (5).
+The scribe adds the landing to `landing.md`: the target, the commit it's at, and the slice's new state.
+
+**A land on `main` writes its own lines in the day's changelog** (devalbo, 2026-12-23, as slice-031f landed: "yeah, when landing, we should probably add release notes to the changelog for the dailies"; cl-ops1/310): the scribe adds what the slice brings, to `docs/changelog/<that day>.md` on `records`, from its template, making the page and its row in `docs/changelog/README.md` if it's the day's first. **They're written from the slice's `landing.md` first** (devalbo, 2026-12-23: "do clankers writing release notes refer to the landing page? if not, they should include it in their reference process"): what really landed and at which commit, what was measured, what a reader has to do, and what went otherwise; then from its plan, its scenarios and the guide. The daily finishes the page ([the dailies](dailies.md), step 3).
+
+The closeout follows (5).
 
 ## 5. Close out: the closeout and the retro
 

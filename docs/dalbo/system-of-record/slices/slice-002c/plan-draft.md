@@ -4,7 +4,7 @@ Branch `slice-002c-plan-approval`. Decided by devalbo.
 
 Affects: `packages/dalbo`: `slice plan` and `slice approve`; what `slices` says of a slice; the catalog, planning.md and the README
 
-**State: redesigned 2026-12-23, not approved yet.** The design devalbo approved 2026-12-14 had a workflow engine in it, and waited for slice-003a2b; it's in this file's history, at `becf4745`. devalbo, 2026-12-23: "Approvals first (Recommended)".
+**State: redesigned 2026-12-23, approved 2026-12-23, by devalbo.** The design devalbo approved 2026-12-14 had a workflow engine in it, and waited for slice-003a2b; it's in this file's history, at `becf4745`. devalbo, 2026-12-23: "Approvals first (Recommended)".
 
 ## Why this slice
 
@@ -61,7 +61,7 @@ slice-040  design approved, not started  cl-albo1  …
 ## Design and contracts
 
 1. **One record, two ways to write it.** The rows are slice-035's `hand-off` and `sign-off`. `slice plan` writes a hand-off and `slice approve` a sign-off, each sending the message with it: to the slice's owner, or whoever `--to` names. An entry in a message writes the same row. **`planPartWritten` and `planApproved` go:** built in slice-003a2a, never written, none in the store (counted 2026-12-23).
-2. **Each act names its step, and no state is added.** A step is a part and an act, and each is a transition of slice-034's net, so the net reads these rows as they are. These pairs, and no others (cl-rp1/285#1, #2); any other is refused:
+2. **Each act names its step, and no state is added.** A step is a part and an act, and each is a transition of slice-034's net, so the net reads these rows as they are. These pairs, and no others (cl-rp1/285#1, #2); any other is refused. **A document, as a run sheet, has no step, and says so** (cl-rp1/289#3):
 
    | Part             | handed off by                                            | signed off by, "I read it, and it's right"   | approved by, "the next step may start"     |
    | ---------------- | -------------------------------------------------------- | -------------------------------------------- | ------------------------------------------ |
@@ -74,16 +74,18 @@ slice-040  design approved, not started  cl-albo1  …
    | `joined`         | the reconciler, or the builder where there are no halves | the verifier, or the reviewer the plan names | -                                          |
    | `landing`        | -                                                        | the plan reviewer                            | the user, by running the land (slice-003c) |
 
+   **A `landing` sign-off answers `joined`'s hand-off** (cl-rp1/289#4). Where the plan says the approval for `main` is the hand-off to the scribe, `joined` may have none, and `slices` waits for none.
+
    Who gives each is the process's: dalbo refuses only an author's own (Design 6). `reviewed` is no act of its own: a review ends in a sign-off, or in findings.
    - **Going back needs no act** (#3): it's worked out from a finding that blocks. Its reason says where to, and the message it names, of what.
    - **A half's hand-off is kept on the slice, not on its purpose subslice;** the part says which half. A slice with no purpose subslices has no halves, so it's never shown as waiting for one (#4).
 
 3. **An approval is of one exact text,** by its git blob hash, with the commit too where there's one. `slice approve slice-040 design contract` approves both at once, a row and a hash each.
-   - **What counts as changed is what was agreed** (#9): a plan's own State line, ticks and story are written after its approval, and would put every approval out of date. So the whole file's hash is kept, and beside it one of the parts agreed: Goal, Done when with its ticks left out, and Design and contracts. While those are the same, the approval stands. When they aren't, dalbo names each section that differs. A file without those headings, a contract's, is taken whole.
+   - **What counts as changed is what was agreed** (#9): a plan's own State line, ticks and story are written after its approval, and would put every approval out of date. So the whole file's hash is kept, and beside it one of what was agreed: **every section but a short list that's a record of the work** (cl-rp1/289#1): what's above the first `## `, Interview, Timings, Verification record, What went differently, Closeout, Retro, Review, The story so far; ticks left out. A heading nobody thought of counts. **Only a plan has such a record:** a contract's files, a document and code count whole (cl-rp1/294#5). While that's the same, the approval stands, and `slice approve` isn't refused; when it isn't, dalbo names each section that differs.
    - **For a file not committed,** dalbo makes the hash as git would, and says "not in git yet" till some commit has it. Edited before that, the older text is gone: dalbo says that it differs, and can't show how.
 4. **devalbo's approval is devalbo's own act:** the clanker gives the command, devalbo's words in `--note`, and devalbo runs it. A clanker's own is run by that clanker, signed as itself (devalbo, 2026-12-14: "Clanker runs it (Recommended)").
-5. **Where a slice is, is worked out,** by one pure function from its rows and its stored state: `designing`, `design approved, not started`, `planning`, `building: the build handed off, the checks not yet`, `joined`, `being reviewed`. The six stored states stay, for what no act says: `backlog`, `dropped`, the landings. Where the two disagree, `slices` says both. **A parent's place is worked out from its subslices',** from slice-003a2b's Design 11 (devalbo, 2026-12-15).
-6. **Not here:** the engine, its guards, and `slice pick-up`, which are the net's, slice-034's, in place of `workflows.json`; hand-offs of a build and landing reviews (slice-003b); who may approve what (slice-002d). dalbo holds "not its author", and that a design is devalbo's to approve stays the process's (devalbo, 2026-12-14).
+5. **Where a slice is, is worked out,** by one pure function from its rows and its stored state: `designing`, `design approved, not started`, `planning`, `building: the build handed off, the checks not yet`, `joined`, `being reviewed`. **Whether it's merged is asked of `main` as well as the branch it began on** (item 224). The six stored states stay, for what no act says: `backlog`, `dropped`, the landings. Where the two disagree, `slices` says both. **Which place, by which acts, and what takes it back,** is a table in the contract, "Where a slice is" (cl-rv1/376#1). **A slice with parts has devalbo's rule of 2026-12-15** (slice-003a2b's Design 11, kept only on that slice's branch, at `98a565fcc318bfad186def2537f06172fc275c12`; found by cl-rp1 and cl-rv1, msgs 298 and 377): its own place where it has moved itself, else `building` with any part under way, `parts-landed` when all have ended, not started while one waits, else `backlog`. In the contract, "A slice with parts".
+6. **Each slice's workflow, from `dalbo/workflows.json`** ([workflows.amendment.md](workflows.amendment.md), 2026-12-23). **Not here:** an engine that moves a slice, its guards, and `slice pick-up`, which are the net's, slice-034's; hand-offs of a build and landing reviews (slice-003b); who may approve what (slice-002d). dalbo holds "not its author", and that a design is devalbo's to approve stays the process's (devalbo, 2026-12-14).
 7. **An opening section is there** when its heading is, and what's under it isn't empty or a template's `<…>`. The same approval given twice says so and writes nothing.
 8. **The tests' stand-in for git,** from slice-003a2b's plan (devalbo, 2026-12-14: "A git seam (Recommended)"): under `TEST_DALBO_STORE_DIR`, the `Code` port answers from a file in the test's folder, its branches, heads and blobs, never git. slice-003b's scenarios need it too.
 9. **Refusals,** exit 2: `PART_NOT_WRITTEN`, `PART_CHANGED`, `APPROVE_OWN_PART`, `SECTION_MISSING`, `STEP_UNKNOWN`.
@@ -126,4 +128,15 @@ slice-040  design approved, not started  cl-albo1  …
 - **2026-12-14:** **Approved** by devalbo, with slice-003a2b's two findings.
 - **2026-12-23:** interviewed again and redesigned by cl-albo1: no engine, one record with slice-035, where a slice is worked out from its acts.
 - **2026-12-23:** cl-rp1's review (msg 285), five on this one, all taken: the pairs in a table, `contract` a part, and an approval that its own State line doesn't put out of date.
-- **Next:** cl-rp1's second read, with slice-003b's; then its contract, with slice-035's; then devalbo's approval. Built after slice-035, whose rows it writes, so it needs no migration of its own.
+- **2026-12-23:** cl-rp1's second read (msg 289), three on this one, taken; the [contract](../slice-035/contract/contract.md), one for the three slices, written.
+- **2026-12-23:** the contract revised for cl-rp1/294 and cl-rv1/374. `slice approve` says `approved` alone; to sign a design off is `slice review`.
+- **2026-12-23:** the contract's second reading, cl-rp1/295 and cl-rv1/376, all taken: the table of places, and an answer for each slip a person can make approving.
+- **2026-12-23:** slice-003a2b's Design 11 taken whole for a slice with parts, in place of a rule of mine; a proof goes in Verification record, not under its tick.
+- **2026-12-23:** cl-ops1's and cl-rp1's (msgs 287, 299): what's still to sign, and parts not ended, said beside a slice's place; how many lines of a contract differ.
+- **2026-12-23:** devalbo (ask 64): "this is tracking well... i want this to be able to accommodate custom workflows via config", one config for now, holding our two sizes; and the old entries all read in. So the contract changes first: [the amendment](workflows.amendment.md).
+- **2026-12-23:** devalbo: "yes, right shape". The contract has workflows from a file in it now, the four's 27 findings taken.
+- **2026-12-23:** **all four approve the contract with the workflows in it:** cl-vk7 (msg 335), cl-ops1 (290), cl-rv1 (383), cl-rp1 (304).
+- **2026-12-23:** **approved by devalbo, the design and the contract** (ask 64), of the four things walked through: "1 - yes, this is fine, but i'm also going to be OK to have you run the command on my behalf eventually; 2 - yes, and if workflow isn't supplied, it'd be good to (hopefully leverage Optique for this) ask me to pick one from a CLI menu; 3 - ok; 4 - yes".
+- **Later, not in this slice:** a clanker running `slice approve` on devalbo's behalf ("eventually"). The row would have to say both, whose approval it is and who ran it, and AGENTS.md's "The maintainer runs every dalbo write" would change with it.
+- **2026-12-23:** **at its build,** `APPROVED` comes out of slice-039's list of what isn't built, and the tests tagged `not-built:slice-002c` lose the tag.
+- **Next:** it starts after slice-035.

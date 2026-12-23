@@ -88,9 +88,10 @@ flowchart TD
    when, and committed or not; where the repo already has a pattern for it, the design names the pattern and the
    builder follows it; a new way of persisting, found needed at the build, goes back to the design as a question,
    never pioneered in the code. slice-012f's feature flag was left "the builder's" and put back.
+   **A feature flag's design says what ends it,** and what goes with it then, the code, tests and docs of the way not taken; taking it out is a Done when line, or a backlog item where that comes after the slice. The daily asks of each one whether it can go ([dailies](dailies.md), part 23; devalbo, 2026-12-23).
    **The design names each check's kind** (devalbo, 2026-12-20, slice-024's retro proposal 5, cl-rv1's): for each case
    the verification will hold, whether it's a scenario, a unit test, a property test or by hand, before the verifier
-   builds; slice-024's `--row` cases were "a scenario each" for a bin no scenario could run, and the runner had to grow.
+   builds, **and one by hand says why it can't be a test** (devalbo, 2026-12-23, slice-031b's retro proposal 2: "ok"); slice-024's `--row` cases were "a scenario each" for a bin no scenario could run, and the runner had to grow.
    **A shared test runner widened is the verifier's, by the contract** (devalbo, 2026-12-20, slice-024's retro proposal
    7, cl-rv1's): where both halves' cases need a step the runner lacks, the verifier writes it, as its scenarios are its
    own, and the build's scenarios use its steps, named in the contract; slice-024's halves each widened it their own
@@ -125,6 +126,15 @@ flowchart TD
    R12, and slice-030's Design 2, each reached the builder first. Backlog item 176 has `dalbo handoff` flag one missed.
    **An amendment that keeps something the design withheld goes back to the design reviewer,** and is named to the leak
    test's author, before it's built (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposal 1: "Take it"; slice-012a's leak came from one).
+   **A count the plan leans on is taken again the day its slice starts** (devalbo, 2026-12-23, slice-031b's retro proposal 4: "yes"),
+   on the code it starts from: slice-031b's imports to turn round were 23 when drafted, and 44.
+   **A slice that adds a package, or a dependency from outside, says in its plan what each checkout runs after the merge** (devalbo, 2026-12-23, slice-031b's retro
+   proposal 3: "yes, and dependencies added should be approved by someone other than builder as well"): the install, in the main checkout and in
+   every worktree that merges it in. **Each dependency it adds, one between our own packages too, is approved by a reviewer who isn't its builder,** beside
+   devalbo's own word on a library from outside.
+   **A contract that names an outside library's function has run it,** on a real file of ours, and says the dependency it needs (devalbo, 2026-12-23, slice-031f's retro proposal 2: "this really only makes sense for outside dependencies, doesn't it?"). Our own code is typechecked with the contract. Slice-031f's named a function that turned out deprecated, so devalbo was asked for `vite` in the middle of the build.
+   **What a contract leaves to the scribe or the planner is ready before the land,** so it goes in with it (devalbo, the same retro, 5: "Take it"): the guide's pages, a daily's part, a script on `records`. **The tests already waiting for the slice are looked for,** `blocked-by:` or `not-built:` its id, and the design says what becomes of each ([test design](../test-design.md); devalbo, 2026-12-23).
+   **Done when has only what can be true at the hand-off** (cl-rp1/342 and cl-ops1/314, 2026-12-23). "Reviewed and approved at its head; `pnpm check` passes" isn't in it: the review is what the hand-off asks for, so its box is ticked before it's so or left open. The review, the approval and the check are each asked for by themselves, at the hand-off and in `landing.md`.
    **A premise put to the user is checked by what wires it,** never by a search for its name: who extends, imports,
    calls or registers the thing, read in the code, before it shapes a question the user answers (devalbo, 2026-12-16,
    of slice-022a's retro, proposal 4: taken; cl-rp1's round 1 found `FolderPorts` "used by nothing" by a grep for its
@@ -211,6 +221,7 @@ and two-way door friendly (devalbo, 2026-12-21: "the seams should really be a de
 that the system is composable and can be re-organized/two-way door friendly"). The checks at the seams are the verifier's, from that table ("yes, i love the idea of "the seams"!"), in
 `tests/seams/`, a run of their own.
 **An answer that changes what a command prints changes the contract's examples in the same commit** (devalbo, 2026-12-21, slice-012d's retro, cl-rp1's ask 13, 2).
+**The contract check passes before the design is handed off, and again when the contract changes** ([concepts](../concepts.md#contract-check); devalbo, 2026-12-23): it's there as code, compiles, lints, has no naked type, and each shape's examples are tried. Whoever designs it runs it, and the hand-off says it passed, at which blobs.
 A contract commit needs to compile, not a full `pnpm check` (devalbo, 2026-12-21, of slice-012e's: "we just need to
 make sure it'll compile"): `tsc`, and the scenarios of one feature to see a new step load. Each new step is a stub (devalbo, 2026-12-21: "stub implementations of gherkin steps helpful (they match on expected data, but throw
 exceptions because they're not implemented or chained together)... we should do this going forward as well"),
@@ -475,6 +486,7 @@ coverage, so we are just trying to do that as cleanly as feasible without too mu
 - **Security, however small: both halves.** What keeps a secret in, or someone out, is checked by someone who hasn't seen
   how it's built.
 - **Maintenance the tests already cover: no halves,** built by its builder and reviewed, as cleanly as can be.
+- **A new check or rule has its tests written by someone other than its builder, from the contract and before it's built, even in a slice with no halves** (devalbo, 2026-12-23, slice-031b's retro proposal 1: "ok... is this reviewer/planner?", answered: the verifier, who in such a slice is the build's reviewer). The planner's contract lists what's refused and what's let by; the verifier writes that as tests; the plan reviewer checks the contract asks for it. Moved code still needs none. slice-031b's lint fences went in as if they were moved code.
 - **Anything between** is still the user's call, asked in the interview.
 
 ## Smells

@@ -1,6 +1,6 @@
 # slice-031e: many dalbos at once, tried hard, each daily
 
-Branch `slice-031e-daily`. Checks by clanker-rv1, signing as `cl-rv1`; run by clanker-d-albo-ops1, `cl-ops1`. Decided by devalbo.
+Branch `slice-031e-daily`. Owned by clanker-d-albo1, `cl-albo1`; the stress cases and the build by clanker-rv1, `cl-rv1`; what checks them, DAILY-01 to 05, by clanker-vk7, `cl-vk7`; run each day by clanker-d-albo-ops1, `cl-ops1`. Decided by devalbo.
 
 Affects: `packages/dalbo`: tests; the root's moon tasks; the dailies
 
@@ -128,4 +128,7 @@ The suite's whole time, and the tries it gave each case.
 - **2026-12-22:** approved by devalbo, who asked how the cases are named, found and filtered: Design 8.
 - **2026-12-22:** its tags as slice-031f settled them. Its scenarios say what's intended and expected (devalbo: "stress tests in gherkin are fine as long as they describe the intent/expectation"), by whatever helpers the other tests have.
 - **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)). **`pnpm daily` is the whole group, and this suite `pnpm stress`** (ask 46; devalbo, 2026-12-22: "yes, pnpm daily should run all the daily tests, which are probably a group of test types").
-- **Next:** starts once slice-033 and the tags' subslice have landed.
+- **2026-12-23:** its [contract](031e-daily.contract.md) written. A writer killed at each step tried on `main`: none broken, 28 of 53 on all the stores together put right by `facts copy`.
+- **2026-12-23:** read by cl-rp1 (msg 312), who approves it, and cl-rv1 (msg 388), whose two that block are in. Two things differ from this design, for devalbo to agree (ask 69): a killed writer is tried at every step and not at one by a seed; and after a kill the next command works, or does once `facts copy` has run, which it names.
+- **2026-12-23:** **its contract approved by devalbo, with both changes to this design** (ask 69): "yes, approve 31e with both changes". At blob `1e69010f3c37043f41643b89f4c08f4e05b3ab01`, its `.ts` at `8833ca186ecefa442749aeb1406918ec1788c6e2`.
+- **Next:** built by cl-rv1 beside slice-031d, once slice-031f lands (devalbo, 2026-12-23, asked "Do you want cl-rv1 to build slice-031e at the same time as cl-vk7 builds slice-031d, once 031f has landed?": "yes"); lands after slice-031d.

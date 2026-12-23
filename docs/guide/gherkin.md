@@ -74,22 +74,29 @@ context, the set-up to paste, the command, and the outcome against the one expec
    Background states the set's store ("Given the store is SQLite"); a scenario about one store, or
    about stores agreeing, says so in its steps; an Outline over the stores only where the stores
    are the point.
-9. **Tags, as fixed:** each scenario is tagged with its contract id (`@START-25`), unique and kept
-   across rewrites; `@e2e` for what needs real git (skipped until slice-002e); `@designed` for a
-   command designed and not built, `@by-hand` for one done by hand (both skipped until the code is
-   there). **No scenario is marked as expected to fail** (devalbo,
+9. **Tags are `@group:value`, from one list,** the same on every kind of test (slice-031f; [test design](test-design.md#tags) says what each is for, and
+   `TAG_GROUPS` in `packages/vitest-preset/src/tags/tags.contract.ts` has them all). `pnpm check` refuses any other, by file and line. What each older tag and ID became is in [slice-031f's list](../dalbo/system-of-record/slices/slice-031f/renamed.md); older documents keep the old ones. On a scenario:
+   - **`@slice:012d`,** the slice it's written for, and **`@test-id:START-25`,** its contract's id, unique and kept across rewrites. The feature has
+     `@command:slice-start`, and its scenarios have it from there.
+   - **`@blocked-by:slice-002e`,** what has to come first: it's skipped till then. What needs real git waits for slice-002e; a command designed and not built,
+     for the slice that builds it. **`@test-phase:by-hand`** is one done by hand, skipped too.
+   - **`@store-setup:…`** only where it needs certain stores. Left out, it runs on all the stores together in an ordinary check, and on every set in a whole one; `@store-setup:each` runs it on each alone in both (slice-031d). **A tag that narrows takes a check away: look at which sets it drops first** (cl-vk7/358, who lost three so).
+   - **Some of them run,** from `packages/dalbo`: `npx vitest run --config vitest.scenarios.config.ts --project scenarios-on-sqlite-store --tagsFilter 'slice:012d && !blocked-by:*'`; without `--project`, on the sets an ordinary check gives it, and with `DALBO_TEST_RUN=whole` before it, on every set, which takes minutes. What's skipped:
+     the same with `vitest list` and `'blocked-by:*'`.
+
+   **No scenario is marked as expected to fail** (devalbo,
    2026-12-22: "in general, i'm not a fan of expected test failures"): `pnpm check` refuses `@fails`, `@fails-…` and `@expect:…`, run or not
    (slice-031a). A fault known and not mended is a backlog item, its scenario written with its fix. A verifier's checks fail unmarked till the
    reconciliation, the done message naming them (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged"; "we know they're going to fail until reconciliation is complete"; "process docs should be updated with this as well").
+
    **In an Outline, a row's id is a column** (devalbo, 2026-12-11: "yes, build the outlines now
    with the id column"): quickpickle read only an Outline's first `Examples` table and no
    tags on one until 1.12.0 (cl-vk7's msg 9; slice-027), so a row carries its contract id in a column named
-   `id`, the table's first, and the Outline's own tag names the group (`@START-25` on an Outline
-   whose rows are `START-25a` and `START-25b`). One `Examples` table an Outline; the form kept since, until item 168 converts it. A row that needs
-   `@e2e` can't carry it, so it stays a scenario of its own.
+   `id`, the table's first, and the Outline's own tag names the group (`@test-id:START-25` on an Outline whose rows are `START-25a` and `START-25b`). One `Examples` table an Outline; the form kept since, until item 168 converts it. Rows that need a tag of their own, as `@blocked-by:slice-002e`, go in an `Examples` of their own, which may be tagged (slice-031f).
+
 10. **Written before the code, when it can be** (devalbo, 2026-12-11: "we can start with
     gherkin/feature files, even if we don't have code to back it up"): a command's scenarios are
-    written when it's designed, tagged `@designed`, and run once it's built.
+    written when it's designed, tagged `@blocked-by:` the slice that builds it, and run once it's built.
 
 11. **A refusal's advice is followed, and succeeds.** A refusal that says what to do ("run it
     again", "pnpm dalbo facts copy --author cl-b") has its scenario, or one paired with it, do
@@ -106,10 +113,8 @@ context, the set-up to paste, the command, and the outcome against the one expec
     is a scenario of its own, its `Given`s driven one step further. A use case in [use cases](use-cases/README.md) names
     the scenarios that run it, and says built only for those.
 
-13. **`@e2e` alone isn't proof** (devalbo, 2026-12-20, slice-029's retro proposal 4, cl-ops1's: "Take both"): `pnpm
-    check` skips `@e2e`, so a behaviour, a line a command prints among them, held end to end only by an `@e2e` scenario
-    is held by nothing that runs. The plan says so where it's the case, rather than counting the `@e2e` scenario as
-    proof, and a case that runs is added where one can be; slice-029's printed commit line was held so. Backlog item
+13. **A scenario that's `@blocked-by:` something isn't proof** (devalbo, 2026-12-20, slice-029's retro proposal 4, cl-ops1's: "Take both"): `pnpm
+    check` skips it, so a behaviour, a line a command prints among them, held end to end only by one is held by nothing that runs. The plan says so where it's the case, rather than counting it as proof, and a case that runs is added where one can be; slice-029's printed commit line was held so. Backlog item
     171 finds the ones there are.
 
 14. **A check new to a set is run in that set alone, and read to have run** (devalbo, 2026-12-21, slice-012c's retro
@@ -129,7 +134,7 @@ inside quotes, the whole usage twice, the Rule's "nothing written" unchecked, an
 second case never reads.
 
 ```gherkin
-@START-25
+@test-id:START-25
 Scenario: both --plan-from and --title, or neither
   Given I have run "pnpm dalbo slice add --name "first" --author devalbo"
   And plan.md holds:
@@ -157,7 +162,7 @@ checked. (What it prints is devalbo's to decide: the usage, as the contract had 
 refusal; written here as the contract has it.)
 
 ```gherkin
-@START-25a
+@slice:002a3a @test-id:START-25a
 Scenario: refused when given both a plan's file and a title
   Given slice-001 has been added
   And plan.md holds a plan
@@ -169,7 +174,7 @@ Scenario: refused when given both a plan's file and a title
   And it exits 2
   And the store holds 0 sliceStarted facts
 
-@START-25b
+@slice:002a3a @test-id:START-25b
 Scenario: refused when given neither a plan's file nor a title
   Given slice-001 has been added
   When I run:
@@ -181,7 +186,7 @@ Scenario: refused when given neither a plan's file nor a title
   And the store holds 0 sliceStarted facts
 ```
 
-A split scenario keeps its contract id, with a letter for each part (`@START-25a`, `@START-25b`), so
+A split scenario keeps its contract id, with a letter for each part (`@test-id:START-25a`, `@test-id:START-25b`), so
 the contract's numbering still traces.
 
 ## Checked

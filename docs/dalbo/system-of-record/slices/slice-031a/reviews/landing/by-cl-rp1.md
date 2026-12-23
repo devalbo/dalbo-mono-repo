@@ -20,4 +20,4 @@
 
 `land-ops1-40`, in `landing.md` at blob `0326f54c`. **Good to run, with one change.** Each condition read in git.
 
-**2. (`cl-rp1/288#1`) Certain, tried; docs, rides. Its `slices` names no author, so a shell with no `DALBO_AUTHOR` is refused.** — open
+**2. (`cl-rp1/288#1`) Certain, tried; docs, rides. Its `slices` names no author, so a shell with no `DALBO_AUTHOR` is refused.** — closed, `--author devalbo` in the block that ran

@@ -53,3 +53,4 @@ echo "dalbo: end land-ops1-40"
 - **Given to devalbo:** `set-ops1-43`, `landed-on-main`, as slices 012c to 012f were, parts of a slice that landed on `main` themselves; `push-ops1-36`, `main` alone. The checkpoint waits for the guide's words, cl-albo1's.
 - **2026-12-23, set and pushed** (devalbo, `set-ops1-43`, the push in the same block, so no `push-ops1-36`): `landed-on-main` (`PsB5TgGg`), to all three stores; `origin/main` at `956e2367`.
 - **2026-12-23, the guide's words written** (cl-albo1 msg 872); what `slices` misses is backlog item 224, for slice-002c. `checkpoint-ops1-60` given to devalbo. Left: the closeout and its retro, cl-rp1's to open; the archive onto `main`, with the 2026-12-23 daily.
+- **2026-12-23, closed** (cl-rp1 msg 297): the closeout and the retro written, all five retro notes in, and devalbo's answers to its five proposals in `retro.md`. Left: these pages' checkpoint, and the archive onto `main` with the 2026-12-23 daily.

@@ -6,7 +6,14 @@ Beside [its plan](031b-packages.plan-draft.md), and [as code](031b-packages.cont
 
 ## The packages
 
-`PACKAGE_RULES`. Each depends on those it names in its own package.json, and has one entry, `src/index.ts`. `dalbo-facts` has a second, `dalbo-facts/shared-test`, for tests alone.
+`PACKAGE_RULES`. Each depends on those it names in its own package.json, and has one entry, `src/index.ts`. `dalbo-facts` has a second, `dalbo-facts/shared-test`, for tests alone. **So has each store's package, and `dalbo`** (devalbo, 2026-12-23: "i approve", of the three stores'; `dalbo`'s for the package of tests they asked for next):
+
+- **`dalbo-store-sqlite/shared-test`, `dalbo-store-json/shared-test`, `dalbo-store-evolu/shared-test`:** in `shared-test/` beside `src/`. Imported by that package's own tests, `dalbo`'s and `dalbo-store-tests`'. Each may import its own package, `dalbo-facts` and `dalbo-facts/shared-test`.
+- **`dalbo/shared-test`:** what a test needs to open a store as a command does. Imported by `dalbo-store-tests` alone.
+- **Only what tests on both sides use goes in one.** What one package's tests alone use stays in its own `tests/`.
+- Each is named in its package's `sources`, is no part of coverage, and takes the lint's rules for tests and for temp folders. The lint refuses all of them from any `src/` or `bin/`: its fence is `dalbo/shared-test` and `dalbo-*/shared-test`. From another store's package, types refuse it, since that package doesn't depend on it.
+
+**The tests of the stores together are a package, `dalbo-store-tests`,** in `packages/store-tests/`, made last (devalbo, 2026-12-23: "actually, let's move teh cross-store tests into its own package,too"). See "The stores' tests together".
 
 **The shared test is in `packages/facts/shared-test/`,** beside `src/`, the memory store with it. That package's `sources` group names the folder, so a change to it reruns every store's checks (cl-rp1 tried it: all five reran; under `tests/`, only its own). It's no part of coverage, and takes the lint's rules for tests.
 
@@ -17,9 +24,9 @@ Beside [its plan](031b-packages.plan-draft.md), and [as code](031b-packages.cont
 | `dalbo-store-sqlite` | its maker                  | SQLite's own               | a process of its own, since SQLite's wait stops who waits                                          |
 | `dalbo-store-json`   | its maker                  | `memoryLock`, one for both | a second store in the same process: this lock's wait is async                                      |
 | `dalbo-store-evolu`  | its maker, `folderLocked`  | `memoryLock`, one for both | the lock's cases: a second store in the same process. **The two list cases: a process of its own** |
-| `dalbo`              | `Facts.look`, `Facts.open` | the real one               | a process of its own, for all seven, as slice-031a has it                                          |
+| `dalbo-store-tests`  | `Facts.look`, `Facts.open` | the real one               | a process of its own, for all seven, as slice-031a has it                                          |
 
-The cases are one set. `SharedStorage`'s words, "as a command opens it" and "a process of its own", are then `dalbo`'s alone, and are changed in the commit that moves it.
+The cases are one set. `SharedStorage`'s words, "as a command opens it" and "a process of its own", are then `dalbo-store-tests`' alone, and are changed in the commit that moves it.
 
 **Evolu's other dalbo is a process of its own for "a list is what's there now" and "an author who comes later is seen"** (cl-rp1/263#1). Two Evolu stores in one process work, tried on `6918a484`, and the lock's faults are caught there. But each learns of the other's write through Evolu itself, so a store that never looks at the file passes: `evolu-list-stale` and `evolu-new-author-unseen` were both missed, and both caught with the other in its own process. It's opened by the maker, and needs no shared lock, since the test's own store only lists. So `SharedStorage` has a second maker beside `other`, `otherApart`, always a process of its own; for SQLite and in `dalbo` the two are one. The JSON store's list is kept by each store apart, so `other` should do there: read, not tried.
 
@@ -94,6 +101,18 @@ moon's layers stop a `library` importing `dalbo`, a `tool`. They don't stop one 
 
 **The schemas and labels written out stay in `packages/dalbo`,** `schemas/` and `defaults/`, with the script that writes them: they ship with dalbo, and the config's schema is dalbo's. What each says, `kindJsonSchema`, `labelsJson`, `defaultLabelsBlob` and the `gitBlobOf` it uses, goes to `dalbo-facts`; where each is written, `KIND_SCHEMAS_FOLDER`, `kindSchemaFileOf` and `LABELS_FILE`, stays. `kindFiles.test.ts` is split the same way: the half on `gitBlobOf` goes, the half that holds the files equal stays.
 
+## The stores' tests together
+
+`dalbo-store-tests` has tests and no `src/`. Nothing may depend on it, and it isn't in `OWN_FOLDERS`, since it doesn't ship.
+
+- **What goes:** a test whose subject is the stores together. The seven of `tests/unit/facts/shared-store/`, with their helpers `freshStorage.ts`, `realStores.ts`, `otherDalbo.ts` and `otherDalboMain.ts`, which no other test uses; and the pair's half of `kindsStores.test.ts`. **Its SQLite half goes to `dalbo-store-sqlite`:** it's of that store alone.
+- **What stays in `dalbo`:** a test whose subject is `dalbo`'s own code, however many stores it needs: the pair and trio's own, `layout/`, `migrating/`, the commands. cl-vk7 counted 31 (msg 327).
+- **They're `integration`,** in `tests/integration/`: they run real stores, and no longer count for anybody's coverage. So no `coverage` task and no `exclusions`; and the types, the lint and `integration` run in `pnpm check`.
+- **moon's layer is `automation`.** As a `library` moon refuses it, since it depends on `dalbo`, a `tool`.
+- **It's made after `dalbo-store-evolu`:** without these tests `dalbo`'s unit run is 6 statements short, all in Evolu's files (cl-vk7/327), which cover themselves once they've moved.
+
+**Tried** on a scratch copy at `c29b1959`, the seven moved, `dalbo/shared-test` made and the kinds left: 199 tests passed in 15 s; types and lint clean; package-rules passed. A change in `dalbo`'s `src/`, its `shared-test/` or the facts' reran its types; a change in it reran nothing else. Planted, `dalbo/shared-test` was refused from `dalbo`'s `src/` and `bin/` and the facts' `src/` by the lint, and from the facts' tests by types. **Two lines elsewhere change with it:** `taskInputs.test.ts` lists each task that reads code, and there's one `integration` more; and `packages/dalbo/tests/helpers` is a file fewer in `folder-sizes.approved.json`, which only gets stricter.
+
 ## What counts as released
 
 **Whether this dalbo may migrate the shared store is asked of all its packages.** Today `Code.landed` looks for uncommitted changes in `packages/dalbo` alone. After the move a migration is in `packages/store-sqlite`, and one not committed would pass as released.
@@ -131,7 +150,7 @@ The JSON store's leaves out 8 statements of 033b's stubs. `dalbo-facts` alone is
 | `jsonRewrite.test.ts`, by the real `rewriteOld`                                                                            | stays; the JSON store's own is given a rewriter that changes one row                                                       |
 | version 1's case in `evoluStore.test.ts`                                                                                   | stays                                                                                                                      |
 
-**A test that needs two stores, or a store and a command, is `dalbo`'s.** It isn't bent to fit.
+**A test that needs two stores, or a store and a command, is `dalbo`'s, or `dalbo-store-tests`' where the stores together are its subject.** It isn't bent to fit.
 
 **Nothing is lost on the way,** by a script: every test's full name before is there after, and those added are listed; each moved file's text is the same with its import lines left out. A count can't show one lost and one added (cl-rv1/346#5). A test split in two is named as that.
 
@@ -150,7 +169,7 @@ It's backlog item 210, in slice-031a (devalbo, 2026-12-22: "2 - yes"), so it's t
 1. Each row of the refused imports, planted in each package it covers, is refused by what the table says, and for that reason.
 2. Each package's package.json has in `dependencies` the workspace ones in `PACKAGE_RULES`, no more, no fewer; in `devDependencies` none but `dalbo-vitest-preset`; a new package with no row fails.
 3. A change in `dalbo-facts`, and one in its `shared-test/`, reruns the types, lint and every kind of test of all five, `dalbo`'s property, seams, integration and scenarios each tried; one in `dalbo-store-json`, its own and `dalbo`'s and no other store's; one in `dalbo`, only its own. By hand with moon, its output kept: a test of moon would be a slow one.
-4. Each store's package runs slice-031a's shared test on itself, alone, by its own storage. All seven, as a command opens them, run in `dalbo`.
+4. Each store's package runs slice-031a's shared test on itself, alone, by its own storage. All seven, as a command opens them, run in `dalbo-store-tests`, and by name none is lost from the 199 there were.
 5. `drizzle-kit generate` finds nothing to do, and every migration's name and hash is the one before.
 6. A copy of the shared store, each of the three stores read apart by the new dalbo: the same rows of each kind. `facts migrate` says there's nothing to do. A row the new dalbo writes is read by `main`'s, since other worktrees will still be on it.
 7. A write SQLite refuses is said in the same words as before; so is a store that can't be made, on a table already there.
@@ -159,7 +178,10 @@ It's backlog item 210, in slice-031a (devalbo, 2026-12-22: "2 - yes"), so it's t
 10. Coverage 100% in each package, by its own unit tests alone.
 11. This dalbo on `main`'s commit, with one file not committed in each package's folder in turn: not released, that folder named. Nothing uncommitted: released. A folder that isn't there: not released. By the fake git, its arguments held exactly, `:(top)` and all, since it answers whatever it's asked; and once by hand on real git, in a scratch repo, before the hand-off.
 12. **Two dalbos, the same words:** `main`'s and this one run the same commands on two copies of one scratch store; what's printed, the exits and the files written are the same whole, times and ids aside. Step 1 changes the helpers the scenarios rest on, so their passing doesn't show it alone (cl-rv1/346#3).
-13. **Faults planted in each store,** the same ones before step 1 and after the move, each caught by that store's own package alone; one in what puts stores together, by `dalbo`'s. `checks/planted-faults/plant.py` names files by path, so its paths move with them. Coverage shows a line ran, not that a wrong result fails.
+13. **Faults planted in each store,** the same ones before step 1 and after the move, each caught by that store's own package alone; one in what puts stores together, by `dalbo-store-tests`' or `dalbo`'s, saying which. `checks/planted-faults/plant.py` names files by path, so its paths move with them. Coverage shows a line ran, not that a wrong result fails.
+
+14. **Each `shared-test` entry is refused** from a `src/`, a `bin/`, and another store's tests, each planted, and `dalbo/shared-test` from every package but `dalbo-store-tests`.
+15. **A change in any package's `src/` or `shared-test/` reruns `dalbo-store-tests`; one in it reruns no other package's.** By hand with moon, as case 3.
 
 ## The seams
 

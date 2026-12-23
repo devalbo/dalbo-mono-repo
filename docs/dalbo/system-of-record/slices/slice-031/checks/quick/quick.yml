@@ -1,0 +1,38 @@
+inheritedBy:
+  tags: ["tool", "library"]
+fileGroups:
+  shared: ["shared-test/**/*", "src/migrations/**/*"]
+tasks:
+  contract:
+    # The build's own command, whose script and what it imports are inputs: mended, it writes every
+    # fingerprint again (cl-rp1/321#1).
+    script: "node $workspaceRoot/packages/vitest-preset/bin/contractSum.ts"
+    deps: [{ target: "^:contract", cacheStrategy: "outputs" }]
+    inputs:
+      [
+        "src/**/*",
+        "/packages/vitest-preset/bin/contractSum.ts",
+        "/packages/vitest-preset/src/quick/**/*",
+        "tsconfig.json",
+        "/tsconfig.base.json",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+    outputs: [".check/contract.sum"]
+  quick-unit:
+    command: "vitest"
+    args: ["run"]
+    env: { DALBO_TEST_RUN: "quick" }
+    deps: [{ target: "^:contract", cacheStrategy: "outputs" }]
+    inputs:
+      [
+        "src/**/*",
+        "shared-test/**/*",
+        { project: "^", group: "shared" },
+        "tests/**/*",
+        "bin/**/*",
+        "package.json",
+        "vitest.config.ts",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]

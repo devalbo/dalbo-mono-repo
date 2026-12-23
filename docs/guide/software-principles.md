@@ -61,6 +61,9 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
 8. **Testability is maintainability. Hard to test means badly factored:** refactor the code, don't grow the test.
    Every feature has its tests. _Here:_ coverage at 100% from the unit tests; "Hard to test is a design fault: rewrite
    it" ([principles.md](principles.md#hard-to-test-is-a-design-fault-rewrite-it)).
+   **Refactor code and tests relentlessly, never both at once** (devalbo, 2026-12-23: "we should be ok with refactoring code and tests relentlessly...
+   just not at the same time"; "maybe this needs to be part of devalbo software principles"). Whichever stands still says whether the other still does the same; move both, and nothing
+   does. _Here:_ each is a commit of its own, the tests passing between them ([test design](test-design.md#the-principles-a-test-starts-from)).
 9. **Assume it's broken until verified.** Automated tests are needed, not enough: what's done is checked against its
    acceptance criteria. _Here:_ the verifier writes its half apart from the builder's and plants faults; the
    reviewers explore by hand.
@@ -118,15 +121,16 @@ costs little when it's wrong; one that can't is asked first.
 
 ## When in doubt
 
-| Situation                        | Default move                                                    |
-| -------------------------------- | --------------------------------------------------------------- |
-| A type error at a call site      | Fix the type where it's defined; parse or construct, never cast |
-| Untrusted input arrives          | Parse it at the boundary, with its schema; trust it after       |
-| A value "can't" be missing       | Throw; don't `!` it or default it away                          |
-| A test is hard to write          | Refactor the code, don't grow the test; find the missing seam   |
-| A change breaks a test           | Decide: wrong code or wrong expectation; never edit it silently |
-| Code that waits or asks the time | Give it a clock; step it by hand in tests                       |
-| A check varies with load         | Look first for logic tangled with timing (14)                   |
-| A new operation                  | A command returning a structured result, its adapters injected  |
-| A library                        | Portable, strictly typed, maintained; ask first, exact version  |
-| A real decision                  | Write it down, with what was rejected and why, quoted and dated |
+| Situation                            | Default move                                                       |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| A type error at a call site          | Fix the type where it's defined; parse or construct, never cast    |
+| Untrusted input arrives              | Parse it at the boundary, with its schema; trust it after          |
+| A value "can't" be missing           | Throw; don't `!` it or default it away                             |
+| A test is hard to write              | Refactor the code, don't grow the test; find the missing seam      |
+| A change breaks a test               | Decide: wrong code or wrong expectation; never edit it silently    |
+| Code and its tests both need tidying | One, its tests passing; then the other, in a commit of its own (8) |
+| Code that waits or asks the time     | Give it a clock; step it by hand in tests                          |
+| A check varies with load             | Look first for logic tangled with timing (14)                      |
+| A new operation                      | A command returning a structured result, its adapters injected     |
+| A library                            | Portable, strictly typed, maintained; ask first, exact version     |
+| A real decision                      | Write it down, with what was rejected and why, quoted and dated    |

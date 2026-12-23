@@ -115,13 +115,13 @@ fail nothing; the smells' ratchet is the one gate `pnpm check` gains.
 - [ ] **The first count,** every rule's warnings by folder, in the plan's record and the first daily after the land.
 - [ ] **The docs:** the style guide's rules each with its why, the concepts' checks, the dailies' part 8, the catalog if a
       command changes; the plan's record.
-- [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
 
 ## Design and contracts
 
 1. **bfg's `code-smells` check, and its trend (023a).** Ported from bfg at `7ce6e0de0`: `tooling/scripts/src/ratchets/codeSmells/`
    (its plugin, 24 rules, and the check, about 1,170 lines), its tests and fixture, and slice-424's dailies part, planned there and written
    here, below. Into `packages/lint`, which 023a therefore makes.
+   - **Since this was written:** `raw-type` comes out of the smells, slice-038's check having it, listed by file (cl-rp1/355, 2026-12-23). `lint-disable` and `ts-suppression` stay in the trend, read from item 237's list and not counted again here (devalbo, the same day: "we should keep track of their counts over time").
    - **The smells,** a closed set: `unknown`, `any`, `satisfies`, `cast`, `as-const`, `non-null`, `ts-suppression`, `lint-disable`,
      `loose-shape`, `mutable`, `untyped-argument`, `deep-import`, `folder-reach`, `parent-import`, `subfolder-import`,
      `stray-re-export`, `default-export`, `let`, `raw-type`, `hand-narrowing`, `aaa-crowded`, `no-aaa`, `near-file-cap`,

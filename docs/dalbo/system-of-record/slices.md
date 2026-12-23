@@ -50,7 +50,7 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-009](slices/slice-009/slice.md): the commit-msg hook checks a subject's kind; no state; no owner
 - [slice-010](slices/slice-010/slice.md): the linters and approved-list checks, wired in as a baseline; no state; no owner
 - [slice-011](slices/slice-011/slice.md): spike: petri nets for coordinating larger slices (item 65); no state; no owner
-- [slice-012](slices/slice-012/slice.md): the message tool: dalbo slik, inbox and ping, messages as facts; no state; no owner
+- [slice-012](slices/slice-012/slice.md): the message tool: dalbo slik, inbox and ping, messages as facts; landed-on-main; no owner
   - [slice-012a](slices/slice-012a/slice.md): the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-main; cl-vk7
     - [slice-012a.implementation](slices/slice-012a/slice.md): implementation: the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-parent; cl-vk7
     - [slice-012a.reconciliation](slices/slice-012a/slice.md): reconciliation: the Optique integration's fixes: a mistyped secret never kept, one reading of the words; landed-on-parent; cl-albo1
@@ -104,11 +104,12 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-030](slices/slice-030/slice.md): `facts migrate's STORE_REQUIRED naming every store of the config`; landed-on-main; cl-ops1
 - [slice-031](slices/slice-031/slice.md): pnpm check faster: the scenarios made shorter (item 184); no state; no owner
   - [slice-031a](slices/slice-031a/slice.md): every store held to one test, and an expected failure says why; landed-on-main; cl-albo1
-  - [slice-031b](slices/slice-031b/slice.md): the core behind the store interface, a package a store; building; cl-albo1
+  - [slice-031b](slices/slice-031b/slice.md): the core behind the store interface, a package a store; landed-on-main; cl-albo1
   - [slice-031c](slices/slice-031c/slice.md): dalbo starts faster; no state; cl-albo1
-  - [slice-031d](slices/slice-031d/slice.md): a scenario runs only where its store matters, results shared; no state; cl-albo1
-  - [slice-031e](slices/slice-031e/slice.md): many dalbos at once, tried hard, each daily; no state; cl-albo1
-  - [slice-031f](slices/slice-031f/slice.md): one list of the scenario tags, and Vitest filters by it; no state; cl-albo1
+  - [slice-031d](slices/slice-031d/slice.md): a scenario runs only where its store matters, results shared; landed-on-main; cl-albo1
+  - [slice-031e](slices/slice-031e/slice.md): many dalbos at once, tried hard, each daily; building; cl-albo1
+  - [slice-031f](slices/slice-031f/slice.md): one list of the scenario tags, and Vitest filters by it; landed-on-main; cl-albo1
+  - [slice-031g](slices/slice-031g/slice.md): pnpm quick: what a change is likeliest to break, in under a minute (item 159); no state; cl-albo1
 - [slice-032](slices/slice-032/slice.md): spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186); backlog; no owner
 - [slice-033](slices/slice-033/slice.md): `two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-main; cl-albo1
   - [slice-033.implementation](slices/slice-033/slice.md): `implementation: two dalbo commands at once: database is locked, and a false STORE_PARITY`; landed-on-parent; cl-vk7
@@ -126,3 +127,9 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-035](slices/slice-035/slice.md): messages that say what they do, in fields dalbo checks (item 208); no state; cl-albo1
   - [slice-035a](slices/slice-035a/slice.md): our message history sorted by the same form, and drawn (item 208); no state; cl-albo1
 - [slice-036](slices/slice-036/slice.md): the JSON store checks a log again only when it has changed; landed-on-main; cl-albo1
+- [slice-037](slices/slice-037/slice.md): ideas: a note that is found again, and becomes a slice, a task or nothing (item 6); no state; cl-albo1
+- [slice-038](slices/slice-038/slice.md): a check for naked strings and numbers, what's there today listed and only going down; no state; cl-albo1
+- [slice-039](slices/slice-039/slice.md): dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101); no state; cl-albo1
+- [slice-040](slices/slice-040/slice.md): each check switched off in the code on an approved list, and how many over time (item 237); no state; cl-albo1
+- [slice-041](slices/slice-041/slice.md): `a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)`; no state; cl-albo1
+- [slice-042](slices/slice-042/slice.md): dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187); no state; cl-albo1
