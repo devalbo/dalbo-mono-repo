@@ -30,6 +30,7 @@ describe("words on a page", () => {
   it("write none for nothing, numbers and yes or no as they are, and anything else as its JSON", () => {
     expect(valueSaid(null)).toBe("none");
     expect(valueSaid(3)).toBe("3");
+    expect(valueSaid("the *pages*")).toBe("`the *pages*`");
     expect(valueSaid(false)).toBe("false");
     expect(valueSaid({ b: 1, a: ["x"] })).toBe('`{"a":["x"],"b":1}`');
   });

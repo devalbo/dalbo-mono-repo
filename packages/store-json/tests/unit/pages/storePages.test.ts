@@ -1,4 +1,11 @@
-import { MADE_UP, MADE_UP_ROWS, SLICE_001, pagesMade, jsonStorage } from "../../helpers/madeUp.ts";
+import {
+  MESSAGE_1,
+  MADE_UP,
+  MADE_UP_ROWS,
+  SLICE_001,
+  pagesMade,
+  jsonStorage,
+} from "../../helpers/madeUp.ts";
 import { describe, expect, it } from "vitest";
 import { type JsonPath, jsonPathSchema } from "../../../src/fileOps.ts";
 import { jsonFilesAt } from "../../../src/jsonFiles.ts";
@@ -147,5 +154,37 @@ describe("what a staging leaves, and what it says", () => {
     const pages = await store.staging((staged) => Promise.resolve(staged.pages));
     expect(pages.filter((page) => page.startsWith("sliks/"))).toEqual([]);
     expect(pages).toContain(SLICE_001);
+  });
+});
+
+describe("the pages with `sliksPages` off", () => {
+  it("are those of no message, rendered, staged and written", async () => {
+    const storage = holding(false);
+    const store = await storage.open(AUTHOR);
+    const shown = PATHS.filter((page) => !MADE_UP.flagged(page));
+    expect(shown).not.toEqual(PATHS);
+    expect(await store.staging(({ pages }) => Promise.resolve(pages))).toEqual(shown);
+    await store.everyPage(false);
+    expect(PATHS.filter((page) => storage.files.has(at(page)))).toEqual(shown);
+  });
+
+  it("leave a message's page named stale to the render that has them on", async () => {
+    const storage = holding(false);
+    nameStale(storage, MESSAGE_1);
+    const store = await storage.open(AUTHOR);
+    await store.write([LATE_FACT]);
+    expect([storage.files.has(at(LATE_PAGE)), storage.files.has(at(MESSAGE_1))]).toEqual([
+      true,
+      false,
+    ]);
+  });
+});
+
+describe("a page kept by hand", () => {
+  it("is told of those staged, and no other", async () => {
+    const storage = holding();
+    storage.files.set(at(SLICE_001), "written by hand");
+    const store = await storage.open(AUTHOR);
+    expect(await store.staging(({ keptAmong }) => keptAmong(PATHS))).toEqual([SLICE_001]);
   });
 });
