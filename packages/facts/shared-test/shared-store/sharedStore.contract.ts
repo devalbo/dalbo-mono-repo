@@ -7,9 +7,9 @@ import type { DalboFacts, FactType } from "../../src/schema.ts";
 import type { Agent } from "../../src/sliceSchema.ts";
 import type { DisposableStore } from "../../src/stores/store.ts";
 
-/** slice-031a's contract as code, for `packages/dalbo/tests/helpers/shared-store/sharedStore.contract.ts`: what the shared store test is given. */
+/** slice-031a's contract as code, and slice-031b's: what the shared store test is given, by each store's own package and by `dalbo`. */
 
-/** Each kind of store the shared test runs on, as a command opens it; `memory`, the tests' own, has no other dalbo. */
+/** Each kind of store the shared test runs on; `memory`, the tests' own, has no other dalbo. */
 export const sharedStoreSchema = z.enum([
   "memory",
   "sqlite",
@@ -65,7 +65,7 @@ export const otherEndedSchema = z.discriminatedUnion("is", [
 ]);
 export type OtherEnded = Inferred<typeof otherEndedSchema>;
 
-/** Another dalbo on the same storage, a process of its own: a wait for SQLite stops the process that waits. */
+/** Another dalbo on the same storage. For SQLite it's a process of its own, since its wait stops the process that waits; in `dalbo`, always. */
 export interface OtherDalbo extends AsyncDisposable {
   /**
    * Begun, not ended. `write` and `keep` each put a slice of its own there, by its author, never one it has put before.
@@ -78,7 +78,7 @@ export interface OtherDalbo extends AsyncDisposable {
 
 /** Fresh storage, for one test. */
 export interface SharedStorage {
-  /** As a command opens it: `Facts.look`, judged, then `Facts.open`, all in this process. */
+  /** Opened by the store's own maker in its package; in `dalbo`, as a command opens it: `Facts.look`, judged, then `Facts.open`. All in this process. */
   readonly open: (author: Agent, lockWait: LockWait) => Promise<DisposableStore<DalboFacts>>;
   /** None for `memory`, which no other process can open: its cases with another dalbo aren't run. */
   readonly other: ((author: Agent, lockWait: LockWait) => Promise<OtherDalbo>) | null;

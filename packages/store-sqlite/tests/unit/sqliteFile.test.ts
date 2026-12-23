@@ -1,3 +1,5 @@
+import { pathToFileURL } from "node:url";
+import { migrationsUrlSchema } from "../../src/openableSqlite.ts";
 import { NODE_TIMING, waitOf, scratchFolder } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/node-sqlite";
@@ -38,6 +40,21 @@ describe("SQLite's busy", () => {
       expect(isBusy(thrown)).toBe(false);
     }
     expect(isBusy(Object.assign(new Error("a code in words"), { errcode: "5" }))).toBe(false);
+  });
+});
+
+describe("a file opened by its URL", () => {
+  it("is the same file, its query kept: read only here", () => {
+    const made = openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false });
+    made.exec("CREATE TABLE t (x); INSERT INTO t VALUES (7)");
+    made.close();
+    const url = migrationsUrlSchema.parse(new URL(`${pathToFileURL(file).href}?mode=ro`));
+    const opened = openedSqlite(url, { waitMs: TEN_SECONDS.ms(), readOnly: false });
+    expect(opened.prepare("SELECT x FROM t").get()).toEqual({ x: 7 });
+    expect(() => {
+      opened.exec("INSERT INTO t VALUES (8)");
+    }).toThrow("readonly");
+    opened.close();
   });
 });
 
