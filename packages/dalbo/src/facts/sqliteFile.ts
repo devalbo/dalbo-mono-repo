@@ -32,9 +32,10 @@ const askingNode: Asking = (path) => {
     accessSync(path, constants.W_OK);
     return "yes";
   } catch (error) {
-    const code = error instanceof Error && "code" in error ? error.code : null;
     // Anything else, a folder's name that's a file's, say, is SQLite's to refuse.
-    return REFUSED.has(code) ? "no" : "not there";
+    return REFUSED.has(error instanceof Error && "code" in error && error.code)
+      ? "no"
+      : "not there";
   }
 };
 

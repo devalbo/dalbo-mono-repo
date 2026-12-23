@@ -103,8 +103,24 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 
 | Step | Commit | Verified by | Came back |
 | ---- | ------ | ----------- | --------- |
+| 2 | `b7bc66aa` | the shared test alone, on every store | seven real stores and memory's, each looked at, judged and opened as a command does |
+| 3 | `7dbeb465` | the shared test; `checks/planted-faults` | 220 passed, 13.6 s; all 15 faults caught by the shared test alone, none failing with no fault in; a test run killed partway leaves no other dalbo running |
+| 1 | `30094d85` | the preset's units | a run's own setup files after the cleanup (item 132) |
+| 1 | `9874964b` | `tests/unit/commands/store`; `facts-migrate.feature` | V38 passes, unmarked; the JSON store, the rebuild and a `null` repo each a case |
+| 1 | `6a86ac1a` | the units, coverage 100%; ALL-09 on every set | ALL-09b, c, e, f, g and h pass |
+| 4 | `bcaaff30` | `taskInputs.test.ts`; by hand, below | every task that reads code names what its package depends on |
+| 1 | `30fe72f8` | `expectedFailures.test.ts`, `featureMarks.test.ts` | seven ways of marking a test and six tags each refused; a plain object, prose, a comment and a doc string not |
+| 4 | `5ecb46fa` | `init.test.ts` | V9 prints both runs in every failure |
+| 4 | `2a122252` | `failedSteps.test.ts`; a scenario made to fail, read | the command, its exit, its stdout and stderr, a relay's login hidden |
+| 4 | `f48956eb` | read | the docs; the sweep, `slices/slice-031/e2e-sweep.md` on `records` |
 
 ## What went differently from the plan, and why
+
+- **The cases are in one commit,** not one each: they share the storage and the other dalbo's process, and each was seen failing on its fault by `plant.py` after, not as it was written.
+- **The check on marks is in every run, not a run of its own.** The preset's settings ask Vitest at each run's end, so no test is collected twice, and a run of one file refuses a mark too. A feature's tags are read apart, by the Gherkin parser quickpickle has, since `@e2e` scenarios and `@fails-sqlite` never reach Vitest as a mark.
+- **V9's cause was found already,** in slice-022a (its A16), and mended there: the repo's name was written after `init` let the lock go. What was left was its last two assertions, which didn't print both runs.
+- **The failed step's words come from a hook,** not from `setUp`: it covers every step, one that ran out of time too, and shows a command still running as that.
+- **The trio of memory stores and the JSON store's old tests no longer run the contract:** the real ones do.
 
 ## Closeout
 

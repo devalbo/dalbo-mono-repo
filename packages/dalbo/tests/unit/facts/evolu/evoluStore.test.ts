@@ -111,6 +111,19 @@ describe("the evolu store's folder", () => {
   });
 });
 
+describe("the evolu store's exclusive, alone", () => {
+  it("runs the body and gives what it gives: the wait for others is the folder's lock, put round it", async () => {
+    await using store = await openEvoluStore(DALBO_EVOLU, {
+      folder: await freshFolder(),
+      author: AGENT_A,
+      relay: relayAddress(),
+      clock: nodeClock,
+      running: nodeProcesses.running,
+    });
+    expect(await store.exclusive(() => Promise.resolve("done"))).toBe("done");
+  });
+});
+
 describe("the evolu store's syncing", () => {
   it("writes without a relay, and the facts sync once one answers", async () => {
     const folder = await freshFolder();
