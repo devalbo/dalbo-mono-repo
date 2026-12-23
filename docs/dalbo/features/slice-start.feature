@@ -617,9 +617,8 @@ Feature: dalbo slice start
     start on, plan's path, plan's hash and plan's source; its facts are remade at the held start's
     time, so they're the same facts, and what's missing is written: a fact, the plan file, or both.
     Anything else, or a start with nothing missing, is `SLICE_STARTED`, saying why (START-11). In
-    each set: the set's store is SQLite's file in the SQLite set, the Evolu folder otherwise. In the
-    SQLite set, START-31b fails, as ALL-09c does (backlog item 54): `@fails-sqlite`, for slice-002e's
-    tier, which runs these and defines their steps.
+    each set: the set's store is SQLite's file in the SQLite set, the Evolu folder otherwise. Slice-002e's
+    tier runs these, and defines their steps.
 
     Background:
       Given docs/dalbo/plans/TEMPLATE.md holds:
@@ -640,13 +639,13 @@ Feature: dalbo slice start
       Then it prints:
         """
         dalbo: STORE_WRITE_FAILED: …
-          they weren't written: run it again
+          …
         """
       And it exits 2
       And nothing was written
 
     # START-31a's advice, followed (the Gherkin guide's rule 11).
-    @START-31b @e2e @fails-sqlite
+    @START-31b @e2e
     Scenario: run again, the store made writable, and it finishes
       Given these slices have been added:
         | slice     | name     |

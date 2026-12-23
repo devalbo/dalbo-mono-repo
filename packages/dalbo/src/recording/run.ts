@@ -5,9 +5,10 @@ import type { Context, FilePath } from "../adapters/ports.ts";
 import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
 import { findRoot } from "../commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "../commands/result.ts";
-import { lockedError } from "../commands/store/refusals.ts";
+import { lockedError, unwritableError } from "../commands/store/refusals.ts";
 import { bodyError, closeErrorOf } from "../facts/parity/bodyError.ts";
 import { StoreLocked } from "../facts/json/storeLocked.ts";
+import { isForEveryCommand } from "../facts/sqlite/unwritable.ts";
 import { authorOf } from "../commands/storeChoice.ts";
 import type { FactOf, DalboFacts } from "../facts/schema.ts";
 import { type Agent, agentSchema } from "../facts/sliceSchema.ts";
@@ -143,10 +144,11 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
 export type Refuse = (ctx: Context, error: CommandError) => number;
 
 /**
- * `run`, a lock held past its wait said as the command's refusal, `STORE_LOCKED` (slice-033): once,
- * here, for every command, wherever it met it: the look, the open, a list, a write, or the folder.
+ * `run`, a lock held past its wait said as the command's refusal, `STORE_LOCKED` (slice-033), and a
+ * SQLite file that can't be written, `STORE_WRITE_FAILED` (slice-031a): once, here, for every command,
+ * wherever it met it: the look, the open, a list, a write, or the folder.
  */
-const saidWhenLocked = async (
+const saidWhenHeldOff = async (
   ctx: Context,
   refuse: Refuse,
   run: () => Promise<number>,
@@ -155,15 +157,16 @@ const saidWhenLocked = async (
     return await run();
   } catch (thrown) {
     const error = bodyError(thrown);
-    if (!(error instanceof StoreLocked)) throw thrown;
+    if (!isForEveryCommand(error)) throw thrown;
     const closeError = closeErrorOf(thrown);
-    return refuse(ctx, { ...lockedError(error), ...(closeError === null ? {} : { closeError }) });
+    const said = error instanceof StoreLocked ? lockedError(error) : unwritableError(error);
+    return refuse(ctx, { ...said, ...(closeError === null ? {} : { closeError }) });
   }
 };
 
 /**
  * Runs a declared command's body, recorded: one row, whatever it does, a throw included, passed on
- * unchanged but a lock held past its wait, refused by `refuse`. When the row can't be kept anywhere,
+ * unchanged but a lock held past its wait or a file not writable, refused by `refuse`. When the row can't be kept anywhere,
  * that's said once, and the exit is the body's.
  */
 export const runRecorded = async <T>(
@@ -177,7 +180,7 @@ export const runRecorded = async <T>(
   const author = authorOf(ctx, givenAuthor(asked));
   if (!author.success) {
     try {
-      return await saidWhenLocked(ctx, refuse, () => body(ctx, asked, cwd, ran.usage));
+      return await saidWhenHeldOff(ctx, refuse, () => body(ctx, asked, cwd, ran.usage));
     } finally {
       // asked and dropped, so the next command of a `dalbo cmd` has its own numbers alone
       ctx.lockTimes.take();
@@ -187,7 +190,7 @@ export const runRecorded = async <T>(
   let code: number | null = null;
   try {
     const inner = { ...ctx, print: run.print, recording: run.recording };
-    code = await saidWhenLocked(inner, refuse, () => body(inner, asked, cwd, ran.usage));
+    code = await saidWhenHeldOff(inner, refuse, () => body(inner, asked, cwd, ran.usage));
     return code;
   } finally {
     await run.ended(code, ctx.lockTimes.take()).catch((error: unknown) => {

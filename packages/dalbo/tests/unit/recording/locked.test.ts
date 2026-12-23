@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { StoreLocked } from "../../../src/facts/json/storeLocked.ts";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { StoreUnwritable, unwritablePathSchema } from "../../../src/facts/sqlite/unwritable.ts";
 import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
@@ -71,5 +72,17 @@ describe("how a throw is said", () => {
       "for more than 0.04 s",
     );
     await expect(cli(throwing("look", new Error("broke")), "slices")).rejects.toThrow("broke");
+  });
+});
+
+describe("a SQLite file that can't be written (slice-031a, item 54)", () => {
+  const FILE = unwritablePathSchema.parse("/stores/a/dalbo-db.sqlite");
+
+  it.each(["look", "open"] as const)("at the %s, is refused, exit 2, no stack", async (at) => {
+    const ran = await cli(throwing(at, new StoreUnwritable(FILE)), "slices");
+    expect([ran.code, ran.printed.join("\n")]).toEqual([
+      2,
+      "dalbo: STORE_WRITE_FAILED: /stores/a/dalbo-db.sqlite can't be written, and SQLite needs to write there, even to read the store\n  make it writable, then run this again",
+    ]);
   });
 });

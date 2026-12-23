@@ -369,17 +369,16 @@ Feature: Every dalbo command
         """
       Then it prints:
         """
-        dalbo: STORE_WRITE_FAILED: sqlite didn't take them (…)
-          they weren't written: run it again
+        dalbo: STORE_WRITE_FAILED: …/dalbo-db.sqlite can't be written, and SQLite needs to write there, even to read the store
+          make it writable, then run this again
         """
       And it exits 2
-      And SQLite holds 1 sliceAdded facts
+      When the store's dalbo-db.sqlite is made writable again
+      Then SQLite holds 1 sliceAdded facts
       And Evolu holds 1 sliceAdded facts
 
-    # ALL-09b's advice, followed (the Gherkin guide's rule 11), and it fails: once SQLite's file was
-    # read-only, SQLite left its -shm file so, and the next command crashes with Node's stack
-    # (backlog item 54). Tagged @fails until item 54 is built; devalbo places it.
-    @ALL-09c @fails @parity
+    # ALL-09b's advice, followed (the Gherkin guide's rule 11).
+    @ALL-09c @parity
     Scenario: run again, as SQLite's refusal says
       Given these slices have been added:
         | slice     | name  |
@@ -394,6 +393,83 @@ Feature: Every dalbo command
         dalbo: slice-002 added … to sqlite and evolu
         """
       And it exits 0
+
+    # Never "isn't a SQLite database", which would have a good store moved aside.
+    @ALL-09e @holds-sqlite
+    Scenario: a read is refused too, before SQLite opens its file
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the store's SQLite file is read-only
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_WRITE_FAILED: …/dalbo-db.sqlite can't be written, and SQLite needs to write there, even to read the store
+          make it writable, then run this again
+        """
+      And it exits 2
+      And SQLite has left nothing beside its file
+
+    # What a dalbo from before ALL-09b left behind: the file writable again, what's beside it not.
+    @ALL-09f @holds-sqlite
+    Scenario: SQLite's -shm file left read-only: refused, naming it, then made writable
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And a dalbo was killed with SQLite open
+      And the store's dalbo-db.sqlite-shm is read-only
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_WRITE_FAILED: …/dalbo-db.sqlite-shm can't be written, and SQLite needs to write there, even to read the store
+          make it writable, then run this again
+        """
+      And it exits 2
+      When the store's dalbo-db.sqlite-shm is made writable again
+      And I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+      And it exits 0
+
+    # SQLite has to make its -shm file in it.
+    @ALL-09g @holds-sqlite
+    Scenario: the store's folder read-only: refused, naming it, then made writable
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And the store's folder is read-only, its files not
+      When I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        dalbo: STORE_WRITE_FAILED: …/store can't be written, and SQLite needs to write there, even to read the store
+          make it writable, then run this again
+        """
+      And it exits 2
+      When the store's folder is made writable again
+      And I run "pnpm dalbo slices --author devalbo"
+      Then it prints:
+        """
+        slice-001  -  -  first
+        """
+      And it exits 0
+
+    # Only ever held, never written: read-only, it still works.
+    @ALL-09h
+    Scenario: the lock's file read-only: a read and a write both work
+      Given these slices have been added:
+        | slice     | name  |
+        | slice-001 | first |
+      And another dalbo has held the store's folder, and let it go
+      And the store's dalbo-store.lock is read-only
+      When I run "pnpm dalbo slice add --name second --author devalbo"
+      Then it exits 0
+      And slices lists:
+        """
+        slice-001  -  -  first
+        slice-002  -  -  second
+        """
 
   Rule: Refused while the stores differ
 

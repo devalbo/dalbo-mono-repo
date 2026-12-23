@@ -83,7 +83,7 @@ Given("the store's Evolu folder is read-only", async (world: Scenario) => {
   await world.lock(world.path(join("store", STORE_FILES.evolu)));
 });
 
-// The database file alone: SQLite then makes its -shm file read-only too, and the folder goes after.
+// The database file alone: the folder, and all else in it, as it was.
 Given("the store's SQLite file is read-only", async (world: Scenario) => {
   await chmod(world.path(join("store", STORE_FILES.sqlite)), 0o444);
 });

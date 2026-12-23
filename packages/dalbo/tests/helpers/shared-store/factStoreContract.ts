@@ -242,8 +242,10 @@ export const factStoreContract = (...stores: readonly SharedStore[]): void => {
       writingAlone(kind, fresh);
     });
     // No other process can open the memory store.
-    describe.skipIf(kind === "memory")("beside another dalbo", () => {
-      withAnother(kind, fresh);
-    });
+    if (kind !== "memory") {
+      describe("beside another dalbo", () => {
+        withAnother(kind, fresh);
+      });
+    }
   });
 };
