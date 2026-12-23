@@ -7,6 +7,12 @@ import { lockHolder } from "../helpers/storeFiles.ts";
 /** Each test spawns dalbo twice, each making a store. */
 const SPAWNS_MS = 60_000;
 
+/** What one of two `init`s at once leaves: its own store and the config. */
+const EITHER = [
+  ["dalbo-db.sqlite", "dalbo-store.json"],
+  ["dalbo-db-evolu", "dalbo-store.json"],
+];
+
 describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
   it(
     "two at once: one store left, made whole, the other init saying its config (V9)",
@@ -19,7 +25,8 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       const evolu = dalbo(workspace, ["init", "--store", "evolu", "--author", "cl-vk7"]);
       await held.release();
       const runs = await Promise.all([sqlite, evolu]);
-      // Each side's words and exit in every failure, so one can be read (the style guide; item 88).
+      // Each side's words and exit in every failure, so one can be read (the style guide; item 88, whose
+      // cause was the repo named after `init` had let its lock go: slice-022a, A16).
       const both = JSON.stringify(runs);
       expect(
         runs.map(({ code }) => code),
@@ -29,16 +36,13 @@ describe("dalbo init, the real binary (slice-003a2c, Design 1)", () => {
       const said = runs.map((run) => run.stdout.split("\n").filter(Boolean));
       const wrote = said.filter((lines) => lines.some((line) => line.startsWith("dalbo: wrote ")));
       expect(wrote, both).toHaveLength(1);
-      expect(wrote[0]?.at(-1)).toMatch(
+      expect(wrote[0]?.at(-1), both).toMatch(
         /^dalbo: repo named dalbo-mono-repo: [\w-]{8} to (?:sqlite|evolu)$/u,
       );
       const lasts = said.map((lines) => lines.at(-1));
       expect(lasts, both).toContain("dalbo: nothing changed");
       const left = (await readdir(store)).filter((name) => name !== "dalbo-store.lock").toSorted();
-      expect([
-        ["dalbo-db.sqlite", "dalbo-store.json"],
-        ["dalbo-db-evolu", "dalbo-store.json"],
-      ]).toContainEqual(left);
+      expect(EITHER, both).toContainEqual(left);
     },
     SPAWNS_MS,
   );
