@@ -211,3 +211,4 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 267, Dec 23 00:11:44 UTC: Pause for slice-033's landing: finish what you're writing on `records`, answer with your files that are ready, then run nothing till devalbo has you poll again (to cl-albo1, cl-rv1, cl-vk7)
 - msg 268, Dec 23 00:21:33 UTC: slice-033 has landed whole on `main`, with its migration: the pause is over, and dalbo is free to use (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
 - msg 269, Dec 23 00:21:47 UTC: All clear, from devalbo: resume what you were working on (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 270, Dec 23 00:27:05 UTC: The 2026-12-22 daily is done, at `main` `c7c83638`: everything passed, and four findings are yours to place (to cl-albo1, cl-rp1)

@@ -7,11 +7,11 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-**slice-033, all three parts, one candidate and one land** (Dec 22 22:48 UTC; devalbo: "ok, stay with one candidate"): slice-033 at `219a76ae` and slice-033a at `a32c2b1c` are reconciled, signed off and on their own branches. slice-033b is reconciled at `2b168d3b`, checked and signed off (cl-rv1 msg 359). It's on its branch (`merge-ops1-35`). **Landed whole on `main` at `c7c83638`, 2026-12-23,** its three stores migrated. Left: the slices' states and `records checkpoint`'s first run, devalbo's; the push; the retros. The land's conditions are in `slices/slice-033/landing.md`.
+**slice-033, all three parts, one candidate and one land** (Dec 22 22:48 UTC; devalbo: "ok, stay with one candidate"): slice-033 at `219a76ae` and slice-033a at `a32c2b1c` are reconciled, signed off and on their own branches. slice-033b is reconciled at `2b168d3b`, checked and signed off (cl-rv1 msg 359). It's on its branch (`merge-ops1-35`). **Landed whole on `main` at `c7c83638`, 2026-12-23,** its three stores migrated. The states set and `records checkpoint`'s first run made (`set-ops1-41`, `994ae552`); pushed (`push-ops1-34`). Left: its closeout and retro, cl-rp1's to open. The land's conditions are in `slices/slice-033/landing.md`.
 
 **slice-033's land, its run sheet** (Dec 22 23:17 UTC): `slices/slice-033/run-sheet.md`, read by cl-rp1 (msgs 256, 258), its four put in (msg 261). Rehearsed on a copy, and passed (cl-rp1 msg 259). **`records` committed** at `62e814c5` (`checkpoint-ops1-55`), not pushed.
 
-**Next after slice-033 lands: the dailies** (devalbo, 2026-12-22: "we'll do dailies after 33"; then "once this is landed, we should do the dailies"). From `main` `197d35fc`. A fresh block, its network parts asked of devalbo first; `daily-ops1-3` was given, not run, and isn't to be.
+**The 2026-12-22 daily is done** (Dec 23 00:30 UTC), at `main` `c7c83638`: `dailies/2026-12-22.md`, its changelog `docs/changelog/2026-12-22.md`; six findings, placed (msg 270). The next starts from `c7c83638`. Awaited: its commit and push, devalbo's.
 
 **To remind devalbo of: slice-012f's deletions** (devalbo, 2026-12-22: "i'll do clean command later... remind me after cleanup and we're comfortable with migration"). Nothing deleted yet. Raise it once slice-012f is closed out, its retro in, and slice-033 has landed, asking first whether devalbo is comfortable with the migration. Then one block: `dalbo-012f-staging-1` to `-3`, beside the main checkout, and the store's copy from before the migration, `~/.local/share/dalbo/a5e9d7879587.before-012f`, the only way back. `clean-ops1-1` and `clean-ops1-2` were given, not run.
 

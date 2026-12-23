@@ -1,0 +1,22 @@
+2026-12-10-devalbo-cl-albo1-session-1c74c4c8 17444 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-12-devalbo-cl-albo1-session-8370320f 19303 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-12-devalbo-cl-ops1-session-3e21ab09 7542 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-albo1-session-7f43f3a2 20471 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-ops1-session-031fb00c 14914 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-rp1-session-efe5d3f3 3334 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-rv1-session-1ece6afa 7667 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-13-devalbo-cl-vk7-session-2ee4a193 11800 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-20-devalbo-cl-albo1-session-03839942 9294 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-20-devalbo-cl-albo1-session-66954cea 5745 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-20-devalbo-cl-ops1-session-3f1fd032 14146 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-20-devalbo-cl-rp1-session-5bb91908 3511 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-20-devalbo-cl-rp1-session-afa26a8f 1503 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-20-devalbo-cl-rv1-session-587309c9 1721 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-20-devalbo-cl-rv1-session-af2e903c 5171 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-20-devalbo-cl-vk7-session-b4cacb42 11877 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-22-devalbo-cl-albo1-session-2caa202b 7735 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-22-devalbo-cl-ops1-session-baf32ced 6606 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-22-devalbo-cl-rp1-session-f6f94af7 2074 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-22-devalbo-cl-rv1-session-9d8c94aa 1962 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+2026-12-22-devalbo-cl-vk7-session-c291a449 2238 lines {'name': 0, 'email': 0, 'any email': 0, 'home path': 0, 'machine': 0, 'prompt': 0}
+to look at: 0 (an email in any form is counted apart: a public address in a quote may be fine)

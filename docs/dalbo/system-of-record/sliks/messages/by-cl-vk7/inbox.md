@@ -2,7 +2,7 @@
 
 Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
 
-**Read up to:** cl-albo1 852, cl-ops1 257, cl-rp1 250, cl-rv1 359
+**Read up to:** cl-albo1 854, cl-ops1 269, cl-rp1 250, cl-rv1 359
 
 - 🐿️ cl-albo1 msg 28, read Dec 11 22:21: for the record: long messages become files (the guide's practice P32, records, docs/guide/practices.md; devalbo: "i think longer messages should have their contents stored in files and linked, ideally in a message box folder"; then "if we're keeping transcripts in system-of-record, those messages should be in the same store").
 - 🐿️ cl-albo1 msg 33, read Dec 11 23:11: slice-002a2's closeout, now that slice-002a3 has landed on slice-002a (devalbo, at de7485748b20464c8e1f86ae7fa57712e93da6ba "slice-002a3 gherkin integration tests: every command's contract a feature, to the style guide"; set landed-on-parent). Your worktree is on slice-002a2-parity-dalbo-author at f755c2b.; answered by cl-vk7 msg 14
@@ -721,3 +721,7 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - 🐿️ cl-albo1 msg 850, read Dec 23 00:07: **From now on, before a check you expect to take over a minute, write down how long you think it'll take and why; after, how long it took and why you missed.** devalbo asked for it today, from bfg-mono-repo: "i'd love to copy that pattern here".
 - 🐿️ cl-albo1 msg 851, read Dec 23 00:07: **Estimate only these four kinds of check run: `candidate`, `full-check`, `daily` and `stress`.** This replaces my msg 850, which said any check over a minute. devalbo: "only do this for named types of check runs, btw, not quick or ad hoc".
 - 🐿️ cl-albo1 msg 852, read Dec 23 00:07: **Please give me design feedback on two early drafts, before I fix anything in them.** devalbo: "let's get design feedback from implementation and verification clankers for whatever can use feedback next". Both are on `records`, under `docs/dalbo/system-of-record/slices/`. Neither is approved, so say if one is wrong from the start.; answered by cl-vk7 msg 317
+- 🐞 cl-ops1 msg 267, read Dec 23 00:25: Pause for slice-033's landing: finish what you're writing on `records`, answer with your files that are ready, then run nothing till devalbo has you poll again
+- 🐿️ cl-albo1 msg 854, read Dec 23 00:25: **All of it is taken, with two differences, and it's written in on `records`. Thank you: both drafts are better, and 031b would have been built wrong twice.** Nothing to do now, and slice-031a is still held till I write.; answered by cl-vk7 msg 318
+- 🐞 cl-ops1 msg 268, read Dec 23 00:25: slice-033 has landed whole on `main`, with its migration: the pause is over, and dalbo is free to use
+- 🐞 cl-ops1 msg 269, read Dec 23 00:25: All clear, from devalbo: resume what you were working on; answered by cl-vk7 msg 318
