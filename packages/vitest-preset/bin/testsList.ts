@@ -15,9 +15,11 @@ import {
  * Not `vitest list`, which has an Outline once and not a row each, and none of a contract suite's.
  */
 
-const ROOT = join(import.meta.dirname, "..", "..", "..");
+/** This repo, or the one given: its own test lists a small one. */
+const ROOT = process.argv[2] ?? join(import.meta.dirname, "..", "..", "..");
 const NOTHING_HAS = "a name no test has";
-const AT_ONCE = 4;
+/** Each Vitest takes every core for a moment, so no more. */
+const AT_ONCE = 2;
 
 const configs = globSync("packages/*/vitest*.config.ts", { cwd: ROOT }).toSorted();
 const reports = mkdtempSync(join(tmpdir(), "dalbo-tests-list-"));

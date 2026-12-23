@@ -48,11 +48,22 @@ describe("the list of every test", () => {
     expect(lines).toContain("## seams: 0");
   });
 
+  it("says how many there are apart, where a file is listed once for each project that has it", () => {
+    const both = ["/r/a", "/r/b"].map((file) => listed("scenarios", { [file]: ["x", "y"] }));
+    const lines = listingLines([...both, listed("scenarios", { "/r/a": ["x", "y"] })], "/r");
+    expect(lines).toContain(
+      "## scenarios: 6, which are 4, some listed once for each project that has them",
+    );
+    expect(lines.filter((line) => line === "a: 2")).toHaveLength(2);
+  });
+
   it("keeps the files in order, whichever came first", () => {
     const one = listingLines([listed("unit", { "/r/a": ["x"], "/r/b": ["y"] })], "/r");
     expect(listingLines([listed("unit", { "/r/b": ["y"], "/r/a": ["x"] })], "/r")).toEqual(one);
   });
+});
 
+describe("a list that isn't whole", () => {
   it("is refused where a file didn't load, as its tests would be missing", () => {
     const why = { file: "failed", message: "no such module" };
     expect(listingFaults([listed("unit", { "/r/a": [] }, why)])).toEqual([

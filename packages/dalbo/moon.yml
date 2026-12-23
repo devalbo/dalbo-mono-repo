@@ -33,13 +33,14 @@ tasks:
   integration:
     command: "vitest"
     args: ["run", "--config", "vitest.integration.config.ts"]
-    inputs:
-      [
+    inputs: [
         "$DALBO_TEST_RUN",
         "@group(sources)",
         { project: "^", group: "sources" },
         "@group(tests)",
         "bin/**/*",
+        # `pnpm tests:list`, which one of these runs (slice-031e).
+        "/packages/vitest-preset/bin/testsList.ts",
         "package.json",
         "vitest.integration.config.ts",
         "/packages/*/package.json",

@@ -37,6 +37,19 @@ export const listingFaults = (listed: readonly Listed[]): readonly string[] =>
     ]),
   );
 
+type Files = ListedReport["testResults"];
+const testsIn = (files: Files): number =>
+  files.reduce((sum, { assertionResults }) => sum + assertionResults.length, 0);
+
+/** A file run by several projects, as a feature is on each store set, is there once for each: how many, and of how many. */
+const headingOf = (kind: KindName | (typeof DAILY_KINDS)[number], files: Files): string => {
+  const once = testsIn([...new Map(files.map((file) => [file.name, file])).values()]);
+  const many = testsIn(files);
+  return once === many
+    ? `## ${kind}: ${many}`
+    : `## ${kind}: ${many}, which are ${once}, some listed once for each project that has them`;
+};
+
 /** A heading and a count for each kind, in the daily's order, then each file with its tests; `from` is the repo's root. */
 export const listingLines = (listed: readonly Listed[], from: string): readonly string[] =>
   DAILY_KINDS.flatMap((kind) => {
@@ -44,9 +57,8 @@ export const listingLines = (listed: readonly Listed[], from: string): readonly 
       .filter((one) => one.kind === kind)
       .flatMap(({ report }) => report.testResults)
       .toSorted((a, b) => (a.name < b.name ? -1 : 1));
-    const many = files.reduce((sum, { assertionResults }) => sum + assertionResults.length, 0);
     return [
-      `## ${kind}: ${many}`,
+      headingOf(kind, files),
       ...files.flatMap(({ name, assertionResults }) => [
         `${name.replace(`${from}/`, "")}: ${assertionResults.length}`,
         ...assertionResults.map(({ fullName }) => `  ${fullName}`),
