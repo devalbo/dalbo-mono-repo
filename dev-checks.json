@@ -1,0 +1,56 @@
+{
+  "typecheck": [
+    "brands",
+    "dalbo",
+    "facts",
+    "limits",
+    "store-evolu",
+    "store-json",
+    "store-sqlite",
+    "store-tests",
+    "vitest-preset"
+  ],
+  "lint": [
+    "brands",
+    "dalbo",
+    "facts",
+    "limits",
+    "store-evolu",
+    "store-json",
+    "store-sqlite",
+    "store-tests",
+    "vitest-preset"
+  ],
+  "coverage": [
+    "brands",
+    "dalbo",
+    "facts",
+    "limits",
+    "store-evolu",
+    "store-json",
+    "store-sqlite",
+    "vitest-preset"
+  ],
+  "integration": ["dalbo", "store-tests"],
+  "property": ["dalbo"],
+  "seams": ["dalbo"],
+  "scenarios": ["dalbo"],
+  "scenarios-whole": ["dalbo"],
+  "exclusions": [
+    "brands",
+    "dalbo",
+    "facts",
+    "limits",
+    "store-evolu",
+    "store-json",
+    "store-sqlite",
+    "vitest-preset"
+  ],
+  "format": ["root"],
+  "sizes": ["root"],
+  "limits": ["root"],
+  "package-rules": ["root"],
+  "test-tags": ["dalbo"],
+  "secrets-scan": ["root"],
+  "stress": ["dalbo"]
+}
