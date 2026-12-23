@@ -2,10 +2,17 @@ import { oldRowsRewriter } from "../facts/migrating/rewrite.ts";
 import { PAGES } from "../pages/pagesMade.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { folderLocked } from "../facts/evolu/folderLocked.ts";
-import { otherAuthorsIn } from "../facts/evolu/otherAuthors.ts";
-import { everyEvoluStore, evoluAuthorsIn, openEvoluReader } from "../facts/evoluReader.ts";
-import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../facts/evoluStore.ts";
+import {
+  folderLocked,
+  otherAuthorsIn,
+  everyEvoluStore,
+  evoluAuthorsIn,
+  openEvoluReader,
+  DALBO_EVOLU,
+  evoluFolderSchema,
+  openEvoluStore,
+  startRelay,
+} from "dalbo-store-evolu";
 import {
   relayFolderSchema,
   JSONL_FS,
@@ -15,7 +22,6 @@ import {
   type DalboFacts,
   FACTS,
 } from "dalbo-facts";
-import { startRelay } from "../facts/evolu/evoluRelay.ts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema, nodeLock } from "dalbo-store-sqlite";
 import { holdingLock } from "../facts/layout/lock.ts";
 import { lookAt } from "../facts/layout/look.ts";

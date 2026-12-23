@@ -2,7 +2,7 @@ import { NODE_TIMING, wsAt } from "dalbo-facts/shared-test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
+import { evoluFolderSchema } from "dalbo-store-evolu";
 import { relayAddressSchema, agentSchema, STORE_FILES, TEN_SECONDS } from "dalbo-facts";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { readOldEvolu, readOldSqlite } from "../../../../src/facts/migrating/readOld.ts";

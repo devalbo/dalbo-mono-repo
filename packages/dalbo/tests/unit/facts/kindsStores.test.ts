@@ -1,7 +1,7 @@
 import { NODE_TIMING, kindsContract, wsAt } from "dalbo-facts/shared-test";
 import { join } from "node:path";
 import { devParityStore } from "../../../src/facts/devParityStore.ts";
-import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
+import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
 import { relayAddressSchema, TEN_SECONDS, realClock } from "dalbo-facts";
 import {
   DALBO_SQLITE,

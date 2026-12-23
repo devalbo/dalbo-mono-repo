@@ -2,7 +2,7 @@ import { NODE_TIMING, scratchFolder } from "dalbo-facts/shared-test";
 import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
+import { evoluFolderSchema } from "dalbo-store-evolu";
 import { backUp } from "../../../../src/facts/layout/backup.ts";
 import { bringUpEvolu, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
 import { agentSchema, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";

@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
+import { evoluFolderSchema } from "dalbo-store-evolu";
 import { bringUpIn } from "../../../../src/facts/layout/bringUp.ts";
 import { evoluRowsIn } from "../../../../src/facts/migrating/readOld.ts";
 import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";

@@ -23,7 +23,7 @@ import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { type JsonRoot, StoreUnreadable, type StillCurrent } from "dalbo-store-json";
 import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
-import { RelaySlow } from "../facts/evolu/waitFor.ts";
+import { RelaySlow } from "dalbo-store-evolu";
 
 /** Any of dalbo's facts, by its type: a stored row's fields made a fact again, to copy it. */
 export const ANY_FACT = factOfSchema(FACTS);

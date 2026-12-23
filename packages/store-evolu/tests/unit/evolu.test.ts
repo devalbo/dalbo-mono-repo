@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vitest";
-import {
-  keepDatabaseFiles,
-  noPageToReload,
-  nodeEvoluDeps,
-} from "../../../../src/facts/evolu/evoluNode.ts";
-import { everyEvoluStore, together } from "../../../../src/facts/evoluReader.ts";
+import { keepDatabaseFiles, noPageToReload, nodeEvoluDeps } from "../../src/node/evoluNode.ts";
+import { everyEvoluStore, together } from "../../src/evoluReader.ts";
 import { FACTS, type DalboFacts, type FactId, agentSchema, type FactStore } from "dalbo-facts";
 import { memoryStore, type Row, idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { othersOf } from "../../../helpers/evolu/othersOf.ts";
+import { othersOf } from "../../shared-test/othersOf.ts";
 
 describe("the Node platform for Evolu", () => {
   it("never deletes a database's files", async () => {

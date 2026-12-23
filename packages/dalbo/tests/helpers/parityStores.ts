@@ -17,7 +17,7 @@ import {
   type EvoluFolder,
   evoluFolderSchema,
   openEvoluStore,
-} from "../../src/facts/evoluStore.ts";
+} from "dalbo-store-evolu";
 import { writeConfig } from "../../src/facts/layout/make.ts";
 import {
   DALBO_SQLITE,

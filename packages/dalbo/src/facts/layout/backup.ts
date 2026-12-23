@@ -8,7 +8,7 @@ import {
   type StoreFolder,
   STORE_FILES,
 } from "dalbo-facts";
-import { MAKING } from "../evolu/madeWhole.ts";
+import { MAKING } from "dalbo-store-evolu";
 import {
   holdingSqlite,
   lockedWhenBusy,

@@ -10,14 +10,10 @@ import { chmod, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promis
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  type EvoluFolder,
-  evoluFileOf,
-  evoluFolderSchema,
-} from "../../../../src/facts/evolu/files.ts";
-import { linkedAs, madeWhole, MAKING } from "../../../../src/facts/evolu/madeWhole.ts";
-import { openEvoluReader } from "../../../../src/facts/evoluReader.ts";
-import { DALBO_EVOLU, openEvoluStore } from "../../../../src/facts/evoluStore.ts";
+import { type EvoluFolder, evoluFileOf, evoluFolderSchema } from "../../src/node/files.ts";
+import { linkedAs, madeWhole, MAKING } from "../../src/node/madeWhole.ts";
+import { openEvoluReader } from "../../src/evoluReader.ts";
+import { DALBO_EVOLU, openEvoluStore } from "../../src/evoluStore.ts";
 import { wsAt, sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** An author's Evolu database, whole or not there (slice-033, Design 4; C2, C3, C17). */

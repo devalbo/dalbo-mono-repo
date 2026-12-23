@@ -8,7 +8,7 @@ import {
   FACT_ROW_ID,
   fromEvolu,
   toEvolu,
-} from "../../../../src/facts/evolu/evoluTables.ts";
+} from "../../src/evoluTables.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 
 /** Whether a column takes a value, by its Standard Schema, as Evolu asks it. */

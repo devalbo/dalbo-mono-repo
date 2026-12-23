@@ -8,7 +8,7 @@ import {
 } from "dalbo-facts/shared-test";
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
-import { evoluFolderSchema } from "../../../src/facts/evoluStore.ts";
+import { evoluFolderSchema } from "dalbo-store-evolu";
 import { agentSchema, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { refusingIn, sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { otherDalboIn } from "./otherDalbo.ts";

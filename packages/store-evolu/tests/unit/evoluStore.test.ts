@@ -20,9 +20,9 @@ import {
   type EvoluFolder,
   evoluFolderSchema,
   openEvoluStore,
-} from "../../../../src/facts/evoluStore.ts";
-import { startRelay } from "../../../../src/facts/evolu/evoluRelay.ts";
-import { RelaySlow } from "../../../../src/facts/evolu/waitFor.ts";
+} from "../../src/evoluStore.ts";
+import { startRelay } from "../../src/node/evoluRelay.ts";
+import { RelaySlow } from "../../src/waitFor.ts";
 import { kindsContract, sliceAddedFact, wsAt } from "dalbo-facts/shared-test";
 import { tempFolder } from "dalbo-vitest-preset";
 

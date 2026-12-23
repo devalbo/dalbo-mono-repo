@@ -20,7 +20,7 @@ import {
 } from "quickpickle";
 import { expect } from "vitest";
 import { z } from "zod";
-import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
+import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
 import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import { expanded } from "../../helpers/featureTexts.ts";
 import { asShown } from "../../helpers/featureWords.ts";

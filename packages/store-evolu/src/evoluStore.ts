@@ -10,18 +10,18 @@ import {
   type SyncState,
   syncStateToRelaySyncStates,
 } from "@evolu/common/local-first";
-import { appIn } from "./evolu/app.ts";
+import { appIn } from "./node/app.ts";
 import {
   type AnyTables,
   EVOLU_TABLES,
   type EvoluTables,
   type FactsEvolu,
   fromEvolu,
-} from "./evolu/evoluTables.ts";
-import type { EvoluFolder } from "./evolu/files.ts";
-import { madeWhole } from "./evolu/madeWhole.ts";
-import type { EvoluStoreGiven } from "./evolu/given.ts";
-import { writerOver } from "./evolu/evoluWriter.ts";
+} from "./evoluTables.ts";
+import type { EvoluFolder } from "./node/files.ts";
+import { madeWhole } from "./node/madeWhole.ts";
+import type { EvoluStoreGiven } from "./given.ts";
+import { writerOver } from "./evoluWriter.ts";
 import {
   type RelayAddress,
   type Agent,
@@ -41,9 +41,9 @@ import {
   type FactStore,
   writtenOf,
 } from "dalbo-facts";
-import { RelaySlow, type TimedWait, type Waited, waitFor } from "./evolu/waitFor.ts";
+import { RelaySlow, type TimedWait, type Waited, waitFor } from "./waitFor.ts";
 
-export { type EvoluFolder, evoluFolderSchema } from "./evolu/files.ts";
+export { type EvoluFolder, evoluFolderSchema } from "./node/files.ts";
 
 /** What an Evolu store is opened with: the fact schemas, and the tables made from them. */
 export interface EvoluSchema<S extends FactSchemas<S>> {

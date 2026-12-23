@@ -1,7 +1,7 @@
 import { NODE_TIMING } from "dalbo-facts/shared-test";
 import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
+import { evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
 import { type RelayAddress, agentSchema, STORE_FILES, TEN_SECONDS, realClock } from "dalbo-facts";
 import {
   DALBO_SQLITE,

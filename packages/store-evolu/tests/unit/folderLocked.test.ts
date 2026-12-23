@@ -8,7 +8,7 @@ import {
   sliceAddedFact,
 } from "dalbo-facts/shared-test";
 import { describe, expect, it } from "vitest";
-import { folderLocked } from "../../../../src/facts/evolu/folderLocked.ts";
+import { folderLocked } from "../../src/folderLocked.ts";
 import {
   holdLock,
   type LockHold,

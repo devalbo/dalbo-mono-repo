@@ -20,7 +20,7 @@ import { type Counted, manifestFileOf } from "../../facts/export/manifest.ts";
 import { type ZipName, zipNameSchema, zipOf } from "../../facts/export/zip.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type Place, type ReadArgs, storeWhereOf, withStore } from "../storeAccess.ts";
-import { together } from "../../facts/evoluReader.ts";
+import { together } from "dalbo-store-evolu";
 import type { Importing } from "../../facts/layout/make.ts";
 import { type InitStore, type Kept, keptBy } from "../../facts/layout/setUp.ts";
 

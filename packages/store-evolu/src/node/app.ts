@@ -10,7 +10,7 @@ import {
 } from "@evolu/common";
 import { type FilePath, filePathSchema, type Agent } from "dalbo-facts";
 import { nodeEvoluDeps } from "./evoluNode.ts";
-import type { AnyTables } from "./evoluTables.ts";
+import type { AnyTables } from "../evoluTables.ts";
 import type { EvoluDeps } from "@evolu/common/local-first";
 import { APP_PREFIX, type EvoluFolder } from "./files.ts";
 

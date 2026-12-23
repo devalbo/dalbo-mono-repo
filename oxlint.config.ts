@@ -64,7 +64,7 @@ const FENCES = {
   evolu: {
     group: ["@evolu/*"],
     message:
-      "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
+      "Evolu stays behind its fence: only dalbo-store-evolu imports it (slice-003a2a, Design 8; slice-031b)",
   },
   v1: {
     group: ["**/v1/*"],
@@ -183,17 +183,12 @@ export default defineConfig({
       ],
       rules: refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1),
     },
+    // Evolu's store, the one that reads Evolu's own times: free of Node but for the four that use it, by name.
+    { files: ["packages/store-evolu/src/**/*.ts"], rules: refusing(FENCES.node, FENCES.v1) },
     {
-      files: ["packages/dalbo/src/facts/evolu*.ts", "packages/dalbo/src/facts/evolu/*.ts"],
-      rules: { ...refusing(FENCES.node, FENCES.v1), "no-restricted-properties": "off" },
-    },
-    {
-      files: [
-        "packages/dalbo/src/facts/evolu/app.ts",
-        "packages/dalbo/src/facts/evolu/evoluRelay.ts",
-        "packages/dalbo/src/facts/evolu/files.ts",
-        "packages/dalbo/src/facts/evolu/madeWhole.ts",
-      ],
+      files: ["app", "evoluRelay", "files", "madeWhole"].map(
+        (name) => `packages/store-evolu/src/node/${name}.ts`,
+      ),
       rules: refusing(FENCES.sqlite, FENCES.v1),
     },
     // The migration's classifier and review are pure; Node stays in readOld.ts, its one reader of a store (slice-003a2a).

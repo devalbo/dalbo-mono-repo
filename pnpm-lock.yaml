@@ -265,12 +265,6 @@ importers:
 
   packages/dalbo:
     dependencies:
-      '@evolu/common':
-        specifier: 8.30.0
-        version: 8.30.0
-      '@evolu/nodejs':
-        specifier: 4.6.1
-        version: 4.6.1(@evolu/common@8.30.0)(oxlint-tsgolint@7.1.2000)(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(typescript@7.1.2)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0))
       '@optique/core':
         specifier: 1.4.0
         version: 1.4.0
@@ -280,6 +274,9 @@ importers:
       dalbo-facts:
         specifier: workspace:*
         version: link:../facts
+      dalbo-store-evolu:
+        specifier: workspace:*
+        version: link:../store-evolu
       dalbo-store-json:
         specifier: workspace:*
         version: link:../store-json
@@ -321,6 +318,28 @@ importers:
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+
+  packages/store-evolu:
+    dependencies:
+      '@evolu/common':
+        specifier: 8.30.0
+        version: 8.30.0
+      '@evolu/nodejs':
+        specifier: 4.6.1
+        version: 4.6.1(@evolu/common@8.30.0)(oxlint-tsgolint@7.1.2000)(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(typescript@7.1.2)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0))
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
       zod:
         specifier: 4.6.7
         version: 4.6.7

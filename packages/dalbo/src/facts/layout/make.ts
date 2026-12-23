@@ -1,8 +1,7 @@
 import { existsSync } from "node:fs";
 import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { madeWhole } from "../evolu/madeWhole.ts";
-import { DALBO_EVOLU, evoluFolderSchema } from "../evoluStore.ts";
+import { madeWhole, DALBO_EVOLU, evoluFolderSchema } from "dalbo-store-evolu";
 import type { FactsTimed } from "../../recording/usage/lockTimings.contract.ts";
 import {
   type LockTiming,

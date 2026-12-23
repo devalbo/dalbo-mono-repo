@@ -13,7 +13,7 @@ import {
   type RunningRelay,
 } from "dalbo-facts";
 import { toolArgSchema, type ToolOutput, toolOutputSchema } from "../../src/adapters/ports.ts";
-import { startRelay } from "../../src/facts/evolu/evoluRelay.ts";
+import { startRelay } from "dalbo-store-evolu";
 import { wsAt } from "dalbo-facts/shared-test";
 import { noteCommand, ranBy } from "./scenarioOutput.ts";
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evoluFileSchema } from "../../../../src/facts/evoluReader.ts";
-import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
+import { evoluFileSchema, evoluFolderSchema } from "dalbo-store-evolu";
 import { relayFolderSchema, STORE_TYPES, storeTypeSchema } from "dalbo-facts";
 import { sqliteFileSchema } from "dalbo-store-sqlite";
 

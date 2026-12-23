@@ -1,7 +1,7 @@
 import type { Message } from "@optique/core/message";
 import { commandLine, envVar, lineBreak, message, value } from "@optique/core/message";
 import type { StoreUnreadable } from "dalbo-store-json";
-import { RelaySlow } from "../../facts/evolu/waitFor.ts";
+import { RelaySlow } from "dalbo-store-evolu";
 import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
 import { jsonRootOf, type StoreConfig, type StoreId } from "../../facts/layout/config.ts";

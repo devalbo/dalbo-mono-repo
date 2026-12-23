@@ -14,8 +14,7 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { openEvoluReader } from "../../src/facts/evoluReader.ts";
-import { DALBO_EVOLU, evoluFolderSchema } from "../../src/facts/evoluStore.ts";
+import { openEvoluReader, DALBO_EVOLU, evoluFolderSchema } from "dalbo-store-evolu";
 import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { lookAt } from "../../src/facts/layout/look.ts";
 import { knownMigrations } from "../../src/facts/layout/migrations.ts";

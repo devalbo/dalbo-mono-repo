@@ -1,5 +1,5 @@
 import type { AlarmClock, Running, DalboFacts, Agent, DisposableStore } from "dalbo-facts";
-import type { EvoluStoreOptions } from "../evoluStore.ts";
+import type { EvoluStoreOptions } from "./evoluStore.ts";
 
 /** The Evolu store's part of slice-033's contract: what it's given. */
 

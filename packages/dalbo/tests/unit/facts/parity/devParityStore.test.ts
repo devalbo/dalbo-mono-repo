@@ -9,7 +9,8 @@ import {
   evoluAuthorsIn,
   evoluFileOf,
   openEvoluReader,
-} from "../../../../src/facts/evoluReader.ts";
+  DALBO_EVOLU,
+} from "dalbo-store-evolu";
 import { devParityStore } from "../../../../src/facts/devParityStore.ts";
 import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
 import {
@@ -29,7 +30,6 @@ import {
   agentSchema,
   type FactStore,
 } from "dalbo-facts";
-import { DALBO_EVOLU } from "../../../../src/facts/evoluStore.ts";
 import {
   idOf,
   heldOver,
@@ -39,7 +39,7 @@ import {
   readOnly,
   NO_RELAY,
 } from "dalbo-facts/shared-test";
-import { othersOf } from "../../../helpers/evolu/othersOf.ts";
+import { othersOf } from "dalbo-store-evolu/shared-test";
 import { failingCommitsIn } from "dalbo-store-sqlite/shared-test";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */

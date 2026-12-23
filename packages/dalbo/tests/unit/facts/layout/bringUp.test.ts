@@ -2,12 +2,14 @@ import { NODE_TIMING, factOf, scratchFolder, wsAt } from "dalbo-facts/shared-tes
 import { statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../../src/facts/evoluReader.ts";
 import {
+  evoluAuthorsIn,
+  evoluFileOf,
+  openEvoluReader,
   DALBO_EVOLU,
   evoluFolderSchema,
   openEvoluStore,
-} from "../../../../src/facts/evoluStore.ts";
+} from "dalbo-store-evolu";
 import { bringUpEvolu, bringUpIn, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
 import { EvoluBringUpFailed } from "../../../../src/facts/layout/bringUpFailed.ts";
 import { readMigrations } from "../../../../src/facts/layout/migrations.ts";

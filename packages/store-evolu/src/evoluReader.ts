@@ -1,4 +1,4 @@
-import { appIn } from "./evolu/app.ts";
+import { appIn } from "./node/app.ts";
 import { type EvoluSchema, type EvoluStoreOptions, listerOver } from "./evoluStore.ts";
 import type {
   DalboFacts,
@@ -9,9 +9,9 @@ import type {
   DisposableStore,
   FactStore,
 } from "dalbo-facts";
-import type { OtherAuthors } from "./evolu/given.ts";
+import type { OtherAuthors } from "./given.ts";
 
-export { type EvoluFile, evoluAuthorsIn, evoluFileOf, evoluFileSchema } from "./evolu/files.ts";
+export { type EvoluFile, evoluAuthorsIn, evoluFileOf, evoluFileSchema } from "./node/files.ts";
 
 /**
  * Another author's Evolu database, opened to read it (slice-002a2, Design 1): no relay, no sync,

@@ -3,18 +3,18 @@ import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { appIn } from "../../../../src/facts/evolu/app.ts";
-import { evoluTableOf } from "../../../../src/facts/evolu/evoluTables.ts";
-import { rewriterOver } from "../../../../src/facts/evolu/evoluWriter.ts";
+import { appIn } from "../../src/node/app.ts";
+import { evoluTableOf } from "../../src/evoluTables.ts";
+import { rewriterOver } from "../../src/evoluWriter.ts";
 import {
   evoluAuthorsIn,
   evoluFileOf,
   type EvoluFolder,
   evoluFolderSchema,
-} from "../../../../src/facts/evolu/files.ts";
-import { madeWhole } from "../../../../src/facts/evolu/madeWhole.ts";
-import { openEvoluReader } from "../../../../src/facts/evoluReader.ts";
-import { DALBO_EVOLU, listerOver, openEvoluStore } from "../../../../src/facts/evoluStore.ts";
+} from "../../src/node/files.ts";
+import { madeWhole } from "../../src/node/madeWhole.ts";
+import { openEvoluReader } from "../../src/evoluReader.ts";
+import { DALBO_EVOLU, listerOver, openEvoluStore } from "../../src/evoluStore.ts";
 import {
   type DalboFacts,
   factIdSchema,

@@ -6,7 +6,7 @@ import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/
 import { FAKE_REPO, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf } from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
-import { RelaySlow } from "../../../../src/facts/evolu/waitFor.ts";
+import { RelaySlow } from "dalbo-store-evolu";
 import { slowRefused } from "../../../../src/commands/store/refusals.ts";
 import { succeeded } from "../../../../src/commands/result.ts";
 import { wsAt } from "dalbo-facts/shared-test";

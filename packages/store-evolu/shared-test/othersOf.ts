@@ -1,4 +1,4 @@
-import type { OtherAuthors } from "../../../src/facts/evolu/given.ts";
+import type { OtherAuthors } from "../src/given.ts";
 import { type DalboFacts, agentSchema, type FactStore } from "dalbo-facts";
 
 /** Other authors' databases, each given once, named by where it is: `author-0`, `author-1`. */

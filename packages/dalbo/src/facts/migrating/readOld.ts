@@ -20,9 +20,14 @@ import {
   type FactStore,
 } from "dalbo-facts";
 import { OLD_ANSWERS, OLD_FACTS, OLD_WRITTEN, rowWhy } from "./rewrite.ts";
-import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
-import type { EvoluFolder, EvoluSchema } from "../evoluStore.ts";
-import { EVOLU_TABLES, evoluTableOf } from "../evolu/evoluTables.ts";
+import {
+  evoluAuthorsIn,
+  openEvoluReader,
+  type EvoluFolder,
+  type EvoluSchema,
+  EVOLU_TABLES,
+  evoluTableOf,
+} from "dalbo-store-evolu";
 import type { OldRows } from "./classify.ts";
 import {
   DALBO_SQLITE,

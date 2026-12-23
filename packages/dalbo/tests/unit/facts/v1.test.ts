@@ -6,7 +6,7 @@ import { getTableConfig } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
 import { realClock, STORE_FILES, agentSchema, TEN_SECONDS } from "dalbo-facts";
-import { evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
+import { evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
 import { V1_EVOLU } from "../../../src/facts/v1/stores.ts";
 import { readMigrations } from "../../../src/facts/layout/migrations.ts";
 import {

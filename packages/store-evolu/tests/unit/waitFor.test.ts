@@ -1,11 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  evoluWhy,
-  RelaySlow,
-  settlesBatch,
-  type Watched,
-  waitFor,
-} from "../../../../src/facts/evolu/waitFor.ts";
+import { evoluWhy, RelaySlow, settlesBatch, type Watched, waitFor } from "../../src/waitFor.ts";
 import { steppedClock, joined, wsAt } from "dalbo-facts/shared-test";
 
 /** A watched number the test changes. */

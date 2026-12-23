@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 import { createQueryBuilder } from "@evolu/common";
 import { appAt, ownersIn, secretFilesOf } from "./app.ts";
 import { platformApart } from "./evoluNode.ts";
-import type { AnyTables } from "./evoluTables.ts";
+import type { AnyTables } from "../evoluTables.ts";
 import { type EvoluFolder, evoluFileOf } from "./files.ts";
 
 /**
