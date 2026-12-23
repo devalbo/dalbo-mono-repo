@@ -11,8 +11,9 @@ import { jsonStorageOf, type PagesGiven, pagePortsOf } from "../../shared-test/j
 import { everyPageOf, renderingOf } from "../../shared-test/rendering.ts";
 
 /**
- * Two kinds of page made up for the JSON store's own tests (slice-031b): one a slice, and one a message, which
- * `sliksPages` turns off. Each says the rows it's made from, so a page from older rows reads differently.
+ * Three kinds of page made up for the JSON store's own tests (slice-031b): one a slice; one a message; and one of a
+ * message's answers, named by the message, which only the rows held can say (cl-rv1/380#2). `sliksPages` turns the
+ * last two off. Each says the rows it's made from, so a page from older rows reads differently.
  */
 
 /** The line a made-up page begins with, which the write check asks of a file there. */
@@ -34,6 +35,14 @@ const message = (number: number): PageRow =>
     rawRowOf("slikWritten", { writtenByAgent: "cl-vk7", slikNumber: number }),
     "cl-vk7",
   );
+/** Message 6 answers message 1. */
+const [ONE, SIX] = [message(1), message(6)];
+export const ANSWER: PageRow = held(
+  "slikRelatesTo",
+  rawRowOf("slikRelatesTo", { slikId: SIX["id"], toSlikId: ONE["id"] }),
+  "cl-vk7",
+);
+export const ANSWERS_1 = pagePathSchema.parse("sliks/answers/by-cl-vk7/msg-1.md");
 const slice = (fields: Readonly<Record<string, unknown>>): PageRow =>
   held("sliceAdded", rawRowOf("sliceAdded", fields), "cl-vk7");
 
@@ -46,12 +55,20 @@ export const MESSAGE_6 = messagePage("cl-vk7", 6);
 export const MADE_UP_ROWS: readonly PageRow[] = [
   slice({ sliceId: "slice-001" }),
   slice({ sliceId: "slice-002" }),
-  message(1),
-  message(6),
+  ONE,
+  SIX,
 ];
 
-/** The page a row is on, if it's on one. */
-const pageOf = (row: PageRow): readonly PagePath[] => {
+/** The page a row is on, if it's on one: an answer's is named by the message it answers, looked for in `all`. */
+const pageOf = (row: PageRow, all: readonly PageRow[]): readonly PagePath[] => {
+  if (row["type"] === "slikRelatesTo")
+    return all
+      .filter(({ id }) => id === row["toSlikId"])
+      .map((to) =>
+        pagePathSchema.parse(
+          `sliks/answers/by-${String(to["writtenByAgent"])}/msg-${String(to["slikNumber"])}.md`,
+        ),
+      );
   if (row["type"] === "slikWritten")
     return [messagePage(String(row["writtenByAgent"]), Number(row["slikNumber"]))];
   return typeof row["sliceId"] === "string" ? [slicePage(row["sliceId"])] : [];
@@ -60,7 +77,7 @@ const pageOf = (row: PageRow): readonly PagePath[] => {
 const madeFrom = (rows: readonly PageRow[]): readonly PageMade[] => {
   const lines = new Map<PagePath, string>();
   for (const row of rows) {
-    for (const page of pageOf(row)) {
+    for (const page of pageOf(row, rows)) {
       const line = `${String(row["type"])} ${String(row["id"])}\n`;
       lines.set(page, `${lines.get(page) ?? `${MADE_UP_LINE}\n`}${line}`);
     }
@@ -73,7 +90,7 @@ const madeFrom = (rows: readonly PageRow[]): readonly PageMade[] => {
 const flagged = (page: PagePath): boolean => page.startsWith("sliks/");
 
 export const MADE_UP: PagesOfRows = {
-  touched: (rows) => [...new Set(rows.flatMap((row) => pageOf(row)))],
+  touched: (rows, all) => [...new Set(rows.flatMap((row) => pageOf(row, all)))],
   of: (rows) => {
     const made = madeFrom(rows);
     return {

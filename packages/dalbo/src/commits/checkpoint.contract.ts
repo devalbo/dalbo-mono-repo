@@ -21,6 +21,10 @@ import type { PagesFound } from "dalbo-store-json";
 export interface StoreMovedOnOf extends Error {
   readonly refusal: CommandError;
 }
+
+// ---- The checkpoint
+
+/** A file or folder to commit, from the top of the repo that holds the JSON store; a folder's last `/` is dropped. */
 export const checkpointPathSchema = defaultBranded(
   "CheckpointPath",
   z

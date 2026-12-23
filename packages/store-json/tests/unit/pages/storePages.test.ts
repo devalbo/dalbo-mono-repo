@@ -1,4 +1,6 @@
 import {
+  ANSWER,
+  ANSWERS_1,
   MESSAGE_1,
   MADE_UP,
   MADE_UP_ROWS,
@@ -123,6 +125,26 @@ describe("a staging", () => {
     expect(pages.includes(LATE_PAGE)).toBe(more.length > 0);
     expect(storage.files.has(FILES.pagesStale)).toBe(false);
   });
+});
+
+describe("a page another row names", () => {
+  it.each([
+    ["before any render", false],
+    ["changed since the last", true],
+  ])(
+    "is staged, rendered, and then looked at as current, %s (cl-rv1/380#2)",
+    async (_when, renderedFirst) => {
+      const storage = holding();
+      const store = await storage.open(AUTHOR);
+      if (renderedFirst) await store.everyPage(false);
+      logged(storage.files, [ANSWER]);
+      expect(await store.staging(({ pages }) => Promise.resolve(pages))).toContain(ANSWERS_1);
+      await store.everyPage(false);
+      expect(storage.files.has(at(ANSWERS_1))).toBe(true);
+      const looked = (await store.everyPage(true)).pages.find(({ page }) => page === ANSWERS_1);
+      expect(looked?.found).toBe("current");
+    },
+  );
 });
 
 describe("what a staging leaves, and what it says", () => {

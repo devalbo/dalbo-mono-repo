@@ -7,7 +7,7 @@ import { StoreLocked } from "./storeLocked.ts";
  * The store folder's lock, its core (slice-003a3, Design 11 and chosen 2): taken through a port
  * that tries once and never waits, its wait timed by a clock, so `STORE_LOCKED` past the wait is a
  * unit test with a stepped clock. Node's port is SQLite's `BEGIN EXCLUSIVE` on `dalbo-store.lock`
- * (`sqlite/nodeLock.ts`).
+ * (`dalbo-store-sqlite`'s `nodeLock.ts`).
  */
 
 /** Takes the lock if it's free: its release, or null when another holds it. */

@@ -49,10 +49,13 @@ const TEMP_FOLDER_RULE =
 /** Imports a file may not make, and why, as `no-restricted-imports` takes them. */
 type Fence = { group: string[]; message: string } | { regex: string; message: string };
 
-/** The fences, each written once: an override takes those it holds, since the last to match a file replaces the rest. */
+/**
+ * The fences, each written once: an override takes those it holds, since the last to match a file replaces the rest.
+ * A `*` stops at a `/`, so one on a name takes what's deeper too, as `node:fs/promises` (cl-rv1/380#1).
+ */
 const FENCES = {
   node: {
-    group: ["node:*"],
+    group: ["node:*", "node:*/**"],
     message:
       "dalbo is to run in browsers: a file free of Node stays free of it, and Node is put behind an adapter or a Node store (slice-003a2a, Design 8; slice-031b)",
   },
@@ -62,7 +65,7 @@ const FENCES = {
       "dalbo opens SQLite one way: only dalbo-store-sqlite's src/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
   },
   evolu: {
-    group: ["@evolu/*"],
+    group: ["@evolu/*", "@evolu/*/**"],
     message:
       "Evolu stays behind its fence: only dalbo-store-evolu imports it (slice-003a2a, Design 8; slice-031b)",
   },
@@ -169,7 +172,7 @@ export default defineConfig({
       rules: { ...refusing(FENCES.node, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
     },
     {
-      files: ["packages/dalbo/src/**/*.ts"],
+      files: ["packages/dalbo/src/**/*.ts", "packages/dalbo/bin/**/*.ts"],
       rules: { ...refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
     },
     {

@@ -592,7 +592,7 @@ From the repo's root: `pnpm dalbo <command>`.
   for every command, exit 2; no command catches it. It doesn't say nothing was written: a command that wrote and then
   lists can meet it.
 - **Whatever waits is given its clock** (slice-033, the software principles' 14): `Clock` for a lock's tries, `AlarmClock`
-  for the relay's wait, which can be cancelled. Only `nodeClock` touches a real timer; a test steps its own by hand
+  for the relay's wait, which can be cancelled. Only `realClock` touches a real timer; a test steps its own by hand
   (`steppedClock`), so its result never depends on the machine's load.
 - **A store closes by `await using`** (slice-033): a `FactStore` is an `AsyncDisposable`, with no `close` to forget, and
   several opened together go into one `AsyncDisposableStack`, closed in the reverse of opening, each of them though
