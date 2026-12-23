@@ -56,6 +56,21 @@ export const noteCommand = (
   return run;
 };
 
+/** Each run's command, by what the run gave back: a step holds that, and a failure shows the command. */
+const commandOf = new WeakMap<object, CommandRun>();
+
+/** Keeps `command` as what gave `run`, and gives `run`. */
+export const ranBy = <R extends object>(run: R, command: CommandRun): R => {
+  commandOf.set(run, command);
+  return run;
+};
+
+/** The command that gave `run`, none for a run this never noted. */
+export const commandsOf = (run: object): readonly CommandRun[] => {
+  const command = commandOf.get(run);
+  return command === undefined ? [] : [command];
+};
+
 /**
  * What a failed step shows of a command (slice-031a, item 219): as run, its exit, and all it
  * printed, each secret hidden as dalbo's own record of a command hides it.

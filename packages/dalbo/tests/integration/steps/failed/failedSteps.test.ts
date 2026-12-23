@@ -8,11 +8,18 @@ import "./failedSteps.ts";
 /** What a step that fails shows of the command it failed on (slice-031a, item 219), on the real binary. */
 
 const SPAWNS_MS = 60_000;
+const REFUSED = "pnpm dalbo slices --author devalbo";
 
 Given("set up by {string}", async (world: Scenario, command: string) => {
   await world.setUp(command);
 });
 When("nothing is run", () => {});
+Given("dalbo is run besides", async (world: Scenario) => {
+  await world.run(REFUSED);
+});
+Given("it fails, having run nothing", () => {
+  throw new Error("failed here");
+});
 
 type Step = readonly [type: "Context" | "Action" | "Outcome", step: string, doc?: string];
 
@@ -33,8 +40,6 @@ const failureOf = async (context: TestContext, steps: readonly Step[]): Promise<
   }
   return "no step failed";
 };
-
-const REFUSED = "pnpm dalbo slices --author devalbo";
 
 it(
   "a setup step's: the command, its exit, and all it printed",
@@ -60,6 +65,34 @@ it(
     );
     expect(said).toMatch(/^exit: 2\nstdout:\ndalbo: /mu);
     expect(said).not.toContain(RELAY_WITH_LOGIN);
+  },
+  SPAWNS_MS,
+);
+
+it(
+  "a scenario's that has run nothing: no command, never the scenario before's",
+  async (context) => {
+    const before = await failureOf(context, [["Action", "I run:", REFUSED]]);
+    expect(before).toBe("no step failed");
+    const said = await failureOf(context, [["Context", "it fails, having run nothing"]]);
+    expect(said).toContain("failed here");
+    expect(said).not.toContain("ran: ");
+  },
+  SPAWNS_MS,
+);
+
+it(
+  "a Then's after another that ran dalbo itself: the scenario's own command first, then that one's",
+  async (context) => {
+    const said = await failureOf(context, [
+      ["Action", "I run:", "pnpm dalbo help"],
+      ["Context", "dalbo is run besides"],
+      ["Outcome", "it exits 7"],
+    ]);
+    expect(said.match(/^ran: DALBO_STORE=sqlite dalbo \w+/gmu)).toEqual([
+      "ran: DALBO_STORE=sqlite dalbo help",
+      "ran: DALBO_STORE=sqlite dalbo slices",
+    ]);
   },
   SPAWNS_MS,
 );

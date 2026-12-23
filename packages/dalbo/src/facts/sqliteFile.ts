@@ -1,4 +1,4 @@
-import { accessSync, constants } from "node:fs";
+import { accessSync, constants, lstatSync, realpathSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
@@ -39,22 +39,32 @@ const askingNode: Asking = (path) => {
   }
 };
 
+/** The file a store's file leads to, where it's a link: SQLite keeps its `-wal` and `-shm` beside that one. */
+const followed = (path: string): string => {
+  try {
+    return lstatSync(path).isSymbolicLink() ? realpathSync(path) : path;
+  } catch {
+    // Not there yet, or its link leads nowhere: SQLite's to make, or to refuse.
+    return path;
+  }
+};
+
 /**
  * Throws `StoreUnwritable`, SQLite not started, unless the file, its `-wal` and its `-shm` can be
- * written, or aren't there: SQLite takes the last two away as the last command closes. With no `-shm`
- * it has to make one, so the folder is asked too.
+ * written, or aren't there: SQLite takes the last two away as the last command closes. With either
+ * gone it has to make one, so the folder is asked too.
  */
 export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode): void => {
   if (file === ":memory:") return;
-  const path = typeof file === "string" ? file : fileURLToPath(new URL(file.href));
+  const path = followed(typeof file === "string" ? file : fileURLToPath(new URL(file.href)));
   const checked = (each: string): ReturnType<Asking> => {
     const said = asking(each);
     if (said === "no") throw new StoreUnwritable(unwritablePathSchema.parse(each));
     return said;
   };
   checked(path);
-  checked(`${path}-wal`);
-  if (checked(`${path}-shm`) === "not there") checked(dirname(path));
+  const beside = [checked(`${path}-wal`), checked(`${path}-shm`)];
+  if (beside.includes("not there")) checked(dirname(path));
 };
 
 /**

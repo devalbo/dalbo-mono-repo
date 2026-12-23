@@ -19,7 +19,7 @@ import {
 } from "../../src/facts/relayAddress.ts";
 import { startRelay } from "../../src/facts/evolu/evoluRelay.ts";
 import { wsAt } from "./parts.ts";
-import { noteCommand } from "./scenarioOutput.ts";
+import { noteCommand, ranBy } from "./scenarioOutput.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process, in a workspace of its own with
@@ -157,11 +157,8 @@ const runUntimed = async (
     child.on("close", resolve);
   });
   noted.code = code;
-  return {
-    code,
-    stdout: toolOutputSchema.parse(noted.stdout),
-    stderr: toolOutputSchema.parse(noted.stderr),
-  };
+  const stdout = toolOutputSchema.parse(noted.stdout);
+  return ranBy({ code, stdout, stderr: toolOutputSchema.parse(noted.stderr) }, noted);
 };
 
 /**

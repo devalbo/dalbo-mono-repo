@@ -155,4 +155,5 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 - **2026-12-23:** devalbo: "yes" (ask 52). Design 4 is two mends and a check, and the mechanism is gone; cl-rp1/263#2 and #3 go with it.
 - **2026-12-23:** built whole by cl-rv1. slice-036 landed first, `main` at `aedd2136`, and is merged in.
 - **2026-12-23:** the first full check stopped at the format of one test file, and a folder over its limit; both put right, the second passed whole.
-- **Next:** cl-vk7's review.
+- **2026-12-23:** cl-rp1 approved it for `main` at `8cf330d7`; cl-vk7 sent it back with four findings, one blocking. All four put right in one commit, each with a test seen failing before: a failed step never shows another scenario's command, and shows the scenario's own beside a later one; a store's file that's a link is followed, and its folder asked when either file beside it is gone (cl-rp1's one finding too).
+- **Next:** cl-vk7's second look.

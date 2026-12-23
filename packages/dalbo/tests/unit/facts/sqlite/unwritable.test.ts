@@ -1,4 +1,4 @@
-import { chmodSync } from "node:fs";
+import { chmodSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -46,11 +46,17 @@ describe("whether a store's file can be written", () => {
     expect(askedOf({ [path]: "no" }).thrown).toMatchObject({ name: "StoreUnwritable", path });
   });
 
-  it("asks the folder only with no -shm in it, which SQLite would have to make", () => {
+  it("asks nothing of the folder with both beside the file", () => {
     expect(askedOf({})).toEqual({ asked: [FILE, `${FILE}-wal`, `${FILE}-shm`], thrown: null });
-    const none = askedOf({ [`${FILE}-shm`]: "not there", "/stores/a": "no" });
-    expect(none.thrown).toMatchObject({ path: "/stores/a" });
   });
+
+  it.each(["-wal", "-shm"])(
+    "asks the folder with no %s in it, which SQLite has to make",
+    (gone) => {
+      const { thrown } = askedOf({ [`${FILE}${gone}`]: "not there", "/stores/a": "no" });
+      expect(thrown).toMatchObject({ path: "/stores/a" });
+    },
+  );
 
   it("asks each path once, one gone as it's asked no refusal: SQLite takes both away as it closes", () => {
     const gone = askedOf({ [`${FILE}-wal`]: "not there", [`${FILE}-shm`]: "not there" });
@@ -62,6 +68,53 @@ describe("whether a store's file can be written", () => {
 
   it("asks nothing of a store in memory", () => {
     expect(askedOf({}, sqliteFileSchema.parse(":memory:"))).toEqual({ asked: [], thrown: null });
+  });
+});
+
+/** A folder made read-only while `body` runs, then writable again. */
+const whileReadOnly = (folder: string, body: () => void): void => {
+  chmodSync(folder, 0o555);
+  try {
+    body();
+  } finally {
+    chmodSync(folder, 0o755);
+  }
+};
+
+/** A store, and a link to its file from a folder of its own. */
+const linked = () => {
+  const file = made();
+  const link = sqliteIn(scratchFolder().folder);
+  symlinkSync(file, link);
+  return { file, link };
+};
+/** The file opened and its write lock taken, and nothing written. */
+const write = (file: SqliteFile): void => {
+  using store = openedSqlite(file, { waitMs: TEN_SECONDS.ms(), readOnly: false });
+  store.exec("BEGIN IMMEDIATE; ROLLBACK");
+};
+
+describe("a store's file that's a link (cl-vk7's review, 3)", () => {
+  it("opens with the link's own folder read-only: SQLite writes nothing there", () => {
+    const { link } = linked();
+    whileReadOnly(dirname(link), () => {
+      expect(() => {
+        write(link);
+      }).not.toThrow();
+    });
+  });
+
+  it("is refused with the folder it leads to read-only, naming that one, and works again after", () => {
+    const { file, link } = linked();
+    const folder = realpathSync(dirname(file));
+    whileReadOnly(folder, () => {
+      expect(() => {
+        write(link);
+      }).toThrow(`${folder} can't be written`);
+    });
+    expect(() => {
+      write(link);
+    }).not.toThrow();
   });
 });
 
@@ -77,6 +130,16 @@ describe("a store's file that can't be written, on disk", () => {
       );
     }
     expect(snapshot(dirname(file))).toEqual(before);
+  });
+
+  it("isn't opened with a -shm left beside it, no -wal, and its folder read-only (cl-vk7's review, 2)", () => {
+    const file = made();
+    writeFileSync(`${file}-shm`, "");
+    whileReadOnly(dirname(file), () => {
+      expect(() => {
+        write(file);
+      }).toThrow(`${dirname(file)} can't be written`);
+    });
   });
 
   it("isn't taken for one that's no database when its list is read", async () => {
