@@ -74,12 +74,17 @@ const taking = async (file: string): Promise<readonly string[]> => {
 };
 
 describe("a stress case", () => {
-  it("is taken by no config of pnpm check's, which take the other features", async () => {
-    expect(await taking(ORDINARY)).toEqual([
-      join("packages", "dalbo", "vitest.scenarios.config.ts"),
-    ]);
-    expect(await taking(CASE)).toEqual([]);
-  });
+  // Every real config loaded, Vite with it: 1.5 s alone, and past 15 s once, as a whole check began (slice-031e).
+  it(
+    "is taken by no config of pnpm check's, which take the other features",
+    { timeout: 60_000 },
+    async () => {
+      expect(await taking(ORDINARY)).toEqual([
+        join("packages", "dalbo", "vitest.scenarios.config.ts"),
+      ]);
+      expect(await taking(CASE)).toEqual([]);
+    },
+  );
 
   it("is run by no task of pnpm check's", () => {
     expect(CHECKED).toContain("scenarios");
