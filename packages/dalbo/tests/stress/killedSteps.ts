@@ -15,11 +15,14 @@ import { stepFor } from "./tries.ts";
 /** STRESS-04's steps: a writer killed before each of its steps, and what's there after (slice-031e). */
 
 const MODULE = pathToFileURL(join(import.meta.dirname, "killedAtAStep.ts")).href;
+/** With an owner, it's two rows, so one left half there can be seen. */
 const adding = (name: string): readonly string[] => [
   "slice",
   "add",
   "--name",
   name,
+  "--owner",
+  "cl-d",
   "--author",
   "cl-b",
 ];

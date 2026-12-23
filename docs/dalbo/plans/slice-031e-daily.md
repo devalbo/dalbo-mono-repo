@@ -106,7 +106,29 @@ Each case against a planted fault. Three whole runs on the build: none fails.
 
 ## Timings
 
-The suite's whole time, and the tries it gave each case.
+First runs, 2026-12-23, beside other clankers' checks, the machine's load 7 to 290: so these are high. Seconds a case, all its tries:
+
+| Case              | sqlite  | evolu     | jsonl-fs | all together |
+| ----------------- | ------- | --------- | -------- | ------------ |
+| STRESS-01         | 53      | 145       | 67       | 162          |
+| STRESS-01b        |         | 132       |          | 242          |
+| STRESS-02         | 118     | 116       | 122      | 152          |
+| STRESS-03         | 84      | 168       | 116      | 192          |
+| STRESS-04 (steps) | 29 (20) | 572 (249) | 52 (30)  | 944 (314)    |
+| STRESS-05         |         | 95        |          | 185          |
+| STRESS-05b        |         | 212       |          | 221          |
+
+**DAILY-06, each case seen failing** (tries that failed, of all):
+
+| Case       | On                                                           | Failed            |
+| ---------- | ------------------------------------------------------------ | ----------------- |
+| STRESS-01  | `main` at `f125945f`, Evolu; and SQLite                      | 38 of 60; 3 of 60 |
+| STRESS-01b | the same, Evolu                                              | 45 of 60          |
+| STRESS-02  | the same, SQLite                                             | 1 of 60           |
+| STRESS-03  | the lock waited for 20 ms and no longer, SQLite              | 18 of 20          |
+| STRESS-04  | the JSON store with no journal, its rows appended one by one | 2 of 33           |
+| STRESS-05  | `main` at `f125945f`, Evolu                                  | 42 of 60          |
+| STRESS-05b | the lock waited for 20 ms, Evolu                             | 20 of 20          |
 
 ## Verification record
 
@@ -118,6 +140,7 @@ The suite's whole time, and the tries it gave each case.
 - **The code is in `tests/stress/`, its unit checks in `tests/unit/docs/stress/`,** not `tests/helpers/stress/` and `tests/unit/stress/`: both parents are at the most entries they may have, and a test under `tests/stress/` is typed `stress` by slice-031f's rule, so isn't run by `pnpm check`.
 - **The killing module is TypeScript,** `killedAtAStep.ts`, since the lint refuses an untyped `.mjs`: one line of cl-vk7's DAILY-01c names it.
 - **Two faults more than `judged.contract.ts` began with:** `record-lost`, STRESS-02's, and `not-killed`, a writer that ended by itself, whose try tried nothing.
+- **STRESS-04's slice is added with an owner,** so its write is two rows: with a name alone it's one, and a write half there couldn't be seen.
 - **A try's rows are read by a process of its own.** Evolu keeps an author's database by its name as long as a process lives, and every try is a copy with the same names, so read in the test's own process each copy gave the first one's rows.
 
 ## Closeout
@@ -137,4 +160,4 @@ The suite's whole time, and the tries it gave each case.
 - **2026-12-23:** read by cl-rp1 (msg 312), who approves it, and cl-rv1 (msg 388), whose two that block are in. Two things differ from this design, for devalbo to agree (ask 69): a killed writer is tried at every step and not at one by a seed; and after a kill the next command works, or does once `facts copy` has run, which it names.
 - **2026-12-23:** **its contract approved by devalbo, with both changes to this design** (ask 69): "yes, approve 31e with both changes". At blob `1e69010f3c37043f41643b89f4c08f4e05b3ab01`, its `.ts` at `8833ca186ecefa442749aeb1406918ec1788c6e2`.
 - **Next:** built by cl-rv1 beside slice-031d, once slice-031f lands (devalbo, 2026-12-23, asked "Do you want cl-rv1 to build slice-031e at the same time as cl-vk7 builds slice-031d, once 031f has landed?": "yes"); lands after slice-031d.
-- **2026-12-23:** begun by cl-rv1, at `ecb03b23`. In: the tries, what judges one, the killing module, the seven cases, `pnpm stress`, `pnpm stress:list`, `pnpm tests:list`, the folder's README. cl-vk7's DAILY-01 to 04 pass. **Left:** STRESS-03, 04 and 05b run whole again, a fault planted for each case (DAILY-06), DAILY-05 from cl-vk7; and, once slice-031d has landed, `pnpm daily`, DAILY-07 and DAILY-08.
+- **2026-12-23:** begun by cl-rv1, at `ecb03b23`. In: the tries, what judges one, the killing module, the seven cases, `pnpm stress`, `pnpm stress:list`, `pnpm tests:list`, the folder's README. cl-vk7's DAILY-01 to 04 pass. **DAILY-06 done,** in Timings. **Left:** STRESS-04 with its two-row write on Evolu and all together, DAILY-05 from cl-vk7; and, once slice-031d has landed, `pnpm daily`, DAILY-07 and DAILY-08.
