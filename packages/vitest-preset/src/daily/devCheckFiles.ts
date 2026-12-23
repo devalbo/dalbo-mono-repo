@@ -5,6 +5,7 @@ import {
   DEV_CHECK_TYPES,
   type DevCheckPlaces,
   devCheckPlacesSchema,
+  devCheckTypeSchema,
   type DevCheckProblems,
   scriptNameFoundSchema,
   scriptTextSchema,
@@ -137,12 +138,30 @@ const namedIn = (script: Text) =>
     .filter((word) => word.includes(":"))
     .map((word) => checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)));
 
+const KEPT = "dev-checks.json";
+/**
+ * dev-checks.json as kept. A name the list hasn't is passed over where moon's files have it too, as it's then said to be in
+ * no list, and beside the rest: so a check renamed in the list alone has every problem named. Any other is refused here.
+ */
+const keptIn = (files: DevCheckFiles, tasks: ReadonlySet<unknown>): DevCheckPlaces => {
+  const kept = z.record(z.string(), z.unknown()).parse(JSON.parse(textAt(files, KEPT)));
+  const listed = Object.entries(kept).filter(
+    ([name]) => devCheckTypeSchema.safeParse(name).success || !tasks.has(name),
+  );
+  const { data, error } = devCheckPlacesSchema.safeParse(Object.fromEntries(listed));
+  if (data === undefined) throw new Error(`${KEPT}: ${z.prettifyError(error)}`);
+  return data;
+};
+
 const scriptsSchema = z.object({ scripts: z.record(z.string(), z.string()) });
 const OURS: ReadonlySet<unknown> = new Set(["check", "check:all", "daily", "stress"]);
 
 /** All `devCheckProblems` is given, from the files. */
 export const devCheckNamesIn = (files: DevCheckFiles): Names => {
   const { scripts } = scriptsSchema.parse(JSON.parse(textAt(files, "package.json")));
+  const tasks = [...sharedIn(files), ...ownIn(files).map(({ text }) => text)].flatMap((text) =>
+    tasksIn(text),
+  );
   const allScript = scriptTextSchema.parse(scripts["check:all"]);
   return {
     scripts: {
@@ -151,11 +170,9 @@ export const devCheckNamesIn = (files: DevCheckFiles): Names => {
       daily: Object.values(DAILY_TASKS).map((task) => checkNameFoundSchema.parse(task)),
       stress: namedIn(textSchema.parse(scripts["stress"])),
     },
-    tasks: [...sharedIn(files), ...ownIn(files).map(({ text }) => text)].flatMap((text) =>
-      tasksIn(text),
-    ),
+    tasks,
     placesNow: placesIn(files),
-    placesKept: devCheckPlacesSchema.parse(JSON.parse(textAt(files, "dev-checks.json"))),
+    placesKept: keptIn(files, new Set(tasks)),
     allScript,
     otherMoonScripts: Object.entries(scripts)
       .filter(([name, script]) => !OURS.has(name) && /\bmoon\s+(?:run|exec)\b/u.test(script))

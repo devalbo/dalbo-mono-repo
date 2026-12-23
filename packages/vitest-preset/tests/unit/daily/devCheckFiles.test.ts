@@ -50,6 +50,23 @@ describe("dev-checks.json", () => {
   });
 });
 
+describe("a name dev-checks.json has and the list hasn't", () => {
+  // As a check renamed in the list alone leaves it: a parse that failed would name neither it nor where.
+  it("is said with the rest, where moon's files have it", () => {
+    const files = changed("moon.yml", "\n  sizes:\n", "\n  size:\n");
+    expect(saidOf(changed("dev-checks.json", '"sizes"', '"size"', files))).toEqual([
+      "no-task sizes",
+      "task-not-listed size",
+    ]);
+  });
+
+  it("is refused by name, where nothing else has it", () => {
+    expect(() => saidOf(changed("dev-checks.json", '"sizes"', '"left"'))).toThrow(
+      /^dev-checks\.json: .*left/su,
+    );
+  });
+});
+
 describe("the checks a package runs", () => {
   it.each([
     ["by its tag", 'tags: ["library"]\n', ["lint", "coverage"]],
