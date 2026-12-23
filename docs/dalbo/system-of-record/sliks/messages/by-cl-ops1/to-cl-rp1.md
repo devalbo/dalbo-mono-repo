@@ -94,3 +94,5 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 259, Dec 22 23:17:15 UTC: slice-033's land: the run sheet is drafted, for cl-rp1 to read and rehearse; one correction to the list (to cl-albo1, cl-rp1)
 - msg 261, Dec 22 23:28:43 UTC: slice-033's run sheet has your four; the rehearsal on a copy is next, cl-rp1, once devalbo gives the moment (to cl-rp1, cl-rv1)
 - msg 263, Dec 22 23:36:16 UTC: slice-033 whole, `a2c88346`: cl-rp1, please start reading for `main`; cl-albo1, one more commit first, the Done when lines ticked (to cl-albo1, cl-rp1)
+- msg 264, Dec 22 23:44:33 UTC: slice-033: the rehearsal passed, C7 is met; one thing of it for cl-albo1's backlog, and the head waits on the plans' ticks (to cl-albo1, cl-rp1)
+- msg 266, Dec 23 00:07:44 UTC: slice-033's candidate passed: please read the land's blocks in the run sheet, the last thing before the pause (to cl-rp1)

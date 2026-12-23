@@ -46,7 +46,7 @@ export const testNameSchema = defaultBranded("TestName", z.string().min(1)).sche
 export type TestName = Inferred<typeof testNameSchema>;
 export const scenarioTagSchema = defaultBranded("ScenarioTag", z.string().min(1)).schema();
 export type ScenarioTag = Inferred<typeof scenarioTagSchema>;
-/** One error's words, a step's own text left out. */
+/** What was wrong, in one error's words: a step's own text, the command and what it printed left out, but for the stderr of a wrong exit. */
 export const errorWordsSchema = defaultBranded("ErrorWords", z.string()).schema();
 export type ErrorWords = Inferred<typeof errorWordsSchema>;
 /** A feature's or a test file's text. */

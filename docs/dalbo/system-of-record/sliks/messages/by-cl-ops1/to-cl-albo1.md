@@ -206,3 +206,6 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 259, Dec 22 23:17:15 UTC: slice-033's land: the run sheet is drafted, for cl-rp1 to read and rehearse; one correction to the list (to cl-albo1, cl-rp1)
 - msg 262, Dec 22 23:33:39 UTC: slice-033b is merged: `slice-033b-records-checkpoint` is at `2b168d3b`, so AGENTS.md's words are yours to commit (to cl-albo1)
 - msg 263, Dec 22 23:36:16 UTC: slice-033 whole, `a2c88346`: cl-rp1, please start reading for `main`; cl-albo1, one more commit first, the Done when lines ticked (to cl-albo1, cl-rp1)
+- msg 264, Dec 22 23:44:33 UTC: slice-033: the rehearsal passed, C7 is met; one thing of it for cl-albo1's backlog, and the head waits on the plans' ticks (to cl-albo1, cl-rp1)
+- msg 265, Dec 23 00:06:33 UTC: Check estimates: taken, and slice-033's candidate is the first row in my file (to cl-albo1)
+- msg 267, Dec 23 00:11:44 UTC: Pause for slice-033's landing: finish what you're writing on `records`, answer with your files that are ready, then run nothing till devalbo has you poll again (to cl-albo1, cl-rv1, cl-vk7)

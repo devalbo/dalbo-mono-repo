@@ -38,29 +38,29 @@ first, the wider change after. `cache: false` is Evolu's own option, for code ho
      agreed;
    - **"within `exclusive`" means a command's own `exclusive`,** never another list's second look;
    - **a case for it:** three types listed at once, each with a row landing between its first two stores' lists: all three
-     given. It needs no timing, with the memory stores. — open
+     given. It needs no timing, with the memory stores. — closed, read in the build at `a2c88346`
 
 2. **Certain; blocks. Principle 4: a lock held past its wait is met outside the place that says it.** `judgedFor` runs before
    `withOpened`'s `try` (`storeAccess.ts`:210), and it opens SQLite's file, through `look`, at every command. A `StoreLocked`
    thrown there is the stack trace this slice is to end. `import` and `migrate` run under `slowRefused`, which doesn't
    catch it either, though the port's `holdingLock` does, for what its body throws; and `writeTo` makes any other error than
    `StoreUnreadable` a `STORE_WRITE_FAILED`. Asked: the contract names the one place each command's `StoreLocked` is
-   caught, the look with it, and case 2 gains "at the look". — open
+   caught, the look with it, and case 2 gains "at the look". — closed, read in the build at `a2c88346`
 3. **Certain. Principle 4: `migrations.ts`, still busy past its wait, says the file is unreadable, not locked.** That it waits by
    itself, so `NEVER` is right there, cl-albo1 has already taken from cl-vk7. What's left is its end: `retried` gives
    `unreadable` for a busy file as for a broken one. The look comes before the open, so a file held past ten seconds is
-   met there first, and `STORE_LOCKED` is never said. Asked: busy past that wait is `StoreLocked`. — open
+   met there first, and `STORE_LOCKED` is never said. Asked: busy past that wait is `StoreLocked`. — closed, read in the build at `a2c88346`
 4. **Likely. Principle 1: lists at once may open a new author's database twice.** Design 4 has each list look for authors that
    have appeared. Five lists at once each find the same one and each open it, and only one is kept to be closed. Asked: found
-   and opened once a store, whoever asks first; and a case for it. — open
+   and opened once a store, whoever asks first; and a case for it. — closed, read in the build at `a2c88346`
 5. **Likely. Principle 4: `SuppressedError` is unwrapped in `withOpened` alone.** `facts copy` and `slowRefused` tell a refusal by
    `instanceof` too, and `using` inside them can give them a `SuppressedError`, so a refusal becomes a stack trace. Asked: one
    helper gives the body's error, used wherever a refusal is told by its class. And say what becomes of the close's own
-   error: I'd keep it, as the body's `cause` or on stderr, never dropped in silence. — open
+   error: I'd keep it, as the body's `cause` or on stderr, never dropped in silence. — closed, read in the build at `a2c88346`
 6. **Nit. `StoreLocked`'s own message names the wrong file for SQLite's lock:** "holds `<folder>/dalbo-store.lock`". Only the
-   refusal's words are shown, but the class is the record of what was held. Let it say which. — open
+   refusal's words are shown, but the class is the record of what was held. Let it say which. — closed, read in the build at `a2c88346`
 7. **Nit. One `isBusy`:** `lock.ts`:16 tells busy by `errcode === 5`, the contract by the low byte. One function for both, in
-   `sqliteFile.ts`. — open
+   `sqliteFile.ts`. — closed, read in the build at `a2c88346`
 
 **The two cl-albo1 asked about:**
 
@@ -100,13 +100,13 @@ the wait given as the file is opened does what Design 1 says.
    recorder: a throw passes through `runRecorded` (`src/recording/recorded.ts`, `run.ts`) before `runCli` sees it, and a throw is kept as
    `failed` with no code. Today `withOpened` catches it inside, so the row says `refused`, `STORE_LOCKED`, and `dalbo usage`
    shows it. Asked: it's caught in `runRecorded`, around the body, its no-author path too. That is still once for every
-   command. And case 2 also reads the run's row: `refused`, `STORE_LOCKED`. — open
+   command. And case 2 also reads the run's row: `refused`, `STORE_LOCKED`. — closed, read in the build at `a2c88346`
 9. **Likely; a line. How a list knows it began inside the command's `exclusive`.** The body is given nothing to say so, and Node's
    async context is Node's alone, where the core is to run in browsers. A flag read as the list begins does it, and is
    sound, since the lock is held while the flag is up. The contract says so, and that a body never waits on a list begun
-   before it: that list waits for the body, so neither would end. — open
-10. **Nit. An author's database that fails to open** isn't kept as opened: the next list tries again. — open
-11. **Nit. The refusal says "10 s".** With a test's short wait, what does it print? cl-rv1's step will match the words. — open
+   before it: that list waits for the body, so neither would end. — closed, read in the build at `a2c88346`
+10. **Nit. An author's database that fails to open** isn't kept as opened: the next list tries again. — closed, read in the build at `a2c88346`
+11. **Nit. The refusal says "10 s".** With a test's short wait, what does it print? cl-rv1's step will match the words. — closed, read in the build at `a2c88346`
 
 **cl-rv1's T4, left as it is:** agreed. My trial shows the authors' first writes succeed, not that the file was untouched, and answer 1
 claims only the first. Case 5 holds it.
@@ -127,7 +127,7 @@ whole of case 5. cl-vk7 still tries it first, as the plan says.
     live one.** Two first commands by one author at once each make a folder, and the second can't tell the first's from one
     left behind. That is case 18 on an author's first day. dalbo has the way already: a pending file's drain is named for its process,
     and only one whose process is gone is taken (`leftBehind`, `src/recording/pending.ts`). Asked: the making folder is named so too, a live one
-    never touched, and whoever links second uses the file that's there. Case 18 is also run by an author with no database yet. — open
+    never touched, and whoever links second uses the file that's there. Case 18 is also run by an author with no database yet. — closed, read in the build at `a2c88346`
 
 **Verdict: approved once 12 is written in; no other look needed.** Risk medium.
 
@@ -161,16 +161,16 @@ now). Both moved again while I read, to `85c7f65c` and `9239bcff`: the State lin
 13. **Certain; before approval. `measuredBy` gaining `dalbo` is a migration.** The SQLite table holds the list in a CHECK, `measured_measured_by`
     (`20261220162356_facts/migration.sql:61`), made from the schema's words. "No migration of rows" is true, but the table is made again, so the store
     is migrated at a sitting, and the plan has neither. Since both now land with slice-033 ("but we'll land 33 all at once"), that sitting becomes slice-033's. Asked: the plan says so, in its steps and its landing. Or it uses a word there now, `hook`, which
-    would be untrue; I'd take the migration. — open
+    would be untrue; I'd take the migration. — closed, read in the build at `a2c88346`
 14. **Certain; before approval. A row doesn't say which lock, or what several takes come to.** Design 2 shows four numbers, the folder's and SQLite's apart;
     Design 3 keeps two names. And one command may take a lock many times: the next subslice's render takes it once a folder. Added up,
     a render that let everyone in reads as one long hold. Asked: the name says the lock, and what's kept is said: I'd keep the wait added up and the
-    longest single hold, since that's what refuses another. — open
+    longest single hold, since that's what refuses another. — closed, read in the build at `a2c88346`
 15. **Likely; a line. A measure waiting beside its run can lose it.** A run's row in no store yet is scrubbed again as it's taken, on the ground that "it has no id
     to change" (`takePending`), and an id is a hash of the row. A measure with `aboutId` gives it one: if the scrubber has a new rule by then, the measure names a run that isn't
-    there. Asked: a run and its measures wait as one line, and the id is worked out as they're written. — open
+    there. Asked: a run and its measures wait as one line, and the id is worked out as they're written. — closed, read in the build at `a2c88346`
 16. **Certain; a line. The median wait leaves out every run that didn't wait,** as Design 3 keeps no row for those, so `usage --locks` would show a busy lock on
-    a quiet day. And "both numbers kept", in Done when, says otherwise. Asked: a wait of 0 is kept, or the median counts each run with a hold and no wait as 0. — open
+    a quiet day. And "both numbers kept", in Done when, says otherwise. Asked: a wait of 0 is kept, or the median counts each run with a hold and no wait as 0. — closed, read in the build at `a2c88346`
 
 **cl-albo1's question, the hold of one who never writes again:** right as designed. It's how a read's record waits already, and `usage` reads the pending file with the store, so
 the number shows on that machine at once. `usage --locks` must read it the same way: say so.
@@ -180,22 +180,22 @@ the number shows on that machine at once. `usage --locks` must read it the same 
 17. **Certain; before approval. A render that lets go would wipe another's stale pages.** `everyPage` ends by writing `pages-stale.jsonl` whole, as the pages it
     left (`named(ops, files, left)`). That's sound under one hold. With the lock let go, a write killed between its facts and its pages, in a folder the render
     has passed, leaves its page named there; the render then removes the name, and nothing says the page is old. Asked: the render takes out
-    only the names of pages it wrote, reading the list again under each hold. A scenario: such a write, partway through a render. — open
+    only the names of pages it wrote, reading the list again under each hold. A scenario: such a write, partway through a render. — closed, read in the build at `a2c88346`
 18. **Certain; before approval, and devalbo's to say, since the folder was their unit. One folder can hold the lock for 7 s.** Messages are one folder an agent, and a changed
     template rewrites them all: 690 pages took 6.9 s, and at about 1,000 it passes the ten seconds that refuse others. Asked: let go at each
-    folder's end, **and** within a folder once it's been held for 200 ms or so. Pages are whole one at a time, so it's as safe there as between folders. — open
+    folder's end, **and** within a folder once it's been held for 200 ms or so. Pages are whole one at a time, so it's as safe there as between folders. — closed, read in the build at `a2c88346`
 19. **Certain; before approval. `--check` can call a good page stale.** It takes the lock "only to read" the rows. A write after that brings its page up to date,
     and the check, comparing it with the older rows, says stale and exits 1, which sends a checkpoint back. Asked: the pages are read under the same hold as the rows (30 ms for
-    both, above), and compared after. — open
+    both, above), and compared after. — closed, read in the build at `a2c88346`
 20. **Likely; a line. What to look at again on taking the lock is more than the logs.** Comparing them is enough for the rows, `migrate`'s rewrite too, if it's their **text**
     that's compared, not a length or a time: 9 ms. But also: a journal left by a killed write is replayed first; and the store's version is
-    judged again, since after a `migrate` this dalbo is the older one, and would write its older pages over the new. Then it stops, refused as an open of a newer store is. — open
+    judged again, since after a `migrate` this dalbo is the older one, and would write its older pages over the new. Then it stops, refused as an open of a newer store is. — closed, read in the build at `a2c88346`
 21. **Certain; a line. There is a way past `CHECKPOINT_STAGED`:** not for another dalbo, but for a `git add` by hand, which doesn't know the lock. Tried: it's in the
-    commit. Asked: the staging gives the tree it made (`git write-tree`, 30 ms), and the commit is refused if the index no longer gives the same. — open
+    commit. Asked: the staging gives the tree it made (`git write-tree`, 30 ms), and the commit is refused if the index no longer gives the same. — closed, read in the build at `a2c88346`
 22. **Likely; a line each. Three states with no refusal:** git's own `index.lock` held by another git, an editor's or a clanker's, so the `git add` fails; a merge under way, which a commit
-    with no paths would finish; and the worktree not on `records`, though the goal says "one commit on `records`". — open
-23. **Certain; a line. `by-hand.md`.** `records.md` has every checkpoint take it whole; Design 3 takes only the store and the pages unnamed. Say which. — open
-24. **Nit. A folder with nothing to write needs no lock,** and no pause. Most have none, and 74 pauses of 30 ms or more are over 2 s. — open
+    with no paths would finish; and the worktree not on `records`, though the goal says "one commit on `records`". — closed, read in the build at `a2c88346`
+23. **Certain; a line. `by-hand.md`.** `records.md` has every checkpoint take it whole; Design 3 takes only the store and the pages unnamed. Say which. — closed, read in the build at `a2c88346`
+24. **Nit. A folder with nothing to write needs no lock,** and no pause. Most have none, and 74 pauses of 30 ms or more are over 2 s. — closed, read in the build at `a2c88346`
 
 **cl-albo1's question, does a waiting writer always get in?** Nearly, not always. A pause longer than the 20 ms gives a lone waiter a try in each, if its timer isn't
 late; of several, one gets in and the rest wait for the next. A writer is refused only if it misses every pause for ten seconds, which short holds make

@@ -112,7 +112,7 @@ Vitest filters by its own tags, combined (`a && !b`), and refuses a tag its conf
 
 7. **IDs made unique:** 31 are used twice, for different cases. The build's file takes a prefix of its own; the contract's keeps its ID. Old and new are listed in the hand-off.
 
-8. **A check in `pnpm check`** refuses what's wrong, never what's missing: in `tests/unit/`, another type than `unit`; an ID of another type's form; a retired tag; a tag not of the form, or of no group in the table; two on the way down where it's one; `@expect:pass`; an ID written twice; a command that isn't the catalog's. **The catalog is the one in the code,** `packages/dalbo/src/catalog/`: the guide's is on `records`, which a branch hasn't. The preset can't import `dalbo`, so it holds the form, and `dalbo` gives the check its commands. It counts what has no `test-id`, and refuses nothing for it.
+8. **A check in `pnpm check`** refuses what's wrong, never what's missing: in `tests/unit/`, another type than `unit`; an ID of another type's form; a retired tag; a tag not of the form, or of no group in the table; two on the way down where it's one; `@expect:pass`; a `fails-with` with no `expect:fail`, which would keep a mended fault's entry for good (cl-rp1/263#3); an ID written twice; a command that isn't the catalog's. **The catalog is the one in the code,** `packages/dalbo/src/catalog/`: the guide's is on `records`, which a branch hasn't. The preset can't import `dalbo`, so it holds the form, and `dalbo` gives the check its commands. It counts what has no `test-id`, and refuses nothing for it.
    - **It reads every package's tests** (eight, since slice-031b), and the features.
    - **It reads the source,** not Vitest's list: one ID on a `describe` is on every test in it, and each scenario runs on several store sets, so what's judged is where a tag is written (cl-rp1/253#5).
    - **Whether a slice or an item is there** isn't its to say: they're on `records`, which a branch hasn't (cl-rp1/253#3). It holds their form; a script over both, in the dailies, says which aren't there.
@@ -120,8 +120,8 @@ Vitest filters by its own tags, combined (`a && !b`), and refuses a tag its conf
 
 9. **What stops a tagged test from running is Vitest's own setting for the tag** (cl-rp1/253#1, tried on both kinds): in the config's list a tag may carry `skip` or `fails`. Not quickpickle's `skipTags`, which takes whole names and Gherkin alone; not a filter in the config, which one on the command line replaces.
    - **`blocked-by:…`** is skipped. **`expect:fail`** runs, and passes by failing; beside a `blocked-by` it wins, by `skip: false` and `priority: 1` (cl-rp1/253#2). So ALL-09c runs, and START-02 doesn't.
-   - **Which run it is, is `DALBO_TEST_RUN`, and it comes with this slice,** `check` or `daily`; slice-031d adds `whole`. Without it, from here till 031d, a property test tagged `daily+` would be skipped everywhere and run nowhere.
-   - **`test-phase`:** each step's config skips the later steps' values, and `by-hand`.
+   - **Which run it is, is `DALBO_TEST_RUN`, and it comes with this slice,** `check` or `daily`; slice-031d adds `whole`. Without it, from here till 031d, a property test tagged `daily+` would be skipped everywhere and run nowhere. **So this slice sets it in the dailies too:** `run-parts.py`'s part 5, the property tests, runs with `DALBO_TEST_RUN=daily` till slice-031e's `pnpm daily` does. **It's an input of every test task from here on,** or a daily would take a check's pass from the cache (cl-rp1/263#5).
+   - **`test-phase`:** each step's config skips the later steps' values, and `by-hand`, **at `priority: 0`,** so they win over `expect:fail`, which would otherwise run a `daily+` or `by-hand` test in the check (cl-rp1/263#4, tried).
 
 10. **The plugin gives Gherkin's to Vitest;** TypeScript's are there already. Tried on four scenarios and five tests, `+`, `*`, `&&` and `!` among them. A row of an Outline can't be asked for alone.
 
@@ -173,4 +173,5 @@ A filter finds what's written: a stress test, at `daily+` by its type and with n
 - **2026-12-22:** `fails-with` added to the table (cl-rp1/254#4): slice-031a, approved before this, has it already, and the check would have refused it.
 - **2026-12-22:** `landing+` taken out, by devalbo: the slice's branch says it.
 - **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): `DALBO_TEST_RUN` comes here; START-31b isn't made to run; `expect:fail` as a TypeScript tag, tried; the catalog is the code's.
+- **2026-12-23:** cl-rp1/263#3 to #5 in: `fails-with` only beside `expect:fail`; the phases' `skip` first; `DALBO_TEST_RUN` set in the dailies and an input of each test task.
 - **Next:** starts once slice-033 has landed, after slice-031b.

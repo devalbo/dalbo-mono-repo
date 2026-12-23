@@ -218,7 +218,7 @@ msg 115); it leaves this page once slice-017 lands.
      time"): a test's own steps, a spawn, a store opened, a migration's moves, measured as it runs and kept beside its
      result (`measured`), never asserted on, so the trend and the rough regions show over runs, not one run's number. By hand meanwhile: each hand-off's `pnpm check --force` times, the whole and each vitest
      run's, a row in `timings.md` as well as in the message. _Needs first:_ slice-003a (`dalbo check`, a run recorded);
-     beside slice-003c's estimate beside the actual.
+     beside slice-003c's estimate beside the actual. **By hand from 2026-12-22, every clanker's named check runs:** [check estimates](check-estimates/README.md) (devalbo: "i'd love to copy that pattern here"). dalbo then keeps the time and the load itself, and asks only for the guess and its reason.
 119. **The blocks clankers give, by kind: one shared name each, and the dalbo command each becomes.** devalbo, 2026-12-15,
      through cl-ops1 msg 131: "it'd be good to develop a shorthand/naming scheme for these more common command sets and
      propose dalbo commands for them along with arguments so we can come to a shared definition/understanding"; then, of
@@ -537,7 +537,10 @@ msg 115); it leaves this page once slice-017 lands.
      feature tests that touch code areas modified... full check is more of a post-reconciliation step". The plan
      template's "done" already names a head's `--quick`; nothing builds it. **To design:** how a change's code areas map
      to the tests touching them (moon's affected tasks, vitest's `--changed`, the code regions of item 19), and where
-     the full check stays required (a hand-off's head, the reconciliation, the candidate). _Needs first:_ nothing.
+     the full check stays required (a hand-off's head, the reconciliation, the candidate).
+     **By area, and with an estimate** (devalbo, 2026-12-22: "do we not have quick checks for a package/subpackage/area of code yet? i think we hve that in bfg monorepo as well and estimates for areas like that could be useful as well").
+     **bfg-mono-repo's** (at `7ce6e0de0`), `pnpm merge:check --quick`: every check for the packages a branch changes, their unit tests included; the type check for the packages depending on them; the conformance and integration tests of every package the change reaches; the repo-wide checks. Every package when a change reaches past one, and it says so. It ends naming the commit; `--uncommitted` tries work in progress, and that run doesn't count.
+     **cl-albo1's proposal:** the area is a package, once slice-031b has made dalbo's one into five, and a folder within one where that's still too much. Each run is kept as `quick`, its area, time, load and how much came from the cache, and dalbo gives the estimate itself, a range from that area's past runs. **Nobody writes one by hand:** devalbo, the same day, kept those to the named runs, "not quick or ad hoc". **Drafted 2026-12-22,** as the first step of slice-031f's test phases (devalbo: "quick checks might want to be integrated into our test types from earlier slice as well"): `slices/slice-031/quick-check.plan-draft.md`. _Needs first:_ slice-031b for the areas, slice-031f for the phases, slice-031d for each kind's own inputs; item 118 for the times.
 160. **`slice add --owner <agent>`: a slice added and its owner assigned in one command.** devalbo, 2026-12-20, after
      running three `slice add --purpose` and four `slice assign` lines for slice-012c's halves: "could we maybe do
      purpose and assignment as a single command option?"; asked which form, "slice add --owner": for any slice, purpose
@@ -1106,3 +1109,8 @@ closeout, in `retro.md` beside it (merging.md 5)."
      `tests/helpers/featureWorld.ts` compares by `toMatchObject`, and Vitest leaves the stderr out, as "2 matching properties omitted"; finding the
      cause took a scratch copy. **To do:** the command, its exit, stdout and stderr in the failure, whole. Small, in the tests alone: in
      slice-031a (devalbo, 2026-12-22: "i agree with 31a failures showing dalbo printed output").
+
+220. **Several polls at once wait near the lock's limit.** cl-rp1, 2026-12-22 (msg 260), on a copy of the shared store: with five polls and five writes
+     begun together, one poll waited 8.7 s for the folder's lock, where 10 s is refused `STORE_LOCKED`; each poll holds it about 1.6 s. Five
+     clankers polled together is an ordinary day. Not timed on `main`, so whether slice-033 made it longer isn't known. **To do:** what a poll does while
+     it holds the lock, by `usage --locks` once slice-033a has landed; then hold it for the seen marks' write alone.

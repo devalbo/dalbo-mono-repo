@@ -34,16 +34,16 @@ None new. No port: it's before dalbo has any.
 
 They're TypeScript, not scenarios: each needs a dalbo of its own to damage or edit, which no command makes. Each runs the real bin, as `bin.test.ts` does, in a scratch copy of the package, so no test touches the worktree's source or cache. **The copy's `node_modules` is a real folder with links in it,** never a link itself: through one, the cache would be written in the worktree's, and CACHE-2 would damage it under other tests (cl-rp1/254#6, tried).
 
-| Case    | Kind        | Shows                                                                                                     |
-| ------- | ----------- | --------------------------------------------------------------------------------------------------------- |
-| CACHE-1 | integration | from empty, then again: the same output as with `NODE_DISABLE_COMPILE_CACHE=1`, and the cache has files   |
-| CACHE-2 | integration | every file in it damaged: the same                                                                        |
-| CACHE-3 | integration | its folder not writable, and one that can't be made: the same, and nothing on stderr                      |
-| CACHE-4 | integration | eight at once from empty: the same, all eight                                                             |
-| CACHE-5 | integration | a source file edited, the same length and the same file time, the edit in what's printed: the new words   |
-| CACHE-6 | integration | the timings say `on`, and `off` with `NODE_DISABLE_COMPILE_CACHE=1`                                       |
-| CACHE-8 | integration | the cache folder the copy's dalbo used, by its real path, is inside the scratch copy, and has files in it |
-| CACHE-7 | by hand     | the poll hook, the commit-msg hook and the secrets scan, each as before                                   |
+| Case    | Kind        | Shows                                                                                                                                                                        |
+| ------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CACHE-1 | integration | from empty, then again: the same output as with `NODE_DISABLE_COMPILE_CACHE=1`, and the cache has files                                                                      |
+| CACHE-2 | integration | every file in it damaged: the same                                                                                                                                           |
+| CACHE-3 | integration | its folder not writable, and one that can't be made: the same, and nothing on stderr                                                                                         |
+| CACHE-4 | integration | eight at once from empty: the same, all eight                                                                                                                                |
+| CACHE-5 | integration | one of `dalbo`'s own source files edited (the stores' packages are links to the worktree), the same length and the same file time, the edit in what's printed: the new words |
+| CACHE-6 | integration | the timings say `on`, and `off` with `NODE_DISABLE_COMPILE_CACHE=1`                                                                                                          |
+| CACHE-8 | integration | the cache folder the copy's dalbo used, by its real path, is inside the scratch copy, and has files in it                                                                    |
+| CACHE-7 | by hand     | the poll hook, the commit-msg hook and the secrets scan, each as before                                                                                                      |
 
 **Tried 2026-12-22,** roughly, `help`: 1 to 4 pass. 5 was tried by cl-rp1 (msg 244).
 

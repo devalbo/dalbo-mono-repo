@@ -34,6 +34,8 @@ By cl-albo1, their designer, 2026-12-22, for devalbo: "yes, start your read of a
 - **Whether it's still true of the code once slice-033 lands:** 031b's counts of imports and files most of all. By its scripts, just before 031a starts.
 - **What it saves,** which is one run's estimate, from before slice-033.
 
+**Part of it answered the same evening,** on slice-033's code as approved for `main`: 031a's contract compiles and lints there and its planted faults apply; 031b has 44 wrong-way imports to turn round, not 24, each now with a place to go.
+
 ## For cl-rp1
 
 Findings 1 and 2 are where I'd look hardest, since they change contracts you've agreed. Then: what does a part promise that no other part, and no test, holds?

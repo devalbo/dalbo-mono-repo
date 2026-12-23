@@ -50,7 +50,8 @@ What a body that throws leaves is held by the test and said in `exclusive`'s wor
 | an error without them                          | fails: `another failure`       |
 
 - **A key nothing names fails `pnpm check`,** by `unusedKeys`, a check of its own over the features and tests: one test file can't see the others, so the setup file can't tell.
-- **The words are looked for in the error alone,** never in a step's own text.
+- **The words are looked for in what was wrong, and nowhere else:** what was expected and what came. Not in a step's own text, nor in the command as run, nor in the output a failed step shows beside it (below). **Where the exit is what was wrong, that command's stderr is part of it,** since it says why.
+- **A command that printed the words, then a later `Then` that fails for another reason: `another failure`** (cl-rp1/263#2). A case of its own, seen refused.
 - **Every error has to have the words,** or a second, new failure hides behind the first.
 - **How keys are read** is `KeysInName` and `KeysInTags`, given every one there is: `(fails with one) (fails with two)` is two.
 - **The file refuses** a key there twice, and words under 8 characters, as `Error` is.
@@ -59,7 +60,7 @@ What a body that throws leaves is held by the test and said in `exclusive`'s wor
 
 ## What a failed step shows
 
-Added 2026-12-22 (ask 47, item 219), after the reviews. Whatever a step expected of a dalbo command, its failure gives four things, each whole: the command as run, its exit, its stdout, its stderr. An author's secret in them is hidden, as dalbo's own output has it. Its layout is the builder's.
+Added 2026-12-22 (ask 47, item 219), after the reviews. Whatever a step expected of a dalbo command, its failure gives four things, each whole: the command as run, its exit, its stdout, its stderr. An author's secret in them is hidden, as dalbo's own output has it. Its layout is the builder's, but the four are kept apart from what was wrong, so an expected failure's words aren't found in them.
 
 ## A check that reruns when it should
 

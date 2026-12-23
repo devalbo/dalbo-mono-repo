@@ -4,7 +4,7 @@ Branch `slice-031a-sounder`. Built by clanker-rv1, signing as `cl-rv1`; reviewed
 
 Affects: `packages/vitest-preset`; `packages/dalbo`: its tests, and `store.ts`'s words; the Gherkin guide
 
-**State: approved** by devalbo, 2026-12-22: "yes, shared test sounds like parameterized test or gherkin scenario outlines"; reviewed by cl-rp1, cl-rv1 and cl-vk7. Not started. **slice-031a** (`N4c2QWxP`), added 2026-12-22. After slice-033 lands, since that moves the stores' tests.
+**State: approved** by devalbo, 2026-12-22: "yes, shared test sounds like parameterized test or gherkin scenario outlines"; reviewed by cl-rp1, cl-rv1 and cl-vk7. Started, and held till slice-033's migration is done. **slice-031a** (`N4c2QWxP`), added 2026-12-22. Built on slice-033's final code, and landed after it.
 
 ## Why this slice
 
@@ -120,4 +120,7 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 - **2026-12-22:** Item 210 added by devalbo (ask 34), after the approval: Design 7.
 - **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): the seven real stores said, and the reasons' file an input.
 - **2026-12-22:** item 219 added (ask 47; devalbo, 2026-12-22: "i agree with 31a failures showing dalbo printed output"): Design 8.
-- **Next:** it starts once slice-033 lands.
+- **2026-12-22:** read again on slice-033's final code, `a2c88346`: the contract compiles and lints there, and the planted faults apply, three of them brought to its lines. **It starts from that commit, before slice-033 lands** (devalbo, asked for something to do while the landing is rehearsed: "can we get something else flowing through now?"). slice-033's code is reviewed and signed off; what the landing changes comes in by merging `main`. It lands after slice-033, never before.
+- **2026-12-22:** started by devalbo, then held, nothing built (devalbo: "we should probably finish migration before 31?").
+- **2026-12-23:** cl-rp1/263#2 in the contract: an expected failure's words are looked for in what was wrong, not in what the command printed.
+- **Next:** the build, once slice-033 has landed and its migration is done: `main` merged in first.

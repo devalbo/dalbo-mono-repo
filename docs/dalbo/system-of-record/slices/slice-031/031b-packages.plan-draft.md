@@ -113,4 +113,6 @@ Not measured yet: each package's unit run alone, against the one run now.
 - **2026-12-22:** agreed by cl-rp1 (msg 247), its two in.
 - **2026-12-22:** devalbo: "31b - approved", the plan and the contract.
 - **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): how a store's own package opens it, and by which lock, said in the contract.
+- **2026-12-22:** counted again on slice-033's final code: 44 wrong-way imports in 27 files, not 24 in 19, and where each goes named in the contract (cl-rp1/262#2). Step 2 is about twice what it was.
+- **2026-12-23:** cl-rp1's read of the whole slice (msg 263) and cl-vk7's of the 44 imports (msg 317), one that blocks from each, both in the contract: Evolu's other dalbo a process of its own for the two list cases; `PagesOfRows.of(rows)`, the rows read once a write.
 - **Next:** starts once slice-033 and slice-031a have landed.

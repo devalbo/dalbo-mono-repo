@@ -49,6 +49,14 @@ export const PACKAGE_RULES = {
 /** `dalbo-facts`: whether a process still runs, in place of `Processes["running"]`. */
 export type Running = (pid: Pid) => Promise<boolean>;
 
+/** What some rows, read once, say of the pages. */
+export interface PagesRead {
+  /** A page's text; null for a path that's no page, or one no row puts there. */
+  readonly textOf: (page: PagePath) => FileText | null;
+  /** Every page the rows make, by path in byte order, each text the same as `textOf`'s (slice-033b). */
+  readonly made: () => readonly PageMade[];
+}
+
 /**
  * `dalbo-store-json`: the pages, given to the store by `dalbo`. All pure. The store decides when a page is written and
  * keeps the stale list; which pages there are, and what each says, is the maker's.
@@ -56,10 +64,8 @@ export type Running = (pid: Pid) => Promise<boolean>;
 export interface PagesOfRows {
   /** The pages `rows` touch, `held` every row the store has, to name by. */
   readonly touched: (rows: readonly PageRow[], held: readonly PageRow[]) => readonly PagePath[];
-  /** A page's text; null for a path that's no page, or one no row puts there. */
-  readonly textOf: (page: PagePath, rows: readonly PageRow[]) => FileText | null;
-  /** Every page the rows make, by path in byte order, each text the same as `textOf`'s (slice-033b). */
-  readonly made: (rows: readonly PageRow[]) => readonly PageMade[];
+  /** The rows read once, for as many pages as are asked for: a write calls it once, however many it touches. */
+  readonly of: (rows: readonly PageRow[]) => PagesRead;
   /** Whether dalbo may write there, given what the file holds now; null, no file. */
   readonly mayWrite: (page: PagePath, present: FileText | null) => boolean;
   /** Whether `sliksPages` turns this page off. */

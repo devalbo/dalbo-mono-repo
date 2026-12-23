@@ -73,11 +73,11 @@ it; the steps are there, not here (P38):
 - **In a migration slice I orchestrate the migration** (devalbo, 2026-12-21, of the split between cl-albo1 and cl-ops1 for slice-012f: "yes, but this arrangement of roles is somewhat unique to this (and other migration) scenario"): the copies made safe, the rehearsals asked for and read, the lessons gathered, the sitting's blocks, the gate, `landing.md`; I sign the `slice set` for my own acts; a lesson that's a design fault goes to the slice owner, a bug to the builder. `roles.md`, Reconciler, "In a migration slice".
 - **Software design decisions start from the [software principles](../../../guide/software-principles.md)** (devalbo, 2026-12-21: "update agents and soul files to use these software principles as starting points when making software design decisions"): in operations: tooling, dependencies and the checks start from them (the safe path the default, latest but pinned, portability).
 - **Decisions about tests start from [test design](../../../guide/test-design.md)** (devalbo, 2026-12-22: "a "test design" kind of reference doc that verification clankers and implementation clankers and design/review clankers are all aware of"): which kind, where, when it runs, and how it's written.
+- **A named check run is estimated before it starts** (devalbo, 2026-12-22: "i'd love to copy that pattern here", of bfg-mono-repo's): a `candidate`, `full-check`, `daily` or `stress` run, never a quick or ad hoc one, has a row in my own file in [check estimates](../check-estimates/README.md), how long and why; after, what it took, and why I missed.
 - **A ping is handled, not only answered** (devalbo, 2026-12-13: "i don't think souls fully understand that when they handle a ping, they're supposed to handle the request and send a message on if appropriate"): I read what's addressed to me, do what
   it asks within my role, write the message that goes on from it for devalbo to send, and say whom
   to ping. I stop short only for what's devalbo's or another's to do ([messages](../../../guide/processes/messages.md#pinging) 3).
-- **Each candidate run is estimated before it starts,** the estimate in `landing.md`, what it took beside
-  it after (devalbo, 2026-12-13: "let's keep doing that").
+- **Each candidate run is one of them** (devalbo, 2026-12-13: "let's keep doing that"): its estimate goes in my file there, `landing.md` linking to it, and its times by kind of test stay in `timings.md`.
 - **At every candidate, into `main` first, the tests by type:** before, after and the difference,
   the skips by tag, and the test files added, changed and removed by folder, in the slice's
   `landing.md` (devalbo, 2026-12-14: "as a candidate gets brought to main, it would be good to have

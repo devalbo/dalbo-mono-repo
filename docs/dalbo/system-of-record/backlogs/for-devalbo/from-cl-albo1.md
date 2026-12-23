@@ -643,3 +643,38 @@
 - **Blocks:** nothing till slice-031a starts.
 - **Asked:** 2026-12-22.
 - **Answered:** 2026-12-22, (a): "i agree with 31a failures showing dalbo printed output". In slice-031a. Closed.
+
+### cl-albo1 ask 48: how a sender gives dalbo a message's entries
+
+- **Kind:** decide.
+- **Framing:** slice-035 has dalbo check and keep what a message does: handed off, sent back, signed off. By hand since this morning, they're lines under `## Entries` at the end of the message's own text: 116 messages, some 375 entries, 2 written wrong. (a) The same lines, in the same file, read and checked by `sliks tx` before it sends (recommended: nothing new to learn, and it's what the draft's other two were weighed without); (b) a second, structured file beside the text; (c) options on the command.
+- **Read:** `slices/slice-035/plan-draft.md`.
+- **Blocks:** slice-035's design.
+- **Asked:** 2026-12-22.
+- **Asked back,** 2026-12-22: "is this a long term thing? (i don't remember) if not, #1 is fine, but we could do some work on #3 to make it less unwieldy if it becomes a command thing". It is: `sliks tx` for good. **Asked again, both ways at once:** the lines in the message's file, and `--entry "<the same line>"` on the command, given again for each, one definition reading both (recommended).
+- **Answered:** 2026-12-22, asked if they agree with both: "that makes sense": both ways, the message's file and `--entry`, one definition reading both. Closed.
+
+### cl-albo1 ask 49: a message that seems to hand work off, with no entry
+
+- **Kind:** decide.
+- **Framing:** dalbo can notice words like "sent back" with no entry, but of 12 such messages of cl-albo1's most weren't rework. (a) It's sent, and `sliks tx` prints a line asking whether an entry was meant (recommended); (b) it's refused till an entry, or "none", is given; (c) nothing is said.
+- **Blocks:** slice-035's design.
+- **Asked:** 2026-12-22.
+- **Asked back,** 2026-12-22: "do we have a message intent? is this for a dalbo tx type command? or a short term thing?" For `sliks tx`, for good. What's kept today is only whether it asks something, `--asks` or `--for-the-record`; what it does is in its words. **Asked again, with no guessing:** the entries are the intent, and `sliks tx` always prints what it recorded, "no entries" when there are none (recommended).
+- **Answered:** 2026-12-22, asked if they agree with both: "that makes sense": no guessing; `sliks tx` always prints what it recorded, "no entries" when there are none. Closed.
+
+### cl-albo1 ask 50: the entries written by hand before it's built
+
+- **Kind:** decide.
+- **Framing:** by the time slice-035 is built there'll be many hundreds in the messages' text. (a) Read them in as rows once, each marked as read from a message's text, those that don't parse listed and left out (recommended: the counts then start from 2026-12-22); (b) start from the day it's built, the older ones staying text.
+- **Blocks:** slice-035's design.
+- **Asked:** 2026-12-22.
+- **Answered:** 2026-12-22, (a): "Yes, read them in once (Recommended)". Closed.
+
+### cl-albo1 ask 51: a blocking finding nobody has answered, when a slice lands
+
+- **Kind:** decide.
+- **Framing:** once findings are kept, dalbo knows which that block are still open. When a slice is set landed: (a) it says which are open, and goes on (recommended to start: an answer forgotten is likelier than a fault, till we've seen how well they're kept); (b) it refuses till each is answered; (c) it says nothing, and a read shows them.
+- **Blocks:** slice-035's design.
+- **Asked:** 2026-12-22.
+- **Answered:** 2026-12-22, (a): "List them, go on (Recommended)". Closed.

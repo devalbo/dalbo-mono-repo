@@ -81,7 +81,7 @@ Once a day, many real dalbos use one throwaway store hard, on every store set, a
      **Tried on today's scenarios,** by tag, by file and by store set.
 
    - **The tags are Vitest's own** (devalbo, 2026-12-22: "does the quickpickle use vite underneath? is there vite level tagging we could leverage?"). quickpickle, a Vite plugin over Vitest, only writes a scenario's tags into its title, so `-t @TX-02` finds text, and ran two scenarios for one. A Vite plugin of ours, in `dalbo-vitest-preset`, run after quickpickle, gives each generated test its tags as Vitest's `tags`. Tried in scratch on quickpickle 1.12.0 and Vitest 5.1.2: `TX-02` ran that one alone; `START-25 || TX-01c` combined; an ID not in the config's list was refused, with the list. No dependency added.
-     - **All of them** is `pnpm stress`: they've a config of their own.
+     - **All of them** is `pnpm stress`: they've a config of their own. **It sets `DALBO_TEST_RUN=daily` itself,** or its own tests, `daily+` by type, would be left out (cl-rp1/263#5).
      - **The config's list of tags** is slice-031f's groups, and the IDs read from the files.
      - **It leans on the text quickpickle generates,** so a test counts the tests tagged against the scenarios in the files, and fails if one is missed. It's dropped if quickpickle does this itself (item 213).
      - **The plugin and the list of tags are a subslice before this one,** `031f-tags.plan-draft.md` (devalbo, 2026-12-22: "it's just a blocking subslice"), for `pnpm check`'s scenarios and these alike.

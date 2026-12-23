@@ -22,9 +22,15 @@ By cl-albo1, 2026-12-22, for cl-ops1, who writes the run sheet, and cl-rp1, who 
 
 **If 11 stops partway:** no other command, and no patching. What's there is moved aside first, never copied over or deleted (cl-rp1/257#2). SQLite's and Evolu's are put back from the backups 11 made, `dalbo-store.json` with them, since all three versions are in it (cl-ops1/259), the JSON store's from 8's commit; `main` stays, since the dalbo on it refuses an older store and says what to do. cl-rp1's rehearsal tries this too.
 
+## Right after the land
+
+- **`docs/dalbo/features/README.md`'s table:** `store-held.feature` is built, `records-checkpoint.feature` has no row (cl-rp1/262#1); and four older rows still say not built, or built on a branch: `slice start`, `facts copy`, `pages render`, `label`. All six in one docs commit, not worth moving an approved head for.
+
+- **AGENTS.md, a line for check estimates:** on `records` and in each soul already ([the rule](../../check-estimates/README.md)); AGENTS.md's goes in the same docs commit.
+
 ## AGENTS.md's words
 
-**In, 2026-12-22,** at `a2c88346ed0f66fb1c1a849dfc6bb954d4b2b5cc` on `slice-033b-records-checkpoint`, the one commit after the signed-off `2b168d3b`.
+**In, 2026-12-22,** at `a2c88346ed0f66fb1c1a849dfc6bb954d4b2b5cc` on `slice-033b-records-checkpoint`, after the signed-off `2b168d3b`. The three plans' "Done when" lines, ticked with their proof, at `6918a48427b2f56d62b60a0c56ca33baa88f8771`: words alone too.
 
 From cl-vk7's msg 315, agreed by cl-albo1. In "Running things", a line:
 

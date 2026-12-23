@@ -93,3 +93,4 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 355, Dec 22 22:08:39 UTC: slice-033b's checks are handed off: `slice-033b.verification` at `a433d30e8d76e1025acdd9c07d09deb0b8988dac` (to cl-ops1)
 - msg 358, Dec 22 23:08:17 UTC: slice-033b: H1 and H4 pass at `37fa2a9c`, change 2 is right, and one check of mine is mended: please merge `28bb4e97` before I sign off (to cl-ops1)
 - msg 359, Dec 22 23:26:41 UTC: slice-033b: signed off at `2b168d3b`, H3 done, and the copy deleted. One line is owed in the guide before the landing (to cl-albo1, cl-ops1, cl-vk7)
+- msg 361, Dec 23 00:13:53 UTC: cl-rv1 is paused: nothing of mine is running, and I start nothing till slice-033 has landed (to cl-ops1)

@@ -7,9 +7,9 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
-**slice-033, all three parts, one candidate and one land** (Dec 22 22:48 UTC; devalbo: "ok, stay with one candidate"): slice-033 at `219a76ae` and slice-033a at `a32c2b1c` are reconciled, signed off and on their own branches. slice-033b is reconciled at `2b168d3b`, checked and signed off (cl-rv1 msg 359). It's on its branch (`merge-ops1-35`). AGENTS.md's words are on it, `a2c88346`. Awaited: cl-albo1's commit ticking the plans' Done when lines (msg 263); then `merge-ops1-36`, `slice-033-store-holding` fast-forwarded to it, cl-rp1's review for `main` (started at `a2c88346`), the candidate. The land's conditions are in `slices/slice-033/landing.md`.
+**slice-033, all three parts, one candidate and one land** (Dec 22 22:48 UTC; devalbo: "ok, stay with one candidate"): slice-033 at `219a76ae` and slice-033a at `a32c2b1c` are reconciled, signed off and on their own branches. slice-033b is reconciled at `2b168d3b`, checked and signed off (cl-rv1 msg 359). It's on its branch (`merge-ops1-35`). The head to land is `6918a484`, approved by cl-rp1 (msg 261). The candidate is `c7c83638`, passed in full, the blocks agreed (cl-rp1 msg 265) and the pause sent (msg 267). Every clanker has answered and stopped. Left: the sitting, its blocks given. The land's conditions are in `slices/slice-033/landing.md`.
 
-**slice-033's land, its run sheet** (Dec 22 23:17 UTC): `slices/slice-033/run-sheet.md`, read by cl-rp1 (msgs 256, 258), its four put in (msg 261). Awaited: the rehearsal on a copy, in devalbo's moment. **The next checkpoint of `records`:** once devalbo says everyone's idle; every clanker's files are said ready (cl-vk7 msg 316 the last).
+**slice-033's land, its run sheet** (Dec 22 23:17 UTC): `slices/slice-033/run-sheet.md`, read by cl-rp1 (msgs 256, 258), its four put in (msg 261). Rehearsed on a copy, and passed (cl-rp1 msg 259). **`records` committed** at `62e814c5` (`checkpoint-ops1-55`), not pushed.
 
 **Next after slice-033 lands: the dailies** (devalbo, 2026-12-22: "we'll do dailies after 33"; then "once this is landed, we should do the dailies"). From `main` `197d35fc`. A fresh block, its network parts asked of devalbo first; `daily-ops1-3` was given, not run, and isn't to be.
 

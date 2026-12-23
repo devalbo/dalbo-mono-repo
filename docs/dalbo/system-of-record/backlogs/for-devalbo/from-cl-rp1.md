@@ -461,7 +461,7 @@ the answers quoted.
 - **Answered:** 2026-12-22, devalbo, in cl-albo1's session (its msg 730): "yes, approve 33a and 33b with the 200 ms release". So (a).
 - **Closed:** 2026-12-22; it's in slice-033b's Design 1, quoted.
 
-### cl-rp1 ask 22: may I copy the shared store now, to rehearse slice-033's landing on the copy?
+### cl-rp1 ask 22: may I copy the shared store now, to rehearse slice-033's landing on the copy? - closed
 
 - **Kind:** decide.
 - **Why:** slice-033's landing migrates the shared store, and is rehearsed on a copy first (its run sheet, C7). The copy has to be whole,
@@ -475,3 +475,5 @@ the answers quoted.
 - **Done when:** you say everyone's idle, and to take it.
 - **Waits on it:** the rehearsal, and so slice-033's landing.
 - **Asked:** 2026-12-22, in my session.
+- **Answered:** 2026-12-22, devalbo, in my session: "go for rehearsal".
+- **Closed:** 2026-12-22; the rehearsal went through (cl-rp1 msg 259), and every copy is deleted.
