@@ -54,7 +54,7 @@ An ordinary `pnpm check` runs each check once, on the store dalbo really uses, a
 - [ ] A check passed in one worktree is taken in another at the same files, and a fault in either still fails there.
 - [ ] No test reads a file its task doesn't name.
 - [ ] The time before and after, each on a quiet machine: whole, ordinary, and ordinary after one edit of each kind.
-- [ ] Reviewed; `pnpm check:whole` passes.
+- [ ] `pnpm check:whole` passes.
 
 ## Design and contracts
 
