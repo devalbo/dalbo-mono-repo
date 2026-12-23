@@ -48,7 +48,7 @@ A store that breaks a promise fails one shared test, in seconds, whichever store
 - [x] `init.test.ts`'s V9 prints both runs when it fails, and its cause is found, or it's said that it wasn't (item 88).
 - [x] What only `@e2e` scenarios hold is listed (item 171).
 - [ ] `gherkin.md`'s rule 9 and `building.md` say the new form, in the build's commits.
-- [ ] `pnpm check` passes, coverage 100%; the unit run's time before and after is given.
+- [x] `pnpm check` passes, coverage 100%; the unit run's time before and after is given.
 
 ## Design and contracts
 
@@ -120,6 +120,7 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 | 1    | `fb772424` | the units: 2,458 passed, coverage 100%                                                                                                     | two lines the units had stopped reaching, found by the coverage's minimum                                                                                                                                                 |
 | 4    | `fb772424` | by hand, in a scratch clone: `npx moon run` on dalbo's `typecheck`, `lint`, `coverage`, `property`, `integration`, `seams` and `scenarios` | run once, 7 completed; again with no change, 7 cached, 216 ms; an export added to `packages/brands`, each of the 7 started again on a new hash. That last run was stopped once all had started, for slice-036's candidate |
 | 4    | `f48956eb` | read                                                                                                                                       | the docs; the sweep, `slices/slice-031/e2e-sweep.md` on `records`                                                                                                                                                         |
+| 4    | `1ef00e3a` | `pnpm check --force`; `checks/planted-faults` again, slice-036 merged in                                                                   | 24 of 24 tasks, 9 m 57 s, 2,468 units and 1,770 scenario runs, none failing; all 15 faults caught by the shared test alone, `json-list-stale` planted anew in slice-036's code                                            |
 
 ## What went differently from the plan, and why
 
@@ -153,4 +154,5 @@ The trial, on a busy one: the new cases took 5 s on a store without Evolu, about
 - **2026-12-23:** slice-033 landed and migrated, `main` at `c7c83638`: the build goes on. Step 1's expected failures waited for devalbo (ask 52).
 - **2026-12-23:** devalbo: "yes" (ask 52). Design 4 is two mends and a check, and the mechanism is gone; cl-rp1/263#2 and #3 go with it.
 - **2026-12-23:** built whole by cl-rv1. slice-036 landed first, `main` at `aedd2136`, and is merged in.
-- **Next:** the full check, then cl-vk7's review.
+- **2026-12-23:** the first full check stopped at the format of one test file, and a folder over its limit; both put right, the second passed whole.
+- **Next:** cl-vk7's review.
