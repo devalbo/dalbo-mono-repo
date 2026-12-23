@@ -5,7 +5,7 @@ import type { FileText } from "dalbo-facts";
 /**
  * The JSON store's durability contract (slice-003a3, Design 11): the file operations it makes, in
  * order, and nothing else. Node's adapter is one implementation (`adapters/node/fileOps.ts`); one
- * in memory records each operation and can stop after any (`tests/helpers/memoryFileOps.ts`), so
+ * in memory records each operation and can stop after any (`shared-test/memoryFileOps.ts`), so
  * "stopped at each point of a write" is a unit property. That the OS keeps a synced file is trusted,
  * not tested.
  */
