@@ -22,7 +22,7 @@ import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 import { wsAt, scratchFolder } from "dalbo-facts/shared-test";
-import { lockHolder } from "../../helpers/sqlite/sqliteFiles.ts";
+import { lockHolder } from "../../helpers/locks/lockHolder.ts";
 
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));

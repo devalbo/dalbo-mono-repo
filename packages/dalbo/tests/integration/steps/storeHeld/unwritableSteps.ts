@@ -6,7 +6,8 @@ import { expect } from "vitest";
 import { storeFolderSchema } from "dalbo-facts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
-import { lockHolder, sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 
 /**
  * A store part of which can't be written (slice-031a, item 54): one file, or the folder with its files

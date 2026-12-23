@@ -30,7 +30,8 @@ import type {
 import { waitOf, takenLocks, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
 import { passedIn } from "../helpers/locks/passedIn.ts";
-import { lockHolder, sqliteIn } from "../helpers/sqlite/sqliteFiles.ts";
+import { lockHolder } from "../helpers/locks/lockHolder.ts";
+import { sqliteIn } from "../helpers/sqlite/sqliteIn.ts";
 
 /**
  * T-TOLD (slice-033a's contract, its first bullets; cl-rv1's verification): whatever waits for a lock tells the same

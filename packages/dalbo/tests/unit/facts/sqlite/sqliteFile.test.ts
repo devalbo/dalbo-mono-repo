@@ -15,7 +15,7 @@ import {
   type SqliteFile,
 } from "../../../../src/facts/sqliteStore.ts";
 import { SQLITE_TABLES } from "../../../../src/facts/sqliteTables.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 
 let file: SqliteFile;
 beforeEach(() => {

@@ -5,7 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { beforeEach, describe, expect, it } from "vitest";
 import { holdingLock, StoreLocked } from "../../../../src/facts/layout/lock.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
-import { lockHolder } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;

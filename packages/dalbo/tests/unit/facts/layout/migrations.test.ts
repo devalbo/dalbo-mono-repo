@@ -20,12 +20,8 @@ import type { Migration } from "../../../../src/facts/layout/config.ts";
 import { openedSqlite } from "../../../../src/facts/sqliteFile.ts";
 import { DALBO_SQLITE, makeSqliteStore } from "../../../../src/facts/sqliteStore.ts";
 import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
-import {
-  churningStore,
-  holdingStore,
-  sqliteIn,
-  storeWithList,
-} from "../../../helpers/sqlite/sqliteFiles.ts";
+import { churningStore, holdingStore, storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 import { TEN_SECONDS, StoreLocked, storeFolderSchema } from "dalbo-facts";
 
 let place: ReturnType<typeof scratchFolder>;

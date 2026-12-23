@@ -11,7 +11,7 @@ import { tempFolder } from "dalbo-vitest-preset";
 import { evoluFolderSchema } from "../../../src/facts/evoluStore.ts";
 import { agentSchema, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { refusingIn } from "../sqlite/sqliteFaults.ts";
-import { sqliteIn } from "../sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../sqlite/sqliteIn.ts";
 import { otherDalboIn } from "./otherDalbo.ts";
 import { jsonRootIn, madeIn, openIn, storeFolderIn } from "./realStores.ts";
 

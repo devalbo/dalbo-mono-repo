@@ -10,7 +10,7 @@ import { evoluFolderSchema } from "../../src/facts/evoluStore.ts";
 import { V1_EVOLU, v1SqliteOf } from "../../src/facts/v1/stores.ts";
 import { DALBO_SQLITE, openSqliteStore } from "../../src/facts/sqliteStore.ts";
 import { dalbo, freshWorkspace, storeOf } from "./realDalbo.ts";
-import { sqliteIn } from "./sqlite/sqliteFiles.ts";
+import { sqliteIn } from "./sqlite/sqliteIn.ts";
 import { VERSION_1 } from "./storeConfigs.ts";
 import { makeVersionOne } from "./older/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";

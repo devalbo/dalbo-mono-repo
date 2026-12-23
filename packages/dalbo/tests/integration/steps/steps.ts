@@ -35,7 +35,7 @@ import {
 import { storeOf } from "../../helpers/realDalbo.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
 import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
-import { sqliteIn } from "../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../helpers/sqlite/sqliteIn.ts";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
 
 /**

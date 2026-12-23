@@ -13,7 +13,7 @@ import {
   sqliteFileSchema,
 } from "../../../../src/facts/sqliteStore.ts";
 import { NODE_TIMING, scratchFolder, snapshot } from "dalbo-facts/shared-test";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 
 /** A SQLite file dalbo can't write, found before SQLite opens it (slice-031a, item 54). */
 

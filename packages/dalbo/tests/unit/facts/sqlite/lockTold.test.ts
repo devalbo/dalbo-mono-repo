@@ -17,7 +17,7 @@ import {
   sliceAddedFact,
   scratchFolder,
 } from "dalbo-facts/shared-test";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 
 /** SQLite's lock, told where it's taken, refused and let go (slice-033a). */
 

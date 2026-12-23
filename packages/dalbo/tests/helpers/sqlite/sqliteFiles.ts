@@ -1,19 +1,14 @@
-import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { type SqliteFile, sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
-import type { StoreFolder } from "dalbo-facts";
+import type { SqliteFile } from "../../../src/facts/sqliteStore.ts";
 import { type Helper, startedIn } from "dalbo-facts/shared-test";
 
-/** SQLite's own files, for a test: made with a list of migrations, and held or written by another process. */
+/** SQLite's own files, for a test of what `dalbo` makes of them: made with a list of migrations, and held or written by another process. */
 
 /** A migration, as far as a store's list says it. */
 interface Listed {
   readonly name: string;
   readonly hash: string;
 }
-
-export const sqliteIn = (folder: string): SqliteFile =>
-  sqliteFileSchema.parse(join(folder, "dalbo-db.sqlite"));
 
 /** A SQLite file whose list is `list`, closed cleanly: no `-wal`, no `-shm` left. */
 export const storeWithList = (file: SqliteFile, list: readonly Listed[]): void => {
@@ -43,7 +38,3 @@ export const churningStore = (file: SqliteFile, list: readonly Listed[]): Promis
 /** A second process writing rows to `file`'s table `t` without pause; its counts in `counts`. */
 export const writingStore = (file: string, counts: string): Promise<Helper> =>
   startedIn(import.meta.dirname, "writeLoop.ts", [file, counts]);
-
-/** A second process holding the folder's lock until it's released or killed. */
-export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
-  startedIn(import.meta.dirname, "../locks/holdLock.ts", [folder]);

@@ -10,7 +10,7 @@ import { idOf } from "dalbo-facts/shared-test";
 import { AS, passed, rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { storeBefore } from "../../helpers/locks/storeBefore.ts";
 import { dalbo, freshFolder, freshWorkspace, storeOf } from "../../helpers/realDalbo.ts";
-import { sqliteIn } from "../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../helpers/sqlite/sqliteIn.ts";
 
 /**
  * slice-033a's migration, which adds two words to `measured`, `dalbo` and `percent` (its contract, cases 10 and 21;

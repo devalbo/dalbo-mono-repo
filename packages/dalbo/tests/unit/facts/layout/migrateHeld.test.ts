@@ -14,7 +14,7 @@ import {
 import { INVENTED_EVOLU, sqliteUpTo } from "../../../helpers/invented.ts";
 import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
 import { evoluAuthorMade } from "../../../helpers/storeFiles.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 
 /** Two of cl-rv1's checks on slice-003a2c's `facts migrate`, below the command (V23, V28). */
 

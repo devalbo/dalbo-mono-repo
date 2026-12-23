@@ -19,7 +19,7 @@ import {
 import { columnNameOf, tableNameOf } from "../../../../src/facts/sqliteTables.ts";
 import { migrationsUpTo } from "../../../helpers/invented.ts";
 import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 import { factsGiven } from "../../../helpers/storeFiles.ts";
 
 /**

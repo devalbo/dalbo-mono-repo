@@ -12,7 +12,8 @@ import {
   TEN_SECONDS,
 } from "dalbo-facts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { sqliteIn, storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;

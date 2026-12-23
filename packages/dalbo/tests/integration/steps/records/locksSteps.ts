@@ -10,7 +10,7 @@ import { beforeEachCommand, MAINTAINER, type Scenario } from "../../../helpers/f
 import { pendingTextOf } from "../../../helpers/locks/pending/pendingFiles.ts";
 import { storeBefore } from "../../../helpers/locks/storeBefore.ts";
 import { freshFolder, storeOf } from "../../../helpers/realDalbo.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 
 /**
  * slice-033a's step sentences, each read by the contract's own (`LOCK_SENTENCES`); what each means is in the slice's

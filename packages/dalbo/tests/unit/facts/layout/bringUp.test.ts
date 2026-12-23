@@ -37,7 +37,7 @@ import {
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
 import { evoluAuthorMade, factsGiven } from "../../../helpers/storeFiles.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteFiles.ts";
+import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
 import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { nodeProcesses } from "../../../../src/adapters/node.ts";
 
