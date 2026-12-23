@@ -181,14 +181,27 @@ The contract's cases, TAG-01 to TAG-11 and FENCE-1. cl-rv1 takes the scenarios' 
 
 ## Timings
 
-Not measured yet: the check of the tags, alone; and `pnpm check` before and after.
+- The check of the tags, alone: 0.9 seconds, 510 scenarios and 1,994 tests read.
+- The scenarios on all four store sets, after the renames: 9 m 43 s, with a load of 38 to 49 from other work.
+- `pnpm check`, whole: not run yet; it waits on the lint's one error (below).
 
 ## Verification record
 
 | Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| - | - | - | - |
+| 1, the fences | `d8300044` | FENCE-1, 260 rows; the old config planted | on the old config 53 rows wrong; with the fences, none |
+| 3 and 4, the list, what reads it, the runs | `c12e94ec` | TAG-01 to TAG-07, TAG-11 | pass; coverage 100% |
+| 5, the renames | `5ebaf431` | the scenarios on every store set, 1,770 passed and 814 skipped, each title's number of sets against its old tags' (cl-vk7's own look; TAG-09 is cl-rv1's) | the same, but for the 26 now on SQLite's set |
+| 6, the check | `30e89446` | TAG-08; four faults planted; TAG-10, by a planted property test | each fault said; skipped in a check, run in a daily, neither from the other's cache |
+| 7, faults in the new code | `104efd15` | 16 planted, one at a time | 15 caught; the 16th had no case, and has one now |
 
 ## What went differently from the plan, and why
+
+- **`TagsReport` takes the retired tags as a third word,** the list's own where it isn't given, so what replaces one can be said. **`TAG_RETIRED` is asked before `TAG_NOT_KNOWN`,** since a tag that has ended may be out of the list.
+- **23 scenarios have no `slice`:** they came in at `55890f59`, whose name has two slices, so the landing doesn't say which.
+- **Notes in the features that named an old tag name the new one.** No scenario's words changed.
+- **`vitest list` leaves out a skipped test that an imported `shared-test/` declares.** By default it reads files as text; told to run them, it leaves out all that's skipped. TAG-07 has it as it is.
+- **`parseAst` is deprecated by Vite, and the lint refuses it.** What to use instead is asked of devalbo (cl-vk7's ask 13); until then `vitest-preset:lint` fails on that one line.
 
 ## Closeout
 
@@ -221,3 +234,4 @@ Not measured yet: the check of the tags, alone; and `pnpm check` before and afte
 - **2026-12-23:** cl-rp1's three riders on slice-031b's fences (msg 303) are its first commit, by cl-albo1.
 - **2026-12-23:** slice-031b landed at `787e31c3`, so nothing is in its way. This put in the form `slice start` takes; the design isn't changed.
 - **Next:** cl-vk7 builds it, the fences first.
+- **2026-12-23:** built by cl-vk7 to step 7, but for the parser (ask 13), and then the whole check. The renames, `@parity`'s 66 and the 23 are listed in `slices/slice-031f/renamed.md` on `records`.
