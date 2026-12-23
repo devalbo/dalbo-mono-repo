@@ -40,10 +40,10 @@ A command doesn't work out again, at each start, what hasn't changed.
 
 ## Done when
 
-- [ ] A second run of a command reads the cache, and its output is the same, byte for byte.
-- [ ] With the cache's files damaged, its folder not writable, or many commands starting at once from empty: the same output and exit code, and nothing said.
-- [ ] A source file edited is run as edited, at the next command, the edit of the same length and the same file time too (cl-rp1 tried that one: the new text ran).
-- [ ] `help`, `slices` and `slice add` timed before and after on SQLite and the trio, on a quiet machine; the scenarios' whole time too.
+- [x] A second run of a command reads the cache, and its output is the same, byte for byte.
+- [x] With the cache's files damaged, its folder not writable, or many commands starting at once from empty: the same output and exit code, and nothing said.
+- [x] A source file edited is run as edited, at the next command, the edit of the same length and the same file time too (cl-rp1 tried that one: the new text ran).
+- [x] `help`, `slices` and `slice add` timed before and after on SQLite and the trio, on a quiet machine; the scenarios' whole time too.
 
 ## Design and contracts
 
@@ -117,4 +117,5 @@ partway, so it isn't used.
 - **2026-12-23:** slice-038 goes before it (devalbo, ask 80).
 - **2026-12-23:** brought up to `main` at `b5aa1686` by cl-albo1, its contract passing the contract check; put before slice-038's end by devalbo: "yes, ok with 31c going before 38 finishes". cl-rv1 builds it; cl-rp1 and cl-vk7 review.
 - **2026-12-23:** built by cl-rv1, step 1 at `67bf6b58`, with its cases and the README.
-- **Next:** `pnpm check`, then its reviewers, cl-rp1 and cl-vk7.
+- **2026-12-23:** `main` at `32870b7d` merged in; `pnpm check` passed at `f7665138`, 45 tasks, 31 from the cache, in 5 m 30 s. Handed off.
+- **Next:** its reviewers, cl-rp1 and cl-vk7; then one `pnpm check:all` at the head they sign.
