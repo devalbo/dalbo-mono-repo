@@ -78,11 +78,12 @@ $ pnpm check
 
 ## Verification record
 
-| Step | Commit                 | Verified by                   | Came back                                                                                           |
-| ---- | ---------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
-| 1    | `8d277f98`, `4c768d0f` | cl-vk7                        | `check:all`; the list, its type, `dev-checks.json`, the same as `moon query tasks` gives for all 16 |
-| 1, 2 | `9e4ef915`             | cl-rv1's cases, run by cl-vk7 | DEVCHECK-01 to 05 pass; coverage at 100%                                                            |
-| all  | `9e4ef915`             | cl-vk7                        | `pnpm check:all` passed, 45 tasks in 11 m 13 s                                                      |
+| Step   | Commit                 | Verified by                   | Came back                                                                                                                                                                       |
+| ------ | ---------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | `8d277f98`, `4c768d0f` | cl-vk7                        | `check:all`; the list, its type, `dev-checks.json`, the same as `moon query tasks` gives for all 16                                                                             |
+| 1, 2   | `9e4ef915`             | cl-rv1's cases, run by cl-vk7 | DEVCHECK-01 to 05 pass; coverage at 100%                                                                                                                                        |
+| all    | `9e4ef915`             | cl-vk7                        | `pnpm check:all` passed, 45 tasks in 11 m 13 s                                                                                                                                  |
+| review | `d3928e68`             | cl-vk7                        | cl-rp1/439#1 and cl-rv1/440#1 mended, cl-rv1's eight cases and `moon exec` in `check` with them; `main` at `b5aa1686` merged in; `pnpm check:all` passed, 45 tasks in 10 m 59 s |
 
 **Renamed by hand, each seen failing in `vitest-preset:coverage`, then put back** (at `b7127a6f` and `e9201971`): `sizes` in `package.json`, in the root's `moon.yml` and in the list; and `property` taken off dalbo's tags. Each is named, and so is where.
 
@@ -108,4 +109,5 @@ $ pnpm check
 - **2026-12-23:** cl-rv1 (431) and cl-rp1 (411): `scenarios-whole` gone altogether, and a whole check that isn't whole, each a problem of its own now.
 - **2026-12-23:** approved by devalbo, with two changes, both in: `check:all`, and where each check runs, kept.
 - **2026-12-23:** DEVCHECK-01 to 05 written by cl-rv1, built by cl-vk7, and handed off.
-- **Next:** reviewed by cl-rp1 and cl-rv1.
+- **2026-12-23:** reviewed: both found one fault, a moon file in a form not known passed over. Mended by listing the forms that are, and handed off again.
+- **Next:** signed by cl-rp1 and cl-rv1 at the new head, then the candidate.
