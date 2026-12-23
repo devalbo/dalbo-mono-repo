@@ -1,0 +1,36 @@
+import { parseSync, Visitor } from "vite";
+import { describe, expect, it } from "vitest";
+import plugin from "../../../src/nakedTypes/plugin.ts";
+
+/** The rule itself, in this process, where coverage sees it (slice-038b): found.test.ts has the lint run it. */
+
+const saidOf = (text: Parameters<typeof parseSync>[1]) => {
+  const said: unknown[] = [];
+  const rule = plugin.rules["no-naked-types"].create({
+    report: ({ message }) => {
+      said.push(message);
+    },
+  });
+  new Visitor(rule).visit(parseSync("a.ts", text).program);
+  return said;
+};
+const STRING = "a naked string: give it its brand";
+const NUMBER = "a naked number: give it its brand";
+
+describe("the rule", () => {
+  it("is found by the name the check looks for", () => {
+    expect([plugin.meta.name, Object.keys(plugin.rules)]).toEqual(["brands", ["no-naked-types"]]);
+  });
+
+  it.each([
+    ["type A = [string, number];", [STRING, NUMBER]],
+    ["type A = [String, Number];", [STRING, NUMBER]],
+    ["type A = ReturnType<typeof String>;", [STRING]],
+    ["type A = ReturnType<() => Brand>;", []],
+    ["type A = ReturnType;", []],
+    ["type A = z.String;", []],
+    ["type A = Brand<Other>;", []],
+  ])("says of %s what it finds", (text, said) => {
+    expect(saidOf(text)).toEqual(said);
+  });
+});
