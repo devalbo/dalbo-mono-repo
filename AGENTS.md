@@ -236,8 +236,10 @@ wanted next is in [the backlog](docs/requirements.md).
 
 - **The maintainer runs every dalbo write** (`slice add`, `assign`, `set`), **but your own messaging writes**
   (slice-012d, Design 8; devalbo: "(a) Yes, messaging writes"): `sliks tx`, `label` on a message to you, and the seen
-  marks a poll makes, which you run with `main`'s dalbo, signed as you. Give the exact command;
-  read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id. A write given for
+  marks a poll makes, which you run with `main`'s dalbo, signed as you. Give the exact command.
+  **Or cl-albo1 runs it, asked in words by a message, once devalbo has seen its plan and said go: the guide's
+  `processes/messages.md`, "Something to be run"** (devalbo, 2026-12-23: "after i take a look at your plan for running
+  them"). Read ids back from `pnpm dalbo slices`, never guess one. `slice add` takes no id. A write given for
   a message says so, `--because "re cl-albo1 msg 213"` (slice-013a). The record dalbo keeps of every
   command run, a read's too (`commandRan`), is dalbo's own, not a write given to the maintainer: a
   read you run is kept at its author's next write.
@@ -298,6 +300,9 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 pnpm install
 pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, the secrets scan: every package, through moon
 pnpm check:whole                  # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d)
+pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
+pnpm stress                       # many real dalbos at once on throwaway stores, by themselves; pnpm stress:list names the cases
+pnpm tests:list                   # every test of every kind, none run
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
 pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is

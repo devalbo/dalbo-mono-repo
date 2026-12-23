@@ -1,0 +1,97 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it } from "vitest";
+import { fsUsedIn, sourcesOfPackages } from "../../../stress/killing/fsUsed.ts";
+
+/**
+ * DAILY-01c (slice-031e): each function of `node:fs` a package's `src/` takes that changes a file is a step the module
+ * counts, and can kill before. Each is called, with the module loaded: no list of the module's is believed.
+ */
+
+const HELPERS = join(import.meta.dirname, "..", "..", "..", "stress", "killing");
+const MODULE = pathToFileURL(join(HELPERS, "killedAtAStep.ts")).href;
+/** What changes nothing. A name in neither this nor `fsCalls.ts` fails, so a new one is looked at. */
+const READS = new Set(
+  "access constants exists glob lstat readdir readFile readlink realpath stat".split(" "),
+);
+const changes = (used: string) => !READS.has((used.split(" ")[1] ?? "").replace(/Sync$/u, ""));
+
+/** Calls it in a folder of its own, killed before step `at` where that's given. */
+const called = (used: string, at = 0) => {
+  const folder = tempFolder("dalbo-steps-");
+  writeFileSync(join(folder, "a"), "as it was");
+  mkdirSync(join(folder, "d"));
+  const log = join(folder, "steps");
+  const [from = "", name = ""] = used.split(" ");
+  const args = ["--import", MODULE, join(HELPERS, "fsCalls.ts"), folder, from, name];
+  const env = {
+    ...process.env,
+    TEST_STEPS: log,
+    ...(at > 0 ? { TEST_KILLED_AT: String(at) } : {}),
+  };
+  const { signal, stderr } = spawnSync(process.execPath, args, { env, encoding: "utf8" });
+  const steps = existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean) : [];
+  const same =
+    existsSync(join(folder, "a")) && readFileSync(join(folder, "a"), "utf8") === "as it was";
+  return { steps, signal, stderr, untouched: same && !existsSync(join(folder, "new")) };
+};
+
+const USED = fsUsedIn(sourcesOfPackages());
+const CHANGING = [...USED.names].filter((used) => changes(used)).toSorted();
+
+describe("what the packages take from node:fs", () => {
+  it("is read whole: every file names each function, and those known are found", () => {
+    expect(USED.unread).toEqual([]);
+    expect(CHANGING).toEqual(
+      expect.arrayContaining([
+        "node:fs/promises cp",
+        "node:fs/promises truncate",
+        "node:fs writeFileSync",
+      ]),
+    );
+  });
+
+  it("is found however it's imported, and isn't where it's a type or a word in a comment", () => {
+    const text = [
+      `import { rename as move, type Stats, rm } from "node:fs/promises";`,
+      `import type { Dirent } from "node:fs";`,
+      `import {\n  cpSync,\n} from "fs";`,
+      `// import { chmod } from "node:fs/promises";`,
+    ].join("\n");
+    const { names, unread } = fsUsedIn(new Map([["a.ts", text]]));
+    expect([...names]).toEqual([
+      "node:fs/promises rename",
+      "node:fs/promises rm",
+      "node:fs cpSync",
+    ]);
+    expect(unread).toEqual([]);
+  });
+
+  it.each([
+    [`import * as fs from "node:fs";`],
+    [`import fs from "node:fs";`],
+    [`const fs = await import("node:fs/promises");`],
+    [`const fs = process.getBuiltinModule("node:fs");`],
+  ])("is said to be unread, taken whole: %s", (text) => {
+    expect(fsUsedIn(new Map([["a.ts", text]])).unread).toEqual(["a.ts"]);
+  });
+});
+
+describe("a function that changes a file", () => {
+  // Node's own `cp` goes by others it counts, so it may be more than one.
+  it.each(CHANGING)("is a step, counted: %s", (used) => {
+    const { steps, signal, stderr } = called(used);
+    expect({ counted: steps.length > 0, signal, stderr }).toEqual({
+      counted: true,
+      signal: null,
+      stderr: "",
+    });
+  });
+
+  it.each(CHANGING)("is killed before, having changed nothing: %s", (used) => {
+    expect(called(used, 1)).toMatchObject({ signal: "SIGKILL", untouched: true });
+  });
+});

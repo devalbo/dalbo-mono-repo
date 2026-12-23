@@ -31,15 +31,25 @@ tasks:
         "/pnpm-lock.yaml",
       ]
   coverage:
-    inputs: ["@group(docs)", "@group(written)"]
+    inputs: [
+        "@group(docs)",
+        "@group(written)",
+        # What the stress cases' tests read (slice-031e): the cases and their table; every task and config, none of
+        # `pnpm check`'s to take a case; and each package's own code, for the steps a killed writer has.
+        "/docs/dalbo/features/stress/**/*",
+        "/package.json",
+        "/.moon/tasks/*.yml",
+        "/packages/*/moon.yml",
+        "/packages/*/vitest*.config.ts",
+        "/packages/*/src/**/*",
+      ]
   property:
     inputs: ["@group(written)"]
   # Each kind of test but unit runs apart, with no coverage (slice-014; dalbo-vitest-preset).
   integration:
     command: "vitest"
     args: ["run", "--config", "vitest.integration.config.ts"]
-    inputs:
-      [
+    inputs: [
         "$DALBO_TEST_RUN",
         "@group(sources)",
         { project: "^", group: "sources" },
@@ -49,6 +59,8 @@ tasks:
         "/.nvmrc",
         "@group(written)",
         "bin/**/*",
+        # `pnpm tests:list`, which one of these runs (slice-031e).
+        "/packages/vitest-preset/bin/testsList.ts",
         "package.json",
         "vitest.integration.config.ts",
         "/packages/*/package.json",
@@ -117,5 +129,12 @@ tasks:
     # Its config refuses to run it as an ordinary check.
     env:
       DALBO_SCENARIOS: "whole"
+    options:
+      cache: false
+  # Many dalbos at once, each case tried many times over (slice-031e): `pnpm stress`, and each daily; never `pnpm check`,
+  # and never from the cache, since what it looks for shows by chance.
+  stress:
+    command: "node"
+    args: ["tests/stress/stress.ts"]
     options:
       cache: false
