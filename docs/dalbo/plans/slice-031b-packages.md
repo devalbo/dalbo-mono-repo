@@ -94,6 +94,12 @@ Not measured yet: each package's unit run alone, against the one run now.
 
 ## What went differently from the plan, and why
 
+- **Six packages, not five:** `dalbo-store-tests`, the tests of the stores together, devalbo's on 2026-12-23. The contract has it.
+- **Each store's package, and `dalbo`, has a second entry,** `shared-test`, for tests alone (devalbo: "i approve"). The plan gave one to `dalbo-facts` alone.
+- **A store's move took two commits or three, not one:** the move, with its row and fences; then its own tests brought to cover it, since a move and a change aren't put together.
+- **In `dalbo`, 1,766 unit tests of 2,473 are left:** the rest went with what they test.
+- **A row not among those the plan names went down:** `tests/unit/commands` in `folder-sizes.approved.json`, to 23. The check refuses a row higher than what's there.
+
 ## Closeout
 
 ## Retro
@@ -121,4 +127,7 @@ Not measured yet: each package's unit run alone, against the one run now.
 - **2026-12-23:** step 3 built: released asks each of dalbo's own folders, by its path from the repo's top, tried once on real git in a scratch repo too; `package-rules` holds each package.json to its row, in `pnpm check`; and the lint's fences are each written once. The whole check passed at `4a3951d5`, 12 m 2 s.
 - **2026-12-23:** step 4 begun: `dalbo-facts` is a package, 76 files moved with their text the same but for imports, the shared test in it. Its own tests cover it whole, 177 of them. Ten imports planted in it and ten in `dalbo` are each refused, or allowed, as the contract says. `SliceState` was two things by one name, so the row's is `SliceStateWord` in the code, and its data as it was.
 - **2026-12-23:** asked of cl-albo1 (cl-vk7/325): where a store's own test helpers live, when dalbo's tests need them too. The three stores' packages wait on it.
-- **Next:** cl-albo1's answer, then `dalbo-store-sqlite`.
+- **2026-12-23:** devalbo: "i approve", a tests-only `shared-test` entry in each store's package; and "actually, let's move teh cross-store tests into its own package,too". Both in the contract (cl-albo1/881).
+- **2026-12-23:** step 4 done: `dalbo-store-sqlite`, `dalbo-store-json`, `dalbo-store-evolu`, then `dalbo-store-tests`, each in its commits, its fences in the one that moves it. Each store is covered whole by its own unit tests, the shared test among them. slice-031a's faults, three in SQLite, two in the JSON store and five in Evolu, are each caught by that store's own package alone; Evolu's stale list only by the other dalbo that's a process of its own, as cl-rp1 found.
+- **2026-12-23:** 135 wrong imports planted, each refused, or allowed, as the contract says. No test's name is lost but four, reworded on purpose. `drizzle-kit generate` finds nothing to do, and the 16 migration files are the same to the byte. `main`'s dalbo and this one say, exit and write the same on 145 commands. What moon reruns for a change in each package is what the contract says.
+- **Next:** the whole check at each package's head, the start-up times again, the shared store's copy read (case 6, once devalbo says it may be copied), then the hand-off to cl-rv1 and cl-rp1.
