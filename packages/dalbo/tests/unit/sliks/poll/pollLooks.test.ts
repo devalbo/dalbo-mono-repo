@@ -4,7 +4,7 @@ import { POLL_LOOKS } from "../../../../src/poll/pollWords.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
-import { rowsOf, rx, tx, txWorld } from "../txWorld.ts";
+import { rowsOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `poll` as a look (slice-012d, Design 6 and answer 29): its runs move `receipts`' and `--changed`'s

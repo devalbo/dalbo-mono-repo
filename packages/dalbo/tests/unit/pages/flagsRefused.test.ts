@@ -3,7 +3,7 @@ import { jsonPathSchema } from "dalbo-store-json";
 import { FLAGS_FILE } from "../../../src/workspace/workspaceConfig.ts";
 import { cli } from "../../helpers/cli.ts";
 import type { Fake } from "../../helpers/fakeContext.ts";
-import { countOf, ROOT, tx, txWorld } from "../sliks/txWorld.ts";
+import { countOf, ROOT, tx, txWorld } from "../../helpers/across/txWorld.ts";
 
 /**
  * `FLAGS_INVALID` where slik pages render, and nowhere else (slice-012f, answer 1; cl-rv1's R11): a slik write and

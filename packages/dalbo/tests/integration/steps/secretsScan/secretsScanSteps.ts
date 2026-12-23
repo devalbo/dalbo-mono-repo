@@ -1,9 +1,9 @@
 import { mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { freshFolder } from "../../../helpers/realDalbo.ts";
-import { Before, type DataTable, type DocString, Given, When } from "quickpickle";
+import { type DataTable, type DocString, Given, When } from "quickpickle";
 import { expect } from "vitest";
-import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { EVERY_SECRET, fileBytes, filled, hashOf, matchesIn, sha256 } from "./secretsScanNames.ts";
 import { APPROVED, LIST, repoOf, runCheck, WHY, writeList } from "./secretsScanRepo.ts";
 import { hexOf } from "../standInGit.ts";
@@ -12,14 +12,8 @@ import { hexOf } from "../standInGit.ts";
  * The secrets scan's steps (slice-024, A2 1: "Scenarios, runner widened"): files and git's list put in
  * place, the allow list written, `bin/scrubCheck.ts` run in the scenario's folder with a stand-in git
  * first on its PATH, and what it said read. Its scenarios open no store, so they run once, in the
- * SQLite set (`@store-setup:none`), as every scenario that opens none does.
+ * all-together set (`@store-setup:none`), as every scenario that opens none does.
  */
-
-Before((world: Scenario) => {
-  if (world.tagsMatch(["@store-setup:none"]) !== null && setStore() !== "sqlite")
-    world.context.skip();
-  return Promise.resolve();
-});
 
 /** A file put in the scenario's folder, as git sees it. */
 const put = async (world: Scenario, file: string, holds: string, as: string): Promise<void> => {

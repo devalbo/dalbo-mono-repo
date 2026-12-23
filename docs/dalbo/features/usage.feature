@@ -19,7 +19,7 @@ Feature: dalbo usage
 
   Rule: What's been run, by command
 
-    @slice:013a @test-id:USAGE-01
+    @slice:013a @test-id:USAGE-01 @store-setup:each
     Scenario: each command run, named with its runs
       Given these slices have been added:
         | slice     | name  |

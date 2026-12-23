@@ -1,10 +1,14 @@
 import { FACT_TYPES, JSONL_FS } from "dalbo-facts";
-import { Before, Given, Then } from "quickpickle";
+import { After, Before, Given, Then } from "quickpickle";
 import { readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { expect } from "vitest";
 import { z } from "zod";
-import { Scenario, setStore } from "../../helpers/featureWorld.ts";
+import { Scenario } from "../../helpers/featureWorld.ts";
+import { setStore } from "../../helpers/sets/setStore.ts";
+import { wrongAtItsEnd } from "../../helpers/sets/lookedAt.ts";
+import { setsFor, storeSetupOf } from "../../helpers/sets/setsFor.ts";
+import { testRunOf } from "dalbo-vitest-preset";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
 
@@ -14,13 +18,33 @@ import { storeOf } from "../../helpers/realDalbo.ts";
  * holds the rest.
  */
 
-// A scenario about the pair, or one store alone, in the parity set only (slice-003a1, chosen 8),
-// and set up there as the pair, the trio being the set's other scenarios' (slice-003a3).
+/**
+ * Which sets a scenario runs on, by its `store-setup` tag and the run (slice-031d): asked here, once, for them all.
+ * One about the pair is set up as it, all the stores together being the set's other scenarios' (slice-003a3).
+ */
 Before((world: Scenario) => {
-  if (world.tagsMatch(["@store-setup:sqlite-and-evolu"]) === null) return Promise.resolve();
-  if (setStore() === "parity") world.aboutThePair();
-  else world.context.skip();
+  const setup = storeSetupOf(world.info.tags);
+  if (!setsFor(setup, testRunOf()).has(setStore())) world.context.skip();
+  if (setup === "sqlite-and-evolu") world.aboutThePair();
   return Promise.resolve();
+});
+
+// After every other `After`: a holder let go, and what a step made read-only as it was (`Scenario.remove`).
+After({
+  weight: 1,
+  f: async (world: Scenario) => {
+    if (setStore() !== "all-together") return;
+    const { tags, errors } = world.info;
+    const wrong = await wrongAtItsEnd(world.folder, world.apart, {
+      setup: storeSetupOf(tags),
+      tags,
+    });
+    if (wrong === null) return;
+    // One that failed already keeps its own error first.
+    const failed: unknown = errors.at(-1);
+    if (failed instanceof Error) failed.message = `${failed.message}\n\n${wrong}`;
+    else throw new Error(wrong);
+  },
 });
 
 // Every feature's Background (the Gherkin style guide's rule 8): the set's store named, the

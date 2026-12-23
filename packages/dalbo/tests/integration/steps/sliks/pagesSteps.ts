@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { Before, type DataTable, type DocString, Given, Then, When } from "quickpickle";
+import { type DataTable, type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 
 /**
@@ -12,34 +12,6 @@ import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
  * where there's a JSON store, its own set and the trio's (`@store-setup:with-json`), the messages put in by
  * `facts import` (R9).
  */
-
-// The trio alone (slice-012c, R8's 22 and R9): the paired set, whose scenarios are the trio's but the pair's.
-Before((world: Scenario) => {
-  if (world.tagsMatch(["@store-setup:all-together"]) !== null && setStore() !== "parity")
-    world.context.skip();
-  return Promise.resolve();
-});
-
-Before((world: Scenario) => {
-  if (
-    world.tagsMatch(["@store-setup:with-json"]) !== null &&
-    !["jsonl-fs", "parity"].includes(setStore())
-  ) {
-    world.context.skip();
-  }
-  return Promise.resolve();
-});
-
-// A store with no JSON store (cl-albo1 msg 511): SQLite's set and Evolu's, the others holding one.
-Before((world: Scenario) => {
-  if (
-    world.tagsMatch(["@store-setup:without-json"]) !== null &&
-    !["sqlite", "evolu"].includes(setStore())
-  ) {
-    world.context.skip();
-  }
-  return Promise.resolve();
-});
 
 /** The pages under the root before a write, the logs left out: what `only these pages changed` compares. */
 const before = new WeakMap<Scenario, Readonly<Record<string, string>>>();

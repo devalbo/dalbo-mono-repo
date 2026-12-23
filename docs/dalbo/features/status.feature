@@ -20,7 +20,7 @@ Feature: dalbo status
 
   Rule: A line each agent the rows name, its message part counted, its slices part the stub
 
-    @slice:012e @test-id:STATUS-01
+    @slice:012e @test-id:STATUS-01 @store-setup:each
     Scenario: writers and addressees, each counted, names of two lengths unpadded
       Given the store holds these messages:
         | message    | to     | text          |

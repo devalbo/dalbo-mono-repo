@@ -1,10 +1,8 @@
-import { chmod, copyFile, mkdir, readdir } from "node:fs/promises";
+import { chmod, copyFile, mkdir, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { QuickPickleWorld } from "quickpickle";
 import { expect } from "vitest";
 import { existsSync } from "node:fs";
-import { z } from "zod";
-import type { Inferred } from "dalbo-brands";
 import {
   type FilePath,
   filePathSchema,
@@ -25,6 +23,9 @@ import {
 } from "./realDalbo.ts";
 import { jsonCounts, logsOf, rootOf } from "./jsonStoreHeld.ts";
 import { type Counts, storeCounts } from "./storeCounts.ts";
+import { EndsApart } from "./sets/endsApart.ts";
+import type { RowCount, StoreSet } from "./sets/sets.contract.ts";
+import { setStore, setStoreId } from "./sets/setStore.ts";
 import { RELAY_WITH_LOGIN } from "dalbo-facts/shared-test";
 
 /**
@@ -50,39 +51,10 @@ export const beforeEachCommand = (read: BeforeCommand): void => {
   beforeCommands.push(read);
 };
 
-/**
- * The sets, each a store's id in the config `init` makes for it: SQLite, Evolu, the JSON store
- * (slice-003a3), and `parity`, whose entry names the three (slice-003a3, Validation 2; H2).
- */
-export const FEATURE_STORES = ["sqlite", "evolu", JSONL_FS, "parity"] as const;
-export const featureStoreSchema = z.enum(FEATURE_STORES);
-export type FeatureStore = Inferred<typeof featureStoreSchema>;
-
-/**
- * The set's store: its project's `DALBO_FEATURE_STORE` (vitest.config.ts; slice-003a1, Design 1),
- * which every scenario's commands are run with; a project without one is refused, never defaulted.
- */
-export const setStore = (): FeatureStore => {
-  const raw = process.env["DALBO_FEATURE_STORE"];
-  if (raw === undefined) {
-    throw new Error("the features run in a set: DALBO_FEATURE_STORE names its store");
-  }
-  return featureStoreSchema.parse(raw);
-};
-
-/** The set's words for where a write went: `{{store}}` within a doc string's line. */
-export const storeWords = (): string =>
-  ({
-    sqlite: "sqlite",
-    evolu: "evolu",
-    [JSONL_FS]: "jsonl-fs",
-    parity: "sqlite, evolu and jsonl-fs",
-  })[setStore()];
-
 /** A scenario: its folder, what's read-only in it, what its last command did, and the stores before it. */
 export class Scenario extends QuickPickleWorld {
   private at: FilePath | null = null;
-  private readonly locked: FilePath[] = [];
+  private locked: { readonly path: FilePath; readonly mode: number }[] = [];
   private last: RealRun | null = null;
   private before: Counts | null = null;
   /** `Given DALBO_STORE is unset`: dalbo's own default, not the set's (G3). */
@@ -91,11 +63,13 @@ export class Scenario extends QuickPickleWorld {
   private relayless = false;
   /**
    * A scenario about the pair (`@store-setup:sqlite-and-evolu`, storeSteps.ts) or a store version 1 made, which was
-   * SQLite and Evolu alone: in the parity set, set up as the pair, not the trio (slice-003a3).
+   * SQLite and Evolu alone: in the all-together set, set up as the pair, not the trio (slice-003a3).
    */
   private pairOnly = false;
   /** What a scenario sets for every command after it (slice-033: the wait for a lock). */
   private readonly setFor: Record<string, string> = {};
+  /** How its stores are meant to end apart, if they are (slice-031d). */
+  readonly apart = new EndsApart();
 
   override async init(): Promise<void> {
     await super.init();
@@ -150,17 +124,27 @@ export class Scenario extends QuickPickleWorld {
     this.pairOnly = pair;
   }
 
+  /** Rows were written to `store` alone, by hand: how many it alone holds as the scenario ends. */
+  rowsPutIn(store: Exclude<StoreSet, "all-together">, left: RowCount): void {
+    this.apart.putIn = { store, left };
+  }
+
+  /** A store was broken by hand: its rows aren't looked at. */
+  brokenByHand(): void {
+    this.apart.broken = true;
+  }
+
   /** Whether the scenario's stores include `store`: the set's, the pair's or the trio's. */
   holds(store: "sqlite" | "evolu" | typeof JSONL_FS): boolean {
     const set = setStore();
-    if (set !== "parity") return set === store;
+    if (set !== "all-together") return set === store;
     return store !== JSONL_FS || !this.pairOnly;
   }
 
   /**
    * What `init` is told to make the set's store: the JSON store and the trio at the scenario's root
    * (slice-003a3, Design 6), which the steps find there, never from the config (Design 11); the
-   * pair, in the parity set, for a scenario about it.
+   * pair, in the all-together set, for a scenario about it.
    */
   initStore(): string {
     const { store, root } = this.setsUp();
@@ -181,7 +165,7 @@ export class Scenario extends QuickPickleWorld {
   private setsUp(): { readonly store: string; readonly root: FilePath | null } {
     const store = setStore();
     if (store === "sqlite" || store === "evolu") return { store, root: null };
-    if (store === "parity" && this.pairOnly) return { store: "parity", root: null };
+    if (store === "all-together" && this.pairOnly) return { store: "parity", root: null };
     return { store: store === JSONL_FS ? "jsonl-fs" : "trio", root: rootOf(this.folder) };
   }
 
@@ -215,7 +199,7 @@ export class Scenario extends QuickPickleWorld {
     const { vars, args } = readCommand(commandSchema.parse(filled));
     const sliceCommand = args[0] === "slice" || args[0] === "slices";
     const relay = sliceCommand ? this.sliceRelay() : [];
-    const store = this.storeUnset ? "" : setStore();
+    const store = this.storeUnset ? "" : setStoreId();
     return dalbo(this.folder, [...args, ...relay], { DALBO_STORE: store, ...this.setFor, ...vars });
   }
 
@@ -228,7 +212,7 @@ export class Scenario extends QuickPickleWorld {
     const store = storeOf(this.folder);
     const kind = setStore();
     const has = (each: "sqlite" | "evolu" | typeof JSONL_FS): boolean =>
-      kind === each || kind === "parity";
+      kind === each || kind === "all-together";
     expect(
       {
         sqlite: existsSync(join(store, STORE_FILES.sqlite)),
@@ -286,15 +270,26 @@ export class Scenario extends QuickPickleWorld {
     await mkdir(folder, { recursive: true });
     const files = await readdir(folder, { recursive: true });
     for (const file of [...files.map((each) => join(folder, each)), folder]) {
-      const path = filePathSchema.parse(file);
-      await chmod(path, 0o555);
-      this.locked.unshift(path);
+      await this.lockAlone(filePathSchema.parse(file));
     }
   }
 
+  /** Makes one file or folder read-only, and nothing in it, until the scenario ends. */
+  async lockAlone(path: FilePath): Promise<void> {
+    const { mode } = await stat(path);
+    await chmod(path, mode & 0o555);
+    this.locked.unshift({ path, mode });
+  }
+
+  /** Makes what was locked writable again, each as it was. */
+  async unlock(): Promise<void> {
+    const locked = this.locked;
+    this.locked = [];
+    // One may be gone: SQLite takes its own `-shm` away.
+    for (const { path, mode } of locked) if (existsSync(path)) await chmod(path, mode);
+  }
+
   async remove(): Promise<void> {
-    for (const path of this.locked) {
-      await chmod(path, 0o755);
-    }
+    await this.unlock();
   }
 }

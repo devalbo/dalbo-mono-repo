@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { jsonPathSchema } from "dalbo-store-json";
-import { ROOT, rowsOf, tx, txWorld } from "./txWorld.ts";
+import { ROOT, rowsOf, tx, txWorld } from "../../helpers/across/txWorld.ts";
 
 /**
  * `sliks tx` sending (slice-012d, Design 1; TX-01 to TX-03, TX-06, TX-08 and TX-09 as units): each

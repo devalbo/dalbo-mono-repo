@@ -5,7 +5,7 @@ import { changedShown } from "../../../../src/sliks/reads/changedCli.ts";
 import { changedSchema } from "../../../../src/sliks/queries/changed.ts";
 import { factOfSchema, FACTS, agentSchema } from "dalbo-facts";
 import { idOf, rawRowOf } from "dalbo-facts/shared-test";
-import { rowsOf, txWorld } from "../txWorld.ts";
+import { rowsOf, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `slices --changed` (slice-012d, Design 5; the contract's answers 2 and 26): each fact of the

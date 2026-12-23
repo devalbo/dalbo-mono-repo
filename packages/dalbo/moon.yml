@@ -4,10 +4,14 @@ layer: "tool"
 fileGroups:
   # What opens a store as a command does, for dalbo's tests and for those of the stores together (slice-031b).
   sources: ["src/**/*", "shared-test/**/*"]
-  # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, and plans are read against
-  # the plan template by one; the commands' contracts are tests. A change to any reruns them.
-  docs:
-    ["/docs/dalbo/slice-lifecycle.md", "/docs/dalbo/plans/TEMPLATE.md", "/docs/dalbo/features/**/*"]
+  # What the unit tests read: the lifecycle doc's state diagram is held to SLICE_MOVES by one, and plans are read
+  # against the plan template by several. The integration tests and the scenarios read the template alone.
+  docs: ["/docs/dalbo/slice-lifecycle.md", "/docs/dalbo/plans/TEMPLATE.md"]
+  # The commands' contracts, which are tests: the scenarios' alone.
+  features: ["/docs/dalbo/features/**/*"]
+  helpers: ["tests/helpers/**/*"]
+  # The files dalbo ships beside its code, read by it and held to it by tests (cl-vk7/329#8; slice-031d).
+  written: ["schemas/**/*", "defaults/**/*"]
 tasks:
   # Every tag on a test, in every package and every feature, held to the one list (slice-031f). It's dalbo's, having
   # the catalog and quickpickle. It asks git which files; the inputs are for moon's cache alone.
@@ -27,8 +31,9 @@ tasks:
         "/pnpm-lock.yaml",
       ]
   coverage:
-    # The files dalbo ships beside its code, which tests hold to it (cl-vk7/329#8).
-    inputs: ["@group(docs)", "schemas/**/*", "defaults/**/*"]
+    inputs: ["@group(docs)", "@group(written)"]
+  property:
+    inputs: ["@group(written)"]
   # Each kind of test but unit runs apart, with no coverage (slice-014; dalbo-vitest-preset).
   integration:
     command: "vitest"
@@ -37,7 +42,11 @@ tasks:
         "$DALBO_TEST_RUN",
         "@group(sources)",
         { project: "^", group: "sources" },
-        "@group(tests)",
+        "@group(helpers)",
+        "tests/integration/**/*",
+        "/docs/dalbo/plans/TEMPLATE.md",
+        "/.nvmrc",
+        "@group(written)",
         "bin/**/*",
         # `pnpm tests:list`, which one of these runs (slice-031e).
         "/packages/vitest-preset/bin/testsList.ts",
@@ -54,13 +63,16 @@ tasks:
         "$DALBO_TEST_RUN",
         "@group(sources)",
         { project: "^", group: "sources" },
-        "@group(tests)",
+        "@group(helpers)",
+        "tests/seams/**/*",
+        "@group(written)",
         "bin/**/*",
         "package.json",
         "vitest.seams.config.ts",
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
+  # An ordinary check's: each scenario on all the stores together, and on one alone where it's about that.
   scenarios:
     command: "vitest"
     args: ["run", "--config", "vitest.scenarios.config.ts"]
@@ -69,14 +81,45 @@ tasks:
         "$DALBO_TEST_RUN",
         "@group(sources)",
         { project: "^", group: "sources" },
-        "@group(tests)",
-        "@group(docs)",
+        "@group(helpers)",
+        "tests/integration/steps/**/*",
+        "@group(features)",
+        "/docs/dalbo/plans/TEMPLATE.md",
+        "/.nvmrc",
+        "@group(written)",
         "bin/**/*",
         "package.json",
         "vitest.scenarios.config.ts",
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
+  # A whole check's, `pnpm check:whole`, and a daily's: each on every store it could differ on, and never from the
+  # cache, so an ordinary pass is never taken for one (slice-031d).
+  scenarios-whole:
+    command: "vitest"
+    args: ["run", "--config", "vitest.scenarios.config.ts"]
+    inputs:
+      [
+        "$DALBO_TEST_RUN",
+        "@group(sources)",
+        { project: "^", group: "sources" },
+        "@group(helpers)",
+        "tests/integration/steps/**/*",
+        "@group(features)",
+        "/docs/dalbo/plans/TEMPLATE.md",
+        "/.nvmrc",
+        "@group(written)",
+        "bin/**/*",
+        "package.json",
+        "vitest.scenarios.config.ts",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+    # Its config refuses to run it as an ordinary check.
+    env:
+      DALBO_SCENARIOS: "whole"
+    options:
+      cache: false
   # Many dalbos at once, each case tried many times over (slice-031e): `pnpm stress`, and each daily; never `pnpm check`,
   # and never from the cache, since what it looks for shows by chance.
   stress:

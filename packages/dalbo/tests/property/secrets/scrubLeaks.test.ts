@@ -7,7 +7,7 @@ import { type Reading, type ReadWords, readWords, UNREAD } from "../../../src/re
 import type { Declared } from "../../../src/recording/recorded.ts";
 import { scrubText, scrubWords } from "../../../src/recording/scrub.ts";
 import { generated, type Random } from "dalbo-vitest-preset";
-import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "./secrets.ts";
+import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "../../helpers/across/secrets.ts";
 
 /**
  * slice-012a, V2, the leak property (Done when 1, "cl-rv1's property test"): a secret of each kind,

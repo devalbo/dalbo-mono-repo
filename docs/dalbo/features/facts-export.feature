@@ -22,7 +22,7 @@ Feature: dalbo facts export
 
   Rule: Every row, out to one zip
 
-    @slice:003a2d @test-id:EXPORT-01
+    @slice:003a2d @test-id:EXPORT-01 @store-setup:each
     Scenario: the store's slices, exported
       Given these slices have been added:
         | slice     | name |

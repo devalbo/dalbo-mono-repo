@@ -23,6 +23,7 @@ export const fenceSchema = z.enum([
   "for tests alone",
   "for its own tests, by path",
   "for dalbo-store-tests alone",
+  "from another kind's folder",
 ]);
 export type Fence = Inferred<typeof fenceSchema>;
 const FENCE = fenceSchema.enum;
@@ -251,10 +252,40 @@ const OVERRIDE_ROWS = [
   ),
 ];
 
+/** Each kind of test from every other's folder, and what they share from each (slice-031d, KINDS-1). */
+const KINDS = ["unit", "seams", "property", "integration"];
+const otherKinds = (kind: string, path: string): readonly string[] =>
+  whole(...KINDS.filter((other) => other !== kind).map((other) => path.replace("<kind>", other)));
+const KIND_ROWS = ["dalbo", "store-tests", "facts"].flatMap((name) => [
+  ...rows(
+    [`${name}/tests/helpers/planted.ts`],
+    otherKinds("helpers", "../<kind>/planted.ts"),
+    FENCE["from another kind's folder"],
+  ),
+  ...KINDS.flatMap((kind) => [
+    ...rows(
+      [`${name}/tests/${kind}/planted.ts`],
+      otherKinds(kind, "../<kind>/planted.ts"),
+      FENCE["from another kind's folder"],
+    ),
+    ...rows(
+      [`${name}/tests/${kind}/deeper/planted.ts`],
+      otherKinds(kind, "../../<kind>/a/b.ts"),
+      FENCE["from another kind's folder"],
+    ),
+    ...rows(
+      [`${name}/tests/${kind}/deeper/planted.ts`],
+      whole(`../../${kind}/planted.ts`, "../../helpers/planted.ts", "../planted.ts"),
+      null,
+    ),
+  ]),
+]);
+
 export const FENCE_ROWS: readonly FenceRow[] = [
   ...NODE_ROWS,
   ...STORE_ROWS,
   ...PACKAGE_ROWS,
   ...TEST_ROWS,
   ...OVERRIDE_ROWS,
+  ...KIND_ROWS,
 ];

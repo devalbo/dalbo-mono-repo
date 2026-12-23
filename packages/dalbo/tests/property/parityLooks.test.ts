@@ -3,8 +3,8 @@ import { generatedAsync, type Random } from "dalbo-vitest-preset";
 import { StoreParityError } from "../../src/facts/parity/gaps.ts";
 import type { DalboFacts, FactId, FactOf } from "dalbo-facts";
 import { ownerSetFact, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { partsInMemory } from "../seams/looks/partsInMemory.ts";
-import { endsWithin, turnsGone } from "../seams/looks/turns.ts";
+import { partsInMemory } from "../helpers/across/partsInMemory.ts";
+import { endsWithin, turnsGone } from "../helpers/across/turns.ts";
 
 /**
  * P-ORDER (slice-033, its contract's cases 6 to 8, 14, 16 and 20; cl-rv1's verification): whatever order

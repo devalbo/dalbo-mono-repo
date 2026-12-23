@@ -5,7 +5,7 @@ inheritedBy:
   tags: ["property"]
 fileGroups:
   sources: ["src/**/*"]
-  tests: ["tests/**/*"]
+  helpers: ["tests/helpers/**/*"]
 tasks:
   property:
     command: "vitest"
@@ -15,7 +15,8 @@ tasks:
       [
         "@group(sources)",
         { project: "^", group: "sources" },
-        "@group(tests)",
+        "@group(helpers)",
+        "tests/property/**/*",
         "bin/**/*",
         "package.json",
         "vitest.property.config.ts",

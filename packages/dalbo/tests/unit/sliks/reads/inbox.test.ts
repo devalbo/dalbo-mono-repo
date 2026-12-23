@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
-import { countOf, rx, tx, txWorld } from "../txWorld.ts";
+import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `dalbo inbox --unread` (slice-012e, Design 1; INBOX-01 and INBOX-02 as units): every agent with a

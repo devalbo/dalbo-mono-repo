@@ -25,7 +25,7 @@ Feature: dalbo facts migrate
   Rule: Refused, nothing written
 
     # S12: a folder no dalbo has set up, refused as by any command.
-    @test-id:MIGRATE-01
+    @test-id:MIGRATE-01 @store-setup:each
     Scenario: a store not set up
       Given the store hasn't been set up
       When I run "pnpm dalbo facts migrate --author devalbo"
@@ -128,7 +128,7 @@ Feature: dalbo facts migrate
     journal, each written row labelled `migrated` by the runner, and every row naming a changed id
     with it; then moves its config's claim to the newest; no backup, its history being git's. A row
     of no kind any dalbo had is refused, naming its log and line, and nothing is changed. Set up as
-    the trio, in the parity set alone.
+    the trio, in the all-together set alone.
 
     @test-id:MIGRATE-06 @store-setup:all-together
     Scenario: a JSON store a migration behind, brought up
@@ -257,7 +257,7 @@ Feature: dalbo facts migrate
       And it exits 2
       And the JSON store still claims the version before slice-012c's
 
-    @slice:012c @test-id:MIGRATE-J5 @store-setup:with-json
+    @slice:012c @test-id:MIGRATE-J5 @store-setup:json-only
     Scenario: a message replaced, seen and answered: every row naming a changed id rewritten, every reference read back
       Given these slices have been added:
         | slice     | name  |

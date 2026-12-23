@@ -1,6 +1,6 @@
 tags: ["library"]
 layer: "library"
 tasks:
-  # The lint's config is read back by two tests, and it reads the workspace's packages (slice-031f).
+  # The lint's config is read back by two tests, and it reads the packages of the workspace, the archive's among them (slice-031f).
   coverage:
-    inputs: ["/oxlint.config.ts", "/pnpm-workspace.yaml"]
+    inputs: ["/oxlint.config.ts", "/pnpm-workspace.yaml", "/archive/dalbo/package.json"]

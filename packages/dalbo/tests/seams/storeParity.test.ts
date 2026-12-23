@@ -29,8 +29,13 @@ import { fakeContext } from "../helpers/fakeContext.ts";
 import { jsonStorage } from "../helpers/jsonStores.ts";
 import { LOCK_FOLDER } from "dalbo-store-json/shared-test";
 import { configOf } from "../helpers/storeConfigs.ts";
-import { AUTHOR, landingBetween, partsInMemory, type PartsOptions } from "./looks/partsInMemory.ts";
-import { endsWithin, turnsGone } from "./looks/turns.ts";
+import {
+  AUTHOR,
+  landingBetween,
+  partsInMemory,
+  type PartsOptions,
+} from "../helpers/across/partsInMemory.ts";
+import { endsWithin, turnsGone } from "../helpers/across/turns.ts";
 
 /**
  * slice-033's parity at its seam (its contract, cases 6 to 10, 12, 14, 16 and 20): `devParityStore` over

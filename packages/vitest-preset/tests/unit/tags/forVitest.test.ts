@@ -37,9 +37,9 @@ describe("a run's list of tags", () => {
     ]);
   });
 
-  it.each(["check", "daily"] as const)("says what's skipped, in a %s", (run) => {
+  it.each(["check", "whole", "daily"] as const)("says what's skipped, in a %s", (run) => {
     const files = filesOf({ "a.ts": tagging(...STOPPED, ...DAILY, ...RUN) });
-    const skipped = run === "check" ? [...STOPPED, ...DAILY] : STOPPED;
+    const skipped = run === "daily" ? STOPPED : [...STOPPED, ...DAILY];
     const named = new Set([...STOPPED, ...DAILY, ...RUN]);
     expect(tagsForVitest(files.values(), run).filter(({ name }) => named.has(name))).toEqual(
       [...STOPPED, ...DAILY, ...RUN]
@@ -71,7 +71,9 @@ describe("which run it is", () => {
     expect(testRunOf()).toBe("check");
     vi.stubEnv("DALBO_TEST_RUN", "daily");
     expect(testRunOf()).toBe("daily");
-    expect(() => testRunOf("dayly")).toThrow("DALBO_TEST_RUN is check or daily, not dayly");
+    expect(() => testRunOf("dayly")).toThrow(
+      "DALBO_TEST_RUN is one of check, whole, daily, not dayly",
+    );
   });
 });
 

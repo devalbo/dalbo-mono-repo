@@ -14,7 +14,7 @@ Feature: Any number of dalbos, one store
 
   Which sets a scenario runs on, by its `@store-setup:`: `with-sqlite`, those with SQLite; `with-evolu`, those with Evolu;
   `folder-lock`, those whose writes take the folder's lock, every one but SQLite alone; `all-together`, the three stores;
-  `sqlite-and-evolu`, the pair; `sqlite-only` and `evolu-only`, that store alone; `single`, never the parity set.
+  `sqlite-and-evolu`, the pair; `sqlite-only` and `evolu-only`, that store alone; `single`, never the all-together set.
 
   Background:
     Given the store is the set's

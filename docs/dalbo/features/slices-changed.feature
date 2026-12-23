@@ -25,7 +25,7 @@ Feature: dalbo slices --changed
 
   Rule: Each of its slices' facts since its last look, by whoever made it
 
-    @slice:012d @test-id:CHG-01
+    @slice:012d @test-id:CHG-01 @store-setup:each
     Scenario: a first look: every fact of its slice, the others' slices not
       Given slice-001 is planned
       When cl-rv1 runs "pnpm dalbo slices --changed --self"

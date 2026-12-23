@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cli, type Ran } from "../helpers/cli.ts";
 import type { Fake } from "../helpers/fakeContext.ts";
-import { ROOT, tx, txWorld } from "../unit/sliks/txWorld.ts";
+import { ROOT, tx, txWorld } from "../helpers/across/txWorld.ts";
 
 /**
  * slice-033's case 19 (its contract's C20): a message sent while a read looks at the boxes' files and

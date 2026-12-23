@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
-import { Given, Then, When } from "quickpickle";
+import { type DocString, Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { type CsvRow, csvOf, csvRowsOf, csvTextSchema } from "../../../../src/facts/export/csv.ts";
 import {
@@ -15,6 +15,9 @@ import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
+import { withoutCommandsRan } from "../../../helpers/scenarioOutput.ts";
+import { setStore } from "../../../helpers/sets/setStore.ts";
+import { expectShown } from "../../../helpers/sets/shown.ts";
 import { importOf } from "./sliksSteps.ts";
 import { join } from "node:path";
 
@@ -159,6 +162,15 @@ Given("the store's config is gone, its JSON store's logs kept", async (world: Sc
 
 When(/^(\S+) is imported into the set's store$/u, async (world: Scenario, zip: string) => {
   await world.runAsAsked(importOf(world, zip));
+});
+
+// An import's last line, said by a set with a JSON store and by no other: held to be there, or not, and then left out.
+const JSON_LINE = /^dalbo: the JSON store in .+\/records\/store, its pages written: \d+\n/gmu;
+Then("it prints, the JSON store's own line aside:", async (world: Scenario, said: DocString) => {
+  const shown = withoutCommandsRan(world.ran.stdout);
+  const has = setStore() === "jsonl-fs" || setStore() === "all-together";
+  expect(shown.match(JSON_LINE) ?? []).toHaveLength(has ? 1 : 0);
+  await expectShown(shown.replaceAll(JSON_LINE, ""), said.toString());
 });
 
 // The import's JSON store built apart and put in place only when checked (cl-albo1 msg 504): a refused one leaves the

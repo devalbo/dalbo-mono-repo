@@ -1,6 +1,6 @@
-import { cli } from "../../helpers/cli.ts";
-import { type Fake, fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
-import { NOTHING } from "../../helpers/fakeLayout.ts";
+import { cli } from "../cli.ts";
+import { type Fake, fakeContext, workspaceFiles } from "../fakeContext.ts";
+import { NOTHING } from "../fakeLayout.ts";
 
 /**
  * `sliks tx`'s world (slice-012d, part 3): a store, a JSON store's or none, cl-vk7 running, and

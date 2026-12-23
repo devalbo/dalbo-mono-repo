@@ -36,8 +36,8 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   filter: `npx vitest run --tagsFilter 'slice:012d'`, `'test-id:TX-02*'`, `'slice:012d && !test-id:TX-02'`. To see what's
   skipped, `npx vitest list --tagsFilter 'blocked-by:*'`; a skipped test that a `shared-test/` declares isn't shown.
 - **A tag can stop a test:** `blocked-by:` anything and `test-phase:by-hand` never run, and `test-phase:daily+` and
-  `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`, `check` where it isn't set, or `daily`; each
-  moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
+  `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `whole`, or
+  `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
 - **`featureTags`,** a plugin put after quickpickle's, gives a feature's scenarios their tags and their own lines, so
   `a.feature:34` runs that one. `tagsOfFeatures` is their list.
 - **`tagFaults` and `tagsReport`** are the check, run by dalbo's `test-tags` task over every package's tests: a tag not in the

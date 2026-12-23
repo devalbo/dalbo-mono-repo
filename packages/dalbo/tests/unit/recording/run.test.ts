@@ -8,7 +8,7 @@ import { runRecorded } from "../../../src/recording/run.ts";
 import { cli } from "../../helpers/cli.ts";
 import { type Fake, type FakeOptions, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
-import { TRIO_SEEN } from "../../helpers/trio.ts";
+import { TRIO_SEEN } from "../../helpers/sets/trio.ts";
 import type { Files } from "../../../src/adapters/ports.ts";
 import type { Ran } from "../../../src/recording/row.ts";
 import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
