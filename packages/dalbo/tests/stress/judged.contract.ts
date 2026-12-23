@@ -41,6 +41,8 @@ export const tryFaultSchema = z.strictObject({
     "stores-differ",
     "broken",
     "half-there",
+    "record-lost",
+    "not-killed",
     "nothing-looked-at",
   ]),
   /** The store it's in; null for a command's, or where no one store is at fault. */
@@ -83,3 +85,15 @@ export const killedTriedSchema = z.strictObject({
   ),
 });
 export type JudgeKilled = (tried: Inferred<typeof killedTriedSchema>) => readonly TryFault[];
+
+/** STRESS-02: how many of the try's commands each store has a record of, of how many were run. */
+export const recordsKeptSchema = z.strictObject({
+  run: defaultBranded("CommandsRun", z.int().positive()).schema(),
+  kept: z.array(
+    z.strictObject({
+      store: storeNameSchema,
+      records: defaultBranded("RecordsKept", z.int().nonnegative()).schema(),
+    }),
+  ),
+});
+export type JudgeRecords = (tried: Inferred<typeof recordsKeptSchema>) => readonly TryFault[];

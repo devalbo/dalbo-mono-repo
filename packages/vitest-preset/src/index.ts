@@ -34,6 +34,7 @@ export {
 export type { CoverageMinimum, OwnKind, PackageManifest, WorkspacePackageName } from "./preset.ts";
 export { COVERAGE_FOLDER, testKindSchema, testReportOf } from "./reports.ts";
 export type { TestKind } from "./reports.ts";
+export { configFileSchema, DAILY_KINDS, kindOfConfig } from "./daily/kinds.ts";
 export { APPROVALS_FILE, approvalsIn, approvalsSchema, checkExclusions } from "./exclusions.ts";
 export type { Approval, ExclusionsReport } from "./exclusions.ts";
 export {

@@ -120,13 +120,14 @@ describe("a run's setup files (slice-031a, item 132)", () => {
 });
 
 describe("the kinds", () => {
-  it("are unit, integration, property, seams and scenarios, each with a report of its own", () => {
+  it("are unit, integration, property, seams, scenarios and stress, each with a report of its own", () => {
     expect(testKindSchema.options).toEqual([
       "unit",
       "integration",
       "property",
       "seams",
       "scenarios",
+      "stress",
     ]);
     expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(5);
   });

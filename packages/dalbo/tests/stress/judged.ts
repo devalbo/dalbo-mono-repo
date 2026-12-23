@@ -2,6 +2,7 @@ import type { Inferred } from "dalbo-brands";
 import {
   type JudgeAfterKill,
   type JudgeKilled,
+  type JudgeRecords,
   type JudgeSends,
   type heldMessageSchema,
   type Ran,
@@ -104,3 +105,16 @@ export const judgeKilled: JudgeKilled = ({ after, whole, held }) => {
       : []),
   ];
 };
+
+export const judgeRecords: JudgeRecords = ({ run, kept }) => [
+  ...(kept.length === 0 ? [fault("nothing-looked-at", "no store")] : []),
+  ...kept
+    .filter(({ records }) => Number(records) !== Number(run))
+    .map(({ store, records }) =>
+      fault("record-lost", `${records} of ${run} commands' records`, store),
+    ),
+];
+
+/** A writer meant to be killed that ended by itself: the try tried nothing. */
+export const judgeWasKilled = (run: Ran): readonly TryFault[] =>
+  run.exit === null && !run.pastItsBound ? [] : [fault("not-killed", printedBy(run))];

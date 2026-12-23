@@ -76,3 +76,10 @@ tasks:
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
+  # Many dalbos at once, each case tried many times over (slice-031e): `pnpm stress`, and each daily; never `pnpm check`,
+  # and never from the cache, since what it looks for shows by chance.
+  stress:
+    command: "node"
+    args: ["tests/stress/stress.ts"]
+    options:
+      cache: false

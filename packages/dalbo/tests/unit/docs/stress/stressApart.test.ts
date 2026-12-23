@@ -8,7 +8,7 @@ import { z } from "zod";
  * loaded, and asked whether it would take a file in `features/stress/`.
  */
 
-const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
+const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..", "..");
 const CASE = join(ROOT, "docs", "dalbo", "features", "stress", "planted.feature");
 const ORDINARY = join(ROOT, "docs", "dalbo", "features", "slices.feature");
 

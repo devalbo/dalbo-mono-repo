@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { fsUsedIn, sourcesOfPackages } from "../fsUsed.ts";
+import { fsUsedIn, sourcesOfPackages } from "../../../stress/fsUsed.ts";
 
 /**
  * DAILY-01c (slice-031e): each function of `node:fs` a package's `src/` takes that changes a file is a step the module
  * counts, and can kill before. Each is called, with the module loaded: no list of the module's is believed.
  */
 
-const HELPERS = join(import.meta.dirname, "..");
+const HELPERS = join(import.meta.dirname, "..", "..", "..", "stress");
 const MODULE = pathToFileURL(join(HELPERS, "killedAtAStep.ts")).href;
 /** What changes nothing. A name in neither this nor `fsCalls.ts` fails, so a new one is looked at. */
 const READS = new Set(
