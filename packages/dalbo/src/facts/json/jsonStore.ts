@@ -14,7 +14,7 @@ import {
 import type { StoreFolder } from "../storeWhere.ts";
 import type { FileOps } from "./fileOps.ts";
 import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
-import { readAll, readLogs } from "./jsonRead.ts";
+import { type ReadAll, readingAll, readLogs } from "./jsonRead.ts";
 import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
 import {
   type PageSaid,
@@ -111,6 +111,8 @@ interface Opened<S extends FactSchemas<S>> {
   readonly files: JsonFiles;
   readonly author: Agent;
   readonly lists: RepoLists;
+  /** Every log read now, one unchanged since this store last read it not checked again (slice-036). */
+  readonly readAll: ReadAll;
 }
 
 /**
@@ -132,7 +134,7 @@ const keptIn = async <S extends FactSchemas<S>>(
 ): Promise<JsonWritten> => {
   const { ops, said } = opened.ports;
   await replayedIn(opened);
-  const read = await readAll(ops, opened.files, opened.schemas, said);
+  const read = await opened.readAll();
   const holding = new Set(read.rows.map(({ stored }) => stored.id));
   const fresh = rows.filter(
     ({ id }, at) => !holding.has(id) && rows.findIndex((row) => row.id === id) === at,
@@ -229,7 +231,8 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
   lists: RepoLists = DEFAULT_LISTS,
 ): Promise<JsonStore<S>> => {
   const files = jsonFilesAt(place.root);
-  const opened: Opened<S> = { schemas, place, ports, files, author, lists };
+  const readAll = readingAll(ports.ops, files, schemas, ports.said);
+  const opened: Opened<S> = { schemas, place, ports, files, author, lists, readAll };
   const { locking: locked, exclusive } = lockedOver({ ...ports, folder: place.lockFolder, held });
   const replayed = async (): Promise<void> => {
     if ((await ports.ops.read(files.journal)) !== null) {
@@ -251,7 +254,7 @@ export const openJsonStore = async <S extends FactSchemas<S>>(
     keep: (rows) => locked((hold) => withPages(keepHeld(rows, hold))),
     list: async (type) => {
       await replayed();
-      const read = await readAll(ports.ops, files, schemas, ports.said);
+      const read = await readAll();
       return read.rows
         .filter((row) => row.type === type)
         .map(({ stored }) => parseStored(schemas[type], stored));
