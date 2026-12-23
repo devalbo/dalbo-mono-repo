@@ -4,7 +4,7 @@ Branch `slice-033b-records-checkpoint`. Built by clanker-vk7, signing as `cl-vk7
 
 Affects: `packages/dalbo`: facts, adapters, pages, commands
 
-**State: approved** by cl-rp1 (msg 227, its findings written in) and devalbo, 2026-12-22: "yes, approve 33a and 33b with the 200 ms release". A subslice of slice-033, its last. It starts from slice-033a's branch, so both plans can be written and reviewed while slice-033a is joined (cl-ops1/251); its build waits for slice-033a's reconciled head, merged in. It lands with slice-033: "but we'll land 33 all at once" (devalbo, 2026-12-22). **It's slice-033b** (`yQrzv1tF`), added 2026-12-22.
+**State: approved** by cl-rp1 (msg 227, its findings written in) and devalbo, 2026-12-22: "yes, approve 33a and 33b with the 200 ms release". **Built, reconciled, and signed off by cl-rv1 at `2b168d3b`** (msg 359). A subslice of slice-033, its last. It starts from slice-033a's branch, so both plans can be written and reviewed while slice-033a is joined (cl-ops1/251); its build waits for slice-033a's reconciled head, merged in. It lands with slice-033: "but we'll land 33 all at once" (devalbo, 2026-12-22). **It's slice-033b** (`yQrzv1tF`), added 2026-12-22.
 
 ## Why this slice
 
@@ -34,15 +34,24 @@ One commit on `records`: the store's logs and pages as they were at one moment, 
 
 ## Done when
 
-- [ ] A write made at the same time is in the commit whole, or not at all: a scenario, the write held partway on purpose.
-- [ ] The lock is held for the staging alone: with the first subslice's timings, under half a second for an ordinary checkpoint, some 200 files; one of every page, some 3 s, is timed and said (devalbo, 2026-12-22: "for ask 40, let's start with (a)"; `git hash-object -w` before the lock is there to take up if that proves too long).
-- [ ] `pages render --check` on a copy of the shared store takes under 2 s, and gives the same answer as before.
-- [ ] A write started during a long render gets the lock before the render ends, and both are whole: a check with a stepped clock.
-- [ ] A write killed between its facts and its pages, during a render, in a folder the render has passed: its page is still named stale after. A scenario.
-- [ ] A commit refused leaves nothing staged: a scenario.
-- [ ] Each refusal below: a scenario.
-- [ ] `processes/records.md`'s blocks, the catalog, the README: in the build's commits.
+- [x] A write made at the same time is in the commit whole, or not at all: a scenario, the write held partway on purpose.
+  - _Held by:_ CHECK-11a and 11b; and by hand, 50 real checkpoints beside 51 writes, each commit's pages its own rows' (cl-rv1's H1).
+- [x] The lock is held for the staging alone: with the first subslice's timings, under half a second for an ordinary checkpoint, some 200 files; one of every page, some 3 s, is timed and said (devalbo, 2026-12-22: "for ask 40, let's start with (a)"; `git hash-object -w` before the lock is there to take up if that proves too long).
+  - _Held by:_ on a copy of the shared store: 0.22 s for 205 files; every page, 2,156 files, 1.3 s (cl-rv1's H3). CHECK-11b holds that it's let go before the commit.
+- [x] `pages render --check` on a copy of the shared store takes under 2 s, and gives the same answer as before.
+  - _Held by:_ 1.62 s, where `main`'s takes 80, the same answer (H3); PAGES-06 and P-PAGES.
+- [x] A write started during a long render gets the lock before the render ends, and both are whole: a check with a stepped clock.
+  - _Held by:_ P-RENDER, and the unit tests of case 2.
+- [x] A write killed between its facts and its pages, during a render, in a folder the render has passed: its page is still named stale after. A scenario.
+  - _Held by:_ **P-RENDER, a property test and not a scenario:** it stops at each operation, chosen by its seed, where a scenario could stop at one. Agreed by cl-albo1.
+- [x] A commit refused leaves nothing staged: a scenario.
+  - _Held by:_ CHECK-21.
+- [x] Each refusal below: a scenario.
+  - _Held by:_ CHECK-12 to 21.
+- [x] `processes/records.md`'s blocks, the catalog, the README: in the build's commits.
+  - _Held by:_ read against the build at the sign-off, a refused render's words since put in (cl-vk7 msg 316). All but the README are on `records`.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
+  - _Open:_ cl-rp1's review for `main`. `pnpm check --force` passed at `2b168d3b`, 24 tasks, coverage's among them (cl-ops1 msg 260); after it, words alone.
 
 ## Design and contracts
 
@@ -116,4 +125,5 @@ The scenarios above, over the fake port. By hand, once, in a scratch repo with r
 - **2026-12-22:** Reviewed by cl-rp1 (msg 227), approved once 17, 18 and 19 were written in: they are, with 20 to 24.
 - **2026-12-22:** Approved by devalbo.
 - **2026-12-22:** Its contract reviewed by cl-rp1, cl-vk7 and cl-rv1; what they asked for is written in.
-- **Next:** its contract written as code, then started from slice-033's branch once slice-033a is merged there.
+- **2026-12-22:** built by cl-vk7, its checks by cl-rv1; reconciled by cl-ops1, signed off by cl-rv1 at `2b168d3b`. "Done when" ticked by cl-albo1.
+- **Next:** lands with slice-033.

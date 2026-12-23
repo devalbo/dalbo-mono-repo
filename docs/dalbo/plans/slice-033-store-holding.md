@@ -4,7 +4,7 @@ Branch `slice-033-store-holding`. Built by cl-vk7, signing as `cl-vk7`; its chec
 
 Affects: `packages/dalbo`: facts, then adapters, then commands. Risk: medium, since every command opens its store this way; no row, schema, file or config changes.
 
-**State: approved** by cl-rp1 (msg 225, its 12 written in) and devalbo, 2026-12-22: "yes, approve slice-033 with the two looks". Both halves' plans approved the same day. Next: built
+**State: approved** by cl-rp1 (msg 225, its 12 written in) and devalbo, 2026-12-22: "yes, approve slice-033 with the two looks". Both halves' plans approved the same day. **Built, reconciled, and signed off by cl-rv1 at `219a76ae`** (msg 337); its landing, with slice-033a and 033b, awaited.
 from `main` at `f125945f`; the contract put on its branch as code; then cl-vk7 and cl-rv1 plan their halves, apart.
 
 ## Why this slice
@@ -46,19 +46,29 @@ Any number of dalbo commands run at once, and each does its work, waits its turn
 
 ## Done when
 
-- [ ] **Two commands at once never crash:** no `database is locked` from any open or write; the scenario and
+- [x] **Two commands at once never crash:** no `database is locked` from any open or write; the scenario and
       `two-sends-at-once.mjs`. _Why:_ devalbo: "fix these now".
-- [ ] **`STORE_PARITY` only of a real gap:** a check for each of the three causes, each failing every time on `main` before
+  - _Held by:_ HELD-01 and the scenarios beside it, each failing with its fault planted; `two-sends-at-once`, 96 pairs of 96 kept (cl-rv1's sign-off, H1, H3).
+- [x] **`STORE_PARITY` only of a real gap:** a check for each of the three causes, each failing every time on `main` before
       the fix; and one where a row really is missing, still said.
-- [ ] **A lock held past its wait says `STORE_LOCKED`,** SQLite's as the folder's, exit 2, nothing written, no stack trace.
-- [ ] **A crash exits 2,** its stack still printed, so `poll`'s 1 is always news. _Why:_ the poll hook reads the exit.
-- [ ] **One way to open SQLite,** `openedSqlite`, in all six places; the lint refuses `node:sqlite` anywhere else in `src/`.
-- [ ] **One way to hold,** the contract's table; no `BEGIN` outside the three files it names.
-- [ ] **One way to close,** `using` or `await using`; `close`, `end` and the `using()` helper gone.
-- [ ] **No slower for one command alone:** `slices` and `poll` timed before and after, three runs each, in the record.
-- [ ] **The docs:** `docs/guide/stores.md` (opening, holding, closing, a read's second look), the style guide's rule, the
+  - _Held by:_ FRESH-01, 02a and 02b, the seams' P14, P16 and P17, and P-ORDER; ALL-14, a real gap still said.
+- [x] **A lock held past its wait says `STORE_LOCKED`,** SQLite's as the folder's, exit 2, nothing written, no stack trace.
+  - _Held by:_ HELD-02 and the ones after it. **Its words don't say "nothing written":** the contract takes care not to, since a command's earlier write may be in (cl-ops1 msg 248).
+- [x] **A crash exits 2,** its stack still printed, so `poll`'s 1 is always news. _Why:_ the poll hook reads the exit.
+  - _Held by:_ CRASH-01 and 02.
+- [x] **One way to open SQLite,** `openedSqlite`, in all six places; the lint refuses `node:sqlite` anywhere else in `src/`.
+  - _Held by:_ read at the sign-off, S1: one `new DatabaseSync`, in `sqliteFile.ts`; the lint refused one planted elsewhere.
+- [x] **One way to hold,** the contract's table; no `BEGIN` outside the three files it names.
+  - _Held by:_ read at the sign-off, S2. slice-033a adds a fourth place, `sqliteStore.ts`, a migration's wait timed just before it (its amendment 1).
+- [x] **One way to close,** `using` or `await using`; `close`, `end` and the `using()` helper gone.
+  - _Held by:_ read at the sign-off, S2: none left but SQLite's own disposer and a refused open's clean-up.
+- [x] **No slower for one command alone:** `slices` and `poll` timed before and after, three runs each, in the record.
+  - _Held by:_ **timed, and a little slower.** Medians of ten, `main`, this slice, with slice-033a (cl-rv1's H1 there): `slice add` 979, 991, 1,000 ms; `slices` 747, 741, 743; `poll --self --check` 4,057, 4,036, 4,082. On a smaller store, `sliks` some 12 to 16 ms slower and `poll` some 11 to 12 (cl-vk7 msg 299; cl-rv1's H2). Agreed by cl-albo1, the slice's owner, as not holding the landing (msg 769).
+- [x] **The docs:** `docs/guide/stores.md` (opening, holding, closing, a read's second look), the style guide's rule, the
       catalog's `STORE_LOCKED` words, the package's README; in the build's commits.
+  - _Held by:_ read against the build at the sign-off.
 - [ ] Reviewed and approved at its head; `pnpm check` passes, coverage 100%.
+  - _Open:_ cl-rp1's review for `main`. `pnpm check --force` passed at `2b168d3b`, 24 tasks, coverage's among them (cl-ops1 msg 260); after it, words alone.
 
 ## Design and contracts
 
@@ -163,4 +173,5 @@ kept beside them, and named as chance. TX-05 on the trio passes without a rerun.
   contract) and approved each by the other: the implementation at `e9fa681c`, the verification at `8c0b0d94`. It lands once, slice-033a and slice-033b with it:
   "but we'll land 33 all at once" (devalbo).
 - **2026-12-22:** Design 8 added at the build, from cl-vk7's trial of part 4 (C20).
-- **Next:** built by cl-vk7 and its checks written by cl-rv1, apart, then reconciled by cl-ops1.
+- **2026-12-22:** built by cl-vk7, its checks by cl-rv1, apart; reconciled by cl-ops1, signed off by cl-rv1 at `219a76ae`. "Done when" ticked by cl-albo1.
+- **Next:** cl-rp1's review for `main`, the candidate, the land.
