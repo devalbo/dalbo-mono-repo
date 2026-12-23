@@ -1,15 +1,12 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { nodeProcesses } from "../../src/adapters/node.ts";
-import { realClock, TEN_SECONDS, STORE_FILES, type StoreFolder } from "dalbo-facts";
-import { JUST_BUILT } from "../../src/commands/store/judged.ts";
+import { TEN_SECONDS, STORE_FILES, type StoreFolder } from "dalbo-facts";
 import { type JudgedStore, judgedStoreOf } from "../../src/facts/layout/version.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
-import type { FactsTimed } from "../../src/recording/usage/lockTimings.contract.ts";
-import { startedIn, NODE_TIMING, UNTOLD } from "dalbo-facts/shared-test";
+import { startedIn, NODE_TIMING } from "dalbo-facts/shared-test";
 import { configOf } from "./storeConfigs.ts";
 
-/** A store as `Facts` opens one: judged, and what `Facts` is given (slice-031b: SQLite's files are `sqlite/sqliteFiles.ts`). */
+/** A store as `Facts` opens one: judged (slice-031b: SQLite's files are `sqlite/sqliteFiles.ts`). */
 
 /** An author's Evolu database made by a second process, one slice in it, as an older dalbo made it. */
 export const evoluAuthorMade = async (folder: string, author: string): Promise<void> => {
@@ -44,21 +41,3 @@ export const judgedAt = async (folder: StoreFolder): Promise<JudgedStore> => {
   );
   return judgedStoreOf(folder, { is: "current" }, configOf("parity"));
 };
-
-/** Where a store's words go when a test doesn't look at them: nowhere. */
-export const SAID_NOTHING = (): void => undefined;
-
-/** What `factsOver` is given in a test, but for what the test says: hears no signal, says nothing, waits as dalbo does. */
-export const factsGiven = (but: Partial<FactsTimed> = {}): FactsTimed => ({
-  stopper: { once: () => null },
-  said: SAID_NOTHING,
-  lockWait: TEN_SECONDS,
-  clock: realClock,
-  lockTimes: UNTOLD,
-  running: nodeProcesses.running,
-  syncWaitMs: null,
-  ...but,
-});
-
-/** A store opened under no hold, by a test that has just made it. */
-export const UNHELD = { held: null, stillCurrent: JUST_BUILT } as const;

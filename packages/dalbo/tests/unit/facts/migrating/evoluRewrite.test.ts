@@ -6,7 +6,8 @@ import { evoluRowsIn } from "../../../../src/facts/migrating/readOld.ts";
 import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { storeFolderSchema } from "dalbo-facts";
 import { ALBO1, OLD_MESSAGES, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
-import { evoluOldAuthorMade, factsGiven } from "../../../helpers/storeFiles.ts";
+import { factsGiven } from "../../../../shared-test/opening.ts";
+import { evoluOldAuthorMade } from "../../../helpers/storeFiles.ts";
 import { scratchFolder } from "dalbo-facts/shared-test";
 
 /**

@@ -2,6 +2,8 @@
 tags: ["tool", "property"]
 layer: "tool"
 fileGroups:
+  # What opens a store as a command does, for dalbo's tests and for those of the stores together (slice-031b).
+  sources: ["src/**/*", "shared-test/**/*"]
   # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, and plans are read against
   # the plan template by one; the commands' contracts are tests. A change to any reruns them.
   docs:

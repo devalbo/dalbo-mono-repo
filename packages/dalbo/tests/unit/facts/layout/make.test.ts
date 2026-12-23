@@ -14,7 +14,7 @@ import {
 } from "dalbo-facts";
 import { judgedStoreOf, madeStoreOf } from "../../../../src/facts/layout/version.ts";
 import { configOf, VERSION_4 } from "../../../helpers/storeConfigs.ts";
-import { factsGiven } from "../../../helpers/storeFiles.ts";
+import { factsGiven } from "../../../../shared-test/opening.ts";
 import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { scratchFolder, waitOf } from "dalbo-facts/shared-test";

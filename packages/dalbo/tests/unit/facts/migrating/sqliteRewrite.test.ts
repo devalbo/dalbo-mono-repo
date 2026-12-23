@@ -21,7 +21,7 @@ import {
 import { migrationsUpTo } from "../../../helpers/invented.ts";
 import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
-import { factsGiven } from "../../../helpers/storeFiles.ts";
+import { factsGiven } from "../../../../shared-test/opening.ts";
 
 /**
  * SQLite's older dalbo's rows rewritten in place, at its bring-up (slice-012c, R8: devalbo, "In

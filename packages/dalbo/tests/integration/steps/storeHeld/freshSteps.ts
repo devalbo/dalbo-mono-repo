@@ -17,7 +17,7 @@ import { parityOver } from "../../../../src/adapters/parity.ts";
 import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
 import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
 import { NO_RELAY, storeOf } from "../../../helpers/realDalbo.ts";
-import { SAID_NOTHING } from "../../../helpers/storeFiles.ts";
+import { SAID_NOTHING } from "../../../../shared-test/opening.ts";
 
 /**
  * A store held open in the test's own process while the binary writes to it (slice-033's contract,

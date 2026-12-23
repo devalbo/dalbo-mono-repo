@@ -2,7 +2,8 @@ import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
-import { judgedAt, factsGiven, UNHELD } from "../../../helpers/storeFiles.ts";
+import { factsGiven, UNHELD } from "../../../../shared-test/opening.ts";
+import { judgedAt } from "../../../helpers/storeFiles.ts";
 import { parityOver } from "../../../../src/adapters/parity.ts";
 import {
   everyEvoluStore,

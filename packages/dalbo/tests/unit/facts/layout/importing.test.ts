@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { agentSchema, type StoreFolder, STORE_FILES, storeFolderSchema, factId } from "dalbo-facts";
-import { factsGiven } from "../../../helpers/storeFiles.ts";
+import { factsGiven } from "../../../../shared-test/opening.ts";
 import { scratchFolder, sliceAddedFact } from "dalbo-facts/shared-test";
 import { jsonRootSchema } from "dalbo-store-json";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";

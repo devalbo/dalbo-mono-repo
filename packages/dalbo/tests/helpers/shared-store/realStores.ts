@@ -14,11 +14,11 @@ import {
   type Agent,
   type HeldStore,
   JSONL_FS,
+  STORE_FILES,
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
-import { configOf } from "../storeConfigs.ts";
-import { factsGiven, UNHELD } from "../storeFiles.ts";
+import { factsGiven, UNHELD } from "../../../shared-test/opening.ts";
 
 /**
  * Real stores on disk, opened as a command opens them (slice-031a, Design 1): what the shared test
@@ -39,15 +39,19 @@ export const jsonRootIn = (top: string): JsonRoot => jsonRootSchema.parse(join(t
 
 /** What `init` would write for these stores, at this dalbo's newest migration. */
 const configFor = (top: string, holds: readonly HeldStore[], facts: Facts): StoreConfig => {
-  const trio = configOf("trio", null, facts.known.at(-1));
-  const kept = trio.stores.flatMap((entry) => {
-    if (entry.type === "parity" || !holds.includes(entry.type)) return [];
-    return [entry.type === JSONL_FS ? { ...entry, config: { root: jsonRootIn(top) } } : entry];
-  });
+  const version = facts.known.at(-1);
+  const configs = {
+    sqlite: { file: STORE_FILES.sqlite },
+    evolu: { folder: STORE_FILES.evolu },
+    [JSONL_FS]: { root: jsonRootIn(top) },
+  };
+  const kept = holds.map((type) => ({ id: type, type, config: configs[type], version }));
   const parity = { id: "parity", type: "parity", config: { stores: holds } };
   return storeConfigSchema.parse({
-    ...trio,
+    format: 1,
+    repo: null,
     stores: holds.length === 1 ? kept : [...kept, parity],
+    relay: { folder: STORE_FILES.relay },
   });
 };
 
