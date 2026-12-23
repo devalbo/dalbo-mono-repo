@@ -92,7 +92,7 @@ $ pnpm check
 - **`no-task` is a check that runs in no package,** not one whose name no moon file has (cl-rv1/437#1). Else a tag lost, and `dev-checks.json` written again, would agree on nothing running.
 - **`devCheckPlacesSchema` is a partial record keyed by the list's own words** (cl-rp1/423#1): a check that runs nowhere is named as a problem, where a whole record would only fail to parse; and by a branded key the type comes out as `{}`.
 - **`pnpm dev-checks:write` writes `dev-checks.json`,** and the failure prints it (cl-rp1/423#2). The file is in the test's inputs.
-- **Moon's files are read by their text,** as nothing in the repo reads YAML, and a form this doesn't know is refused.
+- **Moon's files are read by their text,** as nothing in the repo reads YAML. `src/daily/moonForms.ts` lists the forms they may be written in, and any other line is refused by file and line: at the first hand-off only some were, and a task in braces or a comment after `tasks:` was passed over (cl-rp1/439#1, cl-rv1/440#1).
 - **The style guide's words are cl-albo1's to put in,** given in the hand-off's message, held with the guide's other pages till this lands.
 
 ## Closeout

@@ -11,11 +11,12 @@ import {
   scriptTextSchema,
 } from "./devCheck.contract.ts";
 import { DAILY_TASKS } from "./kinds.ts";
+import { heldToForms } from "./moonForms.ts";
 
 /**
  * What this repo's own files say of its checks (slice-038a, Design 3 and 8): package.json's scripts, moon's files, and
- * dev-checks.json. Moon's are read by their text, as nothing here reads YAML: a form this doesn't know is refused, so a
- * check is never missed for how it's written.
+ * dev-checks.json. Moon's are read by their text, as nothing here reads YAML: `moonForms.ts` has
+ * the forms known, and any other is refused, so a check is never missed for how it's written.
  */
 
 type Names = Parameters<DevCheckProblems>[0];
@@ -33,13 +34,18 @@ const textAt = (files: DevCheckFiles, file: Text) => {
 const sharedIn = (files: DevCheckFiles) =>
   Object.entries(files)
     .filter(([file]) => file.startsWith(".moon/tasks/"))
-    .map(([, text]) => text);
+    .map(([file, text]) => heldToForms(file, text));
 /** The root's moon.yml, and each package's, by its folder's name. */
 const ownIn = (files: DevCheckFiles) => [
-  { name: checkedPackageSchema.parse("root"), text: textAt(files, "moon.yml") },
+  {
+    name: checkedPackageSchema.parse("root"),
+    text: heldToForms("moon.yml", textAt(files, "moon.yml")),
+  },
   ...Object.entries(files).flatMap(([file, text]) => {
     const name = /^packages\/(?<name>[^/]+)\/moon\.yml$/u.exec(file)?.groups?.["name"];
-    return name === undefined ? [] : [{ name: checkedPackageSchema.parse(name), text }];
+    return name === undefined
+      ? []
+      : [{ name: checkedPackageSchema.parse(name), text: heldToForms(file, text) }];
   }),
 ];
 

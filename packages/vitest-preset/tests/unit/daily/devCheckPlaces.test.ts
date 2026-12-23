@@ -135,3 +135,30 @@ describe("a moon file written another way", () => {
     expect(["refused", right]).toContainEqual(said);
   });
 });
+
+/** Each takes `lint` from a package as moon reads it (tried, 2026-12-23), and passes the format check. */
+describe("a package that loses a check in a form of moon's that's seldom written", () => {
+  const BRANDS = "packages/brands/moon.yml";
+  it.each([
+    [
+      "a comment after `workspace:`",
+      'workspace: # why\n  inheritedTasks:\n    exclude: ["lint"]\n',
+    ],
+    ["all of it on one line", 'workspace: { inheritedTasks: { exclude: ["lint"] } }\n'],
+    ["half of it on one line", 'workspace:\n  inheritedTasks: { exclude: ["lint"] }\n'],
+    ["a comment after `tasks:`", 'tasks: # why\n  lint:\n    command: "noop"\n'],
+    ["a comment after the task's name", 'tasks:\n  lint: # why\n    command: "noop"\n'],
+    ["a task on one line", 'tasks:\n  lint: { command: "noop" }\n'],
+    ["a comment after noop", "tasks:\n  lint:\n    command: noop # why\n"],
+    ["noop in a list", 'tasks:\n  lint:\n    command: ["noop"]\n'],
+  ])("has it said, or the file refused: %s", (_name, more) => {
+    const said = ((): readonly string[] => {
+      try {
+        return saidOf({ ...OURS, [BRANDS]: `${OURS[BRANDS] ?? ""}${more}` });
+      } catch {
+        return ["refused"];
+      }
+    })();
+    expect(["refused", "runs-elsewhere lint brands gone"]).toContain(said[0]);
+  });
+});

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { devCheckPlacesSchema } from "../../../src/daily/devCheck.contract.ts";
 import { type DevCheckFiles, placesIn } from "../../../src/daily/devCheckFiles.ts";
-import { changed, OURS, saidOf } from "./asked.ts";
+import { changed, OURS, saidOf, scripted } from "./asked.ts";
 
 /** How moon's files are read for where each check runs (slice-038a, Design 8), on files made up here. */
 
@@ -101,17 +101,56 @@ describe("the checks a package runs", () => {
   });
 });
 
-describe("a form of moon's this doesn't read is refused, never passed over", () => {
+describe("a form of moon's that isn't one of those read is refused, by its file and line", () => {
   it.each([
-    ["tags a line each", "tags:\n  - library\n", SHARED, /tags isn't written/u],
+    ["tags a line each", "tags:\n  - library\n", "tags:"],
+    ["the file in braces", '{ tags: ["library"] }\n', '{ tags: ["library"] }'],
+    ["a word of moon's not looked at", "dependsOn: []\n", "dependsOn: []"],
+    ["a task's name in quotes", 'tasks:\n  "lint":\n    command: "noop"\n', '"lint":'],
+    ["a task further in", 'tasks:\n    lint:\n      command: "noop"\n', "lint:"],
+    ["a command further in", 'tasks:\n  lint:\n      command: "noop"\n', 'command: "noop"'],
+    ["a command with no quotes", "tasks:\n  lint:\n    command: noop\n", "command: noop"],
+    ["a task that takes another's", 'tasks:\n  lint:\n    extends: "a"\n', 'extends: "a"'],
     [
-      "a task renamed",
-      'tags: ["library"]\nworkspace:\n  inheritedTasks:\n    rename:\n      lint: "linted"\n',
-      SHARED,
-      /renamed/u,
+      "an option that can turn it off",
+      'tasks:\n  lint:\n    options:\n      os: "windows"\n',
+      'os: "windows"',
     ],
-    ["shared by no tag", 'tags: ["library"]\n', SHARED.replace("tags", "layers"), /which tags/u],
-  ])("%s", (_, own, shared, said) => {
-    expect(() => runs(own, shared)).toThrow(said);
+    ["options in braces", 'tasks:\n  lint:\n    options: { os: "linux" }\n', "options: {"],
+    ["a line ended as Windows does", 'tasks:\r\n  lint:\r\n    command: "noop"\r\n', "tasks:"],
+  ])("%s", (_, own, line) => {
+    expect(() => runs(own)).toThrow(`packages/one/moon.yml has a line`);
+    expect(() => runs(own)).toThrow(`: "${line}`);
+  });
+
+  it("as is a shared file that isn't by tags, or says no way", () => {
+    expect(() => runs("", SHARED.replace("tags", "layers"))).toThrow(
+      ".moon/tasks/checks.yml has a line",
+    );
+    expect(() => runs("", 'tasks:\n  lint:\n    command: "a"\n')).toThrow(/which tags/u);
+  });
+
+  it("and tags that are a list broken off, or a task a package renames", () => {
+    expect(() => runs('tags: ["library",\n')).toThrow(/tags isn't written/u);
+    const own = 'tags: ["library"]\nworkspace:\n  inheritedTasks:\n    rename:\n      lint: "a"\n';
+    expect(() => runs(own)).toThrow(/renamed/u);
+  });
+
+  it("but not a comment, an empty line, or an option that's known", () => {
+    const own =
+      '# why\ntags: ["library"]\n\ntasks:\n  # one\n  sizes:\n    # two\n    command: "node"\n    options:\n      cache: false\n';
+    expect(runs(own)).toEqual(["lint", "coverage", "sizes"]);
+  });
+});
+
+describe("a script that runs moon", () => {
+  // `check` has only ever used `run` (cl-rv1/440#2).
+  it("is read the same by `moon exec` as by `moon run`", () => {
+    const exec = scripted("check", (was) => was.replace("moon run", "moon exec"));
+    expect(saidOf(exec)).toEqual([]);
+    expect(saidOf(scripted("check", (was) => was.replace(":lint", ":lints"), exec))).toEqual([
+      "in-one-alone check:all lint",
+      "script-names-no-check check lints",
+    ]);
   });
 });
