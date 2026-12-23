@@ -24,7 +24,7 @@ export const TEST_ID_FORMS = {
 } as const;
 export const testTypeSchema = z.enum(["unit", "property", "seams", "integration", "e2e", "stress"]);
 export type TestType = Inferred<typeof testTypeSchema>;
-export const testPhaseSchema = z.enum(["check+", "daily+", "by-hand"]);
+export const testPhaseSchema = z.enum(["quick+", "check+", "daily+", "by-hand"]);
 export type TestPhase = Inferred<typeof testPhaseSchema>;
 export const storeSetupSchema = z.enum([
   "any",
@@ -224,8 +224,8 @@ export type TypeByFolder = (file: TestFile) => TestType | "shared";
 
 // ---- What Vitest is told
 
-/** `DALBO_TEST_RUN`; `check` where it isn't set. `whole` is a check with each scenario on every store it could differ on (slice-031d). */
-export const testRunSchema = z.enum(["check", "whole", "daily"]);
+/** `DALBO_TEST_RUN`; `check` where it isn't set. `whole` is a check with each scenario on every store it could differ on (slice-031d); `quick` is `pnpm quick`'s (slice-031g). */
+export const testRunSchema = z.enum(["quick", "check", "whole", "daily"]);
 export type TestRun = Inferred<typeof testRunSchema>;
 /**
  * A run's `tags`: every one written in its own files **and in every package's `shared-test/`**, once, right or wrong,

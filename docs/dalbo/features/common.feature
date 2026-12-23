@@ -59,7 +59,7 @@ Feature: Every dalbo command
       Then it prints the usage
       And it exits 0
 
-    @slice:002a @test-id:ALL-06
+    @command:help @slice:002a @test-id:ALL-06 @test-phase:quick+
     Scenario: help
       When I run "pnpm dalbo help"
       Then it prints the usage

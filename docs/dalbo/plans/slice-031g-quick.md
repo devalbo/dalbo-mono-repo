@@ -164,6 +164,11 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
   contract.
 - **The script is run by a relative path,** as a test on `main` refuses a whole one, which no other worktree could take a pass from.
 - **`quick-unit` leaves out the other kinds' folders,** as `coverage` does since slice-031d.
+- **`slice start`'s and `relay`'s quick scenarios are refusals,** START-12 and RELAY-01c, where Design 4 wants the ordinary use. Every start
+  that goes through needs git, and is `blocked-by:slice-002e`; a relay runs till it's stopped, and no scenario starts one. Each says so.
+- **`scenarios-quick` passes with nothing tagged:** Vitest skips every scenario and exits 0, tried. `test-tags`, which runs beside it, is what
+  refuses a command with none.
+- **ADD-18 reads back the slice it added,** by `slices`, which it didn't.
 - **QUICK-01's helper drops moon's own variables.** Run by moon, as a check runs it, the moon within took the outer one's workspace and ran
   nothing; and its three slips passed for that alone, so they now hold that the first run was right.
 

@@ -43,7 +43,7 @@ const TABLE: Readonly<Record<StoreSetup, Row>> = {
 
 export const setsFor: SetsFor = (setup, run) => {
   const row = TABLE[setup];
-  return new Set(run === "check" ? row.check : row.whole);
+  return new Set(run === "check" || run === "quick" ? row.check : row.whole);
 };
 
 const SETUP_TAG = /^@?store-setup:/u;

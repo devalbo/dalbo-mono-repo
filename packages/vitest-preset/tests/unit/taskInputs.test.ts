@@ -52,6 +52,7 @@ describe("a task's inputs", () => {
       "lint",
       "property",
       "scenarios",
+      "scenarios-quick",
       "scenarios-whole",
       "seams",
       "typecheck",

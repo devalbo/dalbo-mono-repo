@@ -26,6 +26,7 @@ export const DEV_CHECK_TYPES = [
   "stress",
   "contract",
   "quick-unit",
+  "scenarios-quick",
 ] as const;
 
 /** One of them; a name from outside, `package.json`'s or moon's, is parsed by this. */

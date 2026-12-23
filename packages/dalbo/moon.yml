@@ -122,6 +122,39 @@ tasks:
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
       ]
+  # Each command's ordinary scenario, for `pnpm quick`, on all the stores together (slice-031g). With no scenario
+  # tagged, Vitest skips them all and passes: `test-tags` is what refuses a command with none.
+  scenarios-quick:
+    command: "vitest"
+    args:
+      [
+        "run",
+        "--config",
+        "vitest.scenarios.config.ts",
+        "--project",
+        "scenarios-on-paired-stores",
+        "--tagsFilter",
+        "test-phase:quick+",
+      ]
+    inputs:
+      [
+        "$DALBO_TEST_RUN",
+        "@group(sources)",
+        { project: "^", group: "sources" },
+        "@group(helpers)",
+        "tests/integration/steps/**/*",
+        "@group(features)",
+        "/docs/dalbo/plans/TEMPLATE.md",
+        "/.nvmrc",
+        "@group(written)",
+        "bin/**/*",
+        "package.json",
+        "vitest.scenarios.config.ts",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+    env:
+      DALBO_TEST_RUN: "quick"
   # A whole check's, `pnpm check:all`, and a daily's: each on every store it could differ on, and never from the
   # cache, so an ordinary pass is never taken for one (slice-031d).
   scenarios-whole:

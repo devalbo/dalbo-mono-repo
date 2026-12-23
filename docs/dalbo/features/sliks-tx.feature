@@ -39,7 +39,7 @@ Feature: dalbo sliks tx
       And the stores hold 3 slikWritten facts
       And the stores hold 3 slikAddressedTo facts
 
-    @slice:012d @test-id:TX-01b @store-setup:with-json
+    @slice:012d @test-id:TX-01b @store-setup:with-json @test-phase:quick+
     Scenario: a message to one agent, its page written and named
       When cl-vk7 runs "pnpm dalbo sliks tx "is the head right?" --to cl-rv1"
       Then it prints:

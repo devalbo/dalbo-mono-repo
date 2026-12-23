@@ -72,7 +72,7 @@ describe("which run it is", () => {
     vi.stubEnv("DALBO_TEST_RUN", "daily");
     expect(testRunOf()).toBe("daily");
     expect(() => testRunOf("dayly")).toThrow(
-      "DALBO_TEST_RUN is one of check, whole, daily, not dayly",
+      "DALBO_TEST_RUN is one of quick, check, whole, daily, not dayly",
     );
   });
 });

@@ -19,7 +19,7 @@ const TAKEN: Readonly<Record<string, readonly string[]>> = {
   "test-id": [...IDS, ...TYPED],
   command: ["sliks-tx", "poll", "commit-msg"],
   "test-type": ["unit", "property", "seams", "integration", "e2e", "stress"],
-  "test-phase": ["check+", "daily+", "by-hand"],
+  "test-phase": ["quick+", "check+", "daily+", "by-hand"],
   "blocked-by": ["slice-002e", "item-12"],
   flaky: ["unknown", "load", "timing", "order", "relay"],
   "store-setup": storeSetupSchema.options,
