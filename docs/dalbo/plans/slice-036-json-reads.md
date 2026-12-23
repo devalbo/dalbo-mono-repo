@@ -57,12 +57,12 @@ A command that lists several kinds from the JSON store checks each row once, and
 
 `DALBO_TIMINGS=1` on a copy of the shared store, `slices` and `poll --self --check`, before and after.
 
-**Taken 2026-12-23,** by `checks/time-lists.mjs` in the slice's folder: `main` at `c7c83638` and this slice in turn, ten runs each, on a scratch store of the JSON kind alone, a copy of the shared store's logs, 7.1 MB. The load was 11, so the machine wasn't quiet; both sides had the same. Medians, in ms. A poll lists several kinds at once, so its lists' times overlap and add up to more than the whole.
+**Taken 2026-12-23,** by `checks/time-lists.mjs` in the slice's folder: `main` at `c7c83638` and this slice in turn, ten runs each, on a scratch store of the JSON kind alone, a copy of the shared store's logs, 7.1 MB. The load was 7 as it began. A first run, at 11, gave 0.40 and 0.37. Medians, in ms. A poll lists several kinds at once, so its lists' times overlap and add up to more than the whole.
 
 | Command               | Kinds listed | Lists before | Lists after | Of before | Whole before | Whole after |
 | --------------------- | ------------ | ------------ | ----------- | --------- | ------------ | ----------- |
-| `slices`              | 4            | 246.5        | 98.8        | 0.40      | 273          | 122         |
-| `poll --self --check` | 12           | 1,573.6      | 585.9       | 0.37      | 1,037        | 470         |
+| `slices`              | 4            | 226.8        | 86.1        | 0.38      | 238          | 97          |
+| `poll --self --check` | 12           | 1,261.4      | 480.4       | 0.38      | 876          | 371         |
 
 What each printed was the same, before and after.
 
