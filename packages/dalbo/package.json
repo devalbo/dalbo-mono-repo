@@ -13,6 +13,7 @@
     "@optique/core": "1.4.0",
     "dalbo-brands": "workspace:*",
     "dalbo-facts": "workspace:*",
+    "dalbo-store-json": "workspace:*",
     "dalbo-store-sqlite": "workspace:*",
     "zod": "4.6.7"
   },

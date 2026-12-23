@@ -29,7 +29,7 @@ import { StoreParityError } from "../facts/parity/gaps.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
-import { StoreUnreadable } from "../facts/json/jsonRead.ts";
+import { StoreUnreadable } from "dalbo-store-json";
 import { isForEveryCommand } from "dalbo-store-sqlite";
 import { closedAfter, refusedBy, slowOrFlags, logUnreadable } from "./store/refusals.ts";
 import { closesSaid } from "../facts/parity/bodyError.ts";

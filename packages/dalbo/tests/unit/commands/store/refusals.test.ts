@@ -10,7 +10,7 @@ import { RelaySlow } from "../../../../src/facts/evolu/waitFor.ts";
 import { slowRefused } from "../../../../src/commands/store/refusals.ts";
 import { succeeded } from "../../../../src/commands/result.ts";
 import { wsAt } from "dalbo-facts/shared-test";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { FlagsInvalid } from "../../../../src/workspace/workspaceConfig.ts";
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";

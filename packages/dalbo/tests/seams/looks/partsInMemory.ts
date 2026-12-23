@@ -1,5 +1,5 @@
 import { devParityStore } from "../../../src/facts/devParityStore.ts";
-import type { JsonStore, JsonWritten } from "../../../src/facts/json/jsonStore.ts";
+import type { JsonStore, JsonWritten } from "dalbo-store-json";
 import type { ParityParts } from "../../../src/facts/parity/writes.ts";
 import {
   type DalboFacts,
@@ -13,7 +13,7 @@ import {
   type HeldStore,
   JSONL_FS,
 } from "dalbo-facts";
-import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
+import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { idOf, heldOver, memoryStore, type Row } from "dalbo-facts/shared-test";
 import { type Gate, gate } from "./turns.ts";
 

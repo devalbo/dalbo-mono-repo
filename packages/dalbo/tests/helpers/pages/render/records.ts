@@ -1,13 +1,17 @@
 import type { Random } from "dalbo-vitest-preset";
 import { fileTextSchema, type DalboFacts, FACTS, agentSchema, type KeptOf } from "dalbo-facts";
-import type { PageMade, PagePath, PageRow } from "../../../../src/facts/json/pages/pagesOfRows.ts";
-import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
-import { readingAll } from "../../../../src/facts/json/jsonRead.ts";
-import { staleIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
+import {
+  type PageMade,
+  type PagePath,
+  type PageRow,
+  type JsonPath,
+  jsonPathSchema,
+  jsonFilesAt,
+  readingAll,
+  staleIn,
+} from "dalbo-store-json";
 import { jsonStorage } from "../../jsonStores.ts";
-import { JSON_ROOT, type JsonStorage } from "../../json/jsonStores.ts";
-import { memoryFileOps } from "../../json/memoryFileOps.ts";
+import { JSON_ROOT, type JsonStorage, memoryFileOps } from "dalbo-store-json/shared-test";
 import { madeAlone } from "../madeAlone.ts";
 
 /** The records a render finds (slice-033b, P-RENDER): the logs, and each page right, out of date, gone, by hand or not writable. */

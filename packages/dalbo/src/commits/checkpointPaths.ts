@@ -1,9 +1,13 @@
 import type { FilePath } from "dalbo-facts";
-import { type JsonPath, jsonPathSchema } from "../facts/json/fileOps.ts";
-import type { JsonFiles } from "../facts/json/jsonFiles.ts";
+import {
+  type JsonPath,
+  jsonPathSchema,
+  type JsonFiles,
+  type PagePath,
+  pagePathSchema,
+} from "dalbo-store-json";
 import { isSlikPage } from "../pages/kinds.ts";
 import { pageSliceOf } from "../pages/paths.ts";
-import { type PagePath, pagePathSchema } from "../facts/json/pages/pagesOfRows.ts";
 import {
   type ChangedFile,
   type CheckpointPath,

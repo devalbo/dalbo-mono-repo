@@ -14,7 +14,7 @@ import {
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
-import { jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
+import { jsonRootSchema } from "dalbo-store-json";
 import { sliceAddedFact, wsAt } from "dalbo-facts/shared-test";
 import { judgedAt, factsGiven } from "../../helpers/storeFiles.ts";
 import { fakeContext } from "../../helpers/fakeContext.ts";

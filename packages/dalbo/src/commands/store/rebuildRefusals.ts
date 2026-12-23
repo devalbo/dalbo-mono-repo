@@ -1,4 +1,4 @@
-import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
+import type { StoreUnreadable } from "dalbo-store-json";
 import { isForEveryCommand } from "dalbo-store-sqlite";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../adapters/ports.ts";

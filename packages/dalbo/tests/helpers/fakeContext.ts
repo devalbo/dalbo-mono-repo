@@ -19,7 +19,7 @@ import {
   storeFolderSchema,
   agentSchema,
 } from "dalbo-facts";
-import type { JsonStore } from "../../src/facts/json/jsonStore.ts";
+import type { JsonStore } from "dalbo-store-json";
 import type { JudgedStore } from "../../src/facts/layout/version.ts";
 import type { Row } from "dalbo-facts/shared-test";
 import { idOf, commitFailing, heldOver, memoryStore, wsAt } from "dalbo-facts/shared-test";
@@ -29,7 +29,7 @@ import { filesOver } from "./fakeFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
 import { withoutProcesses } from "./git/scriptedGit.ts";
 import { jsonStorage } from "./jsonStores.ts";
-import { type JsonStorage } from "./json/jsonStores.ts";
+import { type JsonStorage } from "dalbo-store-json/shared-test";
 import { importingIn } from "./jsonImporting.ts";
 import { parityOver } from "../../src/adapters/parity.ts";
 import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";

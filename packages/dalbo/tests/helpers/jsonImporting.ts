@@ -1,9 +1,8 @@
 import type { Facts } from "../../src/adapters/ports.ts";
-import { jsonPathSchema } from "../../src/facts/json/fileOps.ts";
-import { jsonRootSchema } from "../../src/facts/json/jsonFiles.ts";
+import { jsonPathSchema, jsonRootSchema } from "dalbo-store-json";
 import { jsonBuiltAt } from "../../src/facts/layout/make.ts";
 import { madeStoreOf } from "../../src/facts/layout/version.ts";
-import type { JsonStorage } from "./json/jsonStores.ts";
+import type { JsonStorage } from "dalbo-store-json/shared-test";
 
 /**
  * The fake importing port given the JSON store's part (slice-012c, item 166): the store built apart

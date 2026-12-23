@@ -29,7 +29,7 @@ import {
   toFillOf,
 } from "../../facts/layout/version.ts";
 import type { StoreMovedOnOf } from "../../commits/checkpoint.contract.ts";
-import type { StillCurrent } from "../../facts/json/pages/sharing.ts";
+import type { StillCurrent } from "dalbo-store-json";
 import { type CommandError, type CommandResult, failed, succeeded } from "../result.ts";
 import {
   type HeldStore,

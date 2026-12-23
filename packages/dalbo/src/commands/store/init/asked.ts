@@ -3,7 +3,7 @@ import { shownWords } from "dalbo-brands";
 import { type Answer, type Choice, type Context } from "../../../adapters/ports.ts";
 import { type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
 import { optionNamed } from "../../../catalog/said.ts";
-import { type JsonRoot, jsonRootSchema } from "../../../facts/json/jsonFiles.ts";
+import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import {
   type Asked,
   type FoundStore,

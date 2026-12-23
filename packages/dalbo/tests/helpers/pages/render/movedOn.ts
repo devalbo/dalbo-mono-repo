@@ -4,12 +4,13 @@ import {
   checkpointSubjectSchema,
 } from "../../../../src/commits/checkpoint.contract.ts";
 import { fileTextSchema, JSONL_FS, storeFolderSchema } from "dalbo-facts";
-import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
 import {
+  type JsonPath,
+  jsonPathSchema,
   type JsonRoot,
   jsonFilesAt,
   jsonRootSchema,
-} from "../../../../src/facts/json/jsonFiles.ts";
+} from "dalbo-store-json";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../src/facts/layout/version.ts";

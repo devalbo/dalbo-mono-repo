@@ -1,5 +1,5 @@
 import { type Kinds, timestampSchema, agentSchema } from "dalbo-facts";
-import type { PageRow } from "../../../../src/facts/json/pages/pagesOfRows.ts";
+import type { PageRow } from "dalbo-store-json";
 import { slikRowsOf, type SlikRows } from "../../../../src/pages/sliks.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
 

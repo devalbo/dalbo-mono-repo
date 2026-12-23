@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fileTextSchema } from "dalbo-facts";
-import { journalOf, replayOf, rewriteJournalOf } from "../../../../src/facts/json/journal.ts";
-import {
-  type LogPath,
-  type LogRead,
-  lineOf,
-  logPathSchema,
-  readLog,
-} from "../../../../src/facts/json/logs.ts";
+import { journalOf, replayOf, rewriteJournalOf } from "../../src/journal.ts";
+import { type LogPath, type LogRead, lineOf, logPathSchema, readLog } from "../../src/logs.ts";
 import { rowOf } from "dalbo-facts/shared-test";
 
 const text = (words: string) => fileTextSchema.parse(words);

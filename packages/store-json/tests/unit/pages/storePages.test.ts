@@ -1,20 +1,14 @@
-import {
-  MADE_UP,
-  MADE_UP_ROWS,
-  SLICE_001,
-  pagesMade,
-  jsonStorage,
-} from "../../../../helpers/json/madeUp.ts";
+import { MADE_UP, MADE_UP_ROWS, SLICE_001, pagesMade, jsonStorage } from "../../helpers/madeUp.ts";
 import { describe, expect, it } from "vitest";
-import { type JsonPath, jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
-import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
+import { type JsonPath, jsonPathSchema } from "../../../src/fileOps.ts";
+import { jsonFilesAt } from "../../../src/jsonFiles.ts";
+import { staleIn } from "../../../src/pages/pagesWritten.ts";
 import { agentSchema } from "dalbo-facts";
-import { type PagePath, pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
-import { logOf, placedSchema } from "../../../../../src/facts/json/logs.ts";
+import { type PagePath, pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
+import { logOf, placedSchema } from "../../../src/logs.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT, type JsonStorage, LOCK_FOLDER } from "../../../../helpers/json/jsonStores.ts";
-import { logged } from "../../../../helpers/json/rendering.ts";
+import { JSON_ROOT, type JsonStorage, LOCK_FOLDER } from "../../../shared-test/jsonStores.ts";
+import { logged } from "../../../shared-test/rendering.ts";
 
 /** slice-033b: the JSON store's own pages, rendered and staged from, and its journal, never replayed on a store moved on. */
 

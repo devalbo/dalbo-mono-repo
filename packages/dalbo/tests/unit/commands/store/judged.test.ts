@@ -12,7 +12,7 @@ import {
 import { type StoreFolder, JSONL_FS, repoIdSchema, storeFolderSchema } from "dalbo-facts";
 import { shownWords } from "dalbo-brands";
 import { cli } from "../../../helpers/cli.ts";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, type Held, VERSION_1 } from "../../../helpers/storeConfigs.ts";

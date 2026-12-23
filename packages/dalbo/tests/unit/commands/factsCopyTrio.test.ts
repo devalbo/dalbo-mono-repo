@@ -12,7 +12,7 @@ import {
   type Agent,
   agentSchema,
 } from "dalbo-facts";
-import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { cli } from "../../helpers/cli.ts";
 import {
   type Fake,
@@ -22,7 +22,7 @@ import {
 } from "../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../helpers/fakeLayout.ts";
 import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
+import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { configOf } from "../../helpers/storeConfigs.ts";
 
 /** `dalbo facts copy` over three stores, and a JSON store added by hand (slice-003a3, Designs 5 and 6). */

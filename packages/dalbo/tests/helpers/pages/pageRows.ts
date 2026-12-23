@@ -1,4 +1,4 @@
-import type { PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
+import type { PageRow } from "dalbo-store-json";
 import {
   idOf,
   ownerSetFact,

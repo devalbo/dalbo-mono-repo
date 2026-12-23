@@ -1,7 +1,7 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../../adapters/ports.ts";
 import { type FilePath, whyOf, type RepoId, type StoreFolder, repoNameSchema } from "dalbo-facts";
-import { jsonFilesAt } from "../../../facts/json/jsonFiles.ts";
+import { jsonFilesAt } from "dalbo-store-json";
 import { jsonRootOf, type StoreConfig } from "../../../facts/layout/config.ts";
 import type { JsonMade } from "../../../facts/layout/make.ts";
 import { madeStoreOf, type StoreSeen } from "../../../facts/layout/version.ts";

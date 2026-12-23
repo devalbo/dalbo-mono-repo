@@ -2,9 +2,13 @@ import type { Context } from "../adapters/ports.ts";
 import { type FilePath, filePathSchema, type DalboFacts } from "dalbo-facts";
 import { type CommandResult, succeeded } from "../commands/result.ts";
 import { withOpened, type WriteArgs } from "../commands/storeAccess.ts";
-import type { JsonStore } from "../facts/json/jsonStore.ts";
-import { type JsonFiles, jsonFilesAt, jsonRootSchema } from "../facts/json/jsonFiles.ts";
-import type { PagesStaged } from "../facts/json/pages/pagesStaged.ts";
+import {
+  type JsonStore,
+  type JsonFiles,
+  jsonFilesAt,
+  jsonRootSchema,
+  type PagesStaged,
+} from "dalbo-store-json";
 import { jsonStoreOpened } from "../pages/render.ts";
 import {
   changedFileSchema,

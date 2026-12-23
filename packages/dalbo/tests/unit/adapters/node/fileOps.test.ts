@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../../../src/adapters/node/fileOps.ts";
 import { fileTextSchema } from "dalbo-facts";
-import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+import { type JsonPath, jsonPathSchema } from "dalbo-store-json";
 import { scratchFolder } from "dalbo-facts/shared-test";
 
 let place: ReturnType<typeof scratchFolder>;

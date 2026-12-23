@@ -9,7 +9,7 @@ import {
   messageOfPage,
   messagePageOf,
 } from "../../../src/pages/paths.ts";
-import { pagePathSchema, type PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
+import { pagePathSchema, type PageRow } from "dalbo-store-json";
 import { PAGES_OF, pagesTouchedBy } from "../../../src/pages/touched.ts";
 import { slikRowsOf } from "../../../src/pages/sliks.ts";
 import { idOf, SLIK_ROWS } from "./slikFixture.ts";

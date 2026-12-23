@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { journalOf } from "../../../../../src/facts/json/journal.ts";
-import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
+import { journalOf, jsonFilesAt } from "dalbo-store-json";
 import { readConfig } from "../../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../../src/facts/layout/version.ts";
 import { JSONL_FS } from "dalbo-facts";
@@ -8,7 +7,7 @@ import { cli } from "../../../../helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "../../../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../../../helpers/fakeLayout.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT } from "../../../../helpers/json/jsonStores.ts";
+import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { configOf } from "../../../../helpers/storeConfigs.ts";
 
 /**

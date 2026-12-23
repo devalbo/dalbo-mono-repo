@@ -31,10 +31,13 @@ import { bringUpIn } from "../facts/layout/bringUp.ts";
 import { knownMigrations } from "../facts/layout/migrations.ts";
 import { rebuildingIn } from "../facts/layout/rebuild.ts";
 import { readOldEvolu, readOldSqlite } from "../facts/migrating/readOld.ts";
-import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
-import { rewriteJson } from "../facts/json/jsonRewrite.ts";
-import { saidOnce } from "../facts/json/jsonRead.ts";
-import { type JsonStore, openJsonStore } from "../facts/json/jsonStore.ts";
+import {
+  jsonFilesAt,
+  rewriteJson,
+  saidOnce,
+  type JsonStore,
+  openJsonStore,
+} from "dalbo-store-json";
 import { workspaceConfigAt } from "../workspace/workspaceConfig.ts";
 import { timingOf } from "../recording/usage/timingOf.ts";
 import type { FactsTimed } from "../recording/usage/lockTimings.contract.ts";

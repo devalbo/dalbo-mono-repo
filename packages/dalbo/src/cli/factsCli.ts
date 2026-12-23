@@ -19,7 +19,7 @@ import { recorded } from "../recording/recorded.ts";
 import { argumentOf, commandOf, nameOf, valuedOf } from "../catalog/parsers.ts";
 import { root } from "./initCli.ts";
 import { printWarning } from "./slicePrint.ts";
-import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
+import { jsonFilesAt } from "dalbo-store-json";
 import { suggested } from "../catalog/said.ts";
 
 /** Why a store doesn't take a fact with no author. */

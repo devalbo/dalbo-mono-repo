@@ -21,9 +21,7 @@ import { type CommandResult, succeeded } from "./result.ts";
 import { type JudgedWhere, judgedToCopy, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "./storeAccess.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
-import type { JsonRoot } from "../facts/json/jsonFiles.ts";
-import { StoreUnreadable } from "../facts/json/jsonRead.ts";
-import type { StillCurrent } from "../facts/json/pages/sharing.ts";
+import { type JsonRoot, StoreUnreadable, type StillCurrent } from "dalbo-store-json";
 import { logUnreadable, refusedBy, relaySlowRefusal } from "./store/refusals.ts";
 import { RelaySlow } from "../facts/evolu/waitFor.ts";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SHARED_LOCK, type TurnSeen } from "../../../../../src/facts/json/pages/sharing.ts";
-import { nextOfTurn } from "../../../../../src/facts/json/pages/pagesShared.ts";
+import { SHARED_LOCK, type TurnSeen } from "../../../src/pages/sharing.ts";
+import { nextOfTurn } from "../../../src/pages/pagesShared.ts";
 import { durationMsSchema, measureValueSchema } from "dalbo-facts";
 
 /** slice-033b, Design 1: what a render's turn does next, each case of what it has seen. */

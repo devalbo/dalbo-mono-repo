@@ -14,7 +14,7 @@ import {
   standingOf,
 } from "dalbo-facts";
 import { agentIconSchema, hexColorSchema, markOf } from "./marks.ts";
-import type { PageRow } from "../facts/json/pages/pagesOfRows.ts";
+import type { PageRow } from "dalbo-store-json";
 import { ofKind } from "./slices.ts";
 
 /**

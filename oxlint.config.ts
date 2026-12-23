@@ -160,7 +160,7 @@ export default defineConfig({
     })),
     { files: ["packages/limits/bin/*.ts"], rules: refusing() },
     {
-      files: ["packages/facts/src/**/*.ts"],
+      files: ["packages/facts/src/**/*.ts", "packages/store-json/src/**/*.ts"],
       rules: { ...refusing(FENCES.node, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
     },
     {

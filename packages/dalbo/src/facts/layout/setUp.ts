@@ -10,7 +10,7 @@ import {
 } from "dalbo-facts";
 import { type Migration, type StoreConfig, migrationSchema, storeConfigSchema } from "./config.ts";
 import type { StoreSeen } from "./version.ts";
-import type { JsonRoot } from "../json/jsonFiles.ts";
+import type { JsonRoot } from "dalbo-store-json";
 
 /**
  * What `dalbo init` finds, offers and writes (slice-003a2c, Design 1; implementation, choices 3 and

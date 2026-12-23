@@ -1,4 +1,4 @@
-import type { StillCurrent } from "../facts/json/pages/sharing.ts";
+import type { StillCurrent, JsonRoot, JsonStore } from "dalbo-store-json";
 import type { HoldingLock } from "../facts/storeHolding.contract.ts";
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
 import type { Rewriter } from "../facts/migrating/rewrite.ts";
@@ -20,8 +20,6 @@ import type { Kept } from "../facts/layout/setUp.ts";
 import type { OldRows } from "../facts/migrating/classify.ts";
 import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen, JudgedStore } from "../facts/layout/version.ts";
-import type { JsonRoot } from "../facts/json/jsonFiles.ts";
-import type { JsonStore } from "../facts/json/jsonStore.ts";
 import type { SqliteStore } from "dalbo-store-sqlite";
 
 /**

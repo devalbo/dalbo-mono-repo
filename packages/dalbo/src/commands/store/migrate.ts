@@ -16,7 +16,7 @@ import { configIn, entryFor, type JudgedWhere, notSetUp, refused } from "./judge
 import { jsonRowInvalid, migrateFailed, oneAtATime, partway } from "./rebuildRefusals.ts";
 import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
-import { StoreUnreadable } from "../../facts/json/jsonRead.ts";
+import { StoreUnreadable } from "dalbo-store-json";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
 export interface MigrateSaid {

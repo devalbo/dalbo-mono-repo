@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
-import { staleSettled } from "../../../../../src/facts/json/pages/pagesShared.ts";
-import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
-import { pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
-import { JSON_ROOT } from "../../../../helpers/json/jsonStores.ts";
-import { memoryFileOps } from "../../../../helpers/json/memoryFileOps.ts";
+import { jsonFilesAt } from "../../../src/jsonFiles.ts";
+import { staleSettled } from "../../../src/pages/pagesShared.ts";
+import { staleIn } from "../../../src/pages/pagesWritten.ts";
+import { pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
+import { JSON_ROOT } from "../../../shared-test/jsonStores.ts";
+import { memoryFileOps } from "../../../shared-test/memoryFileOps.ts";
 
 /** slice-033b: the stale list settled by a render that let writes in, so a name it didn't see stays. */
 

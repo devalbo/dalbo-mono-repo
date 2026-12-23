@@ -1,5 +1,4 @@
-import { type PagePath, pagePathSchema, type PageRow } from "../facts/json/pages/pagesOfRows.ts";
-import { sliceFolderOf } from "../facts/json/logs.ts";
+import { type PagePath, pagePathSchema, type PageRow, sliceFolderOf } from "dalbo-store-json";
 import {
   type SliceId,
   sliceIdSchema,

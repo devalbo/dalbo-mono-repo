@@ -1,4 +1,4 @@
-import type { PageFlags, PagesOfRows } from "../../../src/facts/json/pages/pagesOfRows.ts";
+import type { PageFlags, PagesOfRows } from "../src/pages/pagesOfRows.ts";
 import type { Message } from "@optique/core/message";
 import {
   FACTS,
@@ -9,15 +9,11 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { type FileOps, type JsonPath } from "../../../src/facts/json/fileOps.ts";
-import type { RenderPorts } from "../../../src/facts/json/pages/pagesWritten.ts";
-import type { StillCurrent } from "../../../src/facts/json/pages/sharing.ts";
-import { jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
-import {
-  type JsonPlace,
-  type JsonStore,
-  openJsonStore,
-} from "../../../src/facts/json/jsonStore.ts";
+import { type FileOps, type JsonPath } from "../src/fileOps.ts";
+import type { RenderPorts } from "../src/pages/pagesWritten.ts";
+import type { StillCurrent } from "../src/pages/sharing.ts";
+import { jsonRootSchema } from "../src/jsonFiles.ts";
+import { type JsonPlace, type JsonStore, openJsonStore } from "../src/jsonStore.ts";
 import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
 import { timedBy, type MemoryLock, memoryLock, steppedClock } from "dalbo-facts/shared-test";
 

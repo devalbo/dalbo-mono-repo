@@ -1,5 +1,5 @@
 import type { MeasureValue } from "dalbo-facts";
-import type { PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
+import type { PageRow } from "../../src/pages/pagesOfRows.ts";
 import { idOf, rawRowOf } from "dalbo-facts/shared-test";
 
 /** A message to no one, so it makes its own page and no other. */

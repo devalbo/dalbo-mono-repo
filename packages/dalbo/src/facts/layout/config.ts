@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts";
+import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { repoSchema, type HeldStore, JSONL_FS, repoIdSchema, STORE_FILES } from "dalbo-facts";
 
 /**

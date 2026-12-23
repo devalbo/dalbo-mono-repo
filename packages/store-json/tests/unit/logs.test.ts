@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fileTextSchema, KINDS, type Kinds } from "dalbo-facts";
-import { lineOf, logOf, placedSchema, readLog } from "../../../../src/facts/json/logs.ts";
+import { lineOf, logOf, placedSchema, readLog } from "../../src/logs.ts";
 import { emptyRawOf, fullRawOf, rowOf } from "dalbo-facts/shared-test";
 
 const ID = "MtHWG-7GbtnFuy2RgEN2Fw";

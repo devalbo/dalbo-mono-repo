@@ -8,7 +8,7 @@ import type { StoreEntry } from "../facts/layout/config.ts";
 import { type InitSaid, init, type Named } from "../commands/store/init/init.ts";
 import { lineBreak, message, text } from "@optique/core/message";
 import { told } from "./told.ts";
-import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
+import { jsonFilesAt } from "dalbo-store-json";
 import { renderSigned } from "./renderSlices.ts";
 import { PASSED, settle } from "./args.ts";
 import { author } from "./sliceCli.ts";

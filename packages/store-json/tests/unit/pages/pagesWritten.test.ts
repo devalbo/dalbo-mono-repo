@@ -10,21 +10,17 @@ import {
   jsonStorage,
   pagePortsOver,
   everyPageOver,
-} from "../../../../helpers/json/madeUp.ts";
-import { jsonStorageOf, JSON_ROOT } from "../../../../helpers/json/jsonStores.ts";
+} from "../../helpers/madeUp.ts";
+import { jsonStorageOf, JSON_ROOT } from "../../../shared-test/jsonStores.ts";
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { fileTextSchema, agentSchema } from "dalbo-facts";
-import { type FileOps, jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
-import { type PagePath, pagePathSchema } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
-import {
-  pagesToWrite,
-  rewritePages,
-  staleIn,
-} from "../../../../../src/facts/json/pages/pagesWritten.ts";
-import { memoryFileOps } from "../../../../helpers/json/memoryFileOps.ts";
-import { logged } from "../../../../helpers/json/rendering.ts";
+import { type FileOps, jsonPathSchema } from "../../../src/fileOps.ts";
+import { jsonFilesAt } from "../../../src/jsonFiles.ts";
+import { type PagePath, pagePathSchema } from "../../../src/pages/pagesOfRows.ts";
+import { pagesToWrite, rewritePages, staleIn } from "../../../src/pages/pagesWritten.ts";
+import { memoryFileOps } from "../../../shared-test/memoryFileOps.ts";
+import { logged } from "../../../shared-test/rendering.ts";
 import { sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 
 /**

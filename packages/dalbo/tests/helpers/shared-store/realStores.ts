@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Facts } from "../../../src/adapters/ports.ts";
 import { factsOver } from "../../../src/adapters/facts.ts";
 import { parityOver } from "../../../src/adapters/parity.ts";
-import { type JsonRoot, jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
+import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type StoreConfig, storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judge, type JudgedStore, judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import {

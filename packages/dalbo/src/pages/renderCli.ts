@@ -4,7 +4,7 @@ import type { Context } from "../adapters/ports.ts";
 import { commandOf, flagOf, nameOf } from "../catalog/parsers.ts";
 import { PASSED, settle } from "../cli/args.ts";
 import { author, writeOf } from "../cli/sliceCli.ts";
-import type { PageFound } from "../facts/json/pages/pagesWritten.ts";
+import type { PageFound } from "dalbo-store-json";
 import { recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
 import { type Rendered, renderPages } from "./render.ts";

@@ -4,8 +4,7 @@ import { type FilePath, type DalboFacts, JSONL_FS } from "dalbo-facts";
 import { commandWords, optionNamed } from "../catalog/said.ts";
 import { type CommandResult, failed, succeeded } from "../commands/result.ts";
 import { type Opening, type WriteArgs, withOpened } from "../commands/storeAccess.ts";
-import type { JsonStore } from "../facts/json/jsonStore.ts";
-import type { PagesFound } from "../facts/json/pages/pagesWritten.ts";
+import type { JsonStore, PagesFound } from "dalbo-store-json";
 
 /** What `pages render` found of each page, whether the slik pages are off, and whether it only looked (`--check`). */
 export interface Rendered extends PagesFound {

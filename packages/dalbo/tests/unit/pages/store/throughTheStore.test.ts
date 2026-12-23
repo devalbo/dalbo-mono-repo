@@ -1,15 +1,17 @@
 import { formatMessage, type Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
-import { type PagePath, pagePathSchema } from "../../../../src/facts/json/pages/pagesOfRows.ts";
-import { rewritePages, staleIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
+import {
+  jsonPathSchema,
+  jsonFilesAt,
+  type PagePath,
+  pagePathSchema,
+  rewritePages,
+  staleIn,
+} from "dalbo-store-json";
 import { sliceIdSchema, agentSchema } from "dalbo-facts";
 import { SLICES_PAGE, slicePageOf } from "../../../../src/pages/paths.ts";
 import { FLAGS_FILE } from "../../../../src/workspace/workspaceConfig.ts";
-import { JSON_ROOT } from "../../../helpers/json/jsonStores.ts";
-import { memoryFileOps } from "../../../helpers/json/memoryFileOps.ts";
-import { logged } from "../../../helpers/json/rendering.ts";
+import { JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
 import { jsonStorage, pagePortsOver } from "../../../helpers/jsonStores.ts";
 import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
 import { everyPageOver } from "../../../helpers/pages/rendering.ts";

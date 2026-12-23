@@ -19,7 +19,7 @@ import {
 } from "dalbo-facts";
 import { type SliceView, viewSlices } from "../commands/sliceView.ts";
 import { ownerOf, slicePageOf, sliceOf } from "./paths.ts";
-import { type PageRow, pagePathSchema } from "../facts/json/pages/pagesOfRows.ts";
+import { type PageRow, pagePathSchema } from "dalbo-store-json";
 
 /**
  * The slices' two pages as query functions (slice-012c, Design 2, moved from `facts/json/pages.ts`):

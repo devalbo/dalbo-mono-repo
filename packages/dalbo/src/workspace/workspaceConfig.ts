@@ -1,7 +1,6 @@
 import { z } from "zod";
 import type { Inferred } from "dalbo-brands";
-import { type FileOps, type JsonPath, jsonPathSchema } from "../facts/json/fileOps.ts";
-import type { JsonRoot } from "../facts/json/jsonFiles.ts";
+import { type FileOps, type JsonPath, jsonPathSchema, type JsonRoot } from "dalbo-store-json";
 import { whyOf } from "dalbo-facts";
 
 /**

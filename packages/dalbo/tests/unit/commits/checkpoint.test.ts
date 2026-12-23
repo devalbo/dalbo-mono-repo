@@ -6,13 +6,12 @@ import {
   type Checkpoints,
   gitWordsSchema,
 } from "../../../src/commits/checkpoint.contract.ts";
-import { type JsonPath, jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../src/facts/json/jsonFiles.ts";
+import { type JsonPath, jsonPathSchema, jsonFilesAt } from "dalbo-store-json";
 import { cli } from "../../helpers/cli.ts";
 import { type Fake, fakeContext, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { NOTHING } from "../../helpers/fakeLayout.ts";
 import { memoryCheckpoints } from "../../helpers/git/memoryCheckpoints.ts";
-import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
+import { JSON_ROOT } from "dalbo-store-json/shared-test";
 
 /** `records checkpoint` (slice-033b, Design 2), over a store in memory and git in memory. */
 

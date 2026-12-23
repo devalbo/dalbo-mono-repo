@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { type Agent, agentSchema, StoreWriteError, JSONL_FS } from "dalbo-facts";
-import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
-import { JournalLeft } from "../../../src/facts/json/jsonWrite.ts";
+import { jsonPathSchema, JournalLeft } from "dalbo-store-json";
 import { refusalOf, rowWords, storesSaid } from "../../../src/commands/storeRefusals.ts";
 import { succeeded } from "../../../src/commands/result.ts";
 import { withStore, writeTo } from "../../../src/commands/storeAccess.ts";
 import { asMeOf } from "../../../src/commands/storeChoice.ts";
 import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts";
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT } from "../../helpers/json/jsonStores.ts";
+import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { plainResult } from "../../helpers/plainError.ts";
 import { TRIO_SEEN } from "../../helpers/trio.ts";
 

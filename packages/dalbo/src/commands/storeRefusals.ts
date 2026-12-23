@@ -1,7 +1,7 @@
 import { lineBreak, message } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import { JournalLeft } from "../facts/json/jsonWrite.ts";
+import { JournalLeft } from "dalbo-store-json";
 import type { ParityGap, StoreParityError } from "../facts/parity/gaps.ts";
 import { StoreWriteError, whyOf, type HeldStore } from "dalbo-facts";
 import { type CommandResult, failed } from "./result.ts";

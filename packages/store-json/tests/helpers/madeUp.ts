@@ -6,9 +6,9 @@ import {
   type PageMade,
   type PageRow,
   type PagesOfRows,
-} from "../../../src/facts/json/pages/pagesOfRows.ts";
-import { jsonStorageOf, type PagesGiven, pagePortsOf } from "./jsonStores.ts";
-import { everyPageOf, renderingOf } from "./rendering.ts";
+} from "../../src/pages/pagesOfRows.ts";
+import { jsonStorageOf, type PagesGiven, pagePortsOf } from "../../shared-test/jsonStores.ts";
+import { everyPageOf, renderingOf } from "../../shared-test/rendering.ts";
 
 /**
  * Two kinds of page made up for the JSON store's own tests (slice-031b): one a slice, and one a message, which

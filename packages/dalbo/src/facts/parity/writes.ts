@@ -12,9 +12,7 @@ import {
   type HeldStore,
   JSONL_FS,
 } from "dalbo-facts";
-import { StoreUnreadable } from "../json/jsonRead.ts";
-import type { JsonStore, JsonWritten } from "../json/jsonStore.ts";
-import { JournalLeft } from "../json/jsonWrite.ts";
+import { StoreUnreadable, type JsonStore, type JsonWritten, JournalLeft } from "dalbo-store-json";
 import { isForEveryCommand, type SqliteStore } from "dalbo-store-sqlite";
 import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
 

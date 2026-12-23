@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fileTextSchema } from "dalbo-facts";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { memoryFileOps, Stopped } from "../../../helpers/json/memoryFileOps.ts";
+import { jsonPathSchema } from "../../src/fileOps.ts";
+import { memoryFileOps, Stopped } from "../../shared-test/memoryFileOps.ts";
 
 const log = jsonPathSchema.parse("/root/store/slices/slice-1/slice.log.jsonl");
 const journal = jsonPathSchema.parse("/root/store/journal.jsonl");

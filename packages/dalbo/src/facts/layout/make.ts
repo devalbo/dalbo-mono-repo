@@ -17,7 +17,7 @@ import { timingOf } from "../../recording/usage/timingOf.ts";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { type Migration, type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
-import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts";
+import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
 /** What making, or bringing up, a store is given: how long to wait for a lock, what times it, and which processes run. */

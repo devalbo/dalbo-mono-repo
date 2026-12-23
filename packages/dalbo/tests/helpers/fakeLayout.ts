@@ -23,8 +23,7 @@ import { backupPathSchema } from "../../src/facts/layout/backup.ts";
 import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
-import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
-import { StoreUnreadable } from "../../src/facts/json/jsonRead.ts";
+import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
 import {
   type FakeRebuild,
   fakeRebuilding,

@@ -1,21 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { renderSharingSchema, SHARED_LOCK } from "../../../../../src/facts/json/pages/sharing.ts";
-import {
-  type FileOps,
-  type JsonPath,
-  jsonPathSchema,
-} from "../../../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../../../src/facts/json/jsonFiles.ts";
-import { pagesMade, everyPageOver, renderingOver } from "../../../../helpers/json/madeUp.ts";
-import { staleIn } from "../../../../../src/facts/json/pages/pagesWritten.ts";
+import { renderSharingSchema, SHARED_LOCK } from "../../../src/pages/sharing.ts";
+import { type FileOps, type JsonPath, jsonPathSchema } from "../../../src/fileOps.ts";
+import { jsonFilesAt } from "../../../src/jsonFiles.ts";
+import { pagesMade, everyPageOver, renderingOver } from "../../helpers/madeUp.ts";
+import { staleIn } from "../../../src/pages/pagesWritten.ts";
 import { measureValueSchema } from "dalbo-facts";
-import type { PagePath, PageRow } from "../../../../../src/facts/json/pages/pagesOfRows.ts";
-import { JSON_ROOT } from "../../../../helpers/json/jsonStores.ts";
+import type { PagePath, PageRow } from "../../../src/pages/pagesOfRows.ts";
+import { JSON_ROOT } from "../../../shared-test/jsonStores.ts";
 import { steppedClock } from "dalbo-facts/shared-test";
-import { memoryFileOps } from "../../../../helpers/json/memoryFileOps.ts";
-import { manyPages } from "../../../../helpers/pages/manyPages.ts";
-import { logged } from "../../../../helpers/json/rendering.ts";
-import { everyPageShared } from "../../../../../src/facts/json/pages/pagesShared.ts";
+import { memoryFileOps } from "../../../shared-test/memoryFileOps.ts";
+import { manyPages } from "../../helpers/manyPages.ts";
+import { logged } from "../../../shared-test/rendering.ts";
+import { everyPageShared } from "../../../src/pages/pagesShared.ts";
 
 /** slice-033b, Design 1: a render that lets the lock go between its turns, and what a write can do meanwhile. */
 

@@ -27,7 +27,7 @@ import { judgedStoreOf } from "../../src/facts/layout/version.ts";
 import { StoreParityError } from "../../src/facts/parity/gaps.ts";
 import { fakeContext } from "../helpers/fakeContext.ts";
 import { jsonStorage } from "../helpers/jsonStores.ts";
-import { LOCK_FOLDER } from "../helpers/json/jsonStores.ts";
+import { LOCK_FOLDER } from "dalbo-store-json/shared-test";
 import { configOf } from "../helpers/storeConfigs.ts";
 import { AUTHOR, landingBetween, partsInMemory, type PartsOptions } from "./looks/partsInMemory.ts";
 import { endsWithin, turnsGone } from "./looks/turns.ts";

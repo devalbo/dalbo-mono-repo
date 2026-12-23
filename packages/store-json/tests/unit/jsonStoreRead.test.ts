@@ -1,13 +1,8 @@
 import { timedBy, steppedClock, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
 import { formatMessage } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import {
-  StoreUnreadable,
-  readingAll,
-  saidOnce,
-  tornWords,
-} from "../../../../src/facts/json/jsonRead.ts";
+import { jsonPathSchema } from "../../src/fileOps.ts";
+import { StoreUnreadable, readingAll, saidOnce, tornWords } from "../../src/jsonRead.ts";
 import {
   holdLock,
   type LockHold,
@@ -17,12 +12,12 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { journalOf } from "../../../../src/facts/json/journal.ts";
-import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
-import { lineOf } from "../../../../src/facts/json/logs.ts";
-import { jsonStorage } from "../../../helpers/json/madeUp.ts";
-import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/json/jsonStores.ts";
-import { memoryFileOps } from "../../../helpers/json/memoryFileOps.ts";
+import { journalOf } from "../../src/journal.ts";
+import { jsonFilesAt } from "../../src/jsonFiles.ts";
+import { lineOf } from "../../src/logs.ts";
+import { jsonStorage } from "../helpers/madeUp.ts";
+import { JSON_ROOT, LOCK_FOLDER } from "../../shared-test/jsonStores.ts";
+import { memoryFileOps } from "../../shared-test/memoryFileOps.ts";
 
 /** Design 3: a torn last line dropped and said; a bad line before it refusing every read and write. */
 

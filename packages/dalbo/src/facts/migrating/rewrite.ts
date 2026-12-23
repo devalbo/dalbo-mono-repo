@@ -17,7 +17,7 @@ import {
   type FactSchema,
   type Agent,
 } from "dalbo-facts";
-import type { OldRowsRewriter } from "../json/given.ts";
+import type { OldRowsRewriter } from "dalbo-store-json";
 import { z } from "zod";
 import type { MigrationName } from "../layout/config.ts";
 

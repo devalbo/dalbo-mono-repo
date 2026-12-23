@@ -1,4 +1,4 @@
-import { everyPageOf, renderingOf } from "../json/rendering.ts";
+import { everyPageOf, renderingOf } from "dalbo-store-json/shared-test";
 import { pagePortsOver } from "../jsonStores.ts";
 
 /** A render in memory of dalbo's own pages (slice-031b). */

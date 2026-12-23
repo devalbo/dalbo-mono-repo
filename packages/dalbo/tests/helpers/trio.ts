@@ -1,5 +1,5 @@
 import { devParityStore } from "../../src/facts/devParityStore.ts";
-import type { JsonStore } from "../../src/facts/json/jsonStore.ts";
+import type { JsonStore } from "dalbo-store-json";
 import {
   type DalboFacts,
   FACTS,
@@ -13,8 +13,7 @@ import {
 import type { SqliteStore } from "dalbo-store-sqlite";
 import type { StoreSeen } from "../../src/facts/layout/version.ts";
 import { jsonStorage } from "./jsonStores.ts";
-import { type JsonStorage } from "./json/jsonStores.ts";
-import type { MemoryFileOps } from "./json/memoryFileOps.ts";
+import { type JsonStorage, type MemoryFileOps } from "dalbo-store-json/shared-test";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
 import { heldOver, memoryStore, type Row } from "dalbo-facts/shared-test";
 

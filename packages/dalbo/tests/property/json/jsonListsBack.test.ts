@@ -19,8 +19,7 @@ import {
   storeFolderSchema,
   TEN_SECONDS,
 } from "dalbo-facts";
-import { jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
-import { openJsonStore } from "../../../src/facts/json/jsonStore.ts";
+import { jsonRootSchema, openJsonStore } from "dalbo-store-json";
 import { workspaceConfigAt } from "../../../src/workspace/workspaceConfig.ts";
 import { loggedIn, rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { generatedAsync, type Random, tempFolder } from "dalbo-vitest-preset";

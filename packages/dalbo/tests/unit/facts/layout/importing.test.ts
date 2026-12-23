@@ -6,7 +6,7 @@ import { factsOver } from "../../../../src/adapters/facts.ts";
 import { agentSchema, type StoreFolder, STORE_FILES, storeFolderSchema, factId } from "dalbo-facts";
 import { factsGiven } from "../../../helpers/storeFiles.ts";
 import { scratchFolder, sliceAddedFact } from "dalbo-facts/shared-test";
-import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
+import { jsonRootSchema } from "dalbo-store-json";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { type Importing, moved } from "../../../../src/facts/layout/make.ts";
 

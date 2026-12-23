@@ -1,14 +1,18 @@
 import { oldRowsRewriter, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
 import { describe, expect, it } from "vitest";
 import { blobSchema, FACTS, factIdSchema, agentSchema } from "dalbo-facts";
-import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
-import { readingAll, StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
-import { rewriteJson } from "../../../../src/facts/json/jsonRewrite.ts";
-import { lineOf, logOf, placedSchema } from "../../../../src/facts/json/logs.ts";
+import {
+  jsonFilesAt,
+  readingAll,
+  StoreUnreadable,
+  rewriteJson,
+  lineOf,
+  logOf,
+  placedSchema,
+} from "dalbo-store-json";
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import { rawRowOf } from "dalbo-facts/shared-test";
-import { JSON_ROOT } from "../../../helpers/json/jsonStores.ts";
-import { memoryFileOps } from "../../../helpers/json/memoryFileOps.ts";
+import { JSON_ROOT, memoryFileOps } from "dalbo-store-json/shared-test";
 
 /**
  * The JSON store's old rows rewritten through its journal (slice-012c, R8; round 7, 23): every row

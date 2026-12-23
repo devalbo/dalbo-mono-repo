@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+import { StoreUnreadable, jsonPathSchema } from "dalbo-store-json";
 import {
   ValueUnknown,
   StoreLocked,
@@ -13,7 +12,7 @@ import {
 } from "dalbo-facts";
 import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
 import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/json/jsonStores.ts";
+import { JSON_ROOT, LOCK_FOLDER } from "dalbo-store-json/shared-test";
 import { type Trio, trioOf } from "../../../helpers/trio.ts";
 
 /** A write through the trio, in chosen 1's order: what each refusal undoes, and what's still held. */

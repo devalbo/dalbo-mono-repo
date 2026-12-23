@@ -11,7 +11,7 @@ import {
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileTextSchema } from "dalbo-facts";
-import { type FileOps, type JsonPath, jsonPathSchema } from "../../facts/json/fileOps.ts";
+import { type FileOps, type JsonPath, jsonPathSchema } from "dalbo-store-json";
 
 /**
  * The JSON store's file operations on Node (slice-003a3, Design 11): `node:fs/promises`, each file

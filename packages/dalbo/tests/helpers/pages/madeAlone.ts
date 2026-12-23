@@ -1,4 +1,4 @@
-import type { PageMade, PagePath, PageRow } from "../../../src/facts/json/pages/pagesOfRows.ts";
+import type { PageMade, PagePath, PageRow } from "dalbo-store-json";
 import { pagesTouched, pageText } from "../../../src/pages/kinds.ts";
 
 /** Every page `rows` make, each made alone, by path in byte order: what those made at once are held to (slice-033b). */

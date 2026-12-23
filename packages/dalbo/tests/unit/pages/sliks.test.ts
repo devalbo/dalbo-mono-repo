@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { slikNumberSchema, agentSchema } from "dalbo-facts";
 import { pageText } from "../../../src/pages/kinds.ts";
 import { markOf } from "../../../src/pages/marks.ts";
-import { pagePathSchema } from "../../../src/facts/json/pages/pagesOfRows.ts";
+import { pagePathSchema } from "dalbo-store-json";
 import {
   inboxPageQuery,
   indexPageQuery,

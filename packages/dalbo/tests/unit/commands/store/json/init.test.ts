@@ -5,7 +5,7 @@ import { fakeContext, type FakeOptions, workspaceFiles } from "../../../../helpe
 import { FAKE_REPO, NOTHING } from "../../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
-import { jsonPathSchema } from "../../../../../src/facts/json/fileOps.ts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { exportedOf, ZIP } from "../../../../helpers/exportZips.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
 import { CLANKER } from "../../../../helpers/sliceCommands.ts";
