@@ -299,7 +299,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 ```sh
 pnpm install
 pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, the secrets scan: every package, through moon
-pnpm check:whole                  # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d)
+pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
 pnpm stress                       # many real dalbos at once on throwaway stores, by themselves; pnpm stress:list names the cases
 pnpm tests:list                   # every test of every kind, none run
