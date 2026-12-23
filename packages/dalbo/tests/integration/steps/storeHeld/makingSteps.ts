@@ -7,7 +7,8 @@ import { expect } from "vitest";
 import { knownMigrations } from "../../../../src/facts/layout/migrations.ts";
 import { DALBO_SQLITE } from "dalbo-store-sqlite";
 import { STORE_FILES } from "dalbo-facts";
-import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { setStoreId } from "../../../helpers/sets/setStore.ts";
 import { changed } from "../../../helpers/heldStores.ts";
 import { dalbo, type RealRun, storeOf } from "../../../helpers/realDalbo.ts";
 import { snapshot } from "dalbo-facts/shared-test";
@@ -94,6 +95,8 @@ Given(
   async (world: Scenario, author: string) => {
     await mkdir(join(evoluOf(world), "authors"), { recursive: true });
     await writeFile(secretOf(world, author), "", { mode: 0o600 });
+    // No database can be opened with it, so no row of theirs can be read.
+    world.brokenByHand();
   },
 );
 
@@ -141,7 +144,7 @@ const sent = (
   vars: Readonly<Record<string, string>> = {},
 ): Promise<RealRun> =>
   dalbo(world.folder, ["sliks", "tx", text, "--to", "cl-reader"], {
-    DALBO_STORE: setStore(),
+    DALBO_STORE: setStoreId(),
     DALBO_AUTHOR: author,
     DALBO_CLANKER: author,
     ...vars,

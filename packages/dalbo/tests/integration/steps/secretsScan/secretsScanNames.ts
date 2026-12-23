@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { secretsIn } from "../../../../src/secrets/shapes.ts";
 import { withheldAs, placeholdersIn } from "../../../../src/secrets/withheld.ts";
 import { joined } from "dalbo-facts/shared-test";
-import { leaked, SECRETS } from "../../../property/secrets/secrets.ts";
+import { leaked, SECRETS } from "../../../helpers/across/secrets.ts";
 
 /**
  * The secrets the secrets scan's scenarios name (slice-024): never written whole in a feature, each a

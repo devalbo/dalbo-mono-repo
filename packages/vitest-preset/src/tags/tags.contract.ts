@@ -224,8 +224,8 @@ export type TypeByFolder = (file: TestFile) => TestType | "shared";
 
 // ---- What Vitest is told
 
-/** `DALBO_TEST_RUN`; `check` where it isn't set. slice-031d adds `whole`. */
-export const testRunSchema = z.enum(["check", "daily"]);
+/** `DALBO_TEST_RUN`; `check` where it isn't set. `whole` is a check with each scenario on every store it could differ on (slice-031d). */
+export const testRunSchema = z.enum(["check", "whole", "daily"]);
 export type TestRun = Inferred<typeof testRunSchema>;
 /**
  * A run's `tags`: every one written in its own files **and in every package's `shared-test/`**, once, right or wrong,

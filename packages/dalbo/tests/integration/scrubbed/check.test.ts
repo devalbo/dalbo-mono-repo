@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { leaked, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
+import { leaked, type Secret, SECRETS } from "../../helpers/across/secrets.ts";
 import {
   type Checked,
   fileIn,

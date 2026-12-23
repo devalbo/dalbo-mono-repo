@@ -4,7 +4,7 @@ import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
-import { Before, Given, Then, When } from "quickpickle";
+import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { NO_REPO_ID } from "../../../../src/commands/storeAccess.ts";
 import { TEN_SECONDS, factTypeNameSchema, agentSchema, storeFolderSchema } from "dalbo-facts";
@@ -15,7 +15,7 @@ import {
   openSqliteStore,
   tableNameOf,
 } from "dalbo-store-sqlite";
-import { MAINTAINER, type Scenario, setStore } from "../../../helpers/featureWorld.ts";
+import { MAINTAINER, type Scenario } from "../../../helpers/featureWorld.ts";
 import { killedWithOpen, sqliteHeld } from "../../../helpers/locks/otherProcess.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
 import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
@@ -27,17 +27,6 @@ import { heldBy, letGo } from "./holders.ts";
  * a second process takes it and says so before any command starts, and lets go when told, so nothing
  * here waits a time and hopes.
  */
-
-// Which sets a scenario is about, beside the pair's, one store's and all together's: those with SQLite; those with
-// Evolu; those whose writes take the folder's lock, every one but SQLite alone.
-Before((world: Scenario) => {
-  const set = setStore();
-  const about = (tag: string): boolean => world.tagsMatch([`@store-setup:${tag}`]) !== null;
-  if (about("with-sqlite") && set !== "sqlite" && set !== "parity") world.context.skip();
-  if (about("with-evolu") && set !== "evolu" && set !== "parity") world.context.skip();
-  if (about("folder-lock") && set === "sqlite") world.context.skip();
-  return Promise.resolve();
-});
 
 const sqliteOf = (world: Scenario): string => sqliteIn(storeOf(world.folder));
 

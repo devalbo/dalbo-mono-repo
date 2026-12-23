@@ -25,13 +25,8 @@ import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import { expanded } from "../../helpers/featureTexts.ts";
 import { asShown } from "../../helpers/featureWords.ts";
 import { existsSync } from "node:fs";
-import {
-  MAINTAINER,
-  NOTHING_WRITTEN,
-  PLANS,
-  Scenario,
-  storeWords,
-} from "../../helpers/featureWorld.ts";
+import { MAINTAINER, NOTHING_WRITTEN, PLANS, Scenario } from "../../helpers/featureWorld.ts";
+import { storeWords } from "../../helpers/sets/setStore.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
 import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
@@ -86,7 +81,7 @@ Given("the store's Evolu folder is read-only", async (world: Scenario) => {
 
 // The database file alone: the folder, and all else in it, as it was.
 Given("the store's SQLite file is read-only", async (world: Scenario) => {
-  await chmod(world.path(join("store", STORE_FILES.sqlite)), 0o444);
+  await world.lockAlone(world.path(join("store", STORE_FILES.sqlite)));
 });
 
 Given("the plans folder is read-only", async (world: Scenario) => {

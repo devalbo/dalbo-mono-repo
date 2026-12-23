@@ -16,7 +16,7 @@ Feature: the secrets scan, bin/scrubCheck.ts
   takes out. `--row` prints the row for a line devalbo has accepted. Never the text: a stop says its file,
   line and kind. Exits 0 clean, 1 a stop or a row refused, 2 when it can't read what it was given.
 
-  It opens no store, so its scenarios run once, in the SQLite set (`@store-setup:none`). git is a stand-in the
+  It opens no store, so its scenarios run once, in the all-together set (`@store-setup:none`). git is a stand-in the
   steps put first on the PATH, listing the files the scenario says. Every secret is a name the runner
   fills, `{{the API key}}`, never written here whole; `{{the API key's hash, first 8}}` is its row's.
 A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes)` bytes that aren't text.

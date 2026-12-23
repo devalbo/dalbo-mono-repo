@@ -16,7 +16,7 @@ Feature: dalbo init
     Given the store is the set's
 
   # S14, and E2 in slice-003a2c's verification: a new repo's store, set up, used, then set up again.
-  @test-id:INIT-01
+  @test-id:INIT-01 @store-setup:each
   Scenario: a new store, set up and used
     Given the store hasn't been set up
     When I run init for the set's store

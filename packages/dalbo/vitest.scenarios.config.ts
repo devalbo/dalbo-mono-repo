@@ -23,7 +23,7 @@ const SET_NAMES = {
   sqlite: "scenarios-on-sqlite-store",
   evolu: "scenarios-on-evolu-store",
   "jsonl-fs": "scenarios-on-jsonl-fs-store",
-  parity: "scenarios-on-paired-stores",
+  "all-together": "scenarios-on-paired-stores",
 } as const;
 
 const FEATURES = join(import.meta.dirname, "..", "..", "docs", "dalbo", "features");
@@ -76,6 +76,6 @@ export default settingsOf(import.meta.dirname, {
     featureSet("sqlite"),
     featureSet("evolu"),
     featureSet("jsonl-fs"),
-    featureSet("parity"),
+    featureSet("all-together"),
   ],
 });

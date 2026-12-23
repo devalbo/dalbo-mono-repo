@@ -20,7 +20,7 @@ import {
   freshStores,
   type FreshStores,
   sqliteAs,
-} from "../../../helpers/parityStores.ts";
+} from "../../../helpers/sets/parityStores.ts";
 import {
   StoreWriteError,
   whyOf,

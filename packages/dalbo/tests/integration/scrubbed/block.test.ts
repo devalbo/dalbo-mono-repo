@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type RanRow, ranIn, rowsOf } from "../../helpers/commandsRun.ts";
 import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
-import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
+import { leaked, RELAY_BY_PLACE, type Secret, SECRETS } from "../../helpers/across/secrets.ts";
 import { exportedRows } from "./exported.ts";
 import { joined } from "dalbo-facts/shared-test";
 

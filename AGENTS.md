@@ -268,7 +268,7 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Each command's scenarios are its integration tests** (`docs/dalbo/features/*.feature`), run by
   `pnpm check`; a validation run by hand is never required, and allowed (devalbo, 2026-12-10:
   "Never required, allowed").
-- **Ask before adding or upgrading a dependency**: name it with its exact version, and wait. Each slice looks for what's out of date (`pnpm outdated -r`) and lists it (devalbo, 2026-12-05: "we should make sure we're on latest versions of libraries").
+- **Ask before adding or upgrading a dependency**: name it with its exact version, and wait; **and a reviewer who isn't its builder approves each one a slice adds, one between our own packages too** (devalbo, 2026-12-23: "dependencies added should be approved by someone other than builder as well"). Each slice looks for what's out of date (`pnpm outdated -r`) and lists it (devalbo, 2026-12-05: "we should make sure we're on latest versions of libraries").
 - **Never run the formatter over all of `tests/`.** The archive's `tests/fixtures/` holds files
   built to fail each check, and the checks will bring them back here. Format from `packages/dalbo`
   by naming the folders:

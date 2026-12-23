@@ -63,7 +63,7 @@ Feature: dalbo slices
         """
       And it exits 0
 
-    @slice:002a @test-id:SLICES-03a
+    @slice:002a @test-id:SLICES-03a @store-setup:each
     Scenario: of a state
       Given these slices have been added:
         | slice     | name   |

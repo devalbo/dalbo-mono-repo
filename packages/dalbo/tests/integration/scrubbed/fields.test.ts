@@ -8,7 +8,7 @@ import {
   RELAY_BY_PLACE,
   type Secret,
   SECRETS,
-} from "../../property/secrets/secrets.ts";
+} from "../../helpers/across/secrets.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /**

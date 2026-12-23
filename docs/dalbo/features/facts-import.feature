@@ -21,14 +21,15 @@ Feature: dalbo facts import
   `jsonl-fs` or the trio's, takes `--root` by `init`'s rules. It's built apart with the others,
   checked by export with them, then its `store/` put in `<root>/store/`, which must hold none
   (`IMPORT_NOT_EMPTY`), and its pages rendered there by `pages render`'s function (cl-albo1 msgs
-  499 and 504). Scenarios tagged `@store-setup:with-json` run in the sets with a JSON store alone.
+  499 and 504). Scenarios tagged `@store-setup:with-json` run in the sets with a JSON store alone; those that type the
+  command with no `--root`, which a JSON store needs, are `@store-setup:with-sqlite`.
 
   Background:
     Given the store is the set's
 
   Rule: A new store, from a zip, checked
 
-    @slice:003a2d @test-id:IMPORT-01
+    @slice:003a2d @test-id:IMPORT-01 @store-setup:each
     Scenario: the store exported, then built again from its zip
       Given these slices have been added:
         | slice     | name |
@@ -36,12 +37,9 @@ Feature: dalbo facts import
         | slice-002 | two  |
       And I run "pnpm dalbo facts export facts.zip --author devalbo"
       And the store hasn't been set up
-      When I run "pnpm dalbo facts import facts.zip --author devalbo"
-      Then it prints:
-        """
-        dalbo: imported 2 sliceAdded, 1 repoNamed into …/store, as …, for devalbo
-        dalbo: checked: the store exports as the zip
-        """
+      When facts.zip is imported into the set's store
+      Then what it prints names imported 2 sliceAdded, 1 repoNamed into
+      And what it prints names dalbo: checked: the store exports as the zip
       And it exits 0
       When I run "pnpm dalbo facts export again.zip --author devalbo"
       Then again.zip is facts.zip, byte for byte
@@ -53,7 +51,7 @@ Feature: dalbo facts import
     written row labelled `migrated` by whoever imports (slice-012c, R8; round 7, 24: "Rewrite on
     import"). The store built is checked against its rows rewritten, not the zip.
 
-    @slice:012c @test-id:IMPORT-04
+    @slice:012c @test-id:IMPORT-04 @store-setup:with-sqlite
     Scenario: an older dalbo's messages, rewritten on import
       Given the store hasn't been set up
       And old.zip is an export from the version before slice-012c's, holding old messages: one replaced, addressed, seen, answered and accepted
@@ -112,7 +110,7 @@ Feature: dalbo facts import
 
   Rule: Refused, nothing kept
 
-    @slice:003a2d @test-id:IMPORT-02
+    @slice:003a2d @test-id:IMPORT-02 @store-setup:with-sqlite
     Scenario: a folder that holds a store
       Given these slices have been added:
         | slice     | name |
@@ -127,7 +125,7 @@ Feature: dalbo facts import
       And it exits 2
       And nothing was written
 
-    @slice:003a2d @test-id:IMPORT-03
+    @slice:003a2d @test-id:IMPORT-03 @store-setup:with-sqlite
     Scenario: a file that isn't an export
       Given the store hasn't been set up
       And facts.zip holds:

@@ -20,7 +20,7 @@ Feature: dalbo cmd
 
   Rule: A block run, a line at a time
 
-    @slice:013a @test-id:CMD-01
+    @slice:013a @test-id:CMD-01 @store-setup:each
     Scenario: every line run, each a command of the block
       When I run:
         """

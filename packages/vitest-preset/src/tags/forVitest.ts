@@ -30,5 +30,5 @@ export const tagsForVitest: TagsForVitest = (files, run) => {
 export const testRunOf = (raw: string = process.env["DALBO_TEST_RUN"] ?? ""): TestRun => {
   const run = testRunSchema.safeParse(raw === "" ? "check" : raw);
   if (run.success) return run.data;
-  throw new Error(`DALBO_TEST_RUN is ${testRunSchema.options.join(" or ")}, not ${raw}`);
+  throw new Error(`DALBO_TEST_RUN is one of ${testRunSchema.options.join(", ")}, not ${raw}`);
 };
