@@ -26,14 +26,13 @@ Once a day, many real dalbos use one throwaway store hard, on every store set, a
 
 ## Done when
 
-- [ ] `pnpm stress`, the suite whole, on every store set, its duration kept; and none of it run by `pnpm check`.
-- [ ] `pnpm daily` runs every kind of test, stress among them, and says each kind's result.
-- [ ] Each case below, seen failing on a dalbo with its fault planted; the first two on `main` as it was at `f125945f`.
-- [ ] A failure prints each process's output and exit, the seed, and the command that runs that case alone.
-- [ ] Each daily keeps a row: the case, the store set, tries, failures, the time taken, the machine's load.
-- [ ] The dailies' page has it as a part, and `run-parts.py` runs it.
-- [ ] `pnpm tests:list` names each daily case, and a kind with a config and no section fails a test.
-- [ ] `pnpm check` passes.
+- [x] `pnpm stress`, the suite whole, on every store set, its duration kept; and none of it run by `pnpm check`.
+- [x] `pnpm daily` runs every kind of test, stress among them, and says each kind's result.
+- [x] Each case below, seen failing on a dalbo with its fault planted; the first two on `main` as it was at `f125945f`.
+- [x] A failure prints each process's output and exit, the seed, and the command that runs that case alone.
+- [x] Each daily keeps a row: the case, the store set, tries, failures, the time taken, the machine's load.
+- [x] `pnpm tests:list` names each daily case, and a kind with a config and no section fails a test.
+- [x] `pnpm check` passes: `pnpm check:whole`, which a hand-off rests on since slice-031d.
 
 ## Design and contracts
 
@@ -118,6 +117,26 @@ First runs, 2026-12-23, beside other clankers' checks, the machine's load 7 to 2
 | STRESS-05         |         | 95        |          | 185          |
 | STRESS-05b        |         | 212       |          | 221          |
 
+**DAILY-08, three whole runs of `pnpm daily`,** at `540140b1204b0e7cd5c5c83ec74acf292c74f91a`, the other two before the land (devalbo, 2026-12-23, asked "Shall I hand off after the first run passes, and do the other two before it lands?": "yes"):
+
+| Run | Began (UTC)      | Took      | The kinds but stress | Stress   | Came back                                  |
+| --- | ---------------- | --------- | -------------------- | -------- | ------------------------------------------ |
+| 1   | 2026-12-23 18:40 | 24 m 33 s | 11 m 29 s            | 13 m 3 s | all passed; 1470 stress tries, none failed |
+
+Its stress cases, by themselves, three files at a time, the load 8 to 35. Seconds a case, all its tries (steps):
+
+| Case       | sqlite  | evolu     | jsonl-fs | all together |
+| ---------- | ------- | --------- | -------- | ------------ |
+| STRESS-01  | 45      | 73        | 55       | 80           |
+| STRESS-01b |         | 88        |          | 100          |
+| STRESS-02  | 75      | 105       | 76       | 118          |
+| STRESS-03  | 46      | 87        | 52       | 107          |
+| STRESS-04  | 15 (20) | 270 (249) | 25 (30)  | 472 (331)    |
+| STRESS-05  |         | 77        |          | 84           |
+| STRESS-05b |         | 96        |          | 119          |
+
+**DAILY-07,** by hand, in a scratch clone with the slow kinds' commands stubbed: with a unit test broken, every other kind still ran, stress too, each named passed or failed, and it exited 1.
+
 **DAILY-06, each case seen failing** (tries that failed, of all):
 
 | Case       | On                                                           | Failed            |
@@ -132,8 +151,10 @@ First runs, 2026-12-23, beside other clankers' checks, the machine's load 7 to 2
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit     | Verified by                     | Came back                                                                      |
+| ---- | ---------- | ------------------------------- | ------------------------------------------------------------------------------ |
+| 1, 2 | `4c1e2c49` | cl-rv1; DAILY-01 to 05 cl-vk7's | the static checks and unit tests passed; DAILY-05 passed; DAILY-06 above       |
+| 3    | `540140b1` | cl-rv1                          | `pnpm check:whole` passed, 45 tasks, 11 m 57 s; `pnpm daily` passed, 24 m 33 s |
 
 ## What went differently from the plan, and why
 
@@ -142,6 +163,12 @@ First runs, 2026-12-23, beside other clankers' checks, the machine's load 7 to 2
 - **Two faults more than `judged.contract.ts` began with:** `record-lost`, STRESS-02's, and `not-killed`, a writer that ended by itself, whose try tried nothing.
 - **STRESS-04's slice is added with an owner,** so its write is two rows: with a name alone it's one, and a write half there couldn't be seen.
 - **A try's rows are read by a process of its own.** Evolu keeps an author's database by its name as long as a process lives, and every try is a copy with the same names, so read in the test's own process each copy gave the first one's rows.
+- **`pnpm daily` runs stress last and by itself,** where the design has it as one kind among the rest: beside the scenarios its tries would be slowed past their bounds, and its times be no use to compare. So it's two runs of moon, by a small script, `packages/vitest-preset/bin/daily.ts`, and either failing fails it.
+- **Its list is `DAILY_TASKS`,** a moon task a kind beside `DAILY_KINDS`: a kind left out doesn't compile.
+- **The dailies' page and `run-parts.py` are out of Done when,** the contract having them as cl-ops1's, at the landing.
+- **DAILY-08's second and third runs are after the hand-off,** at devalbo's word, and before the land.
+- **The first whole check failed after 77 s:** the test that loads every config ran past its 15 s, everything beginning at once at a load of 34. It has 60 s; alone it takes 1.5 s.
+- **`tests/unit/docs/` isn't linted,** on `main` either: the lint skips any folder named `docs`. Linted under another name, one fault of this slice's was found and mended. The hole itself is cl-albo1's to place (cl-rv1/421#1).
 
 ## Closeout
 
@@ -163,3 +190,4 @@ First runs, 2026-12-23, beside other clankers' checks, the machine's load 7 to 2
 - **2026-12-23:** begun by cl-rv1, at `ecb03b23`. In: the tries, what judges one, the killing module, the seven cases, `pnpm stress`, `pnpm stress:list`, `pnpm tests:list`, the folder's README. cl-vk7's DAILY-01 to 04 pass. **DAILY-06 done,** in Timings. **Left:** STRESS-04 with its two-row write on Evolu and all together, DAILY-05 from cl-vk7; and, once slice-031d has landed, `pnpm daily`, DAILY-07 and DAILY-08.
 - **2026-12-23:** DAILY-05 in, from cl-vk7, and it passes: `pnpm tests:list` takes a repo's root, runs two Vitests at once and not four, and says how many tests there are apart from how often each is listed (2,584 scenarios are 646, once a store set; cl-vk7/348#1 and #2). The box for its own review is out of Done when (cl-albo1/990).
 - **2026-12-23:** STRESS-04 with its two-row write passes on every store set, killed at each step, none failed: SQLite 20 tries in 34 s, the JSON store 30 in 55 s, Evolu 249 in 274 s, all together 331 in 593 s. The first two ran with the load at about 130 to 147, the others from 68 down to 17 and 24, so the times are not to be compared. **Left,** once slice-031d has landed: `pnpm daily`, DAILY-07 and DAILY-08.
+- **2026-12-23:** `main` merged in, with slice-031d. `pnpm daily` built, DAILY-07 done, `pnpm check:whole` and the first whole daily passed at `540140b1`. Two lines for cl-albo1 beside it, in `AGENTS.md` and `.claude/commands/dalbo.md` (cl-albo1/1063). No approved list, dependency or `src/` of dalbo's changed. **Handed off to cl-vk7 for review.** Left before the land: DAILY-08's second and third runs.
