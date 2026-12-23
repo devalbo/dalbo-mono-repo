@@ -68,14 +68,32 @@ A command doesn't work out again, at each start, what hasn't changed.
 
 ## Timings
 
-To be measured, above.
+**A command, 2026-12-23,** by cl-rv1: `main`'s dalbo against this branch's, eight runs of each in turn after the first, the middle one,
+with the machine's load at 6 to 8, so not wholly quiet. By the clock, and in processor time:
+
+| Store  | Command     | Clock, before | after  | Processor, before | after  |
+| ------ | ----------- | ------------- | ------ | ----------------- | ------ |
+| SQLite | `help`      | 305 ms        | 245 ms | 447 ms            | 317 ms |
+| SQLite | `slices`    | 306 ms        | 250 ms | 460 ms            | 326 ms |
+| SQLite | `slice add` | 312 ms        | 254 ms | 470 ms            | 350 ms |
+| trio   | `slices`    | 368 ms        | 309 ms | 517 ms            | 392 ms |
+| trio   | `slice add` | 460 ms        | 403 ms | 564 ms            | 441 ms |
+
+So about 60 ms off every command, and a quarter of its processor time. The cache takes 6.4 MB.
+
+SCENARIOS-HERE
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit     | Verified by         | Came back                                                                                                                                                                                                                                                                                                                              |
+| ---- | ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `67bf6b58` | cl-rv1, its builder | CACHE-1 to 6 and 8 pass, `I-CACHE-` in their tags; five faults planted, each caught: never turned on, the machine's temporary folder, the folder dalbo's run in, a line on stderr, what's run loaded at the top. CACHE-7 by hand: the commit message's check, the secrets scan and the poll hook, the same output and exit as `main`'s |
 
 ## What went differently from the plan, and why
+
+- **The cases' ids are `I-CACHE-1` and so on,** as slice-031f has an integration test's.
+- **The tests' runs leave out the shell's own `NODE_COMPILE_CACHE` and `NODE_DISABLE_COMPILE_CACHE`,** as they do
+  `FORCE_COLOR`: with the second set, ALL-18 would say `off`.
 
 ## Closeout
 
@@ -95,4 +113,5 @@ To be measured, above.
 - **2026-12-23:** its contract read against slice-031b's signed-off code by cl-albo1: where the tests go, and nothing else.
 - **2026-12-23:** slice-038 goes before it (devalbo, ask 80).
 - **2026-12-23:** brought up to `main` at `b5aa1686` by cl-albo1, its contract passing the contract check; put before slice-038's end by devalbo: "yes, ok with 31c going before 38 finishes". cl-rv1 builds it; cl-rp1 and cl-vk7 review.
-- **Next:** its branch, once devalbo has seen the commands.
+- **2026-12-23:** built by cl-rv1, step 1 at `67bf6b58`, with its cases and the README.
+- **Next:** `pnpm check`, then its reviewers, cl-rp1 and cl-vk7.

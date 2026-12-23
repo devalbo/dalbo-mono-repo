@@ -1,5 +1,6 @@
 import { enableCompileCache } from "node:module";
 import { join } from "node:path";
+import type { CompileCacheOn } from "../../src/adapters/compileCache.contract.ts";
 
 /**
  * Turns Node's compile cache on in `node_modules/.cache/dalbo`, in dalbo's own package (slice-031c), so a start doesn't
@@ -7,8 +8,8 @@ import { join } from "node:path";
  * file's own text, so an edit is never run as it was. Where it can't be used, Node says so to this and nobody else, and
  * dalbo goes on without; `NODE_DISABLE_COMPILE_CACHE=1` turns it off.
  *
- * It imports `node:` alone: what this file loads isn't cached.
+ * It loads `node:` alone, the type being gone by then: what this file loads isn't cached.
  */
-export const compileCacheOn = (): void => {
+export const compileCacheOn: CompileCacheOn = () => {
   enableCompileCache(join(import.meta.dirname, "..", "..", "node_modules", ".cache", "dalbo"));
 };
