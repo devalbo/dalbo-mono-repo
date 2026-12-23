@@ -183,7 +183,7 @@ The contract's cases, TAG-01 to TAG-11 and FENCE-1. cl-rv1 takes the scenarios' 
 
 - The check of the tags, alone: 0.9 seconds, 510 scenarios and 1,994 tests read.
 - The scenarios on all four store sets, after the renames: 9 m 43 s, with a load of 38 to 49 from other work.
-- `pnpm check`, whole: not run yet; it waits on the lint's one error (below).
+- `pnpm check`, whole: not run yet; it's run at the head handed off.
 
 ## Verification record
 
@@ -201,7 +201,9 @@ The contract's cases, TAG-01 to TAG-11 and FENCE-1. cl-rv1 takes the scenarios' 
 - **23 scenarios have no `slice`:** they came in at `55890f59`, whose name has two slices, so the landing doesn't say which.
 - **Notes in the features that named an old tag name the new one.** No scenario's words changed.
 - **`vitest list` leaves out a skipped test that an imported `shared-test/` declares.** By default it reads files as text; told to run them, it leaves out all that's skipped. TAG-07 has it as it is.
-- **`parseAst` is deprecated by Vite, and the lint refuses it.** What to use instead is asked of devalbo (cl-vk7's ask 13); until then `vitest-preset:lint` fails on that one line.
+- **TypeScript is read by Vite's `parseSync`, not `parseAst`,** which Vite marks deprecated and the lint refuses. So `packages/vitest-preset` depends on `vite` 8.4.1, the one version the repo has (devalbo, 2026-12-23: "yes", cl-vk7's ask 13). Both gave the same tree on all 505 test files.
+- **A Feature and each Rule are given their own lines too,** not a scenario's alone: one left at its line in quickpickle's code was run for a scenario at the same line in the feature.
+- **The plugin gives Vitest a hash of its own code** for the files Vitest keeps on disk, whose key leaves out a workspace package's code.
 
 ## Closeout
 
@@ -235,4 +237,4 @@ The contract's cases, TAG-01 to TAG-11 and FENCE-1. cl-rv1 takes the scenarios' 
 - **2026-12-23:** slice-031b landed at `787e31c3`, so nothing is in its way. This put in the form `slice start` takes; the design isn't changed.
 - **2026-12-23:** built by cl-vk7 to step 7, but for the parser (ask 13), and then the whole check. The renames, `@parity`'s 66 and the 23 are listed in `slices/slice-031f/renamed.md` on `records`.
 - **2026-12-23:** cl-rv1/387, by the contract at `8f4851c1`: MIGRATE-06, 07, 12, 13 and 14 are `all-together` too, six with COPY-09. All 16 of the tests tagged so pass on the paired set, set up by their own steps.
-- **Next:** devalbo's answer to ask 13, that one line, the whole check, and the hand-off to cl-rv1.
+- **Next:** cl-albo1's answer to cl-vk7/339#1, the values each run's list has; then the whole check, and the hand-off to cl-rv1.

@@ -1,4 +1,3 @@
-import { z } from "zod";
 import {
   type AstNode,
   type DeclaringCall,
@@ -46,32 +45,26 @@ const tagsOf = ({ args }: DeclaringCall): { readonly tags: readonly AstNode[] } 
   return lists.length === 1 && plain ? { tags: words } : tags;
 };
 
-/** Where the parser stopped, as it says. */
-const parserErrorSchema = z.object({ pos: z.number() });
-
 export const taggedInTypeScript: TaggedInTypeScript = (file, text) => {
   const lineOf = linesOf(text);
-  try {
-    const read = declaringCalls(text).map((call) => ({ call, tags: tagsOf(call) }));
-    return {
-      is: "read",
-      tagged: read.map(({ call: { on, start, under }, tags }) => ({
-        file,
-        line: lineOf(start),
-        on,
-        tags:
-          "tags" in tags
-            ? tags.tags.map((word) => ({
-                tag: writtenTagSchema.parse(wordOf(word)),
-                line: lineOf(word.start),
-              }))
-            : [],
-        under: under.map((outer) => lineOf(outer.start)),
-      })),
-      notRead: read.flatMap(({ tags }) => ("tags" in tags ? [] : [lineOf(tags.start)])),
-    };
-  } catch (thrown) {
-    // Any other error is a fault of this reader's own, and is thrown on.
-    return { is: "does-not-parse", line: lineOf(parserErrorSchema.parse(thrown).pos) };
-  }
+  const found = declaringCalls(text);
+  if ("stoppedAt" in found) return { is: "does-not-parse", line: lineOf(found.stoppedAt) };
+  const read = found.calls.map((call) => ({ call, tags: tagsOf(call) }));
+  return {
+    is: "read",
+    tagged: read.map(({ call: { on, start, under }, tags }) => ({
+      file,
+      line: lineOf(start),
+      on,
+      tags:
+        "tags" in tags
+          ? tags.tags.map((word) => ({
+              tag: writtenTagSchema.parse(wordOf(word)),
+              line: lineOf(word.start),
+            }))
+          : [],
+      under: under.map((outer) => lineOf(outer.start)),
+    })),
+    notRead: read.flatMap(({ tags }) => ("tags" in tags ? [] : [lineOf(tags.start)])),
+  };
 };

@@ -166,7 +166,7 @@ export type TaggedInFeature = (
   text: TestFileText,
   parse: ParseGherkin,
 ) => TaggedInFile;
-/** By `parseAst` of `vitest/node`, given `{ lang: "ts" }`. */
+/** By Vite's `parseSync`, given `{ lang: "ts" }`. */
 export type TaggedInTypeScript = (file: TestFile, text: TestFileText) => TaggedInFile;
 
 // ---- What's wrong

@@ -1,4 +1,4 @@
-import { parseAst } from "vitest/node";
+import { parseSync } from "vite";
 import type { TestFileText } from "./tags.contract.ts";
 
 /** The calls that declare a test or a `describe` in a file's text, found in what it parses to, none of it run. */
@@ -65,8 +65,16 @@ const declares = (call: AstNode): DeclaringCall["on"] | undefined => {
   return callee === undefined ? undefined : DECLARES.get(startOf(callee));
 };
 
-/** Every declaring call, in the order they're written; throws where the text doesn't parse. */
-export const declaringCalls = (text: TestFileText): readonly DeclaringCall[] => {
+/** Every declaring call, in the order they're written; or where the parser first stopped. */
+export const declaringCalls = (
+  text: TestFileText,
+): { readonly calls: readonly DeclaringCall[] } | { readonly stoppedAt: number } => {
+  // Parentheses aren't nodes of the tree, so `("a")` is `"a"`.
+  const { program, errors } = parseSync("a.ts", text, { lang: "ts", preserveParens: false });
+  if (errors.length > 0) {
+    const starts = errors.flatMap(({ labels }) => labels.map(({ start }) => start));
+    return { stoppedAt: Math.min(text.length, ...starts) };
+  }
   const found: DeclaringCall[] = [];
   const visit = (value: unknown, under: readonly DeclaringCall[]): void => {
     if (Array.isArray(value)) {
@@ -90,6 +98,6 @@ export const declaringCalls = (text: TestFileText): readonly DeclaringCall[] => 
     visit(partOf(value, "callee"), under);
     visit(call.args, [...under, call]);
   };
-  visit(parseAst(text, { lang: "ts" }), []);
-  return found;
+  visit(program, []);
+  return { calls: found };
 };

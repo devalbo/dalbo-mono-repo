@@ -69,10 +69,15 @@ describe("a feature's tests, for Vitest", () => {
     const { given } = pluginOn(undefined, "test.skip('')");
     expect(given()?.code).toBe("test.skip('')");
   });
+});
 
+describe("a feature whose tests can't be told apart", () => {
   it("stop the file where they can't be told apart, or it doesn't parse", () => {
     expect(pluginOn(FEATURE, "test('one', a);").given).toThrow(
       /quickpickle wrote 1 tests of 3 scenarios/u,
+    );
+    expect(pluginOn(FEATURE, "test('one', ;").given).toThrow(
+      /what quickpickle wrote of it doesn't parse/u,
     );
     const feature = { id: "a.feature", text: textOf("") };
     expect(() => withTags(textOf(""), feature, { is: "does-not-parse", line: null })).toThrow(

@@ -69,6 +69,25 @@ const mappingsOf = (lines: readonly (number | null)[]): string => {
     .join(";");
 };
 
+/**
+ * The lines of the code written, the feature and each Rule at their own, a describe each: left at the line it has in
+ * that code, one would be run for a scenario whose line in the feature is the same.
+ */
+const groupLines = (
+  written: TestFileText,
+  calls: readonly DeclaringCall[],
+  tagged: readonly Tagged[],
+): (number | null)[] => {
+  const lineOf = linesOf(written);
+  const lines: (number | null)[] = written.split("\n").map(() => null);
+  const groups = tagged.filter(({ on }) => on === "feature" || on === "rule");
+  const describes = calls.filter(({ on }) => on === "describe").map(({ start }) => lineOf(start));
+  for (const [index, { line }] of groups.entries()) {
+    for (const at of describes.slice(index, index + 1)) lines.fill(line, at - 1, at);
+  }
+  return lines;
+};
+
 /** What quickpickle wrote of a feature, each test with its tags, and the map to the feature. */
 export const withTags = (
   written: TestFileText,
@@ -76,8 +95,12 @@ export const withTags = (
   read: TaggedInFile,
 ) => {
   if (read.is === "does-not-parse") throw new Error(`${feature.id} doesn't parse as a feature`);
+  const found = declaringCalls(written);
+  if ("stoppedAt" in found) {
+    throw new Error(`${feature.id}: what quickpickle wrote of it doesn't parse`);
+  }
+  const { calls } = found;
   // One that has a title alone is quickpickle's own, for a feature with nothing in it.
-  const calls: readonly DeclaringCall[] = declaringCalls(written);
   const tests = calls.filter(({ on, args }) => on === "test" && args.length > 1);
   const expected = expectedFrom(read.tagged);
   if (tests.length !== expected.length) {
@@ -86,14 +109,7 @@ export const withTags = (
     );
   }
   const lineOf = linesOf(written);
-  const lines: (number | null)[] = written.split("\n").map(() => null);
-  // The feature and each Rule, a describe each, are at their own lines too: left at the line they have in the code
-  // written, one would be run for a scenario whose line in the feature is the same.
-  const groups = read.tagged.filter(({ on }) => on === "feature" || on === "rule");
-  const describes = calls.filter(({ on }) => on === "describe").map(({ start }) => lineOf(start));
-  for (const [index, { line }] of groups.entries()) {
-    for (const at of describes.slice(index, index + 1)) lines.fill(line, at - 1, at);
-  }
+  const lines = groupLines(written, calls, read.tagged);
   let code = "";
   let upTo = 0;
   const paired = tests.flatMap(({ start, end, args }, index) =>
