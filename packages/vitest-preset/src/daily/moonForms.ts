@@ -61,3 +61,25 @@ export const heldToForms = (file: Text, text: Text): Text => {
     `${file} has a line that isn't in a form read here, so a check could be lost unseen: "${odd.trim()}". Write it as the others are, or add the form to packages/vitest-preset/src/daily/moonForms.ts`,
   );
 };
+
+/** moon's projects, as `.moon/workspace.yml` has them: every package, and the root. */
+const PROJECTS = `projects:
+  globs:
+    - "packages/*"
+  sources:
+    root: "."`;
+
+/**
+ * Throws where moon's projects aren't every package and the root: one left out has none of its checks run, while its own file
+ * still says it has them (cl-rp1/443#3, cl-rv1/442#2).
+ */
+export const heldToEveryPackage = (file: Text, text: Text): void => {
+  const lines = text.split("\n").filter((line) => !/^\s*(?:#.*)?$/u.test(line));
+  const from = lines.indexOf("projects:");
+  const after = lines.findIndex((line, at) => at > from && /^\S/u.test(line));
+  const projects = lines.slice(Math.max(from, 0), after === -1 ? undefined : after).join("\n");
+  if (projects === PROJECTS) return;
+  throw new Error(
+    `${file} has other projects than every package and the root, so a package's checks could be lost unseen. If that's meant, packages/vitest-preset/src/daily/moonForms.ts has what they're held to`,
+  );
+};

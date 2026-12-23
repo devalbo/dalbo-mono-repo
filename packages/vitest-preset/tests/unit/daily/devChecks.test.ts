@@ -86,7 +86,13 @@ describe("DEVCHECK-02: a name that's only added, or only looks like one", () => 
 
   // Else a rename in one of them would pass from moon's cache, this test not run (AGENTS.md; cl-rp1/398#2).
   it("are each named in the inputs of the check that runs this test", () => {
-    for (const file of ["/package.json", "/dev-checks.json", "/moon.yml", "/.moon/tasks/*.yml"])
+    for (const file of [
+      "/package.json",
+      "/dev-checks.json",
+      "/moon.yml",
+      "/.moon/workspace.yml",
+      "/.moon/tasks/*.yml",
+    ])
       expect(OURS["packages/vitest-preset/moon.yml"]).toContain(`"${file}"`);
     expect(OURS["packages/vitest-preset/moon.yml"]).toContain('"/packages/*/moon.yml"');
   });

@@ -95,7 +95,7 @@ $ pnpm check
 - **`pnpm dev-checks:write` writes `dev-checks.json`,** and the failure prints it (cl-rp1/423#2). The file is in the test's inputs.
 - **Moon's files are read by their text,** as nothing in the repo reads YAML. `src/daily/moonForms.ts` lists the forms they may be written in, and any other line is refused by file and line: at the first hand-off only some were, and a task in braces or a comment after `tasks:` was passed over (cl-rp1/439#1, cl-rv1/440#1).
 - **A task runs where its command, the package's own or else the shared one's, is there and isn't `noop`** (cl-rp1/443#1 and #2, cl-rv1/442#1): a shared one turned off for all was still counted. What a command then does isn't looked at.
-- **Moon's projects are held to be every package,** by a test on `.moon/workspace.yml` (cl-rp1/443#3, cl-rv1/442#2), which Design 3 doesn't name.
+- **Moon's projects are held to be every package,** read from `.moon/workspace.yml` (cl-rp1/443#3, cl-rv1/442#2), which Design 3 doesn't name.
 - **The reader was held against moon itself,** once, by hand: each line of moon's files, but for what's within a list, changed in up to 17 ways, 1,375 changes. Of 750 something's said; of the other 625 moon runs the same checks as before, or refuses the file. The reader as handed off before fails it on each of the four shared checks made `noop`, so the comparison does find one.
 - **The style guide's words are cl-albo1's to put in,** given in the hand-off's message, held with the guide's other pages till this lands.
 

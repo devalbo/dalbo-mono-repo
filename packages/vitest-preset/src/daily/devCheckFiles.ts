@@ -11,7 +11,7 @@ import {
   scriptTextSchema,
 } from "./devCheck.contract.ts";
 import { DAILY_TASKS } from "./kinds.ts";
-import { heldToForms } from "./moonForms.ts";
+import { heldToEveryPackage, heldToForms } from "./moonForms.ts";
 
 /**
  * What this repo's own files say of its checks (slice-038a, Design 3 and 8): package.json's scripts, moon's files, and
@@ -144,6 +144,7 @@ const namedIn = (script: Text) =>
     .filter((word) => word.includes(":"))
     .map((word) => checkNameFoundSchema.parse(word.slice(word.lastIndexOf(":") + 1)));
 
+const WORKSPACE = ".moon/workspace.yml";
 const KEPT = "dev-checks.json";
 /**
  * dev-checks.json as kept. A name the list hasn't is passed over where moon's files have it too, as it's then said to be in
@@ -164,6 +165,7 @@ const OURS: ReadonlySet<unknown> = new Set(["check", "check:all", "daily", "stre
 
 /** All `devCheckProblems` is given, from the files. */
 export const devCheckNamesIn = (files: DevCheckFiles): Names => {
+  heldToEveryPackage(WORKSPACE, textAt(files, WORKSPACE));
   const { scripts } = scriptsSchema.parse(JSON.parse(textAt(files, "package.json")));
   const tasks = [...sharedIn(files), ...ownIn(files).map(({ text }) => text)].flatMap((text) =>
     tasksIn(text),

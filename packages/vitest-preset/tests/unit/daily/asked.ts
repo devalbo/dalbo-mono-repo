@@ -15,7 +15,14 @@ export type Files = Readonly<Record<string, string>>;
 
 export const OURS: Files = Object.fromEntries(
   globSync(
-    ["package.json", "dev-checks.json", "moon.yml", ".moon/tasks/*.yml", "packages/*/moon.yml"],
+    [
+      "package.json",
+      "dev-checks.json",
+      "moon.yml",
+      ".moon/workspace.yml",
+      ".moon/tasks/*.yml",
+      "packages/*/moon.yml",
+    ],
     { cwd: ROOT },
   ).map((file) => [file, readFileSync(join(ROOT, file), "utf8")]),
 );

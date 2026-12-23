@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { devCheckPlacesSchema } from "../../../src/daily/devCheck.contract.ts";
 import { type DevCheckFiles, placesIn } from "../../../src/daily/devCheckFiles.ts";
@@ -160,21 +158,21 @@ describe("a form of moon's that isn't one of those read is refused, by its file 
   });
 });
 
-describe("this repo's own moon files", () => {
-  const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
-
-  it("have the root's held to the forms too", () => {
-    expect(() => saidOf(changed("moon.yml", "\ntasks:\n", "\ntasks: # why\n"))).toThrow(
-      "moon.yml has a line",
-    );
+// A package moon is told to leave out loses every check, and its own file still says it has them.
+describe("moon's projects", () => {
+  const WORKSPACE = ".moon/workspace.yml";
+  it.each([
+    ["fewer packages", '"packages/*"', '"packages/store-*"'],
+    ["the root under another folder", 'root: "."', 'root: "docs"'],
+    ["none said", "projects:", "others:"],
+    ["all in braces", "projects:", "projects: {}\nothers:"],
+  ])("are refused where they aren't every package and the root: %s", (_, from, to) => {
+    expect(() => saidOf(changed(WORKSPACE, from, to))).toThrow(`${WORKSPACE} has other projects`);
   });
 
-  // A package moon is told to leave out loses every check, and its own file still says it has them (cl-rp1/443#3).
-  it("are of every package, none left out of moon's projects", () => {
-    const text = readFileSync(join(ROOT, ".moon/workspace.yml"), "utf8");
-    const projects = /^projects:\n(?<lines>(?: .*\n)*)/mu.exec(text)?.groups?.["lines"];
-    expect(projects).toBe('  globs:\n    - "packages/*"\n  sources:\n    root: "."\n');
-    expect(text.match(/^\S*projects\S*:/gmu)).toHaveLength(1);
+  it("are right last in their file, or with a comment in them", () => {
+    const last = 'projects:\n  globs:\n    # all\n    - "packages/*"\n  sources:\n    root: "."\n';
+    expect(saidOf({ ...OURS, [WORKSPACE]: last })).toEqual([]);
   });
 });
 
