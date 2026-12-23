@@ -44,7 +44,8 @@ const carryingIn = (tagged: readonly Tagged[]): readonly Carrying[] =>
     ...one,
     above: tagged
       .slice(0, index)
-      .filter(({ on, line }) => on !== "test" && on !== "examples" && one.under.includes(line)),
+      // A test is never above another, though both may be on their describe's line.
+      .filter(({ on, line }) => on !== "test" && one.under.includes(line)),
     firstUnder: tagged
       .slice(index + 1)
       .find(({ on, under }) => ON_ITS_OWN.includes(on) && under.includes(one.line)),

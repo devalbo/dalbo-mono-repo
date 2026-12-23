@@ -88,6 +88,12 @@ describe("two tags of a group that takes one", () => {
     ]);
   });
 
+  it("aren't said of two tests written on their describe's line", () => {
+    const one = (tag: string) => `it("${tag}", { tags: ["store-setup:${tag}"] }, () => {});`;
+    const text = `describe("a", () => { ${one("any")} ${one("each")} });`;
+    expect(faultsIn({ [UNIT]: text })).toEqual([]);
+  });
+
   it("are said of a scenario's ID and its examples', and not of two examples' own", () => {
     expect(faultsIn({ [FEATURE]: outline() })).toEqual([]);
     expect(faultsIn({ [FEATURE]: outline("test-id:AB-01") })).toEqual([
