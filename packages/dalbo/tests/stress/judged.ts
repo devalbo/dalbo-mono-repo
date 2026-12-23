@@ -1,0 +1,106 @@
+import type { Inferred } from "dalbo-brands";
+import {
+  type JudgeAfterKill,
+  type JudgeKilled,
+  type JudgeSends,
+  type heldMessageSchema,
+  type Ran,
+  type TryFault,
+  tryFaultSchema,
+} from "./judged.contract.ts";
+import { afterKillSchema } from "./daily.contract.ts";
+
+/** What says whether one try of a stress case went right (slice-031e, DAILY-01b). */
+
+type Held = Inferred<typeof heldMessageSchema>;
+
+const fault = (is: TryFault["is"], what: string, store: TryFault["store"] = null): TryFault =>
+  tryFaultSchema.parse({ is, store, what });
+
+/** What's wrong with how a command ended; null where it exited 0 and said nothing on stderr. */
+const wrongWith = ({ typed, exit, pastItsBound, stderr }: Ran): TryFault | null => {
+  if (pastItsBound) return fault("past-its-bound", typed);
+  if (exit !== 0) return fault("refused", `${typed}: exit ${exit ?? "by a signal"}`);
+  return stderr === "" ? null : fault("said-on-stderr", typed);
+};
+
+/** Each value that's in the list more than once, once. */
+const twice = (values: readonly string[]): readonly string[] => [
+  ...new Set(values.filter((value, at) => values.indexOf(value) !== at)),
+];
+
+const messageOf = ({ by, words }: Pick<Held, "by" | "words">): string => `${by}: ${words}`;
+const numberOf = ({ by, number }: Held): string => `${by}/${number}`;
+
+type Tried = Parameters<JudgeSends>[0];
+
+/** What's wrong in one store: each message asked for is there once, nothing else is, and no number twice. */
+const wrongIn = (
+  { asked, before }: Tried,
+  { store, has }: Tried["held"][number],
+): readonly TryFault[] => {
+  const wanted = asked.map(messageOf);
+  const there = has.map(messageOf);
+  const numbers = [...before, ...has].map(numberOf);
+  return [
+    ...wanted
+      .filter((message) => !there.includes(message))
+      .map((message) => fault("lost", message, store)),
+    ...twice(there).map((message) => fault("kept-twice", message, store)),
+    ...there
+      .filter((message) => !wanted.includes(message))
+      .map((message) => fault("not-sent", message, store)),
+    ...twice(numbers).map((number) => fault("number-twice", number, store)),
+  ];
+};
+
+/** Whether the lists are the same whatever their order. */
+const allAlike = (lists: readonly (readonly string[])[]): boolean =>
+  new Set(lists.map((list) => JSON.stringify(list.toSorted()))).size <= 1;
+
+export const judgeSends: JudgeSends = (tried) => {
+  const { ran, asked, held } = tried;
+  const looked = ran.length > 0 && asked.length > 0 && held.length > 0;
+  const alike = allAlike(
+    held.map(({ has }) => has.map((one) => `${numberOf(one)} ${messageOf(one)}`)),
+  );
+  return [
+    ...ran.map(wrongWith).filter((one) => one !== null),
+    ...(looked ? [] : [fault("nothing-looked-at", "no command, no message or no store")]),
+    ...held.flatMap((store) => wrongIn(tried, store)),
+    ...(alike ? [] : [fault("stores-differ", "a message or its number")]),
+  ];
+};
+
+const worked = (run: Ran): boolean => wrongWith(run) === null;
+const printedBy = ({ typed, exit, stdout, stderr }: Ran): string =>
+  `${typed}: exit ${exit ?? "by a signal"}\n${stdout}${stderr}`;
+
+/** The stores differing, and saying so: the one refusal a kill may leave, which `facts copy` puts right. */
+const saysParity = (run: Ran): boolean =>
+  !run.pastItsBound && run.exit !== 0 && /\bSTORE_PARITY\b/u.test(run.stdout + run.stderr);
+
+export const judgeAfterKill: JudgeAfterKill = ({ slices, copied, write }) => {
+  const byAdvice = saysParity(slices) && copied !== null;
+  const failed = [...(byAdvice ? [copied.copy, copied.slices] : [slices]), write].find(
+    (run) => !worked(run),
+  );
+  if (failed !== undefined) {
+    return afterKillSchema.parse({ is: "broken", printed: printedBy(failed) });
+  }
+  return byAdvice ? { is: "worked-by-its-advice", code: "STORE_PARITY" } : { is: "worked" };
+};
+
+export const judgeKilled: JudgeKilled = ({ after, whole, held }) => {
+  const rowsOf = ({ rows }: (typeof held)[number]) => `${rows} of its ${whole} rows`;
+  const half = held.filter(({ rows }) => Number(rows) !== 0 && Number(rows) !== Number(whole));
+  const differ = half.length === 0 && new Set(held.map(({ rows }) => rows)).size > 1;
+  return [
+    ...(after.is === "broken" ? [fault("broken", after.printed)] : []),
+    ...(held.length === 0 ? [fault("nothing-looked-at", "no store")] : []),
+    ...half.map((one) => fault("half-there", rowsOf(one), one.store)),
+    ...(differ
+      ? [fault("stores-differ", held.map((one) => `${one.store}: ${rowsOf(one)}`).join(", "))]
+      : []),
+  ];
+};
