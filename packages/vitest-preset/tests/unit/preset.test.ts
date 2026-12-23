@@ -129,6 +129,6 @@ describe("the kinds", () => {
       "scenarios",
       "stress",
     ]);
-    expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(5);
+    expect(new Set(testKindSchema.options.map(testReportOf)).size).toBe(6);
   });
 });
