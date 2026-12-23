@@ -9,6 +9,8 @@
 # passing from the cache (slice-031a, item 210). One package deep: a package names each one it uses.
 # Each that runs Vitest names DALBO_TEST_RUN, which says what's skipped, so a daily never takes a check's
 # pass from the cache (slice-031f). A test holds every task to it (packages/vitest-preset, tests/unit/taskInputs.test.ts).
+# Each kind of test names its own folder and the helpers, never another kind's, so an edit to one reruns that one
+# (slice-031d); the lint keeps each from importing another's. The unit run takes every test in no other kind's folder.
 inheritedBy:
   tags: ["tool", "library"]
 fileGroups:
@@ -31,7 +33,7 @@ tasks:
       ]
   lint:
     command: "oxlint"
-    args: ["--type-aware", "-c", "$workspaceRoot/oxlint.config.ts", "."]
+    args: ["--type-aware", "-c", "../../oxlint.config.ts", "."]
     inputs:
       [
         "@group(sources)",
@@ -53,6 +55,9 @@ tasks:
         "@group(sources)",
         { project: "^", group: "sources" },
         "@group(tests)",
+        "!tests/integration/**/*",
+        "!tests/property/**/*",
+        "!tests/seams/**/*",
         "bin/**/*",
         "package.json",
         "vitest.config.ts",
@@ -62,5 +67,5 @@ tasks:
   # A file left out of coverage has devalbo's approval (slice-014, bfg-mono-repo's check).
   exclusions:
     command: "node"
-    args: ["$workspaceRoot/packages/vitest-preset/bin/coverageExclusions.ts"]
+    args: ["../vitest-preset/bin/coverageExclusions.ts"]
     inputs: ["package.json", "/coverage-exclusions.approved.json", "/pnpm-lock.yaml"]

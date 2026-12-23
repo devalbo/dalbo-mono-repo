@@ -52,6 +52,7 @@ describe("a task's inputs", () => {
       "lint",
       "property",
       "scenarios",
+      "scenarios-whole",
       "seams",
       "typecheck",
     ]);
@@ -65,6 +66,14 @@ describe("a task's inputs", () => {
     );
     expect(running.length).toBeGreaterThan(5);
     expect(running.filter(({ named }) => !named)).toEqual([]);
+  });
+
+  // A whole path in what's run is in its hash, so no other worktree would ever take its pass (slice-031d).
+  it("and what's run, are never by a whole path", () => {
+    const whole = [...FILES, "moon.yml"].filter((file) =>
+      /\$(?:workspace|project)Root|\$workingDir/u.test(readFileSync(join(ROOT, file), "utf8")),
+    );
+    expect(whole).toEqual([]);
   });
 
   it("are found lacking when either is left out", () => {

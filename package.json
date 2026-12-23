@@ -6,6 +6,7 @@
   "scripts": {
     "dalbo": "node packages/dalbo/bin/dalbo.ts",
     "check": "moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :secrets-scan",
+    "check:whole": "DALBO_TEST_RUN=whole moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :secrets-scan --force",
     "check:times": "node archive/dalbo/bin/dalbo.ts times",
     "check:exceptions": "node archive/dalbo/bin/dalbo.ts exceptions",
     "format": "oxfmt --ignore-path .gitignore --ignore-path .oxfmtignore",
