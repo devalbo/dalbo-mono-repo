@@ -36,9 +36,9 @@ Any test, of any kind, can be found and run by what a person decided about it: i
 ## Done when
 
 - [ ] Each filter in Design 10 runs what it says and no more, counted against the files.
-- [ ] The check fails on each of Design 8's faults, planted.
-- [ ] The same scenarios run, and the same are skipped, on each store set as before: by name, through the script's old and new IDs, not by a count (cl-rp1/252#4).
-- [ ] No dependency added. Reviewed and approved at its head; `pnpm check` passes.
+- [x] The check fails on each of Design 8's faults, planted.
+- [x] The same scenarios run, and the same are skipped, on each store set as before: by name, through the script's old and new IDs, not by a count (cl-rp1/252#4).
+- [ ] No dependency added, but `vite` 8.4.1 to the preset, the version Vitest has here (devalbo, 2026-12-23: "yes"). Reviewed and approved at its head; `pnpm check` passes.
 
 ## Design and contracts
 
@@ -194,6 +194,7 @@ The contract's cases, TAG-01 to TAG-11 and FENCE-1. cl-rv1 takes the scenarios' 
 | 5, the renames                             | `5ebaf431` | the scenarios on every store set, 1,770 passed and 814 skipped, each title's number of sets against its old tags' (cl-vk7's own look; TAG-09 is cl-rv1's) | the same, but for the 26 now on SQLite's set                                        |
 | 6, the check                               | `30e89446` | TAG-08; four faults planted; TAG-10, by a planted property test                                                                                           | each fault said; skipped in a check, run in a daily, neither from the other's cache |
 | 7, faults in the new code                  | `104efd15` | 16 planted, one at a time                                                                                                                                 | 15 caught; the 16th had no case, and has one now                                    |
+| all of it                                  | `35cba672` | `pnpm check --force`                                                                                                                                      | passed, 45 tasks, 11 m 8 s; the scenarios 1,770 passed and 814 skipped              |
 
 ## What went differently from the plan, and why
 
@@ -239,4 +240,5 @@ The contract's cases, TAG-01 to TAG-11 and FENCE-1. cl-rv1 takes the scenarios' 
 - **2026-12-23:** cl-rv1/387, by the contract at `8f4851c1`: MIGRATE-06, 07, 12, 13 and 14 are `all-together` too, six with COPY-09. All 16 of the tests tagged so pass on the paired set, set up by their own steps.
 - **2026-12-23:** by cl-albo1/932 and the contract at `87f9bed8`, a run's list has every value of the four closed groups. cl-rv1's 22 rows are in the fences' table (cl-rv1/392).
 - **2026-12-23:** cl-rv1/394's two: `and`, `or` and `not`, in any case, are left out of a run's list, since Vitest stops on them; an empty tag is said to be not read, where it stopped the run (found adding cases to theirs); and a test whose options and function are both names is said to be not read.
-- **Next:** the whole check, and the hand-off to cl-rv1.
+- **2026-12-23:** the whole check passed at `35cba672`, `pnpm check --force`, 45 tasks in 11 m 8 s; only this plan has changed since. cl-rv1 has compared every scenario by name on each store set (cl-rv1/396).
+- **Next:** cl-rv1's review of what changed since `d45bf816`, and of Design 10's last filter over the real features.
