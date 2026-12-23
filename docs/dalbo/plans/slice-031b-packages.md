@@ -98,7 +98,7 @@ Not measured yet: each package's unit run alone, against the one run now.
 - **Each store's package, and `dalbo`, has a second entry,** `shared-test`, for tests alone (devalbo: "i approve"). The plan gave one to `dalbo-facts` alone.
 - **A store's move took two commits or three, not one:** the move, with its row and fences; then its own tests brought to cover it, since a move and a change aren't put together.
 - **In `dalbo`, 1,766 unit tests of 2,473 are left:** the rest went with what they test.
-- **A row not among those the plan names went down:** `tests/unit/commands` in `folder-sizes.approved.json`, to 23. The check refuses a row higher than what's there.
+- **Two rows not among those the plan names went down,** in `folder-sizes.approved.json`: `src/commands` to 22 and `tests/unit/commands` to 23, their `sliceIds` files gone to `dalbo-facts`. The check refuses a row higher than what's there.
 
 ## Closeout
 
