@@ -44,6 +44,7 @@ tasks:
         "/packages/limits/src/**/*",
         "/pnpm-workspace.yaml",
         "/packages/*/package.json",
+        "/archive/dalbo/package.json",
         "/pnpm-lock.yaml",
       ]
   coverage:
