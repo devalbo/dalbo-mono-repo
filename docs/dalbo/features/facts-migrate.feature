@@ -188,8 +188,7 @@ Feature: dalbo facts migrate
     nothing changed (cl-albo1 msgs 463, 473, 477, 478). Every row naming a changed id is rewritten too; a label's time
     is its row's, its author the runner; a rerun is the same (R8's 21 to 23, msg 480). Every `slikWritten` gets a new
     id, `replacesSlikId` among its hashed fields, and every row naming one follows (msg 484). The old rows are fixtures written by `main`'s JSON store, which
-    the new code can't write; the unknown kind's by hand, its fault. Written by cl-rv1, slice-012c's verifier; `@fails`
-    until its build is brought in. In the JSON store's own set (`@json-store`).
+    the new code can't write; the unknown kind's by hand, its fault. Written by cl-rv1, slice-012c's verifier. In the JSON store's own set (`@json-store`).
 
     @MIGRATE-J1 @json-store
     Scenario: no old row: the claim brought up

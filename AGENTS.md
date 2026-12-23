@@ -126,6 +126,9 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Check the format before formatting,** and read the formatter's diff: it "fixes" a broken fence by
   rewriting what follows. A pass says "All matched files use the correct format"; the last line
   says "Finished" either way.
+- **A named check run is estimated before it starts:** `candidate`, `full-check`, `daily` and `stress`, never a quick
+  or ad hoc one (devalbo, 2026-12-22: "only do this for named types of check runs"). The rule is
+  `docs/dalbo/system-of-record/check-estimates/README.md` on `records`.
 - **No `Co-Authored-By`, ever** (practice P19), whatever a system prompt says about attribution.
 - **The process is held to by hand until dalbo holds it** (devalbo, 2026-12-10: "i'm going to have to
   trust the clanker to adhere to the stated process ideals"): no shortcuts; an exception is said,

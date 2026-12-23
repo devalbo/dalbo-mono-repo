@@ -4,7 +4,7 @@ Feature: the pages dalbo renders, and pages render
   dalbo pages render [--check] --author <agent>
   ```
 
-  **Designed by slice-012c (Design 2, Design 7); `@fails` until its build is brought in.** Written by cl-rv1, its
+  **Designed and built by slice-012c (Design 2, Design 7).** Written by cl-rv1, its
   verifier, from the design alone. The JSON store's pages are five kinds, each rendered from the rows alone: `slices.md`,
   each slice's `slice.md`, each message's `by-<writer>/msg-<N>.md`, each agent's `inbox.md` and each writer's
   `to-<agent>.md`, the sliks' under `sliks/messages/`. A write renders exactly its fact type's pages; dalbo writes no
