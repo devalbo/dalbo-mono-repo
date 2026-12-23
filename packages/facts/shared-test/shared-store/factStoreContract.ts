@@ -221,7 +221,8 @@ const allOrNone = (kind: SharedStore, fresh: Fresh) => {
 
 /**
  * What every FactStore does (store.ts), one set of cases run on each of `stores`, its storage given:
- * as a command opens it in dalbo's tests (slice-031a), by its own maker in a store's (slice-031b). Each kind has a test file of its own, so they run beside each other.
+ * as a command opens it in dalbo-store-tests (slice-031a), by its own
+ * maker in a store's package (slice-031b). Each kind has a test file of its own, so they run beside each other.
  */
 export const factStoreContract = (
   freshStorage: FreshStorage,

@@ -389,6 +389,31 @@ importers:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(zod@4.6.7))
 
+  packages/store-tests:
+    dependencies:
+      dalbo:
+        specifier: workspace:*
+        version: link:../dalbo
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
+      dalbo-store-evolu:
+        specifier: workspace:*
+        version: link:../store-evolu
+      dalbo-store-json:
+        specifier: workspace:*
+        version: link:../store-json
+      dalbo-store-sqlite:
+        specifier: workspace:*
+        version: link:../store-sqlite
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+
   packages/vitest-preset:
     dependencies:
       dalbo-brands:

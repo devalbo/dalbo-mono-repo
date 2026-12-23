@@ -78,13 +78,18 @@ const FENCES = {
       "a package is imported by its name, through its entry, never by its folder (slice-031b)",
   },
   testsOnly: {
-    group: ["dalbo-*/shared-test", "dalbo-vitest-preset"],
+    group: ["dalbo/shared-test", "dalbo-*/shared-test", "dalbo-vitest-preset"],
     message: "what tests share is for tests alone, never for src/ or bin/ (slice-031b)",
   },
   storesTests: {
     group: ["dalbo-store-*/shared-test"],
     message:
-      "a store's shared-test is for its own tests, by path, and dalbo's: never another package's (slice-031b)",
+      "a store's shared-test is for its own tests, by path, dalbo's, and the stores' together: never another package's (slice-031b)",
+  },
+  dalbosTests: {
+    group: ["dalbo/shared-test"],
+    message:
+      "dalbo's shared-test is for dalbo-store-tests alone; dalbo's own tests take what they need by its path (slice-031b)",
   },
 } satisfies Readonly<Record<string, Fence>>;
 
@@ -215,10 +220,11 @@ export default defineConfig({
     },
     {
       files: ["packages/*/tests/**/*.ts", "packages/*/shared-test/**/*.ts"],
-      rules: inTests(FENCES.storesTests),
+      rules: inTests(FENCES.storesTests, FENCES.dalbosTests),
     },
-    // dalbo's own put the stores together, so they set up from each store's.
-    { files: ["packages/dalbo/tests/**/*.ts"], rules: inTests() },
+    // These two put the stores together, so they set up from each store's; the second from dalbo's too.
+    { files: ["packages/dalbo/tests/**/*.ts"], rules: inTests(FENCES.dalbosTests) },
+    { files: ["packages/store-tests/tests/**/*.ts"], rules: inTests() },
     ...limitOverrides(workspacePackages(import.meta.dirname)),
   ],
 });

@@ -1,12 +1,19 @@
 import { HOLDS, type RealStore, type SharedStorage, wsAt } from "dalbo-facts/shared-test";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { Facts } from "../../../src/adapters/ports.ts";
-import { factsOver } from "../../../src/adapters/facts.ts";
-import { parityOver } from "../../../src/adapters/parity.ts";
+import {
+  type Facts,
+  factsOver,
+  parityOver,
+  type StoreConfig,
+  storeConfigSchema,
+  judge,
+  type JudgedStore,
+  judgedStoreOf,
+  factsGiven,
+  UNHELD,
+} from "dalbo/shared-test";
 import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
-import { type StoreConfig, storeConfigSchema } from "../../../src/facts/layout/config.ts";
-import { judge, type JudgedStore, judgedStoreOf } from "../../../src/facts/layout/version.ts";
 import {
   type LockWait,
   TEN_SECONDS,
@@ -18,7 +25,6 @@ import {
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
-import { factsGiven, UNHELD } from "../../../shared-test/opening.ts";
 
 /**
  * Real stores on disk, opened as a command opens them (slice-031a, Design 1): what the shared test

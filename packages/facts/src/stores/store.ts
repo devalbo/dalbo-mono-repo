@@ -112,8 +112,8 @@ export type Batches = "all-or-none" | "completable";
  * Where dalbo keeps its facts: the one interface every store supports (devalbo, 2026-12-05:
  * "ideally, there would be a store interface that both implementations would support"). SQLite and
  * Evolu implement it, the JSON store, two or three of them together, and the tests' store in memory;
- * one contract suite holds them all to it, each opened as a command opens it
- * (tests/helpers/shared-store/factStoreContract.ts). A store is opened with its schema, `S`, which types what
+ * one contract suite holds them all to it (shared-test/shared-store/factStoreContract.ts), each by its
+ * own maker and, in dalbo-store-tests, as a command opens it. A store is opened with its schema, `S`, which types what
  * it writes and lists.
  *
  * - A fact's id comes from its content, so writing the same fact again, from any agent, adds

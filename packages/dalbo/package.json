@@ -4,6 +4,9 @@
   "description": "dAlbo: one CLI for every check, and a store of facts that agents coordinate through",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "exports": {
+    "./shared-test": "./shared-test/index.ts"
+  },
   "scripts": {
     "schemas:generate": "node bin/generateSchemas.ts && oxfmt schemas"
   },

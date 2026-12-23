@@ -1,6 +1,6 @@
 import { NODE_TIMING, kindsContract, wsAt } from "dalbo-facts/shared-test";
 import { join } from "node:path";
-import { devParityStore } from "../../../src/facts/devParityStore.ts";
+import { devParityStore, nodeProcesses } from "dalbo/shared-test";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
 import { relayAddressSchema, TEN_SECONDS, realClock } from "dalbo-facts";
 import {
@@ -10,7 +10,6 @@ import {
   sqliteFileSchema,
 } from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
-import { nodeProcesses } from "../../../src/adapters/node.ts";
 
 /** The 36 kinds in the pair (slice-003a2a, part 4); in each store, by its own package. */
 

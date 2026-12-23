@@ -41,6 +41,20 @@ export const PACKAGE_RULES: readonly PackageRule[] = [
     ["dalbo-brands", "dalbo-facts", "dalbo-store-evolu", "dalbo-store-json", "dalbo-store-sqlite"],
     true,
   ),
+  // The stores' tests together, with no `src/`: no row uses it.
+  rule(
+    "dalbo-store-tests",
+    "store-tests",
+    [
+      "dalbo",
+      "dalbo-brands",
+      "dalbo-facts",
+      "dalbo-store-evolu",
+      "dalbo-store-json",
+      "dalbo-store-sqlite",
+    ],
+    true,
+  ),
 ];
 
 /** The one package of this repo that may be in another's `devDependencies`: the tests' settings. */

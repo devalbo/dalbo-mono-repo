@@ -65,7 +65,7 @@ export const otherEndedSchema = z.discriminatedUnion("is", [
 ]);
 export type OtherEnded = Inferred<typeof otherEndedSchema>;
 
-/** Another dalbo on the same storage. For SQLite it's a process of its own, since its wait stops the process that waits; in `dalbo`, always. */
+/** Another dalbo on the same storage. For SQLite it's a process of its own, since its wait stops the process that waits; in `dalbo-store-tests`, always. */
 export interface OtherDalbo extends AsyncDisposable {
   /**
    * Begun, not ended. `write` and `keep` each put a slice of its own there, by its author, never one it has put before.
@@ -78,7 +78,7 @@ export interface OtherDalbo extends AsyncDisposable {
 
 /** Fresh storage, for one test. */
 export interface SharedStorage {
-  /** Opened by the store's own maker in its package; in `dalbo`, as a command opens it: `Facts.look`, judged, then `Facts.open`. All in this process. */
+  /** Opened by the store's own maker in its package; in `dalbo-store-tests`, as a command opens it: `Facts.look`, judged, then `Facts.open`. All in this process. */
   readonly open: (author: Agent, lockWait: LockWait) => Promise<DisposableStore<DalboFacts>>;
   /** None for `memory`, which no other process can open: its cases with another dalbo aren't run. */
   readonly other: ((author: Agent, lockWait: LockWait) => Promise<OtherDalbo>) | null;

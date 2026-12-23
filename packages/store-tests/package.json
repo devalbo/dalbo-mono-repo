@@ -1,0 +1,19 @@
+{
+  "name": "dalbo-store-tests",
+  "private": true,
+  "description": "The tests of dalbo's stores together: every store, alone and with the others, opened as a command opens it and held to one test. No code of its own.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "dependencies": {
+    "dalbo": "workspace:*",
+    "dalbo-brands": "workspace:*",
+    "dalbo-facts": "workspace:*",
+    "dalbo-store-evolu": "workspace:*",
+    "dalbo-store-json": "workspace:*",
+    "dalbo-store-sqlite": "workspace:*"
+  },
+  "devDependencies": {
+    "dalbo-vitest-preset": "workspace:*"
+  },
+  "coverageMinimum": 100
+}
