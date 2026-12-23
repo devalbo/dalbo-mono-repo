@@ -4,7 +4,13 @@ import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { fakeContext, type FakeOptions, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
-import { migrating, oldRows, rebuildFake, reviewed, versionOneSeen } from "../../../helpers/rebuildRuns.ts";
+import {
+  migrating,
+  oldRows,
+  rebuildFake,
+  reviewed,
+  versionOneSeen,
+} from "../../../helpers/rebuildRuns.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
