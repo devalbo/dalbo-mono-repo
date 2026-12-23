@@ -156,6 +156,17 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
 
 ## What went differently from the plan, and why
 
+- **`dalbo-vitest-preset` has no `contract`.** It uses `dalbo-brands`, whose tests use it, and moon refuses a graph that goes round. Every
+  `quick-unit` names the preset's `src/` instead, so a change there reruns them all, as it should: it's how they run.
+- **`dalbo` has none either:** its types can't be written out without a change in its `src/`, and only `dalbo-store-tests` uses it, which has
+  no unit tests.
+- **`contract` and `quick-unit` are in `DEV_CHECK_TYPES`,** and what `pnpm quick` runs is a list beside the daily's: slice-038a came after the
+  contract.
+- **The script is run by a relative path,** as a test on `main` refuses a whole one, which no other worktree could take a pass from.
+- **`quick-unit` leaves out the other kinds' folders,** as `coverage` does since slice-031d.
+- **QUICK-01's helper drops moon's own variables.** Run by moon, as a check runs it, the moon within took the outer one's workspace and ran
+  nothing; and its three slips passed for that alone, so they now hold that the first run was right.
+
 ## Closeout
 
 ## Retro

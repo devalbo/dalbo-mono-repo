@@ -18,7 +18,7 @@ const kept = (anew: (was: ReturnType<typeof keptIn>) => ReturnType<typeof keptIn
 });
 
 /** What every package tagged `library` or `tool` is given. */
-const GIVEN = ["coverage", "exclusions", "lint", "typecheck"];
+const GIVEN = ["contract", "coverage", "exclusions", "lint", "quick-unit", "typecheck"];
 
 describe("where each check runs", () => {
   // Its own `property` only adds inputs to what the tag brings: moon keeps it with no command, does nothing, and passes.
@@ -63,11 +63,9 @@ describe("where each check runs, by its file", () => {
     ]);
     const text = `${OURS[FACTS] ?? ""}tasks:\n  seams:\n    command: "vitest"\n`;
     expect(saidOf({ ...OURS, [FACTS]: text })).toEqual(["runs-elsewhere seams facts new"]);
-    expect(
-      saidOf(
-        changed("packages/store-tests/moon.yml", '["coverage", "exclusions"]', '["coverage"]'),
-      ),
-    ).toEqual(["runs-elsewhere exclusions store-tests new"]);
+    expect(saidOf(changed("packages/store-tests/moon.yml", '"exclusions", ', ""))).toEqual([
+      "runs-elsewhere exclusions store-tests new",
+    ]);
   });
 
   it("has every one of a new package's, and the root's own as root", () => {

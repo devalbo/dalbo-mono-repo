@@ -62,6 +62,10 @@ const standingIn = (tasks: TasksText): TasksText => {
 
 const USES = { brands: [], "store-sqlite": ["brands"], dalbo: ["store-sqlite"] } as const;
 
+/** The shell's environment without moon's own: run by moon, as `pnpm check` runs this, the moon within took the outer one's workspace. */
+const outsideMoon = (): NodeJS.ProcessEnv =>
+  Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("MOON_")));
+
 /** The small workspace under `tasks`: write a file of it, or run every `quick-unit` and hear which ran. */
 export const quickWorkspace = (tasks: TasksText) => {
   const folder = tempFolder("dalbo-quick-");
@@ -94,7 +98,7 @@ export const quickWorkspace = (tasks: TasksText) => {
     execFile(
       join(ROOT, "node_modules", ".bin", "moon"),
       ["run", ":quick-unit"],
-      { cwd: folder, env: { ...process.env, PATH: path } },
+      { cwd: folder, env: { ...outsideMoon(), PATH: path } },
       (failed, stdout) => {
         if (failed === null) resolve(null);
         else reject(new Error(`moon: ${stdout}`, { cause: failed }));

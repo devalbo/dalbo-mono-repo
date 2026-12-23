@@ -20,10 +20,10 @@ const WITHIN: Readonly<Record<Text, RegExp>> = {
   inheritedBy: /^ {2}tags: \[/u,
   workspace: /^ {2}(?:inheritedTasks:| {2}(?:include|exclude): \[.*| {2}rename:| {4}.*)$/u,
   // A task's name alone; its own words, the command in one pair of quotes; and what's within those.
-  // `deps` has what runs before a task, and turns none off: where one fails, so does the run (slice-031g).
+  // `deps`, what runs before a task, and `outputs`, what it writes, turn none off: where a dep fails, so does the run (slice-031g).
   // A word with a hyphen is none of moon's, which refuses it itself, so it turns nothing off.
   tasks:
-    /^ {2}(?:[a-z][\w-]*:| {2}(?:command|script): "[^"]+"| {2}(?:args|deps|inputs|env|options):.*| {2}[a-z]+-[a-z-]+:.*| {2}[\]}]| {3,}.*)$/u,
+    /^ {2}(?:[a-z][\w-]*:| {2}(?:command|script): "[^"]+"| {2}(?:args|deps|inputs|outputs|env|options):.*| {2}[a-z]+-[a-z-]+:.*| {2}[\]}]| {3,}.*)$/u,
 };
 /** An option can turn a task off, as `os` does on another machine. */
 const OPTION = /^ {6}cache: /u;

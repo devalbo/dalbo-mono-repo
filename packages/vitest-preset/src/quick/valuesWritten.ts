@@ -56,7 +56,9 @@ const written = (value: unknown, going: Going): unknown => {
   if (going.left.has(going.path)) return ["left", going.path];
   if (value === null || typeof value === "string" || typeof value === "boolean") return value;
   if (typeof value === "function") return ["function", going.path];
-  if (typeof value !== "object") return [typeof value, String(value)];
+  if (typeof value === "bigint" || typeof value === "symbol") return [typeof value, String(value)];
+  if (typeof value === "number") return ["number", String(value)];
+  if (typeof value !== "object") return ["undefined"];
   if (going.within.includes(value)) {
     going.refuse(going.path);
     return null;

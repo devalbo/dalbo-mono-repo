@@ -74,7 +74,10 @@ describe.concurrent("the quick tasks, as moon runs them", () => {
     ],
     ["users waiting by the whole hash", /cacheStrategy: "outputs"/gu, 'cacheStrategy: "hash"'],
   ])("are found wrong with %s", async (_slip, from, to) => {
-    expect(await wrongUnder(slipped(from, to))).not.toEqual([]);
+    const wrong = await wrongUnder(slipped(from, to));
+    expect(wrong).not.toEqual([]);
+    // Wrong by the slip, and not for moon having run nothing at all.
+    expect(wrong.join("\n")).not.toContain("first:");
   });
 });
 
@@ -131,8 +134,8 @@ describe("the quick tasks' inputs", () => {
   });
 
   it("have, for contract, the script it runs and all that imports: mended, it writes every fingerprint again", () => {
-    const scripts = [...taskIn(QUICK, "contract").matchAll(/\$workspaceRoot\/([\w./-]+)/gu)].map(
-      ([, script = ""]) => script,
+    const scripts = [...taskIn(QUICK, "contract").matchAll(/node \.\.\/([\w./-]+)/gu)].map(
+      ([, script = ""]) => `packages/${script}`,
     );
     expect(scripts.length).toBeGreaterThan(0);
     const inputs = inputsOf(QUICK, "contract").map((input) => input.replace(/^\//u, ""));

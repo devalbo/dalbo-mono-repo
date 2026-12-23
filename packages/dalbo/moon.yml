@@ -1,6 +1,10 @@
 # `property` takes the property tests' task (.moon/tasks/property.yml; slice-022c, Design 3).
 tags: ["tool", "property"]
 layer: "tool"
+# Nothing with unit tests uses dalbo, so it says no contract (slice-031g).
+workspace:
+  inheritedTasks:
+    exclude: ["contract"]
 fileGroups:
   # What opens a store as a command does, for dalbo's tests and for those of the stores together (slice-031b).
   sources: ["src/**/*", "shared-test/**/*"]
@@ -31,6 +35,20 @@ tasks:
         "/pnpm-lock.yaml",
       ]
   coverage:
+    inputs: [
+        "@group(docs)",
+        "@group(written)",
+        # What the stress cases' tests read (slice-031e): the cases and their table; every task and config, none of
+        # `pnpm check`'s to take a case; and each package's own code, for the steps a killed writer has.
+        "/docs/dalbo/features/stress/**/*",
+        "/package.json",
+        "/.moon/tasks/*.yml",
+        "/packages/*/moon.yml",
+        "/packages/*/vitest*.config.ts",
+        "/packages/*/src/**/*",
+      ]
+  # The same, for `pnpm quick`: a test holds the two together (slice-031g).
+  quick-unit:
     inputs: [
         "@group(docs)",
         "@group(written)",
