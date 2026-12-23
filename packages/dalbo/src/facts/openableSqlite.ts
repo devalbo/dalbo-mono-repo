@@ -2,7 +2,7 @@ import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { SqliteFile } from "./sqliteStore.ts";
 
-/** What `openedSqlite` opens, a brand each, so one can't be opened as another (slice-033's contract). */
+/** What dalbo opens as SQLite, a brand each, so one can't be opened as another (slice-033's contract). */
 
 /** The store folder's lock file, `dalbo-store.lock`: empty, and only ever held. */
 export const lockFileSchema = defaultBranded("LockFile", z.string().min(1)).schema();
@@ -12,4 +12,5 @@ export type LockFile = Inferred<typeof lockFileSchema>;
 export const migrationsUrlSchema = defaultBranded("MigrationsUrl", z.instanceof(URL)).schema();
 export type MigrationsUrl = Inferred<typeof migrationsUrlSchema>;
 
-export type OpenableSqlite = SqliteFile | LockFile | MigrationsUrl;
+/** What `openedSqlite` opens, a store's file; the lock's, `openedLock`. */
+export type OpenableSqlite = SqliteFile | MigrationsUrl;

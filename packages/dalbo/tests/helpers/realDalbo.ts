@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { afterAll, beforeAll } from "vitest";
 import { STORE_FILES } from "../../src/facts/storeWhere.ts";
@@ -19,6 +19,7 @@ import {
 } from "../../src/facts/relayAddress.ts";
 import { startRelay } from "../../src/facts/evolu/evoluRelay.ts";
 import { wsAt } from "./parts.ts";
+import { noteCommand, ranBy } from "./scenarioOutput.ts";
 
 /**
  * The real binary, `node bin/dalbo.ts`, as a child process, in a workspace of its own with
@@ -127,6 +128,7 @@ const runUntimed = async (
   input: string | null = null,
 ): Promise<RealRun> => {
   const args = raw.map((arg) => toolArgSchema.parse(arg));
+  const noted = noteCommand(basename(bin, ".ts"), raw, more);
   const child = spawn(process.execPath, [bin, ...args], {
     cwd: workspace,
     env: {
@@ -145,18 +147,18 @@ const runUntimed = async (
     },
   });
   if (input !== null) child.stdin.end(input);
-  let stdout = "";
-  let stderr = "";
   child.stdout.on("data", (chunk: Buffer) => {
-    stdout += chunk.toString();
+    noted.stdout += chunk.toString();
   });
   child.stderr.on("data", (chunk: Buffer) => {
-    stderr += chunk.toString();
+    noted.stderr += chunk.toString();
   });
   const code = await new Promise<number | null>((resolve) => {
     child.on("close", resolve);
   });
-  return { code, stdout: toolOutputSchema.parse(stdout), stderr: toolOutputSchema.parse(stderr) };
+  noted.code = code;
+  const stdout = toolOutputSchema.parse(noted.stdout);
+  return ranBy({ code, stdout, stderr: toolOutputSchema.parse(noted.stderr) }, noted);
 };
 
 /**

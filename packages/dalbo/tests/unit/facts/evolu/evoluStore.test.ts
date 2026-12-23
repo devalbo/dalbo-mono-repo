@@ -18,14 +18,12 @@ import {
   type RunningRelay,
 } from "../../../../src/facts/relayAddress.ts";
 import { startRelay } from "../../../../src/facts/evolu/evoluRelay.ts";
-import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import { STORE_FILES } from "../../../../src/facts/storeWhere.ts";
-import { readOnly } from "../../../helpers/storeFaults.ts";
 import { v1IdOf } from "../../../helpers/idOf.ts";
 import { V1_EVOLU } from "../../../../src/facts/v1/stores.ts";
 import { RelaySlow } from "../../../../src/facts/evolu/waitFor.ts";
 import { v1SliceFact, v1SliceUpdateFact } from "../../../helpers/v1Facts.ts";
-import { factStoreContract } from "../../../helpers/factStoreContract.ts";
 import { kindsContract } from "../../../helpers/kindsContract.ts";
 import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -53,26 +51,6 @@ afterAll(async () => {
 });
 
 const relayAddress = (): RelayAddress => relay.running?.address ?? NO_RELAY;
-
-factStoreContract("evolu", async () => {
-  const folder = await freshFolder();
-  const open = (author: Agent) =>
-    openEvoluStore(DALBO_EVOLU, {
-      folder,
-      author,
-      relay: relayAddress(),
-      clock: nodeClock,
-      running: nodeProcesses.running,
-    });
-  return {
-    open,
-    // The whole folder, Evolu's database being encrypted: every write refused, not the type alone.
-    refusing: async () => {
-      await (await open(AGENT_A))[Symbol.asyncDispose]();
-      return readOnly(folder);
-    },
-  };
-});
 
 kindsContract("evolu", async () => {
   const folder = await freshFolder();
@@ -130,6 +108,19 @@ describe("the evolu store's folder", () => {
       }),
     ).rejects.toThrow(/EACCES/u);
     await chmod(join(folder, "authors"), 0o700);
+  });
+});
+
+describe("the evolu store's exclusive, alone", () => {
+  it("runs the body and gives what it gives: the wait for others is the folder's lock, put round it", async () => {
+    await using store = await openEvoluStore(DALBO_EVOLU, {
+      folder: await freshFolder(),
+      author: AGENT_A,
+      relay: relayAddress(),
+      clock: nodeClock,
+      running: nodeProcesses.running,
+    });
+    expect(await store.exclusive(() => Promise.resolve("done"))).toBe("done");
   });
 });
 

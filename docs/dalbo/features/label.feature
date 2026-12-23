@@ -4,7 +4,7 @@ Feature: dalbo label, for a message
   dalbo label <writer>/<number> <label> [--reason "<why>"] [--because "<the run's reason>"] --author <agent>
   ```
 
-  **Designed by slice-012c (Design 1a, Design 7); `@fails` until its build is brought in.** Written by cl-rv1, its
+  **Designed and built by slice-012c (Design 1a, Design 7).** Written by cl-rv1, its
   verifier, from the design alone. A receiver's response to a message, `accepted`, `declined` or `questioned`, is a
   `rowLabelled` on the message's `slikWritten`, signed by the agent giving it; only an agent the message is to may give
   one, `declined` needs a reason (`--reason`), `accepted` takes none, and an agent gives one of the three once: a change

@@ -1,0 +1,116 @@
+import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  type CollectedFile,
+  markedToFail,
+  refusedByExit,
+  refusingExpectedFailures,
+} from "../../../src/expectedFailures.ts";
+import { tempFolder } from "../../../src/tempFolders.ts";
+
+/** No test may be expected to fail (slice-031a). */
+
+const CONFIG = join(import.meta.dirname, "planted.config.ts");
+const VITEST = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "..",
+  "..",
+  "node_modules",
+  ".bin",
+  "vitest",
+);
+
+/** A run by the preset's settings over one planted test file. */
+const runOver = (source: string) => {
+  const root = tempFolder("planted-");
+  writeFileSync(join(root, "planted.test.ts"), source);
+  const env = { ...process.env, PLANTED_ROOT: root, NO_COLOR: "1", VITEST: "" };
+  const { status, stdout, stderr } = spawnSync(VITEST, ["run", "--config", CONFIG], {
+    env,
+    encoding: "utf8",
+    cwd: root,
+  });
+  return { status, said: `${stdout}${stderr}` };
+};
+
+/** Each way of marking one, planted in one file, and what isn't one. */
+const PLANTED = `
+const throwing = () => { throw new Error("known"); };
+const kept = { fails: true };
+it.fails("one", throwing);
+test.fails.each([1])("two %i", throwing);
+it("three", { fails: true }, throwing);
+it("four", kept, throwing);
+it.concurrent.fails("five", throwing);
+describe("six", { fails: true }, () => { it("inherits it", throwing); });
+it.skip("seven", { fails: true }, throwing);
+it("isn't one: a plain object with fails in it", () => { expect(kept.fails).toBe(true); });
+`;
+
+describe("a test expected to fail, however it's marked", () => {
+  it("is refused by the run, each named with its file, though every test passed", () => {
+    const { status, said } = runOver(PLANTED);
+    expect(status, said).toBe(1);
+    const named = said.split("\n").filter((line) => line.startsWith("  planted.test.ts > "));
+    expect(named, said).toEqual(
+      ["one", "two 1", "three", "four", "five", "six > inherits it", "seven"].map(
+        (name) => `  planted.test.ts > ${name}`,
+      ),
+    );
+    expect(said).toMatch(/Tests {2}1 passed \| 6 expected fail \| 1 skipped/u);
+  });
+
+  it("isn't found in a run with none", () => {
+    const { status, said } = runOver(
+      'it("passes", () => { expect({ fails: true }).toBeDefined(); });',
+    );
+    expect(status, said).toBe(0);
+    expect(said).not.toContain("expected to fail");
+  });
+});
+
+describe("the refusal", () => {
+  const before = process.exitCode;
+  afterEach(() => {
+    process.exitCode = before;
+    vi.restoreAllMocks();
+  });
+
+  /** A test file with one test marked and one not. */
+  const file = {
+    relativeModuleId: "tests/unit/a.test.ts",
+    children: {
+      allTests: () => [
+        { fullName: "marked", options: { fails: true } },
+        { fullName: "plain", options: { fails: undefined } },
+      ],
+    },
+  } satisfies CollectedFile;
+
+  it("names each marked test, and no other", () => {
+    expect(markedToFail([file])).toEqual(["  tests/unit/a.test.ts > marked"]);
+  });
+
+  it("is given at a run's end, once, and only when a test is marked", () => {
+    const said: string[] = [];
+    const { onTestRunEnd } = refusingExpectedFailures((words) => {
+      said.push(words);
+    });
+    onTestRunEnd([]);
+    expect(said).toEqual([]);
+    onTestRunEnd([file]);
+    expect(said).toHaveLength(1);
+    expect(said[0]).toContain("  tests/unit/a.test.ts > marked");
+  });
+
+  it("is said on stderr, the run's exit 1", () => {
+    const said = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    refusedByExit("why");
+    expect([said.mock.calls, process.exitCode]).toEqual([[["why\n"]], 1]);
+  });
+});

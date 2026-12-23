@@ -3,7 +3,7 @@ import { StoreUnreadable } from "../json/jsonRead.ts";
 import type { JsonStore, JsonWritten } from "../json/jsonStore.ts";
 import { JournalLeft } from "../json/jsonWrite.ts";
 import type { LockHold } from "../json/lockHeld.ts";
-import { StoreLocked } from "../json/storeLocked.ts";
+import { isForEveryCommand } from "../sqlite/unwritable.ts";
 import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
 import { ValueUnknown } from "../kinds/lists.ts";
 import { LabelRefused } from "../../sliks/labelRules.ts";
@@ -34,13 +34,13 @@ export interface ParityParts<S extends FactSchemas<S>> {
 
 /**
  * Said as it is, whichever store found it: a word off the repo's list, a label its rules refuse, a
- * log's line gone bad, the folder's lock held past the wait, or the feature flags not readable.
+ * log's line gone bad, the store locked or not writable, or the feature flags not readable.
  */
 const saidAsItIs = (thrown: unknown): boolean =>
   thrown instanceof ValueUnknown ||
   thrown instanceof LabelRefused ||
   thrown instanceof StoreUnreadable ||
-  thrown instanceof StoreLocked ||
+  isForEveryCommand(thrown) ||
   thrown instanceof FlagsInvalid;
 
 /** What the JSON store threw, as the stores' refusal: held by it only when its own undo failed. */

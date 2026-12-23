@@ -1,5 +1,5 @@
 import type { StoreUnreadable } from "../../facts/json/jsonRead.ts";
-import { StoreLocked } from "../../facts/json/storeLocked.ts";
+import { isForEveryCommand } from "../../facts/sqlite/unwritable.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { Context } from "../../adapters/ports.ts";
 import type { BackupPath } from "../../facts/layout/backup.ts";
@@ -125,7 +125,7 @@ export const storeChanged = (
 
 /**
  * A step of the migration failed, named, with the backup that holds the store as it was. A lock held
- * past its wait is no failure of the step: thrown on, for `runRecorded` to say; the next run names
+ * past its wait, or a file that can't be written, is no failure of the step: thrown on, for `runRecorded` to say; the next run names
  * the backup this one leaves (slice-033, C7).
  */
 export const migrateFailed = (
@@ -134,7 +134,7 @@ export const migrateFailed = (
   backup: BackupPath | null,
 ): CommandResult<never> => {
   const own = bodyError(error);
-  if (own instanceof StoreLocked) throw error;
+  if (isForEveryCommand(own)) throw error;
   const refusal = {
     success: false,
     error: {

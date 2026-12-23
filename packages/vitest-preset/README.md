@@ -13,11 +13,15 @@ measure, into `.check/coverage/`. **Only unit tests count toward coverage.** Eve
 `packageIntegrationConfig` for `tests/integration/`, `packagePropertyConfig` for `tests/property/`. Each run writes a JSON report of its tests to `.check/numbers/<kind>-tests.json`, which the dailies
 count by kind.
 
+**No test may be expected to fail** (slice-031a; `expectedFailures.ts`): every run asks Vitest of each test it collected, and one
+marked, by `it.fails`, an option, or its `describe`'s, skipped or not, fails the run, named with its file.
+
 A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why.
 
 **A test's temp folder** is `tempFolder("<prefix>-")`: made under the system's temp folder, and removed at its file's end by
 `tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
-fails the file, saying which. The lint refuses `mkdtemp` in a package's `tests/` (slice-022a, A13). **A test's own
+fails the file, saying which. **A run's own setup files are added to it,** never put in its place: `settingsOf` adds them, and a run with
+`projects` of its own gives each `setupFilesWith(…)` (slice-031a). The lint refuses `mkdtemp` in a package's `tests/` (slice-022a, A13). **A test's own
 timings:** `stopwatch()` times each step it's given, and `keepTimings` writes them to `.check/numbers/timings/<file>.json`,
 a file per test file, never asserted on (slice-022a, Designs 1 and 4).
 

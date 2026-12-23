@@ -11,6 +11,7 @@ import { type LockWait, type LockWaitMs, msSince, NEVER } from "../lockWait.ts";
 import { StoreLocked } from "../json/storeLocked.ts";
 import { type MigrationsUrl, migrationsUrlSchema } from "../openableSqlite.ts";
 import { errcodeOf, isBusy, openedSqlite, primary, sqliteLocked } from "../sqliteFile.ts";
+import { StoreUnwritable } from "../sqlite/unwritable.ts";
 import type { Clock } from "../json/lockHeld.ts";
 import type { MigrationsFolder, SqliteFile } from "../sqliteStore.ts";
 import type { Migration } from "./config.ts";
@@ -150,6 +151,7 @@ const tried = async (
       const list = once();
       if (list !== null) return { gave: { migrations: list }, met };
     } catch (error) {
+      if (error instanceof StoreUnwritable) throw error;
       const code = errcodeOf(error);
       const words = (error instanceof Error ? error.message : String(error)) || "no words given";
       if (code === null || !MOMENTARY.has(primary(code))) return { gave: unreadable(words), met };
@@ -169,7 +171,8 @@ const tried = async (
  * Tries `once` until it gives a list: a try that gives null (the files moved under it), and
  * SQLite's momentary errors, are tried again every 2 ms for up to `lockWait`'s time. Busy past it,
  * another dalbo holds `file`: `StoreLocked`, never unreadable (slice-033). Anything else, or
- * another momentary one past the wait, is the file unreadable, in SQLite's words. Its wait is told
+ * another momentary one past the wait, is the file unreadable, in SQLite's words; but one that can't
+ * be written is thrown on: it's a good store (slice-031a). Its wait is told
  * once, as the whole look ends, if any try was busy (slice-033a).
  */
 export const retried = async (

@@ -1,31 +1,30 @@
 import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { factsOver } from "../../../src/adapters/facts.ts";
-import { judgedAt, factsGiven, UNHELD } from "../../helpers/storeFiles.ts";
-import { parityOver } from "../../../src/adapters/parity.ts";
-import { everyEvoluStore } from "../../../src/facts/evoluReader.ts";
-import { devParityStore } from "../../../src/facts/devParityStore.ts";
-import { StoreParityError } from "../../../src/facts/parity/gaps.ts";
+import { factsOver } from "../../../../src/adapters/facts.ts";
+import { judgedAt, factsGiven, UNHELD } from "../../../helpers/storeFiles.ts";
+import { parityOver } from "../../../../src/adapters/parity.ts";
+import { everyEvoluStore } from "../../../../src/facts/evoluReader.ts";
+import { devParityStore } from "../../../../src/facts/devParityStore.ts";
+import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
 import {
   copiedOver,
   evoluAlone,
   freshStores,
   type FreshStores,
   sqliteAs,
-} from "../../helpers/parityStores.ts";
-import { StoreWriteError, whyOf } from "../../../src/facts/storeWriteError.ts";
-import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../src/facts/evoluReader.ts";
-import { DALBO_EVOLU } from "../../../src/facts/evoluStore.ts";
-import { FACTS, type DalboFacts, type FactId } from "../../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { type FactStore } from "../../../src/facts/store.ts";
-import { idOf } from "../../helpers/idOf.ts";
-import { factStoreContract } from "../../helpers/factStoreContract.ts";
-import { heldOver, memoryStore, othersOf, type Row } from "../../helpers/memoryStore.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
-import { failingCommitsIn, readOnly, refusingIn } from "../../helpers/storeFaults.ts";
-import { NO_RELAY } from "../../helpers/parts.ts";
+} from "../../../helpers/parityStores.ts";
+import { StoreWriteError, whyOf } from "../../../../src/facts/storeWriteError.ts";
+import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../../src/facts/evoluReader.ts";
+import { DALBO_EVOLU } from "../../../../src/facts/evoluStore.ts";
+import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schema.ts";
+import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { type FactStore } from "../../../../src/facts/store.ts";
+import { idOf } from "../../../helpers/idOf.ts";
+import { heldOver, memoryStore, othersOf, type Row } from "../../../helpers/memoryStore.ts";
+import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+import { failingCommitsIn, readOnly } from "../../../helpers/storeFaults.ts";
+import { NO_RELAY } from "../../../helpers/parts.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const AGENT_A = agentSchema.parse("agent-a");
@@ -40,22 +39,6 @@ const openAs =
       relay: NO_RELAY,
       ...UNHELD,
     });
-
-factStoreContract("DevParityStore", async () => {
-  const stores = await freshStores();
-  return {
-    open: openAs(stores),
-    // SQLite's trigger; Evolu refusing under the hold is slice-003a1's step 4.
-    refusing: async (type) => {
-      await (await openAs(stores)(AGENT_A))[Symbol.asyncDispose]();
-      const lift = refusingIn(stores.sqliteFile, type);
-      return () => {
-        lift();
-        return Promise.resolve();
-      };
-    },
-  };
-});
 
 /** Gaps in the order of their ids, to compare whatever order they came in. */
 const byGapId = <G extends { readonly id: FactId }>(gaps: readonly G[]): readonly G[] =>

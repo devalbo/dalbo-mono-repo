@@ -265,7 +265,7 @@ Feature: dalbo slice add
   Rule: Added with its owner, both or neither (slice-012c, item 160)
 
     `--owner` assigns the slice as it's added, in one write; an owner `slice assign` would refuse is refused here, and no
-    slice is added. Written from slice-012c's design by its verifier, `@fails` until its build is brought in.
+    slice is added. Written from slice-012c's design by its verifier.
 
     @ADD-15
     Scenario: a slice and its owner in one write

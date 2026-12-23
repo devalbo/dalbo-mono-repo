@@ -1,8 +1,12 @@
+import { accessSync, constants, lstatSync, realpathSync } from "node:fs";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { StoreLocked } from "./json/storeLocked.ts";
 import type { HoldingSqliteTimed, LockTiming } from "../recording/usage/lockTimings.contract.ts";
-import { type LockWaitMs, msSince } from "./lockWait.ts";
+import { type LockWaitMs, msSince, NEVER } from "./lockWait.ts";
+import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
+import { StoreUnwritable, unwritablePathSchema } from "./sqlite/unwritable.ts";
 import type { IsBusy, OpenedSqlite } from "./storeHolding.contract.ts";
 import type { SqliteFile } from "./sqliteStore.ts";
 import { storeFolderSchema } from "./storeWhere.ts";
@@ -17,15 +21,68 @@ import { storeFolderSchema } from "./storeWhere.ts";
 /** A SQLite file, open. Named here, so no other file needs `node:sqlite` for its type. */
 export type SqliteConnection = DatabaseSync;
 
+/** The codes a file, or its folder, that can't be written gives. */
+const REFUSED: ReadonlySet<unknown> = new Set(["EACCES", "EPERM", "EROFS"]);
+
+/** Whether a path can be written, asked once: asked first whether it's there, it could go in between. */
+export type Asking = (path: string) => "yes" | "no" | "not there";
+
+const askingNode: Asking = (path) => {
+  try {
+    accessSync(path, constants.W_OK);
+    return "yes";
+  } catch (error) {
+    // Anything else, a folder's name that's a file's, say, is SQLite's to refuse.
+    return REFUSED.has(error instanceof Error && "code" in error && error.code)
+      ? "no"
+      : "not there";
+  }
+};
+
+/** The file a store's file leads to, where it's a link: SQLite keeps its `-wal` and `-shm` beside that one. */
+const followed = (path: string): string => {
+  try {
+    return lstatSync(path).isSymbolicLink() ? realpathSync(path) : path;
+  } catch {
+    // Not there yet, or its link leads nowhere: SQLite's to make, or to refuse.
+    return path;
+  }
+};
+
 /**
- * The file opened, waiting `waitMs` for another's lock from its first statement on. A URL is given as
- * a new one of the same words, its query with it: a branded one is read only, which Node's type isn't.
+ * Throws `StoreUnwritable`, SQLite not started, unless the file, its `-wal` and its `-shm` can be
+ * written, or aren't there: SQLite takes the last two away as the last command closes. With either
+ * gone it has to make one, so the folder is asked too.
  */
-export const openedSqlite: OpenedSqlite = (file, { waitMs, readOnly }) =>
-  new DatabaseSync(typeof file === "string" ? file : new URL(file.href), {
+export const checkWritable = (file: OpenableSqlite, asking: Asking = askingNode): void => {
+  if (file === ":memory:") return;
+  const path = followed(typeof file === "string" ? file : fileURLToPath(new URL(file.href)));
+  const checked = (each: string): ReturnType<Asking> => {
+    const said = asking(each);
+    if (said === "no") throw new StoreUnwritable(unwritablePathSchema.parse(each));
+    return said;
+  };
+  checked(path);
+  const beside = [checked(`${path}-wal`), checked(`${path}-shm`)];
+  if (beside.includes("not there")) checked(dirname(path));
+};
+
+/**
+ * The file opened, waiting `waitMs` for another's lock from its first statement on; first asked whether
+ * it can be written, `StoreUnwritable` if not, for a read too (slice-031a). A URL is given as a new one
+ * of the same words, its query with it: a branded one is read only, which Node's type isn't.
+ */
+export const openedSqlite: OpenedSqlite = (file, { waitMs, readOnly }) => {
+  checkWritable(file);
+  return new DatabaseSync(typeof file === "string" ? file : new URL(file.href), {
     timeout: waitMs,
     readOnly,
   });
+};
+
+/** The store folder's lock file opened, never waiting inside SQLite: read only, it still locks, so it isn't asked. */
+export const openedLock = (file: LockFile): SqliteConnection =>
+  new DatabaseSync(file, { timeout: NEVER });
 
 /** SQLite's busy: another connection holds what's asked for. */
 const BUSY = 5;

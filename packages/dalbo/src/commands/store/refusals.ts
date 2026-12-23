@@ -17,6 +17,7 @@ import type { RepoId, StoreFolder } from "../../facts/storeWhere.ts";
 import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "../../facts/storeWhere.ts";
 import type { ShownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
+import type { StoreUnwritable } from "../../facts/sqlite/unwritable.ts";
 import type { LockWaitMs } from "../../facts/lockWait.ts";
 import type { StoreLockedOf } from "../../facts/storeHolding.contract.ts";
 import { type CommandError, type CommandResult, failed } from "../result.ts";
@@ -87,6 +88,15 @@ const waited = (ms: LockWaitMs): string => `${String(ms / 1000)} s`;
 export const lockedError = ({ folder, waitMs }: StoreLockedOf): CommandError => ({
   code: "STORE_LOCKED",
   message: message`another dalbo has been using the store at ${value(folder)} for more than ${waited(waitMs)}${lineBreak()}run this again once it's done`,
+});
+
+/**
+ * A SQLite file, or what SQLite keeps beside it, that can't be written, found before SQLite opened it:
+ * for a read too, since SQLite writes there to read (slice-031a, item 54). Said as `lockedError` is.
+ */
+export const unwritableError = ({ path }: StoreUnwritable): CommandError => ({
+  code: "STORE_WRITE_FAILED",
+  message: message`${value(path)} can't be written, and SQLite needs to write there, even to read the store${lineBreak()}make it writable, then run this again`,
 });
 
 /**

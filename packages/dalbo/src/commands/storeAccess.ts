@@ -14,7 +14,7 @@ import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
 import type { LockHold } from "../facts/json/lockHeld.ts";
-import { StoreLocked } from "../facts/json/storeLocked.ts";
+import { isForEveryCommand } from "../facts/sqlite/unwritable.ts";
 import { closedAfter, refusedBy, slowOrFlags } from "./store/refusals.ts";
 import { closesSaid } from "../facts/parity/bodyError.ts";
 import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
@@ -243,7 +243,7 @@ export const writeTo = async (
   } catch (error) {
     // A log's line gone bad is refused as every command reading the store is (`withStore`), and a
     // lock held past its wait as every command is (`runRecorded`).
-    if (error instanceof StoreUnreadable || error instanceof StoreLocked) throw error;
+    if (error instanceof StoreUnreadable || isForEveryCommand(error)) throw error;
     return refusalOf(error, asMe);
   }
 };

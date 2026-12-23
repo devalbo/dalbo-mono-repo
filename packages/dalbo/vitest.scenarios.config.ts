@@ -1,4 +1,4 @@
-import { settingsOf, TEMP_CLEANUP, testReportOf } from "dalbo-vitest-preset";
+import { settingsOf, setupFilesWith, testReportOf } from "dalbo-vitest-preset";
 import { quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
 
@@ -23,8 +23,7 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
   test: {
     name: SET_NAMES[kind],
     include: ["../../docs/dalbo/features/**/*.feature"],
-    setupFiles: [
-      TEMP_CLEANUP,
+    setupFiles: setupFilesWith([
       "tests/integration/steps/steps.ts",
       "tests/integration/steps/storeSteps.ts",
       "tests/integration/steps/storeVersionSteps.ts",
@@ -48,7 +47,9 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps/storeHeld/freshSteps.ts",
       "tests/integration/steps/storeHeld/makingSteps.ts",
       "tests/integration/steps/storeHeld/atOnceSteps.ts",
-    ],
+      "tests/integration/steps/storeHeld/unwritableSteps.ts",
+      "tests/integration/steps/failed/failedSteps.ts",
+    ]),
     env: { DALBO_FEATURE_STORE: kind },
     testTimeout: 120_000,
   },

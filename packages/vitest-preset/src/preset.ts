@@ -4,6 +4,7 @@ import type { Inferred } from "dalbo-brands";
 import { configDefaults, defineConfig } from "vitest/config";
 import type { TestUserConfig, ViteUserConfig } from "vitest/config";
 import { z } from "zod";
+import { refusedByExit, refusingExpectedFailures } from "./expectedFailures.ts";
 import { COVERAGE_FOLDER, testReportOf } from "./reports.ts";
 import type { TestKind } from "./reports.ts";
 
@@ -55,15 +56,34 @@ export const TEST_TIMEOUT_MS = 15_000;
 /** The setup file every kind's run takes: each test file's temp folders removed at its end (A13). */
 export const TEMP_CLEANUP = fileURLToPath(new URL("tempCleanup.ts", import.meta.url));
 
-/** The settings every run shares, `test` laid over them. */
+/**
+ * A run's setup files: its own, after the cleanup, which they never replace (slice-031a, item 132). For
+ * a run's `projects` too, each of which takes nothing from the run's own settings.
+ */
+export const setupFilesWith = (own: string | readonly string[] = []): string[] => [
+  TEMP_CLEANUP,
+  ...(typeof own === "string" ? [own] : own),
+];
+
+/** A run's reporters, `default` unless it names its own, and the one that refuses an expected failure. */
+const reportersWith = (own: TestUserConfig["reporters"] = "default") => [
+  ...(Array.isArray(own) ? own : [own]),
+  refusingExpectedFailures(refusedByExit),
+];
+
+/**
+ * The settings every run shares, `test` laid over them: its setup files after the cleanup, its
+ * reporters beside the one that refuses a test expected to fail.
+ */
 export const settingsOf = (root: string, test: TestUserConfig): ViteUserConfig =>
   defineConfig({
     root,
     test: {
       testTimeout: TEST_TIMEOUT_MS,
       hookTimeout: TEST_TIMEOUT_MS,
-      setupFiles: [TEMP_CLEANUP],
       ...test,
+      setupFiles: setupFilesWith(test.setupFiles),
+      reporters: reportersWith(test.reporters),
     },
   });
 

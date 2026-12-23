@@ -2,9 +2,8 @@ import type { AlarmClock } from "../../facts/evolu/waitFor.ts";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { LockPort } from "../../facts/json/lockHeld.ts";
-import { NEVER } from "../../facts/lockWait.ts";
 import { lockFileSchema } from "../../facts/openableSqlite.ts";
-import { isBusy, openedSqlite } from "../../facts/sqliteFile.ts";
+import { isBusy, openedLock } from "../../facts/sqliteFile.ts";
 import { STORE_FILES } from "../../facts/storeWhere.ts";
 
 /**
@@ -15,13 +14,13 @@ import { STORE_FILES } from "../../facts/storeWhere.ts";
  */
 
 /**
- * One try, never a wait inside SQLite (`NEVER`): SQLite's own wait blocks the whole process,
+ * One try, never a wait inside SQLite (`openedLock`): SQLite's own wait blocks the whole process,
  * so a holder in the same process could never finish. The wait is `holdLock`'s, by its clock.
  */
 export const nodeLock: LockPort = {
   tryTake: (folder) => {
     const file = lockFileSchema.parse(join(folder, STORE_FILES.lock));
-    const lock = openedSqlite(file, { waitMs: NEVER, readOnly: false });
+    const lock = openedLock(file);
     try {
       lock.exec("BEGIN EXCLUSIVE");
     } catch (error) {

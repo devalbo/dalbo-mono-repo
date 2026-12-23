@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { type DalboFacts, type FactType, factTypeNameSchema } from "../../src/facts/schema.ts";
 import type { EvoluFolder } from "../../src/facts/evoluStore.ts";
+import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
 import type { SqliteFile } from "../../src/facts/sqliteStore.ts";
 import { type SqlName, tableNameOf } from "../../src/facts/sqliteTables.ts";
 
@@ -47,7 +48,7 @@ export const refusingIn = (
  * makes each writable again, as it was. Evolu's database is encrypted, so no trigger can be put in
  * it: this is how its database is made to fail (slice-003a1, implementation, chosen 7's fallback).
  */
-export const readOnly = async (folder: EvoluFolder): Promise<() => Promise<void>> => {
+export const readOnly = async (folder: EvoluFolder | JsonRoot): Promise<() => Promise<void>> => {
   const paths = [
     ...(await readdir(folder, { recursive: true })).map((each) => join(folder, each)),
     folder,

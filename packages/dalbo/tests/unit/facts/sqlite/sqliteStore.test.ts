@@ -14,7 +14,6 @@ import {
 import { columnNameOf, type SqlName, tableNameOf } from "../../../../src/facts/sqliteTables.ts";
 import { CommitFailed } from "../../../../src/facts/commitFailed.ts";
 import { StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
-import { factStoreContract } from "../../../helpers/factStoreContract.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
 import { failingCommitsIn, refusingIn } from "../../../helpers/storeFaults.ts";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -29,24 +28,6 @@ const freshFile = (): Promise<SqliteFile> => {
   return Promise.resolve(file);
 };
 const MEMORY = sqliteFileSchema.parse(":memory:");
-
-factStoreContract("sqlite", async () => {
-  const file = await freshFile();
-  return {
-    open: (author) =>
-      Promise.resolve(openSqliteStore(DALBO_SQLITE, file, author, TEN_SECONDS, NODE_TIMING)),
-    refusing: async (type) => {
-      await openSqliteStore(DALBO_SQLITE, file, null, TEN_SECONDS, NODE_TIMING)[
-        Symbol.asyncDispose
-      ]();
-      const lift = refusingIn(file, type);
-      return () => {
-        lift();
-        return Promise.resolve();
-      };
-    },
-  };
-});
 
 describe("the sqlite store's migrations", () => {
   it("are run by makeSqliteStore alone: a file is opened as it is (slice-003a2c, choice 3)", async () => {

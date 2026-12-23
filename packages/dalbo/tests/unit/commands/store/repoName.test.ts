@@ -2,37 +2,74 @@ import { describe, expect, it } from "vitest";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
 import { cli } from "../../../helpers/cli.ts";
-import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
+import { fakeContext, type FakeOptions, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
+import {
+  migrating,
+  oldRows,
+  rebuildFake,
+  reviewed,
+  versionOneSeen,
+} from "../../../helpers/rebuildRuns.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 /**
- * The config's repo, renamed or another's (cl-rv1's V38 on slice-003a2c, Design 1). The first
- * is expected to fail, the code and the design differing, a nit for the next touch (devalbo, 2026-12-13).
+ * The config's repo, renamed or another's (cl-rv1's V38 on slice-003a2c, Design 1). Its name is
+ * written from three places, one a way a store is brought up (slice-031a).
  */
 
+const RENAMED = { ...FAKE_REPO, name: "its-old-name" };
+
 /** SQLite alone, a migration behind, its config written for `repo`. */
-const olderFor = (repo: { readonly id: string; readonly name: string }): StoreSeen => ({
+const olderFor = (repo: typeof FAKE_REPO | null): StoreSeen => ({
   config: readConfig(JSON.stringify(configOf("sqlite", repo))),
   sqlite: { migrations: VERSION_1.slice(0, 4) },
   evolu: "absent",
   [JSONL_FS]: "absent",
 });
 
-const migrated = async (seen: StoreSeen) => {
-  const fake = fakeContext({ files: workspaceFiles(), author: "cl-rv1", seen });
+/** The JSON store alone, a migration behind, its config written for the repo's old name. */
+const olderJson = (): StoreSeen => ({
+  config: readConfig(JSON.stringify(configOf(JSONL_FS, RENAMED, VERSION_1.at(3)))),
+  sqlite: "absent",
+  evolu: "absent",
+  [JSONL_FS]: "there",
+});
+
+const migrated = async (seen: StoreSeen, more: FakeOptions = {}) => {
+  const fake = fakeContext({ files: workspaceFiles(), author: "cl-rv1", seen, ...more });
   const done = await cli(fake, "facts", "migrate");
   return { fake, code: done.code, words: done.printed.join("\n") };
 };
 
 describe("the config's repo (V38)", () => {
   // "The name is never checked, since a repo may be renamed; `facts migrate` writes the one it has
-  // now." The config is written with the name it had.
-  it.fails("renamed, is opened, and facts migrate writes the name it has now", async () => {
-    const { fake, code, words } = await migrated(olderFor({ ...FAKE_REPO, name: "its-old-name" }));
+  // now."
+  it("renamed, is opened, and facts migrate writes the name it has now", async () => {
+    const { fake, code, words } = await migrated(olderFor(RENAMED));
     expect(code, words).toBe(0);
     expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
+  });
+
+  it("renamed, has the name it has now once its JSON store is brought up", async () => {
+    const { fake, code, words } = await migrated(olderJson(), { store: JSONL_FS });
+    expect(code, words).toBe(0);
+    expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
+  });
+
+  it("renamed, has the name it has now once a store is rebuilt", async () => {
+    const seen = { ...versionOneSeen("sqlite"), config: olderFor(RENAMED).config };
+    const fake = rebuildFake(await oldRows(), "sqlite", { seen });
+    const { code, words } = await migrating(fake, null, "--reviewed", await reviewed(fake));
+    expect(code, words).toBe(0);
+    expect(fake.layout.written.map((config) => config.repo)).toEqual([FAKE_REPO]);
+  });
+
+  it("none, stays none", async () => {
+    const { fake, code, words } = await migrated(olderFor(null));
+    expect(code, words).toBe(0);
+    expect(fake.layout.written.map((config) => config.repo)).toEqual([null]);
   });
 
   // The design's line gives this repo's name too; dalbo's words stand, its id (cl-albo1, at the reconciliation).
