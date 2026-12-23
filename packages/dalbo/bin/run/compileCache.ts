@@ -1,6 +1,6 @@
 import { enableCompileCache } from "node:module";
 import { join } from "node:path";
-import type { CompileCacheOn } from "../../src/adapters/compileCache.contract.ts";
+import type { CompileCacheOn } from "../../src/adapters/node/compileCache.contract.ts";
 
 /**
  * Turns Node's compile cache on in `node_modules/.cache/dalbo`, in dalbo's own package (slice-031c), so a start doesn't

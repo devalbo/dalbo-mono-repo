@@ -94,6 +94,7 @@ partway, so it isn't used.
 ## What went differently from the plan, and why
 
 - **The cases' ids are `I-CACHE-1` and so on,** as slice-031f has an integration test's.
+- **`compileCache.contract.ts` is in `src/adapters/node/`,** and not in `src/adapters/`, which has the 12 entries a folder may.
 - **The tests' runs leave out the shell's own `NODE_COMPILE_CACHE` and `NODE_DISABLE_COMPILE_CACHE`,** as they do
   `FORCE_COLOR`: with the second set, ALL-18 would say `off`.
 
