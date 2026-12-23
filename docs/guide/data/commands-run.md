@@ -117,7 +117,7 @@ for that isn't built: each is what says where to sharpen next ([a use case](../u
   where Optique took it so; `--` ends the options; `resolvedToCommand` has `--` before its positionals when one begins
   with `-`. Words dalbo couldn't read are read the same way, each word that begins with a dash an option of its own, so
   `--note --relay hunter2` keeps `hunter2` out.
-- **What a run's locks came to** (slice-033a, on its branch) is `measured` about its `commandRan`, `measuredBy` `dalbo`:
+- **What a run's locks came to** (slice-033a) is `measured` about its `commandRan`, `measuredBy` `dalbo`:
   `folder-lock-waited` and `sqlite-lock-waited`, its waits added up, in `ms`; `folder-lock-longest-hold` and
   `sqlite-lock-longest-hold`, in `ms`; `folder-lock-refused` and `sqlite-lock-refused`, a `count`. A lock it never waited for
   gives none. They wait in the pending file with their run, since its last hold ends after its own write, and go in with its

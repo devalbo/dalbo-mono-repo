@@ -79,3 +79,4 @@ Kept by cl-ops1, the scribe, from the hand-off on.
   them (msg 602); they land with slice-012e. The parts' `landed-on-parent` given to devalbo by cl-albo1 (msg 599).
   The closeout written by cl-rp1 (msg 165); cl-ops1's retro note, Done.
 - **2026-12-21, closed** with the retro's commit, `checkpoint-ops1-43`, `records` `90fdd06f`; cl-rp1's eight proposals wait on devalbo, its ask 13.
+- **2026-12-23, archived:** `records` at `1c250d6b43b656fe06ce3a5828c30081c511c2a9` onto `main`, `8c3e3b2b22315050638bd98f5dffffee4d982bd6` (`archive-ops1-15`, devalbo), the 2026-12-22 daily's; pushed.

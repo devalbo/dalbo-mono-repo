@@ -66,7 +66,11 @@ A finding, no code kept, in a scratch folder. Nothing is added to the repo witho
 
 ### 2. The net
 
-1. **The data:** places, transitions, who takes each, and which are rework. Its form is settled with `workflows.json`'s (slice-003a2b, parked, its plans agreed): that file has a slice's states and moves, one state a slice, so it can't say two halves. Either the net replaces it or the net is made from it: a question for the design, before slice-002c builds the engine that reads it.
+0. **Approvals and workflows too** (devalbo, 2026-12-23, interviewed on slices 002c and 003b: "i am hoping approval/workflows can be modeled via petrinets, also"). So those two record each act, a design approved, a half handed off, as a row that a transition here can be matched to. **The net takes the place of `workflows.json`** (ask 60, devalbo, the same day: "yes to all three"): the engine that moves a slice, its guards and `slice pick-up` are this slice's. slice-003a2b's guards, their names and cases, are carried here from its plan, and slice-003a2b is dropped. **Three of its decisions hold here too** (cl-rp1/285#8):
+   - **A slice under way is judged by the net as it was when the slice started,** to its end, whatever `main` does after.
+   - **A purpose subslice has a way of its own through:** it can't land with its part not reviewed, and never goes through a candidate.
+   - **Out of `dropped` is only to the backlog or to planned,** with a warning (devalbo, 2026-12-13: "it's fine for dropped slice to go back to backlog or ordered-not-started and have to be moved along to desired state").
+1. **The data:** places, transitions, who takes each, and which are rework. Its form is this slice's own: `workflows.json` had a slice in one state, so it couldn't say two halves, and the net takes its place (ask 60).
 2. **The check,** pure: every state reached from the start, and from each, whether landed can be reached.
 3. **The picture,** made from the data; the guide's three flows are parts of it.
 4. **Where each slice is: messages as tokens** (devalbo, 2026-12-22: "and messages between clankers might be the tokens in the petri nets"). Read in dalbo's code the same day, a request already behaves as one:
@@ -120,7 +124,7 @@ A finding, no code kept, in a scratch folder. Nothing is added to the repo witho
 
 ## Waits on
 
-Nothing for the spike. The net's form waits on devalbo's answer about `workflows.json`, asked once the spike is in.
+Nothing for the spike. The rows its steps are read from are slice-035's, with slices 002c and 003b.
 
 ## The story so far
 

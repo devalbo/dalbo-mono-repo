@@ -18,7 +18,7 @@ M={
 'json-exclusive-no-lock':[(F+'json/jsonStore.ts','''    exclusive,
     ...pagesOf''','''    exclusive: (body) => body(),
     ...pagesOf''')],
-'json-list-stale':[(F+'json/jsonStore.ts','const read = await readAll(ports.ops, files, schemas, ports.said);\n      return read','const read = ((opened as any).stale ??= await readAll(ports.ops, files, schemas, ports.said));\n      return read')],
+'json-list-stale':[(F+'json/jsonStore.ts','const read = await readAll();','const read = await ((opened as any).stale ??= readAll());')],  # slice-036's code (cl-rv1/366)
 'evolu-list-stale':[(F+'evoluStore.ts','    { cache: false },\n','')],
 'evolu-exclusive-no-lock':[(F+'evolu/folderLocked.ts','    exclusive,\n  };','    exclusive: (body) => body(),\n  };')],
 'evolu-write-no-lock':[(F+'evolu/folderLocked.ts','locking(() => store.write(facts))','store.write(facts)'),(F+'evolu/folderLocked.ts','locking(() => store.keep(rows))','store.keep(rows)')],

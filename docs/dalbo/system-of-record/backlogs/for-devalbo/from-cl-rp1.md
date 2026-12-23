@@ -477,3 +477,137 @@ the answers quoted.
 - **Asked:** 2026-12-22, in my session.
 - **Answered:** 2026-12-22, devalbo, in my session: "go for rehearsal".
 - **Closed:** 2026-12-22; the rehearsal went through (cl-rp1 msg 259), and every copy is deleted.
+
+### cl-rp1 ask 23: which of slice-033's eight retro proposals do you take? - closed
+
+- **Kind:** decide.
+- **Why:** the retro is written, and what it proposes isn't a rule till you take it. Each is in `slices/slice-033/retro.md`, Proposals,
+  with who asked for it.
+- **Framing:** most of what went wrong was something relied on without saying what it left out. In short:
+  - 1: a contract is read against the code before the halves are planned. It costs a read earlier.
+  - 2: a round's findings make one revision, not one each. It costs the first reader a wait.
+  - 3: a slice built on another starts when that one is signed off. It costs waiting, and it's the one that slows things.
+  - 4: each check names the fault it's to catch, and what's printed with it in.
+  - 5: a trial, a prototype or a rehearsal says what it doesn't try.
+  - 6: "Done when" has numbers, and is ticked at each sign-off.
+  - 7: a sitting's blocks also write their output to a file.
+  - 8: before a full check, the newest heads, and the slice's own scenarios alone first.
+- **Mine:** take all eight.
+- **Done when:** your answer to each, quoted here and in the retro.
+- **Waits on it:** slice-033's closing; the lines for the guide, cl-albo1's.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, interviewed by cl-rp1; each in their words in `slices/slice-033/retro.md`. 2, 4 and 5 taken; 1 changed, the
+  reviewer reading beside the planners; 3 replaced by roughing a contract in early; 6 left, a number that matters being a check's; 7 to item 107;
+  8 taken, with each half built in good faith first.
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 24: do you take slice-036's two retro proposals? - closed
+
+- **Kind:** decide.
+- **Why:** slice-036, the faster JSON store, is landed and its retro written. What it proposes isn't a rule till you take it.
+- **Framing:** it went well, so there are only two:
+  - 1: a new check is run on the right code first, where it must pass, then with its fault planted, where it must fail. Today the guide
+    asks only that it's seen to fail. cl-vk7 had a test that failed on both, which would have looked like proof. It costs one more run of
+    that test, seconds.
+  - 2: in a slice with no halves, the plan may say that the reviewer's approval is also the hand-off to cl-ops1. It saves you a message
+    and a poll. **It changes what you decided:** you said on 2026-12-13 "for small slices, it should still be handed off to integrator for candidate merging", by its builder. It costs a moment where the owner says nothing more is to go in, so cl-ops1 still asks that before the land.
+- **Mine:** take both.
+- **Done when:** your answer to each, quoted here and in `slices/slice-036/retro.md`.
+- **Waits on it:** slice-036's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, in my session: "1 - we can try it, but we should record how much time it adds; 2 - this is fine".
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 25: do you take slice-031a's five retro proposals? - closed
+
+- **Kind:** decide.
+- **Why:** slice-031a, every store held to one shared test, is landed and its retro written. What it proposes isn't a rule till you take it.
+- **Framing:** it landed in 27 minutes from the first hand-off. Six faults were found in its code, and these five would have caught most of them sooner:
+  - 1: what's kept from one scenario, step or run to the next is tested with two in a row. A failed step showed the command of the
+    scenario before, and every test had run just one. It costs one more small test, where something is kept.
+  - 2: a new refusal is tried on what works today, `main` and the build side by side. A store reached by a link works on `main` and was
+    refused here. It costs a script, minutes.
+  - 3: faults are planted in all of a slice's new code, and the reviewer plants one where the slice promises that faults are caught. All
+    four faults the review found were in code nothing was planted in. It costs the most: this slice's 15 took about 3 minutes to run, and writing them wasn't timed.
+  - 4: before a hand-off or a full check, every static check is run, about 2 seconds, and a run's exit is read before its words. Coverage
+    was under 100% for six commits at least, unseen.
+  - 5: a land's block and its list for after are written from its own slice, not the last one: lines that only read are run first, and the
+    list starts from the plan's Done when. Two lines of the block were wrong, and two backlog items weren't closed.
+- **Mine:** take all five.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031a/retro.md`.
+- **Waits on it:** slice-031a's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, interviewed by cl-rp1; each in their words in `slices/slice-031a/retro.md`. 2 taken; 1 changed, with
+  "each scenario should be independently runnable"; 3 taken on trial, its time kept; 4 widened to the quick run, at every hand-off but the
+  finished branch's; 5 replaced by a land command that takes the candidate alone and "for starters" prints what goes to devalbo.
+- **Closed:** 2026-12-23; sent to cl-albo1.
+
+### cl-rp1 ask 26: do you take slice-031b's four retro proposals? - closed
+
+- **Kind:** decide.
+- **Why:** slice-031b, dalbo's facts and stores in packages of their own, is landed and its retro written. What it proposes isn't a rule till you take it.
+- **Framing:** the moved code had no fault found in it. The new import rules did, three times over, each found by hand:
+  - 1: a new check or rule has its tests written by someone other than its builder, from the contract, before it's built, even in a slice
+    with no halves. This slice had none since it moved code, but it wrote new import rules too. It costs a second clanker for that part.
+  - 2: your rule of 2026-12-15, "test review like this should lead to test cases, not just speculative one off tests", holds for contracts
+    and every review. Today the guide has it only for joining halves, so we planted 253 imports by hand and kept none. A case by hand
+    then says why it can't be a test. It costs a line in the contract, or a small test.
+  - 3: a slice that adds a package says in its plan what each checkout runs after the merge, and its candidate installs before the merge's
+    commit. The candidate's first block stopped there, and cost you a second. It costs a line.
+  - 4: a count a plan leans on is taken again the day its slice starts. 23 imports to turn round were 44, so a step was twice its size. It
+    costs a script's run.
+- **Mine:** take all four.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031b/retro.md`.
+- **Waits on it:** slice-031b's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, in my session: "1 - ok... is this reviewer/planner?; 2 - ok; 3 - yes, and dependencies added should be
+  approved by someone other than builder as well; 4 - yes". To their question on 1: the verifier, cl-rv1 here; the planner lists the cases.
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 27: do you take slice-031f's five retro proposals? - closed
+
+- **Kind:** decide.
+- **Framing:** slice-031f landed on `main` on 2026-12-23, 22 minutes from its hand-off to the land's block agreed. 48 findings came back, all but one that blocked before the build began. These five are from the notes of all of us; each is a change to the guide.
+  - 1: the verifier starts at the go-ahead, not the hand-over: checks that need the contract alone are written before the build is seen, and a turn that ends with work left says what's undone. You had to ask cl-rv1 twice. It costs a check rewritten now and then, when a contract moves.
+  - 2: a contract is tried before it's sent to be read: a function it names is run on a real file of ours, and a renaming carries its whole list. The `vite` question in the middle of the build came of not doing so. It costs the planner a script's run.
+  - 3: a slice that renames something searches every doc for the old name, the guide too, before its hand-off. Four pages still had the old tags. It costs one search.
+  - 4: the hand-off's commands count the plan's open boxes, and it's to print 0. Two were open, so the head was approved twice. It costs a line.
+  - 5: what a contract leaves to the scribe or the planner is ready before the land. The dailies' two parts were written after it. It costs the same work, earlier.
+- **Mine:** take all five.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031f/retro.md`.
+- **Waits on it:** slice-031f's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, in my session: 1 and 5, "Take it (Recommended)"; 2, "this really only makes sense for outside dependencies, doesn't it?"; 3, "i don't think we should rewrite historic documents to update terms... the change should be documented and discoverable during a review/archival exercise"; 4, "this sounds like something a tool should handle rather than leave in a potentially fuzzy document".
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide and slice-003b.
+
+### cl-rp1 ask 28: do you take slice-031d's four retro proposals? - closed
+
+- **Kind:** decide.
+- **Framing:** slice-031d landed on `main` on 2026-12-23, ten minutes from its sign-off to the push, with nothing sent back at its review that blocked. These four are from the notes of all of us; each is a change to the guide.
+  - 1: a gain a design promises is tried once, roughly, before it goes in the design; untried, it's called a guess. 57% was designed for and 41% came. It costs a trial run.
+  - 2: the first fault planted in a new check is that it doesn't run at all. The new comparison of the stores could be switched off with every test still passing. It costs one more planted fault.
+  - 3: a reviewer runs the whole check again at the same commit only where there's a doubt, and says which. The second run took 12 minutes of a quiet machine and found nothing new. It saves those; what's lost is a second look by chance.
+  - 4: for a land with a migration or an install, cl-rp1 reads cl-albo1's commands before your go. Asked in words, the page I read no longer has them, so only you'd see them first. It costs a poll, on those lands alone.
+- **Mine:** take all four.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031d/retro.md`.
+- **Waits on it:** slice-031d's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered in part:** 2026-12-23, devalbo, in my session: "1 - how accurate do you think you could have been and why?; 2 - need better explanation; 3 - yeah, this seems pretty basic; 4 - we can try it, but monitor what it's costing in terms of back and forth comms". So 3 is taken, and 4 on trial, its cost kept. 1 and 2 were explained the same day.
+- **Answered:** 2026-12-23, devalbo, in my session: "i agree with 1, overall, but for a range/guess, give a reason/justification for estimate to verify against; 2 - yes, this is generally good design/testing anyway".
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.
+
+### cl-rp1 ask 29: do you take slice-031e's four retro proposals? - closed
+
+- **Kind:** decide.
+- **Framing:** slice-031e, the daily stress tests, landed on `main` on 2026-12-23. Its review found that a stress case passed with every label lost, after two whole dailies had passed. These four are from the notes of all of us; each is a change to the guide.
+  - 1: whoever writes a case's check takes each thing the case promises, and plants its loss, before the build. "Lose nothing" was tried for messages, and not for labels or seen marks. It costs a few more planted faults, a minute or so each by cl-vk7's one.
+  - 2, put right the same day, once cl-ops1's and cl-rv1's answers were in: where two review one build, it's said beforehand that one reads it and the other plants faults. cl-vk7 and cl-rp1 found three of the same things. Both reviews are kept: they made one round, and each found what the other hadn't. It costs a line in the hand-off.
+  - 3: a long run, `pnpm daily` or `pnpm stress`, is made after the review and not before. Both dailies, 49 minutes, were of cases the review then changed. What's lost: a fault only a long run shows is found later.
+  - 4: a limit in a plan says in one sentence what it protects, before its number. The limit on stress was changed three times, as nobody had said what it was for. It costs a sentence.
+- **Mine:** take all four.
+- **Done when:** your answer to each, quoted here and in `slices/slice-031e/retro.md`.
+- **Waits on it:** slice-031e's closing, nothing else.
+- **Asked:** 2026-12-23, in my session.
+- **Answered in part:** 2026-12-23, devalbo, in my session: "1 - i think i said yes already; 2 - this makes sense; 3 - yes; 4 - not sure why this arose". So 1 to 3 are taken. 4 was explained the same day, and I'd now drop it.
+- **Answered:** 2026-12-23, devalbo, in my session, of 4: "i don't want clankers to manage machine limits or prescribe behavior without real reasoning... we should leverage observations and compensate/adapt rather than try to be optimal up front... this ends up with unreasoned restrictions being set up and being observed wihtout understanding the why". Not taken; the software principles' 18 in its place.
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.

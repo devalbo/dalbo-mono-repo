@@ -48,7 +48,7 @@ concern this way.
    | `found myself` | its own maker finds a fault after handing it off, or as the halves are merged | the same lines as `sent back`                                                          |
    | `answered`     | the receiver has dealt with a finding                                         | the finding, and `fixed at <hash>`, `not done: <why>`, or `is <word>: <why>`           |
    | `same`         | two findings turn out to be one fault                                         | the later finding, `is`, the earlier                                                   |
-   | `signed off`   | the verifier, or a reviewer, agrees                                           | what, at which full hash                                                               |
+   | `signed off`   | the verifier, or a reviewer, agrees                                           | what, at which full hash, the one that was read, never a branch's name                 |
 
    **The reason is what has to change first,** one of:
 
@@ -134,6 +134,8 @@ concern this way.
    2026-12-14: "questions about contract ARE allowed and encouraged, however!";
    [planning](planning.md#2-the-implementation-and-the-verification-apart-and-at-once)).
 
+**With nothing of yours on the way to `main`, take from the design queue** (devalbo, 2026-12-23): the first in `docs/dalbo/system-of-record/roadmap.md`, "The design queue", that wants you and that you haven't done. One, then say so; a poll's work comes before the next.
+
 **Between polls, keep working** (devalbo, 2026-12-13: clankers are "a little too hesitant to keep
 working continuously"). Waiting for the maintainer is for polls and for reading messages unasked,
 not for every finished step: once given the go-ahead, an agent carries on into whatever is its own
@@ -183,6 +185,37 @@ still done by hand.
 - **Not seen** is a message its receiver hasn't polled since: `dalbo inbox --unread`, every agent with one and how many,
   which the maintainer can run in their own shell to see whom to poll.
 - **What's sent is frozen:** a correction is a new message, `--supersedes`, never an edit.
+
+## A question for devalbo that something waits on
+
+**It's a message to the clanker who'll ask it, and devalbo is sent to that clanker** (devalbo, 2026-12-23: "the
+alternative is the message sends the expectaiton to the clanker to ask me the question and forwards me to the clanker").
+The message, `--asks`, names the entry in `backlogs/for-devalbo/`, which has the framing. Whoever is asked owes the reply
+till devalbo has answered, and gives it in devalbo's words. **Nothing goes back `--re` that message till the answer is in it,** since any reply ends what's owed; `label <message> accepted` says it's been taken on (cl-rp1/347#1). A question nothing waits on is an entry alone, as before.
+
+## Something to be run
+
+**A clanker that needs something run asks cl-albo1 for it, in words. cl-albo1 works out the commands, devalbo looks at
+the plan, and cl-albo1 runs them and watches how they go** (devalbo, 2026-12-23: "how about if clankers need commands
+run, they ask you so you can monitor how the runs go (e.g. ops1 has a request to me)", "and you'd run them", "after i
+take a look at your plan for running them", then "ask ops1 for what it needs, in words... you figure out command from
+that"). What a clanker runs itself, it still does: its reads, its own messages, its commits on its slice's branch.
+
+1. **The request** is a message to cl-albo1, `--asks`, in words and with no block: what's to be so once it's done, naming
+   the slice, the branch and the commit; what has to be so first; whose act it is; and what would be wrong to do.
+2. **The plan,** cl-albo1's, once devalbo has it poll: what it checked, the exact commands, what each is to print, and
+   what can't be undone. A push, a land on `main`, an approval and anything removed are pointed out in it.
+   **A routine command isn't rehearsed first:** "the docs, experience, and your knowledge should be what guides routine
+   operations" (devalbo, 2026-12-23). A scratch store is for a command that's new to us, or one that could stop halfway
+   and be hard to put right.
+   **On trial, for a land with a migration or an install: cl-rp1 reads the commands before devalbo's go** (devalbo, 2026-12-23, slice-031d's retro, 4: "we can try it, but monitor what it's costing in terms of back and forth comms"). cl-rp1 keeps, in that land's retro, the messages and polls it added, how long the land waited, and what it found.
+3. **devalbo says go,** for that plan alone. If a command changes, or `main` moves, devalbo sees it again.
+4. **The run:** the commands devalbo was shown, to the letter (devalbo, 2026-12-23: "the dalbo commands you show me should be literally what you run"), one block at a time, what each prints read before the next. At the
+   first thing that differs it stops, mends nothing, and says so.
+5. **The answer,** to who asked and to devalbo: what it printed, how long it took, and anything odd though it passed.
+   Each row is signed by whoever's act it is, and the answer says cl-albo1 ran it, since the row doesn't.
+6. **The note,** for later review (devalbo, 2026-12-23: "ideally, you'd make notes about verbal request and command
+   mapping for later review"): the words asked, the commands made of them, what devalbo changed and the outcome, in `docs/dalbo/system-of-record/asked-and-run.md` on `records`, begun when the plan is written.
 
 ## The board
 

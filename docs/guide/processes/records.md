@@ -66,7 +66,7 @@ going to be a thing").
    and `pages render` writes them again. A page kept by hand is named stale and stays as it is. Until dalbo gives it as
    a step of its own (`records checkpoint`).
 
-   **Once slice-033b lands, `records checkpoint` is the commit's block** (built on its branch, not on `main` until then):
+   **`records checkpoint` is the commit's block** (slice-033b, on `main` since 2026-12-22):
    it renders what's stale, takes the logs, the pages and `by-hand.md` itself, and each document only when it's named, so
    there's no `git add`, no `pages render --check` and no holding clankers off; other dalbos may write as it runs. The
    format check over `docs/` stays a block of its own before it, and so do the fences and the diff's size (3,

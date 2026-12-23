@@ -91,3 +91,31 @@ by 13, the commit read from, and `SLICE_NOT_STARTED`; 4 by devalbo's "All three"
 <!-- Appended, oldest first: one line each, by anyone. -->
 
 - cl-rp1, 2026-12-14 01:56:45 UTC: round 2's three riding points in, the guard built, after slice-013a, Done when brought along (cl-albo1 msg 212): filed, the approval stands.
+
+## The workflows amendment, 2026-12-23 (cl-albo1 msg 901; my msg 302)
+
+**The base:** `workflows.amendment.md` at blob `31333110`, not committed, with its sketch. Asked: does it go against the guide, or what was decided for slice-003a2b? Read against that slice's design at `98a565fc`, the guide, and slice-035's contract. Nothing run. In full in msg 302, whose first line says three of the five that block go against the guide or a decision: it's two, 1 and 2.
+
+**`cl-rp1/302#1`, certain; design, blocks.** A slice with no halves may still have a verification (planning.md, Exceptions; slice-012a), and `small` refuses it.
+
+**`cl-rp1/302#2`, certain; design, blocks.** No way to change a slice's workflow, or give an older slice one: slice-003a2b's Design 5 has it.
+
+**`cl-rp1/302#3`, certain; design, rides.** A purpose subslice's start can't require a workflow.
+
+**`cl-rp1/302#4`, certain; design, rides.** The guide has workflows read through the config port.
+
+**`cl-rp1/302#5`, certain; docs, rides.** The guide's small-slice plan and thirteen states; and `dalbo/workflows.json` is on `main` already.
+
+**`cl-rp1/302#6`, certain; contract, blocks.** slice-035's migration drops `sliceWorkflowSet` (`KINDS_GONE`), which this needs.
+
+**`cl-rp1/302#7`, certain; design, blocks.** A design is handed off before its slice has a workflow to be checked against.
+
+**`cl-rp1/302#8`, certain; design, blocks.** A `check` that blocks takes nothing down in `small`; the contract has it take down the build.
+
+**`cl-rp1/302#9`, certain; contract, rides.** The acts a part takes are checked in the rows' schemas too.
+
+**`cl-rp1/302#10`, question; design, rides.** What a part of a repo's own gets.
+
+**Verdict: the shape is right; yes once 1, 2, 6, 7 and 8 are written in as asked.** The contract's change is read when it comes.
+
+**All ten are met, 2026-12-23,** in the contract at blob `4a4fd681b9ab9bd49cf29edf851884248867ec5a` (msg 304).

@@ -44,6 +44,19 @@ export const PACKAGE_RULES = {
     ],
     node: true,
   },
+  /** The stores' tests together, with no `src/`. No row uses it. */
+  "dalbo-store-tests": {
+    folder: "packages/store-tests",
+    uses: [
+      "dalbo",
+      "dalbo-brands",
+      "dalbo-facts",
+      "dalbo-store-sqlite",
+      "dalbo-store-json",
+      "dalbo-store-evolu",
+    ],
+    node: true,
+  },
 } as const;
 
 /** `dalbo-facts`: whether a process still runs, in place of `Processes["running"]`. */

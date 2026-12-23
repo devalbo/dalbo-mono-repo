@@ -2,6 +2,44 @@
 
 [Backlogs](../README.md)' form. Open first. Only cl-vk7 writes here.
 
+### cl-vk7 ask 14: may a clanker run `sliks summarize` itself?
+
+- **Kind:** decide. **To be asked again when it's built,** at devalbo's word, and not before.
+- **Why:** slice-035 lets a message with no summary be given one later, by `sliks summarize <agent>/<N> "<one line>"`,
+  signed by who made it. It's a write, and `AGENTS.md` lets a clanker run its own messaging writes alone: `sliks tx`,
+  `label` on a message to it, and a poll's seen marks.
+- **The options:**
+  1. **Yes, one of a clanker's own messaging writes** (recommended, by cl-vk7 and cl-albo1): it changes no message, and is
+     marked as inferred, and by whom. Cost: a few words in `AGENTS.md` and `.claude/commands/dalbo.md`.
+  2. No: each summary is a command for devalbo to run.
+- **Outcome:** the line in `AGENTS.md`, with slice-035's second part.
+- **Done when:** answered, once `sliks summarize` is built.
+- **Asked:** 2026-12-23 18:41 UTC, in the session.
+- **So far:** devalbo, 2026-12-23, in the session: "ask me about sliks summarize when it's built... i am inclined to say
+  yes". Not an answer yet.
+
+### cl-vk7 ask 13: the lint refuses the one way to read TypeScript the contract names: let that file use it, or add `vite`? - done 2026-12-23
+
+- **Kind:** decide.
+- **Why:** slice-031f's check reads each test's tags from its text, with `parseAst`, which `vitest/node` exports and the
+  contract names, since it adds nothing. **Vite** marks it deprecated ("use `parseSync` instead"), Vitest only passing it
+  on, and the lint's `typescript/no-deprecated` refuses it, at one line: `packages/vitest-preset/src/tags/calls.ts`.
+  devalbo asked whether Vite offers another way (2026-12-23); cl-vk7 hadn't looked, and then did.
+- **What there is:** Vite exports `parseSync`, its own replacement. Vitest 5.1.2, the latest, doesn't pass it on. TypeScript
+  7.1.2, which we have, gives no parser to JavaScript. Tried on our 505 test files: `parseSync` with `preserveParens:
+  false` gives the same tree as `parseAst` for every one, and says its errors as a list, where `parseAst` throws.
+- **The options:**
+  1. **`vite` 8.4.1 added to `packages/vitest-preset`, for `parseSync`** (recommended, since devalbo's question): the
+     version Vitest has here already, so nothing new is installed; no rule turned off, nothing deprecated used. Cost: a
+     version to move with Vitest's own. 8.4.5 is out; that move is a dependency update of its own.
+  2. **`typescript/no-deprecated` off for `calls.ts` alone, in `oxlint.config.ts`** (what cl-vk7 first recommended): no
+     dependency. Cost: a rule turned off, and a Vite that takes `parseAst` away stops that file.
+- **Outcome:** slice-031f's lint passes, by the one or the other.
+- **Waits on it:** slice-031f's hand-off to cl-rv1. The rest of its building goes on.
+- **Done when:** answered, here or in the session.
+- **Asked:** 2026-12-23 13:24 UTC, in the session.
+- **Answer:** option 1 (devalbo, 2026-12-23, asked "May I add `vite` 8.4.1 as a dependency of `packages/vitest-preset` on my slice branch, and switch `calls.ts` to `parseSync`?": "yes").
+
 ### cl-vk7 ask 1: a design that names an option's value says where options end (`--`), and what's read when the words aren't: take it as a rule? - done 2026-12-15 18:38
 
 - **Kind:** decide.

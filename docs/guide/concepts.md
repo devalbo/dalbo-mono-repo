@@ -97,10 +97,13 @@ can't start" and my theory is there's either a subslice or a "blocker", which is
 
 - **A slice:** one it needs landed first, a subslice or another, as above.
 - **A blocker:** anything else it waits on, of two kinds:
-  - **to monitor,** a condition looked at until it holds: an upstream issue fixed (`upstream.md`), a dependency's release,
-    a builder free, the shared store at a version;
-  - **to be triggered,** an event that ends it when it happens: a slice landing, `scrubCheck` finding nothing, devalbo's
-    answer, a date.
+  - **to be triggered,** ended by something from outside the clanker: an upstream issue fixed (`upstream.md`), a
+    dependency's release, a slice landing, a message, devalbo's answer, a date (devalbo, 2026-12-23, of an outside bug
+    getting fixed: "i'd call that a trigger becaues it comes from some "external to the clanker" action");
+  - **to monitor,** a condition with no event to say it holds, so a clanker looks till it does: the machine quiet, a count
+    gone down.
+  - **Monitoring is the clanker's act, and a trigger is what it may be waiting for.** Where nothing tells dalbo of a
+    trigger, somebody still has to look, and it's a trigger all the same.
 - **Each says how it's known cleared,** so whoever looks can tell, and a trigger can one day clear it by itself.
 - **Recorded as soon as it's known** ("whenever we start a slice or planning via interview, we should try to track it
   ASAP"): asked in the interview and at `slice start`, written in the plan's "Waits on", and the roadmap's "Needs first" with
@@ -276,6 +279,7 @@ holds nothing of its own, so it can be changed, dropped or made again at any tim
   reads (Recommended)"): a view is one dalbo ships, `dalbo view <name>`, each answering one question from named facts, and
   the same view printed in a terminal or written as a page where a store renders pages (slice-003a3's `slice.md` and
   `slices.md` are views written so). Not a repo's or a person's own queries, yet.
+- **Plain by default, for a clanker; what helps a person is a flag** (devalbo, 2026-12-23: "we should probably make command/views clanker friendly by default (assuming they don't care about formatting/info density like people)... so i'd be OK with --show-grid being required since I anticipate clankers giving me command lines anyway"): nothing drawn, nothing cut. A clanker giving devalbo a view's command line puts the flag in, as `dalbo view roadmap plan --show-grid`. Ultimately a setting, by workspace or config (devalbo, the same day; backlog item 243).
 - **A view is a query function, and what shows it a renderer** (devalbo, 2026-12-20: "there should be a higher level
   "query function" concept, maybe, whose inputs can be processed both by CLI rendering and pages data/output (not raw
   HTML, but as structure to be consumed)"): its params in (a slice, an agent, a time), a structure out, typed, never
@@ -409,7 +413,7 @@ reads a setting knows the port alone; **where each section persists is a design 
 PHASE"; of the config port, "because persistence is important for those config items, too"), and the adapter keeps it there.
 
 - **Feature flags** (slice-012f, the first section, `featureFlags()`): `config/feature-flags.json` in the JSON store's root, on
-  `records`, beside the pages it governs.
+  `records`, beside the pages it governs. **A flag is for a while:** its design says what ends it, and the daily asks of each whether it can be retired, with the code and tests it leaves unneeded ([dailies](processes/dailies.md), part 23; devalbo, 2026-12-23).
 - **Workflows, the state machines a slice moves through** (`dalbo/workflows.json` on `main` today), **the branches'
   kinds** (`dalbo/branches.json`), **where the stores are** (`dalbo-store.json`, outside git) and **the agents' names**
   (item 148): each a section to come, moved behind the port a slice at a time (item 185), its place kept or changed by
@@ -804,10 +808,26 @@ status, ending in one **outcome**: `every-stage-passed`, `failed-at-a-stage`, `u
 branch left its target; the **full** one the candidate's ([P6](practices.md)). A failure put down to a flake is logged first, as a **suspected flake** ([P7](practices.md)). **Designed:** `dalbo check`,
 `runs`, `outcome` (slice-003a4). **By hand:** `pnpm check`.
 
+### Contract check
+
+**What a contract passes before its design is handed off** (devalbo, 2026-12-23: "let's add the concept of a "contract check" to handle those"). A contract is code nobody has built yet, on `records`, where `pnpm check` never looks; so it has a check of its own, a second or two long:
+
+1. **It's there, as code,** or the design says why it needs none.
+2. **It compiles** where it will be, against `main`, with the contracts it builds on. A change it needs in code already there is said beside it, `<name>.needs.patch`.
+3. **It lints** by the repo's own rules.
+4. **It has no naked type:** no `string` or `number` written as one.
+5. **Each shape has examples,** `<name>.examples.ts`: at least one it takes and one it refuses, each tried.
+
+It says the contract is sound code, and not that it's the right contract: that's still the reviewers'. **By a script till dalbo has it** (backlog item 240), run from the main checkout, each contract by its path, those it builds on among them:
+
+```sh
+node ../dalbo-mono-repo-records/docs/dalbo/system-of-record/contract-check/check-contracts.ts <contract> <contract>
+```
+
 ### The kinds of test, and coverage
 
 Each kind of test is a folder of its own and a run of its own (slice-014, from bfg-mono-repo): **unit**, `tests/unit/`, the only kind counted toward **coverage**; **integration**, `tests/integration/`, the
-real binary; **property**, `tests/property/`, laws over generated cases; the **scenarios**, the commands' contracts in Gherkin, a set for each store; and **e2e**, tagged `@e2e`, several commands to an
+real binary; **property**, `tests/property/`, laws over generated cases; the **scenarios**, the commands' contracts in Gherkin, a set for each store; and **e2e**, in `docs/dalbo/features/e2e/` (none yet), several commands to an
 objective, slice-002e's. A package's **coverage minimum** is in its package.json, 100 here. A file it leaves out of coverage is an **exclusion**, and needs the user's approval, with why
 (`coverage-exclusions.approved.json`). **On a branch:** slice-014.
 
@@ -1067,6 +1087,10 @@ the reviewers' briefs on `main`). The types so far:
 
 - **Code smells:** what a linter flags beyond the checks (`.oxlintrc.smells.json`; the dailies'
   part 8; the archive's `dalbo smells`). **By hand** (the daily); **designed:** slice-010.
+- **Tooling smells: a check switched off in the code** (devalbo, 2026-12-23: "we should keep track of their counts over time as a
+  code/process/tooling smell"): a comment that hides a lint rule, a type error or code no test covers, and `.only`. Each one
+  approved is a smell accepted, with why; one not approved is refused, once backlog item 237 is built. What's watched is how many, by kind,
+  over time: more of them says a rule or a tool is in the way. **By hand** (the daily's part 8).
 - **Smelly moves and smell checks:** a slice's move the workflow allows but that's suspect.
   Landing from `planned` or `backlog` (`SMELLY_MOVES`, **built**, slice-002a1; in the new workflow
   `a-smelly-move`, formats.md 20); and checks that need more than the move (backlog item 55, **designed**):
