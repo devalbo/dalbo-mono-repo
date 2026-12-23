@@ -15,9 +15,8 @@ import {
 import { StoreUnreadable } from "../json/jsonRead.ts";
 import type { JsonStore, JsonWritten } from "../json/jsonStore.ts";
 import { JournalLeft } from "../json/jsonWrite.ts";
-import { isForEveryCommand } from "../sqlite/unwritable.ts";
+import { isForEveryCommand, type SqliteStore } from "dalbo-store-sqlite";
 import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
-import type { SqliteStore } from "../sqliteStore.ts";
 
 /**
  * A write through two or three stores at once (slice-003a3, Design 5 and chosen 1): in what order,

@@ -13,7 +13,7 @@ import {
   writtenOf,
   StoreWriteError,
 } from "dalbo-facts";
-import type { SqliteSchema, SqliteStore } from "../sqliteStore.ts";
+import type { SqliteSchema, SqliteStore } from "./sqliteStore.ts";
 
 /**
  * How the SQLite store writes its rows (sqliteStore.ts): each inserted unless its id is held, and a

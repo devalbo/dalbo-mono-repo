@@ -40,7 +40,7 @@ import {
   NO_RELAY,
 } from "dalbo-facts/shared-test";
 import { othersOf } from "../../../helpers/evolu/othersOf.ts";
-import { failingCommitsIn } from "../../../helpers/sqlite/sqliteFaults.ts";
+import { failingCommitsIn } from "dalbo-store-sqlite/shared-test";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const AGENT_A = agentSchema.parse("agent-a");

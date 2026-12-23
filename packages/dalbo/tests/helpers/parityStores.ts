@@ -25,7 +25,7 @@ import {
   openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
-} from "../../src/facts/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";
 import { configOf, VERSION_4 } from "./storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";

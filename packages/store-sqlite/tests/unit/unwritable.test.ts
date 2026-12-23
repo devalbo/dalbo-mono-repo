@@ -3,17 +3,17 @@ import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TEN_SECONDS } from "dalbo-facts";
-import { migrationsUrlSchema } from "../../../../src/facts/openableSqlite.ts";
-import { StoreUnwritable } from "../../../../src/facts/sqlite/unwritable.ts";
-import { type Asking, checkWritable, openedSqlite } from "../../../../src/facts/sqliteFile.ts";
+import { migrationsUrlSchema } from "../../src/openableSqlite.ts";
+import { StoreUnwritable } from "../../src/unwritable.ts";
+import { type Asking, checkWritable, openedSqlite } from "../../src/sqliteFile.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
-} from "../../../../src/facts/sqliteStore.ts";
+} from "../../src/sqliteStore.ts";
 import { NODE_TIMING, scratchFolder, snapshot } from "dalbo-facts/shared-test";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "../../shared-test/sqliteIn.ts";
 
 /** A SQLite file dalbo can't write, found before SQLite opens it (slice-031a, item 54). */
 

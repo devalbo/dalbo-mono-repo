@@ -7,8 +7,8 @@ import {
   makeSqliteStore,
   openSqliteStore,
   type SqliteFile,
-} from "../../../../src/facts/sqliteStore.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
+} from "../../src/sqliteStore.ts";
+import { sqliteIn } from "../../shared-test/sqliteIn.ts";
 
 /** slice-033's bug 1: a file held while a store is opened is waited for, and then said as a held lock. */
 

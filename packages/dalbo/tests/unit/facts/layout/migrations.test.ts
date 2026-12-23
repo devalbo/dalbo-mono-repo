@@ -1,4 +1,4 @@
-import { StoreUnwritable } from "../../../../src/facts/sqlite/unwritable.ts";
+import { StoreUnwritable, openedSqlite, DALBO_SQLITE, makeSqliteStore } from "dalbo-store-sqlite";
 import {
   NODE_TIMING,
   timedBy,
@@ -17,11 +17,9 @@ import {
   retried,
 } from "../../../../src/facts/layout/migrations.ts";
 import type { Migration } from "../../../../src/facts/layout/config.ts";
-import { openedSqlite } from "../../../../src/facts/sqliteFile.ts";
-import { DALBO_SQLITE, makeSqliteStore } from "../../../../src/facts/sqliteStore.ts";
 import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { churningStore, holdingStore, storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { TEN_SECONDS, StoreLocked, storeFolderSchema } from "dalbo-facts";
 
 let place: ReturnType<typeof scratchFolder>;

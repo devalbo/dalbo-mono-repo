@@ -10,7 +10,7 @@ import {
   type HeldStore,
   JSONL_FS,
 } from "dalbo-facts";
-import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
+import type { SqliteStore } from "dalbo-store-sqlite";
 import type { StoreSeen } from "../../src/facts/layout/version.ts";
 import { jsonStorage } from "./jsonStores.ts";
 import { type JsonStorage } from "./json/jsonStores.ts";

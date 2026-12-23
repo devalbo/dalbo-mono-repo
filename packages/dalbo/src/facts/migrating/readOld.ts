@@ -29,9 +29,12 @@ import {
   openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
-} from "../sqliteStore.ts";
-import { columnNameOf, tableNameOf } from "../sqliteTables.ts";
-import { lockedWhenBusy, openedSqlite, type SqliteConnection } from "../sqliteFile.ts";
+  columnNameOf,
+  tableNameOf,
+  lockedWhenBusy,
+  openedSqlite,
+  type SqliteConnection,
+} from "dalbo-store-sqlite";
 import type {
   ReadOldSqliteTimed,
   SqliteRowsInTimed,

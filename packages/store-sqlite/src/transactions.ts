@@ -1,6 +1,6 @@
 import { CommitFailed, type LockWaitMs, type LockTiming } from "dalbo-facts";
-import { type SqliteConnection, writeLocked } from "../sqliteFile.ts";
-import type { SqliteFile } from "../sqliteStore.ts";
+import { type SqliteConnection, writeLocked } from "./sqliteFile.ts";
+import type { SqliteFile } from "./sqliteStore.ts";
 
 /** The savepoint each write under `exclusive` makes, so it's all or none within the lock. */
 const SAVEPOINT = "dalbo_write";

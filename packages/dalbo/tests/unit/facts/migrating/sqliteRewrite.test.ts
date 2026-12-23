@@ -15,11 +15,12 @@ import {
   DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
-} from "../../../../src/facts/sqliteStore.ts";
-import { columnNameOf, tableNameOf } from "../../../../src/facts/sqliteTables.ts";
+  columnNameOf,
+  tableNameOf,
+} from "dalbo-store-sqlite";
 import { migrationsUpTo } from "../../../helpers/invented.ts";
 import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { factsGiven } from "../../../helpers/storeFiles.ts";
 
 /**

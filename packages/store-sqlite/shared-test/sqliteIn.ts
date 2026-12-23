@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { type SqliteFile, sqliteFileSchema } from "../../../src/facts/sqliteStore.ts";
+import { type SqliteFile, sqliteFileSchema } from "../src/sqliteStore.ts";
 
 /** The SQLite store's own file, in `folder`. */
 export const sqliteIn = (folder: string): SqliteFile =>

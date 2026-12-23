@@ -5,7 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { knownMigrations } from "../../../../src/facts/layout/migrations.ts";
-import { DALBO_SQLITE } from "../../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE } from "dalbo-store-sqlite";
 import { STORE_FILES } from "dalbo-facts";
 import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
 import { changed } from "../../../helpers/heldStores.ts";

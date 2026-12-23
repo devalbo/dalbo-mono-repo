@@ -11,8 +11,8 @@ import {
   DALBO_SQLITE,
   migrationsFolderSchema,
   type SqliteSchema,
-} from "../../src/facts/sqliteStore.ts";
-import { sqliteTableOf } from "../../src/facts/sqliteTables.ts";
+  sqliteTableOf,
+} from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /**

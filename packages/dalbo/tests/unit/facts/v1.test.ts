@@ -15,7 +15,7 @@ import {
   openSqliteStore,
   sqliteFileSchema,
   VersionOneRowsHeld,
-} from "../../../src/facts/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import { V1_EVOLU_TABLES } from "../../../src/facts/v1/evoluTables.ts";
 import { V1_FACTS } from "../../../src/facts/v1/schemas.ts";
 import { V1_SQLITE_TABLES } from "../../../src/facts/v1/sqliteTables.ts";

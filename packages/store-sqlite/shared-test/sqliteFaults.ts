@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { type DalboFacts, type FactType, factTypeNameSchema } from "dalbo-facts";
-import type { SqliteFile } from "../../../src/facts/sqliteStore.ts";
-import { type SqlName, tableNameOf } from "../../../src/facts/sqliteTables.ts";
+import type { SqliteFile } from "../src/sqliteStore.ts";
+import { type SqlName, tableNameOf } from "../src/tables/sqliteTables.ts";
 
 /**
  * Real faults in a SQLite database, made beside the store that has it open (slice-003a1's plan,

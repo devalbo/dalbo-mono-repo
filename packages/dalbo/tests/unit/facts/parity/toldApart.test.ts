@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { evoluFileSchema } from "../../../../src/facts/evoluReader.ts";
 import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
 import { relayFolderSchema, STORE_TYPES, storeTypeSchema } from "dalbo-facts";
-import { sqliteFileSchema } from "../../../../src/facts/sqliteStore.ts";
+import { sqliteFileSchema } from "dalbo-store-sqlite";
 
 // Evolu's databases are SQLite files too, so each path's brand takes its own store's name alone.
 describe("dalbo's SQLite file and Evolu's, told apart by name (slice-003a1)", () => {

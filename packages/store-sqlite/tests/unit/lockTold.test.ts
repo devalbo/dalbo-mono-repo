@@ -1,14 +1,14 @@
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { StoreLocked, TEN_SECONDS, type LockTiming } from "dalbo-facts";
-import { holdingSqlite, lockedWhenBusy } from "../../../../src/facts/sqliteFile.ts";
+import { holdingSqlite, lockedWhenBusy } from "../../src/sqliteFile.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   migrationsFolderSchema,
   openSqliteStore,
   type SqliteFile,
-} from "../../../../src/facts/sqliteStore.ts";
+} from "../../src/sqliteStore.ts";
 import {
   steppedClock,
   waitOf,
@@ -17,7 +17,7 @@ import {
   sliceAddedFact,
   scratchFolder,
 } from "dalbo-facts/shared-test";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "../../shared-test/sqliteIn.ts";
 
 /** SQLite's lock, told where it's taken, refused and let go (slice-033a). */
 

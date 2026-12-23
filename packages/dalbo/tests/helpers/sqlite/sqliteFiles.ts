@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import type { SqliteFile } from "../../../src/facts/sqliteStore.ts";
+import type { SqliteFile } from "dalbo-store-sqlite";
 import { type Helper, startedIn } from "dalbo-facts/shared-test";
 
 /** SQLite's own files, for a test of what `dalbo` makes of them: made with a list of migrations, and held or written by another process. */

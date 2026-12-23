@@ -1,4 +1,4 @@
-import { nodeLock } from "../../../src/facts/sqlite/nodeLock.ts";
+import { nodeLock } from "dalbo-store-sqlite";
 import {
   holdLock,
   lockedOver,

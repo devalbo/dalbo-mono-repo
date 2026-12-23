@@ -9,8 +9,13 @@ import {
   STORE_FILES,
 } from "dalbo-facts";
 import { MAKING } from "../evolu/madeWhole.ts";
-import { holdingSqlite, lockedWhenBusy, openedSqlite } from "../sqliteFile.ts";
-import { type SqliteFile, sqliteFileSchema } from "../sqliteStore.ts";
+import {
+  holdingSqlite,
+  lockedWhenBusy,
+  openedSqlite,
+  type SqliteFile,
+  sqliteFileSchema,
+} from "dalbo-store-sqlite";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import type { Migration } from "./config.ts";

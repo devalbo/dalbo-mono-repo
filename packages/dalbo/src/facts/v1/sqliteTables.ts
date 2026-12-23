@@ -1,5 +1,5 @@
 import { factTypeNameSchema } from "dalbo-facts";
-import { sqliteTableOf, type SqliteTables } from "../sqliteTables.ts";
+import { sqliteTableOf, type SqliteTables } from "dalbo-store-sqlite";
 import { V1_FACTS, type V1Facts } from "./schemas.ts";
 
 /**

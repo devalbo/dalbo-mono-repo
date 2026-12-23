@@ -10,8 +10,7 @@ import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { evoluFolderSchema } from "../../../src/facts/evoluStore.ts";
 import { agentSchema, JSONL_FS, STORE_FILES } from "dalbo-facts";
-import { refusingIn } from "../sqlite/sqliteFaults.ts";
-import { sqliteIn } from "../sqlite/sqliteIn.ts";
+import { refusingIn, sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { otherDalboIn } from "./otherDalbo.ts";
 import { jsonRootIn, madeIn, openIn, storeFolderIn } from "./realStores.ts";
 

@@ -26,7 +26,7 @@ import type { CommandResult } from "../../commands/result.ts";
 import type { ReadArgs } from "../../commands/storeAccess.ts";
 import type { ListRead } from "../../facts/layout/migrations.ts";
 import type { OldRows } from "../../facts/migrating/classify.ts";
-import type { SqliteFile } from "../../facts/sqliteStore.ts";
+import type { SqliteFile } from "dalbo-store-sqlite";
 import type { FactsGiven } from "../../facts/storeHolding.contract.ts";
 import type { Counted, RanStored, UsageAsked } from "./usage.ts";
 

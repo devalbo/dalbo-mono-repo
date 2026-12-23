@@ -8,7 +8,7 @@ import {
   JSONL_FS,
   STORE_FILES,
 } from "dalbo-facts";
-import { sqliteFileSchema } from "../sqliteStore.ts";
+import { sqliteFileSchema } from "dalbo-store-sqlite";
 import { jsonRootIn, readConfig } from "./configRead.ts";
 import { readMigrations } from "./migrations.ts";
 import type { StoreSeen } from "./version.ts";

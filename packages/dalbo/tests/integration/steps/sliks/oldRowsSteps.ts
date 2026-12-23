@@ -11,7 +11,7 @@ import { columnsOf } from "../../../../src/commands/store/export.ts";
 import { csvRowsOf, csvTextSchema } from "../../../../src/facts/export/csv.ts";
 import { filesOf } from "../../../../src/facts/export/zip.ts";
 import { knownMigrations } from "../../../../src/facts/layout/migrations.ts";
-import { DALBO_SQLITE } from "../../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE } from "dalbo-store-sqlite";
 import { exportedOf, olderTexts, textsOf, zipWith } from "../../../helpers/exportZips.ts";
 
 /**

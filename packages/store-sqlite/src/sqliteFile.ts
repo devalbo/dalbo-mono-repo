@@ -1,4 +1,4 @@
-import { sqliteReason } from "./sqlite/reason.ts";
+import { sqliteReason } from "./reason.ts";
 import { accessSync, constants, lstatSync, realpathSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,9 +11,9 @@ import {
   NEVER,
   storeFolderSchema,
 } from "dalbo-facts";
-import type { HoldingSqliteTimed, IsBusy, OpenedSqlite } from "./sqlite/given.ts";
+import type { HoldingSqliteTimed, IsBusy, OpenedSqlite } from "./given.ts";
 import type { LockFile, OpenableSqlite } from "./openableSqlite.ts";
-import { StoreUnwritable, unwritablePathSchema } from "./sqlite/unwritable.ts";
+import { StoreUnwritable, unwritablePathSchema } from "./unwritable.ts";
 import type { SqliteFile } from "./sqliteStore.ts";
 
 /**

@@ -1,5 +1,5 @@
 import { DrizzleQueryError } from "drizzle-orm";
-import { sqliteReason } from "../../../../src/facts/sqlite/reason.ts";
+import { sqliteReason } from "../../src/reason.ts";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
@@ -13,13 +13,9 @@ import {
   STORE_FILES,
   storeFolderSchema,
 } from "dalbo-facts";
-import { lockFileSchema } from "../../../../src/facts/openableSqlite.ts";
-import {
-  isForEveryCommand,
-  StoreUnwritable,
-  unwritablePathSchema,
-} from "../../../../src/facts/sqlite/unwritable.ts";
-import { openedLock } from "../../../../src/facts/sqliteFile.ts";
+import { lockFileSchema } from "../../src/openableSqlite.ts";
+import { isForEveryCommand, StoreUnwritable, unwritablePathSchema } from "../../src/unwritable.ts";
+import { openedLock } from "../../src/sqliteFile.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -28,9 +24,9 @@ import {
   sqliteFileSchema,
   type SqliteStore,
   VersionOneRowsHeld,
-} from "../../../../src/facts/sqliteStore.ts";
+} from "../../src/sqliteStore.ts";
 import { NODE_TIMING, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { refusingIn } from "../../../helpers/sqlite/sqliteFaults.ts";
+import { refusingIn } from "../../shared-test/sqliteFaults.ts";
 
 /** What the SQLite store does that dalbo asks of it when it brings a store up or locks its folder (slice-031b). */
 

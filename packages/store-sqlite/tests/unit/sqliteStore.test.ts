@@ -18,9 +18,9 @@ import {
   openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
-} from "../../../../src/facts/sqliteStore.ts";
-import { columnNameOf, type SqlName, tableNameOf } from "../../../../src/facts/sqliteTables.ts";
-import { failingCommitsIn, refusingIn } from "../../../helpers/sqlite/sqliteFaults.ts";
+} from "../../src/sqliteStore.ts";
+import { columnNameOf, type SqlName, tableNameOf } from "../../src/tables/sqliteTables.ts";
+import { failingCommitsIn, refusingIn } from "../../shared-test/sqliteFaults.ts";
 import { tempFolder } from "dalbo-vitest-preset";
 
 /** A store's file, made as `dalbo init` makes it. */

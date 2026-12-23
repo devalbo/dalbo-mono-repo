@@ -11,7 +11,7 @@ import type { LockWaitMs, RepoId, StoreFolder, StoreLockedOf } from "dalbo-facts
 import { JSON_STORE_FILES, JSONL_FS, STORE_FILES } from "dalbo-facts";
 import type { ShownWords } from "dalbo-brands";
 import { bodyError, closeErrorOf } from "../../facts/parity/bodyError.ts";
-import type { StoreUnwritable } from "../../facts/sqlite/unwritable.ts";
+import type { StoreUnwritable } from "dalbo-store-sqlite";
 import { type CommandError, type CommandResult, failed } from "../result.ts";
 import type { JudgedWhere } from "./judged.ts";
 import { suggested } from "../../catalog/said.ts";

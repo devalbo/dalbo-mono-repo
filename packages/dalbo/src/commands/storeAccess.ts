@@ -30,7 +30,7 @@ import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "../facts/json/jsonRead.ts";
-import { isForEveryCommand } from "../facts/sqlite/unwritable.ts";
+import { isForEveryCommand } from "dalbo-store-sqlite";
 import { closedAfter, refusedBy, slowOrFlags, logUnreadable } from "./store/refusals.ts";
 import { closesSaid } from "../facts/parity/bodyError.ts";
 import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";

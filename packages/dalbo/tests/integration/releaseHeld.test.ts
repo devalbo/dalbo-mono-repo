@@ -8,7 +8,7 @@ import { OLDER_ZIP } from "../helpers/older/olderZip.ts";
 import { refusedAs } from "../helpers/older/olderStores.ts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
 import { migrateEach } from "../helpers/rebuilt.ts";
-import { sqliteIn } from "../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { makeVersionOne } from "../helpers/older/versionOne.ts";
 import { wsAt } from "dalbo-facts/shared-test";
 

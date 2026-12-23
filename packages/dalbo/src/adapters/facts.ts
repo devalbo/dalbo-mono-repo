@@ -16,7 +16,7 @@ import {
   FACTS,
 } from "dalbo-facts";
 import { startRelay } from "../facts/evolu/evoluRelay.ts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
+import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema, nodeLock } from "dalbo-store-sqlite";
 import { holdingLock } from "../facts/layout/lock.ts";
 import { lookAt } from "../facts/layout/look.ts";
 import {
@@ -40,7 +40,6 @@ import { timingOf } from "../recording/usage/timingOf.ts";
 import type { FactsTimed } from "../recording/usage/lockTimings.contract.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
-import { nodeLock } from "../facts/sqlite/nodeLock.ts";
 import type { Facts, StoreChoice } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */

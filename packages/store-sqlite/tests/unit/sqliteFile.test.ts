@@ -3,19 +3,10 @@ import { DatabaseSync } from "node:sqlite";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { StoreLocked, TEN_SECONDS } from "dalbo-facts";
-import {
-  holdingSqlite,
-  isBusy,
-  lockedWhenBusy,
-  openedSqlite,
-} from "../../../../src/facts/sqliteFile.ts";
-import {
-  DALBO_SQLITE,
-  makeSqliteStore,
-  type SqliteFile,
-} from "../../../../src/facts/sqliteStore.ts";
-import { SQLITE_TABLES } from "../../../../src/facts/sqliteTables.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
+import { holdingSqlite, isBusy, lockedWhenBusy, openedSqlite } from "../../src/sqliteFile.ts";
+import { DALBO_SQLITE, makeSqliteStore, type SqliteFile } from "../../src/sqliteStore.ts";
+import { SQLITE_TABLES } from "../../src/tables/sqliteTables.ts";
+import { sqliteIn } from "../../shared-test/sqliteIn.ts";
 
 let file: SqliteFile;
 beforeEach(() => {

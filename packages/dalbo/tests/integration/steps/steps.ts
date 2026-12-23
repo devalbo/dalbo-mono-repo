@@ -21,7 +21,7 @@ import {
 import { expect } from "vitest";
 import { z } from "zod";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../../../src/facts/evoluStore.ts";
-import { DALBO_SQLITE, openSqliteStore } from "../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
 import { expanded } from "../../helpers/featureTexts.ts";
 import { asShown } from "../../helpers/featureWords.ts";
 import { existsSync } from "node:fs";
@@ -35,7 +35,7 @@ import {
 import { storeOf } from "../../helpers/realDalbo.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
 import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
-import { sqliteIn } from "../../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
 
 /**

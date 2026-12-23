@@ -22,7 +22,7 @@ import type { RebuiltStore } from "../facts/migrating/steps.ts";
 import type { StoreSeen, JudgedStore } from "../facts/layout/version.ts";
 import type { JsonRoot } from "../facts/json/jsonFiles.ts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
-import type { SqliteStore } from "../facts/sqliteStore.ts";
+import type { SqliteStore } from "dalbo-store-sqlite";
 
 /**
  * The store folder's part of `Facts` (slice-003a2c): what's in it, its lock, a store made, filled,

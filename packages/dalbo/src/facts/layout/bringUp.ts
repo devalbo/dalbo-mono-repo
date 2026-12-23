@@ -36,7 +36,7 @@ import {
   type SqliteFile,
   sqliteFileSchema,
   type SqliteSchema,
-} from "../sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import { EvoluBringUpFailed } from "./bringUpFailed.ts";
 
 /**

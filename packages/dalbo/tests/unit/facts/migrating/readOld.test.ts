@@ -4,11 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { evoluFolderSchema } from "../../../../src/facts/evoluStore.ts";
 import { relayAddressSchema, agentSchema, STORE_FILES, TEN_SECONDS } from "dalbo-facts";
-import {
-  DALBO_SQLITE,
-  openSqliteStore,
-  sqliteFileSchema,
-} from "../../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { readOldEvolu, readOldSqlite } from "../../../../src/facts/migrating/readOld.ts";
 import { v1SqliteOf } from "../../../../src/facts/v1/stores.ts";
 import { snapshotOf } from "../../../helpers/rebuilt.ts";

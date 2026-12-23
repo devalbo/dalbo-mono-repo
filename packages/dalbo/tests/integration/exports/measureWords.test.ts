@@ -4,13 +4,13 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { type FilePath, sliceIdSchema } from "dalbo-facts";
 import { knownMigrations } from "../../../src/facts/layout/migrations.ts";
-import { DALBO_SQLITE } from "../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE } from "dalbo-store-sqlite";
 import { textsOf, zipWith } from "../../helpers/exportZips.ts";
 import { idOf } from "dalbo-facts/shared-test";
 import { AS, passed, rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { storeBefore } from "../../helpers/locks/storeBefore.ts";
 import { dalbo, freshFolder, freshWorkspace, storeOf } from "../../helpers/realDalbo.ts";
-import { sqliteIn } from "../../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /**
  * slice-033a's migration, which adds two words to `measured`, `dalbo` and `percent` (its contract, cases 10 and 21;

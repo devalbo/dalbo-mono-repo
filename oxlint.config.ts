@@ -59,7 +59,7 @@ const FENCES = {
   sqlite: {
     group: ["node:sqlite"],
     message:
-      "dalbo opens SQLite one way: only src/facts/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
+      "dalbo opens SQLite one way: only dalbo-store-sqlite's src/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
   },
   evolu: {
     group: ["@evolu/*"],
@@ -80,6 +80,11 @@ const FENCES = {
   testsOnly: {
     group: ["dalbo-*/shared-test", "dalbo-vitest-preset"],
     message: "what tests share is for tests alone, never for src/ or bin/ (slice-031b)",
+  },
+  storesTests: {
+    group: ["dalbo-store-*/shared-test"],
+    message:
+      "a store's shared-test is for its own tests, by path, and dalbo's: never another package's (slice-031b)",
   },
 } satisfies Readonly<Record<string, Fence>>;
 
@@ -102,8 +107,8 @@ const NO_EVOLU_TIMES: DummyRuleMap = {
   ],
 };
 
-/** What a test may not import: Node's ways to make a temp folder, and another package by its folder. */
-const IN_TESTS: DummyRuleMap = {
+/** What a test may not import: Node's ways to make a temp folder, another package by its folder, and `fences`. */
+const inTests = (...fences: readonly Fence[]): DummyRuleMap => ({
   "no-restricted-imports": [
     "error",
     {
@@ -112,10 +117,10 @@ const IN_TESTS: DummyRuleMap = {
         importNames: ["mkdtemp", "mkdtempSync"],
         message: TEMP_FOLDER_RULE,
       })),
-      patterns: [FENCES.otherFolder],
+      patterns: [FENCES.otherFolder, ...fences],
     },
   ],
-};
+});
 
 export default defineConfig({
   ignorePatterns: [
@@ -169,8 +174,6 @@ export default defineConfig({
     // Node's stores: each that uses it, by name.
     {
       files: [
-        "packages/dalbo/src/facts/sqliteStore.ts",
-        "packages/dalbo/src/facts/sqlite/nodeLock.ts",
         "packages/dalbo/src/facts/layout/backup.ts",
         "packages/dalbo/src/facts/layout/bringUp.ts",
         "packages/dalbo/src/facts/layout/look.ts",
@@ -202,12 +205,25 @@ export default defineConfig({
       files: ["packages/dalbo/src/facts/migrating/readOld.ts"],
       rules: refusing(FENCES.sqlite, FENCES.evolu),
     },
-    // The one file that opens SQLite.
+    // SQLite's store: free of Node but for the two that name files, and the one that opens SQLite.
     {
-      files: ["packages/dalbo/src/facts/sqliteFile.ts"],
+      files: ["packages/store-sqlite/src/**/*.ts"],
+      rules: { ...refusing(FENCES.node, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
+    },
+    {
+      files: ["packages/store-sqlite/src/sqliteStore.ts", "packages/store-sqlite/src/nodeLock.ts"],
+      rules: refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1),
+    },
+    {
+      files: ["packages/store-sqlite/src/sqliteFile.ts"],
       rules: refusing(FENCES.evolu, FENCES.v1),
     },
-    { files: ["packages/*/tests/**/*.ts", "packages/*/shared-test/**/*.ts"], rules: IN_TESTS },
+    {
+      files: ["packages/*/tests/**/*.ts", "packages/*/shared-test/**/*.ts"],
+      rules: inTests(FENCES.storesTests),
+    },
+    // dalbo's own put the stores together, so they set up from each store's.
+    { files: ["packages/dalbo/tests/**/*.ts"], rules: inTests() },
     ...limitOverrides(workspacePackages(import.meta.dirname)),
   ],
 });

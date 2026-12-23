@@ -14,7 +14,7 @@ import {
   JSONL_FS,
 } from "dalbo-facts";
 import { timingOf } from "../../recording/usage/timingOf.ts";
-import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
+import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { type Migration, type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
 import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts";

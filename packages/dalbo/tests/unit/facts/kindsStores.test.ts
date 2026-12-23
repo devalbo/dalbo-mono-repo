@@ -10,7 +10,7 @@ import {
   makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
-} from "../../../src/facts/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
 import { nodeProcesses } from "../../../src/adapters/node.ts";
 

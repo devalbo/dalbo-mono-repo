@@ -5,7 +5,6 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "db:generate": "drizzle-kit generate --name facts",
     "schemas:generate": "node bin/generateSchemas.ts && oxfmt schemas"
   },
   "dependencies": {
@@ -14,12 +13,12 @@
     "@optique/core": "1.4.0",
     "dalbo-brands": "workspace:*",
     "dalbo-facts": "workspace:*",
-    "drizzle-orm": "1.0.0-rc.6",
+    "dalbo-store-sqlite": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "dalbo-vitest-preset": "workspace:*",
-    "drizzle-kit": "1.0.0-rc.6",
+    "drizzle-orm": "1.0.0-rc.6",
     "quickpickle": "1.12.0"
   },
   "coverageMinimum": 100

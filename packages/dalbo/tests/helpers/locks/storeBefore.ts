@@ -14,9 +14,9 @@ import {
   makeSqliteStore,
   migrationsFolderSchema,
   openSqliteStore,
-} from "../../../src/facts/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import { sliceAddedFact, NODE_TIMING } from "dalbo-facts/shared-test";
-import { sqliteIn } from "../sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /** The last migration before slice-033a's: named, so the store is as old whatever has come since. */
 const LAST_BEFORE = "20261220162356_facts";

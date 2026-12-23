@@ -13,7 +13,7 @@ import {
 } from "dalbo-facts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { storeWithList } from "../../../helpers/sqlite/sqliteFiles.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;

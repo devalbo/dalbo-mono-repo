@@ -9,7 +9,7 @@ import {
   makeSqliteStore,
   openSqliteStore,
   sqliteFileSchema,
-} from "../../../src/facts/sqliteStore.ts";
+} from "dalbo-store-sqlite";
 import { V1_EVOLU, v1SqliteOf } from "../../../src/facts/v1/stores.ts";
 import { v1SliceFact, v1SliceStartedFact, v1SliceUpdateFact } from "./v1Facts.ts";
 import { VERSION_1 } from "../storeConfigs.ts";

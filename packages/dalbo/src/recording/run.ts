@@ -18,7 +18,7 @@ import { findRoot } from "../commands/repoRoot.ts";
 import type { CommandError, ErrorCode } from "../commands/result.ts";
 import { lockedError, unwritableError } from "../commands/store/refusals.ts";
 import { bodyError, closeErrorOf } from "../facts/parity/bodyError.ts";
-import { isForEveryCommand } from "../facts/sqlite/unwritable.ts";
+import { isForEveryCommand } from "dalbo-store-sqlite";
 import { authorOf } from "../commands/storeChoice.ts";
 import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";

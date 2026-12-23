@@ -2,7 +2,7 @@ import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalb
 import { z } from "zod";
 import { type DalboFacts, type FactStore, type LockTimes, JSONL_FS } from "dalbo-facts";
 import type { JsonStore } from "../facts/json/jsonStore.ts";
-import type { SqliteStore } from "../facts/sqliteStore.ts";
+import type { SqliteStore } from "dalbo-store-sqlite";
 import type { Facts, Processes, Timings } from "./ports.ts";
 
 /**

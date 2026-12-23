@@ -16,7 +16,7 @@ import {
 } from "dalbo-facts";
 import { openEvoluReader } from "../../src/facts/evoluReader.ts";
 import { DALBO_EVOLU, evoluFolderSchema } from "../../src/facts/evoluStore.ts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { lookAt } from "../../src/facts/layout/look.ts";
 import { knownMigrations } from "../../src/facts/layout/migrations.ts";
 import { judge } from "../../src/facts/layout/version.ts";

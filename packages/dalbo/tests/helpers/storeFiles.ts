@@ -4,7 +4,7 @@ import { nodeProcesses } from "../../src/adapters/node.ts";
 import { realClock, TEN_SECONDS, STORE_FILES, type StoreFolder } from "dalbo-facts";
 import { JUST_BUILT } from "../../src/commands/store/judged.ts";
 import { type JudgedStore, judgedStoreOf } from "../../src/facts/layout/version.ts";
-import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import type { FactsTimed } from "../../src/recording/usage/lockTimings.contract.ts";
 import { startedIn, NODE_TIMING, UNTOLD } from "dalbo-facts/shared-test";
 import { configOf } from "./storeConfigs.ts";

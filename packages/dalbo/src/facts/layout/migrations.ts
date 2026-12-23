@@ -13,10 +13,18 @@ import {
   StoreLocked,
   type Clock,
 } from "dalbo-facts";
-import { type MigrationsUrl, migrationsUrlSchema } from "../openableSqlite.ts";
-import { errcodeOf, isBusy, openedSqlite, primary, sqliteLocked } from "../sqliteFile.ts";
-import { StoreUnwritable } from "../sqlite/unwritable.ts";
-import type { MigrationsFolder, SqliteFile } from "../sqliteStore.ts";
+import {
+  type MigrationsUrl,
+  migrationsUrlSchema,
+  errcodeOf,
+  isBusy,
+  openedSqlite,
+  primary,
+  sqliteLocked,
+  StoreUnwritable,
+  type MigrationsFolder,
+  type SqliteFile,
+} from "dalbo-store-sqlite";
 import { type Migration, migrationSchema } from "./config.ts";
 import { type StoreSeen, sqliteWordsSchema } from "./version.ts";
 

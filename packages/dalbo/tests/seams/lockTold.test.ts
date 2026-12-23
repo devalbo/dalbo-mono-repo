@@ -1,9 +1,20 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { tempFolder } from "dalbo-vitest-preset";
-import { nodeLock } from "../../src/facts/sqlite/nodeLock.ts";
-import type { HeldLock, StoreFolder } from "dalbo-facts";
 import {
+  nodeLock,
+  holdingSqlite,
+  type SqliteFile,
+  DALBO_SQLITE,
+  makeSqliteStore,
+  openSqliteStore,
+  type HoldingSqliteTimed,
+  type MakeSqliteStoreTimed,
+  type OpenSqliteStoreTimed,
+} from "dalbo-store-sqlite";
+import {
+  type HeldLock,
+  type StoreFolder,
   realClock,
   holdLock,
   StoreLocked,
@@ -14,24 +25,16 @@ import {
 import { holdingLock } from "../../src/facts/layout/lock.ts";
 import { readMigrations } from "../../src/facts/layout/migrations.ts";
 import { readOldSqlite, sqliteRowsIn } from "../../src/facts/migrating/readOld.ts";
-import { holdingSqlite } from "../../src/facts/sqliteFile.ts";
-import type { SqliteFile } from "../../src/facts/sqliteStore.ts";
-import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "../../src/facts/sqliteStore.ts";
 import type {
   HoldingFolderLockTimed,
   ReadOldSqliteTimed,
   SqliteRowsInTimed,
 } from "../../src/recording/usage/lockTimings.contract.ts";
-import type {
-  HoldingSqliteTimed,
-  MakeSqliteStoreTimed,
-  OpenSqliteStoreTimed,
-} from "../../src/facts/sqlite/given.ts";
 import { waitOf, takenLocks, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
 import { passedIn } from "../helpers/locks/passedIn.ts";
 import { lockHolder } from "../helpers/locks/lockHolder.ts";
-import { sqliteIn } from "../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /**
  * T-TOLD (slice-033a's contract, its first bullets; cl-rv1's verification): whatever waits for a lock tells the same

@@ -32,7 +32,8 @@ export const PACKAGE_RULES: readonly PackageRule[] = [
   rule("dalbo-limits", "limits", ["dalbo-brands"], false),
   rule("dalbo-vitest-preset", "vitest-preset", ["dalbo-brands"], true),
   rule("dalbo-facts", "facts", ["dalbo-brands"], false),
-  rule("dalbo", "dalbo", ["dalbo-brands", "dalbo-facts"], true),
+  rule("dalbo-store-sqlite", "store-sqlite", ["dalbo-brands", "dalbo-facts"], true),
+  rule("dalbo", "dalbo", ["dalbo-brands", "dalbo-facts", "dalbo-store-sqlite"], true),
 ];
 
 /** The one package of this repo that may be in another's `devDependencies`: the tests' settings. */

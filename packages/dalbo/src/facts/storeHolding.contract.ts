@@ -21,7 +21,7 @@ import type { CommandResult } from "../commands/result.ts";
 import type { slikNamedSchema } from "../pages/sliks.ts";
 import type { ListRead } from "./layout/migrations.ts";
 import type { JudgedStore } from "./layout/version.ts";
-import type { SqliteFile, SqliteSchema, SqliteStore } from "./sqliteStore.ts";
+import type { SqliteFile, SqliteSchema, SqliteStore } from "dalbo-store-sqlite";
 
 /**
  * slice-033's contract as code: the signatures and structures both halves build to, types alone, so it typechecks and

@@ -1,5 +1,5 @@
 import { holdLock } from "dalbo-facts";
-import { nodeLock } from "../sqlite/nodeLock.ts";
+import { nodeLock } from "dalbo-store-sqlite";
 import type { HoldingFolderLockTimed } from "../../recording/usage/lockTimings.contract.ts";
 
 export { StoreLocked } from "dalbo-facts";

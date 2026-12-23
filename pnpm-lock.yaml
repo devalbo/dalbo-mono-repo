@@ -280,9 +280,9 @@ importers:
       dalbo-facts:
         specifier: workspace:*
         version: link:../facts
-      drizzle-orm:
-        specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(zod@4.6.7)
+      dalbo-store-sqlite:
+        specifier: workspace:*
+        version: link:../store-sqlite
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -290,9 +290,9 @@ importers:
       dalbo-vitest-preset:
         specifier: workspace:*
         version: link:../vitest-preset
-      drizzle-kit:
+      drizzle-orm:
         specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(zod@4.6.7))
+        version: 1.0.0-rc.6(zod@4.6.7)
       quickpickle:
         specifier: 1.12.0
         version: 1.12.0(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0))(vitest@5.1.2)
@@ -325,6 +325,28 @@ importers:
       dalbo-vitest-preset:
         specifier: workspace:*
         version: link:../vitest-preset
+
+  packages/store-sqlite:
+    dependencies:
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
+      drizzle-orm:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(zod@4.6.7)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+      drizzle-kit:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(zod@4.6.7))
 
   packages/vitest-preset:
     dependencies:

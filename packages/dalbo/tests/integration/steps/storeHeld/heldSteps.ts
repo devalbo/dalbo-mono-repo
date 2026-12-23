@@ -13,13 +13,13 @@ import {
   makeSqliteStore,
   migrationsFolderSchema,
   openSqliteStore,
-} from "../../../../src/facts/sqliteStore.ts";
-import { tableNameOf } from "../../../../src/facts/sqliteTables.ts";
+  tableNameOf,
+} from "dalbo-store-sqlite";
 import { MAINTAINER, type Scenario, setStore } from "../../../helpers/featureWorld.ts";
 import { killedWithOpen, sqliteHeld } from "../../../helpers/locks/otherProcess.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
 import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { heldBy, letGo } from "./holders.ts";
 
 /**

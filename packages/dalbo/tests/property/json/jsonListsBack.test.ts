@@ -4,7 +4,7 @@ import type { Message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
 import { nodeFileOps } from "../../../src/adapters/node/fileOps.ts";
 import { NODE_TIMING, factOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
-import { nodeLock } from "../../../src/facts/sqlite/nodeLock.ts";
+import { nodeLock } from "dalbo-store-sqlite";
 import {
   type FilePath,
   filePathSchema,

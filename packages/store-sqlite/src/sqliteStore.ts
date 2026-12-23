@@ -24,10 +24,10 @@ import { defaultBranded, type Inferred } from "dalbo-brands";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import { z } from "zod";
-import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./sqliteTables.ts";
+import { SQLITE_TABLES, type SqliteTables, tableNameOf } from "./tables/sqliteTables.ts";
 import { lockedWhenBusy, openedSqlite, type SqliteConnection, writeLocked } from "./sqliteFile.ts";
-import { heldWrites, inserterOver } from "./sqlite/sqliteWrites.ts";
-import { type Transactions, transactionsOn } from "./sqlite/transactions.ts";
+import { heldWrites, inserterOver } from "./sqliteWrites.ts";
+import { type Transactions, transactionsOn } from "./transactions.ts";
 
 /** SQLite's own name for a database in memory, with no file (tests). */
 const IN_MEMORY = ":memory:";

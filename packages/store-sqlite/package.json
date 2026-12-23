@@ -1,0 +1,25 @@
+{
+  "name": "dalbo-store-sqlite",
+  "private": true,
+  "description": "dalbo's facts kept in one SQLite file: its tables and migrations, its writes, the folder's lock, and the one place that opens SQLite. Its shared-test entry, for tests alone, is what its tests and dalbo's both set up from.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate --name facts"
+  },
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "dalbo-facts": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "dalbo-vitest-preset": "workspace:*",
+    "drizzle-kit": "1.0.0-rc.6"
+  },
+  "coverageMinimum": 100
+}

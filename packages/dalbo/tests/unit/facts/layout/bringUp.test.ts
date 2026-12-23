@@ -23,11 +23,7 @@ import {
   TEN_SECONDS,
   realClock,
 } from "dalbo-facts";
-import {
-  DALBO_SQLITE,
-  makeSqliteStore,
-  openSqliteStore,
-} from "../../../../src/facts/sqliteStore.ts";
+import { DALBO_SQLITE, makeSqliteStore, openSqliteStore } from "dalbo-store-sqlite";
 import {
   INVENTED_EVOLU,
   INVENTED_SQLITE,
@@ -37,7 +33,7 @@ import {
 import { migrationNameSchema } from "../../../../src/facts/layout/config.ts";
 import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
 import { evoluAuthorMade, factsGiven } from "../../../helpers/storeFiles.ts";
-import { sqliteIn } from "../../../helpers/sqlite/sqliteIn.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 import { VERSION_1, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 import { nodeProcesses } from "../../../../src/adapters/node.ts";
 
