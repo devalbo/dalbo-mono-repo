@@ -26,7 +26,6 @@ const NOT_LOOKED_AT: Readonly<Partial<Record<string, Why>>> = {
   "MIGRATE-01": "not-all-together",
   // An import refused, so no store; or one that builds SQLite and Evolu, as it does unless told.
   "IMPORT-03": "not-all-together",
-  "IMPORT-04": "not-all-together",
   "IMPORT-06": "not-all-together",
   "IMPORT-B1": "not-all-together",
   "IMPORT-R9c": "not-all-together",

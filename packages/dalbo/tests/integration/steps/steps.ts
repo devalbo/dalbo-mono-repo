@@ -22,11 +22,11 @@ import { expect } from "vitest";
 import { z } from "zod";
 import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "dalbo-store-evolu";
 import { DALBO_SQLITE, openSqliteStore } from "dalbo-store-sqlite";
-import { expanded } from "../../helpers/featureTexts.ts";
-import { asShown } from "../../helpers/featureWords.ts";
 import { existsSync } from "node:fs";
 import { MAINTAINER, NOTHING_WRITTEN, PLANS, Scenario } from "../../helpers/featureWorld.ts";
 import { storeWords } from "../../helpers/sets/setStore.ts";
+import { expanded } from "../../helpers/featureTexts.ts";
+import { expectShown } from "../../helpers/sets/shown.ts";
 import { storeOf } from "../../helpers/realDalbo.ts";
 import { logsOf } from "../../helpers/jsonStoreHeld.ts";
 import { withoutCommandsRan } from "../../helpers/scenarioOutput.ts";
@@ -49,12 +49,6 @@ After(async (world: Scenario) => {
     await world.remove();
   }
 });
-
-/** The whole of an output, matched line for line (asShown); its last line's end is left off. */
-const expectShown = async (shown: string, said: string): Promise<void> => {
-  const whole = shown.replace(/\n$/u, "");
-  expect(whole).toBe(asShown(await expanded(said, storeWords()), whole));
-};
 
 /** A slice add's command, its name quoted. */
 // A purpose subslice (its id ends in one) is added with `--purpose`, as only it can be.

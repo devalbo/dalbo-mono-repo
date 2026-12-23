@@ -21,8 +21,7 @@ Feature: dalbo facts import
   `jsonl-fs` or the trio's, takes `--root` by `init`'s rules. It's built apart with the others,
   checked by export with them, then its `store/` put in `<root>/store/`, which must hold none
   (`IMPORT_NOT_EMPTY`), and its pages rendered there by `pages render`'s function (cl-albo1 msgs
-  499 and 504). Scenarios tagged `@store-setup:with-json` run in the sets with a JSON store alone; those that type the
-  command with no `--root`, which a JSON store needs, are `@store-setup:with-sqlite`.
+  499 and 504). Scenarios tagged `@store-setup:with-json` run in the sets with a JSON store alone.
 
   Background:
     Given the store is the set's
@@ -38,8 +37,11 @@ Feature: dalbo facts import
       And I run "pnpm dalbo facts export facts.zip --author devalbo"
       And the store hasn't been set up
       When facts.zip is imported into the set's store
-      Then what it prints names imported 2 sliceAdded, 1 repoNamed into
-      And what it prints names dalbo: checked: the store exports as the zip
+      Then it prints, the JSON store's own line aside:
+        """
+        dalbo: imported 2 sliceAdded, 1 repoNamed into …/store, as …, for devalbo
+        dalbo: checked: the store exports as the zip
+        """
       And it exits 0
       When I run "pnpm dalbo facts export again.zip --author devalbo"
       Then again.zip is facts.zip, byte for byte
@@ -51,12 +53,12 @@ Feature: dalbo facts import
     written row labelled `migrated` by whoever imports (slice-012c, R8; round 7, 24: "Rewrite on
     import"). The store built is checked against its rows rewritten, not the zip.
 
-    @slice:012c @test-id:IMPORT-04 @store-setup:with-sqlite
+    @slice:012c @test-id:IMPORT-04
     Scenario: an older dalbo's messages, rewritten on import
       Given the store hasn't been set up
       And old.zip is an export from the version before slice-012c's, holding old messages: one replaced, addressed, seen, answered and accepted
-      When I run "pnpm dalbo facts import old.zip --author devalbo"
-      Then it prints:
+      When old.zip is imported into the set's store
+      Then it prints, the JSON store's own line aside:
         """
         dalbo: imported 9 rowLabelled, 3 slikWritten, 2 slikRelatesTo, 1 slikAddressedTo, 1 slikSeen into …/store, as …, for cl-vk7, devalbo, cl-albo1
         dalbo: rewrote 7 rows an older dalbo wrote, each written anew and labelled migrated:
@@ -110,29 +112,30 @@ Feature: dalbo facts import
 
   Rule: Refused, nothing kept
 
-    @slice:003a2d @test-id:IMPORT-02 @store-setup:with-sqlite
+    @slice:003a2d @test-id:IMPORT-02
     Scenario: a folder that holds a store
       Given these slices have been added:
         | slice     | name |
         | slice-001 | one  |
       And I run "pnpm dalbo facts export facts.zip --author devalbo"
-      When I run "pnpm dalbo facts import facts.zip --author devalbo"
+      When facts.zip is imported into the set's store
       Then it prints:
         """
-        dalbo: IMPORT_NOT_EMPTY: …/store holds a store already: a config, …
+        dalbo: IMPORT_NOT_EMPTY: …/store holds a store already: a …
           import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR
         """
+      And what it prints names a config
       And it exits 2
       And nothing was written
 
-    @slice:003a2d @test-id:IMPORT-03 @store-setup:with-sqlite
+    @slice:003a2d @test-id:IMPORT-03
     Scenario: a file that isn't an export
       Given the store hasn't been set up
       And facts.zip holds:
         """
         not a zip
         """
-      When I run "pnpm dalbo facts import facts.zip --author devalbo"
+      When facts.zip is imported into the set's store
       Then it prints:
         """
         dalbo: IMPORT_INVALID: …/facts.zip can't be imported: it isn't a zip, or it has a comment
