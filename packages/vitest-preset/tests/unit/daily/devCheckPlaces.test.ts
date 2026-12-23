@@ -9,6 +9,14 @@ const FACTS = "packages/facts/moon.yml";
 const without = (gone: string): Files =>
   Object.fromEntries(Object.entries(OURS).filter(([file]) => file !== gone));
 
+const keptSchema = z.record(z.string(), z.array(z.string()));
+const keptIn = (files: Files) => keptSchema.parse(JSON.parse(files["dev-checks.json"] ?? ""));
+/** Our files, with dev-checks.json written anew. */
+const kept = (anew: (was: ReturnType<typeof keptIn>) => ReturnType<typeof keptIn>): Files => ({
+  ...OURS,
+  "dev-checks.json": JSON.stringify(anew(keptIn(OURS))),
+});
+
 /** What every package tagged `library` or `tool` is given. */
 const GIVEN = ["coverage", "exclusions", "lint", "typecheck"];
 
@@ -21,11 +29,10 @@ describe("where each check runs", () => {
     );
   });
 
-  it("has lost one where the tag is misspelt, or is a comment's", () => {
-    for (const tags of ['tags: ["tool", "properties"]', 'tags: ["tool"] # "property"'])
-      expect(saidOf(changed(DALBO, 'tags: ["tool", "property"]', tags))).toContain(
-        "runs-elsewhere property dalbo gone",
-      );
+  it("has lost one where the tag is misspelt", () => {
+    expect(
+      saidOf(changed(DALBO, 'tags: ["tool", "property"]', 'tags: ["tool", "properties"]')),
+    ).toContain("runs-elsewhere property dalbo gone");
   });
 
   it("has lost all a package was given, where its tag or its file is gone", () => {
@@ -71,24 +78,53 @@ describe("where each check runs, by its file", () => {
   });
 
   it("is held to dev-checks.json, whichever of the two was changed", () => {
-    const kept = z
-      .record(z.string(), z.array(z.string()))
-      .parse(JSON.parse(OURS["dev-checks.json"] ?? ""));
-    const files = {
-      ...OURS,
-      "dev-checks.json": JSON.stringify({ ...kept, seams: ["dalbo", "facts"] }),
-    };
+    const files = kept((was) => ({ ...was, seams: ["dalbo", "facts"] }));
     expect(saidOf(files)).toEqual(["runs-elsewhere seams facts gone"]);
   });
 
-  it("isn't taken as agreed where dev-checks.json is gone, or says nothing", () => {
-    expect(() => saidOf(without("dev-checks.json"))).toThrow("dev-checks.json");
-    expect(() => saidOf({ ...OURS, "dev-checks.json": "{}" })).toThrow();
+  it("is all new where dev-checks.json says nothing", () => {
+    const said = saidOf({ ...OURS, "dev-checks.json": "{}" });
+    expect(said).toContain("runs-elsewhere typecheck brands new");
+    expect(said).toContain("runs-elsewhere secrets-scan root new");
   });
 
-  // A list may be written a line each: read right, or refused, and never taken for none.
-  it("is never read as fewer than there are, where moon's file is written another way", () => {
-    const files = changed(DALBO, 'tags: ["tool", "property"]', "tags:\n  - tool\n  - property");
+  it("is refused where dev-checks.json is gone, or names what isn't a check", () => {
+    expect(() => saidOf(without("dev-checks.json"))).toThrow();
+    expect(() => saidOf(kept((was) => ({ ...was, planted: ["dalbo"] })))).toThrow();
+  });
+});
+
+describe("a check that runs in no package", () => {
+  // The file written again after a tag is lost agrees with moon's files, and would hide it (cl-rp1/422#1).
+  it("is said, though dev-checks.json has been written again without it", () => {
+    const { property: _gone, ...rest } = keptIn(OURS);
+    const files = changed(DALBO, 'tags: ["tool", "property"]', 'tags: ["tool"]');
+    expect(saidOf({ ...files, "dev-checks.json": JSON.stringify(rest) })).toEqual([
+      "no-task property",
+    ]);
+  });
+
+  it("is said where its one task is turned to nothing, by moon's word for it", () => {
+    const files = changed(
+      "moon.yml",
+      '  sizes:\n    command: "node"',
+      '  sizes:\n    command: "noop"',
+    );
+    expect(saidOf(files)).toEqual(["no-task sizes", "runs-elsewhere sizes root gone"]);
+  });
+});
+
+describe("a moon file written another way", () => {
+  // Read right, or refused, and never taken for fewer than there are.
+  it.each([
+    ["tags a line each", "tags:\n  - tool\n  - property", []],
+    [
+      "a tag in a comment",
+      'tags: ["tool"] # "property"',
+      ["no-task property", "runs-elsewhere property dalbo gone"],
+    ],
+  ])("is never read as well, unless it is: %s", (_name, tags, right) => {
+    const files = changed(DALBO, 'tags: ["tool", "property"]', tags);
     const said = ((): readonly string[] | "refused" => {
       try {
         return saidOf(files);
@@ -96,6 +132,6 @@ describe("where each check runs, by its file", () => {
         return "refused";
       }
     })();
-    expect(["refused", []]).toContainEqual(said);
+    expect(["refused", right]).toContainEqual(said);
   });
 });

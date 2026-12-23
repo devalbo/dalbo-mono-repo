@@ -40,12 +40,12 @@ const wrongNames = ({ scripts, tasks }: Names): readonly DevCheckProblem[] => [
     .map((found) => ({ is: "task-not-listed", found }) as const),
 ];
 
-const lost = ({ scripts, tasks }: Names): readonly DevCheckProblem[] => {
-  const there = checksIn(tasks);
+/** A check that runs nowhere is said by where each runs and not by its name, as a moon file may still have that. */
+const lost = ({ scripts, placesNow }: Names): readonly DevCheckProblem[] => {
   const run = checksIn(Object.values(scripts).flat());
   return [
-    ...CHECKS.filter((check) => !there.has(check)).map(
-      (check) => ({ is: "no-task", check }) as const,
+    ...DEV_CHECK_TYPES.filter((word) => placesNow[word] === undefined).map(
+      (word) => ({ is: "no-task", check: devCheck(word) }) as const,
     ),
     ...CHECKS.filter((check) => !run.has(check)).map(
       (check) => ({ is: "never-run", check }) as const,
