@@ -10,6 +10,9 @@ import {
   packageManifestSchema,
   packagePropertyConfig,
   packageSeamsConfig,
+  settingsOf,
+  setupFilesWith,
+  TEMP_CLEANUP,
   TEST_TIMEOUT_MS,
   testKindSchema,
   testReportOf,
@@ -93,6 +96,22 @@ describe("the other kinds' runs", () => {
     expect(test?.fileParallelism).toBeUndefined();
     expect(test?.coverage).toBeUndefined();
     expect(test?.outputFile).toEqual({ json: testReportOf(kind) });
+  });
+});
+
+describe("a run's setup files (slice-031a, item 132)", () => {
+  it("come after the cleanup, never in its place, one or many", () => {
+    const own = ["tests/steps.ts", "tests/more.ts"];
+    expect(settingsOf(".", { setupFiles: own }).test?.setupFiles).toEqual([TEMP_CLEANUP, ...own]);
+    expect(settingsOf(".", { setupFiles: "tests/steps.ts" }).test?.setupFiles).toEqual([
+      TEMP_CLEANUP,
+      "tests/steps.ts",
+    ]);
+  });
+
+  it("are the cleanup alone when a run has none of its own", () => {
+    expect(settingsOf(".", {}).test?.setupFiles).toEqual([TEMP_CLEANUP]);
+    expect(setupFilesWith()).toEqual([TEMP_CLEANUP]);
   });
 });
 

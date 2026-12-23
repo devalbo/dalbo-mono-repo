@@ -26,6 +26,7 @@ export {
   OWN_FOLDERS,
   packageManifestSchema,
   settingsOf,
+  setupFilesWith,
   TEMP_CLEANUP,
   TEST_TIMEOUT_MS,
   workspacePackageNameSchema,
