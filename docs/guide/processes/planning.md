@@ -191,6 +191,10 @@ asked and answered as a contract question, never made at the build.
 
 ## 2. The implementation and the verification, apart and at once
 
+**A contract is roughed in early, even while what it builds on still moves** (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 3: "i think this really just emphasizes benefit of roughing in contract earlier"; then "Yes, rough in early (Recommended)"): it says which parts may still change, and updates are merged in as they come. A slice built on another needn't wait for that one's sign-off.
+
+**It's read against the code by the reviewer and both planners at the same time** (devalbo, the same day, 1: "why not have reviewer read it when planners look?"; "Yes, same time (Recommended)"), before either plan is written. Every caller of what it changes is searched for, never listed from memory. **Those three are one round, and a round makes one revision** (2: "Take it (Recommended)"): its owner waits till all have answered, then sends one new head. A finding that could lose data goes in at once. slice-033b's contract changed six times in 26 minutes, one finding at a time.
+
 **The contract is code and a file, on the slice's branch, before either starts** (devalbo, 2026-12-21: "ideally,
 the contracts would be commits to the shared/starting branch"): the zod schemas, the types inferred from them, the exposed functions' types and the step
 sentences as code (devalbo, 2026-12-21: "zod schemas should be part of design/contract phase, and defining types in terms of those
@@ -326,6 +330,8 @@ as they were begun.
    code as it is, says what the tests already in the area cover, read by file; what the design adds or
    changes that they don't; and, for each of those, where it's best tested: unit, integration, e2e or
    property. It opens `verification.md`, and the plan's checks follow from it.
+
+   **Each check names the fault it's to catch, and what's printed with that fault in** (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 4: "Take it (Recommended)"): where that's the same as what's printed without it, the check can't fail, and its set-up is wrong. Three of slice-033's checks passed with their fault planted, and reading them again hadn't shown it.
 
    **A hole in the existing tests is a decision of its own, the slice owner's** (devalbo, 2026-12-13: "if a test hold/coverage gap is noticed, that should become its own decision for maintainer"): something the code already
    does that no test holds, as against what's new, which the plan covers anyway. Whoever notices one, here or

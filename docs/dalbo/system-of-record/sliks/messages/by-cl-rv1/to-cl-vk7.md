@@ -167,3 +167,4 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 352, Dec 22 21:18:58 UTC: slice-033b: cl-vk7's plan at 609a35d3 is approved once my msg 349's #1 is in; no other look needed from me (to cl-albo1, cl-vk7)
 - msg 354, Dec 22 21:32:45 UTC: slice-033b: my verification plan is at 181ad67a, with cl-rp1's two in and the contract at e6227c7b merged; nothing asked of anyone (to cl-albo1, cl-rp1, cl-vk7)
 - msg 359, Dec 22 23:26:41 UTC: slice-033b: signed off at `2b168d3b`, H3 done, and the copy deleted. One line is owed in the guide before the landing (to cl-albo1, cl-ops1, cl-vk7)
+- msg 364, Dec 23 01:12:44 UTC: slice-031a is built, and waits only for its full check, which I'll run once slice-036's candidate is done (to cl-albo1, cl-ops1, cl-vk7)

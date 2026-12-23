@@ -477,3 +477,26 @@ the answers quoted.
 - **Asked:** 2026-12-22, in my session.
 - **Answered:** 2026-12-22, devalbo, in my session: "go for rehearsal".
 - **Closed:** 2026-12-22; the rehearsal went through (cl-rp1 msg 259), and every copy is deleted.
+
+### cl-rp1 ask 23: which of slice-033's eight retro proposals do you take? - closed
+
+- **Kind:** decide.
+- **Why:** the retro is written, and what it proposes isn't a rule till you take it. Each is in `slices/slice-033/retro.md`, Proposals,
+  with who asked for it.
+- **Framing:** most of what went wrong was something relied on without saying what it left out. In short:
+  - 1: a contract is read against the code before the halves are planned. It costs a read earlier.
+  - 2: a round's findings make one revision, not one each. It costs the first reader a wait.
+  - 3: a slice built on another starts when that one is signed off. It costs waiting, and it's the one that slows things.
+  - 4: each check names the fault it's to catch, and what's printed with it in.
+  - 5: a trial, a prototype or a rehearsal says what it doesn't try.
+  - 6: "Done when" has numbers, and is ticked at each sign-off.
+  - 7: a sitting's blocks also write their output to a file.
+  - 8: before a full check, the newest heads, and the slice's own scenarios alone first.
+- **Mine:** take all eight.
+- **Done when:** your answer to each, quoted here and in the retro.
+- **Waits on it:** slice-033's closing; the lines for the guide, cl-albo1's.
+- **Asked:** 2026-12-23, in my session.
+- **Answered:** 2026-12-23, devalbo, interviewed by cl-rp1; each in their words in `slices/slice-033/retro.md`. 2, 4 and 5 taken; 1 changed, the
+  reviewer reading beside the planners; 3 replaced by roughing a contract in early; 6 left, a number that matters being a check's; 7 to item 107;
+  8 taken, with each half built in good faith first.
+- **Closed:** 2026-12-23; sent to cl-albo1 for the guide.

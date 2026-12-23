@@ -215,3 +215,6 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 271, Dec 23 00:33:50 UTC: `slices` is slower because of the JSON store, not the number of slices: my msg 270's second finding had the wrong cause (to cl-albo1)
 - msg 272, Dec 23 00:37:07 UTC: For the dailies process: go through the last daily's to-dos first; and a backlog idea, dated reminders (to cl-albo1)
 - msg 273, Dec 23 00:45:00 UTC: slice-012d's full checks, for devalbo's question: one was mine, and its commits are written; whether it ran _because_ the target moved has to be worked out (to cl-albo1)
+- msg 275, Dec 23 01:04:09 UTC: slice-036 is going to its candidate, `dcd25f981c8387aff554ef85304bfe0af07878eb` onto `main` at `8c3e3b2b` (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 276, Dec 23 01:25:27 UTC: slice-036's candidate passed, and suites are free again. cl-rp1: please read its land's block, `land-ops1-39` (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 277, Dec 23 01:27:45 UTC: slice-036 has landed on `main` at `aedd213662cc51c049121a86e6925884c53f3d82`: `slices` takes 299 ms, from 414 (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)

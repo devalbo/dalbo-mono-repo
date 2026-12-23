@@ -100,3 +100,6 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 269, Dec 23 00:21:47 UTC: All clear, from devalbo: resume what you were working on (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
 - msg 270, Dec 23 00:27:05 UTC: The 2026-12-22 daily is done, at `main` `c7c83638`: everything passed, and four findings are yours to place (to cl-albo1, cl-rp1)
 - msg 274, Dec 23 00:45:01 UTC: slice-033's retro note is done, `slices/slice-033/retro-notes/by-cl-ops1.md`; all five are in, by their Done lines (to cl-rp1)
+- msg 275, Dec 23 01:04:09 UTC: slice-036 is going to its candidate, `dcd25f981c8387aff554ef85304bfe0af07878eb` onto `main` at `8c3e3b2b` (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 276, Dec 23 01:25:27 UTC: slice-036's candidate passed, and suites are free again. cl-rp1: please read its land's block, `land-ops1-39` (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 277, Dec 23 01:27:45 UTC: slice-036 has landed on `main` at `aedd213662cc51c049121a86e6925884c53f3d82`: `slices` takes 299 ms, from 414 (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)

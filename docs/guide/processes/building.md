@@ -112,6 +112,8 @@ slice-012's retro proposal 2: "Take it (Recommended)"): enough code to run each 
 from the build, and never handed over. In slice-012f's last part it was done, and every check passed on the real build
 the first time.
 
+**A prototype, a trial by hand or a rehearsal says what it doesn't try** (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 5: "Take it (Recommended)"), in the message or page that gives its result: what was left out, and what real use has that it hadn't. slice-033's prototype only read, so a new author's first write failed 24 times of 24 on the build; its rehearsal had no land in it, so `slices` came back different at the sitting.
+
 **Done is said, never asked for** (devalbo, 2026-12-13: "if they think they're done their work, they should
 ping the reconciler... we need to make that explicit in the process"): each tells the reconciler at once,
 through the user, `<from> → <reconciler> @ <time> UTC [msg N]: done, <branch> at <full head>; pnpm
@@ -149,6 +151,8 @@ message and in `landing.md`.
 1. Both merged onto the reconciliation branch, and what came in reviewed: each as it says done and whenever it moves, and
    both in one merge once both have, as in [planning](planning.md#3-brought-together) 3 (devalbo, 2026-12-14: "actively merge in
    the implementation and verification branches together/in parallel").
+   **The faults each check names are planted on the real build here,** one at a time, each seen to fail its check and then taken out (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 4: "Take it (Recommended)"), not first at the sign-off.
+   **Before the joined halves' full check, each half's newest commit is looked for, and the slice's own scenarios are run alone** (devalbo, the same day, 8: "i'm inclined to say yes, but "good faith" implementation required, not just wait for the answers in the commit"). Each half is finished on its own first, from the contract; the other's commit is looked for only to join them, never to build from its answers.
 2. `pnpm check` and every test run, the result held against the design, and what ran and what came back
    recorded in `reconciliation.md`. **The reconciler's own runs are the first and the last** (devalbo, 2026-12-21, after
    slice-012d's reconciler ran it at five heads, its runs adding to the load that timed tests out: "yes, you should do

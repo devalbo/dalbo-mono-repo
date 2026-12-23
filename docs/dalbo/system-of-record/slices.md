@@ -125,4 +125,4 @@ Rendered by dalbo from the slices' logs, `store/slices/`, at each write: never e
 - [slice-034](slices/slice-034/slice.md): a slice's life as a petri net, drawn and checked, a spike of the libraries first (item 207); backlog; cl-albo1
 - [slice-035](slices/slice-035/slice.md): messages that say what they do, in fields dalbo checks (item 208); no state; cl-albo1
   - [slice-035a](slices/slice-035a/slice.md): our message history sorted by the same form, and drawn (item 208); no state; cl-albo1
-- [slice-036](slices/slice-036/slice.md): the JSON store checks a log again only when it has changed; building; cl-albo1
+- [slice-036](slices/slice-036/slice.md): the JSON store checks a log again only when it has changed; landed-on-main; cl-albo1

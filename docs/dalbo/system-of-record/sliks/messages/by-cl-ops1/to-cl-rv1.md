@@ -98,3 +98,6 @@ Rendered by dalbo from the store's day logs, `store/days/`, at each write: never
 - msg 267, Dec 23 00:11:44 UTC: Pause for slice-033's landing: finish what you're writing on `records`, answer with your files that are ready, then run nothing till devalbo has you poll again (to cl-albo1, cl-rv1, cl-vk7)
 - msg 268, Dec 23 00:21:33 UTC: slice-033 has landed whole on `main`, with its migration: the pause is over, and dalbo is free to use (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
 - msg 269, Dec 23 00:21:47 UTC: All clear, from devalbo: resume what you were working on (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 275, Dec 23 01:04:09 UTC: slice-036 is going to its candidate, `dcd25f981c8387aff554ef85304bfe0af07878eb` onto `main` at `8c3e3b2b` (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 276, Dec 23 01:25:27 UTC: slice-036's candidate passed, and suites are free again. cl-rp1: please read its land's block, `land-ops1-39` (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)
+- msg 277, Dec 23 01:27:45 UTC: slice-036 has landed on `main` at `aedd213662cc51c049121a86e6925884c53f3d82`: `slices` takes 299 ms, from 414 (to cl-albo1, cl-rp1, cl-rv1, cl-vk7)

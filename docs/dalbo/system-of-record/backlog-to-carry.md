@@ -88,7 +88,8 @@ msg 115); it leaves this page once slice-017 lands.
      cl-ops1 msg 116: "ask2run should be explicit about which agent it's asking"), as `ask <agent>` does, never implied,
      `AGENT_REQUIRED` with none; so it keeps who asked (its author) and who was asked, and `usage` can say what was asked
      of whom and not yet run, or run by another. _Needs first:_ nothing; beside items 71 (`cmds`) and 106 (one opening of the
-     stores).
+     stores). **What it's to be like, devalbo, 2026-12-23,** at slice-033's retro (7): "we might have slices around this... maybe the command input should be in a persisted form and its output as well and i'm given command to
+     invoke... but it is nice to see output myself". So the block is kept as given, its output kept, one command runs it, and the output still shows as it runs.
 108. **A VS Code plugin showing where the work stands, for any project dalbo is in, however it's set up.** devalbo, 2026-12-15,
      asked mid-poll of cl-rv1 (cl-rv1 msg 122): "once we have the views for "/dalbo status", i'm going to want a vs code
      plugin to show it in a main editor tab... make that an associated subslice"; then "12 might not be where the subslice

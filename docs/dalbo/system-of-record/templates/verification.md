@@ -2,7 +2,7 @@
 
 **Its kind first** ([concepts](../../../guide/concepts.md#slice), devalbo, 2026-12-21: "i guess the "type" of slice needs to be spelled out... for migration, verification is more about data integrity and portability than was a specific feature implemented correctly (because migrating the data IS the feature)"): for a migration, the checks are of the data's integrity and portability, every item from the old form to the new and back; for a feature, of what it does, case by case; for maintenance, that nothing changed that shouldn't.
 
-Template: verification, version 9, 2026-12-21T14:30Z.
+Template: verification, version 10, 2026-12-23T01:20Z.
 
 Author: <the verifier, named by the user, a caller id, a name as dalbo's --author takes it (cl-albo1, devalbo)>. Reviewer:
 <the builder>.
@@ -71,7 +71,12 @@ HOW TO WRITE IT (the user's rules, 2026-12-09, all in one place):
    (devalbo, 2026-12-21: "we know they're going to fail until reconciliation is complete"). The unit tests are the
    builder's, with its code, at 100% coverage.
 
+10. Each check names the fault it's to catch, and what's printed with that fault in. Where that's the
+   same as without it, the check can't fail: change its set-up. The faults are planted on the real
+   build when the halves are joined (devalbo, 2026-12-23, slice-033's retro, 4: "Take it (Recommended)").
+
 Versions (newest first; a change bumps the number and the time, and says what changed):
+- 10, 2026-12-23T01:20Z: each check's fault, and what's printed with it in (rule 10) (slice-033's retro, 4).
 - 9, 2026-12-21T14:30Z: the checks unmarked while the build is in flight (rule 9) (devalbo, 2026-12-21: "i don't know that it makes sense to mark tests to fail until merged").
 - 8, 2026-12-13T14:32Z: the analysis first, before any check is planned: the tests already in the area,
   moved to the top, then what's new and where it's tested, a table (rule 3) (devalbo, 2026-12-13: "before "Verification plan written verifier" should come an existing test coverage analysis/new features and where to test analysis").
