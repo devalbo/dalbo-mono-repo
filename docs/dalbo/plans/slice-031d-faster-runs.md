@@ -4,7 +4,7 @@ Branch `slice-031d-faster-runs`. Owned by clanker-d-albo1, `cl-albo1`; built by 
 
 Affects: moon's tasks and its workspace file; `packages/dalbo`: the scenarios' config, tags and steps; the Gherkin guide; `building.md`, `merging.md`; the dailies
 
-**State: approved** (devalbo, 2026-12-22, asked "Do you approve slice-031d, with the comparison after every scenario?": "yes"). Not started: after slice-033 lands, then slices 031a, 031b and 031f. **slice-031d** (`amom7XZ7`). After slice-031a, which makes it safe, and slice-031b, whose packages say which change reaches which store. Before slice-031c (devalbo, 2026-12-22: "how about doing 31d before 31c?").
+**State: building,** steps 1 and 2 written at `d0e23cca`; step 3, the planted faults, is next. Approved (devalbo, 2026-12-22, asked "Do you approve slice-031d, with the comparison after every scenario?": "yes"). Started once slices 031a, 031b and 031f had landed. **slice-031d** (`amom7XZ7`). After slice-031a, which makes it safe, and slice-031b, whose packages say which change reaches which store. Before slice-031c (devalbo, 2026-12-22: "how about doing 31d before 31c?").
 
 ## Why this slice
 
@@ -106,6 +106,11 @@ To be measured before and after. slice-031c then takes about a third off what's 
 
 ## What went differently from the plan, and why
 
+- **Where a scenario that opens no store runs:** in the all-together set. "Rides with step 1" says line 34 of the features' README is to name SQLite's set; it's written for how the slice ends instead (cl-vk7/345, cl-albo1/969).
+- **No kind of test imports another's (KINDS-1) is a fence in the lint, not a unit test.** A unit test that reads every kind's files would run all the unit tests again at any test's edit (cl-vk7/347).
+- **The two settings alone didn't share `lint`.** Its config was given by a whole path, `$workspaceRoot`, which is in the task's hash, so no other worktree would ever take its pass. It's relative now, as is `exclusions`' own, and a test keeps whole paths out of every task.
+- **Steps 1, 2 and the shared cache were written together,** since moon's tasks are one file: the tags and `check:whole` came before the reads were all traced.
+
 ## Closeout
 
 ## Retro
@@ -124,4 +129,9 @@ To be measured before and after. slice-031c then takes about a third off what's 
 - **2026-12-22:** approved, walked through first (devalbo, 2026-12-22, asked "Do you approve slice-031d, with the comparison after every scenario?": "yes"). The comparison stays on every scenario, over Design 1's tenth.
 - **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): today's tag names, and the scenarios one task, as the contract has them.
 - **2026-12-23:** its contract read against slice-031b's signed-off code by cl-albo1: placements and the tasks table, and nothing devalbo approved.
-- **Next:** starts after slice-031f.
+- **2026-12-23:** started, slice-031f having landed at `cab91f6f`.
+- **2026-12-23:** the comparison written, at `e67cdcb8`. A note's last letter dropped by the JSON store alone, then by Evolu alone, each failed ASSIGN-02 on all the stores together. Its cost, on a busy machine: 221 s of 2,832 s, 8% of the scenarios' own time.
+- **2026-12-23:** the unit, property, seam and integration runs traced: each reads only what its task names, but for the root's `package.json`, which vite and npm look at, and the test files read for their tags.
+- **2026-12-23:** fourteen edits tried in a scratch copy: a unit test's reruns the unit tests and no other kind, a feature's the scenarios alone.
+- **2026-12-23:** two scratch worktrees, seven tasks: all seven taken by the second, 4.6 s then 0.3 s; a fault failed in each, twice in the first; both at once passed.
+- **Next:** the scenarios' own reads traced; slice-031a's planted faults; the times; the hand-off.
