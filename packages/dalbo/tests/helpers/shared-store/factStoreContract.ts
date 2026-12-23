@@ -1,44 +1,21 @@
 import { describe, expect, it } from "vitest";
-import type { DalboFacts, FactId, FactType } from "../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
-import { type Batches, type FactStore } from "../../src/facts/store.ts";
-import { keepingRows, keepingRefused } from "./factStoreKeeping.ts";
-import { idOf } from "./idOf.ts";
-import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "./sliceFacts.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
+import type { DalboFacts, FactId } from "../../../src/facts/schema.ts";
+import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import type { Batches, FactStore } from "../../../src/facts/store.ts";
+import { keepingRows, keepingRefused } from "./keeping.ts";
+import { idOf } from "../idOf.ts";
+import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "../sliceFacts.ts";
+import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+import { freshStorage } from "./freshStorage.ts";
+import { HOLDS } from "./realStores.ts";
+import type { SharedStorage, SharedStore } from "./sharedStore.contract.ts";
 
-/** Opens the store under test as an author, on the same storage each time within one test. */
-export type OpenAs = (author: Agent) => Promise<FactStore<DalboFacts>>;
+/** Fresh storage of one kind of store, for each test. */
+export type Fresh = () => Promise<SharedStorage>;
 
-/** The stores the contract is run against. */
-export type StoreName = "memory" | "sqlite" | "evolu" | "DevParityStore" | typeof JSONL_FS;
-
-/** Makes the storage undo a refusal: what it refused, it takes again. */
-export type Lift = () => Promise<void>;
-
-/**
- * Fresh storage: how to open stores on it, and how to make it refuse every fact of a type from then
- * on, for stores opened after, a real fault where the store has one (slice-003a1, implementation,
- * chosen 7). SQLite: a trigger. Evolu: its folder read-only, its database being encrypted, so the
- * whole write is refused, not the type alone. The memory store: its `refusing` option. The pair:
- * SQLite's trigger.
- */
-export interface Storage {
-  readonly open: OpenAs;
-  readonly refusing: (type: FactType<DalboFacts>) => Promise<Lift>;
-}
-
-/** Gives each test fresh storage. */
-export type Fresh = () => Promise<Storage>;
-
-/** What each store declares of its writes (store.ts, `Batches`). */
-const BATCHES: Readonly<Record<StoreName, Batches>> = {
-  memory: "all-or-none",
-  sqlite: "all-or-none",
-  evolu: "all-or-none",
-  DevParityStore: "completable",
-  [JSONL_FS]: "all-or-none",
-};
+/** What each store declares of its writes (store.ts, `Batches`): more than one kept together is completed by a copy. */
+const batchesOf = (store: SharedStore): Batches =>
+  store === "memory" || HOLDS[store].length === 1 ? "all-or-none" : "completable";
 
 const using = async <T>(
   store: FactStore<DalboFacts>,
@@ -59,6 +36,13 @@ const AGENT_C = agentSchema.parse("agent-c");
 const byId = <R extends { readonly id: FactId }>(rows: readonly R[]): readonly R[] =>
   rows.toSorted((a, b) => a.id.localeCompare(b.id));
 
+/** Facts as they're listed once agent A has written them. */
+const rowsByA = <F extends { readonly type: string }>(facts: readonly F[]) =>
+  facts.map((fact) => {
+    const { type: _type, ...fields } = fact;
+    return { ...fields, id: idOf(fact, AGENT_A), author: AGENT_A };
+  });
+
 const writingAndReading = (fresh: Fresh) => {
   it("keeps every field of a slice and its states, nulls too, with each one's id and author", async () => {
     const { open } = await fresh();
@@ -70,31 +54,20 @@ const writingAndReading = (fresh: Fresh) => {
       stateSetFact(),
       stateSetFact({ sliceState: "planned", note: "waiting on devalbo" }),
     ];
-    const [listedSlices, listedStates] = await using(await open(AGENT_A), async (store) => {
-      expect(await store.write([...slices, ...states])).toMatchObject({ written: 4, skipped: 0 });
-      return [await store.list("sliceAdded"), await store.list("sliceStateSet")] as const;
-    });
-    expect(byId(listedSlices)).toEqual(
-      byId(
-        slices.map((fact) => {
-          const { type: _type, ...fields } = fact;
-          return { ...fields, id: idOf(fact, AGENT_A), author: AGENT_A };
-        }),
-      ),
+    const [listedSlices, listedStates] = await using(
+      await open(AGENT_A, TEN_SECONDS),
+      async (store) => {
+        expect(await store.write([...slices, ...states])).toMatchObject({ written: 4, skipped: 0 });
+        return [await store.list("sliceAdded"), await store.list("sliceStateSet")] as const;
+      },
     );
-    expect(byId(listedStates)).toEqual(
-      byId(
-        states.map((fact) => {
-          const { type: _type, ...fields } = fact;
-          return { ...fields, id: idOf(fact, AGENT_A), author: AGENT_A };
-        }),
-      ),
-    );
+    expect(byId(listedSlices)).toEqual(byId(rowsByA(slices)));
+    expect(byId(listedStates)).toEqual(byId(rowsByA(states)));
   });
 
   it("lists each kind apart", async () => {
     const { open } = await fresh();
-    await using(await open(AGENT_A), async (store) => {
+    await using(await open(AGENT_A, TEN_SECONDS), async (store) => {
       await store.write([
         sliceAddedFact(),
         stateSetFact(),
@@ -113,7 +86,7 @@ const writingAStart = (fresh: Fresh) => {
     const { open } = await fresh();
     const started = sliceStartedOnBranchFact();
     const { type: _type, ...fields } = started;
-    const listed = await using(await open(AGENT_A), async (store) => {
+    const listed = await using(await open(AGENT_A, TEN_SECONDS), async (store) => {
       await store.write([started]);
       return store.list("sliceStartedOnBranch");
     });
@@ -124,7 +97,7 @@ const writingAStart = (fresh: Fresh) => {
 const writingOnce = (fresh: Fresh) => {
   it("writes a fact once, however often it's given", async () => {
     const { open } = await fresh();
-    await using(await open(AGENT_A), async (store) => {
+    await using(await open(AGENT_A, TEN_SECONDS), async (store) => {
       expect(await store.write([sliceAddedFact(), sliceAddedFact()])).toEqual({
         written: 1,
         skipped: 1,
@@ -144,14 +117,16 @@ const writingOnce = (fresh: Fresh) => {
 
   it("keeps facts once the store is closed and opened again", async () => {
     const { open } = await fresh();
-    await using(await open(AGENT_A), (store) => store.write([sliceAddedFact()]));
-    const listed = await using(await open(AGENT_A), (store) => store.list("sliceAdded"));
+    await using(await open(AGENT_A, TEN_SECONDS), (store) => store.write([sliceAddedFact()]));
+    const listed = await using(await open(AGENT_A, TEN_SECONDS), (store) =>
+      store.list("sliceAdded"),
+    );
     expect(listed.map((row) => row.id)).toEqual([idOf(sliceAddedFact(), AGENT_A)]);
   });
 
   it("runs an exclusive body, keeping what it writes and handing back what it gives", async () => {
     const { open } = await fresh();
-    await using(await open(AGENT_A), async (store) => {
+    await using(await open(AGENT_A, TEN_SECONDS), async (store) => {
       const result = await store.exclusive(async () => {
         await store.write([sliceAddedFact()]);
         return (await store.list("sliceAdded")).length;
@@ -165,11 +140,13 @@ const writingOnce = (fresh: Fresh) => {
 const sharingBetweenAuthors = (fresh: Fresh) => {
   it("shows each author the others' facts, each with its own author", async () => {
     const { open } = await fresh();
-    await using(await open(AGENT_A), (store) => store.write([sliceAddedFact()]));
-    await using(await open(AGENT_B), (store) =>
+    await using(await open(AGENT_A, TEN_SECONDS), (store) => store.write([sliceAddedFact()]));
+    await using(await open(AGENT_B, TEN_SECONDS), (store) =>
       store.write([sliceAddedFact({ sliceId: "slice-002" })]),
     );
-    const listed = await using(await open(AGENT_C), (store) => store.list("sliceAdded"));
+    const listed = await using(await open(AGENT_C, TEN_SECONDS), (store) =>
+      store.list("sliceAdded"),
+    );
     expect(
       listed.map(({ sliceId, author }) => `${sliceId} by ${String(author)}`).toSorted(),
     ).toEqual(["slice-001 by agent-a", "slice-002 by agent-b"]);
@@ -177,10 +154,14 @@ const sharingBetweenAuthors = (fresh: Fresh) => {
 
   it("keeps the same words by two authors as two rows, each its author's (Design 3)", async () => {
     const { open } = await fresh();
-    await using(await open(AGENT_A), (store) => store.write([sliceAddedFact()]));
-    const second = await using(await open(AGENT_B), (store) => store.write([sliceAddedFact()]));
+    await using(await open(AGENT_A, TEN_SECONDS), (store) => store.write([sliceAddedFact()]));
+    const second = await using(await open(AGENT_B, TEN_SECONDS), (store) =>
+      store.write([sliceAddedFact()]),
+    );
     expect(second).toMatchObject({ written: 1, skipped: 0 });
-    const listed = await using(await open(AGENT_C), (store) => store.list("sliceAdded"));
+    const listed = await using(await open(AGENT_C, TEN_SECONDS), (store) =>
+      store.list("sliceAdded"),
+    );
     expect(byId(listed).map(({ id, author }) => [id, author])).toEqual(
       byId([
         { id: idOf(sliceAddedFact(), AGENT_A), author: AGENT_A },
@@ -190,56 +171,64 @@ const sharingBetweenAuthors = (fresh: Fresh) => {
   });
 };
 
+/** What a promise was refused with, or null. */
+const refusalOf = (doing: Promise<unknown>): Promise<unknown> =>
+  doing.then(
+    () => null,
+    (error: unknown) => error,
+  );
+
+/** The two places a command writes from. */
+const WHERE: readonly (readonly [
+  string,
+  (store: FactStore<DalboFacts>, write: () => Promise<unknown>) => Promise<unknown>,
+])[] = [
+  ["outside exclusive", (_store, write) => write()],
+  ["under exclusive", (store, write) => store.exclusive(write)],
+];
+
 /**
  * A write whose second fact's type the storage refuses (slice-003a1, Design 3, V5 to V9): refused,
- * under `exclusive` and outside it, none of its facts listed; then, the refusal lifted, a write
- * kept. The body under `exclusive` returns the refusal, not throws, as `signAndWriteWith`'s does,
- * so the lock's end commits what's kept.
+ * under `exclusive` and outside it, none of its facts listed; then, the refusal lifted, a write kept
+ * by the store that was refused, and by one opened after. The body under `exclusive` returns the
+ * refusal, not throws, as `signAndWriteWith`'s does, so the lock's end commits what's kept.
  */
-const allOrNone = (name: StoreName, fresh: Fresh) => {
+const allOrNone = (kind: SharedStore, fresh: Fresh) => {
   it("declares its batches", async () => {
     const { open } = await fresh();
-    await using(await open(AGENT_A), (store) => {
-      expect(store.batches).toBe(BATCHES[name]);
+    await using(await open(AGENT_A, TEN_SECONDS), (store) => {
+      expect(store.batches).toBe(batchesOf(kind));
       return Promise.resolve();
     });
   });
 
-  it.each([
-    [
-      "outside exclusive",
-      (_store: FactStore<DalboFacts>, write: () => Promise<unknown>) => write(),
-    ],
-    [
-      "under exclusive",
-      (store: FactStore<DalboFacts>, write: () => Promise<unknown>) =>
-        store.exclusive(() => write()),
-    ],
-  ] as const)("keeps none of a write refused partway, %s", async (_where, within) => {
+  it.each(WHERE)("keeps none of a write refused partway, %s", async (_where, within) => {
     const { open, refusing } = await fresh();
-    const lift = await refusing("sliceStateSet");
-    await using(await open(AGENT_A), async (store) => {
+    await using(await open(AGENT_A, TEN_SECONDS), async (store) => {
+      const lift = await refusing("sliceStateSet");
       const refused = await within(store, () =>
-        store.write([sliceAddedFact(), stateSetFact()]).then(
-          () => null,
-          (error: unknown) => error,
-        ),
+        refusalOf(store.write([sliceAddedFact(), stateSetFact()])),
       );
       expect(refused).toBeInstanceOf(Error);
       expect(await store.list("sliceAdded")).toEqual([]);
       expect(await store.list("sliceStateSet")).toEqual([]);
-    });
-    await lift();
-    await using(await open(AGENT_A), async (store) => {
+      await lift();
       expect(await store.write([sliceAddedFact()])).toMatchObject({ written: 1 });
+    });
+    await using(await open(AGENT_A, TEN_SECONDS), async (store) => {
+      expect(await store.write([stateSetFact()])).toMatchObject({ written: 1 });
       expect(await store.list("sliceAdded")).toHaveLength(1);
     });
   });
 };
 
-/** What every FactStore does (store.ts), run against each implementation. */
-export const factStoreContract = (name: StoreName, fresh: Fresh): void => {
-  describe(`${name}: the FactStore contract`, () => {
+/**
+ * What every FactStore does (store.ts), one set of cases run on each of `stores` as a command opens
+ * it (slice-031a). Each kind has a test file of its own, so they run beside each other.
+ */
+export const factStoreContract = (...stores: readonly SharedStore[]): void => {
+  describe.each(stores)("%s: the FactStore contract", (kind) => {
+    const fresh: Fresh = () => freshStorage(kind);
     describe("writing and reading", () => {
       writingAndReading(fresh);
       writingAStart(fresh);
@@ -248,14 +237,14 @@ export const factStoreContract = (name: StoreName, fresh: Fresh): void => {
       writingOnce(fresh);
     });
     describe("keeping rows with an id and an author (slice-003a2a, Design 2)", () => {
-      keepingRows(name, fresh);
+      keepingRows(kind, fresh);
       keepingRefused(fresh);
     });
     describe("authors", () => {
       sharingBetweenAuthors(fresh);
     });
     describe("batches, all or none", () => {
-      allOrNone(name, fresh);
+      allOrNone(kind, fresh);
     });
   });
 };

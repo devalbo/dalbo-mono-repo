@@ -8,7 +8,6 @@ import type { DalboFacts } from "../../../../src/facts/schema.ts";
 import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
 import type { FactStore } from "../../../../src/facts/store.ts";
 import { StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
-import { factStoreContract } from "../../../helpers/factStoreContract.ts";
 import { idOf } from "../../../helpers/idOf.ts";
 import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
 import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
@@ -208,18 +207,4 @@ describe("a list of the trio", () => {
       expect(thrown).toMatchObject({ gaps: [{ id: ROW.id, author: AUTHOR, missingFrom: out }] });
     },
   );
-});
-
-factStoreContract("DevParityStore", async () => {
-  const trio = await trioOf();
-  return {
-    open: trio.openAs,
-    refusing: (type) => {
-      trio.storage.refusing.add(type);
-      return Promise.resolve(() => {
-        trio.storage.refusing.delete(type);
-        return Promise.resolve();
-      });
-    },
-  };
 });

@@ -21,10 +21,9 @@ import { FACTS, type DalboFacts, type FactId } from "../../../src/facts/schema.t
 import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { type FactStore } from "../../../src/facts/store.ts";
 import { idOf } from "../../helpers/idOf.ts";
-import { factStoreContract } from "../../helpers/factStoreContract.ts";
 import { heldOver, memoryStore, othersOf, type Row } from "../../helpers/memoryStore.ts";
 import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
-import { failingCommitsIn, readOnly, refusingIn } from "../../helpers/storeFaults.ts";
+import { failingCommitsIn, readOnly } from "../../helpers/storeFaults.ts";
 import { NO_RELAY } from "../../helpers/parts.ts";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
@@ -40,22 +39,6 @@ const openAs =
       relay: NO_RELAY,
       ...UNHELD,
     });
-
-factStoreContract("DevParityStore", async () => {
-  const stores = await freshStores();
-  return {
-    open: openAs(stores),
-    // SQLite's trigger; Evolu refusing under the hold is slice-003a1's step 4.
-    refusing: async (type) => {
-      await (await openAs(stores)(AGENT_A))[Symbol.asyncDispose]();
-      const lift = refusingIn(stores.sqliteFile, type);
-      return () => {
-        lift();
-        return Promise.resolve();
-      };
-    },
-  };
-});
 
 /** Gaps in the order of their ids, to compare whatever order they came in. */
 const byGapId = <G extends { readonly id: FactId }>(gaps: readonly G[]): readonly G[] =>
