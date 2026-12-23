@@ -1,44 +1,29 @@
+import { HOLDS, type RealStore, type SharedStorage } from "../sharedStore.contract.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { Facts } from "../../../src/adapters/ports.ts";
-import { factsOver } from "../../../src/adapters/facts.ts";
-import { parityOver } from "../../../src/adapters/parity.ts";
-import { type JsonRoot, jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
-import { type StoreConfig, storeConfigSchema } from "../../../src/facts/layout/config.ts";
-import { judge, type JudgedStore, judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import type { LockWait } from "../../../src/facts/lockWait.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
-import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
-import type { Agent } from "../../../src/facts/sliceSchema.ts";
+import type { Facts } from "../../../../src/adapters/ports.ts";
+import { factsOver } from "../../../../src/adapters/facts.ts";
+import { parityOver } from "../../../../src/adapters/parity.ts";
+import { type JsonRoot, jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
+import { type StoreConfig, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
+import { judge, type JudgedStore, judgedStoreOf } from "../../../../src/facts/layout/version.ts";
+import { type LockWait, TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { relayAddressSchema } from "../../../../src/facts/relayAddress.ts";
+import type { Agent } from "../../../../src/facts/sliceSchema.ts";
 import {
   type HeldStore,
   JSONL_FS,
   type StoreFolder,
   storeFolderSchema,
-} from "../../../src/facts/storeWhere.ts";
-import { wsAt } from "../parts.ts";
-import { configOf } from "../storeConfigs.ts";
-import { factsGiven, UNHELD } from "../storeFiles.ts";
-import type { SharedStorage, SharedStore } from "./sharedStore.contract.ts";
+} from "../../../../src/facts/storeWhere.ts";
+import { wsAt } from "../../parts.ts";
+import { configOf } from "../../storeConfigs.ts";
+import { factsGiven, UNHELD } from "../../storeFiles.ts";
 
 /**
  * Real stores on disk, opened as a command opens them (slice-031a, Design 1): what the shared test
  * and the other dalbo beside it, a process of its own, both open.
  */
-
-/** A store the shared test opens for real: every one but the tests' own in memory. */
-export type RealStore = Exclude<SharedStore, "memory">;
-
-/** The stores each opens. */
-export const HOLDS: Readonly<Record<RealStore, readonly HeldStore[]>> = {
-  sqlite: ["sqlite"],
-  evolu: ["evolu"],
-  "jsonl-fs": [JSONL_FS],
-  "sqlite and evolu": ["sqlite", "evolu"],
-  "sqlite and jsonl-fs": ["sqlite", JSONL_FS],
-  "evolu and jsonl-fs": ["evolu", JSONL_FS],
-  "all three": ["sqlite", "evolu", JSONL_FS],
-};
 
 /** Nothing listens there: each Evolu store works alone, as with no relay running. */
 const NO_RELAY = relayAddressSchema.parse(wsAt("localhost:9/"));

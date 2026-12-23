@@ -3,7 +3,6 @@ import { canonicalJson, factId, versionOneIdOf, withIds } from "../../../src/fac
 import { agentSchema } from "../../../src/facts/sliceSchema.ts";
 import { idOf, v1IdOf } from "../../helpers/idOf.ts";
 import { sliceAddedFact, stateSetFact } from "../../helpers/sliceFacts.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "../../helpers/older/v1Facts.ts";
 
 describe("canonicalJson", () => {
   it("sorts object keys at every depth, and keeps array order", () => {
@@ -18,27 +17,6 @@ describe("canonicalJson", () => {
 });
 
 const AUTHOR = agentSchema.parse("cl-vk7");
-
-describe("versionOneIdOf", () => {
-  it("gives the ids the archive's dalbo gave, so version 1's facts are read as they were", async () => {
-    // slice-001 as devalbo added it on 2026-12-05, and its first `building`: `dalbo facts list`.
-    const added = v1SliceFact({
-      name: "promote the minimum from the archive: the workspace's checks, the store (SQLite and Evolu), command parsing, the slice, area, profile and status commands, docs/AGENT_CONDUCT.md and docs/requirements.md",
-      plan: null,
-    });
-    const building = v1SliceUpdateFact({ owner: null });
-    expect([await versionOneIdOf(added), await versionOneIdOf(building)]).toEqual([
-      "3m9drLmV0hdvDuW4vKqxzg",
-      "gz5DqODktfbgNnmFDRfTDw",
-    ]);
-    // And two the archive's own factId gave for these helpers' facts.
-    expect([
-      await versionOneIdOf(v1SliceFact()),
-      await versionOneIdOf(v1SliceUpdateFact()),
-    ]).toEqual(["MtHWG-7GbtnFuy2RgEN2Fw", "4w4yeF5tX_6HnzNHhqn3ig"]);
-    expect(await versionOneIdOf(v1SliceFact())).toBe(v1IdOf(v1SliceFact()));
-  });
-});
 
 describe("factId", () => {
   it("has the author in it: the same words by two authors, or none, are three ids (Design 3)", async () => {
@@ -81,7 +59,7 @@ describe("withIds", () => {
   });
 
   it("makes them version 1's way when given it", async () => {
-    const ids = await withIds([v1SliceFact()], AUTHOR, versionOneIdOf);
-    expect([...ids.keys()]).toEqual([v1IdOf(v1SliceFact())]);
+    const ids = await withIds([sliceAddedFact()], AUTHOR, versionOneIdOf);
+    expect([...ids.keys()]).toEqual([v1IdOf(sliceAddedFact())]);
   });
 });

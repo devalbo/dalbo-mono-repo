@@ -3,7 +3,6 @@ import { ROW_KINDS, ValueUnknown } from "../../../src/facts/kinds/lists.ts";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
 import type { DalboFacts } from "../../../src/facts/schema.ts";
 import type { FactStore } from "../../../src/facts/store.ts";
-import { StoreParityError } from "../../../src/facts/parity/gaps.ts";
 import { sliceAddedFact, stateSetFact } from "../sliceFacts.ts";
 import { AGENT_A, refusalOf, slice } from "./cases.ts";
 import type { Fresh } from "./factStoreContract.ts";
@@ -79,7 +78,7 @@ const leftBy = async (store: FactStore<DalboFacts>): Promise<ThrownBody> => {
   try {
     return (await store.list("sliceAdded")).length === 0 ? "undone" : "kept";
   } catch (error) {
-    if (error instanceof StoreParityError) return "differs";
+    if (error instanceof Error && error.constructor.name === "StoreParityError") return "differs";
     throw error;
   }
 };

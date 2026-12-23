@@ -1,3 +1,4 @@
+import { freshStorage } from "../../../helpers/shared-store/real/freshStorage.ts";
 import { factStoreContract } from "../../../helpers/shared-store/factStoreContract.ts";
 
-factStoreContract("evolu and jsonl-fs");
+factStoreContract(freshStorage, "evolu and jsonl-fs");

@@ -1,14 +1,10 @@
 import { type ChildProcess, fork } from "node:child_process";
 import { on, once } from "node:events";
-import { join } from "node:path";
 import { z } from "zod";
 import type { LockWait } from "../../../src/facts/lockWait.ts";
 import type { Agent } from "../../../src/facts/sliceSchema.ts";
 import { type FromOther, fromOtherSchema, type ToOther } from "./otherMessages.ts";
-import type { RealStore } from "./realStores.ts";
 import type { OtherDalbo } from "./sharedStore.contract.ts";
-
-const MAIN = join(import.meta.dirname, "otherDalboMain.ts");
 
 /** What the other says, in order: `next` waits for it, and throws, with its words, once it has gone. */
 const heardFrom = (child: ChildProcess) => {
@@ -27,11 +23,14 @@ const heardFrom = (child: ChildProcess) => {
 /** A refusal nobody has looked at yet: a test that fails before it does has its own to give. */
 const unread = (): null => null;
 
-/** Another dalbo on the store in `top`, open and ready: a process of its own, gone once disposed. */
-export const otherDalboIn =
-  (top: string, store: RealStore) =>
+/**
+ * Another dalbo, open and ready: `main` run in a process of its own, given `argv`, its author and its wait, gone once
+ * disposed. `main` ends in `servingOther`.
+ */
+export const otherRunning =
+  (main: string, ...argv: readonly string[]) =>
   async (author: Agent, lockWait: LockWait): Promise<OtherDalbo> => {
-    const child = fork(MAIN, [top, store, author, String(lockWait.ms())], {
+    const child = fork(main, [...argv, author, String(lockWait.ms())], {
       // Not Vitest's own, which its workers are given.
       execArgv: [],
       stdio: ["ignore", "ignore", "pipe", "ipc"],

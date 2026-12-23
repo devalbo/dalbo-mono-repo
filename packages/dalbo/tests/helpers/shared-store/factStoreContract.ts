@@ -9,9 +9,12 @@ import { keepingRows, keepingRefused } from "./keeping.ts";
 import { idOf } from "../idOf.ts";
 import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "../sliceFacts.ts";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
-import { freshStorage } from "./freshStorage.ts";
-import { HOLDS } from "./realStores.ts";
-import type { SharedStorage, SharedStore } from "./sharedStore.contract.ts";
+import {
+  type FreshStorage,
+  HOLDS,
+  type SharedStorage,
+  type SharedStore,
+} from "./sharedStore.contract.ts";
 
 /** Fresh storage of one kind of store, for each test. */
 export type Fresh = () => Promise<SharedStorage>;
@@ -217,10 +220,13 @@ const allOrNone = (kind: SharedStore, fresh: Fresh) => {
 };
 
 /**
- * What every FactStore does (store.ts), one set of cases run on each of `stores` as a command opens
- * it (slice-031a). Each kind has a test file of its own, so they run beside each other.
+ * What every FactStore does (store.ts), one set of cases run on each of `stores`, its storage given:
+ * as a command opens it in dalbo's tests (slice-031a), by its own maker in a store's (slice-031b). Each kind has a test file of its own, so they run beside each other.
  */
-export const factStoreContract = (...stores: readonly SharedStore[]): void => {
+export const factStoreContract = (
+  freshStorage: FreshStorage,
+  ...stores: readonly SharedStore[]
+): void => {
   describe.each(stores)("%s: the FactStore contract", (kind) => {
     const fresh: Fresh = () => freshStorage(kind);
     describe("writing and reading", () => {

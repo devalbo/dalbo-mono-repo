@@ -6,8 +6,7 @@ import type { Fresh } from "./factStoreContract.ts";
 import { idOf } from "../idOf.ts";
 import { sliceAddedFact, stateSetFact } from "../sliceFacts.ts";
 import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
-import { HOLDS } from "./realStores.ts";
-import type { SharedStore } from "./sharedStore.contract.ts";
+import { HOLDS, type SharedStore } from "./sharedStore.contract.ts";
 
 /**
  * The FactStore contract's `keep` (slice-003a2a, Design 2), run with the rest of it by

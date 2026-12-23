@@ -1,3 +1,4 @@
+import { type HeldStore, JSONL_FS } from "../../../src/facts/storeWhere.ts";
 import { z } from "zod";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { measureValueSchema } from "../../../src/facts/kinds/brands.ts";
@@ -20,6 +21,20 @@ export const sharedStoreSchema = z.enum([
   "all three",
 ]);
 export type SharedStore = Inferred<typeof sharedStoreSchema>;
+
+/** A store the shared test opens for real: every one but the tests' own in memory. */
+export type RealStore = Exclude<SharedStore, "memory">;
+
+/** The stores each opens. */
+export const HOLDS: Readonly<Record<RealStore, readonly HeldStore[]>> = {
+  sqlite: ["sqlite"],
+  evolu: ["evolu"],
+  "jsonl-fs": [JSONL_FS],
+  "sqlite and evolu": ["sqlite", "evolu"],
+  "sqlite and jsonl-fs": ["sqlite", JSONL_FS],
+  "evolu and jsonl-fs": ["evolu", JSONL_FS],
+  "all three": ["sqlite", "evolu", JSONL_FS],
+};
 
 /**
  * What a body that throws after its write leaves. `undone`: nothing of it. `kept`: what it wrote. `differs`: some stores
