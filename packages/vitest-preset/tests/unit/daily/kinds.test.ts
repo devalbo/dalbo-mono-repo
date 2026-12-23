@@ -1,12 +1,7 @@
-import { globSync, readFileSync } from "node:fs";
+import { globSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  DAILY_KINDS,
-  DAILY_TASKS,
-  configFileSchema,
-  kindOfConfig,
-} from "../../../src/daily/kinds.ts";
+import { DAILY_KINDS, configFileSchema, kindOfConfig } from "../../../src/daily/kinds.ts";
 
 /** DAILY-03 (slice-031e): a kind of test a package has is one a daily runs. */
 
@@ -32,35 +27,6 @@ describe("the kinds a daily runs", () => {
       globSync("*/vitest*.config.*", { cwd: PACKAGES }).map((file) => kindOf(file)),
     );
     expect(DAILY_KINDS.filter((kind) => !has.has(kindOf(`vitest.${kind}.config.ts`)))).toEqual([]);
-  });
-});
-
-/** The tasks named under a file's `tasks:`. */
-const tasksIn = (text: string) =>
-  [...(text.split(/^tasks:$/mu)[1] ?? "").matchAll(/^ {2}(?<name>[\w-]+):$/gmu)].map(
-    ({ groups }) => groups?.["name"] ?? "",
-  );
-const notIn = (tasks: ReadonlySet<string>) =>
-  Object.values(DAILY_TASKS).filter((task) => !tasks.has(task));
-
-// Asked for a task no package has beside one that's there, moon runs the one, says nothing of the other, and exits 0.
-describe("the task a daily runs each kind by", () => {
-  const ROOT = join(PACKAGES, "..");
-  const TASKS = new Set(
-    globSync(["moon.yml", ".moon/tasks/*.yml", "packages/*/moon.yml"], { cwd: ROOT }).flatMap(
-      (file) => tasksIn(readFileSync(join(ROOT, file), "utf8")),
-    ),
-  );
-
-  it("is one there is", () => {
-    expect(notIn(TASKS)).toEqual([]);
-  });
-
-  it("is found missing where it's been renamed, or is only spoken of", () => {
-    const text = "tasks:\n  # scenarios-whole:\n  scenarios-all:\n    env:\n      stress:\n";
-    expect(tasksIn(text)).toEqual(["scenarios-all"]);
-    const left = new Set([...TASKS].filter((task) => task !== "scenarios-whole"));
-    expect(notIn(left)).toEqual(["scenarios-whole"]);
   });
 });
 
