@@ -15,7 +15,8 @@ import {
 import { nodeProcesses } from "../../../../src/adapters/node.ts";
 import { parityOver } from "../../../../src/adapters/parity.ts";
 import { judgedStoreOf } from "../../../../src/facts/layout/version.ts";
-import { type Scenario, setStore } from "../../../helpers/featureWorld.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { setStoreId } from "../../../helpers/sets/setStore.ts";
 import { NO_RELAY, storeOf } from "../../../helpers/realDalbo.ts";
 import { SAID_NOTHING } from "../../../../shared-test/opening.ts";
 
@@ -59,7 +60,7 @@ Given(
     const folder = storeFolderSchema.parse(storeOf(world.folder));
     const { config } = await facts.look(folder);
     if (config.is !== "read") throw new Error(`the store's config is ${config.is}`);
-    const kind = setStore();
+    const kind = setStoreId();
     if (kind === JSONL_FS) throw new Error("no check opens the JSON store alone");
     const store = await facts.open(judgedStoreOf(folder, { is: "current" }, config.config), {
       kind,

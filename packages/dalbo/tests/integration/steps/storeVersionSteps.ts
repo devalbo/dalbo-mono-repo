@@ -1,13 +1,14 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { Before, Given, Then, When } from "quickpickle";
+import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
 import { filesOf } from "../../../src/facts/export/zip.ts";
 import { CONFIG_FILE } from "../../../src/facts/layout/config.ts";
 import { JSONL_FS, STORE_FILES } from "dalbo-facts";
 import { rowsOf, rowsOfCsv } from "../../helpers/commandsRun.ts";
-import { MAINTAINER, Scenario, setStore } from "../../helpers/featureWorld.ts";
+import { MAINTAINER, Scenario } from "../../helpers/featureWorld.ts";
+import { setStore, setStoreId } from "../../helpers/sets/setStore.ts";
 import { logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
 import { freshFolder, storeOf } from "../../helpers/realDalbo.ts";
 import { makeVersionOne } from "../../helpers/older/versionOne.ts";
@@ -17,18 +18,6 @@ import { makeVersionOne } from "../../helpers/older/versionOne.ts";
  * made, set up, and gone wrong in each way the design names. Each `Given` makes the situation as it
  * would come about, the store's own files written only where no command writes them.
  */
-
-// A scenario about one store alone, with no other to fill it from: the SQLite and Evolu sets, never
-// the pair's (as `@store-setup:sqlite-and-evolu` is the pair's alone, storeSteps.ts); `-only`, that store's set and no other.
-Before((world: Scenario) => {
-  const about = (tag: string): boolean => world.tagsMatch([`@store-setup:${tag}`]) !== null;
-  const set = setStore();
-  if (about("single") && set === "parity") world.context.skip();
-  if (about("sqlite-only") && set !== "sqlite") world.context.skip();
-  if (about("evolu-only") && set !== "evolu") world.context.skip();
-  if (about("json-only") && set !== "jsonl-fs") world.context.skip();
-  return Promise.resolve();
-});
 
 /** The scenario's store folder emptied, whatever its set-up made of it, and the JSON store's root. */
 const emptied = async (world: Scenario): Promise<void> => {
@@ -44,7 +33,7 @@ Given("the store hasn't been set up", async (world: Scenario) => {
 // A store version 1 made: the set's stores, with no config (Design 3).
 Given("the store is version 1's", async (world: Scenario) => {
   await emptied(world);
-  const store = setStore();
+  const store = setStoreId();
   // Version 1 was SQLite and Evolu, made before the JSON store was (slice-003a3): none to make.
   if (store === JSONL_FS) {
     world.context.skip();
@@ -94,7 +83,7 @@ When("the store is rebuilt by facts migrate's two runs", async (world: Scenario)
   const review = await world.setUp(`pnpm dalbo facts migrate --author ${MAINTAINER}`);
   const [, hash] = /--reviewed ([0-9a-f]+)/u.exec(review.stdout) ?? [];
   if (hash === undefined) throw new Error(`no --reviewed <hash> printed: ${review.stdout}`);
-  const stores = setStore() === "parity" ? ["sqlite", "evolu"] : [setStore()];
+  const stores = setStore() === "all-together" ? ["sqlite", "evolu"] : [setStore()];
   for (const store of stores) {
     await world.setUp(
       `DALBO_STORE=${store} pnpm dalbo facts migrate --reviewed ${hash} --author ${MAINTAINER}`,
@@ -234,7 +223,7 @@ Given("SQLite's file has been lost", async (world: Scenario) => {
 Given(/^the config's first store is named "(.+)"$/u, async (world: Scenario, name: string) => {
   await configChanged(world, (config) => {
     const set = setStore();
-    const type = set === "parity" ? "sqlite" : set;
+    const type = set === "all-together" ? "sqlite" : set;
     const named = { sqlite: { file: name }, evolu: { folder: name }, [JSONL_FS]: { root: name } };
     entryField(config, type, "config", named[type]);
   });

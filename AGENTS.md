@@ -268,7 +268,7 @@ wanted next is in [the backlog](docs/requirements.md).
 - **Each command's scenarios are its integration tests** (`docs/dalbo/features/*.feature`), run by
   `pnpm check`; a validation run by hand is never required, and allowed (devalbo, 2026-12-10:
   "Never required, allowed").
-- **Ask before adding or upgrading a dependency**: name it with its exact version, and wait. Each slice looks for what's out of date (`pnpm outdated -r`) and lists it (devalbo, 2026-12-05: "we should make sure we're on latest versions of libraries").
+- **Ask before adding or upgrading a dependency**: name it with its exact version, and wait; **and a reviewer who isn't its builder approves each one a slice adds, one between our own packages too** (devalbo, 2026-12-23: "dependencies added should be approved by someone other than builder as well"). Each slice looks for what's out of date (`pnpm outdated -r`) and lists it (devalbo, 2026-12-05: "we should make sure we're on latest versions of libraries").
 - **Never run the formatter over all of `tests/`.** The archive's `tests/fixtures/` holds files
   built to fail each check, and the checks will bring them back here. Format from `packages/dalbo`
   by naming the folders:
@@ -297,6 +297,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 ```sh
 pnpm install
 pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, the secrets scan: every package, through moon
+pnpm check:whole                  # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d)
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
 pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is
@@ -313,7 +314,10 @@ cl-rv1's approval); a command dalbo doesn't have, it does by hand
 as `commands.md` designs it, writing documents only, never a store's facts or logs, and logs it in
 `docs/dalbo/system-of-record/by-hand.md` on `records`.
 
-dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone.
+dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone. **A task runs again only when a file
+it names has changed, and this repo's worktrees share what passed** (slice-031d): moon says `cached` beside one that wasn't
+run, and a `checked` line says which were. So a test that reads a file outside its own folder, the helpers and the source
+has that file named in its task's inputs, or an edit to it passes from the cache; and no kind of test imports another's.
 
 From `packages/dalbo`:
 

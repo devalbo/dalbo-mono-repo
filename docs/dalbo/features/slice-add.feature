@@ -24,7 +24,7 @@ Feature: dalbo slice add
 
     The id follows the slices already there, so each scenario says which are.
 
-    @slice:002a @test-id:ADD-01
+    @slice:002a @test-id:ADD-01 @store-setup:each
     Scenario: a name and an author, no slices yet
       When I run:
         """

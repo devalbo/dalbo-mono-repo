@@ -58,7 +58,7 @@ Feature: dalbo sliks tx
       Then it says "cl-ops1 → cl-rv1 @ … UTC [msg 1]: the daily is out"
       And it exits 0
 
-    @slice:012d @test-id:TX-02
+    @slice:012d @test-id:TX-02 @store-setup:each
     Scenario: to two agents, a poll line each
       When cl-vk7 runs "pnpm dalbo sliks tx "the build is merged" --to cl-rv1,cl-albo1"
       Then it says "cl-vk7 → cl-rv1, cl-albo1 @ … UTC [msg 182]: the build is merged"

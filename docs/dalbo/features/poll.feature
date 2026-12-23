@@ -24,7 +24,7 @@ Feature: dalbo poll
 
   Rule: The four parts, in order, then the seen marks
 
-    @slice:012d @test-id:POLL-01
+    @slice:012d @test-id:POLL-01 @store-setup:each
     Scenario: --self, the four parts under their headings
       Given cl-vk7 has run "pnpm dalbo sliks tx "please review" --to cl-rv1"
       When cl-rv1 runs "pnpm dalbo poll --self"

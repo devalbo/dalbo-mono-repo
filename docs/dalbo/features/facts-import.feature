@@ -28,7 +28,7 @@ Feature: dalbo facts import
 
   Rule: A new store, from a zip, checked
 
-    @slice:003a2d @test-id:IMPORT-01
+    @slice:003a2d @test-id:IMPORT-01 @store-setup:each
     Scenario: the store exported, then built again from its zip
       Given these slices have been added:
         | slice     | name |
@@ -36,8 +36,8 @@ Feature: dalbo facts import
         | slice-002 | two  |
       And I run "pnpm dalbo facts export facts.zip --author devalbo"
       And the store hasn't been set up
-      When I run "pnpm dalbo facts import facts.zip --author devalbo"
-      Then it prints:
+      When facts.zip is imported into the set's store
+      Then it prints, the JSON store's own line aside:
         """
         dalbo: imported 2 sliceAdded, 1 repoNamed into …/store, as …, for devalbo
         dalbo: checked: the store exports as the zip
@@ -57,8 +57,8 @@ Feature: dalbo facts import
     Scenario: an older dalbo's messages, rewritten on import
       Given the store hasn't been set up
       And old.zip is an export from the version before slice-012c's, holding old messages: one replaced, addressed, seen, answered and accepted
-      When I run "pnpm dalbo facts import old.zip --author devalbo"
-      Then it prints:
+      When old.zip is imported into the set's store
+      Then it prints, the JSON store's own line aside:
         """
         dalbo: imported 9 rowLabelled, 3 slikWritten, 2 slikRelatesTo, 1 slikAddressedTo, 1 slikSeen into …/store, as …, for cl-vk7, devalbo, cl-albo1
         dalbo: rewrote 7 rows an older dalbo wrote, each written anew and labelled migrated:
@@ -118,12 +118,13 @@ Feature: dalbo facts import
         | slice     | name |
         | slice-001 | one  |
       And I run "pnpm dalbo facts export facts.zip --author devalbo"
-      When I run "pnpm dalbo facts import facts.zip --author devalbo"
+      When facts.zip is imported into the set's store
       Then it prints:
         """
-        dalbo: IMPORT_NOT_EMPTY: …/store holds a store already: a config, …
+        dalbo: IMPORT_NOT_EMPTY: …/store holds a store already: a …
           import builds a new store only: name a folder with none in it, with DALBO_STORE_DIR
         """
+      And what it prints names a config
       And it exits 2
       And nothing was written
 
@@ -134,7 +135,7 @@ Feature: dalbo facts import
         """
         not a zip
         """
-      When I run "pnpm dalbo facts import facts.zip --author devalbo"
+      When facts.zip is imported into the set's store
       Then it prints:
         """
         dalbo: IMPORT_INVALID: …/facts.zip can't be imported: it isn't a zip, or it has a comment

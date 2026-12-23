@@ -27,7 +27,7 @@ Feature: dalbo label, for a message
 
   Rule: A response by an agent the message is to
 
-    @slice:012c @test-id:LABEL-01
+    @slice:012c @test-id:LABEL-01 @store-setup:each
     Scenario: accepted
       When I run "pnpm dalbo label cl-vk7/181 accepted --author cl-rv1"
       Then it prints:

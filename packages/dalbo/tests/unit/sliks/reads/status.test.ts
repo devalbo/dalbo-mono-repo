@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
-import { countOf, rx, tx, txWorld } from "../txWorld.ts";
+import { countOf, rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `dalbo status [--agent <agent>]` (slice-012e, Design 3; STATUS-01 and STATUS-02 as units): a line

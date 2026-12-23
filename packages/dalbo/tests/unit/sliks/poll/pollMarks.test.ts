@@ -4,7 +4,7 @@ import { pollFor } from "../../../../src/poll/poll.ts";
 import { pendingFileOf, rowsWaiting } from "../../../../src/recording/pending.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { IN_REPO, READ } from "../../../helpers/sliceCommands.ts";
-import { rowsOf, tx, txWorld } from "../txWorld.ts";
+import { rowsOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `poll`'s marks (slice-012d, Design 7; POLL-03, a unit case): written once every part is shown,

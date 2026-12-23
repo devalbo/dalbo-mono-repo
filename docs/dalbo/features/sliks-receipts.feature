@@ -55,7 +55,7 @@ Feature: dalbo sliks receipts
         """
       And it exits 0
 
-    @slice:012d @test-id:REC-01b
+    @slice:012d @test-id:REC-01b @store-setup:each
     Scenario: seen alone
       Given cl-rv1 has run sliks rx
       When cl-vk7 runs "pnpm dalbo sliks receipts --self"

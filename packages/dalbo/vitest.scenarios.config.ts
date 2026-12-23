@@ -6,6 +6,7 @@ import {
   setupFilesWith,
   tagsOfFeatures,
   testReportOf,
+  testRunOf,
 } from "dalbo-vitest-preset";
 import { parseGherkin, quickpickle } from "quickpickle";
 import type { TestProjectInlineConfiguration } from "vitest/config";
@@ -16,15 +17,23 @@ import type { TestProjectInlineConfiguration } from "vitest/config";
  * says which (`scenarios-on-…`, `features-…` until slice-003a2a; devalbo: "use the store-based names"). No
  * coverage: only unit tests count toward it (slice-014). What a tag stops from running is in its
  * list of tags (slice-031f): what's `blocked-by:` anything, as the scenarios that need git are by
- * slice-002e, and `test-phase:by-hand`. Which sets a scenario runs on, `store-setup:`, is held by the
- * steps, as the projects share one transform of each feature, so one list.
+ * slice-002e, and `test-phase:by-hand`. Which sets a scenario runs on, by `store-setup:` and the run, is
+ * `setsFor`'s to say and the steps' to hold, as the projects share one transform of each feature, so one list.
  */
 const SET_NAMES = {
   sqlite: "scenarios-on-sqlite-store",
   evolu: "scenarios-on-evolu-store",
   "jsonl-fs": "scenarios-on-jsonl-fs-store",
-  parity: "scenarios-on-paired-stores",
+  "all-together": "scenarios-on-paired-stores",
 } as const;
+
+const RUN = testRunOf();
+/** `scenarios-whole`, run by its task with no `DALBO_TEST_RUN`, would be an ordinary check under another name. */
+if (process.env["DALBO_SCENARIOS"] === "whole" && RUN === "check") {
+  throw new Error(
+    "the whole scenarios are run with DALBO_TEST_RUN, whole or daily: pnpm check:whole",
+  );
+}
 
 const FEATURES = join(import.meta.dirname, "..", "..", "docs", "dalbo", "features");
 /** Given to the preset, which hasn't quickpickle. Its second word is whether the text is Markdown. */
@@ -71,11 +80,11 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
 
 export default settingsOf(import.meta.dirname, {
   reporters: ["default", "json"],
-  outputFile: { json: testReportOf("scenarios") },
+  outputFile: { json: testReportOf(RUN === "check" ? "scenarios" : "scenarios-whole") },
   projects: [
     featureSet("sqlite"),
     featureSet("evolu"),
     featureSet("jsonl-fs"),
-    featureSet("parity"),
+    featureSet("all-together"),
   ],
 });

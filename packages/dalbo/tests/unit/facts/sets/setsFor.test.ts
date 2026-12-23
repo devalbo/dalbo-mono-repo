@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { TAG_GROUPS } from "dalbo-vitest-preset";
+import { setsFor, storeSetupOf } from "../../../helpers/sets/setsFor.ts";
+
+/** Which store sets each scenario runs on, by its tag and the run (slice-031d, SETS-1): the contract's table, written again. */
+
+const ALL_FOUR = ["sqlite", "evolu", "jsonl-fs", "all-together"];
+const TABLE = [
+  ["any", ["all-together"], ALL_FOUR],
+  ["each", ALL_FOUR, ALL_FOUR],
+  ["with-sqlite", ["all-together"], ["sqlite", "all-together"]],
+  ["with-evolu", ["all-together"], ["evolu", "all-together"]],
+  ["with-json", ["all-together"], ["jsonl-fs", "all-together"]],
+  ["folder-lock", ["all-together"], ["evolu", "jsonl-fs", "all-together"]],
+  ["without-json", ["sqlite", "evolu"], ["sqlite", "evolu"]],
+  ["single", ["sqlite", "evolu", "jsonl-fs"], ["sqlite", "evolu", "jsonl-fs"]],
+  ["sqlite-only", ["sqlite"], ["sqlite"]],
+  ["evolu-only", ["evolu"], ["evolu"]],
+  ["json-only", ["jsonl-fs"], ["jsonl-fs"]],
+  ["all-together", ["all-together"], ["all-together"]],
+  ["sqlite-and-evolu", ["all-together"], ["all-together"]],
+  ["none", ["all-together"], ["all-together"]],
+] as const;
+
+describe("the store sets a scenario runs on", () => {
+  it("has a row for every tag there is", () => {
+    expect(TABLE.map(([setup]) => setup).toSorted()).toEqual(
+      TAG_GROUPS["store-setup"].options.toSorted(),
+    );
+  });
+
+  it.each(TABLE)("%s", (setup, check, whole) => {
+    expect([...setsFor(setup, "check")]).toEqual(check);
+    expect([...setsFor(setup, "whole")]).toEqual(whole);
+    expect([...setsFor(setup, "daily")]).toEqual(whole);
+  });
+
+  it("are by its own tag, with an @ or without, and any where it has none", () => {
+    expect(storeSetupOf(["@slice:031d", "@store-setup:each"])).toBe("each");
+    expect(storeSetupOf(["store-setup:none"])).toBe("none");
+    expect(storeSetupOf(["@slice:031d"])).toBe("any");
+    expect(() => storeSetupOf(["@store-setup:trio"])).toThrow("Invalid option");
+  });
+});

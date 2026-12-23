@@ -5,7 +5,7 @@ import { leavesOf, type UsageLeaf } from "../../../src/recording/marks.ts";
 import { readWords } from "../../../src/recording/reader.ts";
 import type { Declared } from "../../../src/recording/recorded.ts";
 import { scrubWords } from "../../../src/recording/scrub.ts";
-import { leaked, type Secret } from "./secrets.ts";
+import { leaked, type Secret } from "../../helpers/across/secrets.ts";
 import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /**

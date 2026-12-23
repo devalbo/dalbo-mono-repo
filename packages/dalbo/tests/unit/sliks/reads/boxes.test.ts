@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
-import { countOf, ROOT, tx, txWorld } from "../txWorld.ts";
+import { countOf, ROOT, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * Every box imported, for every read (slice-012e, Design 0; answers 9 and 15): a `msg-<N>.md` in

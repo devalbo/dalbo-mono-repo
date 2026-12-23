@@ -6,10 +6,12 @@ import { filePathSchema, JSONL_FS } from "dalbo-facts";
 import { MANIFEST, manifestFileOf, manifestSchema } from "../../../../src/facts/export/manifest.ts";
 import { filesOf, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
 import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
-import { setStore, type Scenario } from "../../../helpers/featureWorld.ts";
+import type { Scenario } from "../../../helpers/featureWorld.ts";
+import { setStore } from "../../../helpers/sets/setStore.ts";
 import { filesUnder, rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { importOf } from "./sliksSteps.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";
+import { rowCountSchema } from "../../../helpers/sets/sets.contract.ts";
 
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 
@@ -58,6 +60,16 @@ const FIXTURES: Readonly<Record<string, string>> = {
   "a message replaced, seen and answered": "chain",
 };
 
+/**
+ * How many rows each leaves in the JSON store alone once it's migrated: each row made anew, a relation made of
+ * another, and a label on each (slice-031d). The one refused is never brought up, so is never compared.
+ */
+const LEFT: Readonly<Record<string, number>> = {
+  "a slikAnswers": 2,
+  "a slikWritten replacing another": 6,
+  "a message replaced, seen and answered": 14,
+};
+
 const logOf = (world: Scenario): string =>
   join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl");
 
@@ -75,6 +87,7 @@ Given(
     );
     await mkdir(dirname(logOf(world)), { recursive: true });
     await writeFile(logOf(world), await readFile(fixture, "utf8"), { flag: "a" });
+    world.rowsPutIn(JSONL_FS, rowCountSchema.parse(LEFT[row] ?? 0));
   },
 );
 
@@ -196,7 +209,7 @@ Then("the JSON store still claims the version before slice-012c's", async (world
 // Each of the set's stores brought up, one a run as a pair or trio has it, stopping at the first refused (G9).
 When("facts migrate is run on each of the set's stores", async (world: Scenario) => {
   const set = setStore();
-  const stores = set === "parity" ? ["sqlite", "evolu", JSONL_FS] : [set];
+  const stores = set === "all-together" ? ["sqlite", "evolu", JSONL_FS] : [set];
   for (const store of stores) {
     await world.runAsAsked(`DALBO_STORE=${store} pnpm dalbo facts migrate --author devalbo`);
     if (world.ran.code !== 0) return;

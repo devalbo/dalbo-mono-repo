@@ -93,9 +93,13 @@ describe("a test's options", () => {
   });
 
   it("give no tags where they say none, or there are none", () => {
-    expect(
-      read(`it("a", throwing);`, `it("b", throwing, 5);`, `it("c", { timeout: 5 }, a);`),
-    ).toEqual(found([carrying("test", 1, []), carrying("test", 2, []), carrying("test", 3, [])]));
+    const text = [
+      `it("a", throwing);`,
+      `it("b", throwing, 5);`,
+      `it("c", { timeout: 5 }, a);`,
+      `it("d", () => {}, SLOW);`,
+    ];
+    expect(read(...text)).toEqual(found(text.map((_, at) => carrying("test", at + 1, []))));
   });
 
   it("isn't read where it doesn't parse, and it says at which line", () => {

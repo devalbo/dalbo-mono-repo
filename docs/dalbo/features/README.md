@@ -11,6 +11,7 @@ are developed").
 | -------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | Every command              | [common.feature](common.feature): the author, the repo, Node, the stores, the usage       | built (slice-001, slice-002a)                       |
 | Every command, at once     | [store-held.feature](store-held.feature): a store another dalbo holds, or writes to       | built (slice-033)                                   |
+| Every command, unwritable  | [store-read-only.feature](store-read-only.feature): each store alone, read-only           | built (slice-031a, slice-031d)                      |
 | `dalbo slice add`          | [slice-add.feature](slice-add.feature)                                                    | built (slice-001, slice-002a)                       |
 | `dalbo slice start`        | [slice-start.feature](slice-start.feature)                                                | built (slice-002a)                                  |
 | `dalbo slices`             | [slices.feature](slices.feature)                                                          | built (slice-001, slice-002a)                       |
@@ -31,7 +32,7 @@ are developed").
 (slice-024): the verification's [secrets-scan.feature](secrets-scan.feature), and the build's own
 [secrets-scan-repo.feature](secrets-scan-repo.feature), `scrubCheck.ts --repo`, and
 [secrets-scan-row.feature](secrets-scan-row.feature), `--row`, each with its own steps and stand-in for git (`scrubCheck
-runs with`, `scrubCheck is run with`). They open no store, so they run in the parity set alone.
+runs with`, `scrubCheck is run with`). They open no store, so they run once, in the all-together set.
 
 ## How a contract is kept
 
@@ -43,7 +44,7 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
   one behaviour a scenario, `Given`s that say the situation and not the commands, no quotes in
   quotes, exact outputs with shared texts named once, every Rule's outcome checked (a refusal
   checks `nothing was written`), only the set-up a scenario uses, real data, the tags as fixed.
-- **An entry split into scenarios keeps its id, lettered** (`@ADD-03a`, `@ADD-03b`), so the
+- **An entry split into scenarios keeps its id, lettered** (`@test-id:ADD-03a`, `@test-id:ADD-03b`), so the
   numbering still traces.
 - **A command's refusals that share every step are one `Scenario Outline`,** a row each, its id in
   the table's first column, `id`, the Outline tagged with the group's where it has one (`@test-id:START-25`
@@ -59,20 +60,21 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
   is named in a comment above it. From `packages/dalbo`, `npx vitest run --config vitest.scenarios.config.ts`
   runs them all, `--tagsFilter test-id:START-07` one, `--tagsFilter slice:012d` a slice's, and
   `../../docs/dalbo/features/label.feature:30` the one at that line, whatever its tags.
-- **Every scenario runs in each store's set** (slice-003a1, Design 1): four vitest projects,
-  `scenarios-on-sqlite-store`, `scenarios-on-evolu-store`, `scenarios-on-jsonl-fs-store` (slice-003a3; slice-022b) and
-  `scenarios-on-paired-stores` (named `features-sqlite`, `features-evolu` and `features-parity` until
-  slice-003a2a), each running dalbo with that `DALBO_STORE`, so a failure names its store. Each feature's
+- **A scenario runs on all the stores together, and on a store alone only where that could differ** (slice-031d). There are
+  four vitest projects, a set each: `scenarios-on-sqlite-store`, `scenarios-on-evolu-store`, `scenarios-on-jsonl-fs-store`
+  and `scenarios-on-paired-stores`, which has all three. Each runs dalbo with that `DALBO_STORE`, so a failure names its
+  store. Which sets a scenario runs in is by its `@store-setup:` and the run (`setsFor`,
+  [`setsFor.ts`](../../../packages/dalbo/tests/helpers/sets/setsFor.ts)): an ordinary check has it once;
+  `DALBO_TEST_RUN=whole`, and a daily, on every store it could differ on. Each feature's
   Background says so, `Given the store is the set's`, which sets the scenario's store up with `dalbo
   init --store` and the set's store (slice-003a2c): the JSON store at `records/` in the scenario's
-  folder, and in the parity set the trio, SQLite, Evolu and the JSON store, but the pair for a
+  folder, and in the all-together set the trio, SQLite, Evolu and the JSON store, but the pair for a
   scenario about it (`@store-setup:sqlite-and-evolu`) or one starting from version 1, which was the pair's (slice-003a3). A
   write's line says `to {{store}}` (`sqlite`, `evolu`, `jsonl-fs`, or `sqlite, evolu and jsonl-fs`); `the
   stores hold N` counts the scenario's stores, and any other none; and after each scenario the store's
   folder, and the JSON store's root, hold none of the set's others, so a set whose store didn't reach
   dalbo fails. In the JSON set, a scenario that starts from version 1 is skipped, as the JSON store
-  has none, and so are `facts import`'s and ALL-26, until the questions on them are settled
-  (`jsonStoreSteps.ts`). `nothing was written` compares the stores' facts when they're current, and the folder's
+  has none. `nothing was written` compares the stores' facts when they're current, and the folder's
   files, by name, size and content, when they aren't, since opening one would change it (slice-003a2c,
   G1). `Given
   DALBO_STORE is unset` runs dalbo's own default instead (ALL-19).
@@ -80,11 +82,26 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
   the groups and their values are `TAG_GROUPS` in
   [`tags.contract.ts`](../../../packages/vitest-preset/src/tags/tags.contract.ts), and `pnpm check` refuses any other
   (`:test-tags`), naming the file and line. Tags add up from the Feature down, so a group that takes one value is said once.
-- **`@store-setup:` says which stores' sets a scenario runs on,** and every set where it isn't said. `sqlite-and-evolu` is
-  about the pair, or one store of it (`STORE_PARITY`, `facts copy`, the timings, a store made read-only), in the parity set
-  only; `all-together`, there too, on the trio; `with-sqlite`, `with-evolu` and `with-json`, that store's set and the parity
-  set; `sqlite-only` and the like, that store's alone; `without-json`, SQLite's and Evolu's; `single`, each but the parity
-  set; `folder-lock`, each but SQLite's. The steps skip the others, as the projects share one transform of each feature.
+- **After each scenario on all the stores together, every row is compared whole across the three** (slice-031d), since a list
+  there gives SQLite's rows and holds the others to them by id and author alone. A difference fails the scenario, whatever its
+  steps said. A step that puts rows in one store by hand says how many, `world.rowsPutIn`; one that breaks a store,
+  `world.brokenByHand`. A scenario that ends with no three current stores has a row in
+  [`lookedAt.ts`](../../../packages/dalbo/tests/helpers/sets/lookedAt.ts), or it fails.
+- **`@store-setup:` says which stores a scenario is about,** and so which sets it runs in:
+
+  | `@store-setup:`                          | In an ordinary check  | In a whole one, and a daily       |
+  | ---------------------------------------- | --------------------- | --------------------------------- |
+  | none written, or `any`                   | all together          | all four                          |
+  | `each`: one a command, for a store alone | all four              | all four                          |
+  | `with-sqlite`, `with-evolu`, `with-json` | all together          | that store's, and all together    |
+  | `folder-lock`                            | all together          | Evolu's, JSON's, and all together |
+  | `without-json`                           | SQLite's and Evolu's  | the same                          |
+  | `single`                                 | each store's alone    | the same                          |
+  | `sqlite-only`, `evolu-only`, `json-only` | that store's          | the same                          |
+  | `all-together`                           | all together          | the same                          |
+  | `sqlite-and-evolu`: about those two      | all together, as them | the same                          |
+  | `none`: it opens no store                | once, all together    | the same                          |
+
 - **The steps are few and fixed** (slice-002a3's plan, as slice-002a3a's and slice-002a2's amend it), in
   [`packages/dalbo/tests/integration/steps/steps.ts`](../../../packages/dalbo/tests/integration/steps/steps.ts),
   the store's in [`storeSteps.ts`](../../../packages/dalbo/tests/integration/steps/storeSteps.ts), and the
@@ -94,7 +111,7 @@ runs with`, `scrubCheck is run with`). They open no store, so they run in the pa
   time, a path): one character or more of that line, never a line's end. Words are dalbo's
   promise: changing what an entry says changes the contract.
 - **`@store-setup:none` marks what opens no store** (slice-024's secrets scan, the commit message's check): run once, in the
-  SQLite set, skipped in the others by the steps. The scan's runs aren't `pnpm dalbo`: `When scrubCheck runs with <args>` runs the
+  all-together set, skipped in the others by the steps. The scan's runs aren't `pnpm dalbo`: `When scrubCheck runs with <args>` runs the
   bin in the scenario's folder, a stand-in git first on its PATH listing the files the `Given`s say, never real git.
 - **`@blocked-by:slice-002e` marks a scenario that needs git.** Every run skips what's `@blocked-by:` a slice or an item; slice-002e's e2e tier
   runs it, and defines the steps that make its branches (`slice-001's branch has been made with its

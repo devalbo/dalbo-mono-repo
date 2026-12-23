@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ranIn, rowsOf, writeIn } from "../../helpers/commandsRun.ts";
 import { pendingFilesOf, pendingTextOf } from "../../helpers/locks/pending/pendingFiles.ts";
 import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
-import { leaked, type Secret, SECRETS } from "../../property/secrets/secrets.ts";
+import { leaked, type Secret, SECRETS } from "../../helpers/across/secrets.ts";
 import { joined } from "dalbo-facts/shared-test";
 
 /**

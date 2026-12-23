@@ -25,7 +25,7 @@ Feature: dalbo sliks, the list
 
   Rule: Every message, oldest first, a line each agent it's to
 
-    @slice:012e @test-id:SLIKS-01
+    @slice:012e @test-id:SLIKS-01 @store-setup:each
     Scenario: three messages: imported, a request, and one to nobody
       Given cl-rv1 has run "pnpm dalbo sliks tx "please review" --to cl-vk7"
       And cl-albo1 has run "pnpm dalbo sliks tx "a note" --to nobody --label smell"

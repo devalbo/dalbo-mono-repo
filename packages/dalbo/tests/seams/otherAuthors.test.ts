@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { everyEvoluStore, type OtherAuthors } from "dalbo-store-evolu";
 import { type DalboFacts, FACTS, type Agent, agentSchema, type DisposableStore } from "dalbo-facts";
 import { memoryStore, sliceAddedFact } from "dalbo-facts/shared-test";
-import { AUTHOR } from "./looks/partsInMemory.ts";
+import { AUTHOR } from "../helpers/across/partsInMemory.ts";
 
 /**
  * slice-033's `OtherAuthors` (its contract, cases 5 and 15): who's there looked for at each list, each

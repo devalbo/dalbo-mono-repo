@@ -125,7 +125,7 @@ Feature: dalbo facts copy
   Rule: Three stores, each filled from the others
 
     The trio (slice-003a3, Designs 5 and 6): SQLite, Evolu and the JSON store. cl-rv1's checks,
-    written before the code. The parity set is the trio's, but for a scenario about the pair,
+    written before the code. The all-together set is the trio's, but for a scenario about the pair,
     `@store-setup:sqlite-and-evolu`, set up as the pair: so COPY-09 sets up the trio itself, and COPY-10 adds to the pair.
 
     # W1 in slice-003a3's verification.

@@ -5,7 +5,7 @@ import { cli } from "../../../helpers/cli.ts";
 import type { Fake } from "../../../helpers/fakeContext.ts";
 import { idOf } from "dalbo-facts/shared-test";
 import { IN_REPO, READ } from "../../../helpers/sliceCommands.ts";
-import { rowsOf, tx, txWorld } from "../txWorld.ts";
+import { rowsOf, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `poll`'s half of RX-06 (slice-012d, Design 7; a unit case, found missing at cl-rv1's sign-off,

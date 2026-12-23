@@ -138,6 +138,23 @@ const inTests = (...fences: readonly Fence[]): DummyRuleMap => ({
   ],
 });
 
+/** The kinds of test, each a folder of its own under a package's `tests/`. */
+const TEST_KINDS = ["unit", "seams", "property", "integration"] as const;
+
+/**
+ * A package's tests under `folder`: `fences`, and no kind from another's folder, nor from what they all share, since a
+ * kind's task reruns for its own folder and the helpers alone (slice-031d).
+ */
+const testsIn = (folder: string, ...fences: readonly Fence[]) =>
+  [null, ...TEST_KINDS].map((own) => ({
+    files: [own === null ? `${folder}/**/*.ts` : `${folder}/${own}/**/*.ts`],
+    rules: inTests(...fences, {
+      regex: String.raw`^\.{1,2}/(?:\.\./)*(?:tests/)?(?:${TEST_KINDS.filter((kind) => kind !== own).join("|")})/`,
+      message:
+        "a kind of test takes nothing from another kind's folder: what they share is in tests/helpers/ (slice-031d)",
+    }),
+  }));
+
 export default defineConfig({
   ignorePatterns: [
     "archive",
@@ -230,12 +247,13 @@ export default defineConfig({
       rules: refusing(FENCES.evolu, FENCES.v1),
     },
     {
-      files: ["packages/*/tests/**/*.ts", "packages/*/shared-test/**/*.ts"],
+      files: ["packages/*/shared-test/**/*.ts"],
       rules: inTests(FENCES.storesTests, FENCES.dalbosTests),
     },
+    ...testsIn("packages/*/tests", FENCES.storesTests, FENCES.dalbosTests),
     // These two put the stores together, so they set up from each store's; the second from dalbo's too.
-    { files: ["packages/dalbo/tests/**/*.ts"], rules: inTests(FENCES.dalbosTests) },
-    { files: ["packages/store-tests/tests/**/*.ts"], rules: inTests() },
+    ...testsIn("packages/dalbo/tests", FENCES.dalbosTests),
+    ...testsIn("packages/store-tests/tests"),
     ...limitOverrides(workspacePackages(import.meta.dirname)),
   ],
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cli } from "../../../helpers/cli.ts";
-import { rx, tx, txWorld } from "../txWorld.ts";
+import { rx, tx, txWorld } from "../../../helpers/across/txWorld.ts";
 
 /**
  * `sliks owed` (slice-012d, Design 3; the contract's answer 15): each direct request seen and still

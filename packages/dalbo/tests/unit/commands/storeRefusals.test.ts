@@ -9,7 +9,7 @@ import { fakeContext, path, workspaceFiles } from "../../helpers/fakeContext.ts"
 import { idOf, sliceAddedFact } from "dalbo-facts/shared-test";
 import { JSON_ROOT } from "dalbo-store-json/shared-test";
 import { plainResult } from "../../helpers/plainError.ts";
-import { TRIO_SEEN } from "../../helpers/trio.ts";
+import { TRIO_SEEN } from "../../helpers/sets/trio.ts";
 
 /** What a command says when its stores differ or refuse, over the trio (slice-003a3, part 5). */
 
