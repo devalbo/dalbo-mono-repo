@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { globSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { defaultBranded } from "dalbo-brands";
 import { z } from "zod";
@@ -14,10 +14,11 @@ const manifestSchema = z.looseObject({
   name: nameSchema,
   dependencies: z.record(nameSchema, rangeSchema).default({}),
 });
+/** Each folder with a package.json: one left with none, its branch switched away from, is no package. */
 const FOLDERS = new Map(
-  readdirSync(PACKAGES).map((folder) => {
-    const text = readFileSync(join(PACKAGES, folder, "package.json"), "utf8");
-    return [manifestSchema.parse(JSON.parse(text)), `packages/${folder}`] as const;
+  globSync("*/package.json", { cwd: PACKAGES }).map((file) => {
+    const text = readFileSync(join(PACKAGES, file), "utf8");
+    return [manifestSchema.parse(JSON.parse(text)), `packages/${dirname(file)}`] as const;
   }),
 );
 
