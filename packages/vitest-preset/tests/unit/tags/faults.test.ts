@@ -68,6 +68,8 @@ const outline = (...own: readonly string[]) => [
   carrying("examples", 9, ["test-id:AB-03"], [1, 3]),
 ];
 
+const setUp = (value: string) => `it("a", { tags: ["store-setup:${value}"] }, () => {});`;
+
 describe("two tags of a group that takes one", () => {
   it("are said at the second, on the same test, the same tag twice too", () => {
     const tags = ["store-setup:any", "store-setup:any", "test-phase:check+"];
@@ -89,8 +91,7 @@ describe("two tags of a group that takes one", () => {
   });
 
   it("aren't said of two tests written on their describe's line", () => {
-    const one = (tag: string) => `it("${tag}", { tags: ["store-setup:${tag}"] }, () => {});`;
-    const text = `describe("a", () => { ${one("any")} ${one("each")} });`;
+    const text = `describe("a", () => { ${setUp("any")} ${setUp("each")} });`;
     expect(faultsIn({ [UNIT]: text })).toEqual([]);
   });
 

@@ -65,6 +65,16 @@ describe("a feature's scenarios", () => {
     expect(passedIn(tests)).toEqual(titles);
   });
 
+  it("are all a Rule's by the Rule's own line, and never by another's", async () => {
+    const tests = await small.ran([`features/small.feature:${lineOf("Rule: a rule")}`]);
+    expect(passedIn(tests)).toEqual([
+      "Scenario Outline: row 1",
+      "Scenario Outline: row 2",
+      "Scenario Outline: row 3",
+      "Scenario: last",
+    ]);
+  });
+
   it("is run by its line though a tag would skip it, an Outline's rows all together", async () => {
     const tests = await small.ran([`features/small.feature:${lineOf("Scenario Outline")}`]);
     expect(passedIn(tests)).toEqual(["1", "2", "3"].map((row) => `Scenario Outline: row ${row}`));

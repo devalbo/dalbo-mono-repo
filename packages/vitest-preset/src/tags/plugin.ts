@@ -1,4 +1,7 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { globSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { CacheKeyIdGenerator } from "vitest/node";
 import { type DeclaringCall, declaringCalls } from "./calls.ts";
 import { taggedInFeature } from "./inFeature.ts";
 import { linesOf } from "./inTypeScript.ts";
@@ -53,7 +56,7 @@ const inMap = (linesOn: number): string => {
   return digits(linesOn * 2);
 };
 
-/** Each line of `code` mapped to the feature's line its test is of, or to none. */
+/** Each line of `code` mapped to the feature's line its test or describe is of, or to none. */
 const mappingsOf = (lines: readonly (number | null)[]): string => {
   let last = 1;
   return lines
@@ -74,9 +77,8 @@ export const withTags = (
 ) => {
   if (read.is === "does-not-parse") throw new Error(`${feature.id} doesn't parse as a feature`);
   // One that has a title alone is quickpickle's own, for a feature with nothing in it.
-  const tests: readonly DeclaringCall[] = declaringCalls(written).filter(
-    ({ on, args }) => on === "test" && args.length > 1,
-  );
+  const calls: readonly DeclaringCall[] = declaringCalls(written);
+  const tests = calls.filter(({ on, args }) => on === "test" && args.length > 1);
   const expected = expectedFrom(read.tagged);
   if (tests.length !== expected.length) {
     throw new Error(
@@ -85,6 +87,13 @@ export const withTags = (
   }
   const lineOf = linesOf(written);
   const lines: (number | null)[] = written.split("\n").map(() => null);
+  // The feature and each Rule, a describe each, are at their own lines too: left at the line they have in the code
+  // written, one would be run for a scenario whose line in the feature is the same.
+  const groups = read.tagged.filter(({ on }) => on === "feature" || on === "rule");
+  const describes = calls.filter(({ on }) => on === "describe").map(({ start }) => lineOf(start));
+  for (const [index, { line }] of groups.entries()) {
+    for (const at of describes.slice(index, index + 1)) lines.fill(line, at - 1, at);
+  }
   let code = "";
   let upTo = 0;
   const paired = tests.flatMap(({ start, end, args }, index) =>
@@ -111,9 +120,26 @@ export const withTags = (
   };
 };
 
+/** This folder's code, as one word: what a feature is made into depends on it. */
+const ownCode = (): string => {
+  const hash = createHash("sha256");
+  for (const file of globSync("*.ts", { cwd: import.meta.dirname }).toSorted()) {
+    hash.update(readFileSync(join(import.meta.dirname, file)));
+  }
+  return hash.digest("hex");
+};
+
 /** The plugin, put after quickpickle's, whose `parseGherkin` it's given. */
 export const featureTags = (parse: ParseGherkin) => ({
   name: "dalbo-feature-tags",
+  // Vitest keeps what a file is made into on disk from run to run, by the file, the config and what that imports by its
+  // path, which a package isn't: without this, a change here would go on giving the features made before it.
+  configureVitest: (vitest: {
+    readonly defineCacheKeyGenerator: (generator: CacheKeyIdGenerator) => void;
+  }) => {
+    const code = ownCode();
+    vitest.defineCacheKeyGenerator(({ id }) => (id.endsWith(".feature") ? code : undefined));
+  },
   transform: (written: string, id: string) => {
     if (!id.endsWith(".feature")) return null;
     const text = testFileTextSchema.parse(readFileSync(id, "utf8"));

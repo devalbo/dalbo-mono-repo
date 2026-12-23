@@ -45,12 +45,13 @@ describe("a feature's tests, for Vitest", () => {
     ]);
   });
 
-  it("are at their scenarios' lines, and the rest at none", () => {
+  it("are at their scenarios' lines, its feature and Rule at their own, and the rest at none", () => {
     const { id, given } = pluginOn(FEATURE, ...WRITTEN);
     const map = given()?.map;
     expect(map?.sources).toEqual([id]);
-    // `AAMA`: six lines on from the first, the 7th; `AAQA`: eight more, the 15th.
-    expect(map?.mappings).toBe(";AAMA;AAAA;AAAA;;AAQA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;;");
+    // The feature a line on from the first, the 2nd; its scenario 5 more, the 7th; the Rule 5 more, the 12th; and its
+    // Outline 3 more, the 15th.
+    expect(map?.mappings).toBe("AACA;AAKA;AAAA;AAAA;AAKA;AAGA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;;");
   });
 
   it("are at their lines in a long feature too", () => {
@@ -77,5 +78,25 @@ describe("a feature's tests, for Vitest", () => {
     expect(() => withTags(textOf(""), feature, { is: "does-not-parse", line: null })).toThrow(
       "a.feature doesn't parse as a feature",
     );
+  });
+});
+
+describe("a feature's tests, kept on disk", () => {
+  it("are kept by Vitest from run to run by this plugin's code too, and no other file is", () => {
+    const keys: (string | undefined)[] = [];
+    featureTags(parseTo(FEATURE)).configureVitest({
+      defineCacheKeyGenerator: (generator) => {
+        const asked: Omit<Parameters<typeof generator>[0], "environment"> = {
+          id: "a.feature",
+          sourceCode: "",
+        };
+        for (const id of ["a.feature", "b.feature", "a.test.ts"]) {
+          const key: unknown = Reflect.apply(generator, undefined, [{ ...asked, id }]);
+          keys.push(typeof key === "string" ? key : undefined);
+        }
+      },
+    });
+    expect(keys[0]).toMatch(/^[0-9a-f]{64}$/u);
+    expect(keys).toEqual([keys[0], keys[0], undefined]);
   });
 });
