@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TAG_GROUPS } from "dalbo-vitest-preset";
-import { setsFor, storeSetupOf } from "../../helpers/sets/setsFor.ts";
+import { setsFor, storeSetupOf } from "../../../helpers/sets/setsFor.ts";
 
 /** Which store sets each scenario runs on, by its tag and the run (slice-031d, SETS-1): the contract's table, written again. */
 

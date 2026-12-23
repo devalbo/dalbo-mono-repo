@@ -15,14 +15,14 @@ import { evoluFolderSchema } from "dalbo-store-evolu";
 import { jsonRootSchema } from "dalbo-store-json";
 import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
 import { tempFolder } from "dalbo-vitest-preset";
-import type { Migration } from "../../../src/facts/layout/config.ts";
-import { writeConfig } from "../../../src/facts/layout/make.ts";
-import { logsOf, rootOf } from "../../helpers/jsonStoreHeld.ts";
-import { storeOf } from "../../helpers/realDalbo.ts";
-import { evoluAlone, sqliteAs } from "../../helpers/sets/parityStores.ts";
-import { differencesSaid, rowsCompared } from "../../helpers/sets/rowsCompared.ts";
-import { type RowsCompared, rowCountSchema } from "../../helpers/sets/sets.contract.ts";
-import { configOf, type Held, VERSION_3, VERSION_4 } from "../../helpers/storeConfigs.ts";
+import type { Migration } from "../../../../src/facts/layout/config.ts";
+import { writeConfig } from "../../../../src/facts/layout/make.ts";
+import { logsOf, rootOf } from "../../../helpers/jsonStoreHeld.ts";
+import { storeOf } from "../../../helpers/realDalbo.ts";
+import { evoluAlone, sqliteAs } from "../../../helpers/sets/parityStores.ts";
+import { differencesSaid, rowsCompared } from "../../../helpers/sets/rowsCompared.ts";
+import { type RowsCompared, rowCountSchema } from "../../../helpers/sets/sets.contract.ts";
+import { configOf, type Held, VERSION_3, VERSION_4 } from "../../../helpers/storeConfigs.ts";
 
 /** Every row compared across the three stores (slice-031d, ROWS-1 and ROWS-2), on real ones, each written alone. */
 
