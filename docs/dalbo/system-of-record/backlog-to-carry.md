@@ -218,7 +218,7 @@ msg 115); it leaves this page once slice-017 lands.
      time"): a test's own steps, a spawn, a store opened, a migration's moves, measured as it runs and kept beside its
      result (`measured`), never asserted on, so the trend and the rough regions show over runs, not one run's number. By hand meanwhile: each hand-off's `pnpm check --force` times, the whole and each vitest
      run's, a row in `timings.md` as well as in the message. _Needs first:_ slice-003a (`dalbo check`, a run recorded);
-     beside slice-003c's estimate beside the actual.
+     beside slice-003c's estimate beside the actual. **By hand from 2026-12-22, every clanker's named check runs:** [check estimates](check-estimates/README.md) (devalbo: "i'd love to copy that pattern here"). dalbo then keeps the time and the load itself, and asks only for the guess and its reason.
 119. **The blocks clankers give, by kind: one shared name each, and the dalbo command each becomes.** devalbo, 2026-12-15,
      through cl-ops1 msg 131: "it'd be good to develop a shorthand/naming scheme for these more common command sets and
      propose dalbo commands for them along with arguments so we can come to a shared definition/understanding"; then, of
@@ -537,7 +537,10 @@ msg 115); it leaves this page once slice-017 lands.
      feature tests that touch code areas modified... full check is more of a post-reconciliation step". The plan
      template's "done" already names a head's `--quick`; nothing builds it. **To design:** how a change's code areas map
      to the tests touching them (moon's affected tasks, vitest's `--changed`, the code regions of item 19), and where
-     the full check stays required (a hand-off's head, the reconciliation, the candidate). _Needs first:_ nothing.
+     the full check stays required (a hand-off's head, the reconciliation, the candidate).
+     **By area, and with an estimate** (devalbo, 2026-12-22: "do we not have quick checks for a package/subpackage/area of code yet? i think we hve that in bfg monorepo as well and estimates for areas like that could be useful as well").
+     **bfg-mono-repo's** (at `7ce6e0de0`), `pnpm merge:check --quick`: every check for the packages a branch changes, their unit tests included; the type check for the packages depending on them; the conformance and integration tests of every package the change reaches; the repo-wide checks. Every package when a change reaches past one, and it says so. It ends naming the commit; `--uncommitted` tries work in progress, and that run doesn't count.
+     **cl-albo1's proposal:** the area is a package, once slice-031b has made dalbo's one into five, and a folder within one where that's still too much. Each run is kept as `quick`, its area, time, load and how much came from the cache, and dalbo gives the estimate itself, a range from that area's past runs. **Nobody writes one by hand:** devalbo, the same day, kept those to the named runs, "not quick or ad hoc". **Drafted 2026-12-22,** as the first step of slice-031f's test phases (devalbo: "quick checks might want to be integrated into our test types from earlier slice as well"): `slices/slice-031/quick-check.plan-draft.md`. _Needs first:_ slice-031b for the areas, slice-031f for the phases, slice-031d for each kind's own inputs; item 118 for the times.
 160. **`slice add --owner <agent>`: a slice added and its owner assigned in one command.** devalbo, 2026-12-20, after
      running three `slice add --purpose` and four `slice assign` lines for slice-012c's halves: "could we maybe do
      purpose and assignment as a single command option?"; asked which form, "slice add --owner": for any slice, purpose
@@ -898,6 +901,9 @@ closeout, in `retro.md` beside it (merging.md 5)."
     elsewhere a flag (`--changelog <folder>` or `--no-changelog`), so `init` never guesses; changed later in the config.
     Said in the dalbo-work skill too (on `main`, carried with the next slice's docs), so a project taking dalbo in has
     it from its first day.
+    **No standing hook; the wait is the hook** (devalbo, 2026-12-21, then: "the poll hook should start/stop with the polling command"; asked which, "while poll runs... i will configure via time allowed to block/wait for"): whatever keeps a clanker waiting exists
+    only while the poll devalbo triggers runs, its time devalbo's to give (`--wait <duration>`), and is gone when a
+    message comes or the time is up; nothing waits between polls. slice-012d's standing hook is removed (item 195).
 
 188. **The software principles ship with dalbo.** devalbo, 2026-12-21: "it'd be good to state them in here, so other
      projects i work on get them included with this tool". They're stated in the guide,
@@ -959,3 +965,166 @@ closeout, in `retro.md` beside it (merging.md 5)."
 194. **slice-012f's migration script removed** (cl-rp1's slice-012f round 5, 19; its contract's answer 32): once the
      switch-over has landed and every author has run, `packages/dalbo/scripts/migrate-boxes/` goes, its report and pages
      kept on `records`. _Needs first:_ slice-012f.
+     **Folded into slice-012f** (devalbo, 2026-12-21: "we'll need to retire this migration script as part of cleanup/wrap up of this slice"): its wrap-up, contract answer 51.
+     **Then a slice of its own** (devalbo, 2026-12-21: "we're going to need post-migration steps to clean up migration code as a cleanup slice"): after 012f, kind maintenance, its scope in 012f's contract answer 71.
+     **Withdrawn:** devalbo, 2026-12-21: "oh, wait... if cleanup was part of 12f, keep it that way"; 012f's answer 72.
+
+195. **Closed: the hook is kept** (devalbo, 2026-12-22: "let's keep the hook, but can we have it print a line that it's firing whenever it fires?"), once told what it does,
+     which cl-albo1 had described wrongly the day before; item 187 stands alone. ~~**slice-012d's poll hook removed; a poll is triggered by hand** (devalbo, 2026-12-21: "i'd rather trigger the poll hook manually and NOT have it be a hook"): its entry
+     `skills/dalbo-work/poll-hook.settings.json`, its function and bin, and the skill's words for it go; `poll --check`
+     and `--exit-code` stay, as flags a person or a script may use. slice-012f no longer turns it on (its "Done when").
+     Small enough to ride the slice after slice-012f, with item 194. _Needs first:_ slice-012f.
+     The waiting comes back as item 187's `--wait`, alive only while a poll runs (devalbo, 2026-12-21, then: "the poll hook should start/stop with the polling command"; asked which, "while poll runs... i will configure via time allowed to block/wait for"); 195 and 187 go
+     together.~~
+
+196. **A slice that lands in parts, its state saying so.** cl-ops1, slice-012f's build land (msg 226): the build is on
+     `main` at `e6e641b7`, and the switch-over and the script's retirement (part 12) are still to come, but `slice set`
+     has no state for "landed, a part to come". Its state doesn't move, its note can't be set alone (item 191), and
+     `slices` suggests `--state landed-on-parent` now that its branch is merged, which is wrong and isn't to be run.
+     Wished: either a state of its own (`partly-landed`, its parts named), or each land recorded as a fact on the slice
+     (`slice land <slice> --part <n> --commit <hash>`), shown in `slices` and its page, with `slices` making no suggestion
+     while a part waits. Kept by hand in `landing.md` till then. With item 191. **Chosen, the second:** devalbo,
+     2026-12-22: "Each landing recorded (Recommended)". Not designed yet, nor given a slice.
+
+197. **The layout rules' warnings fixed in bulk.** devalbo, 2026-12-22, at slice-023's interview: "Fix in bulk, own slice".
+     Over 13,000 warnings from oxlint's own rules, most of them layout; how many oxlint fixes by itself isn't measured yet,
+     and what it can't is decided then: by hand, or the rule off, with why. A maintenance slice, landing while nothing else
+     is being built, since it touches most files. _Needs first:_ slice-023b.
+
+198. **Every design rule of slice-023 a gate, by a ratchet.** devalbo, 2026-12-22: "Every design rule", asked when a rule
+     holds new code. Each rule's offenders of the day listed and approved, the list only shrinking, new code held to it, as
+     slice-017's limits; `no-throw` in dalbo's form among them. A list for each rule is a lot to approve, so its design
+     asks whether one file holds them all. And for `no-throw`: `transacted` undoes a write only when its body
+     throws (`sqliteStore.ts`:118), so a returned refusal needs a way to undo first (cl-rp1, slice-023's design review). _Needs first:_ slice-023b for oxlint's rules, 023d for bfg's own.
+
+199. **`../` imports to `#src/…`, by a codemod.** devalbo, 2026-12-22, taking on bfg's import smells: "Yes, both, as bfg has them".
+     6,939 of dalbo's 11,936 smells are imports. bfg did it in slice-307, with codemods, and then made the lint refuse `../`, which
+     retired the counts. It touches nearly every file, so it lands while nothing else is being built, and could land with item 197. _Needs first:_ slice-023a, and goes straight after it, before another slice that builds (cl-rp1, slice-023's 16).
+
+200. **A plan's approval is a link to the approval's own fact.** devalbo, 2026-12-22, as a plan's State line was put right by hand after an
+     approval: "ideally, down the road, approval in plan doc would just be "URL-like" link to slice fact about approval". So the plan doesn't
+     say in its own words who approved, when and at what: it names the fact, which holds the approver, the time and the blob
+     approved, and a page rendered from it shows them. By hand today: the State line, an Interview row and a story line each say it, and slice-023's went stale
+     the same day, when the plan changed after its approval. A link to a fact could also show that by itself, the plan's blob no longer the one
+     approved. Its design asks what the link looks like, for any fact and not approvals alone, and where it opens (the terminal, GitHub, a
+     page). _Needs first:_ slice-002c, which makes an approval a fact. _Near:_ slice-019 (documents reached by reference), slice-026 (pages as routes).
+
+201. **Many dalbos at once, tried hard, each daily.** devalbo, 2026-12-22, of the two-at-once runs made by hand for slice-033: "we should have a test suite for some of these to run as higher level daily
+     tests", then "especially if they take chunks of time". A suite of its own, not in `pnpm check`: `pnpm check` keeps the cases that fail every time, and this one holds what's found by chance or takes minutes. First in it, on every
+     store set: two sends at once by one author, known and new (`two-sends-24-pairs.mjs`); a send with plain reads beside it (`slices/slice-031/checks/send-and-reads-at-once.mjs`); writers killed partway, then
+     read; the lock's waits and holds. It says how many of how many failed, keeps the count, the seed and the machine's load a row a daily, and a failure becomes a case that fails every time, in `pnpm check`. It runs
+     its sets side by side, and keeps how long each took. A part of the dailies, cl-ops1's to run. _Needs first:_ slice-033. _Drafted,_ a subslice of slice-031 of its own (devalbo, 2026-12-22): `slices/slice-031/daily-many-at-once.plan-draft.md`; its time measured with no limit yet, and no real git (devalbo, 2026-12-22). And what's slow in `pnpm check` for little could move here (031d).
+
+202. ~~**Two files dalbo's lock doesn't cover.**~~ **Closed by slice-033** (2026-12-23), (a) in 033b and (b) in 033a. Found by cl-albo1, 2026-12-22, by reading, when devalbo asked "does JSON store have anything that could fail because of not having a lock", then "what about file writes/updates?". Neither has been seen to fail.
+     (a) **git:** the lock is between dalbos. A `git add` of `store/` while dalbo writes can commit part of a write, and a merge or checkout that replaces a log while dalbo appends to it can lose the line. Held by hand today: `records.md`, "no dalbo
+     command running". dalbo would hold its own lock round the commit, as `records checkpoint`. (b) **The pending file,** where a read's record waits for its author's next write (`recording/pending.ts`): it's moved aside, read
+     and removed, with no lock, so a row being added at that moment can go with it. What's lost is a line of `dalbo usage`, never a message or a slice. 40 rounds of a send and four reads at once lost none.
+     **(a) is drafted,** as slice-033's last subslice (devalbo, 2026-12-22: "yes, design records checkpoint as a small subslice at end of 33"), and (b) with the subslice before it, the lock's timings: `slices/slice-033/subslices/`.
+
+203. ~~**`pages render --check` holds the store's lock for about a minute.**~~ **Closed by slice-033b** (2026-12-23): 1.62 s, and no longer held throughout. It was 57.4 s on the shared store, 1,818 pages (cl-albo1, 2026-12-22), and longer as pages are added: every row is gone through again for every page (`everyPage`, `pagesWritten.ts`). Every checkpoint's check block runs it, and any other writer
+     meanwhile is refused after ten seconds. Until it's fixed, run it with nobody else writing. In slice-033's last subslice, step 1 (devalbo, 2026-12-22: "As two subslices").
+
+204. **A write can go into a store's old file as `facts migrate` moves it aside.** cl-vk7 msg 284, from the code; tried by cl-albo1, 2026-12-22, on SQLite alone, not through dalbo: a connection opened before the file is moved writes with no error, the new store hasn't the row, and the old file in `backups/` has
+     (`slices/slice-033/checks/write-after-moved-aside.mjs`). A command opens its store, then waits for the lock, so the folder's lock alone doesn't mend it. On the trio the JSON store would still have the row, and the next command would say `STORE_PARITY`, which `facts copy` mends; on SQLite or Evolu alone nothing would say so.
+     The fix: once a command has the lock, it checks the store is still the one it opened, and opens it again if not. Only while a rebuild is run, so until then `facts migrate` is run with nobody else working. _Needs first:_ slice-033; before the next migration that rebuilds.
+
+205. **On SQLite with Evolu, one author's Evolu database can have two writers.** cl-rv1 msg 319, by reading, not tried: a pair's write takes SQLite's lock alone, while `facts copy` and `DALBO_STORE=evolu` take the folder's, so the two don't wait for each other. The shared store is the trio, where the folder's lock covers
+     both. Left out of slice-033 (its contract's C19). The fix: a pair's write takes the folder's lock too. _Needs first:_ slice-033; wanted when a repo runs the pair.
+
+206. **A body that throws leaves the same thing in every store.** cl-rp1 msg 231, of slice-031a, 2026-12-22. After a write, a body that throws has it undone in SQLite and kept in Evolu and the JSON store, so SQLite beside another is
+     `STORE_PARITY` till `facts copy`. Proposed: kept everywhere, since Evolu can't take back what it stored: SQLite commits the writes its body finished. It takes a cause of `STORE_PARITY` away. slice-031a's shared test holds
+     it as it is till then (`THROWN_BODY`, `differs`). _Needs first:_ slice-031a. For devalbo to choose when it's taken up.
+
+207. **slice-034: A slice's life as a Petri net, drawn and checked.** devalbo, 2026-12-22: "i'd like to model the slice idea to design to contract to implementation to rework to merge into parent/main as a petrinet so it can be visualized... this
+     should be its own slice"; then "there'd have to be some spike stuff for library integration". A slice of its own, a spike of the libraries first. Drafted, with a first net: `slices/slice-034/`. Beside item 65
+     (slice-011), which starts from it. Its data and slice-003a2b's `workflows.json` are to be settled as one. devalbo, the same day: "and messages between clankers might be the tokens in the petri nets": a request would name the step it asks for. Then: checks as steps that take time, estimated from past runs, and the fields listed first (`fields.md` there), and clankers as tokens, so it shows who's free and what they could start while a check runs (`busy.md`). The load at a run's start is in slice-003a4's notes.
+
+208. **slice-035: Messages that say what they do, in fields dalbo checks.** devalbo, 2026-12-22: "when a clanker sends a message, should i try to classify it early and use a template/data structure which makes capturing this info hard to screw up?"; "this can become its own slice". Each message's entries (handed off, checked, signed off, sent back with a reason a finding, found myself, answered) given as data to `sliks tx`, refused when wrong, kept as rows. By hand from the same day (messages.md, Sending 3). Drafted: `slices/slice-035/plan-draft.md`. _Needs first:_ slice-033a. Item 207's net reads its rows. **A subslice of it: our history sorted by the same form, and drawn** (devalbo, the same day: "clankers to go through their histories with message sendback/reasoning schema/template and classify each message as an item (if it applies)... turn into a graph structure and maybe visualization"), needing nothing first. Drafted with a trial on slice-012d: `slices/slice-035a/`.
+
+209. **Whom to poll next, and why: `dalbo view polls`.** devalbo, 2026-12-22: "it would be good to see who to poll next and why in a view (so at least having that data easily available as a command would be a good feature)". An answer for each agent: poll it, with each message and why (asks for an answer, handed off, signed off, a finding that blocks); it can wait; it needs none, having seen what it owes; or nothing waits. From rows kept already, and slice-035's entries. The "poll next" line that ends each clanker's reply, computed; item 186's graph of it is the picture, and slice-034's net the steps beyond. A trial to run by hand: `slices/slice-034/poll-next/`. _Needs first:_ slice-035, for the entries as rows; item 101's `dalbo view`.
+
+210. **A changed package reruns the checks of those that use it.** Found by cl-albo1, 2026-12-22, for slice-031b, with moon 2.6.10 in a scratch copy: each task's inputs name its own package's files alone, so a change in `packages/brands` left `dalbo:typecheck` passing from the cache. A run with `--force` isn't fooled. **The fix, tried on that task:** `{ project: "^", group: "sources" }` among its inputs; every task that reads code needs it. **And `/packages/*/package.json`,** as the lint has: a change to a dependency's `exports` reran no types or tests (cl-rp1/241#7). _Needed by:_ slice-031b. **In slice-031a** (devalbo, 2026-12-22, ask 34: "2 - yes").
+
+211. **What a small change after a hand-off has to run.** From slice-012's retro, cl-vk7's; devalbo, 2026-12-22: "Take it (Recommended)". Today it's the full check, 8 to 13 minutes, however small the change. **To design,** by cl-albo1: which changes need less, and what each runs instead, so that a landing's head is still one the full check passed at. A document's change and a test's are the likely first two. _Needs first:_ item 210, or a shorter run passes from an old cache; item 159, the quick check, which would be what it runs.
+
+212. **A block that stops itself when a condition isn't met.** devalbo, 2026-12-22, on slice-012f's retro proposal 1: "ideally the command blocks would fail or abort if the conditions weren't being met anyway". A pasted block goes on past a line that fails; `dalbo cmd` stops at one. So a block's conditions could be its first lines, each a check that fails when it isn't so: the head is the one signed off, the checkout is clean, the sign-off is there, one commit on `main`'s line. **To design:** which conditions dalbo has a check for, and what one says when it stops. Until then they're listed with their proof (merging.md 4). _Needs first:_ nothing for the git ones; slice-035 for a sign-off as a row.
+
+213. **Offer quickpickle the passing of Gherkin's tags to Vitest's own.** devalbo, 2026-12-22: "this might be a good
+     contribution back to quickpickle as well". quickpickle (MIT, `dnotes/quickpickle`) puts tags in titles only, in 1.12.0
+     and 1.13.0-next.0; no issue or pull request there names it, by title, on 2026-12-22. What to offer: a setting, off
+     unless asked for, since Vitest refuses a tag its config doesn't define and older Vitests have none; each scenario's
+     tags given as `tags`, an Outline's rows too; and a helper listing the tags in the feature files, for the config. Tried
+     as a plugin after quickpickle (slice-031e, Design 8), which it would replace. An issue first, asking if it's wanted,
+     then the pull request, after slice-031e has used it. Both are posted by devalbo. **And a second thing to offer:** the
+     right line for each scenario: Vitest is given the made code's, so `file.feature:61` finds nothing.
+
+214. **A write judges the store again once it has the lock.** Found by cl-albo1, 2026-12-22, by reading, from cl-rp1's msg 245. A command judges the stores' version, then waits for the lock, up to ten seconds, then replays a journal and
+     writes. If a newer dalbo migrates in that wait, the older one goes on: it can write rows in the old form, and remove
+     a journal it can't read. slice-033b closes it for `pages render` and the checkpoint, by `stillCurrent`; the ordinary
+     writes have it still, on `main` too. Not tried. **Until then,** nobody runs dalbo while the shared store is migrated:
+     a line of each landing's run sheet. **To design:** the same port asked first under every hold, for each store, and what
+     it costs a write. `writeTo` (`storeAccess.ts`) and `saidAsItIs` (`parity/writes.ts`) turn an error they don't know into
+     a failed write, so both have to let its refusal through (cl-vk7's msg 314). _Needs first:_ slice-033b.
+
+215. **A small file of each full test run, kept and read across.** devalbo, 2026-12-22: "just store stuff in report for
+     now... don't need literal DB when running... querying across reports has been good enough in the past"; "i think bfg monorepo
+     checks did some work to preserve run histories for later analysis". It did: `docs/history/e2e/<timestamp>.json` there, a file a
+     run, 140 of them in 1.7 MB, each with the commit, the time, the machine's load at start and end, and each test's
+     file, name, time, state and tries; pages built from them by `pnpm e2e-history`. By devalbo's words there: "history should be
+     stored in small, undecorated form and committed"; "based on some sort of timestamp so they only get appended to". **Here the same:**
+     `docs/dalbo/system-of-record/history/runs/<timestamp>.json` on `records`, for each full check that's relied on (a
+     hand-off's, a landing's, a daily's), not every run by hand. In it: the commit, the slice, the step, the load, each
+     test file's time, and each test that failed, took over a second or has tags, with its tags, tries and exits in order. The
+     whole report stays in `.check/`, the last one only: `unit-tests.json` alone is 3 MB. **Then a script** that reads
+     across them: slower, sometimes failing, a slice's cost. A task from moon's cache ran nothing, and the file says so. _With:_
+     slice-034's check as a fact; slice-031e's daily rows. _Needs first:_ slice-031f.
+
+216. **Scenarios a person new to dalbo could run by hand.** devalbo, 2026-12-22: "i would REALLY like them written as if a human who
+     wasn't very familiar with tooling was going to have to run the steps manually, so being literal in terms of steps
+     and not trying to be terse will go a long way... the scenario title should help explain WHY the steps are being run,
+     with a sense of the goal the user would have running those steps". The Gherkin guide's rule 2 says the reverse,
+     "Steps say what, not how", and it goes: a `Given` gives the commands that make its state. That's nearer devalbo's first
+     words there, "copy paste setup to get into error state". Rule 1, one `When`, gives way where the advice is followed.
+     **The style is agreed,** the sample's
+     ("i liked your Scenario: Getting back to work when my stores don't match"), by these: **the data a step turns on is
+     given exactly,** the command, the file, the name, the code; **the rest may be descriptive, if it says where to go and what to
+     follow;** a long scenario is a smell, and may say the software needs revisiting more than the scenario; and a step may use any
+     test's helpers. **To decide:** a state no command makes, such as a crash partway, and how its step says so; the 438 there now, all at once
+     or a file as it's touched. **Where it departs from Cucumber's own advice** (devalbo asked,
+     2026-12-22): it says "what, not how" and 3 to 5 steps. For a command line the command is the behaviour, so it's written; the
+     why goes in a description under a short title, which Gherkin allows; and one goal a scenario keeps it from growing.
+     **To hold to it:** somebody who hasn't seen a scenario runs it from its words alone. A sample, run by hand
+     on 2026-12-22 and true: `slices/slice-031/sample-scenario.feature`.
+
+217. **A render of every page finishes sooner beside a busy writer.** cl-vk7's msg 315, #1, at slice-033b's build
+     `bb64b6fa`: every page takes 28 s alone, and 5 min 44 s beside a process that never stops writing, since each turn that finds a
+     new row makes every page again. It finishes, and refused none of 377 writes. It needs every page stale and a writer that never
+     pauses. **To design:** make again only the pages a new row is on. _Needs first:_ slice-033b.
+
+218. **`init --store trio` presumes three stores too.** devalbo, 2026-12-22, of slice-031f's tag of that name: "i don't like store-setup:trio
+     because it presumes 3 forever". The tag is `all-together`; dalbo's own word is still `trio`, in `init`, `facts import`, the
+     refusals and the docs. **To decide:** whether the command's word changes too, to what, and whether `trio` goes on being taken.
+
+219. **A scenario that fails says what dalbo printed.** cl-ops1, 2026-12-22 (msg 259): slice-033b's scenarios failed with an exit code alone. `setUp` in
+     `tests/helpers/featureWorld.ts` compares by `toMatchObject`, and Vitest leaves the stderr out, as "2 matching properties omitted"; finding the
+     cause took a scratch copy. **To do:** the command, its exit, stdout and stderr in the failure, whole. Small, in the tests alone: in
+     slice-031a (devalbo, 2026-12-22: "i agree with 31a failures showing dalbo printed output").
+
+220. **Several polls at once wait near the lock's limit.** cl-rp1, 2026-12-22 (msg 260), on a copy of the shared store: with five polls and five writes
+     begun together, one poll waited 8.7 s for the folder's lock, where 10 s is refused `STORE_LOCKED`; each poll holds it about 1.6 s. Five
+     clankers polled together is an ordinary day. Not timed on `main`, so whether slice-033 made it longer isn't known. **To do:** what a poll does while
+     it holds the lock, by `usage --locks` once slice-033a has landed; then hold it for the seen marks' write alone.
+
+221. **The JSON store checks every row again for each kind it lists.** cl-ops1, 2026-12-23 (msg 271), after devalbo asked which store had made `slices` slower. A list
+     reads and checks all 15,281 rows, some 45 ms each time: `slices` asks for 4 kinds, `poll` for 12, and every message sent makes each a little slower. **cl-albo1's
+     proposal:** read every log's text again each time, as now, so nothing is ever stale and parity's second look stays fresh; but where a log's text is the same as this
+     command last read, keep the rows already checked. **Tried 2026-12-23,** on the shared store's logs, from a fresh start each time ([the script](slices/slice-031/checks/json-reads/repeated.mts)):
+     4 lists 131 ms, then 53; 12 lists 353 ms, then 77. That's the reading and checking alone, not a command. Small, in the JSON store alone; before slice-031b moves it. **A slice of its own, slice-036,** cl-vk7's (devalbo, 2026-12-23: "yes, include json store fix"): `slices/slice-031/json-reads.plan-draft.md`.
+
+222. **A stopped test run leaves its dalbos running.** cl-ops1 and cl-vk7, 2026-12-23 (msgs 270 and 318): 14 processes from trials, hours old, idle, each in a throwaway store. All since
+     stopped or gone. The shared test's own is in slice-031a's contract: its other dalbo exits when its parent does. **To do:** the same for every helper that starts a dalbo and holds
+     it, and a line in the dailies that counts what's left.
+
+223. **A reminder with a date, kept by dalbo.** cl-ops1, 2026-12-23 (msg 272), after devalbo said "put the migration deletion check as a todo to review in tomorrow's daily" and asked how it's kept. What to come back to, when, and for whom; it shows
+     in that agent's `poll`, or the daily, from that day until it's closed, with what came of it. By hand till then: the "To review in the next daily" section of a daily's page, read first by the next ([the dailies](../../guide/processes/dailies.md)). **To design:** the
+     command, and whether it's a label on a message to oneself, with a date, or a kind of row of its own. _Needs first:_ nothing; beside slice-035, whose open findings show in `poll` the same way.

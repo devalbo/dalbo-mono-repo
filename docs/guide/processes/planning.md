@@ -44,7 +44,9 @@ flowchart TD
   backlog(["A slice off the backlog"]) --> started["1.1 Slice started<br/>(user)"]
   started --> design["1.2 Interviewed and designed<br/>(planner)"]
   design --> reviewed["1.3 Design reviewed<br/>(plan reviewer)"]
-  reviewed --> approved{"1.4 Approved?<br/>(user)"}
+  reviewed --> contract["1.4 Contract written, and agreed by the plan reviewer,<br/>builder and verifier<br/>(planner)"]
+  contract --> approved{"1.4 Approved?<br/>(user)"}
+  reviewed -->|"too small for multiple subslices: no contract"| approved
   back(["From building: the design is wrong"]) -->|"an amendment"| approved
   approved -->|"no"| design
   approved -->|"too small for multiple subslices"| small(["To building, with no reconciliation"])
@@ -142,6 +144,12 @@ flowchart TD
    **A slice that changes what's stored has its data schemas reviewed too,** with the user, before 1.4 (devalbo, 2026-12-13: "we should review data schemas as part of pre-migration review"):
    every new or changed fact, field by field, what a null means, what it's named, and what it can't say; since
    nothing is dearer to change once facts are written. Kept as `schema-review.md` in the slice's folder.
+   **A migration's contract starts from a count of every form in the real data** (devalbo, 2026-12-22, slice-012f's retro
+   proposal 3: "Take it (Recommended)"): each shape the rows or files really have and how many of each, counted by a
+   scan before approval, and its checks' fixtures taken from those forms. It would have saved many of slice-012f's 37
+   answers after its plans.
+   **A migration's rehearsal runs several agents' commands at once,** and its design says what each command prints the
+   first time after it (devalbo, 2026-12-22, slice-012f's retro proposal 5: "Take it (Recommended)").
    **A dependency slice's design names the guide's lines that name a version** (devalbo, 2026-12-20, slice-027's retro
    proposal 3, cl-albo1's: "Take it"), and its Done when has them, its own docs work, written with it, not after the
    land by another.
@@ -161,7 +169,10 @@ flowchart TD
    2026-12-20, slice-027's retro proposal 5, cl-rp1's, only above low risk: "2 seems fine... as long as work can be
    checked afterwards, i think that outweighs "process" benefits"): an amendment at medium or high risk, even in a
    slice with no plan reviewer named; a low-risk one is checked afterwards, at the landing review.
-4. **Approved** by the user: the design, quoted in the plan's State line. **An approval names the version it covers,**
+4. **Approved** by the user: the design, quoted in the plan's State line. **With its contract, written and agreed first**
+   (devalbo, 2026-12-22, asked which comes first, slice-033a having gone one way and slice-031a the other: "Approve after contract (Recommended)"): the planner writes the
+   contract and its stubs (2, "The contract is code and a file"), the plan reviewer, builder and verifier agree it, and the
+   user approves the two once, so what's approved is what's built. A slice too small for multiple subslices has no contract to wait for. **An approval names the version it covers,**
    the plan's commit or blob, the user's and each reviewer's alike, so an amendment after it shows as unread (devalbo,
    2026-12-16, of slice-022a's retro, proposal 3: taken). **And the slice it's for, by its id and a link to its record** (devalbo,
    2026-12-20, at slice-024's approval: "slice ID/link should be part of approval record"), so the approval is found
@@ -173,6 +184,10 @@ flowchart TD
    asked,** not reviewed as it grows. From here it changes only by amendments agreed with the user, and **amending is
    fine for what's newly learned:** new information, experience or a finding, each amendment saying what was learned
    (devalbo, 2026-12-14, of the retros' proposal 5: "pretty much, and it's ok to amend because of new learnings, information, or experience").
+
+**A change to the catalog's shape is a contract change, decided at the design** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 2): a command's
+words, its options, what it prints, its refusals and their order are the contract's, so a change to any of them is
+asked and answered as a contract question, never made at the build.
 
 ## 2. The implementation and the verification, apart and at once
 
@@ -196,6 +211,16 @@ A contract commit needs to compile, not a full `pnpm check` (devalbo, 2026-12-21
 make sure it'll compile"): `tsc`, and the scenarios of one feature to see a new step load. Each new step is a stub (devalbo, 2026-12-21: "stub implementations of gherkin steps helpful (they match on expected data, but throw
 exceptions because they're not implemented or chained together)... we should do this going forward as well"),
 its captures parsed into their branded types, so the contract's data compiles.
+**The stubs are code the steps can run against, and each sentence is defined once, both ways** (devalbo, 2026-12-22: "contracts should
+provide stubs for feature steps to execute against", "as part of design"; "this is where stub implementation can catch that relevant
+words can map to defined data structures"; "regexes/parsing should have converters to and from branded values inside contracts"):
+
+- **Each exposed function is a stub too,** in the file it will be in, typed by its contract, its body `notBuilt("<its name>")`; a new command is wired, its catalog entry and parser with it. None is left at a landing.
+- **Each step sentence and each printed line is one definition,** `sentence("it lists {command…} on the {lock} lock", {…})` or `tableRow({…})` (`packages/brands`): its pattern, its words read into branded data, and that data said in the same words. No pattern is written by hand. A brand's own word comes from its schema, `wordOf`, so nothing is added to a brand to have one ("ideally, these converters might already be part of library or factories just by virtue of how they were constructed as branded types").
+- **The command prints with the definition its test reads,** so the two can't drift.
+- **The contract's commit shows it:** it compiles; every sentence and line is read and said again the same; one scenario stops at `not built yet`, and one with a wrong value is refused by its brand. A word with no type to map to is a gap in the contract, found here.
+
+These come with slice-033a. Until it lands, a contract takes `packages/brands/src/words.ts` and `notBuilt.ts` beside it from its stubs.
 
 **A plan written a while ago is refreshed first** (devalbo, 2026-12-15: "if it's planned but in backlog, the first thing
 to do is refresh the plan to make sure it's up to date since it was written"): picked up from the backlog, its design is
@@ -342,7 +367,7 @@ as they were begun.
 ## 3. Brought together
 
 By **the reconciler**, twice: the implementation and verification plans here, then the build and the checks, in
-[building](building.md#2-brought-together). The planner does it (devalbo, 2026-12-12: "yes, planner acts as reconciler"), in its own worktree, on a third
+[building](building.md#2-brought-together). The planner does the plans' reconciliation, and that alone (the build's is the build's reconciler's, [roles](roles.md), Reconciler) (devalbo, 2026-12-12: "yes, planner acts as reconciler"), in its own worktree, on a third
 purpose subslice, **`<slice>.reconciliation`** (devalbo, 2026-12-13: "maybe there should be a slice purpose
 integration to bring together the implementation and verification branches"; the name, "reconciliation";
 then "this can be the branch that gets integrated into parent, also"). **Its git writes are the
@@ -420,7 +445,12 @@ against. The reconciliation branch holds both halves, so neither writer reads it
    the user may too. Changes asked go back to 2. Recorded in the slice's story and State line, by
    the planner. Then the reconciler merges the reconciliation branch into the slice's branch.
 
-What's next is [building](building.md).
+What's next is [building](building.md). **Planning is over when the plans' reconciliation is merged into the slice's
+branch and the slice is set `building`.** The build's reconciler is assigned `<slice>.reconciliation` (`slice assign`);
+the plans' reconciler leaves the branch (`git checkout --detach` in its own worktree) and says so in the hand-off
+message, so the build's reconciler can take it (devalbo, 2026-12-21, cl-rp1's ask 15, (a): "i think (a) with a clanker
+managing its workbranches would hopefully cover it"; slice-012f's `.reconciliation` stayed checked out in cl-albo1's
+worktree till devalbo removed it).
 
 **The planner's entries,** while the slice's branch is in the builder's worktree, are written in a file of its
 own in the slice's folder on `records`, and the builder commits them verbatim, `plan: <planner>'s entries`

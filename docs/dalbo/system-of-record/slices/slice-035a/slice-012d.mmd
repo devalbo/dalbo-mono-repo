@@ -1,0 +1,46 @@
+flowchart TD
+  design(["design"])
+  build_plan(["build plan"])
+  checks_plan(["checks plan"])
+  build(["build"])
+  checks(["checks"])
+  landing(["landing"])
+  design --> build_plan & checks_plan
+  build_plan --> build
+  checks_plan --> checks
+  build & checks --> landing
+  b0["cl-rp1<br/>26 design<br/>11 contract<br/>9 wording<br/>6 check"]:::back
+  design -.-> b0
+  b0 -.-> design
+  b1["cl-albo1<br/>3 wording<br/>1 plan<br/>1 check<br/>1 contract"]:::back
+  build_plan -.-> b1
+  b1 -.-> build_plan
+  b2["cl-rv1<br/>3 code<br/>1 check"]:::back
+  build_plan -.-> b2
+  b2 -.-> build_plan
+  b3["cl-rp1<br/>3 check<br/>2 contract<br/>1 wording"]:::back
+  checks_plan -.-> b3
+  b3 -.-> checks_plan
+  b4["cl-albo1<br/>1 check"]:::back
+  checks_plan -.-> b4
+  b4 -.-> checks_plan
+  b5["cl-vk7<br/>3 check<br/>1 contract<br/>1 wording"]:::back
+  checks_plan -.-> b5
+  b5 -.-> checks_plan
+  b6["cl-vk7, its own<br/>1 code"]:::own
+  build -.-> b6
+  b6 -.-> build
+  b7["cl-rv1<br/>1 check"]:::back
+  build -.-> b7
+  b7 -.-> build
+  b8["cl-rv1, its own, in cases<br/>52 check<br/>3 not said"]:::own
+  checks -.-> b8
+  b8 -.-> checks
+  b9["cl-albo1<br/>5 check<br/>1 flake"]:::back
+  checks -.-> b9
+  b9 -.-> checks
+  b10["cl-rp1<br/>2 wording<br/>1 design"]:::back
+  landing -.-> b10
+  b10 -.-> landing
+  classDef back fill:#fee2e2,stroke:#b91c1c,color:#111
+  classDef own fill:#fef3c7,stroke:#b45309,color:#111

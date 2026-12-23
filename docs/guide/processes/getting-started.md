@@ -51,6 +51,9 @@ dependency, and adding it is asked first (AGENTS.md).
 
 Each held by a check or a review; read before the first change, not found by it.
 
+**In zsh, a command held in a variable isn't split** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 5): `$cmd` runs as one word, so each option is
+written as its own word (or the command written out), and each line of its output read against what's claimed of it.
+
 **Every rule the checks hold, in words, is [the style guide](../style-guide.md):** the lint's categories and the rules
 set beyond them, the fences by folder, the types, the format and the commits. What's below is what matters most.
 

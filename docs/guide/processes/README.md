@@ -43,16 +43,16 @@ the group doesn't know yet. Whoever comes to the step asks the slice owner, who 
 
 Begun 2026-12-12 with those the scribe runs; the rest move here as each is next touched (P29).
 
-| Process                               | What it covers                                                                                                                               | Stands                                          |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [Getting started](getting-started.md) | the tech side, before a first change: each library from its own docs and files for agents, the repo's technical rules                        | by hand                                         |
-| [Messages](messages.md)               | a message sent, read, answered and awaited; the inbox; the board                                                                             | by hand: `dalbo slik` (items 25, 44)            |
-| [Reviews](reviews.md)                 | a design, plan or change reviewed: the sniff test, alone, answered, the user's answer                                                        | by hand: `dalbo review` (slice-003b)            |
-| [Planning](planning.md)               | a slice's plan: its design approved, then its implementation and verification plans written apart, made to agree and approved; then building | by hand: `slice start`, built, for the branches |
-| [Building](building.md)               | the build and its checks made apart, brought together, signed off, merged into the slice's branch; then merging                              | by hand: `dalbo reconcile`, named               |
-| [Merging](merging.md)                 | a branch from hand-off to landed: review, the candidate, the landing                                                                         | by hand: slice-003                              |
-| [The records](records.md)             | the records' checkpoints, and their archive onto `main`                                                                                      | by hand: `dalbo records archive`                |
-| [The dailies](dailies.md)             | a day's changelog of `main`                                                                                                                  | by hand: `dalbo daily` (item 45)                |
+| Process                               | What it covers                                                                                                                               | Stands                                                   |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [Getting started](getting-started.md) | the tech side, before a first change: each library from its own docs and files for agents, the repo's technical rules                        | by hand                                                  |
+| [Messages](messages.md)               | a message sent, read, answered and awaited; the inbox; the board                                                                             | built: `sliks tx`, `poll` (slice-012); the board by hand |
+| [Reviews](reviews.md)                 | a design, plan or change reviewed: the sniff test, alone, answered, the user's answer                                                        | by hand: `dalbo review` (slice-003b)                     |
+| [Planning](planning.md)               | a slice's plan: its design approved, then its implementation and verification plans written apart, made to agree and approved; then building | by hand: `slice start`, built, for the branches          |
+| [Building](building.md)               | the build and its checks made apart, brought together, signed off, merged into the slice's branch; then merging                              | by hand: `dalbo reconcile`, named                        |
+| [Merging](merging.md)                 | a branch from hand-off to landed: review, the candidate, the landing                                                                         | by hand: slice-003                                       |
+| [The records](records.md)             | the records' checkpoints, and their archive onto `main`                                                                                      | by hand: `dalbo records archive`                         |
+| [The dailies](dailies.md)             | a day's changelog of `main`                                                                                                                  | by hand: `dalbo daily` (item 45)                         |
 
 ## Process smells
 

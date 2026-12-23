@@ -1,0 +1,1127 @@
+diff --git a/packages/dalbo/src/adapters/node.ts b/packages/dalbo/src/adapters/node.ts
+index 5f81daa..da1dd7e 100644
+--- a/packages/dalbo/src/adapters/node.ts
++++ b/packages/dalbo/src/adapters/node.ts
+@@ -40,6 +40,7 @@ import {
+   toolOutputSchema,
+ } from "./ports.ts";
+ import { nodeClock } from "./node/lock.ts";
++import { gitCheckpoints } from "../commits/checkpoint.ts";
+ 
+ /** Whether a process runs: one that's there but not ours to signal (`EPERM`) runs too. */
+ const alive = (pid: Pid): boolean => {
+@@ -253,6 +254,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
+   });
+   return {
+     processes,
++    checkpoints: gitCheckpoints(processes),
+     files: nodeFiles,
+     code: {
+       ...gitCodeByHand(processes, print, paint),
+diff --git a/packages/dalbo/src/adapters/ports.ts b/packages/dalbo/src/adapters/ports.ts
+index fd295b7..022a6f0 100644
+--- a/packages/dalbo/src/adapters/ports.ts
++++ b/packages/dalbo/src/adapters/ports.ts
+@@ -1,3 +1,4 @@
++import type { Checkpoints } from "../commits/checkpoint.contract.ts";
+ import { defaultBranded } from "dalbo-brands";
+ import type { Inferred, ShownWords } from "dalbo-brands";
+ import { z } from "zod";
+@@ -271,6 +272,7 @@ export interface Ask {
+ 
+ export interface Context {
+   readonly processes: Processes;
++  readonly checkpoints: Checkpoints;
+   readonly files: Files;
+   /** Where the code is kept: git, through its adapter. */
+   readonly code: Code;
+diff --git a/packages/dalbo/src/catalog/commands/pageCommands.ts b/packages/dalbo/src/catalog/commands/pageCommands.ts
+index b7b85cf..5090413 100644
+--- a/packages/dalbo/src/catalog/commands/pageCommands.ts
++++ b/packages/dalbo/src/catalog/commands/pageCommands.ts
+@@ -27,6 +27,50 @@ export const PAGE_COMMANDS = [
+     concept: "Fact, and document",
+     contract: "pages-render.feature",
+   },
++  {
++    id: "records checkpoint",
++    group: "records",
++    word: "checkpoint",
++    line: "the store committed whole, with other dalbos held off",
++    more: ["its logs, its pages and by-hand.md always; each document by its path"],
++    arguments: [
++      {
++        id: "path",
++        word: "PATH",
++        kind: "a path",
++        line: "a file or folder to commit with it, from the top of the records' repo",
++        needed: false,
++        mark: "safe",
++        many: true,
++      },
++    ],
++    options: [
++      {
++        option: "subject",
++        needed: true,
++      },
++      {
++        option: "author",
++        needed: false,
++      },
++    ],
++    reads: ["the repo's JSON store"],
++    writes: ["the JSON store's pages", "one commit on records"],
++    refuses: [
++      "JSON_STORE_REQUIRED",
++      "NOT_ON_RECORDS",
++      "CHECKPOINT_MERGING",
++      "CHECKPOINT_STAGED",
++      "PATH_NOT_CHANGED",
++      "STORE_LOCKED",
++      "GIT_BUSY",
++      "CHECKPOINT_NOTHING",
++      "CHECKPOINT_CHANGED",
++      "COMMIT_REFUSED",
++    ],
++    concept: "Fact, and document",
++    contract: "records-checkpoint.feature",
++  },
+   {
+     id: "label",
+     word: "label",
+diff --git a/packages/dalbo/src/catalog/options.ts b/packages/dalbo/src/catalog/options.ts
+index 95e17f4..a200ee9 100644
+--- a/packages/dalbo/src/catalog/options.ts
++++ b/packages/dalbo/src/catalog/options.ts
+@@ -216,6 +216,13 @@ export const OPTIONS = [
+     line: "each lock's waits and holds, in place of the counts",
+     mark: "safe",
+   },
++  {
++    id: "subject",
++    word: "--subject",
++    kind: "text",
++    line: "the commit's one line",
++    mark: "safe",
++  },
+   ...SLIKS_OPTIONS,
+ ] as const;
+ 
+@@ -235,6 +242,11 @@ export const GROUPS = [
+     word: "pages",
+     line: "the pages rendered from the rows",
+   },
++  {
++    id: "records",
++    word: "records",
++    line: "the store and its documents, kept in git",
++  },
+   {
+     id: "sliks",
+     word: "sliks",
+diff --git a/packages/dalbo/src/cli/commands.ts b/packages/dalbo/src/cli/commands.ts
+index c8d8c19..fe0567e 100644
+--- a/packages/dalbo/src/cli/commands.ts
++++ b/packages/dalbo/src/cli/commands.ts
+@@ -25,6 +25,7 @@ import { formatUsage, formatUsageTerm } from "@optique/core/usage";
+ import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
+ import { INIT } from "./initCli.ts";
+ import { PAGES_GROUP, PAGES_RENDER } from "../pages/renderCli.ts";
++import { RECORDS_CHECKPOINT, RECORDS_GROUP } from "../commits/checkpointCli.ts";
+ import { LABEL } from "../sliks/labelCli.ts";
+ import { SLIKS_GROUP } from "../sliks/sliksCli.ts";
+ import { INBOX } from "../sliks/reads/inboxCli.ts";
+@@ -116,6 +117,7 @@ export const COMMANDS: readonly Declared[] = [
+   FACTS_EXPORT,
+   FACTS_IMPORT,
+   PAGES_RENDER,
++  RECORDS_CHECKPOINT,
+   LABEL,
+   TX,
+   RX,
+@@ -138,6 +140,7 @@ const SLICE_TOP = groupOf("slice", SLICE_GROUP);
+ const SLICES_TOP = commandOf("slices", SLICES.parser);
+ const FACTS_TOP = groupOf("facts", FACTS_GROUP);
+ const PAGES_TOP = groupOf("pages", PAGES_GROUP);
++const RECORDS_TOP = groupOf("records", RECORDS_GROUP);
+ const LABEL_TOP = commandOf("label", LABEL.parser);
+ const SLIKS_TOP = groupOf("sliks", SLIKS_GROUP);
+ const POLL_TOP = commandOf("poll", POLL.parser);
+@@ -155,6 +158,7 @@ export const ROOT = or(
+   SLICES_TOP,
+   FACTS_TOP,
+   PAGES_TOP,
++  RECORDS_TOP,
+   LABEL_TOP,
+   SLIKS_TOP,
+   POLL_TOP,
+@@ -180,6 +184,7 @@ const BY_FIRST_WORD: ReadonlyMap<string, Parser<"sync", Bound>> = new Map([
+   [commandWords("slices"), SLICES_TOP],
+   [groupWords("facts"), FACTS_TOP],
+   [groupWords("pages"), PAGES_TOP],
++  [groupWords("records"), RECORDS_TOP],
+   [commandWords("label"), LABEL_TOP],
+   [groupWords("sliks"), SLIKS_TOP],
+   [commandWords("poll"), POLL_TOP],
+diff --git a/packages/dalbo/src/commands/result.ts b/packages/dalbo/src/commands/result.ts
+index 414f81f..f18b6ec 100644
+--- a/packages/dalbo/src/commands/result.ts
++++ b/packages/dalbo/src/commands/result.ts
+@@ -17,8 +17,13 @@ export const ERROR_CODES = [
+   "BOX_NOT_IMPORTED",
+   "BRANCH_EXISTS",
+   "BRANCH_NOT_FOUND",
++  "CHECKPOINT_CHANGED",
++  "CHECKPOINT_MERGING",
++  "CHECKPOINT_NOTHING",
++  "CHECKPOINT_STAGED",
+   "CLANKER_REQUIRED",
+   "CMD_LINE_REFUSED",
++  "COMMIT_REFUSED",
+   "COMMIT_UNKNOWN",
+   "COMMAND_TOO_LONG",
+   "LABEL_NOT_AT_ENTRY",
+@@ -35,6 +40,7 @@ export const ERROR_CODES = [
+   "DALBO_UNRELEASED",
+   "EXPORT_EXISTS",
+   "FLAGS_INVALID",
++  "GIT_BUSY",
+   "IMPORT_CHECK_FAILED",
+   "IMPORT_INVALID",
+   "IMPORT_NOT_EMPTY",
+@@ -43,7 +49,9 @@ export const ERROR_CODES = [
+   "JSON_STORE_REQUIRED",
+   "NODE_TOO_OLD",
+   "NOTHING_TO_SET",
++  "NOT_ON_RECORDS",
+   "ONTO_INVALID",
++  "PATH_NOT_CHANGED",
+   "PLAN_EXISTS",
+   "PLAN_INVALID",
+   "PLAN_WRITE_FAILED",
+diff --git a/packages/dalbo/src/commands/store/import.ts b/packages/dalbo/src/commands/store/import.ts
+index fb70989..0c70d0b 100644
+--- a/packages/dalbo/src/commands/store/import.ts
++++ b/packages/dalbo/src/commands/store/import.ts
+@@ -11,7 +11,7 @@ import type { Agent } from "../../facts/sliceSchema.ts";
+ import { JSONL_FS, type StoreFolder } from "../../facts/storeWhere.ts";
+ import { jsonFilesAt, type JsonRoot } from "../../facts/json/jsonFiles.ts";
+ import type { LockHold } from "../../facts/json/lockHeld.ts";
+-import type { PageOf } from "../../facts/json/pagesWritten.ts";
++import type { PageOf } from "../../facts/json/pages/pagesWritten.ts";
+ import { optionNamed } from "../../catalog/said.ts";
+ import { askedFor } from "./init/asked.ts";
+ import { type CommandResult, failed, succeeded } from "../result.ts";
+diff --git a/packages/dalbo/src/commits/checkpoint.contract.ts b/packages/dalbo/src/commits/checkpoint.contract.ts
+new file mode 100644
+index 0000000..1fe3c1a
+--- /dev/null
++++ b/packages/dalbo/src/commits/checkpoint.contract.ts
+@@ -0,0 +1,222 @@
++import { defaultBranded, type Inferred } from "dalbo-brands";
++import { z } from "zod";
++import type { Context, FilePath, FileText, Processes } from "../adapters/ports.ts";
++import type { CommandResult } from "../commands/result.ts";
++import type { WriteArgs } from "../commands/storeAccess.ts";
++import type { FileOps } from "../facts/json/fileOps.ts";
++import type { JsonFiles } from "../facts/json/jsonFiles.ts";
++import type { Clock, LockHold } from "../facts/json/lockHeld.ts";
++import type { PagesFound, RenderPorts } from "../facts/json/pages/pagesWritten.ts";
++import {
++  branchNameSchema,
++  commitSchema,
++  type DurationMs,
++  durationMsSchema,
++  type MeasureValue,
++  measureValueSchema,
++} from "../facts/kinds/brands.ts";
++import type { StoreVersion } from "../facts/layout/version.ts";
++import type { PagePath, PageRow } from "../pages/paths.ts";
++import type { JsonPortsTimed } from "../recording/usage/lockTimings.contract.ts";
++
++/**
++ * slice-033b's contract as code: types and schemas, so it typechecks and runs nothing. What each does, the refusals and
++ * the cases are in `contract.md`. Changed only through the slice's owner.
++ */
++
++// ---- The render
++
++/** A page as its rows make it. */
++export interface PageMade {
++  readonly page: PagePath;
++  readonly text: FileText;
++}
++
++/** Every page the rows make, by path: the rows gone through once, each text the same as `pageText(page, rows)`. */
++export type PagesMade = (rows: readonly PageRow[]) => readonly PageMade[];
++
++/** How a render shares the lock: given, never a default (devalbo). */
++export const renderSharingSchema = z.strictObject({
++  /** Let go once this long has passed since the turn's first page was begun, a page never cut in two. */
++  holdAtMost: durationMsSchema,
++  /** The wait before it's taken again: longer than a waiting dalbo's 20 ms. */
++  pause: durationMsSchema,
++});
++export type RenderSharing = Inferred<typeof renderSharingSchema>;
++/** What dalbo runs with. */
++export const SHARED_LOCK = renderSharingSchema.parse({ holdAtMost: 200, pause: 30 });
++
++/** What a render that lets go is given: the lock to take as often as it needs, and the time. */
++export interface SharedRenderPorts extends RenderPorts {
++  readonly locking: <R>(body: (hold: LockHold) => Promise<R>) => Promise<R>;
++  readonly clock: Clock;
++  /** Null when the caller holds the lock already, as `facts import` does: every page in one go, no pause. */
++  readonly sharing: RenderSharing | null;
++  /** The store's version as it is now, read under the hold at each turn. */
++  readonly version: () => Promise<StoreVersion>;
++}
++
++/** What `openJsonStore` is given, so its `everyPage` has `version`; `sharing` it knows: null when opened under a hold. */
++export interface JsonPortsShared extends JsonPortsTimed {
++  readonly version: SharedRenderPorts["version"];
++}
++
++/** Thrown by `EveryPageShared` when a turn finds the store no longer current: refused as an open of it would be. */
++export interface StoreMovedOnOf extends Error {
++  readonly version: Exclude<StoreVersion, { readonly is: "current" }>;
++}
++
++/** What a turn has seen, as it has to choose. */
++export interface TurnSeen {
++  readonly logsChanged: boolean;
++  /** Pages still to write, in this folder and in all. */
++  readonly leftInFolder: MeasureValue;
++  readonly left: MeasureValue;
++  /** Since this turn's first page was begun; null before it. */
++  readonly writingFor: DurationMs | null;
++  /** Turns in a row, up to the one before this, that wrote no page: with 2, and the logs changed again, `make them held`. */
++  readonly emptyTurns: MeasureValue;
++}
++export const turnNextSchema = z.enum([
++  "write a page",
++  "let go",
++  "make them again",
++  "make them held",
++  "done",
++]);
++export type TurnNext = Inferred<typeof turnNextSchema>;
++/** Pure: what a render does next, apart from the doing. */
++export type NextOfTurn = (seen: TurnSeen, sharing: RenderSharing | null) => TurnNext;
++
++/** `JsonStore.everyPage`, over the ports: it takes the lock and lets go of it itself, by `sharing`. */
++export type EveryPageShared = (
++  ports: SharedRenderPorts,
++  files: JsonFiles,
++  check: boolean,
++) => Promise<PagesFound>;
++
++/** The names of `written` taken out of the stale list, and `refused` put in, the list read again. Under the lock. */
++export type StaleSettled = (
++  ops: FileOps,
++  files: JsonFiles,
++  settled: { readonly written: readonly PagePath[]; readonly refused: readonly PagePath[] },
++) => Promise<void>;
++
++// ---- The checkpoint
++
++/** A file or folder to commit, from the top of the repo that holds the JSON store; a folder's last `/` is dropped. */
++export const checkpointPathSchema = defaultBranded(
++  "CheckpointPath",
++  z
++    .string()
++    .min(1)
++    .overwrite((path) => (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path))
++    .refine(
++      (path) =>
++        !/[\n\r\0\u2028\u2029]/u.test(path) &&
++        !path.split("/").some((part) => ["", ".", "..", ".git"].includes(part)),
++      { error: "one file or folder, from the top of the records' repo, with no . or .. in it" },
++    ),
++).schema();
++export type CheckpointPath = Inferred<typeof checkpointPathSchema>;
++
++/** A changed file's name as git gives it, any character in it: nobody types it, so it's never refused. */
++export const changedFileSchema = defaultBranded("ChangedFile", z.string().min(1)).schema();
++export type ChangedFile = Inferred<typeof changedFileSchema>;
++
++/** The commit's one line; the repo's own hook has its say on it too. */
++export const checkpointSubjectSchema = defaultBranded(
++  "CheckpointSubject",
++  z
++    .string()
++    .trim()
++    .min(1)
++    .refine((line) => !/[\n\r\u2028\u2029]/u.test(line), { error: "a subject is one line" }),
++).schema();
++export type CheckpointSubject = Inferred<typeof checkpointSubjectSchema>;
++
++/** The tree git made of what's staged: `git write-tree`'s. */
++export const stagedTreeSchema = defaultBranded(
++  "StagedTree",
++  z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u, "a tree is 40 or 64 hex digits"),
++).schema();
++export type StagedTree = Inferred<typeof stagedTreeSchema>;
++
++/** git's own words, when it refuses. */
++export const gitWordsSchema = defaultBranded("GitWords", z.string()).schema();
++export type GitWords = Inferred<typeof gitWordsSchema>;
++
++/** The branch checkpoints are made on. */
++export const RECORDS = branchNameSchema.parse("records");
++
++export const checkpointStateSchema = z.strictObject({
++  /** Null when no branch is checked out. */
++  branch: branchNameSchema.nullable(),
++  merging: z.boolean(),
++  staged: z.array(changedFileSchema),
++});
++export type CheckpointState = Inferred<typeof checkpointStateSchema>;
++
++export const stagingSchema = z.discriminatedUnion("is", [
++  z.strictObject({ is: z.literal("staged"), tree: stagedTreeSchema, files: measureValueSchema }),
++  z.strictObject({ is: z.literal("nothing") }),
++  z.strictObject({ is: z.literal("busy"), stillStaged: z.boolean() }),
++]);
++export type Staging = Inferred<typeof stagingSchema>;
++
++export const committingSchema = z.discriminatedUnion("is", [
++  z.strictObject({ is: z.literal("committed"), commit: commitSchema }),
++  z.strictObject({ is: z.literal("changed") }),
++  z.strictObject({ is: z.literal("refused"), words: gitWordsSchema }),
++  z.strictObject({ is: z.literal("busy") }),
++]);
++export type Committing = Inferred<typeof committingSchema>;
++
++/** Whether everything was taken back out, or another git held the index so it couldn't be. */
++export const unstagingSchema = z.enum(["unstaged", "busy"]);
++export type Unstaging = Inferred<typeof unstagingSchema>;
++
++/** git, for a checkpoint: `Context.checkpoints`. No test runs real git. */
++export interface Checkpoints {
++  readonly state: (top: FilePath) => Promise<CheckpointState>;
++  /** Those of `paths` with a change, a new or a removed file one; a folder, when anything in it has. */
++  readonly changed: (
++    top: FilePath,
++    paths: readonly CheckpointPath[],
++  ) => Promise<readonly CheckpointPath[]>;
++  /** `paths` staged, removals too, never one of `but`; nothing left staged unless it's `staged`. None changed: `nothing`, and git asked to add nothing. */
++  readonly stage: (
++    top: FilePath,
++    paths: readonly CheckpointPath[],
++    but: readonly CheckpointPath[],
++  ) => Promise<Staging>;
++  /** What's staged committed, no path named, if it still makes `tree`. */
++  readonly commit: (
++    top: FilePath,
++    subject: CheckpointSubject,
++    tree: StagedTree,
++  ) => Promise<Committing>;
++  /** Everything staged taken back out, the files as they are. */
++  readonly unstage: (top: FilePath) => Promise<Unstaging>;
++}
++
++/** The adapter, given what it runs git by: `nodeContext` makes it. The commands it runs are a table in `contract.md`. */
++export type GitCheckpoints = (processes: Pick<Processes, "run">) => Checkpoints;
++
++export interface CheckpointAsked {
++  readonly subject: CheckpointSubject;
++  readonly paths: readonly CheckpointPath[];
++}
++
++export interface CheckpointMade {
++  readonly commit: Inferred<typeof commitSchema>;
++  readonly files: MeasureValue;
++  readonly pages: PagesFound;
++}
++
++export type RecordsCheckpoint = (
++  ctx: Context,
++  from: FilePath,
++  args: WriteArgs,
++  asked: CheckpointAsked,
++) => Promise<CommandResult<CheckpointMade>>;
+diff --git a/packages/dalbo/src/commits/checkpoint.ts b/packages/dalbo/src/commits/checkpoint.ts
+new file mode 100644
+index 0000000..f0ea16d
+--- /dev/null
++++ b/packages/dalbo/src/commits/checkpoint.ts
+@@ -0,0 +1,14 @@
++import { notBuilt } from "dalbo-brands";
++import type { GitCheckpoints, RecordsCheckpoint } from "./checkpoint.contract.ts";
++
++/** slice-033b's stub: `records checkpoint`. */
++export const recordsCheckpoint: RecordsCheckpoint = () => notBuilt("recordsCheckpoint");
++
++/** slice-033b's stub: git for a checkpoint, over `Processes`. */
++export const gitCheckpoints: GitCheckpoints = () => ({
++  state: () => notBuilt("Checkpoints.state"),
++  changed: () => notBuilt("Checkpoints.changed"),
++  stage: () => notBuilt("Checkpoints.stage"),
++  commit: () => notBuilt("Checkpoints.commit"),
++  unstage: () => notBuilt("Checkpoints.unstage"),
++});
+diff --git a/packages/dalbo/src/commits/checkpointCli.ts b/packages/dalbo/src/commits/checkpointCli.ts
+new file mode 100644
+index 0000000..69ac168
+--- /dev/null
++++ b/packages/dalbo/src/commits/checkpointCli.ts
+@@ -0,0 +1,48 @@
++import { merge, multiple, object, or } from "@optique/core";
++import { shownWords } from "dalbo-brands";
++import { argumentOf, commandOf, nameOf, optionOf } from "../catalog/parsers.ts";
++import { PASSED, settle } from "../cli/args.ts";
++import { author, writeOf } from "../cli/sliceCli.ts";
++import { recorded } from "../recording/recorded.ts";
++import { WHY } from "../recording/why.ts";
++import { checkpointPathSchema, checkpointSubjectSchema } from "./checkpoint.contract.ts";
++import { recordsCheckpoint } from "./checkpoint.ts";
++import { COMMITTED_LINE, shortCommitSchema } from "./checkpointWords.contract.ts";
++
++/** `dalbo records checkpoint` (slice-033b): the words read here, what it prints still the contract's draft. */
++export const RECORDS_CHECKPOINT = recorded(
++  nameOf("records checkpoint"),
++  merge(
++    object({
++      subject: optionOf(
++        "subject",
++        checkpointSubjectSchema,
++        "TEXT",
++        checkpointSubjectSchema.parse("slice-001 records: the plan"),
++      ),
++      paths: multiple(
++        argumentOf(
++          "records checkpoint",
++          "path",
++          checkpointPathSchema,
++          checkpointPathSchema.parse("docs/dalbo/system-of-record/roadmap.md"),
++        ),
++      ),
++      author,
++    }),
++    WHY,
++  ),
++  async (ctx, asked, cwd) =>
++    settle(ctx, await recordsCheckpoint(ctx, cwd, writeOf(asked), asked), ({ commit, files }) => {
++      const said = {
++        commit: shortCommitSchema.parse(commit.slice(0, 8)),
++        files,
++        subject: asked.subject,
++      };
++      ctx.print(shownWords(COMMITTED_LINE.say(said)));
++      return PASSED;
++    }),
++);
++
++/** The `records` commands, read as one. */
++export const RECORDS_GROUP = or(commandOf("records checkpoint", RECORDS_CHECKPOINT.parser));
+diff --git a/packages/dalbo/src/commits/checkpointWords.contract.ts b/packages/dalbo/src/commits/checkpointWords.contract.ts
+new file mode 100644
+index 0000000..007b116
+--- /dev/null
++++ b/packages/dalbo/src/commits/checkpointWords.contract.ts
+@@ -0,0 +1,57 @@
++import { defaultBranded, type Inferred, orNone, sentence, wordOf } from "dalbo-brands";
++import { z } from "zod";
++import { branchNameSchema, measureValueSchema, sliceIdSchema } from "../facts/kinds/brands.ts";
++import {
++  checkpointPathSchema,
++  checkpointSubjectSchema,
++  gitWordsSchema,
++} from "./checkpoint.contract.ts";
++
++/** slice-033b's words, each with the data it means: its step sentences, and what it prints. */
++
++/** A commit as it's said: its first eight digits. */
++export const shortCommitSchema = defaultBranded(
++  "ShortCommit",
++  z.string().regex(/^[0-9a-f]{8}$/u, "a commit is said by its first 8 hex digits"),
++).schema();
++export type ShortCommit = Inferred<typeof shortCommitSchema>;
++
++/** A dalbo command as a step types it. */
++export const typedCommandSchema = defaultBranded("TypedCommand", z.string().min(1)).schema();
++
++const count = wordOf(measureValueSchema);
++const path = checkpointPathSchema;
++const subject = checkpointSubjectSchema;
++
++export const COMMITTED_LINE = sentence(
++  "dalbo: committed {commit} on records, files {files}: {subject…}",
++  { commit: shortCommitSchema, files: count, subject },
++);
++
++export const RENDERED_LINE = sentence("dalbo: pages rendered again: {pages}", { pages: count });
++
++export const CHECKPOINT_SENTENCES = {
++  branch: sentence("the records are on {branch…}", {
++    branch: orNone(branchNameSchema, "no branch"),
++  }),
++  merging: sentence("the records have a merge under way", {}),
++  file: sentence("{path…} has been {how}", {
++    path,
++    how: z.enum(["changed", "removed", "staged by hand"]),
++  }),
++  busy: sentence("another git is using the records", {}),
++  hook: sentence('the hook refuses every commit, saying "{words…}"', { words: gitWordsSchema }),
++  between: sentence("{path…} is staged by hand as the checkpoint commits", { path }),
++  made: sentence('one commit is made, "{subject…}"', { subject }),
++  notMade: sentence("no commit is made", {}),
++  inCommit: sentence("the commit {has} {path…}", { has: z.enum(["has", "hasn't"]), path }),
++  added: sentence("{slice} is added as the checkpoint commits", { slice: sliceIdSchema }),
++  heldPartway: sentence('I run "{command…}" while a write is held partway', {
++    command: typedCommandSchema,
++  }),
++  holds: sentence("the commit holds {slice}", { slice: sliceIdSchema }),
++  holdsNothing: sentence("the commit holds nothing of {slice}", { slice: sliceIdSchema }),
++  whole: sentence("every log and every page is in the commit", {}),
++  unstaged: sentence("nothing is staged", {}),
++  stillStaged: sentence("{path…} is still staged", { path }),
++} as const;
+diff --git a/packages/dalbo/src/facts/json/jsonStore.ts b/packages/dalbo/src/facts/json/jsonStore.ts
+index 2c492eb..7f919d3 100644
+--- a/packages/dalbo/src/facts/json/jsonStore.ts
++++ b/packages/dalbo/src/facts/json/jsonStore.ts
+@@ -16,7 +16,7 @@ import type { FileOps } from "./fileOps.ts";
+ import { type JsonFiles, type JsonRoot, jsonFilesAt } from "./jsonFiles.ts";
+ import { readAll, readLogs } from "./jsonRead.ts";
+ import { appendRows, replayJournal, type Undo } from "./jsonWrite.ts";
+-import { everyPageIn, type PagesFound, pagesToWrite, rewritePages } from "./pagesWritten.ts";
++import { everyPageIn, type PagesFound, pagesToWrite, rewritePages } from "./pages/pagesWritten.ts";
+ import type { LockWait } from "../lockWait.ts";
+ import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
+ import { type Clock, lockedOver, type LockHold, type LockPort } from "./lockHeld.ts";
+diff --git a/packages/dalbo/src/facts/json/pageWords.ts b/packages/dalbo/src/facts/json/pages/pageWords.ts
+similarity index 97%
+rename from packages/dalbo/src/facts/json/pageWords.ts
+rename to packages/dalbo/src/facts/json/pages/pageWords.ts
+index 02127c2..64b502b 100644
+--- a/packages/dalbo/src/facts/json/pageWords.ts
++++ b/packages/dalbo/src/facts/json/pages/pageWords.ts
+@@ -1,4 +1,4 @@
+-import { canonicalJson } from "../factId.ts";
++import { canonicalJson } from "../../factId.ts";
+ 
+ /**
+  * Words as the JSON store's pages write them (slice-003a3, Design 7; chosen 5): what dalbo writes is
+diff --git a/packages/dalbo/src/facts/json/pages/pagesShared.ts b/packages/dalbo/src/facts/json/pages/pagesShared.ts
+new file mode 100644
+index 0000000..0c82217
+--- /dev/null
++++ b/packages/dalbo/src/facts/json/pages/pagesShared.ts
+@@ -0,0 +1,16 @@
++import { notBuilt } from "dalbo-brands";
++import type {
++  EveryPageShared,
++  NextOfTurn,
++  PagesMade,
++  StaleSettled,
++} from "../../../commits/checkpoint.contract.ts";
++
++/** slice-033b's stubs: the pages made at once, and written with the lock let go between. */
++export const pagesMade: PagesMade = () => notBuilt("pagesMade");
++
++export const nextOfTurn: NextOfTurn = () => notBuilt("nextOfTurn");
++
++export const everyPageShared: EveryPageShared = () => notBuilt("everyPageShared");
++
++export const staleSettled: StaleSettled = () => notBuilt("staleSettled");
+diff --git a/packages/dalbo/src/facts/json/pagesWritten.ts b/packages/dalbo/src/facts/json/pages/pagesWritten.ts
+similarity index 93%
+rename from packages/dalbo/src/facts/json/pagesWritten.ts
+rename to packages/dalbo/src/facts/json/pages/pagesWritten.ts
+index 16aeef5..e823857 100644
+--- a/packages/dalbo/src/facts/json/pagesWritten.ts
++++ b/packages/dalbo/src/facts/json/pages/pagesWritten.ts
+@@ -1,16 +1,16 @@
+ import { type Message, message } from "@optique/core/message";
+ import { z } from "zod";
+-import { fileTextSchema } from "../../adapters/ports.ts";
+-import { canonicalJson } from "../factId.ts";
+-import { whyOf } from "../storeWriteError.ts";
+-import { type FileOps, type JsonPath, jsonPathSchema } from "./fileOps.ts";
+-import type { JsonFiles } from "./jsonFiles.ts";
+-import { readAll, readLogs } from "./jsonRead.ts";
+-import { replayJournal } from "./jsonWrite.ts";
+-import { FACTS } from "../schema.ts";
+-import { isSlikPage, mayWrite, pagesTouched, pageText } from "../../pages/kinds.ts";
+-import type { WorkspaceConfig } from "../../workspace/workspaceConfig.ts";
+-import { type PagePath, pagePathSchema, type PageRow } from "../../pages/paths.ts";
++import { fileTextSchema } from "../../../adapters/ports.ts";
++import { canonicalJson } from "../../factId.ts";
++import { whyOf } from "../../storeWriteError.ts";
++import { type FileOps, type JsonPath, jsonPathSchema } from "../fileOps.ts";
++import type { JsonFiles } from "../jsonFiles.ts";
++import { readAll, readLogs } from "../jsonRead.ts";
++import { replayJournal } from "../jsonWrite.ts";
++import { FACTS } from "../../schema.ts";
++import { isSlikPage, mayWrite, pagesTouched, pageText } from "../../../pages/kinds.ts";
++import type { WorkspaceConfig } from "../../../workspace/workspaceConfig.ts";
++import { type PagePath, pagePathSchema, type PageRow } from "../../../pages/paths.ts";
+ 
+ /**
+  * The pages written, after a write's facts, under its lock (slice-003a3, Design 7, cl-rp1's 5): the
+diff --git a/packages/dalbo/src/pages/render.ts b/packages/dalbo/src/pages/render.ts
+index 0ac50e2..33248be 100644
+--- a/packages/dalbo/src/pages/render.ts
++++ b/packages/dalbo/src/pages/render.ts
+@@ -4,7 +4,7 @@ import { commandWords, optionNamed } from "../catalog/said.ts";
+ import { type CommandResult, failed, succeeded } from "../commands/result.ts";
+ import { type WriteArgs, withOpened } from "../commands/storeAccess.ts";
+ import type { JsonStore } from "../facts/json/jsonStore.ts";
+-import type { PagesFound } from "../facts/json/pagesWritten.ts";
++import type { PagesFound } from "../facts/json/pages/pagesWritten.ts";
+ import type { DalboFacts } from "../facts/schema.ts";
+ import { JSONL_FS } from "../facts/storeWhere.ts";
+ 
+diff --git a/packages/dalbo/src/pages/renderCli.ts b/packages/dalbo/src/pages/renderCli.ts
+index fd9c7a7..f2e1924 100644
+--- a/packages/dalbo/src/pages/renderCli.ts
++++ b/packages/dalbo/src/pages/renderCli.ts
+@@ -4,7 +4,7 @@ import type { Context } from "../adapters/ports.ts";
+ import { commandOf, flagOf, nameOf } from "../catalog/parsers.ts";
+ import { PASSED, settle } from "../cli/args.ts";
+ import { author, writeOf } from "../cli/sliceCli.ts";
+-import type { PageFound } from "../facts/json/pagesWritten.ts";
++import type { PageFound } from "../facts/json/pages/pagesWritten.ts";
+ import { recorded } from "../recording/recorded.ts";
+ import { WHY } from "../recording/why.ts";
+ import { type Rendered, renderPages } from "./render.ts";
+diff --git a/packages/dalbo/src/pages/templates/slices.ts b/packages/dalbo/src/pages/templates/slices.ts
+index 413b5af..eeec84b 100644
+--- a/packages/dalbo/src/pages/templates/slices.ts
++++ b/packages/dalbo/src/pages/templates/slices.ts
+@@ -1,5 +1,5 @@
+ import { type FileText, fileTextSchema } from "../../adapters/ports.ts";
+-import { codeSpan, said, valueSaid } from "../../facts/json/pageWords.ts";
++import { codeSpan, said, valueSaid } from "../../facts/json/pages/pageWords.ts";
+ import type { SliceNode, SlicePage, SlicePart, SlicesPage } from "../slices.ts";
+ 
+ /**
+diff --git a/packages/dalbo/tests/helpers/fakeContext.ts b/packages/dalbo/tests/helpers/fakeContext.ts
+index d99a7cc..96ad580 100644
+--- a/packages/dalbo/tests/helpers/fakeContext.ts
++++ b/packages/dalbo/tests/helpers/fakeContext.ts
+@@ -23,7 +23,7 @@ import {
+ import { JSONL_FS, type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+ import { filesOver } from "./fakeFiles.ts";
+ import { codeOver, type FakeCode } from "./fakeCode.ts";
+-import { noProcesses } from "./scriptedGit.ts";
++import { withoutProcesses } from "./git/scriptedGit.ts";
+ import { commitFailing, heldOver, memoryStore, type Row } from "./memoryStore.ts";
+ import { importingIn, type JsonStorage, jsonStorage } from "./jsonStores.ts";
+ import { parityOver } from "../../src/adapters/parity.ts";
+@@ -244,7 +244,7 @@ export const fakeContext = (options: FakeOptions = {}): Fake => {
+   const startsAsked: SliceStartAsked[] = [];
+   const folder = fakeLayout(options, json.lock.port);
+   const ctx: Context = {
+-    processes: noProcesses(options.running),
++    ...withoutProcesses(options.running),
+     files: filesOver(files, options.readOnly, options.links, bytes),
+     code: codeOver(options.code ?? {}, startsAsked),
+     facts: parityOver({
+diff --git a/packages/dalbo/tests/helpers/scriptedGit.ts b/packages/dalbo/tests/helpers/git/scriptedGit.ts
+similarity index 78%
+rename from packages/dalbo/tests/helpers/scriptedGit.ts
+rename to packages/dalbo/tests/helpers/git/scriptedGit.ts
+index c9de985..6522e54 100644
+--- a/packages/dalbo/tests/helpers/scriptedGit.ts
++++ b/packages/dalbo/tests/helpers/git/scriptedGit.ts
+@@ -1,5 +1,7 @@
++import type { Context } from "../../../src/adapters/ports.ts";
++import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
+ import { type ShownWords } from "dalbo-brands";
+-import { gitCodeByHand } from "../../src/adapters/git.ts";
++import { gitCodeByHand } from "../../../src/adapters/git.ts";
+ import {
+   type Paint,
+   pidSchema,
+@@ -8,7 +10,7 @@ import {
+   type ToolArg,
+   type ToolInput,
+   toolOutputSchema,
+-} from "../../src/adapters/ports.ts";
++} from "../../../src/adapters/ports.ts";
+ 
+ /**
+  * `Code` in git, on processes that answer each git command from a script: no real git runs
+@@ -60,3 +62,11 @@ export const noProcesses = (running: readonly number[] = []): Processes => ({
+   pid: FAKE_PID,
+   running: (pid) => Promise.resolve(pid === FAKE_PID || running.includes(pid)),
+ });
++
++/** What a fake context runs programs by: none, and a checkpoint's git over the same. */
++export const withoutProcesses = (
++  running: Parameters<typeof noProcesses>[0],
++): Pick<Context, "processes" | "checkpoints"> => {
++  const processes = noProcesses(running);
++  return { processes, checkpoints: gitCheckpoints(processes) };
++};
+diff --git a/packages/dalbo/tests/helpers/jsonStores.ts b/packages/dalbo/tests/helpers/jsonStores.ts
+index 3ce30ed..ee8dd1b 100644
+--- a/packages/dalbo/tests/helpers/jsonStores.ts
++++ b/packages/dalbo/tests/helpers/jsonStores.ts
+@@ -2,7 +2,7 @@ import type { Message } from "@optique/core/message";
+ import { workspaceConfigAt } from "../../src/workspace/workspaceConfig.ts";
+ import { FACTS, type DalboFacts } from "../../src/facts/schema.ts";
+ import { type FileOps, type JsonPath, jsonPathSchema } from "../../src/facts/json/fileOps.ts";
+-import type { RenderPorts } from "../../src/facts/json/pagesWritten.ts";
++import type { RenderPorts } from "../../src/facts/json/pages/pagesWritten.ts";
+ import type { Facts } from "../../src/adapters/ports.ts";
+ import { jsonBuiltAt } from "../../src/facts/layout/make.ts";
+ import { madeStoreOf } from "../../src/facts/layout/version.ts";
+diff --git a/packages/dalbo/tests/helpers/pageRows.ts b/packages/dalbo/tests/helpers/pages/pageRows.ts
+similarity index 91%
+rename from packages/dalbo/tests/helpers/pageRows.ts
+rename to packages/dalbo/tests/helpers/pages/pageRows.ts
+index c623dda..e6ba38a 100644
+--- a/packages/dalbo/tests/helpers/pageRows.ts
++++ b/packages/dalbo/tests/helpers/pages/pageRows.ts
+@@ -1,11 +1,11 @@
+-import type { PageRow } from "../../src/pages/paths.ts";
+-import { idOf } from "./idOf.ts";
++import type { PageRow } from "../../../src/pages/paths.ts";
++import { idOf } from "../idOf.ts";
+ import {
+   ownerSetFact,
+   sliceAddedFact,
+   sliceStartedOnBranchFact,
+   stateSetFact,
+-} from "./sliceFacts.ts";
++} from "../sliceFacts.ts";
+ 
+ /**
+  * The rows the golden pages are rendered from (slice-003a3, Design 7): slice-001 added, started,
+diff --git a/packages/dalbo/tests/integration/steps/records/checkpointSteps.ts b/packages/dalbo/tests/integration/steps/records/checkpointSteps.ts
+new file mode 100644
+index 0000000..e07acc2
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/records/checkpointSteps.ts
+@@ -0,0 +1,60 @@
++import { Given, Then, When } from "quickpickle";
++import { notBuilt } from "dalbo-brands";
++import { CHECKPOINT_SENTENCES } from "../../../../src/commits/checkpointWords.contract.ts";
++import type { Scenario } from "../../../helpers/featureWorld.ts";
++
++/**
++ * slice-033b's step sentences, stubbed at design: each reads its words into the contract's data, by the contract's own
++ * sentence, then stops. What each means is in the slice's `contract.md`; the body is the verifier's, written in place.
++ */
++
++const said = CHECKPOINT_SENTENCES;
++
++Given(said.branch.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.branch.say(said.branch.captured(words))),
++);
++Given(said.merging.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.merging.say(said.merging.captured(words))),
++);
++Given(said.file.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.file.say(said.file.captured(words))),
++);
++Given(said.busy.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.busy.say(said.busy.captured(words))),
++);
++Given(said.hook.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.hook.say(said.hook.captured(words))),
++);
++Given(said.between.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.between.say(said.between.captured(words))),
++);
++Given(said.added.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.added.say(said.added.captured(words))),
++);
++When(said.heldPartway.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.heldPartway.say(said.heldPartway.captured(words))),
++);
++Then(said.holds.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.holds.say(said.holds.captured(words))),
++);
++Then(said.holdsNothing.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.holdsNothing.say(said.holdsNothing.captured(words))),
++);
++Then(said.made.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.made.say(said.made.captured(words))),
++);
++Then(said.notMade.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.notMade.say(said.notMade.captured(words))),
++);
++Then(said.inCommit.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.inCommit.say(said.inCommit.captured(words))),
++);
++Then(said.whole.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.whole.say(said.whole.captured(words))),
++);
++Then(said.unstaged.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.unstaged.say(said.unstaged.captured(words))),
++);
++Then(said.stillStaged.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.stillStaged.say(said.stillStaged.captured(words))),
++);
+diff --git a/packages/dalbo/tests/seams/codeFilesAt.test.ts b/packages/dalbo/tests/seams/codeFilesAt.test.ts
+index c4c0a66..7385499 100644
+--- a/packages/dalbo/tests/seams/codeFilesAt.test.ts
++++ b/packages/dalbo/tests/seams/codeFilesAt.test.ts
+@@ -16,7 +16,7 @@ import {
+ import { type Commit, commitSchema } from "../../src/facts/kinds/brands.ts";
+ import { CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
+ import { codeOver } from "../helpers/fakeCode.ts";
+-import { noProcesses } from "../helpers/scriptedGit.ts";
++import { noProcesses } from "../helpers/git/scriptedGit.ts";
+ 
+ /**
+  * slice-012f's S1 (its contract, answers 8 and 14): `Code.filesAt`, one set of cases held by each way it's served:
+diff --git a/packages/dalbo/tests/unit/adapters/git.test.ts b/packages/dalbo/tests/unit/adapters/git.test.ts
+index 4adb830..cc00ba6 100644
+--- a/packages/dalbo/tests/unit/adapters/git.test.ts
++++ b/packages/dalbo/tests/unit/adapters/git.test.ts
+@@ -8,7 +8,7 @@ import {
+   sliceIdSchema,
+ } from "../../../src/facts/sliceSchema.ts";
+ import { path } from "../../helpers/fakeContext.ts";
+-import { out, scripted } from "../../helpers/scriptedGit.ts";
++import { out, scripted } from "../../helpers/git/scriptedGit.ts";
+ 
+ const HERE = path("/r");
+ const OLDEST = "fedcba9876543210fedcba9876543210fedcba98";
+diff --git a/packages/dalbo/tests/unit/adapters/gitLanded.test.ts b/packages/dalbo/tests/unit/adapters/gitLanded.test.ts
+index 235fdd0..c478ddf 100644
+--- a/packages/dalbo/tests/unit/adapters/gitLanded.test.ts
++++ b/packages/dalbo/tests/unit/adapters/gitLanded.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from "vitest";
+ import { path } from "../../helpers/fakeContext.ts";
+-import { out, scripted } from "../../helpers/scriptedGit.ts";
++import { out, scripted } from "../../helpers/git/scriptedGit.ts";
+ 
+ /** V35, git's side: whether dalbo's own checkout is released, on scripted git (no real git runs). */
+ 
+diff --git a/packages/dalbo/tests/unit/adapters/node/committedFiles.test.ts b/packages/dalbo/tests/unit/adapters/node/committedFiles.test.ts
+index cfdcf4a..7410c21 100644
+--- a/packages/dalbo/tests/unit/adapters/node/committedFiles.test.ts
++++ b/packages/dalbo/tests/unit/adapters/node/committedFiles.test.ts
+@@ -8,7 +8,7 @@ import {
+ import { filesOver } from "../../../helpers/fakeFiles.ts";
+ import { codeOver } from "../../../helpers/fakeCode.ts";
+ import { path } from "../../../helpers/fakeContext.ts";
+-import { out, scripted } from "../../../helpers/scriptedGit.ts";
++import { out, scripted } from "../../../helpers/git/scriptedGit.ts";
+ import { commitSchema } from "../../../../src/facts/sliceSchema.ts";
+ 
+ /**
+diff --git a/packages/dalbo/tests/unit/adapters/timings.test.ts b/packages/dalbo/tests/unit/adapters/timings.test.ts
+index 47dad83..6b8b75b 100644
+--- a/packages/dalbo/tests/unit/adapters/timings.test.ts
++++ b/packages/dalbo/tests/unit/adapters/timings.test.ts
+@@ -13,7 +13,7 @@ import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+ import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
+ import { fakeContext, path } from "../../helpers/fakeContext.ts";
+ import { idOf } from "../../helpers/idOf.ts";
+-import { noProcesses } from "../../helpers/scriptedGit.ts";
++import { noProcesses } from "../../helpers/git/scriptedGit.ts";
+ import { configOf } from "../../helpers/storeConfigs.ts";
+ import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
+ import { wsAt } from "../../helpers/parts.ts";
+diff --git a/packages/dalbo/tests/unit/commands/cmd/runBlock.test.ts b/packages/dalbo/tests/unit/commands/cmd/runBlock.test.ts
+index 2933bd3..210b61c 100644
+--- a/packages/dalbo/tests/unit/commands/cmd/runBlock.test.ts
++++ b/packages/dalbo/tests/unit/commands/cmd/runBlock.test.ts
+@@ -5,7 +5,7 @@ import { memoryStore } from "../../../helpers/memoryStore.ts";
+ import { commitSchema } from "../../../../src/facts/sliceSchema.ts";
+ import { type Fake, fakeContext } from "../../../helpers/fakeContext.ts";
+ import { cli } from "../../../helpers/cli.ts";
+-import { out } from "../../../helpers/scriptedGit.ts";
++import { out } from "../../../helpers/git/scriptedGit.ts";
+ import { workspace } from "../../../helpers/sliceCommands.ts";
+ import { workspaceFiles } from "../../../helpers/fakeContext.ts";
+ 
+diff --git a/packages/dalbo/tests/unit/commits/checkpointWords.test.ts b/packages/dalbo/tests/unit/commits/checkpointWords.test.ts
+new file mode 100644
+index 0000000..b537f9f
+--- /dev/null
++++ b/packages/dalbo/tests/unit/commits/checkpointWords.test.ts
+@@ -0,0 +1,81 @@
++import type { Said } from "dalbo-brands";
++import { describe, expect, it } from "vitest";
++import {
++  CHECKPOINT_SENTENCES,
++  COMMITTED_LINE,
++  RENDERED_LINE,
++} from "../../../src/commits/checkpointWords.contract.ts";
++
++import {
++  checkpointPathSchema,
++  checkpointSubjectSchema,
++} from "../../../src/commits/checkpoint.contract.ts";
++
++/** slice-033b's contract's words: each read into data, and said again the same. */
++const said = <Data>(one: Said<Data>, words: string) => ({
++  words,
++  again: (): string => one.say(one.read(words)),
++});
++
++const SAID = [
++  said(CHECKPOINT_SENTENCES.branch, "the records are on no branch"),
++  said(CHECKPOINT_SENTENCES.branch, "the records are on main"),
++  said(CHECKPOINT_SENTENCES.merging, "the records have a merge under way"),
++  said(CHECKPOINT_SENTENCES.file, "docs/a.md has been staged by hand"),
++  said(CHECKPOINT_SENTENCES.busy, "another git is using the records"),
++  said(CHECKPOINT_SENTENCES.hook, 'the hook refuses every commit, saying "no body"'),
++  said(CHECKPOINT_SENTENCES.between, "docs/a.md is staged by hand as the checkpoint commits"),
++  said(CHECKPOINT_SENTENCES.made, 'one commit is made, "slice-033 records: the plan"'),
++  said(CHECKPOINT_SENTENCES.notMade, "no commit is made"),
++  said(CHECKPOINT_SENTENCES.inCommit, "the commit hasn't docs/a.md"),
++  said(CHECKPOINT_SENTENCES.inCommit, "the commit has docs/a file.md"),
++  said(CHECKPOINT_SENTENCES.added, "slice-002 is added as the checkpoint commits"),
++  said(
++    CHECKPOINT_SENTENCES.heldPartway,
++    'I run "records checkpoint --subject one" while a write is held partway',
++  ),
++  said(CHECKPOINT_SENTENCES.holds, "the commit holds slice-002"),
++  said(CHECKPOINT_SENTENCES.holdsNothing, "the commit holds nothing of slice-002"),
++  said(CHECKPOINT_SENTENCES.whole, "every log and every page is in the commit"),
++  said(CHECKPOINT_SENTENCES.unstaged, "nothing is staged"),
++  said(CHECKPOINT_SENTENCES.stillStaged, "docs/a.md is still staged"),
++  said(
++    COMMITTED_LINE,
++    "dalbo: committed 1a2b3c4d on records, files 212: slice-033 records: the plan",
++  ),
++  said(RENDERED_LINE, "dalbo: pages rendered again: 1"),
++];
++
++describe("slice-033b's words", () => {
++  it.each(SAID)("$words", ({ words, again }) => {
++    expect(again()).toBe(words);
++  });
++
++  it.each(SAID)("$words: taken by one step at most", ({ words }) => {
++    const takes = Object.values(CHECKPOINT_SENTENCES).filter(({ pattern }) => pattern.test(words));
++    expect(takes.length).toBeLessThanOrEqual(1);
++  });
++});
++
++describe("a checkpoint's path", () => {
++  it.each(["docs/a.md", "a file.md", ":(top)x", "*", ".gitignore"])("%s: as it is", (path) => {
++    expect(checkpointPathSchema.parse(path)).toBe(path);
++  });
++
++  it("a folder's last / dropped", () => {
++    expect(checkpointPathSchema.parse("docs/")).toBe("docs");
++  });
++
++  it.each(["", ".", "/", "/a", "./a", "a//b", "a/../b", "a/.", ".git/index", "a\nb", "a\0b"])(
++    "%j: refused",
++    (path) => {
++      expect(checkpointPathSchema.safeParse(path).success).toBe(false);
++    },
++  );
++});
++
++describe("a checkpoint's subject", () => {
++  it.each(["", "  ", "a\nb", "a\rb", "a\u2028b", "a\u2029b"])("%j: refused", (subject) => {
++    expect(checkpointSubjectSchema.safeParse(subject).success).toBe(false);
++  });
++});
+diff --git a/packages/dalbo/tests/unit/facts/json/jsonStoreStops.test.ts b/packages/dalbo/tests/unit/facts/json/jsonStoreStops.test.ts
+index 367eb7e..7a327ba 100644
+--- a/packages/dalbo/tests/unit/facts/json/jsonStoreStops.test.ts
++++ b/packages/dalbo/tests/unit/facts/json/jsonStoreStops.test.ts
+@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
+ import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+ import { JournalLeft } from "../../../../src/facts/json/jsonWrite.ts";
+ import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
+-import { everyPageIn } from "../../../../src/facts/json/pagesWritten.ts";
++import { everyPageIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
+ import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
+ import type { JsonStore } from "../../../../src/facts/json/jsonStore.ts";
+ import type { DalboFacts } from "../../../../src/facts/schema.ts";
+diff --git a/packages/dalbo/tests/unit/facts/json/pageWords.test.ts b/packages/dalbo/tests/unit/facts/json/pageWords.test.ts
+index 2e77c59..fb3a2e5 100644
+--- a/packages/dalbo/tests/unit/facts/json/pageWords.test.ts
++++ b/packages/dalbo/tests/unit/facts/json/pageWords.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from "vitest";
+-import { codeSpan, said, valueSaid } from "../../../../src/facts/json/pageWords.ts";
++import { codeSpan, said, valueSaid } from "../../../../src/facts/json/pages/pageWords.ts";
+ 
+ /** Chosen 5: a value written plain only when no Markdown reads it otherwise; else in a code span. */
+ 
+diff --git a/packages/dalbo/tests/unit/facts/json/pages.test.ts b/packages/dalbo/tests/unit/facts/json/pages.test.ts
+index a1895b4..d8a8d5d 100644
+--- a/packages/dalbo/tests/unit/facts/json/pages.test.ts
++++ b/packages/dalbo/tests/unit/facts/json/pages.test.ts
+@@ -12,7 +12,7 @@ import {
+ import { slicePageQuery, slicesPageQuery } from "../../../../src/pages/slices.ts";
+ import { slicePageText, slicesPageText } from "../../../../src/pages/templates/slices.ts";
+ import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
+-import { PAGE_ROWS } from "../../../helpers/pageRows.ts";
++import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
+ import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+ 
+ /** A slice's page as `pages.ts` rendered it before slice-012c's part 2: its query, then its template. */
+diff --git a/packages/dalbo/tests/unit/facts/json/pagesWritten.test.ts b/packages/dalbo/tests/unit/facts/json/pagesWritten.test.ts
+index 8a94fd2..f7d4220 100644
+--- a/packages/dalbo/tests/unit/facts/json/pagesWritten.test.ts
++++ b/packages/dalbo/tests/unit/facts/json/pagesWritten.test.ts
+@@ -14,12 +14,12 @@ import {
+   pagesToWrite,
+   rewritePages,
+   staleIn,
+-} from "../../../../src/facts/json/pagesWritten.ts";
++} from "../../../../src/facts/json/pages/pagesWritten.ts";
+ import { sliceIdSchema } from "../../../../src/facts/kinds/brands.ts";
+ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+ import { JSON_ROOT, jsonStorage, pagePortsOver } from "../../../helpers/jsonStores.ts";
+ import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
+-import { PAGE_ROWS } from "../../../helpers/pageRows.ts";
++import { PAGE_ROWS } from "../../../helpers/pages/pageRows.ts";
+ import { mayWrite } from "../../../../src/pages/kinds.ts";
+ import { SLIK_GENERATED } from "../../../../src/pages/templates/sliks.ts";
+ import { SLIK_ROWS } from "../../pages/slikFixture.ts";
+diff --git a/packages/dalbo/tests/unit/pages/flags.test.ts b/packages/dalbo/tests/unit/pages/flags.test.ts
+index c4d0093..ad0b876 100644
+--- a/packages/dalbo/tests/unit/pages/flags.test.ts
++++ b/packages/dalbo/tests/unit/pages/flags.test.ts
+@@ -1,7 +1,7 @@
+ import { describe, expect, it } from "vitest";
+ import { type FileOps, jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
+ import { jsonFilesAt } from "../../../src/facts/json/jsonFiles.ts";
+-import { everyPage, pagesToWrite, staleIn } from "../../../src/facts/json/pagesWritten.ts";
++import { everyPage, pagesToWrite, staleIn } from "../../../src/facts/json/pages/pagesWritten.ts";
+ import { pagePathSchema } from "../../../src/pages/paths.ts";
+ import {
+   FLAGS_FILE,
+@@ -10,7 +10,7 @@ import {
+ } from "../../../src/workspace/workspaceConfig.ts";
+ import { JSON_ROOT, pagePortsOver } from "../../helpers/jsonStores.ts";
+ import { memoryFileOps } from "../../helpers/memoryFileOps.ts";
+-import { PAGE_ROWS } from "../../helpers/pageRows.ts";
++import { PAGE_ROWS } from "../../helpers/pages/pageRows.ts";
+ import { SLIK_ROWS } from "./slikFixture.ts";
+ 
+ /**
+diff --git a/packages/dalbo/tests/unit/pages/slices.test.ts b/packages/dalbo/tests/unit/pages/slices.test.ts
+index c296eb6..50d408b 100644
+--- a/packages/dalbo/tests/unit/pages/slices.test.ts
++++ b/packages/dalbo/tests/unit/pages/slices.test.ts
+@@ -6,7 +6,7 @@ import {
+   slicesPageQuery,
+   slicesPageSchema,
+ } from "../../../src/pages/slices.ts";
+-import { PAGE_ROWS } from "../../helpers/pageRows.ts";
++import { PAGE_ROWS } from "../../helpers/pages/pageRows.ts";
+ 
+ /**
+  * The slices' two pages as query functions (slice-012c, Design 2): the structure from the rows,
+diff --git a/packages/dalbo/vitest.scenarios.config.ts b/packages/dalbo/vitest.scenarios.config.ts
+index 2193c4d..a2b43f6 100644
+--- a/packages/dalbo/vitest.scenarios.config.ts
++++ b/packages/dalbo/vitest.scenarios.config.ts
+@@ -35,6 +35,7 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
+       "tests/integration/steps/secretsScan/secretsScanSaid.ts",
+       "tests/integration/steps/commitMsgSteps.ts",
+       "tests/integration/steps/records/locksSteps.ts",
++      "tests/integration/steps/records/checkpointSteps.ts",
+       "tests/integration/steps/sliks/sliksSteps.ts",
+       "tests/integration/steps/sliks/pagesSteps.ts",
+       "tests/integration/steps/sliks/migrateSteps.ts",

@@ -53,3 +53,4 @@ oldest first.
 - **2026-12-21 16:15, the retro written** by cl-rp1 from all five notes (msg 174); its seven proposals to devalbo, cl-rp1's
   ask 14. The parts' `landed-on-parent` given (records `c14bcb38`). **Closed** with the retro's commit, the next
   checkpoint.
+- **2026-12-21, closed:** the retro committed in `records` `1ea27990`.

@@ -1,0 +1,80 @@
+flowchart TD
+  subgraph now_ph["This slice: slice-033"]
+    p_halves_in(("033: both halves in"))
+    p_check_running(("033: full check running"))
+    p_to_fix(("033: something to fix"))
+    p_fixing(("cl-vk7 fixing it"))
+    p_passed(("033: to sign off"))
+    p_signing(("cl-rv1 reading it"))
+    p_signed(("033: signed off"))
+  end
+  subgraph next_ph["The next one: slice-033a"]
+    p_impl_plan(("033a: build plan to write"))
+    p_impl_writing(("cl-vk7 writing it"))
+    p_impl_done(("033a: build plan written"))
+    p_ver_plan(("033a: checks plan to write"))
+    p_ver_writing(("cl-rv1 writing it"))
+    p_ver_done(("033a: checks plan written"))
+    p_next_ready(("033a: ready to build"))
+  end
+  subgraph free_ph["Who and what is free"]
+    p_vk7_free(("cl-vk7 free"))
+    p_rv1_free(("cl-rv1 free"))
+    p_ops1_free(("cl-ops1 free"))
+    p_machine_free(("the machine free"))
+  end
+  t_check_start["Start the full check<br/>(cl-ops1)"]:::step
+  p_halves_in --> t_check_start
+  p_ops1_free --> t_check_start
+  p_machine_free --> t_check_start
+  t_check_start --> p_check_running
+  t_check_start --> p_ops1_free
+  t_check_pass["It passes<br/>(nobody: it takes time)"]:::step
+  p_check_running --> t_check_pass
+  t_check_pass --> p_passed
+  t_check_pass --> p_machine_free
+  t_check_fail["It fails<br/>(nobody: it takes time)"]:::rework
+  p_check_running --> t_check_fail
+  t_check_fail --> p_to_fix
+  t_check_fail --> p_machine_free
+  t_fix_start["Start the fix<br/>(cl-vk7)"]:::rework
+  p_to_fix --> t_fix_start
+  p_vk7_free --> t_fix_start
+  t_fix_start --> p_fixing
+  t_fix_end["Hand it back<br/>(cl-vk7)"]:::rework
+  p_fixing --> t_fix_end
+  t_fix_end --> p_halves_in
+  t_fix_end --> p_vk7_free
+  t_sign_start["Start the sign-off<br/>(cl-rv1)"]:::step
+  p_passed --> t_sign_start
+  p_rv1_free --> t_sign_start
+  t_sign_start --> p_signing
+  t_sign_end["Sign off<br/>(cl-rv1)"]:::step
+  p_signing --> t_sign_end
+  t_sign_end --> p_signed
+  t_sign_end --> p_rv1_free
+  t_impl_start["Start the build plan<br/>(cl-vk7)"]:::step
+  p_impl_plan --> t_impl_start
+  p_vk7_free --> t_impl_start
+  t_impl_start --> p_impl_writing
+  t_impl_end["Hand it off<br/>(cl-vk7)"]:::step
+  p_impl_writing --> t_impl_end
+  t_impl_end --> p_impl_done
+  t_impl_end --> p_vk7_free
+  t_ver_start["Start the checks plan<br/>(cl-rv1)"]:::step
+  p_ver_plan --> t_ver_start
+  p_rv1_free --> t_ver_start
+  t_ver_start --> p_ver_writing
+  t_ver_end["Hand it off<br/>(cl-rv1)"]:::step
+  p_ver_writing --> t_ver_end
+  t_ver_end --> p_ver_done
+  t_ver_end --> p_rv1_free
+  t_join["Merge 033, start 033a<br/>(cl-ops1, user)"]:::step
+  p_signed --> t_join
+  p_impl_done --> t_join
+  p_ver_done --> t_join
+  p_ops1_free --> t_join
+  t_join --> p_next_ready
+  t_join --> p_ops1_free
+  classDef step fill:#dbeafe,stroke:#1e40af,color:#111
+  classDef rework fill:#fee2e2,stroke:#b91c1c,color:#111

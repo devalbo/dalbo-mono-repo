@@ -1,0 +1,1152 @@
+diff --git a/folder-sizes.approved.json b/folder-sizes.approved.json
+index 59b64730..1fd30ba9 100644
+--- a/folder-sizes.approved.json
++++ b/folder-sizes.approved.json
+@@ -15,7 +15,7 @@
+     },
+     {
+       "folder": "packages/dalbo/tests/helpers",
+-      "entries": 52
++      "entries": 51
+     },
+     {
+       "folder": "packages/dalbo/tests/integration",
+diff --git a/packages/brands/src/index.ts b/packages/brands/src/index.ts
+index ac9a3be9..e2d1bbc1 100644
+--- a/packages/brands/src/index.ts
++++ b/packages/brands/src/index.ts
+@@ -18,3 +18,6 @@ export {
+ export type { FreeText, NonEmptyFreeText, ShownWords } from "./declaredLeaves.ts";
+ export { isNfcText, NFC_TEXT, typedText } from "./nfcText.ts";
+ export type { DeepReadonly, Immutable, Inferred } from "./inferred.ts";
++export { NotBuilt, notBuilt } from "./notBuilt.ts";
++export { orNone, sentence, tableRow, withUnit, wordOf } from "./words.ts";
++export type { Said, Sentence, Word } from "./words.ts";
+diff --git a/packages/brands/src/notBuilt.ts b/packages/brands/src/notBuilt.ts
+new file mode 100644
+index 00000000..614e651a
+--- /dev/null
++++ b/packages/brands/src/notBuilt.ts
+@@ -0,0 +1,16 @@
++/**
++ * What a contract's stub throws until the builder writes its body in place: the design gives each exposed function
++ * where it will be, typed, so a step or a test written against the contract compiles, runs, and fails by this alone.
++ * None is left at a landing.
++ */
++export class NotBuilt extends Error {
++  constructor(what: string) {
++    super(`not built yet: ${what}`);
++    this.name = "NotBuilt";
++  }
++}
++
++/** A stub's body. */
++export const notBuilt = (what: string): never => {
++  throw new NotBuilt(what);
++};
+diff --git a/packages/brands/src/words.ts b/packages/brands/src/words.ts
+new file mode 100644
+index 00000000..94fe61a8
+--- /dev/null
++++ b/packages/brands/src/words.ts
+@@ -0,0 +1,151 @@
++import { z } from "zod";
++
++/**
++ * A branded value and its word, both ways, from the brand's schema alone: nothing is written for a brand to have it.
++ * And a sentence, or a table's row, made of them: one template gives the pattern a step matches, the data its words
++ * mean, and the words for the data, so the three can't drift apart.
++ */
++
++/** A schema read from a word: its input is text, its output the branded value. */
++type Word<Value = unknown> = z.ZodType<Value, string>;
++
++const NUMBER = z.codec(
++  z.string().regex(/^(?:0|-?[1-9]\d*)$/u, "a whole number is written in digits, no leading zero"),
++  z.number(),
++  { decode: Number, encode: String },
++);
++
++/** `schema`'s word: text and a fixed list as they are, a whole number as its digits. */
++function wordOf<S extends z.ZodType<unknown, string>>(schema: S): S;
++function wordOf<S extends z.ZodType<unknown, number>>(schema: S): Word<z.output<S>>;
++function wordOf(schema: z.ZodType<unknown, string> | z.ZodType<unknown, number>): z.ZodType {
++  return schema instanceof z.ZodNumber ? NUMBER.pipe(schema) : schema;
++}
++
++/** `word` with its unit after it: `61 ms`. */
++const withUnit = <Value>(word: Word<Value>, unit: string): Word<Value> =>
++  z
++    .codec(z.string().endsWith(` ${unit}`), z.string(), {
++      decode: (said) => said.slice(0, -unit.length - 1),
++      encode: (bare) => `${bare} ${unit}`,
++    })
++    .pipe(word);
++
++/** `word`, or `none` where there's no value: `-`, `no branch`. */
++const orNone = <Value>(word: Word<Value>, none: string): Word<Value | null> =>
++  z
++    .codec(z.string(), z.string().nullable(), {
++      decode: (said) => (said === none ? null : said),
++      encode: (bare) => bare ?? none,
++    })
++    .pipe(word.nullable());
++
++type Words = Readonly<Record<string, Word>>;
++type DataOf<Shape extends Words> = z.output<z.ZodObject<Shape>>;
++
++interface Said<Data> {
++  /** The data in the words, each value branded; a throw for words that aren't these, or a value its brand refuses. */
++  readonly read: (words: string) => Data;
++  /** The words for the data; a throw for data whose words `read` would refuse, or read as something else. */
++  readonly say: (data: Data) => string;
++}
++
++interface Sentence<Data> extends Said<Data> {
++  readonly pattern: RegExp;
++  /** The data, from the pattern's captures in order, as a step is given them. */
++  readonly captured: (captures: readonly string[]) => Data;
++}
++
++/** `words`, once `read` gives back the same data: else a value in them hid where one ends, and they'd mislead. */
++const readBack = <Shape extends z.ZodRawShape>(
++  fields: z.ZodObject<Shape>,
++  read: (words: string) => z.output<z.ZodObject<Shape>>,
++  data: z.output<z.ZodObject<Shape>>,
++  words: string,
++): string => {
++  const [given, back] = [data, read(words)].map((one) => new Map(Object.entries(one)));
++  const same = Object.keys(fields.shape).every(
++    (name) => JSON.stringify(given?.get(name)) === JSON.stringify(back?.get(name)),
++  );
++  if (!same) throw new Error(`"${words}" reads back as other data`);
++  return words;
++};
++
++/** A slot in a template: `{name}` one word, `{name…}` one that may hold spaces. */
++const SLOTS = /(\{\w+…?\})/u;
++interface Slot {
++  readonly name: string;
++  readonly spaced: boolean;
++}
++const slotOf = (part: string): Slot | null =>
++  SLOTS.test(part)
++    ? { name: part.slice(1, -1).replace("…", ""), spaced: part.includes("…") }
++    : null;
++
++const escaped = (text: string): string => text.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`);
++
++const captureOf = (word: Word | undefined, spaced: boolean): string => {
++  if (word instanceof z.ZodEnum) {
++    return `(${word.options.map((option) => escaped(String(option))).join("|")})`;
++  }
++  return spaced ? "(.+?)" : String.raw`(\S+)`;
++};
++
++/** `template`'s sentence, each slot one of `shape`'s words; a throw as it's made if the two don't name the same. */
++const sentence = <Shape extends Words>(template: string, shape: Shape): Sentence<DataOf<Shape>> => {
++  const parts = template.split(SLOTS).map((text) => ({ text, slot: slotOf(text) }));
++  const names = parts.flatMap(({ slot }) => (slot === null ? [] : [slot.name]));
++  if (names.toSorted().join() !== Object.keys(shape).toSorted().join()) {
++    throw new Error(
++      `"${template}" has slots ${names.join()}, and words ${Object.keys(shape).join()}`,
++    );
++  }
++  const matched = parts.map(({ text, slot }) =>
++    slot === null ? escaped(text) : captureOf(shape[slot.name], slot.spaced),
++  );
++  const pattern = new RegExp(`^${matched.join("")}$`, "u");
++  const fields = z.strictObject(shape);
++  const captured = (captures: readonly string[]) =>
++    fields.parse(Object.fromEntries(names.map((name, at) => [name, captures[at]])));
++  const read = (words: string) => {
++    const found = pattern.exec(words);
++    if (found === null) throw new Error(`"${words}" isn't "${template}"`);
++    return captured(found.slice(1));
++  };
++  return {
++    pattern,
++    captured,
++    read,
++    say: (data) => {
++      const said = new Map(Object.entries(z.encode(fields, data)));
++      const words = parts.map(({ text, slot }) =>
++        slot === null ? text : String(said.get(slot.name)),
++      );
++      return readBack(fields, read, data, words.join(""));
++    },
++  };
++};
++
++/** A table's row: `shape`'s words in order, two spaces or more between, however they're lined up. */
++const tableRow = <Shape extends Words>(shape: Shape): Said<DataOf<Shape>> => {
++  const names = Object.keys(shape);
++  const fields = z.strictObject(shape);
++  const read = (words: string) => {
++    const cells = words.trim().split(/ {2,}/u);
++    if (cells.length !== names.length) {
++      throw new Error(`"${words}" has ${String(cells.length)} cells, not ${names.join()}`);
++    }
++    return fields.parse(Object.fromEntries(names.map((name, at) => [name, cells[at]])));
++  };
++  return {
++    read,
++    say: (data) => {
++      const said = new Map(Object.entries(z.encode(fields, data)));
++      const words = names.map((name) => String(said.get(name))).join("  ");
++      return readBack(fields, read, data, words);
++    },
++  };
++};
++
++export type { Said, Sentence, Word };
++export { orNone, sentence, tableRow, withUnit, wordOf };
+diff --git a/packages/brands/tests/unit/notBuilt.test.ts b/packages/brands/tests/unit/notBuilt.test.ts
+new file mode 100644
+index 00000000..804a1066
+--- /dev/null
++++ b/packages/brands/tests/unit/notBuilt.test.ts
+@@ -0,0 +1,9 @@
++import { describe, expect, it } from "vitest";
++import { NotBuilt, notBuilt } from "../../src/index.ts";
++
++describe("a stub's body", () => {
++  it("throws, naming what isn't built", () => {
++    expect(() => notBuilt("readLocksUsage")).toThrow(NotBuilt);
++    expect(() => notBuilt("readLocksUsage")).toThrow("not built yet: readLocksUsage");
++  });
++});
+diff --git a/packages/brands/tests/unit/words.test.ts b/packages/brands/tests/unit/words.test.ts
+new file mode 100644
+index 00000000..6690c89c
+--- /dev/null
++++ b/packages/brands/tests/unit/words.test.ts
+@@ -0,0 +1,83 @@
++import { describe, expect, it } from "vitest";
++import { z } from "zod";
++import {
++  BrandRegistry,
++  branded,
++  orNone,
++  tableRow,
++  sentence,
++  withUnit,
++  wordOf,
++} from "../../src/index.ts";
++
++const registry = new BrandRegistry();
++const name = branded("Name", z.string().regex(/^[a-z]+(?: [a-z]+)*$/u), registry).schema();
++const whole = branded("Whole", z.int().min(0), registry).schema();
++const ms = withUnit(wordOf(whole), "ms");
++
++describe("words", () => {
++  it("a brand's word, from its schema alone, both ways", () => {
++    expect(wordOf(name).parse("ab")).toBe("ab");
++    expect(wordOf(whole).parse("61")).toBe(61);
++    expect(z.encode(wordOf(whole), whole.parse(61))).toBe("61");
++    for (const wrong of ["007", "x", "-1", "1.5", ""]) {
++      expect(() => wordOf(whole).parse(wrong)).toThrow();
++    }
++  });
++
++  it("a sentence: its pattern, its data and its words, the same three ways", () => {
++    const line = sentence("{who…}'s (a+b) {lock} took {wait…}, {hold…}", {
++      who: name,
++      lock: z.enum(["folder", "sq.lite"]),
++      wait: ms,
++      hold: orNone(ms, "-"),
++    });
++    for (const words of [
++      "slice add's (a+b) sq.lite took 61 ms, -",
++      "poll's (a+b) folder took 0 ms, 7 ms",
++    ]) {
++      expect(line.say(line.read(words))).toBe(words);
++      expect(line.captured(line.pattern.exec(words)?.slice(1) ?? [])).toEqual(line.read(words));
++    }
++    expect(line.read("poll's (a+b) folder took 0 ms, -")).toEqual({
++      who: "poll",
++      lock: "folder",
++      wait: 0,
++      hold: null,
++    });
++    expect(() => line.read("poll's (a+b) sqxlite took 0 ms, -")).toThrow("isn't");
++    expect(() => line.read("Poll's (a+b) folder took 0 ms, -")).toThrow();
++    expect(() => line.read("poll's (a+b) folder took 0 s, -")).toThrow();
++  });
++});
++
++describe("a sentence's slots, and a row", () => {
++  it("a sentence with no slots, and one whose slots and words differ", () => {
++    const still = sentence("nothing is staged", {});
++    expect(still.say(still.read("nothing is staged"))).toBe("nothing is staged");
++    expect(() => sentence("{a} b", {})).toThrow("has slots a");
++    expect(sentence("{who} is on", { who: name }).read("poll is on")).toEqual({ who: "poll" });
++  });
++
++  it("a row, however it's lined up", () => {
++    const cells = tableRow({ who: name, runs: wordOf(whole), hold: orNone(ms, "-") });
++    expect(cells.read("  slice add     12       -")).toEqual({
++      who: "slice add",
++      runs: 12,
++      hold: null,
++    });
++    expect(cells.say(cells.read("slice add   12   3 ms"))).toBe("slice add  12  3 ms");
++    expect(() => cells.read("slice add  12")).toThrow("has 2 cells");
++  });
++
++  it("never says what it couldn't read back", () => {
++    const text = branded("Text", z.string(), registry).schema();
++    const two = sentence("{a…} on {b…}", { a: text, b: text });
++    expect(() => two.say({ a: text.parse("x on y"), b: text.parse("z") })).toThrow("other data");
++    const one = sentence("{a} is on", { a: text });
++    expect(() => one.say({ a: text.parse("x y") })).toThrow("isn't");
++    const cells = tableRow({ a: text, b: orNone(text, "-") });
++    expect(() => cells.say({ a: text.parse("x  y"), b: null })).toThrow("has 3 cells");
++    expect(() => cells.say({ a: text.parse("x"), b: text.parse("-") })).toThrow("other data");
++  });
++});
+diff --git a/packages/dalbo/src/adapters/node/lock.ts b/packages/dalbo/src/adapters/node/lock.ts
+index ee1966fa..28c0eb99 100644
+--- a/packages/dalbo/src/adapters/node/lock.ts
++++ b/packages/dalbo/src/adapters/node/lock.ts
+@@ -39,7 +39,7 @@ export const nodeLock: LockPort = {
+ 
+ /** Node's time and its wait. */
+ export const nodeClock: AlarmClock = {
+-  now: () => Date.now(),
++  now: () => performance.now(),
+   sleep: async (ms) => {
+     await sleep(ms);
+   },
+diff --git a/packages/dalbo/src/catalog/commands/runCommands.ts b/packages/dalbo/src/catalog/commands/runCommands.ts
+index 85780d02..07a22cd1 100644
+--- a/packages/dalbo/src/catalog/commands/runCommands.ts
++++ b/packages/dalbo/src/catalog/commands/runCommands.ts
+@@ -34,6 +34,10 @@ export const RUN_COMMANDS = [
+         option: "block",
+         needed: false,
+       },
++      {
++        option: "locks",
++        needed: false,
++      },
+       {
+         option: "author",
+         needed: false,
+diff --git a/packages/dalbo/src/catalog/options.ts b/packages/dalbo/src/catalog/options.ts
+index 0f5b0bd2..95e17f4a 100644
+--- a/packages/dalbo/src/catalog/options.ts
++++ b/packages/dalbo/src/catalog/options.ts
+@@ -209,6 +209,13 @@ export const OPTIONS = [
+     line: "only this block's lines",
+     mark: "safe",
+   },
++  {
++    id: "locks",
++    word: "--locks",
++    kind: "no value",
++    line: "each lock's waits and holds, in place of the counts",
++    mark: "safe",
++  },
+   ...SLIKS_OPTIONS,
+ ] as const;
+ 
+diff --git a/packages/dalbo/src/cli/runsCli.ts b/packages/dalbo/src/cli/runsCli.ts
+index a165eca7..8527b096 100644
+--- a/packages/dalbo/src/cli/runsCli.ts
++++ b/packages/dalbo/src/cli/runsCli.ts
+@@ -5,10 +5,11 @@ import { readBlock, renderBlock } from "../commands/cmd/blockView.ts";
+ import { type RunLine, runBlock } from "../commands/cmd/runBlock.ts";
+ import { commandNameSchema } from "../facts/kinds/brands.ts";
+ import { agentSchema } from "../facts/sliceSchema.ts";
+-import { argumentOf, nameOf, optionOf } from "../catalog/parsers.ts";
++import { argumentOf, flagOf, nameOf, optionOf } from "../catalog/parsers.ts";
++import { readLocksUsage, renderLocks } from "../recording/usage/locksUsage.ts";
+ import { type Declared, recorded } from "../recording/recorded.ts";
+ import { commandLineSchema } from "../recording/typed.ts";
+-import { readUsage, renderUsage, sinceSchema } from "../recording/usage.ts";
++import { readUsage, renderUsage, sinceSchema } from "../recording/usage/usage.ts";
+ import { WHY } from "../recording/why.ts";
+ import { PASSED, refuse, settle } from "./args.ts";
+ import { author, relay, writeOf } from "./sliceCli.ts";
+@@ -30,6 +31,7 @@ const usageWords = merge(
+       null,
+     ),
+     block: withDefault(optionOf("block", blockNameSchema, "BLOCK", BLOCK), null),
++    locks: withDefault(flagOf("locks"), false),
+     author,
+     relay,
+   }),
+@@ -44,6 +46,12 @@ export const USAGE_COMMAND = recorded(nameOf("usage"), usageWords, async (ctx, a
+       return PASSED;
+     });
+   }
++  if (asked.locks) {
++    return settle(ctx, await readLocksUsage(ctx, cwd, writeOf(asked), asked), (lines) => {
++      ctx.print(renderLocks(lines));
++      return PASSED;
++    });
++  }
+   return settle(ctx, await readUsage(ctx, cwd, writeOf(asked), asked), (lines) => {
+     ctx.print(renderUsage(lines));
+     return PASSED;
+diff --git a/packages/dalbo/src/recording/usage/lockTimes.ts b/packages/dalbo/src/recording/usage/lockTimes.ts
+new file mode 100644
+index 00000000..6ce4cf4e
+--- /dev/null
++++ b/packages/dalbo/src/recording/usage/lockTimes.ts
+@@ -0,0 +1,9 @@
++import { notBuilt } from "dalbo-brands";
++import type { BothLockTimes, GatheredLockTimes, MeasuredRows } from "./lockTimings.contract.ts";
++
++/** slice-033a's stubs: a run's waits and holds gathered, and made rows. */
++export const gatheredLockTimes: GatheredLockTimes = () => notBuilt("gatheredLockTimes");
++
++export const bothLockTimes: BothLockTimes = () => notBuilt("bothLockTimes");
++
++export const measuredRows: MeasuredRows = () => notBuilt("measuredRows");
+diff --git a/packages/dalbo/src/recording/usage/lockTimings.contract.ts b/packages/dalbo/src/recording/usage/lockTimings.contract.ts
+new file mode 100644
+index 00000000..2b0e4f56
+--- /dev/null
++++ b/packages/dalbo/src/recording/usage/lockTimings.contract.ts
+@@ -0,0 +1,199 @@
++import { z } from "zod";
++import type { Inferred } from "dalbo-brands";
++import type { Context, FilePath } from "../../adapters/ports.ts";
++import type { CommandResult } from "../../commands/result.ts";
++import type { ReadArgs } from "../../commands/storeAccess.ts";
++import type { Clock, LockHold, LockPort } from "../../facts/json/lockHeld.ts";
++import {
++  type DurationMs,
++  measureNameSchema,
++  type MeasureValue,
++  measureValueSchema,
++} from "../../facts/kinds/brands.ts";
++import { measureUnitSchema } from "../../facts/kinds/lists.ts";
++import type { LockWait, LockWaitMs } from "../../facts/lockWait.ts";
++import type { ListRead } from "../../facts/layout/migrations.ts";
++import type { OldRows } from "../../facts/migrating/classify.ts";
++import type { OldRow } from "../../facts/migrating/rewrite.ts";
++import type { DalboFacts, FactOf, FactSchemas, StoredOf } from "../../facts/schema.ts";
++import { agentSchema, type Agent } from "../../facts/sliceSchema.ts";
++import type { SqliteFile, SqliteSchema, SqliteStore } from "../../facts/sqliteStore.ts";
++import type { FactsGiven, HeldLock, JsonPortsGiven } from "../../facts/storeHolding.contract.ts";
++import { heldStoreSchema, type StoreFolder } from "../../facts/storeWhere.ts";
++import type { Counted, RanStored, UsageAsked } from "./usage.ts";
++
++/**
++ * slice-033a's contract as code: types and schemas, so it typechecks and runs nothing. What each does, the refusals and
++ * the cases are in `contract.md`. Changed only through the slice's owner.
++ */
++
++/** What a command's locks came to: each lock's waits added up, its longest single hold, and the times it was refused. */
++export const LOCK_MEASURES = {
++  folder: {
++    waited: "folder-lock-waited",
++    longestHold: "folder-lock-longest-hold",
++    refused: "folder-lock-refused",
++  },
++  sqlite: {
++    waited: "sqlite-lock-waited",
++    longestHold: "sqlite-lock-longest-hold",
++    refused: "sqlite-lock-refused",
++  },
++} as const satisfies Record<
++  HeldLock,
++  Readonly<Record<"waited" | "longestHold" | "refused", string>>
++>;
++
++/** Told each wait and each hold as it ends; asked for nothing, so whatever takes a lock can't be slowed by it. */
++export interface LockTimes {
++  /** A wait ended, the lock taken or refused: 0 for one that was free. */
++  readonly waited: (lock: HeldLock, ms: DurationMs) => void;
++  /** A hold let go, however its body ended. */
++  readonly held: (lock: HeldLock, ms: DurationMs) => void;
++  /** The lock not had within its wait, told after that wait, as `StoreLocked` is made: which lock is known, never guessed. */
++  readonly refused: (lock: HeldLock) => void;
++}
++
++/** What times a lock: given together to whatever waits for one. The clock never goes back, so no time is below 0. */
++export interface LockTiming {
++  readonly clock: Clock;
++  readonly times: LockTimes;
++}
++
++/** One of a run's six numbers, before it's a row: a time in `ms`, or refusals, a `count`. */
++export const lockMeasureSchema = z.strictObject({
++  measureName: measureNameSchema,
++  measuredValue: measureValueSchema,
++  measureUnit: measureUnitSchema.extract(["ms", "count"]),
++});
++export type LockMeasure = Inferred<typeof lockMeasureSchema>;
++
++/** The times being gathered. `take` gives what's come since it was last asked, and starts again. */
++export interface LockTimesGathered {
++  readonly times: LockTimes;
++  readonly take: () => readonly LockMeasure[];
++}
++export type GatheredLockTimes = () => LockTimesGathered;
++
++/** Two told as one: the run's, and `DALBO_TIMINGS`'. */
++export type BothLockTimes = (one: LockTimes, other: LockTimes) => LockTimes;
++
++/** `factsOver` is given it, and gives it to all that takes a lock. */
++export interface FactsTimed extends FactsGiven {
++  readonly lockTimes: LockTimes;
++}
++
++/** slice-033's, each given a `LockTiming`: in place of the clock where it had one, last where it had none. */
++export type HoldLockTimed = <R>(
++  port: LockPort,
++  timing: LockTiming,
++  folder: StoreFolder,
++  body: (hold: LockHold) => Promise<R>,
++  lockWait: LockWait,
++) => Promise<R>;
++export type HoldingFolderLockTimed = <R>(
++  folder: StoreFolder,
++  body: (hold: LockHold) => Promise<R>,
++  lockWait: LockWait,
++  timing: LockTiming,
++) => Promise<R>;
++export type OpenSqliteStoreTimed = <S extends FactSchemas<S>>(
++  schema: SqliteSchema<S>,
++  file: SqliteFile,
++  author: Agent | null,
++  lockWait: LockWait,
++  timing: LockTiming,
++) => Omit<SqliteStore<S>, "close"> & AsyncDisposable;
++export type MakeSqliteStoreTimed = <S extends FactSchemas<S>>(
++  schema: SqliteSchema<S>,
++  file: SqliteFile,
++  lockWait: LockWait,
++  timing: LockTiming,
++) => void;
++export type HoldingSqliteTimed = <R>(
++  file: SqliteFile,
++  waitMs: LockWaitMs,
++  body: () => R,
++  timing: LockTiming,
++) => R;
++export type ReadMigrationsTimed = (
++  file: SqliteFile,
++  lockWait: LockWait,
++  timing: LockTiming,
++) => Promise<ListRead>;
++export interface JsonPortsTimed extends Omit<JsonPortsGiven, "clock"> {
++  readonly timing: LockTiming;
++}
++
++/** What reads an older store, for `facts migrate`. */
++export type ReadOldSqliteTimed = (
++  file: SqliteFile,
++  lockWait: LockWait,
++  timing: LockTiming,
++) => Promise<OldRows>;
++export type SqliteRowsInTimed = (
++  file: SqliteFile,
++  lockWait: LockWait,
++  timing: LockTiming,
++) => readonly OldRow[];
++
++/** `Context` gains it: the run asks once its command has ended. */
++export interface ContextLockTimes {
++  readonly lockTimes: Pick<LockTimesGathered, "take">;
++}
++
++/** A run's measures, waiting: the stores they're still to reach, null for every one. */
++export const measuresWaitingSchema = z.strictObject({
++  measures: z.array(lockMeasureSchema).min(1),
++  missing: z.array(heldStoreSchema).nullable(),
++});
++export type MeasuresWaiting = Inferred<typeof measuresWaitingSchema>;
++
++/** A line of the pending file: a run, and its measures with it. A line from before has no `locks`, read as null. */
++export const pendingLineSchema = z.strictObject({
++  fact: z.looseObject({ type: z.literal("commandRan") }),
++  author: agentSchema,
++  /** The stores the run is still to reach: null for every one, `[]` when only its measures wait. */
++  missing: z.array(heldStoreSchema).nullable(),
++  locks: measuresWaitingSchema.nullable().default(null),
++});
++export type PendingLine = Inferred<typeof pendingLineSchema>;
++
++/** A run's measures as rows: about the run by the id it has as it's written, its `atTime` the run's. */
++export type MeasuredRows = (
++  run: FactOf<DalboFacts, "commandRan">,
++  author: Agent,
++  measures: readonly LockMeasure[],
++) => Promise<readonly FactOf<DalboFacts, "measured">[]>;
++
++/** A `measured` as a store lists it. */
++export type MeasuredStored = StoredOf<DalboFacts, "measured">;
++
++/** A line of `usage --locks`: one command, one lock. */
++export interface LocksLine {
++  readonly command: Counted;
++  readonly lock: HeldLock;
++  /** The runs that took this lock, or waited for it and were refused. */
++  readonly runs: MeasureValue;
++  readonly refused: MeasureValue;
++  readonly medianWait: DurationMs;
++  readonly longestWait: DurationMs;
++  /** Null when every run was refused, so none held it. */
++  readonly medianHold: DurationMs | null;
++  readonly longestHold: DurationMs | null;
++}
++
++/** Pure over rows: each run once by its id, refused on the lock its `refused` measure names, its measures found by `aboutId`; a measure about no run here left out. */
++export type LocksUsageOf = (
++  runs: readonly RanStored[],
++  measures: readonly MeasuredStored[],
++  asked: UsageAsked,
++) => readonly LocksLine[];
++
++/** The store's rows and the pending file's together, as `readUsage`. */
++export type ReadLocksUsage = (
++  ctx: Context,
++  from: FilePath,
++  args: ReadArgs,
++  asked: UsageAsked,
++) => Promise<CommandResult<readonly LocksLine[]>>;
+diff --git a/packages/dalbo/src/recording/usage/lockWords.contract.ts b/packages/dalbo/src/recording/usage/lockWords.contract.ts
+new file mode 100644
+index 00000000..0d49febd
+--- /dev/null
++++ b/packages/dalbo/src/recording/usage/lockWords.contract.ts
+@@ -0,0 +1,52 @@
++import { orNone, sentence, tableRow, withUnit, wordOf } from "dalbo-brands";
++import { z } from "zod";
++import {
++  commandNameSchema,
++  durationMsSchema,
++  measureValueSchema,
++  sliceIdSchema,
++} from "../../facts/kinds/brands.ts";
++
++/** slice-033a's words, each with the data it means: its step sentences, and what it prints. */
++
++export const heldLockSchema = z.enum(["folder", "sqlite"]);
++
++/** What `DALBO_TIMINGS=1` calls each. */
++export const lockTimingSchema = z.enum([
++  "folder lock wait",
++  "folder lock held",
++  "sqlite lock wait",
++  "sqlite lock held",
++]);
++
++const count = wordOf(measureValueSchema);
++const ms = withUnit(wordOf(durationMsSchema), "ms");
++const command = commandNameSchema;
++const lock = heldLockSchema;
++
++/** A line of `usage --locks`; a hold nobody had is `-`. */
++export const LOCKS_ROW = tableRow({
++  command,
++  lock,
++  runs: count,
++  refused: count,
++  medianWait: ms,
++  longestWait: ms,
++  medianHold: orNone(ms, "-"),
++  longestHold: orNone(ms, "-"),
++});
++
++export const LOCK_SENTENCES = {
++  older: sentence("a store from before slice-033a holding {slice}", { slice: sliceIdSchema }),
++  listed: sentence("it lists {command…} on the {lock} lock", { command, lock }),
++  listedAlone: sentence("it lists {command…} on the {lock} lock alone", { command, lock }),
++  notListed: sentence("it lists no lock for {command…}", { command }),
++  refused: sentence(
++    "{command…}'s {lock} line has {refused} refused, and a wait of at least {wait…}",
++    { command, lock, refused: count, wait: ms },
++  ),
++  asBefore: sentence("{command…}'s {lock} line is as it was before", { command, lock }),
++  noHold: sentence("{command…}'s {lock} line has no hold", { command, lock }),
++  timed: sentence("the timings have {label}", { label: lockTimingSchema }),
++  kept: sentence("the stores hold {command…}'s lock measures", { command }),
++} as const;
+diff --git a/packages/dalbo/src/recording/usage/locksUsage.ts b/packages/dalbo/src/recording/usage/locksUsage.ts
+new file mode 100644
+index 00000000..d1cfcc37
+--- /dev/null
++++ b/packages/dalbo/src/recording/usage/locksUsage.ts
+@@ -0,0 +1,11 @@
++import type { ShownWords } from "dalbo-brands";
++import { notBuilt } from "dalbo-brands";
++import type { LocksLine, LocksUsageOf, ReadLocksUsage } from "./lockTimings.contract.ts";
++
++/** slice-033a's stubs: `usage --locks`, its lines from the rows, read from the store, and printed. */
++export const locksUsageOf: LocksUsageOf = () => notBuilt("locksUsageOf");
++
++export const readLocksUsage: ReadLocksUsage = () => notBuilt("readLocksUsage");
++
++export const renderLocks: (lines: readonly LocksLine[]) => ShownWords = () =>
++  notBuilt("renderLocks");
+diff --git a/packages/dalbo/src/recording/usage.ts b/packages/dalbo/src/recording/usage/usage.ts
+similarity index 93%
+rename from packages/dalbo/src/recording/usage.ts
+rename to packages/dalbo/src/recording/usage/usage.ts
+index b0beb794..897ace66 100644
+--- a/packages/dalbo/src/recording/usage.ts
++++ b/packages/dalbo/src/recording/usage/usage.ts
+@@ -1,19 +1,19 @@
+ import { shownWords, type ShownWords } from "dalbo-brands";
+ import { z } from "zod";
+-import type { Context, FilePath } from "../adapters/ports.ts";
+-import { ofRepo } from "../commands/factRows.ts";
+-import { type CommandResult, succeeded } from "../commands/result.ts";
+-import { type ReadArgs, withStore } from "../commands/storeAccess.ts";
+-import { factId } from "../facts/factId.ts";
++import type { Context, FilePath } from "../../adapters/ports.ts";
++import { ofRepo } from "../../commands/factRows.ts";
++import { type CommandResult, succeeded } from "../../commands/result.ts";
++import { type ReadArgs, withStore } from "../../commands/storeAccess.ts";
++import { factId } from "../../facts/factId.ts";
+ import {
+   type CommandName,
+   type DurationMs,
+   type Timestamp,
+   timestampSchema,
+-} from "../facts/kinds/brands.ts";
+-import type { DalboFacts, StoredOf } from "../facts/schema.ts";
+-import type { Agent } from "../facts/sliceSchema.ts";
+-import { pendingFileOf, type PendingRow, pendingRows } from "./pending.ts";
++} from "../../facts/kinds/brands.ts";
++import type { DalboFacts, StoredOf } from "../../facts/schema.ts";
++import type { Agent } from "../../facts/sliceSchema.ts";
++import { pendingFileOf, type PendingRow, pendingRows } from "../pending.ts";
+ 
+ /**
+  * `dalbo usage` (slice-013a, Design 5): what's been run with dalbo, from the `commandRan` rows, a
+diff --git a/packages/dalbo/tests/helpers/fakeLayout.ts b/packages/dalbo/tests/helpers/fakeLayout.ts
+index eae9db75..addd9d03 100644
+--- a/packages/dalbo/tests/helpers/fakeLayout.ts
++++ b/packages/dalbo/tests/helpers/fakeLayout.ts
+@@ -20,7 +20,7 @@ import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
+ import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
+ import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
+ import { StoreUnreadable } from "../../src/facts/json/jsonRead.ts";
+-import { memoryLock, steppedClock } from "./memoryLock.ts";
++import { memoryLock, steppedClock } from "./locks/memoryLock.ts";
+ import {
+   type FakeRebuild,
+   fakeRebuilding,
+diff --git a/packages/dalbo/tests/helpers/jsonStores.ts b/packages/dalbo/tests/helpers/jsonStores.ts
+index 60f4215d..3ce30ed8 100644
+--- a/packages/dalbo/tests/helpers/jsonStores.ts
++++ b/packages/dalbo/tests/helpers/jsonStores.ts
+@@ -13,7 +13,7 @@ import type { RepoLists } from "../../src/facts/kinds/lists.ts";
+ import type { Agent } from "../../src/facts/sliceSchema.ts";
+ import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+ import { type MemoryFileOps, memoryFileOps } from "./memoryFileOps.ts";
+-import { type MemoryLock, memoryLock, steppedClock } from "./memoryLock.ts";
++import { type MemoryLock, memoryLock, steppedClock } from "./locks/memoryLock.ts";
+ import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
+ 
+ /** The JSON store in memory, for its tests (slice-003a3, Design 11): its files, one lock, a clock. */
+diff --git a/packages/dalbo/tests/helpers/holdLock.ts b/packages/dalbo/tests/helpers/locks/holdLock.ts
+similarity index 72%
+rename from packages/dalbo/tests/helpers/holdLock.ts
+rename to packages/dalbo/tests/helpers/locks/holdLock.ts
+index fca10c42..3b7c567d 100644
+--- a/packages/dalbo/tests/helpers/holdLock.ts
++++ b/packages/dalbo/tests/helpers/locks/holdLock.ts
+@@ -1,9 +1,9 @@
+ // A second process for tests of the lock (slice-003a2c, step 2): takes the store folder's lock
+ // given, through `holdingLock`, says "ready", and holds it until its stdin closes, or until it's
+ // killed. Run by `lockHolder` in `storeFiles.ts`.
+-import { holdingLock } from "../../src/facts/layout/lock.ts";
+-import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
++import { holdingLock } from "../../../src/facts/layout/lock.ts";
++import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
++import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+ 
+ const folder = storeFolderSchema.parse(process.argv[2]);
+ await holdingLock(
+diff --git a/packages/dalbo/tests/helpers/memoryLock.ts b/packages/dalbo/tests/helpers/locks/memoryLock.ts
+similarity index 86%
+rename from packages/dalbo/tests/helpers/memoryLock.ts
+rename to packages/dalbo/tests/helpers/locks/memoryLock.ts
+index 0ebb6b5a..4110d992 100644
+--- a/packages/dalbo/tests/helpers/memoryLock.ts
++++ b/packages/dalbo/tests/helpers/locks/memoryLock.ts
+@@ -1,7 +1,7 @@
+-import { type LockWait, lockWaitMsSchema } from "../../src/facts/lockWait.ts";
+-import type { LockPort } from "../../src/facts/json/lockHeld.ts";
+-import type { AlarmClock } from "../../src/facts/evolu/waitFor.ts";
+-import type { StoreFolder } from "../../src/facts/storeWhere.ts";
++import { type LockWait, lockWaitMsSchema } from "../../../src/facts/lockWait.ts";
++import type { LockPort } from "../../../src/facts/json/lockHeld.ts";
++import type { AlarmClock } from "../../../src/facts/evolu/waitFor.ts";
++import type { StoreFolder } from "../../../src/facts/storeWhere.ts";
+ 
+ /**
+  * The lock and the clock in memory (slice-003a3, Design 11): a lock that's held or not, by folder,
+diff --git a/packages/dalbo/tests/helpers/locks/takenLocks.ts b/packages/dalbo/tests/helpers/locks/takenLocks.ts
+new file mode 100644
+index 00000000..410e153a
+--- /dev/null
++++ b/packages/dalbo/tests/helpers/locks/takenLocks.ts
+@@ -0,0 +1,30 @@
++import type { DurationMs } from "../../../src/facts/kinds/brands.ts";
++import type { HeldLock } from "../../../src/facts/storeHolding.contract.ts";
++import type { LockTimes } from "../../../src/recording/usage/lockTimings.contract.ts";
++
++/** One thing a `LockTimes` was told. */
++export interface LockTold {
++  readonly what: "waited" | "held" | "refused";
++  readonly lock: HeldLock;
++  /** None for a refusal. */
++  readonly ms: DurationMs | null;
++}
++
++/** A `LockTimes` that keeps what it's told, in order (slice-033a). */
++export const takenLocks = (): { readonly times: LockTimes; readonly told: readonly LockTold[] } => {
++  const told: LockTold[] = [];
++  return {
++    times: {
++      waited: (lock, ms) => {
++        told.push({ what: "waited", lock, ms });
++      },
++      held: (lock, ms) => {
++        told.push({ what: "held", lock, ms });
++      },
++      refused: (lock) => {
++        told.push({ what: "refused", lock, ms: null });
++      },
++    },
++    told,
++  };
++};
+diff --git a/packages/dalbo/tests/helpers/storeFiles.ts b/packages/dalbo/tests/helpers/storeFiles.ts
+index 001830ad..17b89792 100644
+--- a/packages/dalbo/tests/helpers/storeFiles.ts
++++ b/packages/dalbo/tests/helpers/storeFiles.ts
+@@ -122,7 +122,7 @@ export const evoluOldAuthorMade = async (
+ 
+ /** A second process holding the folder's lock until it's released or killed. */
+ export const lockHolder = (folder: StoreFolder): Promise<Helper> =>
+-  started("holdLock.ts", [folder]);
++  started("locks/holdLock.ts", [folder]);
+ 
+ /**
+  * A folder as a judged store, for tests of the stores themselves, below the judging: the folder
+diff --git a/packages/dalbo/tests/integration/steps/records/locksSteps.ts b/packages/dalbo/tests/integration/steps/records/locksSteps.ts
+new file mode 100644
+index 00000000..ceabae0e
+--- /dev/null
++++ b/packages/dalbo/tests/integration/steps/records/locksSteps.ts
+@@ -0,0 +1,39 @@
++import { Given, Then } from "quickpickle";
++import { notBuilt } from "dalbo-brands";
++import { LOCK_SENTENCES } from "../../../../src/recording/usage/lockWords.contract.ts";
++import type { Scenario } from "../../../helpers/featureWorld.ts";
++
++/**
++ * slice-033a's step sentences, stubbed at design: each reads its words into the contract's data, by the contract's own
++ * sentence, then stops. What each means is in the slice's `contract.md`; the body is the verifier's, written in place.
++ */
++
++const said = LOCK_SENTENCES;
++
++Given(said.older.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.older.say(said.older.captured(words))),
++);
++Then(said.listed.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.listed.say(said.listed.captured(words))),
++);
++Then(said.listedAlone.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.listedAlone.say(said.listedAlone.captured(words))),
++);
++Then(said.notListed.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.notListed.say(said.notListed.captured(words))),
++);
++Then(said.refused.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.refused.say(said.refused.captured(words))),
++);
++Then(said.asBefore.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.asBefore.say(said.asBefore.captured(words))),
++);
++Then(said.noHold.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.noHold.say(said.noHold.captured(words))),
++);
++Then(said.timed.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.timed.say(said.timed.captured(words))),
++);
++Then(said.kept.pattern, (_world: Scenario, ...words: string[]) =>
++  notBuilt(said.kept.say(said.kept.captured(words))),
++);
+diff --git a/packages/dalbo/tests/seams/storeParity.test.ts b/packages/dalbo/tests/seams/storeParity.test.ts
+index fd6e1a02..170fbc2a 100644
+--- a/packages/dalbo/tests/seams/storeParity.test.ts
++++ b/packages/dalbo/tests/seams/storeParity.test.ts
+@@ -13,7 +13,7 @@ import type { FactStore } from "../../src/facts/store.ts";
+ import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+ import { fakeContext } from "../helpers/fakeContext.ts";
+ import { jsonStorage, LOCK_FOLDER } from "../helpers/jsonStores.ts";
+-import { steppedClock } from "../helpers/memoryLock.ts";
++import { steppedClock } from "../helpers/locks/memoryLock.ts";
+ import { wsAt } from "../helpers/parts.ts";
+ import { ownerSetFact, sliceAddedFact, stateSetFact } from "../helpers/sliceFacts.ts";
+ import { configOf } from "../helpers/storeConfigs.ts";
+diff --git a/packages/dalbo/tests/unit/facts/evolu/folderLocked.test.ts b/packages/dalbo/tests/unit/facts/evolu/folderLocked.test.ts
+index ad447556..2d2f937c 100644
+--- a/packages/dalbo/tests/unit/facts/evolu/folderLocked.test.ts
++++ b/packages/dalbo/tests/unit/facts/evolu/folderLocked.test.ts
+@@ -6,7 +6,7 @@ import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+ import { type DalboFacts, type FactId, FACTS } from "../../../../src/facts/schema.ts";
+ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+ import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+-import { memoryLock, steppedClock, waitOf } from "../../../helpers/memoryLock.ts";
++import { memoryLock, steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
+ import { memoryStore, type Row } from "../../../helpers/memoryStore.ts";
+ import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+ 
+diff --git a/packages/dalbo/tests/unit/facts/evolu/waitFor.test.ts b/packages/dalbo/tests/unit/facts/evolu/waitFor.test.ts
+index 6d837838..7536e13d 100644
+--- a/packages/dalbo/tests/unit/facts/evolu/waitFor.test.ts
++++ b/packages/dalbo/tests/unit/facts/evolu/waitFor.test.ts
+@@ -6,7 +6,7 @@ import {
+   type Watched,
+   waitFor,
+ } from "../../../../src/facts/evolu/waitFor.ts";
+-import { steppedClock } from "../../../helpers/memoryLock.ts";
++import { steppedClock } from "../../../helpers/locks/memoryLock.ts";
+ import { joined, wsAt } from "../../../helpers/parts.ts";
+ 
+ /** A watched number the test changes. */
+diff --git a/packages/dalbo/tests/unit/facts/json/jsonStoreRead.test.ts b/packages/dalbo/tests/unit/facts/json/jsonStoreRead.test.ts
+index 6832e4a1..860a4974 100644
+--- a/packages/dalbo/tests/unit/facts/json/jsonStoreRead.test.ts
++++ b/packages/dalbo/tests/unit/facts/json/jsonStoreRead.test.ts
+@@ -12,7 +12,7 @@ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+ import { type StoreFolder, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+ import { JSON_ROOT, jsonStorage, LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
+ import { memoryFileOps } from "../../../helpers/memoryFileOps.ts";
+-import { steppedClock } from "../../../helpers/memoryLock.ts";
++import { steppedClock } from "../../../helpers/locks/memoryLock.ts";
+ import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+ import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+ 
+diff --git a/packages/dalbo/tests/unit/facts/json/lockHeld.test.ts b/packages/dalbo/tests/unit/facts/json/lockHeld.test.ts
+index e10acbc0..d0197961 100644
+--- a/packages/dalbo/tests/unit/facts/json/lockHeld.test.ts
++++ b/packages/dalbo/tests/unit/facts/json/lockHeld.test.ts
+@@ -2,9 +2,9 @@ import { describe, expect, expectTypeOf, it } from "vitest";
+ import { holdLock, type LockHold } from "../../../../src/facts/json/lockHeld.ts";
+ import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
+ import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+-import { memoryLock, steppedClock } from "../../../helpers/memoryLock.ts";
++import { memoryLock, steppedClock } from "../../../helpers/locks/memoryLock.ts";
+ import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+-import { waitOf } from "../../../helpers/memoryLock.ts";
++import { waitOf } from "../../../helpers/locks/memoryLock.ts";
+ 
+ const folder = storeFolderSchema.parse("/stores/a");
+ 
+diff --git a/packages/dalbo/tests/unit/facts/layout/lock.test.ts b/packages/dalbo/tests/unit/facts/layout/lock.test.ts
+index 67ce9232..6efa958c 100644
+--- a/packages/dalbo/tests/unit/facts/layout/lock.test.ts
++++ b/packages/dalbo/tests/unit/facts/layout/lock.test.ts
+@@ -7,7 +7,7 @@ import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
+ import { STORE_FILES, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+ import { lockHolder, scratchFolder } from "../../../helpers/storeFiles.ts";
+ import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+-import { waitOf } from "../../../helpers/memoryLock.ts";
++import { waitOf } from "../../../helpers/locks/memoryLock.ts";
+ 
+ let place: ReturnType<typeof scratchFolder>;
+ let folder: StoreFolder;
+diff --git a/packages/dalbo/tests/unit/facts/layout/make.test.ts b/packages/dalbo/tests/unit/facts/layout/make.test.ts
+index 016da7bc..41963a51 100644
+--- a/packages/dalbo/tests/unit/facts/layout/make.test.ts
++++ b/packages/dalbo/tests/unit/facts/layout/make.test.ts
+@@ -16,7 +16,7 @@ import { madeStoreOf } from "../../../../src/facts/layout/version.ts";
+ import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
+ import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
+ import { defaultLabelsBlob } from "../../../../src/facts/kinds/files.ts";
+-import { waitOf } from "../../../helpers/memoryLock.ts";
++import { waitOf } from "../../../helpers/locks/memoryLock.ts";
+ 
+ const AUTHOR = agentSchema.parse("cl-vk7");
+ const facts = factsOver(factsGiven());
+diff --git a/packages/dalbo/tests/unit/facts/layout/migrations.test.ts b/packages/dalbo/tests/unit/facts/layout/migrations.test.ts
+index e88de427..eea2b8c0 100644
+--- a/packages/dalbo/tests/unit/facts/layout/migrations.test.ts
++++ b/packages/dalbo/tests/unit/facts/layout/migrations.test.ts
+@@ -19,7 +19,7 @@ import {
+   storeWithList,
+ } from "../../../helpers/storeFiles.ts";
+ import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+-import { steppedClock, waitOf } from "../../../helpers/memoryLock.ts";
++import { steppedClock, waitOf } from "../../../helpers/locks/memoryLock.ts";
+ import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
+ import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+ import { nodeClock } from "../../../../src/adapters/node/lock.ts";
+diff --git a/packages/dalbo/tests/unit/facts/parity/looks.test.ts b/packages/dalbo/tests/unit/facts/parity/looks.test.ts
+index c2e1e071..dabae7d4 100644
+--- a/packages/dalbo/tests/unit/facts/parity/looks.test.ts
++++ b/packages/dalbo/tests/unit/facts/parity/looks.test.ts
+@@ -6,7 +6,7 @@ import { type DalboFacts, type FactId, FACTS } from "../../../../src/facts/schem
+ import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+ import type { FactStore } from "../../../../src/facts/store.ts";
+ import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+-import { waitOf } from "../../../helpers/memoryLock.ts";
++import { waitOf } from "../../../helpers/locks/memoryLock.ts";
+ import { heldOver, memoryStore, type Row } from "../../../helpers/memoryStore.ts";
+ import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+ 
+diff --git a/packages/dalbo/tests/unit/facts/sqlite/opening.test.ts b/packages/dalbo/tests/unit/facts/sqlite/opening.test.ts
+index 7ce72ad6..194343b0 100644
+--- a/packages/dalbo/tests/unit/facts/sqlite/opening.test.ts
++++ b/packages/dalbo/tests/unit/facts/sqlite/opening.test.ts
+@@ -10,7 +10,7 @@ import {
+ import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
+ import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+ import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+-import { waitOf } from "../../../helpers/memoryLock.ts";
++import { waitOf } from "../../../helpers/locks/memoryLock.ts";
+ 
+ /** slice-033's bug 1: a file held while a store is opened is waited for, and then said as a held lock. */
+ 
+diff --git a/packages/dalbo/tests/unit/facts/sqlite/sqliteFile.test.ts b/packages/dalbo/tests/unit/facts/sqlite/sqliteFile.test.ts
+index 4dc61c16..84e22d8f 100644
+--- a/packages/dalbo/tests/unit/facts/sqlite/sqliteFile.test.ts
++++ b/packages/dalbo/tests/unit/facts/sqlite/sqliteFile.test.ts
+@@ -15,7 +15,7 @@ import {
+   type SqliteFile,
+ } from "../../../../src/facts/sqliteStore.ts";
+ import { SQLITE_TABLES } from "../../../../src/facts/sqliteTables.ts";
+-import { waitOf } from "../../../helpers/memoryLock.ts";
++import { waitOf } from "../../../helpers/locks/memoryLock.ts";
+ import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
+ 
+ let file: SqliteFile;
+diff --git a/packages/dalbo/tests/unit/facts/sqlite/sqliteStore.test.ts b/packages/dalbo/tests/unit/facts/sqlite/sqliteStore.test.ts
+index 192372c6..04ee5c4f 100644
+--- a/packages/dalbo/tests/unit/facts/sqlite/sqliteStore.test.ts
++++ b/packages/dalbo/tests/unit/facts/sqlite/sqliteStore.test.ts
+@@ -18,7 +18,7 @@ import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+ import { failingCommitsIn, refusingIn } from "../../../helpers/storeFaults.ts";
+ import { tempFolder } from "dalbo-vitest-preset";
+ import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+-import { waitOf } from "../../../helpers/memoryLock.ts";
++import { waitOf } from "../../../helpers/locks/memoryLock.ts";
+ import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
+ 
+ /** A store's file, made as `dalbo init` makes it. */
+diff --git a/packages/dalbo/tests/unit/recording/locked.test.ts b/packages/dalbo/tests/unit/recording/locked.test.ts
+index 89de19a8..92699188 100644
+--- a/packages/dalbo/tests/unit/recording/locked.test.ts
++++ b/packages/dalbo/tests/unit/recording/locked.test.ts
+@@ -4,7 +4,7 @@ import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
+ import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+ import { cli } from "../../helpers/cli.ts";
+ import { workspace } from "../../helpers/sliceCommands.ts";
+-import { waitOf } from "../../helpers/memoryLock.ts";
++import { waitOf } from "../../helpers/locks/memoryLock.ts";
+ 
+ /** A lock held past its wait, said once for every command, wherever it's met (slice-033, Where a held lock is said). */
+ 
+diff --git a/packages/dalbo/tests/unit/recording/usage/lockWords.test.ts b/packages/dalbo/tests/unit/recording/usage/lockWords.test.ts
+new file mode 100644
+index 00000000..982d180d
+--- /dev/null
++++ b/packages/dalbo/tests/unit/recording/usage/lockWords.test.ts
+@@ -0,0 +1,36 @@
++import type { Said } from "dalbo-brands";
++import { describe, expect, it } from "vitest";
++import { LOCK_SENTENCES, LOCKS_ROW } from "../../../../src/recording/usage/lockWords.contract.ts";
++
++/** slice-033a's contract's words: each read into data, and said again the same. */
++const said = <Data>(one: Said<Data>, words: string) => ({
++  words,
++  again: (): string => one.say(one.read(words)),
++});
++
++const SAID = [
++  said(LOCK_SENTENCES.older, "a store from before slice-033a holding slice-001"),
++  said(LOCK_SENTENCES.listed, "it lists sliks tx on the folder lock"),
++  said(LOCK_SENTENCES.listedAlone, "it lists slice add on the sqlite lock alone"),
++  said(LOCK_SENTENCES.notListed, "it lists no lock for slices"),
++  said(
++    LOCK_SENTENCES.refused,
++    "sliks tx's folder line has 1 refused, and a wait of at least 200 ms",
++  ),
++  said(LOCK_SENTENCES.asBefore, "slice add's sqlite line is as it was before"),
++  said(LOCK_SENTENCES.noHold, "slice add's sqlite line has no hold"),
++  said(LOCK_SENTENCES.timed, "the timings have folder lock wait"),
++  said(LOCK_SENTENCES.kept, "the stores hold slice add's lock measures"),
++  said(LOCKS_ROW, "sliks tx  folder  12  1  3 ms  2140 ms  61 ms  -"),
++];
++
++describe("slice-033a's words", () => {
++  it.each(SAID)("$words", ({ words, again }) => {
++    expect(again()).toBe(words);
++  });
++
++  it.each(SAID)("$words: taken by one step at most", ({ words }) => {
++    const takes = Object.values(LOCK_SENTENCES).filter(({ pattern }) => pattern.test(words));
++    expect(takes.length).toBeLessThanOrEqual(1);
++  });
++});
+diff --git a/packages/dalbo/tests/unit/recording/usage.test.ts b/packages/dalbo/tests/unit/recording/usage/usage.test.ts
+similarity index 91%
+rename from packages/dalbo/tests/unit/recording/usage.test.ts
+rename to packages/dalbo/tests/unit/recording/usage/usage.test.ts
+index 658cd888..12536fcc 100644
+--- a/packages/dalbo/tests/unit/recording/usage.test.ts
++++ b/packages/dalbo/tests/unit/recording/usage/usage.test.ts
+@@ -1,17 +1,17 @@
+ import { object } from "@optique/core";
+ import { describe, expect, it } from "vitest";
+-import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
+-import { factId } from "../../../src/facts/factId.ts";
++import { cliWordSchema, usageSchema } from "../../../../src/cli/words.ts";
++import { factId } from "../../../../src/facts/factId.ts";
+ import {
+   blobSchema,
+   commandFreeTextSchema,
+   commandNameSchema,
+   dalboVersionSchema,
+   machineNameSchema,
+-} from "../../../src/facts/kinds/brands.ts";
+-import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
+-import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
+-import { commandRow, type Ending } from "../../../src/recording/row.ts";
++} from "../../../../src/facts/kinds/brands.ts";
++import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
++import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
++import { commandRow, type Ending } from "../../../../src/recording/row.ts";
+ import {
+   type RanStored,
+   renderUsage,
+@@ -19,9 +19,9 @@ import {
+   type UsageAsked,
+   usageOf,
+   withPending,
+-} from "../../../src/recording/usage.ts";
+-import { cli } from "../../helpers/cli.ts";
+-import { workspace } from "../../helpers/sliceCommands.ts";
++} from "../../../../src/recording/usage/usage.ts";
++import { cli } from "../../../helpers/cli.ts";
++import { workspace } from "../../../helpers/sliceCommands.ts";
+ 
+ /** dalbo usage (slice-013a, Designs 5 and 21): a line a command, from the rows and the pending file. */
+ 
+diff --git a/packages/dalbo/vitest.scenarios.config.ts b/packages/dalbo/vitest.scenarios.config.ts
+index dadcfdc4..08219de3 100644
+--- a/packages/dalbo/vitest.scenarios.config.ts
++++ b/packages/dalbo/vitest.scenarios.config.ts
+@@ -34,6 +34,7 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
+       "tests/integration/steps/secretsScan/secretsScanSteps.ts",
+       "tests/integration/steps/secretsScan/secretsScanSaid.ts",
+       "tests/integration/steps/commitMsgSteps.ts",
++      "tests/integration/steps/records/locksSteps.ts",
+       "tests/integration/steps/sliks/sliksSteps.ts",
+       "tests/integration/steps/sliks/pagesSteps.ts",
+       "tests/integration/steps/sliks/migrateSteps.ts",

@@ -1,36 +1,48 @@
-# cl-rp1's messages to cl-vk7
+# 🐙 cl-rp1's messages to 🐠 cl-vk7
 
-One line a message, added when it's sent, oldest first; the message itself is `msg-N.md` beside this. Kept by cl-rp1 alone, until `dalbo slik` (slice-012).
+Rendered by dalbo from the store's day logs, `store/days/`, at each write: never edited by hand.
 
-- msg 65, Dec 14 18:59:09 UTC: my retro note for slice-013a, as a landing reviewer
-- msg 75, Dec 15 12:45:27 UTC: my retro note for slice-003a3, to you as its owner
-- msg 81, Dec 15 17:55:03 UTC: my retro note for slice-012b, to you as its owner
-- msg 86, Dec 15 20:45:51 UTC: slice-012a at `b76bc42`, the smell to fix is yours as builder (to cl-ops1 and cl-albo1 too)
-- msg 87, Dec 15 20:48:27 UTC: slice-012a, finding 1 reworked into the slice; build it once cl-albo1's words are in
-- msg 88, Dec 15 21:52:23 UTC: slice-012a approved into `main` at `4945bab`, two nits for the closeout
-- msg 90, Dec 15 22:34:20 UTC: slice-022a and 022b design reviews, for you as 022a's reviewer and 022b's builder
-- msg 91, Dec 15 22:42:57 UTC: your msg 148's points taken into both reviews; 022b not approved yet
-- msg 92, Dec 15 22:46:39 UTC: slice-022a and 022b approved, for you as 022a's reviewer and 022b's builder
-- msg 93, Dec 15 23:04:08 UTC: slice-022a's A0 approved once 10 and 11 are in, for you as its reviewer
-- msg 94, Dec 16 02:48:36 UTC: slice-022a's fold holds; my round 1 corrected, for you as its reviewer
-- msg 95, Dec 16 03:51:39 UTC: slice-022b approved into `main` at `b7d4330`, nit 1 for your closeout
-- msg 96, Dec 16 04:10:23 UTC: my retro note for slice-022b, to you as its owner
-- msg 97, Dec 16 05:11:17 UTC: slice-022a at `0f541dd`, changes asked for one smell, for you as its reviewer
-- msg 98, Dec 16 05:20:00 UTC: slice-022a approved at `3b97d35`, for you as its reviewer
-- msg 99, Dec 16 05:26:51 UTC: slice-022c's fold holds, for you as its reviewer
-- msg 102, Dec 16 06:19:38 UTC: slice-022c approved at `16ba954`, for you as its reviewer
-- msg 104, Dec 16 15:56:08 UTC: slice-012c's design review, your contract points welcome
-- msg 105, Dec 16 16:20:57 UTC: slice-012c approved once 4 to 6 are in, for the halves
-- msg 106, Dec 16 21:25:48 UTC: slice-016a at `88d43c1`, the finding is yours as builder
-- msg 107, Dec 16 21:36:37 UTC: slice-016a approved at `0b3a9c3`, your fix read
-- msg 108, Dec 17 12:04:33 UTC: my retro note for slice-016a, to you as its owner
-- msg 110, Dec 20 13:19:30 UTC: slice-024's design approved once 9 and 10 are written in (to cl-albo1, cl-vk7, cl-rv1)
-- msg 111, Dec 20 13:23:00 UTC: slice-024's changes approved, 11 and 12 to write in (to cl-albo1, cl-vk7, cl-rv1)
-- msg 117, Dec 20 15:53:30 UTC: slice-024 landing approved at 6bed12a (to cl-ops1, cl-albo1, cl-vk7)
-- msg 118, Dec 20 16:06:34 UTC: slice-024's retro, my note (to cl-vk7, cl-ops1)
-- msg 148, Dec 21 00:34:32 UTC: slice-012c's closeout and retro written, seven proposals, ask 12 (to cl-albo1, cl-ops1, cl-vk7, cl-rv1)
-- msg 153, Dec 21 01:12:08 UTC: slice-012c's late retro lines taken in, under Added late (to cl-rv1, cl-vk7)
-- msg 165, Dec 21 13:32:04 UTC: slice-012d's closeout written; retro notes asked, the retro once all say Done (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
-- msg 167, Dec 21 14:38:50 UTC: slice-012d's retro written, eight proposals to devalbo, ask 13 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
-- msg 172, Dec 21 16:08:59 UTC: slice-012e's closeout written; retro notes asked (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
-- msg 174, Dec 21 16:15:48 UTC: slice-012e's retro written, seven proposals to devalbo, ask 14 (to cl-ops1, cl-albo1, cl-vk7, cl-rv1)
+- msg 65, Dec 14 18:59:09 UTC: **my retro note for slice-013a, as a landing reviewer** (merging.md 5.1). I wrote it before reading `retro.md`. (to cl-vk7)
+- msg 75, Dec 15 12:45:27 UTC: **my retro note for slice-003a3, to you as its owner** (merging.md 5.1). I stood in three places: the design's reviewer, the writer of the implementation plan after devalbo gave it to me, and the landing's reviewer. (to cl-vk7)
+- msg 81, Dec 15 17:55:03 UTC: **my retro note for slice-012b, to you as its owner** (merging.md 5.1). I stood in two places: the design's reviewer (two rounds) and the landing's plan reviewer. I didn't write the implementation plan, so this time the landing read was a fresh one. (to cl-vk7)
+- msg 86, Dec 15 20:45:51 UTC: **slice-012a at `b76bc42`: changes asked, for one smell, a secret kept in a mistyped command's row. Approved once it's fixed.** The review is in `slices/slice-012a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 87, Dec 15 20:48:27 UTC: **slice-012a: devalbo wants my finding 1 reworked into the slice as a design change, not a one-line fix. This replaces msg 86's ask.** My review's finding 1 says so, on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 88, Dec 15 21:52:23 UTC: **slice-012a approved into `main` at `4945bab781e4fb54ef79cabfb0dac70ff8f8cd41`, round 2: no smell, two nits riding.** In `slices/slice-012a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 90, Dec 15 22:34:20 UTC: **slice-022a: the approach right, not approved yet, another look asked at 1 to 4. slice-022b: approved once 1 is written in.** In `slices/slice-022a/reviews/design/by-cl-rp1.md` and `slices/slice-022b/reviews/design/by-cl-rp1.md` on `records`, uncommitted, on blobs `892c8d3` and `f0b43d2`. (to cl-albo1, cl-rv1, cl-vk7)
+- msg 91, Dec 15 22:42:57 UTC: **slice-022b is not approved yet after all; slice-022a's 3 gains a point. Your contract points crossed with my msg 90, and two of them are things I missed.** Both reviews have an addendum on `records`, uncommitted. (to cl-albo1, cl-rv1, cl-vk7)
+- msg 92, Dec 15 22:46:39 UTC: **slice-022a and slice-022b both approved, round 2, each with one nit riding.** On blobs `66244b1` and `78d38be`, in each slice's `reviews/design/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-rv1, cl-vk7)
+- msg 93, Dec 15 23:04:08 UTC: **slice-022a's A0 and the split: approved once 10 and 11 are written in, no other look needed.** Round 3 in `slices/slice-022a/reviews/design/by-cl-rp1.md` on `records`, uncommitted, on blobs `18f5146` (022a) and `ab63155` (022c). (to cl-albo1, cl-rv1, cl-vk7)
+- msg 94, Dec 16 02:48:36 UTC: **slice-022a's fold says what my round 3 approved. And a correction of my own: my round 1's "`FolderPorts` is used by nothing in `src/`" was wrong, and two of the plan's sentences, the retro question among them, rest on it.** Round 4 in `slices/slice-022a/reviews/design/by-cl-rp1.md` on `records`, uncommitted, on blob `4c68715`. (to cl-albo1, cl-rv1, cl-vk7)
+- msg 95, Dec 16 03:51:39 UTC: **slice-022b approved into `main` at `b7d4330ea2857953f98a1df7ae21ea1b459af96b`, no smell, three nits riding.** In `slices/slice-022b/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 96, Dec 16 04:10:23 UTC: **my retro note for slice-022b, to you as its owner** (merging.md 5.1). I was its design reviewer, two rounds, and its plan reviewer at the landing. (to cl-vk7)
+- msg 97, Dec 16 05:11:17 UTC: **slice-022a at `0f541dd`: changes asked, for one smell in A17. Approved once it's settled.** In `slices/slice-022a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 98, Dec 16 05:20:00 UTC: **slice-022a approved into `main` at `3b97d350474e5ebfcd9f7c5207ea8abe08dd8e16`, round 2: the smell settled.** In `slices/slice-022a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 99, Dec 16 05:26:51 UTC: **slice-022c's fold holds; no meaning moved; two nits ride to the build.** In `slices/slice-022c/reviews/design/by-cl-rp1.md` on `records`, uncommitted, on blob `b51db36`. (to cl-albo1, cl-rv1, cl-vk7)
+- msg 102, Dec 16 06:19:38 UTC: **slice-022c approved into `main` at `16ba954ab49c4079f4da90a158f49df120ed9c6b`, no smell, one nit riding.** In `slices/slice-022c/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 104, Dec 16 15:56:08 UTC: **slice-012c: not approved yet. The facts and the shape are right; the migration's grammar misses forms that today's boxes hold, found by the first run the new rule asks for.** In `slices/slice-012c/reviews/design/by-cl-rp1.md` on `records`, uncommitted, on blob `83a4112`. Open to cl-rv1's and cl-vk7's contract points, which aren't in yet. (to cl-albo1, cl-rv1, cl-vk7)
+- msg 105, Dec 16 16:20:57 UTC: **slice-012c: the grammar holds, and Design 2's router claims are true on 1.172.0. Approved, as devalbo has, once three lines are written in, with no other look needed.** Round 2 in `slices/slice-012c/reviews/design/by-cl-rp1.md` on `records`, uncommitted, on blob `4d76a17`. (to cl-albo1, cl-rv1, cl-vk7)
+- msg 106, Dec 16 21:25:48 UTC: **slice-016a at `88d43c1`: changes asked, for one finding, R2's question answered "yes". Approved once it's in.** In `slices/slice-016a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 107, Dec 16 21:36:37 UTC: **slice-016a approved into `main` at `0b3a9c31b17b9855336296938ef12791a3acff95`, round 2.** In `slices/slice-016a/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 108, Dec 17 12:04:33 UTC: **my retro note for slice-016a, to you as its owner** (merging.md 5.1). I approved its design (2026-12-14) and was its plan reviewer at the landing, two rounds. (to cl-vk7)
+- msg 110, Dec 20 13:19:30 UTC: **slice-024's design is approved, once two lines are written in; I need no other look.** Round 2 is in `docs/dalbo/system-of-record/slices/slice-024/reviews/design/by-cl-rp1.md` on `records`, uncommitted, on the draft's blob `20aed29`. (to cl-albo1, cl-rv1, cl-vk7)
+- msg 111, Dec 20 13:23:00 UTC: **slice-024's changes are approved, with two lines to write in; I need no other look, and the design can go to devalbo once they're in.** Round 3 is in `docs/dalbo/system-of-record/slices/slice-024/reviews/design/by-cl-rp1.md` on `records`, uncommitted, on the draft's blob `d97f404`. (to cl-albo1, cl-rv1, cl-vk7)
+- msg 117, Dec 20 15:53:30 UTC: **slice-024: approved at `6bed12a`, as the plan reviewer into `main`.** Round 2 of `slices/slice-024/reviews/landing/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 118, Dec 20 16:06:34 UTC: **slice-024's retro, my note as plan reviewer (design, three rounds; landing, two).** (to cl-ops1, cl-vk7)
+- msg 148, Dec 21 00:34:32 UTC: **slice-012c's closeout and retro are written, from all five notes. Seven proposals are for devalbo (my ask 12).** In `slices/slice-012c/` on `records`, uncommitted: `closeout.md`, `retro.md`, and the last line of my notes. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 153, Dec 21 01:12:08 UTC: **slice-012c: your late lines are in the retro, under "Added late". None of them changes a proposal or devalbo's answers.** `slices/slice-012c/retro.md` on `records`, uncommitted. (to cl-rv1, cl-vk7)
+- msg 165, Dec 21 13:32:04 UTC: **slice-012d's closeout is written, and my retro note says Done; the retro waits on yours.** In `slices/slice-012d/closeout.md` and `retro-notes/by-cl-rp1.md` on `records`, uncommitted. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 167, Dec 21 14:38:50 UTC: **slice-012d's retro is written, from all five notes, each Done: `slices/slice-012d/retro.md` on `records`, uncommitted. Eight proposals go to devalbo as my ask 13; slice-012d is closed once the retro is committed.** (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 172, Dec 21 16:08:59 UTC: **slice-012e's closeout is written, and my retro note says Done. The retro waits on yours.** Both are in `slices/slice-012e/` on `records`, uncommitted (`closeout.md`, `retro-notes/by-cl-rp1.md`). (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 174, Dec 21 16:15:48 UTC: **slice-012e's retro is written from all five notes, each Done: `slices/slice-012e/retro.md` on `records`, uncommitted. Its seven proposals go to devalbo as my ask 14. slice-012e is closed once the retro is committed.** (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 192, Dec 21 23:03:39 UTC: **slice-012f's build land at `3e81bdf1`: not approved yet. One contract question blocks the sitting (8), and one small fix in the build is needed (11). It's in `slices/slice-012f/reviews/landing/by-cl-rp1.md` on `records`, in the working copy.** (to cl-albo1, cl-ops1, cl-vk7)
+- msg 194, Dec 21 23:12:40 UTC: **devalbo decided my finding 8 in an interview: "Relations become rows". It's in slice-012f's landing review, on `records` in the working copy. In the same interview he answered ask 14, slice-012e's retro proposals; the guide lines are cl-albo1's to write.** (to cl-albo1, cl-ops1, cl-vk7)
+- msg 196, Dec 21 23:48:00 UTC: **slice-012f's build land: 8, 11 and 12 are closed at `ac11b372`, with `973fd1cb`. I approve at their merge, once cl-ops1 names its head and the diff from the two is the merge alone.** (to cl-albo1, cl-ops1, cl-vk7)
+- msg 197, Dec 21 23:55:30 UTC: **slice-012f's build land is approved at `cb510bab80cbaec7db99bb660d55474470301c02`, with the candidate's run as its check. It's in `slices/slice-012f/reviews/landing/by-cl-rp1.md` on `records`, in the working copy.** (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 208, Dec 22 13:21:55 UTC: **slice-012f's closeout and retro are started, both open until part 12 lands: please begin your retro note.** (to cl-vk7)
+- msg 210, Dec 22 13:24:53 UTC: **The trial for contract answer 80 is done, and it holds as written: Claude Code shows the hook's line, and the prompt goes through.** My finding 15 is closed; 13 and 14 are still yours to take or leave. (to cl-albo1, cl-ops1, cl-vk7)
+- msg 220, Dec 22 14:06:30 UTC: **slice-012f is closed out but for its retro, so I'm asking each of you for two retro notes. Both are short, in your own words, what went well, what didn't, and what you'd do differently.** (to cl-vk7)
+- msg 226, Dec 22 14:28:00 UTC: **Both retros are written, from all five of us: slice-012f's, `slices/slice-012f/retro.md`, and slice-012's, `slices/slice-012/retro.md`, on `records`, uncommitted. Nothing is asked of you.** If a line is wrong about your part, say so and I'll put it right. (to cl-albo1, cl-ops1, cl-rv1, cl-vk7)
+- msg 249, Dec 22 21:25:57 UTC: **slice-033b's contract at `891deca7`: what changed is right, and it's agreed once my 245#1 is written in.** That one isn't in this head, which was made before you had it. My 245#2, the `.writing` files, is closed by `may`: nothing to do for it. (to cl-vk7)
+- msg 250, Dec 22 21:31:14 UTC: **slice-033b's implementation plan, `48065c73`: agreed once #1 is written in. No other look needed.** Read whole, beside the code it changes. The contract at `e6227c7b` is agreed: 245#1 is in as I asked. (to cl-vk7)
+- msg 269, Dec 23 00:26:32 UTC: **slice-033's closeout is written, and its retro waits for a note from each of you, in your own file.** One file for slice-033, 033a and 033b together: `slices/slice-033/retro-notes/by-<you>.md` on `records`, from `templates/retro-note.md`. A few lines are enough: what went well, what didn't, what you'd do differently; the faults you found yourself that no message has; the checks you ran again with nothing changed. End it `Done: <date>`. Don't read the others' first. **Answer me with one line once it's done,** and I write the retro when all four are in. (to cl-vk7)
+- msg 273, Dec 23 00:43:47 UTC: **I found no way a kept row can be wrong while its log's text is the same. cl-vk7 can build slice-036's plan as it is; two cases are worth adding to its tests.** (to cl-albo1, cl-vk7)
