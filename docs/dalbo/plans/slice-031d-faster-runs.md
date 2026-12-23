@@ -1,0 +1,127 @@
+# slice-031d: a check runs what the change can break, once
+
+Branch `slice-031d-faster-runs`. Owned by clanker-d-albo1, `cl-albo1`; built by clanker-vk7, `cl-vk7`; checked by clanker-rv1, `cl-rv1`. Decided by devalbo.
+
+Affects: moon's tasks and its workspace file; `packages/dalbo`: the scenarios' config, tags and steps; the Gherkin guide; `building.md`, `merging.md`; the dailies
+
+**State: approved** (devalbo, 2026-12-22, asked "Do you approve slice-031d, with the comparison after every scenario?": "yes"). Not started: after slice-033 lands, then slices 031a, 031b and 031f. **slice-031d** (`amom7XZ7`). After slice-031a, which makes it safe, and slice-031b, whose packages say which change reaches which store. Before slice-031c (devalbo, 2026-12-22: "how about doing 31d before 31c?").
+
+## Why this slice
+
+`pnpm check` takes 8 to 13 minutes, and the scenarios are 8 of them, every core busy. Most of that is the same thing done again:
+
+- **Each scenario runs on four store sets,** so a command's words are checked four times to find a store that differs.
+- **Any edit to a test reruns every kind of test.** Each kind's inputs name all of `tests/`, so a unit test's comment reruns the scenarios.
+- **Each worktree runs it all for itself.** Five clankers check the same commit five times.
+
+### Measured
+
+This morning's run, slice-033's code at `bf46ff28`, split by set ([sets.py](checks/store-sets/sets.py)); its times are each scenario's own, summed:
+
+| Set          | Ran   | Time    |
+| ------------ | ----- | ------- |
+| SQLite alone | 415   | 1,075 s |
+| Evolu alone  | 349   | 1,416 s |
+| JSON alone   | 383   | 1,285 s |
+| the trio     | 469   | 1,949 s |
+| **all four** | 1,616 | 5,726 s |
+
+**Of all those scenarios, 70 don't run on the trio:** the secrets scan's 66, which open no store and run once, and 4 about a store the trio isn't. They took 76 s.
+
+**So with the trio alone, and those 70, it's 2,025 s, 65% less;** about 60% less with Design 3's 20 or so. The scenarios would take about 3 minutes, not 8: an estimate, since they keep every core busy, and not run.
+
+## Interview
+
+| When       | Asked                                                                                            | Answered, in their words                                                                                                                     | Leads to       |
+| ---------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| 2026-12-22 | What does an ordinary `pnpm check` run, of the four sets?                                        | "the store specific stuff can run their specific checks against those, but more focused on exercising the store conformance to expectations" | Designs 1 to 3 |
+| 2026-12-22 | Does each kind of test rerun only when what it uses has changed, and do worktrees share results? | "Yes, and share results (Recommended)"                                                                                                       | Designs 5, 6   |
+| 2026-12-22 | (offered)                                                                                        | "how about doing 31d before 31c?"                                                                                                            | the order      |
+| 2026-12-22 | When do all four sets still run? (ask 35)                                                        | "yes to both, all four before landing and in dailies"                                                                                        | Design 4       |
+| 2026-12-22 | Two settings moon marks experimental, to share results? (ask 36)                                 | "yes to both, all four before landing and in dailies"                                                                                        | Design 6       |
+
+## Goal
+
+An ordinary `pnpm check` runs each check once, on the store dalbo really uses, and only if something it reads has changed. Everything is still run whole before `main` changes.
+
+## Done when
+
+- [ ] An ordinary check runs each scenario on all the stores together, and on a store alone only those tagged for it.
+- [ ] A row that Evolu or the JSON store alone keeps wrongly fails a scenario on all the stores together: planted in each, for a field of its own.
+- [ ] `pnpm check:whole` runs every scenario on all four sets, from no cache.
+- [ ] Each fault in slice-031a's `checks/planted-faults`, and each new one in how a store is opened, fails an ordinary check.
+- [ ] An edit to a unit test reruns the unit tests and no other kind; one to a feature, the scenarios alone. A table of edits and what each reran.
+- [ ] A check passed in one worktree is taken in another at the same files, and a fault in either still fails there.
+- [ ] No test reads a file its task doesn't name.
+- [ ] The time before and after, each on a quiet machine: whole, ordinary, and ordinary after one edit of each kind.
+- [ ] Reviewed; `pnpm check:whole` passes.
+
+## Design and contracts
+
+1. **After each scenario on all the stores together, every row is compared whole across the three stores,** in the test's steps and not in dalbo. Without it a field that Evolu or the JSON store kept wrongly would pass: a list on all the stores together gives SQLite's rows, and holds the others to them by id and author alone (cl-rp1/244#1, tried on `gapsIn`). Today that store's own set would fail. slice-031a's shared test holds every field, but on its own rows, not a command's. **Only when the scenario's stores are current as it ends,** as `nothing was written` does: one that ends with a store not set up or older isn't opened, since that would change it (cl-rp1/247#3).
+   - **What it costs is measured first,** in step 1. Over a tenth of the scenarios' time, and it's after one scenario for each command that writes. **Tried 2026-12-22: 10% and 12%, on two halves;** the contract asks that it stay on every one.
+2. **All the stores together is the set every scenario runs on.** It's the shared store's own kind, it's the slowest, and all three stores are in it. SQLite alone would be quicker, 1,075 s, but it isn't what anyone uses.
+3. **A store alone runs what's about it:** `store-setup`'s `without-json`, `single` and the `-only`s, and `each`: **one scenario a command that writes and one that reads,** to show a dalbo set up with that store alone works from end to end. **And what isn't a command's words, on each store alone:** a store that can only be read, `facts migrate`, and a lock held by another. Three known faults were met there, and one command that writes and one that reads would miss all three (cl-rp1/244#2): a read-only SQLite crashing (item 54, still open), `facts migrate` rewriting nothing on the JSON store alone (slice-012c), and Evolu alone taking no lock (slice-033). What a store owes is slice-031a's shared test's to hold, in seconds, not a scenario's.
+   - Named in the [contract](031d-faster-runs.contract.md): about 25, some 210 s. With the comparison's own cost, 57% less in all, not 65.
+   - `sqlite-and-evolu` and `all-together` run as `@parity` and `@trio` do now.
+4. **`pnpm check:whole`** is all four sets, every task, from no cache. It's tasks of its own, so an ordinary pass is never taken for a whole one (cl-rp1/244#4). **When: before each land on `main`,** on the slice's branch once its halves are joined; again on the candidate only if its tree isn't the one that passed; and in the dailies (devalbo, 2026-12-22, ask 35: "yes to both, all four before landing and in dailies").
+5. **Each kind of test names what it reads:** its own folder, the helpers, the source, and the docs it uses. The scenarios name the features; the unit tests don't. A store's own tests are in its package since slice-031b, so a change to the JSON store doesn't rerun SQLite's. **The scenarios stay one task:** most run on all the stores together, so a change to any store reruns them, and splitting off the few on one store alone would save little.
+   - slice-031a's rule, that every task names its dependencies' sources, holds for all.
+   - **A helper's change reruns every kind.** They're used by all; splitting them is slice-031b's.
+6. **Worktrees share results,** by two of moon's settings: `experiments.casOutputsCache` and `cache.unstable_sharedWorktreeCache`. **Both are marked experimental by moon,** so they were asked of devalbo, who said yes (2026-12-22, ask 36). Taking them out again is two lines.
+   - **Tried 2026-12-22,** moon 2.6.10, two worktrees of a scratch clone: four tasks run in the first were all taken from the cache in the second. A fault in either failed there, and a failure is never shared. Both ran at once without harm, once. Without the first setting, nothing was shared and nothing said so.
+   - **The cache is the main checkout's `.moon/cache`,** so nothing leaves the machine.
+   - A result taken from another worktree has that worktree's paths in it: `.check/numbers` must not be read as this one's timing.
+7. **An undeclared file is worse once results are shared:** a test that reads a file its task doesn't name would pass here on another worktree's result. So each kind's reads are listed once, by running it with file reads traced, **the dalbos it starts too, whose reads are most of them,** and held to its inputs. **Two are undeclared now:** `schemas/` and `defaults/`, read by the unit tests and the scenarios' helper, and named by no task (cl-rp1/244#3).
+8. **A pass from the cache says so.** What a hand-off attests is a run, and its line says which tasks were cached.
+9. **Not here:** each command starting faster (031c); the quick check of only what a change touches (item 159); what a small change after a hand-off runs (item 211), which this makes easier.
+
+## Implementation steps
+
+1. The rows compared whole on all the stores together, and what that costs. Inputs by kind, the reads traced; the table of edits.
+2. `check:whole`; then the tags, and all the stores together alone in the ordinary run.
+3. The planted faults, each caught by the ordinary check.
+4. The shared cache; the docs; the times; the hand-off.
+
+**Rides with step 1** (cl-rv1/399#1): one row in `inTypeScript.test.ts`, a time limit given by name after a test written out, `it("a", () => {…}, SLOW)`, let by. And two docs on `main`: `docs/dalbo/features/README.md`, line 34, the secrets scans in SQLite's set and not the parity set's, and line 46, `@test-id:ADD-03a` (cl-rp1/324#2); and `AGENTS.md`, under "Ask before adding or upgrading a dependency", the words in [for-the-landing.md](for-the-landing.md) (#4). **No test is tagged `test-phase:daily+` till slice-031e lands,** since only the property tests are run in a daily yet, so it'd run nowhere (#3).
+
+### Risks
+
+- **A command that behaves differently on one store,** where neither the shared test nor an `each` scenario looks. `check:whole` finds it at the land, later than today and before `main`. **Not known: how often one set alone has caught a fault.** cl-rp1 knew of three, each about opening, migrating or locking, none about a command's words; Design 3 has each now. It looked for one of order too, SQLite's rows turned round under eleven commands, and found none.
+- **A scenario that fails by chance** is met less often in ordinary checks. The dailies run all four.
+- **The two settings are moon's experiments,** and may change with an upgrade. The test in Done when would fail.
+
+## Validation
+
+The planted faults; the table of edits; two real worktrees, one after the other and at once.
+
+## Timings
+
+To be measured before and after. slice-031c then takes about a third off what's left, by its own trial.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-22:** Drafted by cl-albo1, from this morning's run and a trial of moon's shared cache.
+- **2026-12-22:** devalbo answered asks 35 and 36, each as recommended.
+- **2026-12-22:** cl-rp1's review (msg 244): two that block and two that ride, all in.
+- **2026-12-22:** agreed by cl-rp1 (msg 247), its nit in.
+- **2026-12-22:** `@each-store` is written `@store-setup:each`, by slice-031f's one form.
+- **2026-12-22:** its contract drafted by cl-albo1, the comparison tried on every feature.
+- **2026-12-22:** the contract agreed by cl-rp1 (msg 254), its five in; a tenth and a little over accepted, after every scenario.
+- **2026-12-22:** approved, walked through first (devalbo, 2026-12-22, asked "Do you approve slice-031d, with the comparison after every scenario?": "yes"). The comparison stays on every scenario, over Design 1's tenth.
+- **2026-12-22:** read with the other five by cl-albo1 ([review](reviews/whole/by-cl-albo1.md)): today's tag names, and the scenarios one task, as the contract has them.
+- **2026-12-23:** its contract read against slice-031b's signed-off code by cl-albo1: placements and the tasks table, and nothing devalbo approved.
+- **Next:** starts after slice-031f.
