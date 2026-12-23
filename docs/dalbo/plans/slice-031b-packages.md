@@ -27,16 +27,16 @@ A store is a package that knows the interface and nothing of commands. A command
 
 ## Done when
 
-- [ ] The five packages below, each importing only what the table lets it: moon's and the lint's to hold, each seen to refuse a wrong import.
-- [ ] Each store's package runs slice-031a's shared test on itself; `dalbo` runs it on all seven, as a command opens them.
-- [ ] Moved files are moved, not rewritten: each commit is a move, or a change, never both, but for import paths.
-- [ ] No behavior changes: every scenario, integration and property test passes unedited but for its import paths; and `main`'s dalbo and this one, given the same commands, print and write the same.
-- [ ] `dalbo-facts` and `dalbo-store-json` import nothing of Node's: a lint rule.
-- [ ] A change in a package reruns the checks of every package that depends on it, seen; today moon passes them from its cache.
-- [ ] An uncommitted change in any of dalbo's packages counts as not released, so it can't migrate the shared store.
-- [ ] Every lint rule that names a path still refuses what it did, at the new path.
-- [ ] The same planted faults are caught by each store's own package, before and after.
-- [ ] A command's start is no slower than before.
+- [x] The five packages below, each importing only what the table lets it: moon's and the lint's to hold, each seen to refuse a wrong import.
+- [x] Each store's package runs slice-031a's shared test on itself; `dalbo` runs it on all seven, as a command opens them.
+- [x] Moved files are moved, not rewritten: each commit is a move, or a change, never both, but for import paths.
+- [x] No behavior changes: every scenario, integration and property test passes unedited but for its import paths; and `main`'s dalbo and this one, given the same commands, print and write the same.
+- [x] `dalbo-facts` and `dalbo-store-json` import nothing of Node's: a lint rule.
+- [x] A change in a package reruns the checks of every package that depends on it, seen; today moon passes them from its cache.
+- [x] An uncommitted change in any of dalbo's packages counts as not released, so it can't migrate the shared store.
+- [x] Every lint rule that names a path still refuses what it did, at the new path.
+- [x] The same planted faults are caught by each store's own package, before and after.
+- [x] A command's start is no slower than before.
 - [ ] The docs that name a moved path name the new one; `pnpm check` passes, coverage 100% in each package.
 
 ## Design and contracts
@@ -85,12 +85,27 @@ A store is a package that knows the interface and nothing of commands. A command
 
 ## Timings
 
-Not measured yet: each package's unit run alone, against the one run now.
+Each package's own tests, run alone on a quiet machine, 2026-12-23:
+
+| Package              | Tests | Took   |
+| -------------------- | ----- | ------ |
+| `dalbo-facts`        | 176   | 0.4 s  |
+| `dalbo-store-json`   | 225   | 0.8 s  |
+| `dalbo-store-sqlite` | 171   | 3.1 s  |
+| `dalbo-store-evolu`  | 85    | 4.0 s  |
+| `dalbo-store-tests`  | 209   | 14.0 s |
+| `dalbo`, unit        | 1,766 | 25.8 s |
+
+A command's start, ten runs each by turns, medians: `help` 309 ms, `main`'s 310; `slices` 319 ms, `main`'s 314.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                    | Commit     | Verified by                | Came back                   |
+| ----------------------- | ---------- | -------------------------- | --------------------------- |
+| 1 to 3                  | `4a3951d5` | the whole check, by cl-vk7 | passed, 12 m 2 s            |
+| 4, `dalbo-facts`        | `60a6fef5` | the same                   | passed, 9 m 54 s            |
+| 4, `dalbo-store-sqlite` | `2c059b74` | the same                   | passed, 11 m 3 s            |
+| 4, `dalbo-store-tests`  | `b29b44c2` | the same                   | passed, 11 m 25 s, 44 tasks |
 
 ## What went differently from the plan, and why
 
@@ -131,4 +146,6 @@ Not measured yet: each package's unit run alone, against the one run now.
 - **2026-12-23:** step 4 done: `dalbo-store-sqlite`, `dalbo-store-json`, `dalbo-store-evolu`, then `dalbo-store-tests`, each in its commits, its fences in the one that moves it. Each store is covered whole by its own unit tests, the shared test among them. slice-031a's faults, three in SQLite, two in the JSON store and five in Evolu, are each caught by that store's own package alone; Evolu's stale list only by the other dalbo that's a process of its own, as cl-rp1 found.
 - **2026-12-23:** 135 wrong imports planted, each refused, or allowed, as the contract says. No test's name is lost but four, reworded on purpose. `drizzle-kit generate` finds nothing to do, and the 16 migration files are the same to the byte. `main`'s dalbo and this one say, exit and write the same on 145 commands. What moon reruns for a change in each package is what the contract says.
 - **2026-12-23:** case 6, on a copy of the shared store (devalbo: "yes"): each of the three stores read apart by `main`'s dalbo and this one gives the same 36 kinds, byte for byte in the export; `facts migrate` finds each already current; and a slice this one adds is read by `main`'s on each.
-- **Next:** the whole check at each package's head, the start-up times again, then the hand-off to cl-rv1 and cl-rp1.
+- **2026-12-23:** three faults in what pairs the stores, each caught by `dalbo-store-tests` and by `dalbo`'s own tests. The start-up times are the same as `main`'s, within 5 ms.
+- **2026-12-23:** the whole check failed at the JSON store's own head, `cf0695d5`, by the way it was run: the worktree had held later packages, whose folders were left with only `node_modules`, and one test took each folder for a package. The test now looks for a package.json. Neither that head nor Evolu's, `f398a378`, has a whole check that passed; both are in the heads after them, which do.
+- **Next:** the full check at the head to hand off, then cl-rv1's review and cl-rp1's.
