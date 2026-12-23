@@ -5,7 +5,7 @@ import { COMMANDS } from "../../../src/cli/commands.ts";
 import { cliWordSchema, type CliWord } from "../../../src/cli/words.ts";
 import { readWords, type Reading } from "../../../src/recording/reader.ts";
 import { WITHHELD, scrubWords } from "../../../src/recording/scrub.ts";
-import { joined } from "../../helpers/parts.ts";
+import { joined } from "dalbo-facts/shared-test";
 
 /** A word holding words, judged inside it: a line of cmd's as its own command (slice-012a, Design 1). */
 

@@ -21,24 +21,28 @@ import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, timingOn } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
-import { type LockWait, lockWaitMsSchema, TEN_SECONDS } from "../facts/lockWait.ts";
-import { storeFolderSchema } from "../facts/storeWhere.ts";
-import { timestampSchema } from "../facts/kinds/brands.ts";
+import {
+  type LockWait,
+  lockWaitMsSchema,
+  TEN_SECONDS,
+  storeFolderSchema,
+  timestampSchema,
+  filePathSchema,
+  fileTextSchema,
+  type Pid,
+  pidSchema,
+  realClock,
+} from "dalbo-facts";
 import {
   type Context,
   type Environment,
   type EnvValue,
   envValueSchema,
   type Files,
-  filePathSchema,
-  fileTextSchema,
-  type Pid,
-  pidSchema,
   type ProcessOutput,
   type Processes,
   toolOutputSchema,
 } from "./ports.ts";
-import { nodeClock } from "./node/lock.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
 import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 
@@ -252,7 +256,7 @@ export const nodeContext = (vars: Readonly<Record<string, string | undefined>>):
       printError(sayError(words));
     },
     lockWait: lockWaitOf(env.testStoreDir, setIn(vars, "TEST_DALBO_LOCK_WAIT_MS")),
-    clock: nodeClock,
+    clock: realClock,
     lockTimes: timing === null ? times : bothLockTimes(times, timing.lockTimes),
     running: processes.running,
     syncWaitMs,

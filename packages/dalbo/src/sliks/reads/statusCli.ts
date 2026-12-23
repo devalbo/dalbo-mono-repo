@@ -5,7 +5,7 @@ import { PASSED, refuse } from "../../cli/args.ts";
 import { author, relay, writeOf } from "../../cli/sliceCli.ts";
 import { succeeded } from "../../commands/result.ts";
 import { withStore } from "../../commands/storeAccess.ts";
-import { type Agent, agentSchema } from "../../facts/sliceSchema.ts";
+import { type Agent, agentSchema } from "dalbo-facts";
 import { recorded } from "../../recording/recorded.ts";
 import { WHY } from "../../recording/why.ts";
 import type { Standing } from "../queries/views.contract.ts";

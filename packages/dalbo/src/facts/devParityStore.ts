@@ -1,9 +1,14 @@
-import { type FactSchemas, type FactType, factTypeNameSchema } from "./schema.ts";
+import {
+  type FactSchemas,
+  type FactType,
+  factTypeNameSchema,
+  type FactStore,
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
 import { gapsIn } from "./parity/gaps.ts";
 import { type Looked, looksOver } from "./parity/looks.ts";
 import { type ParityParts, writesOf } from "./parity/writes.ts";
-import type { FactStore } from "./store.ts";
-import { type HeldStore, JSONL_FS } from "./storeWhere.ts";
 
 /** One store's facts of a type, with its name. */
 const listedIn = async <S extends FactSchemas<S>, T extends FactType<S>>(

@@ -3,12 +3,7 @@ import { join } from "node:path";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import {
-  SLICE_MOVES,
-  SLICE_STATES,
-  type SliceState,
-  sliceStateSchema,
-} from "../../../src/facts/sliceSchema.ts";
+import { SLICE_MOVES, SLICE_STATES, type SliceState, sliceStateSchema } from "dalbo-facts";
 
 /**
  * The lifecycle doc's state diagram is held to `SLICE_MOVES`: the diagram marked `%% SLICE_MOVES`

@@ -1,9 +1,7 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts";
-import { repoSchema } from "../sliceSchema.ts";
-import { type HeldStore, JSONL_FS, repoIdSchema, STORE_FILES } from "../storeWhere.ts";
+import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
+import { repoSchema, type HeldStore, JSONL_FS, repoIdSchema, STORE_FILES } from "dalbo-facts";
 
 /**
  * A store's config, `dalbo-store.json`: what its folder holds, and at what version (slice-003a2c,

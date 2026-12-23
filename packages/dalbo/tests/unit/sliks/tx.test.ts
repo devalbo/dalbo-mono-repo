@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
+import { jsonPathSchema } from "dalbo-store-json";
 import { ROOT, rowsOf, tx, txWorld } from "./txWorld.ts";
 
 /**

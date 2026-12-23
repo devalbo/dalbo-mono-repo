@@ -1,12 +1,12 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../src/adapters/ports.ts";
 import {
+  fileTextSchema,
   branchNameSchema,
   commitSchema,
   planPathSchema,
   sliceIdSchema,
-} from "../../../src/facts/sliceSchema.ts";
+} from "dalbo-facts";
 import { path } from "../../helpers/fakeContext.ts";
 import { out, scripted } from "../../helpers/git/scriptedGit.ts";
 

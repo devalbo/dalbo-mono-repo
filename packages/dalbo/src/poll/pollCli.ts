@@ -4,7 +4,7 @@ import { PASSED, refuse, settle } from "../cli/args.ts";
 import { writeOf } from "../cli/sliceCli.ts";
 import { recorded } from "../recording/recorded.ts";
 import { agentAsked } from "../sliks/agentAsked.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
+import type { Agent } from "dalbo-facts";
 import { changedShown } from "../sliks/reads/changedCli.ts";
 import { owedShown } from "../sliks/reads/owedCli.ts";
 import { receiptsShown } from "../sliks/reads/receiptsCli.ts";

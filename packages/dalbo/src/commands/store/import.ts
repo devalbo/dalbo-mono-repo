@@ -1,19 +1,23 @@
 import { JUST_BUILT } from "./judged.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
-import { type Context, type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type Context } from "../../adapters/ports.ts";
+import {
+  type FilePath,
+  filePathSchema,
+  type FactId,
+  type Agent,
+  JSONL_FS,
+  type StoreFolder,
+  type LockHold,
+} from "dalbo-facts";
 import { checkedZip, type Manifest } from "../../facts/export/manifest.ts";
 import type { ZipName } from "../../facts/export/zip.ts";
 import type { Importing } from "../../facts/layout/make.ts";
 import { type Asked, type InitStore, keptBy, setUpFor } from "../../facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "../../facts/layout/version.ts";
 import type { StoreConfig } from "../../facts/layout/config.ts";
-import type { FactId } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
-import { JSONL_FS, type StoreFolder } from "../../facts/storeWhere.ts";
-import { jsonFilesAt, type JsonRoot } from "../../facts/json/jsonFiles.ts";
-import type { LockHold } from "../../facts/json/lockHeld.ts";
-import type { PageOf } from "../../facts/json/pages/pagesWritten.ts";
-import { optionNamed } from "../../catalog/said.ts";
+import { jsonFilesAt, type JsonRoot, type PageOf } from "dalbo-store-json";
+import { optionNamed, suggested } from "../../catalog/said.ts";
 import { askedFor } from "./init/asked.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";
 import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
@@ -23,7 +27,6 @@ import { olderRowsOf, rowsOf, type RowsRead, type ZipRows } from "./importRows.t
 import { rewriterOf } from "./migrate.ts";
 import { REWRITES } from "../../facts/migrating/steps.ts";
 import { slowRefused } from "./refusals.ts";
-import { suggested } from "../../catalog/said.ts";
 
 /**
  * `dalbo facts import <zip>` (slice-003a2d, Designs 3 to 5): a new store built from an export, in a

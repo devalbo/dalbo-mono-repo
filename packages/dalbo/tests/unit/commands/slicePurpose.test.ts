@@ -1,14 +1,12 @@
 import { seedBoth } from "../../helpers/fakeContext.ts";
 import { describe, expect, it } from "vitest";
 import { defineSlice } from "../../../src/commands/sliceAdd.ts";
-import { purposeSubsliceOf } from "../../../src/commands/sliceIds.ts";
+import { branchNameSchema, commitSchema, sliceNameSchema, filePathSchema } from "dalbo-facts";
 import { type PurposeStartAsked, startPurpose } from "../../../src/commands/slicePurpose.ts";
-import { branchNameSchema, commitSchema, sliceNameSchema } from "../../../src/facts/sliceSchema.ts";
-import { filePathSchema } from "../../../src/adapters/ports.ts";
 import { listSlices } from "../../../src/commands/slicesListed.ts";
 import { planTitleSchema, shortNameSchema } from "../../../src/commands/planFile.ts";
 import { ALL, asked, DEVALBO, id, IN_REPO, READ, WRITE } from "../../helpers/sliceCommands.ts";
-import { sliceStartedOnBranchFact } from "../../helpers/sliceFacts.ts";
+import { sliceStartedOnBranchFact } from "dalbo-facts/shared-test";
 import { plainError } from "../../helpers/plainError.ts";
 import type { CommandResult } from "../../../src/commands/result.ts";
 import { MAIN_HEAD, starting } from "../../helpers/sliceStarting.ts";
@@ -279,13 +277,5 @@ describe("slice start on a purpose subslice: refused, its parent's branch or its
     });
     expect((await startIt(fake)).success).toBe(false);
     expect(fake.startsAsked).toEqual([]);
-  });
-});
-
-describe("purposeSubsliceOf", () => {
-  it("names the purpose of a purpose subslice, and none of a slice under one", () => {
-    expect(purposeSubsliceOf(id("slice-001.verification"))).toBe("verification");
-    expect(purposeSubsliceOf(id("slice-001.verification.a"))).toBeNull();
-    expect(purposeSubsliceOf(id("slice-001"))).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { filePathSchema, type ProcessOutput, type Processes } from "../../../src/adapters/ports.ts";
+import { type ProcessOutput, type Processes } from "../../../src/adapters/ports.ts";
+import { filePathSchema } from "dalbo-facts";
 import {
   checkpointPathSchema,
   checkpointSubjectSchema,

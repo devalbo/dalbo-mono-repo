@@ -1,0 +1,20 @@
+{
+  "name": "dalbo-facts",
+  "private": true,
+  "description": "What dalbo's facts are, and what every store of them is: the kinds and their schemas, ids, labels, a store's interface, and the clocks and locks it's given. Free of Node, for browsers. Its shared-test entry, for tests alone, is the one set of cases every store passes.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./shared-test": "./shared-test/index.ts"
+  },
+  "dependencies": {
+    "dalbo-brands": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@evolu/common": "8.30.0",
+    "dalbo-vitest-preset": "workspace:*"
+  },
+  "coverageMinimum": 100
+}

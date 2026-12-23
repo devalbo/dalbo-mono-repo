@@ -1,6 +1,6 @@
 import { type InferValue, object, withDefault } from "@optique/core";
 import { flagOf, optionOf } from "../catalog/parsers.ts";
-import { agentNameSchema, becauseFreeTextSchema, slikIdSchema } from "../facts/kinds/brands.ts";
+import { agentNameSchema, becauseFreeTextSchema, slikIdSchema } from "dalbo-facts";
 
 /**
  * What every command takes beside its own options (slice-013a, Designs 2, 4 and 13; implementation,

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { commitSchema } from "../../../src/facts/sliceSchema.ts";
+import { commitSchema } from "dalbo-facts";
 import { cli } from "../../helpers/cli.ts";
 import { workspaceFiles } from "../../helpers/fakeContext.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";

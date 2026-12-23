@@ -6,7 +6,7 @@ import {
   csvTextSchema,
   EmptyTextStored,
 } from "../../../../src/facts/export/csv.ts";
-import { type FieldName, fieldNameSchema, type FieldValue } from "../../../../src/facts/schema.ts";
+import { type FieldName, fieldNameSchema, type FieldValue } from "dalbo-facts";
 
 const columns = (...names: string[]): readonly FieldName[] =>
   names.map((name) => fieldNameSchema.parse(name));

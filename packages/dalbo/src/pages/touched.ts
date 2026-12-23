@@ -1,15 +1,13 @@
-import { agentSchema } from "../facts/sliceSchema.ts";
-import type { DalboFacts, FactType } from "../facts/schema.ts";
+import { agentSchema, type DalboFacts, type FactType } from "dalbo-facts";
 import {
   indexPageOf,
   inboxPageOf,
   messagePageOf,
-  type PagePath,
-  type PageRow,
   SLICES_PAGE,
   slicePageOf,
   sliceOf,
 } from "./paths.ts";
+import { type PagePath, type PageRow } from "dalbo-store-json";
 import type { SlikRows } from "./sliks.ts";
 
 /**

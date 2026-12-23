@@ -7,6 +7,7 @@ import {
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
 import type { PackageLimits } from "./packages/limits/src/index.ts";
+import { PACKAGE_RULES } from "./packages/limits/src/packageRules/rules.ts";
 import { defineConfig } from "oxlint";
 import type { DummyRuleMap } from "oxlint";
 
@@ -45,6 +46,90 @@ const OTHER_SIZES: DummyRuleMap = {
 const TEMP_FOLDER_RULE =
   "a test's temp folder is made by dalbo-vitest-preset's tempFolder, which removes it at its file's end (slice-022a, A13)";
 
+/** Imports a file may not make, and why, as `no-restricted-imports` takes them. */
+type Fence = { group: string[]; message: string } | { regex: string; message: string };
+
+/**
+ * The fences, each written once: an override takes those it holds, since the last to match a file replaces the rest.
+ * A `*` stops at a `/`, so one on a name takes what's deeper too, as `node:fs/promises` (cl-rv1/380#1).
+ */
+const FENCES = {
+  node: {
+    group: ["node:*", "node:*/**"],
+    message:
+      "dalbo is to run in browsers: a file free of Node stays free of it, and Node is put behind an adapter or a Node store (slice-003a2a, Design 8; slice-031b)",
+  },
+  sqlite: {
+    group: ["node:sqlite"],
+    message:
+      "dalbo opens SQLite one way: only dalbo-store-sqlite's src/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
+  },
+  evolu: {
+    group: ["@evolu/*", "@evolu/*/**"],
+    message:
+      "Evolu stays behind its fence: only dalbo-store-evolu imports it (slice-003a2a, Design 8; slice-031b)",
+  },
+  v1: {
+    group: ["**/v1/*"],
+    message:
+      "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
+  },
+  // Types let these two through (slice-031b): the first reaches past a package's entry, the second its package.json.
+  otherFolder: {
+    regex: String.raw`^(?:\.\./)+(?:packages/)?[\w-]+/(?:src|shared-test|tests)/`,
+    message:
+      "a package is imported by its name, through its entry, never by its folder (slice-031b)",
+  },
+  testsOnly: {
+    group: ["dalbo/shared-test", "dalbo-*/shared-test", "dalbo-vitest-preset"],
+    message: "what tests share is for tests alone, never for src/ or bin/ (slice-031b)",
+  },
+  storesTests: {
+    group: ["dalbo-store-*/shared-test"],
+    message:
+      "a store's shared-test is for its own tests, by path, dalbo's, and the stores' together: never another package's (slice-031b)",
+  },
+  dalbosTests: {
+    group: ["dalbo/shared-test"],
+    message:
+      "dalbo's shared-test is for dalbo-store-tests alone; dalbo's own tests take what they need by its path (slice-031b)",
+  },
+} satisfies Readonly<Record<string, Fence>>;
+
+/** The rule that refuses each of `fences`, and the two every package's own code holds. */
+const refusing = (...fences: readonly Fence[]): DummyRuleMap => ({
+  "no-restricted-imports": [
+    "error",
+    { patterns: [...fences, FENCES.otherFolder, FENCES.testsOnly] },
+  ],
+});
+
+/** Evolu's own times, read nowhere but in its store. */
+const NO_EVOLU_TIMES: DummyRuleMap = {
+  "no-restricted-properties": [
+    "error",
+    ...["createdAt", "updatedAt"].map((property) => ({
+      property,
+      message: "Evolu's own times are its store's: dalbo reads a row's atTime (slice-003a2a, G1)",
+    })),
+  ],
+};
+
+/** What a test may not import: Node's ways to make a temp folder, another package by its folder, and `fences`. */
+const inTests = (...fences: readonly Fence[]): DummyRuleMap => ({
+  "no-restricted-imports": [
+    "error",
+    {
+      paths: ["node:fs", "node:fs/promises", "fs", "fs/promises"].map((name) => ({
+        name,
+        importNames: ["mkdtemp", "mkdtempSync"],
+        message: TEMP_FOLDER_RULE,
+      })),
+      patterns: [FENCES.otherFolder, ...fences],
+    },
+  ],
+});
+
 export default defineConfig({
   ignorePatterns: [
     "archive",
@@ -76,263 +161,73 @@ export default defineConfig({
     ...OTHER_SIZES,
   },
   overrides: [
+    // Each package's own code, by its row in PACKAGE_RULES: Node only where the row says.
+    ...PACKAGE_RULES.map(({ folder, node }) => ({
+      files: [`${folder}/src/**/*.ts`, `${folder}/bin/**/*.ts`],
+      rules: refusing(...(node ? [] : [FENCES.node])),
+    })),
+    { files: ["packages/limits/bin/*.ts"], rules: refusing() },
     {
-      files: ["packages/dalbo/src/**/*.ts"],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            patterns: [
-              {
-                group: ["node:sqlite"],
-                message:
-                  "dalbo opens SQLite one way: only src/facts/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
-              },
-              {
-                group: ["@evolu/*"],
-                message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
-              },
-              {
-                group: ["**/v1/*"],
-                message:
-                  "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
-              },
-            ],
-          },
-        ],
-        "no-restricted-properties": [
-          "error",
-          {
-            property: "createdAt",
-            message:
-              "Evolu's own times are its store's: dalbo reads a row's atTime (slice-003a2a, G1)",
-          },
-          {
-            property: "updatedAt",
-            message:
-              "Evolu's own times are its store's: dalbo reads a row's atTime (slice-003a2a, G1)",
-          },
-        ],
-      },
+      files: ["packages/facts/src/**/*.ts", "packages/store-json/src/**/*.ts"],
+      rules: { ...refusing(FENCES.node, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
+    },
+    {
+      files: ["packages/dalbo/src/**/*.ts", "packages/dalbo/bin/**/*.ts"],
+      rules: { ...refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
     },
     {
       files: ["packages/dalbo/src/facts/**/*.ts"],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            patterns: [
-              {
-                group: ["@evolu/*"],
-                message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
-              },
-              {
-                group: ["node:*"],
-                message:
-                  "src/facts is browser-ready but for its Node stores: put Node behind one (slice-003a2a, Design 8)",
-              },
-              {
-                group: ["**/v1/*"],
-                message:
-                  "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
-              },
-            ],
-          },
-        ],
-      },
+      rules: refusing(FENCES.evolu, FENCES.node, FENCES.v1),
     },
+    // Node's stores: each that uses it, by name.
     {
       files: [
-        "packages/dalbo/src/facts/sqliteStore.ts",
         "packages/dalbo/src/facts/layout/backup.ts",
         "packages/dalbo/src/facts/layout/bringUp.ts",
-        "packages/dalbo/src/facts/layout/lock.ts",
         "packages/dalbo/src/facts/layout/look.ts",
         "packages/dalbo/src/facts/layout/make.ts",
         "packages/dalbo/src/facts/layout/migrations.ts",
         "packages/dalbo/src/facts/layout/rebuild.ts",
       ],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            patterns: [
-              {
-                group: ["node:sqlite"],
-                message:
-                  "dalbo opens SQLite one way: only src/facts/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
-              },
-              {
-                group: ["@evolu/*"],
-                message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
-              },
-              {
-                group: ["**/v1/*"],
-                message:
-                  "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
-              },
-            ],
-          },
-        ],
-      },
+      rules: refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1),
     },
+    // Evolu's store, the one that reads Evolu's own times: free of Node but for the four that use it, by name.
+    { files: ["packages/store-evolu/src/**/*.ts"], rules: refusing(FENCES.node, FENCES.v1) },
     {
-      files: ["packages/dalbo/src/facts/evolu*.ts", "packages/dalbo/src/facts/evolu/*.ts"],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            patterns: [
-              {
-                group: ["node:*"],
-                message:
-                  "src/facts is browser-ready but for its Node stores: put Node behind one (slice-003a2a, Design 8)",
-              },
-              {
-                group: ["**/v1/*"],
-                message:
-                  "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
-              },
-            ],
-          },
-        ],
-        "no-restricted-properties": "off",
-      },
+      files: ["app", "evoluRelay", "files", "madeWhole"].map(
+        (name) => `packages/store-evolu/src/node/${name}.ts`,
+      ),
+      rules: refusing(FENCES.sqlite, FENCES.v1),
     },
-    {
-      files: [
-        "packages/dalbo/src/facts/evolu/app.ts",
-        "packages/dalbo/src/facts/evolu/evoluNode.ts",
-        "packages/dalbo/src/facts/evolu/evoluRelay.ts",
-        "packages/dalbo/src/facts/evolu/files.ts",
-        "packages/dalbo/src/facts/evolu/madeWhole.ts",
-        "packages/dalbo/src/facts/evoluReader.ts",
-        "packages/dalbo/src/facts/evoluStore.ts",
-      ],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            patterns: [
-              {
-                group: ["node:sqlite"],
-                message:
-                  "dalbo opens SQLite one way: only src/facts/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
-              },
-              {
-                group: ["**/v1/*"],
-                message:
-                  "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
-              },
-            ],
-          },
-        ],
-      },
-    },
+    // The migration's classifier and review are pure; Node stays in readOld.ts, its one reader of a store (slice-003a2a).
     {
       files: ["packages/dalbo/src/facts/migrating/*.ts"],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            patterns: [
-              {
-                group: ["@evolu/*"],
-                message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
-              },
-              {
-                group: ["node:*"],
-                message:
-                  "the migration's classifier and review are pure, browser-ready: Node stays in readOld.ts, its one reader of a store, and layout/rebuild.ts (slice-003a2a, implementation 6)",
-              },
-            ],
-          },
-        ],
-      },
+      rules: refusing(FENCES.evolu, FENCES.node),
     },
     {
       files: ["packages/dalbo/src/facts/migrating/readOld.ts"],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            patterns: [
-              {
-                group: ["node:sqlite"],
-                message:
-                  "dalbo opens SQLite one way: only src/facts/sqliteFile.ts imports node:sqlite, by openedSqlite (slice-033, Design 1)",
-              },
-              {
-                group: ["@evolu/*"],
-                message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
-              },
-            ],
-          },
-        ],
-      },
+      rules: refusing(FENCES.sqlite, FENCES.evolu),
+    },
+    // SQLite's store: free of Node but for the two that name files, and the one that opens SQLite.
+    {
+      files: ["packages/store-sqlite/src/**/*.ts"],
+      rules: { ...refusing(FENCES.node, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
     },
     {
-      files: [
-        "packages/dalbo/src/facts/sqliteFile.ts",
-        "packages/dalbo/src/facts/storeHolding.contract.ts",
-      ],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            patterns: [
-              {
-                group: ["@evolu/*"],
-                message:
-                  "Evolu stays behind its fence: only src/facts/evolu*.ts and src/facts/evolu/ import it (slice-003a2a, Design 8)",
-              },
-              {
-                group: ["**/v1/*"],
-                message:
-                  "version 1's schemas are kept to read only: only the migration that rebuilds a version-1 store imports src/facts/v1 (slice-003a2a, chosen 11)",
-              },
-            ],
-          },
-        ],
-      },
+      files: ["packages/store-sqlite/src/sqliteStore.ts", "packages/store-sqlite/src/nodeLock.ts"],
+      rules: refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1),
     },
     {
-      files: ["packages/*/tests/**/*.ts"],
-      rules: {
-        "no-restricted-imports": [
-          "error",
-          {
-            paths: [
-              {
-                name: "node:fs",
-                importNames: ["mkdtemp", "mkdtempSync"],
-                message: TEMP_FOLDER_RULE,
-              },
-              {
-                name: "node:fs/promises",
-                importNames: ["mkdtemp", "mkdtempSync"],
-                message: TEMP_FOLDER_RULE,
-              },
-              {
-                name: "fs",
-                importNames: ["mkdtemp", "mkdtempSync"],
-                message: TEMP_FOLDER_RULE,
-              },
-              {
-                name: "fs/promises",
-                importNames: ["mkdtemp", "mkdtempSync"],
-                message: TEMP_FOLDER_RULE,
-              },
-            ],
-          },
-        ],
-      },
+      files: ["packages/store-sqlite/src/sqliteFile.ts"],
+      rules: refusing(FENCES.evolu, FENCES.v1),
     },
+    {
+      files: ["packages/*/tests/**/*.ts", "packages/*/shared-test/**/*.ts"],
+      rules: inTests(FENCES.storesTests, FENCES.dalbosTests),
+    },
+    // These two put the stores together, so they set up from each store's; the second from dalbo's too.
+    { files: ["packages/dalbo/tests/**/*.ts"], rules: inTests(FENCES.dalbosTests) },
+    { files: ["packages/store-tests/tests/**/*.ts"], rules: inTests() },
     ...limitOverrides(workspacePackages(import.meta.dirname)),
   ],
 });

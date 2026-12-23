@@ -1,6 +1,5 @@
 import type { Inferred } from "dalbo-brands";
-import type { timestampSchema } from "../../facts/kinds/brands.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
+import type { timestampSchema, Agent } from "dalbo-facts";
 import type { MessagePage, SlikRows, slikNamedSchema } from "../../pages/sliks.ts";
 import type { SliceRows } from "./changed.ts";
 

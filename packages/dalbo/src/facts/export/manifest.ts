@@ -1,9 +1,7 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { type Migration, migrationSchema } from "../layout/config.ts";
-import { repoSchema } from "../sliceSchema.ts";
-import { repoIdSchema } from "../storeWhere.ts";
+import { repoSchema, repoIdSchema } from "dalbo-facts";
 import { filesOf, type ZipFile, type ZipName, zipNameSchema } from "./zip.ts";
 
 /**

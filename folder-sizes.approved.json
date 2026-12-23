@@ -3,19 +3,15 @@
   "oversized": [
     {
       "folder": "packages/dalbo/src/commands",
-      "entries": 23
+      "entries": 22
     },
     {
-      "folder": "packages/dalbo/src/facts",
-      "entries": 30
-    },
-    {
-      "folder": "packages/dalbo/src/facts/kinds",
+      "folder": "packages/facts/src/kinds",
       "entries": 14
     },
     {
       "folder": "packages/dalbo/tests/helpers",
-      "entries": 50
+      "entries": 34
     },
     {
       "folder": "packages/dalbo/tests/integration",
@@ -23,15 +19,11 @@
     },
     {
       "folder": "packages/dalbo/tests/unit/commands",
-      "entries": 24
+      "entries": 23
     },
     {
       "folder": "packages/dalbo/tests/unit/commands/store",
       "entries": 14
-    },
-    {
-      "folder": "packages/dalbo/tests/unit/facts",
-      "entries": 17
     }
   ]
 }

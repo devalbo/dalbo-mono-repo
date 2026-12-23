@@ -7,7 +7,7 @@ import {
   commandLineSchema,
   quoted,
 } from "../cli/words.ts";
-import type { CommandName } from "../facts/kinds/brands.ts";
+import type { CommandName } from "dalbo-facts";
 import type { TermWord } from "./marks.ts";
 import {
   optionIn,

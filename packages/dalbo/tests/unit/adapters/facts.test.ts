@@ -5,13 +5,19 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parityOver } from "../../../src/adapters/parity.ts";
 import { factsOver, untilStopped } from "../../../src/adapters/facts.ts";
-import { type RelayAddress, relayAddressSchema } from "../../../src/facts/relayAddress.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { defaultLabelsBlob } from "../../../src/facts/kinds/files.ts";
-import { JSONL_FS, type StoreFolder, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
-import { jsonRootSchema } from "../../../src/facts/json/jsonFiles.ts";
-import { sliceAddedFact } from "../../helpers/sliceFacts.ts";
-import { judgedAt, factsGiven } from "../../helpers/storeFiles.ts";
+import {
+  type RelayAddress,
+  relayAddressSchema,
+  agentSchema,
+  defaultLabelsBlob,
+  JSONL_FS,
+  type StoreFolder,
+  storeFolderSchema,
+} from "dalbo-facts";
+import { jsonRootSchema } from "dalbo-store-json";
+import { sliceAddedFact, wsAt } from "dalbo-facts/shared-test";
+import { factsGiven } from "../../../shared-test/opening.ts";
+import { judgedAt } from "../../helpers/storeFiles.ts";
 import { fakeContext } from "../../helpers/fakeContext.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import {
@@ -20,9 +26,8 @@ import {
   storeConfigSchema,
 } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { makeVersionOne } from "../../helpers/versionOne.ts";
+import { makeVersionOne } from "../../helpers/older/versionOne.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { wsAt } from "../../helpers/parts.ts";
 
 type Signal = "SIGINT" | "SIGTERM";
 

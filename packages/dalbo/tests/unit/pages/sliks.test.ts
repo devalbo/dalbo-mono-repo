@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { slikNumberSchema } from "../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { slikNumberSchema, agentSchema } from "dalbo-facts";
 import { pageText } from "../../../src/pages/kinds.ts";
 import { markOf } from "../../../src/pages/marks.ts";
-import { pagePathSchema } from "../../../src/pages/paths.ts";
+import { pagePathSchema } from "dalbo-store-json";
 import {
   inboxPageQuery,
   indexPageQuery,

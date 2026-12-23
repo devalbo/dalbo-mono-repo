@@ -3,24 +3,23 @@ import {
   changedFileSchema,
   checkpointSubjectSchema,
 } from "../../../../src/commits/checkpoint.contract.ts";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
-import type { JsonPath } from "../../../../src/facts/json/fileOps.ts";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+import { fileTextSchema, JSONL_FS, storeFolderSchema } from "dalbo-facts";
 import {
+  type JsonPath,
+  jsonPathSchema,
   type JsonRoot,
   jsonFilesAt,
   jsonRootSchema,
-} from "../../../../src/facts/json/jsonFiles.ts";
+} from "dalbo-store-json";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
-import { JSONL_FS, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
 import { renderPages } from "../../../../src/pages/render.ts";
 import { type Fake, fakeContext, workspaceFiles } from "../../fakeContext.ts";
 import { memoryCheckpoints } from "../../git/memoryCheckpoints.ts";
 import { DEVALBO, IN_REPO, WRITE } from "../../sliceCommands.ts";
 import { configOf, FAKE_REPO, NOTHING } from "../../storeConfigs.ts";
-import { sliceAddedFact } from "../../sliceFacts.ts";
+import { sliceAddedFact } from "dalbo-facts/shared-test";
 
 /**
  * Checkpoints whose store is made newer partway (slice-033b, P-RENDER's last law): one for each time the lock is let go,

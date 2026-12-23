@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { generatedAsync, type Random, seededRandom } from "dalbo-vitest-preset";
-import { rowIdSchema } from "../../src/facts/kinds/brands.ts";
+import { rowIdSchema } from "dalbo-facts";
 import {
   type Asked,
   type OneStore,

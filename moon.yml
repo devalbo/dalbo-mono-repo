@@ -35,6 +35,17 @@ tasks:
         "!/**/node_modules/**/*",
         "!/packages/*/coverage/**/*",
       ]
+  # Each package depends on the packages here that its row in PACKAGE_RULES names, no more and no fewer (slice-031b).
+  package-rules:
+    command: "node"
+    args: ["packages/limits/bin/packageRules.ts"]
+    inputs:
+      [
+        "/packages/*/package.json",
+        "/packages/limits/{src,bin}/**/*",
+        "/packages/brands/src/**/*",
+        "/pnpm-lock.yaml",
+      ]
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:

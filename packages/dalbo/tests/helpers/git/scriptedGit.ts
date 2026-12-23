@@ -1,16 +1,16 @@
-import type { Context } from "../../../src/adapters/ports.ts";
-import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
-import { type ShownWords } from "dalbo-brands";
-import { gitCodeByHand } from "../../../src/adapters/git.ts";
 import {
+  type Context,
   type Paint,
-  pidSchema,
   type ProcessOutput,
   type Processes,
   type ToolArg,
   type ToolInput,
   toolOutputSchema,
 } from "../../../src/adapters/ports.ts";
+import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
+import { type ShownWords } from "dalbo-brands";
+import { gitCodeByHand } from "../../../src/adapters/git.ts";
+import { pidSchema } from "dalbo-facts";
 
 /**
  * `Code` in git, on processes that answer each git command from a script: no real git runs

@@ -1,0 +1,21 @@
+# The checks of a library, but for the two on coverage: there's no `src/` to cover (slice-031b).
+tags: ["library"]
+# Not a library to moon, whose libraries may not depend on `dalbo`, a tool. Nothing depends on this.
+layer: "automation"
+workspace:
+  inheritedTasks:
+    exclude: ["coverage", "exclusions"]
+tasks:
+  integration:
+    command: "vitest"
+    args: ["run", "--config", "vitest.integration.config.ts"]
+    inputs:
+      [
+        "@group(sources)",
+        { project: "^", group: "sources" },
+        "@group(tests)",
+        "package.json",
+        "vitest.integration.config.ts",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]

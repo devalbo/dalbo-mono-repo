@@ -1,10 +1,8 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { sha256Of } from "../export/manifest.ts";
-import { timestampSchema } from "../kinds/brands.ts";
+import { timestampSchema, type HeldStore } from "dalbo-facts";
 import { migrationNameSchema } from "../layout/config.ts";
-import type { HeldStore } from "../storeWhere.ts";
 
 /**
  * Where a rebuild stands (slice-003a2a, implementation 5): `steps.json` in `dalbo-store-migrating/`,

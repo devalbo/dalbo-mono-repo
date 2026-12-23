@@ -1,11 +1,17 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { type FilePath, type FileText, fileTextSchema } from "../adapters/ports.ts";
+import {
+  type FilePath,
+  type FileText,
+  fileTextSchema,
+  type DalboFacts,
+  type FieldName,
+  fieldNameSchema,
+  type KeptOf,
+} from "dalbo-facts";
 import { cliWordSchema, commandLineSchema, quoted, splitWords } from "../cli/words.ts";
 import { rowsOf } from "../commands/store/importRows.ts";
 import { MANIFEST } from "../facts/export/manifest.ts";
 import { filesOf } from "../facts/export/zip.ts";
-import { type DalboFacts, type FieldName, fieldNameSchema } from "../facts/schema.ts";
-import type { KeptOf } from "../facts/store.ts";
 import { pendingRowOf } from "../recording/usage/pendingLines.ts";
 import { scrubLine, scrubText } from "../recording/scrub.ts";
 import { linesOf, shownIn } from "./scan/matches.ts";

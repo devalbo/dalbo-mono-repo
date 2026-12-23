@@ -1,6 +1,5 @@
-import type { PageMade } from "../../../src/commits/checkpoint.contract.ts";
+import type { PageMade, PagePath, PageRow } from "dalbo-store-json";
 import { pagesTouched, pageText } from "../../../src/pages/kinds.ts";
-import type { PagePath, PageRow } from "../../../src/pages/paths.ts";
 
 /** Every page `rows` make, each made alone, by path in byte order: what those made at once are held to (slice-033b). */
 

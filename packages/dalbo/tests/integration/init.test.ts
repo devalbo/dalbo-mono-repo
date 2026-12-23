@@ -1,8 +1,8 @@
 import { mkdir, readdir } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { storeFolderSchema } from "../../src/facts/storeWhere.ts";
+import { storeFolderSchema } from "dalbo-facts";
 import { dalbo, freshWorkspace, storeOf } from "../helpers/realDalbo.ts";
-import { lockHolder } from "../helpers/storeFiles.ts";
+import { lockHolder } from "../helpers/locks/lockHolder.ts";
 
 /** Each test spawns dalbo twice, each making a store. */
 const SPAWNS_MS = 60_000;

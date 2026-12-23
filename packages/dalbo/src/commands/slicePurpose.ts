@@ -1,19 +1,20 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
 import {
+  type FilePath,
   type BranchName,
   branchNameSchema,
   type Commit,
   type Purpose,
   type SliceId,
   sliceIdSchema,
-} from "../facts/sliceSchema.ts";
+  parentOf,
+} from "dalbo-facts";
 import type { PlanTitle, ShortName } from "./planFile.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { type Signing, signAndWriteWith } from "./signing.ts";
 import { factsIn } from "./sliceAdd.ts";
-import { parentOf } from "./sliceIds.ts";
 import type { Started } from "./sliceStart.ts";
 import { type Again, againOf, parentEnded } from "./sliceStartChecks.ts";
 import { ontoCommitOf, startable, startOf, startRows } from "./sliceStarting.ts";

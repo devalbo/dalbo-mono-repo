@@ -10,12 +10,15 @@ something people and agents do by hand (a branch made, a plan approved, a decisi
 and has dalbo do it, or record it as it's done. What's still by hand, and what dalbo takes over
 next, is in the guide's processes, mapped by [the slice lifecycle](docs/dalbo/slice-lifecycle.md).
 
-| Package                                        | What                                                                                                                                    |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| [`packages/dalbo`](packages/dalbo/README.md)   | The CLI and its store, promoted from the archive a slice at a time: the slice commands so far.                                          |
-| [`packages/brands`](packages/brands/README.md) | `dalbo-brands`: branded types, for dalbo and for bfg to install.                                                                        |
-| [`archive/`](archive/)                         | All of dalbo as it moved here, a snapshot; its docs in [`archive/dalbo/docs/`](archive/dalbo/docs/README.md).                           |
-| `packages/codemods` (to come)                  | Codemods that read the source as TypeScript, from bfg-mono-repo ([design 019](archive/dalbo/docs/design/019-own-repo-npm-codemods.md)). |
+| Package                                                                                                                                                    | What                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| [`packages/dalbo`](packages/dalbo/README.md)                                                                                                               | The CLI and its store, promoted from the archive a slice at a time: the slice commands so far.                                          |
+| [`packages/facts`](packages/facts/README.md)                                                                                                               | What a fact is, and what a store of facts is, whichever store it's in; and the one test every store passes.                             |
+| [`packages/store-sqlite`](packages/store-sqlite/README.md), [`store-json`](packages/store-json/README.md), [`store-evolu`](packages/store-evolu/README.md) | Each store, a package of its own that knows nothing of commands.                                                                        |
+| [`packages/store-tests`](packages/store-tests/README.md)                                                                                                   | The tests of the stores together.                                                                                                       |
+| [`packages/brands`](packages/brands/README.md)                                                                                                             | `dalbo-brands`: branded types, for dalbo and for bfg to install.                                                                        |
+| [`archive/`](archive/)                                                                                                                                     | All of dalbo as it moved here, a snapshot; its docs in [`archive/dalbo/docs/`](archive/dalbo/docs/README.md).                           |
+| `packages/codemods` (to come)                                                                                                                              | Codemods that read the source as TypeScript, from bfg-mono-repo ([design 019](archive/dalbo/docs/design/019-own-repo-npm-codemods.md)). |
 
 ```sh
 pnpm install

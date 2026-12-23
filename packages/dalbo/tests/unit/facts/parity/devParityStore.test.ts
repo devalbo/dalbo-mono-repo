@@ -2,9 +2,16 @@ import { readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { factsOver } from "../../../../src/adapters/facts.ts";
-import { judgedAt, factsGiven, UNHELD } from "../../../helpers/storeFiles.ts";
+import { factsGiven, UNHELD } from "../../../../shared-test/opening.ts";
+import { judgedAt } from "../../../helpers/storeFiles.ts";
 import { parityOver } from "../../../../src/adapters/parity.ts";
-import { everyEvoluStore } from "../../../../src/facts/evoluReader.ts";
+import {
+  everyEvoluStore,
+  evoluAuthorsIn,
+  evoluFileOf,
+  openEvoluReader,
+  DALBO_EVOLU,
+} from "dalbo-store-evolu";
 import { devParityStore } from "../../../../src/facts/devParityStore.ts";
 import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
 import {
@@ -14,17 +21,27 @@ import {
   type FreshStores,
   sqliteAs,
 } from "../../../helpers/parityStores.ts";
-import { StoreWriteError, whyOf } from "../../../../src/facts/storeWriteError.ts";
-import { evoluAuthorsIn, evoluFileOf, openEvoluReader } from "../../../../src/facts/evoluReader.ts";
-import { DALBO_EVOLU } from "../../../../src/facts/evoluStore.ts";
-import { FACTS, type DalboFacts, type FactId } from "../../../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { type FactStore } from "../../../../src/facts/store.ts";
-import { idOf } from "../../../helpers/idOf.ts";
-import { heldOver, memoryStore, othersOf, type Row } from "../../../helpers/memoryStore.ts";
-import { sliceAddedFact } from "../../../helpers/sliceFacts.ts";
-import { failingCommitsIn, readOnly } from "../../../helpers/storeFaults.ts";
-import { NO_RELAY } from "../../../helpers/parts.ts";
+import {
+  StoreWriteError,
+  whyOf,
+  FACTS,
+  type DalboFacts,
+  type FactId,
+  type Agent,
+  agentSchema,
+  type FactStore,
+} from "dalbo-facts";
+import {
+  idOf,
+  heldOver,
+  memoryStore,
+  type Row,
+  sliceAddedFact,
+  readOnly,
+  NO_RELAY,
+} from "dalbo-facts/shared-test";
+import { othersOf } from "dalbo-store-evolu/shared-test";
+import { failingCommitsIn } from "dalbo-store-sqlite/shared-test";
 
 /** Nothing listens on port 9 (discard): each author's database keeps its own writes. */
 const AGENT_A = agentSchema.parse("agent-a");

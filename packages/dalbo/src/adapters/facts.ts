@@ -1,13 +1,28 @@
+import { oldRowsRewriter } from "../facts/migrating/rewrite.ts";
+import { PAGES } from "../pages/pagesMade.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { folderLocked } from "../facts/evolu/folderLocked.ts";
-import { otherAuthorsIn } from "../facts/evolu/otherAuthors.ts";
-import { everyEvoluStore, evoluAuthorsIn, openEvoluReader } from "../facts/evoluReader.ts";
-import { DALBO_EVOLU, evoluFolderSchema, openEvoluStore } from "../facts/evoluStore.ts";
-import { relayFolderSchema } from "../facts/relayAddress.ts";
-import { startRelay } from "../facts/evolu/evoluRelay.ts";
-import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema } from "../facts/sqliteStore.ts";
-import { JSONL_FS, STORE_FILES } from "../facts/storeWhere.ts";
+import {
+  folderLocked,
+  otherAuthorsIn,
+  everyEvoluStore,
+  evoluAuthorsIn,
+  openEvoluReader,
+  DALBO_EVOLU,
+  evoluFolderSchema,
+  openEvoluStore,
+  startRelay,
+} from "dalbo-store-evolu";
+import {
+  relayFolderSchema,
+  JSONL_FS,
+  STORE_FILES,
+  type LockWait,
+  type LockTiming,
+  type DalboFacts,
+  FACTS,
+} from "dalbo-facts";
+import { DALBO_SQLITE, openSqliteStore, sqliteFileSchema, nodeLock } from "dalbo-store-sqlite";
 import { holdingLock } from "../facts/layout/lock.ts";
 import { lookAt } from "../facts/layout/look.ts";
 import {
@@ -22,17 +37,18 @@ import { bringUpIn } from "../facts/layout/bringUp.ts";
 import { knownMigrations } from "../facts/layout/migrations.ts";
 import { rebuildingIn } from "../facts/layout/rebuild.ts";
 import { readOldEvolu, readOldSqlite } from "../facts/migrating/readOld.ts";
-import { jsonFilesAt } from "../facts/json/jsonFiles.ts";
-import { rewriteJson } from "../facts/json/jsonRewrite.ts";
-import { saidOnce } from "../facts/json/jsonRead.ts";
-import { type JsonStore, openJsonStore } from "../facts/json/jsonStore.ts";
+import {
+  jsonFilesAt,
+  rewriteJson,
+  saidOnce,
+  type JsonStore,
+  openJsonStore,
+} from "dalbo-store-json";
 import { workspaceConfigAt } from "../workspace/workspaceConfig.ts";
-import { type LockWait, timingOf } from "../facts/lockWait.ts";
-import type { FactsTimed, LockTiming } from "../recording/usage/lockTimings.contract.ts";
+import { timingOf } from "../recording/usage/timingOf.ts";
+import type { FactsTimed } from "../recording/usage/lockTimings.contract.ts";
 import type { JudgedStore } from "../facts/layout/version.ts";
-import { type DalboFacts, FACTS } from "../facts/schema.ts";
 import { nodeFileOps } from "./node/fileOps.ts";
-import { nodeLock } from "./node/lock.ts";
 import type { Facts, StoreChoice } from "./ports.ts";
 
 /** Something that says when to stop: the process, which hears SIGINT and SIGTERM. */
@@ -83,6 +99,7 @@ const openJson = (
           lockWait: given.lockWait,
           said: given.said,
           featureFlags: workspaceConfigAt(nodeFileOps, root).featureFlags,
+          pages: PAGES,
           stillCurrent,
         },
         author,
@@ -171,7 +188,7 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
     backUp: (folder, of, now) => backUp(folder, of, now, lockWait, timing),
     backups: backupsOf,
     bringUp: (folder, store, by) => bringUpIn(folder, store, by, given),
-    rewriteJson: (root, by) => rewriteJson(nodeFileOps, jsonFilesAt(root), by),
+    rewriteJson: (root, by) => rewriteJson(nodeFileOps, jsonFilesAt(root), oldRowsRewriter(by)),
     readOld: (folder, store) =>
       store === "sqlite"
         ? readOldSqlite(sqliteFileSchema.parse(join(folder, STORE_FILES.sqlite)), lockWait, timing)

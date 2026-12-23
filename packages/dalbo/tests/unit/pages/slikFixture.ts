@@ -1,6 +1,6 @@
-import type { PageRow } from "../../../src/pages/paths.ts";
-import type { Kinds } from "../../../src/facts/kinds/all.ts";
-import { rawRowOf } from "../../helpers/kindRows.ts";
+import type { PageRow } from "dalbo-store-json";
+import type { Kinds } from "dalbo-facts";
+import { rawRowOf } from "dalbo-facts/shared-test";
 
 /**
  * The sliks' rows the pages' tests read (slice-012c, part 6): cl-vk7's message 1, to cl-rv1 and

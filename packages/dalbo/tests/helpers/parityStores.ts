@@ -1,31 +1,34 @@
-import { NODE_TIMING } from "./locks/timed.ts";
+import { NODE_TIMING, NO_RELAY, wsAt } from "dalbo-facts/shared-test";
 import { join } from "node:path";
 import type { Facts } from "../../src/adapters/ports.ts";
 import { copyFacts } from "../../src/commands/factsCopy.ts";
 import { nodeProcesses } from "../../src/adapters/node.ts";
-import { nodeClock } from "../../src/adapters/node/lock.ts";
+import {
+  realClock,
+  relayAddressSchema,
+  type Agent,
+  agentSchema,
+  type StoreFolder,
+  storeFolderSchema,
+  TEN_SECONDS,
+} from "dalbo-facts";
 import {
   DALBO_EVOLU,
   type EvoluFolder,
   evoluFolderSchema,
   openEvoluStore,
-} from "../../src/facts/evoluStore.ts";
+} from "dalbo-store-evolu";
 import { writeConfig } from "../../src/facts/layout/make.ts";
-import { relayAddressSchema } from "../../src/facts/relayAddress.ts";
-import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
   type SqliteFile,
   sqliteFileSchema,
-} from "../../src/facts/sqliteStore.ts";
-import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+} from "dalbo-store-sqlite";
 import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";
 import { configOf, VERSION_4 } from "./storeConfigs.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { NO_RELAY, wsAt } from "./parts.ts";
-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /** A store folder, and its two stores' places, as `DevParityStore` finds them: SQLite made. */
 export const freshStores = () => {
@@ -60,7 +63,7 @@ export const evoluAlone = (folder: EvoluFolder, author: Agent) =>
     folder,
     author,
     relay: NO_RELAY,
-    clock: nodeClock,
+    clock: realClock,
     running: nodeProcesses.running,
   });
 

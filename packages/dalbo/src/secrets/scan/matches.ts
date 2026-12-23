@@ -1,4 +1,4 @@
-import type { FilePath, FileText } from "../../adapters/ports.ts";
+import type { FilePath, FileText } from "dalbo-facts";
 import { type Sha256, sha256Of } from "../../facts/export/manifest.ts";
 import { type SecretKind, secretsIn } from "../shapes.ts";
 import { placeholdersIn } from "../withheld.ts";

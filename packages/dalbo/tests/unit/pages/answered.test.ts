@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { slikNumberSchema } from "../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
+import { slikNumberSchema, agentSchema } from "dalbo-facts";
 import { messagePageQuery, slikRowsOf } from "../../../src/pages/sliks.ts";
 import { relates, SLIK_ROWS, written } from "./slikFixture.ts";
 

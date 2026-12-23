@@ -2,15 +2,14 @@ import { describe, expect, it } from "vitest";
 import { VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { importFacts } from "../../../../src/commands/store/import.ts";
 import { filesOf, zipOf } from "../../../../src/facts/export/zip.ts";
-import { repoSchema } from "../../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
+import { repoSchema, repoIdSchema } from "dalbo-facts";
 import { setUpFor } from "../../../../src/facts/layout/setUp.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { exportedOf, textsOf, ZIP, zipWith } from "../../../helpers/exportZips.ts";
 import { path } from "../../../helpers/fakeContext.ts";
-import { jsonRootSchema } from "../../../../src/facts/json/jsonFiles.ts";
-import { LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
+import { jsonRootSchema } from "dalbo-store-json";
+import { LOCK_FOLDER } from "dalbo-store-json/shared-test";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import {
   CLANKER,
@@ -19,11 +18,7 @@ import {
   IMPORT_ARGS,
   workspace,
 } from "../../../helpers/sliceCommands.ts";
-import {
-  sliceAddedFact,
-  sliceStartedOnBranchFact,
-  stateSetFact,
-} from "../../../helpers/sliceFacts.ts";
+import { sliceAddedFact, sliceStartedOnBranchFact, stateSetFact } from "dalbo-facts/shared-test";
 
 const FACTS = [
   { fact: sliceAddedFact(), author: DEVALBO },

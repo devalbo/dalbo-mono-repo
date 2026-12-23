@@ -1,21 +1,15 @@
 import { lineBreak, message, text, value } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import {
-  type Answer,
-  type Choice,
-  type Context,
-  type FilePath,
-  filePathSchema,
-} from "../../../adapters/ports.ts";
+import { type Answer, type Choice, type Context } from "../../../adapters/ports.ts";
+import { type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
 import { optionNamed } from "../../../catalog/said.ts";
-import { type JsonRoot, jsonRootSchema } from "../../../facts/json/jsonFiles.ts";
+import { type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import {
   type Asked,
   type FoundStore,
   type InitStore,
   offersFor,
 } from "../../../facts/layout/setUp.ts";
-import { JSONL_FS } from "../../../facts/storeWhere.ts";
 import { type CommandResult, failed, succeeded } from "../../result.ts";
 import type { InitArgs } from "./init.ts";
 

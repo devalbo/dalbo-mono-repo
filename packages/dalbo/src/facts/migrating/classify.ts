@@ -1,6 +1,9 @@
-import { type Blob, type Label, timestampSchema, type Timestamp } from "../kinds/brands.ts";
-import { factId } from "../factId.ts";
 import {
+  type Blob,
+  type Label,
+  timestampSchema,
+  type Timestamp,
+  factId,
   type DalboFacts,
   type FactId,
   FACTS,
@@ -9,10 +12,11 @@ import {
   type FactType,
   type StoredHead,
   type StoredOf,
-} from "../schema.ts";
-import type { Agent, Repo } from "../sliceSchema.ts";
-import type { KeptOf } from "../store.ts";
-import type { RepoId } from "../storeWhere.ts";
+  type Agent,
+  type Repo,
+  type KeptOf,
+  type RepoId,
+} from "dalbo-facts";
 import type { V1Facts } from "../v1/schemas.ts";
 import { readNote } from "./notes.ts";
 

@@ -1,21 +1,25 @@
+import type { OwnFolder } from "../workspace/ownFolders.ts";
 import type { ContextCheckpoints } from "../commits/checkpoint.contract.ts";
 import type { ContextLockTimes } from "../recording/usage/lockTimings.contract.ts";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred, ShownWords } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { RunId } from "../facts/kinds/brands.ts";
-import type { Recording } from "./recordingPorts.ts";
 import type {
+  RunId,
   Blob,
   BranchName,
   Commit,
   PlanPath,
   SliceId,
   SliceState,
-} from "../facts/sliceSchema.ts";
+  FilePath,
+  FileText,
+  Pid,
+  Running,
+  StoreFolder,
+} from "dalbo-facts";
+import type { Recording } from "./recordingPorts.ts";
 import type { Message } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
-import type { StoreFolder } from "../facts/storeWhere.ts";
 import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
 
@@ -25,24 +29,13 @@ import type { Files } from "./filesPort.ts";
  * the rest (streaming, the merge's git, the history), for the slices that bring back what uses them.
  */
 
-/** A path on this machine, to a file or a folder. */
-export const filePathSchema = defaultBranded("FilePath", z.string().min(1)).schema();
-export type FilePath = Inferred<typeof filePathSchema>;
-
 /** A variable's value as the environment gives it, not yet read as what it names. */
 export const envValueSchema = defaultBranded("EnvValue", z.string().min(1)).schema();
 export type EnvValue = Inferred<typeof envValueSchema>;
 
-/** What a file holds, as text. */
-export const fileTextSchema = defaultBranded("FileText", z.string()).schema();
-export type FileText = Inferred<typeof fileTextSchema>;
-
 /** A program to run: a name on the PATH (`git`), or a path to one. */
 export const toolSchema = defaultBranded("Tool", z.string().min(1)).schema();
 
-/** A process's id, as the system gives it. */
-export const pidSchema = defaultBranded("Pid", z.int().min(1)).schema();
-export type Pid = Inferred<typeof pidSchema>;
 export type Tool = Inferred<typeof toolSchema>;
 
 /** One argument to a program, as it gets it. */
@@ -74,20 +67,22 @@ export interface Processes {
   /** This run's own process (slice-012b, Design 6: a drain's file is named for it). */
   readonly pid: Pid;
   /** Whether a process is still running: a drain whose run is gone is taken in by the next. */
-  readonly running: (pid: Pid) => Promise<boolean>;
+  readonly running: Running;
 }
 
 export type { Files };
 
 /**
  * Whether dalbo's own code is released (slice-003a2c, Design 4): its commit on the first-parent line
- * of its checkout's `main`, nothing under it uncommitted; not, by its commit or by its changes; or in
+ * of its checkout's `main`, nothing uncommitted in any folder of its own; not, by its commit or by its changes, the
+ * first folder that has them named; or in
  * no checkout, a package installed, which is released.
  */
 export type Landed =
   | { readonly is: "landed" }
   | { readonly is: "not-a-checkout" }
-  | { readonly is: "not-landed"; readonly why: "commit" | "changes" };
+  | { readonly is: "not-landed"; readonly why: "commit" }
+  | { readonly is: "not-landed"; readonly why: "changes"; readonly folder: OwnFolder };
 
 /** A file the first commit of a slice's branch added: its path in the repo, and its contents' hash. */
 export interface AddedFile {

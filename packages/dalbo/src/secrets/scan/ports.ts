@@ -1,6 +1,6 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { FilePath, FileText } from "../../adapters/ports.ts";
+import type { FilePath, FileText } from "dalbo-facts";
 
 /**
  * What the secrets scan reads through (slice-024, Design 2), so its judging is pure and the unit

@@ -6,7 +6,7 @@ import { columnsOf } from "../../../../src/commands/store/export.ts";
 import { type CsvRow, csvOf } from "../../../../src/facts/export/csv.ts";
 import { MANIFEST, manifestFileOf, manifestSchema } from "../../../../src/facts/export/manifest.ts";
 import { filesOf, type ZipFile, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
-import { type DalboFacts, type FactType, fieldNameSchema } from "../../../../src/facts/schema.ts";
+import { type DalboFacts, type FactType, fieldNameSchema } from "dalbo-facts";
 import type { Scenario } from "../../../helpers/featureWorld.ts";
 import { rootOf } from "../../../helpers/jsonStoreHeld.ts";
 import { storeOf } from "../../../helpers/realDalbo.ts";

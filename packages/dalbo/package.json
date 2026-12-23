@@ -4,21 +4,24 @@
   "description": "dAlbo: one CLI for every check, and a store of facts that agents coordinate through",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "exports": {
+    "./shared-test": "./shared-test/index.ts"
+  },
   "scripts": {
-    "db:generate": "drizzle-kit generate --name facts",
     "schemas:generate": "node bin/generateSchemas.ts && oxfmt schemas"
   },
   "dependencies": {
-    "@evolu/common": "8.30.0",
-    "@evolu/nodejs": "4.6.1",
     "@optique/core": "1.4.0",
     "dalbo-brands": "workspace:*",
-    "drizzle-orm": "1.0.0-rc.6",
+    "dalbo-facts": "workspace:*",
+    "dalbo-store-evolu": "workspace:*",
+    "dalbo-store-json": "workspace:*",
+    "dalbo-store-sqlite": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "dalbo-vitest-preset": "workspace:*",
-    "drizzle-kit": "1.0.0-rc.6",
+    "drizzle-orm": "1.0.0-rc.6",
     "quickpickle": "1.12.0"
   },
   "coverageMinimum": 100

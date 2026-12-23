@@ -1,5 +1,4 @@
-import type { BranchName } from "../../../src/facts/kinds/brands.ts";
-import type { FileText } from "../../../src/adapters/ports.ts";
+import type { BranchName, FileText } from "dalbo-facts";
 import type {
   ChangedFile,
   CheckpointSubject,

@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
-import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
-import { sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
+import { type StoreSeen, sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
 import { cli } from "../../../helpers/cli.ts";
-import type { FakeOptions } from "../../../helpers/fakeContext.ts";
-import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
+import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf } from "../../../helpers/storeConfigs.ts";
-import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
-import { RelaySlow } from "../../../../src/facts/evolu/waitFor.ts";
+import { JSONL_FS } from "dalbo-facts";
+import { RelaySlow } from "dalbo-store-evolu";
 import { slowRefused } from "../../../../src/commands/store/refusals.ts";
 import { succeeded } from "../../../../src/commands/result.ts";
-import { wsAt } from "../../../helpers/parts.ts";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
+import { wsAt } from "dalbo-facts/shared-test";
+import { jsonPathSchema } from "dalbo-store-json";
 import { FlagsInvalid } from "../../../../src/workspace/workspaceConfig.ts";
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";

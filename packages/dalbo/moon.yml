@@ -2,13 +2,16 @@
 tags: ["tool", "property"]
 layer: "tool"
 fileGroups:
+  # What opens a store as a command does, for dalbo's tests and for those of the stores together (slice-031b).
+  sources: ["src/**/*", "shared-test/**/*"]
   # The lifecycle doc's state diagram is held to SLICE_MOVES by a test, and plans are read against
   # the plan template by one; the commands' contracts are tests. A change to any reruns them.
   docs:
     ["/docs/dalbo/slice-lifecycle.md", "/docs/dalbo/plans/TEMPLATE.md", "/docs/dalbo/features/**/*"]
 tasks:
   coverage:
-    inputs: ["@group(docs)"]
+    # The files dalbo ships beside its code, which tests hold to it (cl-vk7/329#8).
+    inputs: ["@group(docs)", "schemas/**/*", "defaults/**/*"]
   # Each kind of test but unit runs apart, with no coverage (slice-014; dalbo-vitest-preset).
   integration:
     command: "vitest"

@@ -1,6 +1,4 @@
-import type { Timestamp } from "../../facts/kinds/brands.ts";
-import type { DalboFacts, FactOf } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
+import type { Timestamp, DalboFacts, FactOf, Agent } from "dalbo-facts";
 
 /**
  * Each query's own `since` (slice-012d, Design 6; contract, "`since`, each query's own"): the

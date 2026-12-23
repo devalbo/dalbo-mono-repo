@@ -8,7 +8,7 @@
 // progress or it was given no message. Run from the repo's root, as git runs its hooks.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { fileTextSchema } from "../src/adapters/ports.ts";
+import { fileTextSchema } from "dalbo-facts";
 import { mergeBodyRefusal } from "../src/commits/mergeMessage.ts";
 
 const file = process.argv[2];

@@ -1,14 +1,15 @@
 import { object } from "@optique/core";
 import { cliWordSchema, usageSchema } from "../../../src/cli/words.ts";
-import { factId } from "../../../src/facts/factId.ts";
 import {
+  factId,
   blobSchema,
   commandNameSchema,
   dalboVersionSchema,
   machineNameSchema,
-} from "../../../src/facts/kinds/brands.ts";
-import { type Agent, agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../src/facts/storeWhere.ts";
+  type Agent,
+  agentSchema,
+  repoIdSchema,
+} from "dalbo-facts";
 import { commandRow, type Ending } from "../../../src/recording/row.ts";
 import type { RanStored } from "../../../src/recording/usage/usage.ts";
 

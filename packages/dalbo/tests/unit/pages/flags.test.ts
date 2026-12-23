@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { type FileOps, jsonPathSchema } from "../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../src/facts/json/jsonFiles.ts";
-import { pagesToWrite, staleIn } from "../../../src/facts/json/pages/pagesWritten.ts";
-import { pagePathSchema } from "../../../src/pages/paths.ts";
+import {
+  type FileOps,
+  jsonPathSchema,
+  jsonFilesAt,
+  pagesToWrite,
+  staleIn,
+  pagePathSchema,
+} from "dalbo-store-json";
 import {
   FLAGS_FILE,
   FlagsInvalid,
   workspaceConfigAt,
 } from "../../../src/workspace/workspaceConfig.ts";
-import { JSON_ROOT, pagePortsOver } from "../../helpers/jsonStores.ts";
-import { memoryFileOps } from "../../helpers/memoryFileOps.ts";
-import { everyPageOver, logged } from "../../helpers/pages/rendering.ts";
+import { pagePortsOver } from "../../helpers/jsonStores.ts";
+import { JSON_ROOT, memoryFileOps, logged } from "dalbo-store-json/shared-test";
+import { everyPageOver } from "../../helpers/pages/rendering.ts";
 import { PAGE_ROWS } from "../../helpers/pages/pageRows.ts";
 import { SLIK_ROWS } from "./slikFixture.ts";
 

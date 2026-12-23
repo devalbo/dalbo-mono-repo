@@ -1,15 +1,13 @@
 import { envValueSchema } from "../../src/adapters/ports.ts";
-import { versionOneIdOf } from "../../src/facts/factId.ts";
+import { versionOneIdOf, type Agent, agentSchema, JSONL_FS } from "dalbo-facts";
 import { readConfig } from "../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../src/facts/layout/version.ts";
 import type { OldRows } from "../../src/facts/migrating/classify.ts";
-import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
 import { cli, type Ran } from "./cli.ts";
 import { type Fake, fakeContext, type FakeOptions, workspaceFiles } from "./fakeContext.ts";
 import { FAKE_REPO } from "./fakeLayout.ts";
 import { configOf, VERSION_1, VERSION_2 } from "./storeConfigs.ts";
-import { v1SliceFact, v1SliceUpdateFact } from "./v1Facts.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
+import { v1SliceFact, v1SliceUpdateFact } from "./older/v1Facts.ts";
 
 /**
  * `facts migrate`'s two runs on the fake (slice-003a2a, implementation 5): a folder set up by

@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Context } from "../../../../src/adapters/ports.ts";
-import { measureNameSchema } from "../../../../src/facts/kinds/brands.ts";
-import { DEFAULT_LISTS, isKnown, type RepoLists } from "../../../../src/facts/kinds/lists.ts";
-import { FACTS } from "../../../../src/facts/schema.ts";
-import { checkFacts } from "../../../../src/facts/store.ts";
+import {
+  measureNameSchema,
+  DEFAULT_LISTS,
+  isKnown,
+  type RepoLists,
+  FACTS,
+  checkFacts,
+} from "dalbo-facts";
 import {
   type ContextLockTimes,
   LOCK_MEASURES,

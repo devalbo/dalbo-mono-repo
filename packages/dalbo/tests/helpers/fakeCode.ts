@@ -2,19 +2,21 @@ import { createHash } from "node:crypto";
 import {
   type BranchStart,
   type Code,
+  type Landed,
+  type SliceStartAsked,
+} from "../../src/adapters/ports.ts";
+import {
   type FilePath,
   filePathSchema,
   type FileText,
   fileTextSchema,
-  type Landed,
-  type SliceStartAsked,
-} from "../../src/adapters/ports.ts";
-import { type Blob, blobSchema, type Commit, commitSchema } from "../../src/facts/sliceSchema.ts";
+  type Blob,
+  blobSchema,
+  type Commit,
+} from "dalbo-facts";
+import { ROOT_COMMIT } from "dalbo-facts/shared-test";
 import { byteOrder, CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
 import { landedOver } from "./fakeLanded.ts";
-
-/** The fake repo's first commit, and its moniker's fallback, the first 12 of it. */
-export const ROOT_COMMIT: Commit = commitSchema.parse("0123456789abcdef0123456789abcdef01234567");
 
 /** The state the fake `Code` answers from. */
 export interface FakeCode {

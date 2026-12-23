@@ -28,5 +28,11 @@ until the row is lowered to it; a folder not listed may never pass its limit; an
 its row is taken off. The check never writes the list: the commit that shrinks a folder lowers its row. Each folder
 is listed once: a list with two rows for one folder is refused whole, naming it and both counts.
 
+**package-rules** (`node packages/limits/bin/packageRules.ts`, slice-031b) holds each package.json to its package's row in
+`PACKAGE_RULES` (`src/packageRules/rules.ts`): its folder, and the packages of this repo in its `dependencies`, no more
+and no fewer, so one store can't come to depend on another, or on `dalbo`. In `devDependencies` only
+`dalbo-vitest-preset` may be there. A package with no row fails, and so does a row with no package. The row's `node`,
+whether its `src/` may use `node:*`, is for the lint.
+
 The judging is pure, in `src/`, and the unit tests reach it with their own files and paths; `bin/` alone reads the disk
 and runs `git ls-files -z` (`bin/nodePorts.ts`), its list split in `src/gitList.ts`, so a name outside ASCII is counted (slice-024). The package has no `node:*` in `src/`, as dalbo's core hasn't.

@@ -265,18 +265,116 @@ importers:
 
   packages/dalbo:
     dependencies:
-      '@evolu/common':
-        specifier: 8.30.0
-        version: 8.30.0
-      '@evolu/nodejs':
-        specifier: 4.6.1
-        version: 4.6.1(@evolu/common@8.30.0)(oxlint-tsgolint@7.1.2000)(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(typescript@7.1.2)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0))
       '@optique/core':
         specifier: 1.4.0
         version: 1.4.0
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
+      dalbo-store-evolu:
+        specifier: workspace:*
+        version: link:../store-evolu
+      dalbo-store-json:
+        specifier: workspace:*
+        version: link:../store-json
+      dalbo-store-sqlite:
+        specifier: workspace:*
+        version: link:../store-sqlite
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+      drizzle-orm:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(zod@4.6.7)
+      quickpickle:
+        specifier: 1.12.0
+        version: 1.12.0(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0))(vitest@5.1.2)
+
+  packages/facts:
+    dependencies:
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@evolu/common':
+        specifier: 8.30.0
+        version: 8.30.0
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+
+  packages/limits:
+    dependencies:
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+
+  packages/store-evolu:
+    dependencies:
+      '@evolu/common':
+        specifier: 8.30.0
+        version: 8.30.0
+      '@evolu/nodejs':
+        specifier: 4.6.1
+        version: 4.6.1(@evolu/common@8.30.0)(oxlint-tsgolint@7.1.2000)(oxlint@1.98.0(oxlint-tsgolint@7.1.2000))(typescript@7.1.2)(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0))
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+
+  packages/store-json:
+    dependencies:
+      '@optique/core':
+        specifier: 1.4.0
+        version: 1.4.0
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+
+  packages/store-sqlite:
+    dependencies:
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(zod@4.6.7)
@@ -290,18 +388,27 @@ importers:
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(zod@4.6.7))
-      quickpickle:
-        specifier: 1.12.0
-        version: 1.12.0(vite@8.4.1(@types/node@26.6.12)(jiti@2.7.0))(vitest@5.1.2)
 
-  packages/limits:
+  packages/store-tests:
     dependencies:
+      dalbo:
+        specifier: workspace:*
+        version: link:../dalbo
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
+      dalbo-facts:
+        specifier: workspace:*
+        version: link:../facts
+      dalbo-store-evolu:
+        specifier: workspace:*
+        version: link:../store-evolu
+      dalbo-store-json:
+        specifier: workspace:*
+        version: link:../store-json
+      dalbo-store-sqlite:
+        specifier: workspace:*
+        version: link:../store-sqlite
     devDependencies:
       dalbo-vitest-preset:
         specifier: workspace:*

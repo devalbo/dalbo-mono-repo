@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { factId } from "../../../../src/facts/factId.ts";
 import {
+  factId,
   commandNameSchema,
   durationMsSchema,
   rowIdSchema,
-} from "../../../../src/facts/kinds/brands.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+  agentSchema,
+  type LockTimes,
+} from "dalbo-facts";
 import { gatheredLockTimes, measuredRows } from "../../../../src/recording/usage/lockTimes.ts";
-import type {
-  LockTimes,
-  MeasuredStored,
-} from "../../../../src/recording/usage/lockTimings.contract.ts";
+import type { MeasuredStored } from "../../../../src/recording/usage/lockTimings.contract.ts";
 import { locksUsageOf, renderLocks } from "../../../../src/recording/usage/locksUsage.ts";
 import type { RanStored, UsageAsked } from "../../../../src/recording/usage/usage.ts";
 import { cli } from "../../../helpers/cli.ts";

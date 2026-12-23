@@ -141,7 +141,7 @@ wanted next is in [the backlog](docs/requirements.md).
   to prevent it").
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
   eventually, so don't want to rely on node only libraries"): `node:*` only in adapters and Node's
-  stores, `@evolu/*` only in `src/facts/evolu*.ts` and `src/facts/evolu/`; web APIs, and async, in the core.
+  stores, `@evolu/*` only in `packages/store-evolu`; web APIs, and async, in the core.
 - **A new command starts as its catalog entry, and its integration tests are scenarios** (devalbo, 2026-12-16, of
   building a command from the catalog and testing known use cases in Gherkin: "yeah"; "i'd rather avoid typescript based
   integration tests... those can be abused more easily, IMO"): the entry, then its parser from it, then its scenarios,
@@ -217,8 +217,8 @@ wanted next is in [the backlog](docs/requirements.md).
 - **The main checkout is on `main`, and stays there** (slice-003a2c, Design 4; devalbo: "Main
   checkout on main"): devalbo's writes, `/dalbo`'s reads and every command block run there. Until
   the release only `main`'s dalbo is used on the shared store, and the code holds it to that: a
-  dalbo whose commit isn't on `main`'s first-parent line, or with changes under `packages/dalbo`
-  not committed, finds an older shared store `STORE_OLDER` saying so, and is refused `facts migrate`
+  dalbo whose commit isn't on `main`'s first-parent line, or with changes in any of dalbo's
+  packages not committed, finds an older shared store `STORE_OLDER` saying so, and is refused `facts migrate`
   there, `DALBO_UNRELEASED`. With `DALBO_STORE_DIR` set to a store of its own, it's as any dalbo.
 - **Slice work only on the slice's branch.** If it doesn't exist, say so and give the maintainer
   the command to start it, `main`'s dalbo run from the folder the branch is to be made in:
@@ -296,7 +296,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, the secrets scan: every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, the secrets scan: every package, through moon
 pnpm dalbo help                   # every command
 pnpm dalbo slices --owner <you>   # your slices
 pnpm dalbo facts copy             # when dalbo says STORE_PARITY: a write, the maintainer runs it, signed as whose act it is
@@ -320,8 +320,12 @@ From `packages/dalbo`:
 ```sh
 npx vitest run                                                               # the unit tests, with coverage at 100%
 npx vitest run --config vitest.integration.config.ts                         # the integration tests; .property. and .scenarios. the same
-pnpm exec drizzle-kit generate --name facts                                  # after changing the schema: one new migration, the old ones kept
+pnpm --filter dalbo-store-sqlite db:generate                                 # after changing the schema: one new migration, the old ones kept
 ```
+
+Each store is a package of its own, `packages/store-sqlite`, `store-json` and `store-evolu`, over `packages/facts`, what a fact and a store
+are; `packages/store-tests` has the tests of the stores together (slice-031b). Each package's unit tests cover its own `src/`. What each may
+import is `PACKAGE_RULES` in `packages/limits` and the fences in `oxlint.config.ts`.
 
 Coverage is held at 100%, **from the unit tests alone** (`tests/unit/`): each kind of test is a folder and a run of its own, and only the unit run counts toward coverage (slice-014, `packages/vitest-preset`, from bfg-mono-repo). A file left out of coverage needs devalbo's approval, in `coverage-exclusions.approved.json`. A change isn't done until `pnpm check` passes.
 

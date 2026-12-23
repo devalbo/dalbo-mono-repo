@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { nodeContext } from "../src/adapters/node.ts";
 import { exitOf } from "../src/adapters/node/exit.ts";
-import { filePathSchema } from "../src/adapters/ports.ts";
+import { filePathSchema } from "dalbo-facts";
 import { cliWordSchema } from "../src/cli/words.ts";
 import { runCli } from "../src/cli/commands.ts";
 

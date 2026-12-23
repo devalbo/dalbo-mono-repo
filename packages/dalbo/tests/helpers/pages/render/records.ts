@@ -1,16 +1,17 @@
 import type { Random } from "dalbo-vitest-preset";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
-import type { PageMade } from "../../../../src/commits/checkpoint.contract.ts";
-import { type JsonPath, jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { jsonFilesAt } from "../../../../src/facts/json/jsonFiles.ts";
-import { readingAll } from "../../../../src/facts/json/jsonRead.ts";
-import { staleIn } from "../../../../src/facts/json/pages/pagesWritten.ts";
-import { type DalboFacts, FACTS } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { KeptOf } from "../../../../src/facts/store.ts";
-import type { PagePath, PageRow } from "../../../../src/pages/paths.ts";
-import { JSON_ROOT, jsonStorage, type JsonStorage } from "../../jsonStores.ts";
-import { memoryFileOps } from "../../memoryFileOps.ts";
+import { fileTextSchema, type DalboFacts, FACTS, agentSchema, type KeptOf } from "dalbo-facts";
+import {
+  type PageMade,
+  type PagePath,
+  type PageRow,
+  type JsonPath,
+  jsonPathSchema,
+  jsonFilesAt,
+  readingAll,
+  staleIn,
+} from "dalbo-store-json";
+import { jsonStorage } from "../../jsonStores.ts";
+import { JSON_ROOT, type JsonStorage, memoryFileOps } from "dalbo-store-json/shared-test";
 import { madeAlone } from "../madeAlone.ts";
 
 /** The records a render finds (slice-033b, P-RENDER): the logs, and each page right, out of date, gone, by hand or not writable. */

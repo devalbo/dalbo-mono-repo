@@ -1,5 +1,5 @@
 import type { Random } from "dalbo-vitest-preset";
-import { joined } from "../../helpers/parts.ts";
+import { joined } from "dalbo-facts/shared-test";
 
 /**
  * Secrets made from each shape's grammar (slice-022c, Design 1; item 121), for slice-012a's table:

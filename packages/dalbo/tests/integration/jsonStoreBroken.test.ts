@@ -4,7 +4,7 @@ import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
-import type { FilePath } from "../../src/adapters/ports.ts";
+import type { FilePath } from "dalbo-facts";
 import {
   AS,
   filesUnder,

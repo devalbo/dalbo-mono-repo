@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { factOfSchema, FACTS } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
+import { factOfSchema, FACTS, agentSchema } from "dalbo-facts";
 import { takeSliks } from "../../../../src/sliks/rx.ts";
-import { idOf } from "../../../helpers/idOf.ts";
+import { idOf } from "dalbo-facts/shared-test";
 import { IN_REPO, READ } from "../../../helpers/sliceCommands.ts";
 import { rowsOf, rx, tx, txWorld } from "../txWorld.ts";
 

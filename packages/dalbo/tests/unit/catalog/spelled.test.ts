@@ -1,15 +1,16 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { OWN_FOLDERS } from "../../../src/workspace/ownFolders.ts";
 import { CATALOG } from "../../../src/catalog/catalog.ts";
 import { spelledIn, spelledUnder } from "./spelled.ts";
 
 /** slice-016a, Done when 3: no word of the catalog's spelled in `src/` but in its data. */
 
-const SRC = join(import.meta.dirname, "../../../src");
+const TOP = join(import.meta.dirname, "../../../../..");
 
 describe("no word of the catalog's spelled in src/ (slice-016a, Done when 3)", () => {
-  it("is spelled only in the catalog's data", () => {
-    expect(spelledUnder(CATALOG, SRC)).toEqual([]);
+  it.each(OWN_FOLDERS)("is spelled only in the catalog's data, in %s", (folder) => {
+    expect(spelledUnder(CATALOG, join(TOP, folder, "src"))).toEqual([]);
   });
 
   it("finds an option, a dalbo command and a mark set by hand, each a line", () => {

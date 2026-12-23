@@ -3,15 +3,17 @@ import { describe, expect, it } from "vitest";
 import { parityOver } from "../../../src/adapters/parity.ts";
 import type { Facts } from "../../../src/adapters/ports.ts";
 import { slowOrFlags, slowRefused } from "../../../src/commands/store/refusals.ts";
-import { StoreLocked } from "../../../src/facts/json/storeLocked.ts";
-import { TEN_SECONDS } from "../../../src/facts/lockWait.ts";
-import type { DalboFacts } from "../../../src/facts/schema.ts";
-import type { FactStore } from "../../../src/facts/store.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
+import {
+  StoreLocked,
+  TEN_SECONDS,
+  type DalboFacts,
+  type FactStore,
+  storeFolderSchema,
+  relayAddressSchema,
+  agentSchema,
+} from "dalbo-facts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { wsAt } from "../../helpers/parts.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";

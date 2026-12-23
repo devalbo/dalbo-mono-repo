@@ -1,12 +1,15 @@
 import { join } from "node:path";
-import { type Commit, commitSchema } from "../../facts/sliceSchema.ts";
+import {
+  type Commit,
+  commitSchema,
+  type FilePath,
+  filePathSchema,
+  fileTextSchema,
+} from "dalbo-facts";
 import type { Files } from "../filesPort.ts";
 import {
   type Code,
   type CommittedFile,
-  type FilePath,
-  filePathSchema,
-  fileTextSchema,
   type Processes,
   toolArgSchema,
   toolInputSchema,

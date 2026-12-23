@@ -1,18 +1,19 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { Facts } from "../../../../src/adapters/ports.ts";
 import { refusalFor } from "../../../../src/commands/store/judged.ts";
-import { readConfig } from "../../../../src/facts/layout/configRead.ts";
-import { configLineSchema } from "../../../../src/facts/layout/configRead.ts";
+import { readConfig, configLineSchema } from "../../../../src/facts/layout/configRead.ts";
 import { migrationSchema } from "../../../../src/facts/layout/config.ts";
-import type { JudgedStore, StoreSeen } from "../../../../src/facts/layout/version.ts";
-import { judgedStoreOf, sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
-import type { StoreFolder } from "../../../../src/facts/storeWhere.ts";
-import { JSONL_FS, repoIdSchema, storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+import {
+  type JudgedStore,
+  type StoreSeen,
+  judgedStoreOf,
+  sqliteWordsSchema,
+} from "../../../../src/facts/layout/version.ts";
+import { type StoreFolder, JSONL_FS, repoIdSchema, storeFolderSchema } from "dalbo-facts";
 import { shownWords } from "dalbo-brands";
 import { cli } from "../../../helpers/cli.ts";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import type { FakeOptions } from "../../../helpers/fakeContext.ts";
-import { fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
+import { jsonPathSchema } from "dalbo-store-json";
+import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
 import { FAKE_REPO, NOTHING, SET_UP } from "../../../helpers/fakeLayout.ts";
 import { configOf, type Held, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 

@@ -1,12 +1,9 @@
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { DalboFacts } from "../facts/schema.ts";
-import type { JsonStore } from "../facts/json/jsonStore.ts";
-import type { SqliteStore } from "../facts/sqliteStore.ts";
-import type { FactStore } from "../facts/store.ts";
-import type { LockTimes } from "../recording/usage/lockTimings.contract.ts";
+import { type DalboFacts, type FactStore, type LockTimes, JSONL_FS } from "dalbo-facts";
+import type { JsonStore } from "dalbo-store-json";
+import type { SqliteStore } from "dalbo-store-sqlite";
 import type { Facts, Processes, Timings } from "./ports.ts";
-import { JSONL_FS } from "../facts/storeWhere.ts";
 
 /**
  * dalbo's own timings, when asked for (slice-002a1's plan, Design 1; devalbo, at 002a's validation:

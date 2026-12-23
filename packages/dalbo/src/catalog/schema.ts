@@ -1,7 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { errorCodeSchema } from "../commands/result.ts";
-import { commandNameSchema } from "../facts/kinds/brands.ts";
+import { commandNameSchema } from "dalbo-facts";
 import { SECRET_KINDS } from "../secrets/shapes.ts";
 import { refineCatalog } from "./refine.ts";
 

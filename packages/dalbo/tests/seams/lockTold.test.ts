@@ -1,38 +1,40 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { tempFolder } from "dalbo-vitest-preset";
-import { nodeClock, nodeLock } from "../../src/adapters/node/lock.ts";
-import { holdLock } from "../../src/facts/json/lockHeld.ts";
-import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
-import { holdingLock } from "../../src/facts/layout/lock.ts";
-import { readMigrations } from "../../src/facts/layout/migrations.ts";
-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
-import { readOldSqlite, sqliteRowsIn } from "../../src/facts/migrating/readOld.ts";
-import { agentSchema } from "../../src/facts/sliceSchema.ts";
-import { holdingSqlite } from "../../src/facts/sqliteFile.ts";
 import {
+  nodeLock,
+  holdingSqlite,
+  type SqliteFile,
   DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
-  type SqliteFile,
-} from "../../src/facts/sqliteStore.ts";
-import type { HeldLock } from "../../src/facts/storeHolding.contract.ts";
-import { type StoreFolder, storeFolderSchema } from "../../src/facts/storeWhere.ts";
+  type HoldingSqliteTimed,
+  type MakeSqliteStoreTimed,
+  type OpenSqliteStoreTimed,
+} from "dalbo-store-sqlite";
+import {
+  type HeldLock,
+  type StoreFolder,
+  realClock,
+  holdLock,
+  StoreLocked,
+  TEN_SECONDS,
+  agentSchema,
+  storeFolderSchema,
+} from "dalbo-facts";
+import { holdingLock } from "../../src/facts/layout/lock.ts";
+import { readMigrations } from "../../src/facts/layout/migrations.ts";
+import { readOldSqlite, sqliteRowsIn } from "../../src/facts/migrating/readOld.ts";
 import type {
   HoldingFolderLockTimed,
-  HoldingSqliteTimed,
-  MakeSqliteStoreTimed,
-  OpenSqliteStoreTimed,
   ReadOldSqliteTimed,
   SqliteRowsInTimed,
 } from "../../src/recording/usage/lockTimings.contract.ts";
-import { waitOf } from "../helpers/locks/memoryLock.ts";
+import { waitOf, takenLocks, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
 import { passedIn } from "../helpers/locks/passedIn.ts";
-import { takenLocks } from "../helpers/locks/takenLocks.ts";
-import { NODE_TIMING } from "../helpers/locks/timed.ts";
-import { sliceAddedFact } from "../helpers/sliceFacts.ts";
-import { lockHolder, sqliteIn } from "../helpers/storeFiles.ts";
+import { lockHolder } from "../helpers/locks/lockHolder.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 /**
  * T-TOLD (slice-033a's contract, its first bullets; cl-rv1's verification): whatever waits for a lock tells the same
@@ -72,7 +74,7 @@ const placeOf = ({ unmade = false }: Pick<Taker, "unmade">): Place => {
 /** Times told to a list, with Node's clock: a clock too, for those given one in the timing's place till the build. */
 const timed = () => {
   const { times, told } = takenLocks();
-  return { timing: { ...nodeClock, clock: nodeClock, times }, told };
+  return { timing: { ...realClock, clock: realClock, times }, told };
 };
 type Timed = ReturnType<typeof timed>["timing"];
 

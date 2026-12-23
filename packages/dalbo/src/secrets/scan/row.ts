@@ -1,6 +1,6 @@
 import { type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
-import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { type AllowedRow, allowedAt, isFor, neverAllowed, shortOf } from "./allowed.ts";
 import { type Match, matchesIn } from "./matches.ts";
 import type { ReadFile, ScanPorts } from "./ports.ts";

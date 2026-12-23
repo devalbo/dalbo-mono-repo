@@ -1,23 +1,27 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, factOf, scratchFolder } from "dalbo-facts/shared-test";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { bringUpIn } from "../../../../src/facts/layout/bringUp.ts";
 import { sqliteRowsIn } from "../../../../src/facts/migrating/readOld.ts";
-import { type OldRow, rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
-import { factTypeNameSchema, fieldNameSchema } from "../../../../src/facts/schema.ts";
+import { rewriteOld } from "../../../../src/facts/migrating/rewrite.ts";
+import {
+  type OldRow,
+  factTypeNameSchema,
+  fieldNameSchema,
+  storeFolderSchema,
+  TEN_SECONDS,
+} from "dalbo-facts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
   openSqliteStore,
-} from "../../../../src/facts/sqliteStore.ts";
-import { columnNameOf, tableNameOf } from "../../../../src/facts/sqliteTables.ts";
-import { storeFolderSchema } from "../../../../src/facts/storeWhere.ts";
+  columnNameOf,
+  tableNameOf,
+} from "dalbo-store-sqlite";
 import { migrationsUpTo } from "../../../helpers/invented.ts";
-import { factOf } from "../../../helpers/kindFacts.ts";
-import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "../../../helpers/kindRowsFilled.ts";
-import { scratchFolder, sqliteIn } from "../../../helpers/storeFiles.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import { factsGiven } from "../../../helpers/storeFiles.ts";
+import { OLD_MESSAGES, oldIdOf, REWRITER, VK7 } from "../../../helpers/older/oldMessages.ts";
+import { sqliteIn } from "dalbo-store-sqlite/shared-test";
+import { factsGiven } from "../../../../shared-test/opening.ts";
 
 /**
  * SQLite's older dalbo's rows rewritten in place, at its bring-up (slice-012c, R8: devalbo, "In

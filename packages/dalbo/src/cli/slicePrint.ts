@@ -5,7 +5,7 @@ import type { CommandResult } from "../commands/result.ts";
 import type { Signed } from "../commands/signing.ts";
 import type { SetDone } from "../commands/sliceSet.ts";
 import type { Started } from "../commands/sliceStart.ts";
-import type { Purpose, SliceId } from "../facts/sliceSchema.ts";
+import type { Purpose, SliceId } from "dalbo-facts";
 import { PASSED, settle } from "./args.ts";
 import { renderSigned } from "./renderSlices.ts";
 import { told } from "./told.ts";

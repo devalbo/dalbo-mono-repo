@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type RanRow, ranIn, rowsOf } from "../../helpers/commandsRun.ts";
-import { commandFreeTextSchema } from "../../../src/facts/kinds/brands.ts";
+import { commandFreeTextSchema } from "dalbo-facts";
 import { dalbo, setUpWorkspace } from "../../helpers/realDalbo.ts";
 import {
   type Kind,
@@ -9,7 +9,7 @@ import {
   type Secret,
   SECRETS,
 } from "../../property/secrets/secrets.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /**
  * slice-012a, V1: every field a command fills, through the real binary, read back by `facts export`

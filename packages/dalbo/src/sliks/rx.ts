@@ -1,10 +1,15 @@
-import type { Context, FilePath } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import {
+  type FilePath,
+  type FactStore,
+  type DalboFacts,
+  factOfSchema,
+  FACTS,
+  type Agent,
+} from "dalbo-facts";
 import { type CommandResult, succeeded } from "../commands/result.ts";
 import { type MaybeSigned, signAndMaybeWrite } from "../commands/signing.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";
-import type { FactStore } from "../facts/store.ts";
-import { type DalboFacts, factOfSchema, FACTS } from "../facts/schema.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
 import { slikNamedSchema, slikRowsOf, type SlikRows } from "../pages/sliks.ts";
 import { notYou } from "./agentAsked.ts";
 import { boxFiles, boxFilesRefusal } from "./reads/boxes.ts";

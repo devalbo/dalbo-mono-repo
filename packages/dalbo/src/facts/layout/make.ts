@@ -1,19 +1,22 @@
 import { existsSync } from "node:fs";
-import { cp } from "node:fs/promises";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { madeWhole } from "../evolu/madeWhole.ts";
-import { DALBO_EVOLU, evoluFolderSchema } from "../evoluStore.ts";
-import type { FactsTimed, LockTiming } from "../../recording/usage/lockTimings.contract.ts";
-import { type LockWait, timingOf } from "../lockWait.ts";
-import type { Agent } from "../sliceSchema.ts";
-import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "../sqliteStore.ts";
-import { type StoreFolder, STORE_FILES, storeFolderSchema } from "../storeWhere.ts";
-import type { Migration, StoreConfig } from "./config.ts";
-import { storeConfigSchema } from "./config.ts";
+import { madeWhole, DALBO_EVOLU, evoluFolderSchema } from "dalbo-store-evolu";
+import type { FactsTimed } from "../../recording/usage/lockTimings.contract.ts";
+import {
+  type LockTiming,
+  type LockWait,
+  type Agent,
+  type StoreFolder,
+  STORE_FILES,
+  storeFolderSchema,
+  JSONL_FS,
+} from "dalbo-facts";
+import { timingOf } from "../../recording/usage/timingOf.ts";
+import { DALBO_SQLITE, makeSqliteStore, sqliteFileSchema } from "dalbo-store-sqlite";
+import { type Migration, type StoreConfig, storeConfigSchema } from "./config.ts";
 import type { Kept } from "./setUp.ts";
-import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "../json/jsonFiles.ts";
-import { JSONL_FS } from "../storeWhere.ts";
+import { jsonFilesAt, type JsonRoot, jsonRootSchema } from "dalbo-store-json";
 import { type JudgedStore, madeStoreOf } from "./version.ts";
 
 /** What making, or bringing up, a store is given: how long to wait for a lock, what times it, and which processes run. */

@@ -1,4 +1,4 @@
-import { joined, wsAt, wssAt } from "../../helpers/parts.ts";
+import { joined, wsAt, wssAt } from "dalbo-facts/shared-test";
 /**
  * cl-rv1's list of secrets for slice-012a's checks (verification.md, V1, V2 and V8), one or more of
  * each kind in Design 1's table, written from the design alone, before any of the build was read.

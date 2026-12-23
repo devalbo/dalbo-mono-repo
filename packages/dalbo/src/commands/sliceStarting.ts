@@ -1,16 +1,18 @@
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
-import type { Context, FilePath } from "../adapters/ports.ts";
-import { docLocationSchema, sliceStateSchema as kindStateSchema } from "../facts/kinds/brands.ts";
-import type {
-  Blob,
-  BranchName,
-  Commit,
-  PlanPath,
-  PlanSource,
-  SliceId,
-  SliceState,
-} from "../facts/sliceSchema.ts";
+import type { Context } from "../adapters/ports.ts";
+import {
+  type FilePath,
+  docLocationSchema,
+  sliceStateWordSchema,
+  type Blob,
+  type BranchName,
+  type Commit,
+  type PlanPath,
+  type PlanSource,
+  type SliceId,
+  type SliceState,
+} from "dalbo-facts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import type { Signing, SomeFacts } from "./signing.ts";
 import { addedIds } from "./sliceAdd.ts";
@@ -108,7 +110,7 @@ export const startRows = (
   const planned = {
     type: "sliceStateSet",
     ...of,
-    sliceState: kindStateSchema.parse("planned"),
+    sliceState: sliceStateWordSchema.parse("planned"),
     stateReason: null,
     atCommit: null,
     note: null,

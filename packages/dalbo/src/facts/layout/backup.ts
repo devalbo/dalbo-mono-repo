@@ -1,18 +1,25 @@
 import { existsSync } from "node:fs";
 import { chmod, cp, mkdir, readdir, readFile, rename, stat } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
-import { MAKING } from "../evolu/madeWhole.ts";
-import type { LockWait } from "../lockWait.ts";
-import { holdingSqlite, lockedWhenBusy, openedSqlite } from "../sqliteFile.ts";
-import { type SqliteFile, sqliteFileSchema } from "../sqliteStore.ts";
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import {
+  type LockTiming,
+  type LockWait,
+  type RepoId,
+  type StoreFolder,
+  STORE_FILES,
+} from "dalbo-facts";
+import { MAKING } from "dalbo-store-evolu";
+import {
+  holdingSqlite,
+  lockedWhenBusy,
+  openedSqlite,
+  type SqliteFile,
+  sqliteFileSchema,
+} from "dalbo-store-sqlite";
+import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import type { RepoId, StoreFolder } from "../storeWhere.ts";
 import type { Migration } from "./config.ts";
 import { readConfig } from "./configRead.ts";
-import { STORE_FILES } from "../storeWhere.ts";
 
 /** A backup's folder, under `backups/` beside the stores' folders (slice-003a2c, choice 8). */
 export const backupPathSchema = defaultBranded("BackupPath", z.string().min(1)).schema();

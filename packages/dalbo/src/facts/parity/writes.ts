@@ -1,18 +1,20 @@
-import { CommitFailed } from "../commitFailed.ts";
-import { StoreUnreadable } from "../json/jsonRead.ts";
-import type { JsonStore, JsonWritten } from "../json/jsonStore.ts";
-import { JournalLeft } from "../json/jsonWrite.ts";
-import type { LockHold } from "../json/lockHeld.ts";
-import { isForEveryCommand } from "../sqlite/unwritable.ts";
+import {
+  CommitFailed,
+  type LockHold,
+  ValueUnknown,
+  LabelRefused,
+  type FactId,
+  type FactSchemas,
+  type FactStore,
+  type Written,
+  writtenOf,
+  StoreWriteError,
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
+import { StoreUnreadable, type JsonStore, type JsonWritten, JournalLeft } from "dalbo-store-json";
+import { isForEveryCommand, type SqliteStore } from "dalbo-store-sqlite";
 import { FlagsInvalid } from "../../workspace/workspaceConfig.ts";
-import { ValueUnknown } from "../kinds/lists.ts";
-import { LabelRefused } from "../../sliks/labelRules.ts";
-import type { FactId, FactSchemas } from "../schema.ts";
-import type { SqliteStore } from "../sqliteStore.ts";
-import { type FactStore, type Written, writtenOf } from "../store.ts";
-import { StoreWriteError } from "../storeWriteError.ts";
-import type { HeldStore } from "../storeWhere.ts";
-import { JSONL_FS } from "../storeWhere.ts";
 
 /**
  * A write through two or three stores at once (slice-003a3, Design 5 and chosen 1): in what order,

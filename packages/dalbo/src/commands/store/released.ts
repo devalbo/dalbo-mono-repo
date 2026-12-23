@@ -1,7 +1,6 @@
 import { join } from "node:path";
-import { type Context, filePathSchema } from "../../adapters/ports.ts";
-import { type RepoId, sharedBaseOf, type StoreFolder } from "../../facts/storeWhere.ts";
-import { whyOf } from "../../facts/storeWriteError.ts";
+import { type Context } from "../../adapters/ports.ts";
+import { filePathSchema, type RepoId, sharedBaseOf, type StoreFolder, whyOf } from "dalbo-facts";
 
 /**
  * Why this dalbo mustn't bring the store at `folder` up, said for a refusal; null when it may
@@ -27,7 +26,7 @@ export const unreleasedOn = async (
     if (landed.is !== "not-landed") return null;
     return landed.why === "commit"
       ? "its commit didn't land on main"
-      : "it has changes not committed under packages/dalbo";
+      : `it has changes not committed in ${landed.folder}`;
   } catch (error) {
     return `git couldn't say whether it is: ${whyOf(error)}`;
   }

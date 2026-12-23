@@ -1,6 +1,4 @@
-import { factId } from "../../facts/factId.ts";
-import { type DurationMs, rowIdSchema } from "../../facts/kinds/brands.ts";
-import type { HeldLock } from "../../facts/storeHolding.contract.ts";
+import { factId, type DurationMs, rowIdSchema, type HeldLock } from "dalbo-facts";
 import {
   type BothLockTimes,
   type GatheredLockTimes,

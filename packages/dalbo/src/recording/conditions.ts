@@ -7,7 +7,7 @@ import {
   dalboVersionSchema,
   type MachineName,
   machineNameSchema,
-} from "../facts/kinds/brands.ts";
+} from "dalbo-facts";
 
 /** What's the same for every row a run keeps: which dalbo, which catalog, which machine. */
 export interface Conditions {

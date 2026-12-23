@@ -8,7 +8,7 @@ import {
 } from "@optique/core/message";
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { type FilePath, filePathSchema } from "../../adapters/ports.ts";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import type { CliWord } from "../../cli/words.ts";
 import { type CommandLine, splitWords } from "../../recording/typed.ts";
 import { type CommandResult, failed, succeeded } from "../result.ts";

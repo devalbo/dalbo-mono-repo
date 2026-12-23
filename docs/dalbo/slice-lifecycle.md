@@ -27,7 +27,7 @@ and [the backlog](../requirements.md).
 
 ## A slice's states
 
-Held to `SLICE_MOVES` (`packages/dalbo/src/facts/sliceSchema.ts`): `slice set --state` refuses a move
+Held to `SLICE_MOVES` (`packages/facts/src/sliceSchema.ts`): `slice set --state` refuses a move
 the table doesn't hold, and a test (`packages/dalbo/tests/unit/docs/sliceLifecycle.test.ts`) fails
 unless this diagram's arrows are exactly the table's.
 

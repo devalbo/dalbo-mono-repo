@@ -44,6 +44,7 @@ describe("a task's inputs", () => {
     expect(readers.toSorted()).toEqual([
       "coverage",
       "integration",
+      "integration",
       "lint",
       "property",
       "scenarios",

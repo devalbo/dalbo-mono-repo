@@ -1,6 +1,6 @@
 import { chmod, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { type FilePath } from "../../../src/adapters/ports.ts";
+import { type FilePath } from "dalbo-facts";
 import { freshFolder } from "../../helpers/realDalbo.ts";
 
 /**

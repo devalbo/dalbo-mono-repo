@@ -1,16 +1,21 @@
 import { devParityStore } from "../../src/facts/devParityStore.ts";
-import type { JsonStore } from "../../src/facts/json/jsonStore.ts";
-import { type DalboFacts, FACTS, type FactId } from "../../src/facts/schema.ts";
-import { type Agent, agentSchema } from "../../src/facts/sliceSchema.ts";
-import type { SqliteStore } from "../../src/facts/sqliteStore.ts";
+import type { JsonStore } from "dalbo-store-json";
+import {
+  type DalboFacts,
+  FACTS,
+  type FactId,
+  type Agent,
+  agentSchema,
+  type FactStore,
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
+import type { SqliteStore } from "dalbo-store-sqlite";
 import type { StoreSeen } from "../../src/facts/layout/version.ts";
-import type { FactStore } from "../../src/facts/store.ts";
-import { type JsonStorage, jsonStorage } from "./jsonStores.ts";
-import type { MemoryFileOps } from "./memoryFileOps.ts";
+import { jsonStorage } from "./jsonStores.ts";
+import { type JsonStorage, type MemoryFileOps } from "dalbo-store-json/shared-test";
 import { configOf, VERSION_1 } from "./storeConfigs.ts";
-import { heldOver, memoryStore, type Row } from "./memoryStore.ts";
-import type { HeldStore } from "../../src/facts/storeWhere.ts";
-import { JSONL_FS } from "../../src/facts/storeWhere.ts";
+import { heldOver, memoryStore, type Row } from "dalbo-facts/shared-test";
 
 /** `DevParityStore` over stores in memory, two or three of them (slice-003a3, Design 5 and chosen 1). */
 

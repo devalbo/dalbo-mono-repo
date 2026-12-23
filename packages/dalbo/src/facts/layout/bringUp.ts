@@ -1,29 +1,36 @@
 import { join } from "node:path";
-import { evoluAuthorsIn, openEvoluReader } from "../evoluReader.ts";
-import { appIn } from "../evolu/app.ts";
-import { madeWhole } from "../evolu/madeWhole.ts";
-import type { Making } from "./make.ts";
 import {
+  evoluAuthorsIn,
+  openEvoluReader,
+  appIn,
+  madeWhole,
   DALBO_EVOLU,
   type EvoluFolder,
   evoluFolderSchema,
   type EvoluSchema,
-} from "../evoluStore.ts";
+  type GoneRow,
+  rewriterOver,
+} from "dalbo-store-evolu";
+import type { Making } from "./make.ts";
 import { evoluRowsIn, OLD_EVOLU, sqliteRowsIn } from "../migrating/readOld.ts";
-import { type OldRow, type RewrittenRow, type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
-import { type GoneRow, rewriterOver } from "../evolu/evoluWriter.ts";
+import { type Rewriter, rewriteOld } from "../migrating/rewrite.ts";
 import {
+  type OldRow,
+  type RewrittenRow,
   type DalboFacts,
   type FactId,
   type FactSchemas,
   type FactType,
   factTypeNameSchema,
-} from "../schema.ts";
+  StoreLocked,
+  type LockTiming,
+  type LockWait,
+  type Agent,
+  STORE_FILES,
+  type StoreFolder,
+} from "dalbo-facts";
 import { bodyError } from "../parity/bodyError.ts";
-import { StoreLocked } from "../json/storeLocked.ts";
-import type { LockTiming } from "../../recording/usage/lockTimings.contract.ts";
-import { type LockWait, timingOf } from "../lockWait.ts";
-import type { Agent } from "../sliceSchema.ts";
+import { timingOf } from "../../recording/usage/timingOf.ts";
 import {
   DALBO_SQLITE,
   makeSqliteStore,
@@ -31,8 +38,7 @@ import {
   type SqliteFile,
   sqliteFileSchema,
   type SqliteSchema,
-} from "../sqliteStore.ts";
-import { STORE_FILES, type StoreFolder } from "../storeWhere.ts";
+} from "dalbo-store-sqlite";
 import { EvoluBringUpFailed } from "./bringUpFailed.ts";
 
 /**

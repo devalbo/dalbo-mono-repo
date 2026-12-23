@@ -1,4 +1,4 @@
-import { NODE_TIMING } from "../../../helpers/locks/timed.ts";
+import { NODE_TIMING, scratchFolder } from "dalbo-facts/shared-test";
 import {
   chmodSync,
   existsSync,
@@ -18,11 +18,11 @@ import {
   STORE_FILES,
   type StoreFolder,
   storeFolderSchema,
-} from "../../../../src/facts/storeWhere.ts";
+  TEN_SECONDS,
+} from "dalbo-facts";
 import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
-import { scratchFolder, writingStore } from "../../../helpers/storeFiles.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
+import { writingStore } from "../../../helpers/sqlite/sqliteFiles.ts";
 
 const ID = repoIdSchema.parse("0123456789ab");
 const SQLITE = { repo: "dalbo-mono-repo", id: ID, store: "sqlite" } as const;

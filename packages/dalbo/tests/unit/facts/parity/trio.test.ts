@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { StoreUnreadable } from "../../../../src/facts/json/jsonRead.ts";
-import { jsonPathSchema } from "../../../../src/facts/json/fileOps.ts";
-import { ValueUnknown } from "../../../../src/facts/kinds/lists.ts";
-import { StoreLocked } from "../../../../src/facts/json/storeLocked.ts";
+import { StoreUnreadable, jsonPathSchema } from "dalbo-store-json";
+import {
+  ValueUnknown,
+  StoreLocked,
+  type DalboFacts,
+  agentSchema,
+  type FactStore,
+  StoreWriteError,
+  type HeldStore,
+  JSONL_FS,
+} from "dalbo-facts";
 import { StoreParityError } from "../../../../src/facts/parity/gaps.ts";
-import type { DalboFacts } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import type { FactStore } from "../../../../src/facts/store.ts";
-import { StoreWriteError } from "../../../../src/facts/storeWriteError.ts";
-import { idOf } from "../../../helpers/idOf.ts";
-import { JSON_ROOT, LOCK_FOLDER } from "../../../helpers/jsonStores.ts";
-import { sliceAddedFact, stateSetFact } from "../../../helpers/sliceFacts.ts";
+import { idOf, sliceAddedFact, stateSetFact } from "dalbo-facts/shared-test";
+import { JSON_ROOT, LOCK_FOLDER } from "dalbo-store-json/shared-test";
 import { type Trio, trioOf } from "../../../helpers/trio.ts";
-import type { HeldStore } from "../../../../src/facts/storeWhere.ts";
-import { JSONL_FS } from "../../../../src/facts/storeWhere.ts";
 
 /** A write through the trio, in chosen 1's order: what each refusal undoes, and what's still held. */
 

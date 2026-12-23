@@ -1,25 +1,22 @@
 import { slowRefused, unreleasedRefusal } from "./refusals.ts";
 import { unreleasedOn } from "./released.ts";
-import type { Context, FilePath } from "../../adapters/ports.ts";
+import type { Context } from "../../adapters/ports.ts";
+import type { Agent, FactId, FilePath, Rewrite, StoreFolder } from "dalbo-facts";
+import { defaultLabelsBlob, JSONL_FS } from "dalbo-facts";
 import type { BackupOf, BackupPath, Backups } from "../../facts/layout/backup.ts";
 import type { MigrationName, StoreConfig, StoreEntry } from "../../facts/layout/config.ts";
 import { EvoluBringUpFailed } from "../../facts/layout/bringUpFailed.ts";
 import { judge, type StoreSeen, storesIn } from "../../facts/layout/version.ts";
-import { defaultLabelsBlob } from "../../facts/kinds/files.ts";
-import type { Rewrite, Rewriter } from "../../facts/migrating/rewrite.ts";
+import type { Rewriter } from "../../facts/migrating/rewrite.ts";
 import type { BroughtUp } from "../../facts/layout/bringUp.ts";
 import { type GivenHash, REBUILDS, REWRITES } from "../../facts/migrating/steps.ts";
-import type { FactId } from "../../facts/schema.ts";
-import type { Agent } from "../../facts/sliceSchema.ts";
-import type { StoreFolder } from "../../facts/storeWhere.ts";
 import { type CommandResult, succeeded } from "../result.ts";
 import { type Place, placeOf, whereOf, type WriteArgs } from "../storeAccess.ts";
 import { configIn, entryFor, type JudgedWhere, notSetUp, refused } from "./judged.ts";
 import { jsonRowInvalid, migrateFailed, oneAtATime, partway } from "./rebuildRefusals.ts";
 import { isOneStore, type OneStore, rebuild, type Rebuilt } from "./rebuilding.ts";
 import { review, type Reviewed } from "./reviewing.ts";
-import { JSONL_FS } from "../../facts/storeWhere.ts";
-import { StoreUnreadable } from "../../facts/json/jsonRead.ts";
+import { StoreUnreadable } from "dalbo-store-json";
 
 /** What `facts migrate` did, for the CLI to say (Design 2). */
 export interface MigrateSaid {

@@ -1,5 +1,4 @@
-import { agentSchema } from "../facts/sliceSchema.ts";
-import { DALBO_RELAY, relayAddressSchema } from "../facts/relayAddress.ts";
+import { agentSchema, DALBO_RELAY, relayAddressSchema } from "dalbo-facts";
 import { valuedOf } from "./parsers.ts";
 
 /**

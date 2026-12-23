@@ -7,23 +7,22 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
 import { nodeContext, nodeFiles, nodeProcesses } from "../../../src/adapters/node.ts";
+import { toolArgSchema, toolInputSchema, toolSchema } from "../../../src/adapters/ports.ts";
 import {
   fileTextSchema,
   pidSchema,
-  toolArgSchema,
-  toolInputSchema,
-  toolSchema,
-} from "../../../src/adapters/ports.ts";
+  relayAddressSchema,
+  agentSchema,
+  JSONL_FS,
+  storeFolderSchema,
+} from "dalbo-facts";
 import { path } from "../../helpers/fakeContext.ts";
 import { configOf } from "../../helpers/storeConfigs.ts";
 import { storeConfigSchema } from "../../../src/facts/layout/config.ts";
 import { judgedStoreOf } from "../../../src/facts/layout/version.ts";
-import { relayAddressSchema } from "../../../src/facts/relayAddress.ts";
-import { agentSchema } from "../../../src/facts/sliceSchema.ts";
-import { JSONL_FS, storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { tempFolder } from "dalbo-vitest-preset";
-import { wsAt } from "../../helpers/parts.ts";
-import { lockHolder, scratchFolder } from "../../helpers/storeFiles.ts";
+import { wsAt, scratchFolder } from "dalbo-facts/shared-test";
+import { lockHolder } from "../../helpers/locks/lockHolder.ts";
 
 const NODE = toolSchema.parse(process.execPath);
 const args = (...raw: readonly string[]) => raw.map((arg) => toolArgSchema.parse(arg));

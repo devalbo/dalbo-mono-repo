@@ -1,16 +1,15 @@
 import { formatMessage, parseSync } from "@optique/core";
 import { describe, expect, it } from "vitest";
 import { isRefusal } from "../../../src/cli/args.ts";
-import { COMMANDS } from "../../../src/cli/commands.ts";
+import { COMMANDS, USAGE } from "../../../src/cli/commands.ts";
 import { cliWordSchema } from "../../../src/cli/words.ts";
 import { leavesOf } from "../../../src/recording/marks.ts";
 import type { Declared } from "../../../src/recording/recorded.ts";
 import { portSchema } from "../../../src/cli/relayCli.ts";
 import { NEITHER_WORDS, PLAN_WORDS } from "../../../src/cli/sliceCli.ts";
-import { USAGE } from "../../../src/cli/commands.ts";
 import { cli } from "../../helpers/cli.ts";
 import { workspace } from "../../helpers/sliceCommands.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /** A value dalbo can't read, refused in its own words, without the usage (Design 22). */
 

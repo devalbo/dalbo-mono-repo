@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { fileTextSchema } from "../../../../src/adapters/ports.ts";
+import { fileTextSchema } from "dalbo-facts";
 import { type FilePorts, readAsCommitted } from "../../../../src/secrets/scan/committed.ts";
 import type { FileRead } from "../../../../src/secrets/scan/ports.ts";
-import { wsAt } from "../../../helpers/parts.ts";
+import { wsAt } from "dalbo-facts/shared-test";
 import { pathOf } from "./fakeScan.ts";
 
 /** A file read as git commits it: a link as its target's path, never followed (slice-024, A4). */

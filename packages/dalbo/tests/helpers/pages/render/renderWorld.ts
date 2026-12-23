@@ -1,22 +1,26 @@
+import { PAGES } from "../../../../src/pages/pagesMade.ts";
 import type { Message } from "@optique/core/message";
 import type { Random } from "dalbo-vitest-preset";
+import { type StoreMovedOnOf } from "../../../../src/commits/checkpoint.contract.ts";
 import {
   SHARED_LOCK,
   type SharedRenderPorts,
-  type StoreMovedOnOf,
-} from "../../../../src/commits/checkpoint.contract.ts";
-import type { FileOps, JsonPath } from "../../../../src/facts/json/fileOps.ts";
-import { journalOf } from "../../../../src/facts/json/journal.ts";
-import { type Clock, holdLock, type LockPort } from "../../../../src/facts/json/lockHeld.ts";
-import { TEN_SECONDS } from "../../../../src/facts/lockWait.ts";
-import type { DalboFacts } from "../../../../src/facts/schema.ts";
-import type { KeptOf } from "../../../../src/facts/store.ts";
+  type FileOps,
+  type JsonPath,
+  journalOf,
+  type PagePath,
+} from "dalbo-store-json";
+import {
+  holdLock,
+  type LockPort,
+  type Clock,
+  TEN_SECONDS,
+  type DalboFacts,
+  type KeptOf,
+} from "dalbo-facts";
 import { pagesTouched } from "../../../../src/pages/kinds.ts";
-import type { PagePath } from "../../../../src/pages/paths.ts";
-import { factOf } from "../../kindFacts.ts";
-import { LOCK_FOLDER } from "../../jsonStores.ts";
-import { timedBy } from "../../locks/timed.ts";
-import { memoryFileOps } from "../../memoryFileOps.ts";
+import { factOf, timedBy } from "dalbo-facts/shared-test";
+import { LOCK_FOLDER, memoryFileOps } from "dalbo-store-json/shared-test";
 import { keptAs, keptBySeed, pick } from "../rowsBySeed.ts";
 import { AUTHOR, FILES, logsText, pathOf, type Records } from "./records.ts";
 
@@ -235,6 +239,7 @@ export const renderWorld = (random: Random, records: Records, most: number): Ren
   };
   return {
     ports: {
+      pages: PAGES,
       featureFlags: () => Promise.resolve({ sliksPages: true }),
       said: (words: Message) => {
         said.push(JSON.stringify(words));

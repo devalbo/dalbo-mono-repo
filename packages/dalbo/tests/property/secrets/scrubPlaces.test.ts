@@ -6,7 +6,7 @@ import { readWords } from "../../../src/recording/reader.ts";
 import type { Declared } from "../../../src/recording/recorded.ts";
 import { scrubWords } from "../../../src/recording/scrub.ts";
 import { leaked, type Secret } from "./secrets.ts";
-import { joined, wsAt } from "../../helpers/parts.ts";
+import { joined, wsAt } from "dalbo-facts/shared-test";
 
 /**
  * slice-012a, V2's place (Design 1, A5, from cl-rp1's landing finding 1; cl-albo1 msg 382): in a

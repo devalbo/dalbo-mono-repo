@@ -9,7 +9,7 @@ import { filesOver } from "../../../helpers/fakeFiles.ts";
 import { codeOver } from "../../../helpers/fakeCode.ts";
 import { path } from "../../../helpers/fakeContext.ts";
 import { out, scripted } from "../../../helpers/git/scriptedGit.ts";
-import { commitSchema } from "../../../../src/facts/sliceSchema.ts";
+import { commitSchema } from "dalbo-facts";
 
 /**
  * `Code.filesAt` (slice-012f, answer 8): every file under a folder at a commit, by path in byte

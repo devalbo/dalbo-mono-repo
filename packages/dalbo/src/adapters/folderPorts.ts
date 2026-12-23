@@ -1,7 +1,17 @@
-import type { StillCurrent } from "../commits/checkpoint.contract.ts";
+import type { StillCurrent, JsonRoot, JsonStore } from "dalbo-store-json";
 import type { HoldingLock } from "../facts/storeHolding.contract.ts";
 import type { Backups, BackupOf, BackupPath } from "../facts/layout/backup.ts";
-import type { Rewrite, Rewriter } from "../facts/migrating/rewrite.ts";
+import type { Rewriter } from "../facts/migrating/rewrite.ts";
+import type {
+  Rewrite,
+  Agent,
+  LockHold,
+  RelayAddress,
+  DalboFacts,
+  FactStore,
+  StoreFolder,
+  StoreType,
+} from "dalbo-facts";
 import type { BroughtUp } from "../facts/layout/bringUp.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
 import type { Filling, Importing, ImportingJson, JsonMade } from "../facts/layout/make.ts";
@@ -9,17 +19,8 @@ import type { Rebuilding } from "../facts/layout/rebuild.ts";
 import type { Kept } from "../facts/layout/setUp.ts";
 import type { OldRows } from "../facts/migrating/classify.ts";
 import type { RebuiltStore } from "../facts/migrating/steps.ts";
-import type { StoreSeen } from "../facts/layout/version.ts";
-import type { Agent } from "../facts/sliceSchema.ts";
-import type { JsonRoot } from "../facts/json/jsonFiles.ts";
-import type { JsonStore } from "../facts/json/jsonStore.ts";
-import type { LockHold } from "../facts/json/lockHeld.ts";
-import type { JudgedStore } from "../facts/layout/version.ts";
-import type { RelayAddress } from "../facts/relayAddress.ts";
-import type { DalboFacts } from "../facts/schema.ts";
-import type { SqliteStore } from "../facts/sqliteStore.ts";
-import type { FactStore } from "../facts/store.ts";
-import type { StoreFolder, StoreType } from "../facts/storeWhere.ts";
+import type { StoreSeen, JudgedStore } from "../facts/layout/version.ts";
+import type { SqliteStore } from "dalbo-store-sqlite";
 
 /**
  * The store folder's part of `Facts` (slice-003a2c): what's in it, its lock, a store made, filled,

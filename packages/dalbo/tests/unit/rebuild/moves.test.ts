@@ -4,13 +4,12 @@ import { create, type VirtualFileSystem } from "node:vfs";
 import { afterEach, describe, expect, it } from "vitest";
 import { backupPathSchema } from "../../../src/facts/layout/backup.ts";
 import { rebuildingIn } from "../../../src/facts/layout/rebuild.ts";
-import { timestampSchema } from "../../../src/facts/kinds/brands.ts";
+import { timestampSchema, storeFolderSchema } from "dalbo-facts";
 import {
   type RebuiltStore,
   reviewHashSchema,
   type Steps,
 } from "../../../src/facts/migrating/steps.ts";
-import { storeFolderSchema } from "../../../src/facts/storeWhere.ts";
 import { StoppingProvider } from "./stoppingProvider.ts";
 
 /**

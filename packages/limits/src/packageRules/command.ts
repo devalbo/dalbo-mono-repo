@@ -1,0 +1,32 @@
+import { packagesIn } from "../folderSizes/sizes.ts";
+import { readJson } from "../ports.ts";
+import type { PortsAt } from "../ports.ts";
+import { failing, folderPathSchema, repoPathSchema } from "../report.ts";
+import type { CheckReport } from "../report.ts";
+import { manifestSchema, packageRulesReport } from "./check.ts";
+import type { PackageAsIs } from "./check.ts";
+import type { PackageRule } from "./rules.ts";
+
+/** package-rules, `node packages/limits/bin/packageRules.ts [<root>]` (slice-031b, case 2), over git's list of files. */
+
+export const USAGE = "usage: node packages/limits/bin/packageRules.ts [<root>]";
+
+export const packageRulesRun = (
+  argv: readonly string[],
+  portsAt: PortsAt,
+  rules: readonly PackageRule[],
+): CheckReport => {
+  if (argv.length > 1) return failing([USAGE]);
+  const { readText, listPaths } = portsAt(folderPathSchema.parse(argv[0] ?? "."));
+  const paths = listPaths();
+  if (paths === null) return failing(["✗ git couldn't list the root's files"]);
+  const packages: PackageAsIs[] = [];
+  const unusable: string[] = [];
+  for (const folder of packagesIn(paths)) {
+    const at = repoPathSchema.parse(`${folder}/package.json`);
+    const manifest = readJson(readText, at, manifestSchema);
+    if (manifest.kind === "read") packages.push({ folder, manifest: manifest.value });
+    else unusable.push(`✗ ${manifest.why}`);
+  }
+  return unusable.length > 0 ? failing(unusable) : packageRulesReport(packages, rules);
+};

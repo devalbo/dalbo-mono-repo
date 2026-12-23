@@ -1,5 +1,17 @@
-import { timedBy } from "./locks/timed.ts";
-import { StoreLocked } from "../../src/facts/json/storeLocked.ts";
+import { timedBy, memoryLock, steppedClock } from "dalbo-facts/shared-test";
+import {
+  StoreLocked,
+  agentSchema,
+  JSONL_FS,
+  STORE_FILES,
+  type StoreFolder,
+  storeFolderSchema,
+  holdLock,
+  type LockHold,
+  type LockPort,
+  type FactId,
+  TEN_SECONDS,
+} from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import type { FolderPorts } from "../../src/adapters/folderPorts.ts";
 import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
@@ -9,19 +21,9 @@ import type { Kept } from "../../src/facts/layout/setUp.ts";
 import { madeStoreOf, type StoreSeen } from "../../src/facts/layout/version.ts";
 import { backupPathSchema } from "../../src/facts/layout/backup.ts";
 import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
-import { agentSchema } from "../../src/facts/sliceSchema.ts";
-import {
-  JSONL_FS,
-  STORE_FILES,
-  type StoreFolder,
-  storeFolderSchema,
-} from "../../src/facts/storeWhere.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
-import { holdLock, type LockHold, type LockPort } from "../../src/facts/json/lockHeld.ts";
-import type { JsonRoot } from "../../src/facts/json/jsonFiles.ts";
-import { StoreUnreadable } from "../../src/facts/json/jsonRead.ts";
-import { memoryLock, steppedClock } from "./locks/memoryLock.ts";
+import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
 import {
   type FakeRebuild,
   fakeRebuilding,
@@ -29,8 +31,6 @@ import {
   type FakeRebuildOptions,
   stopsAt,
 } from "./fakeRebuild.ts";
-import type { FactId } from "../../src/facts/schema.ts";
-import { TEN_SECONDS } from "../../src/facts/lockWait.ts";
 
 /**
  * A store folder in memory, for the unit tests of what reads and sets one up (slice-003a2c): what

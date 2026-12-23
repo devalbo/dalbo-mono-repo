@@ -6,10 +6,11 @@ import {
   targetsFreeTextSchema,
   timestampSchema,
   worktreeNameSchema,
-} from "../../../../src/facts/kinds/brands.ts";
-import type { DalboFacts, FactOf } from "../../../../src/facts/schema.ts";
-import { agentSchema } from "../../../../src/facts/sliceSchema.ts";
-import { repoIdSchema } from "../../../../src/facts/storeWhere.ts";
+  type DalboFacts,
+  type FactOf,
+  agentSchema,
+  repoIdSchema,
+} from "dalbo-facts";
 import { seedBoth } from "../../../helpers/fakeContext.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { workspace } from "../../../helpers/sliceCommands.ts";

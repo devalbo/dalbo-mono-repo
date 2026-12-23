@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { fileTextSchema } from "../../../src/adapters/ports.ts";
+import { fileTextSchema, type BranchName, commitSchema, measureValueSchema } from "dalbo-facts";
 import {
   type ChangedFile,
   type Checkpoints,
@@ -12,11 +12,6 @@ import {
   stagedTreeSchema,
 } from "../../../src/commits/checkpoint.contract.ts";
 import { inByteOrder } from "../../../src/commits/gitStatus.ts";
-import {
-  type BranchName,
-  commitSchema,
-  measureValueSchema,
-} from "../../../src/facts/kinds/brands.ts";
 import type { CommitMade, GitByHand } from "./gitByHand.ts";
 
 /** `Checkpoints` over an index in memory, no process run, and what drives it (slice-033b). */

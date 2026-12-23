@@ -1,9 +1,4 @@
-import {
-  agentSchema,
-  noteSchema,
-  sliceIdSchema,
-  sliceNameSchema,
-} from "../../src/facts/sliceSchema.ts";
+import { agentSchema, noteSchema, sliceIdSchema, sliceNameSchema } from "dalbo-facts";
 import type { SliceAsked } from "../../src/commands/sliceAdd.ts";
 import type { SetAsked } from "../../src/commands/sliceSet.ts";
 import { fakeContext, path, workspaceFiles } from "./fakeContext.ts";

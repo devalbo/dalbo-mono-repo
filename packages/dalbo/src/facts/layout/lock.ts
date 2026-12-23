@@ -1,8 +1,8 @@
-import { holdLock } from "../json/lockHeld.ts";
-import { nodeLock } from "../../adapters/node/lock.ts";
+import { holdLock } from "dalbo-facts";
+import { nodeLock } from "dalbo-store-sqlite";
 import type { HoldingFolderLockTimed } from "../../recording/usage/lockTimings.contract.ts";
 
-export { StoreLocked } from "../json/storeLocked.ts";
+export { StoreLocked } from "dalbo-facts";
 
 /**
  * dalbo's one writer's lock on a store folder (slice-003a2c, Design 1; implementation, choice 2),
