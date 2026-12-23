@@ -17,6 +17,7 @@ const logOf = (slice: string): JsonPath =>
   jsonPathSchema.parse(`${JSON_ROOT}/store/slices/${slice}/slice.log.jsonl`);
 const LOG_ONE = logOf("slice-001");
 const LOG_TWO = logOf("slice-002");
+const LOG_THREE = logOf("slice-003");
 
 /** A store holding slice-001, opened, and each check of a slice's row counted from here. */
 const listing = async () => {
@@ -81,6 +82,34 @@ describe("a list after another dalbo has written", () => {
     expect(await slices()).toEqual(["slice-001", "slice-002"]);
     storage.files.delete(LOG_ONE);
     expect(await slices()).toEqual(["slice-002"]);
+  });
+});
+
+describe("several logs, and several lists", () => {
+  it("has its rows in the order the logs are found in, a changed log and a new one in their own places", async () => {
+    const { storage, slices } = await listing();
+    await (await storage.open(OTHER)).write([sliceAddedFact({ sliceId: "slice-003" })]);
+    await slices();
+    const text = storage.files.get(LOG_ONE) ?? "";
+    storage.files.set(LOG_ONE, text + text.replace("slice-001", "slice-009"));
+    await (await storage.open(OTHER)).write([TWO]);
+    // The files in memory are listed as they were added, so slice-003's goes last again, as a disk may list it.
+    const three = storage.files.get(LOG_THREE) ?? "";
+    storage.files.delete(LOG_THREE);
+    storage.files.set(LOG_THREE, three);
+    const fresh = await (await storage.open(ME)).list("sliceAdded");
+    expect(await slices()).toEqual(fresh.map(({ sliceId }) => sliceId));
+    expect(await slices()).toEqual(["slice-001", "slice-009", "slice-002", "slice-003"]);
+  });
+
+  it("checks each row once when several kinds are listed at once", async () => {
+    const { store, checks } = await listing();
+    await Promise.all([
+      store.list("sliceAdded"),
+      store.list("sliceStateSet"),
+      store.list("sliceAdded"),
+    ]);
+    expect(checks.mock.calls.length).toBe(1);
   });
 });
 

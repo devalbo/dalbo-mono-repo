@@ -75,6 +75,8 @@ What each printed was the same, before and after.
 
 - **2026-12-23, `readAll` is gone:** `readingAll` makes an open store's own, which keeps what it read. The three test files that called `readAll` call that, once each; nothing they hold is changed.
 - **2026-12-23, a render's own reads aren't in this:** `pages render` and a checkpoint read the logs by `readIn`, once for the pages, and again only when a log has changed. They check every row then, as before.
+- **2026-12-23, three tests more than Done when asks:** the rows' order when a log is new or changed, and a log changed with its length the same, both cl-rp1's (msg 273); and several kinds listed at once, each row checked once.
+- **Planted, each seen to fail a test, then taken out:** the text not compared; the text compared by its length; the rows in the order they were kept.
 
 ## Closeout
 
