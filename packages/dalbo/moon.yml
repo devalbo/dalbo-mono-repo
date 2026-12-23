@@ -31,7 +31,18 @@ tasks:
         "/pnpm-lock.yaml",
       ]
   coverage:
-    inputs: ["@group(docs)", "@group(written)"]
+    inputs: [
+        "@group(docs)",
+        "@group(written)",
+        # What the stress cases' tests read (slice-031e): the cases and their table; every task and config, none of
+        # `pnpm check`'s to take a case; and each package's own code, for the steps a killed writer has.
+        "/docs/dalbo/features/stress/**/*",
+        "/package.json",
+        "/.moon/tasks/*.yml",
+        "/packages/*/moon.yml",
+        "/packages/*/vitest*.config.ts",
+        "/packages/*/src/**/*",
+      ]
   property:
     inputs: ["@group(written)"]
   # Each kind of test but unit runs apart, with no coverage (slice-014; dalbo-vitest-preset).

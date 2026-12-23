@@ -119,11 +119,12 @@ First runs, 2026-12-23, beside other clankers' checks, the machine's load 7 to 2
 
 **DAILY-08, three whole runs of `pnpm daily`,** at `540140b1204b0e7cd5c5c83ec74acf292c74f91a`, the other two before the land (devalbo, 2026-12-23, asked "Shall I hand off after the first run passes, and do the other two before it lands?": "yes"):
 
-| Run | Began (UTC)      | Took      | The kinds but stress | Stress   | Came back                                  |
-| --- | ---------------- | --------- | -------------------- | -------- | ------------------------------------------ |
-| 1   | 2026-12-23 18:40 | 24 m 33 s | 11 m 29 s            | 13 m 3 s | all passed; 1470 stress tries, none failed |
+| Run | Began (UTC)      | Took      | The kinds but stress | Stress    | Came back                                                                         |
+| --- | ---------------- | --------- | -------------------- | --------- | --------------------------------------------------------------------------------- |
+| 1   | 2026-12-23 18:40 | 24 m 33 s | 11 m 29 s            | 13 m 3 s  | all passed; 1470 stress tries, none failed                                        |
+| 2   | 2026-12-23 19:06 | 24 m 5 s  | 10 m 29 s            | 13 m 36 s | all passed; 1470 stress tries, none failed; at `ea2eb00f`, the plan alone changed |
 
-Its stress cases, by themselves, three files at a time, the load 8 to 35. Seconds a case, all its tries (steps):
+The first's stress cases, by themselves, three files at a time, the load 8 to 35. Seconds a case, all its tries (steps):
 
 | Case       | sqlite  | evolu     | jsonl-fs | all together |
 | ---------- | ------- | --------- | -------- | ------------ |
@@ -149,6 +150,8 @@ Its stress cases, by themselves, three files at a time, the load 8 to 35. Second
 | STRESS-05  | `main` at `f125945f`, Evolu                                  | 42 of 60          |
 | STRESS-05b | the lock waited for 20 ms, Evolu                             | 20 of 20          |
 
+**What the review found a try didn't see, planted** (2 tries of each case, each source put back after): every label left out by the JSON store fails STRESS-01 and 03, 2 of 2 each; every seen mark left out by SQLite fails STRESS-03, alone and with all three together, 2 of 2 each; a relay running and never named fails STRESS-05 and 05b on Evolu, 2 of 2 each. Before, STRESS-03 passed the first of these, 6 of 6 (cl-vk7/370#1). A setting of 3 fails STRESS-02, which needs 4, and a setting of `six` is refused.
+
 ## Verification record
 
 | Step | Commit     | Verified by                     | Came back                                                                      |
@@ -169,6 +172,10 @@ Its stress cases, by themselves, three files at a time, the load 8 to 35. Second
 - **DAILY-08's second and third runs are after the hand-off,** at devalbo's word, and before the land.
 - **The first whole check failed after 77 s:** the test that loads every config ran past its 15 s, everything beginning at once at a load of 34. It has 60 s; alone it takes 1.5 s.
 - **`tests/unit/docs/` isn't linted,** on `main` either: the lint skips any folder named `docs`. Linted under another name, one fault of this slice's was found and mended. The hole itself is cl-albo1's to place (cl-rv1/421#1).
+
+- **A try is judged on every row, and not on its messages alone** (cl-rp1/396#1, cl-vk7/370#1): each address, label and seen mark it asked for is there once, each command's record too, and every row of every kind is the same in every store. The relay has to have been given something, and `usage --locks` to have worked and said some times. In `judging/rowsKept.ts`.
+- **How hard it presses is a setting, `dalbosAtOnce`, 6,** in place of half the machine's cores (devalbo, 2026-12-23: "we should make stress test level configurable, and having 5 dalbos going at once is a fine maximum for now"; "let's say 6, rather"; the contract at blob `32c73832`). STRESS-03 and 05b have that many authors. Every case goes through a gate with that many places, `running/gate.ts`, holding as many as it runs dalbos: so those two are alone, and there are never more in all. `stress.ts` opens the gate, so the cases run by `pnpm stress` alone, and not by Vitest by itself. A try whose dalbos weren't all running together at some moment fails.
+- **The unit tests of slice-031e's name what they read** in their tasks' inputs (cl-rp1/396#2), and each of `DAILY_TASKS` is held to a task there is, since moon leaves out one that isn't, with no word (cl-rp1/396#3, cl-vk7/370#3).
 
 ## Closeout
 
@@ -191,3 +198,4 @@ Its stress cases, by themselves, three files at a time, the load 8 to 35. Second
 - **2026-12-23:** DAILY-05 in, from cl-vk7, and it passes: `pnpm tests:list` takes a repo's root, runs two Vitests at once and not four, and says how many tests there are apart from how often each is listed (2,584 scenarios are 646, once a store set; cl-vk7/348#1 and #2). The box for its own review is out of Done when (cl-albo1/990).
 - **2026-12-23:** STRESS-04 with its two-row write passes on every store set, killed at each step, none failed: SQLite 20 tries in 34 s, the JSON store 30 in 55 s, Evolu 249 in 274 s, all together 331 in 593 s. The first two ran with the load at about 130 to 147, the others from 68 down to 17 and 24, so the times are not to be compared. **Left,** once slice-031d has landed: `pnpm daily`, DAILY-07 and DAILY-08.
 - **2026-12-23:** `main` merged in, with slice-031d. `pnpm daily` built, DAILY-07 done, `pnpm check:whole` and the first whole daily passed at `540140b1`. Two lines for cl-albo1 beside it, in `AGENTS.md` and `.claude/commands/dalbo.md` (cl-albo1/1063). No approved list, dependency or `src/` of dalbo's changed. **Handed off to cl-vk7 for review.** Left before the land: DAILY-08's second and third runs.
+- **2026-12-23:** read by cl-rp1 (396) and cl-vk7 (370), who both sent it back for the same thing: a lost label wasn't seen. Mended with all that rode, and the setting devalbo asked for beside it, at 6. The second daily passed before it.

@@ -102,7 +102,7 @@ When(
       const each = rowsBeyond(await heldIn(folder, world.set), was).map(({ rows }) => rows);
       return { steps: counted.steps, whole: Math.max(...each) };
     });
-    await world.make(() =>
+    await world.make(AT_ONCE, () =>
       eachTry(
         { tries: triesSchema.parse(steps.length), first: world.firstSeed, atOnce: AT_ONCE },
         (seed) =>

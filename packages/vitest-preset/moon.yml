@@ -1,6 +1,7 @@
 tags: ["library"]
 layer: "library"
 tasks:
-  # A test reads every task's inputs (slice-031a, item 210).
+  # A test reads every task's inputs (slice-031a, item 210), and another the names of every package's configs (slice-031e).
   coverage:
-    inputs: ["/.moon/tasks/*.yml", "/packages/*/moon.yml", "/moon.yml"]
+    inputs:
+      ["/.moon/tasks/*.yml", "/packages/*/moon.yml", "/moon.yml", "/packages/*/vitest*.config.*"]

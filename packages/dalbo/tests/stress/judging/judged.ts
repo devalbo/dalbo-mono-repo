@@ -15,18 +15,21 @@ import { afterKillSchema } from "./daily.contract.ts";
 
 type Held = Inferred<typeof heldMessageSchema>;
 
-const fault = (is: TryFault["is"], what: string, store: TryFault["store"] = null): TryFault =>
-  tryFaultSchema.parse({ is, store, what });
+export const fault = (
+  is: TryFault["is"],
+  what: string,
+  store: TryFault["store"] = null,
+): TryFault => tryFaultSchema.parse({ is, store, what });
 
 /** What's wrong with how a command ended; null where it exited 0 and said nothing on stderr. */
-const wrongWith = ({ typed, exit, pastItsBound, stderr }: Ran): TryFault | null => {
+export const wrongWith = ({ typed, exit, pastItsBound, stderr }: Ran): TryFault | null => {
   if (pastItsBound) return fault("past-its-bound", typed);
   if (exit !== 0) return fault("refused", `${typed}: exit ${exit ?? "by a signal"}`);
   return stderr === "" ? null : fault("said-on-stderr", typed);
 };
 
 /** Each value that's in the list more than once, once. */
-const twice = (values: readonly string[]): readonly string[] => [
+export const twice = (values: readonly string[]): readonly string[] => [
   ...new Set(values.filter((value, at) => values.indexOf(value) !== at)),
 ];
 
@@ -56,7 +59,7 @@ const wrongIn = (
 };
 
 /** Whether the lists are the same whatever their order. */
-const allAlike = (lists: readonly (readonly string[])[]): boolean =>
+export const allAlike = (lists: readonly (readonly string[])[]): boolean =>
   new Set(lists.map((list) => JSON.stringify(list.toSorted()))).size <= 1;
 
 export const judgeSends: JudgeSends = (tried) => {

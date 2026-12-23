@@ -1,5 +1,6 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
+import { dalbosAtOnceSchema } from "./setting.ts";
 
 /**
  * slice-031e's contract, as code: a stress case's tries, and what a day keeps of them. Its meanings are in
@@ -51,6 +52,8 @@ export const stressRowSchema = z.strictObject({
   atCommit: defaultBranded("StressCommit", z.string().regex(/^[0-9a-f]{40}$/u)).schema(),
   case: stressIdSchema,
   storeSet: storeSetNameSchema,
+  /** The setting it ran at: how many dalbos at one store together. */
+  dalbosAtOnce: dalbosAtOnceSchema,
   tries: triesSchema,
   failed: failedTriesSchema,
   seed: seedSchema,

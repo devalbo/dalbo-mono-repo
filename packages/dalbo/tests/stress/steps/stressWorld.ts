@@ -1,8 +1,7 @@
 import { appendFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadavg } from "node:os";
 import { join } from "node:path";
-import { type FilePath, filePathSchema, relayFolderSchema, STORE_FILES } from "dalbo-facts";
-import { startRelay } from "dalbo-store-evolu";
+import { type FilePath, filePathSchema } from "dalbo-facts";
 import { firstSeed, tempFolder } from "dalbo-vitest-preset";
 import { QuickPickleWorld } from "quickpickle";
 import { rootOf } from "../../helpers/jsonStoreHeld.ts";
@@ -17,6 +16,10 @@ import {
 import { countsOf, type Outcome, saidOf } from "../judging/eachTry.ts";
 import type { StoreSet } from "../running/held.ts";
 import type { Ran } from "../judging/judged.contract.ts";
+import { type DalbosAtOnce, enoughFor, settingIn } from "../judging/setting.ts";
+import type { LongestLocks } from "../judging/rowsKept.ts";
+import { holding } from "../running/gate.ts";
+import { relayStarted } from "../running/relayed.ts";
 
 /** A stress case: the store every try starts from, a copy each, and its row once they're made (slice-031e). */
 
@@ -24,15 +27,6 @@ import type { Ran } from "../judging/judged.contract.ts";
 const ROWS = join(".check", "numbers", "stress-rows.jsonl");
 const WITH_JSON: ReadonlySet<StoreSet> = new Set(["jsonl-fs", "all-together"]);
 const WITH_EVOLU: ReadonlySet<StoreSet> = new Set(["evolu", "all-together"]);
-
-/** The last relay started: starting one changes the folder the process is in, and back, so each waits for the last. */
-let lastStarted: Promise<unknown> = Promise.resolve();
-const relayStarted = (): ReturnType<typeof startRelay> => {
-  const folder = join(tempFolder("dalbo-stress-relay-"), STORE_FILES.relay);
-  const started = lastStarted.then(() => startRelay(relayFolderSchema.parse(folder), 0));
-  lastStarted = started.catch(() => null);
-  return started;
-};
 
 /** Runs a command in one try's own store, as `--author` says. */
 export type RunHere = (
@@ -42,16 +36,16 @@ export type RunHere = (
 export interface OneTry {
   readonly folder: FilePath;
   readonly run: RunHere;
-}
-
-/** The two longest any lock was waited for and held, over every try; none where no case asks. */
-export interface Locks {
-  readonly longestWaitMs: number;
-  readonly longestHoldMs: number;
+  /** How many messages its relay was given; null where it has none. */
+  readonly relayKept: () => number | null;
+  /** The most of its dalbos there were running at any moment. */
+  readonly mostTogether: () => number;
 }
 
 export class StressCase extends QuickPickleWorld {
   readonly set: StoreSet = storeSetNameSchema.parse(process.env["DALBO_STRESS_STORES"]);
+  /** How many dalbos at one store together: `stress.ts` says it, as it says where the gate is. */
+  readonly atOnce: DalbosAtOnce = settingIn(null, process.env["DALBO_STRESS_AT_ONCE"]);
   readonly firstSeed = seedSchema.parse(firstSeed());
   /** `And a relay running`: a relay of its own for each try, since each is a copy with the same authors. */
   relayed = false;
@@ -74,10 +68,12 @@ export class StressCase extends QuickPickleWorld {
     const root = WITH_JSON.has(this.set) ? ["--root", rootOf(folder)] : [];
     const store = this.set === "all-together" ? "trio" : this.set;
     const init = ["init", "--store", store, ...root, "--author", "devalbo"];
-    for (const args of [init, ...commands]) {
-      const ran = await bounded(folder, args, args === init ? null : NO_RELAY);
-      if (ran.exit !== 0) throw new Error(`${ran.typed}: ${ran.stdout}${ran.stderr}`);
-    }
+    await this.held(1, async () => {
+      for (const args of [init, ...commands]) {
+        const ran = await bounded(folder, args, args === init ? null : NO_RELAY);
+        if (ran.exit !== 0) throw new Error(`${ran.typed}: ${ran.stdout}${ran.stderr}`);
+      }
+    });
     this.startedFrom = folder;
   }
 
@@ -90,21 +86,42 @@ export class StressCase extends QuickPickleWorld {
     cpSync(this.from, folder, { recursive: true });
     const config = join(storeOf(folder), "dalbo-store.json");
     writeFileSync(config, readFileSync(config, "utf8").replaceAll(this.from, folder));
-    if (!this.relayed) {
-      return use({ folder, run: (args, more) => bounded(folder, args, NO_RELAY, more) });
-    }
-    const relay = await relayStarted();
+    const relay = this.relayed ? await relayStarted() : null;
+    let running = 0;
+    let most = 0;
+    const run: RunHere = async (args, more) => {
+      running += 1;
+      most = Math.max(most, running);
+      const ran = await bounded(folder, args, relay?.address ?? NO_RELAY, more);
+      running -= 1;
+      return ran;
+    };
     try {
-      return await use({ folder, run: (args, more) => bounded(folder, args, relay.address, more) });
+      return await use({
+        folder,
+        run,
+        relayKept: () => relay?.kept() ?? null,
+        mostTogether: () => most,
+      });
     } finally {
-      await relay.stop();
+      await relay?.stop();
     }
   }
 
-  /** Makes the case's tries, and keeps its row, a failed one's too. */
-  async make(
+  /** `use`, with as many places at the gate as it runs dalbos at once; more than the setting is refused. */
+  private held<T>(needs: number, use: () => Promise<T>): Promise<T> {
+    enoughFor(needs, this.atOnce);
+    return holding(Number(process.env["DALBO_STRESS_GATE"]), needs, use);
+  }
+
+  /** Makes the case's tries, `needs` dalbos at once, and keeps its row, a failed one's too. */
+  make(needs: number, trying: () => Promise<Outcome>, locks?: () => LongestLocks): Promise<void> {
+    return this.held(needs, () => this.timed(trying, locks));
+  }
+
+  private async timed(
     trying: () => Promise<Outcome>,
-    locks: () => Locks | null = () => null,
+    locks: () => LongestLocks | null = () => null,
   ): Promise<void> {
     const [loadBefore = 0] = loadavg();
     const atTime = new Date().toISOString();
@@ -116,6 +133,7 @@ export class StressCase extends QuickPickleWorld {
       atCommit: process.env["DALBO_STRESS_COMMIT"],
       case: this.id,
       storeSet: this.set,
+      dalbosAtOnce: this.atOnce,
       tries: this.outcome.tries,
       ...countsOf(this.outcome),
       seed: this.firstSeed,

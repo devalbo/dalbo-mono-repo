@@ -1,4 +1,3 @@
-import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import {
   featureTags,
@@ -43,8 +42,7 @@ const stressOn = (name: string, stores: string): TestProjectInlineConfiguration 
 export default settingsOf(import.meta.dirname, {
   reporters: ["default", "json"],
   outputFile: { json: testReportOf("stress") },
-  // A case runs two dalbos or more at a time, so this many files are at most half the machine's cores.
-  maxWorkers: Math.max(1, Math.floor(availableParallelism() / 4)),
+  // How many files at a time is `stress.ts`' to say, from the setting; the gate it opens holds them to it.
   projects: [
     stressOn("stress-on-sqlite-store", "sqlite"),
     stressOn("stress-on-evolu-store", "evolu"),
