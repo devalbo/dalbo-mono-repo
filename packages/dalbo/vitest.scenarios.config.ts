@@ -37,6 +37,8 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
     name: SET_NAMES[kind],
     tags: TAGS,
     include: ["../../docs/dalbo/features/**/*.feature"],
+    // Tried many times over, by `pnpm stress` and each daily alone (slice-031e).
+    exclude: ["../../docs/dalbo/features/stress/**"],
     setupFiles: setupFilesWith([
       "tests/integration/steps/steps.ts",
       "tests/integration/steps/storeSteps.ts",

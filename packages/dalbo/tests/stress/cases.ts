@@ -52,7 +52,7 @@ export const stressCasesIn = (feature: string): readonly StressCase[] =>
       ...(rule?.children ?? []).map((one) => one.scenario),
     ])
     .filter((scenario) => scenario !== undefined)
-    .map(caseOf);
+    .map((scenario) => caseOf(scenario));
 
 /** A row's first three cells: the ID, the tries and the title. */
 const ROW = /^\| *(?<id>STRESS-\S+) *\| *(?<tries>[^|]+?) *\| *(?<title>[^|]+?) *\|/gmu;

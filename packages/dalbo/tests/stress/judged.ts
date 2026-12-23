@@ -39,9 +39,9 @@ const wrongIn = (
   { asked, before }: Tried,
   { store, has }: Tried["held"][number],
 ): readonly TryFault[] => {
-  const wanted = asked.map(messageOf);
-  const there = has.map(messageOf);
-  const numbers = [...before, ...has].map(numberOf);
+  const wanted = asked.map((one) => messageOf(one));
+  const there = has.map((one) => messageOf(one));
+  const numbers = [...before, ...has].map((one) => numberOf(one));
   return [
     ...wanted
       .filter((message) => !there.includes(message))
@@ -65,7 +65,7 @@ export const judgeSends: JudgeSends = (tried) => {
     held.map(({ has }) => has.map((one) => `${numberOf(one)} ${messageOf(one)}`)),
   );
   return [
-    ...ran.map(wrongWith).filter((one) => one !== null),
+    ...ran.map((run) => wrongWith(run)).filter((one) => one !== null),
     ...(looked ? [] : [fault("nothing-looked-at", "no command, no message or no store")]),
     ...held.flatMap((store) => wrongIn(tried, store)),
     ...(alike ? [] : [fault("stores-differ", "a message or its number")]),
