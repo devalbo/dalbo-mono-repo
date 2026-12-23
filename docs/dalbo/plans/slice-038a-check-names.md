@@ -24,15 +24,15 @@ $ pnpm check
 
 ## Done when
 
-- [ ] A check's name in our own code that isn't in the list doesn't compile (DEVCHECK-01).
-- [ ] A check renamed in `package.json` alone, in moon's files alone, or in the list alone fails `pnpm check`, saying which name and where (DEVCHECK-02).
-- [ ] A check that no script runs fails (DEVCHECK-03).
-- [ ] `check` and `check:all` run the same checks, but `check` has `scenarios` and `check:all` has `scenarios-whole`, and neither has the other's (DEVCHECK-04).
-- [ ] A script of the root's that runs moon and isn't one of the four looked at fails (DEVCHECK-02).
-- [ ] No check's name is left as a plain string in `packages/*/src` and `packages/*/bin`.
+- [x] A check's name in our own code that isn't in the list doesn't compile (DEVCHECK-01).
+- [x] A check renamed in `package.json` alone, in moon's files alone, or in the list alone fails `pnpm check`, saying which name and where (DEVCHECK-02).
+- [x] A check that no script runs fails (DEVCHECK-03).
+- [x] `check` and `check:all` run the same checks, but `check` has `scenarios` and `check:all` has `scenarios-whole`, and neither has the other's (DEVCHECK-04).
+- [x] A script of the root's that runs moon and isn't one of the four looked at fails (DEVCHECK-02).
+- [x] No check's name is left as a plain string in `packages/*/src` and `packages/*/bin`.
 - [ ] The style guide says how a check is added: its name in the list, its task, its scripts.
-- [ ] A package that loses a check, by its tag or its task, fails `pnpm check` till `dev-checks.json` says so (DEVCHECK-05).
-- [ ] `pnpm check:all` is the full check's name, and `check:whole` is nowhere but in what's past.
+- [x] A package that loses a check, by its tag or its task, fails `pnpm check` till `dev-checks.json` says so (DEVCHECK-05).
+- [x] `pnpm check:all` is the full check's name, and `check:whole` is nowhere but in what's past.
 
 ## Design and contracts
 
@@ -74,14 +74,26 @@ $ pnpm check
 
 ## Timings
 
-`pnpm check` before and after: a unit test more, and nothing that runs by itself.
+`pnpm check` before and after: a unit test more, and nothing that runs by itself. As built: `vitest-preset:coverage`, which has it, takes 1.8 s in all, and `pnpm check:all` 11 m 13 s, where slice-031e's took 11 m 14 s.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                 | Verified by                   | Came back                                                                                           |
+| ---- | ---------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1    | `8d277f98`, `4c768d0f` | cl-vk7                        | `check:all`; the list, its type, `dev-checks.json`, the same as `moon query tasks` gives for all 16 |
+| 1, 2 | `9e4ef915`             | cl-rv1's cases, run by cl-vk7 | DEVCHECK-01 to 05 pass; coverage at 100%                                                            |
+| all  | `9e4ef915`             | cl-vk7                        | `pnpm check:all` passed, 45 tasks in 11 m 13 s                                                      |
+
+**Renamed by hand, each seen failing in `vitest-preset:coverage`, then put back** (at `b7127a6f` and `e9201971`): `sizes` in `package.json`, in the root's `moon.yml` and in the list; and `property` taken off dalbo's tags. Each is named, and so is where.
 
 ## What went differently from the plan, and why
+
+- **A package's own task counts only with a command of its own, or its tag** (Design 8). `packages/dalbo/moon.yml` has a `property:` that only adds inputs. With the tag gone moon makes it `noop` and passes it, so counted by its name, a lost tag would never be found.
+- **`no-task` is a check that runs in no package,** not one whose name no moon file has (cl-rv1/437#1). Else a tag lost, and `dev-checks.json` written again, would agree on nothing running.
+- **`devCheckPlacesSchema` is a partial record keyed by the list's own words** (cl-rp1/423#1): a check that runs nowhere is named as a problem, where a whole record would only fail to parse; and by a branded key the type comes out as `{}`.
+- **`pnpm dev-checks:write` writes `dev-checks.json`,** and the failure prints it (cl-rp1/423#2). The file is in the test's inputs.
+- **Moon's files are read by their text,** as nothing in the repo reads YAML, and a form this doesn't know is refused.
+- **The style guide's words are cl-albo1's to put in,** given in the hand-off's message, held with the guide's other pages till this lands.
 
 ## Closeout
 
@@ -95,4 +107,5 @@ $ pnpm check
 - **2026-12-23:** read by cl-vk7 (373) and cl-rp1 (405): all four taken, the scenarios' two swapped the one that blocked.
 - **2026-12-23:** cl-rv1 (431) and cl-rp1 (411): `scenarios-whole` gone altogether, and a whole check that isn't whole, each a problem of its own now.
 - **2026-12-23:** approved by devalbo, with two changes, both in: `check:all`, and where each check runs, kept.
-- **Next:** DEVCHECK-01 to 05 by cl-rv1, then built by cl-vk7.
+- **2026-12-23:** DEVCHECK-01 to 05 written by cl-rv1, built by cl-vk7, and handed off.
+- **Next:** reviewed by cl-rp1 and cl-rv1.
