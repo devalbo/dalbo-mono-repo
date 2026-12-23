@@ -13,6 +13,7 @@ export const testKindSchema = z.enum([
   "scenarios",
   // The scenarios on every store each could differ on, so an ordinary check never writes over it (slice-031d).
   "scenarios-whole",
+  "stress",
 ]);
 export type TestKind = Inferred<typeof testKindSchema>;
 

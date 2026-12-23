@@ -38,6 +38,9 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
 - **A tag can stop a test:** `blocked-by:` anything and `test-phase:by-hand` never run, and `test-phase:daily+` and
   `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `whole`, or
   `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
+- **The daily's kinds are one list,** `DAILY_KINDS`, each with its moon task in `DAILY_TASKS` (`src/daily/kinds.ts`): a kind
+  joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
+  whose kind isn't there fails a test.
 - **`featureTags`,** a plugin put after quickpickle's, gives a feature's scenarios their tags and their own lines, so
   `a.feature:34` runs that one. `tagsOfFeatures` is their list.
 - **`tagFaults` and `tagsReport`** are the check, run by dalbo's `test-tags` task over every package's tests: a tag not in the

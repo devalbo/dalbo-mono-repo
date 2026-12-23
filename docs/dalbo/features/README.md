@@ -34,6 +34,9 @@ are developed").
 [secrets-scan-row.feature](secrets-scan-row.feature), `--row`, each with its own steps and stand-in for git (`scrubCheck
 runs with`, `scrubCheck is run with`). They open no store, so they run once, in the all-together set.
 
+**Many dalbos at once** are in [`stress/`](stress/README.md) (slice-031e): not a command's contract, but cases tried many
+times over, by `pnpm stress` and each daily.
+
 ## How a contract is kept
 
 - **A contract is a Gherkin feature, and each entry a scenario,** tagged with its id

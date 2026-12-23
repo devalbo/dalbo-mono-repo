@@ -29,7 +29,9 @@ clanker handles it?").
    cl-rv1's approval, `--author devalbo` for devalbo's own (AGENTS.md: "The maintainer runs every
    dalbo write"; devalbo, 2026-12-10, of cl-rv1's V3 and cl-rp1's P14: "Give writes to devalbo";
    2026-12-11, of cl-rp1's P22: "we should write commands based on clanker identities involved
-   (though, for now, the git commits are labeled as mine)").
+   (though, for now, the git commits are labeled as mine)"). **Or cl-albo1 runs it, asked in words by a message, once
+   devalbo has seen its plan and said go: the guide's `processes/messages.md`, "Something to be run"** (devalbo,
+   2026-12-23: "after i take a look at your plan for running them").
 3. **A command dalbo doesn't have** (exit 2 and the usage): handle it by hand, as it's designed.
    - Find it in the user guide's catalog, `docs/guide/commands.md` on `records` (the tree, the
      table of commands on the way, the archive's), and do what its status says ("A command that

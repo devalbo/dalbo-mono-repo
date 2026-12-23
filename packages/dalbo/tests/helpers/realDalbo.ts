@@ -115,6 +115,25 @@ export const pollHook = (
 ): Promise<RealRun> =>
   spawnTimings.step("pollHook", () => runUntimed(POLL_HOOK, workspace, [], more, input));
 
+/** What a bin run in `workspace` is given, `more` laid over it: nothing of the running shell's that says who, or which store. */
+export const envIn = (
+  workspace: FilePath,
+  more: Readonly<Record<string, string>>,
+): Readonly<Record<string, string | undefined>> => ({
+  ...shellEnv(),
+  NO_COLOR: "1",
+  DALBO_TIMINGS: "",
+  TEST_DALBO_STORE_DIR: storeOf(workspace),
+  // An Evolu store's wait for the tests' relay, long enough for a loaded machine (A17).
+  TEST_DALBO_SYNC_WAIT_MS: "30000",
+  // Not the running shell's: a test names its author, or has none (slice-002a2, Design 2).
+  DALBO_AUTHOR: "",
+  // Nor its clanker: a clanker's session sets it, and `--self` would read it (slice-012d).
+  DALBO_CLANKER: "",
+  DALBO_STORE: "",
+  ...more,
+});
+
 /** A bin run, not timed: what each run does; `input` its stdin, where it reads one. */
 const runUntimed = async (
   bin: string,
@@ -127,20 +146,7 @@ const runUntimed = async (
   const noted = noteCommand(basename(bin, ".ts"), raw, more);
   const child = spawn(process.execPath, [bin, ...args], {
     cwd: workspace,
-    env: {
-      ...shellEnv(),
-      NO_COLOR: "1",
-      DALBO_TIMINGS: "",
-      TEST_DALBO_STORE_DIR: storeOf(workspace),
-      // An Evolu store's wait for the tests' relay, long enough for a loaded machine (A17).
-      TEST_DALBO_SYNC_WAIT_MS: "30000",
-      // Not the running shell's: a test names its author, or has none (slice-002a2, Design 2).
-      DALBO_AUTHOR: "",
-      // Nor its clanker: a clanker's session sets it, and `--self` would read it (slice-012d).
-      DALBO_CLANKER: "",
-      DALBO_STORE: "",
-      ...more,
-    },
+    env: envIn(workspace, more),
   });
   if (input !== null) child.stdin.end(input);
   child.stdout.on("data", (chunk: Buffer) => {
