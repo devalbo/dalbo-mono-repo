@@ -147,6 +147,6 @@ export const VIEW_COMMANDS = [
     refuses: ["ASK_NOT_FOUND", "JSON_STORE_REQUIRED"],
     reads: ["the asks' files, under the JSON store's root"],
     concept: "View",
-    contract: "view.feature",
+    contract: "view-questions.feature",
   },
 ] as const;
