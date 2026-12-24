@@ -21,9 +21,9 @@ bfg-mono-repo counts its code smells per package and lets no count go up. dalbo 
 
 ## Done when
 
-- [ ] **`code-smells` in `pnpm check` and `check:all`:** a count over its row fails, naming each site; one under it fails till the row is lowered.
-- [ ] **`code-smells.approved.json`** is set at the counts of the day it lands, by `--today`, which lowers rows from then on and never raises one unasked: that takes `--raise` and the words that approve it, a test for each (cl-ops1/391#1).
-- [ ] **The dailies** have its part, the 26th, and its one line, by bfg's nine criteria (slice-023's plan, Design 1), a test each.
+- [x] **`code-smells` in `pnpm check` and `check:all`:** a count over its row fails, naming each site; one under it fails till the row is lowered. _Shown by: the two tasks run it; `command.test.ts`, "exits 1 for a count past its row, writing nothing", and the fixture, one past and one under._
+- [x] **`code-smells.approved.json`** is set at the counts of the day it lands, by `--today`, which lowers rows from then on and never raises one unasked: that takes `--raise` and the words that approve it, a test for each (cl-ops1/391#1). _Shown by: `command.test.ts`, "lowers the list, unasked", "raises no row unasked" and "raises one by --raise, with the words on it"; the list is at today's 10,163, 21 of its rows raised for slice-031h's code and waiting for devalbo's word._
+- [x] **The dailies** have its part, the 26th, and its one line, by bfg's nine criteria (slice-023's plan, Design 1), a test each. _Shown by: `daily/landings.test.ts` and `daily/report.test.ts`._
 - [x] **`#src/…` and `#tests/…` can be imported by** in every package. _Shown by: step 2, whose tests import by them; the fences' rows hold them._
 - [x] bfg's fixture fails as it should: a count past its row, and a row for a smell that's gone. _Shown by: step 2, and `tests/integration/fixture.test.ts` since._
 - [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
@@ -76,6 +76,7 @@ The check: 2 seconds on `main`, tried.
 | 3, 4     | `454a27bc` on                                | cl-vk7              | 257 unit tests, coverage 100%; tried on real git in a scratch clone: a `let` added is refused and named, raised only by `--raise`, lowered by `--today`, and the dailies' part says each land                                                                    |
 | 5        | the list's commit                            | cl-vk7              | `main` with slices 023b and 023c merged in; 9,719 smells in 179 rows, made by `--today`; the check passes against it. Not approved yet                                                                                                                           |
 | 5, again | the merge of `main` with slices 040 and 023g | cl-vk7              | the fences' rows counted: 402 where the two sides part, 500 here, 414 on `main`, 512 merged, all of both sides' and nothing else; then 3 more, below. The list made afresh: 9,978 smells in 180 rows, and the check passes against it. `pnpm check` still to run |
+| all      | `9116cf5e`                                   | cl-vk7              | slice-031h's head `049a975f` merged in, no conflict; 21 rows rose, 185 smells, all its code's. `pnpm check` passed, 14:15 to 14:27 UTC on 2026-12-24: 54 tasks, 11 cached, 12 m, beside a candidate's check                                                      |
 
 ## What went differently from the plan, and why
 
@@ -106,4 +107,5 @@ The check: 2 seconds on `main`, tried.
 - **2026-12-24 (UTC):** `main` merged in, with slices 023b and 023c, and the list made: 9,719 smells in 179 rows, its `approvedBy` saying it isn't approved yet. knip is told of the plugin oxlint loads by its path.
 - **2026-12-24 (UTC):** `main` merged in, with slices 040 and 023g, and the list made afresh: 9,978 smells in 180 rows, 259 more than before, nearly all in the code those two slices brought to `packages/limits` and `packages/vitest-preset`.
 - **2026-12-24 (UTC):** the list approved by devalbo as it is: "i'm ok with 23a list as is... it's just supposed to get smaller anyway". `main` merged in once more, with the stress cases' mend: no count moved.
-- **Next:** `pnpm check`; cl-rp1's word on this head; the candidate.
+- **2026-12-24 (UTC):** slice-031h merged in before its land, by cl-ops1's order, and `pnpm check` passed. Then `AGENTS.md`'s ten lines, by cl-albo1's patch.
+- **Next:** cl-rp1's word on this head; devalbo's on the 21 rows; the candidate.
