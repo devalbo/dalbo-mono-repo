@@ -44,7 +44,9 @@ const VIEWS = z.array(viewListedSchema).parse([
 
 /** `dalbo view`: each view there is, and what it answers. No store's opened, so it needs no author. */
 export const VIEW = recorded(nameOf("view"), merge(object({ author, relay }), WHY), (ctx) => {
-  ctx.print(shownWords(VIEWS.map(({ view, answers }) => `${view}  ${answers}`).join("\n")));
+  const wide = Math.max(...VIEWS.map(({ view }) => view.length));
+  const lines = VIEWS.map(({ view, answers }) => `${view.padEnd(wide)}  ${answers}`);
+  ctx.print(shownWords(lines.join("\n")));
   return Promise.resolve(PASSED);
 });
 
