@@ -32,6 +32,20 @@ describe("slice start --in, typed", () => {
     expect(printed.at(-1)).toContain("before the first line of code: git merge main");
   });
 
+  it("writes nothing in the main checkout, its plan's file least of all", async () => {
+    // Arrange
+    const at = await world();
+    const inMain = () => [...at.files].filter(([file]) => file.startsWith("/repo/"));
+    const before = inMain();
+
+    // Act
+    const { code } = await typed(at, "slice-001", ...PLAN, "--in", FOLDER);
+
+    // Assert
+    expect(code).toBe(0);
+    expect(inMain()).toEqual(before);
+  });
+
   it("takes a folder from where it's typed", async () => {
     // Arrange
     const at = await world();
@@ -43,7 +57,9 @@ describe("slice start --in, typed", () => {
     expect(code).toBe(0);
     expect([...at.git.checkouts.keys()]).toContain(FOLDER);
   });
+});
 
+describe("slice start --in, typed for a part", () => {
   it("starts a purpose subslice with no plan, on its parent's branch", async () => {
     // Arrange
     const at = await withPart();
