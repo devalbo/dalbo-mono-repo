@@ -78,12 +78,13 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 
 ## Verification record
 
-| Step            | Commit            | Verified by                    | Came back                                                                                                                           |
-| --------------- | ----------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 1               | `34faf6ff`        | cl-vk7                         | QUES-01 to 09 written, 15 scenarios: 12 passed, and 3 failed for what cl-vk7/511 sent back                                          |
-| 2, 3            | `cc5d45e9`        | cl-vk7                         | 14 faults planted, 11 caught; three mends asked                                                                                     |
-| 2, 3, mended    | this row's commit | cl-rv1                         | the 15 scenarios pass; 11 faults planted in the mends, 9 caught, a test added for one, and one was in a guard not needed, taken out |
-| The day's files | `cc5d45e9`        | cl-vk7, by a script of its own | of 187 asks, the same nine open and the same one put by, `cl-vk7/14`; the mended code prints the same                               |
+| Step               | Commit            | Verified by                    | Came back                                                                                                                                                                              |
+| ------------------ | ----------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1                  | `34faf6ff`        | cl-vk7                         | QUES-01 to 09 written, 15 scenarios: 12 passed, and 3 failed for what cl-vk7/511 sent back                                                                                             |
+| 2, 3               | `cc5d45e9`        | cl-vk7                         | 14 faults planted, 11 caught; three mends asked                                                                                                                                        |
+| 2, 3, mended       | this row's commit | cl-rv1                         | the 15 scenarios pass; 11 faults planted in the mends, 9 caught, a test added for one, and one was in a guard not needed, taken out                                                    |
+| 2, 3, mended again | this row's commit | cl-rv1                         | cl-rp1/611: `Answer to 1:`, `Answered <day>, in part:` and `Answered (1):` leave an ask open, each form in `stands.test.ts` and the first in QUES-07; the table is `usage`'s `tableOf` |
+| The day's files    | `cc5d45e9`        | cl-vk7, by a script of its own | of 187 asks, the same nine open and the same one put by, `cl-vk7/14`; the mended code prints the same                                                                                  |
 
 ## What went differently from the plan, and why
 

@@ -1,4 +1,5 @@
 import { type ShownWords, shownWords } from "dalbo-brands";
+import { type Column, tableOf } from "#src/recording/usage/table.ts";
 import {
   type AskedOn,
   type AskLacking,
@@ -31,7 +32,7 @@ const waited = (askedOn: AskedOn, today: AskedOn) => {
   return days === 1 ? "1 day" : `${String(days)} days`;
 };
 
-/** Cells as lines, each column but the last as wide as its widest. */
+/** Cells as lines with no headings, each column but the last as wide as its widest. */
 const inColumns = (rows: readonly (readonly ShownWords[])[]): readonly ShownWords[] =>
   rows.map((row) =>
     shownWords(
@@ -45,17 +46,13 @@ const inColumns = (rows: readonly (readonly ShownWords[])[]): readonly ShownWord
     ),
   );
 
-const HEADINGS = ["ASK", "KIND", "WAITING", "HOLDS UP", "QUESTION"].map((each) => shownWords(each));
-
-const tableOf = (open: readonly AskOpen[], today: AskedOn) =>
-  inColumns([
-    HEADINGS,
-    ...open.map((ask) =>
-      [ask.named, ask.kind, waited(ask.askedOn, today), heldUp(ask), ask.question].map((each) =>
-        shownWords(each),
-      ),
-    ),
-  ]);
+const columnsAt = (today: AskedOn): readonly Column<AskOpen>[] => [
+  { head: "ASK", flush: "left", cell: ({ named }) => named },
+  { head: "KIND", flush: "left", cell: ({ kind }) => kind },
+  { head: "WAITING", flush: "left", cell: ({ askedOn }) => waited(askedOn, today) },
+  { head: "HOLDS UP", flush: "left", cell: heldUp },
+  { head: "QUESTION", flush: "left", cell: ({ question }) => question },
+];
 
 const lackingOf = (lacking: readonly AskLacking[]) => [
   "Can't be read whole:",
@@ -70,7 +67,7 @@ export const asksPrinted: AsksPrinted = ({ open, lacking, later }, today) => {
   const none = open.length === 0 && lacking.length === 0;
   const parts = [
     none ? ["nothing outstanding"] : [],
-    open.length === 0 ? [] : tableOf(open, today),
+    open.length === 0 ? [] : [tableOf(columnsAt(today), open)],
     lacking.length === 0 ? [] : lackingOf(lacking),
     later.length === 0 ? [] : [`${String(later.length)} to be asked later: ${later.join(", ")}`],
   ];
