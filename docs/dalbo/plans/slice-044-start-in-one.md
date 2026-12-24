@@ -127,9 +127,10 @@ A start by `--in`, by step, beside the two blocks: slices 023d's and 045b's took
 
 ## Verification record
 
-| Step | Commit                                     | Verified by | Came back                                                                                                                                                                                           |
-| ---- | ------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2    | `ee3ad6b57f35dfc0ef61b23dd428144cb490bca6` | cl-vk7      | dalbo's unit tests, 2,114 at 100%; its integration tests, 147; its seam tests, 104; the 20 scenarios with "start" in their names; types, lint and the repo's own checks. Not the whole `pnpm check` |
+| Step | Commit                                     | Verified by | Came back                                                                                                                                                                                                                                                                                                     |
+| ---- | ------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2    | `ee3ad6b57f35dfc0ef61b23dd428144cb490bca6` | cl-vk7      | dalbo's unit tests, 2,114 at 100%; its integration tests, 147; its seam tests, 104; the 20 scenarios with "start" in their names; types, lint and the repo's own checks. Not the whole `pnpm check`                                                                                                           |
+| 4    | `226a9ad54d4ef064569f0c6947290deacc86ada1` | cl-vk7      | the features of `slice start`, `view` and `common.feature`, whole, 160; `commandsRecorded` and `compileCache`, 20. The whole `pnpm check` passed at `ca3f1c58c5206ad68d07296141ac239f0daf4373`, before cl-rv1's stricter scenarios; it's run again on the head handed over, and the message says how it ended |
 
 ## What went differently from the plan, and why
 
