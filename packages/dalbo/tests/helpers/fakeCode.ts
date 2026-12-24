@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
+import type { z } from "zod";
 import {
   type BranchStart,
   type Code,
   type Landed,
   type SliceStartAsked,
-} from "../../src/adapters/ports.ts";
+} from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -13,21 +14,22 @@ import {
   type Blob,
   blobSchema,
   type Commit,
+  type PlanPath,
 } from "dalbo-facts";
 import { ROOT_COMMIT } from "dalbo-facts/shared-test";
-import { byteOrder, CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
+import { byteOrder, CommitUnknown } from "#src/adapters/node/committedFiles.ts";
 import { landedOver } from "./fakeLanded.ts";
 
 /** The state the fake `Code` answers from. */
 export interface FakeCode {
   /** Each branch there, by name, to its head. */
-  readonly branches?: Readonly<Record<string, Commit>>;
+  readonly branches?: Readonly<Record<PropertyKey, Commit>>;
   /** What each branch began with; a branch there with none given has nothing of its own yet. */
-  readonly starts?: Readonly<Record<string, BranchStart>>;
+  readonly starts?: Readonly<Record<PropertyKey, BranchStart>>;
   /** Whether the working tree has changes; none unless said. */
   readonly uncommitted?: boolean;
   /** The files each branch holds, by its name, as `holds` finds them; none unless said. */
-  readonly holding?: Readonly<Record<string, readonly string[]>>;
+  readonly holding?: Readonly<Record<PropertyKey, readonly PlanPath[]>>;
   /** Whether dalbo is released, landed unless said; "fails" as git failing. Each ask recorded. */
   readonly landed?: Landed | "fails";
   readonly landedAsked?: FilePath[];
@@ -36,7 +38,9 @@ export interface FakeCode {
   /** The commit checked out, for a block's run; the root commit unless given. */
   readonly head?: Commit;
   /** Each commit's files, by repo path, as `filesAt` serves them; a commit not here is `COMMIT_UNKNOWN`. */
-  readonly committed?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  readonly committed?: Readonly<
+    Record<PropertyKey, Readonly<Record<PropertyKey, z.input<typeof fileTextSchema>>>>
+  >;
 }
 
 /** The hash git gives text as a blob (SHA-1): `blob <length>\0<text>`, hashed. */
@@ -74,7 +78,7 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
     hashOf: (_cwd, text) => Promise.resolve(gitBlobOf(text)),
     startSlice: (_cwd, asked) => {
       startsAsked.push(asked);
-      return Promise.resolve();
+      return Promise.resolve({ is: "printed" });
     },
     hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
     landed: landedOver(state.landed, state.landedAsked),

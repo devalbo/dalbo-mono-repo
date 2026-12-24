@@ -14,19 +14,22 @@ import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
 
 const MAIN_HEAD = commitSchema.parse("a".repeat(40));
 const BRANCH = branchNameSchema.parse("slice-003-start-it");
-const PLAN = planPathSchema.parse("docs/dalbo/plans/slice-003-start-it.md");
+const PLAN = {
+  path: planPathSchema.parse("docs/dalbo/plans/slice-003-start-it.md"),
+  blob: blobSchema.parse("3".repeat(40)),
+};
 
 /** slice-003, started on `main`, its branch as `branch` says; not started when null. */
 const view = (branch: BranchSeen | null, started = true): SliceView => ({
   slice: sliceIdSchema.parse("slice-003"),
   name: null,
   parent: null,
-  plan: PLAN,
+  plan: PLAN.path,
   started: started
     ? {
         branch: BRANCH,
         onto: branchNameSchema.parse("main"),
-        plan: { path: PLAN, blob: blobSchema.parse("3".repeat(40)) },
+        plan: PLAN,
         at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
       }
     : null,
@@ -43,7 +46,7 @@ const kept = (branches?: FakeCode["branches"], planThere = true) =>
   workspace({
     files: {
       "/repo/pnpm-workspace.yaml": "packages:\n  - packages/*\n",
-      ...(planThere ? { [`/repo/${PLAN}`]: "# slice-003: start it\n" } : {}),
+      ...(planThere ? { [`/repo/${PLAN.path}`]: "# slice-003: start it\n" } : {}),
     },
     code: { branches: branches ?? { main: MAIN_HEAD } },
   });
@@ -60,7 +63,7 @@ describe("the git commands again", () => {
       view(null),
       view({ kind: "not-made" }, false),
     ]);
-    const again = { slice: "slice-003", branch: BRANCH, onto: MAIN_HEAD, planPath: PLAN };
+    const again = { slice: "slice-003", branch: BRANCH, onto: MAIN_HEAD, plan: PLAN };
     // Not made: made; no commit of its own: switched to (cl-rp1's finding 2).
     expect(fake.startsAsked).toEqual([
       { ...again, made: false },
@@ -73,7 +76,7 @@ describe("the git commands again", () => {
     const fake = kept(undefined, false);
     await printStartsAgain(fake.ctx, IN_REPO, [view({ kind: "not-made" })]);
     expect(fake.printed).toEqual([
-      `dalbo: slice-003's plan isn't at ${PLAN} in the working copy\n  git add needs it there`,
+      `dalbo: slice-003's plan isn't at ${PLAN.path} in the working copy\n  git add needs it there`,
     ]);
     expect(fake.startsAsked).toHaveLength(1);
   });

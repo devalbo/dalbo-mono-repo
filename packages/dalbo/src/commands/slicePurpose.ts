@@ -172,7 +172,7 @@ export const startPurpose = async (
     slice: asked.slice,
     branch,
     onto: ontoCommit,
-    planPath: null,
+    plan: null,
     made,
   });
   return succeeded({ signed: written.data.signed, branch, onto, plan: null, warning });

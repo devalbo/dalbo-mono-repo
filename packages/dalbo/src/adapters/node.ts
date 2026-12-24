@@ -18,7 +18,7 @@ import { checkoutCommit } from "./node/checkout.ts";
 import { compileCacheState } from "./node/compileCache.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
-import { gitCodeByHand } from "./git.ts";
+import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { folderFilesAt } from "./node/committedFiles.ts";
 import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, type Timing, timingOn, withCompileCache } from "./timings.ts";

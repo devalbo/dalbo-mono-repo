@@ -1,12 +1,11 @@
-import { OWN_FOLDERS, type OwnFolder } from "../workspace/ownFolders.ts";
-import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { OWN_FOLDERS, type OwnFolder } from "#src/workspace/ownFolders.ts";
+import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import {
   type BranchName,
   blobSchema,
   type Commit,
   commitSchema,
-  type PlanPath,
   planPathSchema,
   type FilePath,
   filePathSchema,
@@ -19,7 +18,6 @@ import {
   type Paint,
   type ProcessOutput,
   type Processes,
-  type SliceStartAsked,
   type ToolArg,
   toolArgSchema,
   type ToolInput,
@@ -27,23 +25,20 @@ import {
   type ToolOutput,
   toolOutputSchema,
   toolSchema,
-} from "./ports.ts";
-import { gitFilesAt } from "./node/committedFiles.ts";
+} from "#src/adapters/ports.ts";
+import { gitFilesAt } from "#src/adapters/node/committedFiles.ts";
+import { printSteps } from "./printSteps.ts";
+import { stepsFor } from "./stepsFor.ts";
 
 /**
  * `Code` resolved in git (slice-002's plan, Design §2): each intent, as git's commands. Reads run
  * git; the one write, a slice's branch and its first commit, is the maintainer's for now, so this
  * implementer prints the commands for it instead (Design §3; devalbo, 2026-12-06: "have me do the
- * git commits for now, and we can have dalbo take over as we progress"). When dalbo takes the write
- * over, only `startSlice` changes: to `hash-object`, `mktree`, `commit-tree` and `update-ref`,
- * without touching the checkout.
+ * git commits for now, and we can have dalbo take over as we progress"). Its steps are made in one
+ * place, `stepsFor.ts`, whoever takes them (slice-044, Design 2).
  */
 
 const GIT = toolSchema.parse("git");
-
-/** One word of a command printed for the maintainer, quoted for a shell where it needs to be. */
-const shellWordSchema = defaultBranded("ShellWord", z.string()).schema();
-type ShellWord = Inferred<typeof shellWordSchema>;
 
 /** What a pattern's named groups matched in git's output. */
 const addedMatchSchema = z.strictObject({ blob: blobSchema, path: planPathSchema });
@@ -65,12 +60,6 @@ const outputOf = (args: readonly ToolArg[], result: ProcessOutput): ToolOutput =
 /** A ref for a branch, in full, so a tag or a file of the same name can't be taken for it. */
 const headOf = (branch: BranchName): ToolArg => toolArgSchema.parse(`refs/heads/${branch}`);
 
-/** A word as a shell takes it: as it is when it's safe, else in single quotes. */
-const quoted = (word: ToolArg): ShellWord =>
-  shellWordSchema.parse(
-    /^[\w@%+=:,./~-]+$/u.test(word) ? word : `'${word.replaceAll("'", String.raw`'\''`)}'`,
-  );
-
 /** The files a commit added, every byte of git's output accounted for, or a throw saying not. */
 const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
   const matches = [...raw.matchAll(ADDED)];
@@ -80,43 +69,17 @@ const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
   return matches.map((match) => addedMatchSchema.parse(match.groups));
 };
 
-/**
- * The commit adding a slice's plan, written already; none for a start with no plan. Its message
- * names no slice, as the branch does (AGENTS.md, a slice branch's commits; slice-029, Design 1).
- */
-const planCommit = (planPath: PlanPath | null): readonly string[] =>
-  planPath === null
-    ? []
-    : [
-        `  git add ${quoted(toolArgSchema.parse(planPath))}`,
-        `  git commit -m ${quoted(toolArgSchema.parse("plan: approved"))}`,
-      ];
-
-/**
- * The maintainer's commands that make a slice's branch and its one commit, the plan written
- * already; a purpose subslice's branch alone, with no commit (slice-003a2a, Design 6).
- */
-const commandsFor = (asked: SliceStartAsked, paint: Paint): ShownWords =>
-  shownWords(
-    [
-      "For the maintainer, git (from Code's by-hand implementer):",
-      ...[
-        asked.made
-          ? `  git switch ${quoted(toolArgSchema.parse(asked.branch))}`
-          : `  git switch -c ${quoted(toolArgSchema.parse(asked.branch))} ${asked.onto}`,
-        ...planCommit(asked.planPath),
-      ].map((line) => paint("command", shownWords(line))),
-    ].join("\n"),
-  );
-
 /** Git on whatever runs processes: its result as it is, or its output, failing loudly. */
 interface Runner {
   readonly run: (
     cwd: FilePath,
     input: ToolInput | null,
-    raw: readonly string[],
+    raw: readonly z.input<typeof toolArgSchema>[],
   ) => Promise<{ readonly args: readonly ToolArg[]; readonly result: ProcessOutput }>;
-  readonly git: (cwd: FilePath, ...raw: readonly string[]) => Promise<ToolOutput>;
+  readonly git: (
+    cwd: FilePath,
+    ...raw: readonly z.input<typeof toolArgSchema>[]
+  ) => Promise<ToolOutput>;
 }
 
 /**
@@ -279,10 +242,7 @@ export const gitCodeByHand = (
       ]);
       return blobSchema.parse(outputOf(args, result));
     },
-    startSlice: (_cwd, asked) => {
-      print(commandsFor(asked, paint));
-      return Promise.resolve();
-    },
+    startSlice: (cwd, asked) => printSteps(print, paint)(stepsFor(cwd, asked)),
     hasUncommitted: async (cwd) => (await runner.git(cwd, "status", "--porcelain")) !== "",
     landed: (folder) => landedIn(runner, folder),
     filesAt: gitFilesAt(processes),

@@ -11,6 +11,7 @@ import {
   type PlanPath,
   type PlanSource,
   type SliceId,
+  type Blob,
 } from "dalbo-facts";
 import { type Again, sourceOf } from "./sliceStartChecks.ts";
 import {
@@ -162,6 +163,7 @@ export const finishStart = async (
   slice: SliceId,
   prepared: {
     readonly plan: PlanPath;
+    readonly planBlob: Blob;
     readonly text: PlanText;
     readonly branch: BranchName;
     readonly ontoCommit: Commit;
@@ -179,7 +181,7 @@ export const finishStart = async (
     slice,
     branch: prepared.branch,
     onto: prepared.ontoCommit,
-    planPath: prepared.plan,
+    plan: { path: prepared.plan, blob: prepared.planBlob },
     made: prepared.again?.made ?? false,
   });
   return succeeded(null);

@@ -25,6 +25,7 @@ import type { Message, MessageFormatOptions } from "@optique/core/message";
 import type { NodeVersion } from "../commands/nodeVersion.ts";
 import type { Facts } from "./folderPorts.ts";
 import type { Files } from "./filesPort.ts";
+import type { StepsDone } from "#src/adapters/git/startSteps.contract.ts";
 
 /**
  * Everything dalbo touches outside itself, passed in as context so commands run in unit tests with
@@ -119,8 +120,8 @@ export interface SliceStartAsked {
   readonly branch: BranchName;
   /** The commit the branch starts on. */
   readonly onto: Commit;
-  /** The plan's path in the repo: written into the working copy already, to be committed; or none. */
-  readonly planPath: PlanPath | null;
+  /** The plan, its place in the repo and its text's hash: written into the working copy already, to be committed; or none. */
+  readonly plan: AddedFile | null;
   /**
    * Whether the branch is there already, with no commit of its own: then it's switched to, not
    * made (cl-rp1's finding 2 on slice-002a: `git switch -c` refuses a branch that's there).
@@ -157,9 +158,9 @@ export interface Code {
   /**
    * A slice's branch, with one commit adding its plan. For now the maintainer makes it: the
    * implementer prints the commands for them (devalbo, 2026-12-06: "actually, the Code interface
-   * should print the commands, then they'll be there for you to harvest and give to me").
+   * should print the commands, then they'll be there for you to harvest and give to me"), and says it did.
    */
-  readonly startSlice: (cwd: FilePath, asked: SliceStartAsked) => Promise<void>;
+  readonly startSlice: (cwd: FilePath, asked: SliceStartAsked) => Promise<StepsDone>;
   /** Whether the working tree has changes not committed. */
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
   /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */

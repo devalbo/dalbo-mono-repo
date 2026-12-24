@@ -1,6 +1,10 @@
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
+import type { AddedFile } from "#src/adapters/ports.ts";
 import {
+  type BranchName,
+  blobSchema,
   fileTextSchema,
   branchNameSchema,
   commitSchema,
@@ -16,17 +20,22 @@ const HEAD = "0123456789abcdef0123456789abcdef01234567";
 const FIRST = "1111111111111111111111111111111111111111";
 const PARENT = "2222222222222222222222222222222222222222";
 const BLOB = "3333333333333333333333333333333333333333";
+const PLAN_BLOB = blobSchema.parse(BLOB);
 const ZERO = "0000000000000000000000000000000000000000";
 
 const MAIN = branchNameSchema.parse("main");
 const SLICE = branchNameSchema.parse("slice-003-some-short-name");
 const NONE = out("", 1);
 
-const head = (name: string) => `rev-parse --verify --quiet refs/heads/${name}^{commit}`;
+const head = (name: BranchName) => `rev-parse --verify --quiet refs/heads/${name}^{commit}`;
 const OWN = `rev-list --reverse --first-parent refs/heads/${SLICE} ^refs/heads/main`;
 const PARENTS = `rev-list --parents -n 1 ${FIRST}`;
 const DIFF = `diff-tree -r -z --no-abbrev --no-commit-id --diff-filter=A ${PARENT} ${FIRST}`;
-const added = (blob: string, file: string) => `:000000 100644 ${ZERO} ${blob} A\0${file}\0`;
+const added = ({ blob, path: file }: AddedFile) => `:000000 100644 ${ZERO} ${blob} A\0${file}\0`;
+const fileAt = (blob: AddedFile["blob"], at: z.input<typeof planPathSchema>): AddedFile => ({
+  blob,
+  path: planPathSchema.parse(at),
+});
 
 describe("Code in git: the repo", () => {
   it("names the repo by its first root commit, the oldest", async () => {
@@ -75,26 +84,26 @@ describe("Code in git: the repo", () => {
 
 describe("Code in git: where work starts", () => {
   it("is a branch's head, asked by its full ref", async () => {
-    const { code, seen } = scripted({ [head("main")]: out(`${HEAD}\n`) });
+    const { code, seen } = scripted({ [head(MAIN)]: out(`${HEAD}\n`) });
     expect(await code.whereWorkStarts(HERE, MAIN)).toBe(HEAD);
-    expect(seen.map((each) => each.args.join(" "))).toEqual([head("main")]);
+    expect(seen.map((each) => each.args.join(" "))).toEqual([head(MAIN)]);
   });
 
   it("is null for a branch that isn't there, and git's words for any other failure", async () => {
-    expect(await scripted({ [head("main")]: NONE }).code.whereWorkStarts(HERE, MAIN)).toBeNull();
-    const broken = scripted({ [head("main")]: out("", 128, "fatal: bad object") });
+    expect(await scripted({ [head(MAIN)]: NONE }).code.whereWorkStarts(HERE, MAIN)).toBeNull();
+    const broken = scripted({ [head(MAIN)]: out("", 128, "fatal: bad object") });
     await expect(broken.code.whereWorkStarts(HERE, MAIN)).rejects.toThrow("fatal: bad object");
   });
 });
 
-describe("Code in git: what a slice's branch began with", () => {
-  const there = { [head(SLICE)]: out(`${HEAD}\n`), [head("main")]: out(`${OLDEST}\n`) };
+const there = { [head(SLICE)]: out(`${HEAD}\n`), [head(MAIN)]: out(`${OLDEST}\n`) };
 
+describe("Code in git: what a slice's branch began with", () => {
   it("says when the branch, or the branch it started on, isn't there", async () => {
     expect(await scripted({ [head(SLICE)]: NONE }).code.sliceStart(HERE, SLICE, MAIN)).toEqual({
       kind: "missing",
     });
-    const noOnto = scripted({ [head(SLICE)]: out(`${HEAD}\n`), [head("main")]: NONE });
+    const noOnto = scripted({ [head(SLICE)]: out(`${HEAD}\n`), [head(MAIN)]: NONE });
     expect(await noOnto.code.sliceStart(HERE, SLICE, MAIN)).toEqual({ kind: "onto-missing" });
   });
 
@@ -109,7 +118,9 @@ describe("Code in git: what a slice's branch began with", () => {
       ...there,
       [OWN]: out(`${FIRST}\n${HEAD}\n`),
       [PARENTS]: out(`${FIRST} ${PARENT}\n`),
-      [DIFF]: out(`${added(BLOB, plan)}${added(OLDEST, "with space.md")}`),
+      [DIFF]: out(
+        `${added(fileAt(PLAN_BLOB, plan))}${added(fileAt(blobSchema.parse(OLDEST), "with space.md"))}`,
+      ),
     });
     expect(await code.sliceStart(HERE, SLICE, MAIN)).toEqual({
       kind: "began",
@@ -121,7 +132,9 @@ describe("Code in git: what a slice's branch began with", () => {
       ],
     });
   });
+});
 
+describe("Code in git: a branch whose beginning can't be read", () => {
   it("throws for a first commit with no parent, or output it can't account for", async () => {
     const orphan = scripted({ ...there, [OWN]: out(`${FIRST}\n`), [PARENTS]: out(`${FIRST}\n`) });
     await expect(orphan.code.sliceStart(HERE, SLICE, MAIN)).rejects.toThrow("has no parent");
@@ -129,7 +142,7 @@ describe("Code in git: what a slice's branch began with", () => {
       ...there,
       [OWN]: out(`${FIRST}\n`),
       [PARENTS]: out(`${FIRST} ${PARENT}\n`),
-      [DIFF]: out(`${added(BLOB, "a.md")}:000000 100644 ${ZERO} ${BLOB} M\0b.md\0`),
+      [DIFF]: out(`${added(fileAt(PLAN_BLOB, "a.md"))}:000000 100644 ${ZERO} ${BLOB} M\0b.md\0`),
     });
     await expect(garbled.code.sliceStart(HERE, SLICE, MAIN)).rejects.toThrow(
       "output that isn't only files added",
@@ -144,7 +157,7 @@ describe("Code in git: starting a slice, by hand", () => {
       slice: sliceIdSchema.parse("slice-003"),
       branch: SLICE,
       onto: commitSchema.parse(HEAD),
-      planPath: planPathSchema.parse("docs/dalbo/plans/it's a plan.md"),
+      plan: { path: planPathSchema.parse("docs/dalbo/plans/it's a plan.md"), blob: PLAN_BLOB },
       made: false,
     });
     expect(printed).toEqual([
@@ -166,7 +179,7 @@ describe("Code in git: starting a slice, by hand", () => {
       slice: sliceIdSchema.parse("slice-003"),
       branch: SLICE,
       onto: commitSchema.parse(HEAD),
-      planPath: planPathSchema.parse("docs/dalbo/plans/p.md"),
+      plan: { path: planPathSchema.parse("docs/dalbo/plans/p.md"), blob: PLAN_BLOB },
       made: false,
     });
     expect(printed[0]?.split("\n")).toEqual([
@@ -185,7 +198,7 @@ describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, D
       slice: sliceIdSchema.parse("slice-003.verification"),
       branch: SLICE,
       onto: commitSchema.parse(HEAD),
-      planPath: null,
+      plan: null,
       made: false,
     });
     expect(printed).toEqual([
@@ -204,7 +217,7 @@ describe("Code in git: a slice's branch made already (cl-rp1's finding 2 on slic
       slice: sliceIdSchema.parse("slice-003"),
       branch: SLICE,
       onto: commitSchema.parse(HEAD),
-      planPath: planPathSchema.parse("docs/dalbo/plans/p.md"),
+      plan: { path: planPathSchema.parse("docs/dalbo/plans/p.md"), blob: PLAN_BLOB },
       made: true,
     });
     expect(printed[0]?.split("\n")[1]).toBe(`  git switch ${SLICE}`);
