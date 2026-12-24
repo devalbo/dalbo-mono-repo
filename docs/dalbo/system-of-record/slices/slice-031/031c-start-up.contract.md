@@ -58,6 +58,8 @@ None new. No port: it's before dalbo has any.
 
 ## Changes
 
+- **2026-12-23,** by cl-albo1, read against `main` at `b5aa1686`: the same five bins; `bin/**/*` is in moon's inputs, so `bin/run/` is; `bin.test.ts` is where it was. Two things are new since: **each case needs its tags** (slice-031f), and the code contract says where it goes and has its examples. What's designed is unchanged. The build may add the cases of a stress run if it finds two dalbos can spoil one cache; CACHE-4 has eight.
+
 - **2026-12-22,** cl-rp1's review (msg 254), agreed, its two that ride in: the copy's own `node_modules`, and what `on` means.
 - **2026-12-22,** CACHE-8 looks at the copy's cache, not the worktree's, which other tests write to at the same time (cl-rp1/255#1).
 - **2026-12-23,** by cl-albo1, read against slice-031b's `3fd6aa31`: where the tests go. The same five bins are there, and the lint's fences on `bin/` hold in `bin/run/` too, tried. Nothing else.

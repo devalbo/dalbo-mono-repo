@@ -16,7 +16,11 @@ import {
 } from "../../workspace/workflows.contract.ts";
 import { type Acts, type FindingSeen, signOffSeenSchema } from "./seen.contract.ts";
 
-/** Where a slice is, worked out from its acts by its workflow's stages. The rule is in `contract.md`, "Where a slice is". */
+/**
+ * Goes in `packages/dalbo/src/commands/acts/`.
+ *
+ * Where a slice is, worked out from its acts by its workflow's stages. The rule is in `contract.md`, "Where a slice is".
+ */
 
 /** Where a place is on the way, which says what may be stored beside it. The names are the workflow's. */
 export const standingSchema = z.enum([

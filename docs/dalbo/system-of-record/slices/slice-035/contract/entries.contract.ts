@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred, orNone, sentence, wordOf } from "dalbo-brands";
+import { defaultBranded, type Inferred, orNone, sentence, type Word, wordOf } from "dalbo-brands";
 import { z } from "zod";
 import {
   agentNameSchema,
@@ -12,6 +12,7 @@ import {
   type EntryNumber,
   findingFreeTextSchema,
   findingNumberSchema,
+  handOffRecipientSchema,
   holdsSchema,
   loadTenthsSchema,
   mergeRiskSchema,
@@ -25,15 +26,27 @@ import {
 import { file, findingRefSchema, messageRefSchema } from "./entryNames.contract.ts";
 
 /**
+ * Goes in `packages/dalbo/src/sliks/entries/`.
+ *
  * An entry's lines, each one definition that reads it and writes it: what `## Entries` and `--entry` take, and what a
  * message's page shows. An entry is a head, and its lines under it.
  */
 
-/** Findings, with a comma and a space between. */
-export const findingRefsSchema = z.codec(z.string(), z.array(findingRefSchema).min(1), {
-  decode: (said) => said.split(", ").map((one) => findingRefSchema.parse(one)),
-  encode: (refs) => refs.join(", "),
-});
+/** Several of one word in a line, a comma and a space between, none twice. Each goes through the word's own schema. */
+const listOf = <Value>(word: Word<Value>) =>
+  z
+    .codec(
+      z.string(),
+      z
+        .array(z.string())
+        .refine((words) => new Set(words).size === words.length, "each is named once"),
+      { decode: (said) => said.split(", "), encode: (words) => words.join(", ") },
+    )
+    .pipe(z.array(word).min(1));
+
+export const findingRefsSchema = listOf(findingRefSchema);
+/** Whom a hand-off is for, agents and roles together: every one of them has to. `--for` takes a comma alone, as `--to`. */
+export const handOffRecipientsSchema = listOf(handOffRecipientSchema);
 
 /** The load as it's said, `5.1`; `not kept` where it wasn't, never made up. */
 const load = orNone(
@@ -61,7 +74,8 @@ const DOCUMENT = { file, blob: blobSchema };
 const DOCUMENT_AT = { file, commit: commitSchema };
 
 /** The four subjects under one head. */
-const onAny = (head: string) => ({
+type OnAny = "handed off" | "found myself" | "signed off" | "approved";
+const onAny = (head: OnAny) => ({
   text: sentence(`${head}: {slice} {part}, {file} at blob {blob}`, TEXT),
   work: sentence(`${head}: {slice} {part} at {commit}`, WORK),
   document: sentence(`${head}: {file} at blob {blob}`, DOCUMENT),
@@ -209,6 +223,12 @@ export const ENTRY_LINES = {
     command: commandFreeTextSchema,
     cameBack: cameBackSchema,
   }),
+  /** Whom it's for. Sent to several, this or `for everybody` has to be there; sent to one, it's that one's. */
+  forWhom: sentence("for {whom…}", { whom: handOffRecipientsSchema }),
+  /** Each it's sent to, said and never assumed: to several, a hand-off says one of these two. Tried before `forWhom`. */
+  forEverybody: "for everybody",
+  /** Who takes it on once everybody it's for has signed. Left out, its sender. */
+  thenWhom: sentence("then {whom…}", { whom: handOffRecipientsSchema }),
   /** Under `tried`. */
   triedIt: sentence("`{command…}`: {said…}", {
     command: commandFreeTextSchema,

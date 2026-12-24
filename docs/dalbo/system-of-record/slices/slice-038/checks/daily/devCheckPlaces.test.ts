@@ -135,3 +135,85 @@ describe("a moon file written another way", () => {
     expect(["refused", right]).toContainEqual(said);
   });
 });
+
+/** Each takes `lint` from a package as moon reads it (tried, 2026-12-23), and passes the format check. */
+describe("a package that loses a check in a form of moon's that's seldom written", () => {
+  const BRANDS = "packages/brands/moon.yml";
+  it.each([
+    [
+      "a comment after `workspace:`",
+      'workspace: # why\n  inheritedTasks:\n    exclude: ["lint"]\n',
+    ],
+    ["all of it on one line", 'workspace: { inheritedTasks: { exclude: ["lint"] } }\n'],
+    ["half of it on one line", 'workspace:\n  inheritedTasks: { exclude: ["lint"] }\n'],
+    ["a comment after `tasks:`", 'tasks: # why\n  lint:\n    command: "noop"\n'],
+    ["a comment after the task's name", 'tasks:\n  lint: # why\n    command: "noop"\n'],
+    ["a task on one line", 'tasks:\n  lint: { command: "noop" }\n'],
+    ["a comment after noop", "tasks:\n  lint:\n    command: noop # why\n"],
+    ["noop in a list", 'tasks:\n  lint:\n    command: ["noop"]\n'],
+  ])("has it said, or the file refused: %s", (_name, more) => {
+    const said = ((): readonly string[] => {
+      try {
+        return saidOf({ ...OURS, [BRANDS]: `${OURS[BRANDS] ?? ""}${more}` });
+      } catch {
+        return ["refused"];
+      }
+    })();
+    expect(["refused", "runs-elsewhere lint brands gone"]).toContain(said[0]);
+  });
+});
+
+/** What a file says, or that it's refused: either is a check not lost unseen. */
+const saidOrRefused = (files: Files): readonly string[] => {
+  try {
+    return saidOf(files);
+  } catch {
+    return ["refused"];
+  }
+};
+
+// moon has `lint` in no package after any of these, does nothing for it, and passes (cl-rp1/443#1, cl-rv1/442#1).
+describe("a task every package is given, turned to nothing where it's shared", () => {
+  const SHARED = ".moon/tasks/checks.yml";
+  const OXLINT = '  lint:\n    command: "oxlint"\n';
+  it.each([
+    ["made noop", '  lint:\n    command: "noop"\n'],
+    ["with its command gone", "  lint:\n"],
+    ["made noop with words after it", '  lint:\n    command: "noop now"\n'],
+  ])("is gone from them all: %s", (_name, now) => {
+    const said = saidOf(changed(SHARED, OXLINT, now));
+    expect(said).toContain("no-task lint");
+    expect(said).toContain("runs-elsewhere lint brands gone");
+    expect(said).toContain("runs-elsewhere lint dalbo gone");
+  });
+
+  it("is a package's still, where it has a command of its own", () => {
+    const files = changed(SHARED, OXLINT, '  lint:\n    command: "noop"\n');
+    const own = `${OURS[FACTS] ?? ""}tasks:\n  lint:\n    command: "oxlint"\n`;
+    const said = saidOf({ ...files, [FACTS]: own });
+    expect(said).toContain("runs-elsewhere lint brands gone");
+    expect(said).not.toContain("runs-elsewhere lint facts gone");
+  });
+
+  it("is gone from one package alone, its own made noop with words after it", () => {
+    const own = `${OURS[FACTS] ?? ""}tasks:\n  lint:\n    command: "noop now"\n`;
+    expect(saidOf({ ...OURS, [FACTS]: own })).toEqual(["runs-elsewhere lint facts gone"]);
+  });
+});
+
+describe("a package or a file that moon would pass by", () => {
+  it("is said, or refused, where moon's workspace leaves the package out", () => {
+    const files = changed(
+      ".moon/workspace.yml",
+      '    - "packages/*"\n',
+      '    - "packages/*"\n    - "!packages/brands"\n',
+    );
+    expect(["refused", "runs-elsewhere coverage brands gone"]).toContain(saidOrRefused(files)[0]);
+  });
+
+  it("is refused in the root's own file as in a package's", () => {
+    expect(() => saidOf(changed("moon.yml", "\ntasks:\n", "\ntasks: # why\n"))).toThrow(
+      "moon.yml has",
+    );
+  });
+});

@@ -15,7 +15,9 @@ import {
 import type { CommandResult } from "../commands/result.ts";
 
 /**
- * A repo's workflows, `dalbo/workflows.json`: each one's parts, the acts each part has, and where a slice is by them.
+ * Goes in `packages/dalbo/src/workspace/`.
+ *
+ * A repo's workflows, the section `sliceWorkflows` of `config.json` (slice-043): each one's parts, the acts each part has, and where a slice is by them.
  * dalbo ships the default, `defaults/workflows.json`; a repo's copy is its own (devalbo, 2026-12-23).
  */
 
@@ -91,6 +93,8 @@ const workStageSchema = z.strictObject({
     building: place,
     /** Null where no line has a part for its work. */
     "handed-off": place.nullable(),
+    /** Every line of several handed off, till what's joined is: one place for the slice, in place of each line's own. Null with one line. */
+    "all-handed-off": place.nullable().default(null),
   }),
 });
 /** After it: joined, landing. A place for each act of its parts. */
@@ -133,10 +137,12 @@ export type WorkflowFaults = (
 export type WorkflowsRead = (text: FileText) => CommandResult<WorkflowsFile>;
 
 /**
- * `WorkspaceConfig`'s section `workflows`: `main`'s file, or a version of it by its blob. Asked once a command for each.
- * `WORKFLOWS_MISSING` where `main` has none; or where git hasn't the blob, naming it.
+ * `WorkspaceConfig`'s section `sliceWorkflows`: what's in force now, or that of `config.json` at a blob. Asked once a command for each.
+ * **Of an old version its `sliceWorkflows` are read alone,** whatever else is in it: a setting of another section, retired since, would make the
+ * whole of it wrong (cl-rp1/459#4). A file with no such section has what dalbo ships, as every section. `WORKFLOWS_MISSING` where a
+ * start needs one to name; or where git hasn't the blob, naming it.
  */
-export type WorkflowsOfConfig = (version: Blob | "main") => Promise<CommandResult<WorkflowsFile>>;
+export type WorkflowsOfConfig = (version: Blob | "now") => Promise<CommandResult<WorkflowsFile>>;
 
 /** The workflow a slice is on, and the file it's of. */
 export interface WorkflowOfSlice {
@@ -164,7 +170,7 @@ export type PartsLacking = (
 ) => readonly Part[];
 /**
  * Whether an act may be written of a part: else `STEP_UNKNOWN`, with the acts it has, or the parts there are. Before a
- * slice starts, by any workflow of `main`'s file that has the part (cl-rp1/302#7); started with none recorded, by any of
+ * slice starts, by any workflow in force that has the part (cl-rp1/302#7); started with none recorded, by any of
  * the default's (cl-rv1/383#4).
  */
 export type PartTakes = (workflow: Workflow, part: Part, act: Act) => CommandResult<PartOfWorkflow>;

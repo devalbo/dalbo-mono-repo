@@ -21,6 +21,11 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
    value's meaning is in its type, not in the reader's head. _"Explicit is better than implicit."_
 2. **A mistake stops at the edge, loudly.** Values read are parsed by zod at the boundary, never trusted and cast
    inside; `strict-boolean-expressions`, `no-unsafe-*`, `noUncheckedIndexedAccess` refuse the quiet wrong answer.
+   **`.parse()` throws, so it's never used on what somebody
+   typed, nor inside a codec or a transform** (devalbo, 2026-12-23: "why the hell didn't you follow the coding guidelines
+   about .parse()"; the software principles, 4: a refusal never throws). There the schemas are joined, by `.pipe` or a
+   codec's own output schema, and the edge asks with `safeParse` and refuses with its code. `.parse()` is for our own
+   literals, and for a value we've just built, where a failure is our bug.
    _"Errors should never pass silently. Unless explicitly silenced."_ Here, silencing is a config change asked of
    devalbo, never a comment in the code.
 3. **Small enough to read whole.** 50 lines a function and 300 a file, twelve entries a folder, the smells' tighter
@@ -60,10 +65,16 @@ it where it doesn't. Most agree; three tensions are said at the end, not hidden.
 ## How it's run
 
 `pnpm check` runs, through moon, `:typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format
-:sizes :limits :package-rules :secrets-scan`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.98.0, with
+:sizes :limits :package-rules :test-tags :secrets-scan`, and passes only if all do. The lint is `oxlint --type-aware -c oxlint.config.ts .` (oxlint 1.98.0, with
 `oxlint-tsgolint` 7.1.2000 for the type-aware rules, which reads deprecations too), so rules that need types (`strict-boolean-expressions`,
 `no-unsafe-*`) hold. `docs/` and `archive/` aren't linted. **Tests are linted as code is,** every limit included: a `describe` is a
 function, so one over 50 lines is refused, and a test file is split into `describe`s by subject (cl-vk7's msg 99).
+
+**A check is added in three places, and a test holds them to each other** (slice-038a): its name in `DEV_CHECK_TYPES`
+(`packages/vitest-preset/src/daily/devCheck.contract.ts`), its task in moon's files, and its name in the root's `check` and
+`check:all`. Then `pnpm dev-checks:write`, and the diff of `dev-checks.json` is read in review: a package gone from a check
+is asked about by name. In code a check is named by `devCheck("…")`. Moon's files are written in the forms `moonForms.ts`
+lists; a new one is added there once what it does to a check has been looked at.
 
 **A test over a limit is split, never squeezed** (devalbo, 2026-12-20, to cl-vk7, given in its msg 212: "add extra
 file/test cases rather than try to avoid max line limits when dealing with tests!"): a new case gets its own `it`, and a
@@ -120,13 +131,14 @@ upgrade of oxlint can change the lists and their defaults, so it's read again at
 
 **Set here, beyond the categories:**
 
-| Rule                                         | Holds                                                                                |
-| -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `typescript/no-explicit-any`                 | no `any`                                                                             |
-| `typescript/no-non-null-assertion`           | no `!` after a value; narrow it instead                                              |
-| `typescript/no-unnecessary-condition`        | no check the types already settle                                                    |
-| `typescript/consistent-type-assertions`      | `"assertionStyle": "never"`: no `as`, no `<T>x`; a value is parsed (zod) or narrowed |
-| `typescript/prefer-readonly-parameter-types` | off                                                                                  |
+| Rule                                         | Holds                                                                                                           |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `typescript/no-explicit-any`                 | no `any`                                                                                                        |
+| `typescript/no-non-null-assertion`           | no `!` after a value; narrow it instead                                                                         |
+| `typescript/no-unnecessary-condition`        | no check the types already settle                                                                               |
+| `typescript/consistent-type-assertions`      | `"assertionStyle": "never"`: no `as`, no `<T>x`; a value is parsed (zod) or narrowed                            |
+| `typescript/prefer-readonly-parameter-types` | error, but in the sections still to be cleared (`packages/limits/src/lint/readonlyTypes.ts`), one cleared a day |
+| `typescript/no-restricted-types`             | `Map` and `Set` aren't written as types, but in the same file's sections                                        |
 
 **Fences, by folder** (`no-restricted-imports` and `no-restricted-properties`, each refusal saying why):
 
@@ -168,6 +180,8 @@ own limits (§ How it's run): `complexity` 8, `max-depth` 3, `max-lines` 200 and
 `max-statements` 15. Run by hand, `npx oxlint -c .oxlintrc.smells.json packages`, as the dailies do (item 8); a check
 for them is slice-010's. Aim for them; the lint's limits are where it refuses.
 
+**The dailies count these seven, and each rule bfg-mono-repo has on that `pnpm check` doesn't hold,** by `pnpm lint-dailies` (slice-023b): `oxlint.dailies.config.ts`, its rules by name in `packages/vitest-preset/src/daily/lintCounts/dailyRules.ts`. A `design` rule is counted by folder; a `layout` rule, put right by blank lines, braces or order alone, goes into one number. **bfg's eleven plugins are counted by `pnpm lint-dailies` too** (slice-023d), and don't fail a check. What each counts is in `packages/lint/README.md`.
+
 ## 3. Not in any config, held by hand
 
 - **This page's numbers kept to `LIMITS` by hand,** at each review: no test reads this page, which is written on
@@ -179,7 +193,13 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
   (slice-022a, A15; devalbo: "yeah, i don't think we need disk kills at all"): the command's own runs on a `node:vfs` tree,
   stopped at each writing call; a watch for a file appearing comes after a short run has ended on macOS, and a kill never
   tested a power cut's durability.
-- **Every string branded,** tests too (AGENTS.md, devalbo 2026-12-05): no check holds it yet; reviews do.
+- **No check is switched off in the code without its row** (slice-040): `switched-off-checks` refuses a comment that hides a lint rule, a type error or coverage, a lint rule set off, and the like, but where `switched-off-checks.approved.json` has a row, which is devalbo's to approve and whose count only goes down. A new tool with a comment of its own that switches it off is added to the check with the tool. `packages/limits/README.md` has each kind.
+- **Write a closed set once, and take the others from it** (slice-023e1; devalbo's list of the ones there were). Where two only happen to match, say `distinct set: <why>` above one. `closed-sets-spelled-once` holds it.
+- **A doc on `records` links to a file on `main` by its path,** as it will be once it's archived there, so `doc-links` holds it (slice-023e). On `records` by itself such a link opens nothing.
+- **A package's code smells only go down** (slice-023a): `code-smells` counts 23 in its source and in its tests, each count held to its row in `code-smells.approved.json`. Import out of a folder by `#src/…` or `#tests/…`, and give each test its Arrange, Act and Assert. Clear one, and the row comes down with it, by `--today`; raising one takes devalbo's words. `packages/lint/README.md` has the 23.
+- **What nothing uses is listed each day,** by `pnpm dead-code`, knip run with the tests and without (slice-023c). It stops nothing. An exception in `knip.jsonc` is for what knip can't see, and says why.
+- **What a function is given, it can't change** (slice-040a): each parameter's type is readonly, and a type says `ReadonlyMap` or `ReadonlySet`; `new Map()` inside a function is fine. A schema's type is `Inferred<typeof schema>`. A function that would fill what it's given returns the new value. The lint can't see a field of a mapped type, so reviews hold that.
+- **Every string branded,** tests too (AGENTS.md, devalbo 2026-12-05). **A listed file that's edited at all, or moved, comes down to none** (devalbo, 2026-12-24, asked whether a file only moved keeps its place on the list: "no"). **`naked-types` holds it:** a `string` or `number` written as a type fails, but in the files `naked-types.approved.json` lists, whose counts only go down. `X[number]`, one of a list's items, is let by. **A type is borrowed only from where its value comes from** (devalbo, 2026-12-24): `AddressInfo["port"]` for a port, and never `ReadonlySet<unknown>["size"]` for a count.
 - **Git only behind its interface** (devalbo, 2026-12-14: "make sure that if there is never a repo, dalbo can still work on
   just a directory of documents where stuff is tracked but all done manually"): nothing but `Code`'s implementer asks git or
   takes its being there for granted, and a new fact has a commit or a branch only where it's about one, or may leave it out.
@@ -187,6 +207,8 @@ for them is slice-010's. Aim for them; the lint's limits are where it refuses.
   and port.
 - **The rest of [getting started](processes/getting-started.md)'s 2:** zod through `value(…)`, browser-ready,
   coverage, no real git in tests, no dependency unasked.
+
+**A view picks from an answer that's whole** (devalbo, 2026-12-24: "when we're computing views, we should return the full data and let the views cherry pick what they need in a mapping/rendering exercise"). One function works out the answer, as data with a schema, leaving nothing out for how it looks; another maps it to what's shown. A web page is to read the same answer (devalbo: "because these views will eventually go to web as well, but don't want to need to be literally constrained by what CLI views are showing"), so it has whole ids, hashes and times, and no widths, colors or shortened words. Reviews look for a filter or a cut in the first, and for anything worked out in the second.
 
 ## 4. The types (`tsconfig.base.json`)
 
@@ -204,7 +226,7 @@ and let it.
 
 ## 6. Commits (`.commitlintrc.json`, the `commit-msg` hook)
 
-A subject only: `body-empty` and `footer-empty`, as errors, so no body and no `Co-Authored-By` (practice P19). A merge's, a cherry-pick's or a revert's message is its subject alone too: while one is in progress the hook refuses any line after the subject, git's `# Conflicts:` lines among them, which git keeps in a merge committed
+A subject only: `body-empty` and `footer-empty`, as errors, so no body and no `Co-Authored-By` (practice P19). **`commit-messages` holds it past the hook** (slice-023g): `pnpm check` refuses a commit on the branch with any line after its subject, or none at all. The subject's form is the hook's alone. A merge's, a cherry-pick's or a revert's message is its subject alone too: while one is in progress the hook refuses any line after the subject, git's `# Conflicts:` lines among them, which git keeps in a merge committed
 with `--no-edit` and commitlint reads as comments (`packages/dalbo/bin/commitMsg.ts`, slice-029; devalbo: "Refuse any
 merge body"). Commit one with `-m "<subject>"`. The
 subject's form is the process's, not the hook's: `<kind>: <line>` on a slice branch, lowercase; `records: <line>` on

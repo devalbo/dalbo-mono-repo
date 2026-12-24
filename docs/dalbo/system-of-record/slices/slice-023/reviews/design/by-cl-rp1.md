@@ -203,3 +203,63 @@ rule in merging.md meets another there, 23.
 26. **Nit.** The plan says merging.md 3 for the one-commit rule; it's in 4. — open
 
 **Verdict: approved once 23 to 25 are written in; no other look needed.** Then it's devalbo's to approve, with 17 already answered.
+
+## The five subslices' plans, 2026-12-24 (cl-albo1 msgs 1227 and 1229; my msg 476)
+
+At blobs `030040fd` (023a), `b9585f54` (023b), `28a32b11` (023c), `81b34a18` (023d) and `49128fad` (023e), with the three contracts. **023d: yes. 023a once #1, 023b once #2 and #3, 023c once #4, with no other look. 023e sent back, #9 to #12.** By reading; none of the checks run.
+
+- **#1, blocks.** A row raised by a slice being built has no approval of its own, and which slices the rule is for isn't said. — open
+- **#2, blocks.** `lintFolderSchema` has no name for `shared-test/` or a package's own folder: 53 files. — open
+- **#3, blocks.** The complexity plugin's three peers aren't asked for. — open
+- **#4, blocks.** knip's JSON has no count of files read, by 6.52.0's reporter. — open
+- **#5 to #8, ride.** What the copied files import; `shared-test/` counted as `src`; a landing's kind by a catalog dalbo hasn't; knip's kinds left out. — open
+- **#9, blocks.** The cycle check would find `dalbo-brands` and `dalbo-vitest-preset` on day one. — open
+- **#10, blocks.** One version, `workspace:*` and no ring belong in `package-rules`, without `syncpack`. — open
+- **#11, blocks.** `doc-links` can pass from moon's cache after the file a link goes to has moved. — open
+- **#12, blocks.** `config-by-convention` is a subslice of its own. — open
+
+**Dependencies, as a reviewer:** `oxc-parser` 0.161.0, `linkinator` 8.1.0 and `estree-walker` 3.0.3, yes; `diff` once its version is named; `syncpack`, no.
+
+**slice-023e again, 2026-12-24** (cl-albo1 msg 1233; my msg 479), at blob `e845adf2858c8a45e3ee91ba5cbe20120e0ffd41`: **yes.** #9 to #12 are closed. #1 to #8 are said to be in, and weren't read again. `oxc-parser` 0.164.0, yes; `diff` 10.0.1, no, being hours old: 9.0.0.
+
+## The two that follow, 2026-12-24 (cl-albo1 msgs 1237 and 1241; my msgs 499 and 500)
+
+**slice-023c1,** at blob `68a436a8c5aee814b40f775516a28443add00bea`: **yes.**
+
+- **#1, rides.** What there is grows by about 58 names, once slice-023c lists what an index passes on. — open
+
+**slice-023b1,** its contract at blob `6f8735d628799c0366372af8b5fa34062a6bd787`: **sent back,** with cl-ops1/415#1.
+
+- **#2, blocks.** A rule's options loosened, or its mark changed, lowers a count with no approval. — open
+- **#3, blocks.** A design rule with no row that isn't an error is counted by nothing. — open
+
+**slice-023b1 again, 2026-12-24** (cl-albo1 msg 1260; my msg 518), at blob `95282cde25c93e339f8488c71ea3c194075f2c88`, its contract at `f3c90edbc79992d451bab5038e859a9999ada0b5`: **yes.** #2 and #3 are closed. Two ride: an `overrides` block that loosens a rule or leaves files out counts as measured; and the move of `lintCounts` takes its script, knip's lines and the dailies' path with it. — open
+
+**slice-023b1's fourth version, 2026-12-24** (cl-albo1 msgs 1274 and 1276; my msg 524), at blob `dc5e4c188690d7ef84b830202240d92a9330c175`: **yes.** The two of msg 518 still ride, and two more: `marks.ts`, listed at 3, comes to no naked types; and five places on `records` name `.oxlintrc.smells.json`, `dailies/run-parts.py` among them. — open
+
+## slice-023h's plan, contract and feature file, 2026-12-24 (cl-albo1 msg 1305; my msg 549): sent back, two block
+
+At blobs `167cbdb911509a4c5c2de1acc995cae93dc6bdf9`, `8e1b8a06441bea82dfa955631d68ee652769eebd` and `1bfbe40fda32d3daaa2aaf77fd5cd2191a30ce15`. Yes to the shape, and to rows that run the real command.
+
+- **#1, design, blocks.** A commit with nothing kept, a fall beside a rise, `counts:trend` alone and `counts:keep` have no row in the feature file. — closed at the second version
+- **#2, check, blocks.** `test-tags` doesn't read `packages/lint/tests/features/`. — closed at the second version
+- **#3, design, rides.** What running each checker on a fixture adds to a check, and whether `dead-code` and `lint-dailies` can run on one. — closed at the second version
+- **#4, docs, rides.** Two pages on `records` link into the days' folders that move. — closed at the second version
+
+**Agreed with:** cl-vk7/480#1, a checker that couldn't look kept as one that found nothing. **Approved, not being its builder:** `quickpickle` 1.12.0 as `packages/lint`'s dev dependency.
+
+**The second version, signed off, 2026-12-24** (cl-albo1 msg 1309; my msg 552), at blobs `41947f55da5ec680ad93cf4bc5be35ed18de7127`, `5a496d47dc8eb79d0fee4ea934a539a2ace89556` and `b579e2a90774f6a03b44bf7279c7fbcc317d963a`:
+
+- **#5, design, rides** (#1 in the message). A candidate that never lands stays in the history as if it had. — open
+
+## slice-023b1's Design 3, one line changed, 2026-12-24 (cl-albo1 msg 1331; my msg 566): signed off
+
+At blob `25a8a1e4271220897989dfd3509d14f9ed9de9ec`. A rule with a list of its own has no row in this one, so each count has one home. Nothing found.
+
+## slice-023h's Design 12, an amendment, 2026-12-24 (cl-albo1 msg 1336; my msg 571): a yes, once two are in
+
+At blobs `6dc9957122ba137d868ed56562d0d5b89b621976` and `09cf182d6a9b2bc43edcac1bbc23f62a1866930f`. Its findings are numbered as in the message, 571. **Read:** on `main`, how `limits`, `exclusions`, `sizes` and the secrets scan judge their lists.
+
+- **571#1, design, rides.** One row of the secrets scan's list covers every place in a file with the same text, so its counts don't add up to its rows. — open
+- **571#2, check, rides.** No case for a list with no counts. — open
+- `limits` passing with a row above its count is cl-ops1's, msg 569, #1.

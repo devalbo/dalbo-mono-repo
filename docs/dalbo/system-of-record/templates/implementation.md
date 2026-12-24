@@ -49,6 +49,7 @@ How design.md is built. <Its branch, and whether it lands alone or with its pare
 
 ## The parts, in order
 
+0. **`git merge main`,** or the parent's branch where the slice has one that's started; then the contract check (the guide's building, 1).
 1. **<Part>:** <what it builds, on what the part before built; each a commit, each compiling with
    its unit tests at 100% coverage.>
 

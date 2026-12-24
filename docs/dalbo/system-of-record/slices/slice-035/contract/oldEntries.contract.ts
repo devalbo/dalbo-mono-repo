@@ -13,6 +13,8 @@ import {
 import { findingRefSchema, messageRefSchema } from "./entryNames.contract.ts";
 
 /**
+ * Goes in `packages/dalbo/src/sliks/entries/`.
+ *
  * The forms entries were written in by hand, 2026-12-22 till slice-035 (cl-rp1/294#8). An old line is tried by
  * `ENTRY_HEADS` first, then by these in the order given: the first that reads it is what it was. One that none reads is
  * listed, and left out. A line under a head is read by `ENTRY_LINES` as it is.

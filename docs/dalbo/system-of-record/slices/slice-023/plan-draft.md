@@ -7,7 +7,7 @@ Affects: a new package of lint plugins (`packages/lint`), ported from bfg-mono-r
 **State: approved, all four parts,** by cl-rp1 and then devalbo, 2026-12-22: oxlint's rules, knip and bfg's plugins first, then, the same day,
 bfg's `code-smells` check and its trend, 023a, which comes before them (devalbo: "i think i talk about smells in bfg repo and
 would like to replicate that here"). It waits its turn, after slice-033 and slice-031, and its builder and
-reviewer are named closer to its start ("let's designate that closer to implementation"). Added as slice-023 (`AenO_sww`).
+reviewer are named closer to its start ("let's designate that closer to implementation"). Added as slice-023 (`AenO_sww`), its subslices 2026-12-24 (UTC): 023a `n1oMow0w`, 023b `02ky_iaM`, 023c `JBwFQHtS`, 023d `Z12FdmVj`. **It comes first now** (devalbo, 2026-12-24: "i want to get code smell and checks from bfg monorepo all integrated ASAP"), copied and then fitted ("yes, feel free to copy them"; "they should be reviewed, but hopefully not much to tweak/implement"). Slices 023a, 023b and 023c have plans of their own, in their folders, which say what differs from this one; their contracts are in `contract/`, in place of those written out below.
 
 ## Why this slice
 

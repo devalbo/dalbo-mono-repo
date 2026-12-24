@@ -60,15 +60,26 @@ const standingIn = (tasks: TasksText): TasksText => {
   );
 };
 
+/** dalbo's own `moon.yml`, as far as its `quick-unit` goes: the groups that names, and what it adds to the inputs (cl-rp1/485). */
+const addedBy = (dalbo: TasksText): TasksText => {
+  const groups = dalbo.split("\n").filter((line) => /^ {2}(?:docs|written): \[/u.test(line));
+  const task = dalbo.split(/^ {2}(?=[\w-]+:$)/mu).find((part) => part.startsWith("quick-unit:"));
+  return tasksTextSchema.parse(`fileGroups:\n${groups.join("\n")}\ntasks:\n  ${task ?? ""}`);
+};
+
 const USES = { brands: [], "store-sqlite": ["brands"], dalbo: ["store-sqlite"] } as const;
 
-/** The small workspace under `tasks`: write a file of it, or run every `quick-unit` and hear which ran. */
-export const quickWorkspace = (tasks: TasksText) => {
+/** The shell's environment without moon's own: run by moon, as `pnpm check` runs this, the moon within took the outer one's workspace. */
+const outsideMoon = (): NodeJS.ProcessEnv =>
+  Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("MOON_")));
+
+/** The small workspace under `tasks`, its dalbo adding what `dalbo` does: write a file of it, or run every `quick-unit` and hear which ran. */
+export const quickWorkspace = (tasks: TasksText, dalbo: TasksText) => {
   const folder = tempFolder("dalbo-quick-");
-  const write = (path: string, text: string): void => {
+  const write = (path: unknown, text: unknown): void => {
     const at = join(folder, inWorkspaceSchema.parse(path));
     mkdirSync(dirname(at), { recursive: true });
-    writeFileSync(at, text);
+    writeFileSync(at, String(text));
   };
   write(".gitignore", ".check\ncache\nran.log\nbin-of-git\n");
   write(".git/HEAD", "ref: refs/heads/main\n");
@@ -86,6 +97,8 @@ export const quickWorkspace = (tasks: TasksText) => {
       write(`packages/${name}/${file}`, `${file} 1\n`);
   }
   write("packages/store-sqlite/src/migrations/one.sql", "one 1\n");
+  const given = `tags: ["library"]\ndependsOn: ${JSON.stringify(USES.dalbo)}\n${addedBy(dalbo)}`;
+  write("packages/dalbo/moon.yml", given);
   const log = join(folder, "ran.log");
   const ran = async (): Promise<readonly Ran[]> => {
     writeFileSync(log, "");
@@ -94,7 +107,7 @@ export const quickWorkspace = (tasks: TasksText) => {
     execFile(
       join(ROOT, "node_modules", ".bin", "moon"),
       ["run", ":quick-unit"],
-      { cwd: folder, env: { ...process.env, PATH: path } },
+      { cwd: folder, env: { ...outsideMoon(), PATH: path } },
       (failed, stdout) => {
         if (failed === null) resolve(null);
         else reject(new Error(`moon: ${stdout}`, { cause: failed }));

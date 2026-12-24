@@ -1,7 +1,11 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 
-/** The ids, words and closed lists the acts' rows are made of (`acts.contract.ts`). What each means is in `contract.md`. */
+/**
+ * Goes in `packages/facts/src/acts/`.
+ *
+ * The ids, words and closed lists the acts' rows are made of (`acts.contract.ts`). What each means is in `contract.md`.
+ */
 
 // ---- Ids and numbers
 
@@ -43,6 +47,12 @@ export const triedFreeTextSchema = defaultBranded(
   z.string().min(1).max(4000).regex(ON_ONE_LINE, "what came of it is one line"),
 ).schema();
 export type TriedFreeText = Inferred<typeof triedFreeTextSchema>;
+/** What an answer to a message says: what it waits for, what it needs to know, why not. */
+export const answerFreeTextSchema = defaultBranded(
+  "AnswerFreeText",
+  z.string().min(1).max(4000).regex(ON_ONE_LINE, "what an answer says is one line"),
+).schema();
+export type AnswerFreeText = Inferred<typeof answerFreeTextSchema>;
 /** An entry read in from an old message, whole, in its writer's words. */
 export const readInSubjectFreeTextSchema = defaultBranded(
   "ReadInSubjectFreeText",
@@ -51,6 +61,29 @@ export const readInSubjectFreeTextSchema = defaultBranded(
 export type ReadInSubjectFreeText = Inferred<typeof readInSubjectFreeTextSchema>;
 
 // ---- The closed lists
+
+/**
+ * Why an ask was unwarranted, a closed list (devalbo, 2026-12-23: "we should standardize the reason"), each one its sender can act on:
+ * it was news; it asked somebody else; it was done or answered already; none of those, in words.
+ */
+export const unwarrantedIsSchema = z.enum([
+  "asks-nothing",
+  "asks-another",
+  "asked-before",
+  "other",
+]);
+export type UnwarrantedIs = Inferred<typeof unwarrantedIsSchema>;
+
+/** The kinds of answer to a message that asked. `other` is none of those before it, and says why. `unwarranted`: it needn't have asked me. */
+export const askAnswerIsSchema = z.enum([
+  "done",
+  "later",
+  "question",
+  "declined",
+  "unwarranted",
+  "other",
+]);
+export type AskAnswerIs = Inferred<typeof askAnswerIsSchema>;
 
 /**
  * A part of a slice: `design`, `build`. **A word, and no closed list:** its workflow has the parts there are, and an act

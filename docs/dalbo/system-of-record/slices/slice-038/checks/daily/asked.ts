@@ -1,12 +1,9 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import {
-  checkedPackageSchema,
-  type DevCheckProblem,
-} from "../../../src/daily/devCheck.contract.ts";
+import type { DevCheckProblem } from "../../../src/daily/devCheck.contract.ts";
 import { devCheckNamesIn } from "../../../src/daily/devCheckFiles.ts";
-import { devCheckProblems } from "../../../src/daily/devCheckProblems.ts";
+import { devCheckProblems } from "../../../src/daily/devChecks.ts";
 
 /**
  * This repo's own scripts, moon files and `dev-checks.json`, as text by path, for a case to change one of them
@@ -18,7 +15,14 @@ export type Files = Readonly<Record<string, string>>;
 
 export const OURS: Files = Object.fromEntries(
   globSync(
-    ["package.json", "dev-checks.json", "moon.yml", ".moon/tasks/*.yml", "packages/*/moon.yml"],
+    [
+      "package.json",
+      "dev-checks.json",
+      "moon.yml",
+      ".moon/workspace.yml",
+      ".moon/tasks/*.yml",
+      "packages/*/moon.yml",
+    ],
     { cwd: ROOT },
   ).map((file) => [file, readFileSync(join(ROOT, file), "utf8")]),
 );
@@ -43,27 +47,8 @@ export const scripted = (
   return { ...files, "package.json": JSON.stringify(written) };
 };
 
-const PACKAGES = /^(?:packages\/(?<name>[^/]+)\/)?moon\.yml$/u;
-
-/** The files as what reads them takes them: moon's shared ones apart from each package's. */
-const grouped = (files: Files): Parameters<typeof devCheckNamesIn>[0] => ({
-  packageJson: files["package.json"] ?? "",
-  kept: files["dev-checks.json"] ?? "",
-  shared: Object.entries(files).flatMap(([file, text]) =>
-    file.startsWith(".moon/tasks/") ? [text] : [],
-  ),
-  own: new Map(
-    Object.entries(files).flatMap(([file, text]) => {
-      const own = PACKAGES.exec(file);
-      return own === null
-        ? []
-        : [[checkedPackageSchema.parse(own.groups?.["name"] ?? "root"), text] as const];
-    }),
-  ),
-});
-
 export const problemsIn = (files: Files): readonly DevCheckProblem[] =>
-  devCheckProblems(devCheckNamesIn(grouped(files)));
+  devCheckProblems(devCheckNamesIn(files));
 
 /** Each problem in a line, in order of its words, so a case says all there are and nothing of their order. */
 export const saidOf = (files: Files): readonly string[] =>

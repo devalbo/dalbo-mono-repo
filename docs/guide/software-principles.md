@@ -58,6 +58,10 @@ checkout's path; once dalbo ships it (item 188), its copy in `node_modules/dalbo
 7. **Layered and composable. Decomposability drives testability.** Operations are small commands returning
    structured results; one command surface serves people, scripts, agents and tests; platform differences and the
    clock are adapters injected as context, the seams. _Here:_ the contract's [seams](#seams) table.
+   **<a id="views-and-commands"></a>Views and commands stay distinct** (devalbo, 2026-12-23: "i definitely want to keep visualization separate from editing/updating"; then
+   "nothing precludes IO from a webtool, but from an architecture, the command and views should stay distinct (button/menu level coupling is understandable, but we need to get
+   the individual parts working well before we go there)"). A view is given data and draws it, and starts no change. A change is a command, the same one from a terminal or a page.
+   A page may join the two at its buttons and menus, and nowhere below them, once each works well by itself. _Not held yet:_ no check keeps a view from importing a command that writes.
 8. **Testability is maintainability. Hard to test means badly factored:** refactor the code, don't grow the test.
    Every feature has its tests. _Here:_ coverage at 100% from the unit tests; "Hard to test is a design fault: rewrite
    it" ([principles.md](principles.md#hard-to-test-is-a-design-fault-rewrite-it)).
@@ -136,18 +140,19 @@ costs little when it's wrong; one that can't is asked first.
 
 ## When in doubt
 
-| Situation                            | Default move                                                        |
-| ------------------------------------ | ------------------------------------------------------------------- |
-| A type error at a call site          | Fix the type where it's defined; parse or construct, never cast     |
-| Untrusted input arrives              | Parse it at the boundary, with its schema; trust it after           |
-| A value "can't" be missing           | Throw; don't `!` it or default it away                              |
-| A test is hard to write              | Refactor the code, don't grow the test; find the missing seam       |
-| A change breaks a test               | Decide: wrong code or wrong expectation; never edit it silently     |
-| Code and its tests both need tidying | One, its tests passing; then the other, in a commit of its own (8)  |
-| Code that waits or asks the time     | Give it a clock; step it by hand in tests                           |
-| A check varies with load             | Look first for logic tangled with timing (14)                       |
-| A new operation                      | A command returning a structured result, its adapters injected      |
-| A limit, or a rule for how to behave | None till something seen calls for it; then with what was seen (18) |
-| A number in the code                 | A named parameter, or worked out from one (19)                      |
-| A library                            | Portable, strictly typed, maintained; ask first, exact version      |
-| A real decision                      | Write it down, with what was rejected and why, quoted and dated     |
+| Situation                            | Default move                                                           |
+| ------------------------------------ | ---------------------------------------------------------------------- |
+| A type error at a call site          | Fix the type where it's defined; parse or construct, never cast        |
+| Untrusted input arrives              | Parse it at the boundary, with its schema; trust it after              |
+| A value "can't" be missing           | Throw; don't `!` it or default it away                                 |
+| A test is hard to write              | Refactor the code, don't grow the test; find the missing seam          |
+| A change breaks a test               | Decide: wrong code or wrong expectation; never edit it silently        |
+| Code and its tests both need tidying | One, its tests passing; then the other, in a commit of its own (8)     |
+| Code that waits or asks the time     | Give it a clock; step it by hand in tests                              |
+| A check varies with load             | Look first for logic tangled with timing (14)                          |
+| A new operation                      | A command returning a structured result, its adapters injected         |
+| A page that shows and changes things | A view given its data, and the commands there are, met at a button (7) |
+| A limit, or a rule for how to behave | None till something seen calls for it; then with what was seen (18)    |
+| A number in the code                 | A named parameter, or worked out from one (19)                         |
+| A library                            | Portable, strictly typed, maintained; ask first, exact version         |
+| A real decision                      | Write it down, with what was rejected and why, quoted and dated        |

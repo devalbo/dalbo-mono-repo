@@ -9,7 +9,7 @@ import {
 
 /**
  * slice-041: a test of what isn't built yet, let by. By cl-albo1, 2026-12-23, from cl-rv1's `checks/qualified.contract.ts`,
- * which its checks were written from. In `packages/dalbo/src/views/`, to the line that says otherwise.
+ * which its checks were written from. In `packages/dalbo/src/pages/views/`, to the line that says otherwise.
  */
 
 /** A command, or a command's option, that's planned: `next`, `slice link`, `next --all`. */

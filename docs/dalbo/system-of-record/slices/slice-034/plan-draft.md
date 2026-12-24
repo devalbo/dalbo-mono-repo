@@ -27,11 +27,12 @@ One net, kept as data, says every step from idea to landed and who takes it. It'
 - [ ] Rework is in it, each kind going back to where that work is done.
 - [ ] Landing on a parent and on `main` are told apart, and a parent waits for its subslices.
 - [ ] It shows who's free, and the steps each could start now, further slices' included; a clanker with nothing to start is named. **And whom to poll next,** with why; steps that are devalbo's own told apart from those that only wait for a poll.
+- [ ] **Each hand-off between clankers is in the picture:** from whom, to whom, what, and whether it's been seen and taken up (devalbo, 2026-12-24: "these handoffs (e.g. albo1 -> ops1) need to be able to be visualized in petrinets").
 - [ ] Each slice not landed or dropped is shown where it is now, read only; where dalbo's rows can't say exactly, the picture says so, never a guess.
 
 ## Design and contracts
 
-**In two subslices, the spike first,** since what it finds decides the rest.
+**In three subslices, the two spikes first,** since what they find decides the rest: **drawing it** (1a), **checking and running it** (1b), then the net (2). The spikes were one till 2026-12-23. They're apart because they're judged apart: a picture by devalbo looking at it, a check by a fault planted (devalbo: "we'll need a spike for visualization of the petrinet if that hasn't been called out already").
 
 ### 1. The spike: libraries
 
@@ -39,15 +40,16 @@ A finding, no code kept, in a scratch folder. Nothing is added to the repo witho
 
 **Looked up on npm, 2026-12-22; none installed or tried:**
 
-| For                                | Candidate                     | Licence    | Its dependencies           | Why look                                                                                    |
-| ---------------------------------- | ----------------------------- | ---------- | -------------------------- | ------------------------------------------------------------------------------------------- |
-| drawing                            | Mermaid, as the guide has now | MIT        | none here: GitHub draws it | no new dependency; no real Petri net shapes, and it lays out a big net badly                |
-| drawing                            | `@viz-js/viz` 3.32.0          | MIT        | none                       | Graphviz in WebAssembly: circles and bars, an SVG anywhere                                  |
-| drawing                            | `@terrastruct/d2` 0.3.0       | MPL-2.0    | none                       | slice-032 is to try it already; one answer for both                                         |
-| drawing, and moving tokens by hand | `petrinet-io` 0.4.1           | Apache-2.0 | 7                          | an editor in the browser; reads and writes PNML                                             |
-| checking and running               | `libpetri` 10.3.0             | Apache-2.0 | none                       | typed, tokens that carry data, checks built in; 66 versions in ten months, so it moves fast |
-| checking and running               | `petri-ts` 0.2.0              | MIT        | none                       | small, 0.03 MB; lists every state a net can reach                                           |
-| checking                           | our own                       | -          | -                          | the trial's check is about 40 lines of Python                                               |
+| For                               | Candidate                                                 | Licence           | Its dependencies             | Why look                                                                                                                                                                                                    |
+| --------------------------------- | --------------------------------------------------------- | ----------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| drawing                           | Mermaid, as the guide has now                             | MIT               | none here: GitHub draws it   | no new dependency; no real Petri net shapes, and it lays out a big net badly                                                                                                                                |
+| drawing                           | `@viz-js/viz` 3.32.0                                      | MIT               | none                         | Graphviz in WebAssembly: circles and bars, an SVG anywhere                                                                                                                                                  |
+| drawing                           | `@terrastruct/d2` 0.3.0                                   | MPL-2.0           | none                         | slice-032 is to try it already; one answer for both                                                                                                                                                         |
+| drawing                           | `petrinet-io` 0.4.1                                       | Apache-2.0        | 7                            | an editor in the browser; reads and writes PNML; an editor first, so only if it can be used to show alone                                                                                                   |
+| drawing, running and playing back | `@hashintel/petrinaut` 0.0.23, and `petrinaut-core` 0.0.6 | MIT or Apache-2.0 | 21, and React 19; the core 8 | asked for by devalbo, 2026-12-23. Made for this: tokens that carry data, a run played back, a read-only view for a page of ours, from our own data. Its README: "under development and not ready for usage" |
+| checking and running              | `libpetri` 10.3.0                                         | Apache-2.0        | none                         | typed, tokens that carry data, checks built in; 66 versions in ten months, so it moves fast                                                                                                                 |
+| checking and running              | `petri-ts` 0.2.0                                          | MIT               | none                         | small, 0.03 MB; lists every state a net can reach                                                                                                                                                           |
+| checking                          | our own                                                   | -                 | -                            | the trial's check is about 40 lines of Python                                                                                                                                                               |
 
 **First, what's to be recorded:** [fields.md](fields.md), each thing the net needs, the row that holds it, whether anything writes it yet, and what the spike fakes.
 
@@ -61,6 +63,33 @@ A finding, no code kept, in a scratch folder. Nothing is added to the repo witho
 6. Can a step have a time, and can it say how long the rest should take?
 7. Can clankers, branches and the machine be tokens shared by many slices, with some steps put before others?
 8. PNML, the standard file for a Petri net: worth writing, so other tools can open it?
+
+**The view and the commands stay distinct** (devalbo, 2026-12-23: "i definitely want to keep visualization separate from editing/updating"; then "nothing precludes IO from a webtool, but from an architecture, the command and views should stay distinct (button/menu level coupling is understandable, but we need to get the individual parts working well before we go there)").
+
+- **The view is given data and draws it.** It imports no command, and keeps nothing of its own that dalbo doesn't.
+- **What changes something is a command,** the same one the terminal runs, with the same checks and signed the same way. Where a slice is moves by those alone; the net itself by its data, reviewed as any change is.
+- **A page may join the two later, at its buttons and menus:** one that runs a command, and a view that then draws what's so. Never a token dragged that writes by itself.
+- **Not in this slice.** First the view works well, and the commands do.
+
+So the spike judges how each draws. An editor in one is no reason for it, and none against, so long as it can be used without.
+
+**1a, drawing it: what it's to show,** and so what each candidate is tried on. The library questions above that are its own are 1, 4, 5 and 8.
+
+1. **Where things are now:** a slice's token on its place, and a finding's, from today's rows; not only the empty net.
+2. **Whose turn it is, by color:** 🔴 owed now, 🟢 done, ⚪ waiting, as the design queue has (devalbo, 2026-12-23: "this is pretty good"), with the clanker's name ([turns.md](turns.md)).
+3. **Many slices at once,** without it becoming a tangle: one net with several tokens, or a small one a slice.
+4. **How it got here:** one slice's steps played back in order, from the rows.
+5. **Where it's looked at:** GitHub, a browser, and a terminal. Which of 1 to 4 each can do, since GitHub's pictures don't move.
+
+**Petrinaut, what's to be found out** (devalbo: "is petrinaut a visualization option to research? it looked itneresting"). Read in its README and its types, 2026-12-23, and not run:
+
+- **It plays back a simulation. Can it play what really happened,** each step at its own time from our rows? If not, 4 is ours to add, or another's.
+- **Can a token be red, green or white by whose turn it is?** Its "color" is the kind of data a token carries, not how it looks; it has custom visualizers a place.
+- **Can its editor be left out,** and not only switched off? It has `readonly` and a review view, and `PetrinautPreview` takes a net that can't be changed.
+- **What it weighs:** 35 MB unpacked with a code editor in it, and 26 MB for the core. So a page of its own, never in dalbo's command. Is `PetrinautPreview`, its small view, much lighter?
+- **Is it steady enough?** 33 versions, all under 0.1, the newest from 2026-10-29. Our data stays the source, so it could be taken out again.
+
+**Tried on real data:** slice-031e, landed, for 4; the slices open on the day for 1 to 3. **Its finding is one page with each candidate's picture of the same net side by side,** for devalbo to pick from. With slice-032's, which tries D2 for the graph of what each slice needs first: one tool for both, if one will do.
 
 **cl-albo1's guess, to be tried:** our own data and a small check of our own; `@viz-js/viz` or Mermaid to draw.
 
@@ -85,6 +114,8 @@ A finding, no code kept, in a scratch folder. Nothing is added to the repo witho
    | who can act                              | whoever has a request; they act when devalbo has them poll |
 
    **What a message doesn't say is which step it asks for:** "review the contract" and "review for landing" are both a request about a slice. So the picture can't place it, short of reading its words. Proposed: a request may name its step, from the net's own list, refused if the net has no such step.
+
+   **Since then, the acts answer most of that** (devalbo, 2026-12-23: "this turn taking table should be recorded because it drives the petrinet"): what a message does, by slice-035's entries, is the step it takes. The table, and every step of the net matched to an act: [turns.md](turns.md).
 
    **Two limits.** devalbo's own steps (approve, land) aren't messages between clankers, so those come from the rows for them: an ask in `from-<agent>.md` today, the slice's state at a landing. And answering a request isn't always doing it: "changes asked" and "signed off" are both answers, so the answer names the step taken as well.
 
@@ -111,7 +142,21 @@ A finding, no code kept, in a scratch folder. Nothing is added to the repo witho
    - **A branch is a resource where one may write at a time,** as a clanker is: a slice's branch, its owner's; `main`, one landing at a time; `records`, one checkpoint, with no dalbo running. A step takes it and gives it back, so the net shows two landings that would collide, and what a slice that moves everything (031b) shuts out.
    - **Most of it can be read from git:** each branch's head, what it's merged into, how far behind its parent it is. Which commit was checked or signed off is in the messages' entries (item 208).
    - **A worktree may be one too,** since a branch can be checked out in only one. Left to the spike.
-8. **It doesn't move slices.** dalbo refusing a step the net doesn't allow is slice-002c's.
+8. **A hand-off is drawn, not only an arrow between two steps** (devalbo, 2026-12-24, as slice-023d went from cl-albo1 to cl-ops1: "these handoffs (e.g. albo1 -> ops1) need to be able to be visualized in petrinets"). It's where work waits, since nobody reads a message till devalbo has them poll. So each is two places and three steps:
+
+   | Step or place                   | Who                    | The row it's read from                                                | slice-023d, that day            |
+   | ------------------------------- | ---------------------- | --------------------------------------------------------------------- | ------------------------------- |
+   | hands off, a step               | the sender             | the message, its `handed off` entry, and what it's `--about`          | cl-albo1/1388, 15:45 UTC        |
+   | **sent, not seen,** a place     | waits for a poll       | no seen mark                                                          | there as this was written       |
+   | polls, a step                   | devalbo has them do it | the seen mark                                                         | not yet                         |
+   | **seen, not taken up,** a place | the receiver           | seen, and nothing answers it                                          | -                               |
+   | takes it up, a step             | the receiver           | the act that answers it: handed on, sent back, or its work handed off | cl-ops1 to hand it to a builder |
+   - **The token says who and what:** the message, its sender, whom it's for, and the slice and commit. So one net shows albo1 → ops1 → vk7 for any slice, by name, and how long each wait was.
+   - **Two ways to look at it:** a slice's own path, with each hand-off on it; and all the clankers, with what's between each two of them now.
+   - **The trial's net lacks today's:** it goes from `approve` to `to-build` with nobody between. Since 2026-12-24 a design goes to cl-ops1's build queue, which names the builder and the reviewer, and cl-albo1 starts it. So its steps are taken by two roles it hasn't got, the design coordinator and the build coordinator ([roles](../../../../guide/processes/roles.md#design-coordinator)); the net has the role, and the token the clanker. The landing's go is to be drawn as it stands once devalbo has settled whose it is (cl-ops1/607).
+   - **Tried on it in 1a,** with each candidate: slice-023d's hand-offs, from its approval to its landing.
+
+9. **It doesn't move slices.** dalbo refusing a step the net doesn't allow is slice-002c's.
 
 ## Tried, 2026-12-22
 
@@ -139,4 +184,5 @@ Nothing for the spike. The rows its steps are read from are slice-035's, with sl
 - **2026-12-22:** Put on the backlog by devalbo. The poll-next script stays in use (item 209).
 - **2026-12-22:** devalbo: a clanker waiting on a check can answer messages or help others, by how long the check has left. The net, 6.
 - **2026-12-22:** devalbo: branches can be resources and tokens too. The net, 7.
+- **2026-12-24:** hand-offs between clankers to be seen in the net, asked for by devalbo: The net, 8, and a box in Done when.
 - **Next:** waits to be picked up; then the spike.

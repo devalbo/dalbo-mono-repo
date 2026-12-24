@@ -71,6 +71,24 @@ for (const folder of packages) {
   }
 }
 
+/** A package a contract brings, not there yet: set up as `packages/limits` is, with our packages it may use beside it. */
+const newPackage = (folder: string) => {
+  if (existsSync(join(scratch, folder))) return;
+  mkdirSync(join(scratch, folder, "src"), { recursive: true });
+  copyFileSync(
+    join(scratch, "packages/limits/tsconfig.json"),
+    join(scratch, folder, "tsconfig.json"),
+  );
+  const here = join(scratch, folder, "node_modules");
+  mkdirSync(here);
+  const modules = join(scratch, "packages/limits/node_modules");
+  for (const name of readdirSync(modules)) symlinkSync(join(modules, name), join(here, name));
+  for (const [name, own] of ours)
+    if (!existsSync(join(here, name)))
+      symlinkSync(join(scratch, "packages", own), join(here, name));
+  console.log(`  ${folder} isn't there yet: set up as packages/limits is`);
+};
+
 let failed = false;
 const say = (what: string, faults: readonly string[], well: string) => {
   failed ||= faults.length > 0;
@@ -90,6 +108,7 @@ const placed = given.map((from) => {
     process.exit(2);
   }
   const at = join(folder, basename(from));
+  newPackage(folder.split("/").slice(0, 2).join("/"));
   mkdirSync(join(scratch, folder), { recursive: true });
   copyFileSync(from, join(scratch, at));
   const examples = from.replace(/\.contract\.ts$/u, ".examples.ts");

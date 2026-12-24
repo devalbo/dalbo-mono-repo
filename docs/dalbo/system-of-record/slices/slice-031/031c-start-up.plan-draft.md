@@ -4,7 +4,7 @@ Branch `slice-031c-start-up`. Decided by devalbo.
 
 Affects: `packages/dalbo`: its first file, `scrubCheck.ts` and the hooks; the package's README
 
-**State: approved** (devalbo, 2026-12-22: "i approve slice 31c"). Not started: after slice-031d. **slice-031c** (`aoSF2yup`), the last of slice-031 but the daily suite. After slice-031d (devalbo, 2026-12-22: "how about doing 31d before 31c?").
+**State: approved** (devalbo, 2026-12-22: "i approve slice 31c"). **Built by cl-rv1, before slice-038 lands** (devalbo, 2026-12-23: "yes, ok with 31c going before 38 finishes"), after its review of slice-038a. **slice-031c** (`aoSF2yup`). After slice-031d (devalbo, 2026-12-22: "how about doing 31d before 31c?").
 
 ## Why this slice
 
@@ -24,6 +24,8 @@ Nearly all of a dalbo command's time is starting up. Each one loads 850 files, w
 - **The cache helps dalbo's own files,** whose types are taken off at every start. It does almost nothing for Evolu, which goes on costing what it does (Design 4).
 - **On a quiet machine,** that morning: 415 ms of processor time to 271 with the cache alone; by the clock, 294 to 216.
 - **112 scenarios** took a third less processor time with the cache alone, all passing.
+
+**Again on 2026-12-23,** on `main` at `b5aa1686`, `help`, five runs of each after the first, on a busy machine: 0.31 s by the clock to 0.23, and 0.47 s of processor time to 0.30, with the cache. The first run, which fills it, took 0.44 s.
 
 ## Interview
 
@@ -92,4 +94,5 @@ To be measured, above.
 - **2026-12-22:** approved (devalbo, 2026-12-22: "i approve slice 31c").
 - **2026-12-23:** its contract read against slice-031b's signed-off code by cl-albo1: where the tests go, and nothing else.
 - **2026-12-23:** slice-038 goes before it (devalbo, ask 80).
-- **Next:** starts after slices 031d, 031e and 038.
+- **2026-12-23:** brought up to `main` at `b5aa1686` by cl-albo1, its contract passing the contract check; put before slice-038's end by devalbo: "yes, ok with 31c going before 38 finishes". cl-rv1 builds it; cl-rp1 and cl-vk7 review.
+- **Next:** its branch, once devalbo has seen the commands.

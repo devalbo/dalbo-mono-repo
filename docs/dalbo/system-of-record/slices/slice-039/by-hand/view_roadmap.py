@@ -1,5 +1,5 @@
 """python3 -I view_roadmap.py [short|plan|full] [--show-grid]: the open slices, as slice-039 has `dalbo view roadmap`. Reads only.
-short, the default: what's being built or has an owner. plan: the order meant, and what each gives. full: every open slice and column.
+short, the default: what's being built or has an owner, by state, then by roadmap.md's order, then those with no place. plan: the order meant, and what each gives. full: every open slice and column.
 States and names are from the rows in store/; plan's order and words from roadmap.md, "The order now", since no row has them.
 cl-albo1's, by hand till slice-039 is built, 2026-12-23; not dalbo's code. No --all, --owner, --state or --format."""
 import glob, json, os, re, shutil, sys
@@ -61,16 +61,22 @@ def full():
         print("\nnot built yet, in dalbo:")
         for h, b in HOLES: print(f"  {h:<14}{stands(b)}")
 
+def order():
+    """The rows of roadmap.md's table, "The order now"."""
+    text = open(os.path.join(store, "../roadmap.md")).read().partition("\n## The order now\n")[2].partition("\n## ")[0]
+    return [[c.strip() for c in l.strip().strip("|").split("|")] for l in text.split("\n") if re.match(r"\| *\d", l)]
 def short():
+    ranked = [i.split(",")[0] for _, i, _, _ in order()]
+    # a part not added yet, as slice-042a, ranks its whole
+    rank = lambda i: next((n for n, r in enumerate(ranked) if r == i or (r not in S and r[:-1] == i)), len(ranked))
     opened = [i for i in S if is_open(i)]
     own = lambda i: ORDER.index(S[i]["state"]) if S[i]["state"] in ORDER else 2
-    shown = sorted((i for i in opened if S[i]["state"] == "building" or (S[i]["owner"] and S[i]["state"] != "backlog")), key=lambda i: (own(i), S[i]["added"] or "9", i))
+    shown = sorted((i for i in opened if S[i]["state"] == "building" or (S[i]["owner"] and S[i]["state"] != "backlog")), key=lambda i: (own(i), rank(i), S[i]["added"] or "9", i))
     table([["SLICE", "STATE", "NAME"]] + [[i, S[i]["state"] or "-", S[i]["name"]] for i in shown])
     print(f"\n{len(opened) - len(shown)} more open: view roadmap full")
     print("not built yet: " + ", ".join(h.lower() for h, _ in HOLES))
 def plan():
-    text = open(os.path.join(store, "../roadmap.md")).read().partition("\n## The order now\n")[2].partition("\n## ")[0]
-    lines = [[c.strip() for c in l.strip().strip("|").split("|")] for l in text.split("\n") if re.match(r"\| *\d", l)]
+    lines = order()
     if not lines: sys.exit("roadmap.md has no table under The order now")
     out, odd, n = [["#", "SLICE", "WHAT YOU GET", "WHERE IT IS"]], [], 0
     for _, i, gives, where in lines:

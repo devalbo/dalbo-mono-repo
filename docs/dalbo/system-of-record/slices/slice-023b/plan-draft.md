@@ -1,0 +1,75 @@
+# slice-023b: oxlint's own rules, counted with the dailies
+
+Branch `slice-023b-oxlint-dailies`. Decided by devalbo.
+
+Affects: `oxlint.dailies.config.ts` at the root; `packages/vitest-preset/src/daily/lintCounts/`; one moon task, not in `pnpm check`; the dailies' part 8.
+
+**State: approved** 2026-12-24 (UTC) by devalbo: "yes... but we'll need followon slice to ratchet down the metrics that get flagged", at blob `651249377286d933a4b5da978a4868d5c591bf7c`. Drafted the same day by cl-albo1, from [slice-023's plan](../slice-023/plan-draft.md), which devalbo approved 2026-12-22; what differs is in Design, "Changed since it was approved". It waits for nothing. **What it counts is held, and brought down, by slice-023b1,** after it.
+
+## Why this slice
+
+bfg-mono-repo has oxlint's `style` and `perf` rules on, and more by name: 3 arguments at most, no import cycles, how complex a function is. dalbo's daily has seven.
+
+## Interview
+
+- devalbo, 2026-12-24: "i want to get code smell and checks from bfg monorepo all integrated ASAP"; then, of copying bfg's files, "yes, feel free to copy them" and "they should be reviewed, but hopefully not much to tweak/implement".
+- The rest is in slice-023's plan, "Interview".
+
+## Goal
+
+each daily says how many times dalbo's code goes against each of oxlint's rules that bfg uses, and where.
+
+## Done when
+
+- [ ] **Every rule bfg has on is on, by its name,** at warn, each marked `design` or `layout`; a test names any that bfg's config has and the list doesn't.
+- [ ] **`lint-dailies` prints the counts** as the contract has them, and the day's file keeps them.
+- [ ] **The seven rules' trend goes on unbroken:** their limits as now, tests left out.
+- [ ] **`pnpm check` is as it was.**
+- [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
+
+## Design and contracts
+
+### The subslices
+
+One slice, whole: a builder, and one reviewer who isn't the builder, both named at its kickoff.
+
+### The design
+
+1. **Copied, then fitted, in commits of their own.** The first has bfg's files as they are at `7ce6e0de0`, with their tests, each with its source's path and commit at its head. Every one after it is a fitting. So the review reads the fittings, by `git diff` from the first, and doesn't read bfg's again.
+2. **What's copied:** the rules and their settings, from `packages/config/oxlint-config/src/base.ts`.
+3. **The design is slice-023's 4,** as approved. The contract: [lintCounts.contract.ts](../slice-023/contract/lintCounts.contract.ts).
+4. **Changed since it was approved:** its code goes in `packages/vitest-preset/src/daily/`, where what runs daily is, so it needn't wait for slice-023a's package.
+5. **One dependency, for development:** `oxlint-plugin-complexity` 4.2.1 (devalbo approved it 2026-12-22). **None of its peers is added.** `oxc-parser`, `estree-walker` and `diff` are each optional, which this plan had wrong until devalbo asked whether bfg uses them. Only its `standalone` and `diff` entries import them, and oxlint loads neither: tried in a scratch folder without the three, under dalbo's oxlint 1.98.0, it found what it should. **`minLines` is set to 0, as bfg has it:** left out, short functions are passed over.
+
+## Implementation steps
+
+1. The config, its list and marks.
+2. The counts, and the moon task.
+3. The dailies' part 8, and the first count, written below.
+
+## Validation
+
+`lint-dailies` is run by hand and its counts read back against oxlint's own. Then `pnpm check`, and `pnpm check:all` once, on its candidate.
+
+## Timings
+
+Its time over every package, written here.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-24 (UTC):** drafted by cl-albo1, put first by devalbo.
+- **2026-12-24 (UTC):** agreed by cl-rp1 and cl-ops1; three libraries taken out; approved by devalbo.
+- **Next:** started; handed to cl-ops1.

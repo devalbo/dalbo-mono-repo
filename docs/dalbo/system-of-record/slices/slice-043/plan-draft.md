@@ -2,9 +2,9 @@
 
 Branch `slice-043-config`. Decided by devalbo.
 
-Affects: `packages/dalbo`: `src/workspace/`, `Context`, the catalog; the guide's `concepts.md` and `commands.md`; the README
+Affects: `packages/dalbo`: `src/workspace/`, `Context`, the catalog; `facts/parity/writes.ts`, `src/pages/renderCli.ts`, `pages-render.feature`; `packages/store-json`: the four files of `src/pages/` that read the flag, for its new name; the guide's `concepts.md` and `commands.md`; the README
 
-**State: drafted** 2026-12-23 by cl-albo1; to be read by all four, then devalbo's yes. **slice-043** (`MU9hzQHk`), the first part of backlog item 185. **Not on the short list** (devalbo, 2026-12-23). Just before slice-042 when they come up, whose `monitor` section is its first new one.
+**State: approved, the fifth version,** by devalbo, 2026-12-24 (UTC): "i'm good with 43", with its contract, after being walked through it. It went back to design the same day, at devalbo's word to cl-vk7: "if config.json is broken, shouldn't we fail entirely rather than try to fake it?"; then "yes" to "Do you want a broken `config.json` to refuse every command that needs a setting, `poll` included, with the backup kept only for restoring by hand?". Approved before that at blob `252020975a879cc5d0ed4443bb3af6a41b101541`, with `config.contract.ts` at `f4c2fe4dbb924e2dcf9aa6118acedd2b18d7a5db`; what's built stands at `205fcff061d21839cc9691fb27921976d2208b79`, on its branch. **[slice-043](slice.md)** (`MU9hzQHk`), the first part of backlog item 185. Before slices 035 and 042a, which each put a section in the file.
 
 ## Why this slice
 
@@ -15,63 +15,110 @@ What dalbo can be set to do is spread over files, and the one way to know what t
 - devalbo, 2026-12-21: "we should also have the concept of a general "config" interface, where feature flags, workflow state machines, etc, can all be loaded from".
 - devalbo, 2026-12-23, of the monitor's wakes: "should also be configurable via workspace config... feel like we need a workspace config section or subsection of code area with corresponding interface to examine what knobs/dials are available for customization".
 
+- devalbo, 2026-12-23, shown the third version: "i think we should consolidate all config files"; then, offered a folder with a file for each subject: "we should do a single file and keep a backup... i'd rather consolidate for logic and config management".
+
 ## Goal
 
 ```text
 $ dalbo config
-SETTING           NOW   SHIPPED  FROM     WHAT IT DOES
-flags.sliksPages  true  true     file     each message has a page of its own
-$ dalbo config flags.sliksPages
-flags.sliksPages: each message has a page of its own
-  now:      true, from config/feature-flags.json
-  shipped:  true
-  may be:   true or false
+SETTING                    NOW                  SHIPPED  FROM     WHAT IT DOES
+featureFlags.messagePages  true                 true     file     each message has a page of its own
+branchNaming.nameRules     6 rules              same     file     which branch names mean which kind
+branchNaming.branchKinds   main, records, slice…  same   file     what each kind of branch is for
+```
+
+With a comma missing, every command that reads a setting is refused, `poll` too:
+
+```text
+dalbo: CONFIG_INVALID: config.json is wrong, line 4: a comma is missing
+  mend it, then: pnpm dalbo config
+  the last right one, of Dec 23 18:20 UTC, is at <the store's folder>/dalbo-config.backup.json
 ```
 
 ## Done when
 
 - [ ] `dalbo config` lists every setting declared, its value now, what's shipped and where it's from (CONFIG-01).
-- [ ] A setting that isn't described doesn't compile, so the list can't miss one (CONFIG-04).
-- [ ] A wrong value, a name there isn't, and a file that isn't JSON are each said by file and name, with the rest still shown (CONFIG-02).
-- [ ] A command that reads a wrong section is refused, and one that doesn't isn't (CONFIG-03).
-- [ ] The feature flags are read through it, and nothing else about them changes.
-- [ ] The guide says how a slice adds a setting.
+- [ ] A setting that isn't described fails, so the list can't miss one (CONFIG-04).
+- [ ] Every way the file can be wrong is said by name (CONFIG-02).
+- [ ] With a wrong file, or one that's gone where there was one, every command that needs a setting is refused, and says where the last right copy is; one that needs none goes on (CONFIG-03, 05).
+- [ ] `config/feature-flags.json` and `dalbo/branches.json` are in `config.json`, and gone; what the flags do doesn't change.
+- [ ] The guide says how a slice adds a setting, how one is retired, and who edits one.
 
 ## Design and contracts
 
+### The subslices
+
+One slice, whole: its two steps are verified the same way, by the same people, at the same time.
+
+### The design
+
 **The contract, as code:** [config.contract.ts](config.contract.ts), with [examples](config.examples.ts).
 
-1. **A file of code a section, in `src/workspace/`,** each a `ConfigSection`: its shape, its file, what's shipped, and each setting's two lines. One list has the sections, and `dalbo config` prints from it.
-2. **`ctx.workspaceConfig.read(section)`** gives a section's settings: the file's over what's shipped. A setting left out of the file is as shipped, so a file says only what's been changed.
-3. **Where they're kept:** as the flags are, `config/<section>.json` under the JSON store's root, on `records`. A repo with no JSON store has what's shipped, and `dalbo config` says there's nowhere to set one yet.
-4. **`dalbo config` is a read.** With a problem it still prints all it can, then the problems, and exits 1. Plain lines for a clanker, as every view; `--show-grid` for a person comes with slice-039's.
-5. **To change one is by hand,** the file edited on `records`. A command for it, `dalbo config set`, is left till someone wants it: it would be a write, with a row to say who and why.
-6. **The flags keep their file, their name for a fault, `FLAGS_INVALID`, and their reader in the JSON store.** They gain two lines of description, and are shown as `flags.sliksPages`.
-7. **Not in it yet, each to move later** (item 185): the workflows, the branches' kinds, where the stores are, the agents' names; and the `DALBO_…` variables of a session, which are a session's and not the workspace's.
+1. **One file, `config.json`,** under the JSON store's root, on `records`: an object of sections by name, `featureFlags`, `branchNaming`, each an object of settings. **A section's name says what it holds, in two words or more,** and one word is refused (devalbo, 2026-12-23: "i'd like the section names to be more descriptive"); a setting's says it too. **All of dalbo's own settings are in it, or on their way there:**
+
+   | Setting                     | Was in                                  | Moves with                                           |
+   | --------------------------- | --------------------------------------- | ---------------------------------------------------- |
+   | `featureFlags`              | `config/feature-flags.json`             | this slice                                           |
+   | `branchNaming`              | `dalbo/branches.json`, read by nothing  | this slice                                           |
+   | `sliceWorkflows`            | `dalbo/workflows.json`, read by nothing | slice-035, which reads it first and has its new form |
+   | `clankerMonitor`            | nowhere yet                             | slice-042a                                           |
+   | the agents' names and roles | nowhere yet                             | items 148 and 250                                    |
+
+   **Not in it:** `dalbo-store.json`, which says where the JSON store is, so it's read before this can be found; the `DALBO_…` variables, a session's own; other tools' files, which each look for theirs by name; and the approved lists, which record what was allowed and are reviewed with the code.
+
+2. **A copy is kept of the last right one,** `dalbo-config.backup.json`, in the store's folder, outside the repo, so no checkout takes both. dalbo writes it, whole and by a rename, whenever it reads a right file that differs. A command that can't write it says so and goes on, since the file itself is right. Older ones are in git. **It's there to restore from by hand, and never gone by.**
+3. **A wrong file is refused, and nothing stands in for it** (devalbo, 2026-12-24, above). `judge` decides once what's in force: the file, where all of it is right; what's shipped, where there's no file and no copy; else nothing.
+   - **Any command that needs a setting is `CONFIG_INVALID`,** saying each fault, how to put it right, and where the copy is and from when. **`poll` too,** with something new or not, and `poll --check`, which marks nothing: one rule is easier to know. No message is shown, so none is marked seen.
+   - **Nearly every write is refused too** (cl-vk7/458#1): `sliks tx`, `label`, and a `slice set` where a message's page waits to be written, since those read the flag. Nothing is half written. **So nobody can send a message to say the file is wrong:** devalbo is told in person.
+   - **With no copy, or one that can't be read, the refusal says so,** in place of where it is: "there's no copy of a right one; `{}` has everything as shipped" (cl-vk7/458#2, cl-rv1/499#1).
+   - **`dalbo config` still works:** each fault, and exit 1.
+   - **A command that reads no setting goes on,** as `slices` and `view roadmap`.
+4. **No file and no copy is everything as shipped.** No file where there's a copy, whether that can be read or not, is `gone`, a fault, since there was one (cl-vk7/398#1). To have everything as shipped, the file is `{}`.
+5. **In the code, a file a section,** in `src/workspace/`, each a `ConfigSection`: its shape, what's shipped, and each setting's two lines. One list has them, each put in by `declared(section)`. A command reads by `ctx.workspaceConfig.read(section)`. The command's own file is there too, as `sliks` has its, since `src/cli/` is at its limit of 12.
+6. **What's shipped has one home, `shipped()`.** A setting left out of the file is as shipped, so the file says only what's been changed. One that's an object is replaced whole. `declared` refuses a section that would fill in a setting by itself.
+7. **`dalbo config` is a read.** A section's name alone lists its settings; a setting's name gives it whole. Plain lines, as every view; `--show-grid` comes with slice-039's. A repo with no JSON store has what's shipped, exits 0, and is told there's nowhere to set one yet.
+8. **One name for a fault, `CONFIG_INVALID`.** `FLAGS_INVALID` goes, everywhere at once: `pages-render.feature`, the README, `commands.md`, and `facts/parity/writes.ts`, which lets that one fault through (cl-rv1/441#2). The release note says so.
+9. **A setting that follows from another says what it comes to** (the software principles, 19): it's set as "3 looks", and `comesTo` shows "90 s now". One too long for a line shows its names, as the branches' kinds do.
+10. **To change one is by hand,** the file edited on `records`, by devalbo or whoever devalbo tells. **In force at once, before any commit,** so the daily prints `dalbo config` and what's uncommitted in the file, and fails on a wrong one (cl-rp1/459#3) (cl-ops1's part, once this lands). **The workflows are safe in that:** a slice is held to the version it started on, and one can't be started while the file is wrong or not committed (slice-035).
+11. **The order, in the guide:** a new setting lands first, and is set in the file after; one retired leaves the file first, and the code after. **An older dalbo that doesn't know a name is refused:** the refusal says this dalbo may be older than the file, and to use `main`'s; going on with old settings would be worse (cl-ops1/367#3). It's a worktree's dalbo on the shared store, and a scratch store has a file of its own. **Whoever first sees that the file is wrong tells devalbo.** **An edit ends with `dalbo config` and exit 0:** one made stricter with a slip in it isn't in force.
+12. **Renamed as they move:** the flag `sliksPages` is `messagePages`, and the branches' `rules` and `kinds` are `nameRules` and `branchKinds`. What each does is the same. `packages/store-json` reads the flag in four files, and `pages render`'s line that the pages are off names both the flag and the file, so both change there.
+13. **As it lands:** `config.json` is written on `records` with the flags and the branches, the two old files go, and the daily's part 23 names the new one. Between the two, an old dalbo finds no flags file and a new one no `config.json`: both then have what's shipped, which is what's set today.
+
+### What it changes, and what that reaches
+
+- **Changes:** `dalbo/workspace`, `dalbo/facts/parity`, `dalbo/pages`, the catalog; `store-json/pages`, for the flag's name.
+- **Reaches:** every command that writes a message's page, by the refusal alone.
+- **Crosses:** slices 035 and 042a, which each put a section in the file, after it.
 
 ### The cases
 
-| Case      | How      | Shows                                                                                                                                                              |
-| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CONFIG-01 | scenario | no file: all as shipped; a file with one setting: that one from it and the rest shipped; one asked by name; one there isn't: `SETTING_NOT_FOUND`, with the nearest |
-| CONFIG-02 | scenario | a wrong value, a name there isn't, a file that isn't JSON: each said, the rest still listed, exit 1                                                                |
-| CONFIG-03 | scenario | a command that reads the wrong section, refused; one that doesn't, run                                                                                             |
-| CONFIG-04 | unit     | a section with a setting not described doesn't compile; every section's shipped values pass its own schema; no two have one name or one file                       |
+| Case      | How      | Shows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CONFIG-01 | scenario | the real binary: as shipped with no file; a file with one changed; a name there isn't, `SETTING_NOT_FOUND` with the nearest; no JSON store, exit 0                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| CONFIG-02 | unit     | sections of the tests' own: each of the six problems, two at once both said; one from the file and the rest shipped; what one comes to; one in the file wrong together with a shipped one that isn't in it                                                                                                                                                                                                                                                                                                                                                                        |
+| CONFIG-03 | unit     | `judge`, a row for each: right, with no copy, the same and an older one; wrong in one section, with a copy and without: nothing in force; no file, without a copy, with one, and with one that can't be read; a name it doesn't know, and the refusal says an older dalbo; `keep` in each                                                                                                                                                                                                                                                                                         |
+| CONFIG-04 | unit     | every section declared: what's shipped passes its own shape; no two have one name; one with a line missing doesn't compile; a shape with a default, or a setting that may be left out, refused by `declared`                                                                                                                                                                                                                                                                                                                                                                      |
+| CONFIG-05 | scenario | the real binary: a right file read, then a comma taken out: `poll`, `poll --check` and a command that needs a setting are each `CONFIG_INVALID`, naming the fault and the copy, and nothing is marked seen; `poll` with something new and with nothing are a case each; `sliks tx` is refused, and no store has the message; wrong from the first, the refusal says there's no copy; `slices` goes on; `dalbo config` exits 1; the copy put back by hand, all is as it was; the file taken away, refused the same way; the copy's folder not writable, said, and the command done |
 
-Whoever isn't its builder writes them first. CONFIG-03 needs a command outside the store that reads a section: slice-042's `monitor` is the first, so till then it's held by the flags' own.
+**CONFIG-02 and 03 use sections of the tests' own,** because the one flag there is now, `sliksPages`, is to be retired (item 239).
+
+Whoever isn't its builder writes them first.
 
 ## Implementation steps
 
-1. The sections, their one list and `read`, with their unit tests; the flags moved in.
-2. The command, from its catalog entry, then its scenarios; the guide and the README; the hand-off.
+1. **First, a commit that only moves:** `packages/dalbo/tests/unit/` is at its limit of 12, and this needs a `workspace/` there. Its builder picks what goes in under another; `rebuild/` into `facts/` is one way.
+2. The sections, their one list, `judge`, the backup and `read`, with their unit tests; the flags and the branches moved in.
+3. The command, from its catalog entry, then its scenarios; the guide and the README; the hand-off.
 
 ### Risks
+
+- **A slip in the file stops everyone** till it's mended: `poll`, each message, and each write that makes pages, since those read a flag. It's devalbo's choice over going on with old settings unseen; the refusal names the fault, and the copy to restore from. **Work goes on by hand meanwhile** (devalbo, 2026-12-24: "we have backup methods/workarounds in place... copy/paste messaging, json/file stores and the ability to add recorded info to DB"): devalbo pastes a message from one session to another, the JSON store's files can be read as they are, and what was said is sent by `sliks tx` once the file is mended, so the record has it. Never a file written by hand in a message box, which stops every agent's message commands.
 
 - **A setting for everything:** each is one more thing to explain and to test. A slice adds one only where somebody has asked to change it.
 
 ## Validation
 
-`pnpm check:whole`. This repo's own `dalbo config`, read by devalbo.
+`pnpm check:all`. This repo's own `dalbo config`, read by devalbo.
 
 ## Timings
 
@@ -93,4 +140,16 @@ Whoever isn't its builder writes them first. CONFIG-03 needs a command outside t
 ## The story so far
 
 - **2026-12-23:** asked for by devalbo as slice-042 was designed, made slice-043, and drafted by cl-albo1.
-- **Next:** read by all four, with slice-042.
+- **2026-12-23, the second version:** cl-ops1/348 (#6 to #9), cl-rp1/424 and 434, cl-rv1/436 and cl-vk7/381 taken, all of them. Where two differed, on the flags' refusal, cl-rp1's one name for all is taken over cl-rv1's two.
+- **2026-12-23, the third:** a list of sections didn't compile once one had `comesTo`, found by cl-rv1 (441) and cl-vk7 (384), each alone. `declared` mends it, and the examples now make such a list. cl-rp1/441 and 442 and the rest of theirs are in.
+- **2026-12-23:** a yes from all four. Two rode, and are in: `declared` refuses a default (cl-vk7/386), and what's said of a refused section's other settings (cl-ops1/354).
+- **2026-12-23, the fourth:** one file and a backup, at devalbo's word. The faults are of the file as a whole, no section is refused alone, and the branches' kinds come in.
+- **2026-12-23:** cl-ops1/367's four are in, and cl-rp1/459's three, with cl-rp1's yes; then cl-vk7/398's one, and cl-ops1's yes.
+- **2026-12-24 (UTC):** a yes from all four to the fourth. Read against `main` at `82b02916`: it fits, but `src/cli/` is full, so the command's file is in `src/workspace/`. cl-vk7/403's two comments put right.
+- **2026-12-24 (UTC):** shown to devalbo, who'd have the sections named for what they hold; the names above were shown and answered "yes". The contract refuses one of one word.
+- **2026-12-24 (UTC):** approved by devalbo, with its contract.
+- **2026-12-24 (UTC), read again at devalbo's question, "is design for 43 up to date":** not all of it. The renamed flag is read in `packages/store-json` too, and `tests/unit/` is full. Both are in; the contract hasn't changed.
+- **2026-12-24 (UTC), the fifth:** back in design at devalbo's word (cl-vk7/445): a wrong file is refused, and the copy is never gone by. It replaces cl-albo1/1232's fourth and 1234's first.
+- **2026-12-24 (UTC):** a yes from cl-ops1 (443), cl-vk7 (458) and cl-rv1 (499) to the fifth; what rode is in, words and cases, no new rule.
+- **2026-12-24 (UTC):** a yes from cl-rp1 (518); approved by devalbo. The contract passes against `main` at `697e22f1`.
+- **Next:** back to its builder by a new kickoff, from cl-ops1.

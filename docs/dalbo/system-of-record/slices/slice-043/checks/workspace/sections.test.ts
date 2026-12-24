@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { type ConfigSection, sectionNameSchema } from "../../../src/workspace/config.contract.ts";
+import { declared } from "../../../src/workspace/declared.ts";
+import { judge } from "../../../src/workspace/judge.ts";
+import { SECTIONS } from "../../../src/workspace/sections.ts";
+import { ABSENT, pagesShape, says } from "./given.ts";
+
+/** CONFIG-04 (slice-043): the sections dalbo has, and what one has to say to be let in the list. */
+
+const shownAs = <Shape extends z.ZodRawShape>(shown: Shape) => z.strictObject(shown);
+const name = sectionNameSchema.parse("testPages");
+
+describe("CONFIG-04: every section declared", () => {
+  it("has a name no other has, the flags and the branches among them", () => {
+    const names = SECTIONS.map((section) => section.name);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toEqual(expect.arrayContaining(["featureFlags", "branchNaming"]));
+  });
+
+  it.each(SECTIONS.map((section) => [section.name, section] as const))(
+    "%s: what's shipped passes its own shape, each setting said and as shipped",
+    (_name, section) => {
+      const { settings, problems } = judge([section], ABSENT, ABSENT).shown;
+      expect(problems).toEqual([]);
+      expect(settings.length).toBeGreaterThan(0);
+      expect(settings.filter(({ now, shipped }) => now?.shown !== shipped)).toEqual([]);
+      expect(settings.filter(({ now }) => now?.from !== "shipped")).toEqual([]);
+    },
+  );
+
+  it("doesn't compile with a setting's lines missing", () => {
+    const lacking: ConfigSection<typeof pagesShape> = {
+      name,
+      schema: z.strictObject(pagesShape),
+      shipped: () => ({ shown: true }),
+      // @ts-expect-error `shown` isn't said: an unused one of these fails the typecheck
+      about: {},
+    };
+    expect(lacking.about).toEqual({});
+  });
+});
+
+describe("CONFIG-04: declared refuses a shape that would fill a setting in by itself", () => {
+  it.each([
+    ["a default", z.boolean().default(true)],
+    ["a default with a brand over it", z.boolean().default(true).brand("TestShown")],
+    ["a default given before it's read", z.boolean().prefault(true)],
+    ["a value for whatever is wrong", z.boolean().catch(true)],
+    ["one that may be left out", z.boolean().optional()],
+    ["one that may be left out or null", z.boolean().nullish()],
+    ["one that may be anything", z.unknown()],
+  ])("%s, naming the setting", (_which, shown) => {
+    const schema = shownAs({ first: z.boolean(), shown });
+    expect(() =>
+      declared({
+        name,
+        schema,
+        shipped: () => schema.parse({ first: true, shown: true }),
+        about: { first: says, shown: says },
+      }),
+    ).toThrow(/testPages\.shown/u);
+  });
+
+  it("takes one that may be null, since that has to be written", () => {
+    const schema = shownAs({ shown: z.boolean().nullable() });
+    const section = declared({
+      name,
+      schema,
+      shipped: () => ({ shown: null }),
+      about: { shown: says },
+    });
+    expect(section.standing({ shown: null }).problems).toEqual([]);
+  });
+});

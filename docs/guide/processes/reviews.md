@@ -44,6 +44,14 @@ proposal 4: "Everywhere"; slice-022a's and 022b's starts failed for want of it, 
 
 ## The review
 
+**Each file the change edits that's in `naked-types.approved.json` has no naked type left, and its row is off;** one that hasn't is sent back. No check holds it: the review does.
+
+**A type is borrowed only from where its value comes from,** as Node's `AddressInfo["port"]` for a port. One that's `number` or `string` by another name, as `ReadonlySet<unknown>["size"]` for a count, passes `naked-types` and is sent back (devalbo, 2026-12-24: "Send them back").
+
+**The change is held to the areas its plan names.** One outside them isn't refused: the plan's "What went differently" says it, and why.
+
+**A finding can be understood by itself, and says where it goes** (devalbo, 2026-12-24: "a finding without being able to figure out what it's referring to is not very helpful"): what it's about, by file and line or by case; and, where it rides, the slice or backlog item it goes to, or that it's dropped. Never "yours to take or leave".
+
 **A claim about every moon task is checked against moon's resolved tasks** (devalbo, 2026-12-20, slice-027's retro
 proposal 2, cl-rv1's: "Take it"): `moon task <id> --json` for each, what moon will run, not the `moon.yml` files read
 by eye; slice-027's "every task's inputs name `/pnpm-lock.yaml`" was read off the files.

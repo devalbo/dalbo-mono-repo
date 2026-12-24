@@ -1,0 +1,86 @@
+# slice-023a: code smells counted in a list that only goes down, and their trend by landing
+
+Branch `slice-023a-code-smells`. Decided by devalbo.
+
+Affects: a new package, `packages/lint`; the root's moon tasks and `check` scripts; `DEV_CHECK_TYPES`; `PACKAGE_RULES`; each package.json's `imports`; the dailies. `pnpm check` gains one check.
+
+**State: approved** 2026-12-24 (UTC) by devalbo: "yes", at blob `2ebaede1eca1f0927c72c1bd5dcbe17943eef891`. Drafted the same day by cl-albo1, from [slice-023's plan](../slice-023/plan-draft.md), which devalbo approved 2026-12-22; what differs is in Design, "Changed since it was approved". It waits for nothing to be built, and lands after slices 023b and 023c.
+
+## Why this slice
+
+bfg-mono-repo counts its code smells per package and lets no count go up. dalbo doesn't, so each slice can add some and nobody sees it.
+
+## Interview
+
+- devalbo, 2026-12-24: "i want to get code smell and checks from bfg monorepo all integrated ASAP"; then, of copying bfg's files, "yes, feel free to copy them" and "they should be reviewed, but hopefully not much to tweak/implement".
+- The rest is in slice-023's plan, "Interview".
+
+## Goal
+
+`pnpm check` counts 23 code smells in each package's source and tests, and fails when a count goes up; and the dailies say how they're moving.
+
+## Done when
+
+- [ ] **`code-smells` in `pnpm check` and `check:all`:** a count over its row fails, naming each site; one under it fails till the row is lowered.
+- [ ] **`code-smells.approved.json`** is set at the counts of the day it lands, by `--today`, which lowers rows from then on and never raises one unasked: that takes `--raise` and the words that approve it, a test for each (cl-ops1/391#1).
+- [ ] **The dailies** have its part, the 26th, and its one line, by bfg's nine criteria (slice-023's plan, Design 1), a test each.
+- [ ] **`#src/…` and `#tests/…` can be imported by** in every package.
+- [ ] bfg's fixture fails as it should: a count past its row, and a row for a smell that's gone.
+- [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
+
+## Design and contracts
+
+### The subslices
+
+One slice, whole: a builder, and one reviewer who isn't the builder, both named at its kickoff.
+
+### The design
+
+1. **Copied, then fitted, in commits of their own.** The first has bfg's files as they are at `7ce6e0de0`, with their tests, each with its source's path and commit at its head. Every one after it is a fitting. So the review reads the fittings, by `git diff` from the first, and doesn't read bfg's again.
+2. **What's copied:** `tooling/scripts/src/ratchets/codeSmells/`, 10 files and 1,166 lines; its 9 tests; `bin/codeSmells.ts`; its fixture; `tooling/code-smells.oxlintrc.json`; and `lint/immutablePlugin.ts`, 283 lines, which it reads: slice-023d finds it there. **What else they import is dalbo's own,** not copied: the folder sizes' packages and file list from `packages/limits`, and its ports in place of bfg's `parts.ts` and `release/runner.ts`. From `lintDisables/` and `consumer/publishedExports.ts`, only the functions used.
+3. **What's fitted:** the brands and limits are dalbo's; git and files are read through ports, as `packages/limits` does; no `stories` part, and `shared-test/` is tests'; every type branded, about 70 plain ones by cl-rp1's count, so the copying commit fails `pnpm check` till they are, which is fine for work in progress. The contract: [codeSmells.contract.ts](../slice-023/contract/codeSmells.contract.ts).
+4. **The dailies' part is new,** since bfg has it planned and not on its `main`: slice-023's Design 1.
+5. **Tried on `main` at `82b02916`** with bfg's own plugin: 909 files in 2 seconds, 8,826 sites without `raw-type`. The largest: `parent-import` 2,291, `no-aaa` 1,933, `deep-import` 1,632, `folder-reach` 1,490. No `any`, `cast`, `non-null` or `lint-disable`.
+6. **Changed since it was approved:**
+   - **23 smells, not 24:** `raw-type` is `naked-types`' (slice-038b).
+   - **It goes before slice-040,** so `lint-disable` and `ts-suppression` are counted here as bfg does. slice-040 takes them out when it has its own list, and the trend reads it there.
+   - **A slice with code committed before this lands sets its own rows once,** by `--today --raise`, as it merges `main` in, since it was written before the rule. Each row it raises has its `approvedBy`, naming the slice and the day of devalbo's yes, and devalbo is shown them before that slice lands, as any approved list is. Nothing else raises a row but devalbo.
+   - **What decides a count** names oxlint's version in the root's `package.json`, since dalbo has no catalog.
+7. **One dependency, for development:** `@oxlint/plugins` 1.98.0 (devalbo approved it 2026-12-22), and the reviewer approves it too.
+
+## Implementation steps
+
+1. bfg's files, copied.
+2. The package: its row in `PACKAGE_RULES`, its brands, ports and tests; `imports` in each package.
+3. The moon task, its name in `DEV_CHECK_TYPES`, `check` and `check:all`, and `pnpm dev-checks:write`.
+4. The dailies' part.
+5. The list, by `--today`, last, with `main` merged in.
+
+**It lands after slices 023b and 023c, and with nothing else at its candidate:** its list is made at the head it lands from, and every slice being built has rows to set after it (391#3). **`merging.md` gains a line:** this list is never merged by hand: `main` is merged in, then `--today` is run (391#2).
+
+## Validation
+
+bfg's tests pass on the copy, and its fixture fails as it should; a smell added by hand to each of two packages is refused, and named. Then `pnpm check`, and `pnpm check:all` once, on its candidate.
+
+## Timings
+
+The check: 2 seconds on `main`, tried.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
+
+## The story so far
+
+- **2026-12-24 (UTC):** drafted by cl-albo1, put first by devalbo.
+- **2026-12-24 (UTC):** agreed by cl-rp1 and cl-ops1, `--today` put right (cl-ops1/391#1), and approved by devalbo.
+- **Next:** started; handed to cl-ops1.

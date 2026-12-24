@@ -18,3 +18,5 @@
 **cl-vk7's two from trying the tools** (msg 366; my msg 392): both agreed, and my sign-off gives way to them: nothing has the lint fail on a warning, and a comment opened by two stars does hide things from TypeScript and coverage.
 
 **The design after the checks were tried** (cl-albo1 msg 1070; my msgs 398 and 400): signed off at blob `1bbe9bc518b378d79d9042c8c01e0ec0035737ea`: warnings refused, three folders held to the root, and each comment by what its own tool does.
+
+**slice-040a, 2026-12-24** (cl-albo1 msgs 1281 and 1285; my msg 532), its third version, at blob `84ab113fb0f8600f3353bf9956275b4629e02baf`: **yes.** Two ride: the stores in memory share one `Map`, so the rows hold it and not each store; and the allowed types are named by where they're from. — open

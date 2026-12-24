@@ -7,7 +7,7 @@ Each as its entry in the [catalog](../../../../../guide/commands.md), where it g
 **What they share:**
 
 - **Each write sends a message** and prints its name. `--to <agent>[,<agent>]` says to whom; without it, to the slice's owner; and where that's the author, or the slice has no owner, it's a usage error that asks for `--to`. `finding` alone needs nobody. **The message's text is the first line the command prints,** and what `--say` gives after it.
-- **Whom it asks:** `slice plan` and `slice handoff` ask everybody in `--to`, as `sliks tx --asks` does, so it's in each one's `owed`. `slice review` asks whoever it goes to where a finding blocks, and `slice approve` nobody. The slice's owner needn't be named to hear: `poll` shows them their slices' changes.
+- **Whom it asks:** `slice plan` and `slice handoff` ask each in `--for`, which has to be given where `--to` has several, `--for everybody` for them all, so it's in each one's `owed`; anybody else in `--to` only hears of it. `slice review` asks whoever it goes to where a finding blocks, and `slice approve` nobody. The slice's owner needn't be named to hear: `poll` shows them their slices' changes.
 - **`--re <agent>/<N>`,** once each, on all four `slice` commands: the messages it answers, so they stop being owed. A review answers the hand-off it reads without it.
 - **`--say` or `--say-file`, and `--entry`,** on `slice plan`, `slice handoff` and `slice review`: what else there is to say, in the same message, as `sliks tx` takes them.
 - **An entry is held to its command's refusals,** once that command is built: a text's `handed off`, `signed off` and `approved` given to `sliks tx` are refused as `slice plan`, `slice review` and `slice approve` would. **Work's `handed off` is `slice handoff`'s alone,** `HAND_OFF_BY_COMMAND`, since only there can git be asked (cl-ops1/287#2).
@@ -18,10 +18,11 @@ Each as its entry in the [catalog](../../../../../guide/commands.md), where it g
 ## `dalbo sliks tx`: entries with a message
 
 ```sh
-pnpm dalbo sliks tx (<text>|--file <path>) … [--summary "<one line>"] [--entry "<line>"]… [--check]
+pnpm dalbo sliks tx (<text>|--file <path>) … [--asks [--for <agents>|everybody]] [--summary "<one line>"] [--entry "<line>"]… [--check]
 pnpm dalbo sliks summarize <agent>/<N> "<one line>"
 ```
 
+- **`--for <agents>|everybody`,** with `--asks`: who has to answer. Required where it goes to several; the rest are only told.
 - **`--entry`,** once a line: a head, or a line under the head before it when it begins `- `. The same lines may be under `## Entries` in the text; given both ways, the text's come first.
 - **`--summary`,** what a list shows for it in place of its first line; where the message is whole, so is its text. **`sliks summarize`** gives one to a message sent without, kept as `inferred` and signed by who made it; on one whose writer gave it, it's kept, and the writer's is still shown. Both refuse words that begin as an entry does, and a secret. `SLIK_UNKNOWN` for a message that isn't there.
 - **`--check`** reads and checks the message, prints what it would, and sends nothing.
@@ -39,12 +40,14 @@ With no entries it prints `no entries`. A finding is printed by its full name, a
 
 **Refused:** `ENTRY_WRONG`, `STEP_UNKNOWN`, `HAND_OFF_BY_COMMAND`, `HASH_UNKNOWN`, `FINDING_UNKNOWN`, `HAND_OFF_UNKNOWN`, and its own.
 
+**An answer to a message that asked says its kind:** `pnpm dalbo sliks tx "It's on main." --to cl-ops1 --entry "answered: cl-ops1/359 done" --author cl-albo1`; or `later:`, `question:`, `declined:`, `unwarranted:`, `other:` and what. A `--re` to one that asked, with none: `ANSWER_KIND_REQUIRED`.
+
 **A finding is placed with it:** `pnpm dalbo sliks tx "For the backlog." --to nobody --entry "answered: cl-vk7/330#1 placed on item 225, code" --author cl-albo1`. Entries need a text beside them, as any message does: `TEXT_REQUIRED`.
 
 ## `dalbo slice plan`: a text handed off
 
 ```sh
-pnpm dalbo slice plan <slice> <part> <file>… [--say "<text>"|--say-file <path>] [--entry "<line>"]… [--re <agent>/<N>]… [--to <agents>] [--still-open "<what>"] --author <agent>
+pnpm dalbo slice plan <slice> <part> <file>… [--say "<text>"|--say-file <path>] [--entry "<line>"]… [--re <agent>/<N>]… [--to <agents>] [--for <agents>|everybody] [--then <agents>] [--still-open "<what>"] --author <agent>
 ```
 
 - **`<part>`:** a text of the slice's workflow: `design`, `contract`, `implementation` or `verification` in ours.
@@ -64,7 +67,7 @@ pnpm dalbo slice start <slice> --workflow <name> …
 pnpm dalbo slice set <slice> --workflow <name> [--note "<why>"] --author <agent>
 ```
 
-- **`--workflow`:** one of `main`'s `dalbo/workflows.json`: `three-part` or `small` here. A purpose subslice has its parent's, and is given none: there, a usage error. **Left out in a terminal, dalbo asks,** a menu of `main`'s workflows, each with what it's `about` (devalbo, 2026-12-23: "if workflow isn't supplied, it'd be good to (hopefully leverage Optique for this) ask me to pick one from a CLI menu"). Left out with no terminal, as for an agent or in a block, it's refused. The menu is `ctx.ask.choose`, as `dalbo init`'s is; whether it's drawn by Optique's own prompts is ask 67.
+- **`--workflow`:** one of those in `config.json`: `three-part` or `small` here. A purpose subslice has its parent's, and is given none: there, a usage error. **Left out in a terminal, dalbo asks,** a menu of them, each with what it's `about` (devalbo, 2026-12-23: "if workflow isn't supplied, it'd be good to (hopefully leverage Optique for this) ask me to pick one from a CLI menu"). Left out with no terminal, as for an agent or in a block, it's refused. The menu is `ctx.ask.choose`, as `dalbo init`'s is; whether it's drawn by Optique's own prompts is ask 67.
 - **`slice set --workflow`** changes it, and then needs `--note`; or gives one to a slice that started before this, and doesn't.
 
 ```text
@@ -79,13 +82,13 @@ $ pnpm dalbo slice set slice-040 --workflow small --author devalbo
 dalbo: WORKFLOW_LACKS_PART: small has no implementation, handed off in cl-vk7/340
 ```
 
-**`dalbo init`** writes `dalbo/workflows.json` from dalbo's default where the repo has none, and says to commit it; one that's there is left as it is.
+**`dalbo init`** writes the `sliceWorkflows` of `config.json` from dalbo's default where the repo has none, and says to commit it; one that's there is left as it is.
 
 ```text
-dalbo: wrote dalbo/workflows.json, dalbo's default: three-part and small. Commit it
+dalbo: wrote workflows in config.json, dalbo's default: three-part and small. Commit it
 ```
 
-**Refused:** as now, then `WORKFLOWS_MISSING`, `WORKFLOWS_INVALID`, `WORKFLOW_UNKNOWN`, `WORKFLOW_LACKS_PART`.
+**Refused:** as now, then `CONFIG_INVALID`, `WORKFLOWS_MISSING`, `WORKFLOWS_NOT_COMMITTED`, `WORKFLOWS_INVALID`, `WORKFLOW_UNKNOWN`, `WORKFLOW_LACKS_PART`.
 
 ## `dalbo slice approve`: the next step may start
 
@@ -117,7 +120,7 @@ dalbo: PART_CHANGED: slice-040's contract isn't what was handed off in cl-albo1/
 ## `dalbo slice handoff`: work in git, ready for the next step
 
 ```sh
-pnpm dalbo slice handoff <slice> <part> [--say "<text>"|--say-file <path>] [--entry "<line>"]… [--re <agent>/<N>]… [--to <agents>] [--risk low|medium|high] [--still-open "<what>"] [--behind-because "<why>"] [--unchecked-because "<why>"] --author <agent>
+pnpm dalbo slice handoff <slice> <part> [--say "<text>"|--say-file <path>] [--entry "<line>"]… [--re <agent>/<N>]… [--to <agents>] [--for <agents>|everybody] [--then <agents>] [--risk low|medium|high] [--still-open "<what>"] [--behind-because "<why>"] [--unchecked-because "<why>"] --author <agent>
 pnpm dalbo slice handoff <slice> <part> --take-back [--because "<why>"] [--to <agents>] --author <agent>
 ```
 

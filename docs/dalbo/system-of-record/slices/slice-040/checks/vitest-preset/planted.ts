@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { z } from "zod";
 import { tempFolder } from "../../../src/tempFolders.ts";
 
 /** A real run of Vitest by the preset's settings, over planted tests (slice-040, OFF-05). By cl-vk7, who doesn't build it. */
@@ -11,19 +12,16 @@ const VITEST = join(ROOT, "node_modules", ".bin", "vitest");
 
 /** What the run is asked for, and which run it is, by `DALBO_TEST_RUN`. */
 interface Asked {
-  readonly words?: readonly string[];
+  readonly words?: readonly unknown[];
   readonly run?: "check" | "daily";
 }
 
 /** Its exit, all it said, and the tests it refused, each as its file and name. */
-export const runOver = (
-  files: Readonly<Record<string, string>>,
-  { words = [], run = "check" }: Asked = {},
-) => {
+export const runOver = (files: object, { words = [], run = "check" }: Asked = {}) => {
   // A folder deeper: a run looks beside its package for others (preset.test.ts, packageWith).
   const root = join(tempFolder("planted-"), "package");
   mkdirSync(join(root, "tests", "unit"), { recursive: true });
-  for (const [name, text] of Object.entries(files))
+  for (const [name, text] of Object.entries(z.record(z.string(), z.string()).parse(files)))
     writeFileSync(join(root, "tests", "unit", name), text);
   // Not as on a build machine: Vitest lets `.only` by here, unless it's told not to.
   const env = {
@@ -34,11 +32,15 @@ export const runOver = (
     VITEST: "",
     CI: "",
   };
-  const { status, stdout, stderr } = spawnSync(VITEST, ["run", "--config", CONFIG, ...words], {
-    env,
-    encoding: "utf8",
-    cwd: root,
-  });
+  const { status, stdout, stderr } = spawnSync(
+    VITEST,
+    ["run", "--config", CONFIG, ...words.map(String)],
+    {
+      env,
+      encoding: "utf8",
+      cwd: root,
+    },
+  );
   const said = `${stdout}${stderr}`;
   const refused = said
     .split("\n")

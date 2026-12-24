@@ -43,8 +43,127 @@ By cl-albo1, 2026-12-23, from cl-rv1/426. **In the guide since 2026-12-23, once 
 
 ## slice-038a: the guide's words, once it lands
 
-By cl-albo1, 2026-12-23. **Held here till it's on `main`,** since the command is `check:whole` till then.
+By cl-albo1, 2026-12-23. **In the guide since 2026-12-23, once it was on `main` at `32870b7d`.** The two lines for `AGENTS.md` wait for the next change to it.
 
-- [ ] **`check:whole` becomes `check:all`** in `processes/building.md`, `processes/merging.md` and `check-estimates/README.md`. `processes/dailies.md` is cl-ops1's; each `by-cl-*.md` and what's past stay as they are.
-- [ ] **`processes/merging.md`, the reviewer:** "**A line gone from `dev-checks.json` is asked about by name:** a package has lost a check."
-- [ ] **`AGENTS.md`, on `main`, with the next change to it, cl-albo1:** "**No limit on the machine, and no rule for how to behave, without its reason beside it; asked for one that has none, ask why** (devalbo, 2026-12-23: "i don't want clankers to manage machine limits or prescribe behavior without real reasoning"; the software principles, 18)."
+- [x] **`check:whole` becomes `check:all`** in `processes/building.md`, `processes/merging.md` and `check-estimates/README.md`. `processes/dailies.md` is cl-ops1's; each `by-cl-*.md` and what's past stay as they are.
+- [x] **`processes/merging.md`, the reviewer:** "**A line gone from `dev-checks.json` is asked about by name:** a package has lost a check."
+- [x] **`style-guide.md`, "How it's run",** cl-vk7's words (msg 383): "**A check is added in three places, and a test holds them to each other** (slice-038a): its name in `DEV_CHECK_TYPES` (`packages/vitest-preset/src/daily/devCheck.contract.ts`), its task in moon's files, and its name in the root's `check` and `check:all`. Then `pnpm dev-checks:write`, and the diff of `dev-checks.json` is read in review: a package gone from a check is asked about by name. In code a check is named by `devCheck("…")`." And, from cl-vk7/385: "Moon's files are written in the forms `moonForms.ts` lists; a new one is added there once what it does to a check has been looked at." And `:test-tags` in its list of what `pnpm check` runs. It's the one Done when box of 038a's left to tick.
+- [ ] **`docs/dalbo/plans/TEMPLATE.md`, on `main`, with the next change to it, cl-albo1:** a section "The subslices" before "Implementation steps", as `templates/design.md` has it on `records`. It's the form `slice start` reads, so `readPlan` is tried on it first.
+- [x] **`AGENTS.md`, on `main`, with the same change, cl-albo1:** "From a slice's kickoff to `main`, cl-ops1 coordinates it: who builds, checks and reviews, and what's next (devalbo, 2026-12-23: "once you've handed off design and build kickoff to ops1, let it coordinate the build/landing cycles"). The design and the order are cl-albo1's." _In `slices/slice-023a/agents-lines.patch` since 2026-12-24, on `main` with slice-023a, `7a08dcd5`._
+- [x] **`AGENTS.md` and `.claude/commands/dalbo.md`, on `main`, with the next change to them, cl-albo1:** where they say "Or cl-albo1 runs it, asked in words by a message": "**A landing's, the candidate, its check, the land, the state and the push, cl-ops1 runs** (devalbo, 2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"); anything else, cl-albo1, asked in words by a message." _In `slices/slice-023a/agents-lines.patch` since 2026-12-24, on `main` with slice-023a, `7a08dcd5`._
+- [x] **`AGENTS.md`, on `main`, with the next change to it, cl-albo1:** under "Keep working between pings": "**Builds first, design queue only when they're blocked** (devalbo, 2026-12-23)." _In `slices/slice-023a/agents-lines.patch` since 2026-12-24, on `main` with slice-023a, `7a08dcd5`._
+- [x] **`AGENTS.md`, on `main`, with the next change to it, cl-albo1:** "**No limit on the machine, and no rule for how to behave, without its reason beside it; asked for one that has none, ask why** (devalbo, 2026-12-23: "i don't want clankers to manage machine limits or prescribe behavior without real reasoning"; the software principles, 18)." _In `slices/slice-023a/agents-lines.patch` since 2026-12-24, on `main` with slice-023a, `7a08dcd5`._
+- [x] **`AGENTS.md` and `.claude/commands/dalbo.md`, point 2, with the same change, cl-albo1:** after "once devalbo has seen its plan and said go": "It signs those as itself, `--asked-by devalbo` with their words; an approval or a decision stays in the name of whoever made it (devalbo, 2026-12-23: "yes")." _In `slices/slice-023a/agents-lines.patch` since 2026-12-24, on `main` with slice-023a, `7a08dcd5`._
+
+- [x] **`AGENTS.md`, where it has the rule on `naked-types.approved.json`, with the same change, cl-albo1:** "edited at all, or moved," (cl-ops1/395). _In `slices/slice-023a/agents-lines.patch` since 2026-12-24, on `main` with slice-023a, `7a08dcd5`._
+
+## slice-038b: the guide's words, once it lands
+
+**In the guide since 2026-12-24 (UTC), once it was on `main` at `37f5d7f6`** (cl-vk7/396; the last box of its Done when).
+
+- [x] **`style-guide.md`, where it says every string is branded, cl-albo1:** "**`naked-types` holds it:** a `string` or `number` written as a type fails, but in the files `naked-types.approved.json` lists, whose counts only go down. `X[number]`, one of a list's items, is let by."
+- [x] **`processes/roles.md`, the reconciler, first of all, cl-albo1:** "**Watches for naked types in what a slice edits** (devalbo, 2026-12-24: "i'd like that if a file with a plain string or number in it is edited at all, it has to go down to zero naked types"; then "let's not enforce that rule other than clankers "doing the right thing" about how to handle those files, and calling it on reviews"; "the reconciler should really watch for it"): at each hand-off, `python3 -I docs/dalbo/system-of-record/dailies/naked-left.py <repo> <branch>`, whose lines are what's sent back."
+- [x] **`processes/reviews.md`, "The review", cl-albo1:** "**Each file the change edits that's in `naked-types.approved.json` has no naked type left, and its row is off;** one that hasn't is sent back. No check holds it: the review does."
+- [x] **`processes/building.md`, 1, cl-albo1:** "**A file in `naked-types.approved.json` that you edit at all is cleared of naked types, and its row taken off,** before the hand-off."
+- [x] **`processes/planning.md`, 1, cl-albo1:** "**The listed files a slice will edit are counted as it's planned,** with their naked types, since each comes down to none: it's work, and can be more than the change itself."
+- [x] **`processes/dailies.md`, part 25, cl-albo1, from the first daily after the land:** "**Naked types, 20 files cleared:** 20 files of `naked-types.approved.json` brought to none, their rows taken off, an area of the code at a time (devalbo, 2026-12-24: "i'd also like a daily todo to remove naked types from 20 files for that day"; "it might be better to go by code area"). The day's page says which files, how many naked types went, and the files and types still listed, against the last daily's. **The clearing is a build:** a subslice of slice-038 a day, its plan a few lines after slice-038c's, whoever builds it named by cl-ops1."
+
+## slice-039: the guide's words, once it lands
+
+**In the guide since 2026-12-24 (UTC), once it was on `main` at `74aafa2e`** (cl-rv1/460), its words as sent.
+
+**`commands.md`:**
+
+- [x] `view`: `dalbo view` alone lists the views, and what each answers. It opens no store and needs no author. Built: slice-039.
+- [x] `view roadmap [short|full]`: built by slice-039, `short` where it's left out. `--owner AGENT` and `--state STATE` narrow it; `--all` adds the slices that have ended, with `full` alone; `--format table|markdown`, both built; `--show-grid`, lines between rows and columns. A read.
+- [x] `view roadmap plan`: refused `NOT_BUILT`, naming what brings it.
+- [x] **By hand:** the rows for `view roadmap` in "A command that isn't built" (351 and 352 now) go, but `plan`'s.
+
+**`concepts.md`, View:** the roadmap is the first view built (slice-039). A view that isn't built, or a column nothing fills yet, says so and names the slice or item that brings it; it's never left blank.
+
+## slice-043: the guide's words, once it lands
+
+**Held here till it's on `main`** (cl-rv1/467), its words as sent.
+
+- [x] **`commands.md`, the tree:** `pages render`'s line says `sliksPages`; it's `featureFlags.messagePages`. A new line: `config [<section> | <section>.<setting>]`, every setting, its value now, what's shipped and where it's from; built: slice-043.
+- [x] **`commands.md`, "What every command shares", the `FLAGS_INVALID` paragraph,** in its place:
+  > **The workspace's settings, `CONFIG_INVALID`** (slice-043, [Workspace config](../../../../guide/concepts.md)): all of them are in `config.json`, under the JSON store's root; one left out is as shipped. **With a wrong file, or one that's gone where there was one, every command that needs a setting is refused, `poll` too;** the refusal names each fault and the last right copy, `dalbo-config.backup.json` in the store's folder, to restore from by hand. `dalbo config` still works.
+- [x] **`commands.md`, its entry:** `dalbo config` exits 0, or 1 where the file has a fault, each said. A name there isn't: `SETTING_NOT_FOUND`, naming the nearest. With no JSON store, what's shipped, and that there's nowhere to set one yet. It opens no store.
+- [x] **`concepts.md`, the branches' kinds:** the rules are `config.json`'s `branchNaming`, not `dalbo/branches.json`.
+- [x] **`concepts.md`, Workspace config:** the flags and the branches are in `config.json` now; "Designed" becomes "Built, slice-043"; and the plan's Design 10 and 11: who edits one, how a slice adds one, how one is retired, and that an edit ends with `dalbo config` and exit 0.
+- [ ] **`docs/requirements.md`** names `dalbo/branches.json` in three places.
+
+**As it lands, on `records`:** `config.json` holding `{}`, since the one flag set today is as shipped; `config/feature-flags.json` goes; the dailies' part 23 names the new file; and the release note says `FLAGS_INVALID` is `CONFIG_INVALID`.
+
+## slice-023c: the guide's words, once it lands
+
+- [x] **`style-guide.md`, cl-albo1** (cl-ops1/420)**:** "**What nothing uses is listed each day,** by `pnpm dead-code`, knip run with the tests and without. It stops nothing. An exception in `knip.jsonc` is for what knip can't see, and says why."
+- [x] **`concepts.md`, the checks, cl-albo1:** "**`pnpm dead-code`** isn't a check: it's a list for the dailies' part 2, and passes whatever it finds."
+
+## slice-023b: the guide's words, once it lands
+
+- [x] **`style-guide.md`, section 2, cl-albo1** (cl-rv1/490)**:** "The dailies count these seven, and each rule bfg-mono-repo has on that `pnpm check` doesn't hold, by `pnpm lint-dailies`: `oxlint.dailies.config.ts`, its rules by name in `packages/vitest-preset/src/daily/lintCounts/dailyRules.ts`. A `design` rule is counted by folder; a `layout` rule, put right by blank lines, braces or order alone, goes into one number."
+- [x] **`concepts.md`, Code smells, cl-albo1:** "counted daily by `pnpm lint-dailies` (slice-023b), warnings and never a gate".
+- [ ] **`processes/dailies.md`, part 8, cl-ops1's:** `pnpm -s lint-dailies`.
+
+## slice-023a: the guide's words, once it lands
+
+- [x] **`style-guide.md`, cl-albo1** (cl-vk7/453)**:** "A package's code smells only go down: `code-smells` counts 23 in its source and its tests. Import out of a folder by `#src/…` or `#tests/…`, and give each test its Arrange, Act and Assert. `packages/lint/README.md` has the 23."
+- [x] **`merging.md`, cl-albo1:** "`code-smells.approved.json` is never merged by hand: merge `main`, then `--today`."
+- [ ] **`processes/dailies.md`, cl-ops1's:** what the part tells, and that it can't tell what moved inside a count that stayed the same.
+
+## For `AGENTS.md`, on `main`, with the next change to it
+
+- [ ] **cl-albo1, once devalbo has said yes to it** (cl-ops1/607)**:** where it says "each landing's exact commands shown to devalbo first and run once they say go": "**Which signed slices land, in what order and which together, and the go for a landing's commands, are cl-ops1's** (devalbo, 2026-12-24: "i defer to you for landing decisions and combining landings/merges"). Still asked of devalbo each time: a row raised or added on an approved list, a new library, a change to a store's shape, and what a plan says is theirs." The same in `.claude/commands/dalbo.md`.
+- [ ] **cl-albo1, with slice-031h2:** beside "Don't stop processes you didn't start": "`pnpm workers:tidy` is the one exception, by devalbo's word."
+
+## slice-023e: the guide's words, once it lands
+
+- [x] **`docs/guide/README.md`, on `records`, cl-albo1** (cl-vk7/462)**:** `role` links to `processes/roles.md`; done 2026-12-24 (UTC).
+- [x] **`style-guide.md`, cl-albo1:** "**Write a closed set once, and take the others from it.** Where two only happen to match, say `distinct set: <why>` above one."
+- [x] **`concepts.md`, the checks, cl-albo1:** `package-rules`' three more lines, and `doc-links`, both in `pnpm check`; `closed-sets-spelled-once`, with slice-023e1, which lands with it.
+- [x] **`style-guide.md`, on docs, cl-albo1:** "**A doc on `records` links to a file on `main` by its path,** as it will be once it's archived there, so `doc-links` holds it. On `records` by itself such a link opens nothing."
+
+## slice-031h: the guide's words, once it lands
+
+- [x] **`test-design.md`, cl-albo1** (cl-ops1/481, cl-rv1/538), from `packages/vitest-preset/README.md` on its branch: "**Every run's workers come from one pool, the machine's** (slice-031h), so several checks at once share its cores: a run says how many it has, `4 of 13 workers`, and a long suite may wait for its least, saying who holds them. A run of one file never waits. **A test that starts a program has a minute at least,** and one with less is refused as it starts it; a program started in a hook, or by `exec` through `promisify`, isn't seen, so reviews look."
+- [ ] **`processes/merging.md` and `building.md`, cl-albo1:** the wait for a candidate's check comes out, once devalbo says so.
+
+## slice-023g: the guide's words, once it lands
+
+- [x] **`style-guide.md` section 6, cl-albo1** (cl-vk7/469)**:** after "A subject only": "**`commit-messages` holds it past the hook** (slice-023g): `pnpm check` refuses a commit on the branch with any line after its subject, or none at all. The subject's form is the hook's alone."
+- [x] **`concepts.md`, cl-albo1:** `commit-messages`, wherever the checks are listed.
+
+## slice-040a: the guide's words, once it lands
+
+- [x] **`style-guide.md`, the table of rules, cl-albo1** (cl-vk7/486): `typescript/prefer-readonly-parameter-types` is "error, but in the sections still to be cleared (`packages/limits/src/lint/readonlyTypes.ts`)", and no longer off. A new row, `typescript/no-restricted-types`: "`Map` and `Set` as types, the same".
+- [x] **`style-guide.md`, among the rules, cl-albo1** (cl-vk7/486): "**What a function is given, it can't change** (slice-040a): each parameter's type is readonly, and a type says `ReadonlyMap` or `ReadonlySet`; `new Map()` inside a function is fine. A schema's type is `Inferred<typeof schema>`. A function that would fill what it's given returns the new value. The lint can't see a field of a mapped type, so reviews hold that."
+
+## slice-023d: the guide's words, once it lands
+
+By cl-albo1, 2026-12-24, from cl-vk7/501.
+
+- [ ] **cl-albo1, `docs/guide/software-principles.md`, principle 4,** for "Not held yet: item 198": "Counted by the dailies since slice-023d, by `unwritable/no-throw`, and not held yet: item 198. The why is the first line of the comment right above the throw." devalbo's page, so shown to them first.
+- [x] **cl-albo1, `docs/guide/style-guide.md`,** after what the dailies count: "bfg's eleven plugins are counted by `pnpm lint-dailies`, and don't fail a check. What each counts is in `packages/lint/README.md`."
+- [ ] **cl-ops1, `processes/dailies.md`, lint-dailies' part:** "Since slice-023d it counts 349 rules, bfg's own plugins' among them, so its total rises by 4,315 that day by the rules, and not by the code. `unwritable/throw-fails-loudly` is a count and never an offence."
+
+## slice-045b: the catalog's and the concepts' words, once it lands
+
+By cl-albo1, 2026-12-24, from cl-rv1/606.
+
+- [x] **cl-albo1, `docs/guide/commands.md`, in the tree, by `--help`:** "`--version` alone, with no command: which dalbo this is: a build's time, commit, whether that had landed, and its content's hash; or that it's run from its source; on any Node, no author, no store; kept as a run, `built: slice-045b`".
+- [x] **cl-albo1, the same page, by `dalbo help`:** "`pnpm dalbo --version` says which dalbo is running."
+- [x] **cl-albo1, `docs/guide/concepts.md`, a concept, "Build":** "dalbo made into one folder that runs from anywhere, by `pnpm dalbo:build`. It says when it was built, from which commit, whether that had landed, and a hash of what's in it, which is the same for the same source. On a store others share, only a build of what landed may be used."
+
+## slices 046b and 046c: the guide's words, once each lands
+
+By cl-albo1, 2026-12-24. cl-rv1's words, whole, are in their messages: cl-rv1/624 for 046b, cl-rv1/627 for 046c.
+
+- [ ] **slice-046b, cl-albo1:** `commands.md`, `view questions [<ask>] [--for <agent>]`; and `backlogs/README.md`, what closes an ask, what puts it by, and the `Waits for` line.
+- [ ] **slice-046c, cl-albo1:** `commands.md`, `view clankers`, and `status` beside it; and `messages.md`: say the slice a message is about, `--about`, and what it says of `status` giving messages owed goes.
+
+## `docs/dalbo/slice-lifecycle.md`, on `main`: with the next change to it
+
+By cl-albo1, 2026-12-24.
+
+- [ ] Its table points to the drawings in the guide's `processes/README.md`, "A slice's stages", and "Who does what" names the design and the build coordinator too. Its order and its drawing of what `slice set` allows are right as they are.

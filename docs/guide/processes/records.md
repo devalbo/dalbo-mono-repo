@@ -30,7 +30,7 @@ going to be a thing").
    before it's given, and the format check (Archives, step 1) runs over exactly those paths then. When: whenever anyone wants its files on record,
    and always after a big save, a body of work worth keeping (devalbo, 2026-12-12: "ops1 should be bothered if a checkpoint hasn't been done in the past 24 hours, but other than that, yeah, big saves should be checkpointed"); and at least before a
    candidate or an archive, when a clanker has to read something from `records`, and **when none
-   has been made in the past 24 hours**, which the scribe sees to. Its subject: `records: <one line>`, or `<slice> <kind>: <one line>` for one
+   has been made in the past 24 hours**, which the scribe sees to. **The daily's backup is its runner's own** (devalbo, 2026-12-24, through cl-ops1/583: "if running backup is part of the dailies, the dailies runner should do the backup"): the store, the messages, the changelog, the day's pages and the runner's own files, committed and pushed as the daily's part 11, its commands shown to devalbo and run on their word. The other writers' documents are a checkpoint of their own, when each says its are ready. Its subject: `records: <one line>`, or `<slice> <kind>: <one line>` for one
    slice's ([P19](../practices.md)). Naming, not holding off: a hold needs a signal from every
    agent mid-edit, a lock that stops every checkpoint when forgotten; naming needs nothing from
    anyone, and fails toward "not yet committed", never "committed half done". It's the step

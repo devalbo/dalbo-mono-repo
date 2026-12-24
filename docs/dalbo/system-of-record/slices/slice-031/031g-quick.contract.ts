@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /**
  * slice-031g's contract, as code: what `pnpm quick` is given, what it works out from that, and what it says. Pure, but
- * for `QuickPorts`. Its meanings are in 031g-quick.contract.md. `TestTag`, `TestFile` and `LineNumber` are slice-031f's.
+ * for `QuickPorts`. Goes in `packages/vitest-preset/src/quick/`. Its meanings are in 031g-quick.contract.md. `TestTag`, `TestFile` and `LineNumber` are slice-031f's.
  */
 
 export const packageNameSchema = defaultBranded("QuickPackage", z.string().min(1)).schema();
@@ -101,5 +101,5 @@ export type QuickSaid = (
 /** The two things it reaches: git, read alone, and moon. */
 export interface QuickPorts {
   readonly changedSince: (base: Inferred<typeof branchSchema>) => Promise<readonly ChangedFile[]>;
-  readonly runTasks: (tasks: readonly string[]) => Promise<readonly TaskRan[]>;
+  readonly runTasks: (tasks: readonly Inferred<typeof taskSchema>[]) => Promise<readonly TaskRan[]>;
 }

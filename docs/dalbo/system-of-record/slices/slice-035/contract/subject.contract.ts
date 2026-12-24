@@ -1,7 +1,9 @@
+import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
 import {
   blobSchema,
   commitSchema,
+  commandFreeTextSchema,
   docLocationSchema,
   sliceIdSchema,
   slikIdSchema,
@@ -18,7 +20,11 @@ import {
 import { repoIdSchema } from "../stores/storeWhere.ts";
 import { bothOrNeither, exactlyOne } from "../kinds/rules.ts";
 
-/** What an act's row is on, and the rules every one of them keeps (`acts.contract.ts`). */
+/**
+ * Goes in `packages/facts/src/acts/`.
+ *
+ * What an act's row is on, and the rules every one of them keeps (`acts.contract.ts`).
+ */
 
 export const OF_AN_ENTRY = {
   repoId: repoIdSchema,
@@ -86,9 +92,10 @@ export const ON_ONE_THING = {
 };
 
 /** Every word of a row on one line, or the entry that shows it can't be written (cl-rv1/374#5). One read in is as it was. */
-export const onOneLine = (row: Readonly<Record<string, unknown>>): boolean =>
-  row["entryFrom"] === "read-in" ||
+export const onOneLine = (row: { readonly entryFrom: Inferred<typeof entryFromSchema> }): boolean =>
+  row.entryFrom === "read-in" ||
   Object.values(row).every((value) => typeof value !== "string" || ON_ONE_LINE.test(value));
 export const ONE_LINE = { error: "an entry's words are one line" };
 
-export const holdsNoEnd = (command: string): boolean => !command.includes(ENDS_A_COMMAND);
+export const holdsNoEnd = (command: Inferred<typeof commandFreeTextSchema>): boolean =>
+  !command.includes(ENDS_A_COMMAND);

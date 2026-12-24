@@ -15,7 +15,11 @@ import {
 } from "dalbo-facts";
 import type { PartOfWorkflow } from "../../workspace/workflows.contract.ts";
 
-/** What the acts ask of git, and the file that answers in a scenario. */
+/**
+ * Goes in `packages/dalbo/src/adapters/ports/`.
+ *
+ * What the acts ask of git, and the file that answers in a scenario.
+ */
 
 // ---- Between two heads
 
@@ -171,8 +175,8 @@ export const codeFileSchema = z.strictObject({
   /** Each branch's head. What a branch holds, and a file's text at a commit, are worked out from the parents. */
   branches: z.record(branchNameSchema, commitSchema),
   /**
-   * Where no commit on `main` here names `dalbo/workflows.json`, it has the default dalbo ships. One that has it as null
-   * is a `main` without the file (cl-rv1/383#2).
+   * Where no commit on `records` here names `config.json`, it has the workflows dalbo ships. One that has it as null
+   * is a `records` without the file (cl-rv1/383#2).
    */
   blobs: z.record(blobSchema, fileTextSchema),
 });

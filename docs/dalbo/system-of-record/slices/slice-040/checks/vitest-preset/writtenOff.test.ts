@@ -13,25 +13,25 @@ const PASSES = 'it("runs", () => {});\n';
 const A = "tests/unit/a.test.ts";
 
 /** Each way to skip one with no tag, and its name as Vitest has it. */
-const UNTAGGED: readonly (readonly [source: string, name: string])[] = [
-  ['it.skip("one", () => {});', "one"],
-  ['test.skip("two", () => {});', "two"],
-  ['it.todo("three");', "three"],
-  ['describe.skip("four", () => { it("inside", () => {}); });', "four > inside"],
-  ['describe.todo("five", () => { it("inside", () => {}); });', "five > inside"],
-  ['it("six", { skip: true }, () => {});', "six"],
-  ['it.skip.each([1, 2])("seven %i", () => {});', "seven 1"],
-  ['it.skip("eight", { tags: ["slice:040"] }, () => {});', "eight"],
+const UNTAGGED = [
+  { source: 'it.skip("one", () => {});', name: "one" },
+  { source: 'test.skip("two", () => {});', name: "two" },
+  { source: 'it.todo("three");', name: "three" },
+  { source: 'describe.skip("four", () => { it("inside", () => {}); });', name: "four > inside" },
+  { source: 'describe.todo("five", () => { it("inside", () => {}); });', name: "five > inside" },
+  { source: 'it("six", { skip: true }, () => {});', name: "six" },
+  { source: 'it.skip.each([1, 2])("seven %i", () => {});', name: "seven 1" },
+  { source: 'it.skip("eight", { tags: ["slice:040"] }, () => {});', name: "eight" },
 ];
 
 describe("a test skipped where it's written, with no tag that says why", () => {
   it("fails the run, though every other passed, each named with its file", () => {
     const { status, said, refused } = runOver({
-      "a.test.ts": PASSES + UNTAGGED.map(([source]) => source).join("\n"),
+      "a.test.ts": PASSES + UNTAGGED.map(({ source }) => source).join("\n"),
       "b.test.ts": PASSES,
     });
     expect(status, said).toBe(1);
-    const names = [...UNTAGGED.map(([, name]) => name), "seven 2"];
+    const names = [...UNTAGGED.map(({ name }) => name), "seven 2"];
     expect(refused.toSorted(), said).toEqual(names.map((name) => `${A} > ${name}`).toSorted());
   });
 
@@ -108,7 +108,7 @@ describe("a test marked `only`", () => {
 });
 
 describe("the refusal's lines", () => {
-  const off = (tags: readonly string[], mode = "skip") =>
+  const off = (tags: readonly unknown[], mode = "skip") =>
     writtenOffSchema.parse({ file: A, test: "a > b", mode, tags });
   const BLOCKED = testTagSchema.parse("blocked-by:slice-002e");
   const LINE = `  ${A} > a > b: skipped with no tag that says why. Give it one (blocked-by:<slice>, …), or take the skip off`;

@@ -138,6 +138,12 @@ not repeated here; earlier decisions keep their quotes.
     One that doesn't say rides.
     _How dalbo embodies it:_ by hand now; a review's findings each marked as holding the landing or
     riding (slice-003b's `dalbo review`), and the nitlist (item 53).
+- **P43. Work with a purpose of its own has a worktree of its own: adopted** (devalbo, 2026-12-24: "for dedicated and
+  ad hoc processes, it's probably good practice to have a separate, dedicated worktree"). A daily, a candidate, a trial or
+  a rehearsal runs in one made for it and named for it, so it waits for nobody's branch and nobody's branch waits for it.
+  Whoever runs it makes it, beside the main checkout; moving it is theirs where devalbo has said so, as for the dailies'
+  and a reviewer's own; removing it is devalbo's.
+  _How dalbo embodies it:_ by hand now; `slice start --in` makes a slice's (slice-044).
 
 - **P30. The branch checked in the commit's own command: adopted.** A clanker commits only on the
   slice branch it's working on, and checks which branch it's on in the same command as the commit
@@ -175,7 +181,13 @@ not repeated here; earlier decisions keep their quotes.
   through one `sed`, no variable, `&&` or comment, `$'…'` giving zsh the escape: `… oxfmt --check … docs 2>&1 | sed -e
   $'s/^All matched files use the correct format\\.$/\e[1;32m&\e[0m/' -e $'s/^Format issues found.*/\e[1;31m&\e[0m/'`;
   "Finished…" still prints either way, the coloured line the verdict. Until dalbo says a block's pass or fail in colour
-  itself (backlog item 163).
+  itself (backlog item 163). **What a clanker runs itself is as plain** (devalbo, 2026-12-24, through cl-ops1's msg 536:
+  "you're a clanker, you don't have to do things in loops to be cool... you can write lots of lines and process them
+  without a lot of hassle"): a line for each thing, its path or id written in; a script is for working something out, and
+  is a file that can be read. **And it steps back from a dangerous command** (the same day: "rather than try to do a
+  "dangerous command", step back, figure out what it's trying to do, and do it a simpler, more deliberate way"): a new
+  folder in place of `rm -rf` and making it again, one job a command. A deletion that's really needed is a command of its
+  own, its full path written out, after looking at what's there.
 - **P32. Messages: one request and response pattern, every agent's: adopted** (devalbo,
   2026-12-11: "timeliness/shared views require improved coordination across agents"; "if we're
   expecting a message response, it might be better to ask for a message ID in the response to make

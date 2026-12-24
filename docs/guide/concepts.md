@@ -275,6 +275,9 @@ holds nothing of its own, so it can be changed, dropped or made again at any tim
 - **Where they come from:** a question asked by hand more than once. The notes a command's stub asks for, the query among
   them, are the first draft of its view.
 
+- **The roadmap is the first one built** (slice-039). A view that isn't built, or a column nothing fills yet, says so and names the slice or item that
+  brings it; it's never left blank.
+
 - **Named, built-in reads** (devalbo, 2026-12-15, "so maybe i want the concept of dalbo "views"", then "Named, built-in
   reads (Recommended)"): a view is one dalbo ships, `dalbo view <name>`, each answering one question from named facts, and
   the same view printed in a terminal or written as a page where a store renders pages (slice-003a3's `slice.md` and
@@ -412,14 +415,18 @@ reads a setting knows the port alone; **where each section persists is a design 
 (devalbo, 2026-12-21: "where/how/when data persists ... are some of the most important decisions to handle in DESIGN
 PHASE"; of the config port, "because persistence is important for those config items, too"), and the adapter keeps it there.
 
-- **Feature flags** (slice-012f, the first section, `featureFlags()`): `config/feature-flags.json` in the JSON store's root, on
+- **Feature flags** (slice-012f, the first section, `featureFlags()`): the section `featureFlags` of `config.json`, on
   `records`, beside the pages it governs. **A flag is for a while:** its design says what ends it, and the daily asks of each whether it can be retired, with the code and tests it leaves unneeded ([dailies](processes/dailies.md), part 23; devalbo, 2026-12-23).
-- **Workflows, the state machines a slice moves through** (`dalbo/workflows.json` on `main` today), **the branches'
-  kinds** (`dalbo/branches.json`), **where the stores are** (`dalbo-store.json`, outside git) and **the agents' names**
+- **Workflows, the state machines a slice moves through** (`dalbo/workflows.json` on `main` today), **where the stores are** (`dalbo-store.json`, outside git) and **the agents' names**
   (item 148): each a section to come, moved behind the port a slice at a time (item 185), its place kept or changed by
   that slice's design.
 
-**Built:** nothing yet. **Designed:** the port with its first section, slice-012f, given to the JSON store, the one
+**Built: one file, and a backup** (slice-043, on `main` since 2026-12-24; devalbo, 2026-12-23: "we should do a single file and keep a backup... i'd rather consolidate for logic and config management"): `config.json` in the JSON store's root, a section a subject; while it's wrong, every command that needs a setting is refused, `poll` too, saying where the copy of the last right one is, to restore from by hand. `dalbo-store.json` stays apart, since it says where that root is. `dalbo config` shows it all. The branches' kinds are its section `branchNaming`.
+
+- **Edited by hand,** on `records`, by devalbo or whoever devalbo tells, and in force at once, before any commit. **An edit ends with `dalbo config` and exit 0.** Whoever first sees that the file is wrong tells devalbo.
+- **A new setting lands first, and is set in the file after;** one retired leaves the file first, and the code after. A dalbo that doesn't know a name is refused, and told it may be older than the file.
+
+**Built:** the port with its first section, slice-012f, given to the JSON store, the one
 place that reads it (its contract's answer 52); `Context.workspaceConfig` with the first reader outside the store, item 185.
 
 ### Store
@@ -763,7 +770,8 @@ stateDiagram-v2
 Any state but a landing moves to `dropped` by `slice set`, by any peer. **Built now** instead:
 six states (`planned`, `backlog`, `building`, `landed-on-parent`, `landed-on-main`, `dropped`),
 moved by `slice set` alone, as [the slice lifecycle](../dalbo/slice-lifecycle.md) draws them; the
-default workflow replaces them in slice-002c.
+default workflow replaces them in slice-002c. **How a slice goes by hand now, in four stages each with its review,** is
+[drawn in the processes](processes/README.md#a-slices-stages); whether the default workflow takes that shape is backlog item 303's.
 
 ### Finding
 
@@ -796,6 +804,10 @@ can get away without directly recording decisions"): slice-002b, `dalbo decide`,
 Anything that goes through stages somebody might watch: the checks, a candidate being built, a migration. **A stage** is a part a person waits for, a few to a run, and each
 repo says its own, in order, for each kind of run. Which stage is active is a small read, with no report opened; what's inside a stage, each task and test, is
 in the run's report. **Designed:** [the data](data/runs.md), slice-003a2a.
+
+### Build
+
+dalbo made into one folder that runs from anywhere, by `pnpm dalbo:build`. It says when it was built, from which commit, whether that had landed, and a hash of what's in it, which is the same for the same source. On a store others share, only a build of what landed may be used. **Built:** slice-045b.
 
 ### Check, check run, and their outcome
 
@@ -1085,8 +1097,16 @@ against every type's smells so far, by its reviewers and first by its writer, an
 or invites is a finding, named by its type ([the review process](processes/reviews.md);
 the reviewers' briefs on `main`). The types so far:
 
+- **Code smells held by a list:** `code-smells` (slice-023a), in `pnpm check`: 23 kinds, counted by package, source and tests apart, each count at its row or below. The dailies' part says what each land did to them.
+- **A rare case excused in a comment** (devalbo, 2026-12-24: "if a rare case is mentioned in code, that's a smell... more design work should be done to avoid "rare case" exception"): "a third, at the same moment, could". The design lets it happen, so it goes back to be designed until it can't. Seen by whoever reads the code; no check looks for it.
 - **Code smells:** what a linter flags beyond the checks (`.oxlintrc.smells.json`; the dailies'
-  part 8; the archive's `dalbo smells`). **By hand** (the daily); **designed:** slice-010.
+  part 8; the archive's `dalbo smells`). Counted daily by `pnpm lint-dailies` (**built,** slice-023b), warnings and never a gate; **designed:** slice-010.
+- **What's switched off:** `switched-off-checks` (slice-040), in `pnpm check`: each check switched off in the code is on an approved list, and its last line counts them by kind.
+- **Links in the docs:** `doc-links` (slice-023e), in `pnpm check`: a link in one of the repo's docs that leads nowhere fails.
+- **A closed set written out twice:** `closed-sets-spelled-once` (slice-023e1), in `pnpm check`: the one set is taken from the other, or marked `distinct set: <why>`.
+- **How the packages fit together:** `package-rules`, in `pnpm check`, refuses since slice-023e two versions of one library and a ring of packages too.
+- **What a commit says:** `commit-messages` (slice-023g), in `pnpm check`: each commit on the branch is a subject alone.
+- **What nothing uses:** `pnpm dead-code` lists the files, names and libraries nothing uses, or only tests do. It isn't a check: it's a list for the dailies' part 2, and passes whatever it finds (exit 2 where it can't run). **Built,** slice-023c; slice-023c1 clears it.
 - **Tooling smells: a check switched off in the code** (devalbo, 2026-12-23: "we should keep track of their counts over time as a
   code/process/tooling smell"): a comment that hides a lint rule, a type error or code no test covers, and `.only`. Each one
   approved is a smell accepted, with why; one not approved is refused, once backlog item 237 is built. What's watched is how many, by kind,

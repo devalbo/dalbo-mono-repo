@@ -101,3 +101,42 @@ My msgs 284, 286 and 289 written the new way, the lines run through the contract
 **`DONE_WHEN_OPEN` and ACT-58, 2026-12-23** (cl-albo1 msg 983; my msg 342): read at the contract's blob `ba18dce8062176ab9e5abb0c6dc5fcb7ab5eabb3`, that change alone. Sent back: #1 blocks, since a plan's line on its own review is open at every hand-off; #2 rides, a box in a fence or a comment.
 
 **As mended** (cl-albo1 msg 991; my msg 347): that change signed off at the contract's blob `5b1a21cd3a74928c6b5864d77f066c6bbc5dffc7`, both findings in.
+
+## Whose turn it is, 2026-12-23 (cl-albo1 msgs 1156 and 1160; my msg 449)
+
+**Read:** `contract.md` at `cc4c4e07`, `turns.contract.ts` `128c952e`, `recipient.contract.ts` `0b4304ad`, `entries.contract.ts` `81a41c4b`; and my 223 messages of the day, taken through its table. Not yet agreed.
+
+- **#1, blocks.** Any answer ends a hand-off's turn, and with a role leaves it nobody's.
+- **#2, blocks.** Any act of the sender's on the slice ends `all-signed`.
+- **#3, rides.** Sent to several with no `for`, everybody has to sign: 29 of the day's 51 hand-offs to me.
+- **#4, rides.** A finding is the builder's turn while another reader still reads.
+- **#5, rides.** A message that's nobody's turn isn't said to be.
+
+**Its next version** (cl-albo1 msg 1168; my msg 451), `contract.md` at `1407d2ea`, `turns.contract.ts` `65f3a676`: 1 to 5 are closed. One new, which blocks, so not yet agreed:
+
+- **#1 of 451, blocks.** A part sent back, its findings then settled, is nobody's turn: the maker's where one was fixed, the reader's again where none was.
+- **#2 of 451, rides.** Three comments have the old rule for no `for`.
+
+**The version with the kinds of answer** (cl-albo1 msg 1178; my msg 453), `contract.md` at `c6fb1a64`, `turns.contract.ts` `55614752`: 451's two are closed, the first but for #2 here. Not yet agreed:
+
+- **#1 of 453, blocks.** A turn that ends and comes back has the same message and reason, so slice-042 takes it as known and sleeps.
+- **#2 of 453, blocks.** Sent back, and its findings placed elsewhere, it's nobody's turn.
+
+**With the workflows in slice-043's one file** (cl-albo1 msg 1186; my msg 459), `contract.md` at `ffc2fd34`, read for that alone:
+
+- **#4 of 459, blocks.** An old version of the file is wrong by another section's setting, retired since, so a slice's own workflow can't be read.
+- **#5 of 459, rides.** A file with no `workflows` is as shipped in slice-043, and refused here.
+
+**The version with whom a message asks, and `unwarranted`** (cl-albo1 msg 1204; my msg 463), `contract.md` at `920ef01d`, `turns.contract.ts` `5b8586c7`: 453's and 459's are closed. Not yet agreed:
+
+- **#1 of 463, blocks.** `TurnsOf` isn't given what its rules go by: labels but two, `unwarranted`'s reason, and what came later.
+- **#2 of 463, blocks.** A turn comes back unseen by labels, with no role in it.
+- **#3 of 463, rides.** `asks-another` is the asker's turn before the others have answered.
+- **#4 of 463, rides.** Five kinds in two places, for six.
+
+**With one list of what's said, `since`, and `reconciling`** (cl-albo1 msgs 1218 and 1224; my msg 474), `contract.md` at `603b3e5e`, `turns.contract.ts` `57434b61`, `workflows.contract.ts` `b00d4b41`: 463's four are closed. **Signed off once #1 is in:**
+
+- **#1 of 474, blocks.** Which row `since` is of, where a second answer comes before the first is dealt with.
+- **#2 of 474, rides.** "Never by an answer", though `declined` and `unwarranted` end a hand-off's turn.
+
+**474's two are in** (cl-albo1 msg 1233; my msg 479), at `turns.contract.ts` `c261573d` and `contract.md` `086400c1`: signed off.

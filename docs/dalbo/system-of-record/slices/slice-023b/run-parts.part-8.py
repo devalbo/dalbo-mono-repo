@@ -1,0 +1,262 @@
+# Runs the dailies' scripted parts and keeps what each did, for diagnosis later (devalbo, 2026-12-15: "add better
+# instrumentation to the components of the dailies as well if they might be useful for future diagnosis"). By cl-ops1,
+# a stopgap until `dalbo daily` (item 45). Part 17 counts the backlog (devalbo, 2026-12-15: "keep track of backlog size
+# during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
+#
+# usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
+#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 (all, by default); 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#
+# Writes, beside this file, in <date>/:
+#   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
+#               exit code, load before and after, output lines and SHA-256, and what it measured
+#   <part>.txt  each part's output, home paths as `~`
+import hashlib, json, os, platform, random, re, subprocess, sys, time
+
+date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
+wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22']
+here = os.path.dirname(os.path.abspath(__file__))
+out = os.path.join(here, date)
+os.makedirs(out, exist_ok=True)
+HOME = os.path.expanduser('~')
+
+
+def utc():
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+
+
+def load():
+    return [round(x, 2) for x in os.getloadavg()]
+
+
+def sh(cmd, cwd=tree, env=None):
+    e = dict(os.environ, **(env or {}))
+    p = subprocess.run(cmd, cwd=cwd, env=e, capture_output=True, text=True, shell=isinstance(cmd, str))
+    return p.returncode, (p.stdout or '') + (p.stderr or '')
+
+
+def first(cmd):
+    return sh(cmd)[1].strip().splitlines()[0] if sh(cmd)[1].strip() else ''
+
+
+def redact(text):
+    return text.replace(HOME, '~').replace(HOME.replace('/', '-'), '-~')
+
+
+def run(part, name, cmds, measure, env=None):
+    rec = {'part': part, 'name': name, 'commands': [redact(c if isinstance(c, str) else ' '.join(c)) for c in cmds],
+           'env': env or {}, 'started': utc(), 'load_before': load()}
+    t0 = time.monotonic()
+    texts, codes = [], []
+    for c in cmds:
+        code, text = sh(c, env=env)
+        codes.append(code)
+        texts.append(text)
+    rec['wall_s'] = round(time.monotonic() - t0, 3)
+    rec['ended'] = utc()
+    rec['load_after'] = load()
+    rec['exit_codes'] = codes
+    text = redact('\n'.join(texts))
+    open(os.path.join(out, f'{part}.txt'), 'w').write(text)
+    rec['output'] = {'file': f'{date}/{part}.txt', 'lines': text.count('\n'),
+                     'sha256': hashlib.sha256(text.encode()).hexdigest()}
+    try:
+        rec['measured'] = measure(text, codes)
+    except Exception as e:  # a measure that breaks is said, not hidden
+        rec['measured'] = {'error': repr(e)}
+    print(f"part {part} {name}: {rec['wall_s']} s, exit {codes}, load {rec['load_before']} -> {rec['load_after']}")
+    return rec
+
+
+def outdated(text, codes):
+    rows = re.findall(r'│ (\S+)(?: \((?:dev|optional)\))? +│ (\S+) +│ (\S+) +│', text)
+    found = {'newer': [{'package': a, 'current': b, 'latest': c} for a, b, c in rows if a != 'Package']}
+    # moon pins its own Node and pnpm for every task, over package.json (dailies.md part 4; cl-albo1 msg 489)
+    pins = dict(re.findall(r'^(node|pnpm):\n  version: "([^"]+)"', text, re.M))
+    latest = dict(re.findall(r'^latest (node|pnpm): v?(\S+)$', text, re.M))
+    found['moon_pins'] = [{'tool': t, 'pinned': v, 'latest': latest.get(t), 'newer': latest.get(t) not in (None, v)}
+                          for t, v in sorted(pins.items())]
+    return found
+
+
+def property_(text, codes):
+    m = re.search(r'Tests +(.*)', text)
+    d = re.search(r'Duration +([\d.]+)s', text)
+    return {'tests': m.group(1).strip() if m else None, 'vitest_duration_s': float(d.group(1)) if d else None}
+
+
+def timings(text, codes):
+    runs = []
+    for block in text.split('dalbo: timings, in ms, ')[1:]:
+        total = float(block.split(' ')[0].rstrip(':'))
+        steps = {k.strip(): float(v) for k, v in re.findall(r'^\s+(.+?)\s+([\d.]+)$', block, re.M)}
+        real = re.search(r'^real ([\d.]+)', block, re.M)
+        runs.append({'dalbo_ms': total, 'wall_s': float(real.group(1)) if real else None, 'steps_ms': steps})
+    return {'runs': runs}
+
+
+def smells(text, codes):
+    # `pnpm lint-dailies` (slice-023b), one JSON object, then count-switched-off.py's lines. The seven are the rules
+    # .oxlintrc.smells.json had till then, their numbers unbroken; exit 2, no JSON, is said as the measure's error.
+    counts, end = json.JSONDecoder().raw_decode(text)
+    seven = ['eslint/max-params', 'eslint/complexity', 'eslint/max-depth', 'eslint/max-lines-per-function',
+             'eslint/max-lines', 'eslint/max-statements', 'eslint/max-nested-callbacks']
+    of = lambda rule: sum(counts['design'].get(rule, {}).values())
+    off = {k: int(n) for k, n in re.findall(r'^  (\S.*): (\d+)$', text[end:].split('switched off: ', 1)[1], re.M)}
+    return {'oxlint': counts['oxlintVersion'], 'rules_run': counts['rulesRun'],
+            'design': {rule: of(rule) for rule in counts['design']}, 'layout_total': counts['layoutTotal'],
+            'seven': {rule: of(rule) for rule in seven}, 'warnings': sum(map(of, seven)), 'switched_off': off}
+
+
+def branches(text, codes):
+    return {'rows': [dict(zip(['branch', 'behind', 'ahead', 'in_main', 'origin_missing', 'origin_extra'], l.split()))
+                     for l in text.splitlines() if l.count(' ') == 5]}
+
+
+UNDERWAY = {'building'}  # cl-albo1 msg 345: underway is `building`; `planned` is ordered, not begun
+CARRY = os.path.join(here, '..', 'backlog-to-carry.md')
+
+
+def items(text, closed_words=('Closed by', '~~')):
+    # a numbered item at the line's start, outside "Up next" (whose numbers are ranks pointing at items)
+    sec, found = None, {}
+    for line in text.splitlines():
+        if line.startswith('## '):
+            sec = line[3:].strip()
+        m = re.match(r'(\d+)\. (.*)', line)
+        if m and sec != 'Up next':
+            head = m.group(2)
+            found[m.group(1)] = {'section': sec, 'closed': any(w in head[:80] for w in closed_words),
+                                 'title': re.sub(r'[*~`]', '', head)[:100]}
+    return found
+
+
+def backlog(text, codes):
+    slices = {}
+    for line in text.split('=== slices\n', 1)[1].splitlines():
+        f = line.strip().split('  ')
+        if f and f[0].startswith('slice-'):
+            slices[f[0]] = f[1] if len(f) > 1 else '-'
+    req = items(sh('git show main:docs/requirements.md')[1])
+    carry = items(open(CARRY).read())
+    now = {'items_on_main': req, 'items_to_carry': carry, 'slices': slices}
+    counts = {'on_main': len(req), 'on_main_open': sum(not v['closed'] for v in req.values()),
+              'to_carry': len(carry), 'slices': len(slices),
+              'by_state': {s: list(slices.values()).count(s) for s in sorted(set(slices.values()))}}
+    # the last daily's record, to say what changed since
+    prev = None
+    for d in sorted(x for x in os.listdir(here) if re.fullmatch(r'\d{4}-\d\d-\d\d', x) and x < date):
+        p = os.path.join(here, d, 'runs.json')
+        for run_ in json.load(open(p)) if os.path.exists(p) else []:
+            for part in run_['parts']:
+                if part['part'] == '17' and 'now' in part.get('measured', {}):
+                    prev = (d, part['measured']['now'])
+    since = None
+    if prev:
+        d, old = prev
+        allnow = {**{f'main:{k}': v for k, v in req.items()}, **{f'carry:{k}': v for k, v in carry.items()}}
+        allold = {**{f'main:{k}': v for k, v in old['items_on_main'].items()},
+                  **{f'carry:{k}': v for k, v in old['items_to_carry'].items()}}
+        num = lambda key: key.split(':')[1]
+        since = {
+            'daily': d,
+            'added': sorted(k for k in allnow if num(k) not in {num(o) for o in allold}),
+            'carried_to_main': sorted(k for k in req if f'carry:{k}' in allold and f'main:{k}' not in allold),
+            'removed': sorted(k for k in allold if num(k) not in {num(n) for n in allnow}),
+            'closed': sorted(k for k in req if req[k]['closed'] and not old['items_on_main'].get(k, {}).get('closed')),
+            'slices_added': sorted(s for s in slices if s not in old['slices']),
+            'into_underway': sorted(f'{s}: {old["slices"].get(s, "none")} -> {st}' for s, st in slices.items()
+                                    if st in UNDERWAY and old['slices'].get(s) not in UNDERWAY),
+            'state_changes': sorted(f'{s}: {old["slices"][s]} -> {st}' for s, st in slices.items()
+                                    if s in old['slices'] and old['slices'][s] != st),
+        }
+    return {'counts': counts, 'since': since, 'now': now}
+
+
+BRANCHES = ("for b in $(git for-each-ref --format='%(refname:short)' refs/heads/); do "
+            "m=$(git merge-base --is-ancestor $b main && echo yes || echo no); "
+            "if git rev-parse -q --verify origin/$b >/dev/null; then o=$(git rev-list --count origin/$b..$b); "
+            "x=$(git rev-list --count $b..origin/$b); else o=none; x=none; fi; "
+            "echo $b $(git rev-list --count $b..main) $(git rev-list --count main..$b) $m $o $x; done")
+
+machine = {'started': utc(), 'load': load(), 'cpus': os.cpu_count(), 'platform': platform.platform(),
+           'head': first('git rev-parse HEAD'), 'main': first('git rev-parse main'),
+           'node': first('node --version'), 'pnpm': first('pnpm --version'),
+           'moon': first('npx moon --version'), 'oxlint': first('npx oxlint --version'),
+           'dalbo_author': os.environ.get('DALBO_AUTHOR')}
+seed = random.randint(1, 99999)
+parts = {
+    '4': lambda: run('4', 'dependencies', [
+        'pnpm outdated -r',
+        'cat .moon/toolchains.yml',
+        'echo "latest pnpm: $(npm view pnpm version)"',
+        # the newest release of the Node major moon pins, from nodejs.org's index
+        'major=$(sed -n \'/^node:/,/version/s/.*"\\([0-9]*\\)\\..*/\\1/p\' .moon/toolchains.yml); '
+        'echo "latest node: $(curl -fsS https://nodejs.org/dist/index.json | python3 -I -c "import json,sys; '
+        'print(next(r[\'version\'] for r in json.load(sys.stdin) if r[\'version\'].startswith(\'v$major.\')))")"',
+    ], outdated),
+    '5': lambda: run('5', f'fresh property seed {seed}',
+                     [f'DALBO_SEED={seed} DALBO_TEST_RUN=daily npx moon run :property'],  # every package tagged `property` (slice-022c), those tagged `test-phase:daily+` too (slice-031f)
+                     property_) | {'seed': seed},
+    '6': lambda: run('6', 'a timing', ['/usr/bin/time -p node packages/dalbo/bin/dalbo.ts slices >/dev/null'] * 3,
+                     timings, env={'DALBO_TIMINGS': '1'}),
+    '8': lambda: run('8', 'code smells', ['pnpm -s lint-dailies', f'python3 -I {os.path.join(here, "count-switched-off.py")} {tree}'], smells),
+    '9': lambda: run('9', 'branches', [BRANCHES], branches),
+    '17': lambda: run('17', 'the backlog', ['echo "=== slices"; node packages/dalbo/bin/dalbo.ts slices'], backlog),
+}
+RECORDS = os.path.abspath(os.path.join(here, '..', '..', '..', '..'))
+TOOL = lambda name: f'python3 -I {os.path.join(here, name)}'
+
+
+def dead_code(text, codes):
+    # exits 0 whatever it finds, 2 where knip couldn't run: then the output is no JSON, and that's said as the measure's error
+    d = json.loads(text)
+    counts = {}
+    for f in d['found']:
+        k = f"{f['kind']}, {'only tests use' if f['foundBy'] == 'production' else 'nothing uses'}"
+        counts[k] = counts.get(k, 0) + 1
+    return {'knip': d['knipVersion'], 'found': len(d['found']), 'by_kind': counts}
+
+
+# knip's two runs (slice-023c), its list kept whole in 2.txt.
+parts['2'] = lambda: run('2', "what nothing uses, and what only tests do", ['pnpm --silent dead-code'], dead_code)
+
+
+def lines_first(text, codes):
+    return {'first': text.splitlines()[:1], 'lines': text.count('\n')}
+
+
+parts['3'] = lambda: run('3', 'links', [f'{TOOL("check-links.py")} {RECORDS} --other {tree}'], lines_first)
+parts['10'] = lambda: run('10', 'the catalog against dalbo', [f'{TOOL("check-catalog.py")} {RECORDS} {tree}'], lines_first)
+parts['13'] = lambda: run('13', 'findings riding', [f'{TOOL("check-findings.py")} {RECORDS}'], lines_first)
+parts['14'] = lambda: run('14', 'sessions scanned', [f'{TOOL("check-sessions.py")} {os.path.join(RECORDS, "docs/dalbo/system-of-record/sliks")}'],
+                          lines_first)
+parts['19'] = lambda: run('19', 'command ideas aged', [f'{TOOL("check-named.py")} {RECORDS} {date}'], lines_first)
+parts['20'] = lambda: run('20', "the guide's tags against the code's", [f'{TOOL("check-tags.py")} {RECORDS} {tree}'], lines_first)
+parts['22'] = lambda: run('22', "what's not built yet", [f'{TOOL("check-waiting.py")} {tree}'], lines_first)
+
+
+def daily(text, codes):
+    # each half's own line, and stress-rows.py's first; a kind that fails is named in 24.txt by moon's summary
+    return {'halves': re.findall(r'^daily: (.+): (passed|failed)', text, re.M),
+            'stress': re.findall(r'^\d+ of \d+ cases had a try fail.*$|^no rows at .*$', text, re.M)}
+
+
+# Every kind of test, stress last (slice-031e), some 25 minutes: named by hand, once it's on `main`, in place of part 5,
+# since its property tests are in it. One seed for them all; a failure says its own.
+if '24' in wanted:
+    SEED = str(random.randrange(1, 100000))
+    parts['24'] = lambda: run('24', f'every kind of test, seed {SEED}',
+                              ['pnpm daily', f'{TOOL("stress-rows.py")} {date} {tree} {utc()}'], daily, env={'DALBO_SEED': SEED})
+parts['11'] = parts['9']
+runs = []
+for p in wanted:
+    if p == '11' and '9' in wanted:
+        continue
+    runs.append(parts[p]())
+machine['ended'] = utc()
+path = os.path.join(out, 'runs.json')
+old = json.load(open(path)) if os.path.exists(path) else []
+json.dump(old + [{'machine': machine, 'parts': runs}], open(path, 'w'), indent=1)
+# formatted as the records' check wants, by the tree's own oxfmt
+sh([os.path.join(tree, 'node_modules/.bin/oxfmt'), '--config', os.path.join(tree, '.oxfmtrc.json'), path])
+print(f'kept: {date}/runs.json, run {len(old) + 1}')

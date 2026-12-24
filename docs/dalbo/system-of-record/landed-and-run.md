@@ -506,3 +506,46 @@ echo "dalbo: end branch-031h-ops1"
 - **The commands:** the blocks of `slices/slice-023a/landing.md`, shown to devalbo first, in short. cl-rp1 read them after devalbo's yes and not before, which is the wrong way round; the land waited for it.
 - **What devalbo changed:** nothing.
 - **Outcome: done.** The candidate `7a08dcd5` at 14:35:02 UTC; its check passed, to 14:47:36; landed 14:47:43; state row `TXeSRNXl`; pushed 14:47:53.
+
+## 20. 2026-12-24 (UTC), the daily's backup: `records` committed and pushed
+
+- **Asked:** devalbo, "let's get dailies put away", then "if running backup is part of the dailies, the dailies runner should do the backup", then "give me backups command".
+- **The commands:** `records checkpoint`, with the day's files and cl-ops1's own by name, 44 paths, signed cl-ops1; then `git push origin records:refs/heads/records`. Written by cl-ops1, run by devalbo.
+- **What devalbo changed:** they ran them, in place of cl-ops1.
+- **Outcome: done,** 14:50:14 to 14:50:41 UTC. `records` from `9ee67937` to `e4eacc689a0e47633a64d5b424c8f4560ffe5107`, 1,044 files, none deleted; origin's the same by `ls-remote`, not forced.
+- **Left out:** the other clankers' documents, for cl-albo1's next checkpoint; and the archive onto `main`, after slices 023e and 023e1.
+
+## 21. 2026-12-24 (UTC), slices 023e and 023e1: the candidate, its check, land, states and push
+
+- **Asked:** "yes", to "Do you want me to make the candidate for slices 023e and 023e1 and run its whole check now, and if that passes, land it on `main`, record both as landed and push `main` to GitHub?"
+- **The commands:** the blocks of `slices/slice-023e/landing.md`, read by cl-rp1 before devalbo was asked, and shown to devalbo in short.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** The candidate `643fbf14` at 14:54:51 UTC; its check passed, to 15:10:24; landed 15:10:31; state rows `lznry1XA` and `aCM0ys05`; pushed 15:10:54.
+
+## 22. 2026-12-24 (UTC), slices 043 and 040a: the candidate, its check, land, settings file, states and push
+
+- **Asked:** "i defer to you for landing decisions and combining landings/merges", to "Do you want me to make the candidate for slices 043 and 040a and run its whole check now, and if that passes, land it on `main`, create `config.json`, delete the old `feature-flags.json`, record both slices as landed and push `main` to GitHub?"
+- **The commands:** the blocks of `slices/slice-043/landing.md`, shown to devalbo in short. cl-rp1 read them for slice-043 alone, before slice-040a joined.
+- **What devalbo changed:** the candidate has a branch, made while its check ran, `candidate/main/2026-12-24-1-attempt-1`.
+- **Outcome: done.** The candidate `7e2828bb` at 15:33:35 UTC; its check passed, to 15:45:24; landed 15:45:39; the old flags file deleted 15:45:51; state rows `80sHQWjb` and `c19U7O9X`; pushed 15:46:06.
+
+## 23. 2026-12-24 (UTC), slice-023d: the candidate, its check, land, state and push
+
+- **Asked:** "i defer to you for landing decisions and combining landings/merges", said earlier that day. devalbo was told before each part.
+- **The commands:** the blocks of `slices/slice-023d/landing.md`, run as written.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** The candidate `fc915822`, on `candidate/main/2026-12-24-2-attempt-1`, at 16:19:58 UTC; its check passed, to 16:34:13; landed 16:34:25; state row `tp7Ete42`; pushed 16:34:40.
+
+## 24. 2026-12-24 (UTC), slice-045b: the candidate, its check, land, install, state and push
+
+- **Asked:** "land 45 b, then resolve conflicts in 44".
+- **The commands:** the blocks of `slices/slice-045b/landing.md`. The candidate was made on devalbo's word, before cl-rp1 had read them; cl-rp1's yes came at 17:38 UTC, before the land.
+- **What devalbo changed:** it landed as signed, at once, where cl-ops1 had sent a later head round again.
+- **Outcome: done.** The candidate `267916e6`, on `candidate/main/2026-12-24-3-attempt-1`, at 17:33:19 UTC; its check passed, to 17:47:22; landed 17:47:30; state row `6cQBwEKl`; pushed 17:47:45.
+
+## 25. 2026-12-24 (UTC), slice-048: three candidates, the last one's check, land, state and push
+
+- **Asked:** "i defer to you for landing decisions and combining landings/merges", said earlier that day; and "we should land something soon", at 18:16.
+- **The commands:** the blocks of `slices/slice-048/landing.md`, run as written, the first block and the check once for each candidate.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** `d774adf8` at 18:17:28 UTC failed on ROAD-06 and was stopped; `22cac09b` at 18:27:14 failed on R1; `38bcd916`, on `candidate/main/2026-12-24-4-attempt-3`, at 18:31:53, passed, to 18:47:24. Landed 18:47:30; state row `5tcnommF`; pushed 18:47:45.

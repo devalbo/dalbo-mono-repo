@@ -1,0 +1,16 @@
+{
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    ".": { "entry": ["oxlint.config.ts", "vitest.config.ts"], "project": ["*.ts"] },
+    "packages/*": {
+      "entry": ["bin/**/*.ts!", "scripts/**/*.ts", "tests/**/*.ts", "vitest*.config.ts"],
+      "project": [
+        "src/**/*.ts!",
+        "bin/**/*.ts!",
+        "shared-test/**/*.ts",
+        "tests/**/*.ts",
+        "scripts/**/*.ts"
+      ]
+    }
+  }
+}

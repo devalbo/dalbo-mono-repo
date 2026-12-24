@@ -106,6 +106,10 @@ export const EXAMPLES = {
       { rules: { "no-eval": "off" } },
       { overrides: [{ files: ["a"], rules: { "no-eval": 0 } }] },
     ],
-    refuses: [{ rules: ["no-eval"] }, { rules: { "no-eval": "of" } }],
+    refuses: [
+      { extends: [{ rules: { "no-debugger": "off" } }] },
+      { rules: ["no-eval"] },
+      { rules: { "no-eval": "of" } },
+    ],
   },
 };

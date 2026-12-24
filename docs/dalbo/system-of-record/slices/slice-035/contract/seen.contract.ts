@@ -27,7 +27,11 @@ import {
   messageRefSchema,
 } from "../../sliks/entries/entryNames.contract.ts";
 
-/** What the acts' rows say, read together. All pure: rows in, what's so out. */
+/**
+ * Goes in `packages/dalbo/src/commands/acts/`.
+ *
+ * What the acts' rows say, read together. All pure: rows in, what's so out.
+ */
 
 /**
  * A row as a store lists it, with its message's name. The id joins an answer to its finding, the author is who found or
@@ -43,9 +47,9 @@ export type Acts = readonly ActSeen[];
 /**
  * Which of two rows is newer, for every "newest" here: the later `atTime`; at one time, the one whose message's agent
  * is later in byte order; then the higher message number; then the higher entry number (cl-rv1/376#11). Never equal for
- * two entries.
+ * two entries, so it's the one or the other.
  */
-export type NewerFirst = (one: ActSeen, other: ActSeen) => number;
+export type IsNewer = (one: ActSeen, than: ActSeen) => boolean;
 
 /** The entries of a message from its rows, every name whole: what its page shows. */
 export type EntriesSaid = (acts: Acts) => readonly EntryLine[];

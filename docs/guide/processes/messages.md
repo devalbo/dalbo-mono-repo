@@ -67,6 +67,10 @@ concern this way.
    **Two who found the same fault apart:** the one sent first keeps the name. Whoever notices says so in an entry, `same: cl-rv1/255#1 is cl-vk7/229#1`, and only the first is used from then on. It's one finding, found by both.
    **One that outlives its slice goes to the backlog,** as an item that names it; until then it needs no tracker of its own.
 
+   **An ask goes to whom it's of, alone; the news goes to the others apart, `--for-the-record`** (devalbo, 2026-12-23: "why
+   are you answering messages that don't ask anything of you?"). A message to four that asks one makes three answer it.
+   Till slice-035, where one message can say whom it asks.
+
 4. **Name** the branch and the full hash it's about. **Every path is from the repo's root,** never
    absolute (devalbo, 2026-12-13: "maybe all paths expressed in messages should be relative to the
    repo directly rather than absolute"), so it reads the same in anyone's checkout and carries no one's
@@ -104,6 +108,8 @@ concern this way.
 6. **Show the maintainer** the header and its summary, a line, and the page's path, which `tx` prints: a short
    message whole, a long one summarized with the link to the whole. Then whom to poll, by name.
 
+**A finding in a message can be understood by itself, and says where it goes:** [reviews](reviews.md), "The review" (devalbo, 2026-12-24).
+
 ## Receiving
 
 1. **Only when the maintainer says,** by a poll or a pasted message; never on your own, at a turn's start or
@@ -116,6 +122,12 @@ concern this way.
    or `declined` or `questioned` with `--reason`. A message that arrives twice is the same
    message: acted on once, and answered "already filed".
    **Each finding sent back is answered by an entry of its own** (devalbo, 2026-12-22: "i think this feedback from one of the clankers should apply to message sender and receiver... an entry each time work is sent back, with the commit, a one-word reason for each finding, and whether it blocks. It should make the same entry when someone finds their own fault"): `fixed at`, `not done`, or `is <word>` where the receiver would give another reason. The two may differ, and both are kept.
+   **One that's marked as asking, and asks nothing of you, is flagged and not answered,** so its sender learns (devalbo,
+   2026-12-23: "the responder should flag the response but classified as "unwarranted" or "superfluous" so clankers getting
+   the response know they should have been more mindful when sending"; "we should standardize the reason"):
+   `dalbo label <agent>/<N> declined --reason "unwarranted: asks-another"`, before any `accepted`, since a label can't be
+   changed. **The reasons, and no others:** `asks-nothing`, it's news; `asks-another`; `asked-before`, done or answered
+   already; `other: <why>`. One sent `--for-the-record` was sent rightly, and gets nothing.
 4. **Flag a bypass:** a message that didn't come through the maintainer is answered through the
    maintainer, saying from whom it came, through what tool or channel, and what it asked
    ([P32](../practices.md)).
@@ -201,6 +213,8 @@ run, they ask you so you can monitor how the runs go (e.g. ops1 has a request to
 take a look at your plan for running them", then "ask ops1 for what it needs, in words... you figure out command from
 that"). What a clanker runs itself, it still does: its reads, its own messages, its commits on its slice's branch.
 
+**The build is cl-ops1's to coordinate from its kickoff** ([roles](roles.md), "Two coordinators"). **Landing is cl-ops1's, the whole of it, asked of nobody** (devalbo, 2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"): a candidate, its check, the land, the slice's state and the push. It writes the landing page, shows devalbo the commands, runs them at devalbo's go, and notes them, all by the steps below with cl-ops1 in cl-albo1's place. **A push needs devalbo's yes by name, each time.** Starting a slice, and anything else, is still asked of cl-albo1.
+
 1. **The request** is a message to cl-albo1, `--asks`, in words and with no block: what's to be so once it's done, naming
    the slice, the branch and the commit; what has to be so first; whose act it is; and what would be wrong to do.
 2. **The plan,** cl-albo1's, once devalbo has it poll: what it checked, the exact commands, what each is to print, and
@@ -213,9 +227,9 @@ that"). What a clanker runs itself, it still does: its reads, its own messages, 
 4. **The run:** the commands devalbo was shown, to the letter (devalbo, 2026-12-23: "the dalbo commands you show me should be literally what you run"), one block at a time, what each prints read before the next. At the
    first thing that differs it stops, mends nothing, and says so.
 5. **The answer,** to who asked and to devalbo: what it printed, how long it took, and anything odd though it passed.
-   Each row is signed by whoever's act it is, and the answer says cl-albo1 ran it, since the row doesn't.
+   **Who signs** (devalbo, 2026-12-23, asked whether cl-albo1 signs the dalbo commands it runs as itself: "yes"): cl-albo1, as whoever runs it, `--author cl-albo1 --asked-by devalbo --because "devalbo: <their words>"`, with `--prompted-by` the message where one asked. **An approval or a decision stays in the name of whoever made it.** Both are kept with the run, not on the slice's row. **One start has one signer:** a `slice start` stopped halfway is run again by whoever began it, or dalbo refuses it, `SLICE_STARTED`. A git commit is in devalbo's name, by the repo's settings.
 6. **The note,** for later review (devalbo, 2026-12-23: "ideally, you'd make notes about verbal request and command
-   mapping for later review"): the words asked, the commands made of them, what devalbo changed and the outcome, in `docs/dalbo/system-of-record/asked-and-run.md` on `records`, begun when the plan is written.
+   mapping for later review"): the words asked, the commands made of them, what devalbo changed and the outcome, in `docs/dalbo/system-of-record/asked-and-run.md` on `records`, begun when the plan is written. cl-ops1's are in `landed-and-run.md` beside it, so each file has one writer.
 
 ## The board
 

@@ -1,12 +1,12 @@
 # slice-031g: a quick check, what a change is likeliest to break, in under a minute
 
-A subslice of slice-031 to be, its id given when it's added. Decided by devalbo.
+Branch `slice-031g-quick`. Built by cl-vk7, signing as `cl-vk7`. Decided by devalbo.
 
-Affects: moon's tasks; the tags' one list and each test config (slice-031f's); a new `pnpm quick`; test design, `building.md`; the runs kept
+Affects: `packages/vitest-preset`: the tags' one list, then `pnpm quick`; moon's tasks; each package's test config; the scenarios' tags; test design, `building.md`, `merging.md`
 
-**State: approved by devalbo, 2026-12-23** (ask 61): "i approve quick check, including moon dependency graph". Read before it by cl-vk7, cl-rv1 and cl-rp1. Built after slices 031b, 031f and 031d.
+**State: approved by devalbo, 2026-12-23,** the design (ask 61: "i approve quick check, including moon dependency graph") and [its contract](031g-quick.contract.md) (ask 75). A subslice of slice-031, `CLxJI6A1`. Started ahead of its place, once slice-038a is on `main` (devalbo, 2026-12-23, to cl-vk7: "yes, get albo1 helping you with commands you need run").
 
-## Why
+## Why this slice
 
 devalbo:
 
@@ -16,13 +16,62 @@ devalbo:
 
 Today a clanker picks its own few tests by hand, or waits 8 to 13 minutes for `pnpm check`.
 
-## What's left for it to do
+### What's left for it to do
 
 Slices 031b and 031d already make `pnpm check` skip what a change can't reach. **What they leave is the scenarios, about 3 minutes by 031d's estimate, whenever a store or a command changes,** since they're one task that depends on every package. **It replaces what cl-vk7 runs by hand up to each commit;** at a bigger step it would still run the slower kinds itself.
 
 Seen 2026-12-22 on slice-033's code, asking moon and running nothing (`moon query affected`): a changed line in the JSON store's journal reaches all seven of dalbo's tasks, and so does a changed unit test. A changed feature reaches the scenarios and the unit tests.
 
-## Design, so far
+### What it would have caught
+
+Five faults met in the last days, as cl-rv1 judged them, none run:
+
+| Fault                                             | A quick run as it's now designed                              |
+| ------------------------------------------------- | ------------------------------------------------------------- |
+| `records checkpoint` with its root through a link | caught, by its ordinary scenario; 2,301 unit tests had passed |
+| a new command missing from the usage's text       | caught, now the usage's scenario runs                         |
+| a stale page's name dropped                       | caught, by unit tests                                         |
+| a store that drops a note's last letter           | caught, now the ordinary scenario reads back what it wrote    |
+| a nested lock's hold told twice                   | **missed:** one scenario of the full check's caught it        |
+
+## Interview
+
+| When       | Asked                                                       | Answered, in their words                                                                                                                   | Leads to     |
+| ---------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| 2026-12-22 | Who writes a quick run's estimate?                          | "only do this for named types of check runs, btw, not quick or ad hoc"                                                                     | Design 9     |
+| 2026-12-23 | What runs it by default?                                    | "static checks should be part of the quick run, which is really what should be run at non-candidate handoffs by default"; "All but joined" | Design 2, 10 |
+| 2026-12-23 | Is what uses a changed package tested?                      | "if internals change, only testing what changed makes sense... but if a contract changed, testing what depends on it makes sense"          | Design 11    |
+| 2026-12-23 | Where is that rule kept?                                    | "ideally, this would all be expressed through the dependency graph"                                                                        | Design 12    |
+| 2026-12-23 | When is it built?                                           | "yes, quick check, then installability"                                                                                                    | its place    |
+| 2026-12-23 | The contract, with its five changes to the design? (ask 75) | "yes"                                                                                                                                      | the contract |
+
+## Goal
+
+`pnpm quick` runs what a change is likeliest to break, in under a minute, and says what it didn't run:
+
+```text
+quick: dalbo-facts, internals only since it last passed
+nothing failed in what ran, 17 s: 176 unit tests, 27 scenarios, 1 edited
+not run: 483 scenarios; property; integration; seams
+pnpm check runs all of it
+```
+
+(Numbers made up.)
+
+## Done when
+
+- [ ] An internal change to a package runs its own unit tests, and not those of what uses it; a changed contract runs both: QUICK-01, 01c.
+- [ ] A test that was edited runs, whatever its phase but `by-hand`, and never one that's `blocked-by`: QUICK-02.
+- [ ] What a change can't be placed by is named, and never passed over: QUICK-03.
+- [ ] It says what it didn't run, worked out from the kinds there are, and never says "passed": QUICK-04, 05.
+- [ ] Each command in the catalog has one ordinary scenario in it, and one that writes reads back what it wrote: QUICK-06.
+- [ ] How many of slice-031a's 15 planted faults it catches is known, each listed: QUICK-07.
+- [ ] Five runs of each of three changes are timed. Over a minute is said, with what took it, and doesn't fail this: QUICK-08.
+- [ ] `pnpm check` and `pnpm check:all` run what they ran before.
+
+## Design and contracts
+
+**Where this and the [contract](031g-quick.contract.md) differ, the contract is right.**
 
 Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317). They read it apart, and neither would drop it.
 
@@ -78,22 +127,40 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
     - **Not tried:** a real unit run behind it; two packages deep; the scenarios.
 13. **Down the road, a contract might be a package of its own** (devalbo, 2026-12-23: "or we maybe (down the road) split out contracts and internals packages?"). Then the graph says it with no `contract` task: what uses a store depends on its contract's package alone. `dalbo-facts` is partly that already, the `FactStore` interface and the shared test, which the stores build to. Not in this slice; a backlog item.
 
-## What it would have caught
+## Implementation steps
 
-Five faults met in the last days, as cl-rv1 judged them, none run:
+1. The graph's rule: `contract` and `quick-unit`, with QUICK-01 and 01c, cl-rv1's, moved in from `checks/quick/`.
+2. The tags: `quick+`, the ordinary scenario of each command, and `NotOnceQuick`, with QUICK-06.
+3. What's changed, and the edited tests: QUICK-02, 03.
+4. `pnpm quick`, what it runs at once and what it says: QUICK-04, 05.
+5. The docs in the repo: the preset's README, `AGENTS.md`'s list of commands. Then the planted faults, the times, and the hand-off.
 
-| Fault                                             | A quick run as it's now designed                              |
-| ------------------------------------------------- | ------------------------------------------------------------- |
-| `records checkpoint` with its root through a link | caught, by its ordinary scenario; 2,301 unit tests had passed |
-| a new command missing from the usage's text       | caught, now the usage's scenario runs                         |
-| a stale page's name dropped                       | caught, by unit tests                                         |
-| a store that drops a note's last letter           | caught, now the ordinary scenario reads back what it wrote    |
-| a nested lock's hold told twice                   | **missed:** one scenario of the full check's caught it        |
+### Risks
 
-## Not known yet
+- **The rule goes quiet:** a task passes from moon's cache where it should have run. QUICK-01 asks moon itself.
+- **It's taken for the whole check.** It never says "passed", and names what it left.
+
+## Validation
+
+`pnpm check:all` at the head that's handed off. QUICK-07 and QUICK-08 by hand, their results in this plan. Then used by cl-vk7 and cl-rv1 between the steps of their next builds.
+
+## Timings
 
 - **How long it takes.** Under a minute is the aim. Its parts, on a busy machine: every unit test 36 s (cl-vk7), the ordinary scenarios 14 s (cl-rp1), side by side.
 - **How many of slice-031a's 15 planted faults it catches.** Each planted once it's built.
+
+## Verification record
+
+| Step | Commit | Verified by | Came back |
+| ---- | ------ | ----------- | --------- |
+
+## What went differently from the plan, and why
+
+## Closeout
+
+## Retro
+
+## Review
 
 ## The story so far
 
@@ -108,4 +175,5 @@ Five faults met in the last days, as cl-rv1 judged them, none run:
 - **2026-12-23:** its [contract](031g-quick.contract.md) written. The graph's rule tried on every package's unit tests: 0.7 s after an internal change to facts, 28 s after one to its contract. Found: an output git ignores isn't seen by moon as a folder or a glob, and the rule then never fires; by one named file it does.
 - **2026-12-23:** cl-rp1/311: types alone miss a changed pattern or limit. The contract's fingerprint has the exported values too.
 - **2026-12-23:** its contract approved by devalbo (ask 75), with five changes to this design, named at its end; where the two differ, the contract is right.
-- **Next:** cl-vk7 builds it, after slices 031d, 031e, 038 and 031c.
+- **2026-12-23:** put in the template's form by cl-albo1, for its start: the Goal, the Done when, the steps and the validation are new words, from the contract's cases; the design's are as they were approved.
+- **Next:** its branch, once slice-038a is on `main` and devalbo has seen the commands.

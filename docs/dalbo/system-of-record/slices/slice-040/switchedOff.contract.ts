@@ -112,8 +112,12 @@ export const ruleSettingSchema = z.union([
 export type RuleSetting = Inferred<typeof ruleSettingSchema>;
 
 const rulesSchema = z.record(lintRuleSchema, ruleSettingSchema).optional();
-/** One of our oxlint configs, as loaded, its `overrides` with it. */
+/**
+ * One of our oxlint configs, as loaded, its `overrides` with it. One with `extends` is refused: a rule turned off in what it extends
+ * would go unseen, and none of ours has it (cl-rv1/496#4).
+ */
 export const lintConfigSchema = z.looseObject({
+  extends: z.never().optional(),
   categories: z.record(z.string(), ruleLevelSchema).optional(),
   rules: rulesSchema,
   overrides: z.array(z.looseObject({ rules: rulesSchema })).optional(),

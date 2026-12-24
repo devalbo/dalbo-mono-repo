@@ -30,7 +30,7 @@ be "migrating manual processes to automated/tool recorded"").
 
 ## The roles
 
-User, slice owner, planner, plan reviewer, builder, verifier, reconciler, scribe: what each is for and its duties
+User, slice owner, planner, plan reviewer, builder, verifier, design coordinator, build coordinator, reconciler, scribe: what each is for and its duties
 are in [roles](roles.md), and only there. The processes' "kinds of work" are these.
 
 ## Where nobody's named
@@ -38,6 +38,57 @@ are in [roles](roles.md), and only there. The processes' "kinds of work" are the
 A step may name nobody, and says so, "(nobody named)", rather than being given a likely name (devalbo,
 2026-12-13: "it's OK to name nobody in a process because it calls out a lack of knowledge"). It shows what
 the group doesn't know yet. Whoever comes to the step asks the slice owner, who finds out, and the answer is written in.
+
+## A slice's stages
+
+A slice goes through four stages, and each page below has its own drawn (devalbo, 2026-12-24: "really need to think of these as state machines/workflow diagrams via mermaid"; "these should also be embedded in process docs"). **By hand:** dalbo's own states are still the six `slice set` moves, and `building` is said from the build's start on; these are backlog item 303's.
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> backlog: slice add
+  backlog --> design: design start
+  design --> build: approved by the user, build start
+  build --> landing: signed off, landing start
+  landing --> closeout: the user's go and it's on main, closeout start
+  closeout --> [*]: closed
+  build --> design: the design is wrong
+  landing --> build: a conflict, or the candidate's check failed
+  design --> backlog: put off
+  build --> backlog: put off
+```
+
+Any stage before it's landed can also go to `dropped`. **Inside each stage it goes the same way:**
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> waiting: start
+  waiting --> working: picked up
+  working --> waiting_review: handed off
+  waiting_review --> in_review: review picked up
+  in_review --> working: sent back, with why
+  in_review --> waiting_go: signed off by every reader
+  waiting_go --> [*]: go
+  waiting_go --> working: changes asked, or main moved under a landing
+  working --> [*]: closeout alone, it has no review
+  state "waiting to be picked up" as waiting
+  state "being worked on" as working
+  state "waiting for a reader" as waiting_review
+  state "being read" as in_review
+  state "waiting for the go" as waiting_go
+```
+
+**A start isn't a pick-up:** the start puts a slice in a stage, and somebody picks it up after. **Three of the five are waits,** each for somebody else, and that's whom to poll.
+
+| Stage    | Where it's written                                          | Who works on it   | Who reads it                                     | Whose go             |
+| -------- | ----------------------------------------------------------- | ----------------- | ------------------------------------------------ | -------------------- |
+| design   | [planning](planning.md) 1                                   | planner           | plan reviewer, and whoever builds or lands by it | the user's approval  |
+| build    | [building](building.md), then [merging](merging.md) 1 and 2 | builder, verifier | a reviewer who isn't the builder                 | signed off is enough |
+| landing  | [merging](merging.md) 3 and 4                               | build coordinator | plan reviewer, where 4 says so                   | the user's           |
+| closeout | [merging](merging.md) 5                                     | plan reviewer     | nobody                                           | none                 |
+
+A slice in halves has its implementation and verification plans written as its build's first part ([planning](planning.md) 2 and 3).
 
 ## The processes
 

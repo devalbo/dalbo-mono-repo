@@ -6,7 +6,7 @@ tasks:
   contract:
     # The build's own command, whose script and what it imports are inputs: mended, it writes every
     # fingerprint again (cl-rp1/321#1).
-    script: "node $workspaceRoot/packages/vitest-preset/bin/contractSum.ts"
+    script: "node ../vitest-preset/bin/contractSum.ts"
     deps: [{ target: "^:contract", cacheStrategy: "outputs" }]
     inputs:
       [
@@ -30,9 +30,13 @@ tasks:
         "shared-test/**/*",
         { project: "^", group: "shared" },
         "tests/**/*",
+        "!tests/integration/**/*",
+        "!tests/property/**/*",
+        "!tests/seams/**/*",
         "bin/**/*",
         "package.json",
         "vitest.config.ts",
         "/packages/*/package.json",
         "/pnpm-lock.yaml",
+        "$DALBO_TEST_RUN",
       ]

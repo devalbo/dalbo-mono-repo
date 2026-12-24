@@ -15,6 +15,9 @@ import {
   stillOpenFreeTextSchema,
 } from "../kinds/brands.ts";
 import {
+  answerFreeTextSchema,
+  askAnswerIsSchema,
+  unwarrantedIsSchema,
   answerStateSchema,
   backlogItemSchema,
   cameAsSchema,
@@ -32,6 +35,7 @@ import {
   triedFreeTextSchema,
   whyRanSchema,
 } from "./actWords.contract.ts";
+import { handOffRecipientWordSchema } from "./recipient.contract.ts";
 import { mergeRiskSchema } from "../kinds/lists.ts";
 import { exactlyOne, setWhen } from "../kinds/rules.ts";
 import {
@@ -47,6 +51,8 @@ import {
 } from "./subject.contract.ts";
 
 /**
+ * Goes in `packages/facts/src/acts/`.
+ *
  * The rows of slices 035, 002c and 003b as code: what was handed off, checked, found, answered and signed off. One
  * record, whether a message's entry or a command wrote it. What each means, and the cases, are in `contract.md`.
  */
@@ -69,6 +75,16 @@ export const ACT_KINDS = {
     })
     .refine(onOneThing, ON_ONE_THING)
     .refine(onOneLine, ONE_LINE),
+  /**
+   * Whom a hand-off is `for`, and who's `then` to take it on once they've all signed: a row each. `for everybody` is a row for each it was sent
+   * to. None at all is one read in from before, and it's everybody's its message went to. Anybody else only hears of it.
+   */
+  handOffFor: z.strictObject({
+    ...OF_AN_ENTRY,
+    handOffId: handOffIdSchema,
+    recipient: handOffRecipientWordSchema,
+    comes: z.enum(["for", "then"]),
+  }),
   /** No longer to be read: its head is moving. A part of several files is a row a file, as its hand-off is. */
   handOffTakenBack: z
     .strictObject({
@@ -183,6 +199,36 @@ export const ACT_KINDS = {
         row.answeredBecause !== null,
       { error: "one not done, disputed, withdrawn or answered in words has the words" },
     )
+    .refine(onOneLine, ONE_LINE),
+  /** An answer to a message that asked. Its words stay as sent; a kind found for an `other` later is a row of its own. */
+  askAnswered: z
+    .strictObject({
+      ...OF_AN_ENTRY,
+      askedInSlikId: slikIdSchema,
+      askAnswerIs: askAnswerIsSchema,
+      unwarrantedIs: unwarrantedIsSchema.nullable(),
+      answerSaid: answerFreeTextSchema.nullable(),
+      noneFitsBecause: becauseFreeTextSchema.nullable(),
+    })
+    .refine((row) => setWhen(row.unwarrantedIs, row.askAnswerIs === "unwarranted"), {
+      error: "one unwarranted says which reason, and no other does",
+    })
+    .refine(
+      (row) =>
+        setWhen(
+          row.answerSaid,
+          row.askAnswerIs === "unwarranted"
+            ? row.unwarrantedIs === "other"
+            : row.askAnswerIs !== "done",
+        ),
+      {
+        error:
+          "one done, or unwarranted for a reason of the list, has no words, and every other says what",
+      },
+    )
+    .refine((row) => setWhen(row.noneFitsBecause, row.askAnswerIs === "other"), {
+      error: "one that's other says why none fits, and no other does",
+    })
     .refine(onOneLine, ONE_LINE),
   /** Two findings that are one fault. The earlier keeps its name. */
   findingSame: z

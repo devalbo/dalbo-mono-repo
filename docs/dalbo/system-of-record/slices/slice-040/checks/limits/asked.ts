@@ -19,11 +19,10 @@ export const TEST = "packages/a/tests/unit/a.test.ts";
 type What = SwitchedOffFound["what"];
 const isNever = (what: What) => typeof what === "string";
 /** In words, as `lint-rule-hidden no-eval`. */
-export const wordsOf = (what: What): string =>
-  isNever(what) ? what : Object.values(what).join(" ");
+export const wordsOf = (what: What) => (isNever(what) ? what : Object.values(what).join(" "));
 
 /** What's found in a file's text, by line: `3 lint-rule-hidden no-eval`; or that it isn't parsed. */
-export const foundIn = (text: string, file = SRC): readonly string[] | "not-parsed" => {
+export const foundIn = (text: unknown, file: unknown = SRC) => {
   const said = switchedOffIn(heldSourceSchema.parse({ file, text }));
   if (said.is === "not-parsed") return "not-parsed";
   return said.found
@@ -52,14 +51,14 @@ export const row = (what: object, over: object = {}) => ({
 export const listOf = (...rows: readonly object[]): ListText =>
   switchedOffListSchema.parse({ approved: rows });
 
-const files = (names: readonly string[]) =>
+const files = (names: readonly unknown[]) =>
   names.map((file) => heldSourceSchema.parse({ file, text: "" }).file);
 
 /** Judged, each file found in both held and read, unless said. */
 export const judged = (
   finds: readonly SwitchedOffFound[],
   list = listOf(),
-  held: readonly string[] = [SRC, TEST],
+  held: readonly unknown[] = [SRC, TEST],
   read = held,
 ) => {
   const { passed, lines } = switchedOffJudged({

@@ -26,8 +26,9 @@ disagree, the one that's wrong is fixed in the same change.
 
 ```mermaid
 flowchart TD
-  planned(["From planning: implementation and verification plans approved"]) --> build["1. Build and its unit tests<br/>(builder)"]
-  planned --> checks["1. Integration, e2e and property tests<br/>(verifier)"]
+  planned(["From planning: implementation and verification plans approved"]) --> fresh["1. main merged in, installed, the contract checked<br/>(builder, named by the build coordinator)"]
+  fresh --> build["1. Build and its unit tests<br/>(builder)"]
+  fresh --> checks["1. Integration, e2e and property tests<br/>(verifier)"]
   build -->|"the branch freed, done said unasked"| together["2. Both brought onto the reconciliation branch,<br/>reviewed, every check run<br/>(reconciler)"]
   checks -->|"marks off, done said unasked"| together
   together --> holds{"2. Does what the design says?<br/>(reconciler)"}
@@ -44,11 +45,39 @@ flowchart TD
   fixed(["From merging: a fix that changes what the slice or subslice does"]) --> again{"3. Signed off again?<br/>(verifier)"}
   again -->|"yes"| merging
   again -->|"changes asked"| build
-  small(["From planning: too small for multiple subslices"]) --> alone["Exceptions: built, with no reconciliation<br/>(builder)"]
+  small(["From planning: too small for multiple subslices"]) --> fresh1["1. main merged in, installed, the contract checked<br/>(builder, named by the build coordinator)"]
+  fresh1 --> alone["Exceptions: built, with no reconciliation<br/>(builder; its scenarios by somebody else)"]
   alone --> merging
 ```
 
+**The build as a stage** ([a slice's stages](README.md#a-slices-stages)). Its reading is [merging](merging.md) 1 and 2:
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> queued: the build's start
+  queued --> building: the build coordinator names a builder, who merges main in
+  building --> waiting_reviewer: handed off at a head, its checks passed
+  waiting_reviewer --> in_review: a reviewer begins
+  in_review --> building: sent back, with why
+  in_review --> [*]: signed off, then the landing's start
+  building --> design: the design is wrong
+  state "in the build queue" as queued
+  state "being built" as building
+  state "waiting for a reviewer" as waiting_reviewer
+  state "being reviewed" as in_review
+  state "back to its design" as design
+```
+
+**Builds first; the design queue only when they're blocked** (devalbo, 2026-12-23: "builds first, design queue only when they're blocked."). In order: a review, a check or a mend that a land waits on; your own build; then, blocked or between things, **the conflicts of your own branches** (devalbo, 2026-12-24: "part of queue maintenance can be to resolve conflicts in downtime"): `main` merged in and what met it resolved, by [merging](merging.md)'s rules for a conflict; then the design queue. A message asking for a design to be read waits till then.
+
 ## 1. Built, and the checks written, apart and at once
+
+**Before the first line of it: `main` as it is now, merged into the slice's branch** (devalbo, 2026-12-24: "whenever a slice starts, it should update to current main first... i thought this could go unsaid"), or its parent's where the slice has one that's started. However new the branch is, `git merge main` is the first thing run, and it says so when there's nothing to bring in. Then `pnpm install`, since a slice that landed may have added a library, and the contract check, on what that gave. The same whenever work is taken up again after something has landed.
+
+**The builder ticks each box of the plan's Done when as they hand off, with its proof beside it,** in a slice with no halves too, which has no reconciler to do it: [merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1.1 (slice-023b's were missed).
+
+**A file in `naked-types.approved.json` that you edit at all is cleared of naked types, and its row taken off,** before the hand-off.
 
 **Each step starts by reading the slice's row in the store** (devalbo, 2026-12-15, slice-003a3's retro proposal 2): `pnpm
 dalbo slices`, its state and owners, as a hand-off does ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1, step 0);
@@ -136,6 +165,12 @@ non-candidate handoffs by default"; asked which, "All but joined"). A small fix,
 for the candidate too where the code is identical ([merging](merging.md#1-hand-off-slice-003b-dalbo-handoff) 1). **Till `pnpm quick` is built,**
 every static check is run by hand before a hand-off, with the tests of what changed, and the message says which ran. A run's exit code is read before its words.
 
+**The tests a plan says its change reaches are run before the hand-off, by name, and not the slice's own scenarios alone** (cl-albo1, 2026-12-24, from slice-048: its first two candidates failed on `view.feature`'s ROAD-06, which the plan named and nobody opened, and on `commandsRecorded.test.ts`). A plan's Validation lists them by file.
+
+**What a hand-over needs is written before it** (devalbo, 2026-12-24, slices 040 and 023g's retros: "it seems obvious that if instructions are needed for a handover, they should be written _before_ the handover"): the guide's words for the slice, for one, are in its plan by then, and cl-albo1 copies them in as it lands.
+
+**A hand-off that makes a smell count worse isn't made** (devalbo, 2026-12-24, slices 040 and 023g's retros: "yes, stuff should fail handoff if they make smells worse"), the code's or the checks'. **Checks written ahead of the code** pass the lint, the format and the secrets scan before they're handed over, by hand where they're files on `records`; and `code-smells` once slice-023a is on `main`, tried with the checks in the folder they're for. For the code, `pnpm check` holds it from then.
+
 **Done is said, never asked for** (devalbo, 2026-12-13: "if they think they're done their work, they should
 ping the reconciler... we need to make that explicit in the process"): each tells the reconciler at once,
 through the user, `<from> → <reconciler> @ <time> UTC [msg N]: done, <branch> at <full head>; what ran
@@ -158,7 +193,11 @@ news". Where order matters, sort by a key of the rows' own; where it doesn't, co
 16](../gherkin.md)).
 
 **A full check, `pnpm daily` and `pnpm stress` each need their worktree left alone till they end, and no other whole check or stress run beside the last two, as it could fail a case** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 4): no edit, checkout or format in the
-worktree while `pnpm check:whole` or `pnpm check` runs there; a change mid-run makes its result say nothing about either state.
+worktree while `pnpm check:all` or `pnpm check` runs there; a change mid-run makes its result say nothing about either state.
+
+**Before any check, look whether a candidate's is running:** [merging](merging.md) says where, and how long to wait (devalbo, 2026-12-24).
+
+**A new command goes in the usage text too,** `docs/dalbo/features/texts/usage.txt`: `common.feature` run by itself says so before a whole check does (slice-039's retro, cl-rv1's).
 
 ## 2. Brought together
 
@@ -176,14 +215,14 @@ message and in `landing.md`.
    the implementation and verification branches together/in parallel").
    **The faults each check names are planted on the real build here,** one at a time, each seen to fail its check and then taken out (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 4: "Take it (Recommended)"), not first at the sign-off.
    **Before the joined halves' full check, each half's newest commit is looked for, and the slice's own scenarios are run alone** (devalbo, the same day, 8: "i'm inclined to say yes, but "good faith" implementation required, not just wait for the answers in the commit"). Each half is finished on its own first, from the contract; the other's commit is looked for only to join them, never to build from its answers.
-2. `pnpm check:whole`, every test on every store set, the result held against the design, and what ran and what came back
+2. `pnpm check:all`, every test on every store set, the result held against the design, and what ran and what came back
    recorded in `reconciliation.md`. **The reconciler's own runs are the first and the last** (devalbo, 2026-12-21, after
    slice-012d's reconciler ran it at five heads, its runs adding to the load that timed tests out: "yes, you should do
    first and last reconciliation run, but you can rely on other clankers to report their run results in between"):
    the first once both halves are merged, the last at the head it hands off; between, a half's reworked head is held
    by the run its done names, recorded as theirs. **The last run is the candidate's:** the build's reconciler is the scribe, cl-ops1, on trial (devalbo,
    2026-12-21: "should you do check or let the candidate run do it?", "i don't need you tied up", then "yes, let's try
-   cl-ops1 running reconciliation for now"); it merges `main` into the reconciliation branch, and its `pnpm check:whole` there
+   cl-ops1 running reconciliation for now"); it merges `main` into the reconciliation branch, and its `pnpm check:all` there
    is the reconciliation's last run and the candidate's, once ([roles](roles.md#reconciler)). **The docs held against it too** (devalbo, 2026-12-14: "yes, add catalog and other doc updates part of standard slice review/implementation work"): the command catalog, each command
    built, changed or replaced, and the data pages, README and features; one left behind goes back to the builder as
    code does.
@@ -200,7 +239,7 @@ message and in `landing.md`.
    each listed in `reconciliation.md`, and the builder and verifier each asked to review the changes to their half
    rather than redo them. What changes behaviour, or the design, still goes back as above. **The reviews are asked while the checks
    run** (devalbo, the same day: "you can get feedback from other clankers while checks are running, too, so if checks
-   are good and changes approved, merge can go quicker"): the reconciler commits, asks, and runs `pnpm check:whole` at once. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
+   are good and changes approved, merge can go quicker"): the reconciler commits, asks, and runs `pnpm check:all` at once. Where it's the design that's wrong, it goes to the [slice owner](roles.md#slice-owner), who gets an amendment agreed
    ([planning](planning.md#1-the-design) 1.4), which may move it out to another slice or subslice (planning 3.2).
    **A rule worded "only X" gets a test that puts something other than X there,** and **a check of what keeps a value is
    generated over every place the code declares,** never hand-listed (devalbo, 2026-12-16, at the interview on the unanswered items, slice-012a's retro proposals 2 and 3: "Take

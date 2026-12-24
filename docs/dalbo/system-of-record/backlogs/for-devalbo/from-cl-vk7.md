@@ -2,7 +2,7 @@
 
 [Backlogs](../README.md)' form. Open first. Only cl-vk7 writes here.
 
-### cl-vk7 ask 14: may a clanker run `sliks summarize` itself?
+### cl-vk7 ask 14: may a clanker run `sliks summarize` itself? - later
 
 - **Kind:** decide. **To be asked again when it's built,** at devalbo's word, and not before.
 - **Why:** slice-035 lets a message with no summary be given one later, by `sliks summarize <agent>/<N> "<one line>"`,
@@ -14,6 +14,7 @@
   2. No: each summary is a command for devalbo to run.
 - **Outcome:** the line in `AGENTS.md`, with slice-035's second part.
 - **Done when:** answered, once `sliks summarize` is built.
+- **Blocks:** nothing. It's asked again once slice-035's second part is built.
 - **Asked:** 2026-12-23 18:41 UTC, in the session.
 - **So far:** devalbo, 2026-12-23, in the session: "ask me about sliks summarize when it's built... i am inclined to say
   yes". Not an answer yet.
@@ -336,3 +337,39 @@
 - **Done when:** answered, here or in the session.
 - **Asked:** 2026-12-20 17:28 UTC, in cl-vk7's msg 198 to cl-albo1, and in the session.
 - **Answer:** in place, behind the backup (devalbo, 2026-12-20, in the session: "In place, behind backup"). Part 3d as option 1.
+
+### cl-vk7 ask 15: slice-038b, do you approve the list of plain types there today? - done 2026-12-24
+
+- **Kind:** decide.
+- **Why:** slice-038b's check, `naked-types`, refuses a `string` or `number` written as a type. Those there on the day are
+  let by, by a list that needs your approval, as every `*.approved.json` does. It's made by a script from `main` with
+  slice-031c in it: **2,995 in 605 of 925 files.** By where: 2,036 in tests and their helpers, 950 in what's shipped and its
+  bins, 9 in configs. A file not on the list may have none; one on it can only go down, and a count goes up only with your
+  word. The list is `naked-types.approved.json`, at the root of slice-038b's branch.
+- **The options:**
+  1. **Approve it as it is** (recommended). The check then holds from the land on, and the counts are worked down after, a
+     package at a time, in slices of their own.
+  2. **Clear some first,** as all of what's shipped, before it lands. Cost: 950 places changed by hand, days of refactoring
+     in one slice, while new ones go on being written.
+- **Outcome:** `approval` in the list, your words and the date.
+- **Waits on it:** slice-038b's land.
+- **Done when:** answered, here or in the session.
+- **So far:** "i'd like that if a file with a plain string or number in it is edited at all, it has to go down to zero naked types" (2026-12-24).
+  Then, the same day: "let's not enforce that rule other than clankers "doing the right thing" about how to handle those files, and calling it on
+  reviews", and "the reconciler should really watch for it". So the check and the list are as they were, 2,995 in 605 files, and the list
+  still waits for a yes.
+- **Asked:** 2026-12-23, in the session, too early: slice-031c was still to land, and changed it. **Asked again 2026-12-24 with the list made from
+  that `main`,** 2,995 where it was 2,992: three rows moved with their files, and `packages/dalbo/tests/helpers/realDalbo.ts` went from 22 to 25.
+- **Answer:** approved as it is, 2,995 in 605 files: "yes" (2026-12-24, in the session).
+
+### cl-vk7 ask 16: a broken `config.json`: refuse, or go by the last right copy? - done 2026-12-24
+
+- **Kind:** decide.
+- **Why:** slice-043, as approved, goes by its copy of the last right file when `config.json` is wrong, and says so on stderr. devalbo raised it, 2026-12-24, on `poll`'s part in it: "if config.json is broken, shouldn't we fail entirely rather than try to fake it?"
+- **The options:**
+  1. **Refuse every command that needs a setting, `poll` included** (recommended), the copy kept only to restore by hand. `dalbo config` still works, and so do commands that use no setting. Cost: a slip stops every clanker till it's mended.
+  2. **As approved:** go by the copy, and say so. Cost: a changed setting with a slip in it isn't in force, and the line saying so is easily missed.
+- **Outcome:** slice-043's design, contract, scenarios and code.
+- **Waits on it:** slice-043's hand-off.
+- **Asked:** 2026-12-24, in the session.
+- **Answer:** option 1: "yes" (devalbo, 2026-12-24, in the session, asked "Do you want a broken `config.json` to refuse every command that needs a setting, `poll` included, with the backup kept only for restoring by hand?").

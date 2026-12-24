@@ -1,0 +1,18 @@
+--- a/packages/facts/src/index.ts	2026-12-23 16:50:35
++++ b/packages/facts/src/index.ts	2026-12-23 16:50:43
+@@ -201,3 +201,15 @@
+   storeWhereSchema,
+ } from "./stores/storeWhere.ts";
+ export { StoreWriteError, whyOf } from "./stores/storeWriteError.ts";
++export * from "./acts/actWords.contract.ts";
++export * from "./acts/recipient.contract.ts";
++export * from "./acts/rows.contract.ts";
++export * from "./acts/subject.contract.ts";
++export {
++  type AgentName,
++  type SlikFreeText,
++  stillOpenFreeTextSchema,
++  type WorkflowName,
++  workflowNameSchema,
++} from "./kinds/brands.ts";
++export { mergeRiskSchema } from "./kinds/lists.ts";

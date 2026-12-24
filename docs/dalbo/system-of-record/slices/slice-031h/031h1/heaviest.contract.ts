@@ -1,0 +1,87 @@
+import { counted, type Inferred } from "dalbo-brands";
+import { z } from "zod";
+import {
+  machineSettingsSchema,
+  poolWorkspaceSchema,
+  type workersSchema,
+} from "../../vitest-preset/src/pool/workerPool.contract.ts";
+import type { SharedDalboFolder, WorkersFor } from "./sharedDalboFolder.contract.ts";
+import { type Suite, suiteSchema } from "./sharedRecord.contract.ts";
+
+/**
+ * slice-031h1: the heaviest suites leave some workers free. By cl-albo1, 2026-12-24, the fourth version, on slice-031h2's record. In
+ * `packages/shared-dalbo-folder/src/`: what's here is added to that slice's two contracts, and nothing of theirs is changed but
+ * `WorkersFor`'s rule, which from here is the one that never changes.
+ */
+
+type Workers = Inferred<typeof workersSchema>;
+const keptSchema = counted("workers kept free", z.number().int().nonnegative());
+const secondsSchema = counted("seconds of tests, summed", z.number().int().positive());
+
+/**
+ * What each is with no setting. **They're in every dalbo's own code, so they never change,** as `CORES_PERCENT_UNSET` doesn't: a long
+ * suite waits for 4, so under that what's kept free would start nobody.
+ */
+export const KEPT_FROM_HEAVIEST_UNSET = 4;
+export const HEAVIEST_FROM_SECONDS_UNSET = 200;
+/** The heaviest have this many between them at the least, or the whole limit where it's less, or on a small computer none would start. */
+export const HEAVIEST_AT_LEAST = 4;
+/** The kinds of test that are among the heaviest whatever their usual time, known or not. */
+export const HEAVIEST_ALWAYS = ["stress"];
+
+/** The computer's, both: whoever decides has to know which of everyone's suites are the heaviest, those of other projects too. */
+export const machineHeaviestSchema = machineSettingsSchema.shape.pool.extend({
+  keptFromHeaviest: keptSchema.optional(),
+  heaviestFromSeconds: secondsSchema.optional(),
+});
+export type MachineHeaviest = Inferred<typeof machineHeaviestSchema>;
+
+/** The most the heaviest have between them: the limit less what's kept. Of 13 it's 9, of 8 it's 4, of 6 it's 4, and of 2 it's 2. */
+export type HeaviestHold = (limit: Workers, kept: Inferred<typeof keptSchema>) => Workers;
+/** One whose usual time isn't known isn't, but for `HEAVIEST_ALWAYS`; nor is one a person has open. */
+export type IsHeaviest = (
+  suite: Pick<Suite, "tests" | "usualSeconds" | "watching">,
+  from: Inferred<typeof secondsSchema>,
+) => boolean;
+
+/** What this slice takes the record to: a table more, `usual_times`. */
+export const RECORD_FORMAT_WITH_USUAL_TIMES = 2;
+/** A row each workspace, package and kind of test, those three its key: what its files' tests took, added up, in its last whole run that passed. */
+export const usualTimeSchema = z.strictObject({
+  workspace: poolWorkspaceSchema,
+  package: suiteSchema.shape.package,
+  tests: suiteSchema.shape.tests,
+  seconds: suiteSchema.shape.usualSeconds.unwrap(),
+  at: suiteSchema.shape.askedAt,
+});
+export type UsualTime = Inferred<typeof usualTimeSchema>;
+
+/** The interface, with two more. */
+export interface SharedDalboFolderWithUsualTimes extends SharedDalboFolder {
+  /** Null where no worktree of this computer has kept one: such a suite counts as long. */
+  readonly usualSeconds: (
+    of: Pick<UsualTime, "workspace" | "package" | "tests">,
+  ) => UsualTime["seconds"] | null;
+  /** Said by this process's suite as it ends, where all its files ran and all passed; never by one that ran a part. */
+  readonly wholeRunTook: (seconds: UsualTime["seconds"]) => void;
+}
+
+/**
+ * The decision, with this added to slice-031h2's rule:
+ *
+ * - **The heaviest, summed, never have more than `HeaviestHold`,** whoever's they are; and one's room is never more than that. So a number
+ *   typed over it is refused, saying what's kept and by which setting.
+ * - **One ahead is counted only against workers it could be given:** the heaviest that wait count, all together, for no more than the
+ *   heaviest may still take. So one that waits for another to end doesn't hold a short one back from what's kept free.
+ * - **A least nobody typed, of a suite that isn't one of the heaviest,** is never more than what's kept free less the runs left open, and
+ *   one at the least: scenarios on 9 and one run open leave 3, and a middling suite starts on those.
+ */
+export type WorkersForWithHeaviest = (
+  suite: Parameters<WorkersFor>[0] & Pick<Suite, "tests" | "usualSeconds">,
+  running: Parameters<WorkersFor>[1],
+  queue: Parameters<WorkersFor>[2],
+  limits: Parameters<WorkersFor>[3] & {
+    readonly keptFromHeaviest: Inferred<typeof keptSchema>;
+    readonly heaviestFromSeconds: Inferred<typeof secondsSchema>;
+  },
+) => ReturnType<WorkersFor>;

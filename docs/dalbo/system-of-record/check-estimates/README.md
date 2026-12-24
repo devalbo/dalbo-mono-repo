@@ -8,12 +8,12 @@ Before a clanker starts one of the named check runs below, it says how long it'l
 
 1. **Which checks: the named ones, and no others** (devalbo, 2026-12-22: "only do this for named types of check runs, btw, not quick or ad hoc"):
 
-   | Name         | What it is                                                                                    |
-   | ------------ | --------------------------------------------------------------------------------------------- |
-   | `candidate`  | a candidate's full check, before it lands                                                     |
-   | `full-check` | `pnpm check:whole` at a head that's relied on: a hand-off, a reconciliation, a sign-off       |
-   | `daily`      | the dailies' run of the checks, `pnpm daily`; the first took 24 m 33 s, 13 m 3 s of it stress |
-   | `stress`     | `pnpm stress`                                                                                 |
+   | Name         | What it is                                                                                        |
+   | ------------ | ------------------------------------------------------------------------------------------------- |
+   | `candidate`  | a candidate's check, before it lands: from the cache where the full check passed at the same code |
+   | `full-check` | `pnpm check:all` at a head that's relied on: a hand-off, a reconciliation, a sign-off             |
+   | `daily`      | the dailies' run of the checks, `pnpm daily`; the first took 24 m 33 s, 13 m 3 s of it stress     |
+   | `stress`     | `pnpm stress`                                                                                     |
 
    **Not** one test file, one kind of test, a run while building, a planted fault or a trial, however long it takes. A new name is added here first.
 
@@ -39,6 +39,7 @@ Newest last, one writer a file.
 
 - **What moon has in its cache:** the biggest cause of a miss so far, here and in bfg. A docs-only change replays nearly everything; `--force` replays nothing.
 - **The load, and what else is running:** slice-012f's scenarios took 20 m 57 s where the whole of slice-012e's candidate took 8 m 41 s, the load 19.9 at the start.
+- **The worker pool, once slice-031h is on `main`:** checks at once share 13 test workers, so one beside others waits in line and takes longer, and says so each minute. In a new worktree short suites wait too, till each has passed once there. Three checks at once with nothing cached took 15 m 34 s, 20 m 40 s and 22 m 38 s.
 - **The last like run,** in your file, another's, or `timings.md`.
 - **What the change adds:** scenarios and integration tests take the longest.
 

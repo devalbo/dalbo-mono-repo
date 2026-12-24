@@ -32,6 +32,7 @@ the rest to the build. A design question that's neither goes to the backlog, not
   - **The test: would it be one note to those it touches?** The code, its tests, `AGENTS.md`, the guide and the catalog for one change in behaviour are one slice, and splitting them off is as wrong as adding something else.
   - **What would be a note of its own is a slice of its own,** never carried because this one lands next. The pieces are grouped after, under a parent slice.
   - **A parent has the goal, in words somebody could be told; each distinct thing to check is a subslice of it.** A small fix that tags along is one too, never a line in another's plan: "fixing nits to tagalong is understandable, but they should probably be denoted as a subslice to show it's a distinct thing to check/consider/reason about" (devalbo, 2026-12-23).
+  - **A part that's signed off apart is a subslice, with an id, and is always called by it:** never "slice-042's first part" (devalbo, 2026-12-23: "i'd rather be explicit about a subslice"). They're made once the design is agreed, and before it's approved (1.4).
 - **Out, to another slice or subslice:** a design question too big to settle here (3.2), planned on its own.
 - **Out, to [building](building.md):** the implementation and verification plans approved and merged into the slice's branch (3.3). A slice too
   small for multiple subslices goes there from 1.4 ([Exceptions](#exceptions)).
@@ -45,16 +46,18 @@ really be included as a mermaid diagram and make sure the text and the flows agr
 
 ```mermaid
 flowchart TD
-  backlog(["A slice off the backlog"]) --> started["1.1 Slice started<br/>(user)"]
-  started --> design["1.2 Interviewed and designed<br/>(planner)"]
+  backlog(["A slice off the backlog"]) --> taken["1.1 Taken up: added, an owner, its draft on records<br/>(design coordinator)"]
+  taken --> design["1.2 Interviewed and designed<br/>(planner)"]
   design --> reviewed["1.3 Design reviewed<br/>(plan reviewer)"]
-  reviewed --> contract["1.4 Contract written, and agreed by the plan reviewer,<br/>builder and verifier<br/>(planner)"]
-  contract --> approved{"1.4 Approved?<br/>(user)"}
+  reviewed --> contract["1.4 Contract written, and agreed by its readers<br/>(planner)"]
+  contract --> phases["1.4 Each phase tied to a subslice,<br/>or a step of one<br/>(planner)"]
+  phases --> approved{"1.4 Approved?<br/>(user)"}
   reviewed -->|"too small for multiple subslices: no contract"| approved
   back(["From building: the design is wrong"]) -->|"an amendment"| approved
   approved -->|"no"| design
-  approved -->|"too small for multiple subslices"| small(["To building, with no reconciliation"])
-  approved -->|"yes"| sweep["2. Docs swept: notes since approval,<br/>taken in or left with why<br/>(slice owner)"]
+  approved -->|"yes"| started["1.5 The build's start: a branch from main as it is<br/>(design coordinator, at the user's go)"]
+  started -->|"too small for multiple subslices"| small(["To building, with no reconciliation"])
+  started --> sweep["2. Docs swept: notes since approval,<br/>taken in or left with why<br/>(slice owner)"]
   sweep --> align{"2.1 Aligned with the code at hand:<br/>soul, capability, understanding?<br/>(builder)"}
   align -->|"no: a gap named"| gap["2.1 Gap closed, or another builder named<br/>(slice owner, or who it goes up to)"]
   gap --> align
@@ -78,11 +81,42 @@ flowchart TD
   into --> building(["To building"])
 ```
 
+**The design as a stage** ([a slice's stages](README.md#a-slices-stages)), 1.1 to 1.5:
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> waiting: added, with an owner
+  waiting --> drafting: taken up by the planner
+  drafting --> waiting_readers: contract checked, handed to its readers
+  waiting_readers --> being_read: a reader begins
+  being_read --> drafting: sent back, with why
+  being_read --> waiting_approval: every reader's yes
+  waiting_approval --> drafting: changes asked
+  waiting_approval --> [*]: approved, then the build's start
+  state "waiting for a planner" as waiting
+  state "waiting for its readers" as waiting_readers
+  state "being read" as being_read
+  state "waiting for the user's approval" as waiting_approval
+```
+
+A design found wrong as it's built comes back in at `drafting`.
+
 ## 1. The design
 
-1. **Started.** The user starts the slice (`slice start`), its branch made onto its parent's;
-   the plan written there from the template.
-2. **Interviewed and designed** by the planner, on the slice's branch: every answer that decides it
+**The listed files a slice will edit are counted as it's planned,** with their naked types, since each comes down to none: it's work, and can be more than the change itself.
+
+**A plan names the areas of code it will change, and what those reach** (devalbo, 2026-12-24: "yes, step 1 with next plans"), a few lines under its design: **Changes,** each package, and within `dalbo` each folder of `src/`; **Reaches,** what uses those and could be changed by it, or "nothing outside"; **Crosses,** each slice under way that names the same area. The review holds the change to them.
+
+**What a new check finds is cleared by a slice right after it, and never left to the backlog** (devalbo, 2026-12-24: "we should work through it while we're bring over the checks functionality"). It's done when the check finds nothing, no other check is impacted, and `pnpm check` holds it. Where it can, it lands with the check.
+
+**A new rule of devalbo's that doesn't say how it's held is asked about, before anything is designed:** "should a check fail on this, or do reviews catch it?" (devalbo, 2026-12-24: "i'm fine with being asked about stuff forgotten (e.g. should there be check or should reviews catch this)").
+
+**A plan is read against `main` on the day it starts,** its source, tests and callers, by the build coordinator as it hands the slice to its builder; what's out of date comes to the planner before the start (devalbo, the same day; [roles](roles.md)).
+
+1. **Taken up:** added to dalbo with an owner (`slice add`, `slice assign`), and its draft made from the
+   template in its folder on `records`, `docs/dalbo/system-of-record/slices/<slice>/`. No branch yet: that's the build's start, 5.
+2. **Interviewed and designed** by the planner, in that draft: every answer that decides it
    a row in its Interview, quoted and dated; the concept sweep run
    ([reviews](reviews.md#before-its-asked)). **A word that counts says per what** (devalbo, 2026-12-15, taking
    slice-003a3's retro proposal 3: "this can't hurt"): "once a command", "each write", "per read", never "once" alone;
@@ -184,9 +218,21 @@ flowchart TD
    2026-12-20, slice-027's retro proposal 5, cl-rp1's, only above low risk: "2 seems fine... as long as work can be
    checked afterwards, i think that outweighs "process" benefits"): an amendment at medium or high risk, even in a
    slice with no plan reviewer named; a low-risk one is checked afterwards, at the landing review.
-4. **Approved** by the user: the design, quoted in the plan's State line. **With its contract, written and agreed first**
+4. **Each phase tied to a subslice, then approved.** Once the design and its contract are agreed, and before approval is asked, the
+   planner takes the plan's phases and ties each to what it's verified and signed off by (devalbo, 2026-12-23: "maybe post planning of a slice, it should be to take phases and tie them out to subslices for verificatoin/sign off"):
+   - **A subslice,** where somebody would verify and sign it by itself. It's added to dalbo then, so it has its id before the user approves, and is
+     started, signed and landed by it.
+   - **A step of a subslice,** where it means nothing until the rest is there. It's a commit, and signed with the rest.
+   - **How it's verified decides.** Two phases verified the same way, by the same people, at the same time, are one subslice. With one phase
+     to sign, the slice stays whole, and the plan says so.
+
+   **Until `docs/dalbo/plans/TEMPLATE.md` on `main` has the section, it goes under "Design and contracts" as a `###`,** since `slice start` refuses a heading the template hasn't (`PLAN_INVALID`, met at slice-043). The plan has them in a table, "The subslices" ([the design template](../../dalbo/system-of-record/templates/design.md)): what each gives, how it's verified, who
+   signs, and what it waits for. **The user approves the split with the design;** a change to it after is an amendment. By hand, till `slice start` can
+   refuse a slice with a phase tied to nothing (backlog item 256).
+
+   **Approved** by the user: the design, quoted in the plan's State line. **With its contract, written and agreed first**
    (devalbo, 2026-12-22, asked which comes first, slice-033a having gone one way and slice-031a the other: "Approve after contract (Recommended)"): the planner writes the
-   contract and its stubs (2, "The contract is code and a file"), the plan reviewer, builder and verifier agree it, and the
+   contract and its stubs (2, "The contract is code and a file"), the plan reviewer and its other readers agree it (who builds and who verifies is named at the kickoff: [roles](roles.md), "Two coordinators"), and the
    user approves the two once, so what's approved is what's built. A slice too small for multiple subslices has no contract to wait for. **An approval names the version it covers,**
    the plan's commit or blob, the user's and each reviewer's alike, so an amendment after it shows as unread (devalbo,
    2026-12-16, of slice-022a's retro, proposal 3: taken). **And the slice it's for, by its id and a link to its record** (devalbo,
@@ -202,7 +248,7 @@ flowchart TD
 
 **A change to the catalog's shape is a contract change, decided at the design** (devalbo, 2026-12-21, slice-012e's retro, cl-rp1's ask 14, 2): a command's
 words, its options, what it prints, its refusals and their order are the contract's, so a change to any of them is
-asked and answered as a contract question, never made at the build.
+asked and answered as a contract question, never made at the build. 5. **The build's start, from `main` as it is that minute** (devalbo, 2026-12-24: "whenever a slice starts, it should update to current main first... i thought this could go unsaid"), as soon as it's approved, whoever is free or not (the same day: "don't worry about builder states!!!"). The design coordinator shows the user the commands and runs them at their go: a folder from `main`, never from a hash written in when they were shown, or from its parent's branch; `slice start`, which records it and writes the plan there; the branch, with the plan and the contract as approved in its first commit; and `building`. **Then handed to the build coordinator, never to a builder,** with `git merge main` said as the builder's first step ([building](building.md) 1).
 
 ## 2. The implementation and the verification, apart and at once
 
@@ -351,6 +397,14 @@ as they were begun.
 
    **Each check names the fault it's to catch, and what's printed with that fault in** (devalbo, 2026-12-23, slice-033's retro, cl-rp1's ask 23, 4: "Take it (Recommended)"): where that's the same as what's printed without it, the check can't fail, and its set-up is wrong. Three of slice-033's checks passed with their fault planted, and reading them again hadn't shown it.
 
+   **Advice, and not a rule: where a check has to match what another tool accepts, its variations are tried on the real tool first,** and listed in the design (devalbo, 2026-12-24: "this is an experience thing and is part of what reviews are... you can document it into the process, but can't rely on it being in the documentation"). Nothing is sent back for lacking the list, and a reviewer goes on looking for what it missed.
+
+   **A check is designed for any repo, and not this one alone** (devalbo, 2026-12-24: "i want to be able to run these smell checks and other types of checks in projects that import dalbo for usage"): it's given the repo's folder, what's a repo's own is in that repo's settings or list and never in the check's code, and where a repo has no list yet, the check can make its first.
+
+   **A slice about speed says two things with its times** (devalbo, 2026-12-24, slice-031g's retro, 1: "i don't think it can hurt"): what ran, beside what should have, and what the slice itself adds to a whole check.
+
+   **A tool that reports what happened is designed with its feature file,** each outcome a row, on trial: [test design](../test-design.md#a-scenario-is-for-a-person).
+
    **A hole in the existing tests is a decision of its own, the slice owner's** (devalbo, 2026-12-13: "if a test hold/coverage gap is noticed, that should become its own decision for maintainer"): something the code already
    does that no test holds, as against what's new, which the plan covers anyway. Whoever notices one, here or
    at any later step, names it by itself: what isn't held, where, and what could go wrong unseen. The
@@ -453,7 +507,7 @@ against. The reconciliation branch holds both halves, so neither writer reads it
       answer is an amendment to the design, quoted, and both parts follow it: either it settles the question
       here, or **it moves it out, to another slice or subslice** (devalbo, 2026-12-13: "could end up in another
       slice or subslice"). Moved out, its done-when line leaves this design, which names where it went; its
-      row in the table says the same, and counts as settled; and the new slice starts at 1.1, or waits in the
+      row in the table says the same, and counts as settled; and the new slice is taken up at 1.1, or waits in the
       backlog, with a link back. The rest of this slice goes on without it, unless it needs it first.
    4. **What it took,** kept at the table's end, every time (devalbo: "we should keep notes about
       what it takes to get reconciliation complete (best case is everything works with no

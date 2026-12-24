@@ -86,7 +86,8 @@
         "places": {
           "planning": "planning",
           "building": "building",
-          "handed-off": "handed off"
+          "handed-off": "handed off",
+          "all-handed-off": "reconciling"
         }
       },
       "after": [

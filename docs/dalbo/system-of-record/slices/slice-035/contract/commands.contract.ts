@@ -8,6 +8,7 @@ import {
   type FilePath,
   type FileText,
   type FindingFreeText,
+  type HandOffRecipient,
   measureValueSchema,
   type mergeRiskSchema,
   type Part,
@@ -25,7 +26,11 @@ import {
   type PartOfWorkflow,
 } from "../../workspace/workflows.contract.ts";
 
-/** What each command of slices 035, 002c and 003b is asked, its options parsed. Their words are in `commands.md`. */
+/**
+ * Goes in `packages/dalbo/src/commands/acts/`.
+ *
+ * What each command of slices 035, 002c and 003b is asked, its options parsed. Their words are in `commands.md`.
+ */
 
 type Because = Inferred<typeof becauseFreeTextSchema>;
 
@@ -110,6 +115,10 @@ export interface PlanAsked {
   readonly files: readonly FilePath[];
   /** Null: the slice's owner. */
   readonly to: readonly Agent[] | null;
+  /** Null only where it goes to one: to several with none is `FOR_WHOM_REQUIRED`. */
+  readonly forWhom: readonly HandOffRecipient[] | "everybody" | null;
+  /** Who takes it on once all have signed; null for its sender. */
+  readonly thenWhom: readonly HandOffRecipient[] | null;
   readonly stillOpen: Inferred<typeof stillOpenFreeTextSchema> | null;
 }
 /** Always `approved`: `signed-off` is `slice review`'s. */
@@ -131,6 +140,10 @@ export interface HandOffAsked {
   /** A part that `is` work, and has `handed-off`. */
   readonly part: Part;
   readonly to: readonly Agent[] | null;
+  /** Null only where it goes to one: to several with none is `FOR_WHOM_REQUIRED`. */
+  readonly forWhom: readonly HandOffRecipient[] | "everybody" | null;
+  /** Who takes it on once all have signed; null for its sender. */
+  readonly thenWhom: readonly HandOffRecipient[] | null;
   readonly risk: Inferred<typeof mergeRiskSchema> | null;
   readonly stillOpen: Inferred<typeof stillOpenFreeTextSchema> | null;
   readonly behindBecause: Because | null;

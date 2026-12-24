@@ -5,11 +5,11 @@ import {
   type TestTag,
   testFileSchema,
   testTagSchema,
-} from "./tags/tags.contract.ts";
+} from "../tags/tags.contract.ts";
 
 /**
  * slice-040: a test skipped where it's written, refused at a run's end unless a tag says why. By cl-albo1, 2026-12-23. In
- * `packages/vitest-preset/src/`, beside `expectedFailures.ts`, and asked of Vitest as that is.
+ * `packages/vitest-preset/src/expected/`, beside `expectedFailures.ts`, which moves there, and asked of Vitest as that is.
  */
 
 /** A test's full name, as Vitest gives it: its `describe`s, then its own. */

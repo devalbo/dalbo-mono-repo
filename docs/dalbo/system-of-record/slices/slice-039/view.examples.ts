@@ -10,6 +10,7 @@ export const EXAMPLES = {
       { is: "backlog-item", item: 0 },
     ],
   },
+  roadmapFlavorSchema: { takes: ["short", "plan", "full"], refuses: ["all"] },
   roadmapHoleListedSchema: {
     takes: [
       {
@@ -25,8 +26,11 @@ export const EXAMPLES = {
     ],
   },
   roadmapAskedSchema: {
-    takes: [{ owner: null, state: "landed-on-main", all: false }],
-    refuses: [{ owner: null, state: "landed", all: false }, { all: true }],
+    takes: [{ flavor: "full", owner: null, state: "landed-on-main", all: false }],
+    refuses: [
+      { flavor: "full", owner: null, state: "landed", all: false },
+      { flavor: "plan", owner: null, state: null, all: false },
+    ],
   },
   slicePartsSchema: {
     takes: [{ is: "none" }, { is: "open", count: 4 }, { is: "all-ended" }],

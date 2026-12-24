@@ -2,7 +2,7 @@
 
 Branch `slice-035-message-entries`. Decided by devalbo.
 
-Affects: `packages/dalbo`: nine new kinds of row, so a `facts migrate`, and their data pages; `sliks tx`, the message pages, `poll`; the guide's messages page and templates
+Affects: `packages/dalbo`: eleven new kinds of row, so a `facts migrate`, and their data pages; `sliks tx`, the message pages, `poll`; the guide's messages page and templates
 
 **State: drafted 2026-12-22, approved 2026-12-23, by devalbo.** It's slice-035 (`ahZ2Mxh-`), added 2026-12-22. Its questions are answered; the design signed off by cl-rp1, 2026-12-23. **Approved again as revised, with its contract, 2026-12-23, by devalbo,** asked "Do you approve slice-035's revised design and contract, including message summaries, landing switched off with one migration at the end?": "yes". The plan at blob `a043244b23ec92f2e92e1da894f6104e27c360c7`; the contract's `contract.md` at `0f184473e0b78347edeac559306c9f11fa54947b`, `commands.md` at `ac5295e2987b1acc2bda2eaed653ff29e70699e9`, `summary.contract.ts` at `f1d07764ec0bbba10c992d354afc72b9cc5a53c7`. The switch-on is a go of its own, asked then.
 
@@ -58,6 +58,7 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback, from a day of writing t
 10. **A sign-off that waits counts only when it can't be wrong** (cl-rp1/274#4): signed off at `H`, `once` a finding, it counts when that's `fixed at` a commit with `H` in its history, said by who it's for or by its finder. It's then shown with both hashes, "signed off at `H`, once fixed at `F`", never as a sign-off of `F` alone, since dalbo can't say what else changed between. **A text may be signed `once` too** (cl-rv1/378#3; refused till then, cl-rp1/278#2): it counts when the finding is `fixed at blob <blob>` and a newer hand-off of the part has that blob in it. **Any other answer goes back to the signer,** in their `poll`, till they sign again.
 11. **A check's own rows, once dalbo runs the checks** (`runStarted`, `runEnded`), **are the record of it** (cl-rp1/274#8). The entry then names the run and says nothing twice; till then its `run` is left out. What both have goes by one name and meaning, the cache's two fields first (cl-rp1/276). **Why it ran is one word from a short list,** `other` with a few words after it, so a count has somewhere to put them. A check run again with nothing changed needs no word: it's two `checked` with the same command, head and `with`, and the retro's read counts those (cl-rp1/278#3).
 12. **New kinds of row, so a migration,** and a data page each.
+13. **Whose turn it is, worked out from the acts** and kept nowhere: the [contract](contract/contract.md), "Whose turn it is". A hand-off says whom it's `for`; everything else it needs was here. **Added after the approval, so devalbo approves it again.**
 
 ## The fields
 
@@ -138,10 +139,10 @@ devalbo, 2026-12-23: "i think the generic message should let optional summary be
 - **Where the message is whole, its text is whole:** `poll`, `sliks rx` and the message's own page show every line of it, the first too, and the summary above it where there is one. A summary never takes the first line's place there, or whoever it's for would never see it (cl-rp1/392#1).
 - **One given later writes again** the message's page, its writer's page to each agent it went to, and the inbox of each who has seen it, and no other (cl-ops1/338#1, cl-vk7/368#2). The message's text and id don't change.
 - **Refused, at `--summary` and `summarize` both:** words that begin as an entry does, by the entries' own list, since a person would take it for one (cl-rp1/392#2); and what the secrets scan refuses in a text. A row marked `writer` whose author isn't the message's is refused where rows are read in (cl-rv1/422#2).
-- **Nothing is done on a summary alone:** a message is read before it's answered, accepted or acted on. A line for `processes/messages.md`, Receiving, in the second part (cl-rp1/392#4).
+- **Nothing is done on a summary alone:** a message is read before it's answered, accepted or acted on. A line for `processes/messages.md`, Receiving, in slice-035c (cl-rp1/392#4).
 - **Whether a clanker runs `sliks summarize` itself** is devalbo's to say, as it's a write that `AGENTS.md` doesn't name (cl-vk7/368#3), and is asked when it's built: "ask me about sliks summarize when it's built... i am inclined to say yes" (devalbo, 2026-12-23; ask 14, `backlogs/for-devalbo/from-cl-vk7.md`).
 - **A summary is never counted as anything:** no approval, answer or finding is read from one.
-- **Its row is in the first part,** in the same migration; its commands in the second. While it's off, both are refused, `ENTRIES_OFF`.
+- **Its row is in slice-035b,** in the same migration; its commands in slice-035c. While it's off, both are refused, `ENTRIES_OFF`.
 
 ## How it lands: switched off, tried, then on
 
@@ -151,12 +152,12 @@ devalbo, 2026-12-23, to cl-ops1 (318): "about slice 35, i want to use feature fl
 2. **The migration waits in a folder of its own,** beside `migrations/` (cl-vk7/361#1, tried). So what runs that whole folder never meets it: a new store, a plain `facts migrate`. A new store is off. A lost file put back by `facts copy` is as the stores beside it, off or on. **A store made by `facts import` is as its zip was,** since it never has another beside it, and an export says its own store's version and not the newest dalbo knows (cl-rv1/414#1). When the switch goes, it moves into `migrations/`, name and all, and a store still off then is brought on by a plain `facts migrate`.
 3. **`facts migrate --awaited` is the one thing that turns it on, and it reads the old entries in as it does.** It goes the way a migration that rewrites rows goes today: the first run changes nothing, and writes `review.md`, how many of each form and each one left out, with its hash; then `--awaited --reviewed <hash>`, a store a run. So there's no command apart to read them in, no moment when the store is on and they aren't there, and devalbo reads what will be done before it's done (cl-rv1/414#2). A dalbo that isn't released is refused on a shared store that lacks it, and its `--awaited` too, so this slice's own branch is kept off as today (cl-rp1/369#4).
 4. **Its name is the newest, always.** SQLite keeps migrations in the order they ran, and dalbo refuses every command where that isn't the order of their names (cl-vk7/361#2, tried). So a unit test fails if a name in `migrations/` comes after it. Another slice's migration that lands meanwhile has this one named again. **From the first sample till the switch is out, no other migration lands.** slice-020 has none; slice-037 has one, and comes after.
-5. **Off, everything's as now, to the byte:** what's sent, kept, shown and polled, **and each store's own tables.** Evolu makes every table it's told of as it opens, so off it's opened with today's (cl-rp1/369#1). There are two sets of kinds, and the judged store says which; the nine are reached only by a handle a store gives when it's on, so anything else doesn't compile. One thing works either way, since it writes nothing: `sliks tx --check`.
-6. **Two faults of today's are mended first, in the first part,** since this migration would meet them:
+5. **Off, everything's as now, to the byte:** what's sent, kept, shown and polled, **and each store's own tables.** Evolu makes every table it's told of as it opens, so off it's opened with today's (cl-rp1/369#1). There are two sets of kinds, and the judged store says which; the eleven are reached only by a handle a store gives when it's on, so anything else doesn't compile. One thing works either way, since it writes nothing: `sliks tx --check`.
+6. **Two faults of today's are mended first, in slice-035b,** since this migration would meet them:
    - **Backlog item 214:** a command judges the store, waits for the lock, and writes by what it judged. It looks again once it has the lock, for every set of stores and not the JSON store alone, and is refused if the store has changed, off to on too.
    - **Backlog item 204:** a write goes into SQLite's old file as it's moved aside.
 7. **The order:**
-   - **Built in two parts, both landed off:** the two faults, the rows, the migration, the workflows' file and the switch; then the entries, the pages, `poll`, and the old entries read in.
+   - **Built as two subslices, both landed off:** slice-035b, the two faults, the rows, the migration, the workflows and the switch; then slice-035c, the entries, the pages, `poll`, and the old entries read in.
    - **Tried on,** in scratch stores: every case, both ways.
    - **Going back is written,** `going-back.md` in this folder, by cl-ops1, read by cl-rp1, before the first sample.
    - **Sample migrations,** on copies of the shared store, till one comes out clean: each kind's rows counted before and after, every old entry read in or listed, the three stores alike, the pause timed, and gone back from.
@@ -167,7 +168,22 @@ devalbo, 2026-12-23, to cl-ops1 (318): "about slice 35, i want to use feature fl
 
 9. **Slices 002c and 003b wait till it's on and the switch is out.** They write these rows by command, so built sooner they'd each need both ways as well. Their designs don't change.
 
+## The subslices
+
+By the guide's planning 1.4, 2026-12-24 (UTC).
+
+| Subslice   | What you get                                                                                   | How it's verified                                                     | Who signs                   | Waits for          |
+| ---------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------- | ------------------ |
+| slice-035a | our message history sorted by the same form, and drawn                                         | devalbo looks at it                                                   | devalbo                     | slice-035c's forms |
+| slice-035b | where the new records are kept, and the switch, landed off                                     | unit tests and scenarios: off, nothing differs from today to the byte | the verifier and a reviewer | slice-043          |
+| slice-035c | entries, answers, whose turn it is, and `poll`, landed off                                     | scenarios, each both ways, on scratch stores                          | the verifier and a reviewer | slice-035b         |
+| slice-035d | turned on: the samples, the migration once, and the switch taken out after ("How it lands", 7) | the shared store's rows counted before and after                      | cl-rp1, then devalbo        | slice-035c         |
+
+The last is signed by itself, so it's a subslice, by devalbo's word, 2026-12-24: "Yes, its own subslice (Recommended)". It's slice-035d `wUO6miXr`.
+
 ## Waits on
+
+**No other slice, looked at again 2026-12-23 for devalbo:** it uses nothing of slice-020's, nor of slice-002e's first part. Those two were put before it as an order, 002e by devalbo ("yes, quick check, then installability"). Its migration is tried on copies of the shared store, so it needs no canned project.
 
 **Nothing now** (2026-12-23): its rows are the one record of a hand-off and a sign-off, and slices 002c and 003b write the same rows by command (devalbo: "One record, two ways (Recommended)"). This slice goes first, and makes the rows for all three, so there's one migration. **What they add to it:**
 
@@ -216,4 +232,7 @@ devalbo, 2026-12-23, to cl-ops1 (318): "about slice 35, i want to use feature fl
 - **2026-12-23:** how it lands signed off by cl-vk7 (364), cl-ops1 (323) and cl-rp1 (374), whose riders are in. `going-back.md` is written by cl-ops1 and signed off by cl-rp1, to be rehearsed. ACT-64 and 65 are seen failing before their fixes (devalbo, through cl-ops1/324).
 - **2026-12-23:** devalbo, asked to approve how it lands: "i think the generic message should let optional summary be added (and if it's not there, it can be retroactively inferred from message content itself)". "A message's summary", a ninth kind, `summary.contract.ts`, ACT-67 and 68. Read by the four the same day (cl-rv1/422, cl-ops1/338, cl-vk7/368, cl-rp1/392), and theirs all taken in; cl-rp1's first was the one that blocked. Then approved with the rest.
 - **2026-12-23:** approved again by devalbo, with "How it lands" and a message's summary, all four having signed it.
-- **Next:** it starts once slice-031's parts have landed, and dalbo installs in another repo, which come first (ask 68).
+- **2026-12-24 (UTC):** its place, by devalbo: "After the bfg checks", slice-023's. It takes the place of ask 68's order.
+- **Next:** devalbo's yes again to the design and contract, for whose turn it is, `reconciling` and the split; read against `main` first.
+- **2026-12-24 (UTC):** its two parts are slices 035b and 035c, added by devalbo's "yes"; turning it on is found to be a third, not added yet.
+- **2026-12-24 (UTC):** `reconciling` is a place, both halves handed off and not yet joined (devalbo: "do we have a reconciling state for roadmap? what are states that could be in that column?", then "yes"); and the turn rules mended for cl-rp1/463 and cl-rv1/452. Both to be read again by those two, then approved by devalbo.

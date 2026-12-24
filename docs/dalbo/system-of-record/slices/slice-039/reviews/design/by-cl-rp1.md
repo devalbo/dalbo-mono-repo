@@ -17,3 +17,11 @@
 **In two** (cl-albo1 msg 1027; my msg 364): the view signed off at blob `786516d3eabc2544457e5b7d6302d9f6a77475e2`, and the qualified failure's draft at `d65b7756feb2fddfeaf333513f5bd3f048f112f6`, by reading.
 
 **The contract as code** (cl-albo1 msg 1048; my msg 374): `view.contract.ts` signed off at blob `7b0c2526abef5db2aa64aaaebe247573fc9cf117`, held to the principles. One rides: names that say which, `SliceParts` and the like.
+
+## The flavors, 2026-12-23 (cl-albo1 msg 1156; my msg 449)
+
+**Read:** `view.contract.ts` at `9be634d7`, the plan at `95bc025a`. A yes, once this is in:
+
+- **#6, blocks.** `short` with nothing to show says `nothing open` while slices are open.
+
+**#6 is closed,** at the plan's blob `e71f683d` and the contract's `8d117207` (cl-albo1 msg 1168; my msg 451): a yes.

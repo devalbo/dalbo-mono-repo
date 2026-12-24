@@ -7,10 +7,11 @@ import {
   sliceStateSchema,
 } from "dalbo-facts";
 import { z } from "zod";
-import type { SliceFacts } from "../commands/sliceView.ts";
+import type { SliceFacts } from "../../commands/sliceView.ts";
 
 /**
- * slice-039: `dalbo view roadmap`. By cl-albo1, 2026-12-23. Pure, over rows; in `packages/dalbo/src/views/`.
+ * slice-039: `dalbo view roadmap`. By cl-albo1, 2026-12-23. Pure, over rows; in `packages/dalbo/src/pages/views/`,
+ * since `src/` has its 12 entries already.
  * The build implements each type as `export const <name>: <Type> = …`, and imports these schemas, never writes them again.
  */
 
@@ -18,6 +19,14 @@ export const viewNameSchema = z.enum(["roadmap"]);
 export type ViewName = Inferred<typeof viewNameSchema>;
 export const viewFormatSchema = z.enum(["table", "markdown"]);
 export type ViewFormat = Inferred<typeof viewFormatSchema>;
+
+/**
+ * How much of the roadmap is shown, a word after the view's name. `short`, what's meant when none is given: slices being
+ * built, and those with an owner that aren't in the backlog. `full`: every open slice, all ten columns. `plan`: the
+ * order, which no row has yet, so it's refused `NOT_BUILT`, naming backlog item 101 (Design, "Flavors").
+ */
+export const roadmapFlavorSchema = z.enum(["short", "plan", "full"]);
+export type RoadmapFlavor = Inferred<typeof roadmapFlavorSchema>;
 
 /** The columns no row can fill yet, in the order they're printed, between PARTS and NAME. */
 export const roadmapHoleColumnSchema = z.enum([
@@ -49,8 +58,13 @@ export const roadmapHoleListedSchema = z.strictObject({
 });
 export type RoadmapHoleListed = Inferred<typeof roadmapHoleListedSchema>;
 
-/** What's asked of the roadmap: null is not asked. `owner` and `state` are asked last, of the rows that'd be shown. */
+/**
+ * What's asked of the roadmap: null is not asked. `owner` and `state` are asked last, of the rows that'd be shown. `all`
+ * goes with `full` alone: with `short` it's a usage error.
+ */
 export const roadmapAskedSchema = z.strictObject({
+  /** `plan` never gets this far. */
+  flavor: roadmapFlavorSchema.exclude(["plan"]),
   owner: agentSchema.nullable(),
   state: sliceStateSchema.nullable(),
   all: z.boolean(),
@@ -95,16 +109,33 @@ export type HolesStanding = (
   rows: SliceFacts,
 ) => readonly RoadmapHoleStanding[];
 
+export const moreOpenSchema = counted("open slices a view leaves out", z.int().nonnegative());
+export type MoreOpen = Inferred<typeof moreOpenSchema>;
 /** The whole answer, as data. `nothing-open` prints its one line and no table. */
 export type RoadmapAnswer =
   | {
       readonly is: "table";
       readonly rows: readonly [RoadmapRow, ...RoadmapRow[]];
       readonly holes: readonly RoadmapHoleStanding[];
+      /** Open and not shown, of those the filter lets through, which `short` says in a line, naming `full`. 0 in `full`. */
+      readonly moreOpen: MoreOpen;
     }
-  | { readonly is: "nothing-open"; readonly filtered: boolean };
+  | {
+      readonly is: "nothing-open";
+      readonly filtered: boolean;
+      /** As in `table`: with any, `short` says so and never that nothing is open. */
+      readonly moreOpen: MoreOpen;
+    };
+export const terminalWidthSchema = counted("a terminal's columns", z.int().positive());
+export type TerminalWidth = Inferred<typeof terminalWidthSchema>;
 /** The answer in words. Both formats are made from the same answer, and neither asks the store anything. */
-export type RoadmapPrinted = (answer: RoadmapAnswer, format: ViewFormat) => ShownWords;
+export type RoadmapPrinted = (
+  answer: RoadmapAnswer,
+  flavor: RoadmapAsked["flavor"],
+  format: ViewFormat,
+  /** `--show-grid`, for a person: lines drawn, and `short`'s names cut to this. Null: none, and every name whole. */
+  gridAcross: TerminalWidth | null,
+) => ShownWords;
 
 /** `dalbo view` alone: each view, and the question it answers. */
 export const viewListedSchema = z.strictObject({

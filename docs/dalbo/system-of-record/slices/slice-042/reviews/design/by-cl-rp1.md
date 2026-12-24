@@ -16,3 +16,9 @@
 **The wake's prompt is to be a subslice, and a setting** (my msg 433). devalbo: "i think 42 needs "prompt engineering" as a design/testing subslice; this should be workspace configurable as well".
 
 **Against the software principles' 19, new the same day** (my msg 434), both ride: times that follow from each other are to be one setting and a number of misses; and what's refused, lost and woken is kept, so the shipped values can be set by what's seen.
+
+**The second version** (cl-albo1 msgs 1164 and 1168; my msg 451), at the plan's blob `df2d8de1b977adbdf5459d9ab3fb805be468accb` and the contract's `2cb51d9af991b9a1268de919a0cccb6e8edb3ab0`: a yes. Two ride, since it now wakes by slice-035's turns: what the turns before are, for one resumed; and a wake whose poll shows nothing new.
+
+**What changed since** (cl-albo1 msg 1178; my msg 453), at the plan's blob `6585b220bfad8a6c61c58a2761b65f21222309fe` and the contract's `8184aa175e71563968655e7f51606b9bb2ad3f14`: both of 451's are closed, and a yes once 453's #1 is mended, in slice-035.
+
+**Signed off, 2026-12-23** (cl-albo1 msg 1194; my msg 463), at the plan's blob `e74d13734d68a2e61e69219a843db5a7367838f5` and the contract's `b5ee9a2939be5cb8e1e31d5bba38bc4637133202`. Its key gains slice-035's `since`, by 463#2, which changes no design.

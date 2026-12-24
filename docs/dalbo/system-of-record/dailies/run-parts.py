@@ -4,7 +4,7 @@
 # during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
-#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 26 (all, by default); 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 23 26 (all, by default), and 31, asked for after `pnpm daily`; 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
 #
 # Writes, beside this file, in <date>/:
 #   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
@@ -13,7 +13,7 @@
 import hashlib, json, os, platform, random, re, subprocess, sys, time
 
 date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
-wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '26']
+wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '23', '26']
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, date)
 os.makedirs(out, exist_ok=True)
@@ -304,6 +304,27 @@ if '26' in wanted:
     LAST = smells_read_last()
     parts['26'] = lambda: run('26', 'code smells by landing',
                               ['node packages/lint/bin/codeSmellsDaily.ts' + (f' --since {LAST}' if LAST else '')], smells_kept)
+# Every setting, as it's in force, and what of the file isn't committed (slice-043, Design 10). A wrong `config.json` is
+# exit 1 here, so the part isn't passed.
+def settings_now(text, codes):
+    rows = [l for l in text.splitlines() if re.match(r'\w+\.\w+ ', l)]
+    return {'right': codes[0] == 0, 'settings': len(rows), 'set in the file': [l.split()[0] for l in rows if ' shipped  ' not in l],
+            'not committed': [l for l in text.splitlines() if re.match(r'[ MADR?]{2} .*config\.json$', l)]}
+
+
+parts['23'] = lambda: run('23', 'the settings in force',
+                          ['pnpm --silent dalbo config', f'git -C {here} status --short -- ../config.json'], settings_now)
+# Each test that took 30 s or more, by cl-albo1's script (slice-023i), from the reports `pnpm daily` left in this folder: so it's
+# asked for by its number, after that run, and isn't in the list above. A report from a day before is said, since it isn't the daily's.
+def quiet_now(text, codes):
+    if codes[0] != 0:
+        raise ValueError('no report read')
+    ran = re.findall(r'^read: (.+?), \d+ tests timed, run (\S+)', text, re.M)
+    return {'quiet': re.findall(r'^ *(\d+) s  (.+)$', text, re.M), 'reports': len(ran), 'from a day before': [n for n, d in ran if d != date]}
+
+
+parts['31'] = lambda: run('31', 'tests quiet for 30 s or more',
+                          [f'python3 -I {here}/../slices/slice-023i/quiet_tests.py {tree}'], quiet_now)
 parts['11'] = parts['9']
 runs = []
 entry = {'machine': machine, 'outcome': 'begun, and not ended', 'parts': runs}

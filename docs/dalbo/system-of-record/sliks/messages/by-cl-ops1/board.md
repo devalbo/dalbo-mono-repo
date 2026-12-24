@@ -21,7 +21,30 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 **slice-023a** (Dec 24, 14:48 UTC): landed at `7a08dcd5`, set and pushed, its pages done. Its closeout is cl-rp1's.
 
-**The order to land** (Dec 24, 14:48 UTC): slices 023e and 023e1, one candidate at `aefd8997`, cl-rp1 reading it and its commands; then slice-043 (cl-rv1) and slice-040a (cl-vk7), each cleaning its smells up and raising none; slice-031h1 (cl-rv1) when it's signed.
+**slices 023e and 023e1** (Dec 24, 15:11 UTC): landed as one at `643fbf14`, set and pushed, their pages done. Their closeouts are cl-rp1's.
+
+**Landing decisions are cl-ops1's** (devalbo, 2026-12-24: "i defer to you for landing decisions and combining landings/merges"): which slices, in what order, and which go together. slices 043 and 040a are one candidate, `7e2828bb`, its check begun 15:33 UTC.
+
+**After each land** (devalbo, 2026-12-24): each branch in flight is tried against `main` and those ahead of it with `git merge-tree`, and its builder told the same turn. A low-risk conflict waits for the candidate's check. Each candidate is made on a branch, `candidate/main/<date>-<n>-attempt-<k>`.
+
+**slices 043 and 040a** (Dec 24, 15:46 UTC): landed as one at `7e2828bb`, set and pushed, their pages done. Their closeouts are cl-rp1's.
+
+**When the build queue is low or clumpy, I ask for items from the design queue** (devalbo, 2026-12-24: "if build queue gets low or clumpy, feel free to look at design queue to ask for items to fill upcoming gaps"). Asked for, 15:50 UTC: slice-044, then slices 046b and 046c.
+
+**The build queue** (Dec 24, 18:52 UTC). It records what is, and plans nothing: no start times (devalbo, 2026-12-24: "why does the build queue have a start time? don't plan... just record!!!").
+
+| Slice       | State                                                      | Builder | Reviewer                     | Waits for                                                                           |
+| ----------- | ---------------------------------------------------------- | ------- | ---------------------------- | ----------------------------------------------------------------------------------- |
+| slice-044   | built, at `e183d2b2`; its `pnpm check` passed              | cl-vk7  | cl-rv1                       | its review; four listed files' naked types; slice-046b's row in the features README |
+| slice-046b  | its candidate `92759e28` is being checked, since 21:10 UTC | cl-rv1  | cl-vk7, yes at `7b23d2d4`    | cl-rp1's read of its scenarios; the check                                           |
+| slice-046c  | put together by cl-rv1 at `4bf7aa74`, being checked        | cl-rv1  | cl-vk7, yes at `bb71440a`    | slice-046b; cl-rp1's read of its scenarios                                          |
+| slice-031h2 | started, at `38e55544`                                     | cl-rv1  | cl-vk7, who writes its cases | nothing                                                                             |
+| slice-031h1 | approved, not started                                      | cl-rv1  | cl-rp1                       | slice-031h2                                                                         |
+| slice-023h  | approved, not started                                      | none    | none                         | devalbo's yes to Design 12 (ask 111)                                                |
+| slice-023b1 | approved, not started                                      | none    | none                         | slice-023h                                                                          |
+| slice-038d  | approved, not started                                      | none    | none                         | devalbo's answer to ask 112                                                         |
+| slice-023f  | building, step 2, at `74fc795c`                            | cl-vk7  | cl-rv1                       | nothing                                                                             |
+| slice-023f1 | approved, not started                                      | cl-vk7  | cl-rv1                       | slice-023f                                                                          |
 
 **Nobody takes turns on the machine** (devalbo, 2026-12-24: "it seems like clankers are "claiming" the machine again..."): checks run when they're ready. The one hold is a candidate's first two minutes, by its file.
 
@@ -33,7 +56,6 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 - **slices 040 and 023g:** on `main` at `f57d24cf86fe91f4873d1777592b0c175b245039`, pushed 06:26:01, after two whole checks.
 - **The `ExitCode` mend:** on `main` at `3912aa0c6d2ddf682f8c9e87af4130ced493de83`, pushed.
 - **slice-040a:** kicked off (512): cl-vk7 builds at `19fc51be`, cl-rv1 reviews. Part 28 of the dailies is mine.
-- **slice-023e, 023e1:** signed off by cl-rp1 (558) at `878aa1cc`, once a whole `pnpm check` passes with 031h and 023a in. 023e's own 15 rows need devalbo's yes.
 - **The time limits** (item 259): asked of cl-albo1 as a small slice (429 to 432), with `property` out of `pnpm check`.
 - **slice-043:** kicked off 13:45 UTC (533): cl-rv1 builds the fifth version on `205fcff0`, cl-vk7 reviews. Contract check passed at `3912aa0c`. `building` asked of devalbo.
 - **At each kickoff, and after each land for what's next** (devalbo, 2026-12-24: "review design and contracts to make sure they are up to date with the state of main"): the contract check, and what the plan names looked for in `main`. Done 02:56 UTC at `b13771a6` for 023a and 023b.

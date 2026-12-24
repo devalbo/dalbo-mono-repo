@@ -1,0 +1,65 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+  "jsPlugins": [
+    "/private/tmp/claude-501/s/360792747782/scratchpad/ocx-try/node_modules/oxlint-plugin-complexity/dist/index.js"
+  ],
+  "categories": {
+    "correctness": "warn",
+    "suspicious": "warn",
+    "pedantic": "warn",
+    "perf": "warn",
+    "style": "warn"
+  },
+  "rules": {
+    "eslint/one-var": ["warn", "never"],
+    "unicorn/filename-case": "off",
+    "vitest/prefer-to-be-truthy": "off",
+    "vitest/prefer-to-be-falsy": "off",
+    "eslint/id-length": "off",
+    "eslint/sort-imports": "off",
+    "eslint/sort-keys": "off",
+    "import/no-named-export": "off",
+    "typescript/consistent-type-definitions": "off",
+    "unicorn/max-nested-calls": "off",
+    "vitest/prefer-expect-assertions": "off",
+    "unicorn/no-null": "off",
+    "import/prefer-default-export": "off",
+    "vitest/no-importing-vitest-globals": "off",
+    "vitest/no-hooks": "off",
+    "vitest/require-hook": "off",
+    "eslint/func-style": ["warn", "expression"],
+    "import/consistent-type-specifier-style": ["warn", "prefer-top-level"],
+    "eslint/no-duplicate-imports": ["warn", { "allowSeparateTypeImports": true }],
+    "eslint/capitalized-comments": "off",
+    "eslint/no-ternary": "off",
+    "eslint/no-magic-numbers": "off",
+    "eslint/no-await-in-loop": "off",
+    "eslint/no-underscore-dangle": ["warn", { "allow": ["_zod"] }],
+    "oxc/no-map-spread": "off",
+    "vitest/prefer-describe-function-title": "off",
+    "vitest/prefer-lowercase-title": "off",
+    "vitest/prefer-called-once": "off",
+    "unicorn/number-literal-case": "off",
+    "typescript/explicit-module-boundary-types": "warn",
+    "typescript/switch-exhaustiveness-check": [
+      "warn",
+      { "allowDefaultCaseForExhaustiveSwitch": false }
+    ],
+    "unicorn/no-abusive-eslint-disable": "warn",
+    "typescript/no-explicit-any": "warn",
+    "typescript/no-non-null-assertion": "warn",
+    "typescript/consistent-type-assertions": ["warn", { "assertionStyle": "never" }],
+    "no-unreachable-loop": "warn",
+    "typescript/no-unnecessary-condition": "warn",
+    "import/no-cycle": "warn",
+    "import/extensions": ["warn", "always", { "ignorePackages": true }],
+    "typescript/prefer-readonly-parameter-types": "off",
+    "import/no-unassigned-import": [
+      "warn",
+      { "allow": ["@testing-library/jest-dom/vitest", "**/*.css"] }
+    ],
+    "react/react-in-jsx-scope": "off",
+    "complexity/complexity": ["warn", { "cyclomatic": 10, "cognitive": 10, "minLines": 0 }],
+    "eslint/max-params": ["warn", { "max": 3 }]
+  }
+}
