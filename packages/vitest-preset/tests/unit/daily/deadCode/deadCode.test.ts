@@ -44,7 +44,9 @@ describe("what knip found, as the daily keeps it", () => {
       ["file", "src/alone.ts", null],
     ]);
   });
+});
 
+describe("the list's order", () => {
   it("is in byte order, by file, then kind, then name, whichever came first", () => {
     const everything = report(
       { file: "b.ts", types: [{ name: "a" }], exports: [{ name: "z" }, { name: "Z" }] },

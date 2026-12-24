@@ -10,6 +10,7 @@ import {
 import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 /**
  * `pnpm dead-code` (slice-023c) on a small repo with one of each thing knip finds, read by this repo's own knip.jsonc: so
@@ -19,6 +20,8 @@ import { describe, expect, it } from "vitest";
 const HERE = realpathSync(import.meta.dirname);
 const REPO = HERE.slice(0, HERE.indexOf("/packages/"));
 const DEAD_CODE = join(REPO, "packages/vitest-preset/bin/deadCode.ts");
+
+const packageSchema = z.object({ version: z.string() });
 
 const FILES = {
   "package.json": `{ "name": "small", "private": true, "type": "module" }`,
@@ -52,9 +55,8 @@ describe("pnpm dead-code", () => {
     const { status, stdout, stderr } = deadCode(made());
     expect(stderr).toBe("");
     expect(status).toBe(0);
-    const { version }: { version: unknown } = JSON.parse(
-      readFileSync(join(REPO, "node_modules/knip/package.json"), "utf8"),
-    );
+    const knip = join(REPO, "node_modules/knip/package.json");
+    const { version } = packageSchema.parse(JSON.parse(readFileSync(knip, "utf8")));
     const at = "packages/one";
     const everything = { foundBy: "everything" };
     expect(JSON.parse(stdout)).toEqual({

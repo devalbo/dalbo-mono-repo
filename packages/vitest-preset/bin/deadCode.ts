@@ -1,7 +1,6 @@
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { promisify } from "node:util";
 import { deadCodeOf } from "../src/daily/deadCode/deadCode.ts";
 
 /**
@@ -15,18 +14,20 @@ const KNIP = join("node_modules", "knip");
 /** Its report on this repo is some 60 kB. */
 const MOST_BYTES = 64 * 1024 * 1024;
 
-const run = promisify(execFile);
 const readJson = (path: Parameters<typeof readFileSync>[0]): unknown =>
   JSON.parse(readFileSync(path, "utf8"));
 
 const reported = async (only: readonly "--production"[]): Promise<unknown> => {
   // With this it exits 0 whatever it finds, and still 2 where it can't run.
   const args = ["--reporter", "json", "--no-exit-code", ...only];
-  const { stdout } = await run(join(ROOT, "node_modules", ".bin", "knip"), args, {
-    cwd: ROOT,
-    maxBuffer: MOST_BYTES,
+  const printed = await new Promise<Parameters<typeof JSON.parse>[0]>((resolve, reject) => {
+    const settings = { cwd: ROOT, maxBuffer: MOST_BYTES };
+    execFile(join(ROOT, "node_modules", ".bin", "knip"), args, settings, (error, stdout) => {
+      if (error === null) resolve(stdout);
+      else reject(new Error(error.message, { cause: error }));
+    });
   });
-  return JSON.parse(stdout);
+  return JSON.parse(printed);
 };
 
 try {
