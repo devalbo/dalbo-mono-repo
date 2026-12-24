@@ -35,6 +35,7 @@ import { OWED } from "#src/sliks/reads/owedCli.ts";
 import { POLL } from "#src/poll/pollCli.ts";
 import { RECEIPTS } from "#src/sliks/reads/receiptsCli.ts";
 import { STATUS } from "#src/sliks/reads/statusCli.ts";
+import { VIEW_QUESTIONS } from "#src/pages/views/asks/questionsCli.ts";
 import { VIEW, VIEW_GROUP, VIEW_ROADMAP } from "#src/pages/views/viewCli.ts";
 import { RX } from "#src/sliks/rxCli.ts";
 import { TX } from "#src/sliks/txCli.ts";
@@ -85,6 +86,7 @@ export const COMMANDS: readonly Declared[] = [
   STATUS,
   // The longer name first: words are read as the first command they begin with.
   VIEW_ROADMAP,
+  VIEW_QUESTIONS,
   VIEW,
   POLL,
   CONFIG,

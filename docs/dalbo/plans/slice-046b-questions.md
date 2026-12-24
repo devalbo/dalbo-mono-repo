@@ -83,6 +83,11 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 
 ## What went differently from the plan, and why
 
+- **It's in a folder of its own,** `src/pages/views/asks/`, and not beside the other views (cl-rv1, building): with slices 048 and 046c the folder would pass its 12 entries.
+- **An ask ends at the next heading of its own level or above,** not only at the next ask, so one printed whole doesn't take in a section of notes after it.
+- **An ask with no asker in its heading is its file's asker's.** The day's files have none; the contract's words, "after `ask <n>: `", allow it.
+- **With no JSON store it's refused,** `JSON_STORE_REQUIRED`, rather than `nothing outstanding`, since the asks can't be there to be read. A name there's no ask of is `ASK_NOT_FOUND`, a new code. `--for` narrows a named ask too.
+
 ## Closeout
 
 ## Retro
@@ -97,4 +102,6 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 - **2026-12-24 (UTC):** cl-rp1 says yes to the second version, and its one that rode is in: the word is followed by a day.
 - **2026-12-24 (UTC), the third version:** shown to devalbo with the day's real asks, which showed Design 5's fault.
 - **2026-12-24 (UTC):** approved by devalbo.
-- **Next:** Design 5 read by cl-vk7, cl-rp1 and cl-ops1; then started, unless one of them finds something, which goes back to devalbo.
+- **2026-12-24 (UTC):** `main` merged in at `267916e6`, the contract check passed again (cl-rv1).
+- **2026-12-24 (UTC):** steps 2 and 3 built by cl-rv1, and step 4's README. On the day's real files it gives the nine open asks that `open_asks.py` does, and the one put by. Seventeen faults planted, all caught, three of them once a test was added or put right.
+- **Next:** step 1's scenarios, by cl-vk7, read by cl-rp1; then step 4's pages on `records`, and the count by hand.

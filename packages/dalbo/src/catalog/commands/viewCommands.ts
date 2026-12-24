@@ -89,4 +89,34 @@ export const VIEW_COMMANDS = [
     concept: "View",
     contract: "view.feature",
   },
+  {
+    id: "view questions",
+    group: "view",
+    word: "questions",
+    line: "what's asked of a person or a clanker and not answered yet, the oldest first",
+    more: [
+      "read from backlogs/for-<agent>/from-<asker>.md, under the JSON store's root",
+      "an ask named is printed whole, open or closed; what one holds up is cut short in the table",
+      "one with no Kind, Asked or Blocks line is listed under the rest, with what it lacks",
+    ],
+    arguments: [
+      {
+        id: "ask",
+        word: "ASK",
+        kind: "an ask",
+        line: "one ask, by its asker and number, printed whole",
+        needed: false,
+        mark: "safe",
+      },
+    ],
+    options: [
+      { option: "for", needed: false },
+      { option: "author", needed: false },
+      { option: "relay", needed: false },
+    ],
+    refuses: ["ASK_NOT_FOUND", "JSON_STORE_REQUIRED"],
+    reads: ["the asks' files, under the JSON store's root"],
+    concept: "View",
+    contract: "view.feature",
+  },
 ] as const;
