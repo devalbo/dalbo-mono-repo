@@ -21,10 +21,10 @@ slice-023e's `closed-sets-spelled-once` finds 18 lists written out more than onc
 
 ## Done when
 
-- [x] **It finds none of the 18,** and a set written twice fails `pnpm check`.
-- [x] **It's a check as the others are:** a `DevCheckType`, a moon task, in `check` and `check:all`. The dailies have no part for it.
+- [x] **It finds none of the 18,** and a set written twice fails `pnpm check`. _Shown by: steps 2 and 3 in the record._
+- [x] **It's a check as the others are:** a `DevCheckType`, a moon task, in `check` and `check:all`. The dailies have no part for it. _Shown by: step 3._
 - [ ] **No check is impacted:** `pnpm check:all` passes with the same checks and this one; no approved list has a row more or a count raised; every scenario passes as it was.
-- [x] **Each listed file it edits has no naked type left:** 40 of them, about 186 in all, where the plan counted 16 and 69.
+- [x] **Each listed file it edits has no naked type left:** 40 of them, about 186 in all, where the plan counted 16 and 69. _Shown by: steps 1 and 2, and the rows gone from `naked-types.approved.json`, 40 of them._
 - [ ] The docs in the same commits: the concepts' checks and the style guide's line, on `records`, and `AGENTS.md`'s list of checks.
 
 ## Design and contracts
