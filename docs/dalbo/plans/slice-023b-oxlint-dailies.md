@@ -21,11 +21,11 @@ each daily says how many times dalbo's code goes against each of oxlint's rules 
 
 ## Done when
 
-- [ ] **Every rule bfg has on is on, by its name,** at warn, each marked `design` or `layout`; a test names any that bfg's config has and the list doesn't.
-- [ ] **`lint-dailies` prints the counts** as the contract has them, and the day's file keeps them.
-- [ ] **The seven rules' trend goes on unbroken:** their limits as now, tests left out.
-- [ ] **`pnpm check` is as it was.**
-- [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
+- [x] **Every rule bfg has on is on, by its name,** at warn, each marked `design` or `layout`; a test names any that bfg's config has and the list doesn't. **Shown by** `dailyRules.test.ts`: each of bfg's is there but what the check holds, and one left out with why; each is at warn.
+- [ ] **`lint-dailies` prints the counts** as the contract has them, and the day's file keeps them. **The first half is shown,** by `lintDailies.test.ts` and `lintCounts.test.ts`. **The second is open:** cl-ops1's part 8 keeps them, written and tried, and it goes in as this lands.
+- [x] **The seven rules' trend goes on unbroken:** their limits as now, tests left out. **Shown** at `90d42f3c`: 335, the same rule by rule as `.oxlintrc.smells.json` gives; `dailyRules.test.ts` holds their limits and that tests are left out.
+- [x] **`pnpm check` is as it was.** **Shown:** nothing changed in `oxlint.config.ts`, moon's root tasks or the `check` scripts, and it passed at `90d42f3c`.
+- [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes. **Open:** `AGENTS.md` and the preset's README are in; the words on `records` are cl-albo1's, after the land.
 
 ## Design and contracts
 
