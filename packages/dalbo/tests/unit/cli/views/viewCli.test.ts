@@ -24,7 +24,9 @@ describe("dalbo view", () => {
   it("alone, lists the views, and needs no author", async () => {
     expect(await cli(workspace({ author: undefined }), "view")).toEqual({
       code: 0,
-      printed: ["roadmap  which slices are open, in an order to read them in"],
+      printed: [
+        "roadmap    which slices are open, in an order to read them in\nconflicts  which slices' branches conflict with main, as it is now",
+      ],
     });
   });
 

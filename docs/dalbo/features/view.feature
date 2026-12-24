@@ -422,7 +422,8 @@ Feature: dalbo view
       When I run "pnpm dalbo view --author devalbo"
       Then it prints:
         """
-        roadmap  …
+        roadmap    …
+        conflicts  …
         """
       And it exits 0
 

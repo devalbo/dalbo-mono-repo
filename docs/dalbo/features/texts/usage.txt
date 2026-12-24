@@ -26,6 +26,7 @@ usage:
   dalbo status [--agent AGENT] [--author AGENT] [--relay URL]
   dalbo view: questions answered from the facts
     dalbo view roadmap [--owner AGENT] [--state STATE] [--all] [--format FORMAT] [--show-grid] [--author AGENT] [--relay URL] [FLAVOR]
+    dalbo view conflicts [--author AGENT] [--relay URL] [SLICE...]
     dalbo view [--author AGENT] [--relay URL]
   dalbo config [--author AGENT] [SETTING]
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]

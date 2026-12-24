@@ -142,4 +142,6 @@ export const ENDING: Readonly<Record<string, readonly string[]>> = {
   relay: ["--port", "not-a-port"],
   // Refused on SQLite's store, before git is asked anything (slice-033b).
   "records checkpoint": ["--subject", "slice-001 records: none"],
+  // Refused for a slice there isn't, before git is asked anything (slice-048).
+  "view conflicts": ["slice-404"],
 };
