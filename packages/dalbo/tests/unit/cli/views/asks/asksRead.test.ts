@@ -170,6 +170,53 @@ describe("an ask headed a level below the one before it", () => {
   });
 });
 
+describe("an ask with a command block", () => {
+  it.each([
+    ["backticks", "```sh\n# the first\n```"],
+    ["tildes", "~~~\n# the first\n~~~"],
+    ["one block's fence in a longer one's", "````md\n```\n# the first\n```\n# more\n````"],
+    ["an answer in it", "```\n- **Answered:** yes\n```"],
+    ["in a list", "- so:\n\n  ```sh\n# the first\n  ```"],
+  ])("goes on after it: %s", (_, block) => {
+    // Arrange
+    const file = askOf(text("run this?"), text(`\n${block}\n${BODY}`));
+
+    // Act
+    const { open } = asksStandingOf([file], null);
+    const whole = askWhole([file], askNamedSchema.parse("cl-rp1/1"));
+
+    // Assert
+    expect(open).toMatchObject([{ named: "cl-rp1/1", holdsUp: "slice-002's start." }]);
+    expect(whole).toBe(`### cl-rp1 ask 1: run this?\n\n${block}\n${BODY}`.trimEnd());
+  });
+
+  it("is read between two of them", () => {
+    // Arrange
+    const block = "```sh\n# a line\n```";
+    const file = askOf(text("run these?"), text(`\n${block}\n${BODY}\n${block}\n`));
+
+    // Act
+    const { open } = asksStandingOf([file], null);
+
+    // Assert
+    expect(open).toMatchObject([{ named: "cl-rp1/1", holdsUp: "slice-002's start." }]);
+  });
+
+  it("hides no ask after it, its fence left open", () => {
+    // Arrange
+    const file = fileOf(
+      text(`### cl-rp1 ask 1: one\n\n\`\`\`sh\necho one\n${BODY}`),
+      text(`### cl-rp1 ask 2: two\n\n\`\`\`sh\necho two\n\`\`\`\n${BODY}`),
+    );
+
+    // Act
+    const { open } = asksStandingOf([file], null);
+
+    // Assert
+    expect(open).toMatchObject([{ named: "cl-rp1/1" }, { named: "cl-rp1/2" }]);
+  });
+});
+
 describe("a heading that isn't an ask's", () => {
   it("is no ask, its first word nobody's name", () => {
     // Arrange

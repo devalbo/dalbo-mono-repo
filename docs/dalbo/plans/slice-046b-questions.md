@@ -32,11 +32,11 @@ cl-vk7/14     no Blocks line                           may a clanker run `sliks 
 
 ## Done when
 
-- [ ] Every open ask is shown once, and none that's closed: scenarios QUES-01 to 03.
-- [ ] One answered in part is still shown, however that's written; one whose heading says `open` is; and one to be asked later is named in the last line: QUES-07 to 09.
-- [ ] An ask lacking a line is shown, with what it lacks: QUES-04.
-- [ ] One named is printed as it's written, open or closed; a name there's no ask of is refused: QUES-05 and 06.
-- [ ] Beside the day's files, it lists what a person counts by hand: written in the verification record.
+- [x] Every open ask is shown once, and none that's closed: scenarios QUES-01 to 03.
+- [x] One answered in part is still shown, however that's written; one whose heading says `open` is; and one to be asked later is named in the last line: QUES-07 to 09.
+- [x] An ask lacking a line is shown, with what it lacks: QUES-04.
+- [x] One named is printed as it's written, open or closed; a name there's no ask of is refused: QUES-05 and 06.
+- [x] Beside the day's files, it lists what a person counts by hand: written in the verification record.
 
 ## Design and contracts
 
@@ -78,8 +78,12 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step            | Commit            | Verified by                    | Came back                                                                                                                           |
+| --------------- | ----------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1               | `34faf6ff`        | cl-vk7                         | QUES-01 to 09 written, 15 scenarios: 12 passed, and 3 failed for what cl-vk7/511 sent back                                          |
+| 2, 3            | `cc5d45e9`        | cl-vk7                         | 14 faults planted, 11 caught; three mends asked                                                                                     |
+| 2, 3, mended    | this row's commit | cl-rv1                         | the 15 scenarios pass; 11 faults planted in the mends, 9 caught, a test added for one, and one was in a guard not needed, taken out |
+| The day's files | `cc5d45e9`        | cl-vk7, by a script of its own | of 187 asks, the same nine open and the same one put by, `cl-vk7/14`; the mended code prints the same                               |
 
 ## What went differently from the plan, and why
 
@@ -87,6 +91,9 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 - **An ask ends at the next heading of its own level or above,** not only at the next ask, so one printed whole doesn't take in a section of notes after it.
 - **An ask with no asker in its heading is its file's asker's.** The day's files have none; the contract's words, "after `ask <n>: `", allow it.
 - **With no JSON store it's refused,** `JSON_STORE_REQUIRED`, rather than `nothing outstanding`, since the asks can't be there to be read. A name there's no ask of is `ASK_NOT_FOUND`, a new code. `--for` narrows a named ask too.
+- **Its scenarios are in a feature of their own,** `view-questions.feature`, and not in `view.feature` (cl-vk7), as `view conflicts` has.
+- **A command block's lines are the ask's, and never a heading, an answer or a line of its own** (cl-vk7/511#2). An ask's own heading always counts, so a block left open hides no ask after it.
+- **The count beside the day's files was by a second script, cl-vk7's,** and not by hand.
 
 ## Closeout
 
@@ -104,4 +111,5 @@ One: the command typed at a terminal, beside `view roadmap`, which took about 1.
 - **2026-12-24 (UTC):** approved by devalbo.
 - **2026-12-24 (UTC):** `main` merged in at `267916e6`, the contract check passed again (cl-rv1).
 - **2026-12-24 (UTC):** steps 2 and 3 built by cl-rv1, and step 4's README. On the day's real files it gives the nine open asks that `open_asks.py` does, and the one put by. Seventeen faults planted, all caught, three of them once a test was added or put right.
-- **Next:** step 1's scenarios, by cl-vk7, read by cl-rp1; then step 4's pages on `records`, and the count by hand.
+- **2026-12-24 (UTC):** `main` merged in with slice-048, and cl-vk7's three mended (cl-rv1).
+- **Next:** cl-vk7 and cl-rp1 read the mended head; then step 4's pages on `records`, and its candidate.

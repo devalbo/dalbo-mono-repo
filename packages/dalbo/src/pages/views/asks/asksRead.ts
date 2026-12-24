@@ -24,8 +24,12 @@ const HEADING = /^(?<level>#{2,4}) (?:(?<asker>\S+) )?ask (?<number>\d+)\b[:.]? 
 /** Where it stands, after its question: the word set off, then nothing, or a day and whatever follows it. */
 const STANDS =
   /(?:[-–—] |\(| {2,}|\| *)(?<word>done|closed|answered|dropped|open|later)(?:\)?|[ ,]+\d{4}-\d\d-\d\d\b.*)$/iu;
-/** A line of its body that closes it; not one part's answer, whose number has one or two digits. */
-const CLOSING = /^(?:- )?\*{0,2}(?:Answered|Answer|Closed)\b(?!,? *(?:in part|\d{1,2}\b))/mu;
+/** A line of its body that closes it; not one part's answer, whose number has one or two digits, wherever its bold ends. */
+const CLOSING =
+  /^(?:- )?\*{0,2}(?:Answered|Answer|Closed)\b(?![*,:( ]*in part\b|[*, ]*\d{1,2}\b)/mu;
+/** A block set off by fences, to its closing one. An ask's heading is never in one, so a fence left open hides no ask after it. */
+const FENCED =
+  /^[ \t]*(?<fence>(?<mark>[`~])\k<mark>{2,})[^\n]*\n(?:(?!#{2,4} (?:\S+ )?ask \d)[^\n]*\n)*?[ \t]*\k<fence>\k<mark>*[ \t]*$/gmu;
 const DAY = /\d{4}-\d\d-\d\d/u;
 
 /** One ask as its file has it. */
@@ -49,8 +53,17 @@ const headingSchema = z.object({
   title: fileTextSchema,
 });
 
-/** The ask a line is the heading of, `under` it the rest of its file; none for any other line. */
-const entryAt = (file: AsksFile, line: FileText, under: readonly FileText[]): readonly Entry[] => {
+const linesOf = (written: FileText) => z.array(fileTextSchema).parse(written.split("\n"));
+
+/** A file's lines from one on: as they're written, and as they're read, a fenced block's empty. */
+interface Lines {
+  readonly written: readonly FileText[];
+  readonly read: readonly [FileText, ...(readonly FileText[])];
+}
+
+/** The ask the first line is the heading of, the rest under it; none for any other line. */
+const entryAt = (file: AsksFile, { written, read }: Lines): readonly Entry[] => {
+  const [line, ...under] = read;
   const found = headingSchema.safeParse(HEADING.exec(line)?.groups);
   if (!found.success) return [];
   const { level, asker, number, title } = found.data;
@@ -60,21 +73,27 @@ const entryAt = (file: AsksFile, line: FileText, under: readonly FileText[]): re
     const other = levelOf(after);
     return HEADING.test(after) || (other !== null && other <= level.length);
   });
-  const body = under.slice(0, next < 0 ? undefined : next);
+  const end = next < 0 ? undefined : next + 1;
   return [
     {
       named: named.data,
       file,
       title: fileTextSchema.parse(title.trimEnd()),
-      body: fileTextSchema.parse(body.join("\n")),
-      whole: fileTextSchema.parse([line, ...body].join("\n").trimEnd()),
+      body: fileTextSchema.parse(read.slice(1, end).join("\n")),
+      whole: fileTextSchema.parse(written.slice(0, end).join("\n").trimEnd()),
     },
   ];
 };
 
 const entriesIn = (file: AsksFile): readonly Entry[] => {
-  const lines = z.array(fileTextSchema).parse(file.text.split(/\r?\n/u));
-  return lines.flatMap((line, at) => entryAt(file, line, lines.slice(at + 1)));
+  const text = fileTextSchema.parse(file.text.replaceAll("\r\n", "\n"));
+  const written = linesOf(text);
+  const read = linesOf(
+    fileTextSchema.parse(text.replaceAll(FENCED, (block) => block.replaceAll(/[^\n]+/gu, ""))),
+  );
+  return read.flatMap((line, at) =>
+    entryAt(file, { written: written.slice(at), read: [line, ...read.slice(at + 1)] }),
+  );
 };
 
 /** Open, put by for later, or closed: its heading's word first, and its body where the heading has none. */

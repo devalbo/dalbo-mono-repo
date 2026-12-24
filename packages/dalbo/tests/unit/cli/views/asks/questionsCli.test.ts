@@ -76,7 +76,9 @@ describe("dalbo view questions, one named", () => {
     // Assert
     expect(ran).toEqual({
       code: 2,
-      printed: ["dalbo: ASK_NOT_FOUND: no ask cl-rp1/9 in backlogs"],
+      printed: [
+        "dalbo: ASK_NOT_FOUND: no ask cl-rp1/9 in backlogs\n  pnpm dalbo view questions lists those there are",
+      ],
     });
   });
 });
