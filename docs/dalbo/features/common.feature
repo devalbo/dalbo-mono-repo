@@ -93,6 +93,23 @@ Feature: Every dalbo command
       And it exits 0
       And nothing was written
 
+  Rule: Which dalbo
+
+    `dalbo --version`, alone, says which dalbo this is, on any Node, with no author and no store: a build's time, its commit, whether
+    that had landed, and its content's hash; or that it's run from its source. A build's own words are held by the test that builds one,
+    `tests/integration/bins/built.test.ts`; these scenarios run the source.
+
+    @slice:045b @test-id:ALL-40
+    Scenario: the version of a dalbo run from its source
+      Given the repo's .nvmrc asks for Node 99
+      When I run "pnpm dalbo --version"
+      Then it prints:
+        """
+        dalbo, run from its source, in no checkout it can read: not a build
+        """
+      And it exits 0
+      And nothing was written
+
   Rule: The author, from --author or DALBO_AUTHOR
 
     A command runs as `--author`'s agent, else `DALBO_AUTHOR`'s; a command it suggests carries

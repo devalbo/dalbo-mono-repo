@@ -6,16 +6,19 @@
 // doesn't end in time lets it through, saying so. Always exits 0.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
-import { nodeContext } from "../../src/adapters/node.ts";
-import { hookDecision, hookInputSchema, type PollRan } from "../../src/poll/hook.ts";
+import { nodeContext } from "#src/adapters/node.ts";
+import { BUILT } from "#src/workspace/shipped/running.ts";
+import { hookDecision, hookInputSchema, type hookPoll, type PollRan } from "#src/poll/hook.ts";
 
 /** Under the settings entry's 10 s, so a slow poll lets the prompt through itself. */
 const POLL_TIMEOUT_MS = 8000;
 
-const dalbo = new URL("../dalbo.ts", import.meta.url).pathname;
+/** Beside it once built, and a folder up in the source (slice-045b, Design 11). */
+const dalbo = join(import.meta.dirname, BUILT ? "dalbo.mjs" : "../dalbo.ts");
 
-const poll = (words: readonly string[]): Promise<PollRan> => {
+const poll = (words: ReturnType<typeof hookPoll>): Promise<PollRan> => {
   const ran = spawnSync(process.execPath, [dalbo, ...words], {
     encoding: "utf8",
     timeout: POLL_TIMEOUT_MS,

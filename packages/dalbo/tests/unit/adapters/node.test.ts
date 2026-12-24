@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { message } from "@optique/core/message";
 import { shownWords } from "dalbo-brands";
-import { nodeContext, nodeFiles, nodeProcesses } from "../../../src/adapters/node.ts";
+import { nodeContext, nodeFiles, nodeProcesses } from "#src/adapters/node.ts";
 import { toolArgSchema, toolInputSchema, toolSchema } from "../../../src/adapters/ports.ts";
 import {
   fileTextSchema,
@@ -136,6 +136,27 @@ describe("nodeProcesses, for a drain left behind (slice-012b)", () => {
       throw Object.assign(new Error("EPERM"), { code: "EPERM" });
     });
     expect(await nodeProcesses.running(pidSchema.parse(1))).toBe(true);
+  });
+});
+
+describe("nodeContext, which dalbo is running (slice-045b)", () => {
+  it("is the source at its checkout's commit, and says none under TEST_DALBO_STORE_DIR", async () => {
+    // Arrange
+    const [real, test] = [
+      nodeContext({ HOME: "/h" }),
+      nodeContext({ HOME: "/h", TEST_DALBO_STORE_DIR: "/t" }),
+    ];
+
+    // Act
+    const said = [
+      await real.code.running(real.env.dalboFolder),
+      await test.code.running(test.env.dalboFolder),
+    ];
+
+    // Assert
+    expect(JSON.stringify(said)).toMatch(
+      /^\[\{"kind":"source","commit":"[0-9a-f]{40}"\},\{"kind":"source","commit":null\}\]$/u,
+    );
   });
 });
 
