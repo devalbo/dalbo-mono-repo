@@ -27,6 +27,7 @@ usage:
   dalbo view: questions answered from the facts
     dalbo view roadmap [--owner AGENT] [--state STATE] [--all] [--format FORMAT] [--show-grid] [--author AGENT] [--relay URL] [FLAVOR]
     dalbo view [--author AGENT] [--relay URL]
+  dalbo config [--author AGENT] [SETTING]
   dalbo init [--store STORE] [--root FOLDER] [--author AGENT]
   dalbo relay [--port PORT]
   dalbo usage [--command NAME] [--agent AGENT] [--since WHEN] [(--block BLOCK | --locks)] [--author AGENT] [--relay URL]

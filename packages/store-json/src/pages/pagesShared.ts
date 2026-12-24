@@ -1,6 +1,6 @@
 import type { EveryPageShared, SharedRenderPorts, TurnNext } from "./sharing.ts";
 import type { PageMade, PagePath, PageRow, PagesOfRows } from "./pagesOfRows.ts";
-import { measureValueSchema, msSince, FACTS } from "dalbo-facts";
+import { type MeasureValue, measureValueSchema, msSince, FACTS } from "dalbo-facts";
 import type { JsonFiles } from "../jsonFiles.ts";
 import { type LogTexts, logTexts, readIn, readLogs, sameTexts } from "../jsonRead.ts";
 import { replayJournal } from "../jsonWrite.ts";
@@ -43,7 +43,7 @@ export const rowsOf = (
 interface Rendering {
   readonly ports: SharedRenderPorts;
   readonly files: JsonFiles;
-  readonly sliksPages: boolean;
+  readonly messagePages: boolean;
   readonly settled: Map<PagePath, PageFound>;
 }
 
@@ -59,16 +59,16 @@ interface ToDo {
 
 /** Whether a page is rendered at all, by the flags. */
 const shownWith =
-  ({ flagged }: PagesOfRows, sliksPages: boolean) =>
+  ({ flagged }: PagesOfRows, messagePages: boolean) =>
   (page: PagePath) =>
-    sliksPages || !flagged(page);
+    messagePages || !flagged(page);
 
 /** The pages the logs make, each looked at but those settled already. */
 const toDoFrom = async (
-  { ports, files, sliksPages, settled }: Rendering,
+  { ports, files, messagePages, settled }: Rendering,
   texts: LogTexts,
 ): Promise<ToDo> => {
-  const shown = shownWith(ports.pages, sliksPages);
+  const shown = shownWith(ports.pages, messagePages);
   const made = ports.pages
     .of(rowsOf(ports, files, texts))
     .made()
@@ -86,17 +86,20 @@ const toDoFrom = async (
 };
 
 /** A page's folder, from the root. */
-const folderOf = (page: PagePath): string => page.slice(0, page.lastIndexOf("/") + 1);
+const folderOf = (page: PagePath) => page.slice(0, page.lastIndexOf("/") + 1);
 
 /** The pages of `left` in the folder the turn is on. */
-const inFolder = (left: readonly PageMade[], folder: string): readonly PageMade[] =>
-  left.filter(({ page }) => folderOf(page) === folder);
+const inFolder = (
+  left: readonly PageMade[],
+  folder: ReturnType<typeof folderOf>,
+): readonly PageMade[] => left.filter(({ page }) => folderOf(page) === folder);
 
-const counted = (of: readonly unknown[]) => measureValueSchema.parse(of.length);
+const counted = (of: readonly (PageMade | PagePath)[]) => measureValueSchema.parse(of.length);
+const NONE = counted([]);
 
 /** What a turn did: how many pages it wrote, what's left, and whether the pages are to be made again. */
 interface TurnDone {
-  readonly wrote: number;
+  readonly wrote: MeasureValue;
   readonly toDo: ToDo;
   readonly again: boolean;
 }
@@ -105,7 +108,7 @@ interface TurnDone {
 const pagesOfTurn = async (
   render: Rendering,
   toDo: ToDo,
-  emptyTurns: number,
+  emptyTurns: MeasureValue,
 ): Promise<TurnDone> => {
   const { ports, files, settled } = render;
   const { ops, clock, sharing, said } = ports;
@@ -114,7 +117,7 @@ const pagesOfTurn = async (
   const wrote: PagePath[] = [];
   const refused: PagePath[] = [];
   let left = toDo.left;
-  let from: number | null = null;
+  let from: ReturnType<typeof clock.now> | null = null;
   const next = (): TurnNext =>
     nextOfTurn(
       {
@@ -122,7 +125,7 @@ const pagesOfTurn = async (
         leftInFolder: counted(inFolder(left, folder)),
         left: counted(left),
         writingFor: from === null ? null : msSince(clock, from),
-        emptyTurns: measureValueSchema.parse(emptyTurns),
+        emptyTurns,
       },
       sharing,
     );
@@ -135,11 +138,15 @@ const pagesOfTurn = async (
     left = left.filter((each) => !settled.has(each.page));
   }
   await staleSettled(ops, files, { written: [...wrote, ...toDo.right], refused });
-  return { wrote: wrote.length, toDo: { ...toDo, left, right: [] }, again: false };
+  return { wrote: counted(wrote), toDo: { ...toDo, left, right: [] }, again: false };
 };
 
 /** One turn, under the lock: the logs looked at again, and pages written only while they're as they were. */
-const turnTaken = async (render: Rendering, toDo: ToDo, emptyTurns: number): Promise<TurnDone> => {
+const turnTaken = async (
+  render: Rendering,
+  toDo: ToDo,
+  emptyTurns: MeasureValue,
+): Promise<TurnDone> => {
   const texts = await textsHeld(render.ports, render.files);
   if (sameTexts(texts, toDo.texts)) return pagesOfTurn(render, toDo, emptyTurns);
   const next = nextOfTurn(
@@ -148,13 +155,13 @@ const turnTaken = async (render: Rendering, toDo: ToDo, emptyTurns: number): Pro
       leftInFolder: counted(toDo.left),
       left: counted(toDo.left),
       writingFor: null,
-      emptyTurns: measureValueSchema.parse(emptyTurns),
+      emptyTurns,
     },
     render.ports.sharing,
   );
   return next === "make them held"
     ? pagesOfTurn(render, await toDoFrom(render, texts), emptyTurns)
-    : { wrote: 0, toDo: { ...toDo, texts }, again: true };
+    : { wrote: NONE, toDo: { ...toDo, texts }, again: true };
 };
 
 /** What a render came to: what it found, and the pages the logs it last read make, for a staging after it. */
@@ -165,29 +172,29 @@ export interface RenderDone {
 
 /** Every page not right written, a turn at a time. */
 const writtenInTurns = async (render: Rendering): Promise<RenderDone> => {
-  const { ports, files, settled, sliksPages } = render;
+  const { ports, files, settled, messagePages } = render;
   const { sharing, clock, locking } = ports;
   let toDo = await toDoFrom(render, await locking(() => textsHeld(ports, files)));
-  let emptyTurns = 0;
+  let emptyTurns = NONE;
   while (toDo.left.length > 0 || toDo.right.length > 0) {
     const from = toDo;
     const empty = emptyTurns;
     const turn = await locking(() => turnTaken(render, from, empty));
-    emptyTurns = turn.wrote === 0 ? emptyTurns + 1 : 0;
+    emptyTurns = turn.wrote === 0 ? measureValueSchema.parse(emptyTurns + 1) : NONE;
     toDo = turn.again ? await toDoFrom(render, turn.toDo.texts) : turn.toDo;
     if (!turn.again && toDo.left.length > 0 && sharing !== null) await clock.sleep(sharing.pause);
   }
   const pages = toDo.pages.map((page) => ({ page, found: settled.get(page) ?? "current" }));
-  return { found: { pages, sliksPages }, made: toDo };
+  return { found: { pages, messagePages }, made: toDo };
 };
 
 /** Each page looked at and none written: the rows and the files read under one hold, compared after it. */
-const onlyLooked = async ({ ports, files, sliksPages }: Rendering): Promise<RenderDone> => {
+const onlyLooked = async ({ ports, files, messagePages }: Rendering): Promise<RenderDone> => {
   const { ops, locking } = ports;
-  const shown = shownWith(ports.pages, sliksPages);
+  const shown = shownWith(ports.pages, messagePages);
   const { rows, present } = await locking(async () => {
     const read = rowsOf(ports, files, await textsHeld(ports, files));
-    const there = new Map<PagePath, string | null>();
+    const there = new Map<PagePath, Awaited<ReturnType<typeof ops.read>>>();
     for (const page of ports.pages.touched(read, read).filter((each) => shown(each))) {
       there.set(page, await ops.read(pageAt(files, page)));
     }
@@ -203,7 +210,7 @@ const onlyLooked = async ({ ports, files, sliksPages }: Rendering): Promise<Rend
     .made()
     .filter(({ page }) => shown(page))
     .map((made) => ({ page: made.page, found: foundOf(made) }));
-  return { found: { pages, sliksPages }, made: null };
+  return { found: { pages, messagePages }, made: null };
 };
 
 /** Every page rendered again, or with `check` only looked at; the flags always read (slice-012f, answer 1). */
@@ -212,8 +219,8 @@ export const renderShared = async (
   files: JsonFiles,
   check: boolean,
 ): Promise<RenderDone> => {
-  const { sliksPages } = await ports.featureFlags();
-  const render: Rendering = { ports, files, sliksPages, settled: new Map() };
+  const { messagePages } = await ports.featureFlags();
+  const render: Rendering = { ports, files, messagePages, settled: new Map() };
   return check ? onlyLooked(render) : writtenInTurns(render);
 };
 

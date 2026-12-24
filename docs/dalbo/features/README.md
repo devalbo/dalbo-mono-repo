@@ -24,6 +24,7 @@ are developed").
 | `dalbo facts import`       | [facts-import.feature](facts-import.feature)                                              | built (slice-003a2d)                                |
 | `dalbo pages render`       | [pages-render.feature](pages-render.feature): `@store-setup:with-json` and `without-json` | built (slice-012c)                                  |
 | `dalbo label`              | [label.feature](label.feature): its messages by `facts import`                            | built (slice-012c)                                  |
+| `dalbo config`             | [config.feature](config.feature): and what every command says of a wrong `config.json`    | built (slice-043)                                   |
 | `dalbo records checkpoint` | [records-checkpoint.feature](records-checkpoint.feature)                                  | built (slice-033b)                                  |
 | `dalbo relay`              | [relay.feature](relay.feature)                                                            | built (slice-001); its port's refusals slice-012b's |
 | `dalbo view`               | [view.feature](view.feature): the views, and `view roadmap`                               | built (slice-039)                                   |

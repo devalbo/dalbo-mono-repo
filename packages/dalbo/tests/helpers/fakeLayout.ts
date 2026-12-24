@@ -17,13 +17,13 @@ import {
   type StoreType,
 } from "dalbo-facts";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import type { FolderPorts } from "../../src/adapters/folderPorts.ts";
-import { type Answer, answerSchema, type Ask, type Facts } from "../../src/adapters/ports.ts";
-import type { Migration, StoreConfig } from "../../src/facts/layout/config.ts";
-import { readConfig } from "../../src/facts/layout/configRead.ts";
-import type { Kept } from "../../src/facts/layout/setUp.ts";
-import { madeStoreOf, type StoreSeen } from "../../src/facts/layout/version.ts";
-import { EvoluBringUpFailed } from "../../src/facts/layout/bringUpFailed.ts";
+import type { FolderPorts } from "#src/adapters/folderPorts.ts";
+import { type Answer, answerSchema, type Ask, type Facts } from "#src/adapters/ports.ts";
+import type { Migration, StoreConfig } from "#src/facts/layout/config.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import type { Kept } from "#src/facts/layout/setUp.ts";
+import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
+import { EvoluBringUpFailed } from "#src/facts/layout/bringUpFailed.ts";
 export { FAKE_REPO, NOTHING, SET_UP } from "./storeConfigs.ts";
 import { SET_UP, VERSION_1 } from "./storeConfigs.ts";
 import { type JsonRoot, StoreUnreadable } from "dalbo-store-json";
@@ -271,6 +271,7 @@ export const fakeLayout = (
     layout,
     facts: {
       known,
+      configOf: () => Promise.resolve(layout.seen.config),
       look: () => {
         layout.looks = measureValueSchema.parse(layout.looks + 1);
         return Promise.resolve(layout.seen);
