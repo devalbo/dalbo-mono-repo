@@ -129,7 +129,7 @@ Whoever isn't its builder writes them first.
 - **`ctx.workspaceConfig` is given with each command's context,** bound to the folder it runs in, since which store it is depends on that.
 - **A setting too long for its line says `same` or `different`** of what's shipped, as the Goal has it, and is cut with no half of an emoji left.
 - **A store with no config set up counts as one with no JSON store:** as shipped, and exit 0.
-- **`poll` says a fault on stdout,** at its top, and with nothing in force too: it goes on, or a slip would stop every clanker from reading messages.
+- **`poll` says a fault on stdout,** at its top, and with nothing in force too: it goes on, and exits 0, or a slip would stop every clanker from reading messages. It marks none of them seen then, and says so: marking one writes a page or not, by a setting nobody can read (cl-rp1/478#1, cl-albo1/1232#4).
 - **`src/workspace/` is at its limit of 12,** so the sections are a folder in it, and the adapter is in `src/adapters/node/`.
 
 ## Closeout

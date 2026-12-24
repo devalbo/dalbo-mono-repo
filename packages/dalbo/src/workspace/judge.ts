@@ -18,17 +18,18 @@ type SectionsRead = z.output<typeof sectionsSchema>;
 
 /**
  * Why a text isn't JSON, by its line: a comma that's missing is on the line it should end, where the parser says the
- * next one. The parser's own words otherwise, on one line.
+ * next one. The parser's own words otherwise, on one line, its own place left out.
  */
 export const whyNotJson = (text: ConfigText, thrown: unknown) => {
   const words = whyOf(thrown).replaceAll(/\s+/gu, " ");
   const at = /at position (\d+)/u.exec(words)?.[1];
   if (at === undefined) return words;
-  const before = text.slice(0, Number(at)).trimEnd();
-  const line = `line ${String(before.split("\n").length)}`;
+  const lineOf = (before: ReturnType<ConfigText["slice"]>) =>
+    `line ${String(before.split("\n").length)}`;
+  const before = text.trimEnd().slice(0, Number(at));
   return words.startsWith("Expected ',' or") && /["[{\w-]/u.test(text.charAt(Number(at)))
-    ? `${line}: a comma is missing`
-    : `${line}: ${words}`;
+    ? `${lineOf(before.trimEnd())}: a comma is missing`
+    : `${lineOf(before)}: ${words.replace(/ at position \d+(?: \(.*?\))?/u, "")}`;
 };
 
 const notJson = (why: unknown) => ({

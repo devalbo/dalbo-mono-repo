@@ -117,6 +117,19 @@ Feature: dalbo config
       Then it exits 0
       And it prints "config.json is wrong" before "## new"
 
+    @slice:043 @test-id:CONFIG-05i @store-setup:with-json
+    Scenario: poll, wrong from the first: the messages shown, none marked seen, and it isn't refused
+      Given cl-rv1 has run "pnpm dalbo sliks tx "is the head right?" --to cl-vk7"
+      And config.json is edited to be:
+        """
+        { "featureFlags": { "messagePages": "maybe" } }
+        """
+      When cl-vk7 runs "pnpm dalbo poll cl-vk7"
+      Then it exits 0
+      And it prints "there's no right copy" before "is the head right?"
+      And it prints "no message is marked seen" before "## new"
+      And the stores hold 0 slikSeen facts
+
     @slice:043 @test-id:CONFIG-05d @store-setup:with-json
     Scenario: mended: the file is in force again, and nothing is said
       Given config.json is edited to be:

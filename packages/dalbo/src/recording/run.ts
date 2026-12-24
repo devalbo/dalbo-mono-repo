@@ -1,7 +1,8 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { Usage } from "../cli/words.ts";
-import type { CommandContext, Context } from "../adapters/ports.ts";
+import type { Context } from "../adapters/ports.ts";
+import type { CommandContext } from "../workspace/configPorts.ts";
 import {
   type FilePath,
   StoreLocked,

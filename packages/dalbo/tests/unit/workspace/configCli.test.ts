@@ -21,6 +21,8 @@ const NEWER = '{ "clankerMonitor": {} }';
 const LINE =
   "dalbo: config.json is wrong, line 1: a comma is missing. Using the last right one, of Dec 23 18:20 UTC. See: dalbo config";
 
+const UNMARKED = "no message is marked seen till config.json is right";
+
 const holding = async (text: "" | typeof OFF | typeof NONE | typeof NEWER): Promise<Fake> => {
   const fake = await txWorld("trio");
   if (text !== "") fake.json.files.set(FILE, text);
@@ -170,6 +172,20 @@ describe("a config that isn't right, with no right copy", () => {
     expect((await cli(fake, "poll", "cl-vk7", "--check")).printed[0]).toMatch(
       /^dalbo: config\.json is wrong, nameRules isn't .*, and 1 more, and there's no right copy/u,
     );
+  });
+
+  it("has poll show a new message all the same, mark none seen, and say so", async () => {
+    const fake = await holding("");
+    await cli(fake, "sliks", "tx", "is it right?", "--to", "cl-vk7", "--author", "cl-rv1");
+    fake.json.files.set(FILE, NONE);
+    const checked = await cli(fake, "poll", "cl-vk7", "--check");
+    expect(checked.printed.join("\n")).not.toContain(UNMARKED);
+    const { code, printed } = await cli(fake, "poll", "cl-vk7");
+    expect([code, printed[1]]).toEqual([0, expect.stringContaining(UNMARKED)]);
+    expect(printed.join("\n")).toContain("is it right?");
+    fake.json.files.set(FILE, OFF);
+    expect((await cli(fake, "poll", "cl-vk7")).printed.join("\n")).not.toContain("nothing new");
+    expect((await cli(fake, "poll", "cl-vk7")).printed.join("\n")).toContain("nothing new");
   });
 
   it("of names alone it doesn't know, says this dalbo may be older, in the refusal too", async () => {

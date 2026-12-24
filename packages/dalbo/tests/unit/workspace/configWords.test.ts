@@ -77,8 +77,9 @@ describe("what's said of a file that isn't JSON", () => {
   it.each([
     ['{\n  "a": {\n    "b": 1\n    "c": 2\n  }\n}', "line 3: a comma is missing"],
     ['{\n  "a": [1 2]\n}', "line 2: a comma is missing"],
-    ['{ "a": 1; }', "line 1: Expected ',' or '}' after property value in JSON at position 8"],
-    ["{\n  a: 1 }", "line 1: Expected property name or '}' in JSON at position 4"],
+    ['{ "a": 1; }', "line 1: Expected ',' or '}' after property value in JSON"],
+    ["{\n  a: 1 }", "line 2: Expected property name or '}' in JSON"],
+    ["{\n\n", "line 1: Expected property name or '}' in JSON"],
     ["not JSON", "Unexpected token 'o', \"not JSON\" is not valid JSON"],
     ["[]", "it isn't sections by name, in { }"],
     ['{ "testPages": null }', "testPages isn't settings by name"],

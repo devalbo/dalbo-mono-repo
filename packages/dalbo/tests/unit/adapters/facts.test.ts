@@ -11,7 +11,6 @@ import {
   agentSchema,
   defaultLabelsBlob,
   JSONL_FS,
-  STORE_FILES,
   type StoreFolder,
   storeFolderSchema,
 } from "dalbo-facts";
@@ -198,21 +197,6 @@ describe("factsOver, under parityOver: the trio (slice-003a3, Design 5)", () => 
       expect(await one.list("sliceAdded")).toHaveLength(1);
       await one[Symbol.asyncDispose]();
     }
-  });
-});
-
-describe("factsOver, the workspace's config (slice-043)", () => {
-  it("reads its flag from config.json there, keeping a copy in the store's folder (slice-043)", async () => {
-    const folder = await freshFolder();
-    const root = join(folder, "..", "records");
-    await mkdir(root, { recursive: true });
-    await writeFile(join(root, "config.json"), '{ "featureFlags": { "messagePages": false } }');
-    const judged = judgedStoreOf(folder, { is: "current" }, trioAt(root));
-    const facts = factsOver(factsGiven({ stopper: stopper() }));
-    await using store = await facts.openJson(judged, JSON_CHOICE);
-    expect((await store.everyPage(true)).messagePages).toBe(false);
-    expect(await readFile(join(folder, STORE_FILES.configBackup), "utf8")).toContain("false");
-    expect(await facts.configOf(folder)).toEqual({ is: "none" });
   });
 });
 

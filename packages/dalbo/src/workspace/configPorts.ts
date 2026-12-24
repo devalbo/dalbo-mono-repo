@@ -2,6 +2,7 @@ import type { Message } from "@optique/core/message";
 import type { FilePath } from "dalbo-facts";
 import type { JsonRoot } from "dalbo-store-json";
 import type { StoreFolder } from "dalbo-facts";
+import type { Context } from "../adapters/ports.ts";
 import type { ConfigFileFound, JudgeConfig, ReadSection } from "./config.contract.ts";
 
 /** What the workspace's config reads and writes through, and what a command is given of it (slice-043). */
@@ -35,6 +36,11 @@ export interface WorkspaceConfig {
   readonly read: ReadSection;
   /** Every setting, and all that's wrong with the file: none of it said, nothing thrown for it. */
   readonly judged: () => Promise<ConfigJudged>;
+}
+
+/** What a declared command runs with: its workspace's config too, from the folder it runs in. */
+export interface CommandContext extends Context {
+  readonly workspaceConfig: WorkspaceConfig;
 }
 
 /** What makes a workspace's config, from where it is; null with no JSON store, where all is as shipped. */
