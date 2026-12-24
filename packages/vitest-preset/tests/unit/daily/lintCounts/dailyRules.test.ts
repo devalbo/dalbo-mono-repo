@@ -111,7 +111,9 @@ describe("the settings", () => {
     expect(DAILY_LINT_RULES).toMatchObject({ "eslint/max-params": ["warn", { max: 3 }] });
     const [inTests] = DAILY_LINT_OVERRIDES;
     expect(inTests?.files).toEqual(["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"]);
-    const off = Object.entries<unknown>(inTests?.rules ?? {}).filter(([, level]) => level === "off");
+    const off = Object.entries<unknown>(inTests?.rules ?? {}).filter(
+      ([, level]) => level === "off",
+    );
     expect(off.map(([rule]) => rule)).toEqual(Object.keys(SMELLS));
   });
 
