@@ -16,13 +16,13 @@ export interface PackageRule {
 }
 
 const rule = (
-  name: string,
-  folder: string,
-  uses: readonly string[],
+  name: unknown,
+  folder: unknown,
+  uses: readonly unknown[],
   node: boolean,
 ): PackageRule => ({
   name: packageNameSchema.parse(name),
-  folder: repoPathSchema.parse(`packages/${folder}`),
+  folder: repoPathSchema.parse(`packages/${String(folder)}`),
   uses: uses.map((used) => packageNameSchema.parse(used)),
   node,
 });

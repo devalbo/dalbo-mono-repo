@@ -28,7 +28,7 @@ Feature: dalbo facts import
 
   Rule: A new store, from a zip, checked
 
-    @slice:003a2d @test-id:IMPORT-01 @store-setup:each
+    @slice:003a2d @test-id:IMPORT-01 @store-setup:each @test-phase:quick+
     Scenario: the store exported, then built again from its zip
       Given these slices have been added:
         | slice     | name |

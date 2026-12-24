@@ -29,7 +29,7 @@ Feature: dalbo slice set
     What's given is written as a `sliceStateSet` or a `sliceOwnerSet`, or both; what isn't stays as
     it was.
 
-    @slice:002a @test-id:SET-01 @store-setup:each
+    @slice:002a @test-id:SET-01 @store-setup:each @test-phase:quick+
     Scenario: a move the lifecycle allows
       Given these slices have been added:
         | slice     | name  |

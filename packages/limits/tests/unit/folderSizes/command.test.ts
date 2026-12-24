@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { folderSizesRun, USAGE } from "../../../src/folderSizes/command.ts";
+import type { Entries } from "../../../src/folderSizes/sizes.ts";
 import type { FolderPath } from "../../../src/report.ts";
 import { fakePorts, fakePortsAt } from "../../helpers/fakePorts.ts";
 
@@ -16,7 +17,7 @@ const REPO = {
 };
 
 /** `count` files in p/src. */
-const filesIn = (count: number) =>
+const filesIn = (count: Entries) =>
   Object.fromEntries(Array.from({ length: count }, (_, at) => [`p/src/f${String(at)}.ts`, ""]));
 
 describe("folderSizesRun, reading", () => {

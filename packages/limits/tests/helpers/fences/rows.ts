@@ -39,21 +39,23 @@ export interface FenceRow {
 
 /** Each code in each place, all with one outcome. */
 const rows = (
-  places: readonly string[],
-  codes: readonly string[],
+  places: readonly unknown[],
+  codes: readonly unknown[],
   refusedBy: FenceRow["refusedBy"],
 ): readonly FenceRow[] =>
   places.flatMap((place) =>
     codes.map((code) => ({
-      at: plantedAtSchema.parse(`packages/${place}`),
+      at: plantedAtSchema.parse(`packages/${String(place)}`),
       code: plantedCodeSchema.parse(code),
       refusedBy,
     })),
   );
-const whole = (...from: readonly string[]): readonly string[] =>
-  from.map((path) => `import * as it from "${path}";\nexport const planted = it;\n`);
-const inEach = (packages: readonly string[], file: string): readonly string[] =>
-  packages.map((name) => `${name}/${file}`);
+const whole = (...from: readonly unknown[]): readonly PlantedCode[] =>
+  from.map((path) =>
+    plantedCodeSchema.parse(`import * as it from "${String(path)}";\nexport const planted = it;\n`),
+  );
+const inEach = (packages: readonly unknown[], file: unknown) =>
+  packages.map((name) => `${String(name)}/${String(file)}`);
 
 const STORES_FREE = ["facts", "store-json", "store-sqlite", "store-evolu"];
 const WITH_SRC = [...STORES_FREE, "brands", "limits", "dalbo", "vitest-preset"];
@@ -253,8 +255,11 @@ const OVERRIDE_ROWS = [
 ];
 
 /** Each kind of test from every other's folder, and what they share from each (slice-031d, KINDS-1). */
-const KINDS = ["unit", "seams", "property", "integration"];
-const otherKinds = (kind: string, path: string): readonly string[] =>
+const KINDS = ["unit", "seams", "property", "integration"] as const;
+const otherKinds = (
+  kind: (typeof KINDS)[number] | "helpers",
+  path: `${"../" | "../../"}<kind>/${"planted" | "a/b"}.ts`,
+): readonly PlantedCode[] =>
   whole(...KINDS.filter((other) => other !== kind).map((other) => path.replace("<kind>", other)));
 const KIND_ROWS = ["dalbo", "store-tests", "facts"].flatMap((name) => [
   ...rows(

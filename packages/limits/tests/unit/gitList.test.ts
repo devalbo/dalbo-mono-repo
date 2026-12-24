@@ -5,8 +5,8 @@ import { LIMITS } from "../../src/limits.ts";
 
 /** Git's list of files, split (slice-024, Design 10). */
 
-const listOf = (...paths: readonly string[]) =>
-  gitListSchema.parse(paths.map((path) => `${path}\0`).join(""));
+const listOf = (...paths: readonly unknown[]) =>
+  gitListSchema.parse(paths.map((path) => `${String(path)}\0`).join(""));
 
 describe("pathsIn", () => {
   it("splits on NUL, each name as it is, outside ASCII or holding a newline, each once", () => {

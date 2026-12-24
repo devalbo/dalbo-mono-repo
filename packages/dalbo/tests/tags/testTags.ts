@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   type ParseGherkin,
+  notOnceQuick,
   RETIRED,
   TAG_GROUPS,
   tagFaults,
@@ -56,16 +57,26 @@ const read = (file: TestFile): TaggedInFile => {
     : taggedInTypeScript(file, text);
 };
 
-/** The catalog's, as they're tagged: `sliks tx` is `sliks-tx`. And the two that are run and aren't dalbo's. */
-const COMMANDS = new Set(
-  [
-    ...CATALOG.commands.map(({ group, word }) => (group === undefined ? word : `${group}-${word}`)),
-    "commit-msg",
-    "secrets-scan",
-  ].map((command) => TAG_GROUPS.command.parse(command)),
+/** The catalog's, as they're tagged: `sliks tx` is `sliks-tx`. */
+const CATALOGUED = CATALOG.commands.map(({ group, word }) =>
+  TAG_GROUPS.command.parse(group === undefined ? word : `${group}-${word}`),
 );
+/** And the two that are run and aren't dalbo's. */
+const COMMANDS = new Set([
+  ...CATALOGUED,
+  ...["commit-msg", "secrets-scan"].map((command) => TAG_GROUPS.command.parse(command)),
+]);
 
 const files = new Map(listed().map((file) => [file, read(file)]));
 const { lines, exit } = tagsReport(files, tagFaults(files, COMMANDS, RETIRED));
 for (const line of lines) process.stdout.write(`${line}\n`);
-process.exitCode = exit;
+// Each command has one scenario `pnpm quick` runs (slice-031g): said here, as one with none has no file or line for a fault.
+const notOnce = notOnceQuick(files, new Set(CATALOGUED));
+for (const { command, at } of notOnce) {
+  const where = at.map(({ file, line }) => `${file}:${line}`).join(", ");
+  const found = at.length === 0 ? "none that runs" : `${at.length}: ${where}`;
+  process.stdout.write(
+    `  command:${command} has to have one scenario tagged test-phase:quick+, and has ${found}\n`,
+  );
+}
+process.exitCode = notOnce.length === 0 ? exit : 1;

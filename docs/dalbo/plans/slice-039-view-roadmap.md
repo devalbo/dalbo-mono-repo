@@ -170,6 +170,9 @@ out and printing them takes 10 ms, over all of this repo's own.
   `initialWidth`, and the maps of `fakeFiles.ts`, which is listed still.
 - **A terminal that says it has no columns gets its messages unwrapped,** where they were wrapped to none: its width is one type now, read once.
 - **A grid never cuts a name inside an emoji** (cl-rp1/473#1).
+- **2026-12-24, after it landed: `ExitCode` was defined twice,** by this slice in `packages/facts` and by slice-031e in the stress cases'
+  `judged.contract.ts`, with different rules, so from this slice's landing no stress case loaded. The second takes the first's now. No
+  check loads a stress case; `pnpm tests:list` shows it.
 
 ## Closeout
 

@@ -246,7 +246,8 @@ Feature: dalbo slice start
       And nothing was written
       And the stores hold 1 sliceStartedOnBranch facts
 
-    @slice:002a @test-id:START-12
+    # For `pnpm quick`, a refusal: every start that goes through needs git, so it's blocked by slice-002e.
+    @slice:002a @test-id:START-12 @test-phase:quick+
     Scenario: a slice past planned
       Given these slices have been added:
         | slice     | name   |
