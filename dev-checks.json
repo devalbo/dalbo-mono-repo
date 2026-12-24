@@ -51,6 +51,7 @@
   "limits": ["root"],
   "package-rules": ["root"],
   "test-tags": ["dalbo"],
+  "naked-types": ["root"],
   "secrets-scan": ["root"],
   "stress": ["dalbo"]
 }
