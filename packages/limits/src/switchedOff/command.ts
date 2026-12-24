@@ -51,7 +51,7 @@ const inConfig = async (
       found: [],
       wrong: [
         shownWords(
-          `✗ ${file}: not read as an oxlint config: ${why?.join("; ") ?? "it couldn't be loaded"}`,
+          `✗ ${file}: not read as an oxlint config: ${why?.join("; ") ?? "it couldn't be loaded, and one in JSON may have no comments"}`,
         ),
       ],
     };
