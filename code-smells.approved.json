@@ -95,7 +95,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "loose-shape",
-      "most": 12
+      "most": 9
     },
     {
       "package": "packages/dalbo",
@@ -167,7 +167,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "hand-narrowing",
-      "most": 37
+      "most": 36
     },
     {
       "package": "packages/dalbo",
@@ -179,13 +179,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "loose-shape",
-      "most": 48
+      "most": 46
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "mutable",
-      "most": 147
+      "most": 139
     },
     {
       "package": "packages/dalbo",
@@ -233,13 +233,13 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "unknown",
-      "most": 168
+      "most": 167
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "untyped-argument",
-      "most": 26
+      "most": 23
     },
     {
       "package": "packages/facts",
@@ -890,7 +890,7 @@
       "package": "packages/store-sqlite",
       "part": "src",
       "smell": "unknown",
-      "most": 9
+      "most": 8
     },
     {
       "package": "packages/store-sqlite",

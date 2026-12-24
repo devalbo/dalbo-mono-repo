@@ -2,8 +2,8 @@ import { type Parser, parseSync } from "@optique/core";
 import type { Usage, UsageTerm } from "@optique/core/usage";
 import { defaultBranded, type Inferred, shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { CommandName } from "dalbo-facts";
-import type { CliWord } from "../cli/words.ts";
+import { type CommandName, type MeasureValue, measureValueSchema } from "dalbo-facts";
+import { type CliWord, cliWordSchema } from "../cli/words.ts";
 import type { SecretKind } from "../secrets/shapes.ts";
 
 /**
@@ -52,7 +52,7 @@ export class OptionUnmarked extends Error {
 export type UsageLeaf = Extract<UsageTerm, { readonly type: "argument" | "option" }>;
 
 /** Why a usage with a term the marks don't know is refused: what it takes couldn't be kept or withheld. */
-export const termUnknownWords = (kind: string): ShownWords =>
+export const termUnknownWords = (kind: ShownWords): ShownWords =>
   shownWords(
     `a usage term dalbo doesn't mark: ${kind}; mark what it takes before a command takes it`,
   );
@@ -81,7 +81,7 @@ const leavesIn = (term: UsageTerm): readonly UsageLeaf[] => {
     case "ellipsis":
       return [];
     case "passthrough":
-      throw new Error(termUnknownWords(term.type));
+      throw new Error(termUnknownWords(shownWords(term.type)));
     default:
       return kindToCome(term);
   }
@@ -89,7 +89,7 @@ const leavesIn = (term: UsageTerm): readonly UsageLeaf[] => {
 
 /** A kind Optique adds later: refused by the typecheck here, and at load where it's taken. */
 const kindToCome = (term: never): never => {
-  throw new Error(termUnknownWords(JSON.stringify(term)));
+  throw new Error(termUnknownWords(shownWords(JSON.stringify(term))));
 };
 
 /** The options' names and arguments' metavars a usage takes, every branch of it. */
@@ -149,7 +149,11 @@ export const knownCommand = (name: CommandName, options: Parser): void => {
 /** The command a line's first words name, the longest name that fits; null when none does. */
 export const commandIn = (
   words: readonly CliWord[],
-): { readonly named: number; readonly options: Usage; readonly parser: Parser } | null => {
+): {
+  readonly named: MeasureValue;
+  readonly options: Usage;
+  readonly parser: Parser;
+} | null => {
   const fits = [...NAMED]
     .map(([name, parser]) => ({ named: name.split(" "), parser }))
     .filter(({ named }) => named.every((word, at) => words[at] === word))
@@ -157,13 +161,17 @@ export const commandIn = (
   const [longest] = fits;
   return longest === undefined
     ? null
-    : { named: longest.named.length, options: longest.parser.usage, parser: longest.parser };
+    : {
+        named: measureValueSchema.parse(longest.named.length),
+        options: longest.parser.usage,
+        parser: longest.parser,
+      };
 };
 
 /** Text only a free-text brand takes: an option whose parser takes it keeps no value not read (A5). */
-const FREE_TEXT = "free text, any of it: ws://u:p@h:9/ AKIA";
+const FREE_TEXT = cliWordSchema.parse("free text, any of it: ws://u:p@h:9/ AKIA");
 
-const takes = (parser: Parser, option: TermWord, value: string): boolean =>
+const takes = (parser: Parser, option: TermWord, value: CliWord): boolean =>
   parseSync(parser, [option, value]).success;
 
 /**

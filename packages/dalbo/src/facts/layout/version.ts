@@ -10,7 +10,7 @@ import {
   type StoreId,
   storesHeldBy,
 } from "./config.ts";
-import type { ConfigLine, ConfigRead, NewerStoreType } from "./configRead.ts";
+import type { ConfigLine, ConfigRead, Newer } from "./configRead.ts";
 import {
   type HeldStore,
   type RepoId,
@@ -47,10 +47,7 @@ export type OlderWhy = {
 };
 
 /** What a newer dalbo, or a draft, wrote. */
-export type Unknown =
-  | { readonly migration: MigrationName }
-  | { readonly format: number }
-  | { readonly storeType: NewerStoreType };
+export type Unknown = { readonly migration: MigrationName } | Newer;
 
 export type StoreVersion =
   // no config; found may be none

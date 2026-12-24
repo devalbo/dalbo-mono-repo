@@ -34,14 +34,14 @@ const insert = (
   author: Agent | null,
   fields: object,
 ): boolean => {
-  const row = new Map<string, unknown>([...Object.entries(fields), ["id", id], ["author", author]]);
+  const row = { ...fields, id, author };
   const columns = Object.entries(getTableColumns(table));
   const names = sql.join(
     columns.map(([, column]) => sql.identifier(column.name)),
     sql`, `,
   );
   const values = sql.join(
-    columns.map(([key, column]) => sql`${column.mapToDriverValue(row.get(key) ?? null)}`),
+    columns.map(([key, column]) => sql`${column.mapToDriverValue(Reflect.get(row, key) ?? null)}`),
     sql`, `,
   );
   const result = db.run(

@@ -6,6 +6,7 @@ import type {
   Clock,
   LockWait,
   LockWaitMs,
+  DurationMs,
   LockHold,
   LockPort,
   DalboFacts,
@@ -51,7 +52,7 @@ export interface FactsGiven {
   readonly clock: AlarmClock;
   readonly running: Running;
   /** An Evolu store's wait for the relay; null, its own. */
-  readonly syncWaitMs: number | null;
+  readonly syncWaitMs: DurationMs | null;
 }
 export type FactsOver = (given: FactsGiven) => Facts;
 

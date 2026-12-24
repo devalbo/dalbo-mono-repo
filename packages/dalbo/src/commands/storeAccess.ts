@@ -23,6 +23,7 @@ import {
   sharedBaseOf,
   storeFolderSchema,
   storeWhereSchema,
+  type RelayPort,
 } from "dalbo-facts";
 import type { JudgedStore } from "../facts/layout/version.ts";
 import { StoreParityError } from "../facts/parity/gaps.ts";
@@ -259,9 +260,9 @@ export const writeTo = async (
 export const serveRelay = async (
   ctx: Context,
   from: FilePath,
-  port: number,
+  port: RelayPort,
   started: (address: RelayAddress) => void,
-): Promise<CommandResult<{ readonly port: number }>> => {
+): Promise<CommandResult<{ readonly port: RelayPort }>> => {
   const root = await rootOf(ctx, from);
   if (!root.success) {
     return root;

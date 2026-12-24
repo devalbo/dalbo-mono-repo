@@ -5,12 +5,14 @@ import type { Rewriter } from "../facts/migrating/rewrite.ts";
 import type {
   Rewrite,
   Agent,
+  Clock,
   LockHold,
   RelayAddress,
   DalboFacts,
   FactStore,
   StoreFolder,
   StoreType,
+  RelayPort,
 } from "dalbo-facts";
 import type { BroughtUp } from "../facts/layout/bringUp.ts";
 import type { Migration, StoreConfig } from "../facts/layout/config.ts";
@@ -54,7 +56,11 @@ export interface FolderPorts {
   /** Writes the folder's config whole, renamed over the old (choice 10). */
   readonly writeConfig: (folder: StoreFolder, config: StoreConfig) => Promise<void>;
   /** One store backed up under `backups/` beside the folder, `-partial` until whole (choice 8). */
-  readonly backUp: (folder: StoreFolder, of: BackupOf, now: number) => Promise<BackupPath>;
+  readonly backUp: (
+    folder: StoreFolder,
+    of: BackupOf,
+    now: ReturnType<Clock["now"]>,
+  ) => Promise<BackupPath>;
   /** This repo's backups of one store: whole ones oldest first, and any left partway. */
   readonly backups: (folder: StoreFolder, of: BackupOf) => Promise<Backups>;
   /**
@@ -126,7 +132,7 @@ export interface Facts extends FolderPorts {
   /** Serves the relay from `folder`, and tells `started` where; resolves once stopped. */
   readonly serveRelay: (
     folder: StoreFolder,
-    port: number,
+    port: RelayPort,
     started: (address: RelayAddress) => void,
   ) => Promise<void>;
 }

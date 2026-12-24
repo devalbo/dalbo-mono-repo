@@ -1,4 +1,12 @@
-import { factId, type DurationMs, rowIdSchema, type HeldLock } from "dalbo-facts";
+import {
+  factId,
+  type DurationMs,
+  durationMsSchema,
+  rowIdSchema,
+  type HeldLock,
+  type MeasureValue,
+  measureValueSchema,
+} from "dalbo-facts";
 import {
   type BothLockTimes,
   type GatheredLockTimes,
@@ -10,9 +18,9 @@ import {
 
 /** What one lock has come to since it was last asked: null where it was never told. */
 interface Come {
-  waited: number | null;
-  longestHold: number | null;
-  refused: number | null;
+  waited: DurationMs | null;
+  longestHold: DurationMs | null;
+  refused: MeasureValue | null;
 }
 
 const LOCKS: readonly HeldLock[] = ["folder", "sqlite"];
@@ -40,13 +48,13 @@ export const gatheredLockTimes: GatheredLockTimes = () => {
   return {
     times: {
       waited: (lock, ms) => {
-        come[lock].waited = (come[lock].waited ?? 0) + ms;
+        come[lock].waited = durationMsSchema.parse((come[lock].waited ?? 0) + ms);
       },
       held: (lock, ms) => {
-        come[lock].longestHold = Math.max(come[lock].longestHold ?? 0, ms);
+        come[lock].longestHold = durationMsSchema.parse(Math.max(come[lock].longestHold ?? 0, ms));
       },
       refused: (lock) => {
-        come[lock].refused = (come[lock].refused ?? 0) + 1;
+        come[lock].refused = measureValueSchema.parse((come[lock].refused ?? 0) + 1);
       },
     },
     take: () => {

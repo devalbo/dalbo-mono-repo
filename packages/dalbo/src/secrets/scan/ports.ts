@@ -32,10 +32,10 @@ export interface Scanned {
 }
 
 /** Lines said, with their exit. */
-export const said = (lines: readonly string[], exit: Scanned["exit"]): Scanned => ({
-  lines: lines.map((line) => shownWords(line)),
+export const said = (lines: readonly ShownWords[], exit: Scanned["exit"]): Scanned => ({
+  lines,
   exit,
 });
 
 /** A scan that couldn't look, and why. */
-export const unread = (why: string): Scanned => said([`scrubCheck: ${why}`], 2);
+export const unread = (why: ShownWords): Scanned => said([shownWords(`scrubCheck: ${why}`)], 2);

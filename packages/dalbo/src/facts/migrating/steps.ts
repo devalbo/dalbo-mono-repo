@@ -1,7 +1,7 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { sha256Of } from "../export/manifest.ts";
-import { timestampSchema, type HeldStore } from "dalbo-facts";
+import { type FileText, fileTextSchema, timestampSchema, type HeldStore } from "dalbo-facts";
 import { migrationNameSchema } from "../layout/config.ts";
 
 /**
@@ -64,10 +64,11 @@ export const stepsSchema = z.strictObject({
 export type Steps = Inferred<typeof stepsSchema>;
 
 /** `steps.json`'s text, as it's written. */
-export const stepsText = (steps: Steps): string => `${JSON.stringify(steps, null, 2)}\n`;
+export const stepsText = (steps: Steps): FileText =>
+  fileTextSchema.parse(`${JSON.stringify(steps, null, 2)}\n`);
 
 /** `steps.json` read: the steps, or null when its text isn't theirs. */
-export const stepsOf = (text: string): Steps | null => {
+export const stepsOf = (text: FileText): Steps | null => {
   try {
     const parsed = stepsSchema.safeParse(JSON.parse(text));
     return parsed.success ? parsed.data : null;

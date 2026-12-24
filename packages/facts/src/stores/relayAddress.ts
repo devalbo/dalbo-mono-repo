@@ -57,6 +57,7 @@ export type RelayFolder = Inferred<typeof relayFolderSchema>;
 
 /** The port a relay listens on; 0 takes any free port (tests). */
 export const relayPortSchema = z.int().min(0).max(65_535);
+export type RelayPort = Inferred<typeof relayPortSchema>;
 
 /** A relay this process serves, until it's stopped. */
 export interface RunningRelay {
