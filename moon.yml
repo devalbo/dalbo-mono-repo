@@ -80,6 +80,13 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each commit's message on this branch is one line (slice-023g), for what got past the hook. Never cached: what git's
+  # history holds isn't a file moon can name.
+  commit-messages:
+    command: "node"
+    args: ["packages/limits/bin/commitMessages.ts"]
+    options:
+      cache: false
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:

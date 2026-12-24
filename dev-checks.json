@@ -53,6 +53,7 @@
   "test-tags": ["dalbo"],
   "naked-types": ["root"],
   "switched-off-checks": ["root"],
+  "commit-messages": ["root"],
   "secrets-scan": ["root"],
   "stress": ["dalbo"],
   "contract": ["brands", "facts", "limits", "store-evolu", "store-json", "store-sqlite"],
