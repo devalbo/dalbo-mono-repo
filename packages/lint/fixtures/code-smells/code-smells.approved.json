@@ -1,0 +1,7 @@
+{
+  "approval": "the fixture's own, never the user's",
+  "thresholds": [
+    { "package": "p", "part": "src", "smell": "raw-type", "most": 1 },
+    { "package": "p", "part": "src", "smell": "cast", "most": 1 }
+  ]
+}
