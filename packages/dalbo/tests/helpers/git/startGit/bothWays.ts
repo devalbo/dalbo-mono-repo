@@ -64,10 +64,10 @@ export const world = async (more: Parameters<typeof workspace>[0] = {}) => {
     ...options,
   });
   const git = startGit(fake.files, path("/repo"), FIRST);
-  const { dalboCommit, landed } = fake.ctx.code;
+  const { running, landed } = fake.ctx.code;
   const code = {
     ...gitCodeByHand(git.processes, fake.ctx.print, fake.ctx.paint),
-    dalboCommit,
+    running,
     landed,
   };
   const ctx: Context = { ...fake.ctx, processes: git.processes, code };

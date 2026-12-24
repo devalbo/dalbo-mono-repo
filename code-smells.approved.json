@@ -72,13 +72,13 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "deep-import",
-      "most": 186
+      "most": 182
     },
     {
       "package": "packages/dalbo",
       "part": "src",
       "smell": "folder-reach",
-      "most": 301
+      "most": 300
     },
     {
       "package": "packages/dalbo",
@@ -102,7 +102,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "near-file-cap",
-      "most": 4
+      "most": 3
     },
     {
       "package": "packages/dalbo",
@@ -114,7 +114,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "parent-import",
-      "most": 484
+      "most": 477
     },
     {
       "package": "packages/dalbo",
@@ -132,7 +132,7 @@
       "package": "packages/dalbo",
       "part": "src",
       "smell": "subfolder-import",
-      "most": 33
+      "most": 32
     },
     {
       "package": "packages/dalbo",
@@ -150,19 +150,19 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "as-const",
-      "most": 178
+      "most": 176
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "deep-import",
-      "most": 1045
+      "most": 1037
     },
     {
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 763,
+      "most": 759,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {
@@ -211,7 +211,7 @@
       "package": "packages/dalbo",
       "part": "tests",
       "smell": "parent-import",
-      "most": 1176,
+      "most": 1168,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     },
     {

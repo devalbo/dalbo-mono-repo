@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { defaultBranded } from "dalbo-brands";
 import { workspacePackageNameSchema } from "dalbo-vitest-preset";
 import { z } from "zod";
-import { OWN_FOLDERS } from "../../../src/workspace/ownFolders.ts";
+import { OWN_FOLDERS } from "#src/workspace/shipped/ownFolders.ts";
 
 /** dalbo's own folders are its package's, and each workspace package its package.json names (slice-031b, case 11). */
 

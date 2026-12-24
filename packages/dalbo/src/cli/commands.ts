@@ -2,11 +2,11 @@ import { or, type Parser, runParserSync } from "@optique/core";
 import { type DocPage, formatDocPage } from "@optique/core/doc";
 import type { Message } from "@optique/core/message";
 import { shownWords, type ShownWords } from "dalbo-brands";
+import { versionOf } from "#src/workspace/shipped/version.ts";
 import type { Context } from "#src/adapters/ports.ts";
 import type { FilePath } from "dalbo-facts";
-import { CATALOG } from "#src/catalog/catalog.ts";
-import type { CommandWord } from "#src/catalog/schema.ts";
-import { optionIn, wordOf } from "#src/catalog/ids.ts";
+import { PROGRAM, usageOf } from "#src/catalog/usagePage.ts";
+import { wordOf } from "#src/catalog/ids.ts";
 import { commandOf, groupOf, nameOf } from "#src/catalog/parsers.ts";
 import { commandWords, groupWords } from "#src/catalog/said.ts";
 import { nodeFits } from "#src/commands/nodeVersion.ts";
@@ -22,8 +22,7 @@ import {
   UNABLE,
   unread,
 } from "./args.ts";
-import { type CliWord, cliWordSchema, type Usage, usageSchema } from "./words.ts";
-import { formatUsage, formatUsageTerm } from "@optique/core/usage";
+import { type CliWord, cliWordSchema } from "./words.ts";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
 import { PAGES_GROUP, PAGES_RENDER } from "#src/pages/renderCli.ts";
@@ -50,58 +49,6 @@ import {
   SLICE_START,
   SLICES,
 } from "./sliceCli.ts";
-
-/** The program, as help and usage name it. */
-const PROGRAM = "dalbo";
-
-/**
- * What `dalbo help` prints, and every refusal of words it can't read under it (slice-016a, Design
- * 6): each built command's usage line as Optique writes it from `root`, under the catalog's groups,
- * then the options every command takes, once, and `--help`.
- */
-
-/** The options `parser` takes, as their own pages show them: `[--because TEXT]`. */
-export const optionsOf = (parser: Parser): ShownWords =>
-  shownWords(
-    parser
-      .getDocFragments({ kind: "unavailable" })
-      .fragments.flatMap((fragment) =>
-        fragment.type === "section" ? fragment.entries : [fragment],
-      )
-      .map(({ term }) => `[${formatUsageTerm(term)}]`)
-      .join(" "),
-  );
-
-/** A usage line, under its group's heading when it has one. */
-const placed = (line: ShownWords, headed: Set<CommandWord>): readonly ShownWords[] => {
-  const group = CATALOG.groups.find(({ word }) => line.startsWith(`${PROGRAM} ${word} `));
-  if (group === undefined) return [shownWords(`  ${line}`)];
-  const heading = headed.has(group.word)
-    ? []
-    : [shownWords(`  ${PROGRAM} ${group.word}: ${group.line}`)];
-  headed.add(group.word);
-  return [...heading, shownWords(`    ${line}`)];
-};
-
-/** `dalbo help`'s page, from `root`, every command's parser. */
-export const usageOf = (root: Parser): Usage => {
-  const headed = new Set<CommandWord>();
-  const lines = formatUsage(PROGRAM, root.usage, { expandCommands: true })
-    .split("\n")
-    .flatMap((line) => placed(shownWords(line), headed));
-  const help = optionIn(CATALOG, "help");
-  return usageSchema.parse(
-    [
-      "usage:",
-      ...lines,
-      "",
-      `  every command: ${optionsOf(WHY)}`,
-      `  ${help.word}: ${help.line}`,
-      // Optique writes a line's arguments after its options; either order is read (cl-rv1's nit 5).
-      "  a command's arguments are written after its options here, and may come before them too",
-    ].join("\n"),
-  );
-};
 
 /** `dalbo help`: the usage, kept as any command is (slice-013a, Design 1: reads too). */
 export const HELP = recorded(nameOf("help"), WHY, (ctx) => {
@@ -219,6 +166,9 @@ const BY_FIRST_WORD: ReadonlyMap<ShownWords, Parser<"sync", Bound>> = new Map([
 /** `--help` first, alone or before a command: the page of every command. */
 const HELP_OPTION = cliWordSchema.parse(wordOf("help"));
 
+/** `--version` alone: which dalbo this is, on any Node, as help is (slice-045b). */
+const VERSION_OPTION = cliWordSchema.parse(wordOf("version"));
+
 /** `help`'s word: it runs on any Node, so its usage can always be read. */
 const HELP_WORD = cliWordSchema.parse(commandWords("help"));
 
@@ -268,6 +218,13 @@ export const runCli = async (
 ): ReturnType<Bound> => {
   const call: Call = { words: args, usage: USAGE };
   const [name] = args;
+  if (name === VERSION_OPTION && args.length === 1) {
+    const line = await versionOf(ctx);
+    return unread(ctx, cwd, call, (inner) => {
+      inner.print(line);
+      return PASSED;
+    });
+  }
   const parser = name === HELP_OPTION ? ROOT : BY_FIRST_WORD.get(shownWords(name ?? ""));
   if (name === undefined || parser === undefined) {
     // Words that name no command: the usage, kept as a run with no command's name (chosen 6).

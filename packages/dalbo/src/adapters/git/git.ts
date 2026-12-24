@@ -1,4 +1,4 @@
-import { OWN_FOLDERS, type OwnFolder } from "#src/workspace/ownFolders.ts";
+import { OWN_FOLDERS, type OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
 import type { ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import {
@@ -154,7 +154,7 @@ export const gitCodeByHand = (
   processes: Processes,
   print: (words: ShownWords) => void,
   paint: Paint,
-): Omit<Code, "dalboCommit"> => {
+): Omit<Code, "running"> => {
   const runner = runnerOver(processes);
   return {
     repoIdentity: (cwd) => rootCommitIn(runner, cwd),

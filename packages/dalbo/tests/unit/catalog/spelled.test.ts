@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { filePathSchema, fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { OWN_FOLDERS } from "../../../src/workspace/ownFolders.ts";
+import { OWN_FOLDERS } from "#src/workspace/shipped/ownFolders.ts";
 import { CATALOG } from "../../../src/catalog/catalog.ts";
 import { spelledIn, spelledUnder } from "./spelled.ts";
 

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { z } from "zod";
+import type { RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
 import {
   type BranchStart,
   type Code,
@@ -14,32 +14,41 @@ import {
   type Blob,
   blobSchema,
   type Commit,
-  type PlanPath,
+  branchNameSchema,
+  commitSchema,
+  planPathSchema,
 } from "dalbo-facts";
+import type { z } from "zod";
 import { ROOT_COMMIT } from "dalbo-facts/shared-test";
 import { byteOrder, CommitUnknown } from "#src/adapters/node/committedFiles.ts";
 import { landedOver } from "./fakeLanded.ts";
 
+/** A branch as a test writes it. */
+type BranchTyped = z.input<typeof branchNameSchema>;
+
 /** The state the fake `Code` answers from. */
 export interface FakeCode {
   /** Each branch there, by name, to its head. */
-  readonly branches?: Readonly<Record<PropertyKey, Commit>>;
+  readonly branches?: Readonly<Record<BranchTyped, Commit>>;
   /** What each branch began with; a branch there with none given has nothing of its own yet. */
-  readonly starts?: Readonly<Record<PropertyKey, BranchStart>>;
+  readonly starts?: Readonly<Record<BranchTyped, BranchStart>>;
   /** Whether the working tree has changes; none unless said. */
   readonly uncommitted?: boolean;
   /** The files each branch holds, by its name, as `holds` finds them; none unless said. */
-  readonly holding?: Readonly<Record<PropertyKey, readonly PlanPath[]>>;
+  readonly holding?: Readonly<Record<BranchTyped, readonly z.input<typeof planPathSchema>[]>>;
   /** Whether dalbo is released, landed unless said; "fails" as git failing. Each ask recorded. */
   readonly landed?: Landed | "fails";
   readonly landedAsked?: FilePath[];
-  /** The commit dalbo's own checkout is at; none, as a package installed, unless given. */
-  readonly dalboCommit?: Commit;
+  /** Which dalbo is running; the source, in no checkout, unless given. */
+  readonly running?: RunningDalbo;
   /** The commit checked out, for a block's run; the root commit unless given. */
   readonly head?: Commit;
   /** Each commit's files, by repo path, as `filesAt` serves them; a commit not here is `COMMIT_UNKNOWN`. */
   readonly committed?: Readonly<
-    Record<PropertyKey, Readonly<Record<PropertyKey, z.input<typeof fileTextSchema>>>>
+    Record<
+      z.input<typeof commitSchema>,
+      Readonly<Record<z.input<typeof filePathSchema>, z.input<typeof fileTextSchema>>>
+    >
   >;
 }
 
@@ -68,7 +77,7 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
   const starts = new Map(Object.entries(state.starts ?? {}));
   return {
     repoIdentity: () => Promise.resolve(ROOT_COMMIT),
-    dalboCommit: () => Promise.resolve(state.dalboCommit ?? null),
+    running: () => Promise.resolve(state.running ?? { kind: "source", commit: null }),
     repoRoot: () => Promise.resolve(filePathSchema.parse("/repo")),
     head: () => Promise.resolve(state.head ?? ROOT_COMMIT),
     whereWorkStarts: (_cwd, onto) => Promise.resolve(branches.get(onto) ?? null),
