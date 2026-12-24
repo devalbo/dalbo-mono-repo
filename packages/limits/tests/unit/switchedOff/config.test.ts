@@ -9,18 +9,17 @@ import { wordsOf } from "./asked.ts";
 /** OFF-01 and OFF-02 (slice-040): what a config of ours turns off, and the three categories it holds. */
 
 const FILE = "oxlint.config.ts";
-type Rules = Readonly<Record<string, unknown>>;
 
 /** Asked of a config, and of its text: written from it, a line a value, unless given. */
-const asked = (config: object, text = JSON.stringify(config, null, 1)) =>
+const asked = (config: object, text: unknown = JSON.stringify(config, null, 1)) =>
   rulesOffIn(lintConfigSchema.parse(config), heldSourceSchema.parse({ file: FILE, text }));
-const offIn = (config: object, text?: string): readonly string[] | "not-in-text" => {
+const offIn = (config: object, text?: unknown) => {
   const said = asked(config, text);
   if (said.is === "not-in-text") return "not-in-text";
   return said.found.map(({ file, what }) => `${file} ${wordsOf(what)}`);
 };
 
-const over = (rules: Rules) => ({ files: ["a.ts"], rules });
+const over = (rules: object) => ({ files: ["a.ts"], rules });
 
 describe("a rule turned off in a config", () => {
   it.each([["off"], ["allow"], [0], [["off"]], [["allow", { max: 4 }]], [[0]]])(
@@ -79,7 +78,7 @@ describe("where a rule is turned off", () => {
 });
 
 /** One at `undefined` isn't written. */
-const held = (categories: Readonly<Record<string, unknown>>) => {
+const held = (categories: object) => {
   const written = Object.entries(categories).filter(([, level]) => level !== undefined);
   return categoriesHeld(lintConfigSchema.parse({ categories: Object.fromEntries(written) }));
 };

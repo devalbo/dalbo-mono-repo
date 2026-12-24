@@ -12,7 +12,7 @@ import { foundIn, SRC, TEST } from "./asked.ts";
 const CODE = "export const a = 1;";
 
 /** Each comment, on line 2, and what it's found to be. */
-const FOUND: readonly (readonly [comment: string, what: string])[] = [
+const FOUND = [
   ["// oxlint-disable-next-line no-eval", "lint-rule-hidden no-eval"],
   ["// eslint-disable-next-line no-eval", "lint-rule-hidden no-eval"],
   ["/* oxlint-disable-next-line no-eval */", "lint-rule-hidden no-eval"],

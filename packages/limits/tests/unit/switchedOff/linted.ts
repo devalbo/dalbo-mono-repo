@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tempFolder } from "dalbo-vitest-preset";
+import { z } from "zod";
 
 /**
  * The real lint for OFF-05 (slice-040), by the words moon gives it and by the repo's own config, in a small repo of its
@@ -12,7 +13,7 @@ const ROOT = join(import.meta.dirname, "..", "..", "..", "..", "..");
 const OXLINT = join(ROOT, "node_modules", ".bin", "oxlint");
 
 /** The words of moon's `lint` task, as `.moon/tasks/checks.yml` has them. */
-const lintWords = (): readonly string[] => {
+const lintWords = () => {
   const text = readFileSync(join(ROOT, ".moon", "tasks", "checks.yml"), "utf8");
   const words = /^ {2}lint:\n {4}command: "oxlint"\n {4}args: \[(?<words>[^\]]*)\]/mu.exec(text);
   return [...(words?.groups?.["words"] ?? "").matchAll(/"(?<word>[^"]*)"/gu)].map(
@@ -21,13 +22,13 @@ const lintWords = (): readonly string[] => {
 };
 
 /** Lints a package with `files`, each by its path in it, one rule of the repo's config, `no-debugger`, at `level`. */
-export const linted = (
-  files: Readonly<Record<string, string>>,
-  level: "off" | "warn" | "error" = "error",
-) => {
+export const linted = (files: object, level: "off" | "warn" | "error" = "error") => {
   const root = tempFolder("dalbo-linted-");
   const inPackage = join(root, "packages", "a");
-  const written = { "tsconfig.json": '{ "include": ["**/*.ts"] }\n', ...files };
+  const written = {
+    "tsconfig.json": '{ "include": ["**/*.ts"] }\n',
+    ...z.record(z.string(), z.string()).parse(files),
+  };
   for (const [file, text] of Object.entries(written)) {
     mkdirSync(dirname(join(inPackage, file)), { recursive: true });
     writeFileSync(join(inPackage, file), text);

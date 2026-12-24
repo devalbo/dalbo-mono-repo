@@ -152,8 +152,11 @@ describe("a row as it's written (OFF-03)", () => {
 });
 
 /** A number beside a word, either way round, and no digit against it. */
-const counts = (many: number, word: string) =>
-  new RegExp(`(?<!\\d)${String(many)} ${word}|${word}:? ${String(many)}(?!\\d)`, "u");
+const counts = (many: unknown, word: unknown) =>
+  new RegExp(
+    `(?<!\\d)${String(many)} ${String(word)}|${String(word)}:? ${String(many)}(?!\\d)`,
+    "u",
+  );
 
 describe("the last line (OFF-04)", () => {
   it("says how many of each kind, and those in tests apart", () => {
@@ -167,7 +170,7 @@ describe("the last line (OFF-04)", () => {
     expect(passed).toBe(true);
     expect(last).toMatch(counts(2, "lint-rule-hidden"));
     expect(last).toMatch(counts(1, "type-error-hidden"));
-    expect(last).toMatch(/(?<!\d)3 (?:`?@ts-expect-error`? )?in tests/u);
+    expect(last).toMatch(counts(3, "@ts-expect-error in tests"));
   });
 
   it("is there with none, and says so", () => {
