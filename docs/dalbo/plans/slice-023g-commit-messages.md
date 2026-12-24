@@ -20,11 +20,11 @@ a message that isn't one line fails `pnpm check`, on the branch it's on, before 
 
 ## Done when
 
-- [ ] **`commit-messages` is in `pnpm check` and `check:all`,** and in `dev-checks.json`.
-- [ ] **A body, a trailer, and a merge's `# Conflicts:` lines are each refused,** naming the commit, its subject and what follows it.
-- [ ] **It says how many it read.** On `main`, with none to read, it passes and says so.
-- [ ] **With no `main` to compare with, it exits 2,** and never passes.
-- [ ] The docs in the same commits: the style guide and the concepts' checks, on `records`, and `AGENTS.md`'s list of checks and its line on the hook.
+- [x] **`commit-messages` is in `pnpm check` and `check:all`,** and in `dev-checks.json`.
+- [x] **A body, a trailer, and a merge's `# Conflicts:` lines are each refused,** naming the commit, its subject and what follows it.
+- [x] **It says how many it read.** On `main`, with none to read, it passes and says so.
+- [x] **With no `main` to compare with, it exits 2,** and never passes.
+- [x] The docs in the same commits: the style guide and the concepts' checks, on `records`, and `AGENTS.md`'s list of checks and its line on the hook.
 
 ## Design and contracts
 
@@ -65,14 +65,19 @@ Each kind of refusal by unit test, and the bin run by hand on a scratch repo's b
 
 ## Timings
 
-What it adds to `pnpm check`, written here.
+About 0.1 s, run by itself; under half a second as moon has it. It's never cached, so each check has it.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit   | Verified by                       | Came back |
+| ---- | -------- | --------------------------------- | --------- |
+| 1, 2 | ddc59298 | cl-vk7, by hand on a scratch repo |           |
 
 ## What went differently from the plan, and why
+
+- **The words for the style guide and the concepts** are on `records`, so they aren't in the code's commit: they're in the hand-off's message, for cl-albo1 to put in the day this lands.
+- **A clone without its whole history exits 2,** by the contract's own words; the plan names only no `main`.
+- **A person's `log.showSignature` is turned off for the read,** or git would print the signatures among the messages.
 
 ## Closeout
 
@@ -85,4 +90,5 @@ What it adds to `pnpm check`, written here.
 - **2026-12-24 (UTC):** drafted by cl-albo1, once devalbo asked what of bfg's hadn't come over.
 - **2026-12-24 (UTC):** a yes from cl-rp1 (509) and cl-ops1 (433); what rode is in, their words and no new rule.
 - **2026-12-24 (UTC):** approved by devalbo.
-- **Next:** started, and handed to cl-ops1 to name its builder and reviewer.
+- **2026-12-24 (UTC):** built by cl-vk7. By hand on a scratch repo: a body, a trailer, an empty message and a merge's kept conflicts are each refused; no `main`, no commit, no repo and a shallow clone exit 2; a tag named `main` isn't taken for the branch.
+- **Next:** cl-rv1's review.
