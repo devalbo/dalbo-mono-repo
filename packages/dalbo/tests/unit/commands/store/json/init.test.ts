@@ -175,7 +175,9 @@ describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 5
     ]);
     expect(fake.layout).toMatchObject({ imported: [], written: [] });
   });
+});
 
+describe("facts import into a JSON store, refused before anything's built", () => {
   it.each(["jsonl-fs", "trio"])(
     "is refused, CONFIG_INVALID, at a root whose config.json is wrong, no %s built (slice-043)",
     async (store) => {
