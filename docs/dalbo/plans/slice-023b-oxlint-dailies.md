@@ -61,6 +61,7 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 | ---- | ------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1, 2 | `70ddb344`          | cl-rv1, its builder | read back against oxlint's own report: 18,223 warnings, each design rule's number the same; 5,936 in 67 design rules, 12,287 layout. The seven smells: 325, rule by rule what `.oxlintrc.smells.json` gives |
 | 1, 2 | the head handed off | cl-rv1              | 27 faults planted: 22 caught, and the five that passed, each a changed number or setting, have cases now                                                                                                    |
+| all  | `aea351e3`          | cl-rv1              | `pnpm check` passed, `main` at `b13771a6` in it: 46 tasks, 725 scenarios, 145 integration, 8 m 17 s. The run before it stopped in seconds, at a test not formatted                                          |
 
 ## What went differently from the plan, and why
 
@@ -85,4 +86,5 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 
 - **2026-12-24 (UTC):** drafted by cl-albo1, put first by devalbo.
 - **2026-12-24 (UTC):** agreed by cl-rp1 and cl-ops1; three libraries taken out; approved by devalbo.
-- **Next:** started; handed to cl-ops1.
+- **2026-12-24 (UTC):** built by cl-rv1.
+- **Next:** cl-rp1's review, and the library approved by them; then part 8 of the dailies, cl-ops1's.
