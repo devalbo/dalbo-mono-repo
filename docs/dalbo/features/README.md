@@ -122,6 +122,9 @@ times over, by `pnpm stress` and each daily.
   plan committed`, and the like), which nothing here defines. A
   command designed and not built is `@blocked-by:` its slice, and one done by hand `@test-phase:by-hand`, skipped too.
   `npx vitest list --config vitest.scenarios.config.ts --tagsFilter 'blocked-by:*'` lists them.
+- **`@test-phase:quick+` marks one ordinary scenario of each command, for `pnpm quick`** (slice-031g): the everyday use, reading back
+  what it wrote, on one store alone. A new command has one in the same change, or `test-tags` refuses it. Where no ordinary use can run in
+  a scenario, as `relay`'s, a refusal is marked, and a comment above it says why.
 - **No scenario is marked as expected to fail** (slice-031a; devalbo, 2026-12-22: "in general, i'm not a
   fan of expected test failures"): one takes any failure for the one expected. `pnpm check` refuses a
   mark for one, as it does any tag that isn't in the list. A fault known and not mended is a backlog item, its

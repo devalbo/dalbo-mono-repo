@@ -4,3 +4,6 @@ tasks:
   # The lint's config is read back by two tests, and it reads the packages of the workspace, the archive's among them (slice-031f).
   coverage:
     inputs: ["/oxlint.config.ts", "/pnpm-workspace.yaml", "/archive/dalbo/package.json"]
+  # The same, for `pnpm quick`: a test holds the two together (slice-031g).
+  quick-unit:
+    inputs: ["/oxlint.config.ts", "/pnpm-workspace.yaml", "/archive/dalbo/package.json"]

@@ -26,6 +26,9 @@ export const DEV_CHECK_TYPES = [
   "code-smells",
   "secrets-scan",
   "stress",
+  "contract",
+  "quick-unit",
+  "scenarios-quick",
 ] as const;
 
 /** One of them; a name from outside, `package.json`'s or moon's, is parsed by this. */
@@ -44,7 +47,7 @@ export const scriptNameFoundSchema = defaultBranded("ScriptNameFound", z.string(
 export const scriptTextSchema = defaultBranded("ScriptText", z.string().min(1)).schema();
 
 /** The root's scripts that run checks. */
-export const checkScriptSchema = z.enum(["check", "check:all", "daily", "stress"]);
+export const checkScriptSchema = z.enum(["check", "check:all", "daily", "stress", "quick"]);
 
 /** A package's folder under `packages/`, or `root` for the repo's own tasks. */
 export const checkedPackageSchema = defaultBranded(

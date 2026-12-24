@@ -43,11 +43,16 @@ const TABLE: Readonly<Record<StoreSetup, Row>> = {
 
 export const setsFor: SetsFor = (setup, run) => {
   const row = TABLE[setup];
-  return new Set(run === "check" ? row.check : row.whole);
+  return new Set(run === "check" || run === "quick" ? row.check : row.whole);
 };
 
 const SETUP_TAG = /^@?store-setup:/u;
 
 /** A scenario's `store-setup`, its Rule's or its Feature's; `any` where it has none. A test has one at most (slice-031f). */
-export const storeSetupOf = (tags: readonly string[]): StoreSetup =>
-  storeSetupSchema.parse(tags.find((tag) => SETUP_TAG.test(tag))?.replace(SETUP_TAG, "") ?? "any");
+export const storeSetupOf = (tags: readonly unknown[]): StoreSetup =>
+  storeSetupSchema.parse(
+    tags
+      .map(String)
+      .find((tag) => SETUP_TAG.test(tag))
+      ?.replace(SETUP_TAG, "") ?? "any",
+  );
