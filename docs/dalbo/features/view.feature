@@ -140,6 +140,29 @@ Feature: dalbo view
         """
       And it exits 0
 
+    @slice:039 @test-id:ROAD-01l
+    Scenario: built in halves, with --all: they're there too, and still aren't counted
+      Given these slices have been added:
+        | slice | name | parent |
+        | slice-001 | first |  |
+        | slice-001.implementation | built | slice-001 |
+      And slice-001 is building
+      When I run "pnpm dalbo view roadmap full --all --author devalbo"
+      Then it prints:
+        """
+        SLICE                       STATE     OWNER  PARTS  WAITS FOR  ORDER      APPROVED   BUILT BY   WHAT YOU GET  NAME
+        slice-001                   building  -      -      not built  not built  not built  not built  not built     first
+          slice-001.implementation  -         -      -      not built  not built  not built  not built  not built     built
+
+        not built yet, in dalbo:
+          WAITS FOR     slice-020
+          ORDER         no slice yet: item 101
+          APPROVED      slice-002c
+          BUILT BY      no slice yet: item 101
+          WHAT YOU GET  no slice yet: item 101
+        """
+      And it exits 0
+
     @slice:039 @test-id:ROAD-01e
     Scenario: no slices
       When I run "pnpm dalbo view roadmap full --author devalbo"
@@ -353,6 +376,25 @@ Feature: dalbo view
         """
       And it exits 0
 
+    @slice:039 @test-id:ROAD-05c
+    Scenario: short as markdown
+      Given these slices have been added:
+        | slice | name |
+        | slice-001 | first |
+        | slice-002 | second |
+      And slice-001 is building
+      When I run "pnpm dalbo view roadmap --format markdown --author devalbo"
+      Then it prints:
+        """
+        | SLICE | STATE | NAME |
+        | --- | --- | --- |
+        | slice-001 | building | first |
+
+        - 1 more open: view roadmap full
+        - not built yet: waits for, order, approved, built by, what you get
+        """
+      And it exits 0
+
     @slice:039 @test-id:ROAD-05b
     Scenario: --format table is what there is when it's left out
       Given these slices have been added:
@@ -523,13 +565,57 @@ Feature: dalbo view
       And it exits 0
 
     @slice:039 @test-id:ROAD-07h
-    Scenario: short is of the open alone, whatever state is asked for
+    Scenario: short of a state that has ended: those with an owner
       Given these slices have been added:
-        | slice     | name  |
+        | slice | name |
         | slice-001 | first |
+        | slice-002 | second |
+        | slice-003 | third |
       And slice-001 is assigned to cl-rv1
       And slice-001 is landed-on-main
+      And slice-002 is landed-on-main
       When I run "pnpm dalbo view roadmap --state landed-on-main --author devalbo"
+      Then it prints:
+        """
+        SLICE      STATE           NAME
+        slice-001  landed-on-main  first
+
+        not built yet: waits for, order, approved, built by, what you get
+        """
+      And it exits 0
+
+    @slice:039 @test-id:ROAD-07i
+    Scenario: short with parts: at the left where its parent isn't shown, under it where it is, and more open counts them
+      Given these slices have been added:
+        | slice | name | parent |
+        | slice-001 | first |  |
+        | slice-001a | a part | slice-001 |
+        | slice-001b | another | slice-001 |
+        | slice-002 | second |  |
+        | slice-002a | within | slice-002 |
+      And slice-001a is assigned to cl-rv1
+      And slice-002 is building
+      And slice-002a is assigned to cl-rv1
+      When I run "pnpm dalbo view roadmap --author devalbo"
+      Then it prints:
+        """
+        SLICE         STATE     NAME
+        slice-002     building  second
+          slice-002a  -         within
+        slice-001a    -         a part
+
+        2 more open: view roadmap full
+        not built yet: waits for, order, approved, built by, what you get
+        """
+      And it exits 0
+
+    @slice:039 @test-id:ROAD-07j
+    Scenario: short of an owner who has none at all
+      Given these slices have been added:
+        | slice | name |
+        | slice-001 | first |
+      And slice-001 is building
+      When I run "pnpm dalbo view roadmap --owner cl-ops1 --author devalbo"
       Then it prints:
         """
         nothing open for that
@@ -543,11 +629,43 @@ Feature: dalbo view
       And it exits 2
       And nothing was written
 
+    @slice:039 @test-id:ROAD-08c
+    Scenario: --show-grid draws lines, for a person
+      Given these slices have been added:
+        | slice | name |
+        | slice-001 | first |
+        | slice-002 | second |
+      And slice-001 is building
+      And slice-002 is building
+      When I run "pnpm dalbo view roadmap --show-grid --author devalbo"
+      Then it prints:
+        """
+        ┌───────────┬──────────┬────────┐
+        │ SLICE     │ STATE    │ NAME   │
+        ├───────────┼──────────┼────────┤
+        │ slice-001 │ building │ first  │
+        ├───────────┼──────────┼────────┤
+        │ slice-002 │ building │ second │
+        └───────────┴──────────┴────────┘
+
+        not built yet: waits for, order, approved, built by, what you get
+        """
+      And it exits 0
+
+    @slice:039 @test-id:ROAD-08d
+    Scenario: --show-grid is for a table, and not for markdown
+      When I run "pnpm dalbo view roadmap --show-grid --format markdown --author devalbo"
+      Then what it prints names --show-grid
+      And it exits 2
+      And nothing was written
+
     @slice:039 @test-id:ROAD-08a
     Scenario: plan isn't built, and says what brings it
       When I run "pnpm dalbo view roadmap plan --author devalbo"
-      Then what it prints names NOT_BUILT
-      And what it prints names item 101
+      Then it prints:
+        """
+        dalbo: NOT_BUILT: view roadmap plan isn't built yet: no slice yet: item 101
+        """
       And it exits 2
       And nothing was written
 

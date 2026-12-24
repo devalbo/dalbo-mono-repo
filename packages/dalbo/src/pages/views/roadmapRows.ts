@@ -65,9 +65,9 @@ const isThere = (view: SliceView, { state, all }: RoadmapAsked): boolean => {
   return !isPurposes(view) && (isOpen(view) || (state !== null && ENDED.includes(state)));
 };
 
-/** What `short` shows, of the open alone: what's being built, or has an owner and isn't in the backlog. */
+/** What `short` shows: what's being built, or has an owner and isn't in the backlog. */
 const isShort = ({ state, owner }: SliceView): boolean =>
-  state === "building" || (owner !== null && state !== "backlog" && isOpen({ state }));
+  state === "building" || (owner !== null && state !== "backlog");
 
 const isAskedFor = (view: SliceView, { flavor, owner, state }: RoadmapAsked): boolean =>
   (flavor === "full" || isShort(view)) &&
@@ -107,8 +107,11 @@ export const roadmapAnswer = (
 ): RoadmapAnswer => {
   const [first, ...rest] = roadmapRowsOf(facts, asked);
   const shown = first === undefined ? [] : [first, ...rest];
-  const open = roadmapRowsOf(facts, { ...asked, flavor: "full" }).filter((row) => isOpen(row));
-  const moreOpen = moreOpenSchema.parse(asked.flavor === "full" ? 0 : open.length - shown.length);
+  const ids = new Set(shown.map(({ slice }) => slice));
+  const left = roadmapRowsOf(facts, { ...asked, flavor: "full" }).filter(
+    (row) => isOpen(row) && !ids.has(row.slice),
+  );
+  const moreOpen = moreOpenSchema.parse(left.length);
   if (first === undefined) {
     return { is: "nothing-open", filtered: asked.owner !== null || asked.state !== null, moreOpen };
   }

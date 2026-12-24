@@ -194,11 +194,12 @@ describe("short", () => {
       filtered: true,
       moreOpen: 1,
     });
-    expect(answer({ state: "landed-on-main" })).toEqual({
+    expect(answer({ state: "dropped" })).toEqual({
       is: "nothing-open",
       filtered: true,
       moreOpen: 0,
     });
+    expect(answer({ state: "landed-on-main" })).toMatchObject({ is: "table", moreOpen: 0 });
     expect(answer({ owner: "cl-rv1" })).toMatchObject({ is: "table", moreOpen: 1 });
     expect(roadmapAnswer(factsOf(), askedOf(), [])).toEqual({
       is: "nothing-open",

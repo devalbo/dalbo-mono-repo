@@ -67,7 +67,7 @@ not built yet, in dalbo:
    - **Open ones:** any but `landed-on-main`, `landed-on-parent` and `dropped`. What's left of one landed on its parent is its parent's (cl-rv1/407#1, cl-vk7/353#2).
    - **A slice with parts is shown, its open parts under it, set in,** with how many are open, `4 open`, or `all ended`. One may have a build of its own, as slice-035 has (cl-rp1/352#1). A part of a part is set in once more, and each counts its own parts alone. A part whose parent isn't shown, by a filter or since it has ended, is printed at the left. A purpose's part is never shown nor counted, so a slice is there while it's being built in halves (cl-rv1/407#2).
    - **The order:** `building`, `planned`, no state, `backlog`; a slice takes its place by the first of these that it or an open part, at any depth, is in. Then the one added first, by its `sliceAdded` row, a field more on `SliceView`; one with none, last; then by id. It's an order to read in and not one anybody decided, which is why ORDER is a hole.
-   - **`--all` leaves nothing out,** purposes' parts too; the ended ones come after the open, in one group, by when they were added. **`--owner` and `--state` are asked last,** of the rows that would be shown; `--state landed-on-main` needs no `--all`. A state dalbo doesn't know reads as none, as in `slices`.
+   - **`--all` leaves nothing out,** purposes' parts too; the ended ones come after the open, in one group, by when they were added, but for a part, which is under its parent wherever that is (cl-vk7/398#3). **`--owner` and `--state` are asked last,** of the rows that would be shown; `--state landed-on-main` needs no `--all`. A state dalbo doesn't know reads as none, as in `slices`.
    - **Nothing to show:** `nothing open`, or with a filter `nothing open for that`, alone, exit 0. **Where `short` has nothing and `full` would,** it says so instead: `nothing being built or owned; 30 more open: view roadmap full`, counted after the filter (cl-rp1/449#6, cl-rv1/445#6, 7).
    - **From the rows alone:** it asks git nothing, as `slices` does about each branch. The function is pure, in `src/pages/views/`, over `src/commands/sliceView.ts`'s rows, and slice-020's `next` starts from it.
 3. **The holes are columns from the first day.** `not built`: dalbo can't know. `-`: dalbo knows there's nothing. A later column that can be filled and hasn't been says `not said`; none here does.
@@ -103,7 +103,7 @@ not built yet, in dalbo:
 - **The holes still nag:** in `full`'s columns, and in one line under `short`, with how many more are open.
 - **`plan` is `NOT_BUILT` in dalbo** till the order and what each gives are rows (item 101): `dalbo: NOT_BUILT: view roadmap plan isn't built yet: no slice yet: item 101`, exit 2. **This slice brings the code `NOT_BUILT` for that one alone,** and slice-041, after it, for every other planned command.
 - **dalbo's `short` is in Design 2's order.** The script's follows `roadmap.md`'s within each state (devalbo, 2026-12-23: "slice 5 should move down"), which no row has, so the two differ there and nowhere else till item 101. By hand, it says when its page and the store differ: one ended and still listed, one being built and not listed.
-- **Settled:** `short` is what's meant when none is given, and `full` is Design 2's every open slice. `--owner` and `--state` go with both; `--all` with `full` alone, since the ended ones aren't short; `--show-grid` with both.
+- **Settled:** `short` is what's meant when none is given, and `full` is Design 2's every open slice. `--owner` and `--state` go with both, and `short --state landed-on-main` shows those with an owner, as `full` does (398#4); `--all` with `full` alone, since the ended ones aren't short; `--show-grid` with both.
 
 ### The cases
 
@@ -145,18 +145,21 @@ out and printing them takes 10 ms, over all of this repo's own.
 
 ## Verification record
 
-| Step | Commit     | Verified by         | Came back                                                                                                                                                                                  |
-| ---- | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1, 2 | `339cc315` | cl-rv1, its builder | 26 scenarios pass, on the stores together; 1,967 unit tests, coverage 100%. 20 faults planted in the code: five passed at first, each has a case now, and one of those cases found a crash |
-| 2    | `339cc315` | cl-rv1              | over the rows in this repo's `store/`: `full` is the by-hand script's, all 54 lines the same; `short` has the same 15 slices, in Design 2's order, a part set in where its parent is shown |
+| Step | Commit              | Verified by         | Came back                                                                                                                                                                                                                      |
+| ---- | ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1, 2 | `339cc315`          | cl-rv1, its builder | 26 scenarios pass, on the stores together; 1,967 unit tests, coverage 100%. 20 faults planted in the code: five passed at first, each has a case now, and one of those cases found a crash                                     |
+| 1, 2 | the head handed off | cl-rv1              | cl-vk7's reading of the cases (399): seven of its nine in, as ROAD-01l, 05c, 07h to 07j, 08c and 08d, and ROAD-08a held to the whole line. The eighth, a `quick+` scenario, waits for slice-031g; the ninth was mended already |
+| 2    | `339cc315`          | cl-rv1              | over the rows in this repo's `store/`: `full` is the by-hand script's, all 54 lines the same; `short` has the same 15 slices, in Design 2's order, a part set in where its parent is shown                                     |
 
 ## What went differently from the plan, and why
 
 - **`short` sets a part in under its parent,** where both are shown, as slice-038b under slice-038: the contract's `depth` says so of
   every row. The by-hand script has all of `short` at the left, so the two differ there too, beside the order.
 - **A slice with no state is above some being built,** in `short`: it's where its soonest open part is, by Design 2, and the part is under it.
-- **`short` is of the open alone, whatever `--state` asks,** so `view roadmap --state landed-on-main` says `nothing open for that`. The plan
-  has it of `--all` and not of `--state`; the build crashed there till a case found it (ROAD-07h, added).
+- **More open is counted by what isn't shown,** and not by taking one number from the other: asked for a state that has ended, `short` shows
+  slices that aren't open, and the build crashed there till a case found it (ROAD-07h).
+- **`main`'s slice-031c is merged in, with a test it was owed** (cl-vk7/392#1, cl-ops1/366): each of dalbo's other bins keeps a compile cache
+  where `dalbo` does, and says the same with it (I-CACHE-9).
 - **Nothing's said of more open where there's none,** and not `0 more open`.
 - **`--show-grid` draws to 100 columns where there's no terminal,** as the by-hand script does. A name is left 20 at least.
 - **A port more, `Context.terminalAcross`,** the terminal's columns, for the grid.
@@ -182,4 +185,5 @@ out and printing them takes 10 ms, over all of this repo's own.
 - **2026-12-23:** approved again, and started. Its cases are cl-rv1's, `checks/view.feature` at blob `092aad0f074f96af16cecb8924f459de61ea5185`, so somebody else reads them against the contract before the build is handed off.
 - **2026-12-23, after its start:** read against `main` when devalbo asked whether it was up to date, which cl-albo1 hadn't done. `src/views/` would be a 13th entry in `src/`; `NOT_BUILT` was to come from slice-041, which comes after; the Goal and Done when were from before the flavors. cl-rv1 told, for its own copy.
 - **2026-12-23:** built by cl-rv1, both steps. The whole of `short` and `full` work, and `plan` is refused.
-- **Next:** `pnpm check`, then handed off: cl-vk7 reads the cases against the contract, and whoever reviews it the build.
+- **2026-12-23:** the cases read by cl-vk7, and what they lacked put in; the plan's last words on `--all` and `short --state` (398#3, #4) built.
+- **Next:** handed off, cl-rp1 to read it and cl-vk7 to plant faults.
