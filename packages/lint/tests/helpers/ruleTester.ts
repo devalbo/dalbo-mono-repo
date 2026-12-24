@@ -13,6 +13,10 @@ RuleTester.it = (name, run) => {
 };
 
 export const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
+/** The same for a file with JSX in it. */
+export const tsxTester = new RuleTester({
+  languageOptions: { parserOptions: { lang: "tsx" } },
+});
 
 type Case = RuleTester.InvalidTestCase;
 
