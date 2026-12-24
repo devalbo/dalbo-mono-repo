@@ -28,9 +28,10 @@ a file per test file, never asserted on (slice-022a, Designs 1 and 4).
 **Every run's workers come from one pool, the machine's** (slice-031h; `src/pool/`, from bfg-mono-repo's): `withWorkers` lays them
 over a config, in `packageConfig` and the others here, and in dalbo's scenarios' and stress's configs. A worker is a small file in
 `~/.dalbo/machine/workers-1/`, naming the process that has it, so a killed run's are free again; all of `~/.dalbo/machine/` can be
-deleted at any time. A suite asks by its usual time, its test files' times summed from its last report. A short one never waits, and
-has one worker at least. A long one, or one with no report yet, waits a tenth of its usual time for all it wants, then for its least,
-however long, and each minute says who holds them. It keeps what it starts with, and says it: `4 of 13 workers`. Only a run about to
+deleted at any time. A suite asks by its usual time, its test files' times summed from its last report; what each file takes to start
+isn't in it. A short one never waits, and has one worker at least. A long one waits a tenth of its usual time for all it wants, then
+for its least, however long, and each minute says who holds them. One with no report, or a report of fewer files than it has, waits
+for its least alone. None asks for more than its files. It keeps what it starts with, and says it: `4 of 13 workers`. Only a run about to
 run its tests claims: not `pnpm tests:list`, knip, a Vitest a test starts, or one left watching. `--maxWorkers` typed still wins.
 
 - **The machine's settings,** `~/.dalbo/settings.json`, `{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }`: the pool's share of the

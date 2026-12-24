@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import type { join } from "node:path";
 import { counted } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
+import { configDefaults, type ViteUserConfig } from "vitest/config";
 import { z } from "zod";
 import type { CheckWorkers, PoolClaim } from "./workerPool.contract.ts";
 import { workersSchema } from "./workerPool.contract.ts";
@@ -25,6 +26,25 @@ export interface Usual {
   readonly ms: PoolClaim["since"];
   readonly files: Inferred<typeof filesSchema>;
 }
+
+type Files = Usual["files"];
+
+const filesOfOne = (root: ReturnType<typeof join>, test: ViteUserConfig["test"]): Files =>
+  globSync(test?.include ?? configDefaults.include, {
+    cwd: root,
+    exclude: test?.exclude ?? configDefaults.exclude,
+  }).length;
+
+/** How many test files `config` runs from `root`: each of its projects' too, a file in two of them counted twice, as a report has it. */
+export const filesOf = (root: ReturnType<typeof join>, { test }: ViteUserConfig): Files =>
+  test?.projects === undefined
+    ? filesOfOne(root, test)
+    : test.projects.reduce<Files>(
+        (sum, project) =>
+          sum +
+          (typeof project === "object" && "test" in project ? filesOfOne(root, project.test) : 0),
+        0,
+      );
 
 /** The usual time in the report at `path`; none where there's none, or it isn't one. */
 export const usualIn = (path: ReturnType<typeof join>): Usual | undefined => {
@@ -54,17 +74,20 @@ const PATIENCE_SHARE = 0.1;
 /**
  * A suite that's long, by `rules`, wants all it's let have, and no more than its files; a short one its share by its
  * time. One never run counts as long (cl-rp1/529): it has no usual time to wait a tenth of, so its least will do at once.
+ * So does one whose report has fewer files than it has now, as a run of one file by hand leaves: that's no usual time of the suite's.
  */
 export const askedBy = (
   usual: Usual | undefined,
+  files: Files,
   most: Workers,
   rules: Pick<CheckWorkers, "longFromSeconds" | "leastForLong">,
 ): Asked => {
-  if (usual === undefined) {
-    return { want: most, least: Math.min(rules.leastForLong, most), patience: 0 };
+  const all = Math.max(1, Math.min(most, files));
+  if (usual === undefined || usual.files < files) {
+    return { want: all, least: Math.min(rules.leastForLong, all), patience: 0 };
   }
   const share = Math.min(1, usual.ms / (rules.longFromSeconds * 1000));
-  const want = Math.max(1, Math.min(most, usual.files, Math.ceil(most * share)));
+  const want = Math.max(1, Math.min(all, Math.ceil(most * share)));
   return share < 1
     ? { want, least: undefined, patience: 0 }
     : { want, least: Math.min(rules.leastForLong, want), patience: usual.ms * PATIENCE_SHARE };

@@ -25,7 +25,10 @@ const AT_ONCE = 2;
 const configs = globSync("packages/*/vitest*.config.ts", { cwd: ROOT }).toSorted();
 const reports = mkdtempSync(join(tmpdir(), "dalbo-tests-list-"));
 
-const listed = async (config: (typeof configs)[number], at: unknown): Promise<Listed> => {
+const listed = async (
+  config: (typeof configs)[number],
+  at: (typeof configs)["length"],
+): Promise<Listed> => {
   const report = join(reports, `${at}.json`);
   const args = [
     "run",

@@ -15,7 +15,6 @@ import {
 import {
   type HeldLock,
   type StoreFolder,
-  realClock,
   holdLock,
   StoreLocked,
   TEN_SECONDS,
@@ -30,10 +29,11 @@ import type {
   ReadOldSqliteTimed,
   SqliteRowsInTimed,
 } from "../../src/recording/usage/lockTimings.contract.ts";
-import { waitOf, takenLocks, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
+import { waitOf, NODE_TIMING, sliceAddedFact } from "dalbo-facts/shared-test";
 import { killedWithOpen, type Other, sqliteHeld } from "../helpers/locks/otherProcess.ts";
 import { passedIn } from "../helpers/locks/passedIn.ts";
 import { lockHolder } from "../helpers/locks/lockHolder.ts";
+import { type Timed, timed } from "../helpers/locks/timed.ts";
 import { sqliteIn } from "dalbo-store-sqlite/shared-test";
 
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
@@ -73,12 +73,6 @@ const placeOf = ({ unmade = false }: Pick<Taker, "unmade">): Place => {
   return { folder, file };
 };
 
-/** Times told to a list, with Node's clock: a clock too, for those given one in the timing's place till the build. */
-const timed = () => {
-  const { times, told } = takenLocks();
-  return { timing: { ...realClock, clock: realClock, times }, told };
-};
-type Timed = ReturnType<typeof timed>["timing"];
 type Ms = Parameters<typeof waitOf>[0];
 
 const ends = (): void => {};

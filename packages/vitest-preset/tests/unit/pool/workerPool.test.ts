@@ -20,7 +20,15 @@ const OTHER = claimBy(7);
 
 const asking = (asked: Partial<Asking>): Asking => {
   const { since: _, ...who } = claimBy(412);
-  return { who, want: 13, least: 4, patience: 0, say: vi.fn(), waitingLine, ...asked };
+  return {
+    who,
+    want: 13,
+    least: 4,
+    patience: 0,
+    say: vi.fn<Asking["say"]>(),
+    waitingLine,
+    ...asked,
+  };
 };
 const SHORT = { want: 3, least: undefined };
 

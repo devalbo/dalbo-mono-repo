@@ -17,6 +17,8 @@ import { inMemoryPool } from "../../helpers/inMemoryPool.ts";
 /** A run's config, with the workers it claims (slice-031h, Design 7). */
 
 const CONFIG = { root: "/r", test: { name: "unit" } };
+/** More than the pool's 13, so a suite of them wants it all. */
+const TEST_FILES = Array.from({ length: 14 }, (_, index) => `${index}.test.ts`);
 const RUN = ["node", "/repo/node_modules/vitest/vitest.mjs", "run"];
 
 const refused = () => {
@@ -45,6 +47,7 @@ const packageIn = (settings?: Parameters<typeof writeFileSync>[1]) => {
   const repo = tempFolder("repo-");
   const root = join(repo, "packages", "dalbo");
   mkdirSync(root, { recursive: true });
+  for (const file of TEST_FILES) writeFileSync(join(root, file), "");
   if (settings !== undefined) writeFileSync(join(repo, "check-workers.json"), settings);
   return packageRootSchema.parse(root);
 };

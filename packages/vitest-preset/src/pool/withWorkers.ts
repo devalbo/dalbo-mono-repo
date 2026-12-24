@@ -8,7 +8,7 @@ import { type TestKind, testReportOf } from "../reports.ts";
 import { POOL_FILES } from "./poolFiles.ts";
 import { gotLine, waitingLine } from "./said.ts";
 import { checkWorkersIn, machineSettingsIn, poolSizeOf, poolsOf } from "./settings.ts";
-import { askedBy, usualIn } from "./usualTime.ts";
+import { askedBy, filesOf, usualIn } from "./usualTime.ts";
 import { poolTaskSchema, workersSchema } from "./workerPool.contract.ts";
 import type { ConfigLoadedFor, Got, PoolClaim } from "./workerPool.contract.ts";
 import { claimWorkers } from "./workerPool.ts";
@@ -75,7 +75,7 @@ export const loadedFor = (host: Host): ConfigLoadedFor => {
 };
 
 /** The run's workers, claimed. Only settings that are wrong throw: the pool's own faults leave it with none. */
-const got = (root: PackageRoot, kind: TestKind, host: Host): Got => {
+const got = (root: PackageRoot, kind: TestKind, config: ViteUserConfig, host: Host): Got => {
   const repo = dirname(dirname(root));
   const home = host.home();
   const rules = checkWorkersIn(repo);
@@ -84,7 +84,7 @@ const got = (root: PackageRoot, kind: TestKind, host: Host): Got => {
   const most = Math.min(...pools.map(({ size }) => size));
   try {
     const { workers, claim, giveBack } = claimWorkers(pools, host.files, {
-      ...askedBy(usualIn(join(root, testReportOf(kind))), most, rules),
+      ...askedBy(usualIn(join(root, testReportOf(kind))), filesOf(root, config), most, rules),
       who: {
         pid: host.pid,
         workspace: rules.workspace,
@@ -101,11 +101,16 @@ const got = (root: PackageRoot, kind: TestKind, host: Host): Got => {
 };
 
 /** Claimed once a process, however many configs it loads: the first one's are all the run's. */
-const workersFor = (root: PackageRoot, kind: TestKind, host: Host): Workers | undefined => {
+const workersFor = (
+  root: PackageRoot,
+  kind: TestKind,
+  config: ViteUserConfig,
+  host: Host,
+): Workers | undefined => {
   if (loadedFor(host) !== "tests") return undefined;
   const had = hadBy(host);
   if (had !== undefined) return had.workers;
-  const its = got(root, kind, host);
+  const its = got(root, kind, config, host);
   host.say(gotLine(its));
   const workers = its.is === "workers" ? its.workers : undefined;
   host.env[RUN_HAS] = `${host.pid} ${workers ?? 0}`;
@@ -119,6 +124,6 @@ export const withWorkers = (
   config: ViteUserConfig,
   host: Host = THIS_HOST,
 ): ViteUserConfig => {
-  const maxWorkers = workersFor(root, kind, host);
+  const maxWorkers = workersFor(root, kind, config, host);
   return maxWorkers === undefined ? config : { ...config, test: { ...config.test, maxWorkers } };
 };

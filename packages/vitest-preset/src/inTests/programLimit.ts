@@ -34,7 +34,7 @@ export const heldToLimit = <Start extends (...args: never[]) => unknown>(
   running: () => Running | undefined,
 ): Start =>
   new Proxy(start, {
-    apply: (target, self, args) => {
+    apply: (target, self, args): unknown => {
       const test = running();
       if (test !== undefined && test.timeout > 0 && test.timeout < PROGRAM_LIMIT_MS)
         throw new Error(
