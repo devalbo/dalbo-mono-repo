@@ -28,6 +28,9 @@ import {
 export const sqliteWordsSchema = defaultBranded("SqliteWords", z.string().min(1)).schema();
 export type SqliteWords = Inferred<typeof sqliteWordsSchema>;
 
+/** Whether a store's files are there. */
+type Presence = "absent" | "there";
+
 /** What was read of a folder: the config, and whether each store is there, SQLite's own list. */
 export interface StoreSeen {
   readonly config: ConfigRead;
@@ -35,9 +38,9 @@ export interface StoreSeen {
     | "absent"
     | { readonly unreadable: SqliteWords }
     | { readonly migrations: readonly Migration[] };
-  readonly evolu: "absent" | "there";
+  readonly evolu: Presence;
   /** The JSON store's `<root>/store/`, at the root the config's `jsonl-fs` entry names (slice-003a3, part 4). */
-  readonly [JSONL_FS]: "absent" | "there";
+  readonly [JSONL_FS]: Presence;
 }
 
 export type OlderWhy = {

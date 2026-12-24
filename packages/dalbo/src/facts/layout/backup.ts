@@ -12,6 +12,7 @@ import {
   type StoreFile,
   type StoreFolder,
   STORE_FILES,
+  type DatabaseStore,
 } from "dalbo-facts";
 import { MAKING } from "dalbo-store-evolu";
 import {
@@ -51,7 +52,7 @@ type Now = ReturnType<Clock["now"]>;
 export interface BackupOf {
   readonly repo: Repo;
   readonly id: RepoId | null;
-  readonly store: "sqlite" | "evolu";
+  readonly store: DatabaseStore;
 }
 
 /**

@@ -119,8 +119,11 @@ export interface Writer {
   readonly holds: readonly HeldStore[];
 }
 
+/** What of a writer says which stores its rows go into. */
+export type WriterStores = Pick<Writer, "kind" | "holds">;
+
 /** Where a command runs and as whom: its writer, its store folder, and its relay. */
-export interface Place extends Omit<Writer, "holds" | "kind"> {
+export interface Place extends Omit<Writer, keyof WriterStores> {
   readonly folder: StoreFolder;
   readonly relay: RelayAddress;
 }

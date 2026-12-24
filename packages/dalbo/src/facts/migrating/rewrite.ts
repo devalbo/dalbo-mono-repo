@@ -69,12 +69,14 @@ export const OLD_WRITTEN = z.strictObject({
 export const OLD_FACTS = { ...FACTS, slikWritten: OLD_WRITTEN, slikAnswers: OLD_ANSWERS };
 const factSchema = factOfSchema(FACTS);
 
+type KindAndFields = Pick<OldRow, "type" | "fields">;
+
 /** A row of a kind this dalbo no longer writes: a `slikAnswers`, or a `slikWritten` with `replacesSlikId`. */
-export const isOld = ({ type, fields }: Pick<OldRow, "type" | "fields">): boolean =>
+export const isOld = ({ type, fields }: KindAndFields): boolean =>
   type === "slikAnswers" || (type === "slikWritten" && "replacesSlikId" in fields);
 
 /** Why an old row can't be read as its old kind had it; null when it can. */
-export const oldWhy = ({ type, fields }: Pick<OldRow, "type" | "fields">): ShownWords | null => {
+export const oldWhy = ({ type, fields }: KindAndFields): ShownWords | null => {
   const parsed = (type === "slikAnswers" ? OLD_ANSWERS : OLD_WRITTEN).safeParse(fields);
   return parsed.success
     ? null

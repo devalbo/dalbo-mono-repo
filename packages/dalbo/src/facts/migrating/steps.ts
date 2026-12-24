@@ -1,7 +1,13 @@
 import { defaultBranded, type Inferred } from "dalbo-brands";
 import { z } from "zod";
 import { sha256Of } from "../export/manifest.ts";
-import { type FileText, fileTextSchema, timestampSchema, type HeldStore } from "dalbo-facts";
+import {
+  type FileText,
+  fileTextSchema,
+  timestampSchema,
+  type DatabaseStore,
+  databaseStoreSchema,
+} from "dalbo-facts";
 import { migrationNameSchema } from "../layout/config.ts";
 
 /**
@@ -23,9 +29,8 @@ export const reviewHashOf = async (newZip: Uint8Array): Promise<ReviewHash> =>
   reviewHashSchema.parse((await sha256Of(newZip)).slice(0, 12));
 
 /** The stores a rebuild takes, one a second run. */
-const REBUILT_STORES = ["sqlite", "evolu"] as const satisfies readonly HeldStore[];
-export const rebuiltStoreSchema = z.enum(REBUILT_STORES);
-export type RebuiltStore = Inferred<typeof rebuiltStoreSchema>;
+export const rebuiltStoreSchema = databaseStoreSchema;
+export type RebuiltStore = DatabaseStore;
 
 /**
  * The migration that rebuilds (slice-003a2a, implementation 5): a store missing it is brought up by

@@ -65,11 +65,10 @@ export interface UsageLine {
   readonly longest: DurationMs;
 }
 
+type RowPending = Pick<PendingRow, "fact" | "author">;
+
 /** A pending row as the store would list it: its id worked out as a write gives it. */
-const storedOf = async ({
-  fact,
-  author,
-}: Pick<PendingRow, "fact" | "author">): Promise<RanStored> => {
+const storedOf = async ({ fact, author }: RowPending): Promise<RanStored> => {
   const { type, ...fields } = fact;
   return { ...fields, id: await factId({ type, ...fields }, author), author };
 };
@@ -80,7 +79,7 @@ const storedOf = async ({
  */
 export const withPending = async (
   stored: readonly RanStored[],
-  pending: readonly Pick<PendingRow, "fact" | "author">[],
+  pending: readonly RowPending[],
 ): Promise<readonly RanStored[]> => {
   const waiting = await Promise.all(pending.map((row) => storedOf(row)));
   const byId = new Map<RanStored["id"], RanStored>();

@@ -48,7 +48,7 @@ export interface Rebuilt {
   readonly left: readonly RebuiltStore[];
 }
 
-export type OneStore = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
+export type OneStore = Extract<StoreEntry, { readonly type: RebuiltStore }>;
 
 /**
  * An entry a migration brings up in place, backed up first: SQLite's or Evolu's. The JSON store's

@@ -6,6 +6,7 @@ import {
   type HeldLock,
   type MeasureValue,
   measureValueSchema,
+  heldLockSchema,
 } from "dalbo-facts";
 import {
   type BothLockTimes,
@@ -22,8 +23,6 @@ interface Come {
   longestHold: DurationMs | null;
   refused: MeasureValue | null;
 }
-
-const LOCKS: readonly HeldLock[] = ["folder", "sqlite"];
 
 const none = (): Come => ({ waited: null, longestHold: null, refused: null });
 
@@ -60,7 +59,7 @@ export const gatheredLockTimes: GatheredLockTimes = () => {
     take: () => {
       const taken = come;
       come = { folder: none(), sqlite: none() };
-      return LOCKS.flatMap((lock) => measuresOf(lock, taken[lock]));
+      return heldLockSchema.options.flatMap((lock) => measuresOf(lock, taken[lock]));
     },
   };
 };

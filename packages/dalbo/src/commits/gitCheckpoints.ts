@@ -19,6 +19,7 @@ import {
   type StagedTree,
   stagedTreeSchema,
   type Staging,
+  type Unstaging,
 } from "./checkpoint.contract.ts";
 import { changedAmong, type GitStatus, pickedOf, statusOf } from "./gitStatus.ts";
 
@@ -77,7 +78,7 @@ const treeAt = async (git: Git): Promise<StagedTree | null> => {
   return isBusy(written) ? null : stagedTreeSchema.parse(printedBy("write-tree", written).trim());
 };
 
-const unstagedAt = async (git: Git): Promise<"unstaged" | "busy"> => {
+const unstagedAt = async (git: Git): Promise<Unstaging> => {
   const reset = await git(ARGS.parse(["reset", "--quiet"]));
   if (isBusy(reset)) return "busy";
   printedBy("reset", reset);

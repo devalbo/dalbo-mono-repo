@@ -1,4 +1,4 @@
-import { type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import { type Inferred, type ShownWords, shownWords, type CheckExit } from "dalbo-brands";
 import { z } from "zod";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { type AllowedRow, allowedAt, isFor, neverAllowed, shortOf } from "./allowed.ts";
@@ -28,7 +28,7 @@ export type Place = Inferred<typeof placeSchema>;
 export interface RowsMade {
   readonly rows: readonly ShownWords[];
   readonly words: readonly ShownWords[];
-  readonly exit: 0 | 1 | 2;
+  readonly exit: CheckExit;
 }
 
 /** No row, and why. */

@@ -1,4 +1,4 @@
-import { type ShownWords, shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords, type CheckExit } from "dalbo-brands";
 import {
   type FilePath,
   type FileText,
@@ -218,7 +218,7 @@ const textsOnly = (texts: readonly Given[]): Checked => {
 };
 
 /** The check's exit: 0 when it read rows and would change none, 1 when it would change some, 2 refused. */
-export const exitOf = (checked: Checked): 0 | 1 | 2 => {
+export const exitOf = (checked: Checked): CheckExit => {
   if (checked.is === "refused") return 2;
   return checked.changed === 0 ? 0 : 1;
 };

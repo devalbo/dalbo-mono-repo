@@ -1,3 +1,4 @@
+import type { Mark } from "../catalog/schema.ts";
 import { type Parser, parseSync } from "@optique/core";
 import type { Usage, UsageTerm } from "@optique/core/usage";
 import { defaultBranded, type Inferred, shownWords, type ShownWords } from "dalbo-brands";
@@ -5,13 +6,6 @@ import { z } from "zod";
 import { type CommandName, type MeasureValue, measureValueSchema } from "dalbo-facts";
 import { type CliWord, cliWordSchema } from "../cli/words.ts";
 import type { SecretKind } from "../secrets/shapes.ts";
-
-/**
- * What may be kept of an option or argument's value (slice-013a, Design 3, 10, 25): `safe`, kept as
- * given; `withheld`, its value never kept: the words for its kind of secret in its place (slice-012a,
- * Design 1), `<withheld>` in rows written before.
- */
-export type Mark = "safe" | "withheld";
 
 /** An option's name (`--relay`) or an argument's metavar (`SLICE`), as a usage gives it. */
 export const termWordSchema = defaultBranded("TermWord", z.string().min(1)).schema();

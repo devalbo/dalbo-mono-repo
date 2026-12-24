@@ -1,4 +1,10 @@
-import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
+import {
+  defaultBranded,
+  type Inferred,
+  type ShownWords,
+  shownWords,
+  type CheckExit,
+} from "dalbo-brands";
 import { z } from "zod";
 import type { FilePath, FileText } from "dalbo-facts";
 
@@ -28,7 +34,7 @@ export interface ScanPorts {
 /** What a scan says, and its exit: 0 nothing to stop on, 1 something, 2 it couldn't look. */
 export interface Scanned {
   readonly lines: readonly ShownWords[];
-  readonly exit: 0 | 1 | 2;
+  readonly exit: CheckExit;
 }
 
 /** Lines said, with their exit. */
