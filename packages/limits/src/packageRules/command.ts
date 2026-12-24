@@ -5,8 +5,9 @@ import { readJson } from "../ports.ts";
 import type { PortsAt } from "../ports.ts";
 import { failing, folderPathSchema, repoPathSchema } from "../report.ts";
 import type { CheckReport } from "../report.ts";
-import { manifestSchema, packageRulesReport } from "./check.ts";
+import { packageRulesReport } from "./check.ts";
 import type { PackageAsIs } from "./check.ts";
+import { manifestSchema } from "./manifest.ts";
 import type { PackageRule } from "./rules.ts";
 
 /** package-rules, `node packages/limits/bin/packageRules.ts [<root>]` (slice-031b, case 2), over git's list of files. */
@@ -30,5 +31,9 @@ export const packageRulesRun = (
     if (manifest.kind === "read") packages.push({ folder, manifest: manifest.value });
     else unusable.push(shownWords(`✗ ${manifest.why}`));
   }
-  return unusable.length > 0 ? failing(unusable) : packageRulesReport(packages, rules);
+  const root = readJson(readText, repoPathSchema.parse("package.json"), manifestSchema);
+  if (root.kind === "unusable") unusable.push(shownWords(`✗ ${root.why}`));
+  return root.kind === "unusable" || unusable.length > 0
+    ? failing(unusable)
+    : packageRulesReport(packages, rules, root.value);
 };

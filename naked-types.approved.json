@@ -469,7 +469,6 @@
     "packages/limits/tests/unit/nakedTypes/judged.test.ts": 1,
     "packages/limits/tests/unit/nakedTypes/linted.ts": 2,
     "packages/limits/tests/unit/nakedTypes/notRead.test.ts": 2,
-    "packages/limits/tests/unit/packageRules/packageRules.test.ts": 8,
     "packages/store-evolu/src/evoluReader.ts": 4,
     "packages/store-evolu/src/evoluStore.ts": 3,
     "packages/store-evolu/src/evoluTables.ts": 6,
