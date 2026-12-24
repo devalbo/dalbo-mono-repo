@@ -1,0 +1,47 @@
+# What `pnpm quick` runs (slice-031g): a package's unit tests, and those of what uses it only where its contract changed. The
+# output is one file by its name: moon leaves out a folder or a glob that git ignores, and then the rule never fires.
+inheritedBy:
+  tags: ["tool", "library"]
+fileGroups:
+  shared: ["shared-test/**/*", "src/migrations/**/*"]
+tasks:
+  contract:
+    # The build's own command, whose script and what it imports are inputs: mended, it writes every
+    # fingerprint again (cl-rp1/321#1).
+    script: "node ../vitest-preset/bin/contractSum.ts"
+    deps: [{ target: "^:contract", cacheStrategy: "outputs" }]
+    inputs:
+      [
+        "src/**/*",
+        "/packages/vitest-preset/bin/contractSum.ts",
+        "/packages/vitest-preset/src/quick/**/*",
+        "/packages/vitest-preset/src/tags/tags.contract.ts",
+        "tsconfig.json",
+        "/tsconfig.base.json",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]
+    outputs: [".check/contract.sum"]
+  # Its inputs are coverage's, but of what it uses: that by its contract, so an internal change there leaves it be.
+  quick-unit:
+    # Coverage is told and holds nothing back: `coverage` does that, in `pnpm check`.
+    script: "vitest run --coverage --coverage.reporter=json-summary --coverage.reportsDirectory=.check/coverage-quick --coverage.thresholds.lines=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.statements=0"
+    env: { DALBO_TEST_RUN: "quick" }
+    deps: [{ target: "^:contract", cacheStrategy: "outputs" }]
+    inputs:
+      [
+        "$DALBO_TEST_RUN",
+        "src/**/*",
+        "shared-test/**/*",
+        { project: "^", group: "shared" },
+        "tests/**/*",
+        "!tests/integration/**/*",
+        "!tests/property/**/*",
+        "!tests/seams/**/*",
+        "bin/**/*",
+        "/packages/vitest-preset/src/**/*",
+        "package.json",
+        "vitest.config.ts",
+        "/packages/*/package.json",
+        "/pnpm-lock.yaml",
+      ]

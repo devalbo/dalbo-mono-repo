@@ -29,11 +29,12 @@ const checksIn = (found: readonly Found[]): ReadonlySet<DevCheckType> =>
   new Set(found.flatMap((one) => devCheckTypeSchema.safeParse(one).data ?? []));
 
 const wrongNames = ({ scripts, tasks }: Names): readonly DevCheckProblem[] => [
-  ...(["check", "check:all", "daily", "stress"] as const satisfies readonly Script[]).flatMap(
-    (script) =>
-      scripts[script]
-        .filter((found) => !isCheck(found))
-        .map((found) => ({ is: "script-names-no-check", script, found }) as const),
+  ...(
+    ["check", "check:all", "daily", "stress", "quick"] as const satisfies readonly Script[]
+  ).flatMap((script) =>
+    scripts[script]
+      .filter((found) => !isCheck(found))
+      .map((found) => ({ is: "script-names-no-check", script, found }) as const),
   ),
   ...[...new Set(tasks)]
     .filter((found) => !isCheck(found))

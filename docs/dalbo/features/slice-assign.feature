@@ -37,7 +37,7 @@ Feature: dalbo slice assign
         slice-001  -  cl-vk7  first
         """
 
-    @slice:002a @test-id:ASSIGN-02 @store-setup:each
+    @slice:002a @test-id:ASSIGN-02 @store-setup:each @test-phase:quick+
     Scenario: the agent as --owner, with a note
       When I run:
         """
