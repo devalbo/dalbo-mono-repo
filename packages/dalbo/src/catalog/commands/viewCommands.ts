@@ -166,6 +166,6 @@ export const VIEW_COMMANDS = [
     refuses: ["BOX_NOT_IMPORTED"],
     reads: ["the repo's stores", "the runs not in them yet"],
     concept: "View",
-    contract: "view.feature",
+    contract: "view-clankers.feature",
   },
 ] as const;
