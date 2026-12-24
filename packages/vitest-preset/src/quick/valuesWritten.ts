@@ -73,9 +73,10 @@ export const valuesWritten: ValuesWritten = (entry, left) => {
   };
   const all = Object.keys(entry)
     .toSorted()
-    .map((name) => [
-      name,
-      written(entry[name], { path: exportPathSchema.parse(name), within: [], refuse, left }),
-    ]);
+    .map((name) => exportPathSchema.parse(name))
+    .map((path) => {
+      const value: unknown = Reflect.get(entry, path);
+      return [path, written(value, { path, within: [], refuse, left })];
+    });
   return { text: valuesTextSchema.parse(JSON.stringify(all)), refused };
 };

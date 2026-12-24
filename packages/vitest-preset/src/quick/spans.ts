@@ -10,13 +10,12 @@ const NEVER_RUN = /^(?:blocked-by:.*|test-phase:by-hand)$/u;
 const neverRuns = ({ tags }: Tagged): boolean => tags.some(({ tag }) => NEVER_RUN.test(tag));
 
 /** Its first line: its first tag's, or its own. */
-const firstOf = ({ line, tags }: Tagged): number =>
-  Math.min(line, ...tags.map((written) => written.line));
+const firstOf = ({ line, tags }: Tagged) => Math.min(line, ...tags.map((written) => written.line));
 
 const span = (
   is: Spans[number]["is"],
-  at: number,
-  [from, to]: readonly [number, number],
+  at: unknown,
+  [from, to]: readonly [unknown, unknown],
   runs = true,
 ) => scenarioSpanSchema.parse({ is, at, from, to, runs });
 

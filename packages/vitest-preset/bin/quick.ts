@@ -2,9 +2,15 @@ import { appendFileSync, globSync } from "node:fs";
 import { loadavg } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { shownWords } from "dalbo-brands";
 import { editedTests } from "../src/quick/edited.ts";
 import { noTestKnown } from "../src/quick/owner.ts";
-import { changedPathSchema, quickRunSchema } from "../src/quick/quick.contract.ts";
+import {
+  branchSchema,
+  changedPathSchema,
+  folderSchema,
+  quickRunSchema,
+} from "../src/quick/quick.contract.ts";
 import { coverageSeen } from "../src/quick/ran.ts";
 import { reachWith } from "../src/quick/reach.ts";
 import {
@@ -49,7 +55,11 @@ const asked = positionals.map((name) => {
     throw new Error(`no package ${name}: ${packages.map((one) => one.name).join(", ")}`);
   return found;
 });
-const [files, owner, spans] = await Promise.all([changedSince(values.base), ownerOf(), spansNow()]);
+const [files, owner, spans] = await Promise.all([
+  changedSince(branchSchema.parse(values.base)),
+  ownerOf(),
+  spansNow(),
+]);
 const reachOf = reachWith((path) => owner(path) !== undefined);
 const inPackages = files.filter(({ path }) => reachOf(path) === "package");
 const changedFolders = new Set([
@@ -65,7 +75,7 @@ const noTestFor = inPackages
   .map(({ path }) => path);
 
 if (files.length === 0 && asked.length === 0) {
-  say(`quick: nothing has changed since ${values.base}`);
+  say(shownWords(`quick: nothing has changed since ${values.base}`));
 } else {
   begin();
   const tasks = tasksToRun(names.scripts.check, names.placesNow);
@@ -80,13 +90,13 @@ if (files.length === 0 && asked.length === 0) {
   const [byMoon, byEdit] = await Promise.all([inMoon(), runEdited(edited)]);
   const took = (Date.now() - started) / 1000;
 
-  const didRun = (kind: string) =>
+  const didRun = (kind: "quick-unit" | "scenarios-quick") =>
     byMoon
       .filter(
         ({ task, how }) => task.endsWith(`:${kind}`) && (how === "passed" || how === "failed"),
       )
-      .map(({ task }) => task.split(":", 1)[0] ?? "");
-  const count = (kind: string, report: Parameters<typeof testReportOf>[0]) =>
+      .map(({ task }) => folderSchema.parse(task.split(":", 1)[0]));
+  const count = (kind: Parameters<typeof didRun>[0], report: Parameters<typeof testReportOf>[0]) =>
     didRun(kind).reduce((sum, folder) => sum + testsRun(folder, report), 0);
   const scenarios = count("scenarios-quick", "scenarios-quick");
   const thatRun = Object.values(spans).flat();

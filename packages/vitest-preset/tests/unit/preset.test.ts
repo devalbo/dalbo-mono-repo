@@ -8,6 +8,7 @@ import {
   packageConfig,
   packageIntegrationConfig,
   packageManifestSchema,
+  packageRootSchema,
   packagePropertyConfig,
   packageSeamsConfig,
   settingsOf,
@@ -23,12 +24,14 @@ import { tempFolder } from "../../src/tempFolders.ts";
  * A package folder, its package.json holding `manifest`; in a folder of its own, since a run looks for a `shared-test/`
  * in every package beside its own, and the system's temp folder has thousands of folders.
  */
-const packageWith = (manifest: object): string => {
+const packageWith = (manifest: object) => {
   const root = join(tempFolder("preset-"), "package");
   mkdirSync(root);
   writeFileSync(join(root, "package.json"), JSON.stringify(manifest));
-  return root;
+  return packageRootSchema.parse(root);
 };
+
+const HERE = packageRootSchema.parse(".");
 
 describe("the package's manifest", () => {
   it("reads its name, minimum and exclusions, none by default", () => {
@@ -106,15 +109,15 @@ describe("the other kinds' runs", () => {
 describe("a run's setup files (slice-031a, item 132)", () => {
   it("come after the cleanup, never in its place, one or many", () => {
     const own = ["tests/steps.ts", "tests/more.ts"];
-    expect(settingsOf(".", { setupFiles: own }).test?.setupFiles).toEqual([TEMP_CLEANUP, ...own]);
-    expect(settingsOf(".", { setupFiles: "tests/steps.ts" }).test?.setupFiles).toEqual([
+    expect(settingsOf(HERE, { setupFiles: own }).test?.setupFiles).toEqual([TEMP_CLEANUP, ...own]);
+    expect(settingsOf(HERE, { setupFiles: "tests/steps.ts" }).test?.setupFiles).toEqual([
       TEMP_CLEANUP,
       "tests/steps.ts",
     ]);
   });
 
   it("are the cleanup alone when a run has none of its own", () => {
-    expect(settingsOf(".", {}).test?.setupFiles).toEqual([TEMP_CLEANUP]);
+    expect(settingsOf(HERE, {}).test?.setupFiles).toEqual([TEMP_CLEANUP]);
     expect(setupFilesWith()).toEqual([TEMP_CLEANUP]);
   });
 });

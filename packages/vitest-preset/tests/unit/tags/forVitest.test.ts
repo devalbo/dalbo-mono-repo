@@ -2,13 +2,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tagsForVitest, testRunOf } from "../../../src/tags/forVitest.ts";
-import { settingsOf, TAG_GROUPS, tagsOfFeatures } from "../../../src/index.ts";
+import { packageRootSchema, settingsOf, TAG_GROUPS, tagsOfFeatures } from "../../../src/index.ts";
 import { tempFolder } from "../../../src/tempFolders.ts";
 import { FEATURE, filesOf, parseTo } from "../../helpers/tagged.ts";
 
 /** What Vitest is told of the tags, by which run it is (slice-031f, TAG-05). */
 
-const tagging = (...tags: readonly string[]): string =>
+const tagging = (...tags: readonly unknown[]) =>
   `it("a", { tags: ${JSON.stringify(tags)} }, () => {});`;
 const STOPPED = ["blocked-by:slice-002e", "test-phase:by-hand"];
 const DAILY = ["test-phase:daily+", "test-type:stress"];
@@ -27,7 +27,7 @@ describe("a run's list of tags", () => {
   it("has every value of the four closed groups, with no file at all", () => {
     const listed = tagsForVitest([], "check");
     const every = (["test-type", "test-phase", "flaky", "store-setup"] as const).flatMap((group) =>
-      TAG_GROUPS[group].options.map((value: string) => `${group}:${value}`),
+      TAG_GROUPS[group].options.map((value: unknown) => `${group}:${String(value)}`),
     );
     expect(listed.map(({ name }) => name)).toEqual(every.toSorted());
     expect(listed.filter(({ skip }) => skip === true).map(({ name }) => name)).toEqual([
@@ -78,13 +78,13 @@ describe("which run it is", () => {
 });
 
 /** Packages side by side, `a`'s root given. */
-const packagesWith = (files: Readonly<Record<string, string>>): string => {
+const packagesWith = (files: object) => {
   const packages = tempFolder("tags-");
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(packages, path)), { recursive: true });
-    writeFileSync(join(packages, path), text);
+    writeFileSync(join(packages, path), String(text));
   }
-  return join(packages, "a");
+  return packageRootSchema.parse(join(packages, "a"));
 };
 
 describe("a config's list", () => {

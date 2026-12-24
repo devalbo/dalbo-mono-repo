@@ -21,7 +21,7 @@ const reportSchema = z.object({
 });
 
 /** moon's words for how one ended; any other, as `aborted` or `timed-out`, is one that didn't pass. */
-const ENDED: ReadonlyMap<string, TaskRan["how"]> = new Map([
+const ENDED: ReadonlyMap<unknown, TaskRan["how"]> = new Map([
   ["passed", "passed"],
   ["cached", "cached"],
   ["cached-from-remote", "cached"],

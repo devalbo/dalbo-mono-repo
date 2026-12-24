@@ -4,10 +4,10 @@ import { quickSaid } from "../../../src/quick/said.ts";
 
 /** QUICK-04 and 05 (slice-031g): what a quick run says, each of the contract's texts whole, and its exit. */
 
-const task = (name: string, how = "passed") => ({ task: name, how, took: 1 });
+const task = (name: unknown, how: unknown = "passed") => ({ task: name, how, took: 1 });
 const USERS = ["dalbo", "dalbo-store-json", "dalbo-store-sqlite", "dalbo-store-evolu"];
 const FACTS = { package: "dalbo-facts", what: "internals-only", usedBy: USERS };
-const runOf = (over: Readonly<Record<string, unknown>> = {}): QuickRun =>
+const runOf = (over: object = {}): QuickRun =>
   quickRunSchema.parse({
     changes: [FACTS],
     tasks: [task("facts:quick-unit"), task("dalbo:quick-unit", "cached")],
@@ -27,7 +27,7 @@ const runOf = (over: Readonly<Record<string, unknown>> = {}): QuickRun =>
     took: 17.2,
     ...over,
   });
-const said = (over?: Readonly<Record<string, unknown>>, before: readonly number[] = []) =>
+const said = (over?: object, before: readonly unknown[] = []) =>
   quickSaid(
     runOf(over),
     before.map((took) => secondsSchema.parse(took)),

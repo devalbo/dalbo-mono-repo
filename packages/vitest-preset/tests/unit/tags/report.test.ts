@@ -30,7 +30,8 @@ const READ = [
   "no test-id: 1 of 3 scenarios, 2 of 3 tests",
 ];
 
-const wrong = (line: number, ...tags: readonly string[]) => carrying("scenario", line, tags);
+const wrong = (line: Parameters<typeof carrying>[1], ...tags: Parameters<typeof carrying>[2]) =>
+  carrying("scenario", line, tags);
 
 describe("the check's report", () => {
   it("says what it read, and that nothing's wrong", () => {

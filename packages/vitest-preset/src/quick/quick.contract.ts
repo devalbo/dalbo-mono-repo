@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type { TAG_GROUPS, TaggedInFile, Tagged, TestFile } from "../tags/tags.contract.ts";
 
@@ -16,7 +16,7 @@ export const valuesTextSchema = defaultBranded("ValuesText", z.string()).schema(
  * that can't be written and are named; `refused`, any other that can't be.
  */
 export type ValuesWritten = (
-  entry: Readonly<Record<string, unknown>>,
+  entry: object,
   left: ReadonlySet<ExportPath>,
 ) => { readonly text: Inferred<typeof valuesTextSchema>; readonly refused: readonly ExportPath[] };
 
@@ -40,7 +40,12 @@ export const secondsSchema = defaultBranded("Seconds", z.number().nonnegative())
 export const percentSchema = defaultBranded("Percent", z.number().min(0).max(100)).schema();
 export const testsSchema = defaultBranded("TestsRun", z.int().nonnegative()).schema();
 export const taskSchema = defaultBranded("MoonTask", z.string().regex(/^[\w-]+:[\w-]+$/u)).schema();
-export const shownSchema = defaultBranded("ShownLine", z.string()).schema();
+/** A package's folder in `packages/`, as moon names it: `facts`. */
+export const folderSchema = defaultBranded("PackageFolder", z.string().min(1)).schema();
+export type PackageFolder = Inferred<typeof folderSchema>;
+/** A file's text, or what a program wrote. */
+export const fileTextSchema = defaultBranded("FileText", z.string()).schema();
+export type FileText = Inferred<typeof fileTextSchema>;
 
 /** A file changed since the parent branch, uncommitted and new ones too, and which of its lines. */
 export const changedFileSchema = z.strictObject({
@@ -120,7 +125,7 @@ export type QuickSaid = (
   run: QuickRun,
   before: readonly Inferred<typeof secondsSchema>[],
 ) => {
-  readonly lines: readonly Inferred<typeof shownSchema>[];
+  readonly lines: readonly ShownWords[];
   readonly exit: 0 | 1 | 2;
 };
 

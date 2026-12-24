@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { packageNameSchema } from "../../../src/quick/quick.contract.ts";
+import { z } from "zod";
+import { fileTextSchema, packageNameSchema } from "../../../src/quick/quick.contract.ts";
 import {
   contractSumSchema,
   packageChanges,
@@ -10,9 +11,10 @@ import {
 
 /** What the runs before say of this one (slice-031g). */
 
-const named = (...names: readonly string[]) => names.map((name) => packageNameSchema.parse(name));
-const sum = (text: string) => contractSumSchema.parse(text);
-const kept = (over: Readonly<Record<string, unknown>> = {}) =>
+const named = (...names: readonly unknown[]) => names.map((name) => packageNameSchema.parse(name));
+const fileOf = (words: unknown) => fileTextSchema.parse(words);
+const sumsSchema = z.record(packageNameSchema, contractSumSchema);
+const kept = (over: object = {}) =>
   quickRunKeptSchema.parse({
     at: "2026-12-24T00:00:00.000Z",
     packages: ["dalbo-facts"],
@@ -27,8 +29,8 @@ const kept = (over: Readonly<Record<string, unknown>> = {}) =>
 describe("the runs kept", () => {
   it("are each line that can be read", () => {
     const whole = JSON.stringify(kept());
-    expect(runsIn(`${whole}\n{"at":\n{}\n${whole}\n`)).toEqual([kept(), kept()]);
-    expect(runsIn("")).toEqual([]);
+    expect(runsIn(fileOf(`${whole}\n{"at":\n{}\n${whole}\n`))).toEqual([kept(), kept()]);
+    expect(runsIn(fileOf(""))).toEqual([]);
   });
 
   it("give the times of the last twelve of the same packages that went right", () => {
@@ -43,11 +45,11 @@ describe("the runs kept", () => {
   });
 });
 
-const whatOf = (now: Readonly<Record<string, string>>, ...runs: Parameters<typeof kept>[0][]) =>
+const whatOf = (now: object, ...runs: Parameters<typeof kept>[0][]) =>
   packageChanges(
     named("dalbo-facts"),
     () => named("dalbo"),
-    Object.fromEntries(Object.entries(now).map(([name, text]) => [name, sum(text)])),
+    sumsSchema.parse(now),
     runs.map((run) => kept(run)),
   );
 

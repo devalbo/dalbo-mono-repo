@@ -5,41 +5,46 @@ import { valuesWritten } from "../../../src/quick/valuesWritten.ts";
 
 /** QUICK-01c (slice-031g): the half of a package's fingerprint that types don't show, what it exports by value. */
 
-const one = (): number => 1;
+const one = () => 1;
 const NONE = new Set<never>();
-const written = (entry: Readonly<Record<string, unknown>>) => valuesWritten(entry, NONE);
+const written = (entry: object) => valuesWritten(entry, NONE);
 
 /** Each a promise a package makes, before and after a change its types don't show. */
-const CHANGES: readonly (readonly [what: string, before: () => unknown, after: () => unknown])[] = [
-  ["a longest length", () => z.string().max(7), () => z.string().max(8)],
-  ["a pattern", () => z.string().regex(/^cl-/u), () => z.string().regex(/^cr-/u)],
-  ["a field", () => z.object({ a: z.string() }), () => z.object({ a: z.string(), b: z.string() })],
+const CHANGES: readonly (readonly [what: unknown, before: () => unknown, after: () => unknown])[] =
   [
-    "a field left out or not",
-    () => z.object({ a: z.string() }),
-    () => z.object({ a: z.string().optional() }),
-  ],
-  ["a word of a closed list", () => z.enum(["a", "b"]), () => z.enum(["a", "b", "c"])],
-  [
-    "what's put in where it's left out",
-    () => z.string().default("a"),
-    () => z.string().default("b"),
-  ],
-  [
-    "what it's turned into",
-    () => z.string().pipe(z.string().max(7)),
-    () => z.string().pipe(z.string().max(8)),
-  ],
-  [
-    "other keys refused or not",
-    () => z.object({ a: z.string() }),
-    () => z.strictObject({ a: z.string() }),
-  ],
-  ["a number", () => 7, () => 8],
-  ["a RegExp's flags", () => /a/u, () => /a/iu],
-];
+    ["a longest length", () => z.string().max(7), () => z.string().max(8)],
+    ["a pattern", () => z.string().regex(/^cl-/u), () => z.string().regex(/^cr-/u)],
+    [
+      "a field",
+      () => z.object({ a: z.string() }),
+      () => z.object({ a: z.string(), b: z.string() }),
+    ],
+    [
+      "a field left out or not",
+      () => z.object({ a: z.string() }),
+      () => z.object({ a: z.string().optional() }),
+    ],
+    ["a word of a closed list", () => z.enum(["a", "b"]), () => z.enum(["a", "b", "c"])],
+    [
+      "what's put in where it's left out",
+      () => z.string().default("a"),
+      () => z.string().default("b"),
+    ],
+    [
+      "what it's turned into",
+      () => z.string().pipe(z.string().max(7)),
+      () => z.string().pipe(z.string().max(8)),
+    ],
+    [
+      "other keys refused or not",
+      () => z.object({ a: z.string() }),
+      () => z.strictObject({ a: z.string() }),
+    ],
+    ["a number", () => 7, () => 8],
+    ["a RegExp's flags", () => /a/u, () => /a/iu],
+  ];
 /** Each place a value is met. */
-const PLACES: readonly (readonly [where: string, put: (value: unknown) => unknown])[] = [
+const PLACES: readonly (readonly [where: unknown, put: (value: unknown) => unknown])[] = [
   ["by itself", (value) => value],
   ["in a table", (value) => ({ one: 1, two: value })],
   ["in a table's table", (value) => ({ one: { two: value } })],
@@ -76,8 +81,8 @@ describe("what an entry exports by value", () => {
     class Table {
       readonly rows = 1;
     }
-    const round: Record<string, unknown> = {};
-    round["again"] = round;
+    const round: { again?: unknown } = {};
+    round.again = round;
     const entry = { drawn: { facts: new Table() }, round, fine: 1 };
     const paths = ["drawn.facts", "round.again"].map((path) => exportPathSchema.parse(path));
     expect(written(entry).refused).toEqual(paths);

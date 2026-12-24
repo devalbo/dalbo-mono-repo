@@ -20,7 +20,7 @@ export const testKindSchema = z.enum([
 export type TestKind = Inferred<typeof testKindSchema>;
 
 /** A kind's JSON report, from the package's folder. */
-export const testReportOf = (kind: TestKind): string => `.check/numbers/${kind}-tests.json`;
+export const testReportOf = (kind: TestKind) => `.check/numbers/${kind}-tests.json` as const;
 
 /** The coverage of a package's unit run, from the package's folder. */
 export const COVERAGE_FOLDER = ".check/coverage";

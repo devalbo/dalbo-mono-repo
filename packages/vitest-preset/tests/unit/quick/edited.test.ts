@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { editedTests } from "../../../src/quick/edited.ts";
 import { type ChangedFile, changedFileSchema } from "../../../src/quick/quick.contract.ts";
 import { spansIn } from "../../../src/quick/spans.ts";
-import { taggedInSchema, testFileTextSchema } from "../../../src/tags/tags.contract.ts";
+import {
+  type Tagged,
+  taggedInSchema,
+  testFileTextSchema,
+} from "../../../src/tags/tags.contract.ts";
 
 /** QUICK-02 (slice-031g): which edited tests are run by themselves, by the lines that changed. */
 
@@ -31,19 +35,14 @@ const TEXT = testFileTextSchema.parse(
     "        | a  |",
   ].join("\n"),
 );
-const node = (
-  on: string,
-  line: number,
-  tags: Readonly<Record<string, number>>,
-  under: number[],
-) => ({
+const node = (on: Tagged["on"], line: unknown, tags: object, under: readonly unknown[]) => ({
   file: FEATURE,
   line,
   on,
-  tags: Object.entries(tags).map(([tag, at]) => ({ tag, line: at })),
+  tags: Object.entries(tags).map(([tag, at]: readonly unknown[]) => ({ tag, line: at })),
   under,
 });
-const outline = (tags: Readonly<Record<string, number>>) =>
+const outline = (tags: object) =>
   taggedInSchema.parse({
     is: "read",
     notRead: [],
@@ -58,11 +57,11 @@ const outline = (tags: Readonly<Record<string, number>>) =>
   });
 const SPANS = spansIn(TEXT, outline({}));
 
-const changed = (path: string, lines: "all" | "deleted" | readonly number[]): ChangedFile =>
+const changed = (path: unknown, lines: unknown): ChangedFile =>
   changedFileSchema.parse({ path, lines });
 const edited = (...files: readonly ChangedFile[]) => editedTests(files, () => SPANS);
 const WHOLE = [{ is: "feature", path: FEATURE }];
-const scenarios = (...at: readonly number[]) => [{ is: "scenarios", path: FEATURE, at }];
+const scenarios = (...at: readonly unknown[]) => [{ is: "scenarios", path: FEATURE, at }];
 
 describe("an edited feature", () => {
   it.each([

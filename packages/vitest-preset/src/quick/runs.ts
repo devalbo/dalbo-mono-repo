@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   type PackageChange,
   packageChangeSchema,
+  type FileText,
   type PackageName,
   packageNameSchema,
   secondsSchema,
@@ -12,7 +13,7 @@ import {
 /** The quick runs of a worktree, a line each in `.check/numbers/quick-runs.jsonl`, and what they say of the next (slice-031g). */
 
 export const contractSumSchema = defaultBranded("ContractSum", z.string().min(1)).schema();
-export type Sums = Readonly<Record<string, Inferred<typeof contractSumSchema>>>;
+export type Sums = Readonly<Record<PackageName, Inferred<typeof contractSumSchema>>>;
 
 export const quickRunKeptSchema = z.strictObject({
   at: z.iso.datetime(),
@@ -23,12 +24,12 @@ export const quickRunKeptSchema = z.strictObject({
   load: z.number().nonnegative(),
   cached: z.array(taskSchema),
   /** Each package's `contract.sum`, by its name. */
-  sums: z.record(z.string(), contractSumSchema),
+  sums: z.record(packageNameSchema, contractSumSchema),
 });
 export type QuickRunKept = Inferred<typeof quickRunKeptSchema>;
 
 /** The runs in the file's text. A line cut off by a stop, or of an older form, is passed over: they're for an estimate. */
-export const runsIn = (text: string): readonly QuickRunKept[] =>
+export const runsIn = (text: FileText): readonly QuickRunKept[] =>
   text.split("\n").flatMap((line) => {
     try {
       return [quickRunKeptSchema.parse(JSON.parse(line))];

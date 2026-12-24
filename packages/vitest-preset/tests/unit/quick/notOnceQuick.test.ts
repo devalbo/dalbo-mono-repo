@@ -15,11 +15,11 @@ const QUICK = "test-phase:quick+";
 
 interface Node {
   readonly on?: "feature" | "rule" | "scenario" | "examples" | "test";
-  readonly line: number;
-  readonly tags: readonly string[];
-  readonly under?: readonly number[];
+  readonly line: unknown;
+  readonly tags: readonly unknown[];
+  readonly under?: readonly unknown[];
 }
-const file = (path: string, nodes: readonly Node[]): readonly [typeof FILE, TaggedInFile] => {
+const file = (path: unknown, nodes: readonly Node[]): readonly [typeof FILE, TaggedInFile] => {
   const at = testFileSchema.parse(path);
   const tagged = nodes.map(({ on = "scenario", line, tags, under = [] }) => ({
     file: at,

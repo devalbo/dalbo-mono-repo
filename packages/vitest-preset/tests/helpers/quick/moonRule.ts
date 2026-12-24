@@ -69,10 +69,10 @@ const outsideMoon = (): NodeJS.ProcessEnv =>
 /** The small workspace under `tasks`: write a file of it, or run every `quick-unit` and hear which ran. */
 export const quickWorkspace = (tasks: TasksText) => {
   const folder = tempFolder("dalbo-quick-");
-  const write = (path: string, text: string): void => {
+  const write = (path: unknown, text: unknown): void => {
     const at = join(folder, inWorkspaceSchema.parse(path));
     mkdirSync(dirname(at), { recursive: true });
-    writeFileSync(at, text);
+    writeFileSync(at, String(text));
   };
   write(".gitignore", ".check\ncache\nran.log\nbin-of-git\n");
   write(".git/HEAD", "ref: refs/heads/main\n");

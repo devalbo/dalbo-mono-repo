@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import type { TestTagDefinition } from "vitest";
 import { z } from "zod";
 
@@ -44,11 +44,14 @@ export const storeSetupSchema = z.enum([
 ]);
 export type StoreSetup = Inferred<typeof storeSetupSchema>;
 
-const words = (brand: string, form: RegExp, says: string) =>
-  defaultBranded(brand, z.string().regex(form, says)).schema();
+const words = <Brand extends `${"SliceTag" | "CommandTag" | "BlockedBy"}Value` | "TestId">(
+  brand: Brand,
+  form: RegExp,
+  says: ShownWords,
+) => defaultBranded(brand, z.string().regex(form, says)).schema();
 /** Every group, and its values: the one table. A script in the dailies holds the guide's to it. */
 export const TAG_GROUPS = {
-  slice: words("SliceTagValue", new RegExp(`^${SLICE}$`, "u"), "a slice, as 012d"),
+  slice: words("SliceTagValue", new RegExp(`^${SLICE}$`, "u"), shownWords("a slice, as 012d")),
   "test-id": words(
     "TestId",
     new RegExp(
@@ -57,15 +60,15 @@ export const TAG_GROUPS = {
         .join("|"),
       "u",
     ),
-    "capitals and a number, as TX-02, or U-, P-, S-, I-, E-, T- or C- and words",
+    shownWords("capitals and a number, as TX-02, or U-, P-, S-, I-, E-, T- or C- and words"),
   ),
-  command: words("CommandTagValue", /^[a-z]+(?:-[a-z]+)*$/u, "a command, as sliks-tx"),
+  command: words("CommandTagValue", /^[a-z]+(?:-[a-z]+)*$/u, shownWords("a command, as sliks-tx")),
   "test-type": testTypeSchema,
   "test-phase": testPhaseSchema,
   "blocked-by": words(
     "BlockedByValue",
     new RegExp(`^(?:slice-${SLICE}|item-[1-9]\\d*)$`, "u"),
-    "slice-002e, or item-12",
+    shownWords("slice-002e, or item-12"),
   ),
   flaky: z.enum(["unknown", "load", "timing", "order", "relay"]),
   "store-setup": storeSetupSchema,
@@ -142,10 +145,10 @@ export const taggedInSchema = z.discriminatedUnion("is", [
 export type TaggedInFile = Inferred<typeof taggedInSchema>;
 /** A node of a feature, as far as this looks: what quickpickle's `parseGherkin` gives fits it. */
 export interface GherkinNode {
-  readonly location: { readonly line: number };
+  readonly location: { readonly line: unknown };
   readonly tags: readonly {
-    readonly name: string;
-    readonly location: { readonly line: number };
+    readonly name: unknown;
+    readonly location: { readonly line: unknown };
   }[];
 }
 export interface GherkinScenario extends GherkinNode {

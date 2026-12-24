@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { noTestKnown, ownerIn, quickInputsSchema } from "../../../src/quick/owner.ts";
+import {
+  changedPathSchema,
+  fileTextSchema,
+  folderSchema,
+} from "../../../src/quick/quick.contract.ts";
 
 /** Which package's unit tests a changed file is for, and code no test is known for (slice-031g). */
 
@@ -29,11 +34,14 @@ describe("a changed file's package", () => {
     ["none, a file at the root", "package.json", undefined],
     ["none, a package's settings", "packages/dalbo/moon.yml", undefined],
   ])("is %s: %s", (_which, path, folder) => {
-    expect(ownerIn(tasks)(path)).toBe(folder);
+    expect(ownerIn(tasks)(changedPathSchema.parse(path))).toBe(folder);
   });
 });
 
-const known = (path: string) => noTestKnown(path, new Set(["dalbo"]), ['run("bin/dalbo.ts")']);
+const known = (path: unknown) =>
+  noTestKnown(changedPathSchema.parse(path), new Set([folderSchema.parse("dalbo")]), [
+    fileTextSchema.parse('run("bin/dalbo.ts")'),
+  ]);
 
 describe("code with no test known", () => {
   it("is a bin that no test names, or any in a package with no unit tests", () => {

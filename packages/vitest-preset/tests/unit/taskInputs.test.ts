@@ -1,5 +1,6 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -19,30 +20,31 @@ const RUNS_VITEST = /command: "vitest"/u;
 const WHICH_RUN = /"\$DALBO_TEST_RUN"/u;
 
 /** A file's tasks, each with its text, cut at each name under `tasks:`. */
-const tasksIn = (text: string): readonly (readonly [name: string, body: string])[] =>
+const tasksIn = (text: ShownWords): readonly (readonly [name: ShownWords, body: ShownWords])[] =>
   (text.split(/^tasks:$/mu)[1] ?? "")
     .split(/^ {2}(?=[\w-]+:$)/mu)
     .slice(1)
-    .map((body) => [body.slice(0, body.indexOf(":")), body]);
+    .map((body) => [shownWords(body.slice(0, body.indexOf(":"))), shownWords(body)]);
 
 /** The tasks that name their own code and not what they depend on. */
-const lacking = (text: string): readonly string[] =>
+const lacking = (text: ShownWords): readonly ShownWords[] =>
   tasksIn(text)
     .filter(([, body]) => OWN_CODE.test(body))
     .filter(([, body]) => !DEPENDED_ON.test(body) || !EVERY_MANIFEST.test(body))
     .map(([name]) => name);
 
 /** A file of two tasks, the first with `inputs`. */
-const task = (inputs: string): string =>
-  `tasks:\n  built:\n    inputs: [${inputs}]\n  other:\n    inputs: []\n`;
+const task = (inputs: ShownWords) =>
+  shownWords(`tasks:\n  built:\n    inputs: [${inputs}]\n  other:\n    inputs: []\n`);
+const read = (file: (typeof FILES)[number]) => shownWords(readFileSync(join(ROOT, file), "utf8"));
 
 describe("a task's inputs", () => {
   it("name, beside its own code, that of the packages it depends on, and every manifest", () => {
-    const read = FILES.map((file) => [file, readFileSync(join(ROOT, file), "utf8")] as const);
-    expect(read.flatMap(([file, text]) => lacking(text).map((name) => `${file}: ${name}`))).toEqual(
+    const all = FILES.map((file) => [file, read(file)] as const);
+    expect(all.flatMap(([file, text]) => lacking(text).map((name) => `${file}: ${name}`))).toEqual(
       [],
     );
-    const readers = read.flatMap(([, text]) =>
+    const readers = all.flatMap(([, text]) =>
       tasksIn(text).flatMap(([name, body]) => (OWN_CODE.test(body) ? [name] : [])),
     );
     expect(readers.toSorted()).toEqual([
@@ -61,7 +63,7 @@ describe("a task's inputs", () => {
 
   it("name which run it is, in every task that runs Vitest", () => {
     const running = FILES.flatMap((file) =>
-      tasksIn(readFileSync(join(ROOT, file), "utf8"))
+      tasksIn(read(file))
         .filter(([, body]) => RUNS_VITEST.test(body))
         .map(([name, body]) => ({ file, name, named: WHICH_RUN.test(body) })),
     );
@@ -72,15 +74,17 @@ describe("a task's inputs", () => {
   // A whole path in what's run is in its hash, so no other worktree would ever take its pass (slice-031d).
   it("and what's run, are never by a whole path", () => {
     const whole = [...FILES, "moon.yml"].filter((file) =>
-      /\$(?:workspace|project)Root|\$workingDir/u.test(readFileSync(join(ROOT, file), "utf8")),
+      /\$(?:workspace|project)Root|\$workingDir/u.test(read(file)),
     );
     expect(whole).toEqual([]);
   });
 
   it("are found lacking when either is left out", () => {
-    expect(lacking(task('"@group(sources)", "/packages/*/package.json"'))).toEqual(["built"]);
-    expect(lacking(task('"@group(sources)", { project: "^", group: "sources" }'))).toEqual([
+    expect(lacking(task(shownWords('"@group(sources)", "/packages/*/package.json"')))).toEqual([
       "built",
     ]);
+    expect(
+      lacking(task(shownWords('"@group(sources)", { project: "^", group: "sources" }'))),
+    ).toEqual(["built"]);
   });
 });
