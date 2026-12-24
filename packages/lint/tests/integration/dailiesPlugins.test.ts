@@ -7,12 +7,14 @@ import commentsPlugin from "#src/plugins/commentsPlugin.ts";
 import flowPlugin from "#src/plugins/flowPlugin.ts";
 import namedShapesPlugin from "#src/plugins/namedShapesPlugin.ts";
 import namingPlugin from "#src/plugins/namingPlugin.ts";
+import { boundariesPluginBy } from "#src/plugins/packageBoundaryPlugin.ts";
 import parametersPlugin from "#src/plugins/parametersPlugin.ts";
 import processesPlugin from "#src/plugins/processesPlugin.ts";
 import sitePathsPlugin from "#src/plugins/sitePathsPlugin.ts";
 import unwritablePlugin from "#src/plugins/unwritablePlugin.ts";
 import { dailiesConfig } from "#tests/helpers/dailiesConfig.ts";
-import boundariesPlugin from "../../bin/boundariesPlugin.ts";
+import { manifestsOf } from "#tests/helpers/manifests.ts";
+import { AT, filesIn } from "#tests/helpers/sourceFiles.ts";
 
 /** bfg's eleven plugins as the dailies' lint reads them (slice-023d): by oxlint's own reading of its config. */
 
@@ -20,7 +22,7 @@ import boundariesPlugin from "../../bin/boundariesPlugin.ts";
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const PLUGINS = [
-  boundariesPlugin,
+  boundariesPluginBy(manifestsOf({}), filesIn(AT, {})),
   closedSetsPlugin,
   commentsPlugin,
   flowPlugin,

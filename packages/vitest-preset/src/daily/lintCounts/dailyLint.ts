@@ -1,6 +1,6 @@
 import { BFG_NAMED } from "./bfgBase.ts";
 import { DAILY_RULES } from "./dailyRules.ts";
-import { IN_SOURCE_ALONE, NOT_IN_BRANDS, OWN_NAMED } from "./ownPlugins.ts";
+import { IN_SOURCE_ALONE, NOT_IN_BRANDS, OWN_NAMED, OWN_PLUGINS } from "./ownPlugins.ts";
 
 /** What `oxlint.dailies.config.ts` turns on, and where (slice-023b): every rule of the list, at warn. */
 
@@ -33,6 +33,8 @@ const atWarn = (rules: readonly unknown[]) =>
 const NOT_IN_TESTS = [...Object.keys(SMELLS), ...IN_SOURCE_ALONE];
 /** Turned on by an override, where each is read. */
 const PLACED: ReadonlySet<unknown> = new Set([...NOT_IN_TESTS, IN_TESTS_ALONE, NOT_IN_BRANDS]);
+
+export const DAILY_LINT_PLUGINS = ["oxlint-plugin-complexity", ...OWN_PLUGINS];
 
 export const DAILY_LINT_RULES = atWarn(
   DAILY_RULES.map(({ rule }) => rule).filter((rule) => !PLACED.has(rule)),
