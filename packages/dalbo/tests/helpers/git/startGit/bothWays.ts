@@ -3,6 +3,7 @@ import {
   type DalboFacts,
   type FactOf,
   purposeSchema,
+  type FilePath,
   filePathSchema,
   fileTextSchema,
   type SliceId,
@@ -204,3 +205,13 @@ export const withPart = async (): Promise<World> => {
   await defineSlice(at.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001"), purpose }));
   return at;
 };
+
+/** A checkout of the repo at `folder`, made as somebody would. */
+export const checkedOut = (at: World, folder: FilePath, ...lock: readonly Word[]) =>
+  at.git.processes.run(
+    toolSchema.parse("git"),
+    ["worktree", "add", ...lock, "--detach", folder, "refs/heads/main"].map((word) =>
+      toolArgSchema.parse(word),
+    ),
+    path("/repo"),
+  );

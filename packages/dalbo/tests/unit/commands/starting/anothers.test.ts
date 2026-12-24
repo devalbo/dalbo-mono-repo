@@ -2,16 +2,16 @@ import { branchNameSchema, type FilePath, filePathSchema, fileTextSchema } from 
 import { describe, expect, it } from "vitest";
 import type { ErrorCode } from "#src/commands/result.ts";
 import type { Word } from "#tests/helpers/git/startGit/repo.ts";
-import { type ProcessOutput, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
+import type { ProcessOutput } from "#src/adapters/ports.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import {
   allOf,
   BRANCH,
   byIn,
+  checkedOut,
   FOLDER,
   MARK,
   PART,
-  goneFrom,
   PLAN_PATH,
   purposeIn,
   refusal,
@@ -30,16 +30,13 @@ const TOP = path("/repo");
 const more = new Map([[path("more.md"), fileTextSchema.parse("more")]]);
 const inFolder = (name: Word): FilePath => filePathSchema.parse(`${FOLDER}/${name}`);
 
-/** A checkout of the repo at `folder`, made as somebody would. */
-const checkedOut = (at: World, folder: FilePath, ...lock: readonly Word[]) =>
-  at.git.processes.run(
-    toolSchema.parse("git"),
-    ["worktree", "add", ...lock, "--detach", folder, "refs/heads/main"].map((word) =>
-      toolArgSchema.parse(word),
-    ),
-    TOP,
-  );
 const marked = (at: World, mark: Word = MARK) => checkedOut(at, FOLDER, "--lock", "--reason", mark);
+/** The plan's file as this start would commit it. */
+const planOf = async () => {
+  const whole = await world();
+  await byIn(whole);
+  return new Map([[PLAN_PATH, fileTextSchema.parse(whole.files.get(inFolder(PLAN_PATH)))]]);
+};
 /** Each thing of another's, the refusal it gets, and how it's put there. */
 const MAIN = branchNameSchema.parse("main");
 const ANOTHERS: readonly (readonly [
@@ -103,17 +100,21 @@ const ANOTHERS: readonly (readonly [
     "its branch, its plan's commit changing another file",
     "BRANCH_EXISTS",
     async (at) => {
-      const whole = await world();
-      await byIn(whole);
-      const plan = fileTextSchema.parse(whole.files.get(inFolder(PLAN_PATH)));
       const changed = fileTextSchema.parse("{}");
-      at.git.grow(
-        BRANCH,
-        new Map([
-          [PLAN_PATH, plan],
-          [path("package.json"), changed],
-        ]),
-      );
+      at.git.grow(BRANCH, new Map([...(await planOf()), [path("package.json"), changed]]));
+    },
+  ],
+  [
+    "its branch, its plan's commit adding another file",
+    "BRANCH_EXISTS",
+    async (at) => void at.git.grow(BRANCH, new Map([...(await planOf()), ...more])),
+  ],
+  [
+    "its branch, its plan put right by a second commit",
+    "BRANCH_EXISTS",
+    async (at) => {
+      at.git.grow(BRANCH, new Map([[PLAN_PATH, fileTextSchema.parse("earlier")]]));
+      at.git.grow(BRANCH, await planOf());
     },
   ],
   [
@@ -191,30 +192,6 @@ describe("a start by --in, not as an earlier try was", () => {
 
     // Assert
     expect(results.map((each) => refusal(each)?.code)).toEqual(["PLAN_EXISTS", "BRANCH_EXISTS"]);
-  });
-});
-
-describe("a start by --in, its folder gone from the disk", () => {
-  it.each([
-    [
-      "its own mark",
-      MARK,
-      ["git worktree unlock /w/dalbo-044", "git worktree remove /w/dalbo-044"],
-    ],
-    ["another's lock", "a disk that's away", ["locked: a disk that's away"]],
-    ["no lock", null, ["git worktree remove /w/dalbo-044"]],
-  ])("says what clears it, git having it with %s", async (_with, mark, said) => {
-    // Arrange
-    const at = await world();
-    await (mark === null ? checkedOut(at, FOLDER) : marked(at, mark));
-    goneFrom(at);
-
-    // Act
-    const refused = refusal(await byIn(at));
-
-    // Assert
-    expect(refused?.code).toBe("FOLDER_TAKEN");
-    for (const words of said) expect(refused?.message).toContain(words);
   });
 });
 

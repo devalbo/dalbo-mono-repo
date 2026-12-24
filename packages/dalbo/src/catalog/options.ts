@@ -126,6 +126,7 @@ export const OPTIONS = [
     line: "its owner",
     mark: "safe",
   },
+  { id: "for", word: "--for", kind: "an agent", line: "only asks of this agent", mark: "safe" },
   {
     id: "all",
     word: "--all",

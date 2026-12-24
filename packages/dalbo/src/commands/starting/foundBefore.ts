@@ -12,6 +12,7 @@ import type { BranchHas, Worktree } from "#src/adapters/git/startLooks.contract.
 import type { StepsRunning } from "#src/adapters/git/runSteps.ts";
 import type { AddedFile, Context } from "#src/adapters/ports.ts";
 import { optionNamed } from "#src/catalog/said.ts";
+import { shellQuoted } from "#src/cli/words.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
 import { branchTaken, planTaken } from "#src/commands/sliceStartChecks.ts";
 
@@ -66,7 +67,8 @@ const folderTaken = <T>(folder: FilePath, why: ShownWords): CommandResult<T> =>
 
 /** A folder git still has and the disk doesn't: what clears it, its lock first where a start left it. */
 const folderGone = <T>({ folder, mark }: Looking, tree: Worktree): CommandResult<T> => {
-  const remove = commandLine(`git worktree remove ${folder}`);
+  const pasted = shellQuoted(folder);
+  const remove = commandLine(`git worktree remove ${pasted}`);
   if (tree.mark === null) {
     return failed(
       "FOLDER_TAKEN",
@@ -76,7 +78,7 @@ const folderGone = <T>({ folder, mark }: Looking, tree: Worktree): CommandResult
   return tree.mark === mark
     ? failed(
         "FOLDER_TAKEN",
-        message`${value(folder)} is gone, and git still has it, with this start's mark${lineBreak()}clear it, then run this again: ${commandLine(`git worktree unlock ${folder}`)}${lineBreak()}then: ${remove}`,
+        message`${value(folder)} is gone, and git still has it, with this start's mark${lineBreak()}clear it, then run this again: ${commandLine(`git worktree unlock ${pasted}`)}${lineBreak()}then: ${remove}`,
       )
     : folderTaken(folder, shownWords(`is gone, and git keeps it, locked: ${tree.mark}`));
 };
