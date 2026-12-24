@@ -66,7 +66,7 @@ type ByteCount = Inferred<typeof byteCountSchema>;
 const whyBadSchema = defaultBranded("WhyBadLine", z.string().min(1)).schema();
 type WhyBad = Inferred<typeof whyBadSchema>;
 /** Text of a log: whole, or a line of it. */
-type LogText = NonNullable<Parameters<TextEncoder["encode"]>[0]>;
+type LogText = ReturnType<FileText["slice"]>;
 
 /** A log read: each whole line parsed, a torn last line's bytes, and the first line not JSON. */
 export interface LogRead {
