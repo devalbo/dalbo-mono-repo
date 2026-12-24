@@ -115,7 +115,9 @@ bfg's tests of the pool, on a pool in a throwaway folder; the pool's size by its
 One check by itself, and three at once, with the pool and without.
 
 **Step 3, one check by itself:** `pnpm check --force` at `01e585c4a94caafd2c450a47d3f74d16fe064bad`, 2026-12-24 from 05:54 UTC, one run each, one
-after the other, no other check on the machine. Both passed, 46 tasks, none from the cache. **3% slower with the pool,** so the build goes on.
+after the other. Both passed, 46 tasks, none from the cache, 3% apart. **It's to be taken again: the machine wasn't quiet.** cl-vk7 ran unit
+tests, typechecks and part of two whole checks between 05:55 and 06:06 UTC (cl-vk7/479), in both runs, how much in each isn't known. A
+suite's usual time is worked out another way since, too (cl-rp1/542).
 
 |                                                 | Without the pool | With it, 13 workers |
 | ----------------------------------------------- | ---------------- | ------------------- |
@@ -127,23 +129,24 @@ after the other, no other check on the machine. Both passed, 46 tasks, none from
 | Its unit tests                                  | 78 s             | 25 s                |
 | Its scenarios                                   | 431 s            | 337 s               |
 
-The load is the mean of the one-minute load, read about each 13 s. One run each can't tell 3% from none. The load before the first was
+The load is the mean of the one-minute load, read about each 13 s. The load before the first was
 47, left from earlier work, and 27 before the second. A suite's row leaves out its wait for workers. Without the pool is
 `DALBO_RUN_HAS_WORKERS="1 0"`, which has every run take itself for one inside another. Every task that says its hash had the same one both times.
 
 ## Verification record
 
-| Step | Commit                                     | Verified by         | Came back                                                              |
-| ---- | ------------------------------------------ | ------------------- | ---------------------------------------------------------------------- |
-| 3    | `01e585c4a94caafd2c450a47d3f74d16fe064bad` | cl-rv1, its builder | `pnpm check --force` passed with the pool and without: 460 s and 447 s |
+| Step | Commit                                     | Verified by         | Came back                                                                                                             |
+| ---- | ------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 3    | `01e585c4a94caafd2c450a47d3f74d16fe064bad` | cl-rv1, its builder | `pnpm check --force` passed with the pool and without: 460 s and 447 s, other checks beside both, so it's taken again |
 
 ## What went differently from the plan, and why
 
 - **Two builders:** cl-ops1 to `de72ba31`, and cl-rv1 from there.
 - **A suite is long from 60 seconds, and not 120.** The sum of its files' times leaves out what each takes to start: `dalbo`'s unit tests
   sum to about 80 s, so at 120 they never waited, and once ran on 1 worker of 13 for 204 s.
-- **No suite waits for more workers than it has files** (cl-vk7/472), and a report of fewer files than there are now counts as none: a run
-  of one file by hand writes over the suite's report. A run of some files by hand still asks as the whole suite does.
+- **No suite waits for more workers than it has files** (cl-vk7/472), and a run of part of a suite never waits, nor for more than 4.
+- **A suite's usual time is kept in a file of its own, by whole runs alone** (cl-rp1/542): it was read from the last report, which a run of
+  one file or by `-t` writes over, so the next whole run took itself for short and had 1 worker.
 - **The minute for a test that starts a program is held as the test runs,** and not by a test that reads the files: a setup file in every
   run refuses the program before it starts. It doesn't see one started in a hook, or by `exec` through `promisify`.
 - **More tests had less than the minute than Design 9 names:** 26 files, about 220 tests, most in `integration`, `seams` and the stores'.

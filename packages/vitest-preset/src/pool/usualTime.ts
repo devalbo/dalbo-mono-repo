@@ -1,42 +1,44 @@
-import { existsSync, globSync, readFileSync } from "node:fs";
-import type { join } from "node:path";
+import { globSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { counted } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { configDefaults, type ViteUserConfig } from "vitest/config";
 import { z } from "zod";
+import { type TestKind, testReportOf } from "../reports.ts";
 import type { CheckWorkers, PoolClaim } from "./workerPool.contract.ts";
-import { workersSchema } from "./workerPool.contract.ts";
+import { poolClaimSchema, type workersSchema } from "./workerPool.contract.ts";
 
 /**
- * A suite's usual time, which how many workers it asks for goes by: its test files' times summed, from the report its
- * last run left (`.check/numbers/`). Summed, and not the run's own length, so it doesn't depend on how many workers
- * that run had. From bfg-mono-repo's usualTime.ts at 7ce6e0de0; what a long suite is, and its least, are ours (slice-031h).
+ * A suite's usual time, which how many workers it asks for goes by: its test files' times summed, from the report of its
+ * last whole run, and kept beside it, as a run of a part writes over the report (`.check/numbers/`). Summed, and not the
+ * run's own length, so it doesn't depend on how many workers that run had. From bfg-mono-repo's usualTime.ts at 7ce6e0de0; what a long suite is, and its least, are ours (slice-031h).
  */
 
 const timeSchema = counted("a moment in Vitest's report, in milliseconds", z.number());
 const filesSchema = counted("test files", z.number().int().nonnegative());
 
-/** As much of Vitest's JSON report as a usual time reads: each test file's start and end. */
+/** As much of Vitest's JSON report as a usual time reads: when its run started, and each test file's start and end. */
 const reportSchema = z.looseObject({
+  startTime: timeSchema,
   testResults: z.array(z.looseObject({ startTime: timeSchema, endTime: timeSchema })),
 });
 
-/** A suite's usual time, and how many files it has. */
-export interface Usual {
-  readonly ms: PoolClaim["since"];
-  readonly files: Inferred<typeof filesSchema>;
-}
+type Files = Inferred<typeof filesSchema>;
+type Ms = PoolClaim["since"];
+type Folder = ReturnType<typeof join>;
 
-type Files = Usual["files"];
+const usualSchema = z.strictObject({ usualMs: poolClaimSchema.shape.since });
+const usualFileOf = (root: Folder, kind: TestKind) =>
+  join(root, `.check/numbers/${kind}-usual.json`);
 
-const filesOfOne = (root: ReturnType<typeof join>, test: ViteUserConfig["test"]): Files =>
+const filesOfOne = (root: Folder, test: ViteUserConfig["test"]): Files =>
   globSync(test?.include ?? configDefaults.include, {
     cwd: root,
     exclude: test?.exclude ?? configDefaults.exclude,
   }).length;
 
 /** How many test files `config` runs from `root`: each of its projects' too, a file in two of them counted twice, as a report has it. */
-export const filesOf = (root: ReturnType<typeof join>, { test }: ViteUserConfig): Files =>
+export const filesOf = (root: Folder, { test }: ViteUserConfig): Files =>
   test?.projects === undefined
     ? filesOfOne(root, test)
     : test.projects.reduce<Files>(
@@ -46,16 +48,22 @@ export const filesOf = (root: ReturnType<typeof join>, { test }: ViteUserConfig)
         0,
       );
 
-/** The usual time in the report at `path`; none where there's none, or it isn't one. */
-export const usualIn = (path: ReturnType<typeof join>): Usual | undefined => {
-  if (!existsSync(path)) return undefined;
+/** The usual time kept for `kind`; none where none is kept, or it can't be read. */
+export const usualOf = (root: Folder, kind: TestKind): Ms | undefined => {
   try {
-    const { testResults } = reportSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-    const ms = testResults.reduce((sum, file) => sum + (file.endTime - file.startTime), 0);
-    return testResults.length === 0 ? undefined : { ms, files: testResults.length };
+    return usualSchema.parse(JSON.parse(readFileSync(usualFileOf(root, kind), "utf8"))).usualMs;
   } catch {
     return undefined;
   }
+};
+
+/** A whole run's usual time kept, from the report it left: none from a report older than `since`, as a run that was stopped leaves. */
+export const keepUsual = (root: Folder, kind: TestKind, since: Ms): void => {
+  const report = readFileSync(join(root, testReportOf(kind)), "utf8");
+  const { startTime, testResults } = reportSchema.parse(JSON.parse(report));
+  if (startTime < since || testResults.length === 0) return;
+  const usualMs = testResults.reduce((sum, file) => sum + (file.endTime - file.startTime), 0);
+  writeFileSync(usualFileOf(root, kind), JSON.stringify({ usualMs }));
 };
 
 type Workers = Inferred<typeof workersSchema>;
@@ -74,21 +82,31 @@ const PATIENCE_SHARE = 0.1;
 /**
  * A suite that's long, by `rules`, wants all it's let have, and no more than its files; a short one its share by its
  * time. One never run counts as long (cl-rp1/529): it has no usual time to wait a tenth of, so its least will do at once.
- * So does one whose report has fewer files than it has now, as a run of one file by hand leaves: that's no usual time of the suite's.
  */
 export const askedBy = (
-  usual: Usual | undefined,
+  usual: Ms | undefined,
   files: Files,
   most: Workers,
   rules: Pick<CheckWorkers, "longFromSeconds" | "leastForLong">,
 ): Asked => {
   const all = Math.max(1, Math.min(most, files));
-  if (usual === undefined || usual.files < files) {
+  if (usual === undefined) {
     return { want: all, least: Math.min(rules.leastForLong, all), patience: 0 };
   }
-  const share = Math.min(1, usual.ms / (rules.longFromSeconds * 1000));
+  const share = Math.min(1, usual / (rules.longFromSeconds * 1000));
   const want = Math.max(1, Math.min(all, Math.ceil(most * share)));
   return share < 1
     ? { want, least: undefined, patience: 0 }
-    : { want, least: Math.min(rules.leastForLong, want), patience: usual.ms * PATIENCE_SHARE };
+    : { want, least: Math.min(rules.leastForLong, want), patience: usual * PATIENCE_SHARE };
 };
+
+/** What a run of part of a suite asks: a long suite's least, or its files where they're fewer, and it never waits. */
+export const partAsks = (
+  files: Files,
+  most: Workers,
+  least: CheckWorkers["leastForLong"],
+): Asked => ({
+  want: Math.max(1, Math.min(most, files, least)),
+  least: undefined,
+  patience: 0,
+});

@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
 import { describe, expect, it, vi } from "vitest";
@@ -64,6 +64,32 @@ describe("a run about to run its tests", () => {
     expect(held.size).toBe(13);
     atExit.mock.calls[0]?.[0]();
     expect(held.size).toBe(0);
+  });
+
+  it("is guided by the last whole run's time, whatever ran since", () => {
+    const root = packageIn(SETTINGS);
+    const numbers = join(root, ".check", "numbers");
+    mkdirSync(numbers, { recursive: true });
+    /** A run given `args` whose one file took `ms`: how many workers it had. */
+    const ran = (args: NodeJS.Process["argv"], ms: ReturnType<typeof Date.now>) => {
+      const { host, atExit } = hostWith({ argv: [...RUN, ...args] });
+      const had = withWorkers(root, "unit", CONFIG, host).test?.maxWorkers;
+      const testResults = [{ startTime: 1000, endTime: 1000 + ms }];
+      const report = JSON.stringify({ startTime: 1000, testResults });
+      writeFileSync(join(numbers, "unit-tests.json"), report);
+      atExit.mock.calls[0]?.[0]();
+      return had;
+    };
+    const parts = [ran([], 60_000), ran(["one.test.ts"], 10), ran(["-t", "zzz"], 0)];
+    expect([...parts, ran([], 60_000)]).toEqual([13, 4, 4, 7]);
+  });
+
+  it("ends well with no report left, and keeps no time", () => {
+    const { host, atExit } = hostWith();
+    const root = packageIn(SETTINGS);
+    withWorkers(root, "unit", CONFIG, host);
+    expect(() => atExit.mock.calls[0]?.[0]()).not.toThrow();
+    expect(existsSync(join(root, ".check"))).toBe(false);
   });
 
   it("claims once, however many configs it loads", () => {

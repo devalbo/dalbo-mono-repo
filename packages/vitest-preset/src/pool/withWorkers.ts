@@ -4,11 +4,12 @@ import { shownWords } from "dalbo-brands";
 import type { ViteUserConfig } from "vitest/config";
 import { z } from "zod";
 import type { PackageRoot } from "../preset.ts";
-import { type TestKind, testReportOf } from "../reports.ts";
+import type { TestKind } from "../reports.ts";
 import { POOL_FILES } from "./poolFiles.ts";
 import { gotLine, waitingLine } from "./said.ts";
 import { checkWorkersIn, machineSettingsIn, poolSizeOf, poolsOf } from "./settings.ts";
-import { askedBy, filesOf, usualIn } from "./usualTime.ts";
+import { askedBy, filesOf, keepUsual, partAsks, usualOf } from "./usualTime.ts";
+import { isWhole } from "./wholeRun.ts";
 import { poolTaskSchema, workersSchema } from "./workerPool.contract.ts";
 import type { ConfigLoadedFor, Got, PoolClaim } from "./workerPool.contract.ts";
 import { claimWorkers } from "./workerPool.ts";
@@ -74,6 +75,15 @@ export const loadedFor = (host: Host): ConfigLoadedFor => {
   return args.includes("run") || args.includes("--run") ? "tests" : "watching";
 };
 
+/** Its usual time kept as it ends; where it can't be, the one before stays, and no suite fails for it. */
+const kept: typeof keepUsual = (...run) => {
+  try {
+    keepUsual(...run);
+  } catch {
+    // No report, as where Vitest was stopped, or a folder that can't be written.
+  }
+};
+
 /** The run's workers, claimed. Only settings that are wrong throw: the pool's own faults leave it with none. */
 const got = (root: PackageRoot, kind: TestKind, config: ViteUserConfig, host: Host): Got => {
   const repo = dirname(dirname(root));
@@ -82,9 +92,13 @@ const got = (root: PackageRoot, kind: TestKind, config: ViteUserConfig, host: Ho
   const poolSize = poolSizeOf(machineSettingsIn(home), host.cores);
   const pools = poolsOf(home, poolSize, rules);
   const most = Math.min(...pools.map(({ size }) => size));
+  const files = filesOf(root, config);
+  const whole = isWhole(kind, host.argv.slice(2));
   try {
     const { workers, claim, giveBack } = claimWorkers(pools, host.files, {
-      ...askedBy(usualIn(join(root, testReportOf(kind))), filesOf(root, config), most, rules),
+      ...(whole
+        ? askedBy(usualOf(root, kind), files, most, rules)
+        : partAsks(files, most, rules.leastForLong)),
       who: {
         pid: host.pid,
         workspace: rules.workspace,
@@ -93,7 +107,10 @@ const got = (root: PackageRoot, kind: TestKind, config: ViteUserConfig, host: Ho
       say: host.say,
       waitingLine,
     });
-    host.atExit(giveBack);
+    host.atExit(() => {
+      giveBack();
+      if (whole) kept(root, kind, claim.since);
+    });
     return { is: "workers", workers, poolSize, claim };
   } catch (error) {
     return { is: "no-pool", why: shownWords(String(error)) };
