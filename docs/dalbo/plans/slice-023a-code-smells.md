@@ -105,4 +105,5 @@ The check: 2 seconds on `main`, tried.
 - **2026-12-24 (UTC):** `main` merged in, with slice-031g; `pnpm quick` runs this package and its checks with no change. cl-rp1's four findings mended (cl-rp1/510): no plain types in `oxlint.config.ts`; which files are read, and who lists them, are among what makes a land the rules'; the fixture is run through the real oxlint by an integration test; and the log's two arguments are held.
 - **2026-12-24 (UTC):** `main` merged in, with slices 023b and 023c, and the list made: 9,719 smells in 179 rows, its `approvedBy` saying it isn't approved yet. knip is told of the plugin oxlint loads by its path.
 - **2026-12-24 (UTC):** `main` merged in, with slices 040 and 023g, and the list made afresh: 9,978 smells in 180 rows, 259 more than before, nearly all in the code those two slices brought to `packages/limits` and `packages/vitest-preset`.
-- **Next:** cl-rp1's read of this merge and the list; devalbo's yes, whose words go in it; `pnpm check`; the candidate.
+- **2026-12-24 (UTC):** the list approved by devalbo as it is: "i'm ok with 23a list as is... it's just supposed to get smaller anyway". `main` merged in once more, with the stress cases' mend: no count moved.
+- **Next:** `pnpm check`; cl-rp1's word on this head; the candidate.
