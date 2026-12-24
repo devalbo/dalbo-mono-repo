@@ -6,7 +6,7 @@ import { codeSmellsDaily, logTextSchema } from "#src/codeSmells/daily/command.ts
 
 /** `main`'s history as the dailies' part reads it, git stood in: each land with the list it left, and what else it changed. */
 
-/** One land: its list (null for none, words for one that isn't a list), the files it changed, and its oxlint where that's told. */
+/** One land: its list (null for none, words for one that isn't a list), the files it changed, and its oxlint, null where package.json can't be read. */
 interface Land {
   readonly list: CodeSmellsList | "{" | null;
   readonly changed?: readonly unknown[];
@@ -24,7 +24,10 @@ export const reportOver = (lands: readonly Land[], since: unknown = null) => {
         `${commitAt(at)}:code-smells.approved.json`,
         list === null || list === "{" ? list : JSON.stringify(list),
       ] as const,
-      [`${commitAt(at)}:package.json`, JSON.stringify({ devDependencies: { oxlint } })] as const,
+      [
+        `${commitAt(at)}:package.json`,
+        oxlint === null ? "{" : JSON.stringify({ devDependencies: { oxlint } }),
+      ] as const,
     ]),
   );
   const log = lands

@@ -1,6 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/tests/ratchets/codeSmells/check.test.ts at 7ce6e0de0. */
 import { describe, expect, it } from "vitest";
 import { listedTwice, listRaised, listToday, rowsAt, smellsJudged } from "#src/codeSmells/check.ts";
+import { siteFileSchema } from "#src/codeSmells/codeSmells.contract.ts";
 import { listOf, site } from "#tests/helpers/smells.ts";
 
 /** code-smells' counts against its list, and the list brought to them (src/codeSmells/check.ts). */
@@ -51,6 +52,29 @@ describe("smellsJudged, refusing", () => {
     });
   });
 
+  it("names a count's sites by file, then line, whatever order the lint gave them in", () => {
+    // Arrange
+    const [first, second] = [site("let", 2), site("let", 10)];
+    const other = { ...first, file: siteFileSchema.parse("packages/p/src/b.ts") };
+
+    // Act
+    const { lines } = smellsJudged(
+      [first, other, second, { ...other, line: second.line }, first],
+      listOf(),
+    );
+
+    // Assert
+    expect(lines.slice(1, -1)).toStrictEqual([
+      "    packages/p/src/a.ts:2",
+      "    packages/p/src/a.ts:2",
+      "    packages/p/src/a.ts:10",
+      "    packages/p/src/b.ts:2",
+      "    packages/p/src/b.ts:10",
+    ]);
+  });
+});
+
+describe("smellsJudged, refusing the list", () => {
   it("says to lower a row a count is under, and to take one out with none", () => {
     // Act
     const { lines } = smellsJudged([site("let", 1)], listOf(["any", 1], ["let", 3]));

@@ -144,6 +144,11 @@ wanted next is in [the backlog](docs/requirements.md).
   plain string or number in it is edited at all, it has to go down to zero naked types"). No check holds that: you do it, and reviews
   call it, the reconciler above all (devalbo: "let's not enforce that rule other than clankers "doing the right thing" about how to
   handle those files, and calling it on reviews", then "the reconciler should really watch for it").
+- **A package's code smells only go down** (slice-023a; devalbo, 2026-12-22, of what it asks day to day: "Yes, as in bfg (Recommended)"):
+  `code-smells` counts 23 in its source and its tests, and fails where a count isn't its row's in `code-smells.approved.json`. So a new
+  test has its `// Arrange`, `// Act` and `// Assert`, an import out of its folder is `#src/…` or `#tests/…`, and a new `let` is made up
+  for in its package. Take one out, and `node packages/lint/bin/codeSmells.ts --today` lowers the row, in the same commit. It's never
+  merged by hand: merge `main`, then `--today`. A row rises only with devalbo's words (`packages/lint/README.md`).
 - **dalbo will run in browsers** (devalbo, 2026-12-12: "i want this to be able to run in browsers
   eventually, so don't want to rely on node only libraries"): `node:*` only in adapters and Node's
   stores, `@evolu/*` only in `packages/store-evolu`; web APIs, and async, in the core.
@@ -303,7 +308,7 @@ Node 26.15.1 or later (`.nvmrc`; dalbo refuses an older one, the whole version c
 
 ```sh
 pnpm install
-pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, naked types, the secrets scan: every package, through moon
+pnpm check                        # typecheck, lint, unit tests with coverage, integration, property, the scenarios, approved exclusions, format, folder sizes, approved limits, what each package depends on, every test's tags, naked types, code smells, the secrets scan: every package, through moon
 pnpm check:all                    # the same from no cache, each scenario on every store it could differ on: before a land on main (slice-031d)
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
 pnpm stress                       # many real dalbos at once on throwaway stores, by themselves; pnpm stress:list names the cases

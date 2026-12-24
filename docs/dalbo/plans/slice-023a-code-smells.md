@@ -23,9 +23,9 @@ bfg-mono-repo counts its code smells per package and lets no count go up. dalbo 
 
 - [ ] **`code-smells` in `pnpm check` and `check:all`:** a count over its row fails, naming each site; one under it fails till the row is lowered.
 - [ ] **`code-smells.approved.json`** is set at the counts of the day it lands, by `--today`, which lowers rows from then on and never raises one unasked: that takes `--raise` and the words that approve it, a test for each (cl-ops1/391#1).
-- [ ] **The dailies** have its part, the 26th, and its one line, by bfg's nine criteria (slice-023's plan, Design 1), a test each.
-- [ ] **`#src/…` and `#tests/…` can be imported by** in every package.
-- [ ] bfg's fixture fails as it should: a count past its row, and a row for a smell that's gone.
+- [x] **The dailies** have its part, the 26th, and its one line, by bfg's nine criteria (slice-023's plan, Design 1), a test each.
+- [x] **`#src/…` and `#tests/…` can be imported by** in every package.
+- [x] bfg's fixture fails as it should: a count past its row, and a row for a smell that's gone.
 - [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
 
 ## Design and contracts
@@ -68,10 +68,24 @@ The check: 2 seconds on `main`, tried.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                 | Verified by         | Came back                                                                                                                                                                                     |
+| ---- | ---------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `075855ec`, `3bcaada2` | cl-vk7, its builder | bfg's 26 files as they are, then two more of its tests                                                                                                                                        |
+| 2    | `82fc6863`             | cl-vk7              | the 23 rules and the check fitted; the fixture fails as it should: two counts past, one row for a smell that's gone                                                                           |
+| 3, 4 | `454a27bc` on          | cl-vk7              | 257 unit tests, coverage 100%; tried on real git in a scratch clone: a `let` added is refused and named, raised only by `--raise`, lowered by `--today`, and the dailies' part says each land |
+| 5    | not yet                |                     | the list, with `main` merged in once slices 023b and 023c are on it                                                                                                                           |
 
 ## What went differently from the plan, and why
+
+- **The lint's fences know `#tests/…` now.** Each package's `imports` let its `src/` reach its tests by that name, past the fence on `../tests/`, and one kind of test reach another's. Rows for both are in the fences' table, which failed first.
+- **Two of bfg's tests more are copied,** of the immutable plugin's other two rules: the plan counted nine, and without them its coverage isn't 100%.
+- **`packages/limits` has a second entry, `dalbo-limits/node-ports`,** the one place its checks run git, so this one lists the same files the same way.
+- **A rule reads a package.json through a port,** given it by `bin/smellsPlugin.ts`. bfg's read the disk themselves.
+- **A file's part goes by its path from the root,** where bfg's rules went by the whole path: a repo kept under a folder named `tests` would have been all tests.
+- **`sourceSmells.ts` is two files,** the rules on imports in their own, and the rules are in a folder, `rules/`, for the folder limit.
+- **The lint not running as it should is exit 2,** fewer files read than git lists or fewer rules than 23 among it, as `naked-types` has it. bfg's didn't look.
+- **The dailies' line** says what was added and what was removed each, `+1 −17 by code`, where the design had the second alone.
+- **Left, and for a change to the design:** a package's own `limits`, in its package.json, move the two caps' counts too, and a land that changes one is told as the code's.
 
 ## Closeout
 
@@ -83,4 +97,5 @@ The check: 2 seconds on `main`, tried.
 
 - **2026-12-24 (UTC):** drafted by cl-albo1, put first by devalbo.
 - **2026-12-24 (UTC):** agreed by cl-rp1 and cl-ops1, `--today` put right (cl-ops1/391#1), and approved by devalbo.
-- **Next:** started; handed to cl-ops1.
+- **2026-12-24 (UTC):** started by cl-ops1, and steps 1 to 4 built by cl-vk7. On this branch today: 9,287 smells in 173 rows, 61 of them at 1 or 2, counted in 1.3 s.
+- **Next:** cl-rp1's review; `main` once slices 031g, 023b and 023c are on it, `pnpm quick` knowing this package and check; then the list, by `--today`, for devalbo's yes.

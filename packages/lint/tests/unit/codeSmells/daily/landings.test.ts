@@ -107,12 +107,9 @@ describe("a landing's kind", () => {
     expect(landings).toMatchObject([{ kind: "code" }]);
   });
 
-  it("is classification where oxlint's version changed", () => {
+  it.each([["1.99.0"], [null]])("is classification where oxlint went to %j", (oxlint) => {
     // Act
-    const { landings } = dailyOver([
-      START,
-      { ...START, changed: ["package.json"], oxlint: "1.99.0" },
-    ]);
+    const { landings } = dailyOver([START, { ...START, changed: ["package.json"], oxlint }]);
 
     // Assert
     expect(landings).toMatchObject([{ kind: "classification" }]);

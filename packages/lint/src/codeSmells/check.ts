@@ -57,6 +57,7 @@ const risen = (today: readonly SmellRow[], rows: readonly SmellRow[]): readonly 
 const sitesOf = (row: SmellRow, sites: readonly SmellSite[]): readonly ShownWords[] =>
   sites
     .filter((site) => keyOf(site) === keyOf(row))
+    .toSorted((a, b) => (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1))
     .map(({ file, line }) => shownWords(`    ${file}:${String(line)}`));
 
 /** What's said of each row above today's count. */
