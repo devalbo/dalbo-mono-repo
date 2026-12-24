@@ -124,10 +124,16 @@ A start by `--in`, by step, beside the two blocks: slices 023d's and 045b's took
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                                     | Verified by | Came back                                                                                                                                                                                           |
+| ---- | ------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2    | `ee3ad6b57f35dfc0ef61b23dd428144cb490bca6` | cl-vk7      | dalbo's unit tests, 2,114 at 100%; its integration tests, 147; its seam tests, 104; the 20 scenarios with "start" in their names; types, lint and the repo's own checks. Not the whole `pnpm check` |
 
 ## What went differently from the plan, and why
+
+- **The branch began with the contract's first version** (blob `bfb4f358`), where `records` has the approved fourth (`81d92607`). The fourth was put in its place before anything was built.
+- **The steps' folder is `src/adapters/git/`, and `git.ts` is in it.** A folder more beside `git.ts` made 13 entries, and a folder may hold 12.
+- **The folder's mark isn't in the contract's file.** It spells `slice start`, and a command's words come from the catalog alone, by a test. Step 3 makes it from there.
+- **`startSlice` is given the plan's hash beside its path,** since the step that writes the plan names it.
 
 ## Closeout
 
