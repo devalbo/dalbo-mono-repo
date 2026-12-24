@@ -60,6 +60,7 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
       "tests/integration/steps/commitMsgSteps.ts",
       "tests/integration/steps/records/locksSteps.ts",
       "tests/integration/steps/records/checkpointSteps.ts",
+      "tests/integration/steps/records/configSteps.ts",
       "tests/integration/steps/sliks/sliksSteps.ts",
       "tests/integration/steps/sliks/pagesSteps.ts",
       "tests/integration/steps/sliks/migrateSteps.ts",

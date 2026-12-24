@@ -12,7 +12,7 @@ import type {
 import { configInvalidError, usingBackup } from "./configWords.ts";
 import { settingsSchema } from "./declared.ts";
 import { judge, sectionsIn } from "./judge.ts";
-import { EVERY_SECTION } from "./sections/every.ts";
+import { SECTIONS } from "./sections/every.ts";
 
 /**
  * The workspace's config (slice-043): `config.json` under the JSON store's root, and dalbo's copy of the last right one
@@ -58,11 +58,11 @@ export const configOver =
         at === null
           ? [ABSENT, ABSENT]
           : await Promise.all([files.found(at.file), files.found(at.backup)]);
-      const judging = judge(EVERY_SECTION, file, backup);
+      const judging = judge(SECTIONS, file, backup);
       if (at !== null && judging.keep !== null) {
         await files.keep(at.backup, judging.keep).catch((thrown: unknown) => {
           said(
-            message`dalbo: ${text(CONFIG_FILE)} is right, and its copy can't be written: ${text(whyOf(thrown))}. A slip in it later has no right one to go back to`,
+            message`dalbo: ${text(CONFIG_FILE)} is right, and its copy, ${text(STORE_FILES.configBackup)}, can't be written: ${text(whyOf(thrown))}. A slip in it later has no right one to go back to`,
           );
         });
       }

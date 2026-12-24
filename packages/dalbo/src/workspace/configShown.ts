@@ -15,8 +15,11 @@ const HEADED = {
   does: "WHAT IT DOES",
 } as const;
 
-const short = (words: SettingStanding["shipped"]) =>
-  words.length > LONGEST ? `${words.slice(0, LONGEST - 1)}…` : words;
+/** A value as it fits its line: half an emoji, where the cut falls inside one, dropped. */
+const short = (words: SettingStanding["shipped"]) => {
+  const cut = words.slice(0, LONGEST - 1).replace(/[\uD800-\uDBFF]$/u, "");
+  return words.length > LONGEST ? `${cut}…` : words;
+};
 
 /** A setting's value now, on a line: with what it comes to, or that alone where the value's too long. */
 const nowSaid = ({ now, comesTo }: SettingStanding) => {
