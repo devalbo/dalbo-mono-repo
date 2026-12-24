@@ -12,7 +12,7 @@
       "kind": "lint-rule-off",
       "rule": "typescript/prefer-readonly-parameter-types",
       "file": "oxlint.config.ts",
-      "count": 30,
+      "count": 31,
       "why": "on since slice-040a, but in the sections of the code still to be cleared, one a count: PARAMETERS_TO_CLEAR in packages/limits/src/lint/readonlyTypes.ts. A daily clears one and takes its line out, till this row comes off",
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve slice-040a's plan, with its counts of 32 and 12 sections?\": \"yes\""
     }

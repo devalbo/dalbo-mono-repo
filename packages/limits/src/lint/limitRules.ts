@@ -1,8 +1,8 @@
 import { defaultBranded } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { LIMITS, limitsWith } from "../limits.ts";
-import type { Limits, Most, Overrides } from "../limits.ts";
+import { LIMITS, limitsWith } from "#src/limits.ts";
+import type { Limits, Most, Overrides } from "#src/limits.ts";
 
 /**
  * The lint's rules for the style guide's limits (slice-017, Design 2), from bfg-mono-repo's

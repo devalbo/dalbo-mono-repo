@@ -1,13 +1,17 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { COLLECTIONS_TO_CLEAR, PARAMETERS_TO_CLEAR } from "../../src/lint/readonlyTypes.ts";
-import { plantedTypesSchema, typesLinted } from "../helpers/fences/typesLinted.ts";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
+import { COLLECTIONS_TO_CLEAR, PARAMETERS_TO_CLEAR } from "#src/lint/readonlyTypes.ts";
+import { plantedTypesSchema, typesLinted } from "#tests/helpers/fences/typesLinted.ts";
 
 /**
  * What a function is given, it can't change (slice-040a): each kind of type planted in a section that's clear, and linted by
  * the repo's own config; and the sections still to be cleared, each let off its own rule alone.
  */
+
+/** Its tests start oxlint (slice-031h). */
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 /** A section that was cleared first, and has no block. */
@@ -88,10 +92,6 @@ describe("a type that can be changed", () => {
 
 describe("the sections still to be cleared", () => {
   const sections = [...new Set([...PARAMETERS_TO_CLEAR, ...COLLECTIONS_TO_CLEAR])];
-  const [parameters, collections]: readonly (readonly unknown[])[] = [
-    PARAMETERS_TO_CLEAR,
-    COLLECTIONS_TO_CLEAR,
-  ];
 
   it("are each let off the rules it's listed for, and no other", async () => {
     // Arrange
@@ -107,8 +107,8 @@ describe("the sections still to be cleared", () => {
       sections.map((section) => ({
         section,
         as: [
-          ...(parameters?.includes(section) === true ? [] : ["parameter"]),
-          ...(collections?.includes(section) === true ? [] : ["collection"]),
+          ...(PARAMETERS_TO_CLEAR.includes(section) ? [] : ["parameter"]),
+          ...(COLLECTIONS_TO_CLEAR.includes(section) ? [] : ["collection"]),
         ],
       })),
     );

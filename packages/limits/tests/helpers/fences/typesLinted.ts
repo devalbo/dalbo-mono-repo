@@ -14,25 +14,24 @@ import { z } from "zod";
 const PACKAGE = join(import.meta.dirname, "..", "..", "..");
 const ROOT = join(PACKAGE, "..", "..");
 
-/** The two rules, by what each keeps from being changed. */
+/** What a rule here keeps from being changed. */
+const refusedAsSchema = z.enum(["parameter", "collection"]);
+export type RefusedAs = Inferred<typeof refusedAsSchema>;
+/** The rule that does, as the lint names it. */
 const RULES = {
-  "typescript(prefer-readonly-parameter-types)": "parameter",
-  "typescript(no-restricted-types)": "collection",
-} as const;
-const codeSchema = z.enum([
-  "typescript(prefer-readonly-parameter-types)",
-  "typescript(no-restricted-types)",
-]);
+  parameter: "typescript(prefer-readonly-parameter-types)",
+  collection: "typescript(no-restricted-types)",
+};
+const pathSchema = defaultBranded("PlantedPath", z.string().min(1)).schema();
+const ruleSchema = defaultBranded("LintRuleSaid", z.string().min(1)).schema();
 const saidSchema = z.object({
-  diagnostics: z.array(z.object({ code: z.unknown(), filename: z.unknown() })),
+  diagnostics: z.array(z.object({ code: ruleSchema, filename: pathSchema })),
 });
 
-const pathSchema = defaultBranded("PlantedPath", z.string().min(1)).schema();
 const plantedCodeSchema = defaultBranded("PlantedCode", z.string().min(1)).schema();
 /** One file to lint: where it is in the repo, and its text. */
 export const plantedTypesSchema = z.strictObject({ at: pathSchema, code: plantedCodeSchema });
 type PlantedTypes = Inferred<typeof plantedTypesSchema>;
-export type RefusedAs = (typeof RULES)[keyof typeof RULES];
 
 const CONFIG = `
 import config from ${JSON.stringify(join(ROOT, "oxlint.config.ts"))};
@@ -60,7 +59,7 @@ export const typesLinted = async (
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, code);
   }
-  const { promise, resolve } = Promise.withResolvers<unknown>();
+  const { promise, resolve } = Promise.withResolvers<Inferred<typeof saidSchema>>();
   execFile(
     join(ROOT, "node_modules", ".bin", "oxlint"),
     [
@@ -73,14 +72,12 @@ export const typesLinted = async (
     ],
     { cwd: folder, maxBuffer: 64 * 1024 * 1024 },
     (_exit, stdout) => {
-      resolve(JSON.parse(stdout));
+      resolve(saidSchema.parse(JSON.parse(stdout)));
     },
   );
-  const { diagnostics } = saidSchema.parse(await promise);
+  const { diagnostics } = await promise;
   return rows.map((_row, index) => {
-    const said = diagnostics
-      .filter(({ filename }) => String(filename).startsWith(`${index}/`))
-      .flatMap(({ code }) => codeSchema.safeParse(code).data ?? []);
-    return codeSchema.options.filter((code) => said.includes(code)).map((code) => RULES[code]);
+    const said = diagnostics.filter(({ filename }) => filename.startsWith(`${index}/`));
+    return refusedAsSchema.options.filter((as) => said.some(({ code }) => code === RULES[as]));
   });
 };

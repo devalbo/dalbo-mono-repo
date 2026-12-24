@@ -18,10 +18,21 @@ export {
   limitRules,
   packageFolderSchema,
   sharedLimitRules,
-} from "./lint/limitRules.ts";
+} from "#src/lint/limitRules.ts";
 export { packagesIn } from "./folderSizes/sizes.ts";
 export { fileTextSchema, readJson } from "./ports.ts";
 export type { FileText, JsonRead, ListPaths, Ports, PortsAt, ReadText } from "./ports.ts";
 export { failing, folderPathSchema, passing, repoPathSchema } from "./report.ts";
 export type { CheckReport, FolderPath, RepoPath } from "./report.ts";
-export type { LimitOverride, LimitRules, PackageFolder, PackageLimits } from "./lint/limitRules.ts";
+export type {
+  LimitOverride,
+  LimitRules,
+  PackageFolder,
+  PackageLimits,
+} from "#src/lint/limitRules.ts";
+export {
+  COLLECTIONS_TO_CLEAR,
+  PARAMETERS_TO_CLEAR,
+  READONLY_COLLECTIONS,
+  READONLY_PARAMETERS,
+} from "#src/lint/readonlyTypes.ts";

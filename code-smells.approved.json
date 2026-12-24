@@ -17,7 +17,7 @@
       "package": ".",
       "part": "src",
       "smell": "subfolder-import",
-      "most": 5
+      "most": 4
     },
     {
       "package": "packages/brands",
@@ -424,7 +424,7 @@
       "package": "packages/limits",
       "part": "src",
       "smell": "let",
-      "most": 2
+      "most": 1
     },
     {
       "package": "packages/limits",
@@ -449,7 +449,7 @@
       "package": "packages/limits",
       "part": "src",
       "smell": "unknown",
-      "most": 40
+      "most": 36
     },
     {
       "package": "packages/limits",
@@ -475,7 +475,7 @@
       "package": "packages/limits",
       "part": "tests",
       "smell": "folder-reach",
-      "most": 53,
+      "most": 49,
       "approvedBy": "devalbo, 2026-12-24, asked \"Do you approve the 59 extra smells from slice-023e, and a one-time raise for slices 043 and 040a covering only code written before the list?\": \"only extra smells for 23e, then have clankers merge in main and clean up 43 and 40a\""
     },
     {
@@ -1125,7 +1125,7 @@
       "package": "packages/vitest-preset",
       "part": "tests",
       "smell": "unknown",
-      "most": 74,
+      "most": 71,
       "approvedBy": "devalbo, 2026-12-24, told it's 21 rows, 9,978 smells to 10,163, asked \"Do you approve the 185 extra smells from slice-031h, so cl-vk7 can write your approval into slice-023a's list?\": \"1 - ok\""
     }
   ]

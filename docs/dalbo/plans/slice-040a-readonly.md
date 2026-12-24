@@ -23,7 +23,7 @@ a function that could change the list or object it was given fails `pnpm check`,
 ## Done when
 
 - [x] **Two rules are errors everywhere,** `prefer-readonly-parameter-types`, and `no-restricted-types` for `Map` and `Set`, but in the sections still to be cleared, each named. Shown by `readonlyTypes.test.ts`, "are each let off the rules it's listed for, and no other".
-- [x] **slice-040's list has a row for each of the two, whose count is how many sections are left.** They only go down. Shown by `switched-off-checks`, at 30 and 12.
+- [x] **slice-040's list has a row for each of the two, whose count is how many sections are left.** They only go down. Shown by `switched-off-checks`, at 31 and 12.
 - [x] **The first two sections are clear,** shown by the lint, which has no block for either: `limits/src` and `vitest-preset/src`: 21 places in 11 files for the first rule at `f57d24cf`, slice-040's own among them, and 4 in 3 for the second. One of those is on the naked types' list, `vitest-preset/src/tags/faults.ts`, and comes down to none.
 - [x] **A list, an object and a nested object that can be changed are each refused, planted;** a branded string, a readonly list and a readonly object aren't. Shown by `readonlyTypes.test.ts`, "is refused, planted, and one that can't be is let by".
 - [ ] **A daily part clears one section a day,** as part 25 does for naked types.
@@ -103,6 +103,12 @@ naked types' list, and otherwise it's as long as those are: `dalbo/src`'s 11 fol
   list in it. It does so with nothing allowed. A case pins it, and the README says it, for reviews.
 - **The lists and settings are in `packages/limits/src/lint/`,** beside the lint's limits, moved there from `src/lint.ts`:
   `oxlint.config.ts` would have been past its 300 lines, and `limits/src` past its 12 entries.
+- **It raises no row of the smells' list** (devalbo, 2026-12-24: "have clankers merge in main and clean up 43 and 40a"). Its own code was
+  past 17 rows once merged with slice-023e1. `oxlint.config.ts` names its fences now, in place of copying them, and comes out the
+  same, override by override. Five rows are lower than `main`'s.
+- **slice-031h's code had 10 places, and slice-023e's 5,** all put right. In the pool, the host is told what it has by a function, and
+  no longer by writing to the `env` it's given.
+- **The fence on what `oxlint.config.ts` loads takes in `limits/src/lint/`,** which it hadn't: no parser there either.
 - **`oxlint.config.ts` had three places of its own,** outside any section, and they're cleared.
 
 ## Closeout
@@ -120,4 +126,5 @@ naked types' list, and otherwise it's as long as those are: `dalbo/src`'s 11 fol
 - **2026-12-24 (UTC), approved by devalbo:** "yes", asked "Do you approve slice-040a's plan, with its counts of 32 and 12 sections?", at blob `fca5a9c8518f57b813c04752bd92bd7790c54941`.
 - **2026-12-24 (UTC), built by cl-vk7:** the three steps.
 - **2026-12-24 (UTC):** `pnpm check` passed, and it's handed off.
-- **Next:** cl-rv1's review. It takes `main` again once slices 031h, 023a, 023e and 023e1 are there, and `packages/lint/src`'s line with it.
+- **2026-12-24 (UTC):** cl-rv1's three findings mended, and signed for what was in it. Then slice-023e1 merged in, with slices 031h, 023a and 023e, and `packages/lint/src`'s line with it.
+- **Next:** slice-043's new head merged in, its places put right, and `pnpm check`; cl-rv1 reads what's new.

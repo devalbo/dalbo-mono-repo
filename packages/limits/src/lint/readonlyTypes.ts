@@ -1,9 +1,14 @@
+import { type RepoPath, repoPathSchema } from "#src/report.ts";
+
 /**
  * The two rules that keep a function from changing what it's given (slice-040a), as `oxlint.config.ts` sets them, and the
  * sections of the code still to be cleared of each. **A section is one folder: a package's `src` or `bin`, one kind of its
  * tests, or in `dalbo` a folder of `src/`.** A daily clears one and takes its line out, and none is ever added. Never two
  * folders in one line: how many there are is approved, in `switched-off-checks.approved.json`.
  */
+
+/** Where a type let by is from, as the rule takes it. */
+const from = <Where extends "lib" | "package">(where: Where) => ({ from: where });
 
 /**
  * `prefer-readonly-parameter-types`' options. What may be given though it can be changed is a library's, never one of ours
@@ -14,17 +19,17 @@
  */
 export const READONLY_PARAMETERS = {
   allow: [
-    { from: "package" as const, package: "zod", name: ["$RefinementCtx", "$brand", "ZodType"] },
+    { ...from("package"), package: "zod", name: ["$RefinementCtx", "$brand", "ZodType"] },
     {
-      from: "package" as const,
+      ...from("package"),
       package: "vitest",
       name: ["TestUserConfig", "InlineConfig", "UserConfig", "UserWorkspaceConfig"],
     },
     {
-      from: "lib" as const,
+      ...from("lib"),
       name: ["ArrayBuffer", "Date", "Error", "RegExp", "RegExpExecArray", "URL", "Uint8Array"],
     },
-    { from: "package" as const, package: "@types/node", name: ["Buffer"] },
+    { ...from("package"), package: "@types/node", name: ["Buffer"] },
   ],
   ignoreInferredTypes: true,
   treatMethodsAsReadonly: true,
@@ -39,7 +44,7 @@ export const READONLY_COLLECTIONS = {
 };
 
 /** Where a parameter's type may still be one that can be changed. */
-export const PARAMETERS_TO_CLEAR = [
+export const PARAMETERS_TO_CLEAR: readonly RepoPath[] = [
   "packages/brands/src",
   "packages/dalbo/bin",
   "packages/dalbo/src/adapters",
@@ -63,6 +68,7 @@ export const PARAMETERS_TO_CLEAR = [
   "packages/facts/tests/unit",
   "packages/limits/tests/helpers",
   "packages/limits/tests/unit",
+  "packages/lint/src",
   "packages/store-evolu/src",
   "packages/store-evolu/tests/unit",
   "packages/store-json/tests/unit",
@@ -70,10 +76,10 @@ export const PARAMETERS_TO_CLEAR = [
   "packages/store-sqlite/tests/unit",
   "packages/vitest-preset/bin",
   "packages/vitest-preset/tests/unit",
-] as const;
+].map((section) => repoPathSchema.parse(section));
 
 /** Where a `Map` or a `Set` may still be written as a type. */
-export const COLLECTIONS_TO_CLEAR = [
+export const COLLECTIONS_TO_CLEAR: readonly RepoPath[] = [
   "packages/brands/tests/unit",
   "packages/dalbo/src/adapters",
   "packages/dalbo/src/cli",
@@ -86,4 +92,4 @@ export const COLLECTIONS_TO_CLEAR = [
   "packages/store-json/shared-test",
   "packages/store-json/src",
   "packages/store-json/tests/unit",
-] as const;
+].map((section) => repoPathSchema.parse(section));

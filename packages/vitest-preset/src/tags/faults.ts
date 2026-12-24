@@ -31,7 +31,6 @@ export const isTestId = ({ tag }: Written): boolean => cut(tag).group === "test-
 export const retiredBy = (tag: Tag, retired: readonly RetiredTag[]): RetiredTag | undefined =>
   retired.find(({ was }) => [tag, cut(tag).group].some((said) => said === String(was)));
 
-const TAKES_SEVERAL: ReadonlySet<unknown> = new Set(SEVERAL);
 const ON_ITS_OWN: readonly Tagged["on"][] = ["scenario", "examples", "test"];
 
 /** One thing that carries tags: what it's under, outermost first, and the first test under it, if it isn't one. */
@@ -111,7 +110,7 @@ const faultOf = (
   if (retiredBy(written.tag, retired) !== undefined) return found("TAG_RETIRED");
   if (!testTagSchema.safeParse(written.tag).success) return found("TAG_NOT_KNOWN");
   const { group, value } = cut(written.tag);
-  const said = TAKES_SEVERAL.has(group)
+  const said = SEVERAL.some((each) => each === group)
     ? undefined
     : before.find(({ tag }) => cut(tag).group === group);
   if (said !== undefined) return found("TAG_SAID_TWICE", { file: carrying.file, line: said.line });
