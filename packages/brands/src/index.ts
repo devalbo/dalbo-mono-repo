@@ -16,6 +16,7 @@ export {
   uncheckedBrand,
 } from "./declaredLeaves.ts";
 export type { FreeText, NonEmptyFreeText, ShownWords } from "./declaredLeaves.ts";
+export { type CheckExit, checkExitSchema } from "./checkExit.ts";
 export { isNfcText, NFC_TEXT, typedText } from "./nfcText.ts";
 export type { DeepReadonly, Immutable, Inferred } from "./inferred.ts";
 export { NotBuilt, notBuilt } from "./notBuilt.ts";
