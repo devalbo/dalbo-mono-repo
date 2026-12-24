@@ -70,14 +70,15 @@ const linksIn = (printed: LinksPrinted): readonly Link[] | null => {
   }
 };
 
-/** Each path git lists, and each folder over one: what's there on every machine, by its name's own case. */
+/** Each path git lists, each folder over one, and the top one, which linkinator calls `./`: what's there on every machine, by its name's own case. */
 const placesIn = (paths: readonly RepoPath[]): ReadonlySet<unknown> =>
-  new Set(
-    paths.flatMap((path) => {
+  new Set([
+    ".",
+    ...paths.flatMap((path) => {
       const parts = path.split("/");
       return parts.map((_part, index) => parts.slice(0, index + 1).join("/"));
     }),
-  );
+  ]);
 
 /** A link's own path: no heading, no folder's last stroke, and its `%20`s as they're named on disk. */
 const pathOf = ({ url }: Link): unknown => {

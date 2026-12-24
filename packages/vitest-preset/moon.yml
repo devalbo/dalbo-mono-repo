@@ -7,7 +7,8 @@ workspace:
     exclude: ["contract"]
 tasks:
   # A test reads every task's inputs (slice-031a, item 210), another the names of every package's configs (slice-031e), and
-  # another the root's scripts and where each check runs (slice-038a).
+  # another the root's scripts and where each check runs (slice-038a). One runs oxlint for the rules it has and those the
+  # check holds (slice-023b), so what the check's config reads is here too.
   coverage:
     inputs:
       [
@@ -18,6 +19,11 @@ tasks:
         "/packages/*/vitest*.config.*",
         "/package.json",
         "/dev-checks.json",
+        "/oxlint.config.ts",
+        "/packages/limits/src/**/*",
+        "/pnpm-workspace.yaml",
+        "/packages/*/package.json",
+        "/archive/dalbo/package.json",
       ]
   # The same, for `pnpm quick`: a test holds the two together (slice-031g).
   quick-unit:
@@ -30,4 +36,9 @@ tasks:
         "/packages/*/vitest*.config.*",
         "/package.json",
         "/dev-checks.json",
+        "/oxlint.config.ts",
+        "/packages/limits/src/**/*",
+        "/pnpm-workspace.yaml",
+        "/packages/*/package.json",
+        "/archive/dalbo/package.json",
       ]
