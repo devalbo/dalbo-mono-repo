@@ -49,14 +49,14 @@ not built yet, in dalbo:
 
 ## Done when
 
-- [ ] `dalbo view roadmap` shows what's being built or owned, three columns, and how many more are open (ROAD-07).
-- [ ] `--show-grid` draws lines for a person; `view roadmap plan` is refused, `NOT_BUILT`, naming item 101 (ROAD-08).
-- [ ] `dalbo view roadmap full` shows every open slice from its rows, in Design 2's order (ROAD-01, 02).
-- [ ] A column dalbo can't fill says `not built` in each row, and what brings it under the table (ROAD-03).
-- [ ] Once what brings a column has landed, the view says that column is overdue (ROAD-04).
-- [ ] `--format markdown` gives the same rows and columns as `table` (ROAD-05).
-- [ ] `dalbo view` lists the views there are (ROAD-06).
-- [ ] The catalog, the README, `commands.md` and `concepts.md` have it.
+- [x] `dalbo view roadmap` shows what's being built or owned, three columns, and how many more are open (ROAD-07).
+- [x] `--show-grid` draws lines for a person; `view roadmap plan` is refused, `NOT_BUILT`, naming item 101 (ROAD-08).
+- [x] `dalbo view roadmap full` shows every open slice from its rows, in Design 2's order (ROAD-01, 02).
+- [x] A column dalbo can't fill says `not built` in each row, and what brings it under the table (ROAD-03).
+- [x] Once what brings a column has landed, the view says that column is overdue (ROAD-04).
+- [x] `--format markdown` gives the same rows and columns as `table` (ROAD-05).
+- [x] `dalbo view` lists the views there are (ROAD-06).
+- [ ] The catalog and the README have it. `commands.md` and `concepts.md` are on `records`: their words are in the hand-off.
 
 ## Design and contracts
 
@@ -139,12 +139,28 @@ not built yet, in dalbo:
 
 `view roadmap` beside `slices`, on the shared store.
 
+**Built, 2026-12-23, on a scratch store of 40 slices and not the shared one,** which only `main`'s dalbo opens. On the three stores
+together, the median of 12 runs each, taken in turn: `slices` 384 ms, `view roadmap` 382 ms, `view roadmap full` 388 ms. Working the rows
+out and printing them takes 10 ms, over all of this repo's own.
+
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit     | Verified by         | Came back                                                                                                                                                                                  |
+| ---- | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1, 2 | `339cc315` | cl-rv1, its builder | 26 scenarios pass, on the stores together; 1,967 unit tests, coverage 100%. 20 faults planted in the code: five passed at first, each has a case now, and one of those cases found a crash |
+| 2    | `339cc315` | cl-rv1              | over the rows in this repo's `store/`: `full` is the by-hand script's, all 54 lines the same; `short` has the same 15 slices, in Design 2's order, a part set in where its parent is shown |
 
 ## What went differently from the plan, and why
+
+- **`short` sets a part in under its parent,** where both are shown, as slice-038b under slice-038: the contract's `depth` says so of
+  every row. The by-hand script has all of `short` at the left, so the two differ there too, beside the order.
+- **A slice with no state is above some being built,** in `short`: it's where its soonest open part is, by Design 2, and the part is under it.
+- **`short` is of the open alone, whatever `--state` asks,** so `view roadmap --state landed-on-main` says `nothing open for that`. The plan
+  has it of `--all` and not of `--state`; the build crashed there till a case found it (ROAD-07h, added).
+- **Nothing's said of more open where there's none,** and not `0 more open`.
+- **`--show-grid` draws to 100 columns where there's no terminal,** as the by-hand script does. A name is left 20 at least.
+- **A port more, `Context.terminalAcross`,** the terminal's columns, for the grid.
+- **`dalbo view` alone opens no store,** so it needs no author.
 
 ## Closeout
 
@@ -165,4 +181,5 @@ not built yet, in dalbo:
 - **2026-12-23:** the contract signed off by cl-vk7, cl-rv1 and cl-rp1, and cl-rp1's names that say which (374#10): `SliceParts`, `RoadmapHoleListed`, `RoadmapHoleStanding`, in.
 - **2026-12-23:** approved again, and started. Its cases are cl-rv1's, `checks/view.feature` at blob `092aad0f074f96af16cecb8924f459de61ea5185`, so somebody else reads them against the contract before the build is handed off.
 - **2026-12-23, after its start:** read against `main` when devalbo asked whether it was up to date, which cl-albo1 hadn't done. `src/views/` would be a 13th entry in `src/`; `NOT_BUILT` was to come from slice-041, which comes after; the Goal and Done when were from before the flavors. cl-rv1 told, for its own copy.
-- **Next:** cl-rv1 builds it.
+- **2026-12-23:** built by cl-rv1, both steps. The whole of `short` and `full` work, and `plan` is refused.
+- **Next:** `pnpm check`, then handed off: cl-vk7 reads the cases against the contract, and whoever reviews it the build.
