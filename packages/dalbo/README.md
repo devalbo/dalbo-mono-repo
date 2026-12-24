@@ -143,6 +143,8 @@ From the repo's root: `pnpm dalbo <command>`.
   part, or gone, the whole of that copy is in force: each command that reads a setting says so on stderr, `poll` at the top of
   what it prints, and `dalbo config` says each fault and exits 1. With no right copy either, such a command is refused,
   `CONFIG_INVALID`, which takes the place of `FLAGS_INVALID`.
+  `branchNaming`'s rules are held to their shape alone: one that can't work, as `"("`, is taken as right, and nothing says so.
+  slice-003c, the first to read them, brings that check (backlog item 260).
 - **Whose a database file is, by its name** (slice-003a1). Evolu's databases are SQLite files too,
   so the names keep them apart, constants in `packages/facts/src/stores/storeWhere.ts` (`STORE_FILES`):
 
