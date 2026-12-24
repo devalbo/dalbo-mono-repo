@@ -70,15 +70,44 @@ const linksIn = (printed: LinksPrinted): readonly Link[] | null => {
   }
 };
 
+/** Each path git lists, and each folder over one: what's there on every machine, by its name's own case. */
+const placesIn = (paths: readonly RepoPath[]): ReadonlySet<unknown> =>
+  new Set(
+    paths.flatMap((path) => {
+      const parts = path.split("/");
+      return parts.map((_part, index) => parts.slice(0, index + 1).join("/"));
+    }),
+  );
+
+/** A link's own path: no heading, no folder's last stroke, and its `%20`s as they're named on disk. */
+const pathOf = ({ url }: Link): unknown => {
+  const path = url.replace(/[#?].*$/u, "").replace(/\/$/u, "");
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+};
+
 /** What's wrong with a broken link: its file answers and its heading isn't in it, it isn't there, or it can't be told. */
-const wrongWith = ({ status }: Link): ShownWords => {
+const wrongWith = ({ state, status }: Link): ShownWords => {
+  if (state === "OK")
+    return shownWords("git has nothing of that name: look at its case, or it's ignored");
   if (status === 200) return shownWords("no such heading in it");
   return shownWords(
     status === 404 ? "not there" : `linkinator got ${String(status ?? "no answer")} for it`,
   );
 };
 
-const judged = (docs: readonly RepoPath[], links: readonly Link[]): CheckReport => {
+/**
+ * Linkinator asks this machine's disk. A Mac's takes `readme.md` for `README.md`, and has what git ignores, where GitHub
+ * has neither: so one it found counts only where git lists it (cl-rv1/504#1).
+ */
+const judged = (
+  docs: readonly RepoPath[],
+  links: readonly Link[],
+  places: ReturnType<typeof placesIn>,
+): CheckReport => {
   const followed = links.filter(({ parent }) => parent !== undefined);
   const given = links.length - followed.length;
   if (given !== docs.length || followed.length === 0)
@@ -87,7 +116,9 @@ const judged = (docs: readonly RepoPath[], links: readonly Link[]): CheckReport 
         `✗ linkinator read ${String(given)} of ${String(docs.length)} docs, and ${String(followed.length)} links: not judged`,
       ),
     ]);
-  const broken = links.filter(({ state }) => state === "BROKEN");
+  const broken = links.filter(
+    (link) => link.state === "BROKEN" || (link.state === "OK" && !places.has(pathOf(link))),
+  );
   return broken.length === 0
     ? passing(
         shownWords(
@@ -119,5 +150,5 @@ export const docLinksRun = (
   const links = linksIn(linksAt(root, wordsFor(docs)));
   return links === null
     ? failing([shownWords("✗ linkinator didn't print what it found as JSON")])
-    : judged(docs, links);
+    : judged(docs, links, placesIn(paths));
 };

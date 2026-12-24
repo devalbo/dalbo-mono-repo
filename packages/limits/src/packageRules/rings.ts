@@ -22,7 +22,10 @@ const ringFrom = (
   return [];
 };
 
-/** Each ring once, from whichever of its packages comes first by name. */
+/**
+ * A ring from each package that comes first by name in one. Of two that share a package, one may go unsaid till the other is
+ * put right; with any ring there, there's a line.
+ */
 export const ringLines = (rules: readonly PackageRule[]): readonly ShownWords[] => {
   const usesOf = new Map(rules.map(({ name, uses }) => [name, uses]));
   const rings = [...usesOf.keys()]

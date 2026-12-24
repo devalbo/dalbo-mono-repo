@@ -45,6 +45,7 @@ whose `readonly` rule `mutable` runs in tests.
 
 **doc-links** (`node packages/lint/bin/docLinks.ts [<root>]`, `pnpm check`'s `doc-links` task) fails where a link in one of
 `main`'s docs goes to a file, a folder or a heading that isn't there, by [linkinator](https://github.com/JustinBeckwith/linkinator).
+A file has to be on git's list too, by its name's own case, since a Mac's disk takes `readme.md` for `README.md` and GitHub doesn't.
 It reads nothing on the web. It leaves out the archive, the plans, `main`'s old copy of the system of record, and `tests/` and
 `fixtures/`, each with why in `LEFT_OUT`. It's never cached, since moving a file breaks the links to it, and takes under 2
 seconds. A run that read no links, or not every doc, fails as not judged.

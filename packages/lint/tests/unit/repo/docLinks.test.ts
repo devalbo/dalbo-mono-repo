@@ -12,6 +12,7 @@ const READ = [
   { url: "docs/plan.md", status: "200", state: "OK" },
 ];
 const THERE = { url: "docs/plan.md", status: "200", state: "OK", parent: "README.md" };
+const odd = (url: unknown) => ({ ...THERE, url });
 const broken = (url: unknown, status?: unknown) => ({
   url,
   status,
@@ -159,5 +160,22 @@ describe("doc-links, refusing to judge", () => {
       ["✗ git couldn't list the root's files"],
       [DOC_LINKS_USAGE],
     ]);
+  });
+});
+
+describe("doc-links, a name that can't be decoded", () => {
+  it("is looked for as it's written", () => {
+    // Arrange
+    const files = { ...DOCS, "docs/100%.txt": "" };
+
+    // Act
+    const listed = run([...READ, odd("docs/100%.txt")], files).report;
+    const not = run([...READ, odd("docs/10%.txt")], files).report;
+
+    // Assert
+    expect(listed.passed).toBe(true);
+    expect(not.lines[0]).toBe(
+      "✗ README.md: docs/10%.txt: git has nothing of that name: look at its case, or it's ignored",
+    );
   });
 });
