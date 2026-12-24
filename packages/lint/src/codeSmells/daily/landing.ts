@@ -1,7 +1,7 @@
 import { nonEmptyFreeText } from "dalbo-brands";
 import type { Inferred } from "dalbo-brands";
 import type { commitSchema } from "dalbo-facts";
-import { readJson, repoPathSchema } from "dalbo-limits";
+import { overridesSchema, readJson, repoPathSchema } from "dalbo-limits";
 import type { FileText, RepoPath } from "dalbo-limits";
 import { z } from "zod";
 import { LIST_FILE, movedRows } from "#src/codeSmells/check.ts";
@@ -54,16 +54,37 @@ export const changesCounts = ({ changed }: Landed): boolean =>
     (path) => CODE.test(path) || DECIDES.test(path) || path === LIST_FILE || path === MANIFEST,
   );
 
-const manifestSchema = z.object({ devDependencies: z.object({ oxlint: z.unknown() }) });
+const PACKAGES = /^packages\/[^/]+\/package\.json$/u;
 
-const changedOxlint = ({ commit, before, changed }: Followed, textAt: TextAt): boolean => {
-  if (!changed.includes(MANIFEST)) return false;
+const oxlintSchema = z
+  .object({ devDependencies: z.object({ oxlint: z.unknown() }) })
+  .transform(({ devDependencies }) => devDependencies.oxlint);
+/** A package's own two limits that the caps go by, each null where it has none. */
+const capsSchema = z
+  .object({ limits: overridesSchema.default({}) })
+  .transform(({ limits }) => [limits.fileLines?.most ?? null, limits.functionLines?.most ?? null]);
+
+/** Whether what `schema` reads of a manifest isn't as it was; one that isn't there, or can't be read, is as one with nothing in it. */
+const changedIn = (
+  { commit, before }: Followed,
+  textAt: TextAt,
+  manifest: RepoPath,
+  schema: z.ZodType,
+): boolean => {
   const [was, is] = [before, commit].map((at) => {
-    const read = readJson((path) => textAt(at, path), MANIFEST, manifestSchema);
-    return read.kind === "read" ? read.value.devDependencies.oxlint : null;
+    const read = readJson((path) => textAt(at, path), manifest, schema);
+    return JSON.stringify(read.kind === "read" ? read.value : schema.safeParse({}).data);
   });
   return was !== is;
 };
+
+/** Whether oxlint is another, or a package's own limits are, which its caps go by (cl-albo1/1262). */
+const changedManifests = (landed: Followed, textAt: TextAt): boolean =>
+  landed.changed.some(
+    (path) =>
+      (path === MANIFEST && changedIn(landed, textAt, path, oxlintSchema)) ||
+      (PACKAGES.test(path) && changedIn(landed, textAt, path, capsSchema)),
+  );
 
 /** The packages whose code it changed, the rules and their tests apart. */
 const packagesChanged = ({ changed }: Landed): ReadonlySet<unknown> =>
@@ -79,7 +100,7 @@ const kindOf = (
   was: CodeSmellsList,
   moved: readonly SmellRow[],
 ): Exclude<Landing["kind"], "unreadable"> => {
-  if (!landed.changed.some((path) => DECIDES.test(path)) && !changedOxlint(landed, textAt))
+  if (!landed.changed.some((path) => DECIDES.test(path)) && !changedManifests(landed, textAt))
     return "code";
   const held = new Set(was.rows.map(({ smell }) => smell));
   const packages = packagesChanged(landed);

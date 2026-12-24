@@ -46,6 +46,7 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
    - **It goes before slice-040,** so `lint-disable` and `ts-suppression` are counted here as bfg does. slice-040 takes them out when it has its own list, and the trend reads it there.
    - **A slice with code committed before this lands sets its own rows once,** by `--today --raise`, as it merges `main` in, since it was written before the rule. Each row it raises has its `approvedBy`, naming the slice and the day of devalbo's yes, and devalbo is shown them before that slice lands, as any approved list is. Nothing else raises a row but devalbo.
    - **What decides a count** names oxlint's version in the root's `package.json`, since dalbo has no catalog.
+   - **A package's own `limits` for a file's or a function's lines decide counts too,** by the two caps, so a land that changes one is told as the rules' (cl-albo1/1262).
 7. **One dependency, for development:** `@oxlint/plugins` 1.98.0 (devalbo approved it 2026-12-22), and the reviewer approves it too.
 
 ## Implementation steps
@@ -85,7 +86,6 @@ The check: 2 seconds on `main`, tried.
 - **`sourceSmells.ts` is two files,** the rules on imports in their own, and the rules are in a folder, `rules/`, for the folder limit.
 - **The lint not running as it should is exit 2,** fewer files read than git lists or fewer rules than 23 among it, as `naked-types` has it. bfg's didn't look.
 - **The dailies' line** says what was added and what was removed each, `+1 −17 by code`, where the design had the second alone.
-- **Left, and for a change to the design:** a package's own `limits`, in its package.json, move the two caps' counts too, and a land that changes one is told as the code's.
 
 ## Closeout
 

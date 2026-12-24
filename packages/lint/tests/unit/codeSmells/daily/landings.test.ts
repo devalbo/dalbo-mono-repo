@@ -119,6 +119,49 @@ describe("a landing's kind", () => {
   });
 });
 
+describe("a landing's kind, by a package's own limits", () => {
+  const WHY = "it's long";
+  const LANDED = { changed: ["packages/p/package.json", "code-smells.approved.json"] };
+
+  it.each([
+    [{}, { fileLines: { most: 400, why: WHY } }],
+    [{ functionLines: { most: 60, why: WHY } }, { functionLines: { most: 70, why: WHY } }],
+    [{ fileLines: { most: 400, why: WHY } }, {}],
+  ])("is classification where they went from %j to %j, as the caps go by them", (was, is) => {
+    // Act
+    const { landings } = dailyOver([
+      { ...START, limits: was },
+      { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
+    ]);
+
+    // Assert
+    expect(landings).toMatchObject([{ kind: "classification" }]);
+  });
+
+  it.each([
+    ["the package is new, with none", undefined, {}],
+    [
+      "they're as they were",
+      { fileLines: { most: 400, why: WHY } },
+      { fileLines: { most: 400, why: "still" } },
+    ],
+    [
+      "a folder's alone changed, which no cap goes by",
+      {},
+      { folderEntries: { most: 20, why: WHY } },
+    ],
+  ])("is code where %s", (_where, was, is) => {
+    // Act
+    const { landings } = dailyOver([
+      was === undefined ? START : { ...START, limits: was },
+      { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
+    ]);
+
+    // Assert
+    expect(landings).toMatchObject([{ kind: "code" }]);
+  });
+});
+
 describe("a landing's kind, neither the code's nor the rules' alone", () => {
   it("is mixed where a rule and code changed, and a smell already held moved in that package", () => {
     // Arrange
