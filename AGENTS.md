@@ -337,7 +337,7 @@ pnpm quick                        # between steps: what a change is likeliest to
 pnpm daily                        # every kind of test from no cache, more tries than a check's, then the stress cases; one kind failing stops no other (slice-031e)
 pnpm stress                       # many real dalbos at once on throwaway stores, by themselves; pnpm stress:list names the cases
 pnpm tests:list                   # every test of every kind, none run
-pnpm lint-dailies                 # how many times the code goes against each of bfg's oxlint rules the check doesn't hold, by folder, for the dailies: counts, never a failure (slice-023b)
+pnpm lint-dailies                 # how many times the code goes against each of bfg's lint rules the check doesn't hold, its own plugins' too, by folder, for the dailies: counts, never a failure (slices 023b, 023d)
 pnpm dead-code                    # what nothing uses, and what only tests do, by knip, for the dailies: a list, never a failure (slice-023c)
 pnpm dev-checks:write             # dev-checks.json again, where each check runs, after a package's tag or task is changed: its diff is read in review (slice-038a)
 pnpm dalbo help                   # every command

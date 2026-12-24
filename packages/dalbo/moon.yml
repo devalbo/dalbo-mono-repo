@@ -83,6 +83,12 @@ tasks:
         # `pnpm lint-dailies`, and the settings it reads, which another runs (slice-023b).
         "/packages/vitest-preset/bin/lintDailies.ts",
         "/oxlint.dailies.config.ts",
+        # Its plugins (slice-023d).
+        "/packages/lint/bin/boundariesPlugin.ts",
+        "/packages/lint/bin/manifestOnDisk.ts",
+        "/packages/lint/src/codeSmells/rules/manifests.ts",
+        "/packages/lint/src/immutable/**/*",
+        "/packages/lint/src/plugins/**/*",
         # `pnpm dead-code`, and the settings it reads, which another runs (slice-023c).
         "/packages/vitest-preset/bin/deadCode.ts",
         "/knip.jsonc",
