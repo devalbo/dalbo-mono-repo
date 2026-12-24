@@ -23,7 +23,7 @@ Feature: Every dalbo command
     warnings set apart. Piped, the words are the same, plain.
   - `DALBO_TIMINGS=1` adds, after the output, on stderr: "dalbo: timings, in ms, … in all:", then
     each store's open, lists, writes and close (SQLite, the author's Evolu and each other author's
-    apart) and each git command, with how long it took.
+    apart) and each git command, with how long it took; and last, "compile cache: on", or off.
   - A write prints one line a fact: `dalbo: <slice> <what> <fact id> to sqlite and evolu`, or to the
     one store `DALBO_STORE` picks, with "(already there)" when the store had it (SQLite's say, under
     parity; slice-002a2).
@@ -201,6 +201,7 @@ Feature: Every dalbo command
           evolu list sliceStartedOnBranch  …
           evolu close  …
           sqlite close  …
+          compile cache: on
         """
       And it exits 0
 

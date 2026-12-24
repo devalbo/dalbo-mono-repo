@@ -52,13 +52,16 @@ export const freshWorkspace = async (): Promise<FilePath> => {
 export const storeOf = (workspace: FilePath): FilePath =>
   filePathSchema.parse(join(workspace, "store"));
 
+/** What would change a run by the shell it's in: a warning on stderr, or Node's compile cache, which dalbo turns on itself. */
+const NOT_THE_SHELLS = new Set(["FORCE_COLOR", "NODE_COMPILE_CACHE", "NODE_DISABLE_COMPILE_CACHE"]);
+
 /**
  * The running shell's environment, without `FORCE_COLOR`: beside the `NO_COLOR` a run sets, Node
  * warns on the child's stderr, so a test's result would depend on the shell it runs in (slice-002's
- * candidate, cl-ops1 msg 22).
+ * candidate, cl-ops1 msg 22). Nor what it says of Node's compile cache (slice-031c).
  */
 const shellEnv = (): Readonly<Record<string, string | undefined>> =>
-  Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== "FORCE_COLOR"));
+  Object.fromEntries(Object.entries(process.env).filter(([name]) => !NOT_THE_SHELLS.has(name)));
 
 /**
  * Every spawn's time in this test file (slice-022a, Design 4): a stopwatch per file, as vitest loads
@@ -75,6 +78,14 @@ export const dalbo = (
   raw: readonly string[],
   more: Readonly<Record<string, string>> = {},
 ): Promise<RealRun> => spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more));
+
+/** Runs the dalbo of another copy of the package, by its `bin/dalbo.ts` (slice-031c). */
+export const dalboAt = (
+  bin: FilePath,
+  workspace: FilePath,
+  raw: readonly string[],
+  more: Readonly<Record<string, string>> = {},
+): Promise<RealRun> => spawnTimings.step(stepOf(raw), () => runUntimed(bin, workspace, raw, more));
 
 /** Where a folder's stand-in `git` is, first on the `PATH` its check runs with. */
 export const standInGit = (folder: FilePath): FilePath =>
