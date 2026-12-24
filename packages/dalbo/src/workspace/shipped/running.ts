@@ -4,8 +4,11 @@ import { type Commit, type FilePath, filePathSchema, whyOf } from "dalbo-facts";
 import type { Code, Files } from "#src/adapters/ports.ts";
 import { buildSchema } from "./build.contract.ts";
 
-/** Put in by the build, and in no source (slice-045b, Design 7). */
-declare const DALBO_BUILT: true | undefined;
+declare global {
+  /** Put in by the build, and in no source, where it isn't even declared: ask by `typeof` (slice-045b, Design 7). */
+  const DALBO_BUILT: true | undefined;
+}
+
 /** Whether this code came out of a build. The code itself says, so a build whose `build.json` is gone still knows. */
 export const BUILT = typeof DALBO_BUILT !== "undefined";
 

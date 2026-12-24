@@ -1,6 +1,6 @@
-import { shownWords } from "dalbo-brands";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { commitSchema, filePathSchema, fileTextSchema } from "dalbo-facts";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   type Build,
   buildSchema,
@@ -25,9 +25,9 @@ const BUILD: Build = buildSchema.parse({
 });
 const SAID = `dalbo, built 2026-12-24T16:00:00.000Z from ${COMMIT}, which landed on main; content ${BUILD.content}, 58 files`;
 
-/** A build whose `build.json` holds `text`, or can't be read, and which folders git's files were asked of. */
+/** A build whose `build.json` holds `text`, or can't be read, and what would ask a checkout its commit. */
 const builtWith = async (text: Build | "{" | "[]" | null) => {
-  const asked: unknown[] = [];
+  const sourceCommit = vi.fn(() => Promise.resolve(OF_CHECKOUT));
   const running = await runningOver(
     true,
     (path) =>
@@ -36,12 +36,9 @@ const builtWith = async (text: Build | "{" | "[]" | null) => {
         : Promise.resolve(
             fileTextSchema.parse(typeof text === "string" ? text : JSON.stringify(text)),
           ),
-    (folder) => {
-      asked.push(folder);
-      return Promise.resolve(OF_CHECKOUT);
-    },
+    sourceCommit,
   )(FOLDER);
-  return { running, asked };
+  return { running, sourceCommit };
 };
 
 describe("which dalbo is running", { tags: ["slice:045b"] }, () => {
@@ -64,27 +61,25 @@ describe("which dalbo is running", { tags: ["slice:045b"] }, () => {
 
   it("is what its build.json says, and the checkout it's installed in is never asked", async () => {
     // Arrange, Act
-    const { running, asked } = await builtWith(BUILD);
+    const { running, sourceCommit } = await builtWith(BUILD);
 
     // Assert
     expect(running).toEqual({ kind: "built", build: BUILD });
-    expect(asked).toEqual([]);
+    expect(sourceCommit).not.toHaveBeenCalled();
   });
 
-  it.for([
-    [null, "build.json can't be read: ENOENT"],
-    ["{", "build.json can't be read: "],
-    ["[]", "build.json isn't what a build writes"],
-  ] as const)("is a build that can't say which, never the source: %s", async ([text, why]) => {
+  it.for<[Parameters<typeof builtWith>[0], ShownWords]>([
+    [null, shownWords("build.json can't be read: ENOENT")],
+    ["{", shownWords("build.json can't be read: ")],
+    ["[]", shownWords("build.json isn't what a build writes")],
+  ])("is a build that can't say which, never the source: %s", async ([text, why]) => {
     // Arrange, Act
-    const { running, asked } = await builtWith(text);
+    const { running, sourceCommit } = await builtWith(text);
 
     // Assert
-    expect(running).toMatchObject({
-      kind: "built-unknown",
-      why: expect.stringContaining(why),
-    });
-    expect(asked).toEqual([]);
+    expect(running.kind).toBe("built-unknown");
+    expect(JSON.stringify(running)).toContain(why);
+    expect(sourceCommit).not.toHaveBeenCalled();
   });
 });
 
@@ -92,7 +87,7 @@ describe("which dalbo is running", { tags: ["slice:045b"] }, () => {
 const versionSaid = (running: RunningDalbo) => cli(workspace({ code: { running } }), "--version");
 
 describe("dalbo --version", { tags: ["slice:045b"] }, () => {
-  it.for([
+  it.for<[RunningDalbo, ReturnType<ShownWords["toString"]>]>([
     [{ kind: "built", build: BUILD }, SAID],
     [
       { kind: "built", build: { ...BUILD, from: "not-on-main" } },
@@ -111,7 +106,7 @@ describe("dalbo --version", { tags: ["slice:045b"] }, () => {
       { kind: "source", commit: null },
       "dalbo, run from its source, in no checkout it can read: not a build",
     ],
-  ] satisfies [RunningDalbo, unknown][])("says %o", async ([running, line]) => {
+  ])("says %o", async ([running, line]) => {
     // Arrange, Act
     const said = await versionSaid(running);
 

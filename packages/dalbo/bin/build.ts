@@ -11,13 +11,13 @@ import {
 import { join, resolve } from "node:path";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { build } from "vite";
-import { gitCodeByHand } from "../src/adapters/git.ts";
-import { nodeProcesses } from "../src/adapters/node.ts";
-import { toolArgSchema, toolSchema } from "../src/adapters/ports.ts";
-import { buildSchema } from "../src/workspace/shipped/build.contract.ts";
-import { builtFromOf, contentOf } from "../src/workspace/shipped/made.ts";
-import { BUILD_FILE } from "../src/workspace/shipped/running.ts";
-import { versionLine } from "../src/workspace/shipped/version.ts";
+import { gitCodeByHand } from "#src/adapters/git.ts";
+import { nodeProcesses } from "#src/adapters/node.ts";
+import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
+import { buildSchema } from "#src/workspace/shipped/build.contract.ts";
+import { builtFromOf, contentOf } from "#src/workspace/shipped/made.ts";
+import { BUILD_FILE } from "#src/workspace/shipped/running.ts";
+import { versionLine } from "#src/workspace/shipped/version.ts";
 
 const PACKAGE = filePathSchema.parse(join(import.meta.dirname, ".."));
 const ROOT = join(PACKAGE, "..", "..");
@@ -50,11 +50,9 @@ const lockfileCommitted = async (): Promise<boolean> => {
   return ran.stdout === "";
 };
 
-const code = gitCodeByHand(
-  nodeProcesses,
-  () => undefined,
-  (_style, words) => words,
-);
+/** Nothing asked of git here has words to print. */
+const silent = (): void => {};
+const code = gitCodeByHand(nodeProcesses, silent, (_style, words) => words);
 const out = emptied();
 const from = builtFromOf(await code.landed(PACKAGE), await lockfileCommitted());
 if (from === null)
@@ -76,7 +74,7 @@ await build({
     emptyOutDir: true,
     target: "node26",
     minify: false,
-    rollupOptions: {
+    rolldownOptions: {
       external: OUTSIDE,
       input: Object.fromEntries(BINS.map((bin) => [bin, join(PACKAGE, "bin", `${bin}.ts`)])),
       output: { entryFileNames: "[name].mjs", chunkFileNames: "[name]-[hash].mjs", format: "esm" },

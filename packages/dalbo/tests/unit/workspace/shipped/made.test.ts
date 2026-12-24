@@ -1,13 +1,19 @@
+import { type ShownWords, shownWords } from "dalbo-brands";
 import { filePathSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import type { Landed } from "#src/adapters/ports.ts";
+import type { BuiltFrom } from "#src/workspace/shipped/build.contract.ts";
 import { ownFolderSchema } from "#src/workspace/shipped/ownFolders.ts";
 import { type BuiltFile, builtFromOf, contentOf } from "#src/workspace/shipped/made.ts";
 
 /** slice-045b, Designs 5 and 9: what a build holds as one hash, and where what it was built from stands. */
 
-const bytes = (text: unknown) => new TextEncoder().encode(String(text));
-const file = (path: unknown, text: unknown): BuiltFile => ({
+const bytes = (text: Parameters<TextEncoder["encode"]>[0]) => new TextEncoder().encode(text);
+const file = (
+  path: z.input<typeof filePathSchema>,
+  text: Parameters<typeof bytes>[0],
+): BuiltFile => ({
   path: filePathSchema.parse(path),
   bytes: bytes(text),
 });
@@ -30,19 +36,23 @@ describe("a build's content", { tags: ["slice:045b"] }, () => {
     expect(listed).toMatch(/^[0-9a-f]{64}$/u);
   });
 
-  it.for([
-    ["a printed word", [file(APP.path, 'print("no slice")'), LABELS, MIGRATION], LOCKFILE],
-    ["a file of defaults/", [APP, file(LABELS.path, "[]"), MIGRATION], LOCKFILE],
-    ["a migration", [APP, LABELS, file(MIGRATION.path, "CREATE TABLE b")], LOCKFILE],
-    ["a file's name", [APP, file("defaults/label.json", "{}"), MIGRATION], LOCKFILE],
-    ["a file gone", [APP, LABELS], LOCKFILE],
+  it.for<[ShownWords, readonly BuiltFile[], BuiltFile["bytes"]]>([
     [
-      "two files' text changed about",
+      shownWords("a printed word"),
+      [file(APP.path, 'print("no slice")'), LABELS, MIGRATION],
+      LOCKFILE,
+    ],
+    [shownWords("a file of defaults/"), [APP, file(LABELS.path, "[]"), MIGRATION], LOCKFILE],
+    [shownWords("a migration"), [APP, LABELS, file(MIGRATION.path, "CREATE TABLE b")], LOCKFILE],
+    [shownWords("a file's name"), [APP, file("defaults/label.json", "{}"), MIGRATION], LOCKFILE],
+    [shownWords("a file gone"), [APP, LABELS], LOCKFILE],
+    [
+      shownWords("two files' text changed about"),
       [file(APP.path, "{}"), file(LABELS.path, 'print("no slices")'), MIGRATION],
       LOCKFILE,
     ],
-    ["the lockfile", FILES, bytes("zod: 4.6.8")],
-  ] as const)("is another with %s changed", async ([, files, lockfile]) => {
+    [shownWords("the lockfile"), FILES, bytes("zod: 4.6.8")],
+  ])("is another with %s changed", async ([, files, lockfile]) => {
     // Arrange
     const before = await contentOf(FILES, LOCKFILE);
 
@@ -58,13 +68,13 @@ const CHANGED: Landed = {
 };
 
 describe("where what's built stands", { tags: ["slice:045b"] }, () => {
-  it.for([
+  it.for<[Landed, boolean, BuiltFrom | null]>([
     [{ is: "landed" }, true, "landed"],
     [{ is: "landed" }, false, "uncommitted"],
     [CHANGED, true, "uncommitted"],
     [{ is: "not-landed", why: "commit" }, true, "not-on-main"],
     [{ is: "not-a-checkout" }, true, null],
-  ] as const)("%o, its lockfile committed %s: %s", ([landed, lockfile, from]) => {
+  ])("%o, its lockfile committed %s: %s", ([landed, lockfile, from]) => {
     // Arrange, Act, Assert
     expect(builtFromOf(landed, lockfile)).toBe(from);
   });

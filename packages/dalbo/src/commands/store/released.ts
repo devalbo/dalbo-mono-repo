@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { type ShownWords, shownWords } from "dalbo-brands";
-import { type Context } from "../../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import type { BuiltFrom } from "#src/workspace/shipped/build.contract.ts";
 import { filePathSchema, type RepoId, sharedBaseOf, type StoreFolder, whyOf } from "dalbo-facts";
 

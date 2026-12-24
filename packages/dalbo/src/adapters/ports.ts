@@ -1,8 +1,8 @@
 import type { RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
 import type { TerminalWidth } from "../pages/views/view.contract.ts";
 import type { OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
-import type { ContextCheckpoints } from "../commits/checkpoint.contract.ts";
-import type { ContextLockTimes } from "../recording/usage/lockTimings.contract.ts";
+import type { ContextCheckpoints } from "#src/commits/checkpoint.contract.ts";
+import type { ContextLockTimes } from "#src/recording/usage/lockTimings.contract.ts";
 import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type {

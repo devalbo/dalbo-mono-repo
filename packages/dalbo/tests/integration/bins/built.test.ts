@@ -1,14 +1,12 @@
-import { execFile } from "node:child_process";
 import { cp, mkdir, readdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { promisify } from "node:util";
 import { tempFolder } from "dalbo-vitest-preset";
-import { commitSchema, type FilePath, filePathSchema } from "dalbo-facts";
+import { commitSchema, type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { toolInputSchema } from "#src/adapters/ports.ts";
 import { buildSchema } from "#src/workspace/shipped/build.contract.ts";
 import { noGit } from "#tests/helpers/git/noGit.ts";
-import { passed, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
+import { AS, type initJson, passed, rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 import { dalboAt, freshWorkspace, relayForTests } from "#tests/helpers/realDalbo.ts";
 
 /**
@@ -20,7 +18,7 @@ import { dalboAt, freshWorkspace, relayForTests } from "#tests/helpers/realDalbo
 const SPAWNS_MS = 120_000;
 const PACKAGE = join(import.meta.dirname, "..", "..", "..");
 const COMMIT = commitSchema.parse("a".repeat(40));
-const AS = { DALBO_AUTHOR: "devalbo" } as const;
+const BUILD_BIN = filePathSchema.parse(join(PACKAGE, "bin", "build.ts"));
 const viaRelay = relayForTests();
 
 /** All the build asks: whether its files are tracked and committed, the commit, and `main`'s line. Asked anything else, it fails. */
@@ -37,35 +35,31 @@ esac
 const buildInto = async (folder: FilePath) => {
   const bin = filePathSchema.parse(tempFolder("dalbo-git-"));
   await writeFile(join(bin, "git"), STAND_IN, { mode: 0o755 });
-  return promisify(execFile)(process.execPath, [join(PACKAGE, "bin", "build.ts"), folder], {
-    env: { ...process.env, PATH: `${bin}:${process.env["PATH"] ?? ""}`, NO_COLOR: "1" },
-  });
+  return dalboAt(BUILD_BIN, bin, [folder], { PATH: `${bin}:${process.env["PATH"] ?? ""}` });
 };
 
 /** The libraries that aren't ours, each from the package of ours that asks for it: what an install puts beside dalbo. */
 const OUTSIDE = [
-  ["dalbo", "zod"],
-  ["dalbo", "@optique/core"],
-  ["store-evolu", "@evolu/common"],
-  ["store-evolu", "@evolu/nodejs"],
-  ["store-sqlite", "drizzle-orm"],
-] as const;
+  { ours: "dalbo", name: "zod" },
+  { ours: "dalbo", name: "@optique/core" },
+  { ours: "store-evolu", name: "@evolu/common" },
+  { ours: "store-evolu", name: "@evolu/nodejs" },
+  { ours: "store-sqlite", name: "drizzle-orm" },
+];
 
-const made: { dist?: FilePath } = {};
-const distMade = (): FilePath => filePathSchema.parse(made.dist);
+/** The one build. */
+const DIST = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
 
 beforeAll(async () => {
-  const dist = filePathSchema.parse(join(tempFolder("dalbo-built-"), "dist"));
-  await buildInto(dist);
-  made.dist = dist;
+  passed(await buildInto(DIST));
 }, SPAWNS_MS);
 
 /** The build as another repo would have it: `node_modules/dalbo/dist`, its libraries beside it. */
 const installed = async () => {
   const modules = join(tempFolder("dalbo-installed-"), "node_modules");
   const dist = join(modules, "dalbo", "dist");
-  await cp(distMade(), dist, { recursive: true });
-  for (const [ours, name] of OUTSIDE) {
+  await cp(DIST, dist, { recursive: true });
+  for (const { ours, name } of OUTSIDE) {
     await mkdir(join(modules, name, ".."), { recursive: true });
     await symlink(join(PACKAGE, "..", ours, "node_modules", name), join(modules, name));
   }
@@ -86,13 +80,13 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     const again = filePathSchema.parse(join(tempFolder("dalbo-built-"), "elsewhere"));
 
     // Act
-    const { stdout } = await buildInto(again);
+    const { stdout } = passed(await buildInto(again));
 
     // Assert
-    const [one, two] = [await buildIn(distMade()), await buildIn(again)];
+    const [one, two] = [await buildIn(DIST), await buildIn(again)];
     expect(two).toEqual({ ...one, builtAt: two.builtAt });
     expect(one).toMatchObject({ commit: COMMIT, from: "landed" });
-    expect(await filesIn(again)).toEqual(await filesIn(distMade()));
+    expect(await filesIn(again)).toEqual(await filesIn(DIST));
     expect(stdout).toContain(`from ${COMMIT}, which landed on main; content ${one.content}`);
   });
 
@@ -101,8 +95,12 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     const folder = filePathSchema.parse(tempFolder("dalbo-kept-"));
     await writeFile(join(folder, "mine.txt"), "mine");
 
-    // Act, Assert
-    await expect(buildInto(folder)).rejects.toThrow("isn't empty");
+    // Act
+    const { code, stderr } = await buildInto(folder);
+
+    // Assert
+    expect(code).toBe(1);
+    expect(stderr).toContain("isn't empty");
     expect(await readdir(folder)).toEqual(["mine.txt"]);
   });
 });
@@ -111,7 +109,13 @@ describe(
   "a build, installed outside the repo",
   { timeout: SPAWNS_MS, tags: ["slice:045b"] },
   () => {
-    it.for(["sqlite", "evolu", "jsonl-fs", "parity", "trio"] as const)(
+    it.for<Parameters<typeof initJson>[1] | "sqlite" | "evolu" | "parity">([
+      "sqlite",
+      "evolu",
+      JSONL_FS,
+      "parity",
+      "trio",
+    ])(
       "sets up a store, writes and reads it, and changes nothing of its own: %s",
       async (store) => {
         // Arrange
@@ -122,7 +126,7 @@ describe(
         ];
         const before = await filesIn(dist);
         const env = { ...AS, ...git.on };
-        const root = store === "jsonl-fs" || store === "trio" ? ["--root", rootOf(workspace)] : [];
+        const root = store === JSONL_FS || store === "trio" ? ["--root", rootOf(workspace)] : [];
 
         // Act
         passed(await dalboAt(dalbo, workspace, ["init", "--store", store, ...root], env));
@@ -137,7 +141,13 @@ describe(
         expect(await git.asked(), "git was run").toEqual([]);
       },
     );
+  },
+);
 
+describe(
+  "a build says which it is, installed outside the repo",
+  { timeout: SPAWNS_MS, tags: ["slice:045b"] },
+  () => {
     it("says which it is, and keeps its commit with what it runs", async () => {
       // Arrange
       const [{ dist, dalbo }, workspace] = [await installed(), await freshWorkspace()];
@@ -149,7 +159,7 @@ describe(
         await dalboAt(
           dalbo,
           workspace,
-          ["init", "--store", "jsonl-fs", "--root", rootOf(workspace)],
+          ["init", "--store", JSONL_FS, "--root", rootOf(workspace)],
           AS,
         ),
       );
@@ -179,25 +189,27 @@ describe(
         /^dalbo, a build that can't say which it is: .*build\.json can't be read/u,
       );
     });
-
-    it("starts the dalbo beside it from its poll hook", async () => {
-      // Arrange
-      const [{ dalbo, pollHook }, workspace] = [await installed(), await freshWorkspace()];
-      const input = toolInputSchema.parse(JSON.stringify({ prompt: "/dalbo poll --self" }));
-      await rename(dalbo, `${dalbo}.gone`);
-      await writeFile(dalbo, 'process.stdout.write("the one beside it\\n");\n');
-
-      // Act
-      const { stdout } = await dalboAt(
-        pollHook,
-        workspace,
-        [],
-        { ...AS, DALBO_CLANKER: "cl-rv1" },
-        input,
-      );
-
-      // Assert
-      expect(stdout).toContain("the one beside it");
-    });
   },
 );
+
+describe("a build's poll hook", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
+  it("starts the dalbo beside it from its poll hook", async () => {
+    // Arrange
+    const [{ dalbo, pollHook }, workspace] = [await installed(), await freshWorkspace()];
+    const input = toolInputSchema.parse(JSON.stringify({ prompt: "/dalbo poll --self" }));
+    await rename(dalbo, `${dalbo}.gone`);
+    await writeFile(dalbo, 'process.stdout.write("the one beside it\\n");\n');
+
+    // Act
+    const { stdout } = await dalboAt(
+      pollHook,
+      workspace,
+      [],
+      { ...AS, DALBO_CLANKER: "cl-rv1" },
+      input,
+    );
+
+    // Assert
+    expect(stdout).toContain("the one beside it");
+  });
+});

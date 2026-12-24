@@ -28,23 +28,28 @@ export const optionsOf = (parser: Parser): ShownWords =>
       .join(" "),
   );
 
-/** A usage line, under its group's heading when it has one. */
-const placed = (line: ShownWords, headed: Set<CommandWord>): readonly ShownWords[] => {
-  const group = CATALOG.groups.find(({ word }) => line.startsWith(`${PROGRAM} ${word} `));
+/** A usage line, its group's heading over the group's first. */
+const placed = (
+  line: ShownWords,
+  at: ReturnType<ShownWords["indexOf"]>,
+  lines: readonly ShownWords[],
+): readonly ShownWords[] => {
+  const inGroup = (word: CommandWord, each: ShownWords) => each.startsWith(`${PROGRAM} ${word} `);
+  const group = CATALOG.groups.find(({ word }) => inGroup(word, line));
   if (group === undefined) return [shownWords(`  ${line}`)];
-  const heading = headed.has(group.word)
-    ? []
-    : [shownWords(`  ${PROGRAM} ${group.word}: ${group.line}`)];
-  headed.add(group.word);
-  return [...heading, shownWords(`    ${line}`)];
+  const first = lines.findIndex((each) => inGroup(group.word, each)) === at;
+  return [
+    ...(first ? [shownWords(`  ${PROGRAM} ${group.word}: ${group.line}`)] : []),
+    shownWords(`    ${line}`),
+  ];
 };
 
 /** `dalbo help`'s page, from `root`, every command's parser. */
 export const usageOf = (root: Parser): Usage => {
-  const headed = new Set<CommandWord>();
   const lines = formatUsage(PROGRAM, root.usage, { expandCommands: true })
     .split("\n")
-    .flatMap((line) => placed(shownWords(line), headed));
+    .map((line) => shownWords(line))
+    .flatMap((line, at, all) => placed(line, at, all));
   const help = optionIn(CATALOG, "help");
   const version = optionIn(CATALOG, "version");
   return usageSchema.parse(

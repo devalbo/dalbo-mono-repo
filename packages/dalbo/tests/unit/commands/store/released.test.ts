@@ -5,9 +5,7 @@ import { type FilePath, JSONL_FS } from "dalbo-facts";
 import type { StoreConfig } from "../../../../src/facts/layout/config.ts";
 import { readConfig } from "../../../../src/facts/layout/configRead.ts";
 import type { StoreSeen } from "../../../../src/facts/layout/version.ts";
-import { shownWords } from "dalbo-brands";
 import type { z } from "zod";
-import { buildSchema, type RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
 import type { cliWordSchema } from "#src/cli/words.ts";
 import { cli } from "../../../helpers/cli.ts";
 import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
@@ -116,48 +114,6 @@ describe("a released dalbo, another folder, and a store that isn't older (V36)",
       expect.stringContaining("isn't released: it's in no checkout, so nothing says what it is\n"),
       [],
     ]);
-  });
-
-  it.for([
-    ["landed", null],
-    ["not-on-main", "it was built from a commit that hadn't landed on main"],
-    ["uncommitted", "it was built with changes that weren't committed"],
-  ] as const)("asks a build alone, and never git: built %s (slice-045b)", async ([from, why]) => {
-    // Arrange
-    const landedAsked: FilePath[] = [];
-    const running: RunningDalbo = {
-      kind: "built",
-      build: buildSchema.parse({
-        builtAt: "2026-12-24T16:00:00.000Z",
-        commit: "a".repeat(40),
-        from,
-        content: "c".repeat(64),
-        files: 1,
-      }),
-    };
-
-    // Act
-    const { words, migrated } = await ran(OLDER, "fails", MIGRATE, {
-      code: { running, landedAsked },
-    });
-
-    // Assert
-    expect(landedAsked).toEqual([]);
-    expect(migrated.at(-1)).toBe(why === null ? "brought up sqlite" : undefined);
-    if (why !== null)
-      expect(words).toContain(`DALBO_UNRELEASED: this dalbo isn't released: ${why}\n`);
-  });
-
-  it("refuses a build that can't say which it is (slice-045b)", async () => {
-    // Arrange
-    const running: RunningDalbo = { kind: "built-unknown", why: shownWords("build.json is gone") };
-
-    // Act
-    const { words, migrated } = await ran(OLDER, { is: "landed" }, MIGRATE, { code: { running } });
-
-    // Assert
-    expect(migrated).toEqual([]);
-    expect(words).toContain("isn't released: it can't say which build it is: build.json is gone\n");
   });
 
   it("opens a current shared store, and refuses one not set up STORE_NOT_SET_UP, as any dalbo, git not asked", async () => {

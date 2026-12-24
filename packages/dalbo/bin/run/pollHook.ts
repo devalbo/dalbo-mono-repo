@@ -8,9 +8,9 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { shownWords } from "dalbo-brands";
-import { nodeContext } from "../../src/adapters/node.ts";
-import { BUILT } from "../../src/workspace/shipped/running.ts";
-import { hookDecision, hookInputSchema, type hookPoll, type PollRan } from "../../src/poll/hook.ts";
+import { nodeContext } from "#src/adapters/node.ts";
+import { BUILT } from "#src/workspace/shipped/running.ts";
+import { hookDecision, hookInputSchema, type hookPoll, type PollRan } from "#src/poll/hook.ts";
 
 /** Under the settings entry's 10 s, so a slow poll lets the prompt through itself. */
 const POLL_TIMEOUT_MS = 8000;
