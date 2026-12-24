@@ -29,7 +29,7 @@ several checks at once, in any worktrees, use most of the machine and never many
       Shown: no slot left after the three at once, nor after two suites in two worktrees, never over 13 between them; after a whole run that
       failed, and after a check stopped partway, the next had all it wanted.
 - [x] **No long suite runs on fewer than 4,** and each suite says what it got, of how many. Shown: in the three at once, each long suite, and each
-      with no usual time yet, had 4 to 13; the four with 1 were known to be short.
+      with no usual time yet, had 4 to 13; the three with 1 were known to be short.
 - [x] **Three checks at once pass, once:** two `pnpm check` and one `pnpm check:all`, in three worktrees with nothing cached. A failure
       on a time limit is counted apart from any other. **No other timing is taken** (devalbo, 2026-12-24). Shown: all three passed, 48 tasks each, no failure of any kind.
 - [x] **What's cached doesn't change:** the same files give the same moon hash, whatever the pool gave. Shown: the two `pnpm check` of the three
