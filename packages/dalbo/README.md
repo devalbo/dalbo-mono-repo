@@ -488,7 +488,7 @@ From the repo's root: `pnpm dalbo <command>`.
   second words ("which isn't released: …", run `main`'s dalbo on it, or set `DALBO_STORE_DIR`), and
   is refused `facts migrate` there, `DALBO_UNRELEASED`. Released is asked of dalbo's own checkout,
   not the repo it's run on (`Code.landed`): its commit on the first-parent line of `main` and
-  nothing uncommitted in the folder of any of its packages, a new file included (`OWN_FOLDERS`, `src/workspace/ownFolders.ts`; slice-031b); git failing is never released;
+  nothing uncommitted in the folder of any of its packages, a new file included (`OWN_FOLDERS`, `src/workspace/shipped/ownFolders.ts`; slice-031b); git failing is never released;
   a dalbo installed as a package, its `package.json` not tracked, is. Git is asked only for an
   older store in the shared folder, and never with `TEST_DALBO_STORE_DIR` set. The main checkout
   is on `main`, and a slice is started with its dalbo, run from the folder the branch is to be made

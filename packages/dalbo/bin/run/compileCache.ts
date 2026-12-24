@@ -2,6 +2,9 @@ import { enableCompileCache } from "node:module";
 import { join } from "node:path";
 import type { CompileCacheOn } from "../../src/adapters/node/compileCache.contract.ts";
 
+/** Put in by a build. Asked here by itself, since this file loads nothing but `node:`. */
+declare const DALBO_BUILT: true | undefined;
+
 /**
  * Turns Node's compile cache on in `node_modules/.cache/dalbo`, in dalbo's own package (slice-031c), so a start doesn't
  * take the types off, and compile again, what hasn't changed. Each worktree has its own, and git ignores it. Node keys each entry by the
@@ -11,5 +14,7 @@ import type { CompileCacheOn } from "../../src/adapters/node/compileCache.contra
  * It loads `node:` alone, the type being gone by then: what this file loads isn't cached.
  */
 export const compileCacheOn: CompileCacheOn = () => {
-  enableCompileCache(join(import.meta.dirname, "..", "..", "node_modules", ".cache", "dalbo"));
+  // A build's is beside `dist/`, never in it: what's hashed is what's run (slice-045b, Design 4).
+  const beside = typeof DALBO_BUILT === "undefined" ? ["..", ".."] : ["..", "..", ".."];
+  enableCompileCache(join(import.meta.dirname, ...beside, "node_modules", ".cache", "dalbo"));
 };

@@ -36,4 +36,5 @@ usage:
 
   every command: [--because TEXT] [--prompted-by SLIK] [--asked-by AGENT] [--keep-output]
   --help: this command's help: its usage, its options and what each is
+  --version: alone, which dalbo this is: when it was built, from which commit, and what's in it
   a command's arguments are written after its options here, and may come before them too

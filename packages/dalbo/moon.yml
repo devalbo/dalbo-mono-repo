@@ -75,6 +75,8 @@ tasks:
         "/docs/dalbo/plans/TEMPLATE.md",
         "/.nvmrc",
         "@group(written)",
+        # A build has these in it, and one of these tests makes one (slice-045b).
+        "skills/**/*",
         "bin/**/*",
         # `pnpm tests:list`, which one of these runs (slice-031e).
         "/packages/vitest-preset/bin/testsList.ts",
