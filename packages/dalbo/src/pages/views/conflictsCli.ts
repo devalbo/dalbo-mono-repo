@@ -1,7 +1,8 @@
 import { merge, multiple, object } from "@optique/core";
-import { message, value } from "@optique/core/message";
+import { commandLine, lineBreak, message, value } from "@optique/core/message";
 import { type SliceId, sliceIdSchema } from "dalbo-facts";
 import { argumentOf, nameOf } from "#src/catalog/parsers.ts";
+import { suggested } from "#src/catalog/said.ts";
 import { PASSED, refuse } from "#src/cli/args.ts";
 import { author, relay, writeOf } from "#src/cli/sliceCli.ts";
 import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
@@ -46,7 +47,11 @@ export const slicesToTry = (
   if (typed.length === 0) return succeeded(buildingIn(facts));
   const known = new Set(viewSlices(facts).map(({ slice }) => slice));
   const unknown = typed.find((slice) => !known.has(slice));
-  if (unknown !== undefined) return failed("SLICE_NOT_FOUND", message`no slice ${value(unknown)}`);
+  if (unknown !== undefined)
+    return failed(
+      "SLICE_NOT_FOUND",
+      message`no slice ${value(unknown)}${lineBreak()}${commandLine(suggested("slices"))} lists those there are`,
+    );
   return succeeded(
     [...new Set(typed)].map((slice) => ({
       slice,

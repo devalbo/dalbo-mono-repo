@@ -13,7 +13,8 @@ const short = (commit: Commit) => shownWords(commit.slice(0, 8));
 
 /** What was found, in a cell: a branch that wasn't tried never looks like one with no conflict. */
 const foundIn = (row: ConflictRow): ShownWords => {
-  if (row.is === "no-start-kept") return shownWords("not tried: no start kept");
+  if (row.is === "no-start-kept")
+    return shownWords("not tried: dalbo has no start of it, so no branch");
   if (row.is === "no-branch-here") return shownWords(`not tried: no branch ${row.branch} here`);
   const { length } = row.conflicts;
   if (length === 0) return shownWords("-");
@@ -50,7 +51,7 @@ export const conflictsPrinted: ConflictsPrinted = ({ main, rows }) => {
   const on = [`On main at ${short(main)}.`];
   const parts =
     rows.length === 0
-      ? [on, ["No slice is building."]]
+      ? [on, ["no slice is being built"]]
       : [on, tableOf(rows), ...rows.flatMap((row) => filesOf(row)), [CANT_FIND]];
   return shownWords(parts.map((lines) => lines.join("\n")).join("\n\n"));
 };

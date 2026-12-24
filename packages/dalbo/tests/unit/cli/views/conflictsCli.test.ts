@@ -103,7 +103,9 @@ describe("dalbo view conflicts", () => {
 
     // Assert
     expect(code).toBe(0);
-    expect(printed.join("\n")).toContain("slice-001  -         not tried: no start kept");
+    expect(printed.join("\n")).toContain(
+      "slice-001  -         not tried: dalbo has no start of it, so no branch",
+    );
   });
 
   it("refuses a slice dalbo doesn't have, and asks git nothing", async () => {
@@ -114,6 +116,11 @@ describe("dalbo view conflicts", () => {
     const ran = await cli(fake, "view", "conflicts", "slice-009");
 
     // Assert
-    expect(ran).toEqual({ code: 2, printed: ["dalbo: SLICE_NOT_FOUND: no slice slice-009"] });
+    expect(ran).toEqual({
+      code: 2,
+      printed: [
+        "dalbo: SLICE_NOT_FOUND: no slice slice-009\n  pnpm dalbo slices lists those there are",
+      ],
+    });
   });
 });

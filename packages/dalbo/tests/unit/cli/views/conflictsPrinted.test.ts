@@ -32,7 +32,7 @@ slice-023e  789b2853  2 files
 slice-044   789b2853  -
 slice-045   789b2853  1 file
 slice-046   -         not tried: no branch slice-046-views here
-slice-003   -         not tried: no start kept
+slice-003   -         not tried: dalbo has no start of it, so no branch
 
 slice-023e:
   a.json
@@ -52,6 +52,6 @@ Merging with no conflict isn't working together: the candidate's check shows tha
     const said = conflictsPrinted(answer);
 
     // Assert
-    expect(said).toBe("On main at ee0aea6f.\n\nNo slice is building.");
+    expect(said).toBe("On main at ee0aea6f.\n\nno slice is being built");
   });
 });
