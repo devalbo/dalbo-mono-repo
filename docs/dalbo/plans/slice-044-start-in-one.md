@@ -127,10 +127,11 @@ A start by `--in`, by step, beside the two blocks: slices 023d's and 045b's took
 
 ## Verification record
 
-| Step | Commit                                     | Verified by | Came back                                                                                                                                                                                                                                                                                                     |
-| ---- | ------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2    | `ee3ad6b57f35dfc0ef61b23dd428144cb490bca6` | cl-vk7      | dalbo's unit tests, 2,114 at 100%; its integration tests, 147; its seam tests, 104; the 20 scenarios with "start" in their names; types, lint and the repo's own checks. Not the whole `pnpm check`                                                                                                           |
-| 4    | `226a9ad54d4ef064569f0c6947290deacc86ada1` | cl-vk7      | the features of `slice start`, `view` and `common.feature`, whole, 160; `commandsRecorded` and `compileCache`, 20. The whole `pnpm check` passed at `ca3f1c58c5206ad68d07296141ac239f0daf4373`, before cl-rv1's stricter scenarios; it's run again on the head handed over, and the message says how it ended |
+| Step      | Commit                                     | Verified by | Came back                                                                                                                                                                                                                                                                                                     |
+| --------- | ------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2         | `ee3ad6b57f35dfc0ef61b23dd428144cb490bca6` | cl-vk7      | dalbo's unit tests, 2,114 at 100%; its integration tests, 147; its seam tests, 104; the 20 scenarios with "start" in their names; types, lint and the repo's own checks. Not the whole `pnpm check`                                                                                                           |
+| 4         | `226a9ad54d4ef064569f0c6947290deacc86ada1` | cl-vk7      | the features of `slice start`, `view` and `common.feature`, whole, 160; `commandsRecorded` and `compileCache`, 20. The whole `pnpm check` passed at `ca3f1c58c5206ad68d07296141ac239f0daf4373`, before cl-rv1's stricter scenarios; it's run again on the head handed over, and the message says how it ended |
+| 4, mended | this row's commit                          | cl-vk7      | cl-rv1/641's #1, #3 and #4: a folder with a space is quoted in what clears it; another file in a start's commit, and a branch two commits on, are each refused by a test. Three faults planted, one for each, all caught. slice-046b and 046c merged in; the four listed files it edits have no naked types   |
 
 ## What went differently from the plan, and why
 
@@ -147,6 +148,7 @@ A start by `--in`, by step, beside the two blocks: slices 023d's and 045b's took
 - **Four faults the scenarios found, that my unit tests hadn't:** git failing was read as "that branch isn't there"; a file on `main` at the plan's path was written over in the new folder, and committed; a purpose subslice given a title was started all the same; and somebody's own branch stopped a start halfway in place of refusing it, which was the first again.
 - **What's cleared by hand after a folder's gone is `git worktree remove <folder>`, not `prune`,** which would forget every folder that isn't there now, as one on a disk that's away.
 - **START-40b gives another title.** The same start typed by hand in a new folder isn't refused, on `main` either: it goes on, and git stops it at `switch`.
+- **Left for later, cl-rv1/641's #2:** where the install changes a tracked file and then fails, the same start is refused `FOLDER_TAKEN` with no word of which file. This repo's install can't, its lockfile being frozen.
 - **The comparison leaves out the run that keeps `--in`'s steps** (Design 10), which a start by hand hasn't got.
 
 ## Closeout
