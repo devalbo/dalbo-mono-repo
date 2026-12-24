@@ -203,6 +203,9 @@ importers:
       oxlint:
         specifier: 1.98.0
         version: 1.98.0(oxlint-tsgolint@7.1.2000)
+      oxlint-plugin-complexity:
+        specifier: 4.2.1
+        version: 4.2.1(estree-walker@3.0.3)
       oxlint-tsgolint:
         specifier: 7.1.2000
         version: 7.1.2000
@@ -980,6 +983,10 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
+
+  '@oxlint/plugins@1.99.0':
+    resolution: {integrity: sha512-CjStYF1dca8eRftFH/oCDUCYSBOngmO191mve1OuDX4uPQKiHOHaG9zIeip1DTedkzXDyPfrQT5YuqLU0aalZw==}
+    engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     resolution: {integrity: sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==}
@@ -1778,6 +1785,21 @@ packages:
       vite-plus:
         optional: true
 
+  oxlint-plugin-complexity@4.2.1:
+    resolution: {integrity: sha512-jkOBGtA6rw/SfkFoGIjjBaa2u13QcsaCLHDLhSV1Ei1L1GJttvbNnNIbAMXfy16qJiKb/GnL0Ou9STQRo525iw==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      diff: '>=5.0.0'
+      estree-walker: '>=3.0.0'
+      oxc-parser: '>=0.60.0'
+    peerDependenciesMeta:
+      diff:
+        optional: true
+      estree-walker:
+        optional: true
+      oxc-parser:
+        optional: true
+
   oxlint-tsgolint@7.1.2000:
     resolution: {integrity: sha512-68l34ESlIXFn0JtCinOxbQbGQLBUW26FNXMzyNFjNdpRdHcKGuWF9hbalDC5qaZyc9X1O4Uo3pIQj76GUJIHaA==}
     hasBin: true
@@ -2490,6 +2512,8 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.98.0':
     optional: true
 
+  '@oxlint/plugins@1.99.0': {}
+
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
 
@@ -2951,6 +2975,12 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.83.0
       '@oxfmt/binding-win32-ia32-msvc': 0.83.0
       '@oxfmt/binding-win32-x64-msvc': 0.83.0
+
+  oxlint-plugin-complexity@4.2.1(estree-walker@3.0.3):
+    dependencies:
+      '@oxlint/plugins': 1.99.0
+    optionalDependencies:
+      estree-walker: 3.0.3
 
   oxlint-tsgolint@7.1.2000:
     optionalDependencies:
