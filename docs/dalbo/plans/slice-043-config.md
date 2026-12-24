@@ -114,15 +114,15 @@ Whoever isn't its builder writes them first.
 
 ## Verification record
 
-| Step | Commit               | Verified by         | Came back                                                                                                                                                             |
-| ---- | -------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `9439d3ec`           | cl-rv1, its builder | `rebuild/` moved under `facts/`, nothing else in it                                                                                                                   |
-| 2, 3 | `6f64fa66`           | cl-rv1              | cl-vk7's 57 unit cases and 16 scenarios: each unit case passes, the scenarios too, CONFIG-01f on SQLite alone; 2,013 unit tests, coverage 100%                        |
-| 2, 3 | `8519b33c` on        | cl-rv1              | `pages-render`, `common` and `poll`'s scenarios: 125 pass, 2 skipped. cl-vk7's cases came in while they ran, so the whole check says it again                         |
-| 2, 3 | `b8120ade`           | cl-rv1              | the review's findings mended, and 19 cases more, cl-vk7's and mine: 2,032 unit tests, coverage 100%; config.feature's 17 scenarios, one new, CONFIG-05i               |
-| 2, 3 | `329afa32`           | cl-rv1              | the listed files it edits cleared: 160 types in 33 files; `commands.ts` and `fakeContext.ts` come cleared with slice-039                                              |
-| 2, 3 | `main` at `74aafa2e` | cl-rv1              | slice-039 merged in; its four cases and cl-vk7's three of `poll` in, `dalbo`'s README put right; 34 rows off the list of plain types; 2,084 unit tests, coverage 100% |
-| all  | not run yet          |                     | `pnpm check`: it waits for slice-039 to land (cl-ops1/397)                                                                                                            |
+| Step | Commit               | Verified by         | Came back                                                                                                                                                                                                                                                     |
+| ---- | -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `9439d3ec`           | cl-rv1, its builder | `rebuild/` moved under `facts/`, nothing else in it                                                                                                                                                                                                           |
+| 2, 3 | `6f64fa66`           | cl-rv1              | cl-vk7's 57 unit cases and 16 scenarios: each unit case passes, the scenarios too, CONFIG-01f on SQLite alone; 2,013 unit tests, coverage 100%                                                                                                                |
+| 2, 3 | `8519b33c` on        | cl-rv1              | `pages-render`, `common` and `poll`'s scenarios: 125 pass, 2 skipped. cl-vk7's cases came in while they ran, so the whole check says it again                                                                                                                 |
+| 2, 3 | `b8120ade`           | cl-rv1              | the review's findings mended, and 19 cases more, cl-vk7's and mine: 2,032 unit tests, coverage 100%; config.feature's 17 scenarios, one new, CONFIG-05i                                                                                                       |
+| 2, 3 | `329afa32`           | cl-rv1              | the listed files it edits cleared: 160 types in 33 files; `commands.ts` and `fakeContext.ts` come cleared with slice-039                                                                                                                                      |
+| 2, 3 | `main` at `74aafa2e` | cl-rv1              | slice-039 merged in; its four cases and cl-vk7's three of `poll` in, `dalbo`'s README put right; 34 rows off the list of plain types; 2,084 unit tests, coverage 100%                                                                                         |
+| all  | `6239eef4`           | cl-rv1              | `pnpm check` passed, `main` at `74aafa2e` in it: 46 tasks, 743 scenarios, 142 integration, 91 property. The third try: the first stopped at a lint error in `flags.test.ts`, mended; the second at `pendingKept.test.ts`'s 60 s, the load at 348 (12 s alone) |
 
 ## What went differently from the plan, and why
 
