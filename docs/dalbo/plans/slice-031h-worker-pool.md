@@ -120,7 +120,7 @@ after the other, no other check on the machine. Both passed, 46 tasks, none from
 |                                                 | Without the pool | With it, 13 workers |
 | ----------------------------------------------- | ---------------- | ------------------- |
 | The whole check                                 | 447 s            | 460 s               |
-| Load over a minute, middle and highest          | 105, 222         | 50, 143             |
+| Load over a minute, mean and highest            | 105, 222         | 50, 143             |
 | Every test file's time, summed                  | 6,340 s          | 4,066 s             |
 | `dalbo`'s integration tests, first to last file | 138 s            | 45 s                |
 | Its property tests                              | 125 s            | 22 s                |
