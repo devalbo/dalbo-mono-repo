@@ -8,6 +8,7 @@ import {
   toolOutputSchema,
 } from "../../../src/adapters/ports.ts";
 import { gitCheckpoints } from "../../../src/commits/checkpoint.ts";
+import { gitTriedMerges } from "#src/commits/triedMerges.ts";
 import { type ShownWords } from "dalbo-brands";
 import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { exitCodeSchema, pidSchema } from "dalbo-facts";
@@ -66,7 +67,11 @@ export const noProcesses = (running: readonly unknown[] = []): Processes => ({
 /** What a fake context runs programs by: none, and a checkpoint's git over the same. */
 export const withoutProcesses = (
   running: Parameters<typeof noProcesses>[0],
-): Pick<Context, "processes" | "checkpoints"> => {
+): Pick<Context, "processes" | "checkpoints" | "merges"> => {
   const processes = noProcesses(running);
-  return { processes, checkpoints: gitCheckpoints(processes) };
+  return {
+    processes,
+    checkpoints: gitCheckpoints(processes),
+    merges: gitTriedMerges(processes),
+  };
 };

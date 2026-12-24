@@ -35,6 +35,7 @@ import {
   type Processes,
 } from "./ports.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
+import { gitTriedMerges } from "../commits/triedMerges.ts";
 import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 
 export { nodeProcesses };
@@ -134,9 +135,10 @@ const printError: Context["printError"] = (words) => {
 };
 
 /** The processes, and git for a checkpoint, which runs by them. */
-const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints"> => ({
+const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints" | "merges"> => ({
   processes,
   checkpoints: gitCheckpoints(processes),
+  merges: gitTriedMerges(processes),
 });
 
 /** stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal. */
