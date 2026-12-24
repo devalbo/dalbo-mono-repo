@@ -1,29 +1,28 @@
 /** From bfg-mono-repo's packages/testing/game-testing/src/lint/closedSetsNames.ts at 7ce6e0de0. */
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
-import { tierOfName } from "../closedNames.ts";
-import { NOTE } from "./closedSetsShared.ts";
-import type { Reporter } from "./closedSetsShared.ts";
+import type { Kind, Name, Reporter, SourceText } from "#src/plugins/syntax.ts";
+import { tierOfName } from "./closedNames.ts";
 
 /** The closed-set rules that read a field's name and its type (closedSetsPlugin.ts). */
 
 /** What a bare `string` under a closed or a prose name should be, said for the name's tier. */
 const BARE_STRING_WORDS = {
-  closed: (name: string) =>
-    `\`${name}\` names a closed set: type it as its union, enum or brand, never a bare string (${NOTE}).`,
-  prose: (name: string) =>
-    `\`${name}\` is prose: type it FreeText (what freeText(…) parses into), never a bare string (${NOTE}).`,
+  closed: (name: Name): SourceText =>
+    `\`${name}\` names a closed set: type it as its union, enum or brand, never a bare string.`,
+  prose: (name: Name): SourceText =>
+    `\`${name}\` is prose: type it FreeText (what freeText(…) parses into), never a bare string.`,
 };
 
 /** Generic types whose one argument is what they hold: a list of it. */
-const LIST_TYPES = new Set<string>(["Array", "ReadonlyArray"]);
+const LIST_TYPES = new Set<Name>(["Array", "ReadonlyArray"]);
 
 /**
  * The kinds of type `type` comes to once unwrapped: each member of a union, and what a list holds
  * (`T[]`, `readonly T[]`, `Array<T>`, `ReadonlyArray<T>`), so `string | null` and `string[]` read
  * as `string`.
  */
-const leafTypesOf = (type: ESTree.TSType): readonly string[] => {
+const leafTypesOf = (type: ESTree.TSType): readonly Kind[] => {
   if (type.type === "TSUnionType") {
     return type.types.flatMap((member) => leafTypesOf(member));
   }
@@ -55,7 +54,7 @@ const comesToBare = (
 /** A parameter or property: its node, the name it's declared under, and its type annotation. */
 type DeclaredName = {
   readonly node: ESTree.Node;
-  readonly name: string;
+  readonly name: Name;
   readonly type: ESTree.TSTypeAnnotation | null | undefined;
 };
 
@@ -83,7 +82,7 @@ const checkNumericName = (context: Reporter, { node, name, type }: DeclaredName)
   if (comesToBare(type, "TSNumberKeyword") && tierOfName(name) === "numeric") {
     context.report({
       node,
-      message: `\`${name}\` is a place, version or seq: type it LogPlace, RoomVersion or WriterSeq (or counted, if it's a plain count under another name), never a bare number (${NOTE}).`,
+      message: `\`${name}\` is a place, version or seq: give it a brand (or counted, if it's a plain count under another name), never a bare number.`,
     });
   }
 };
@@ -103,13 +102,13 @@ const noBareNumericName = defineRule({
 });
 
 /** Whether `name` is a component's, by React's convention: it starts with a capital. */
-const isComponentName = (name: string | undefined): boolean => /^[A-Z]/u.test(name ?? "");
+const isComponentName = (name: Name | undefined): boolean => /^[A-Z]/u.test(name ?? "");
 
 /**
  * The name of the function `node` is the first parameter of, if it's one; a variable's for an
  * arrow.
  */
-const functionNameOfParam = (node: ESTree.Node): string | undefined => {
+const functionNameOfParam = (node: ESTree.Node): Name | undefined => {
   const fn = node.parent;
   if (
     (fn?.type !== "FunctionDeclaration" && fn?.type !== "ArrowFunctionExpression") ||

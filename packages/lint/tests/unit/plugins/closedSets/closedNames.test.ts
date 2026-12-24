@@ -1,12 +1,13 @@
 /** From bfg-mono-repo's packages/testing/game-testing/tests/closedNames.test.ts at 7ce6e0de0. */
-import { tierOfName } from "@brute-force-games/game-testing";
-import type { NameTier } from "@brute-force-games/game-testing";
-import { expect, describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { tierOfName } from "#src/plugins/closedSets/closedNames.ts";
+import type { NameTier } from "#src/plugins/closedSets/closedNames.ts";
+import type { Name } from "#src/plugins/syntax.ts";
 
-/** The one list of field names the walk and the lint read (closedNames.ts): each name's tier. */
+/** The one list of field names the closed-set rules read (closedNames.ts): each name's tier. */
 
 describe("what a field's name says", () => {
-  it.each<{ name: string; tier: NameTier }>([
+  it.each<{ readonly name: Name; readonly tier: NameTier }>([
     { name: "kind", tier: "closed" },
     { name: "code", tier: "closed" },
     { name: "profileId", tier: "closed" },

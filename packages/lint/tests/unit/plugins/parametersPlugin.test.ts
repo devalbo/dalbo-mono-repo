@@ -1,19 +1,17 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/plugins/parametersPlugin.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
-import { noDefaults } from "#src/lint/parametersPlugin.ts";
+import type { SourceText } from "#src/plugins/syntax.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
+import { noDefaults } from "#src/plugins/parametersPlugin.ts";
 
 /**
- * parameters/no-defaults (src/lint/parametersPlugin.ts): a default anywhere in a function's
+ * parameters/no-defaults (src/plugins/parametersPlugin.ts): a default anywhere in a function's
  * parameters is refused, in the list, at any depth of a destructured one, and on a constructor's
  * parameter property, and in a `catch` binding; a destructuring default in a `const`, a rest
  * parameter and a `catch` binding with no default pass.
  */
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
-
 /** `source`, refused `count` times. */
-const refused = (name: string, source: string, count: number) => ({
+const refused = (name: SourceText, source: SourceText, count: 1 | 2) => ({
   name,
   code: source,
   errors: Array.from({ length: count }, () => ({ message: /A parameter default/u })),

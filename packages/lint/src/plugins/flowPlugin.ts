@@ -1,8 +1,10 @@
 /** From bfg-mono-repo's tooling/scripts/src/lint/flowPlugin.ts at 7ce6e0de0. */
-import { counted } from "@brute-force-games/brands";
 import { definePlugin, defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
+import { counted } from "dalbo-brands";
 import { z } from "zod";
+import { FUNCTIONS } from "./syntax.ts";
+import type { Kind, Name } from "./syntax.ts";
 
 /**
  * An `await` is never mixed with a choice (the user, 2026-11-07, slice-138: "can we avoid mixing
@@ -22,31 +24,24 @@ const MESSAGE =
   "An await mixed with a choice: await first, on a line of its own, then branch on the value.";
 
 /** Expressions any part of which is a choice. */
-const CHOOSING: ReadonlySet<string> = new Set<string>([
-  "ConditionalExpression",
-  "LogicalExpression",
-]);
+const CHOOSING: ReadonlySet<Kind> = new Set<Kind>(["ConditionalExpression", "LogicalExpression"]);
 
-/** Statements whose `test` is a condition. */
-const TESTING: ReadonlySet<string> = new Set<string>([
-  "IfStatement",
-  "WhileStatement",
-  "DoWhileStatement",
-  "ForStatement",
-]);
-
-/** Where an `await` belongs to the function holding it, and the walk up ends. */
-const FUNCTIONS: ReadonlySet<string> = new Set<string>([
-  "FunctionDeclaration",
-  "FunctionExpression",
-  "ArrowFunctionExpression",
-]);
+/** What `node`, a statement, decides by: an `if`'s or a loop's condition, or what a `switch` looks at. */
+const conditionOf = (node: ESTree.Node): ESTree.Node | null => {
+  if (node.type === "SwitchStatement") {
+    return node.discriminant;
+  }
+  return node.type === "IfStatement" ||
+    node.type === "WhileStatement" ||
+    node.type === "DoWhileStatement" ||
+    node.type === "ForStatement"
+    ? node.test
+    : null;
+};
 
 /** Whether `child`, as `parent`'s part, is a choice or decides one. */
 const decides = (parent: ESTree.Node, child: ESTree.Node): boolean =>
-  CHOOSING.has(parent.type) ||
-  (TESTING.has(parent.type) && "test" in parent && parent.test === child) ||
-  (parent.type === "SwitchStatement" && parent.discriminant === child);
+  CHOOSING.has(parent.type) || conditionOf(parent) === child;
 
 /** Whether `child` is inside a choice between it and its function, walking up from `parent`. */
 const inChoice = (child: ESTree.Node, parent: ESTree.Node | null): boolean =>
@@ -65,8 +60,8 @@ const noAwaitInCondition = defineRule({
 });
 
 /**
- * Calls nest at most three deep (code-style-rule-55; the user, 2026-11-19: "have the linter fail
- * anything more than 3 deep"; roadmap slice-230): a call in a call's arguments, and so on, three
+ * Calls nest at most three deep (the user, 2026-11-19: "have the linter fail
+ * anything more than 3 deep"): a call in a call's arguments, and so on, three
  * levels at most, `f(g(h(x)))`; a fourth is refused where it starts. Nested calls read inside out,
  * the first to run written last, and the steps between have no names. The levels are counted
  * through anything in an argument (an object, a list, an operator, an `await`) up to the function
@@ -75,21 +70,20 @@ const noAwaitInCondition = defineRule({
  * design), a test's `expect(…)` and its matcher, a call of literals alone (`seatNumberFrom(1)`), or
  * a conversion (`String(n)`); the calls inside its arguments still count. The fix: pull a step out
  * into a `const` named for what it holds, in the order the steps run. `deepest` sets the level
- * refused instead of the fourth, which the smell's count uses to find the three-deep calls
- * (bin/callsNest.ts).
+ * refused instead of the fourth.
  */
 
 const NESTED_MESSAGE =
-  "Calls nested four deep: pull a step out into a const named for what it holds (code-style-rule-55).";
+  "Calls nested four deep: pull a step out into a const named for what it holds.";
 
 /** The level refused unless the rule's options say otherwise. */
 const REFUSED_LEVEL = 4;
 
 /** Calls that convert a value, which add no level. */
-const CONVERSIONS: ReadonlySet<string> = new Set<string>(["String", "Number", "Boolean", "BigInt"]);
+const CONVERSIONS: ReadonlySet<Name> = new Set<Name>(["String", "Number", "Boolean", "BigInt"]);
 
 /** Names whose calls add no level: Zod's builder, and a test's `expect`. */
-const LEVEL_FREE_ROOTS: ReadonlySet<string> = new Set<string>(["z", "expect"]);
+const LEVEL_FREE_ROOTS: ReadonlySet<Name> = new Set<Name>(["z", "expect"]);
 
 /** A call or a `new`. */
 type Called = ESTree.CallExpression | ESTree.NewExpression;
@@ -99,7 +93,7 @@ const isCalled = (node: ESTree.Node): node is Called =>
   node.type === "CallExpression" || node.type === "NewExpression";
 
 /** The name a callee chain starts from (`z` in `z.string().min(1)`), if it starts from a name. */
-const rootNameOf = (node: ESTree.Node): string | undefined => {
+const rootNameOf = (node: ESTree.Node): Name | undefined => {
   if (node.type === "Identifier") {
     return node.name;
   }
@@ -138,14 +132,13 @@ const isArgumentOf = (call: Called, child: ESTree.Node): boolean =>
  * Where the count of levels starts again: a function's body, and a JSX element, which reads as
  * markup, its attributes each their own.
  */
-const LEVEL_BOUNDS: ReadonlySet<string> = new Set<string>([
-  ...FUNCTIONS,
-  "JSXElement",
-  "JSXFragment",
-]);
+const LEVEL_BOUNDS: ReadonlySet<Kind> = new Set<Kind>([...FUNCTIONS, "JSXElement", "JSXFragment"]);
+
+/** How deep a call is in others' arguments. */
+type Level = ESTree.NumericLiteral["value"];
 
 /** How many calls adding a level hold `child` in their arguments, up to its function or element. */
-const levelsAbove = (child: ESTree.Node, parent: ESTree.Node | null): number => {
+const levelsAbove = (child: ESTree.Node, parent: ESTree.Node | null): Level => {
   if (parent === null || LEVEL_BOUNDS.has(parent.type)) {
     return 0;
   }
@@ -154,7 +147,7 @@ const levelsAbove = (child: ESTree.Node, parent: ESTree.Node | null): number => 
 };
 
 /** The level of `call`, itself adding one: 1 for a call in no other's arguments. */
-const levelOf = (call: Called): number => 1 + levelsAbove(call, call.parent);
+const levelOf = (call: Called): Level => 1 + levelsAbove(call, call.parent);
 
 /** The rule's options: the level refused, the fourth unless set. */
 const nestOptionsSchema = z.tuple([
@@ -184,8 +177,8 @@ const callsNestThreeDeep = defineRule({
 });
 
 /**
- * An `await` stands alone (code-style-rule-50; the user, 2026-11-16: "Objects, arrays, args", for
- * what it refuses; slice-214): a `const`'s whole value, a statement of its own, or what a function
+ * An `await` stands alone (the user, 2026-11-16: "Objects, arrays, args", for
+ * what it refuses): a `const`'s whole value, a statement of its own, or what a function
  * returns (a `return`, or an arrow's body), looked through parentheses, which oxlint's tree keeps
  * none of, and `as`. Anywhere else, in an object, a list, a call's arguments, a template or an
  * operator's side, it's refused: await first, into a `const` named for what it holds, then build
@@ -193,7 +186,7 @@ const callsNestThreeDeep = defineRule({
  */
 
 const ALONE_MESSAGE =
-  "An await inside an expression: await first, into a const named for what it holds, then use it (code-style-rule-50).";
+  "An await inside an expression: await first, into a const named for what it holds, then use it.";
 
 /** The node `node` stands as, `as` looked through: what its parent holds in its place. */
 const standingOf = (node: ESTree.Node): ESTree.Node =>

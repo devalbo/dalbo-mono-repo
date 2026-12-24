@@ -1,14 +1,11 @@
 /** From bfg-mono-repo's packages/testing/game-testing/tests/lint/asConst.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { noUnexplainedAsConst } from "@brute-force-games/game-testing/lint";
-import { RuleTester } from "oxlint/plugins-dev";
+import { noUnexplainedAsConst } from "#src/plugins/closedSets/closedSetsConst.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
 
 /**
- * The as-const rule (src/lint/closedSetsConst.ts; docs/style-guide.md, code-style-rule-8), through
+ * The as-const rule (src/plugins/closedSetsConst.ts; docs/style-guide.md, code-style-rule-8), through
  * oxlint's own `RuleTester`: an `as const` passes only with its reason on the line above.
  */
-
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 
 tester.run("no-unexplained-as-const", noUnexplainedAsConst, {
   valid: [

@@ -1,17 +1,15 @@
 /** From bfg-mono-repo's packages/testing/game-testing/tests/lint/boundedIntegers.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { noPlainSchemaLeaf } from "@brute-force-games/game-testing/lint";
-import { RuleTester } from "oxlint/plugins-dev";
+import { noPlainSchemaLeaf } from "#src/plugins/closedSets/closedSetsSchemas.ts";
+import type { SourceText } from "#src/plugins/syntax.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
 
 /**
- * no-plain-schema-leaf on numbers (src/lint/closedSetsSchemas.ts): an integer bounded at both ends
+ * no-plain-schema-leaf on numbers (src/plugins/closedSetsSchemas.ts): an integer bounded at both ends
  * is a closed set of values, as check A counts it (the user, 2026-10-31: "Yes, match check A").
  */
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
-
 /** `source` in a module that imports zod as `z`. */
-const withZod = (source: string): string => `import { z } from "zod";\n${source}`;
+const withZod = (source: SourceText): SourceText => `import { z } from "zod";\n${source}`;
 
 tester.run("no-plain-schema-leaf, on numbers", noPlainSchemaLeaf, {
   valid: [

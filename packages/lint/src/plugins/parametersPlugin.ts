@@ -3,9 +3,9 @@ import { definePlugin, defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
 
 /**
- * A parameter never has a default value (code-style-rule-48; the user, 2026-11-16: "i don't like
+ * A parameter never has a default value (the user, 2026-11-16: "i don't like
  * default function/method values... i don't want those at all", then "Yes, all defaults" and "Yes,
- * everywhere"; roadmap slice-209). Refused: a default anywhere in a function's parameters, in the
+ * everywhere"). Refused: a default anywhere in a function's parameters, in the
  * list (`limit = 30`), inside a destructured one at any depth (`{ seat = null }`, `{ a: [b = 1]
  * }`), on a constructor's parameter property (`private x = 1`), and in a `catch` binding
  * (`catch ({ message = "" })`). A destructuring default in a `const` isn't a parameter's and
@@ -15,7 +15,7 @@ import type { ESTree } from "@oxlint/plugins";
  */
 
 const MESSAGE =
-  "A parameter default: pass the value at each call, or keep the usual case under the old name and the full form, taking the value, beside it (code-style-rule-48).";
+  "A parameter default: pass the value at each call, or keep the usual case under the old name and the full form, taking the value, beside it.";
 
 /** A function, whose `params` are its parameters. */
 type Parameterized = ESTree.Function | ESTree.ArrowFunctionExpression;

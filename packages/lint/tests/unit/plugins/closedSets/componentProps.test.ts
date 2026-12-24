@@ -1,19 +1,16 @@
 /** From bfg-mono-repo's packages/testing/game-testing/tests/lint/componentProps.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { noBareClosedName } from "@brute-force-games/game-testing/lint";
-import { RuleTester } from "oxlint/plugins-dev";
+import { noBareClosedName } from "#src/plugins/closedSets/closedSetsNames.ts";
+import { tsxTester } from "#tests/helpers/ruleTester.ts";
 
 /**
- * no-bare-closed-name on a component's props (src/lint/closedSetsNames.ts): the prose tier covers
+ * no-bare-closed-name on a component's props (src/plugins/closedSetsNames.ts): the prose tier covers
  * data and schemas, not the words a developer writes into a component's props, while a closed set's
  * name there is still held (the user, 2026-10-31).
  */
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } });
-
 const COMPONENT = "Field.tsx";
 
-tester.run("no-bare-closed-name, on a component's props", noBareClosedName, {
+tsxTester.run("no-bare-closed-name, on a component's props", noBareClosedName, {
   valid: [
     {
       name: "a label in a Props interface",

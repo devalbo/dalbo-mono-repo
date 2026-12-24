@@ -1,18 +1,18 @@
 /** From bfg-mono-repo's packages/testing/game-testing/src/lint/closedSetsSchemas.ts at 7ce6e0de0. */
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
-import { NOTE } from "./closedSetsShared.ts";
+import type { Name, SourceText } from "#src/plugins/syntax.ts";
 
 /** The closed-set rules that read zod calls (closedSetsPlugin.ts). */
 
 /** Calls a plain `z.string()` or `z.number()` may sit inside: a brand's, or a declared count's. */
-const DECLARING_CALLS = new Set<string>(["branded", "defaultBranded", "counted"]);
+const DECLARING_CALLS = new Set<Name>(["branded", "defaultBranded", "familyBranded", "counted"]);
 
 /** A regex that only lists words: `^(a|b|c)$`, a closed set spelled as a pattern. */
 const WORD_ALTERNATION = /^\^\(?(?:\?:)?[\w-]+(?:\|[\w-]+)+\)?\$$/u;
 
 /** zod's plain constructors, and its coerced ones: each a string or number with no set or brand. */
-const PLAIN_LEAVES = new Set<string>([
+const PLAIN_LEAVES = new Set<Name>([
   "bigint",
   "float32",
   "float64",
@@ -22,13 +22,13 @@ const PLAIN_LEAVES = new Set<string>([
   "string",
   "uint32",
 ]);
-const COERCED_LEAVES = new Set<string>(["bigint", "number", "string"]);
+const COERCED_LEAVES = new Set<Name>(["bigint", "number", "string"]);
 
 /** Whether `node` is `<one of names>.<property>`, its property one of `properties`. */
 const isNamedMember = (
   node: ESTree.Node,
-  names: ReadonlySet<string>,
-  properties: ReadonlySet<string>,
+  names: ReadonlySet<Name>,
+  properties: ReadonlySet<Name>,
 ): boolean =>
   node.type === "MemberExpression" &&
   !node.computed &&
@@ -38,16 +38,16 @@ const isNamedMember = (
   properties.has(node.property.name);
 
 /** Whether `callee` makes a plain leaf, zod known by `zods`: `z.string`, `z.int`, `z.coerce.number`… */
-const isPlainLeaf = (callee: ESTree.Node, zods: ReadonlySet<string>): boolean =>
+const isPlainLeaf = (callee: ESTree.Node, zods: ReadonlySet<Name>): boolean =>
   isNamedMember(callee, zods, PLAIN_LEAVES) ||
   (callee.type === "MemberExpression" &&
     !callee.computed &&
-    isNamedMember(callee.object, zods, new Set<string>(["coerce"])) &&
+    isNamedMember(callee.object, zods, new Set<Name>(["coerce"])) &&
     callee.property.type === "Identifier" &&
     COERCED_LEAVES.has(callee.property.name));
 
 /** The methods called along `node`'s chain: `z.number().int().min(1)` gives int, min. */
-const chainMethodsOf = (node: ESTree.Node): readonly string[] => {
+const chainMethodsOf = (node: ESTree.Node): readonly Name[] => {
   const member = node.parent;
   if (
     member?.type !== "MemberExpression" ||
@@ -63,16 +63,16 @@ const chainMethodsOf = (node: ESTree.Node): readonly string[] => {
 };
 
 /** zod's integers whose own range is bounded at both ends. */
-const BOUNDED_INTEGERS = new Set<string>(["int32", "uint32"]);
-const INTEGERS = new Set<string>(["int"]);
-const LOWER_BOUNDS = new Set<string>(["min", "gte", "gt", "positive", "nonnegative"]);
-const UPPER_BOUNDS = new Set<string>(["max", "lte", "lt"]);
+const BOUNDED_INTEGERS = new Set<Name>(["int32", "uint32"]);
+const INTEGERS = new Set<Name>(["int"]);
+const LOWER_BOUNDS = new Set<Name>(["min", "gte", "gt", "positive", "nonnegative"]);
+const UPPER_BOUNDS = new Set<Name>(["max", "lte", "lt"]);
 
 /**
  * Whether `leaf`, a plain leaf, is an integer bounded at both ends, which is a closed set of
- * values, as check A counts it (the user, 2026-10-31: "Yes, match check A").
+ * values.
  */
-const isBoundedInteger = (leaf: ESTree.CallExpression, zods: ReadonlySet<string>): boolean => {
+const isBoundedInteger = (leaf: ESTree.CallExpression, zods: ReadonlySet<Name>): boolean => {
   const methods = chainMethodsOf(leaf);
   return (
     isNamedMember(leaf.callee, zods, BOUNDED_INTEGERS) ||
@@ -108,10 +108,10 @@ const isDeclared = (leaf: ESTree.Node): boolean => {
 };
 
 /** Whether `source` is zod, or one of its subpaths (`zod/mini`, `zod/v4`). */
-const isZod = (source: string): boolean => source === "zod" || source.startsWith("zod/");
+const isZod = (source: SourceText): boolean => source === "zod" || source.startsWith("zod/");
 
 /** The names `node`, an import from zod, brings zod in under: `z`, an alias, a namespace. */
-const zodNamesIn = (node: ESTree.ImportDeclaration): readonly string[] =>
+const zodNamesIn = (node: ESTree.ImportDeclaration): readonly Name[] =>
   isZod(node.source.value)
     ? node.specifiers.flatMap((specifier) =>
         specifier.type !== "ImportSpecifier" ||
@@ -128,7 +128,7 @@ const zodNamesIn = (node: ESTree.ImportDeclaration): readonly string[] =>
  */
 const noPlainSchemaLeaf = defineRule({
   create: (context) => {
-    const zods = new Set<string>();
+    const zods = new Set<Name>();
     return {
       ImportDeclaration: (node) => {
         for (const name of zodNamesIn(node)) {
@@ -139,7 +139,7 @@ const noPlainSchemaLeaf = defineRule({
         if (isPlainLeaf(node.callee, zods) && !isDeclared(node) && !isBoundedInteger(node, zods)) {
           context.report({
             node,
-            message: `A plain zod string or number is a closed set left open: use a brand, an enum or a literal, or say why it's plain with freeText(…) or counted(…) (${NOTE}).`,
+            message: `A plain zod string or number is a closed set left open: use a brand, an enum or a literal, or say why it's plain with freeText(…) or counted(…).`,
           });
         }
       },
@@ -164,7 +164,7 @@ const noEnumAsPattern = defineRule({
       ) {
         context.report({
           node,
-          message: `A pattern that only lists words is a closed set: use z.enum([...]) (${NOTE}).`,
+          message: `A pattern that only lists words is a closed set: use z.enum([...]).`,
         });
       }
     },
@@ -172,11 +172,11 @@ const noEnumAsPattern = defineRule({
 });
 
 /**
- * No zod `.brand()` outside ids: it brands the type only, so at run time the schema is a plain
- * string or number that no schema reader (the closed-set walk) can tell from a loose one.
+ * No zod `.brand()` outside dalbo-brands: it brands the type only, so at run time the schema is a plain
+ * string or number that no schema reader can tell from a loose one.
  * `defaultBranded` is the usual way to make a brand, and `branded` the same call with its
  * registry named: each records the name for readers too, and keeps brand names one namespace.
- * ids implements them on `.brand()`, so this rule is for every area but ids.
+ * dalbo-brands makes them on `.brand()`, so this rule is for every package but that one.
  */
 const noBareBrand = defineRule({
   create: (context) => ({
@@ -190,7 +190,7 @@ const noBareBrand = defineRule({
       ) {
         context.report({
           node,
-          message: `zod's .brand() brands the type only, so readers see a plain value: make the brand with brands' defaultBranded("Name", schema).schema() (${NOTE}).`,
+          message: `zod's .brand() brands the type only, so readers see a plain value: make the brand with brands' defaultBranded("Name", schema).schema().`,
         });
       }
     },

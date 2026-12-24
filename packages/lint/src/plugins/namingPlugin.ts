@@ -1,6 +1,7 @@
 /** From bfg-mono-repo's tooling/scripts/src/lint/namingPlugin.ts at 7ce6e0de0. */
 import { definePlugin, defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
+import type { Name } from "./syntax.ts";
 
 /**
  * A function's name starts lower-case (the user, 2026-11-06, slice-138: "does the linter not catch
@@ -15,18 +16,11 @@ import type { ESTree } from "@oxlint/plugins";
 const MESSAGE =
   "A function's name starts lower-case: a capital is for types, classes and React components (a .tsx function that renders JSX).";
 
-const isCapitalised = (name: string): boolean => /^[A-Z]/u.test(name);
+const isCapitalised = (name: Name): boolean => /^[A-Z]/u.test(name);
 
-/** Whether `node` holds JSX anywhere beneath it. */
-const holdsJsx = (node: unknown): boolean => {
-  if (typeof node !== "object" || node === null) {
-    return false;
-  }
-  if ("type" in node && (node.type === "JSXElement" || node.type === "JSXFragment")) {
-    return true;
-  }
-  return Object.entries(node).some(([key, value]) => key !== "parent" && holdsJsx(value));
-};
+/** Whether `inner` is in `outer`, by where each is in the file. */
+const isWithin = (outer: ESTree.Node, inner: ESTree.Node): boolean =>
+  outer.range[0] <= inner.range[0] && inner.range[1] <= outer.range[1];
 
 /** The return types a component is declared with. */
 const JSX_RETURN = /^(?:React\.)?(?:JSX\.Element|ReactElement|ReactNode)\b/u;
@@ -36,7 +30,7 @@ const JSX_RETURN = /^(?:React\.)?(?:JSX\.Element|ReactElement|ReactNode)\b/u;
  * return type it's declared with, if any.
  */
 type NamedFunction = {
-  readonly name: string;
+  readonly name: Name;
   readonly at: ESTree.Node;
   readonly body: ESTree.Node;
   readonly returns: ESTree.Node | null;
@@ -73,27 +67,33 @@ const capitalisedFunctionOf = (
 };
 
 /** The name a JSX element is opened by, when it's a plain identifier. */
-const renderedName = (node: ESTree.JSXOpeningElement): string | undefined =>
+const renderedName = (node: ESTree.JSXOpeningElement): Name | undefined =>
   node.name.type === "JSXIdentifier" ? node.name.name : undefined;
 
 const noCapitalisedFunction = defineRule({
   create: (context) => {
-    const found: NamedFunction[] = [];
-    const rendered = new Set<string>();
+    const found = new Set<NamedFunction>();
+    const jsx = new Set<ESTree.Node>();
+    const rendered = new Set<Name>();
+    const keepJsx = (node: ESTree.Node): void => {
+      jsx.add(node);
+    };
     const keep = (node: ESTree.Function | ESTree.VariableDeclarator): void => {
       const named = capitalisedFunctionOf(node);
       if (named !== undefined) {
-        found.push(named);
+        found.add(named);
       }
     };
     const returnsJsx = (returns: ESTree.Node | null): boolean =>
       returns !== null && JSX_RETURN.test(context.sourceCode.getText(returns));
     const isComponent = ({ name, body, returns }: NamedFunction): boolean =>
       context.filename.endsWith(".tsx") &&
-      (rendered.has(name) || holdsJsx(body) || returnsJsx(returns));
+      (rendered.has(name) || [...jsx].some((each) => isWithin(body, each)) || returnsJsx(returns));
     return {
       FunctionDeclaration: keep,
       VariableDeclarator: keep,
+      JSXElement: keepJsx,
+      JSXFragment: keepJsx,
       JSXOpeningElement: (node) => {
         const name = renderedName(node);
         if (name !== undefined) {
@@ -101,7 +101,7 @@ const noCapitalisedFunction = defineRule({
         }
       },
       "Program:exit": () => {
-        for (const named of found.filter((each) => !isComponent(each))) {
+        for (const named of [...found].filter((each) => !isComponent(each))) {
           context.report({ node: named.at, message: MESSAGE });
         }
       },

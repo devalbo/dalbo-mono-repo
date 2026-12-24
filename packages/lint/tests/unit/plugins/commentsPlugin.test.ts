@@ -1,28 +1,26 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/plugins/commentsPlugin.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
+import type { SourceText } from "#src/plugins/syntax.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
 import {
   noDocblockBetweenImports,
   nullableSaidInDocblock,
   timeAsPlainNumber,
-} from "#src/lint/commentsPlugin.ts";
+} from "#src/plugins/commentsPlugin.ts";
 
 /**
- * The comments plugin (src/lint/commentsPlugin.ts): a time in milliseconds as a plain number, and a
+ * The comments plugin (src/plugins/commentsPlugin.ts): a time in milliseconds as a plain number, and a
  * docblock saying what an empty value means on a type that holds one, are refused; each typed, or
  * said by the type, passes. A docblock between two imports, where oxfmt's import sort leaves a
  * file's opening one, is refused; one above every import, or after them, passes.
  */
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
-
 const HEAD =
   'import type { Milliseconds, EpochMs, Microseconds } from "@brute-force-games/branded-types";\n';
 
-const timeRefused = (name: string, source: string) => ({
+const timeRefused = (name: SourceText, source: SourceText) => ({
   name,
   code: `${HEAD}${source}`,
-  errors: [{ message: /Milliseconds, EpochMs or Microseconds/u }],
+  errors: [{ message: /A time as a plain number/u }],
 });
 
 tester.run("time-as-plain-number", timeAsPlainNumber, {
@@ -82,7 +80,7 @@ tester.run("time-as-plain-number", timeAsPlainNumber, {
   ],
 });
 
-const nullableRefused = (name: string, source: string) => ({
+const nullableRefused = (name: SourceText, source: SourceText) => ({
   name,
   code: source,
   errors: [{ message: /closed result/u }],

@@ -1,19 +1,21 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/plugins/flowPlugin.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
-import { awaitStandsAlone, callsNestThreeDeep, noAwaitInCondition } from "#src/lint/flowPlugin.ts";
+import type { SourceText } from "#src/plugins/syntax.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
+import {
+  awaitStandsAlone,
+  callsNestThreeDeep,
+  noAwaitInCondition,
+} from "#src/plugins/flowPlugin.ts";
 
 /**
- * no-await-in-condition (src/lint/flowPlugin.ts): an `await` anywhere in a `?:`, either side of
+ * no-await-in-condition (src/plugins/flowPlugin.ts): an `await` anywhere in a `?:`, either side of
  * `&&`, `||` or `??`, or an `if`, `while`, `do`, `for` or `switch` condition is refused, up to its
  * function; awaited first and then branched on, it passes.
  */
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
-
 const HEAD = "declare const check: () => Promise<boolean>;\ndeclare const ready: boolean;\n";
 
-const refused = (name: string, body: string) => ({
+const refused = (name: SourceText, body: SourceText) => ({
   name,
   code: `${HEAD}export const f = async (): Promise<unknown> => {\n${body}\n};`,
   errors: [{ message: /await first/u }],
@@ -73,7 +75,7 @@ tester.run("no-await-in-condition", noAwaitInCondition, {
 });
 
 /**
- * calls-nest-three-deep (src/lint/flowPlugin.ts; code-style-rule-55): a call four deep in calls'
+ * calls-nest-three-deep (src/plugins/flowPlugin.ts; code-style-rule-55): a call four deep in calls'
  * arguments is refused where it starts, once; three deep passes; a callback's body starts again;
  * Zod's builder, `expect`, a call of literals alone and a conversion add no level.
  */
@@ -81,7 +83,7 @@ tester.run("no-await-in-condition", noAwaitInCondition, {
 const CALLS = "declare const f: (...xs: readonly unknown[]) => number;\ndeclare const x: number;\n";
 
 /** `code` refused once, as four deep, at the call its fourth level starts. */
-const tooDeep = (name: string, body: string) => ({
+const tooDeep = (name: SourceText, body: SourceText) => ({
   name,
   code: `${CALLS}${body}`,
   errors: [{ message: /four deep/u }],
@@ -168,7 +170,7 @@ tester.run("calls-nest-three-deep", callsNestThreeDeep, {
 });
 
 /**
- * await-stands-alone (src/lint/flowPlugin.ts; code-style-rule-50): an `await` is a `const`'s whole
+ * await-stands-alone (src/plugins/flowPlugin.ts; code-style-rule-50): an `await` is a `const`'s whole
  * value, a statement of its own, or what a function returns, parentheses and `as` looked through;
  * anywhere else it's refused.
  */
@@ -176,13 +178,13 @@ tester.run("calls-nest-three-deep", callsNestThreeDeep, {
 const ALONE_HEAD =
   "declare const load: () => Promise<number>;\ndeclare const use: (...values: readonly unknown[]) => number;\n";
 
-const mixed = (name: string, body: string) => ({
+const mixed = (name: SourceText, body: SourceText) => ({
   name,
   code: `${ALONE_HEAD}export const f = async (): Promise<unknown> => {\n${body}\n};`,
-  errors: [{ message: /code-style-rule-50/u }],
+  errors: [{ message: /An await inside an expression/u }],
 });
 
-const alone = (name: string, body: string) => ({
+const alone = (name: SourceText, body: SourceText) => ({
   name,
   code: `${ALONE_HEAD}export const f = async (): Promise<unknown> => {\n${body}\n};`,
 });
@@ -225,7 +227,7 @@ tester.run("await-stands-alone", awaitStandsAlone, {
     {
       name: "a const destructuring an awaited value's part",
       code: `${ALONE_HEAD}export const f = async (): Promise<number> => {\n  const { a } = { a: await load() };\n  return a;\n};`,
-      errors: [{ message: /code-style-rule-50/u }],
+      errors: [{ message: /An await inside an expression/u }],
     },
   ],
 });

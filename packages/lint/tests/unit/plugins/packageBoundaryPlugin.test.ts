@@ -1,32 +1,29 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/plugins/packageBoundaryPlugin.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { join } from "node:path";
-import { RuleTester } from "oxlint/plugins-dev";
 import { describe, expect, it } from "vitest";
-import type { EntryExport, EntryExportMap } from "#src/lint/entries/entryExports.ts";
+import type { Manifest } from "#src/codeSmells/rules/manifests.ts";
 import {
+  boundariesPluginBy,
   entryExportedInTestsWith,
   leavesPackage,
-  stayInPackage,
   stayInPackageWith,
-} from "#src/lint/packageBoundaryPlugin.ts";
-import type { IsPackageFolder } from "#src/packageFolders.ts";
-import { folderWith } from "#tests/folderWith.ts";
+} from "#src/plugins/packageBoundaryPlugin.ts";
+import { manifestsOf } from "#tests/helpers/manifests.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
+import { AT, filesIn } from "#tests/helpers/sourceFiles.ts";
 
 /**
- * The packages' boundary rule (src/lint/packageBoundaryPlugin.ts; decision 0028), through oxlint's
+ * The packages' boundary rule (src/plugins/packageBoundaryPlugin.ts), through oxlint's
  * own RuleTester on real TypeScript, and its decision on its own, with the package folders stood
- * in. And entry-exported-in-tests (slice-134b).
+ * in. And entry-exported-in-tests.
  */
 
 const IDS = "/repo/packages/foundation/ids";
 const IN_PACKAGE = `${IDS}/src/keys.ts`;
 const OUTSIDE_EVERY_PACKAGE = "/elsewhere/keys.ts";
-const PACKAGE_FOLDERS: ReadonlySet<string> = new Set(["/repo", IDS]);
-const isPackageFolder: IsPackageFolder = (folder) => PACKAGE_FOLDERS.has(folder);
+const manifestAt = manifestsOf({ "/repo": {}, [IDS]: {} });
 
 describe("leavesPackage", () => {
-  it.each<[string, string, boolean]>([
+  it.each([
     [IN_PACKAGE, "./brand", false],
     [IN_PACKAGE, "../tests/fixtures", false],
     [IN_PACKAGE, "@brute-force-games/identity", false],
@@ -36,16 +33,14 @@ describe("leavesPackage", () => {
     [OUTSIDE_EVERY_PACKAGE, "../anywhere", false],
   ])("from %s, %s leaves its package: %s", (file, source, leaves) => {
     // Act
-    const left = leavesPackage(file, source, isPackageFolder);
+    const left = leavesPackage(file, source, manifestAt);
 
     // Assert
     expect(left).toBe(leaves);
   });
 });
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
-
-tester.run("stay-in-package", stayInPackageWith(isPackageFolder), {
+tester.run("stay-in-package", stayInPackageWith(manifestAt), {
   valid: [
     { filename: IN_PACKAGE, code: 'import { z } from "zod";\nexport { z };' },
     { filename: IN_PACKAGE, code: 'export * from "./brand";' },
@@ -75,49 +70,33 @@ tester.run("stay-in-package", stayInPackageWith(isPackageFolder), {
   ],
 });
 
-describe("the plugin's own rule", () => {
-  // Arrange: a real package folder, so the rule finds its package.json on disk.
-  const repo = folderWith({
-    "package.json": "{}",
-    "packages/foundation/ids/package.json": "{}",
-  });
-  const inIds = join(repo, "packages/foundation/ids/src/keys.ts");
+const FILES = filesIn(AT, {
+  "src/published.ts": "export const published = 1;\nexport const internal = 2;\n",
+  "src/index.ts": 'export { published } from "./published.ts";\n',
+  "src/other.ts": "export const published = 99;\n",
+  "tests/helper.ts": "export const published = 0;\n",
+});
+const testOnDisk = `${AT}/tests/toy.test.ts`;
+const ruleOver = (json: Manifest["json"]) =>
+  entryExportedInTestsWith(manifestsOf({ [AT]: json }), FILES);
+const diskRule = ruleOver({ name: "@scope/toy", exports: { ".": "./src/index.ts" } });
 
-  tester.run("stay-in-package, on disk", stayInPackage, {
-    valid: [{ filename: inIds, code: 'export * from "./brand";' }],
-    invalid: [
-      {
-        filename: inIds,
-        code: 'export * from "../../identity/src/keys";',
-        errors: [{ message: /a relative path out of its package/u }],
-      },
-    ],
+describe("the plugin", () => {
+  it("has the three rules, under its name", () => {
+    // Act
+    const { meta, rules } = boundariesPluginBy(manifestAt, FILES);
+
+    // Assert
+    expect(meta?.name).toBe("boundaries");
+    expect(Object.keys(rules)).toStrictEqual([
+      "stay-in-package",
+      "entry-exported-in-tests",
+      "no-pass-through-in-tests",
+    ]);
   });
 });
 
-const entryExportedCases = () => {
-  const onDisk = folderWith({
-    "src/published.ts": "export const published = 1;\nexport const internal = 2;\n",
-    "src/index.ts": 'export { published } from "./published.ts";\n',
-    "src/other.ts": "export const published = 99;\n",
-    "tests/helper.ts": "export const published = 0;\n",
-  });
-  const testOnDisk = join(onDisk, "tests/toy.test.ts");
-  const diskFolders: ReadonlySet<string> = new Set([onDisk]);
-  const diskIsPackage: IsPackageFolder = (folder) => diskFolders.has(folder);
-  const publishedFiles = new Set([join(onDisk, "src/index.ts"), join(onDisk, "src/published.ts")]);
-  const diskExported: EntryExportMap = new Map<string, EntryExport>([
-    ["published", { specifier: "@brute-force-games/toy", files: publishedFiles }],
-  ]);
-  const diskRule = entryExportedInTestsWith(diskIsPackage, (folder) =>
-    folder === onDisk ? diskExported : new Map(),
-  );
-  const emptyRule = entryExportedInTestsWith(diskIsPackage, () => new Map());
-  return { onDisk, testOnDisk, diskRule, emptyRule };
-};
-
 describe("entry-exported-in-tests, valid imports", () => {
-  const { onDisk, testOnDisk, diskRule } = entryExportedCases();
   tester.run("entry-exported-in-tests valid", diskRule, {
     valid: [
       {
@@ -133,7 +112,7 @@ describe("entry-exported-in-tests, valid imports", () => {
       {
         name: "already through the package entry",
         filename: testOnDisk,
-        code: 'import { published } from "@brute-force-games/toy";\nexport { published };',
+        code: 'import { published } from "@scope/toy";\nexport { published };',
       },
       {
         name: "a side-effect import",
@@ -151,8 +130,13 @@ describe("entry-exported-in-tests, valid imports", () => {
         code: 'import { published } from "../tests/helper.ts";\nexport { published };',
       },
       {
+        name: "a file outside every package",
+        filename: "/elsewhere/tests/toy.test.ts",
+        code: 'import { published } from "../src/published.ts";\nexport { published };',
+      },
+      {
         name: "a file outside tests/",
-        filename: join(onDisk, "src/published.ts"),
+        filename: `${AT}/src/published.ts`,
         code: 'import { published } from "./published.ts";\nexport { published };',
       },
     ],
@@ -161,8 +145,7 @@ describe("entry-exported-in-tests, valid imports", () => {
 });
 
 describe("entry-exported-in-tests, empty map", () => {
-  const { testOnDisk, emptyRule } = entryExportedCases();
-  tester.run("entry-exported-in-tests with no exports map", emptyRule, {
+  tester.run("entry-exported-in-tests with no exports map", ruleOver({}), {
     valid: [
       {
         name: "nothing to refuse when the package exports nothing",
@@ -175,7 +158,6 @@ describe("entry-exported-in-tests, empty map", () => {
 });
 
 describe("entry-exported-in-tests, refused relative imports", () => {
-  const { testOnDisk, diskRule } = entryExportedCases();
   tester.run("entry-exported-in-tests invalid paths", diskRule, {
     valid: [],
     invalid: [
@@ -183,26 +165,25 @@ describe("entry-exported-in-tests, refused relative imports", () => {
         name: "a published name from a relative path into src",
         filename: testOnDisk,
         code: 'import { published } from "../src/published.ts";\nexport { published };',
-        errors: [{ message: /through "@brute-force-games\/toy"/u }],
+        errors: [{ message: /through "@scope\/toy"/u }],
       },
       {
         name: "a published name from a re-exporter in the chain",
         filename: testOnDisk,
         code: 'import { published } from "../src/index.ts";\nexport { published };',
-        errors: [{ message: /through "@brute-force-games\/toy"/u }],
+        errors: [{ message: /through "@scope\/toy"/u }],
       },
       {
         name: "a type-only import of a published name",
         filename: testOnDisk,
         code: 'import type { published } from "../src/published.ts";\nexport type { published };',
-        errors: [{ message: /through "@brute-force-games\/toy"/u }],
+        errors: [{ message: /through "@scope\/toy"/u }],
       },
     ],
   });
 });
 
 describe("entry-exported-in-tests, refused import forms", () => {
-  const { testOnDisk, diskRule } = entryExportedCases();
   tester.run("entry-exported-in-tests invalid forms", diskRule, {
     valid: [],
     invalid: [
@@ -210,19 +191,19 @@ describe("entry-exported-in-tests, refused import forms", () => {
         name: "only the published name among a mixed import",
         filename: testOnDisk,
         code: 'import { published, internal } from "../src/published.ts";\nexport { published, internal };',
-        errors: [{ message: /"published".*@brute-force-games\/toy/u }],
+        errors: [{ message: /"published".*@scope\/toy/u }],
       },
       {
         name: "a string-literal imported name",
         filename: testOnDisk,
         code: 'import { "published" as published } from "../src/published.ts";\nexport { published };',
-        errors: [{ message: /through "@brute-force-games\/toy"/u }],
+        errors: [{ message: /through "@scope\/toy"/u }],
       },
       {
         name: "a default import beside a published name",
         filename: testOnDisk,
         code: 'import def, { published } from "../src/published.ts";\nexport { def, published };',
-        errors: [{ message: /through "@brute-force-games\/toy"/u }],
+        errors: [{ message: /through "@scope\/toy"/u }],
       },
     ],
   });

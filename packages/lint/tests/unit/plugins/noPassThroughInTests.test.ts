@@ -1,25 +1,21 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/plugins/noPassThroughInTests.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
-import { noPassThroughInTestsWith } from "#src/lint/packageBoundaryPlugin.ts";
-import type { IsPackageFolder } from "#src/packageFolders.ts";
+import { tester } from "#tests/helpers/ruleTester.ts";
+import { noPassThroughInTestsWith } from "#src/plugins/packageBoundaryPlugin.ts";
+import { manifestsOf } from "#tests/helpers/manifests.ts";
 
 /**
- * boundaries/no-pass-through-in-tests (src/lint/packageBoundaryPlugin.ts; roadmap slice-248),
+ * boundaries/no-pass-through-in-tests (src/plugins/packageBoundaryPlugin.ts),
  * through oxlint's own RuleTester, with the package folders stood in: a module under a package's
  * tests/ that only passes on other modules' names is refused.
  */
 
 const IDS = "/repo/packages/foundation/ids";
-const PACKAGE_FOLDERS: ReadonlySet<Parameters<IsPackageFolder>[0]> = new Set(["/repo", IDS]);
-const isPackageFolder: IsPackageFolder = (folder) => PACKAGE_FOLDERS.has(folder);
+const manifestAt = manifestsOf({ "/repo": {}, [IDS]: {} });
 
 const IN_TESTS = `${IDS}/tests/fixtures/kit.ts`;
-const MESSAGE = /roadmap slice-248/u;
+const MESSAGE = /declares something of its own/u;
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
-
-tester.run("no-pass-through-in-tests", noPassThroughInTestsWith(isPackageFolder), {
+tester.run("no-pass-through-in-tests", noPassThroughInTestsWith(manifestAt), {
   valid: [
     {
       name: "a fixture that declares something of its own",

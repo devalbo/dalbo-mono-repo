@@ -1,16 +1,13 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/plugins/namingPlugin.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
-import { noCapitalisedFunction } from "#src/lint/namingPlugin.ts";
+import { tsxTester } from "#tests/helpers/ruleTester.ts";
+import { noCapitalisedFunction } from "#src/plugins/namingPlugin.ts";
 
 /**
- * no-capitalised-function (src/lint/namingPlugin.ts): a function's name starts lower-case, unless
+ * no-capitalised-function (src/plugins/namingPlugin.ts): a function's name starts lower-case, unless
  * it's a React component in a .tsx file (its body holds JSX, or the file renders it).
  */
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } });
-
-tester.run("no-capitalised-function", noCapitalisedFunction, {
+tsxTester.run("no-capitalised-function", noCapitalisedFunction, {
   valid: [
     {
       name: "a lower-case function declaration",

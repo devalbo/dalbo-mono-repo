@@ -3,7 +3,7 @@ import { defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
 
 /**
- * `as const` only with its reason on the line above (docs/style-guide.md, code-style-rule-8; the
+ * `as const` only with its reason on the line above (bfg's
  * user, 2026-10-31: "i want us to avoid as const and attempt code tweaks... there should be a
  * callout that says "I couldn't figure out a better way" or why it's absolutely necessary"). Each
  * callout is a special case for the review after the migration.
@@ -13,7 +13,7 @@ import type { ESTree } from "@oxlint/plugins";
 const CALLOUT = /^ ?as const: \S/u;
 
 const MESSAGE =
-  "`as const` needs its reason on the line above, `// as const: <why it's needed, or that no better way was found>`: try a typed constant, a z.enum or a union first (code-style-rule-8, docs/style-guide.md).";
+  "`as const` needs its reason on the line above, `// as const: <why it's needed, or that no better way was found>`: try a typed constant, a z.enum or a union first.";
 
 /** Whether `type` is the `const` of an `as const` or a `<const>`. */
 const isConst = (type: ESTree.TSType): boolean =>

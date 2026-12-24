@@ -1,12 +1,13 @@
 /** From bfg-mono-repo's tooling/scripts/src/lint/entries/entryExports.ts at 7ce6e0de0. */
 import { join, relative, sep } from "node:path";
+import { defaultBranded } from "dalbo-brands";
+import type { Inferred } from "dalbo-brands";
 import { z } from "zod";
-import { exportConditionSchema, exportSubpathSchema, filePathSchema } from "#src/brands.ts";
-import type { ExportSubpath, FilePath } from "#src/brands.ts";
-import { dependencyNameSchema } from "#src/catalog/catalog.ts";
-import type { DependencyName } from "#src/catalog/catalog.ts";
-import { manifestIn } from "#src/packageFolders.ts";
-import { clearNamesExportedCache, moduleFileBeside, namesExportedFrom } from "./namesExported.ts";
+import type { Manifest } from "#src/codeSmells/rules/manifests.ts";
+import type { Name, SourceText } from "#src/plugins/syntax.ts";
+import { namesExportedFrom } from "./namesExported.ts";
+import { moduleFileBeside, walkOver } from "./sourceFiles.ts";
+import type { Path, SourceFiles, Walk } from "./sourceFiles.ts";
 
 /**
  * Names a package's `exports` already publish, each mapped to the package specifier a consumer
@@ -15,223 +16,93 @@ import { clearNamesExportedCache, moduleFileBeside, namesExportedFrom } from "./
  */
 
 /** One published name: the specifier to import it through, and the files that export it. */
-type EntryExport = {
-  readonly specifier: string;
-  readonly files: ReadonlySet<string>;
-};
+export interface EntryExport {
+  readonly specifier: SourceText;
+  readonly files: ReadonlySet<Path>;
+}
 
-type EntryExportMap = ReadonlyMap<string, EntryExport>;
+export type EntryExportMap = ReadonlyMap<Name, EntryExport>;
 
-/** Nested `exports` conditions mapping to further targets. */
-type ExportConditions = { readonly [condition: string]: ExportTarget };
+/** A target's path, from its package's folder. */
+const targetPathSchema = defaultBranded("ExportTargetPath", z.string().min(1)).schema();
+type TargetPath = Inferred<typeof targetPathSchema>;
 
-/** A package.json exports target: a path, a nested condition map, or an array of either. */
-type ExportTarget = FilePath | readonly ExportTarget[] | ExportConditions;
+/** An exports map's key: `.`, `./testing`. */
+const subpathSchema = defaultBranded("ExportSubpath", z.string().regex(/^\.(?:\/.+)?$/u)).schema();
+type Subpath = Inferred<typeof subpathSchema>;
 
-/**
- * A package.json `exports` target: a path string, a nested condition map, or an array of either.
- * Recurses so a nested `{ import: { types, default } }` still yields its code files.
- */
-const exportTargetSchema: z.ZodType<ExportTarget> = z.lazy(() =>
+/** An export's condition: `types`, `import`, `default`. */
+const conditionSchema = defaultBranded("ExportCondition", z.string().min(1)).schema();
+
+/** Every path under a package.json `exports` target: a path, a list of targets, or conditions each with one. */
+const targetSchema: z.ZodType<readonly TargetPath[]> = z.lazy(() =>
   z.union([
-    filePathSchema,
-    z.array(exportTargetSchema),
-    z.record(exportConditionSchema, exportTargetSchema),
+    targetPathSchema.transform((path) => [path]),
+    z.array(targetSchema).transform((targets) => targets.flat()),
+    z.record(conditionSchema, targetSchema).transform((targets) => Object.values(targets).flat()),
   ]),
 );
 
-const manifestExportsSchema = z.object({
-  name: dependencyNameSchema.optional(),
-  exports: z.record(exportSubpathSchema, exportTargetSchema).optional(),
+/** A manifest that publishes: its package's name, and its `exports`. */
+const publishedSchema = z.object({
+  name: defaultBranded("PublishedName", z.string().min(1)).schema(),
+  exports: z.record(subpathSchema, targetSchema),
 });
+type PublishedName = Inferred<typeof publishedSchema>["name"];
 
-const specifierOf = (name: string, subpath: string): string =>
+const specifierOf = (name: PublishedName, subpath: Subpath): SourceText =>
   subpath === "." ? name : `${name}/${subpath.replace(/^\.\//u, "")}`;
 
 /** Whether `file` sits under `packageFolder/tests/`. */
-const isPackageTestFile = (file: string, packageFolder: string): boolean => {
-  const rel = relative(packageFolder, file);
-  return rel === "tests" || rel.startsWith(`tests${sep}`);
+export const isPackageTestFile = (file: Path, packageFolder: Path): boolean =>
+  relative(packageFolder, file).startsWith(`tests${sep}`);
+
+/** The module under `packageFolder/src/` that `source`, a relative import in `file`, reaches, when it does. */
+export const resolvedSrcImport = (
+  files: SourceFiles,
+  file: Path,
+  source: SourceText,
+  packageFolder: Path,
+): Path | undefined => {
+  const target = source.startsWith(".") ? moduleFileBeside(files, file, source) : undefined;
+  return target?.startsWith(join(packageFolder, "src", sep)) === true ? target : undefined;
 };
 
-/**
- * The module a relative import from `file` resolves to under `packageFolder/src/`, when it does.
- */
-const moduleUnderSrc = (
-  file: string,
-  source: string,
-  packageFolder: string,
-): string | undefined => {
-  if (!source.startsWith(".")) {
-    return undefined;
-  }
-  const target = moduleFileBeside(file, source);
-  if (target === undefined) {
-    return undefined;
-  }
-  const rel = relative(join(packageFolder, "src"), target);
-  return rel.startsWith("..") ? undefined : target;
-};
+const isCode = (path: TargetPath): boolean => path.endsWith(".ts") || path.endsWith(".tsx");
 
-/**
- * The module under `packageFolder/src/` for a parsed import source string, when there is one and it
- * resolves there.
- */
-const resolvedSrcImport = (
-  file: string,
-  source: string | undefined,
-  packageFolder: string,
-): string | undefined =>
-  source === undefined ? undefined : moduleUnderSrc(file, source, packageFolder);
-
-const mainFirst = (left: string, right: string): number => {
-  if (left === ".") {
-    return -1;
-  }
-  if (right === ".") {
-    return 1;
-  }
-  return left.length - right.length;
-};
-
-const isCodeEntry = (file: string): boolean => file.endsWith(".ts") || file.endsWith(".tsx");
-
-/** Code entry paths under a parsed exports target; nested conditions and arrays included. */
-const codeFilesIn = (target: ExportTarget): readonly string[] => {
-  if (typeof target === "string") {
-    return isCodeEntry(target) ? [target] : [];
-  }
-  if (Array.isArray(target)) {
-    return target.flatMap((each: ExportTarget) => codeFilesIn(each));
-  }
-  return Object.values(target).flatMap((each) => codeFilesIn(each));
-};
-
-/** One `exports` entry of a package: its folder and name, the entry's subpath and its target. */
-type ExportEntry = {
-  readonly packageFolder: string;
-  readonly packageName: string;
-  readonly subpath: string;
-  readonly target: ExportTarget;
-};
-
-const addEntryNames = (
-  byName: Map<string, EntryExport>,
-  { packageFolder, packageName, subpath, target }: ExportEntry,
-): void => {
-  const specifier = specifierOf(packageName, subpath);
-  for (const file of codeFilesIn(target)) {
-    for (const [exported, files] of namesExportedFrom(
-      join(packageFolder, file),
-      new Set<string>(),
-    )) {
-      if (!byName.has(exported)) {
-        byName.set(exported, { specifier, files });
-      }
-    }
-  }
-};
-
-/** A package's manifest as read, not yet parsed; or that it couldn't be read. */
-type ManifestRead =
-  | { readonly kind: "read"; readonly manifest: unknown }
-  | { readonly kind: "unreadable" };
-
-const manifestRead = (packageFolder: string): ManifestRead => {
-  try {
-    return { kind: "read", manifest: manifestIn(packageFolder) };
-  } catch {
-    return { kind: "unreadable" };
-  }
-};
-
-/** A manifest that publishes: its package's name, and its `exports`. */
-interface PublishedManifest {
-  readonly name: DependencyName;
-  readonly exports: Readonly<Record<ExportSubpath, ExportTarget>>;
-}
-
-/** `packageFolder`'s manifest, when it reads, names its package and has `exports`. */
-const publishedManifestIn = (packageFolder: string): PublishedManifest | undefined => {
-  const read = manifestRead(packageFolder);
-  if (read.kind === "unreadable") {
-    return undefined;
-  }
-  const parsed = manifestExportsSchema.safeParse(read.manifest);
+/** Each name of `manifest`'s package that an entry publishes, by the shortest subpath that does: the main entry's, `.`, first. */
+const entryExportsIn = ({ folder, json }: Manifest, walk: Walk): EntryExportMap => {
+  const parsed = publishedSchema.safeParse(json);
   if (!parsed.success) {
-    return undefined;
-  }
-  const { name, exports: exportMap } = parsed.data;
-  if (name === undefined || exportMap === undefined) {
-    return undefined;
-  }
-  return { name, exports: exportMap };
-};
-
-/**
- * Names published by `packageFolder`'s `exports`, each to the package specifier to import them
- * through and the files of that name's export chain. Prefers the main entry (`.`) when two entries
- * export the same name. A manifest that doesn't read, or publishes nothing, publishes no names.
- */
-const entryExportsIn = (packageFolder: string): EntryExportMap => {
-  const manifest = publishedManifestIn(packageFolder);
-  if (manifest === undefined) {
     return new Map();
   }
-  const { name, exports: exportMap } = manifest;
-  const byName = new Map<string, EntryExport>();
-  const entries = Object.entries(exportMap).toSorted(([left], [right]) => mainFirst(left, right));
-  for (const [subpath, target] of entries) {
-    addEntryNames(byName, { packageFolder, packageName: name, subpath, target });
-  }
-  return byName;
-};
-
-/** One code entry of a package: the specifier a consumer imports, and the file it names. */
-type CodeEntry = { readonly specifier: string; readonly file: string };
-
-/** `packageFolder`'s code entries, the main one first; none when it publishes none. */
-const codeEntriesIn = (packageFolder: string): readonly CodeEntry[] => {
-  const manifest = publishedManifestIn(packageFolder);
-  if (manifest === undefined) {
-    return [];
-  }
-  return Object.entries(manifest.exports)
-    .toSorted(([left], [right]) => mainFirst(left, right))
-    .flatMap(([subpath, target]) =>
-      [...new Set(codeFilesIn(target))].map((file) => ({
-        specifier: specifierOf(manifest.name, subpath),
-        file: join(packageFolder, file),
-      })),
+  const { name } = parsed.data;
+  const published = Object.entries(parsed.data.exports)
+    .map(([subpath, targets]) => ({ subpath: subpathSchema.parse(subpath), targets }))
+    .toSorted((left, right) => left.subpath.length - right.subpath.length)
+    .flatMap(({ subpath, targets }) =>
+      targets
+        .filter((path) => isCode(path))
+        .flatMap((path) => [...namesExportedFrom(join(folder, path), walk)])
+        .map(([exported, files]) => ({ exported, specifier: specifierOf(name, subpath), files })),
     );
+  return new Map(
+    published
+      .toReversed()
+      .map(({ exported, specifier, files }) => [exported, { specifier, files }]),
+  );
 };
 
-const cache = new Map<string, EntryExportMap>();
+/** What a package's entries publish, by its manifest. */
+export type EntryExportsOf = (manifest: Manifest) => EntryExportMap;
 
-/** Cached `entryExportsIn`, so a lint pass walks each package's entries once. */
-const entryExportsCached = (packageFolder: string): EntryExportMap => {
-  const cached = cache.get(packageFolder);
-  if (cached !== undefined) {
-    return cached;
-  }
-  const read = entryExportsIn(packageFolder);
-  cache.set(packageFolder, read);
-  return read;
+/** Each package's published names, read once, however many of its tests a lint reads. */
+export const entryExportsOver = (files: SourceFiles): EntryExportsOf => {
+  const walk = walkOver(files);
+  const held = new Map<Path, EntryExportMap>();
+  return (manifest) => {
+    const known = held.get(manifest.folder) ?? entryExportsIn(manifest, walk);
+    held.set(manifest.folder, known);
+    return known;
+  };
 };
-
-/** Clears the entry-export and names-exported caches (tests). */
-const clearEntryExportsCache = (): void => {
-  cache.clear();
-  clearNamesExportedCache();
-};
-
-export type { EntryExport, EntryExportMap, CodeEntry };
-export {
-  codeEntriesIn,
-  isPackageTestFile,
-  resolvedSrcImport,
-  entryExportsIn,
-  entryExportsCached,
-  clearEntryExportsCache,
-};
-export { moduleFileBeside, namesExportedFrom, starTargetBeside } from "./namesExported.ts";

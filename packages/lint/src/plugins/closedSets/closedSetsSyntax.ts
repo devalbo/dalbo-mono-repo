@@ -1,7 +1,7 @@
 /** From bfg-mono-repo's packages/testing/game-testing/src/lint/closedSetsSyntax.ts at 7ce6e0de0. */
 import { defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
-import { isMember, isString, NOTE } from "./closedSetsShared.ts";
+import { isMember, isString } from "./closedSetsShared.ts";
 
 /**
  * The closed-set rules that read other syntax: collections, tags, type parameters
@@ -27,7 +27,7 @@ const noUntypedLiteralCollection = defineRule({
       if ((kind === "Set" || kind === "Map") && literal && !node.typeArguments) {
         context.report({
           node,
-          message: `A ${kind} of string literals with no type argument is a Set of \`string\`: give it the set's type (new ${kind}<…>(…)) (${NOTE}).`,
+          message: `A ${kind} of string literals with no type argument is a Set of \`string\`: give it the set's type (new ${kind}<…>(…)).`,
         });
       }
     },
@@ -53,7 +53,7 @@ const noTagByReflection = defineRule({
       ) {
         context.report({
           node,
-          message: `Reading a tag by Reflect.get compares a string around the type: parse the value with its schema and read the tag it gives (${NOTE}).`,
+          message: `Reading a tag by Reflect.get compares a string around the type: parse the value with its schema and read the tag it gives.`,
         });
       }
     },
@@ -67,7 +67,7 @@ const noStringDefault = defineRule({
       if (node.default?.type === "TSStringKeyword") {
         context.report({
           node,
-          message: `A type parameter defaulted to string widens every use that doesn't name the set: drop the default, so each use names it (${NOTE}).`,
+          message: `A type parameter defaulted to string widens every use that doesn't name the set: drop the default, so each use names it.`,
         });
       }
     },

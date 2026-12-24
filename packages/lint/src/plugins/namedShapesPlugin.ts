@@ -1,9 +1,10 @@
 /** From bfg-mono-repo's tooling/scripts/src/lint/namedShapesPlugin.ts at 7ce6e0de0. */
 import { definePlugin, defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
+import type { Reporter } from "./syntax.ts";
 
 /**
- * A function's written return type names its shape (NAMED_SHAPES.md): no object type literal in
+ * A function's written return type names its shape: no object type literal in
  * place, alone or inside a union, Promise, or other wrapper. The enclosing function's parameters
  * are left out — inline props are everywhere in React components. A returned function type is
  * walked (its return and its parameters), so an object literal there is refused too. Interface
@@ -17,7 +18,7 @@ import type { ESTree } from "@oxlint/plugins";
  */
 
 const MESSAGE =
-  "Name the return shape (docs/principles/architecture/NAMED_SHAPES.md): an object type literal in a function's return type is refused.";
+  "Name the return shape: an object type literal in a function's return type is refused.";
 
 const shapesIn = (type: ESTree.TSType | null | undefined): readonly ESTree.Node[] =>
   type === null || type === undefined ? [] : unnamedReturnShapes(type);
@@ -51,7 +52,7 @@ const paramAnnotation = (param: FunctionTypeParam): ESTree.TSType | undefined =>
 };
 
 const shapesInParams = (params: readonly ESTree.ParamPattern[]): readonly ESTree.Node[] => {
-  const functionParams: FunctionTypeParam[] = params.filter(
+  const functionParams: readonly FunctionTypeParam[] = params.filter(
     (param): param is FunctionTypeParam => param.type !== "TSParameterProperty",
   );
   return functionParams.flatMap((param) => shapesIn(paramAnnotation(param)));
@@ -186,12 +187,8 @@ const unnamedReturnShapes = (type: ESTree.TSType): readonly ESTree.Node[] => {
   return [];
 };
 
-type LintContext = {
-  readonly report: (finding: { readonly node: ESTree.Node; readonly message: string }) => void;
-};
-
 const reportReturn = (
-  context: LintContext,
+  context: Reporter,
   returnType: ESTree.TSTypeAnnotation | null | undefined,
 ): void => {
   if (returnType === null || returnType === undefined) {

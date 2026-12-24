@@ -1,6 +1,8 @@
 /** From bfg-mono-repo's tooling/scripts/src/lint/commentsPlugin.ts at 7ce6e0de0. */
 import { definePlugin, defineRule } from "@oxlint/plugins";
 import type { ESTree } from "@oxlint/plugins";
+import { wordAt } from "./syntax.ts";
+import type { SourceText } from "./syntax.ts";
 
 /**
  * Comments a type could carry instead (slice-139; the user, 2026-11-07: "if there are comments that
@@ -10,9 +12,8 @@ import type { ESTree } from "@oxlint/plugins";
  *
  * - `time-as-plain-number`: a value named for milliseconds (`ms`, `…Ms`, `…_MS`) or microseconds
  *   (`us`, `…Us`, `…_US`, `…Micros`) typed as a plain `number`, or a constant so named holding a
- *   bare number: it's foundation's `Milliseconds`, `EpochMs` or `Microseconds` (the user,
- *   2026-11-08, for a time finer than a millisecond), so the unit is in the type, not the name and
- *   a comment.
+ *   bare number: it's a brand whose name has the unit (`DurationMs`), so the unit is in the type,
+ *   not the name and a comment.
  * - `nullable-said-in-docblock`: a docblock saying what `undefined` or `null` means ("… undefined
  *   when …") on a declaration whose type holds `undefined` or `null`: the type says it instead, as
  *   a closed result whose cases are named.
@@ -27,7 +28,7 @@ import type { ESTree } from "@oxlint/plugins";
  */
 
 const TIME_MESSAGE =
-  "A time as a plain number: type it Milliseconds, EpochMs or Microseconds (foundation's branded-types).";
+  "A time as a plain number: give it a brand that has the unit in its name, as DurationMs does.";
 
 const NULLABLE_MESSAGE =
   "A docblock saying what undefined or null means: say it in the type, as a closed result.";
@@ -47,7 +48,7 @@ const EMPTY_THEN_WHEN = /\b(?:undefined|null)\b[\s\S]*?\b(?:when|if|until|unless
 const WHEN_THEN_EMPTY = /\b(?:when|if|until|unless)\b[\s\S]*?\b(?:undefined|null)\b/iu;
 
 /** Whether `text` says what an empty value means, either way round. */
-const saysNullable = (text: string): boolean =>
+const saysNullable = (text: SourceText): boolean =>
   EMPTY_THEN_WHEN.test(text) || WHEN_THEN_EMPTY.test(text);
 
 /** Whether `annotation` is a plain `number`. */
@@ -61,16 +62,8 @@ const isBareNumber = (init: ESTree.Expression | null): boolean =>
     init.argument.type === "Literal" &&
     typeof init.argument.value === "number");
 
-/**
- * The name a property's or variable's key gives: a plain name or a quoted one; "" for a computed
- * key.
- */
-const nameOf = (key: ESTree.Node): string => {
-  if (key.type === "Identifier") {
-    return key.name;
-  }
-  return key.type === "Literal" && typeof key.value === "string" ? key.value : "";
-};
+/** Whether `key`, a property's or a variable's, plain or quoted, names a time. */
+const isTimeNamed = (key: ESTree.Node): boolean => TIME_NAME.test(wordAt(key) ?? "");
 
 const timeAsPlainNumber = defineRule({
   create: (context) => ({
@@ -81,17 +74,17 @@ const timeAsPlainNumber = defineRule({
     },
     VariableDeclarator: (node) => {
       const unannotated = node.id.type === "Identifier" && node.id.typeAnnotation === null;
-      if (unannotated && TIME_NAME.test(nameOf(node.id)) && isBareNumber(node.init)) {
+      if (unannotated && isTimeNamed(node.id) && isBareNumber(node.init)) {
         context.report({ node, message: TIME_MESSAGE });
       }
     },
     TSPropertySignature: (node) => {
-      if (TIME_NAME.test(nameOf(node.key)) && isPlainNumber(node.typeAnnotation)) {
+      if (isTimeNamed(node.key) && isPlainNumber(node.typeAnnotation)) {
         context.report({ node, message: TIME_MESSAGE });
       }
     },
     PropertyDefinition: (node) => {
-      if (TIME_NAME.test(nameOf(node.key)) && isPlainNumber(node.typeAnnotation)) {
+      if (isTimeNamed(node.key) && isPlainNumber(node.typeAnnotation)) {
         context.report({ node, message: TIME_MESSAGE });
       }
     },
@@ -111,7 +104,11 @@ const holdsEmpty = (type: ESTree.TSType | null | undefined): boolean => {
 
 /** The type a function's return annotation names, if it has one. */
 const returnOf = (node: ESTree.Node): ESTree.TSType | null =>
-  "returnType" in node && node.returnType !== null ? node.returnType.typeAnnotation : null;
+  node.type === "FunctionDeclaration" ||
+  node.type === "FunctionExpression" ||
+  node.type === "ArrowFunctionExpression"
+    ? (node.returnType?.typeAnnotation ?? null)
+    : null;
 
 /** The type a declarator declares: its own annotation, else its function's return. */
 const declaredBy = (declarator: ESTree.VariableDeclarator): ESTree.TSType | null | undefined => {
@@ -130,7 +127,7 @@ const documented = (node: ESTree.Node): ESTree.Node =>
 const nullableSaidInDocblock = defineRule({
   create: (context) => {
     /** The docblock (`/** … *\/`) right before `node`'s declaration, as text; "" with none. */
-    const docblockOf = (node: ESTree.Node): string => {
+    const docblockOf = (node: ESTree.Node): SourceText => {
       const last = context.sourceCode.getCommentsBefore(documented(node)).at(-1);
       return last?.type === "Block" && last.value.startsWith("*") ? last.value : "";
     };

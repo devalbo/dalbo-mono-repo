@@ -1,20 +1,17 @@
 /** From bfg-mono-repo's tooling/scripts/tests/lint/plugins/sitePathsPlugin.test.ts at 7ce6e0de0. */
-// @vitest-environment node
-import { RuleTester } from "oxlint/plugins-dev";
-import { noRootPath } from "#src/lint/sitePathsPlugin.ts";
+import { tsxTester } from "#tests/helpers/ruleTester.ts";
+import { noRootPath } from "#src/plugins/sitePathsPlugin.ts";
 
 /**
- * The "site-paths" lint rule (src/lint/sitePathsPlugin.ts; roadmap slice-263a), through oxlint's
+ * The "site-paths" lint rule (src/plugins/sitePathsPlugin.ts; roadmap slice-263a), through oxlint's
  * own `RuleTester`: a root path written where a site writes a URL refused; one built by the site's
  * accessors, a relative one, a protocol-relative one and a whole one taken. Each case is a Vitest
  * test.
  */
 
-const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } });
-
 const PAGE = "/repo/sites/example/src/room/Page.tsx";
 
-tester.run("no-root-path", noRootPath, {
+tsxTester.run("no-root-path", noRootPath, {
   valid: [
     {
       name: "a link built by the site's accessors",

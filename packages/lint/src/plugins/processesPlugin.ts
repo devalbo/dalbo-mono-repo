@@ -1,39 +1,35 @@
 /** From bfg-mono-repo's tooling/scripts/src/lint/processesPlugin.ts at 7ce6e0de0. */
 import { definePlugin, defineRule } from "@oxlint/plugins";
-import type { ESTree } from "@oxlint/plugins";
+import type { Context, ESTree } from "@oxlint/plugins";
+import { textAt } from "./syntax.ts";
+import type { SourceText } from "./syntax.ts";
 
 /**
- * One shared way to start a process (roadmap slice-197; the user, 2026-11-15: "i'd like all of
- * these type of spawning actions to be in a utility and shared... i don't want one-offs for stuff
- * that could be orphaned"): node:child_process is the processes package's alone, in its two files
- * that start programs, so every program anything starts has its wait limited and is stopped with
- * its parent.
+ * Few places start a process (bfg's user, 2026-11-15: "i'd like all of these type of spawning
+ * actions to be in a utility and shared... i don't want one-offs for stuff that could be
+ * orphaned"). dalbo has no package for it, so node:child_process is for a package's bin/, which is
+ * where its code meets the machine, and for the two files in a src/ that start programs.
  */
 
 /** The module's names: with Node's prefix, and without. */
-const CHILD_PROCESS = new Set<string>(["node:child_process", "child_process"]);
+const CHILD_PROCESS = new Set<SourceText>(["node:child_process", "child_process"]);
 
-/**
- * The files that may import it, from the repo's root: the processes package's spawning file, and
- * its supervisor's entry, which `run` starts with node (roadmap slice-197b).
- */
-const NODE_FILES: readonly string[] = [
-  "packages/foundation/processes/src/spawning.ts",
-  "packages/foundation/processes/src/supervise.ts",
-];
+/** The files that may import it: a package's bin/, dalbo's adapter for Node, and the hold on a test's programs. */
+const NODE_FILES =
+  /\/packages\/(?:[a-z-]+\/bin\/.+|dalbo\/src\/adapters\/node|vitest-preset\/src\/inTests\/programLimitHeld)\.ts$/u;
 
 const MESSAGE =
-  "Start a program through @brute-force-games/processes (run or start, or a test's withServer from its ./testing), never node:child_process: its waits are limited and its children stopped with their parent (roadmap slice-197).";
+  "Start a program from a package's bin/ or dalbo's adapter for Node, handed in as a port, never by node:child_process here.";
 
-/** Whether `filename` is one of the processes package's files that may start programs. */
-const isSpawningFile = (filename: string): boolean =>
-  NODE_FILES.some((file) => filename.replaceAll("\\", "/").endsWith(`/${file}`));
+/** Whether `filename` is one of the files that may start programs. */
+const isSpawningFile = (filename: Context["filename"]): boolean =>
+  NODE_FILES.test(filename.replaceAll("\\", "/"));
 
 /** Whether `source`, a module named in an import or export, is node:child_process. */
 const namesChildProcess = (source: ESTree.Expression | null): boolean =>
-  source?.type === "Literal" && typeof source.value === "string" && CHILD_PROCESS.has(source.value);
+  CHILD_PROCESS.has(textAt(source) ?? "");
 
-/** node:child_process imported, re-exported or loaded anywhere but the processes package's file. */
+/** node:child_process imported, re-exported or loaded anywhere but in those files. */
 const noChildProcess = defineRule({
   create: (context) => {
     if (isSpawningFile(context.filename)) {
