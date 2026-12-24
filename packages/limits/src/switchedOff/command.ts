@@ -87,17 +87,23 @@ export const switchedOffRun = async (
       .filter((path) => which.test(path))
       .map((file) => heldSourceSchema.parse({ file, text: readText(file) }));
   const code = sourcesOf(CODE).map((source) => ({ source, said: switchedOffIn(source) }));
+  const configSources = sourcesOf(CONFIG);
   const configs = await Promise.all(
-    sourcesOf(CONFIG).map((source) => inConfig(root, source, configAt)),
+    configSources.map((source) => inConfig(root, source, configAt)),
   );
+  /** Those that aren't code: a TypeScript one is held with the code. One that can't be read is said by `wrong`. */
+  const jsonConfigs = configSources.map(({ file }) => file).filter((file) => !CODE.test(file));
   const judged = switchedOffJudged({
     found: [
       ...code.flatMap(({ said }) => (said.is === "read" ? said.found : [])),
       ...configs.flatMap(({ found }) => found),
     ],
     list: list.value,
-    held: code.map(({ source }) => source.file),
-    read: code.flatMap(({ source, said }) => (said.is === "read" ? [source.file] : [])),
+    held: [...code.map(({ source }) => source.file), ...jsonConfigs],
+    read: [
+      ...code.flatMap(({ source, said }) => (said.is === "read" ? [source.file] : [])),
+      ...jsonConfigs,
+    ],
   });
   const wrong = [
     ...code.flatMap(({ said }) => (said.is === "read" ? [] : said.report.lines)),

@@ -105,9 +105,9 @@ The check alone, and `pnpm check` before and after.
 
 ## Verification record
 
-| Step                                     | Commit                                     | Verified by           | Came back                                                                                                                                                                |
-| ---------------------------------------- | ------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1, but for the tests skipped with no tag | `8ae8295064cff271a5ac08baa1ce845b02d3b775` | cl-rv1, who builds it | `limits`' 380 tests pass, 157 of cl-vk7's 161 before the lint's config was changed and all after; `pnpm quick` fails on two things in cl-vk7's files, told in cl-rv1/495 |
+| Step                                     | Commit                                     | Verified by           | Came back                                                                                                                                                             |
+| ---------------------------------------- | ------------------------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, but for the tests skipped with no tag | `8ae8295064cff271a5ac08baa1ce845b02d3b775` | cl-rv1, who builds it | `limits`' 380 tests pass, 157 of cl-vk7's 161 before the lint's config was changed and all after; the head after it, with cl-vk7's files cleared, passes `pnpm quick` |
 
 ## What went differently from the plan, and why
 
@@ -137,4 +137,4 @@ The check alone, and `pnpm check` before and after.
 - **2026-12-23:** **approved by devalbo, the design and the contract, `vite` 8.4.1 for `packages/limits` in it** (ask 85, asked of all three at once): "i approve slice 40".
 - **2026-12-23, after its approval:** cl-vk7 wrote the checks, and trying them on the real tools found Design 1 and the contract's comment not so in two places; cl-rv1 found the lint passing over folders. Designs 1, 8 and 9, OFF-01 and OFF-05.
 - **2026-12-24:** started, devalbo's "yes". cl-rv1: step 1 but for the skipped tests, and the check in `pnpm check`, slice-038b's own refusal out.
-- **Next:** where the skipped tests' two files go (cl-rv1/492#1, cl-albo1's); the checks' plain types (cl-vk7's); then the rest of step 1, and the hand-off.
+- **Next:** where the skipped tests' two files go (cl-rv1/492#1, cl-albo1's); whether a config with `extends` is refused (cl-rv1/496#4, cl-albo1's); then the rest of step 1, and the hand-off.

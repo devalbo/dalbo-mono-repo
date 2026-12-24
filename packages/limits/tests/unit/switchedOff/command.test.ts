@@ -82,6 +82,37 @@ describe("switched-off-checks, over a repo", () => {
   });
 });
 
+describe("a row with nothing to match", () => {
+  const JSON_CONFIG = ".oxlintrc.smells.json";
+  const files = { ...REPO, [LIST]: listText(ROW, { ...ROW, file: JSON_CONFIG }) };
+
+  it("says its file isn't there, or that it is and has none, a JSON config's too", async () => {
+    expect((await run(files)).lines[0]).toContain(
+      `${JSON_CONFIG}: lint-rule-off no-eval: not there now`,
+    );
+    const there = await run({ ...files, [JSON_CONFIG]: "{}" }, { ...CONFIGS, [JSON_CONFIG]: {} });
+    expect(there.lines[0]).toContain(
+      `${JSON_CONFIG}: lint-rule-off no-eval: none that needs a row now`,
+    );
+  });
+});
+
+describe("a rule turned off in two places of one config", () => {
+  const off = { rules: { "no-eval": "off" } };
+  const configs = { [CONFIG]: { categories: HELD, ...off, overrides: [off] } };
+  const said = async (text: unknown) =>
+    (await run({ ...REPO, [LIST]: listText(), [CONFIG]: text }, configs)).lines
+      .slice(0, -1)
+      .map((line) => line.split(": ", 1)[0]);
+
+  it("is two, each at its own line, or both at the one that names it", async () => {
+    const twice = 'const a = { "no-eval": "off" };\nconst b = { "no-eval": "off" };\n';
+    expect(await said(twice)).toEqual([`✗ ${CONFIG}:1`, `✗ ${CONFIG}:2`]);
+    const once = '\nconst off = { "no-eval": "off" };\nconst both = [off, off];\n';
+    expect(await said(once)).toEqual([`✗ ${CONFIG}:2`, `✗ ${CONFIG}:2`]);
+  });
+});
+
 /** Each fails, though all that's switched off is listed. */
 describe("switched-off-checks, with something not as it should be", () => {
   it.each([
