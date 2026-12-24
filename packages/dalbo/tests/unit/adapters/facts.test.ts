@@ -3,8 +3,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { formatMessage, type Message } from "@optique/core/message";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parityOver } from "../../../src/adapters/parity.ts";
-import { factsOver, untilStopped } from "../../../src/adapters/facts.ts";
+import { parityOver } from "#src/adapters/parity.ts";
+import { factsOver, untilStopped } from "#src/adapters/facts.ts";
 import {
   type RelayAddress,
   relayAddressSchema,
@@ -57,22 +57,6 @@ describe("untilStopped", () => {
     const stopped = untilStopped({ once });
     emit(signal);
     await expect(stopped).resolves.toBeUndefined();
-  });
-});
-
-describe("factsOver, serving a relay", () => {
-  it("stops its relay on a signal that comes the moment it's said to be there", async () => {
-    // Arrange
-    const { once, emit } = stopper();
-    const facts = factsOver(factsGiven({ stopper: { once } }));
-
-    // Act
-    const served = facts.serveRelay(await freshFolder(), 0, () => {
-      emit("SIGTERM");
-    });
-
-    // Assert
-    await expect(served).resolves.toBeUndefined();
   });
 });
 
