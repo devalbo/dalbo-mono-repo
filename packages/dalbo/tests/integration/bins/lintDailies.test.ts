@@ -77,7 +77,7 @@ describe("pnpm lint-dailies", () => {
     [
       "a rule is off that the list has",
       `import config from ${JSON.stringify(join(REPO, SETTINGS))};
-export default { ...config, rules: { ...config.rules, "eslint/max-params": "off" } };`,
+export default { ...config, rules: { ...config.rules, "eslint/curly": "off" } };`,
       "the list has",
     ],
   ])("exits 2, and prints nothing to keep, where %s", (_what, settings, why) => {
