@@ -29,6 +29,8 @@ const TANGLED = `export const tangled = (n: unknown) => ${Array.from({ length: 1
 const FILES = {
   "tsconfig.json": `{ "compilerOptions": { "strict": true }, "include": ["packages"] }`,
   [SETTINGS]: `export { default } from ${JSON.stringify(join(REPO, SETTINGS))};\n`,
+  "packages/one/bin/four.ts": FOUR,
+  "packages/one/shared-test/four.ts": FOUR,
   "packages/one/src/deep/four.ts": FOUR,
   "packages/one/src/tangled.ts": TANGLED,
   "packages/one/src/typed.ts": `const words = { a: 1 };\nexport const first = words["a"];\n`,
@@ -50,7 +52,7 @@ const lintDailies = (root: ReturnType<typeof made>) =>
   spawnSync(process.execPath, [LINT_DAILIES, root], { encoding: "utf8" });
 
 describe("pnpm lint-dailies", () => {
-  it("counts each sort of rule, the smells not in tests", () => {
+  it("counts each sort of rule in every folder, the smells not in tests", () => {
     const { status, stdout, stderr } = lintDailies(made());
     expect({ status, stderr }).toEqual({ status: 0, stderr: "" });
     const counts = countsSchema.parse(JSON.parse(stdout));
@@ -62,7 +64,11 @@ describe("pnpm lint-dailies", () => {
       "typescript/dot-notation": { "one/src": 1 },
       "vitest/require-hook": { "one/tests": 1 },
     });
-    expect(counts.design["eslint/max-params"]).toEqual({ "one/src/deep": 1 });
+    expect(counts.design["eslint/max-params"]).toEqual({
+      "one/bin": 1,
+      "one/shared-test": 1,
+      "one/src/deep": 1,
+    });
     expect(counts.layoutTotal).toBeGreaterThan(0);
   });
 
