@@ -89,16 +89,15 @@ const stepOf = (raw: Args) => `dalbo ${raw.slice(0, 2).join(" ")}`.trim();
 export const dalbo = (workspace: FilePath, raw: Args, more: EnvLaid = {}): Promise<RealRun> =>
   spawnTimings.step(stepOf(raw), () => runUntimed(BIN, workspace, raw, more));
 
-/** Runs a bin of another copy of the package, by its path (slice-031c), its stdin empty: the poll hook reads it to its end. */
+/** Runs a bin of another copy of the package, by its path (slice-031c), its stdin empty unless given: the poll hook reads it to its end. */
 export const dalboAt = (
   bin: FilePath,
   workspace: FilePath,
   raw: Args,
   more: EnvLaid = {},
+  input: ToolInput = toolInputSchema.parse(""),
 ): Promise<RealRun> =>
-  spawnTimings.step(stepOf(raw), () =>
-    runUntimed(bin, workspace, raw, more, toolInputSchema.parse("")),
-  );
+  spawnTimings.step(stepOf(raw), () => runUntimed(bin, workspace, raw, more, input));
 
 /** Where a folder's stand-in `git` is, first on the `PATH` its check runs with. */
 export const standInGit = (folder: FilePath): FilePath =>

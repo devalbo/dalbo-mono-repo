@@ -26,7 +26,8 @@
   "devDependencies": {
     "dalbo-vitest-preset": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
-    "quickpickle": "1.12.0"
+    "quickpickle": "1.12.0",
+    "vite": "8.4.1"
   },
   "coverageMinimum": 100
 }

@@ -211,8 +211,10 @@ export const factsOver = (asGiven: FactsTimed): Facts => {
         relayFolderSchema.parse(join(folder, STORE_FILES.relay)),
         port,
       );
+      // Listening before it says it's there: a stop that came between the two would end it with no row kept.
+      const stopped = untilStopped(stopper);
       started(relay.address);
-      await untilStopped(stopper);
+      await stopped;
       await relay.stop();
     },
   };
