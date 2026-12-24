@@ -11,7 +11,7 @@ import { ConfigInvalid } from "./workspaceConfig.ts";
  * Where a command's workspace keeps its config, from the folder it runs in: the store's own config says where its JSON
  * store is, read alone, with no store opened. Null with no store, or none that's a JSON store: all is as shipped there.
  */
-const placeFrom = async (
+export const jsonPlaceFrom = async (
   ctx: Context,
   from: FilePath,
 ): Promise<CommandResult<ConfigPlace | null>> => {
@@ -27,7 +27,7 @@ const placeFrom = async (
 /** A command's config: nothing's looked for till it's asked, so one that reads no setting pays nothing. */
 export const workspaceConfigFrom = (ctx: Context, from: FilePath): WorkspaceConfig => {
   const placed = async (): Promise<WorkspaceConfig> => {
-    const place = await placeFrom(ctx, from);
+    const place = await jsonPlaceFrom(ctx, from);
     if (!place.success) throw new ConfigInvalid(place.error);
     return ctx.facts.configAt(place.data);
   };

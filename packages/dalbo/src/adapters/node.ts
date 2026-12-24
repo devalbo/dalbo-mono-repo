@@ -45,6 +45,7 @@ import {
   toolOutputSchema,
 } from "./ports.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
+import { gitTriedMerges } from "../commits/triedMerges.ts";
 import { bothLockTimes, gatheredLockTimes } from "../recording/usage/lockTimes.ts";
 
 /** Whether a process runs: one that's there but not ours to signal (`EPERM`) runs too. */
@@ -183,9 +184,10 @@ const printError: Context["printError"] = (words) => {
 };
 
 /** The processes, and git for a checkpoint, which runs by them. */
-const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints"> => ({
+const ranBy = (processes: Processes): Pick<Context, "processes" | "checkpoints" | "merges"> => ({
   processes,
   checkpoints: gitCheckpoints(processes),
+  merges: gitTriedMerges(processes),
 });
 
 /** stderr is its own terminal, or not one: stdout sent to a file leaves it a terminal. */

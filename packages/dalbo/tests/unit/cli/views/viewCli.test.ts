@@ -25,7 +25,7 @@ describe("dalbo view", () => {
     expect(await cli(workspace({ author: undefined }), "view")).toEqual({
       code: 0,
       printed: [
-        "roadmap  which slices are open, in an order to read them in\nclankers  every clanker, and whom to poll",
+        "roadmap    which slices are open, in an order to read them in\nconflicts  which slices' branches conflict with main, as it is now\nquestions  what's asked of a person or a clanker, and not answered yet\nclankers   every clanker, and whom to poll",
       ],
     });
   });
