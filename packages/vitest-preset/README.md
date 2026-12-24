@@ -19,7 +19,7 @@ marked, by `it.fails`, an option, or its `describe`'s, skipped or not, fails the
 A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why.
 
 **A test's temp folder** is `tempFolder("<prefix>-")`: made under the system's temp folder, and removed at its file's end by
-`tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
+`inTests/tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
 fails the file, saying which. **A run's own setup files are added to it,** never put in its place: `settingsOf` adds them, and a run with
 `projects` of its own gives each `setupFilesWith(…)` (slice-031a). The lint refuses `mkdtemp` in a package's `tests/` (slice-022a, A13). **A test's own
 timings:** `stopwatch()` times each step it's given, and `keepTimings` writes them to `.check/numbers/timings/<file>.json`,

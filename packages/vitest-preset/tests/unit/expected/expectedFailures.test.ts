@@ -8,7 +8,7 @@ import {
   refusedByExit,
   refusingExpectedFailures,
 } from "../../../src/expectedFailures.ts";
-import { tempFolder } from "../../../src/tempFolders.ts";
+import { tempFolder } from "../../../src/inTests/tempFolders.ts";
 
 /** No test may be expected to fail (slice-031a). */
 
@@ -26,7 +26,7 @@ const VITEST = join(
 );
 
 /** A run by the preset's settings over one planted test file. */
-const runOver = (source: string) => {
+const runOver = (source: Parameters<typeof writeFileSync>[1]) => {
   // A folder deeper: a run looks beside its package for others (preset.test.ts, packageWith).
   const root = join(tempFolder("planted-"), "package");
   mkdirSync(root);
@@ -99,7 +99,7 @@ describe("the refusal", () => {
   });
 
   it("is given at a run's end, once, and only when a test is marked", () => {
-    const said: string[] = [];
+    const said: unknown[] = [];
     const { onTestRunEnd } = refusingExpectedFailures((words) => {
       said.push(words);
     });

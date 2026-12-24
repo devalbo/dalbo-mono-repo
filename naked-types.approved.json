@@ -545,7 +545,6 @@
     "packages/vitest-preset/src/tags/ofRun.ts": 4,
     "packages/vitest-preset/src/tags/plugin.ts": 12,
     "packages/vitest-preset/src/tags/report.ts": 9,
-    "packages/vitest-preset/src/tempFolders.ts": 5,
     "packages/vitest-preset/src/timings.ts": 8,
     "packages/vitest-preset/tests/helpers/tagged.ts": 11,
     "packages/vitest-preset/tests/unit/daily/asked.ts": 9,
@@ -553,15 +552,10 @@
     "packages/vitest-preset/tests/unit/daily/devChecks.test.ts": 4,
     "packages/vitest-preset/tests/unit/daily/kinds.test.ts": 3,
     "packages/vitest-preset/tests/unit/daily/testsListed.test.ts": 5,
-    "packages/vitest-preset/tests/unit/exclusions.test.ts": 4,
-    "packages/vitest-preset/tests/unit/expected/expectedFailures.test.ts": 2,
     "packages/vitest-preset/tests/unit/seeded.test.ts": 2,
     "packages/vitest-preset/tests/unit/tags/faults.test.ts": 4,
     "packages/vitest-preset/tests/unit/tags/inFeature.test.ts": 1,
-    "packages/vitest-preset/tests/unit/tags/inTypeScript.test.ts": 2,
-    "packages/vitest-preset/tests/unit/tags/plugin.test.ts": 2,
-    "packages/vitest-preset/tests/unit/tempFolders.test.ts": 2,
-    "packages/vitest-preset/tests/unit/timings.test.ts": 1
+    "packages/vitest-preset/tests/unit/tags/inTypeScript.test.ts": 2
   },
   "forGood": {}
 }

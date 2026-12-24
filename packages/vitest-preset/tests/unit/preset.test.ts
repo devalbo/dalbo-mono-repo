@@ -18,7 +18,7 @@ import {
   testKindSchema,
   testReportOf,
 } from "../../src/index.ts";
-import { tempFolder } from "../../src/tempFolders.ts";
+import { tempFolder } from "../../src/inTests/tempFolders.ts";
 
 /**
  * A package folder, its package.json holding `manifest`; in a folder of its own, since a run looks for a `shared-test/`

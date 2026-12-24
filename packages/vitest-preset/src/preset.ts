@@ -62,7 +62,7 @@ export const OWN_FOLDERS = {
 export const TEST_TIMEOUT_MS = 15_000;
 
 /** The setup file every kind's run takes: each test file's temp folders removed at its end (A13). */
-export const TEMP_CLEANUP = fileURLToPath(new URL("tempCleanup.ts", import.meta.url));
+export const TEMP_CLEANUP = fileURLToPath(new URL("inTests/tempCleanup.ts", import.meta.url));
 
 /**
  * A run's setup files: its own, after the cleanup, which they never replace (slice-031a, item 132). For

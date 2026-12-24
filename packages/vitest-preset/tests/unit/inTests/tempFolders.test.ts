@@ -2,8 +2,13 @@ import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { TEMP_CLEANUP } from "../../src/preset.ts";
-import { removeTempFolders, tempFolder, tempPrefixSchema } from "../../src/tempFolders.ts";
+import { TEMP_CLEANUP } from "../../../src/preset.ts";
+import {
+  removeTempFolders,
+  type TempFolder,
+  tempFolder,
+  tempPrefixSchema,
+} from "../../../src/inTests/tempFolders.ts";
 
 describe("a test's temp folders (slice-022a, A13)", () => {
   it("makes a new, empty folder under the system's temp folder, named from its prefix", () => {
@@ -18,7 +23,7 @@ describe("a test's temp folders (slice-022a, A13)", () => {
     writeFileSync(join(folder, "kept"), "a file");
     removeTempFolders();
     expect(existsSync(folder)).toBe(false);
-    const removed: string[] = [];
+    const removed: TempFolder[] = [];
     removeTempFolders((each) => {
       removed.push(each);
     });
@@ -37,7 +42,7 @@ describe("a test's temp folders (slice-022a, A13)", () => {
 
   it("says each folder it couldn't remove, after trying them all, and keeps them to try again", () => {
     const [first, second] = [tempFolder("temp-folders-"), tempFolder("temp-folders-")];
-    const tried: string[] = [];
+    const tried: TempFolder[] = [];
     expect(() => {
       removeTempFolders((folder) => {
         tried.push(folder);
@@ -59,7 +64,7 @@ describe("a temp folder's name, and its removal's place (slice-022a, A13)", () =
   });
 
   it("is removed at each file's end by the setup file every kind's run takes", () => {
-    expect(TEMP_CLEANUP.endsWith(join("src", "tempCleanup.ts"))).toBe(true);
+    expect(TEMP_CLEANUP.endsWith(join("src", "inTests", "tempCleanup.ts"))).toBe(true);
     expect(existsSync(TEMP_CLEANUP)).toBe(true);
   });
 });

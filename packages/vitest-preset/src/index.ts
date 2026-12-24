@@ -58,8 +58,8 @@ export {
   timingsSchema,
 } from "./timings.ts";
 export type { StepName, Stopwatch, Timing, Timings } from "./timings.ts";
-export { removeTempFolders, tempFolder, tempPrefixSchema } from "./tempFolders.ts";
-export type { Remove, TempPrefix } from "./tempFolders.ts";
+export { removeTempFolders, tempFolder, tempPrefixSchema } from "./inTests/tempFolders.ts";
+export type { Remove, TempFolder, TempPrefix } from "./inTests/tempFolders.ts";
 export { firstSeed, generated, generatedAsync, seededRandom } from "./seeded.ts";
 export type { Random } from "./seeded.ts";
 export { notOnceQuick } from "./quick/notOnceQuick.ts";
