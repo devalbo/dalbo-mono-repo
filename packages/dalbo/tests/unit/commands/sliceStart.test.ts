@@ -148,9 +148,9 @@ describe("slice start: where its plan came from, kept (slice-003a3, Design 8)", 
 
   it("reads a source held before, a full path, as a start keeps it now, and one kept so as it is", () => {
     const root = path("/repo");
-    expect(sourceOf(root, "/repo/plans/new.md")).toBe("plans/new.md");
-    expect(sourceOf(root, "/repository/plans/new.md")).toBe("new.md");
-    expect(sourceOf(root, "plans/new.md")).toBe("plans/new.md");
+    expect(sourceOf(root, path("/repo/plans/new.md"))).toBe("plans/new.md");
+    expect(sourceOf(root, path("/repository/plans/new.md"))).toBe("new.md");
+    expect(sourceOf(root, path("plans/new.md"))).toBe("plans/new.md");
   });
 });
 

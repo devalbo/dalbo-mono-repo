@@ -56,7 +56,7 @@ const planOptionOf = ({ planFrom, title, short }: PurposeStartAsked): OptionId |
  * Its branch to start on: its parent's, which has to be started, as there's no other branch to
  * start from (cl-albo1's reconciliation, clarifying Design 6). `--onto` given has to agree.
  */
-const purposeOnto = (
+export const purposeOnto = (
   facts: SliceFacts,
   { slice, onto }: PurposeStartAsked,
   asMe: ShownWords,
@@ -77,6 +77,9 @@ const purposeOnto = (
         message`${value(slice)} starts on ${value(recorded)}, not ${value(onto)}${lineBreak()}leave out ${optionNamed("onto")}`,
       );
 };
+
+/** A purpose subslice's branch: its id. */
+export const purposeBranch = (slice: SliceId): BranchName => branchNameSchema.parse(slice);
 
 /** What a purpose subslice's start works out before it writes. */
 interface PurposePrepared {
@@ -107,7 +110,7 @@ const preparePurpose = async (
   if (!onto.success) {
     return onto;
   }
-  const branch = branchNameSchema.parse(asked.slice);
+  const branch = purposeBranch(asked.slice);
   const given = { branch, onto: onto.data, plan: null, planBlob: null, from: null };
   const again =
     can.data === null
@@ -174,6 +177,7 @@ export const startPurpose = async (
     onto: ontoCommit,
     plan: null,
     made,
+    into: null,
   });
   return succeeded({ signed: written.data.signed, branch, onto, plan: null, warning });
 };

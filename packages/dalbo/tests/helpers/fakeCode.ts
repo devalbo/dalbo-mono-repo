@@ -51,6 +51,14 @@ export const gitBlobOf = (text: FileText): Blob =>
       .digest("hex"),
   );
 
+/** What only a start by `--in` asks, which is tried over the git in memory (`startGit.ts`): refused here. */
+const NO_LOOKS: Code["startLooks"] = {
+  worktrees: () => Promise.reject(new Error("the fixed Code has no worktrees")),
+  onLine: () => Promise.reject(new Error("the fixed Code has no lines")),
+  changed: () => Promise.reject(new Error("the fixed Code has no changes")),
+  branchHas: () => Promise.reject(new Error("the fixed Code has no commits")),
+};
+
 /**
  * `Code` answering from fixed state: the repo at /repo, its branches and how they began. A start
  * is recorded; no git is made.
@@ -80,6 +88,7 @@ export const codeOver = (state: FakeCode, startsAsked: SliceStartAsked[]): Code 
       startsAsked.push(asked);
       return Promise.resolve({ is: "printed" });
     },
+    startLooks: { ...NO_LOOKS },
     hasUncommitted: () => Promise.resolve(state.uncommitted ?? false),
     landed: landedOver(state.landed, state.landedAsked),
     filesAt: (_cwd, commit, folder) => {

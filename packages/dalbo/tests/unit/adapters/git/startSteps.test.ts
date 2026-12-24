@@ -30,6 +30,7 @@ const ASKED = {
     blob: blobSchema.parse("b".repeat(40)),
   },
   made: false,
+  into: null,
 };
 
 const kindsOf = (steps: StartSteps) => steps.map(({ kind }) => kind);

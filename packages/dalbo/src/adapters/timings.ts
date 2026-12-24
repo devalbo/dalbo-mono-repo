@@ -153,8 +153,8 @@ export const timingOn = (clock: Clock): Timing => {
     }),
     processes: (processes) => ({
       ...processes,
-      run: (tool, args, cwd, input) =>
-        time(`${tool} ${args[0] ?? ""}`.trim(), () => processes.run(tool, args, cwd, input)),
+      run: (tool, args, cwd, input, given) =>
+        time(`${tool} ${args[0] ?? ""}`.trim(), () => processes.run(tool, args, cwd, input, given)),
     }),
   };
 };

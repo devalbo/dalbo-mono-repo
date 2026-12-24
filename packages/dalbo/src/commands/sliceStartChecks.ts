@@ -90,7 +90,7 @@ export interface Again {
  * 2026-12-13): a file in the repo by its path from the repo's root, one outside it by its name
  * alone, so no one's home folder is kept. A source kept already from the root is as it is.
  */
-export const sourceOf = (root: FilePath, file: string): PlanSource => {
+export const sourceOf = (root: FilePath, file: FilePath | PlanSource): PlanSource => {
   if (file.startsWith(`${root}/`)) return planSourceSchema.parse(file.slice(root.length + 1));
   return planSourceSchema.parse(
     file.startsWith("/") ? file.slice(file.lastIndexOf("/") + 1) : file,
@@ -98,7 +98,7 @@ export const sourceOf = (root: FilePath, file: string): PlanSource => {
 };
 
 /** The held start in the command's words: each field a refusal names, as text, or none. */
-const heldWords = (held: HeldStart): Readonly<Record<keyof StartGiven, string | null>> => ({
+const heldWords = (held: HeldStart) => ({
   branch: held.sliceBranchName,
   onto: held.startsFromBranchName,
   plan: held.docLocation,
@@ -116,7 +116,7 @@ const FIELDS = [
 ] as const;
 
 /** The refusal of a start run again, the first line as it always was, then why, then what to do. */
-const startedAlready = <T>(held: HeldStart, why: Message): CommandResult<T> =>
+export const startedAlready = <T>(held: HeldStart, why: Message): CommandResult<T> =>
   failed(
     "SLICE_STARTED",
     message`${value(held.sliceId)} started already, at ${value(held.atTime)}, with ${value(held.docLocation ?? "no plan")} on ${value(held.sliceBranchName)}${lineBreak()}${why}${lineBreak()}a slice starts once: ${commandLine(suggested("slices"))} says how its branch stands`,
@@ -168,6 +168,20 @@ const planThere = async (
   return (await ctx.code.hashOf(root, await ctx.files.readText(at))) === given.planBlob;
 };
 
+/** A branch there already that isn't the start's own. */
+export const branchTaken = <T>(branch: BranchName): CommandResult<T> =>
+  failed(
+    "BRANCH_EXISTS",
+    message`branch ${value(branch)} is there already${lineBreak()}give ${optionNamed("short")} for another branch`,
+  );
+
+/** A file at a held start's plan's path that isn't its plan. */
+export const planTaken = <T>(plan: PlanPath, slice: SliceId): CommandResult<T> =>
+  failed(
+    "PLAN_EXISTS",
+    message`${value(plan)} is in the working copy already, not ${value(slice)}'s plan as it started${lineBreak()}move it aside, then run it again`,
+  );
+
 /** A first start's own checks: its branch and its plan's path not taken. */
 export const firstStart = async (
   ctx: Context,
@@ -175,18 +189,34 @@ export const firstStart = async (
   branch: BranchName,
   planPath: PlanPath,
 ): Promise<CommandResult<null>> => {
-  if ((await ctx.code.whereWorkStarts(root, branch)) !== null) {
-    return failed(
-      "BRANCH_EXISTS",
-      message`branch ${value(branch)} is there already${lineBreak()}give ${optionNamed("short")} for another branch`,
-    );
-  }
+  if ((await ctx.code.whereWorkStarts(root, branch)) !== null) return branchTaken(branch);
   return (await ctx.files.exists(filePathSchema.parse(join(root, planPath))))
     ? failed(
         "PLAN_EXISTS",
         message`${value(planPath)} is in the working copy already, where slice start writes the plan${lineBreak()}move it aside, or give ${optionNamed("short")} for another branch and plan`,
       )
     : succeeded(null);
+};
+
+/** A held start, the facts it's among, and who's running. */
+interface Holding {
+  readonly facts: SliceFacts;
+  readonly held: HeldStart;
+  readonly me: Agent;
+}
+
+/** The held start when this run gives the same one, for its rows to be remade as they are; or `SLICE_STARTED`, saying what differs. */
+export const sameStart = (
+  root: FilePath,
+  { facts, held, me }: Holding,
+  given: StartGiven,
+): CommandResult<Pick<Again, "at" | "withPlanned">> => {
+  // A start held before slice-003a3 kept its plan's full path: read as a start keeps it now.
+  const source = held.planDraftedIn === null ? null : sourceOf(root, held.planDraftedIn);
+  const why = differs({ ...held, planDraftedIn: source }, me, given);
+  return why === null
+    ? succeeded({ at: held.atTime, withPlanned: plannedWith(facts, held) })
+    : startedAlready(held, why);
 };
 
 /**
@@ -196,23 +226,14 @@ export const firstStart = async (
 export const againOf = async (
   ctx: Context,
   root: FilePath,
-  { facts, held, me }: { readonly facts: SliceFacts; readonly held: HeldStart; readonly me: Agent },
+  { facts, held, me }: Holding,
   given: StartGiven,
 ): Promise<CommandResult<Again>> => {
-  // A start held before slice-003a3 kept its plan's full path: read as a start keeps it now.
-  const source = held.planDraftedIn === null ? null : sourceOf(root, held.planDraftedIn);
-  const why = differs({ ...held, planDraftedIn: source }, me, given);
-  if (why !== null) {
-    return startedAlready(held, why);
-  }
+  const same = sameStart(root, { facts, held, me }, given);
+  if (!same.success) return same;
   const plan = await planThere(ctx, root, given);
-  if (plan === false) {
-    return failed(
-      "PLAN_EXISTS",
-      message`${value(String(given.plan))} is in the working copy already, not ${value(held.sliceId)}'s plan as it started${lineBreak()}move it aside, then run it again`,
-    );
-  }
-  const withPlanned = plannedWith(facts, held);
+  if (plan === false && given.plan !== null) return planTaken(given.plan, held.sliceId);
+  const { withPlanned } = same.data;
   if (plan === true && (!withPlanned || plannedHeld(facts, held))) {
     return startedAlready(
       held,
@@ -222,8 +243,7 @@ export const againOf = async (
     );
   }
   return succeeded({
-    at: held.atTime,
-    withPlanned,
+    ...same.data,
     planKept: plan === true,
     made: (await ctx.code.whereWorkStarts(root, given.branch)) !== null,
   });

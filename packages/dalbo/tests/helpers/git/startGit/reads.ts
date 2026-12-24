@@ -1,0 +1,94 @@
+import { commitSchema, filePathSchema, fileTextSchema } from "dalbo-facts";
+import { type ProcessOutput, type ToolArg, toolArgSchema } from "#src/adapters/ports.ts";
+import { gitBlobOf } from "#tests/helpers/fakeCode.ts";
+import { out } from "#tests/helpers/git/scriptedGit.ts";
+import {
+  type Checkout,
+  commitOf,
+  fatal,
+  filesAt,
+  inFolder,
+  lineOf,
+  nul,
+  type Repo,
+} from "./repo.ts";
+
+/** What the git in memory answers, changing nothing. Null: words it isn't told of. */
+
+const ADDED = toolArgSchema.parse("--diff-filter=A");
+
+export interface Asked {
+  readonly repo: Repo;
+  readonly checkout: Checkout;
+  readonly words: readonly ToolArg[];
+  readonly input: unknown;
+}
+type Read = (asked: Asked) => ProcessOutput | null;
+
+/** Each file that isn't as committed, a new one too. */
+const status: Read = ({ repo, checkout }) => {
+  const { folder, head } = checkout;
+  const files = filesAt(repo, head);
+  const there = [...repo.held.keys()]
+    .filter((file) => file.startsWith(`${folder}/`))
+    .map((file) => filePathSchema.parse(file.slice(folder.length + 1)));
+  const names = new Set([...there, ...files.keys()]);
+  return nul(
+    [...names]
+      .filter((name) => repo.held.get(inFolder(checkout, name)) !== files.get(name))
+      .map((name) => `?? ${name}`),
+  );
+};
+
+const difference: Read = ({ repo, words }) => {
+  const [was, now] = [words.at(-2), words.at(-1)].map((word) =>
+    filesAt(repo, commitOf(repo, word)),
+  );
+  if (was === undefined || now === undefined) return null;
+  if (words.includes(ADDED)) {
+    return nul(
+      [...now]
+        .filter(([name]) => !was.has(name))
+        .map(([name, text]) => `:000000 100644 ${"0".repeat(40)} ${gitBlobOf(text)} A\0${name}`),
+    );
+  }
+  return nul([...was.keys()].filter((name) => was.get(name) !== now.get(name)));
+};
+
+const revList: Read = ({ repo, words }) => {
+  if (words[0] === "--max-parents=0") return out([...repo.commits.keys()][0]);
+  const commit = commitOf(repo, words.at(-1));
+  return commit === null ? fatal("bad revision") : out(lineOf(repo, commit).join("\n"));
+};
+
+const revParse: Read = ({ repo, checkout, words }) => {
+  if (words.at(-1) === "HEAD") return out(checkout.head);
+  const commit = commitOf(repo, words.at(-1));
+  return commit === null ? out("", 1) : out(commit);
+};
+
+const lsTree: Read = ({ repo, words }) => {
+  const asked = filePathSchema.parse(words.at(-1));
+  return nul(
+    [...filesAt(repo, commitOf(repo, words.at(-3))).keys()].filter((name) => name === asked),
+  );
+};
+
+const catFile: Read = ({ repo, input }) => {
+  const [commit, name] = fileTextSchema.parse(input).trim().split(":");
+  const text = filesAt(repo, commitSchema.parse(commit)).get(filePathSchema.parse(name));
+  return text === undefined
+    ? null
+    : out(`${gitBlobOf(text)} blob ${String(Buffer.byteLength(text))}\n${text}\n`);
+};
+
+export const READS: ReadonlyMap<unknown, Read> = new Map<unknown, Read>([
+  ["status", status],
+  ["diff-tree", difference],
+  ["rev-list", revList],
+  ["rev-parse", revParse],
+  ["ls-tree", lsTree],
+  ["cat-file", catFile],
+  ["show-ref", ({ repo, words }) => out("", commitOf(repo, words.at(-1)) === null ? 1 : 0)],
+  ["hash-object", ({ input }) => out(gitBlobOf(fileTextSchema.parse(input)))],
+]);

@@ -1,4 +1,4 @@
-import { defaultBranded, type Inferred } from "dalbo-brands";
+import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import {
   blobSchema,
   branchNameSchema,
@@ -101,6 +101,9 @@ export const startStepsSchema = z
   );
 export type StartSteps = Inferred<typeof startStepsSchema>;
 
+/** What a step's program is given beside the session's own variables. */
+export type GivenVariables = Extract<StartStep, { does: "run" }>["given"];
+
 /** What `--in` adds to what `slice start` is asked today. */
 export const startInSchema = z.strictObject({
   /** The folder to make, not there yet, or there as an earlier try left it. */
@@ -117,6 +120,11 @@ export const startInSchema = z.strictObject({
     .nullable(),
 });
 export type StartIn = Inferred<typeof startInSchema>;
+
+/** The folder a start by `--in` makes, its mark (git's reason for its lock on it, put on as it's made), and its install. */
+export interface StartInto extends Pick<StartIn, "folder" | "install"> {
+  readonly mark: ShownWords;
+}
 
 export const stepSaidFreeTextSchema = defaultBranded("StepSaidFreeText", z.string()).schema();
 

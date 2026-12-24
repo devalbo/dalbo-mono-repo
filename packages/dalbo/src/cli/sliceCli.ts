@@ -25,7 +25,7 @@ import { assignSlice, defineSlice } from "../commands/sliceAdd.ts";
 import { startPurpose } from "../commands/slicePurpose.ts";
 import { updateSlice } from "../commands/sliceSet.ts";
 import { type Started, startSlice } from "../commands/sliceStart.ts";
-import { printStartsAgain } from "../commands/sliceStartAgain.ts";
+import { printStartsAgain } from "#src/commands/starting/startsAgain.ts";
 import { listSlices } from "../commands/slicesListed.ts";
 import type { WriteArgs } from "../commands/storeAccess.ts";
 import { asMeOf } from "../commands/storeChoice.ts";
@@ -147,13 +147,13 @@ const runStart = async (
   asked: StartWords,
   cwd: FilePath,
   usage: Usage,
-): Promise<number> => {
+): Promise<ReturnType<typeof refuse>> => {
   const write = writeOf(asked);
   const { slice, short = null, onto = null } = asked;
   const planFrom = "planFrom" in asked ? asked.planFrom : null;
   const title = "title" in asked ? asked.title : null;
   const purpose = purposeSubsliceOf(slice);
-  const show = (started: Started): number => {
+  const show = (started: Started): ReturnType<typeof refuse> => {
     printStarted(ctx, slice, started, purpose);
     return PASSED;
   };

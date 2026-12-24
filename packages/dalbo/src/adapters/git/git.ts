@@ -6,28 +6,22 @@ import {
   blobSchema,
   type Commit,
   commitSchema,
-  planPathSchema,
   type FilePath,
   filePathSchema,
 } from "dalbo-facts";
 import {
-  type AddedFile,
   type BranchStart,
   type Code,
   type Landed,
   type Paint,
-  type ProcessOutput,
   type Processes,
-  type ToolArg,
-  toolArgSchema,
-  type ToolInput,
   toolInputSchema,
-  type ToolOutput,
-  toolOutputSchema,
-  toolSchema,
 } from "#src/adapters/ports.ts";
 import { gitFilesAt } from "#src/adapters/node/committedFiles.ts";
+import { addedFrom } from "./added.ts";
 import { printSteps } from "./printSteps.ts";
+import { headOf, outputOf, type Runner, runnerOver } from "./runner.ts";
+import { startLooks } from "./startLooks.ts";
 import { stepsFor } from "./stepsFor.ts";
 
 /**
@@ -38,49 +32,8 @@ import { stepsFor } from "./stepsFor.ts";
  * place, `stepsFor.ts`, whoever takes them (slice-044, Design 2).
  */
 
-const GIT = toolSchema.parse("git");
-
-/** What a pattern's named groups matched in git's output. */
-const addedMatchSchema = z.strictObject({ blob: blobSchema, path: planPathSchema });
+/** What the pattern's named group matched. */
 const parentMatchSchema = z.strictObject({ parent: commitSchema });
-
-/** One file added, in `diff-tree -r -z --no-abbrev`'s raw output: `:<modes> <old> <new> A`, path. */
-const ADDED = /:\d+ \d+ [0-9a-f]+ (?<blob>[0-9a-f]+) A\0(?<path>[^\0]+)\0/gu;
-
-/** What git printed, trimmed; a throw with git's own words when it failed. */
-const outputOf = (args: readonly ToolArg[], result: ProcessOutput): ToolOutput => {
-  if (result.code !== 0) {
-    throw new Error(
-      `git ${args.join(" ")} failed (exit ${String(result.code)}): ${result.stderr.trim()}`,
-    );
-  }
-  return toolOutputSchema.parse(result.stdout.trim());
-};
-
-/** A ref for a branch, in full, so a tag or a file of the same name can't be taken for it. */
-const headOf = (branch: BranchName): ToolArg => toolArgSchema.parse(`refs/heads/${branch}`);
-
-/** The files a commit added, every byte of git's output accounted for, or a throw saying not. */
-const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
-  const matches = [...raw.matchAll(ADDED)];
-  if (matches.reduce((length, match) => length + match[0].length, 0) !== raw.length) {
-    throw new Error(`git diff-tree: output that isn't only files added: ${JSON.stringify(raw)}`);
-  }
-  return matches.map((match) => addedMatchSchema.parse(match.groups));
-};
-
-/** Git on whatever runs processes: its result as it is, or its output, failing loudly. */
-interface Runner {
-  readonly run: (
-    cwd: FilePath,
-    input: ToolInput | null,
-    raw: readonly z.input<typeof toolArgSchema>[],
-  ) => Promise<{ readonly args: readonly ToolArg[]; readonly result: ProcessOutput }>;
-  readonly git: (
-    cwd: FilePath,
-    ...raw: readonly z.input<typeof toolArgSchema>[]
-  ) => Promise<ToolOutput>;
-}
 
 /**
  * Whether `own` is all committed, asked by git's path from the repo's top, wherever it's run from. A path that isn't
@@ -112,21 +65,6 @@ const landedIn = async (runner: Runner, folder: FilePath): Promise<Landed> => {
   return changed === undefined
     ? { is: "landed" }
     : { is: "not-landed", why: "changes", folder: changed };
-};
-
-const runnerOver = (processes: Processes): Runner => {
-  // Its arguments are this file's own words, branded as they go.
-  const run: Runner["run"] = async (cwd, input, raw) => {
-    const args = raw.map((arg) => toolArgSchema.parse(arg));
-    return { args, result: await processes.run(GIT, args, cwd, input) };
-  };
-  return {
-    run,
-    git: async (cwd, ...raw) => {
-      const { args, result } = await run(cwd, null, raw);
-      return outputOf(args, result);
-    },
-  };
 };
 
 /** A branch's head, or null when it isn't there (`--quiet`: exit 1, nothing printed). */
@@ -242,7 +180,8 @@ export const gitCodeByHand = (
       ]);
       return blobSchema.parse(outputOf(args, result));
     },
-    startSlice: (cwd, asked) => printSteps(print, paint)(stepsFor(cwd, asked)),
+    startLooks: startLooks(runner),
+    startSlice: (cwd, asked, doSteps = printSteps(print, paint)) => doSteps(stepsFor(cwd, asked)),
     hasUncommitted: async (cwd) => (await runner.git(cwd, "status", "--porcelain")) !== "",
     landed: (folder) => landedIn(runner, folder),
     filesAt: gitFilesAt(processes),

@@ -159,6 +159,7 @@ describe("Code in git: starting a slice, by hand", () => {
       onto: commitSchema.parse(HEAD),
       plan: { path: planPathSchema.parse("docs/dalbo/plans/it's a plan.md"), blob: PLAN_BLOB },
       made: false,
+      into: null,
     });
     expect(printed).toEqual([
       [
@@ -181,6 +182,7 @@ describe("Code in git: starting a slice, by hand", () => {
       onto: commitSchema.parse(HEAD),
       plan: { path: planPathSchema.parse("docs/dalbo/plans/p.md"), blob: PLAN_BLOB },
       made: false,
+      into: null,
     });
     expect(printed[0]?.split("\n")).toEqual([
       "For the maintainer, git (from Code's by-hand implementer):",
@@ -200,6 +202,7 @@ describe("Code in git: a purpose subslice's start, with no plan (slice-003a2a, D
       onto: commitSchema.parse(HEAD),
       plan: null,
       made: false,
+      into: null,
     });
     expect(printed).toEqual([
       [
@@ -219,6 +222,7 @@ describe("Code in git: a slice's branch made already (cl-rp1's finding 2 on slic
       onto: commitSchema.parse(HEAD),
       plan: { path: planPathSchema.parse("docs/dalbo/plans/p.md"), blob: PLAN_BLOB },
       made: true,
+      into: null,
     });
     expect(printed[0]?.split("\n")[1]).toBe(`  git switch ${SLICE}`);
   });

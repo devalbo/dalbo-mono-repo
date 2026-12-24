@@ -7,7 +7,7 @@ import {
   sliceIdSchema,
 } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { printStartsAgain } from "../../../src/commands/sliceStartAgain.ts";
+import { printStartsAgain } from "#src/commands/starting/startsAgain.ts";
 import type { BranchSeen, SliceView } from "../../../src/commands/sliceView.ts";
 import { type FakeCode, fakeContext } from "../../helpers/fakeContext.ts";
 import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
