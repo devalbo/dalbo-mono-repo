@@ -8,7 +8,7 @@ import { z } from "zod";
 import { LIST_FILE, listedTwice, listRaised, listToday, smellsJudged } from "./check.ts";
 import { codeSmellsListSchema } from "./codeSmells.contract.ts";
 import type { CodeSmellsList, SmellSite } from "./codeSmells.contract.ts";
-import { sitesIn } from "./counts.ts";
+import { HELD, sitesIn } from "./counts.ts";
 import type { LintOutput } from "./counts.ts";
 
 /**
@@ -33,9 +33,6 @@ export interface SmellsPorts {
   readonly lintAt: (root: FolderPath, files: readonly RepoPath[]) => LintOutput;
   readonly writeList: (root: FolderPath, text: FileText) => void;
 }
-
-/** A package's TypeScript, its tests' and config files' too, or a file at the root: `naked-types`' files, the archive's not. */
-const HELD = /^(?:packages\/.+|[^/]+)\.[cm]?tsx?$/u;
 
 const askedSchema = z
   .object({

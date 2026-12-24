@@ -46,6 +46,7 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
    - **It goes before slice-040,** so `lint-disable` and `ts-suppression` are counted here as bfg does. slice-040 takes them out when it has its own list, and the trend reads it there.
    - **A slice with code committed before this lands sets its own rows once,** by `--today --raise`, as it merges `main` in, since it was written before the rule. Each row it raises has its `approvedBy`, naming the slice and the day of devalbo's yes, and devalbo is shown them before that slice lands, as any approved list is. Nothing else raises a row but devalbo.
    - **What decides a count** names oxlint's version in the root's `package.json`, since dalbo has no catalog.
+   - **A package's own `limits` for a file's or a function's lines decide counts too,** by the two caps, so a land that changes one is told as the rules' (cl-albo1/1262).
 7. **One dependency, for development:** `@oxlint/plugins` 1.98.0 (devalbo approved it 2026-12-22), and the reviewer approves it too.
 
 ## Implementation steps
@@ -85,7 +86,6 @@ The check: 2 seconds on `main`, tried.
 - **`sourceSmells.ts` is two files,** the rules on imports in their own, and the rules are in a folder, `rules/`, for the folder limit.
 - **The lint not running as it should is exit 2,** fewer files read than git lists or fewer rules than 23 among it, as `naked-types` has it. bfg's didn't look.
 - **The dailies' line** says what was added and what was removed each, `+1 −17 by code`, where the design had the second alone.
-- **Left, and for a change to the design:** a package's own `limits`, in its package.json, move the two caps' counts too, and a land that changes one is told as the code's.
 
 ## Closeout
 
@@ -98,4 +98,5 @@ The check: 2 seconds on `main`, tried.
 - **2026-12-24 (UTC):** drafted by cl-albo1, put first by devalbo.
 - **2026-12-24 (UTC):** agreed by cl-rp1 and cl-ops1, `--today` put right (cl-ops1/391#1), and approved by devalbo.
 - **2026-12-24 (UTC):** started by cl-ops1, and steps 1 to 4 built by cl-vk7. On this branch today: 9,287 smells in 173 rows, 61 of them at 1 or 2, counted in 1.3 s.
-- **Next:** cl-rp1's review; `main` once slices 031g, 023b and 023c are on it, `pnpm quick` knowing this package and check; then the list, by `--today`, for devalbo's yes.
+- **2026-12-24 (UTC):** `main` merged in, with slice-031g; `pnpm quick` runs this package and its checks with no change. cl-rp1's four findings mended (cl-rp1/510): no plain types in `oxlint.config.ts`; which files are read, and who lists them, are among what makes a land the rules'; the fixture is run through the real oxlint by an integration test; and the log's two arguments are held.
+- **Next:** cl-rp1's read of what's new; `main` once slices 023b and 023c are on it; then the list, by `--today`, for devalbo's yes.

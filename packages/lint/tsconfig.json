@@ -5,5 +5,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "tests", "bin", "vitest.config.ts"]
+  "include": ["src", "tests", "bin", "vitest.config.ts", "vitest.integration.config.ts"]
 }

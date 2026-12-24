@@ -83,6 +83,8 @@ describe("a landing's kind", () => {
     ["packages/lint/src/immutable/immutablePlugin.ts"],
     ["packages/lint/bin/smellsPlugin.ts"],
     ["packages/limits/src/limits.ts"],
+    ["packages/limits/src/folderSizes/sizes.ts"],
+    ["packages/limits/bin/nodePorts.ts"],
   ])("is classification where it changed %s, its tests with it", (path) => {
     // Act
     const { landings } = dailyOver([
@@ -96,6 +98,7 @@ describe("a landing's kind", () => {
 
   it.each([
     ["packages/lint/src/codeSmells/check.ts"],
+    ["packages/lint/src/codeSmells/command.ts"],
     ["packages/lint/src/codeSmells/daily/report.ts"],
     ["packages/limits/src/lint.ts"],
     ["package.json"],
@@ -113,6 +116,49 @@ describe("a landing's kind", () => {
 
     // Assert
     expect(landings).toMatchObject([{ kind: "classification" }]);
+  });
+});
+
+describe("a landing's kind, by a package's own limits", () => {
+  const WHY = "it's long";
+  const LANDED = { changed: ["packages/p/package.json", "code-smells.approved.json"] };
+
+  it.each([
+    [{}, { fileLines: { most: 400, why: WHY } }],
+    [{ functionLines: { most: 60, why: WHY } }, { functionLines: { most: 70, why: WHY } }],
+    [{ fileLines: { most: 400, why: WHY } }, {}],
+  ])("is classification where they went from %j to %j, as the caps go by them", (was, is) => {
+    // Act
+    const { landings } = dailyOver([
+      { ...START, limits: was },
+      { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
+    ]);
+
+    // Assert
+    expect(landings).toMatchObject([{ kind: "classification" }]);
+  });
+
+  it.each([
+    ["the package is new, with none", undefined, {}],
+    [
+      "they're as they were",
+      { fileLines: { most: 400, why: WHY } },
+      { fileLines: { most: 400, why: "still" } },
+    ],
+    [
+      "a folder's alone changed, which no cap goes by",
+      {},
+      { folderEntries: { most: 20, why: WHY } },
+    ],
+  ])("is code where %s", (_where, was, is) => {
+    // Act
+    const { landings } = dailyOver([
+      was === undefined ? START : { ...START, limits: was },
+      { ...START, ...LANDED, list: listOf(["any", 2], ["let", 4]), limits: is },
+    ]);
+
+    // Assert
+    expect(landings).toMatchObject([{ kind: "code" }]);
   });
 });
 

@@ -11,6 +11,8 @@ interface Land {
   readonly list: CodeSmellsList | "{" | null;
   readonly changed?: readonly unknown[];
   readonly oxlint?: unknown;
+  /** `packages/p`'s own limits, in its package.json; none where it has no package.json yet. */
+  readonly limits?: object;
 }
 
 /** The commit of the land at `at`, from 0. */
@@ -19,7 +21,7 @@ export const commitAt = (at: unknown) => commitSchema.parse(String(at).padStart(
 /** The report over `lands`, oldest first, from after the land at `since`, or from the first. */
 export const reportOver = (lands: readonly Land[], since: unknown = null) => {
   const texts = new Map<unknown, unknown>(
-    lands.flatMap(({ list, oxlint = "1.98.0" }, at) => [
+    lands.flatMap(({ list, oxlint = "1.98.0", limits }, at) => [
       [
         `${commitAt(at)}:code-smells.approved.json`,
         list === null || list === "{" ? list : JSON.stringify(list),
@@ -27,6 +29,10 @@ export const reportOver = (lands: readonly Land[], since: unknown = null) => {
       [
         `${commitAt(at)}:package.json`,
         oxlint === null ? "{" : JSON.stringify({ devDependencies: { oxlint } }),
+      ] as const,
+      [
+        `${commitAt(at)}:packages/p/package.json`,
+        limits === undefined ? null : JSON.stringify({ name: "p", limits }),
       ] as const,
     ]),
   );
