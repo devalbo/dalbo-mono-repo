@@ -78,6 +78,11 @@ const buildIn = async (dist: ReturnType<typeof join>) =>
 const filesIn = async (folder: ReturnType<typeof join>) =>
   (await readdir(folder, { recursive: true })).toSorted();
 
+const onlyFilesIn = async (folder: ReturnType<typeof join>) =>
+  (await readdir(folder, { recursive: true, withFileTypes: true })).filter((entry) =>
+    entry.isFile(),
+  );
+
 describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
   it("holds the same, built again in another folder, and says so", async () => {
     // Arrange
@@ -91,6 +96,9 @@ describe("a build", { timeout: SPAWNS_MS, tags: ["slice:045b"] }, () => {
     expect(two).toEqual({ ...one, builtAt: two.builtAt });
     expect(one).toMatchObject({ commit: COMMIT, from: "landed" });
     expect(await filesIn(again)).toEqual(await filesIn(DIST));
+    expect(one.files, "every file but build.json is hashed").toBe(
+      (await onlyFilesIn(DIST)).length - 1,
+    );
     expect(stdout).toContain(`from ${COMMIT}, which landed on main; content ${one.content}`);
   });
 

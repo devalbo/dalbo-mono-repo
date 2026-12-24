@@ -1,14 +1,6 @@
 // `pnpm dalbo:build [folder]` (slice-045b): dalbo built whole into `dist/`, or into an empty folder that's named. Never cached.
-import {
-  cpSync,
-  existsSync,
-  globSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { join, resolve } from "node:path";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
 import { type FilePath, filePathSchema } from "dalbo-facts";
 import { build } from "vite";
 import { gitCodeByHand } from "#src/adapters/git.ts";
@@ -81,14 +73,16 @@ await build({
     },
   },
 });
+/** A folder copied but for its hidden files, as Finder's `.DS_Store`: dalbo reads none, and git may not have them. */
+const copied = (source: Parameters<typeof basename>[0], to: typeof source): void => {
+  cpSync(source, to, { recursive: true, filter: (file) => !basename(file).startsWith(".") });
+};
 // What dalbo reads as it runs, each where the source has it, from two folders up of its own code.
-for (const part of ["defaults", "schemas", "skills"])
-  cpSync(join(PACKAGE, part), join(out, part), { recursive: true });
-cpSync(join(ROOT, "packages", "store-sqlite", "src", "migrations"), join(app, "migrations"), {
-  recursive: true,
-});
+for (const part of ["defaults", "schemas", "skills"]) copied(join(PACKAGE, part), join(out, part));
+copied(join(ROOT, "packages", "store-sqlite", "src", "migrations"), join(app, "migrations"));
 
-const files = globSync("**/*", { cwd: out, withFileTypes: true })
+// Every file there is, a hidden one too: what's hashed is what's run.
+const files = readdirSync(out, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => join(entry.parentPath, entry.name))
   .map((file) => ({
