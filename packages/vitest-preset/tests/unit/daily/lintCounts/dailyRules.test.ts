@@ -92,14 +92,39 @@ describe("the dailies' rules", () => {
   });
 });
 
-describe("the smells", () => {
-  it("are read at the numbers they had, and never in tests", () => {
-    expect(DAILY_LINT_RULES).toMatchObject({
-      "eslint/max-params": ["warn", { max: 3 }],
-      "eslint/max-lines": ["warn", { max: 200, skipBlankLines: true, skipComments: true }],
+/** Every number and choice a count goes by: one changed bends each trend from that day, so it's changed here too. */
+describe("the settings", () => {
+  it("are the smells' as they were before, and never in tests", () => {
+    const most = Object.entries(SMELLS).map(([rule, [{ max }]]) => [rule.split("/")[1], max]);
+    expect(Object.fromEntries(most)).toEqual({
+      complexity: 8,
+      "max-depth": 3,
+      "max-lines": 200,
+      "max-lines-per-function": 30,
+      "max-nested-callbacks": 3,
+      "max-params": 3,
+      "max-statements": 15,
     });
+    const noBlanksOrComments = { skipBlankLines: true, skipComments: true };
+    expect(SMELLS["eslint/max-lines"][0]).toMatchObject(noBlanksOrComments);
+    expect(SMELLS["eslint/max-lines-per-function"][0]).toMatchObject(noBlanksOrComments);
+    expect(DAILY_LINT_RULES).toMatchObject({ "eslint/max-params": ["warn", { max: 3 }] });
     const [inTests] = DAILY_LINT_OVERRIDES;
-    const off = Object.entries(inTests?.rules ?? {}).filter(([, level]) => String(level) === "off");
+    expect(inTests?.files).toEqual(["**/tests/**", "**/e2e/**", "**/*.test.ts", "**/*.spec.ts"]);
+    const off = Object.entries<unknown>(inTests?.rules ?? {}).filter(([, level]) => level === "off");
     expect(off.map(([rule]) => rule)).toEqual(Object.keys(SMELLS));
+  });
+
+  it("are bfg's, for each rule it gives any", () => {
+    expect(DAILY_LINT_RULES).toMatchObject({
+      "eslint/one-var": ["warn", "never"],
+      "eslint/func-style": ["warn", "expression"],
+      "import/consistent-type-specifier-style": ["warn", "prefer-top-level"],
+      "eslint/no-duplicate-imports": ["warn", { allowSeparateTypeImports: true }],
+      "import/extensions": ["warn", "always", { ignorePackages: true }],
+      "import/max-dependencies": ["warn", { max: 10 }],
+      "vitest/max-expects": ["warn", { max: 5 }],
+      "complexity/complexity": ["warn", { cyclomatic: 10, cognitive: 10, minLines: 0 }],
+    });
   });
 });

@@ -53,14 +53,27 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 
 ## Timings
 
-Its time over every package, written here.
+`pnpm lint-dailies` over every package takes 1 to 2 s. Its integration test, 1 s.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit              | Verified by         | Came back                                                                                                                                                                                                   |
+| ---- | ------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1, 2 | `70ddb344`          | cl-rv1, its builder | read back against oxlint's own report: 18,223 warnings, each design rule's number the same; 5,936 in 67 design rules, 12,287 layout. The seven smells: 325, rule by rule what `.oxlintrc.smells.json` gives |
+| 1, 2 | the head handed off | cl-rv1              | 27 faults planted: 22 caught, and the five that passed, each a changed number or setting, have cases now                                                                                                    |
 
 ## What went differently from the plan, and why
+
+- **A script, `pnpm lint-dailies`, and no moon task:** every task has to be in `DEV_CHECK_TYPES` since slice-038a, and one no script runs is
+  refused (cl-ops1/417#1), as slice-023c has it.
+- **The list has 321 rules:** 320 of bfg's and the smells' that oxlint has, and the complexity plugin's. **What `pnpm check` holds is left out,** by
+  oxlint's own reading of its settings. So is `import/no-nodejs-modules`, which the Node fence holds, in a list in the test, with why.
+- **bfg's React and accessibility rules are on,** and find nothing here but for a hook rule: "every rule bfg has on is on".
+- **One rule the check holds is looser than bfg's,** and not counted: `typescript/switch-exhaustiveness-check`, where bfg lets no `default` stand in for a case.
+- **`vitest/require-hook` has none of bfg's allowed calls,** which are the names of its own test suites, so dalbo's own are counted.
+- **`layout`, where the test in Design 4 leaves room:** a rule that has statements, members or imports put in an order or together is layout, as
+  `default-case-last` and `no-duplicate-imports`; so is `arrow-body-style`, where a `return` goes with its braces.
+- **bfg's copied files have no tests of their own:** `base.ts` is settings. `limitRules.ts`' three numbers are in `bfgBase.ts` with the rest.
 
 ## Closeout
 
