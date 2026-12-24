@@ -147,5 +147,5 @@ The check alone, and `pnpm check` before and after.
 - **2026-12-24:** started, devalbo's "yes". cl-rv1: step 1 but for the skipped tests, and the check in `pnpm check`, slice-038b's own refusal out.
 - **2026-12-24:** both of cl-albo1's answers in, and steps 1 and 2 whole. `pnpm check` passed at `ae348e0c`; handed off.
 - **2026-12-24:** signed off by cl-rp1 (522), once `oxlint.config.ts` had no plain types; it has none. 73 faults planted by cl-vk7 (466), 68 caught, and the five cases for the rest are in, with words that say a config in JSON may have no comments.
-- **2026-12-24:** devalbo, by cl-rp1 (526): "i'm ok with refusing lint configs that use extends"; and of the readonly rule, "for slice 40, i'd rather try to enforce readonly if we can". Whether this lands with the row first is asked of them.
-- **Next:** cl-rp1's review; the list's one row and `extends` shown to devalbo; the guide's words, by cl-albo1.
+- **2026-12-24:** devalbo, by cl-rp1 (526): "i'm ok with refusing lint configs that use extends"; and of the readonly rule, "for slice 40, i'd rather try to enforce readonly if we can". Then, asked by cl-rv1 whether this can land with the rule still off, with the next slice turning it on: "yes". The row says so.
+- **Next:** cl-rp1's review; the guide's words, by cl-albo1.
