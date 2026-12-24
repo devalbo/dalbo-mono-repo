@@ -1,62 +1,123 @@
 /** From bfg-mono-repo's tooling/scripts/src/docs/docLinks.ts at 7ce6e0de0. */
-import { matchesGlob } from "node:path";
-import type { Command, CommandResult, Runner } from "#src/release/runner.ts";
+import { defaultBranded, shownWords } from "dalbo-brands";
+import type { Inferred, ShownWords } from "dalbo-brands";
+import { failing, folderPathSchema, passing } from "dalbo-limits";
+import type { CheckReport, FolderPath, PortsAt, RepoPath } from "dalbo-limits";
+import { z } from "zod";
 
 /**
- * `pnpm docs:links` (docs/repo-migration.md, decision 9). linkinator doesn't expand globs itself,
- * so this lists the files; web URLs are left to `pnpm release`, and the imported copies wait for
- * phase 2 to rewrite their links into the old repos. The files are the ones git knows, tracked or
- * new and not ignored: a gitignored file is someone's local copy (docs/roadmap-status.md), whose
- * links to work on other branches would fail a branch that never touched it.
+ * doc-links, `node packages/lint/bin/docLinks.ts [<root>]` (slice-023e): each link in a doc goes to a file, a folder or
+ * a heading that's there, by linkinator, which serves the files to itself and reads nothing on the web. The docs are
+ * those git lists, tracked or new: an ignored one is someone's own copy.
  */
 
-const MARKDOWN = [
-  "*.md",
-  "docs/**/*.md",
-  "packages/**/*.md",
-  "games/**/*.md",
-  "tooling/**/*.md",
-  "sites/**/*.md",
-];
+export const DOC_LINKS_USAGE = shownWords("usage: node packages/lint/bin/docLinks.ts [<root>]");
+
+/** Docs whose links aren't held to: each what it's by, and why. */
+export const LEFT_OUT = [
+  { by: /^archive\//u, why: "a snapshot that isn't changed" },
+  { by: /^docs\/dalbo\/plans\//u, why: "a plan says what was so when it was written" },
+  { by: /^docs\/dalbo\/system-of-record\//u, why: "main's old copy: records has the one kept up" },
+  { by: /(?:^|\/)(?:tests|fixtures)\//u, why: "written to be read by a test, and not followed" },
+] as const;
 
 /**
- * Every web URL is skipped, a dev server's on `localhost` too, so the check never needs one up (the
- * user, 2026-11-10: "Skip localhost; keep 127.0.0.1"). `127.0.0.1:` stays checked: linkinator
- * serves the files themselves from there, on a port of its own choosing, so skipping it would skip
- * every link within the repo and pass with none checked. A doc writes a dev server as `localhost`.
+ * Every web address is skipped, a dev server's on `localhost` too. `127.0.0.1:` isn't: linkinator serves the files
+ * themselves from there, so skipping it would skip every link in the repo and pass with none read.
  */
-const SKIPPED = [String.raw`^https?://(?!127\.0\.0\.1:)`, "/imported/"];
+const SKIPPED = String.raw`^https?://(?!127\.0\.0\.1:)`;
 
-/** Every file git knows in the repo: tracked, and new ones its ignore rules don't leave out. */
-const GIT_FILES: Command = {
-  program: "git",
-  args: ["ls-files", "--cached", "--others", "--exclude-standard"],
+const wordSchema = defaultBranded("LinkinatorWord", z.string()).schema();
+export type LinkinatorWord = Inferred<typeof wordSchema>;
+
+export const linksPrintedSchema = defaultBranded("LinksPrinted", z.string()).schema();
+export type LinksPrinted = Inferred<typeof linksPrintedSchema>;
+
+export interface LinksPorts {
+  readonly portsAt: PortsAt;
+  /** What linkinator prints, given `words`, at a root. */
+  readonly linksAt: (root: FolderPath, words: readonly LinkinatorWord[]) => LinksPrinted;
+}
+
+/** What linkinator says of a link; the docs it's given are there too, with no parent. */
+const linkSchema = z.object({
+  url: z.string(),
+  status: z.coerce.number().optional(),
+  state: z.enum(["OK", "BROKEN", "SKIPPED"]),
+  parent: z.string().optional(),
+});
+type Link = z.output<typeof linkSchema>;
+const printedSchema = z.object({ links: z.array(linkSchema) });
+
+/** How linkinator is asked: a folder's own page counts as there, and a heading has to be. */
+const wordsFor = (docs: readonly RepoPath[]): readonly LinkinatorWord[] =>
+  [
+    ...docs,
+    "--markdown",
+    "--check-fragments",
+    "--directory-listing",
+    "--skip",
+    SKIPPED,
+    "--format",
+    "json",
+  ].map((word) => wordSchema.parse(word));
+
+const linksIn = (printed: LinksPrinted): readonly Link[] | null => {
+  try {
+    return printedSchema.safeParse(JSON.parse(printed)).data?.links ?? null;
+  } catch {
+    return null;
+  }
 };
 
-/** The Markdown to check, or git's own answer when it couldn't list the files. */
-type MarkdownFiles =
-  | { readonly kind: "listed"; readonly files: readonly string[] }
-  | { readonly kind: "unlisted"; readonly git: CommandResult };
-
-const checked = (path: string): boolean =>
-  MARKDOWN.some((glob) => matchesGlob(path, glob)) &&
-  !path.includes("node_modules") &&
-  !path.startsWith("docs/imported");
-
-const markdownFiles = (run: Runner): MarkdownFiles => {
-  const listed = run(GIT_FILES);
-  return listed.status === 0
-    ? { kind: "listed", files: listed.stdout.split("\n").filter((path) => checked(path)) }
-    : { kind: "unlisted", git: listed };
+/** What's wrong with a broken link: its file answers and its heading isn't in it, it isn't there, or it can't be told. */
+const wrongWith = ({ status }: Link): ShownWords => {
+  if (status === 200) return shownWords("no such heading in it");
+  return shownWords(
+    status === 404 ? "not there" : `linkinator got ${String(status ?? "no answer")} for it`,
+  );
 };
 
-const linkinatorArguments = (files: readonly string[]): readonly string[] => [
-  ...files,
-  "--markdown",
-  "--recurse",
-  "--check-fragments",
-  ...SKIPPED.flatMap((skip) => ["--skip", skip]),
-];
+const judged = (docs: readonly RepoPath[], links: readonly Link[]): CheckReport => {
+  const followed = links.filter(({ parent }) => parent !== undefined);
+  const given = links.length - followed.length;
+  if (given !== docs.length || followed.length === 0)
+    return failing([
+      shownWords(
+        `✗ linkinator read ${String(given)} of ${String(docs.length)} docs, and ${String(followed.length)} links: not judged`,
+      ),
+    ]);
+  const broken = links.filter(({ state }) => state === "BROKEN");
+  return broken.length === 0
+    ? passing(
+        shownWords(
+          `doc-links ✓: ${String(docs.length)} docs, each link to a file or heading that's there`,
+        ),
+      )
+    : failing([
+        ...broken.map((link) =>
+          shownWords(`✗ ${link.parent ?? "a doc itself"}: ${link.url}: ${wrongWith(link)}`),
+        ),
+        shownWords(
+          `doc-links ✗: ${String(broken.length)} broken: point each at where it went, or take it out`,
+        ),
+      ]);
+};
 
-export type { MarkdownFiles };
-export { GIT_FILES, markdownFiles, linkinatorArguments };
+export const docLinksRun = (
+  argv: readonly unknown[],
+  { portsAt, linksAt }: LinksPorts,
+): CheckReport => {
+  if (argv.length > 1) return failing([DOC_LINKS_USAGE]);
+  const root = folderPathSchema.parse(argv[0] ?? ".");
+  const paths = portsAt(root).listPaths();
+  if (paths === null) return failing([shownWords("✗ git couldn't list the root's files")]);
+  const docs = paths.filter(
+    (path) => path.endsWith(".md") && !LEFT_OUT.some(({ by }) => by.test(path)),
+  );
+  if (docs.length === 0) return failing([shownWords("✗ no docs to read: not judged")]);
+  const links = linksIn(linksAt(root, wordsFor(docs)));
+  return links === null
+    ? failing([shownWords("✗ linkinator didn't print what it found as JSON")])
+    : judged(docs, links);
+};

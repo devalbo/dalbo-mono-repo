@@ -41,6 +41,7 @@ tasks:
     args: ["packages/limits/bin/packageRules.ts"]
     inputs:
       [
+        "/package.json",
         "/packages/*/package.json",
         "/packages/limits/{src,bin}/**/*",
         "/packages/brands/src/**/*",
@@ -77,6 +78,13 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each link in main's docs to a file or a heading that's there (slice-023e). Never cached: a link breaks as what it goes
+  # to is moved, and any file may be linked to.
+  doc-links:
+    command: "node"
+    args: ["packages/lint/bin/docLinks.ts"]
+    options:
+      cache: false
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:

@@ -1,22 +1,24 @@
 /** From bfg-mono-repo's tooling/scripts/bin/docLinks.ts at 7ce6e0de0. */
-import { millisecondsOf } from "@brute-force-games/branded-types";
-import { exitCodeOf, run } from "@brute-force-games/processes";
-import { commandFolders } from "#src/commandLine/command.ts";
-import { linkinatorArguments, markdownFiles } from "#src/docs/docLinks.ts";
-import { commandRunner } from "./spawning.ts";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { nodePortsAt } from "dalbo-limits/node-ports";
+import { docLinksRun, linksPrintedSchema } from "../src/repo/docLinks.ts";
+import type { LinksPorts } from "../src/repo/docLinks.ts";
 
-/** `pnpm docs:links` (src/docs/docLinks.ts). */
+/** doc-links, `node packages/lint/bin/docLinks.ts [<root>]` (src/repo/docLinks.ts). */
 
-const { repoRoot } = commandFolders(process.env, import.meta.dirname);
-const markdown = markdownFiles(commandRunner(repoRoot, process.env));
-if (markdown.kind === "unlisted") {
-  console.log(`docs:links ✗ git couldn't list the files: ${markdown.git.stderr.trim()}`);
-  process.exitCode = 1;
-} else {
-  const linked = run("linkinator", linkinatorArguments(markdown.files), {
-    cwd: repoRoot,
-    limit: millisecondsOf(10 * 60_000),
-    output: { kind: "terminal" },
+const LINKINATOR = join(import.meta.dirname, "..", "node_modules", ".bin", "linkinator");
+
+/** Whatever it ends with: what it printed is judged, and nothing printed is said as that. */
+const linksAt: LinksPorts["linksAt"] = (root, words) => {
+  const { stdout, error } = spawnSync(LINKINATOR, words, {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: Number.POSITIVE_INFINITY,
   });
-  process.exitCode = exitCodeOf(linked);
-}
+  return linksPrintedSchema.parse(error === undefined ? stdout : "");
+};
+
+const report = docLinksRun(process.argv.slice(2), { portsAt: nodePortsAt, linksAt });
+for (const line of report.lines) process.stdout.write(`${line}\n`);
+process.exitCode = report.passed ? 0 : 1;

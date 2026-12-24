@@ -24,6 +24,7 @@ export const DEV_CHECK_TYPES = [
   "test-tags",
   "naked-types",
   "code-smells",
+  "doc-links",
   "secrets-scan",
   "stress",
   "contract",

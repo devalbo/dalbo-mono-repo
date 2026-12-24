@@ -1,84 +1,163 @@
 /** From bfg-mono-repo's tooling/scripts/tests/docs/docLinks.test.ts at 7ce6e0de0. */
-import { expect, describe, it } from "vitest";
-import { linkinatorArguments, markdownFiles } from "#src/docs/docLinks.ts";
-import type { Command, Runner } from "#src/release/runner.ts";
+import { describe, expect, it } from "vitest";
+import { DOC_LINKS_USAGE, docLinksRun, linksPrintedSchema } from "#src/repo/docLinks.ts";
+import { repoOf } from "#tests/helpers/repoOf.ts";
 
-/** Which files the link check reads, and how it asks linkinator (src/docs/docLinks.ts). */
+/** Which docs the link check reads, how it asks linkinator, and what it makes of the answer (src/repo/docLinks.ts). */
 
-/** A runner answering git's file list with `listed`, its exit code `status`. */
-const gitAnswering =
-  (status: number, listed: string, stderr: string): Runner =>
-  () => ({ status, stdout: listed, stderr });
-
-describe("the Markdown the link check reads, from git's list", () => {
-  it("is what git knows, without dependencies, the imported copies or other files", () => {
-    // Arrange
-    const listed = [
-      "README.md",
-      "docs/plan.md",
-      "docs/imported/old.md",
-      "tooling/scripts/README.md",
-      "tooling/scripts/node_modules/x/README.md",
-      "tooling/scripts/src/x.ts",
-      "fixtures/notes.md",
-      "",
-    ].join("\n");
-
-    // Act
-    const files = markdownFiles(gitAnswering(0, listed, ""));
-
-    // Assert
-    expect(files).toStrictEqual({
-      kind: "listed",
-      files: ["README.md", "docs/plan.md", "tooling/scripts/README.md"],
-    });
-  });
+const DOCS = { "README.md": "", "docs/plan.md": "" };
+/** Each doc as linkinator tells it, with no parent; and a link that's there. */
+const READ = [
+  { url: "README.md", status: "200", state: "OK" },
+  { url: "docs/plan.md", status: "200", state: "OK" },
+];
+const THERE = { url: "docs/plan.md", status: "200", state: "OK", parent: "README.md" };
+const broken = (url: unknown, status?: unknown) => ({
+  url,
+  status,
+  state: "BROKEN",
+  parent: "docs/plan.md",
 });
 
-describe("the Markdown the link check reads, asked of git", () => {
-  it("asks git for tracked files and new ones it doesn't ignore", () => {
+/** The check over `files`, linkinator printing `links`, or words of its own; and what it was asked. */
+const run = (links: unknown, files: unknown = DOCS, argv: readonly unknown[] = []) => {
+  const asked: unknown[] = [];
+  const report = docLinksRun(argv, {
+    portsAt: repoOf(files),
+    linksAt: (root, words) => {
+      asked.push({ root, words });
+      return linksPrintedSchema.parse(Array.isArray(links) ? JSON.stringify({ links }) : links);
+    },
+  });
+  return { report, asked };
+};
+
+describe("doc-links, what it asks", () => {
+  it("gives linkinator the docs, the history's and the tests' left out, and skips the web", () => {
     // Arrange
-    const asked: Command[] = [];
+    const files = {
+      ...DOCS,
+      "archive/README.md": "",
+      "docs/dalbo/plans/slice-001.md": "",
+      "docs/dalbo/system-of-record/notes.md": "",
+      "packages/p/tests/unit/a.md": "",
+      "packages/p/fixtures/a.md": "",
+      "packages/p/src/a.ts": "",
+    };
 
     // Act
-    markdownFiles((command) => {
-      asked.push(command);
-      return { status: 0, stdout: "", stderr: "" };
-    });
+    const { asked } = run([...READ, THERE], files, ["/repo"]);
 
     // Assert
     expect(asked).toStrictEqual([
-      { program: "git", args: ["ls-files", "--cached", "--others", "--exclude-standard"] },
+      {
+        root: "/repo",
+        words: [
+          "README.md",
+          "docs/plan.md",
+          "--markdown",
+          "--check-fragments",
+          "--directory-listing",
+          "--skip",
+          String.raw`^https?://(?!127\.0\.0\.1:)`,
+          "--format",
+          "json",
+        ],
+      },
     ]);
   });
+});
 
-  it("gives git's own answer when it can't list them", () => {
+describe("doc-links, judging", () => {
+  it("passes where each link goes somewhere", () => {
     // Act
-    const files = markdownFiles(gitAnswering(128, "", "fatal: not a git repository\n"));
+    const { report } = run([...READ, THERE]);
 
     // Assert
-    expect(files).toStrictEqual({
-      kind: "unlisted",
-      git: { status: 128, stdout: "", stderr: "fatal: not a git repository\n" },
+    expect(report).toStrictEqual({
+      passed: true,
+      lines: ["doc-links ✓: 2 docs, each link to a file or heading that's there"],
     });
+  });
+
+  it("names each broken link, the doc it's in, what's wrong and what to do", () => {
+    // Arrange
+    const links = [
+      ...READ,
+      broken("docs/gone.md", "404"),
+      broken("README.md#gone", "200"),
+      broken("docs/slow.md", "0"),
+      broken("docs/none.md"),
+    ];
+
+    // Act
+    const { report } = run(links);
+
+    // Assert
+    expect(report).toStrictEqual({
+      passed: false,
+      lines: [
+        "✗ docs/plan.md: docs/gone.md: not there",
+        "✗ docs/plan.md: README.md#gone: no such heading in it",
+        "✗ docs/plan.md: docs/slow.md: linkinator got 0 for it",
+        "✗ docs/plan.md: docs/none.md: linkinator got no answer for it",
+        "doc-links ✗: 4 broken: point each at where it went, or take it out",
+      ],
+    });
+  });
+
+  it("names a doc that linkinator itself couldn't get", () => {
+    // Arrange
+    const [first] = READ;
+    const links = [first, { url: "docs/plan.md", status: "404", state: "BROKEN" }, THERE];
+
+    // Act
+    const { report } = run(links);
+
+    // Assert
+    expect(report.lines[0]).toBe("✗ a doc itself: docs/plan.md: not there");
   });
 });
 
-describe("linkinatorArguments", () => {
-  it("checks the files' links and anchors, skipping web URLs, localhost ones too, and the imported copies", () => {
+describe("doc-links, refusing to judge", () => {
+  it.each([
+    ["no links were read, as by a skip that covers them", READ, "2 of 2 docs, and 0 links"],
+    ["a doc wasn't read", [READ[0], THERE], "1 of 2 docs, and 1 links"],
+  ])("fails where %s", (_where, links, said) => {
     // Act
-    const asked = linkinatorArguments(["README.md"]);
+    const { report } = run(links);
 
     // Assert
-    expect(asked).toStrictEqual([
-      "README.md",
-      "--markdown",
-      "--recurse",
-      "--check-fragments",
-      "--skip",
-      String.raw`^https?://(?!127\.0\.0\.1:)`,
-      "--skip",
-      "/imported/",
+    expect(report).toStrictEqual({
+      passed: false,
+      lines: [`✗ linkinator read ${said}: not judged`],
+    });
+  });
+
+  it.each([[""], ["{}"]])("fails where linkinator printed %j", (printed) => {
+    // Act
+    const { report } = run(printed);
+
+    // Assert
+    expect(report.lines).toStrictEqual(["✗ linkinator didn't print what it found as JSON"]);
+  });
+
+  it("fails with no docs, a git that can't list, and more than one root", () => {
+    // Arrange
+    const ports = { portsAt: repoOf({}, "can't"), linksAt: () => linksPrintedSchema.parse("") };
+
+    // Act
+    const said = [
+      run(READ, {}).report.lines,
+      docLinksRun([], ports).lines,
+      run(READ, DOCS, ["a", "b"]).report.lines,
+    ];
+
+    // Assert
+    expect(said).toStrictEqual([
+      ["✗ no docs to read: not judged"],
+      ["✗ git couldn't list the root's files"],
+      [DOC_LINKS_USAGE],
     ]);
   });
 });

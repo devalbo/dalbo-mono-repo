@@ -1,39 +1,23 @@
 /** From bfg-mono-repo's packages/testing/game-testing/tests/closedSetLists.test.ts at 7ce6e0de0. */
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import {
-  closedSetListsIn,
-  lineNumberSchema,
-  repeatedSetsIn,
-  setMembersOf,
-  sourceFilesUnder,
-} from "@brute-force-games/game-testing/sources";
-import type { ClosedSetList, SetMember } from "@brute-force-games/game-testing/sources";
-import { expect, describe, it } from "vitest";
+import { fileTextSchema, repoPathSchema } from "dalbo-limits";
+import { describe, expect, it } from "vitest";
+import { closedSetListsIn, repeatedSetsIn } from "#src/repo/closedSetLists.ts";
 
 /**
- * The duplicate-union check (closedSetLists.ts): the closed sets a source spells out (a string
+ * The closed sets a source spells out (a string
  * union, a `z.enum` list, a literal list), and the ones spelled out twice, unless one says it's a
  * distinct set.
  */
 
-/** The members of each list in `text`, as a file "a.ts". */
-const membersIn = (text: string): (readonly SetMember[])[] =>
-  closedSetListsIn({ path: "a.ts", text }).map(({ members }) => members.items);
+const listsIn = (text: unknown, path: unknown = "a.ts") =>
+  closedSetListsIn({ path: repoPathSchema.parse(path), text: fileTextSchema.parse(text) });
 
-/** A list at `file`:`line` with `members`, saying it's distinct or not. */
-const list = (
-  file: string,
-  line: number,
-  members: SetMember[],
-  distinct: boolean,
-): ClosedSetList => ({
-  file,
-  line: lineNumberSchema.parse(line),
-  members: setMembersOf(members),
-  distinct,
-});
+/** The members of each list in `text`. */
+const membersIn = (text: unknown) => listsIn(text)?.map(({ members }) => members);
+
+/** Every list in files `a.ts`, `b.ts` and on, each with its text. */
+const listsAcross = (...texts: readonly unknown[]) =>
+  texts.flatMap((text, at) => listsIn(text, `${"abc".charAt(at)}.ts`) ?? []);
 
 describe("the closed sets a source spells out", () => {
   it.each([
@@ -79,6 +63,16 @@ describe("the closed sets a source spells out", () => {
   });
 });
 
+describe("a source that isn't TypeScript", () => {
+  it("is told as that, and not as one with no sets", () => {
+    // Act
+    const lists = listsIn("const = ;");
+
+    // Assert
+    expect(lists).toBeNull();
+  });
+});
+
 describe("a list's place", () => {
   it("notes each list's line, and whether a comment just above its statement says it's distinct", () => {
     // Arrange
@@ -94,10 +88,10 @@ describe("a list's place", () => {
     ].join("\n");
 
     // Act
-    const lists = closedSetListsIn({ path: "a.ts", text });
+    const lists = listsIn(text);
 
     // Assert
-    expect(lists.map(({ line, distinct }) => ({ line, distinct }))).toStrictEqual([
+    expect(lists?.map(({ line, distinct }) => ({ line, distinct }))).toStrictEqual([
       { line: 1, distinct: false },
       { line: 4, distinct: true },
       { line: 8, distinct: false },
@@ -106,18 +100,20 @@ describe("a list's place", () => {
 });
 
 describe("the sets spelled out more than once", () => {
-  it("are each set written in two places or more, with every place", () => {
+  it("are each set written in two places or more, however it's written, with every place", () => {
     // Arrange
-    const lists = [
-      list("a.ts", 1, ["first", "second"], false),
-      list("b.ts", 3, ["first", "second"], false),
-      list("b.ts", 9, ["heads", "tails"], false),
-    ];
+    const lists = listsAcross(
+      'type Side = "first" | "second";',
+      '\n\nconst SIDES = ["second", "first"];\nconst COIN = ["heads", "tails"];',
+    );
 
-    // Act, Assert
-    expect(repeatedSetsIn(lists)).toStrictEqual([
+    // Act
+    const repeated = repeatedSetsIn(lists);
+
+    // Assert
+    expect(repeated).toStrictEqual([
       {
-        members: setMembersOf(["first", "second"]),
+        members: ["first", "second"],
         at: [
           { file: "a.ts", line: 1 },
           { file: "b.ts", line: 3 },
@@ -128,53 +124,36 @@ describe("the sets spelled out more than once", () => {
 
   it("are a number set written twice too, but not numbers and strings that read alike", () => {
     // Arrange
-    const lists = [
-      list("a.ts", 1, [2, 3], false),
-      list("b.ts", 2, [2, 3], false),
-      list("c.ts", 3, ["2", "3"], false),
-    ];
+    const lists = listsAcross("type N = 2 | 3;", "const N = [3, 2];", 'const S = ["2", "3"];');
 
-    // Act, Assert
-    expect(repeatedSetsIn(lists)).toStrictEqual([
+    // Act
+    const repeated = repeatedSetsIn(lists);
+
+    // Assert
+    expect(repeated).toStrictEqual([
       {
-        members: setMembersOf([2, 3]),
+        members: [2, 3],
         at: [
           { file: "a.ts", line: 1 },
-          { file: "b.ts", line: 2 },
+          { file: "b.ts", line: 1 },
         ],
       },
     ]);
   });
-
-  it("leave out a list that says it's distinct", () => {
-    // Arrange
-    const lists = [list("a.ts", 1, ["down", "up"], false), list("b.ts", 3, ["down", "up"], true)];
-
-    // Act, Assert
-    expect(repeatedSetsIn(lists)).toStrictEqual([]);
-  });
 });
 
-describe("the sources under a folder", () => {
-  it("are its TypeScript files, nested too, in order, without declaration files", () => {
+describe("a set that says it's distinct", () => {
+  it("isn't one spelled out again", () => {
     // Arrange
-    const dir = mkdtempSync(join(tmpdir(), "closed-sets-"));
-    mkdirSync(join(dir, "inner"));
-    writeFileSync(join(dir, "b.ts"), "const b = 1;");
-    writeFileSync(join(dir, "inner", "a.tsx"), "const a = 1;");
-    writeFileSync(join(dir, "types.d.ts"), "declare const t: number;");
-    writeFileSync(join(dir, "notes.md"), "# notes");
+    const lists = listsAcross(
+      'type Way = "up" | "down";',
+      '// distinct set: a log\'s\ntype Log = "up" | "down";',
+    );
 
     // Act
-    const files = sourceFilesUnder(dir).map(({ path, text }) => ({
-      path: path.slice(dir.length + 1),
-      text,
-    }));
+    const repeated = repeatedSetsIn(lists);
 
     // Assert
-    expect(files).toStrictEqual([
-      { path: "b.ts", text: "const b = 1;" },
-      { path: join("inner", "a.tsx"), text: "const a = 1;" },
-    ]);
+    expect(repeated).toStrictEqual([]);
   });
 });
