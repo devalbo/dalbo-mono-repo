@@ -1,4 +1,4 @@
-import { OWN_FOLDERS } from "../../../src/workspace/ownFolders.ts";
+import { OWN_FOLDERS, type OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
 import { describe, expect, it } from "vitest";
 import { path } from "../../helpers/fakeContext.ts";
 import { out, scripted } from "../../helpers/git/scriptedGit.ts";
@@ -10,8 +10,9 @@ const HEAD = "0123456789abcdef0123456789abcdef01234567";
 const OTHER = "1111111111111111111111111111111111111111";
 const TRACKED = "ls-files --error-unmatch package.json";
 const MAIN_LINE = "rev-list --first-parent main";
-const manifestOf = (folder: string) => `ls-files --error-unmatch -- :(top)${folder}/package.json`;
-const changesIn = (folder: string) => `status --porcelain -- :(top)${folder}`;
+const manifestOf = (folder: OwnFolder) =>
+  `ls-files --error-unmatch -- :(top)${folder}/package.json`;
+const changesIn = (folder: OwnFolder) => `status --porcelain -- :(top)${folder}`;
 /** Every folder of dalbo's own, its package.json tracked and nothing changed in it. */
 const COMMITTED = Object.fromEntries(
   OWN_FOLDERS.flatMap((folder) => [

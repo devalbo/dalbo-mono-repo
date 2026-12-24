@@ -1,0 +1,107 @@
+// `pnpm dalbo:build [folder]` (slice-045b): dalbo built whole into `dist/`, or into an empty folder that's named. Never cached.
+import {
+  cpSync,
+  existsSync,
+  globSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
+import { type FilePath, filePathSchema } from "dalbo-facts";
+import { build } from "vite";
+import { gitCodeByHand } from "#src/adapters/git.ts";
+import { nodeProcesses } from "#src/adapters/node.ts";
+import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
+import { buildSchema } from "#src/workspace/shipped/build.contract.ts";
+import { builtFromOf, contentOf } from "#src/workspace/shipped/made.ts";
+import { BUILD_FILE } from "#src/workspace/shipped/running.ts";
+import { versionLine } from "#src/workspace/shipped/version.ts";
+
+const PACKAGE = filePathSchema.parse(join(import.meta.dirname, ".."));
+const ROOT = join(PACKAGE, "..", "..");
+const LOCKFILE = "pnpm-lock.yaml";
+const DIST = join(PACKAGE, "dist");
+/** Each bin a person or a hook runs. */
+const BINS = ["dalbo", "pollHook", "commitMsg", "scrubCheck"];
+
+/** A library that isn't ours, by its name: it's installed beside dalbo, never built in, since Evolu's brings a native file (Design 1). */
+const OUTSIDE = /^(?!dalbo-)(?:@[\w-]+\/)?[\w-]+(?:\/|$)/u;
+
+/** Where it's built: `dist/`, emptied first; any other folder has to be empty, since what's there may be anyone's. */
+const emptied = (): FilePath => {
+  const out = filePathSchema.parse(resolve(process.argv[2] ?? DIST));
+  if (out === DIST) rmSync(DIST, { recursive: true, force: true });
+  else if (existsSync(out) && readdirSync(out).length > 0)
+    throw new Error(`dalbo: ${out} isn't empty: name a folder that is, or none for dist/`);
+  return out;
+};
+
+/** The lockfile's own changes: it says which libraries a build is for, and none of dalbo's folders holds it. */
+const lockfileCommitted = async (): Promise<boolean> => {
+  const args = ["status", "--porcelain", "--", `:(top)${LOCKFILE}`];
+  const ran = await nodeProcesses.run(
+    toolSchema.parse("git"),
+    args.map((arg) => toolArgSchema.parse(arg)),
+    PACKAGE,
+  );
+  if (ran.code !== 0) throw new Error(`git ${args.join(" ")} failed: ${ran.stderr}`);
+  return ran.stdout === "";
+};
+
+/** Nothing asked of git here has words to print. */
+const silent = (): void => {};
+const code = gitCodeByHand(nodeProcesses, silent, (_style, words) => words);
+const out = emptied();
+const from = builtFromOf(await code.landed(PACKAGE), await lockfileCommitted());
+if (from === null)
+  throw new Error("dalbo: a build says which commit it's from: build it in a git checkout");
+const commit = await code.head(PACKAGE);
+
+// Each file's path is in what's built, as seen from here, so it's always the repo's root (Design 5).
+process.chdir(ROOT);
+const app = join(out, "app", "bin");
+await build({
+  configFile: false,
+  root: ROOT,
+  logLevel: "warn",
+  define: { DALBO_BUILT: "true" },
+  ssr: { noExternal: [/^dalbo-/u] },
+  build: {
+    ssr: true,
+    outDir: app,
+    emptyOutDir: true,
+    target: "node26",
+    minify: false,
+    rolldownOptions: {
+      external: OUTSIDE,
+      input: Object.fromEntries(BINS.map((bin) => [bin, join(PACKAGE, "bin", `${bin}.ts`)])),
+      output: { entryFileNames: "[name].mjs", chunkFileNames: "[name]-[hash].mjs", format: "esm" },
+    },
+  },
+});
+// What dalbo reads as it runs, each where the source has it, from two folders up of its own code.
+for (const part of ["defaults", "schemas", "skills"])
+  cpSync(join(PACKAGE, part), join(out, part), { recursive: true });
+cpSync(join(ROOT, "packages", "store-sqlite", "src", "migrations"), join(app, "migrations"), {
+  recursive: true,
+});
+
+const files = globSync("**/*", { cwd: out, withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => join(entry.parentPath, entry.name))
+  .map((file) => ({
+    path: filePathSchema.parse(file.slice(out.length + 1)),
+    bytes: new Uint8Array(readFileSync(file)),
+  }));
+const made = buildSchema.parse({
+  builtAt: new Date().toISOString(),
+  commit,
+  from,
+  content: await contentOf(files, new Uint8Array(readFileSync(join(ROOT, LOCKFILE)))),
+  files: files.length,
+});
+// Last, so a build that stopped half way says it can't tell which it is.
+writeFileSync(join(out, BUILD_FILE), `${JSON.stringify(made, null, 2)}\n`);
+process.stdout.write(`${versionLine({ kind: "built", build: made })}\n${out}\n`);

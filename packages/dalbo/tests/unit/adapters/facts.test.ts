@@ -3,8 +3,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { formatMessage, type Message } from "@optique/core/message";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parityOver } from "../../../src/adapters/parity.ts";
-import { factsOver, untilStopped } from "../../../src/adapters/facts.ts";
+import { parityOver } from "#src/adapters/parity.ts";
+import { factsOver, untilStopped } from "#src/adapters/facts.ts";
 import {
   type RelayAddress,
   relayAddressSchema,
