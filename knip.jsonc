@@ -6,6 +6,9 @@
   "ignoreExportsUsedInFile": true,
   // The kinds the daily's contract has. The others are off: a type checker finds an unresolved import, say.
   "include": ["files", "exports", "types", "dependencies", "unlisted"],
+  // A config its own test gives Vitest by its path, so nothing seen takes its export. Not named as a config below: knip
+  // loads those, and it refuses to load without the folder its test gives it.
+  "ignoreIssues": { "packages/vitest-preset/tests/unit/expected/planted.config.ts": ["exports"] },
   // The archive is a snapshot nobody changes.
   "ignoreWorkspaces": ["archive/dalbo"],
   "workspaces": {
@@ -32,9 +35,8 @@
       "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
     },
     "packages/vitest-preset": {
-      // The second is one its own test runs by its path.
-      "vitest": { "config": ["vitest*.config.ts", "tests/unit/expected/planted.config.ts"] },
-      "entry": ["bin/**/*.ts!", "tests/**/*.ts", "!tests/unit/expected/planted.config.ts"],
+      "vitest": { "config": ["vitest*.config.ts"] },
+      "entry": ["bin/**/*.ts!", "tests/**/*.ts"],
       "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
     },
     "packages/store-tests": {

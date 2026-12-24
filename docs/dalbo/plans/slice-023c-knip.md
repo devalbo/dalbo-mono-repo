@@ -83,6 +83,7 @@ and test helpers', which knip takes as used unless it's told not to.
   tests share would be.
 - **`stylelint` is turned off in `knip.jsonc`,** knip's reader of its config and not the library: with it, the config kept its
   libraries looking used.
+- **slice-031g's merge broke the count:** knip loads each Vitest config named to it, and `planted.config.ts` refuses to load now without the folder its test gives. So it's read as an ordinary file, its one export left out by `ignoreIssues`. 143 found, as before.
 
 ## Closeout
 
