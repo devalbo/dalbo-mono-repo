@@ -1,0 +1,157 @@
+import { describe, expect, it } from "vitest";
+import { commitAt, dailyOver } from "#tests/helpers/history.ts";
+import { listOf } from "#tests/helpers/smells.ts";
+
+/** What each landing did to the counts (src/codeSmells/daily/landing.ts; bfg's slice-424's criteria 3, 4 and 5). */
+
+const START = { list: listOf(["any", 2], ["let", 5]) };
+const RULE = "packages/lint/src/codeSmells/rules/typeSmells.ts";
+
+describe("the landings since the last daily", () => {
+  it("counts each once, oldest first, from after the one last read", () => {
+    // Arrange
+    const lands = [
+      START,
+      { list: listOf(["any", 2], ["let", 4]) },
+      { list: listOf(["any", 2], ["let", 3]) },
+      { list: listOf(["any", 1], ["let", 3]) },
+    ];
+
+    // Act
+    const { landings, since, commit } = dailyOver(lands, 1);
+
+    // Assert
+    expect({ since, commit }).toStrictEqual({ since: commitAt(1), commit: commitAt(3) });
+    expect(landings).toStrictEqual([
+      { commit: commitAt(2), kind: "code", added: 0, removed: 1 },
+      { commit: commitAt(3), kind: "code", added: 0, removed: 1 },
+    ]);
+  });
+
+  it("starts at the first after the one that brought the list, where none was read before", () => {
+    // Act
+    const { landings, since } = dailyOver([{ list: null }, START, START]);
+
+    // Assert
+    expect(since).toBeNull();
+    expect(landings.map(({ commit }) => commit)).toStrictEqual([commitAt(2)]);
+  });
+
+  it("goes back to the first commit there is, where the list was always there", () => {
+    // Act
+    const { landings } = dailyOver([START, START]);
+
+    // Assert
+    expect(landings.map(({ commit }) => commit)).toStrictEqual([commitAt(1)]);
+  });
+
+  it("leaves out a commit that changes nothing counted, as the records' archive", () => {
+    // Act
+    const { landings } = dailyOver([START, { ...START, changed: ["docs/dalbo/a.md"] }]);
+
+    // Assert
+    expect(landings).toStrictEqual([]);
+  });
+});
+
+describe("what a landing did", () => {
+  it("adds up what rose and what fell apart, a row gone and a row new among them", () => {
+    // Act
+    const { landings } = dailyOver([START, { list: listOf(["cast", 3], ["let", 7]) }]);
+
+    // Assert
+    expect(landings).toStrictEqual([{ commit: commitAt(1), kind: "code", added: 5, removed: 2 }]);
+  });
+
+  it("names each row raised, with what it was, its commit and who approved it", () => {
+    // Act
+    const { raised } = dailyOver([START, { list: listOf(["any", 2], ["let", 6, "devalbo: yes"]) }]);
+
+    // Assert
+    expect(raised).toStrictEqual([
+      { row: listOf(["let", 6, "devalbo: yes"]).rows[0], from: 5, commit: commitAt(1) },
+    ]);
+  });
+});
+
+describe("a landing's kind", () => {
+  it.each([
+    [RULE],
+    ["packages/lint/src/codeSmells/counts.ts"],
+    ["packages/lint/src/codeSmells/oxlint.json"],
+    ["packages/lint/src/codeSmells/codeSmells.contract.ts"],
+    ["packages/lint/src/immutable/immutablePlugin.ts"],
+    ["packages/lint/bin/smellsPlugin.ts"],
+    ["packages/limits/src/limits.ts"],
+  ])("is classification where it changed %s, its tests with it", (path) => {
+    // Act
+    const { landings } = dailyOver([
+      START,
+      { list: listOf(["let", 9]), changed: [path, "packages/lint/tests/unit/a.test.ts"] },
+    ]);
+
+    // Assert
+    expect(landings).toMatchObject([{ kind: "classification", added: 4, removed: 2 }]);
+  });
+
+  it.each([
+    ["packages/lint/src/codeSmells/check.ts"],
+    ["packages/lint/src/codeSmells/daily/report.ts"],
+    ["packages/limits/src/lint.ts"],
+    ["package.json"],
+  ])("is code where it changed %s, which decides no count", (path) => {
+    // Act
+    const { landings } = dailyOver([START, { ...START, changed: [path] }]);
+
+    // Assert
+    expect(landings).toMatchObject([{ kind: "code" }]);
+  });
+
+  it("is classification where oxlint's version changed", () => {
+    // Act
+    const { landings } = dailyOver([
+      START,
+      { ...START, changed: ["package.json"], oxlint: "1.99.0" },
+    ]);
+
+    // Assert
+    expect(landings).toMatchObject([{ kind: "classification" }]);
+  });
+});
+
+describe("a landing's kind, neither the code's nor the rules' alone", () => {
+  it("is mixed where a rule and code changed, and a smell already held moved in that package", () => {
+    // Arrange
+    const both = [RULE, "packages/p/src/a.ts"];
+
+    // Act
+    const kinds = [
+      { list: listOf(["any", 2], ["let", 4]), changed: both },
+      { list: listOf(["any", 2], ["let", 5], ["cast", 1]), changed: both },
+      { list: listOf(["any", 2], ["let", 4]), changed: [RULE, "packages/q/src/a.ts", "root.ts"] },
+    ].map((land) => dailyOver([START, land]).landings[0]?.kind);
+
+    // Assert
+    expect(kinds).toStrictEqual(["mixed", "classification", "classification"]);
+  });
+
+  it("is unreadable where its list, or the one before it, can't be read, and the rest is given", () => {
+    // Act
+    const { landings } = dailyOver([START, { list: "{" }, START, START]);
+
+    // Assert
+    expect(landings).toStrictEqual([
+      {
+        commit: commitAt(1),
+        kind: "unreadable",
+        why: "code-smells.approved.json: not JSON",
+      },
+      {
+        commit: commitAt(2),
+        kind: "unreadable",
+        why: "the one before it: code-smells.approved.json: not JSON",
+      },
+      { commit: commitAt(3), kind: "code", added: 0, removed: 0 },
+    ]);
+  });
+});

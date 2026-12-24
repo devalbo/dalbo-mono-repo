@@ -99,7 +99,5 @@ export const sitesIn = (
           `✗ oxlint read ${String(output.number_of_files)} files, and git lists ${String(files.length)}`,
         ]),
   ].map((said) => shownWords(said));
-  return wrong.length > 0
-    ? { is: "not-run", lines: wrong }
-    : { is: "read", sites };
+  return wrong.length > 0 ? { is: "not-run", lines: wrong } : { is: "read", sites };
 };

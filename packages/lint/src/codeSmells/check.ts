@@ -2,8 +2,9 @@
 import { shownWords } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
 import { repoPathSchema } from "dalbo-limits";
-import { smellRowSchema } from "./codeSmells.contract.ts";
+import { codeSmellsDailySchema, smellRowSchema } from "./codeSmells.contract.ts";
 import type {
+  CodeSmellsDaily,
   CodeSmellsList,
   ListToday,
   SmellRow,
@@ -134,5 +135,31 @@ export const listRaised = (
     rows: today.map((row) =>
       rose.has(row) ? { ...row, approvedBy } : { ...listed.get(keyOf(row)), ...row },
     ),
+  };
+};
+
+/** A row whose count moved: what it came from, and by how many, up or down. */
+export interface Moved {
+  readonly row: SmellRow;
+  readonly from: CodeSmellsDaily["total"];
+  readonly by: CodeSmellsDaily["total"];
+}
+const totalSchema = codeSmellsDailySchema.shape.total;
+
+/** Each row that rose from `was` to `is`, and each that fell, one that's gone as it was. */
+export const movedRows = (was: readonly SmellRow[], is: readonly SmellRow[]) => {
+  const [before, after] = [byKeyOf(was), byKeyOf(is)];
+  const moves = (
+    rows: readonly SmellRow[],
+    others: typeof before,
+    from: (row: SmellRow) => unknown,
+  ): readonly Moved[] =>
+    rows.flatMap((row) => {
+      const by = row.most - (others.get(keyOf(row))?.most ?? 0);
+      return by > 0 ? [{ row, from: totalSchema.parse(from(row)), by: totalSchema.parse(by) }] : [];
+    });
+  return {
+    rose: moves(is, before, (row) => before.get(keyOf(row))?.most ?? 0),
+    fell: moves(was, after, (row) => row.most),
   };
 };

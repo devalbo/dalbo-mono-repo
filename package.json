@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dalbo": "node packages/dalbo/bin/dalbo.ts",
-    "check": "moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :secrets-scan",
-    "check:all": "DALBO_TEST_RUN=whole moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :secrets-scan --force",
+    "check": "moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :secrets-scan",
+    "check:all": "DALBO_TEST_RUN=whole moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :secrets-scan --force",
     "daily": "node packages/vitest-preset/bin/daily.ts",
     "stress": "moon run dalbo:stress --",
     "stress:list": "node packages/dalbo/tests/stress/list.ts",

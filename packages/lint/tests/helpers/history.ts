@@ -1,0 +1,51 @@
+import { commitSchema } from "dalbo-facts";
+import { fileTextSchema } from "dalbo-limits";
+import { codeSmellsDailySchema } from "#src/codeSmells/codeSmells.contract.ts";
+import type { CodeSmellsList } from "#src/codeSmells/codeSmells.contract.ts";
+import { codeSmellsDaily, logTextSchema } from "#src/codeSmells/daily/command.ts";
+
+/** `main`'s history as the dailies' part reads it, git stood in: each land with the list it left, and what else it changed. */
+
+/** One land: its list (null for none, words for one that isn't a list), the files it changed, and its oxlint where that's told. */
+interface Land {
+  readonly list: CodeSmellsList | "{" | null;
+  readonly changed?: readonly unknown[];
+  readonly oxlint?: unknown;
+}
+
+/** The commit of the land at `at`, from 0. */
+export const commitAt = (at: unknown) => commitSchema.parse(String(at).padStart(40, "0"));
+
+/** The report over `lands`, oldest first, from after the land at `since`, or from the first. */
+export const reportOver = (lands: readonly Land[], since: unknown = null) => {
+  const texts = new Map<unknown, unknown>(
+    lands.flatMap(({ list, oxlint = "1.98.0" }, at) => [
+      [
+        `${commitAt(at)}:code-smells.approved.json`,
+        list === null || list === "{" ? list : JSON.stringify(list),
+      ] as const,
+      [`${commitAt(at)}:package.json`, JSON.stringify({ devDependencies: { oxlint } })] as const,
+    ]),
+  );
+  const log = lands
+    .map(({ changed = ["packages/p/src/a.ts"] }, at) =>
+      [
+        `\u0001${commitAt(at)}${at === 0 ? " " : ` ${commitAt(at - 1)}`}`,
+        "",
+        ...changed.map(String),
+        "",
+      ].join("\n"),
+    )
+    .slice(since === null ? 0 : Number(since) + 1)
+    .toReversed();
+  return codeSmellsDaily(since === null ? [] : ["--since", commitAt(since)], {
+    head: () => commitAt(lands.length - 1),
+    logSince: () => logTextSchema.parse(log.join("")),
+    textAt: (commit, path) =>
+      fileTextSchema.nullable().parse(texts.get(`${commit}:${path}`) ?? null),
+  });
+};
+
+/** The day's object, where the report gave one. */
+export const dailyOver = (lands: readonly Land[], since: unknown = null) =>
+  codeSmellsDailySchema.parse(JSON.parse(reportOver(lands, since).lines.join("\n")));

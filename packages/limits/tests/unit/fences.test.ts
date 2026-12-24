@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import config from "../../../../oxlint.config.ts";
 import { type Linted, linting } from "../helpers/fences/linted.ts";
-import { FENCE_ROWS, fenceSchema } from "../helpers/fences/rows.ts";
+import { fenceSchema } from "../helpers/fences/row.ts";
+import { FENCE_ROWS } from "../helpers/fences/rows.ts";
 
 /**
  * The lint's fences, held by a table of imports (slice-031f, FENCE-1): what each package may not import, refused by

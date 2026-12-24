@@ -61,6 +61,22 @@ tasks:
         "/.gitignore",
         "/pnpm-lock.yaml",
       ]
+  # Each package's code smells, counted in its source and its tests, each count as code-smells.approved.json has it
+  # (slice-023a). A lint of its own, judged by packages/lint, over the files git lists, tracked or not.
+  code-smells:
+    command: "node"
+    args: ["packages/lint/bin/codeSmells.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts}",
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/packages/*/package.json",
+        "/packages/lint/src/codeSmells/oxlint.json",
+        "/code-smells.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:
