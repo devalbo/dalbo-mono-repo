@@ -1,9 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"],
-    "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true
+    "exactOptionalPropertyTypes": false
   },
-  "include": ["tests", "vitest.integration.config.ts"]
+  "include": ["src", "bin", "shared-test", "tests", "*.config.ts"]
 }
