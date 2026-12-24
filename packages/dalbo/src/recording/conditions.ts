@@ -1,4 +1,5 @@
 import type { Context } from "../adapters/ports.ts";
+import type { RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
 import type { Usage } from "../cli/words.ts";
 import {
   type Blob,
@@ -16,8 +17,16 @@ export interface Conditions {
   readonly machineName: MachineName;
 }
 
-/** dalbo's version where it isn't read: under `TEST_DALBO_STORE_DIR`, or in no checkout. */
+/** dalbo's version where it can't say: the source under `TEST_DALBO_STORE_DIR` or in no checkout, or a build that doesn't know. */
 const NO_VERSION = "0".repeat(40);
+
+/** What's kept of which dalbo ran: its commit alone (slice-045b, Design 12). */
+const commitKeptOf = (running: RunningDalbo): DalboVersion => {
+  if (running.kind === "built") return dalboVersionSchema.parse(running.build.commit);
+  return dalboVersionSchema.parse(
+    running.kind === "source" ? (running.commit ?? NO_VERSION) : NO_VERSION,
+  );
+};
 
 /** A machine no one has named (slice-013a, Asked 2, settled): `DALBO_MACHINE` unset. */
 const UNNAMED = "unnamed";
@@ -34,16 +43,15 @@ export const blobOf = async (
   );
 
 /**
- * The run's conditions (chosen 16): dalbo's commit, read from its checkout's files, forty zeros
- * under `TEST_DALBO_STORE_DIR` or in none; the catalog as the SHA-256 of the usage made from it
+ * The run's conditions (chosen 16): dalbo's commit, its build's or its checkout's, and
+ * forty zeros where it can't say; the catalog as the SHA-256 of the usage made from it
  * (slice-016a, step 5); `DALBO_MACHINE`, or
  * `unnamed`.
  */
 export const conditionsOf = async (ctx: Context, usage: Usage): Promise<Conditions> => {
-  const commit =
-    ctx.env.testStoreDir === null ? await ctx.code.dalboCommit(ctx.env.dalboFolder) : null;
+  const running = await ctx.code.running(ctx.env.dalboFolder);
   return {
-    dalboVersion: dalboVersionSchema.parse(commit ?? NO_VERSION),
+    dalboVersion: commitKeptOf(running),
     catalogBlob: await blobOf("SHA-256", new TextEncoder().encode(usage)),
     machineName: machineNameSchema.parse((ctx.env.machine ?? UNNAMED).slice(0, 250)),
   };

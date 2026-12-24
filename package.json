@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dalbo": "node packages/dalbo/bin/dalbo.ts",
+    "dalbo:build": "node packages/dalbo/bin/build.ts",
     "check": "moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :switched-off-checks :commit-messages :secrets-scan",
     "check:all": "DALBO_TEST_RUN=whole moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :naked-types :code-smells :doc-links :closed-sets-spelled-once :switched-off-checks :commit-messages :secrets-scan --force",
     "quick": "node packages/vitest-preset/bin/quick.ts",

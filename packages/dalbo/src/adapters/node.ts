@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import {
   access,
   mkdir,
@@ -10,11 +9,14 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
+import { spawn } from "node:child_process";
 import { getCompileCacheDir } from "node:module";
 import { dirname, join, resolve as absolute } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BUILT, runningOver } from "#src/workspace/shipped/running.ts";
 import { askOver } from "./ask.ts";
-import { checkoutCommit } from "./node/checkout.ts";
+import { lockWaitOf, syncWaitOf, testNowOf } from "#src/adapters/node/testOnly.ts";
+import { checkoutCommit } from "#src/adapters/node/checkout.ts";
 import { compileCacheState } from "./node/compileCache.ts";
 import { factsOver } from "./facts.ts";
 import { parityOver } from "./parity.ts";
@@ -24,19 +26,11 @@ import { colorWanted, paintFor, sayFor, widthWanted } from "./paint.ts";
 import { NO_TIMINGS, type Timing, timingOn, withCompileCache } from "./timings.ts";
 import { nodeVersionSchema } from "../commands/nodeVersion.ts";
 import {
-  type LockWait,
-  lockWaitMsSchema,
-  TEN_SECONDS,
   storeFolderSchema,
-  type StoreFolder,
-  timestampSchema,
   filePathSchema,
   fileTextSchema,
-  type Pid,
-  type Timestamp,
   exitCodeSchema,
-  durationMsSchema,
-  type DurationMs,
+  type Pid,
   pidSchema,
   realClock,
 } from "dalbo-facts";
@@ -46,8 +40,8 @@ import {
   type EnvValue,
   envValueSchema,
   type Files,
-  type ProcessOutput,
   type Processes,
+  type ProcessOutput,
   toolOutputSchema,
 } from "./ports.ts";
 import { gitCheckpoints } from "../commits/checkpoint.ts";
@@ -153,48 +147,6 @@ const setIn = (vars: Readonly<NodeJS.ProcessEnv>, name: VarName): EnvValue | nul
   return value === undefined || value === "" ? null : envValueSchema.parse(value);
 };
 
-/**
- * `TEST_DALBO_NOW` as the time it names, read under `TEST_DALBO_STORE_DIR` alone (slice-003a3,
- * Design 11), so a test names a log's day; refused when it isn't a time to the millisecond.
- */
-const testNowOf = (value: EnvValue | null): Timestamp | null => {
-  if (value === null) return null;
-  const read = timestampSchema.safeParse(value);
-  if (!read.success)
-    throw new Error(`dalbo: TEST_DALBO_NOW is not a time, as 2026-12-14T09:30:00.000Z: ${value}`);
-  return read.data;
-};
-
-/**
- * `TEST_DALBO_SYNC_WAIT_MS`, how long an Evolu store waits for its relay, read under
- * `TEST_DALBO_STORE_DIR` alone (slice-022a, A17; devalbo: "Yes, test-only wait"), so a test run
- * under load isn't refused `RELAY_SLOW`; refused when it isn't a whole number of milliseconds.
- */
-const syncWaitOf = (
-  testStoreDir: StoreFolder | null,
-  value: EnvValue | null,
-): DurationMs | null => {
-  if (testStoreDir === null || value === null) return null;
-  if (!/^[1-9]\d{0,6}$/u.test(value))
-    throw new Error(
-      `dalbo: TEST_DALBO_SYNC_WAIT_MS is not a whole number of ms, as 30000: ${value}`,
-    );
-  return durationMsSchema.parse(Number(value));
-};
-
-/**
- * `TEST_DALBO_LOCK_WAIT_MS`, how long dalbo waits for a store's lock, read under
- * `TEST_DALBO_STORE_DIR` alone (slice-033, Design 1), so a test of a held lock takes a moment;
- * ten seconds without it; refused when it isn't a whole number of milliseconds.
- */
-const lockWaitOf = (testStoreDir: StoreFolder | null, value: EnvValue | null): LockWait => {
-  if (testStoreDir === null || value === null) return TEN_SECONDS;
-  if (!/^\d{1,7}$/u.test(value))
-    throw new Error(`dalbo: TEST_DALBO_LOCK_WAIT_MS is not a whole number of ms, as 200: ${value}`);
-  const waitMs = lockWaitMsSchema.parse(Number(value));
-  return { ms: () => waitMs };
-};
-
 /** The environment as dalbo reads it, from a process's variables, parsed at once. */
 export const environmentFrom = (vars: Readonly<NodeJS.ProcessEnv>): Environment => {
   const home = setIn(vars, "HOME");
@@ -247,6 +199,12 @@ const sayOnStderr = (noColor: ReturnType<typeof setIn>): Context["sayError"] =>
 const timingsSaid = (timing: Timing | null): Context["timings"] =>
   withCompileCache(timing?.timings ?? NO_TIMINGS, compileCacheState(getCompileCacheDir()));
 
+/** Which dalbo this is. Under TEST_DALBO_STORE_DIR the source says no commit, so a row is the same whatever checkout a test runs in. */
+const runningIn = ({ testStoreDir }: Context["env"]): Context["code"]["running"] =>
+  runningOver(BUILT, nodeFiles.readText, (folder) =>
+    testStoreDir === null ? checkoutCommit(folder) : Promise.resolve(null),
+  );
+
 /**
  * dalbo on Node. `DALBO_TIMINGS` set (to anything) times each store and git command (Design 1);
  * `NO_COLOR` set, or output that isn't a terminal, keeps the words plain (Design 3).
@@ -279,7 +237,7 @@ export const nodeContext = (vars: Readonly<NodeJS.ProcessEnv>): Context => {
     files: nodeFiles,
     code: {
       ...gitCodeByHand(processes, print, paint),
-      dalboCommit: checkoutCommit,
+      running: runningIn(env),
       // Under TEST_DALBO_STORE_DIR git is never asked: a commit's files are a folder beside the store (answer 8).
       ...(env.testStoreDir === null
         ? {}
