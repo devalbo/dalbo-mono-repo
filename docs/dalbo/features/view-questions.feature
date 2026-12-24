@@ -137,7 +137,7 @@ Feature: dalbo view questions
 
   Rule: One that can't be read whole is shown all the same
 
-    @slice:046b @test-id:QUES-04 @store-setup:with-json
+    @slice:046b @test-id:QUES-04a @store-setup:with-json
     Scenario: An ask whose asker left a line out
 
       It's listed under the rest with what it lacks, so I can answer it or send it back. It's never left out without a word.
@@ -163,6 +163,25 @@ Feature: dalbo view questions
 
         Can't be read whole:
         cl-vk7/14  no Blocks line  may a clanker run it itself?
+        """
+      And it exits 0
+
+    @slice:046b @test-id:QUES-04b @store-setup:with-json
+    Scenario: The only ask there is can't be read whole
+
+      It still waits on me, so it doesn't say nothing is outstanding.
+
+      Given cl-vk7 has asked devalbo:
+        """
+        ### cl-vk7 ask 14: may a clanker run it itself? - open
+
+        - **Asked:** {{1 day ago}}.
+        """
+      When I run "pnpm dalbo view questions --author devalbo"
+      Then it prints:
+        """
+        Can't be read whole:
+        cl-vk7/14  no Kind, Blocks line  may a clanker run it itself?
         """
       And it exits 0
 
@@ -202,6 +221,40 @@ Feature: dalbo view questions
         | QUES-05a | an open   | cl-rp1/1 | ### cl-rp1 ask 1: move it up? - open               |                                            |
         | QUES-05b | an answered | cl-rp1/2 | ### cl-rp1 ask 2: keep the name? - done 2026-12-24 | \n- **Answered** 2026-12-24: yes, keep it. |
 
+    @slice:046b @test-id:QUES-05c @store-setup:with-json
+    Scenario: An ask with commands in it for me to run
+
+      A command block may have a line that begins with #. It's the block's, and the ask goes on after it.
+
+      Given cl-rp1 has asked devalbo:
+        """
+        ### cl-rp1 ask 1: run this? - open
+
+        ```sh
+        # the first of two
+        echo one
+        ```
+
+        - **Kind:** do.
+        - **Asked:** 2026-12-23.
+        - **Blocks:** its start
+        """
+      When I run "pnpm dalbo view questions cl-rp1/1 --author devalbo"
+      Then it prints:
+        """
+        ### cl-rp1 ask 1: run this? - open
+
+        ```sh
+        # the first of two
+        echo one
+        ```
+
+        - **Kind:** do.
+        - **Asked:** 2026-12-23.
+        - **Blocks:** its start
+        """
+      And it exits 0
+
     @slice:046b @test-id:QUES-06a @store-setup:with-json
     Scenario: Mistyping an ask's number
 
@@ -238,12 +291,14 @@ Feature: dalbo view questions
     @slice:046b @test-id:QUES-07 @store-setup:with-json
     Scenario: Having answered only the first of two parts
 
+      Each asker writes that its own way. Whichever it is, the ask still waits on me.
+
       Given cl-rp1 has asked devalbo:
         """
         ### cl-rp1 ask 1: the name, and the order?
 
         - **Kind:** decide.
-        - **Asked:** {{3 days ago}}.
+        - **Asked:** {{2 days ago}}.
         - **Blocks:** its start
         - **Answered, 1:** keep the name.
 
@@ -253,13 +308,21 @@ Feature: dalbo view questions
         - **Asked:** {{1 day ago}}.
         - **Blocks:** its land
         - **Answered in part** {{today}}: the first.
+
+        ### cl-rp1 ask 3: the three proposals?
+
+        - **Kind:** decide.
+        - **Asked:** {{today}}.
+        - **Blocks:** its close
+        - **Answered** in part: the second.
         """
       When I run "pnpm dalbo view questions --author devalbo"
       Then it prints:
         """
         ASK       KIND    WAITING  HOLDS UP   QUESTION
-        cl-rp1/1  decide  3 days   its start  the name, and the order?
+        cl-rp1/1  decide  2 days   its start  the name, and the order?
         cl-rp1/2  decide  1 day    its land   both lists?
+        cl-rp1/3  decide  today    its close  the three proposals?
         """
       And it exits 0
 
