@@ -60,6 +60,22 @@ describe("untilStopped", () => {
   });
 });
 
+describe("factsOver, serving a relay", () => {
+  it("stops its relay on a signal that comes the moment it's said to be there", async () => {
+    // Arrange
+    const { once, emit } = stopper();
+    const facts = factsOver(factsGiven({ stopper: { once } }));
+
+    // Act
+    const served = facts.serveRelay(await freshFolder(), 0, () => {
+      emit("SIGTERM");
+    });
+
+    // Assert
+    await expect(served).resolves.toBeUndefined();
+  });
+});
+
 describe("factsOver", () => {
   it("opens SQLite as dalbo-db.sqlite in the folder, making the folder", async () => {
     const store = await factsOver(factsGiven({ stopper: stopper() })).open(
@@ -88,20 +104,6 @@ describe("factsOver", () => {
     });
     expect(await store.list("sliceAdded")).toEqual([]);
     await store[Symbol.asyncDispose]();
-  });
-
-  it("stops its relay on a signal that comes the moment it's said to be there", async () => {
-    // Arrange
-    const { once, emit } = stopper();
-    const facts = factsOver(factsGiven({ stopper: { once } }));
-
-    // Act
-    const served = facts.serveRelay(await freshFolder(), 0, () => {
-      emit("SIGTERM");
-    });
-
-    // Assert
-    await expect(served).resolves.toBeUndefined();
   });
 
   it("opens Evolu as an author, on the relay it serves", async () => {
