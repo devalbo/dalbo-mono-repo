@@ -172,6 +172,10 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
 - **A scenario's span has `at`, the line it's run by:** Vitest finds a scenario by its `Scenario:` line alone, not by its tags' or a step's, and
   an Outline's line runs all its rows (tried, 2026-12-24). So an Outline with one row blocked is never run by its line.
 - **A Feature's or a Rule's own line counts with its tags,** so the whole feature is run when one is renamed. Its words alone run nothing.
+- **`dalbo` reads the features for it,** `packages/dalbo/tests/tags/spans.ts`, as only `dalbo` has quickpickle.
+- **"No test found" is worked out by the bins,** since the unit tests cover every line of `src/`: a bin that no test names, or code in a package
+  with no unit tests.
+- **From the cache, a check of three packages or more says how many,** and not which: named, it was the longest line there.
 - **QUICK-01's helper drops moon's own variables.** Run by moon, as a check runs it, the moon within took the outer one's workspace and ran
   nothing; and its three slips passed for that alone, so they now hold that the first run was right.
 
@@ -196,3 +200,4 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
 - **2026-12-23:** its contract approved by devalbo (ask 75), with five changes to this design, named at its end; where the two differ, the contract is right.
 - **2026-12-23:** put in the template's form by cl-albo1, for its start: the Goal, the Done when, the steps and the validation are new words, from the contract's cases; the design's are as they were approved.
 - **Next:** its branch, once slice-038a is on `main` and devalbo has seen the commands.
+- **2026-12-24:** steps 1 to 3 built, and `pnpm quick` run for the first time, on this branch: 75 s with every package's tests to run and 27 edited scenarios on every store, a load of 27 as it began. It caught a file not formatted. Left of step 4: the command's file split, its coverage line measured, and a run of each kind of change. Then step 5.

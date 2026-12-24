@@ -7,6 +7,7 @@
     "dalbo": "node packages/dalbo/bin/dalbo.ts",
     "check": "moon run :typecheck :lint :coverage :integration :property :seams :scenarios :exclusions :format :sizes :limits :package-rules :test-tags :secrets-scan",
     "check:all": "DALBO_TEST_RUN=whole moon run :typecheck :lint :coverage :integration :property :seams :scenarios-whole :exclusions :format :sizes :limits :package-rules :test-tags :secrets-scan --force",
+    "quick": "node packages/vitest-preset/bin/quick.ts",
     "daily": "node packages/vitest-preset/bin/daily.ts",
     "stress": "moon run dalbo:stress --",
     "stress:list": "node packages/dalbo/tests/stress/list.ts",

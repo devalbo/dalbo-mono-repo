@@ -51,6 +51,7 @@ export type { Remove, TempPrefix } from "./tempFolders.ts";
 export { firstSeed, generated, generatedAsync, seededRandom } from "./seeded.ts";
 export type { Random } from "./seeded.ts";
 export { notOnceQuick } from "./quick/notOnceQuick.ts";
+export { spansIn } from "./quick/spans.ts";
 export { tagFaults } from "./tags/faults.ts";
 export { testRunOf } from "./tags/forVitest.ts";
 export { taggedInFeature } from "./tags/inFeature.ts";
