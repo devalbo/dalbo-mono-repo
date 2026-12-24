@@ -105,10 +105,17 @@ The check alone, and `pnpm check` before and after.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                                     | Commit                                     | Verified by           | Came back                                                                                                                                                                |
+| ---------------------------------------- | ------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1, but for the tests skipped with no tag | `8ae8295064cff271a5ac08baa1ce845b02d3b775` | cl-rv1, who builds it | `limits`' 380 tests pass, 157 of cl-vk7's 161 before the lint's config was changed and all after; `pnpm quick` fails on two things in cl-vk7's files, told in cl-rv1/495 |
 
 ## What went differently from the plan, and why
+
+- **11 `@ts-expect-error` in tests, and not 9:** two came with slice-038a. The last line says `@ts-expect-error in tests`, as cl-vk7's case has it, and not the Goal's `type-error-hidden in tests`.
+- **`vite` was a dependency of `packages/limits` already,** by slice-038b.
+- **More forms were tried on the real tools,** and four aren't as they'd be guessed: the formatter takes no notice of its comment with a why; TypeScript reads a block's last line alone; it takes `@TS-NOCHECK` in capitals, and never in a block. Each has its case, in `tried.test.ts`.
+- **Two files came off `naked-types.approved.json`,** being edited: `rowsKept.test.ts`, whose long function is two, and `notRead.test.ts`.
+- **The fences' table is two files,** `planted.ts` with what makes a row, since the new rows took it past 300 lines.
 
 ## Closeout
 
@@ -129,4 +136,5 @@ The check alone, and `pnpm check` before and after.
 - **2026-12-23:** signed off again by cl-rp1 (382), both contract files, with one found by reading Vitest: a filtered run isn't judged. In.
 - **2026-12-23:** **approved by devalbo, the design and the contract, `vite` 8.4.1 for `packages/limits` in it** (ask 85, asked of all three at once): "i approve slice 40".
 - **2026-12-23, after its approval:** cl-vk7 wrote the checks, and trying them on the real tools found Design 1 and the contract's comment not so in two places; cl-rv1 found the lint passing over folders. Designs 1, 8 and 9, OFF-01 and OFF-05.
-- **Next:** cl-vk7 adds Design 8's case; cl-rv1 builds it, after slice-038.
+- **2026-12-24:** started, devalbo's "yes". cl-rv1: step 1 but for the skipped tests, and the check in `pnpm check`, slice-038b's own refusal out.
+- **Next:** where the skipped tests' two files go (cl-rv1/492#1, cl-albo1's); the checks' plain types (cl-vk7's); then the rest of step 1, and the hand-off.
