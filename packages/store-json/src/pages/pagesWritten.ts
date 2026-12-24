@@ -64,14 +64,14 @@ export const written = async (
 };
 
 /**
- * The pages, the slik pages among them only with `sliksPages` on (slice-012f, answer 1): off, a slik fact renders
+ * The pages, the slik pages among them only with `messagePages` on (slice-012f, answer 1): off, a slik fact renders
  * no page, and one named stale before is left for the switch-over's `pages render`.
  */
 const flagged = async (
   touched: readonly PagePath[],
   { pages, featureFlags }: PagePorts,
 ): Promise<readonly PagePath[]> =>
-  (await featureFlags()).sliksPages ? touched : touched.filter((page) => !pages.flagged(page));
+  (await featureFlags()).messagePages ? touched : touched.filter((page) => !pages.flagged(page));
 
 /**
  * The pages a write's rows touch named stale, with those stale already, before its facts are
@@ -134,7 +134,7 @@ export interface PageOf {
 /** What `pages render` found: each page, and whether the slik pages were rendered or are off (slice-012f, answer 1). */
 export interface PagesFound {
   readonly pages: readonly PageOf[];
-  readonly sliksPages: boolean;
+  readonly messagePages: boolean;
 }
 
 /** What `pages render` walks through: a write's, and where a page refused is said. */

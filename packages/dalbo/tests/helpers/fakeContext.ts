@@ -1,4 +1,5 @@
-import { JUST_BUILT } from "../../src/commands/store/judged.ts";
+import type { z } from "zod";
+import { JUST_BUILT } from "#src/commands/store/judged.ts";
 import { type ShownWords, shownWords } from "dalbo-brands";
 import {
   type Context,
@@ -6,7 +7,7 @@ import {
   type Say,
   type SliceStartAsked,
   type StoreChoice,
-} from "../../src/adapters/ports.ts";
+} from "#src/adapters/ports.ts";
 import type { Agent, DalboFacts, FactId, FactOf, FilePath } from "dalbo-facts";
 import type { StoreFolder, Written } from "dalbo-facts";
 import {
@@ -18,7 +19,7 @@ import {
   agentSchema,
 } from "dalbo-facts";
 import type { JsonStore } from "dalbo-store-json";
-import type { JudgedStore } from "../../src/facts/layout/version.ts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
 import {
   idOf,
   commitFailing,
@@ -30,22 +31,22 @@ import {
 import { fakeLayout } from "./fakeLayout.ts";
 import type { FakeLayout, FakeLayoutOptions, LayoutPorts } from "./fakeLayout.ts";
 import { filesOver } from "./fakeFiles.ts";
-import { type BytesHeld, type FilesHeld, heldFrom } from "./sets/workspaceFiles.ts";
+import { type BytesHeld, type FilesHeld, heldFrom } from "#tests/helpers/sets/workspaceFiles.ts";
 import { codeOver, type FakeCode } from "./fakeCode.ts";
-import { withoutProcesses } from "./git/scriptedGit.ts";
-import { jsonStorage } from "./jsonStores.ts";
+import { withoutProcesses } from "#tests/helpers/git/scriptedGit.ts";
+import { configIn, jsonStorage } from "./jsonStores.ts";
 import { type JsonStorage } from "dalbo-store-json/shared-test";
 import { importingIn } from "./jsonImporting.ts";
-import { parityOver } from "../../src/adapters/parity.ts";
-import { nodeVersionSchema } from "../../src/commands/nodeVersion.ts";
+import { parityOver } from "#src/adapters/parity.ts";
+import { nodeVersionSchema } from "#src/commands/nodeVersion.ts";
 import { formatMessage } from "@optique/core/message";
-import type { ContextLockTimes } from "../../src/recording/usage/lockTimings.contract.ts";
+import type { ContextLockTimes } from "#src/recording/usage/lockTimings.contract.ts";
 
 export { type FakeCode, gitBlobOf } from "./fakeCode.ts";
-export { workspaceFiles } from "./sets/workspaceFiles.ts";
+export { workspaceFiles } from "#tests/helpers/sets/workspaceFiles.ts";
 
 /** Paths as a test writes them, branded. */
-export const path = (raw: unknown): FilePath => filePathSchema.parse(raw);
+export const path = (raw: z.input<typeof filePathSchema>): FilePath => filePathSchema.parse(raw);
 
 type GivenAsIs = ContextLockTimes & Pick<Context, "sayError" | "terminalAcross">;
 export interface FakeOptions extends FakeLayoutOptions, Partial<GivenAsIs> {
@@ -103,7 +104,6 @@ export interface Fake {
   readonly ctx: Context;
   readonly printed: ShownWords[];
   readonly layout: FakeLayout;
-  /** What was printed on stderr. */
   readonly printedError: ShownWords[];
   /** Each store opened, in order. */
   readonly opened: Opened[];
@@ -195,6 +195,7 @@ const factsOver = (
       noted(judged, { kind: JSONL_FS, author: as.author });
       return jsonOpened(json, judged, as);
     },
+    configAt: configIn(json),
     openEvolu: (judged, { author, relay }) => {
       noted(judged, { kind: "evolu", author, relay, held: null, stillCurrent: JUST_BUILT });
       return Promise.resolve(open("evolu", author));

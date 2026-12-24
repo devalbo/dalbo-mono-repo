@@ -1,8 +1,8 @@
 import { lineBreak, message, value } from "@optique/core/message";
 import type { ShownWords } from "dalbo-brands";
 import { join } from "node:path";
-import type { StoreChoice } from "../adapters/folderPorts.ts";
-import type { Context } from "../adapters/ports.ts";
+import type { StoreChoice } from "#src/adapters/folderPorts.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   DALBO_RELAY,
@@ -25,16 +25,26 @@ import {
   storeWhereSchema,
   type RelayPort,
 } from "dalbo-facts";
-import type { JudgedStore } from "../facts/layout/version.ts";
-import { StoreParityError } from "../facts/parity/gaps.ts";
+import type { JudgedStore } from "#src/facts/layout/version.ts";
+import { StoreParityError } from "#src/facts/parity/gaps.ts";
 import { findRoot, repoOf } from "./repoRoot.ts";
 import { type CommandResult, failed, succeeded } from "./result.ts";
 import { asMeOf, authorOf } from "./storeChoice.ts";
 import { StoreUnreadable } from "dalbo-store-json";
 import { isForEveryCommand } from "dalbo-store-sqlite";
-import { closedAfter, refusedBy, slowOrFlags, logUnreadable } from "./store/refusals.ts";
-import { closesSaid } from "../facts/parity/bodyError.ts";
-import { type JudgedWhere, judgedFor, stillCurrentBy, StoreMovedOn } from "./store/judged.ts";
+import {
+  closedAfter,
+  refusedBy,
+  slowOrConfig,
+  logUnreadable,
+} from "#src/commands/store/refusals.ts";
+import { closesSaid } from "#src/facts/parity/bodyError.ts";
+import {
+  type JudgedWhere,
+  judgedFor,
+  stillCurrentBy,
+  StoreMovedOn,
+} from "#src/commands/store/judged.ts";
 import { parityRefusal, refusalOf } from "./storeRefusals.ts";
 
 /**
@@ -94,7 +104,7 @@ export const storeWhereOf = async (ctx: Context, root: FilePath): Promise<StoreW
 export const NO_REPO_ID = repoIdSchema.parse("000000000000");
 
 /** The workspace at or above `from`, or why there's none. */
-const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FilePath>> => {
+export const rootOf = async (ctx: Context, from: FilePath): Promise<CommandResult<FilePath>> => {
   const root = await findRoot(ctx, from);
   return root === null
     ? failed(
@@ -235,7 +245,7 @@ export const withOpened = async <S extends AsyncDisposable, T>(
       if (error instanceof StoreMovedOn) return { success: false, error: error.refusal };
       if (error instanceof StoreParityError) return parityRefusal(error, writer);
       if (error instanceof StoreUnreadable) return logUnreadable(error, writer.asMe);
-      return slowOrFlags(error);
+      return slowOrConfig(error);
     });
   }
 };

@@ -56,6 +56,10 @@ const LET_BY = [
     what: "a readonly list of branded texts, whose brand is a field that isn't readonly",
     code: 'import { z } from "zod";\nconst s = z.string().brand("A");\nexport const f = (a: readonly z.output<typeof s>[]) => a.length;',
   },
+  {
+    what: "a zod object's schema, as any schema is",
+    code: 'import type { z } from "zod";\nexport const f = (a: z.ZodObject) => a.type;',
+  },
   { what: "a readonly list", code: "export const f = (a: readonly unknown[]) => a.length;" },
   { what: "a readonly object", code: "export const f = (a: { readonly b: unknown }) => a.b;" },
   {

@@ -4,8 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { create } from "node:vfs";
 import { keepTimings, stopwatch, tempFolder } from "dalbo-vitest-preset";
 import { describe, expect, it } from "vitest";
-import { backupPathSchema } from "../../../src/facts/layout/backup.ts";
-import { rebuildingIn } from "../../../src/facts/layout/rebuild.ts";
+import { backupPathSchema } from "#src/facts/layout/backup.ts";
+import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
 import {
   timestampSchema,
   storeFolderSchema,
@@ -13,7 +13,7 @@ import {
   type FilePath,
   filePathSchema,
 } from "dalbo-facts";
-import { reviewHashSchema, type Steps } from "../../../src/facts/migrating/steps.ts";
+import { reviewHashSchema, type Steps } from "#src/facts/migrating/steps.ts";
 
 /**
  * slice-022a, Design 1, measured in process (cl-albo1 msgs 382 and 402): the rebuild's own steps on a
@@ -75,7 +75,10 @@ const sqliteAt = (path: FilePath | ":memory:"): void => {
 
 describe("slice-022a, Design 1: measured in process (kept, never asserted on)", () => {
   it("times the rebuild's steps in memory and on disk, and SQLite in a file and in :memory:", async () => {
+    // Arrange
     const watch = stopwatch();
+
+    // Act
     for (let run = 0; run < RUNS; run += 1) {
       const mount = create();
       mount.mount();
@@ -96,7 +99,13 @@ describe("slice-022a, Design 1: measured in process (kept, never asserted on)", 
         return Promise.resolve();
       });
     }
-    keepTimings(join(import.meta.dirname, "..", "..", ".."), import.meta.filename, watch.kept());
+    keepTimings(
+      join(import.meta.dirname, "..", "..", "..", ".."),
+      import.meta.filename,
+      watch.kept(),
+    );
+
+    // Assert
     expect(watch.kept()).toHaveLength(RUNS * 8);
   });
 });

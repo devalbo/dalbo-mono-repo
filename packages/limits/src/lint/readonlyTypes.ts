@@ -19,7 +19,11 @@ const from = <Where extends "lib" | "package">(where: Where) => ({ from: where }
  */
 export const READONLY_PARAMETERS = {
   allow: [
-    { ...from("package"), package: "zod", name: ["$RefinementCtx", "$brand", "ZodType"] },
+    {
+      ...from("package"),
+      package: "zod",
+      name: ["$RefinementCtx", "$brand", "ZodObject", "ZodType"],
+    },
     {
       ...from("package"),
       package: "vitest",

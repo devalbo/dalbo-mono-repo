@@ -3,15 +3,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { create, type VirtualFileSystem } from "node:vfs";
 import { afterEach, describe, expect, it } from "vitest";
-import { backupPathSchema } from "../../../src/facts/layout/backup.ts";
-import { rebuildingIn } from "../../../src/facts/layout/rebuild.ts";
+import { backupPathSchema } from "#src/facts/layout/backup.ts";
+import { rebuildingIn } from "#src/facts/layout/rebuild.ts";
 import { timestampSchema, storeFolderSchema, fileTextSchema, filePathSchema } from "dalbo-facts";
-import {
-  type RebuiltStore,
-  reviewHashSchema,
-  type Steps,
-} from "../../../src/facts/migrating/steps.ts";
-import { StoppingProvider } from "./stoppingProvider.ts";
+import { type RebuiltStore, reviewHashSchema, type Steps } from "#src/facts/migrating/steps.ts";
+import { callNumberSchema, StoppingProvider } from "./stoppingProvider.ts";
 
 /**
  * slice-022a, Design 2 in memory: `rebuild.ts`'s moves, the port's Node side, stopped at each of its
@@ -138,14 +134,17 @@ describe.each(["sqlite", "evolu"] as const)(
   "slice-022a, Design 2: %s's moves stopped at each writing call",
   (store) => {
     it("each stop's outcome named; never old and new mixed, nothing lost; the next run finishes", async () => {
+      // Arrange
       const clean = await folderWith(store);
       clean.provider.stopAt(null);
       await clean.moves();
       const calls = [...clean.provider.writes];
       const table: ShownWords[] = [];
+
+      // Act, Assert
       for (const [index, call] of calls.entries()) {
         const run = await folderWith(store);
-        run.provider.stopAt(index + 1);
+        run.provider.stopAt(callNumberSchema.parse(index + 1));
         await expect(run.moves(), call).rejects.toThrow("stopped");
         table.push(shownWords(`${call}: ${namedOf(run, store)}`));
         expect(outcomeOf(run, store), call).not.toMatch(/half \([^)]*new[^)]*old[^)]*\)/u);

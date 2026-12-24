@@ -2,16 +2,16 @@ import { or, type Parser, runParserSync } from "@optique/core";
 import { type DocPage, formatDocPage } from "@optique/core/doc";
 import type { Message } from "@optique/core/message";
 import { shownWords, type ShownWords } from "dalbo-brands";
-import type { Context } from "../adapters/ports.ts";
+import type { Context } from "#src/adapters/ports.ts";
 import type { FilePath } from "dalbo-facts";
-import { CATALOG } from "../catalog/catalog.ts";
-import type { CommandWord } from "../catalog/schema.ts";
-import { optionIn, wordOf } from "../catalog/ids.ts";
-import { commandOf, groupOf, nameOf } from "../catalog/parsers.ts";
-import { commandWords, groupWords } from "../catalog/said.ts";
-import { nodeFits } from "../commands/nodeVersion.ts";
-import { type Bound, type Declared, recorded } from "../recording/recorded.ts";
-import { WHY } from "../recording/why.ts";
+import { CATALOG } from "#src/catalog/catalog.ts";
+import type { CommandWord } from "#src/catalog/schema.ts";
+import { optionIn, wordOf } from "#src/catalog/ids.ts";
+import { commandOf, groupOf, nameOf } from "#src/catalog/parsers.ts";
+import { commandWords, groupWords } from "#src/catalog/said.ts";
+import { nodeFits } from "#src/commands/nodeVersion.ts";
+import { type Bound, type Declared, recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
 import {
   type Call,
   commandTooLong,
@@ -26,19 +26,20 @@ import { type CliWord, cliWordSchema, type Usage, usageSchema } from "./words.ts
 import { formatUsage, formatUsageTerm } from "@optique/core/usage";
 import { FACTS_COPY, FACTS_EXPORT, FACTS_GROUP, FACTS_IMPORT, FACTS_MIGRATE } from "./factsCli.ts";
 import { INIT } from "./initCli.ts";
-import { PAGES_GROUP, PAGES_RENDER } from "../pages/renderCli.ts";
-import { RECORDS_CHECKPOINT, RECORDS_GROUP } from "../commits/checkpointCli.ts";
-import { LABEL } from "../sliks/labelCli.ts";
-import { SLIKS_GROUP } from "../sliks/sliksCli.ts";
-import { INBOX } from "../sliks/reads/inboxCli.ts";
-import { LIST } from "../sliks/reads/listCli.ts";
-import { OWED } from "../sliks/reads/owedCli.ts";
-import { POLL } from "../poll/pollCli.ts";
-import { RECEIPTS } from "../sliks/reads/receiptsCli.ts";
-import { STATUS } from "../sliks/reads/statusCli.ts";
-import { VIEW, VIEW_GROUP, VIEW_ROADMAP } from "../pages/views/viewCli.ts";
-import { RX } from "../sliks/rxCli.ts";
-import { TX } from "../sliks/txCli.ts";
+import { PAGES_GROUP, PAGES_RENDER } from "#src/pages/renderCli.ts";
+import { RECORDS_CHECKPOINT, RECORDS_GROUP } from "#src/commits/checkpointCli.ts";
+import { LABEL } from "#src/sliks/labelCli.ts";
+import { SLIKS_GROUP } from "#src/sliks/sliksCli.ts";
+import { INBOX } from "#src/sliks/reads/inboxCli.ts";
+import { LIST } from "#src/sliks/reads/listCli.ts";
+import { OWED } from "#src/sliks/reads/owedCli.ts";
+import { POLL } from "#src/poll/pollCli.ts";
+import { RECEIPTS } from "#src/sliks/reads/receiptsCli.ts";
+import { STATUS } from "#src/sliks/reads/statusCli.ts";
+import { VIEW, VIEW_GROUP, VIEW_ROADMAP } from "#src/pages/views/viewCli.ts";
+import { RX } from "#src/sliks/rxCli.ts";
+import { TX } from "#src/sliks/txCli.ts";
+import { CONFIG } from "#src/workspace/configCli.ts";
 import { RELAY } from "./relayCli.ts";
 import { cmdOf, USAGE_COMMAND } from "./runsCli.ts";
 import {
@@ -139,6 +140,7 @@ export const COMMANDS: readonly Declared[] = [
   VIEW_ROADMAP,
   VIEW,
   POLL,
+  CONFIG,
   INIT,
   RELAY,
   USAGE_COMMAND,
@@ -159,6 +161,7 @@ const POLL_TOP = commandOf("poll", POLL.parser);
 const INBOX_TOP = commandOf("inbox", INBOX.parser);
 const STATUS_TOP = commandOf("status", STATUS.parser);
 const VIEW_TOP = groupOf("view", VIEW_GROUP);
+const CONFIG_TOP = commandOf("config", CONFIG.parser);
 const INIT_TOP = commandOf("init", INIT.parser);
 const RELAY_TOP = commandOf("relay", RELAY.parser);
 const USAGE_TOP = commandOf("usage", USAGE_COMMAND.parser);
@@ -177,7 +180,7 @@ export const ROOT = or(
   POLL_TOP,
   INBOX_TOP,
   // Together, as Optique's `or()` takes fifteen at most.
-  or(STATUS_TOP, VIEW_TOP),
+  or(STATUS_TOP, VIEW_TOP, CONFIG_TOP),
   INIT_TOP,
   RELAY_TOP,
   USAGE_TOP,
@@ -205,6 +208,7 @@ const BY_FIRST_WORD: ReadonlyMap<ShownWords, Parser<"sync", Bound>> = new Map([
   [commandWords("inbox"), INBOX_TOP],
   [commandWords("status"), STATUS_TOP],
   [groupWords("view"), VIEW_TOP],
+  [commandWords("config"), CONFIG_TOP],
   [commandWords("init"), INIT_TOP],
   [commandWords("relay"), RELAY_TOP],
   [commandWords("usage"), USAGE_TOP],

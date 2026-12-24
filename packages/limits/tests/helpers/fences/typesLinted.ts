@@ -28,7 +28,7 @@ const saidSchema = z.object({
   diagnostics: z.array(z.object({ code: ruleSchema, filename: pathSchema })),
 });
 
-const plantedCodeSchema = defaultBranded("PlantedCode", z.string().min(1)).schema();
+const plantedCodeSchema = defaultBranded("PlantedTypesCode", z.string().min(1)).schema();
 /** One file to lint: where it is in the repo, and its text. */
 export const plantedTypesSchema = z.strictObject({ at: pathSchema, code: plantedCodeSchema });
 type PlantedTypes = Inferred<typeof plantedTypesSchema>;

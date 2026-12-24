@@ -1,7 +1,8 @@
 import { shownWords, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
-import type { Usage } from "../cli/words.ts";
-import type { Context } from "../adapters/ports.ts";
+import type { Usage } from "#src/cli/words.ts";
+import type { Context } from "#src/adapters/ports.ts";
+import type { CommandContext } from "#src/workspace/configPorts.ts";
 import {
   type FilePath,
   StoreLocked,
@@ -13,17 +14,20 @@ import {
   type RepoId,
   repoIdSchema,
 } from "dalbo-facts";
-import type { Joined, Placed, Recording } from "../adapters/recordingPorts.ts";
-import { findRoot } from "../commands/repoRoot.ts";
-import type { CommandError, ErrorCode } from "../commands/result.ts";
-import { lockedError, unwritableError } from "../commands/store/refusals.ts";
-import { bodyError, closeErrorOf } from "../facts/parity/bodyError.ts";
+import type { Joined, Placed, Recording } from "#src/adapters/recordingPorts.ts";
+import { findRoot } from "#src/commands/repoRoot.ts";
+import type { CommandError, ErrorCode } from "#src/commands/result.ts";
+import { lockedError, unwritableError } from "#src/commands/store/refusals.ts";
+import { bodyError, closeErrorOf } from "#src/facts/parity/bodyError.ts";
 import { isForEveryCommand } from "dalbo-store-sqlite";
-import { authorOf } from "../commands/storeChoice.ts";
+import { authorOf } from "#src/commands/storeChoice.ts";
+import { workspaceConfigFrom } from "#src/workspace/configPlace.ts";
+import type { refuse } from "#src/cli/args.ts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 import { conditionsOf } from "./conditions.ts";
 import { keepOutput } from "./output.ts";
 import { factsOf, keepPending, pendingFileOf, takePending } from "./pending.ts";
-import type { LockMeasure, MeasuresWaiting } from "./usage/lockTimings.contract.ts";
+import type { LockMeasure, MeasuresWaiting } from "#src/recording/usage/lockTimings.contract.ts";
 import { commandRow, type Ending, type Ran } from "./row.ts";
 
 /**
@@ -51,7 +55,11 @@ const givenAuthor = (asked: unknown): Agent | null => {
 };
 
 /** How a run ended, by its exit code, or a throw (null). */
-const endingOf = (code: number | null, refusal: ErrorCode | null, found: boolean): Ending => {
+const endingOf = (
+  code: ReturnType<Refuse> | null,
+  refusal: ErrorCode | null,
+  found: boolean,
+): Ending => {
   if (code === null) return { outcome: "failed", refusalCode: null };
   return code === 0 || (found && refusal === null)
     ? { outcome: "done", refusalCode: null }
@@ -77,7 +85,10 @@ interface Run {
   readonly recording: Recording;
   /** How the command prints on stdout: as dalbo does, and kept line by line when its output is. */
   readonly print: Context["print"];
-  readonly ended: (code: number | null, measures: readonly LockMeasure[]) => Promise<void>;
+  readonly ended: (
+    code: ReturnType<Refuse> | null,
+    measures: readonly LockMeasure[],
+  ) => Promise<void>;
 }
 
 /** What a run is told of how it ends: the refusal first given, and whether its exit is a finding. */
@@ -148,25 +159,32 @@ const runOf = (ctx: Context, cwd: FilePath, ran: Ran, me: Agent): Run => {
 };
 
 /** How a refusal is said, and the exit it gives: the CLI's `refuse`, given by who runs a command. */
-export type Refuse = (ctx: Context, error: CommandError) => number;
+export type Refuse = typeof refuse;
+
+/** What's refused for every command, in its words; null for what isn't. */
+const saidOf = (error: unknown): CommandError | null => {
+  if (error instanceof ConfigInvalid) return error.refusal;
+  if (!isForEveryCommand(error)) return null;
+  return error instanceof StoreLocked ? lockedError(error) : unwritableError(error);
+};
 
 /**
  * `run`, a lock held past its wait said as the command's refusal, `STORE_LOCKED` (slice-033), and a
- * SQLite file that can't be written, `STORE_WRITE_FAILED` (slice-031a): once, here, for every command,
+ * SQLite file that can't be written, `STORE_WRITE_FAILED` (slice-031a), or no config to read a setting from, `CONFIG_INVALID` (slice-043): once, here, for every command,
  * wherever it met it: the look, the open, a list, a write, or the folder.
  */
 const saidWhenHeldOff = async (
   ctx: Context,
   refuse: Refuse,
-  run: () => Promise<number>,
-): Promise<number> => {
+  run: () => Promise<ReturnType<Refuse>>,
+): Promise<ReturnType<Refuse>> => {
   try {
     return await run();
   } catch (thrown) {
     const error = bodyError(thrown);
-    if (!isForEveryCommand(error)) throw thrown;
+    const said = saidOf(error);
+    if (said === null) throw thrown;
     const closeError = closeErrorOf(thrown);
-    const said = error instanceof StoreLocked ? lockedError(error) : unwritableError(error);
     return refuse(ctx, { ...said, ...(closeError === null ? {} : { closeError }) });
   }
 };
@@ -181,27 +199,32 @@ export const runRecorded = async <T>(
   cwd: FilePath,
   ran: Ran,
   asked: T,
-  body: (ctx: Context, asked: T, cwd: FilePath, usage: Usage) => Promise<number>,
+  body: (ctx: CommandContext, asked: T, cwd: FilePath, usage: Usage) => Promise<ReturnType<Refuse>>,
   refuse: Refuse,
-): Promise<number> => {
+): Promise<ReturnType<Refuse>> => {
+  const workspaceConfig = workspaceConfigFrom(ctx, cwd);
   const author = authorOf(ctx, givenAuthor(asked));
   if (!author.success) {
     try {
-      return await saidWhenHeldOff(ctx, refuse, () => body(ctx, asked, cwd, ran.usage));
+      return await saidWhenHeldOff(ctx, refuse, () =>
+        body({ ...ctx, workspaceConfig }, asked, cwd, ran.usage),
+      );
     } finally {
       // asked and dropped, so the next command of a `dalbo cmd` has its own numbers alone
       ctx.lockTimes.take();
     }
   }
   const run = runOf(ctx, cwd, ran, author.data);
-  let code: number | null = null;
+  let code: ReturnType<Refuse> | null = null;
   try {
-    const inner = { ...ctx, print: run.print, recording: run.recording };
+    const inner = { ...ctx, print: run.print, recording: run.recording, workspaceConfig };
     code = await saidWhenHeldOff(inner, refuse, () => body(inner, asked, cwd, ran.usage));
     return code;
   } finally {
-    await run.ended(code, ctx.lockTimes.take()).catch((error: unknown) => {
+    try {
+      await run.ended(code, ctx.lockTimes.take());
+    } catch (error) {
       ctx.printError(shownWords(`dalbo: this command wasn't recorded: ${String(error)}`));
-    });
+    }
   }
 };

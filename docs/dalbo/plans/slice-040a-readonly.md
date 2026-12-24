@@ -97,7 +97,7 @@ naked types' list, and otherwise it's as long as those are: `dalbo/src`'s 11 fol
 
 - **The first rule's count is 30, not 31:** the section tried in step 3 is kept cleared. With `packages/lint/src`, once slice-023a
   is on `main`, it's 31, under the 32 devalbo approved.
-- **More names are allowed, by where they're from** (Design 5): zod's `ZodType` and `$RefinementCtx`, vitest's settings, and
+- **More names are allowed, by where they're from** (Design 5): zod's `ZodType`, `ZodObject` and `$RefinementCtx`, vitest's settings, and
   JavaScript's `RegExpExecArray`, without which `dalbo/src/secrets` would be a section more.
 - **The rule can't see a field of a mapped type:** `Record<"a", unknown>` passes, and so does a zod object's own output, but for a
   list in it. It does so with nothing allowed. A case pins it, and the README says it, for reviews.
@@ -106,7 +106,7 @@ naked types' list, and otherwise it's as long as those are: `dalbo/src`'s 11 fol
 - **It raises no row of the smells' list** (devalbo, 2026-12-24: "have clankers merge in main and clean up 43 and 40a"). Its own code was
   past 17 rows once merged with slice-023e1. `oxlint.config.ts` names its fences now, in place of copying them, and comes out the
   same, override by override. Five rows are lower than `main`'s.
-- **slice-031h's code had 10 places, and slice-023e's 5,** all put right. In the pool, the host is told what it has by a function, and
+- **slice-031h's code had 10 places, slice-023e's 5 and slice-043's 9,** all put right, with no section added for them. In the pool, the host is told what it has by a function, and
   no longer by writing to the `env` it's given.
 - **The fence on what `oxlint.config.ts` loads takes in `limits/src/lint/`,** which it hadn't: no parser there either.
 - **`oxlint.config.ts` had three places of its own,** outside any section, and they're cleared.
