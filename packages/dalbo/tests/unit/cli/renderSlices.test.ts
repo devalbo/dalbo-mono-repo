@@ -66,6 +66,7 @@ describe("renderSlices", () => {
       owner: null,
       note: null,
       at: timestampSchema.parse("2026-12-05T23:00:00.000Z"),
+      added: null,
     } as const;
     expect(renderSlices([view], PLAIN, SAY)).toBe("slice-005  building  -  (not added)");
   });
@@ -92,6 +93,7 @@ const view = (branch: SliceView["branch"], started = true): SliceView => ({
   owner: null,
   note: null,
   at: timestampSchema.parse("2026-12-06T12:00:00.000Z"),
+  added: null,
 });
 
 describe("renderSlices: a started slice's branch", () => {

@@ -119,6 +119,27 @@ export const OPTIONS = [
     mark: "safe",
   },
   {
+    id: "all",
+    word: "--all",
+    kind: "no value",
+    line: "those that have ended too, after the open ones; with full alone",
+    mark: "safe",
+  },
+  {
+    id: "format",
+    word: "--format",
+    kind: "a format",
+    line: "how it's printed: a table, what's meant when it's left out, or markdown",
+    mark: "safe",
+  },
+  {
+    id: "show-grid",
+    word: "--show-grid",
+    kind: "no value",
+    line: "for a person: lines drawn between rows and columns, short's names cut to the terminal",
+    mark: "safe",
+  },
+  {
     id: "state",
     word: "--state",
     kind: "a slice's state",
@@ -252,5 +273,11 @@ export const GROUPS = [
     word: "sliks",
     line: "messages: sent, taken in, owed, and what became of them",
     own: "sliks",
+  },
+  {
+    id: "view",
+    word: "view",
+    line: "questions answered from the facts",
+    own: "view",
   },
 ] as const;

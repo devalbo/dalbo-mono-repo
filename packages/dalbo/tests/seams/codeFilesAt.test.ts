@@ -11,7 +11,16 @@ import {
   type ToolInput,
   toolOutputSchema,
 } from "../../src/adapters/ports.ts";
-import { type FilePath, filePathSchema, type Commit, commitSchema } from "dalbo-facts";
+import {
+  type Blob,
+  blobSchema,
+  type Commit,
+  commitSchema,
+  exitCodeSchema,
+  type FilePath,
+  filePathSchema,
+  fileTextSchema,
+} from "dalbo-facts";
 import { CommitUnknown } from "../../src/adapters/node/committedFiles.ts";
 import { codeOver } from "../helpers/fakeCode.ts";
 import { noProcesses } from "../helpers/git/scriptedGit.ts";
@@ -29,45 +38,47 @@ const UNKNOWN = commitSchema.parse("1111111111111111111111111111111111111111");
 const BOXES = filePathSchema.parse("docs/dalbo/system-of-record/sliks/messages");
 
 /** The repo at `KNOWN`: three files in the folder, out of byte order as written; one outside it. */
-const TREE: Readonly<Record<string, string>> = {
-  [`${BOXES}/by-cl-vk7/msg-1.md`]: "cl-vk7 → cl-rv1 @ Dec 13 06:10:00 UTC [msg 1]: é and 😀\n",
-  [`${BOXES}/by-cl-rv1/msg-2.md`]: "cl-rv1 → cl-vk7 @ Dec 13 06:32:24 UTC [msg 2]: two\n",
-  [`${BOXES}/by-cl-rv1/msg-10.md`]: "cl-rv1 → cl-vk7 @ Dec 13 06:40:00 UTC [msg 10]: ten\n",
-  "docs/dalbo/system-of-record/other.md": "not in the folder\n",
-};
+const TREE = new Map(
+  Object.entries({
+    [`${BOXES}/by-cl-vk7/msg-1.md`]: "cl-vk7 → cl-rv1 @ Dec 13 06:10:00 UTC [msg 1]: é and 😀\n",
+    [`${BOXES}/by-cl-rv1/msg-2.md`]: "cl-rv1 → cl-vk7 @ Dec 13 06:32:24 UTC [msg 2]: two\n",
+    [`${BOXES}/by-cl-rv1/msg-10.md`]: "cl-rv1 → cl-vk7 @ Dec 13 06:40:00 UTC [msg 10]: ten\n",
+    "docs/dalbo/system-of-record/other.md": "not in the folder\n",
+  }).map(([path, text]) => [filePathSchema.parse(path), fileTextSchema.parse(text)] as const),
+);
 
 /** Byte order, as git's paths are compared (answer 13): not the locale's. */
-const byteOrdered = (paths: readonly string[]): readonly string[] =>
+const byteOrdered = (paths: readonly FilePath[]): readonly FilePath[] =>
   paths.toSorted((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
 
 type FilesAt = (commit: Commit, folder: FilePath) => Promise<readonly unknown[]>;
 
 /** An object's name for a path: made up, the same each time, as git's would be. */
-const blobOf = (path: string): string =>
-  Buffer.from(path).toString("hex").padEnd(40, "0").slice(0, 40);
+const blobOf = (path: FilePath): Blob =>
+  blobSchema.parse(Buffer.from(path).toString("hex").padEnd(40, "0").slice(0, 40));
 
-const ok = (stdout: string): ProcessOutput => ({
-  code: 0,
+const ok = (stdout: unknown): ProcessOutput => ({
+  code: exitCodeSchema.parse(0),
   stdout: toolOutputSchema.parse(stdout),
   stderr: toolOutputSchema.parse(""),
 });
 
 const FAILED: ProcessOutput = {
-  code: 128,
+  code: exitCodeSchema.parse(128),
   stdout: toolOutputSchema.parse(""),
   stderr: toolOutputSchema.parse("fatal: bad object\n"),
 };
 
-const knows = (args: readonly string[]): boolean => args.some((arg) => arg.startsWith(KNOWN));
+const knows = (args: readonly ToolArg[]): boolean => args.some((arg) => arg.startsWith(KNOWN));
 
 /** `ls-tree` of the folder its last word names: `-z`, `--name-only` or not, in byte order. */
-const listed = (args: readonly string[]): ProcessOutput => {
+const listed = (args: readonly ToolArg[]): ProcessOutput => {
   if (!knows(args)) return FAILED;
   const under = (args.at(-1) ?? "").replace(/\/$/u, "");
-  const end = args.includes("-z") ? "\0" : "\n";
-  const paths = byteOrdered(Object.keys(TREE).filter((path) => path.startsWith(`${under}/`)));
-  const line = (path: string): string =>
-    args.includes("--name-only") ? path : `100644 blob ${blobOf(path)}\t${path}`;
+  const end = args.map(String).includes("-z") ? "\0" : "\n";
+  const paths = byteOrdered([...TREE.keys()].filter((path) => path.startsWith(`${under}/`)));
+  const line = (path: FilePath) =>
+    args.map(String).includes("--name-only") ? path : `100644 blob ${blobOf(path)}\t${path}`;
   return ok(paths.map((path) => `${line(path)}${end}`).join(""));
 };
 
@@ -78,9 +89,9 @@ const batch = (input: ToolInput | null): ProcessOutput => {
     .filter((line) => line !== "");
   const answer = asked.map((name) => {
     const path = name.startsWith(`${KNOWN}:`)
-      ? name.slice(name.indexOf(":") + 1)
-      : Object.keys(TREE).find((each) => blobOf(each) === name);
-    const text = path === undefined ? undefined : TREE[path];
+      ? filePathSchema.parse(name.slice(name.indexOf(":") + 1))
+      : [...TREE.keys()].find((each) => blobOf(each) === name);
+    const text = path === undefined ? undefined : TREE.get(path);
     if (path === undefined || text === undefined) return `${name} missing\n`;
     return `${blobOf(path)} blob ${String(Buffer.byteLength(text))}\n${text}\n`;
   });
@@ -89,12 +100,12 @@ const batch = (input: ToolInput | null): ProcessOutput => {
 
 const answered = (args: readonly ToolArg[], input: ToolInput | null): ProcessOutput => {
   const words = args.map(String);
-  if (words.includes("rev-parse")) return knows(words) ? ok(`${KNOWN}\n`) : FAILED;
+  if (words.includes("rev-parse")) return knows(args) ? ok(`${KNOWN}\n`) : FAILED;
   if (words.includes("cat-file") && words.some((word) => word.startsWith("--batch"))) {
     return batch(input);
   }
-  if (words.includes("cat-file")) return knows(words) ? ok("commit\n") : FAILED;
-  if (words.includes("ls-tree")) return listed(words);
+  if (words.includes("cat-file")) return knows(args) ? ok("commit\n") : FAILED;
+  if (words.includes("ls-tree")) return listed(args);
   throw new Error(`the stand-in has no answer for: git ${words.join(" ")}`);
 };
 
@@ -110,7 +121,7 @@ const gitStandIn = (): Processes => ({
 /** `TREE` written under `<TEST_DALBO_STORE_DIR>.code/<commit>/`, as the scenarios serve it (answer 8). */
 const codeFolderContext = async (): Promise<FilesAt> => {
   const store = join(tempFolder("dalbo-seams-"), "store");
-  for (const [path, text] of Object.entries(TREE)) {
+  for (const [path, text] of TREE) {
     const file = join(`${store}.code`, KNOWN, path);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);
@@ -122,7 +133,7 @@ const codeFolderContext = async (): Promise<FilesAt> => {
   return (commit, folder) => code.filesAt(filePathSchema.parse("/r"), commit, folder);
 };
 
-const WAYS: readonly (readonly [string, () => Promise<FilesAt>])[] = [
+const WAYS: readonly (readonly [unknown, () => Promise<FilesAt>])[] = [
   [
     "git, through the process runner",
     () => {
@@ -143,7 +154,7 @@ const WAYS: readonly (readonly [string, () => Promise<FilesAt>])[] = [
   [
     "the fake, fakeCode's committed",
     () => {
-      const code = codeOver({ committed: { [KNOWN]: TREE } }, []);
+      const code = codeOver({ committed: { [KNOWN]: Object.fromEntries(TREE) } }, []);
       return Promise.resolve((commit, folder) =>
         code.filesAt(filePathSchema.parse("/r"), commit, folder),
       );
@@ -154,8 +165,8 @@ const WAYS: readonly (readonly [string, () => Promise<FilesAt>])[] = [
 describe.each(WAYS)("Code.filesAt, by %s", (_way, make) => {
   it("gives every file under the folder at the commit, by its repo path in byte order, its text whole", async () => {
     const files = await (await make())(KNOWN, BOXES);
-    const inFolder = byteOrdered(Object.keys(TREE).filter((path) => path.startsWith(`${BOXES}/`)));
-    expect(files).toEqual(inFolder.map((path) => ({ path, text: TREE[path] })));
+    const inFolder = byteOrdered([...TREE.keys()].filter((path) => path.startsWith(`${BOXES}/`)));
+    expect(files).toEqual(inFolder.map((path) => ({ path, text: TREE.get(path) })));
   });
 
   it("gives a folder with no files none", async () => {
