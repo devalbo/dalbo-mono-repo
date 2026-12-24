@@ -1,20 +1,20 @@
+import { message } from "@optique/core/message";
 import { describe, expect, it } from "vitest";
-import { readConfig } from "../../../../src/facts/layout/configRead.ts";
-import { type StoreSeen, sqliteWordsSchema } from "../../../../src/facts/layout/version.ts";
-import { cli } from "../../../helpers/cli.ts";
-import { type FakeOptions, fakeContext, workspaceFiles } from "../../../helpers/fakeContext.ts";
-import { FAKE_REPO, SET_UP } from "../../../helpers/fakeLayout.ts";
-import { configOf } from "../../../helpers/storeConfigs.ts";
+import { readConfig } from "#src/facts/layout/configRead.ts";
+import { type StoreSeen, sqliteWordsSchema } from "#src/facts/layout/version.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { type FakeOptions, fakeContext, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { FAKE_REPO, SET_UP } from "#tests/helpers/fakeLayout.ts";
+import { configOf } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
 import { RelaySlow } from "dalbo-store-evolu";
-import { slowRefused } from "../../../../src/commands/store/refusals.ts";
-import { succeeded } from "../../../../src/commands/result.ts";
+import { slowRefused } from "#src/commands/store/refusals.ts";
+import { succeeded } from "#src/commands/result.ts";
 import { wsAt } from "dalbo-facts/shared-test";
-import { jsonPathSchema } from "dalbo-store-json";
-import { FlagsInvalid } from "../../../../src/workspace/workspaceConfig.ts";
+import { ConfigInvalid } from "#src/workspace/workspaceConfig.ts";
 
 const BACKUPS = "/home/me/.local/share/dalbo/backups/dalbo-mono-repo-0123456789ab";
-const THERE = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
+const THERE: FakeOptions = { backupsThere: ["2026-12-11T08-00-00Z", "2026-12-12T08-00-00Z"] };
 const said = async (seen: StoreSeen, more: FakeOptions = {}) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen, ...more });
   return (await cli(fake, "slices")).printed.join("\n");
@@ -59,7 +59,7 @@ const RELAY_SLOW = `dalbo: RELAY_SLOW: the relay at ${wsAt("localhost:4398/")} d
   nothing was written: run this again`;
 
 /** A command run with every store's opening refused as a relay silent past the wait. */
-const slowly = (...command: readonly string[]) => {
+const slowly = (...command: ("copy" | "facts" | "slices")[]) => {
   const fake = fakeContext({ files: workspaceFiles(), author: "cl-vk7", seen: SET_UP });
   const facts = { ...fake.ctx.facts, open: () => Promise.reject(SLOW) };
   return cli({ ...fake, ctx: { ...fake.ctx, facts } }, ...command);
@@ -67,7 +67,8 @@ const slowly = (...command: readonly string[]) => {
 
 describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", () => {
   it("refuses a read, and facts copy, naming the relay and the wait", async () => {
-    for (const command of [["slices"], ["facts", "copy"]]) {
+    const commands: readonly Parameters<typeof slowly>[] = [["slices"], ["facts", "copy"]];
+    for (const command of commands) {
       const ran = await slowly(...command);
       expect([ran.code, ran.printed.join("\n")], command.join(" ")).toEqual([2, RELAY_SLOW]);
     }
@@ -80,10 +81,18 @@ describe("a relay silent past the wait, refused RELAY_SLOW (slice-022a, A17)", (
   });
 });
 
-describe("the feature flags not readable under a command's lock, refused FLAGS_INVALID (slice-012f, answer 1)", () => {
-  it("refuses store import's and migrate's pages, naming the file", async () => {
-    const file = jsonPathSchema.parse("/records/config/feature-flags.json");
-    const refused = await slowRefused(() => Promise.reject(new FlagsInvalid(file, "not JSON")));
-    expect(refused).toMatchObject({ success: false, error: { code: "FLAGS_INVALID" } });
+describe("no config to read a setting from, under a command's lock: CONFIG_INVALID (slices 012f and 043)", () => {
+  it("refuses store import's and migrate's pages as the config says it", async () => {
+    // Arrange
+    const refusal: ConfigInvalid["refusal"] = {
+      code: "CONFIG_INVALID",
+      message: message`the file's wrong`,
+    };
+
+    // Act
+    const refused = await slowRefused(() => Promise.reject(new ConfigInvalid(refusal)));
+
+    // Assert
+    expect(refused).toEqual({ success: false, error: refusal });
   });
 });

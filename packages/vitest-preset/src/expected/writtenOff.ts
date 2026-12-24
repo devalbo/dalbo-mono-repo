@@ -1,4 +1,4 @@
-import { shownWords } from "dalbo-brands";
+import { type DeepReadonly, shownWords } from "dalbo-brands";
 import type { TestCase, TestModule, TestSpecification, Vitest } from "vitest/node";
 import { reportLineSchema, type TestTag, testTagSchema } from "../tags/tags.contract.ts";
 import type { RefuseRun } from "./expectedFailures.ts";
@@ -27,9 +27,10 @@ export const writtenOffRefused: WrittenOffRefused = (asked, tests, skippedBy) =>
         );
 
 /** A run's own filters, by a name or a tag, as far as this looks. */
-type Filters = Pick<Vitest["config"], "testNamePattern" | "tagsFilter">;
+type Filters = Pick<Vitest["config"], "testNamePattern"> &
+  DeepReadonly<Pick<Vitest["config"], "tagsFilter">>;
 /** A test file of the run, with the lines asked for in it, where some were. */
-type FileAsked = Pick<TestSpecification, "testLines">;
+type FileAsked = DeepReadonly<Pick<TestSpecification, "testLines">>;
 
 /** A filter by file leaves no test of a file out, so it isn't one. */
 export const askedOf = (
@@ -43,15 +44,15 @@ export const askedOf = (
     : "every-test";
 
 /** A collected test, and its file, as far as this looks. */
-type Collected = Pick<TestCase, "fullName" | "tags"> & {
-  readonly options: Pick<TestCase["options"], "mode">;
-};
+type Collected = DeepReadonly<
+  Pick<TestCase, "fullName" | "tags"> & { options: Pick<TestCase["options"], "mode"> }
+>;
 export interface FileCollected {
   readonly relativeModuleId: TestModule["relativeModuleId"];
   readonly children: { readonly allTests: () => Iterable<Collected> };
   /** Its project's tags, each with whether the run was told to skip it. */
   readonly project: {
-    readonly config: Pick<TestModule["project"]["config"], "tags">;
+    readonly config: DeepReadonly<Pick<TestModule["project"]["config"], "tags">>;
   };
 }
 

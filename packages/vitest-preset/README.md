@@ -84,7 +84,8 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
   whose kind isn't there fails a test.
 - **`pnpm lint-dailies`** (`bin/lintDailies.ts`, slice-023b) is the daily's count of oxlint's warnings, by the root's
-  `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, and the seven smells, at their
+  `oxlint.dailies.config.ts`: each rule bfg-mono-repo has on that `pnpm check` doesn't hold, its own eleven plugins' too
+  (slice-023d; `packages/lint`, placed by `ownPlugins.ts`), and the seven smells, at their
   own numbers and never in tests. It prints one JSON object, `dailyLintCountsSchema`, and exits 0 whatever it counted; 2, with nothing on
   stdout, where oxlint couldn't run, or ran another number of rules than the list has. A rule joins by its name in
   `src/daily/lintCounts/dailyRules.ts`, under `DESIGN`, counted by folder, or `LAYOUT`, counted as one number; its settings,

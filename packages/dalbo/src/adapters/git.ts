@@ -1,4 +1,4 @@
-import { OWN_FOLDERS, type OwnFolder } from "../workspace/ownFolders.ts";
+import { OWN_FOLDERS, type OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
 import { defaultBranded, type Inferred, type ShownWords, shownWords } from "dalbo-brands";
 import { z } from "zod";
 import {
@@ -84,12 +84,12 @@ const addedFrom = (raw: ToolOutput): readonly AddedFile[] => {
  * The commit adding a slice's plan, written already; none for a start with no plan. Its message
  * names no slice, as the branch does (AGENTS.md, a slice branch's commits; slice-029, Design 1).
  */
-const planCommit = (planPath: PlanPath | null): readonly string[] =>
+const planCommit = (planPath: PlanPath | null): readonly ShownWords[] =>
   planPath === null
     ? []
     : [
-        `  git add ${quoted(toolArgSchema.parse(planPath))}`,
-        `  git commit -m ${quoted(toolArgSchema.parse("plan: approved"))}`,
+        shownWords(`  git add ${quoted(toolArgSchema.parse(planPath))}`),
+        shownWords(`  git commit -m ${quoted(toolArgSchema.parse("plan: approved"))}`),
       ];
 
 /**
@@ -114,9 +114,12 @@ interface Runner {
   readonly run: (
     cwd: FilePath,
     input: ToolInput | null,
-    raw: readonly string[],
+    raw: readonly z.input<typeof toolArgSchema>[],
   ) => Promise<{ readonly args: readonly ToolArg[]; readonly result: ProcessOutput }>;
-  readonly git: (cwd: FilePath, ...raw: readonly string[]) => Promise<ToolOutput>;
+  readonly git: (
+    cwd: FilePath,
+    ...raw: readonly z.input<typeof toolArgSchema>[]
+  ) => Promise<ToolOutput>;
 }
 
 /**
@@ -253,7 +256,7 @@ export const gitCodeByHand = (
   processes: Processes,
   print: (words: ShownWords) => void,
   paint: Paint,
-): Omit<Code, "dalboCommit"> => {
+): Omit<Code, "running"> => {
   const runner = runnerOver(processes);
   return {
     repoIdentity: (cwd) => rootCommitIn(runner, cwd),

@@ -13,6 +13,8 @@
     "packages/vitest-preset/tests/unit/expected/planted.config.ts": ["exports"],
     "packages/vitest-preset/tests/unit/writtenOff/planted.config.ts": ["exports"],
     "oxlint.dailies.config.ts": ["exports"],
+    // A plugin oxlint loads by its path, from packages/lint/src/codeSmells/oxlint.json (slice-023a).
+    "packages/lint/bin/smellsPlugin.ts": ["exports"],
   },
   // The archive is a snapshot nobody changes.
   "ignoreWorkspaces": ["archive/dalbo"],
@@ -41,6 +43,13 @@
       // The plugin is loaded by its path, from the oxlint.json beside it.
       "entry": ["bin/**/*.ts!", "src/nakedTypes/plugin.ts!", "tests/**/*.ts"],
       "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
+    },
+    "packages/lint": {
+      "vitest": { "config": ["vitest*.config.ts"] },
+      "entry": ["bin/**/*.ts!", "tests/**/*.ts"],
+      "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
+      // Started by its path, from bin/linkinatorAt.ts, and never imported (slice-023e).
+      "ignoreDependencies": ["linkinator"],
     },
     "packages/vitest-preset": {
       "vitest": { "config": ["vitest*.config.ts"] },

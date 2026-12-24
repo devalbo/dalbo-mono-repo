@@ -37,12 +37,14 @@ export interface PagePorts {
   readonly featureFlags: PageFlags;
 }
 
+type PageWriting = Pick<PagePorts, "ops" | "pages">;
+
 /**
  * One page's text written, synced, if the write check lets it be (`mayWrite`); said by
  * `said` and false, when it isn't.
  */
 export const written = async (
-  { ops, pages }: Pick<PagePorts, "ops" | "pages">,
+  { ops, pages }: PageWriting,
   files: JsonFiles,
   { page, text }: PageMade,
   said: PageSaid,
@@ -62,14 +64,14 @@ export const written = async (
 };
 
 /**
- * The pages, the slik pages among them only with `sliksPages` on (slice-012f, answer 1): off, a slik fact renders
+ * The pages, the slik pages among them only with `messagePages` on (slice-012f, answer 1): off, a slik fact renders
  * no page, and one named stale before is left for the switch-over's `pages render`.
  */
 const flagged = async (
   touched: readonly PagePath[],
   { pages, featureFlags }: PagePorts,
 ): Promise<readonly PagePath[]> =>
-  (await featureFlags()).sliksPages ? touched : touched.filter((page) => !pages.flagged(page));
+  (await featureFlags()).messagePages ? touched : touched.filter((page) => !pages.flagged(page));
 
 /**
  * The pages a write's rows touch named stale, with those stale already, before its facts are
@@ -97,7 +99,7 @@ export const pagesToWrite = async (
  * each one not written said by `said`, and left named. Those not written, in order.
  */
 export const rewritePages = async (
-  ports: Pick<PagePorts, "ops" | "pages">,
+  ports: PageWriting,
   files: JsonFiles,
   pages: readonly PagePath[],
   rows: readonly PageRow[],
@@ -132,7 +134,7 @@ export interface PageOf {
 /** What `pages render` found: each page, and whether the slik pages were rendered or are off (slice-012f, answer 1). */
 export interface PagesFound {
   readonly pages: readonly PageOf[];
-  readonly sliksPages: boolean;
+  readonly messagePages: boolean;
 }
 
 /** What `pages render` walks through: a write's, and where a page refused is said. */

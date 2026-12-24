@@ -1,6 +1,7 @@
 import { JUST_BUILT } from "./judged.ts";
 import { commandLine, lineBreak, message, value } from "@optique/core/message";
-import { type Context } from "../../adapters/ports.ts";
+import { type ShownWords, shownWords } from "dalbo-brands";
+import { type Context } from "#src/adapters/ports.ts";
 import {
   type FilePath,
   filePathSchema,
@@ -10,22 +11,23 @@ import {
   type StoreFolder,
   type LockHold,
 } from "dalbo-facts";
-import { checkedZip, type Manifest } from "../../facts/export/manifest.ts";
-import type { ZipName } from "../../facts/export/zip.ts";
-import type { Importing } from "../../facts/layout/make.ts";
-import { type Asked, type InitStore, keptBy, setUpFor } from "../../facts/layout/setUp.ts";
-import { madeStoreOf, type StoreSeen } from "../../facts/layout/version.ts";
-import type { StoreConfig } from "../../facts/layout/config.ts";
+import { checkedZip, type Manifest } from "#src/facts/export/manifest.ts";
+import type { ZipName } from "#src/facts/export/zip.ts";
+import type { Importing } from "#src/facts/layout/make.ts";
+import { type Asked, type InitStore, keptBy, setUpFor } from "#src/facts/layout/setUp.ts";
+import { madeStoreOf, type StoreSeen } from "#src/facts/layout/version.ts";
+import type { StoreConfig } from "#src/facts/layout/config.ts";
 import { jsonFilesAt, type JsonRoot, type PageOf } from "dalbo-store-json";
-import { optionNamed, suggested } from "../../catalog/said.ts";
-import { askedFor } from "./init/asked.ts";
-import { type CommandResult, failed, succeeded } from "../result.ts";
-import { type Place, placeOf, storeWhereOf, type WriteArgs } from "../storeAccess.ts";
-import { builtKindOf } from "../storeChoice.ts";
+import { optionNamed, suggested } from "#src/catalog/said.ts";
+import { askedFor } from "#src/commands/store/init/asked.ts";
+import { type CommandResult, failed, succeeded } from "#src/commands/result.ts";
+import { type Place, placeOf, storeWhereOf, type WriteArgs } from "#src/commands/storeAccess.ts";
+import { builtKindOf } from "#src/commands/storeChoice.ts";
 import { type Building, differing, kindFilesOf } from "./export.ts";
 import { olderRowsOf, rowsOf, type RowsRead, type ZipRows } from "./importRows.ts";
 import { rewriterOf } from "./migrate.ts";
-import { REWRITES } from "../../facts/migrating/steps.ts";
+import { REWRITES } from "#src/facts/migrating/steps.ts";
+import { FEATURE_FLAGS } from "#src/workspace/sections/featureFlags.ts";
 import { slowRefused } from "./refusals.ts";
 
 /**
@@ -55,13 +57,13 @@ export interface Imported {
 type Into = Building & { readonly asked: Asked };
 
 /** What's in a folder that holds a store, said; null when it holds none. */
-const heldIn = (seen: StoreSeen): string | null => {
+const heldIn = (seen: StoreSeen): ShownWords | null => {
   const held = [
     ...(seen.config.is === "none" ? [] : ["a config"]),
     ...(seen.sqlite === "absent" ? [] : ["dalbo-db.sqlite"]),
     ...(seen.evolu === "absent" ? [] : ["dalbo-db-evolu"]),
   ];
-  return held.length === 0 ? null : held.join(", ");
+  return held.length === 0 ? null : shownWords(held.join(", "));
 };
 
 /**
@@ -121,14 +123,14 @@ const zipOf = async (
   place: Place,
   zip: FilePath,
 ): Promise<CommandResult<ZipRead>> => {
-  const refused = (why: string): CommandResult<never> =>
+  const refused = (why: ShownWords): CommandResult<never> =>
     failed(
       "IMPORT_INVALID",
       message`${value(zip)} can't be imported: ${why}${lineBreak()}import takes a zip as facts export wrote it, by this dalbo: name another, or export the store again`,
     );
-  if (!(await ctx.files.exists(zip))) return refused("it isn't there");
+  if (!(await ctx.files.exists(zip))) return refused(shownWords("it isn't there"));
   const checked = await checkedZip(await ctx.files.readBytes(zip), ctx.facts.known);
-  if (checked.is === "refused") return refused(checked.why);
+  if (checked.is === "refused") return refused(shownWords(checked.why));
   const read = await rowsAt(ctx, place, checked);
   if (read === null) {
     return failed(
@@ -136,7 +138,7 @@ const zipOf = async (
       message`${value(zip)} was exported by an older dalbo, at ${checked.manifest.version.name}${lineBreak()}import it with a dalbo at that version, then bring the store up: ${commandLine(suggested("facts migrate"))}`,
     );
   }
-  if (read.is === "refused") return refused(read.why);
+  if (read.is === "refused") return refused(shownWords(read.why));
   const { rows, ids } = read;
   const files =
     ids.size === 0
@@ -196,6 +198,8 @@ const importUnderLock = async (
   const [json = null] = config.stores.flatMap((entry) =>
     entry.type === JSONL_FS ? [{ root: entry.config.root, version: entry.version }] : [],
   );
+  // its pages read this flag last, so a wrong config.json at the root is refused before anything's built (slice-043)
+  if (json !== null) await ctx.facts.configAt({ ...place, root: json.root }).read(FEATURE_FLAGS);
   const importing = await ctx.facts.importing(place.folder, json);
   let changed;
   try {

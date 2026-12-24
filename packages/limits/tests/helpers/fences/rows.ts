@@ -1,12 +1,5 @@
-import {
-  FENCE,
-  type FenceRow,
-  inEach,
-  type PlantedCode,
-  rows,
-  TEMP_FOLDER,
-  whole,
-} from "./planted.ts";
+import { FENCE, type FenceRow, inEach, rows, TEMP_FOLDER, whole } from "./planted.ts";
+import { KIND_ROWS } from "./kindRows.ts";
 
 /**
  * Every import tried on the lint's fences (slice-031f, FENCE-1), each once: a hole found is a row here. cl-vk7's,
@@ -14,7 +7,7 @@ import {
  */
 
 const STORES_FREE = ["facts", "store-json", "store-sqlite", "store-evolu"];
-const WITH_SRC = [...STORES_FREE, "brands", "limits", "dalbo", "vitest-preset"];
+const WITH_SRC = [...STORES_FREE, "brands", "limits", "lint", "dalbo", "vitest-preset"];
 const FACTS = "facts/src/planted.ts";
 const COMMANDS = "dalbo/src/commands/planted.ts";
 const BIN = "dalbo/bin/planted.ts";
@@ -90,14 +83,20 @@ const STORE_ROWS = [
     FENCE["Evolu stays behind its fence"],
   ),
   ...rows(["store-evolu/src/planted.ts"], EVOLU, null),
-  ...rows([COMMANDS], whole("../facts/v1/schemas.ts"), FENCE["version 1's schemas"]),
+  ...rows(
+    [COMMANDS],
+    whole("../facts/v1/schemas.ts", "#src/facts/v1/schemas.ts"),
+    FENCE["version 1's schemas"],
+  ),
   ...rows(["dalbo/src/facts/migrating/planted.ts"], whole("../v1/schemas.ts"), null),
 ];
 
 const PARSER_ROWS = [
   ...rows(
-    ["limits/src/index.ts", "limits/src/planted.ts", "limits/src/packageRules/rules.ts"],
-    whole("vite", "./switchedOff/found.ts", "../switchedOff/found.ts"),
+    ["index", "planted", "lint/readonlyTypes", "packageRules/rules"].map(
+      (name) => `limits/src/${name}.ts`,
+    ),
+    whole("vite", "./switchedOff/found.ts", "../switchedOff/found.ts", "#src/switchedOff/found.ts"),
     FENCE["loads the parser"],
   ),
   ...rows(["limits/src/switchedOff/found.ts", LIMITS_BIN], whole("vite"), null),
@@ -128,6 +127,13 @@ const PACKAGE_ROWS = [
     FENCE["never for its own src/"],
   ),
   ...rows([FACTS], whole("./tests/a.ts", "../tests.ts", "../shared-testing/a.ts"), null),
+  // By a package's own `imports` too, and its own code by them let by (slice-023a).
+  ...rows(
+    [...inEach(WITH_SRC, "src/planted.ts"), BIN, LIMITS_BIN],
+    whole("#tests/helpers/x.ts"),
+    FENCE["never for its own src/"],
+  ),
+  ...rows([FACTS, BIN], whole("#src/x.ts", "#src/tests/x.ts"), null),
   ...rows(
     [...inEach(WITH_SRC, "src/planted.ts"), BIN, LIMITS_BIN],
     whole("dalbo-facts/shared-test", "dalbo/shared-test", "dalbo-vitest-preset"),
@@ -219,38 +225,6 @@ const OVERRIDE_ROWS = [
     TEMP_FOLDER,
   ),
 ];
-
-/** Each kind of test from every other's folder, and what they share from each (slice-031d, KINDS-1). */
-const KINDS = ["unit", "seams", "property", "integration"] as const;
-const otherKinds = (
-  kind: (typeof KINDS)[number] | "helpers",
-  path: `${"../" | "../../"}<kind>/${"planted" | "a/b"}.ts`,
-): readonly PlantedCode[] =>
-  whole(...KINDS.filter((other) => other !== kind).map((other) => path.replace("<kind>", other)));
-const KIND_ROWS = ["dalbo", "store-tests", "facts"].flatMap((name) => [
-  ...rows(
-    [`${name}/tests/helpers/planted.ts`],
-    otherKinds("helpers", "../<kind>/planted.ts"),
-    FENCE["from another kind's folder"],
-  ),
-  ...KINDS.flatMap((kind) => [
-    ...rows(
-      [`${name}/tests/${kind}/planted.ts`],
-      otherKinds(kind, "../<kind>/planted.ts"),
-      FENCE["from another kind's folder"],
-    ),
-    ...rows(
-      [`${name}/tests/${kind}/deeper/planted.ts`],
-      otherKinds(kind, "../../<kind>/a/b.ts"),
-      FENCE["from another kind's folder"],
-    ),
-    ...rows(
-      [`${name}/tests/${kind}/deeper/planted.ts`],
-      whole(`../../${kind}/planted.ts`, "../../helpers/planted.ts", "../planted.ts"),
-      null,
-    ),
-  ]),
-]);
 
 export const FENCE_ROWS: readonly FenceRow[] = [
   ...NODE_ROWS,

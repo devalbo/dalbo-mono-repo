@@ -3,10 +3,17 @@ import { mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
-import { evoluFolderSchema } from "dalbo-store-evolu";
+import { evoluFolderSchema, type EvoluFolder } from "dalbo-store-evolu";
 import { backUp } from "../../../../src/facts/layout/backup.ts";
 import { bringUpEvolu, bringUpSqlite } from "../../../../src/facts/layout/bringUp.ts";
-import { agentSchema, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
+import {
+  agentSchema,
+  storeFolderSchema,
+  TEN_SECONDS,
+  repoSchema,
+  type SliceId,
+  sliceIdSchema,
+} from "dalbo-facts";
 import { makeSqliteStore, openSqliteStore, type SqliteFile } from "dalbo-store-sqlite";
 import { INVENTED_EVOLU, sqliteUpTo } from "../../../helpers/invented.ts";
 import { v1SliceFact } from "../../../helpers/older/v1Facts.ts";
@@ -27,19 +34,19 @@ beforeEach(() => {
 /** Version 1's SQLite, all five: these run on version 1's schemas since slice-003a2a. */
 const V1_SQLITE = () => sqliteUpTo(5);
 
-const written = async (file: SqliteFile, slice: unknown): Promise<void> => {
+const written = async (file: SqliteFile, slice: SliceId): Promise<void> => {
   const store = openSqliteStore(V1_SQLITE(), file, AUTHOR, TEN_SECONDS, NODE_TIMING);
   await store.write([v1SliceFact({ slice })]);
   await store[Symbol.asyncDispose]();
 };
-const slicesIn = async (file: SqliteFile) => {
+const slicesIn = async (file: SqliteFile): Promise<readonly SliceId[]> => {
   const store = openSqliteStore(V1_SQLITE(), file, null, TEN_SECONDS, NODE_TIMING);
   const facts = await store.list("slice");
   await store[Symbol.asyncDispose]();
   return facts.map((fact) => fact.slice).toSorted();
 };
 /** The folder's databases' bytes, each `-wal` with them. */
-const bytesIn = (folder: typeof place.folder) =>
+const bytesIn = (folder: EvoluFolder) =>
   readdirSync(folder)
     .filter((name) => name.includes(".db"))
     .reduce((sum, name) => sum + statSync(join(folder, name)).size, 0);
@@ -48,15 +55,15 @@ describe("facts migrate, between its steps (Design 2)", () => {
   it("keeps a write made after the copy and before the migrations, in the store alone (V28)", async () => {
     const file = sqliteIn(place.folder);
     makeSqliteStore(sqliteUpTo(4), file, TEN_SECONDS, NODE_TIMING);
-    await written(file, "slice-001");
+    await written(file, sliceIdSchema.parse("slice-001"));
     const backup = await backUp(
       storeFolderSchema.parse(place.folder),
-      { repo: "dalbo-mono-repo", id: null, store: "sqlite" },
+      { repo: repoSchema.parse("dalbo-mono-repo"), id: null, store: "sqlite" },
       Date.UTC(2026, 11, 13),
       TEN_SECONDS,
       NODE_TIMING,
     );
-    await written(file, "slice-002");
+    await written(file, sliceIdSchema.parse("slice-002"));
     bringUpSqlite(V1_SQLITE(), file, TEN_SECONDS, NODE_TIMING);
     expect(await slicesIn(file)).toEqual(["slice-001", "slice-002"]);
     expect(await slicesIn(sqliteIn(backup))).toEqual(["slice-001"]);

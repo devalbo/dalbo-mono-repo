@@ -19,6 +19,14 @@ export const OPTIONS = [
     runner: true,
   },
   {
+    id: "version",
+    word: "--version",
+    kind: "no value",
+    line: "alone, which dalbo this is: when it was built, from which commit, and what's in it",
+    mark: "safe",
+    runner: true,
+  },
+  {
     id: "because",
     word: "--because",
     kind: "text",

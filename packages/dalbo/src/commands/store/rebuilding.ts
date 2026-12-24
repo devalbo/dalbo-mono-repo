@@ -1,4 +1,5 @@
 import { lineBreak, message, value } from "@optique/core/message";
+import { type ShownWords, shownWords } from "dalbo-brands";
 import type { Context } from "../../adapters/ports.ts";
 import { checkedZip } from "../../facts/export/manifest.ts";
 import type { ZipName } from "../../facts/export/zip.ts";
@@ -40,14 +41,14 @@ export interface Rebuilt {
   readonly is: "rebuilt";
   readonly store: RebuiltStore;
   /** Where the old store is now, with the config as it stood and both zips. */
-  readonly aside: string;
+  readonly aside: Aside["aside"];
   readonly madeAt: Timestamp;
   readonly hash: ReviewHash;
   /** The stores still to be rebuilt from the review; none once it's done and its folder removed. */
   readonly left: readonly RebuiltStore[];
 }
 
-export type OneStore = Extract<StoreEntry, { readonly type: "sqlite" | "evolu" }>;
+export type OneStore = Extract<StoreEntry, { readonly type: RebuiltStore }>;
 
 /**
  * An entry a migration brings up in place, backed up first: SQLite's or Evolu's. The JSON store's
@@ -102,7 +103,7 @@ const unchanged = async (
 };
 
 /** `new.zip` refused: it isn't as the first run wrote it. */
-const unreadable = (run: Run, why: string): CommandResult<never> =>
+const unreadable = (run: Run, why: ShownWords): CommandResult<never> =>
   failed(
     "MIGRATE_FAILED",
     message`new.zip in ${value(run.rebuilding.at)} can't be read: ${why}${lineBreak()}nothing was changed: make the review again`,
@@ -116,10 +117,10 @@ const rowsIn = async (
   CommandResult<{ readonly rows: ZipRows; readonly files: ReadonlyMap<ZipName, Uint8Array> }>
 > => {
   const checked = await checkedZip(newZip, run.ctx.facts.known);
-  if (checked.is === "refused") return unreadable(run, checked.why);
+  if (checked.is === "refused") return unreadable(run, shownWords(checked.why));
   const read = rowsOf(checked.files);
   return read.is === "refused"
-    ? unreadable(run, read.why)
+    ? unreadable(run, shownWords(read.why))
     : succeeded({ rows: read.rows, files: checked.files });
 };
 

@@ -2,7 +2,9 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Given, Then, When } from "quickpickle";
 import { expect } from "vitest";
-import { filePathSchema, JSONL_FS } from "dalbo-facts";
+import type { Inferred } from "dalbo-brands";
+import { type FilePath, filePathSchema, JSONL_FS } from "dalbo-facts";
+import { z } from "zod";
 import { MANIFEST, manifestFileOf, manifestSchema } from "../../../../src/facts/export/manifest.ts";
 import { filesOf, zipNameSchema, zipOf } from "../../../../src/facts/export/zip.ts";
 import { NAMING } from "../../../../src/facts/migrating/rewrite.ts";
@@ -26,7 +28,8 @@ const BEFORE_012C = migrationSchema.parse({
   hash: "f9ac036f1c2a046de03803524fb90361a1585a034b9d84c7dc3c1275962b5952",
 });
 
-const configFile = (world: Scenario): string => join(storeOf(world.folder), "dalbo-store.json");
+const configFile = (world: Scenario): FilePath =>
+  filePathSchema.parse(join(storeOf(world.folder), "dalbo-store.json"));
 
 /** The config's JSON store entry's claim, read. */
 const jsonClaim = async (world: Scenario): Promise<unknown> => {
@@ -53,29 +56,37 @@ Given("the JSON store claims the version before slice-012c's", async (world: Sce
 });
 
 /** Each fixture by what a scenario calls it: the first two written by `main`'s store, the third by hand, its fault. */
-const FIXTURES: Readonly<Record<string, string>> = {
+const FIXTURES = {
   "a slikAnswers": "answers",
   "a slikWritten replacing another": "replaces",
   "a row of a kind no dalbo had": "unknown-kind",
   "a message replaced, seen and answered": "chain",
 };
+const fixtureSchema = z.enum([
+  "a slikAnswers",
+  "a slikWritten replacing another",
+  "a row of a kind no dalbo had",
+  "a message replaced, seen and answered",
+]);
 
 /**
  * How many rows each leaves in the JSON store alone once it's migrated: each row made anew, a relation made of
  * another, and a label on each (slice-031d). The one refused is never brought up, so is never compared.
  */
-const LEFT: Readonly<Record<string, number>> = {
-  "a slikAnswers": 2,
-  "a slikWritten replacing another": 6,
-  "a message replaced, seen and answered": 14,
+const LEFT = {
+  "a slikAnswers": rowCountSchema.parse(2),
+  "a slikWritten replacing another": rowCountSchema.parse(6),
+  "a row of a kind no dalbo had": rowCountSchema.parse(0),
+  "a message replaced, seen and answered": rowCountSchema.parse(14),
 };
 
-const logOf = (world: Scenario): string =>
-  join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl");
+const logOf = (world: Scenario): FilePath =>
+  filePathSchema.parse(join(rootOf(world.folder), "store", "days", "2026-12-20.log.jsonl"));
 
 Given(
   /^the JSON store's log holds (.+), written before slice-012c$/u,
-  async (world: Scenario, row: string) => {
+  async (world: Scenario, named) => {
+    const row = fixtureSchema.parse(named);
     const fixture = join(
       "..",
       "..",
@@ -83,33 +94,33 @@ Given(
       "dalbo",
       "features",
       "texts",
-      `json-log-${FIXTURES[row] ?? row}-before-slice-012c.jsonl`,
+      `json-log-${FIXTURES[row]}-before-slice-012c.jsonl`,
     );
     await mkdir(dirname(logOf(world)), { recursive: true });
     await writeFile(logOf(world), await readFile(fixture, "utf8"), { flag: "a" });
-    world.rowsPutIn(JSONL_FS, rowCountSchema.parse(LEFT[row] ?? 0));
+    world.rowsPutIn(JSONL_FS, LEFT[row]);
   },
 );
 
+const loggedRowSchema = z.looseObject({});
+type LoggedRow = Inferred<typeof loggedRowSchema>;
+
 /** The rows of the JSON store's logs, each line parsed. */
-const loggedRows = async (world: Scenario): Promise<readonly Record<string, unknown>[]> => {
+const loggedRows = async (world: Scenario): Promise<readonly LoggedRow[]> => {
   const files = await filesUnder(filePathSchema.parse(join(rootOf(world.folder), "store")));
   return Object.entries(files)
     .filter(([path]) => path.endsWith(".log.jsonl"))
     .flatMap(([, text]) => text.split("\n").filter((line) => line !== ""))
-    .map((line): Record<string, unknown> => {
-      const row: unknown = JSON.parse(line);
-      return typeof row === "object" && row !== null ? { ...row } : {};
-    });
+    .map((line) => loggedRowSchema.parse(JSON.parse(line)));
 };
 
 // R8 and its label (cl-albo1 msgs 477, 478): an old row rewritten, the new one labelled `migrated`.
 Then(
   /^its logs hold a slikRelatesTo of relation (\w+), labelled migrated because "(.+)…"$/u,
-  async (world: Scenario, relation: string, because: string) => {
+  async (world: Scenario, relation, because) => {
     const rows = await loggedRows(world);
     const related = rows.find((row) => row.type === "slikRelatesTo" && row.relation === relation);
-    expect(related, `a slikRelatesTo of relation ${relation}`).toBeDefined();
+    expect(related, `a slikRelatesTo of relation ${String(relation)}`).toBeDefined();
     const label = rows.find(
       (row) =>
         row.type === "rowLabelled" && row.aboutId === related?.id && row.label === "migrated",
@@ -120,29 +131,24 @@ Then(
     expect(label?.author).toBe("devalbo");
     // Written with its row, so put on at the row's entry (cl-albo1 msg 488).
     expect(label?.labelledAtEntry).toBe(true);
-    expect(String(label?.labelledBecause)).toContain(because);
+    expect(String(label?.labelledBecause)).toContain(String(because));
   },
 );
 
-Then(
-  /^the JSON store's logs hold (\d+) (\w+)$/u,
-  async (world: Scenario, count: string, type: string) => {
-    expect((await loggedRows(world)).filter((row) => row.type === type)).toHaveLength(
-      Number(count),
-    );
-  },
-);
+Then(/^the JSON store's logs hold (\d+) (\w+)$/u, async (world: Scenario, count, type) => {
+  expect((await loggedRows(world)).filter((row) => row.type === type)).toHaveLength(Number(count));
+});
 
 // R8's 21: every row naming a changed id rewritten too, so each id a row names is a row there.
 Then("every id a row in its logs names is a row there", async (world: Scenario) => {
   const rows = await loggedRows(world);
   const ids = new Set(rows.map((row) => row.id));
   const named = rows.flatMap((row) =>
-    Object.entries(row)
-      // a row's id is a field the build's NAMING lists, a fact's id brand, never a slice's name or a repo's (G2,
-      // G2b); one left empty names nothing (`commandRan.inRunId` is null outside a run)
-      .filter(([field, value]) => NAMING.has(field) && typeof value === "string")
-      .map(([field, value]) => `${String(row.type)}.${field} ${String(value)}`),
+    // a row's id is a field the build's NAMING lists, a fact's id brand, never a slice's name or a repo's (G2,
+    // G2b); one left empty names nothing (`commandRan.inRunId` is null outside a run)
+    [...NAMING]
+      .filter((field) => typeof row[field] === "string")
+      .map((field) => `${String(row.type)}.${field} ${String(row[field])}`),
   );
   expect(named.filter((each) => !ids.has(each.split(" ")[1]))).toEqual([]);
 });
@@ -240,14 +246,14 @@ Then("every slikWritten in its logs has a new id, labelled migrated", async (wor
 
 // Part 3c's words (cl-albo1 msg 492): after the line it said before, `rewrote <n> rows an older dalbo wrote, each
 // written anew and labelled migrated:`, then `  <old id> is now <new id>`, a line each.
-Then(/^it says it rewrote (\d+) rows: (.+)$/u, (world: Scenario, count: string, olds: string) => {
+Then(/^it says it rewrote (\d+) rows: (.+)$/u, (world: Scenario, count, olds) => {
   const said = world.ran.stdout.split("\n");
   expect(said).toContain(
-    `dalbo: rewrote ${count} rows an older dalbo wrote, each written anew and labelled migrated:`,
+    `dalbo: rewrote ${String(count)} rows an older dalbo wrote, each written anew and labelled migrated:`,
   );
   const now = said.filter((line) => /^ {2}\S+ is now \S+$/u.test(line));
   expect(now).toHaveLength(Number(count));
-  for (const old of olds.split(", ")) {
+  for (const old of String(olds).split(", ")) {
     expect(now.some((line) => line.startsWith(`  ${old} is now `))).toBe(true);
   }
 });

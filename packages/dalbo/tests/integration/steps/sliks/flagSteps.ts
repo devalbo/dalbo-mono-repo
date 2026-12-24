@@ -1,15 +1,13 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Given } from "quickpickle";
-import type { Scenario } from "../../../helpers/featureWorld.ts";
-import { rootOf } from "../../../helpers/jsonStoreHeld.ts";
+import type { Scenario } from "#tests/helpers/featureWorld.ts";
+import { rootOf } from "#tests/helpers/jsonStoreHeld.ts";
 
-// The adapter's file, written as devalbo's block writes it (slice-012f, answer 25): the port only reads it.
-Given(/^the slik pages are (on|off)$/u, async (world: Scenario, onOff: string) => {
-  const folder = join(rootOf(world.folder), "config");
-  await mkdir(folder, { recursive: true });
+// The workspace's config, written as a person writes it (slice-012f, answer 25; slice-043).
+Given(/^the slik pages are (on|off)$/u, async (world: Scenario, onOff: "on" | "off") => {
   await writeFile(
-    join(folder, "feature-flags.json"),
-    `${JSON.stringify({ sliksPages: onOff === "on" })}\n`,
+    join(rootOf(world.folder), "config.json"),
+    `${JSON.stringify({ featureFlags: { messagePages: onOff === "on" } })}\n`,
   );
 });

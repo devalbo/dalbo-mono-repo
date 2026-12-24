@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { type Agent, agentSchema, StoreWriteError, JSONL_FS } from "dalbo-facts";
+import {
+  type Agent,
+  agentSchema,
+  factIdSchema,
+  factTypeNameSchema,
+  JSONL_FS,
+  StoreWriteError,
+} from "dalbo-facts";
 import { jsonPathSchema, JournalLeft } from "dalbo-store-json";
 import { refusalOf, rowWords, storesSaid } from "../../../src/commands/storeRefusals.ts";
 import { succeeded } from "../../../src/commands/result.ts";
@@ -129,9 +136,13 @@ describe("stores and rows as a refusal names them", () => {
   });
 
   it("names a row by its kind, its slice where it has one, and its id's start; never undefined (slice-003a2a, V22)", () => {
-    const id = "abcdefghijklmnopqrstuv";
-    expect(rowWords("sliceAdded", FACT, id)).toBe("sliceAdded slice-001 abcdefgh");
-    expect(rowWords("repoNamed", { repoId: "0123456789ab", repoName: "dalbo" }, id)).toBe(
+    const id = factIdSchema.parse("abcdefghijklmnopqrstuv");
+    const [added, named] = [
+      factTypeNameSchema.parse("sliceAdded"),
+      factTypeNameSchema.parse("repoNamed"),
+    ];
+    expect(rowWords(added, FACT, id)).toBe("sliceAdded slice-001 abcdefgh");
+    expect(rowWords(named, { repoId: "0123456789ab", repoName: "dalbo" }, id)).toBe(
       "repoNamed abcdefgh",
     );
   });

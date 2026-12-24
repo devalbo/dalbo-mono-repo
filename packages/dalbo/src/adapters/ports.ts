@@ -1,7 +1,9 @@
+import type { RunningDalbo } from "#src/workspace/shipped/build.contract.ts";
 import type { TerminalWidth } from "../pages/views/view.contract.ts";
-import type { OwnFolder } from "../workspace/ownFolders.ts";
-import type { ContextCheckpoints } from "../commits/checkpoint.contract.ts";
-import type { ContextLockTimes } from "../recording/usage/lockTimings.contract.ts";
+import type { OwnFolder } from "#src/workspace/shipped/ownFolders.ts";
+import type { ContextCheckpoints } from "#src/commits/checkpoint.contract.ts";
+import type { ContextMerges } from "#src/commits/triedMerges.ts";
+import type { ContextLockTimes } from "#src/recording/usage/lockTimings.contract.ts";
 import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import type {
@@ -38,7 +40,6 @@ export type EnvValue = Inferred<typeof envValueSchema>;
 
 /** A program to run: a name on the PATH (`git`), or a path to one. */
 export const toolSchema = defaultBranded("Tool", z.string().min(1)).schema();
-
 export type Tool = Inferred<typeof toolSchema>;
 
 /** One argument to a program, as it gets it. */
@@ -164,11 +165,8 @@ export interface Code {
   readonly hasUncommitted: (cwd: FilePath) => Promise<boolean>;
   /** Whether the dalbo whose code is at `folder` is released (Design 4); a throw when git fails. */
   readonly landed: (folder: FilePath) => Promise<Landed>;
-  /**
-   * The commit dalbo's code at `folder` is checked out at, read from its checkout's files, no
-   * process run (slice-013a, chosen 16); null in no checkout, a package installed.
-   */
-  readonly dalboCommit: (folder: FilePath) => Promise<Commit | null>;
+  /** Which dalbo the code at `folder` is, a build or the source, read from files, no process run (slice-013a, 16; slice-045b). */
+  readonly running: (folder: FilePath) => Promise<RunningDalbo>;
   /** Every file under `folder` at `commit`, by path in byte order, nothing checked out (slice-012f, answer 8). */
   readonly filesAt: (
     cwd: FilePath,
@@ -183,7 +181,7 @@ export interface CommittedFile {
   readonly text: FileText;
 }
 
-export type { Facts, StoreChoice } from "./folderPorts.ts";
+export type { EvoluChoice, Facts, JsonChoice, StoreChoice } from "./folderPorts.ts";
 
 export interface Environment {
   readonly home: FilePath;
@@ -264,7 +262,7 @@ export interface Ask {
   readonly text: (question: ShownWords) => Promise<Answer>;
 }
 
-export interface Context extends ContextLockTimes, ContextCheckpoints {
+export interface Context extends ContextLockTimes, ContextCheckpoints, ContextMerges {
   readonly processes: Processes;
   readonly files: Files;
   /** Where the code is kept: git, through its adapter. */

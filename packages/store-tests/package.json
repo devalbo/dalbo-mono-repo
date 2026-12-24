@@ -4,6 +4,9 @@
   "description": "The tests of dalbo's stores together: every store, alone and with the others, opened as a command opens it and held to one test. No code of its own.",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "imports": {
+    "#tests/*.ts": "./tests/*.ts"
+  },
   "dependencies": {
     "dalbo": "workspace:*",
     "dalbo-brands": "workspace:*",

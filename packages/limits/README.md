@@ -32,7 +32,9 @@ is listed once: a list with two rows for one folder is refused whole, naming it 
 `PACKAGE_RULES` (`src/packageRules/rules.ts`): its folder, and the packages of this repo in its `dependencies`, no more
 and no fewer, so one store can't come to depend on another, or on `dalbo`. In `devDependencies` only
 `dalbo-vitest-preset` may be there. A package with no row fails, and so does a row with no package. The row's `node`,
-whether its `src/` may use `node:*`, is for the lint.
+whether its `src/` may use `node:*`, is for the lint. It refuses three
+more things (slice-023e): a library at two versions, the root's `package.json` read too; one of our packages by anything but
+`workspace:*`; and a ring in `uses`, where packages need each other in a circle.
 
 **naked-types** (`node packages/limits/bin/nakedTypes.ts`, slice-038b) refuses a `string` or `number` written as a type, in
 each package's TypeScript and the root's, by file, line and column: it's given a brand (`packages/brands`). `number` as a list's index alone, `X[number]`, is let by.
@@ -65,6 +67,15 @@ only goes down. **No row allows** `@ts-ignore`, `@ts-nocheck`, or a disable comm
 `suspicious` or `pedantic` below `error` in `oxlint.config.ts`. Each comment is read as its own tool reads it
 (`src/switchedOff/found.ts`), so one the tool takes no notice of isn't found. Coverage obeys its `start` in a string too, so
 a test makes its sample with `tests/helpers/coverageComment.ts`. The last line says how many of each kind.
+
+**What a function is given, it can't change** (slice-040a): the lint refuses a parameter whose type can be changed, and a
+plain `Map` or `Set` as a type anywhere, in favour of `ReadonlyMap` and `ReadonlySet`. `src/lint/readonlyTypes.ts` has both
+rules' settings, what of a library's or JavaScript's own is let by, and the sections of the code still to be cleared of each, a
+folder a line. **To clear one, take its line out,** put right what the lint then says, and lower its row's count in
+`switched-off-checks.approved.json` by one. A schema's type is `Inferred<typeof schema>`, readonly all the way down. A function
+that filled what it was given returns the new value; a `Map` kept in memory stays inside a function that gives out what changes
+it. **What the lint can't see:** a field of a mapped type, as `Record`'s or `z.output`'s of an object, and a `Map` taken from a
+value, by `typeof` or `ReturnType`.
 
 **commit-messages** (`node packages/limits/bin/commitMessages.ts`, slice-023g) refuses a commit on this branch whose message
 has any line after its subject, a trailer or a merge's `# Conflicts:` among them, or is empty. It's for what got past the

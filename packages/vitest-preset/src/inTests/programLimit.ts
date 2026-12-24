@@ -29,7 +29,7 @@ export const STARTS = [
 ] as const;
 
 /** `start`, refused inside a test whose limit is too low. Outside a test, as in a hook or a file's top, it's as it was. */
-export const heldToLimit = <Start extends (...args: never[]) => unknown>(
+export const heldToLimit = <Start extends (...args: readonly never[]) => unknown>(
   start: Start,
   running: () => Running | undefined,
 ): Start =>

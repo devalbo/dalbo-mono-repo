@@ -1,6 +1,6 @@
 import { enableCompileCache } from "node:module";
 import { join } from "node:path";
-import type { CompileCacheOn } from "../../src/adapters/node/compileCache.contract.ts";
+import type { CompileCacheOn } from "#src/adapters/node/compileCache.contract.ts";
 
 /**
  * Turns Node's compile cache on in `node_modules/.cache/dalbo`, in dalbo's own package (slice-031c), so a start doesn't
@@ -11,5 +11,7 @@ import type { CompileCacheOn } from "../../src/adapters/node/compileCache.contra
  * It loads `node:` alone, the type being gone by then: what this file loads isn't cached.
  */
 export const compileCacheOn: CompileCacheOn = () => {
-  enableCompileCache(join(import.meta.dirname, "..", "..", "node_modules", ".cache", "dalbo"));
+  // Asked here by itself, since this file loads nothing but `node:`. A build's is beside `dist/`, never in it: what's hashed is what's run (slice-045b, Design 4).
+  const beside = typeof DALBO_BUILT === "undefined" ? ["..", ".."] : ["..", "..", ".."];
+  enableCompileCache(join(import.meta.dirname, ...beside, "node_modules", ".cache", "dalbo"));
 };
