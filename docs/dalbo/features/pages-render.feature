@@ -144,7 +144,7 @@ Feature: dalbo pages render
 
   Rule: The slik pages behind a feature flag, off from the first import to the switch-over (slice-012f, answer 1)
 
-    Written by cl-rv1, slice-012f's verifier. `config/feature-flags.json` in the JSON store's root, written as a file
+    Written by cl-rv1, slice-012f's verifier. `config.json` in the JSON store's root, written as a file
     (answer 25); absent, every flag its default, the slik pages on (F3, held by TX-01b as it is).
 
     @slice:012f @test-id:PAGES-F1 @store-setup:with-json
@@ -178,16 +178,16 @@ Feature: dalbo pages render
       Then it exits 0
       And sliks/messages/by-cl-vk7/msg-1.md is dalbo's page
 
-  Rule: A flags file that can't be read refuses where slik pages render, and nowhere else (slice-012f, R11)
+  Rule: A config that isn't right, with no copy of a right one, refuses where slik pages render, and nowhere else (slice-012f, R11)
 
     @slice:012f @test-id:PAGES-F4 @store-setup:with-json
-    Scenario Outline: refused, FLAGS_INVALID, where slik pages render: <case>
-      Given records/config/feature-flags.json holds:
+    Scenario Outline: refused, CONFIG_INVALID, where slik pages render: <case>
+      Given records/config.json holds:
         """
-        { "sliksPages": "maybe" }
+        { "featureFlags": { "messagePages": "maybe" } }
         """
       When cl-vk7 runs "<command>"
-      Then it refuses, FLAGS_INVALID
+      Then it refuses, CONFIG_INVALID
       And the stores hold 0 slikWritten facts
 
       Examples:
@@ -200,9 +200,9 @@ Feature: dalbo pages render
       Given these slices have been added:
         | slice     | name |
         | slice-001 | one  |
-      And records/config/feature-flags.json holds:
+      And records/config.json holds:
         """
-        { "sliksPages": "maybe" }
+        { "featureFlags": { "messagePages": "maybe" } }
         """
       When I run "<command>"
       Then it exits 0

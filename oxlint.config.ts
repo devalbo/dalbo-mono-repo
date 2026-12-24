@@ -2,16 +2,21 @@ import { globSync, readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, join } from "node:path";
 import {
+  COLLECTIONS_TO_CLEAR,
+  type FolderPath,
   folderPathSchema,
   limitOverrides,
   overridesOf,
   packageFolderSchema,
+  type PackageLimits,
+  PARAMETERS_TO_CLEAR,
+  READONLY_COLLECTIONS,
+  READONLY_PARAMETERS,
   sharedLimitRules,
 } from "./packages/limits/src/index.ts";
-import type { FolderPath, PackageLimits } from "./packages/limits/src/index.ts";
 import { PACKAGE_RULES } from "./packages/limits/src/packageRules/rules.ts";
 import { defineConfig } from "oxlint";
-import type { DummyRuleMap } from "oxlint";
+import type { DummyRuleMap, OxlintOverride } from "oxlint";
 
 /**
  * The repo's lint (slice-017, Design 2): what .oxlintrc.json held until then, word for word, with
@@ -106,14 +111,21 @@ const FENCES = {
       "this file loads the parser, and the lint's config is made from dalbo-limits' entry: it never loads one (slice-040, Design 2)",
   },
 };
-/** Imports a file may not make, and why, as `no-restricted-imports` takes them. */
-type Fence = (typeof FENCES)[keyof typeof FENCES];
+/** Imports a file may not make, and why, by name. */
+type Fence = keyof typeof FENCES;
 
 /** The rule that refuses each of `fences`, and the three every package's own code holds. */
 const refusing = (...fences: readonly Fence[]): DummyRuleMap => ({
   "no-restricted-imports": [
     "error",
-    { patterns: [...fences, FENCES.otherFolder, FENCES.testsOnly, FENCES.ownTests] },
+    {
+      patterns: [
+        ...fences.map((fence) => FENCES[fence]),
+        FENCES.otherFolder,
+        FENCES.testsOnly,
+        FENCES.ownTests,
+      ],
+    },
   ],
 });
 
@@ -128,8 +140,20 @@ const NO_EVOLU_TIMES: DummyRuleMap = {
   ],
 };
 
-/** What a test may not import: Node's ways to make a temp folder, another package by its folder, and `fences`. */
-const inTests = (...fences: readonly Fence[]): DummyRuleMap => ({
+/** The kinds of test, each a folder of its own under a package's `tests/`. */
+const TEST_KINDS = ["unit", "seams", "property", "integration"] as const;
+/** One kind's tests, or `null`: what isn't in any kind's folder. */
+type OwnKind = (typeof TEST_KINDS)[number] | null;
+
+/** No kind of test from another's folder, nor from what they all share: a kind's task reruns for its own folder and the helpers alone (slice-031d). */
+const otherKinds = (own: OwnKind) => ({
+  regex: String.raw`^(?:#tests/|\.{1,2}/(?:\.\./)*(?:tests/)?)(?:${TEST_KINDS.filter((kind) => kind !== own).join("|")})/`,
+  message:
+    "a kind of test takes nothing from another kind's folder: what they share is in tests/helpers/ (slice-031d)",
+});
+
+/** What a test may not import: Node's ways to make a temp folder, another package by its folder, `fences`, and what else `kinds` has. */
+const inTests = (kinds: readonly OwnKind[], ...fences: readonly Fence[]): DummyRuleMap => ({
   "no-restricted-imports": [
     "error",
     {
@@ -138,28 +162,23 @@ const inTests = (...fences: readonly Fence[]): DummyRuleMap => ({
         importNames: ["mkdtemp", "mkdtempSync"],
         message: TEMP_FOLDER_RULE,
       })),
-      patterns: [FENCES.otherFolder, ...fences],
+      patterns: [
+        FENCES.otherFolder,
+        ...fences.map((fence) => FENCES[fence]),
+        ...kinds.map((own) => otherKinds(own)),
+      ],
     },
   ],
 });
 
-/** The kinds of test, each a folder of its own under a package's `tests/`. */
-const TEST_KINDS = ["unit", "seams", "property", "integration"] as const;
 /** Whose tests: every package's, or one that has fences of its own. */
 type TestsFolder = "packages/*/tests" | "packages/dalbo/tests" | "packages/store-tests/tests";
 
-/**
- * A package's tests under `folder`: `fences`, and no kind from another's folder, nor from what they all share, since a
- * kind's task reruns for its own folder and the helpers alone (slice-031d).
- */
+/** A package's tests under `folder`: `fences`, and each kind's own. */
 const testsIn = (folder: TestsFolder, ...fences: readonly Fence[]) =>
   [null, ...TEST_KINDS].map((own) => ({
     files: [own === null ? `${folder}/**/*.ts` : `${folder}/${own}/**/*.ts`],
-    rules: inTests(...fences, {
-      regex: String.raw`^(?:#tests/|\.{1,2}/(?:\.\./)*(?:tests/)?)(?:${TEST_KINDS.filter((kind) => kind !== own).join("|")})/`,
-      message:
-        "a kind of test takes nothing from another kind's folder: what they share is in tests/helpers/ (slice-031d)",
-    }),
+    rules: inTests([own], ...fences),
   }));
 
 export default defineConfig({
@@ -185,7 +204,8 @@ export default defineConfig({
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-unnecessary-condition": "error",
-    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/prefer-readonly-parameter-types": ["error", READONLY_PARAMETERS],
+    "typescript/no-restricted-types": ["error", READONLY_COLLECTIONS],
     "typescript/consistent-type-assertions": [
       "error",
       {
@@ -199,26 +219,23 @@ export default defineConfig({
     // Each package's own code, by its row in PACKAGE_RULES: Node only where the row says.
     ...PACKAGE_RULES.map(({ folder, node }) => ({
       files: [`${folder}/src/**/*.ts`, `${folder}/bin/**/*.ts`],
-      rules: refusing(...(node ? [] : [FENCES.node])),
+      rules: node ? refusing() : refusing("node"),
     })),
     { files: ["packages/limits/bin/*.ts"], rules: refusing() },
     // What this file loads of dalbo-limits, whole: its entry, and the packages' rules.
     {
-      files: ["packages/limits/src/*.ts", "packages/limits/src/packageRules/*.ts"],
-      rules: refusing(FENCES.node, FENCES.parser),
+      files: ["*", "lint/*", "packageRules/*"].map((name) => `packages/limits/src/${name}.ts`),
+      rules: refusing("node", "parser"),
     },
     {
       files: ["packages/facts/src/**/*.ts", "packages/store-json/src/**/*.ts"],
-      rules: { ...refusing(FENCES.node, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
+      rules: { ...refusing("node", "evolu", "v1"), ...NO_EVOLU_TIMES },
     },
     {
       files: ["packages/dalbo/src/**/*.ts", "packages/dalbo/bin/**/*.ts"],
-      rules: { ...refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
+      rules: { ...refusing("sqlite", "evolu", "v1"), ...NO_EVOLU_TIMES },
     },
-    {
-      files: ["packages/dalbo/src/facts/**/*.ts"],
-      rules: refusing(FENCES.evolu, FENCES.node, FENCES.v1),
-    },
+    { files: ["packages/dalbo/src/facts/**/*.ts"], rules: refusing("evolu", "node", "v1") },
     // Node's stores: each that uses it, by name.
     {
       files: [
@@ -229,46 +246,46 @@ export default defineConfig({
         "packages/dalbo/src/facts/layout/migrations.ts",
         "packages/dalbo/src/facts/layout/rebuild.ts",
       ],
-      rules: refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1),
+      rules: refusing("sqlite", "evolu", "v1"),
     },
     // Evolu's store, the one that reads Evolu's own times: free of Node but for the four that use it, by name.
-    { files: ["packages/store-evolu/src/**/*.ts"], rules: refusing(FENCES.node, FENCES.v1) },
+    { files: ["packages/store-evolu/src/**/*.ts"], rules: refusing("node", "v1") },
     {
       files: ["app", "evoluRelay", "files", "madeWhole"].map(
         (name) => `packages/store-evolu/src/node/${name}.ts`,
       ),
-      rules: refusing(FENCES.sqlite, FENCES.v1),
+      rules: refusing("sqlite", "v1"),
     },
     // The migration's classifier and review are pure; Node stays in readOld.ts, its one reader of a store (slice-003a2a).
-    {
-      files: ["packages/dalbo/src/facts/migrating/*.ts"],
-      rules: refusing(FENCES.evolu, FENCES.node),
-    },
+    { files: ["packages/dalbo/src/facts/migrating/*.ts"], rules: refusing("evolu", "node") },
     {
       files: ["packages/dalbo/src/facts/migrating/readOld.ts"],
-      rules: refusing(FENCES.sqlite, FENCES.evolu),
+      rules: refusing("sqlite", "evolu"),
     },
     // SQLite's store: free of Node but for the two that name files, and the one that opens SQLite.
     {
       files: ["packages/store-sqlite/src/**/*.ts"],
-      rules: { ...refusing(FENCES.node, FENCES.evolu, FENCES.v1), ...NO_EVOLU_TIMES },
+      rules: { ...refusing("node", "evolu", "v1"), ...NO_EVOLU_TIMES },
     },
     {
       files: ["packages/store-sqlite/src/sqliteStore.ts", "packages/store-sqlite/src/nodeLock.ts"],
-      rules: refusing(FENCES.sqlite, FENCES.evolu, FENCES.v1),
+      rules: refusing("sqlite", "evolu", "v1"),
     },
-    {
-      files: ["packages/store-sqlite/src/sqliteFile.ts"],
-      rules: refusing(FENCES.evolu, FENCES.v1),
-    },
-    {
-      files: ["packages/*/shared-test/**/*.ts"],
-      rules: inTests(FENCES.storesTests, FENCES.dalbosTests),
-    },
-    ...testsIn("packages/*/tests", FENCES.storesTests, FENCES.dalbosTests),
+    { files: ["packages/store-sqlite/src/sqliteFile.ts"], rules: refusing("evolu", "v1") },
+    { files: ["packages/*/shared-test/**/*.ts"], rules: inTests([], "storesTests", "dalbosTests") },
+    ...testsIn("packages/*/tests", "storesTests", "dalbosTests"),
     // These two put the stores together, so they set up from each store's; the second from dalbo's too.
-    ...testsIn("packages/dalbo/tests", FENCES.dalbosTests),
+    ...testsIn("packages/dalbo/tests", "dalbosTests"),
     ...testsIn("packages/store-tests/tests"),
     ...limitOverrides(workspacePackages(folderPathSchema.parse(import.meta.dirname))),
+    // One block a section, so taking one out is one fewer switched off (slice-040a, Design 2).
+    ...PARAMETERS_TO_CLEAR.map((section): OxlintOverride => ({
+      files: [`${section}/**`],
+      rules: { "typescript/prefer-readonly-parameter-types": "off" },
+    })),
+    ...COLLECTIONS_TO_CLEAR.map((section): OxlintOverride => ({
+      files: [`${section}/**`],
+      rules: { "typescript/no-restricted-types": "off" },
+    })),
   ],
 });

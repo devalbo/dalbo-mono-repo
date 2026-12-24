@@ -68,6 +68,15 @@ only goes down. **No row allows** `@ts-ignore`, `@ts-nocheck`, or a disable comm
 (`src/switchedOff/found.ts`), so one the tool takes no notice of isn't found. Coverage obeys its `start` in a string too, so
 a test makes its sample with `tests/helpers/coverageComment.ts`. The last line says how many of each kind.
 
+**What a function is given, it can't change** (slice-040a): the lint refuses a parameter whose type can be changed, and a
+plain `Map` or `Set` as a type anywhere, in favour of `ReadonlyMap` and `ReadonlySet`. `src/lint/readonlyTypes.ts` has both
+rules' settings, what of a library's or JavaScript's own is let by, and the sections of the code still to be cleared of each, a
+folder a line. **To clear one, take its line out,** put right what the lint then says, and lower its row's count in
+`switched-off-checks.approved.json` by one. A schema's type is `Inferred<typeof schema>`, readonly all the way down. A function
+that filled what it was given returns the new value; a `Map` kept in memory stays inside a function that gives out what changes
+it. **What the lint can't see:** a field of a mapped type, as `Record`'s or `z.output`'s of an object, and a `Map` taken from a
+value, by `typeof` or `ReturnType`.
+
 **commit-messages** (`node packages/limits/bin/commitMessages.ts`, slice-023g) refuses a commit on this branch whose message
 has any line after its subject, a trailer or a merge's `# Conflicts:` among them, or is empty. It's for what got past the
 `commit-msg` hook, and holds the body alone: the subject's form is the hook's. It reads each commit `HEAD` has and

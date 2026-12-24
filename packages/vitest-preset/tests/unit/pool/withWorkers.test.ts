@@ -29,8 +29,8 @@ const hostWith = (given: Partial<Host> = {}) => {
   const { files, held } = inMemoryPool();
   const home = tempFolder("home-");
   const [say, atExit] = [vi.fn<Host["say"]>(), vi.fn<Host["atExit"]>()];
+  const env: NodeJS.ProcessEnv = { ...given.env };
   const host: Host = {
-    env: {},
     argv: RUN,
     pid: 412,
     home: () => home,
@@ -40,6 +40,10 @@ const hostWith = (given: Partial<Host> = {}) => {
     say,
     atExit,
     ...given,
+    env,
+    tell: (had) => {
+      env[RUN_HAS] = had;
+    },
   };
   return { host, held, say, atExit };
 };
@@ -167,6 +171,19 @@ describe("this process, as a run has it", () => {
     const said = [written.mock.calls, once.mock.calls];
     vi.restoreAllMocks();
     expect(said).toEqual([[["4 of 13 workers\n"]], [["exit", last]]]);
+  });
+
+  it("tells what it starts, and its own next config, what it has", () => {
+    // Arrange
+    vi.stubEnv(RUN_HAS, "");
+
+    // Act
+    THIS_HOST.tell("412 4");
+    const told = [process.env[RUN_HAS], THIS_HOST.env[RUN_HAS]];
+    vi.unstubAllEnvs();
+
+    // Assert
+    expect(told).toEqual(["412 4", "412 4"]);
   });
 
   it("is inside a run already, here, so it claims nothing", () => {

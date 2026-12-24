@@ -1,4 +1,4 @@
-import { nonEmptyFreeText } from "dalbo-brands";
+import { defaultBranded, type Inferred, nonEmptyFreeText } from "dalbo-brands";
 import { z } from "zod";
 import { repoPathSchema } from "../report.ts";
 import { type ListText, nakedCountSchema, type NakedListIn } from "./naked.contract.ts";
@@ -16,17 +16,29 @@ const listSchema = z.strictObject({
 /** A key with its colon, a text, or a brace: all it takes to tell which keys are in one object. */
 const TOKEN = /"(?:[^"\\]|\\.)*"(?<key>\s*:)?|[{}]/gu;
 
+const keySchema = defaultBranded("ListKey", z.string()).schema();
+type ListKey = Inferred<typeof keySchema>;
+
+/** The keys met so far in one object: whether each asked of was met before, and it's met from then on. */
+const keysMet = () => {
+  const met = new Set<ListKey>();
+  return (key: ListKey) => {
+    const before = met.has(key);
+    met.add(key);
+    return before;
+  };
+};
+
 /** Each key that's in one object twice: JSON keeps the last and says nothing, so it's looked for in the text. */
-const twiceIn = (text: ListText): readonly unknown[] => {
-  const within: Set<unknown>[] = [];
-  const twice: unknown[] = [];
+const twiceIn = (text: ListText): readonly ListKey[] => {
+  const within: ReturnType<typeof keysMet>[] = [];
+  const twice: ListKey[] = [];
   for (const { 0: token, groups } of text.matchAll(TOKEN)) {
-    if (token === "{") within.push(new Set());
+    if (token === "{") within.push(keysMet());
     if (token === "}") within.pop();
     if (groups?.["key"] === undefined) continue;
-    const key: unknown = JSON.parse(token.slice(0, token.lastIndexOf('"') + 1));
-    if (within.at(-1)?.has(key) === true) twice.push(key);
-    within.at(-1)?.add(key);
+    const key = keySchema.parse(JSON.parse(token.slice(0, token.lastIndexOf('"') + 1)));
+    if (within.at(-1)?.(key) === true) twice.push(key);
   }
   return twice;
 };

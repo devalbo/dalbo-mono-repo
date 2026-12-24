@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { storeEntrySchema } from "../../../../../src/facts/layout/config.ts";
-import { cli } from "../../../../helpers/cli.ts";
-import { fakeContext, type FakeOptions, workspaceFiles } from "../../../../helpers/fakeContext.ts";
-import { FAKE_REPO, NOTHING } from "../../../../helpers/fakeLayout.ts";
-import { configOf, VERSION_1 } from "../../../../helpers/storeConfigs.ts";
+import { storeEntrySchema } from "#src/facts/layout/config.ts";
+import { cli } from "#tests/helpers/cli.ts";
+import { fakeContext, type FakeOptions, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import { FAKE_REPO, NOTHING } from "#tests/helpers/fakeLayout.ts";
+import { configOf, VERSION_1 } from "#tests/helpers/storeConfigs.ts";
 import { JSONL_FS } from "dalbo-facts";
-import { jsonPathSchema } from "dalbo-store-json";
-import { exportedOf, ZIP } from "../../../../helpers/exportZips.ts";
+import { jsonPathSchema, type JsonRoot } from "dalbo-store-json";
+import { exportedOf, ZIP } from "#tests/helpers/exportZips.ts";
 import { sliceAddedFact } from "dalbo-facts/shared-test";
-import { CLANKER } from "../../../../helpers/sliceCommands.ts";
+import { CLANKER } from "#tests/helpers/sliceCommands.ts";
 
 /**
  * The JSON store's `dalbo init`, making it alone or in the trio at the root given (slice-003a3,
@@ -26,7 +26,7 @@ const fakeOn = (more: FakeOptions = {}) =>
 const UNCHANGED = { made: [], jsonMade: [], written: [] };
 
 /** The root the config written names. */
-const rootWritten = ({ layout }: ReturnType<typeof fakeOn>): string | undefined => {
+const rootWritten = ({ layout }: ReturnType<typeof fakeOn>): JsonRoot | undefined => {
   const entry = layout.written[0]?.stores.find(({ type }) => type === JSONL_FS);
   const read = storeEntrySchema.safeParse(entry);
   return read.success && read.data.type === JSONL_FS ? read.data.config.root : undefined;
@@ -137,9 +137,9 @@ describe("dalbo init's root, refused, nothing made", () => {
   });
 });
 
-/** A fake with no store, the zip of a slice's row at `facts.zip`, importing as `store`. */
-const importOn = async (store: string, more: FakeOptions = {}) => {
-  const fake = fakeOn({ store, authors: [CLANKER], ...more });
+/** A fake with no store, the zip of a slice's row at `facts.zip`, and what the import is over. */
+const importOn = async (more: FakeOptions) => {
+  const fake = fakeOn({ authors: [CLANKER], ...more });
   fake.bytes.set(ZIP, await exportedOf([{ fact: sliceAddedFact(), author: CLANKER }]));
   return fake;
 };
@@ -150,10 +150,15 @@ describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 5
     ["trio", ["made sqlite", "made evolu"], null, "2"],
     ["jsonl-fs", [], "kept by hand\n", "1, 1 left as they are"],
   ])("builds %s apart, checked, then put in place", async (store, made, kept, pages) => {
-    const fake = await importOn(store);
+    // Arrange
+    const fake = await importOn({ store });
     const slices = jsonPathSchema.parse(`${ROOT}/slices.md`);
     if (kept !== null) fake.json.files.set(slices, kept);
+
+    // Act
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip", "--root", ROOT);
+
+    // Assert
     expect([code, printed.at(-1)]).toEqual([
       0,
       `dalbo: the JSON store in ${ROOT}/store, its pages written: ${pages}`,
@@ -165,7 +170,8 @@ describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 5
   });
 
   it("is refused, IMPORT_NOT_EMPTY, at a root holding a store/ already, nothing built", async () => {
-    const fake = await importOn("jsonl-fs", {
+    const fake = await importOn({
+      store: "jsonl-fs",
       files: { ...workspaceFiles(), [`${ROOT}/store/x`]: "" },
     });
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip", "--root", ROOT);
@@ -175,13 +181,38 @@ describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 5
     ]);
     expect(fake.layout).toMatchObject({ imported: [], written: [] });
   });
+});
+
+describe("facts import into a JSON store, refused before anything's built", () => {
+  it.each(["jsonl-fs", "trio"])(
+    "is refused, CONFIG_INVALID, at a root whose config.json is wrong, no %s built (slice-043)",
+    async (store) => {
+      // Arrange
+      const fake = await importOn({ store });
+      fake.json.files.set(jsonPathSchema.parse(`${ROOT}/config.json`), "{");
+      const before = [...fake.json.files];
+
+      // Act
+      const { code, printed } = await cli(fake, "facts", "import", "facts.zip", "--root", ROOT);
+
+      // Assert
+      expect([code, printed[0]?.split(":")[1]?.trim()]).toEqual([2, "CONFIG_INVALID"]);
+      expect(fake.layout).toMatchObject({ imported: [], written: [] });
+      expect([...fake.json.files]).toEqual(before);
+    },
+  );
 
   it.each([
     ["jsonl-fs", [], "ROOT_REQUIRED"],
     ["sqlite", ["--root", ROOT], "VALUE_INVALID"],
   ])("refuses %s given %o by init's rules, %s, nothing built", async (store, given, why) => {
-    const fake = await importOn(store);
+    // Arrange
+    const fake = await importOn({ store });
+
+    // Act
     const { code, printed } = await cli(fake, "facts", "import", "facts.zip", ...given);
+
+    // Assert
     expect([code, printed[0]?.split(":")[1]?.trim()]).toEqual([2, why]);
     expect(fake.layout).toMatchObject({ imported: [], written: [] });
   });
