@@ -20,16 +20,26 @@
     },
     // What ends in `!` is the program's: the run without tests reads that alone.
     "packages/*": {
-      "entry": ["bin/**/*.ts!", "tests/**/*.ts", "vitest*.config.ts"],
+      // Its configs are named here, not as entries: what an entry exports is listed where nothing takes it.
+      "vitest": { "config": ["vitest*.config.ts"] },
+      "entry": ["bin/**/*.ts!", "tests/**/*.ts"],
       "project": ["src/**/*.ts!", "bin/**/*.ts!", "shared-test/**/*.ts", "tests/**/*.ts"],
     },
     "packages/limits": {
+      "vitest": { "config": ["vitest*.config.ts"] },
       // The plugin is loaded by its path, from the oxlint.json beside it.
-      "entry": ["bin/**/*.ts!", "src/nakedTypes/plugin.ts!", "tests/**/*.ts", "vitest*.config.ts"],
+      "entry": ["bin/**/*.ts!", "src/nakedTypes/plugin.ts!", "tests/**/*.ts"],
+      "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
+    },
+    "packages/vitest-preset": {
+      // The second is one its own test runs by its path.
+      "vitest": { "config": ["vitest*.config.ts", "tests/unit/expected/planted.config.ts"] },
+      "entry": ["bin/**/*.ts!", "tests/**/*.ts", "!tests/unit/expected/planted.config.ts"],
       "project": ["src/**/*.ts!", "bin/**/*.ts!", "tests/**/*.ts"],
     },
     "packages/store-tests": {
-      "entry": ["tests/**/*.ts", "vitest*.config.ts"],
+      "vitest": { "config": ["vitest*.config.ts"] },
+      "entry": ["tests/**/*.ts"],
       "project": ["tests/**/*.ts"],
       // It's all tests, so the run without them would find each of these unused; `!` is that run alone.
       "ignoreDependencies": [

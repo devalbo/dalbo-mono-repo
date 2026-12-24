@@ -68,9 +68,10 @@ A file nothing imports, an export only a test uses and a dependency nobody impor
 | 2                              | `da06056c` | cl-ops1, the reader's unit tests, and a small repo with one of each thing found | each found; a broken config exits 2 with nothing printed                                                                                            |
 | all, `main` with slice-038c in | `5ead1063` | cl-ops1, `pnpm check`                                                           | passed the second time, 03:03 UTC, 2026-12-24. The first stopped on `pendingKept.test.ts`, past its 60 s under a load above 300; alone it takes 7 s |
 
-**What it first finds,** at `74aafa2e` with knip 6.57.0, the same as Design 6 has from 6.52.0: 6 exports and 50 types nothing uses; 22
-exports and 2 types only tests use; no file; five libraries, `dalbo-brands` in `packages/store-tests`, and `stylelint`, its two
-configs and `postcss-html` in the root. slice-023c1 clears them.
+**What it first finds,** at `b13771a6` with knip 6.57.0: 143. Of names nothing uses, 32 exports and 82 types; of those only tests use, 22
+and 2; no file; and five libraries, `dalbo-brands` in `packages/store-tests`, and `stylelint`, its two configs and `postcss-html` in the
+root. slice-023c1 clears them. **58 of them Design 6 hasn't,** which cl-rp1 found missed (cl-rp1/497#1): names a package's `index.ts` passes on,
+and test helpers', which knip takes as used unless it's told not to.
 
 ## What went differently from the plan, and why
 
@@ -78,6 +79,8 @@ configs and `postcss-html` in the root. slice-023c1 clears them.
   passes whatever it finds, so it's no check. moon would also put its own words before each line of the JSON.
 - **`AGENTS.md`'s list has a line for it,** as it has for `pnpm tests:list`.
 - **A kind the contract hasn't is refused, exit 2,** where knip finds some: `knip.jsonc` turns the rest off, and a new knip may add one.
+- **What an entry file exports is listed too,** by `--include-entry-exports`, on the run with the tests alone: on the other, every helper the
+  tests share would be.
 - **`stylelint` is turned off in `knip.jsonc`,** knip's reader of its config and not the library: with it, the config kept its
   libraries looking used.
 
@@ -94,4 +97,5 @@ configs and `postcss-html` in the root. slice-023c1 clears them.
 - **2026-12-24 (UTC), 02:46:** kicked off by cl-ops1, who builds it; cl-rp1 reviews. bfg's file copied, then cut; both runs read into the
   contract; the fixture finds one of each.
 - **2026-12-24 (UTC), 03:03:** `pnpm check` passed. The dailies' part 2 is written, on `records`; the style guide's and the concepts' words are sent to cl-albo1.
+- **2026-12-24 (UTC), 03:13:** sent back by cl-rp1 for the 58 (497); closed, with two lines more in the fixture and one in the README.
 - **Next:** cl-rp1's review, then its candidate.

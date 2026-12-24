@@ -17,9 +17,14 @@ const MOST_BYTES = 64 * 1024 * 1024;
 const readJson = (path: Parameters<typeof readFileSync>[0]): unknown =>
   JSON.parse(readFileSync(path, "utf8"));
 
-const reported = async (only: readonly "--production"[]): Promise<unknown> => {
+/** What an entry file exports counts as used unless this is given: a package's `index.ts` would hide what nobody takes from it. */
+const EVERYTHING = ["--include-entry-exports"] as const;
+/** Without it here: every helper the tests share would be listed. */
+const PRODUCTION = ["--production"] as const;
+
+const reported = async (by: typeof EVERYTHING | typeof PRODUCTION): Promise<unknown> => {
   // With this it exits 0 whatever it finds, and still 2 where it can't run.
-  const args = ["--reporter", "json", "--no-exit-code", ...only];
+  const args = ["--reporter", "json", "--no-exit-code", ...by];
   const printed = await new Promise<Parameters<typeof JSON.parse>[0]>((resolve, reject) => {
     const settings = { cwd: ROOT, maxBuffer: MOST_BYTES };
     execFile(join(ROOT, "node_modules", ".bin", "knip"), args, settings, (error, stdout) => {
@@ -31,7 +36,7 @@ const reported = async (only: readonly "--production"[]): Promise<unknown> => {
 };
 
 try {
-  const [everything, production] = await Promise.all([reported([]), reported(["--production"])]);
+  const [everything, production] = await Promise.all([reported(EVERYTHING), reported(PRODUCTION)]);
   const knipPackage = readJson(join(ROOT, KNIP, "package.json"));
   const daily = deadCodeOf({ knipPackage, everything, production });
   process.stdout.write(`${JSON.stringify(daily, null, 2)}\n`);

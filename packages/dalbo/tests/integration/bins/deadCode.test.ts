@@ -26,12 +26,17 @@ const packageSchema = z.object({ version: z.string() });
 const FILES = {
   "package.json": `{ "name": "small", "private": true, "type": "module" }`,
   "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
-  "packages/one/package.json": `{ "name": "one", "type": "module", "dependencies": { "nobody-imports": "1.0.0" } }`,
+  "packages/one/package.json": `{ "name": "one", "type": "module", "exports": "./src/index.ts", "dependencies": { "nobody-imports": "1.0.0" } }`,
+  // An entry file: what it passes on and nobody takes is listed as any other name is.
+  "packages/one/src/index.ts": `export { passedOn } from "./passed.ts";\n`,
+  "packages/one/src/passed.ts": "export const passedOn = 1;\n",
   "packages/one/bin/run.ts": `import { used } from "../src/words.ts";\nimport "not-listed";\nused();\n`,
   "packages/one/src/words.ts": `export const used = () => 1;
 export const onlyTested = () => 2;
 export const unused = () => 3;
 export type Unused = "unused";
+export const inItsOwnFile = () => 4;
+inItsOwnFile();
 `,
   "packages/one/src/alone.ts": "export const alone = 1;\n",
   "packages/one/tests/unit/words.test.ts": `import { onlyTested } from "../../src/words.ts";\nonlyTested();\n`,
@@ -51,6 +56,7 @@ const deadCode = (root: ReturnType<typeof made>) =>
   spawnSync(process.execPath, [DEAD_CODE, root], { encoding: "utf8" });
 
 describe("pnpm dead-code", () => {
+  // `inItsOwnFile` isn't there: it's in use, and only needn't be exported.
   it("finds one of each, and says which only a test uses", () => {
     const { status, stdout, stderr } = deadCode(made());
     expect(stderr).toBe("");
@@ -65,6 +71,8 @@ describe("pnpm dead-code", () => {
         { kind: "unlisted", file: `${at}/bin/run.ts`, name: "not-listed", ...everything },
         { kind: "dependency", file: `${at}/package.json`, name: "nobody-imports", ...everything },
         { kind: "file", file: `${at}/src/alone.ts`, name: null, ...everything },
+        { kind: "export", file: `${at}/src/index.ts`, name: "passedOn", ...everything },
+        { kind: "export", file: `${at}/src/passed.ts`, name: "passedOn", ...everything },
         {
           kind: "export",
           file: `${at}/src/words.ts`,
