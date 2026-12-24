@@ -1,5 +1,5 @@
 import { availableParallelism, homedir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname } from "node:path";
 import { shownWords } from "dalbo-brands";
 import type { ViteUserConfig } from "vitest/config";
 import { z } from "zod";

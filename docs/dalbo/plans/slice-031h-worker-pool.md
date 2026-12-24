@@ -27,8 +27,8 @@ several checks at once, in any worktrees, use most of the machine and never many
 
 - [ ] **Every Vitest run of ours claims its workers from one pool** for the whole machine, 13 here, and gives them back as it ends, passed, failed or killed.
 - [ ] **No long suite runs on fewer than 4,** and each suite says what it got, of how many.
-- [ ] **Three checks at once pass, three times running:** two `pnpm check` and one `pnpm check:all`, in three worktrees with nothing cached. A failure on a time limit is counted apart from any other. The load, and each one's time, are written below beside the same without the pool.
-- [ ] **One check by itself is no more than a tenth slower** than without the pool. **It's measured at step 3, before the rest is built;** if it's slower than that, the build stops, and devalbo is shown the numbers.
+- [ ] **Three checks at once pass, once:** two `pnpm check` and one `pnpm check:all`, in three worktrees with nothing cached. A failure
+      on a time limit is counted apart from any other. **No other timing is taken** (devalbo, 2026-12-24).
 - [ ] **What's cached doesn't change:** the same files give the same moon hash, whatever the pool gave.
 - [ ] **A test that starts a program has a minute at least,** and a file that starts one with less fails a test. No longer limit there is comes down.
 - [ ] **The pool's own faults fail no suite.**
@@ -102,9 +102,9 @@ One slice, whole: a builder, and one reviewer who isn't the builder, both named 
 
 1. **Room for `pool/`:** `tempFolders.ts`, `tempCleanup.ts` and `seeded.ts` into `src/inTests/`, in a commit of its own, as `vitest-preset/src/` is at its 12 entries.
 2. bfg's three files and their tests, as they are; then fitted, with the claim round `settingsOf`, the two settings files, and the line each suite says.
-3. **One check by itself, with the pool and without.** Over a tenth slower: stop, and show devalbo.
+3. **Taken out by devalbo, 2026-12-24:** one check by itself, with the pool and without.
 4. The limits, and the test that holds them.
-5. The three checks at once, measured.
+5. The three checks at once, one time.
 
 ## Validation
 
@@ -112,10 +112,10 @@ bfg's tests of the pool, on a pool in a throwaway folder; the pool's size by its
 
 ## Timings
 
-One check by itself, and three at once, with the pool and without.
+None asked for since devalbo's amendment of 2026-12-24.
 
-**Step 3, one check by itself:** `pnpm check --force` at `01e585c4a94caafd2c450a47d3f74d16fe064bad`, 2026-12-24 from 05:54 UTC, one run each, one
-after the other. Both passed, 46 tasks, none from the cache, 3% apart. **It's to be taken again: the machine wasn't quiet.** cl-vk7 ran unit
+**What was taken before it, one check by itself:** `pnpm check --force` at `01e585c4a94caafd2c450a47d3f74d16fe064bad`, 2026-12-24 from 05:54 UTC, one run each, one
+after the other. Both passed, 46 tasks, none from the cache, 3% apart. **Neither is to be relied on, as the machine wasn't quiet, and they aren't taken again.** cl-vk7 ran unit
 tests, typechecks and part of two whole checks between 05:55 and 06:06 UTC (cl-vk7/479), in both runs, how much in each isn't known. A
 suite's usual time is worked out another way since, too (cl-rp1/542).
 
@@ -135,9 +135,9 @@ The load is the mean of the one-minute load, read about each 13 s. The load befo
 
 ## Verification record
 
-| Step | Commit                                     | Verified by         | Came back                                                                                                             |
-| ---- | ------------------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 3    | `01e585c4a94caafd2c450a47d3f74d16fe064bad` | cl-rv1, its builder | `pnpm check --force` passed with the pool and without: 460 s and 447 s, other checks beside both, so it's taken again |
+| Step | Commit                                     | Verified by         | Came back                                                                                                               |
+| ---- | ------------------------------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 3    | `01e585c4a94caafd2c450a47d3f74d16fe064bad` | cl-rv1, its builder | `pnpm check --force` passed with the pool and without: 460 s and 447 s, other checks beside both. The step is out since |
 
 ## What went differently from the plan, and why
 
@@ -169,4 +169,5 @@ The load is the mean of the one-minute load, read about each 13 s. The load befo
 - **2026-12-24 (UTC), the sixth version:** `maxCoresAllowed`, an upper limit on the pool, at devalbo's word.
 - **2026-12-24 (UTC), the seventh version:** `maxWorkersAllowed`, an upper limit for a workspace, at devalbo's word; a claim names its workspace.
 - **2026-12-24 (UTC), the eighth version:** the two limits are `maxCoresAllowed`, devalbo's name, and `maxWorkersAllowed`, to match.
+- **2026-12-24 (UTC), an amendment of devalbo's:** one run of three checks at once, and no other timing ("i don't know that we need timings for 31h, do we?", then "yes - change slice-031h's plan to one run of three checks at once, with no other timings"; cl-albo1/1312).
 - **Next:** read by cl-ops1, cl-rp1 and cl-vk7; devalbo's yes; added and started.

@@ -70,6 +70,30 @@ describe("what a suite asks of a pool that lets it have 13", () => {
   });
 });
 
+describe("how many files a config runs", () => {
+  const root = tempFolder("files-");
+  mkdirSync(join(root, "tests"));
+  for (const name of ["a.test.ts", "b.test.ts", "one.feature"])
+    writeFileSync(join(root, "tests", name), "");
+  const features = { test: { include: ["tests/*.feature"] } };
+
+  it.each([
+    {
+      what: "those it names, but for those it leaves out",
+      files: 1,
+      test: { include: ["tests/*.test.ts"], exclude: ["tests/b.*"] },
+    },
+    { what: "Vitest's own, where it names none", files: 2, test: {} },
+    {
+      what: "each project's, one in two of them twice",
+      files: 2,
+      test: { projects: [features, features, "elsewhere"] },
+    },
+  ])("is $what", ({ files, test }) => {
+    expect(filesOf(root, { test })).toBe(files);
+  });
+});
+
 describe("what a run of part of a suite asks", () => {
   it("is a long suite's least, never waiting, and no more than the files or the pool", () => {
     expect(partAsks(34, 13, 4)).toEqual({ want: 4, least: undefined, patience: 0 });
