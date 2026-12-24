@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "../../../src/inTests/programLimit.ts";
 import { testTagSchema } from "../../../src/tags/tags.contract.ts";
 import { writtenOffSchema } from "../../../src/expected/writtenOff.contract.ts";
 import { writtenOffRefused } from "../../../src/expected/writtenOff.ts";
 import { runOver } from "./planted.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * OFF-05 (slice-040), Vitest's half: a test skipped where it's written says why by a tag, or fails its run; and none is

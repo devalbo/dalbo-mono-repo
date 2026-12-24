@@ -2,10 +2,14 @@ import { NODE_TIMING, scratchFolder, waitOf } from "dalbo-facts/shared-test";
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { holdingLock, StoreLocked } from "../../../../src/facts/layout/lock.ts";
 import { type StoreFolder, STORE_FILES, storeFolderSchema, TEN_SECONDS } from "dalbo-facts";
 import { lockHolder } from "../../../helpers/locks/lockHolder.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;
@@ -14,7 +18,7 @@ beforeEach(() => {
   folder = storeFolderSchema.parse(place.folder);
 });
 
-const took = (waitMs: number): Promise<string> =>
+const took = (waitMs: Parameters<typeof waitOf>[0]) =>
   holdingLock(folder, () => Promise.resolve("took it"), waitOf(waitMs), NODE_TIMING);
 
 /** The lock held in this process until `letGo`, which waits for it to be let go. */

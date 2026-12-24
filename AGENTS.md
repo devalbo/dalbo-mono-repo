@@ -330,6 +330,10 @@ cl-rv1's approval); a command dalbo doesn't have, it does by hand
 as `commands.md` designs it, writing documents only, never a store's facts or logs, and logs it in
 `docs/dalbo/system-of-record/by-hand.md` on `records`.
 
+**Every test run on this machine shares one pool of workers** (slice-031h): each suite says what it got, `4 of 13 workers`, and a
+long one that waits says each minute who holds them. A slow start is that, not a hang; never raise a time limit or `--maxWorkers`
+for it. How big the pool is, and the rest: `packages/vitest-preset/README.md`.
+
 dalbo's verdict over the checks isn't promoted yet; `pnpm check` is moon's result alone. **A task runs again only when a file
 it names has changed, and this repo's worktrees share what passed** (slice-031d): moon says `cached` beside one that wasn't
 run, and a `checked` line says which were. So a test that reads a file outside its own folder, the helpers and the source
