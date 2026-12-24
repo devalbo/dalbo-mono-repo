@@ -23,7 +23,7 @@ Feature: dalbo records checkpoint
 
   Rule: One commit, with the store whole and what was asked for
 
-    @slice:033 @test-id:CHECK-09 @store-setup:with-json
+    @slice:033 @test-id:CHECK-09 @store-setup:with-json @test-phase:quick+
     Scenario: a document named, and another that isn't
       Given docs/notes.md has been changed
       And docs/other.md has been changed

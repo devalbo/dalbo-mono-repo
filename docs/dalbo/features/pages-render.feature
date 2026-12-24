@@ -35,7 +35,7 @@ Feature: dalbo pages render
         """
       And it exits 0
 
-    @slice:012c @test-id:PAGES-RENDER-02 @store-setup:with-json
+    @slice:012c @test-id:PAGES-RENDER-02 @store-setup:with-json @test-phase:quick+
     Scenario: a page gone, written again
       Given these slices have been added:
         | slice     | name |

@@ -17,7 +17,7 @@ Feature: the commit-msg hook's merges
 
   Rule: A merge's message is its subject alone
 
-    @slice:029 @test-id:MSG-01 @store-setup:none
+    @slice:029 @test-id:MSG-01 @store-setup:none @test-phase:quick+
     Scenario: a merge with its subject alone
       Given a merge is in progress
       And the commit's message is:

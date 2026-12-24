@@ -58,5 +58,18 @@
   "naked-types": ["root"],
   "code-smells": ["root"],
   "secrets-scan": ["root"],
-  "stress": ["dalbo"]
+  "stress": ["dalbo"],
+  "contract": ["brands", "facts", "limits", "lint", "store-evolu", "store-json", "store-sqlite"],
+  "quick-unit": [
+    "brands",
+    "dalbo",
+    "facts",
+    "limits",
+    "lint",
+    "store-evolu",
+    "store-json",
+    "store-sqlite",
+    "vitest-preset"
+  ],
+  "scenarios-quick": ["dalbo"]
 }

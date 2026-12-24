@@ -1,9 +1,26 @@
 tags: ["library"]
 layer: "library"
+# It uses dalbo-brands, whose tests use it, so its contract would wait for itself and moon refuses the whole graph. Every
+# quick-unit names its code instead (slice-031g).
+workspace:
+  inheritedTasks:
+    exclude: ["contract"]
 tasks:
   # A test reads every task's inputs (slice-031a, item 210), another the names of every package's configs (slice-031e), and
   # another the root's scripts and where each check runs (slice-038a).
   coverage:
+    inputs:
+      [
+        "/.moon/tasks/*.yml",
+        "/.moon/workspace.yml",
+        "/packages/*/moon.yml",
+        "/moon.yml",
+        "/packages/*/vitest*.config.*",
+        "/package.json",
+        "/dev-checks.json",
+      ]
+  # The same, for `pnpm quick`: a test holds the two together (slice-031g).
+  quick-unit:
     inputs:
       [
         "/.moon/tasks/*.yml",
