@@ -366,6 +366,19 @@ importers:
         specifier: workspace:*
         version: link:../vitest-preset
 
+  packages/shared-dalbo-folder:
+    dependencies:
+      dalbo-brands:
+        specifier: workspace:*
+        version: link:../brands
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      dalbo-vitest-preset:
+        specifier: workspace:*
+        version: link:../vitest-preset
+
   packages/store-evolu:
     dependencies:
       '@evolu/common':
@@ -459,6 +472,9 @@ importers:
       dalbo-brands:
         specifier: workspace:*
         version: link:../brands
+      dalbo-shared-dalbo-folder:
+        specifier: workspace:*
+        version: link:../shared-dalbo-folder
       vite:
         specifier: 8.4.1
         version: 8.4.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)

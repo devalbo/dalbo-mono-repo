@@ -1,0 +1,78 @@
+import { randomUUID } from "node:crypto";
+import {
+  checkRunIdSchema,
+  checkRunSchema,
+  type RunAndSuites,
+  type Suite,
+  suiteIdSchema,
+  suiteSchema,
+  type TakenWorker,
+  takenWorkerSchema,
+} from "#src/sharedRecord.contract.ts";
+
+/** Rows of the record as the cases need them (slice-031h2): each whole, but for what's given. */
+
+const AT = "2026-12-24T14:57:00.000Z";
+
+/** A run started by `check`, in `workspace`. */
+export const runOf = (given: Partial<RunAndSuites["run"]> = {}): RunAndSuites["run"] =>
+  checkRunSchema.parse({
+    id: checkRunIdSchema.parse(randomUUID()),
+    who: "cl-rv1",
+    command: "check",
+    purpose: null,
+    workspace: "dalbo-mono-repo",
+    folder: "/repo",
+    branch: null,
+    commit: null,
+    uncommitted: null,
+    format: 1,
+    pid: 400,
+    since: AT,
+    endedAt: null,
+    exitCode: null,
+    ...given,
+  });
+
+/** A suite that waits: it could use 13, and starts with 4 at the least. */
+export const suiteOf = (run: Pick<RunAndSuites["run"], "id">, given: Partial<Suite> = {}): Suite =>
+  suiteSchema.parse({
+    id: suiteIdSchema.parse(randomUUID()),
+    run: run.id,
+    package: "dalbo",
+    tests: "unit",
+    most: 13,
+    least: 4,
+    typed: 0,
+    watching: 0,
+    workspaceMost: null,
+    asked: 1,
+    usualSeconds: null,
+    pid: 412,
+    askedAt: AT,
+    startedAt: null,
+    had: null,
+    done: 0,
+    of: 0,
+    progressAt: null,
+    endedAt: null,
+    ended: null,
+    ...given,
+  });
+
+/** `run` with one suite, which has the workers numbered. */
+export const having = (
+  run: RunAndSuites["run"],
+  numbers: readonly TakenWorker["worker"][],
+  given: Partial<Suite> = {},
+): RunAndSuites => {
+  const suite = suiteOf(run, given);
+  const workers = numbers.map((worker) =>
+    takenWorkerSchema.parse({ worker, suite: suite.id, doing: null, doingSince: null }),
+  );
+  return { run, suites: [{ suite, workers }] };
+};
+
+/** The numbers from 1 to `most`. */
+export const upTo = (most: TakenWorker["worker"]): readonly TakenWorker["worker"][] =>
+  Array.from({ length: most }, (_, at) => at + 1);

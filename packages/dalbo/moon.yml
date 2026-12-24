@@ -28,6 +28,7 @@ tasks:
         "/packages/*/shared-test/**/*",
         "/docs/dalbo/features/**/*",
         "/packages/vitest-preset/src/**/*",
+        "/packages/shared-dalbo-folder/src/**/*",
         "/packages/brands/src/**/*",
         "src/catalog/**/*",
         "package.json",

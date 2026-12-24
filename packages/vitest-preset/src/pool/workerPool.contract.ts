@@ -1,5 +1,22 @@
 import { counted, defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import {
+  MACHINE_FOLDER,
+  MACHINE_SETTINGS_FILE,
+  type MachineSettings,
+  machineSettingsSchema,
+  poolWorkspaceSchema,
+  workersSchema,
+} from "dalbo-shared-dalbo-folder";
 import { z } from "zod";
+
+export {
+  MACHINE_FOLDER,
+  MACHINE_SETTINGS_FILE,
+  machineSettingsSchema,
+  poolWorkspaceSchema,
+  workersSchema,
+};
+export type { MachineSettings };
 
 /**
  * slice-031h: every check on this machine draws its Vitest workers from one pool. By cl-albo1, 2026-12-24, from
@@ -7,39 +24,8 @@ import { z } from "zod";
  * another repo's checks would have to agree with; the rest is bfg's four files, as they are.
  */
 
-/**
- * Under the person's home: what every project on this machine shares, whichever dalbo each has (devalbo, 2026-12-24: "across multiple
- * projects, we might need a shared .dalbo folder"). All that's in it is short-lived, so it can be deleted at any time.
- */
-export const MACHINE_FOLDER = ".dalbo/machine";
 /** In it, the pool. The number goes up when a claim's shape changes, so an older project's checks and a newer one's never misread each other. */
 export const POOL_FOLDER = "workers-1";
-/** Under the home too, and never in the folder above: what the machine's owner sets by hand. */
-export const MACHINE_SETTINGS_FILE = ".dalbo/settings.json";
-
-/** A project, all its worktrees together: written in its own file, so the pool asks git nothing. */
-export const poolWorkspaceSchema = defaultBranded(
-  "PoolWorkspace",
-  z.string().regex(/^[a-z0-9][a-z0-9._-]*$/u),
-).schema();
-
-/**
- * The machine's: how big the pool is, from the cores the machine says it has. Never a repo's: two projects with two sizes would each
- * think the pool another size. With no file, 95. A file that's wrong fails the run, naming its whole path, as nobody in another
- * project will know of it.
- */
-export const machineSettingsSchema = z.strictObject({
-  pool: z.strictObject({
-    /** The pool's size, of the machine's cores, rounded down, and never under 1. */
-    coresPercent: counted("a share of the cores", z.number().int().min(10).max(100)),
-    /**
-     * The most workers the pool ever holds, whatever the share comes to: the smaller of the two is its size. Left out, there's no
-     * such limit (devalbo, 2026-12-24: "even if i have 14 cores, i can give dalbo an upper limit anyway").
-     */
-    maxCoresAllowed: counted("cores, one or more", z.number().int().positive()).optional(),
-  }),
-});
-export type MachineSettings = Inferred<typeof machineSettingsSchema>;
 
 /** At the repo's root, on its own branch with the code, since the tests read it with no dalbo and no `records` there. */
 export const CHECK_WORKERS_FILE = "check-workers.json";
@@ -89,9 +75,6 @@ export const poolClaimSchema = z.strictObject({
   since: counted("a moment, in milliseconds since the epoch", z.number().nonnegative()),
 });
 export type PoolClaim = Inferred<typeof poolClaimSchema>;
-
-/** How many workers a suite has. */
-export const workersSchema = counted("workers, one or more", z.number().int().positive());
 
 /**
  * What a suite got. `no-pool` is the pool's own fault, as a home that can't be written: the suite runs with Vitest's own number of
