@@ -30,7 +30,8 @@ const READ = [
   "no test-id: 1 of 3 scenarios, 2 of 3 tests",
 ];
 
-const wrong = (line: number, ...tags: readonly string[]) => carrying("scenario", line, tags);
+const wrong = (line: Parameters<typeof carrying>[1], ...tags: Parameters<typeof carrying>[2]) =>
+  carrying("scenario", line, tags);
 
 describe("the check's report", () => {
   it("says what it read, and that nothing's wrong", () => {
@@ -62,7 +63,7 @@ describe("the check's report", () => {
       "slice, test-id, command, test-type, test-phase, blocked-by, flaky or store-setup";
     expect(lines.slice(0, -2)).toEqual([
       "test tags: 11 to put right",
-      `  ${file}:1  TAG_NOT_KNOWN  test-phase:chek+: check+, daily+ or by-hand`,
+      `  ${file}:1  TAG_NOT_KNOWN  test-phase:chek+: quick+, check+, daily+ or by-hand`,
       `  ${file}:2  TAG_NOT_KNOWN  AB-03: a tag is group:value, and the groups are ${groups}`,
       `  ${file}:3  TAG_NOT_KNOWN  slice:12: a slice, as 012d`,
       `  ${file}:4  TAG_RETIRED  epic:7: ended by slice-041; write its slice`,

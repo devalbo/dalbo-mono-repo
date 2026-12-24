@@ -36,13 +36,22 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
   filter: `npx vitest run --tagsFilter 'slice:012d'`, `'test-id:TX-02*'`, `'slice:012d && !test-id:TX-02'`. To see what's
   skipped, `npx vitest list --tagsFilter 'blocked-by:*'`; a skipped test that a `shared-test/` declares isn't shown.
 - **A tag can stop a test:** `blocked-by:` anything and `test-phase:by-hand` never run, and `test-phase:daily+` and
-  `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `whole`, or
-  `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
+  `test-type:stress` run in a daily alone. Which run it is, is `DALBO_TEST_RUN`: `check` where it isn't set, `quick`,
+  `whole`, or `daily`; each moon task that runs Vitest names it as an input. A test run by its file and line runs whatever its tags.
 - **The checks are one list,** `DEV_CHECK_TYPES` (`src/daily/devCheck.contract.ts`): in code a check is named by
   `devCheck("coverage")`, and a word that isn't in the list doesn't compile. `dev-checks.json` at the root is where each
   runs, by moon's files, written by `pnpm dev-checks:write`: a package gone from a check is a line in its
   diff. A package's task that only adds inputs to a shared one doesn't count, as moon runs nothing for it once the tag is
   lost, and passes (slice-038a).
+- **`pnpm quick` is what a change is likeliest to break** (`bin/quick.ts`, slice-031g): every static check, the unit tests of the packages
+  changed since `main`, one ordinary scenario for each command, and each edited test by itself. **What uses a changed package is tested
+  only where its contract changed:** its types, what its entry exports by value, its `shared-test/` and its migrations. That's in moon's graph,
+  `.moon/tasks/quick.yml`: `contract` writes one hash, `.check/contract.sum`, and `quick-unit` waits for it by `cacheStrategy: "outputs"`.
+  - It never says it passed, and names what it left out: `pnpm check` runs all of it. The same types behaving differently, as a list in
+    another order, is what it can't see.
+  - **A command has one scenario tagged `@test-phase:quick+`,** its ordinary use, and one that writes reads back what it wrote. `test-tags`
+    refuses a command with none, or with two.
+  - Its runs are kept in `.check/numbers/quick-runs.jsonl`, for how long it usually takes, and moon's whole output in `quick.log` beside it.
 - **The daily's kinds are one list,** `DAILY_KINDS`, each with its moon task in `DAILY_TASKS` (`src/daily/kinds.ts`): a kind
   joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
   whose kind isn't there fails a test.

@@ -1,0 +1,136 @@
+import { defaultBranded, type Inferred, type ShownWords } from "dalbo-brands";
+import { z } from "zod";
+import type { TAG_GROUPS, TaggedInFile, Tagged, TestFile } from "../tags/tags.contract.ts";
+
+/**
+ * slice-031g's contract, as code: what `pnpm quick` is given, what it works out from that, and what it says. Pure, but for
+ * `QuickPorts`. Its meanings are in 031g-quick.contract.md. First what QUICK-01c and QUICK-06 are written to (cl-rv1/392).
+ */
+
+/** Where a value is in what an entry exports, as `DALBO_SQLITE.facts`. */
+export const exportPathSchema = defaultBranded("ExportPath", z.string().min(1)).schema();
+export type ExportPath = Inferred<typeof exportPathSchema>;
+export const valuesTextSchema = defaultBranded("ValuesText", z.string()).schema();
+/**
+ * What an entry exports by value, written out whole: the same for the same values, other for any other. `left`: those
+ * that can't be written and are named; `refused`, any other that can't be.
+ */
+export type ValuesWritten = (
+  entry: object,
+  left: ReadonlySet<ExportPath>,
+) => { readonly text: Inferred<typeof valuesTextSchema>; readonly refused: readonly ExportPath[] };
+
+type Command = Inferred<(typeof TAG_GROUPS)["command"]>;
+/** Each command that hasn't one `quick+` scenario that runs, with those it has: none, or two and more. */
+export type NotOnceQuick = (
+  files: ReadonlyMap<TestFile, TaggedInFile>,
+  commands: ReadonlySet<Command>,
+) => readonly {
+  readonly command: Command;
+  readonly at: readonly Pick<Tagged, "file" | "line">[];
+}[];
+
+export const packageNameSchema = defaultBranded("QuickPackage", z.string().min(1)).schema();
+export type PackageName = Inferred<typeof packageNameSchema>;
+export const changedPathSchema = defaultBranded("ChangedPath", z.string().min(1)).schema();
+export type ChangedPath = Inferred<typeof changedPathSchema>;
+export const lineSchema = defaultBranded("QuickLine", z.int().positive()).schema();
+export const branchSchema = defaultBranded("BaseBranch", z.string().min(1)).schema();
+export const secondsSchema = defaultBranded("Seconds", z.number().nonnegative()).schema();
+export const percentSchema = defaultBranded("Percent", z.number().min(0).max(100)).schema();
+export const testsSchema = defaultBranded("TestsRun", z.int().nonnegative()).schema();
+export const taskSchema = defaultBranded("MoonTask", z.string().regex(/^[\w-]+:[\w-]+$/u)).schema();
+/** A package's folder in `packages/`, as moon names it: `facts`. */
+export const folderSchema = defaultBranded("PackageFolder", z.string().min(1)).schema();
+export type PackageFolder = Inferred<typeof folderSchema>;
+/** A file's text, or what a program wrote. */
+export const fileTextSchema = defaultBranded("FileText", z.string()).schema();
+export type FileText = Inferred<typeof fileTextSchema>;
+
+/** A file changed since the parent branch, uncommitted and new ones too, and which of its lines. */
+export const changedFileSchema = z.strictObject({
+  path: changedPathSchema,
+  lines: z.union([z.enum(["all", "deleted"]), z.array(lineSchema)]),
+});
+export type ChangedFile = Inferred<typeof changedFileSchema>;
+
+/** An edited test to run by itself, unit tests apart, which their package's run has. */
+export const editedTestSchema = z.discriminatedUnion("is", [
+  z.strictObject({
+    is: z.literal("file"),
+    kind: z.enum(["property", "seams", "integration"]),
+    path: changedPathSchema,
+  }),
+  z.strictObject({ is: z.literal("feature"), path: changedPathSchema }),
+  z.strictObject({ is: z.literal("scenarios"), path: changedPathSchema, at: z.array(lineSchema) }),
+]);
+export type EditedTest = Inferred<typeof editedTestSchema>;
+
+/**
+ * A scenario's lines, its tags' first to its last step's or row's; `background` where it's the feature's or a Rule's.
+ * `runs` is false where it, or what it's under, is `blocked-by` or `by-hand`: a line would run it all the same.
+ */
+export const scenarioSpanSchema = z.strictObject({
+  is: z.enum(["scenario", "background", "tags"]),
+  /** The line it's run by: its own, `Scenario:`'s. Vitest finds none by its tags' line or a step's (tried, 2026-12-24). */
+  at: lineSchema,
+  from: lineSchema,
+  to: lineSchema,
+  runs: z.boolean(),
+});
+export type SpansOf = (path: ChangedPath) => readonly Inferred<typeof scenarioSpanSchema>[];
+export type EditedTests = (
+  changed: readonly ChangedFile[],
+  spansOf: SpansOf,
+) => readonly EditedTest[];
+
+/** What a changed file is to the quick run. */
+export const reachSchema = z.enum(["package", "test", "document", "not-looked-at"]);
+export type ReachOf = (path: ChangedPath) => Inferred<typeof reachSchema>;
+
+/** A task as moon's report has it. */
+export const taskRanSchema = z.strictObject({
+  task: taskSchema,
+  how: z.enum(["passed", "failed", "cached", "skipped", "not-started"]),
+  took: secondsSchema,
+});
+export type TaskRan = Inferred<typeof taskRanSchema>;
+
+export const packageChangeSchema = z.strictObject({
+  package: packageNameSchema,
+  what: z.enum(["contract", "internals-only"]),
+  usedBy: z.array(packageNameSchema),
+});
+/** By each package's `contract.sum`, now and at the last quick run whose tasks passed; none before counts as contract. */
+export type PackageChange = Inferred<typeof packageChangeSchema>;
+
+export const quickRunSchema = z.strictObject({
+  changes: z.array(packageChangeSchema),
+  tasks: z.array(taskRanSchema),
+  unitTests: testsSchema,
+  scenarios: testsSchema,
+  edited: z.array(editedTestSchema),
+  notLookedAt: z.array(changedPathSchema),
+  noTestFor: z.array(changedPathSchema),
+  coverage: z
+    .strictObject({ percent: percentSchema, shortIn: z.array(changedPathSchema) })
+    .nullable(),
+  notRun: z.array(z.strictObject({ task: taskSchema, tests: testsSchema.nullable() })),
+  took: secondsSchema,
+});
+export type QuickRun = Inferred<typeof quickRunSchema>;
+
+/** What's printed, and the exit: 1 for a test or a check that failed, 2 for one that couldn't be run. */
+export type QuickSaid = (
+  run: QuickRun,
+  before: readonly Inferred<typeof secondsSchema>[],
+) => {
+  readonly lines: readonly ShownWords[];
+  readonly exit: 0 | 1 | 2;
+};
+
+/** The two things it reaches: git, read alone, and moon. */
+export interface QuickPorts {
+  readonly changedSince: (base: Inferred<typeof branchSchema>) => Promise<readonly ChangedFile[]>;
+  readonly runTasks: (tasks: readonly Inferred<typeof taskSchema>[]) => Promise<readonly TaskRan[]>;
+}

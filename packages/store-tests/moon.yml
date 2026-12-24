@@ -4,7 +4,7 @@ tags: ["library"]
 layer: "automation"
 workspace:
   inheritedTasks:
-    exclude: ["coverage", "exclusions"]
+    exclude: ["coverage", "exclusions", "contract", "quick-unit"]
 tasks:
   integration:
     command: "vitest"

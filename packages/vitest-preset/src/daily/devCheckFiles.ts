@@ -11,6 +11,7 @@ import {
   scriptTextSchema,
 } from "./devCheck.contract.ts";
 import { DAILY_TASKS } from "./kinds.ts";
+import { QUICK_TASKS } from "../quick/tasks.ts";
 import { heldToEveryPackage, heldToForms } from "./moonForms.ts";
 
 /**
@@ -177,6 +178,7 @@ export const devCheckNamesIn = (files: DevCheckFiles): Names => {
       "check:all": namedIn(allScript),
       daily: Object.values(DAILY_TASKS).map((task) => checkNameFoundSchema.parse(task)),
       stress: namedIn(textSchema.parse(scripts["stress"])),
+      quick: QUICK_TASKS.map((task) => checkNameFoundSchema.parse(task)),
     },
     tasks,
     placesNow: placesIn(files),

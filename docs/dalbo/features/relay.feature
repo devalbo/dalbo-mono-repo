@@ -36,7 +36,8 @@ Feature: dalbo relay
         | RELAY-01b | a port as a power | 1e3  | 1e3   |
 
     # On its own, as an Examples cell is trimmed of the spaces it shows.
-    @slice:012b @test-id:RELAY-01c
+    # For `pnpm quick`, a refusal: a relay started runs until it's stopped, and no scenario starts one.
+    @slice:012b @test-id:RELAY-01c @test-phase:quick+
     Scenario: refused: a port with spaces
       When I run:
         """

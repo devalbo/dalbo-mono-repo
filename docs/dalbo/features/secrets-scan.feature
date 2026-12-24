@@ -26,7 +26,7 @@ A file's text is its lines, ` / ` between them, `(blank)` an empty line, `(bytes
 
   Rule: It reads every file git tracks or would add, but the two archives
 
-    @slice:024 @test-id:SCAN-01
+    @slice:024 @test-id:SCAN-01 @test-phase:quick+
     Scenario: a stop in each file read, by its file, line and kind
       Given the repo holds:
         | file                              | holds                   | as            |

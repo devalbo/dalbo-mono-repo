@@ -29,11 +29,19 @@ const SET_NAMES = {
 
 const RUN = testRunOf();
 /** `scenarios-whole`, run by its task with no `DALBO_TEST_RUN`, would be an ordinary check under another name. */
-if (process.env["DALBO_SCENARIOS"] === "whole" && RUN === "check") {
+if (process.env["DALBO_SCENARIOS"] === "whole" && (RUN === "check" || RUN === "quick")) {
   throw new Error(
     "the whole scenarios are run with DALBO_TEST_RUN, whole or daily: pnpm check:all",
   );
 }
+
+/** Each kind of run has a report of its own, so none writes over another's. */
+const REPORT = {
+  quick: "scenarios-quick",
+  check: "scenarios",
+  whole: "scenarios-whole",
+  daily: "scenarios-whole",
+} as const satisfies Record<typeof RUN, Parameters<typeof testReportOf>[0]>;
 
 const FEATURES = join(import.meta.dirname, "..", "..", "docs", "dalbo", "features");
 /** Given to the preset, which hasn't quickpickle. Its second word is whether the text is Markdown. */
@@ -82,7 +90,7 @@ const featureSet = (kind: keyof typeof SET_NAMES): TestProjectInlineConfiguratio
 
 export default settingsOf(import.meta.dirname, {
   reporters: ["default", "json"],
-  outputFile: { json: testReportOf(RUN === "check" ? "scenarios" : "scenarios-whole") },
+  outputFile: { json: testReportOf(REPORT[RUN]) },
   projects: [
     featureSet("sqlite"),
     featureSet("evolu"),
