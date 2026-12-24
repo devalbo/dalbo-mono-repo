@@ -89,4 +89,34 @@ export const VIEW_COMMANDS = [
     concept: "View",
     contract: "view.feature",
   },
+  {
+    id: "view conflicts",
+    group: "view",
+    word: "conflicts",
+    line: "which slices' branches conflict with main, as it is now, and in which files",
+    more: [
+      "with no slice named it's every one that's building, the first started first",
+      "each branch is tried on main alone, so two that conflict with each other aren't found",
+      "conflicts or none, it ends 0; a branch that couldn't be tried says so",
+    ],
+    arguments: [
+      {
+        id: "slice",
+        word: "SLICE",
+        kind: "a slice",
+        line: "a slice to try, in place of every one that's building",
+        needed: false,
+        mark: "safe",
+        many: true,
+      },
+    ],
+    options: [
+      { option: "author", needed: false },
+      { option: "relay", needed: false },
+    ],
+    refuses: ["SLICE_NOT_FOUND"],
+    reads: ["the repo's stores", "git"],
+    concept: "View",
+    contract: "view-conflicts.feature",
+  },
 ] as const;

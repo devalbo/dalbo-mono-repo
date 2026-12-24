@@ -10,15 +10,16 @@ import {
   nameOf,
   optionAsOf,
   optionOf,
-} from "../../catalog/parsers.ts";
-import { commandWords, optionNamed } from "../../catalog/said.ts";
-import { PASSED, refuse, sayUnread, settle, UNABLE } from "../../cli/args.ts";
-import { author, relay, writeOf } from "../../cli/sliceCli.ts";
-import { succeeded } from "../../commands/result.ts";
-import { sliceFactsOf } from "../../commands/sliceView.ts";
-import { withStore } from "../../commands/storeAccess.ts";
-import { recorded } from "../../recording/recorded.ts";
-import { WHY } from "../../recording/why.ts";
+} from "#src/catalog/parsers.ts";
+import { commandWords, optionNamed } from "#src/catalog/said.ts";
+import { PASSED, refuse, sayUnread, settle, UNABLE } from "#src/cli/args.ts";
+import { author, relay, writeOf } from "#src/cli/sliceCli.ts";
+import { succeeded } from "#src/commands/result.ts";
+import { sliceFactsOf } from "#src/commands/sliceView.ts";
+import { withStore } from "#src/commands/storeAccess.ts";
+import { recorded } from "#src/recording/recorded.ts";
+import { WHY } from "#src/recording/why.ts";
+import { VIEW_CONFLICTS } from "./conflictsCli.ts";
 import { NOT_BUILT_YET, PLAN_BROUGHT_BY } from "./roadmapHoles.ts";
 import { broughtSaid, roadmapPrinted } from "./roadmapPrinted.ts";
 import { roadmapAnswer } from "./roadmapRows.ts";
@@ -36,9 +37,10 @@ import {
  * open slices, in an order to read in. Reads, which ask git nothing.
  */
 
-const VIEWS = z
-  .array(viewListedSchema)
-  .parse([{ view: "roadmap", answers: "which slices are open, in an order to read them in" }]);
+const VIEWS = z.array(viewListedSchema).parse([
+  { view: "roadmap", answers: "which slices are open, in an order to read them in" },
+  { view: "conflicts", answers: "which slices' branches conflict with main, as it is now" },
+]);
 
 /** `dalbo view`: each view there is, and what it answers. No store's opened, so it needs no author. */
 export const VIEW = recorded(nameOf("view"), merge(object({ author, relay }), WHY), (ctx) => {
@@ -113,4 +115,8 @@ export const VIEW_ROADMAP = recorded(
 );
 
 /** The `view` group: the longest match, so a view named is read before the list of them. */
-export const VIEW_GROUP = longestMatch(commandOf(ROADMAP, VIEW_ROADMAP.parser), VIEW.parser);
+export const VIEW_GROUP = longestMatch(
+  commandOf(ROADMAP, VIEW_ROADMAP.parser),
+  commandOf("view conflicts", VIEW_CONFLICTS.parser),
+  VIEW.parser,
+);

@@ -92,6 +92,10 @@ One: the command typed at a terminal, beside `view roadmap`, about 1.3 s on 2026
 
 ## What went differently from the plan, and why
 
+- **An end of 1 with a tree and no file is thrown too,** and one of 0 with files (cl-rv1, building): neither says what a conflict is, so neither may read as none.
+- **A slice typed twice is tried once,** and one typed that was never started says `no start kept`, as one that's building does.
+- **The store is closed before git is asked,** so nobody waits for it while the branches are tried.
+
 ## Closeout
 
 ## Retro
@@ -104,4 +108,6 @@ One: the command typed at a terminal, beside `view roadmap`, about 1.3 s on 2026
 - **2026-12-24 (UTC):** read by cl-albo1: the name and the default order settled, the contract check passed.
 - **2026-12-24 (UTC):** a yes from cl-rv1 and cl-ops1 to the first version, with pairs in an order; approved by devalbo cut to `main` alone.
 - **2026-12-24 (UTC):** agreed so by cl-rv1 (607) and cl-ops1 (666), and by cl-vk7 (505) before the cut; their words are in.
-- **Next:** started.
+- **2026-12-24 (UTC):** `main` merged in at `267916e6`, the contract check passed again (cl-rv1).
+- **2026-12-24 (UTC):** steps 2 to 4 built by cl-rv1. The port on this repo's own commits gave the eight files for `c6472c53` and `d28d6742`, none for `7a08dcd5` and `d28d6742`, and left every branch where it was. Ten faults planted in it, ten caught.
+- **Next:** step 1's scenarios, by cl-vk7, read by cl-rp1; then step 5's pages on `records`, and the command by hand on this repo.
