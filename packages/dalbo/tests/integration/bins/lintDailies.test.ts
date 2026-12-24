@@ -1,9 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { tempFolder } from "dalbo-vitest-preset";
-import { describe, expect, it } from "vitest";
+import { PROGRAM_LIMIT_MS, tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * `pnpm lint-dailies` (slice-023b) on a small repo that goes against a rule of each sort, by this repo's own settings: a

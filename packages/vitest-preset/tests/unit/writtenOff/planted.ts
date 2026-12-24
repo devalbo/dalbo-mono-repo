@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { tempFolder } from "../../../src/tempFolders.ts";
+import { tempFolder } from "../../../src/inTests/tempFolders.ts";
 
 /** A real run of Vitest by the preset's settings, over planted tests (slice-040, OFF-05). By cl-vk7, who doesn't build it. */
 

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { firstSeed, generated, generatedAsync, seededRandom } from "../../src/seeded.ts";
+import { firstSeed, generated, generatedAsync, seededRandom } from "../../../src/inTests/seeded.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
 /** Twenty draws below 7 for `seed`. */
-const draws = (seed: number) => {
+const draws = (seed: ReturnType<typeof firstSeed>) => {
   const random = seededRandom(seed);
   return Array.from({ length: 20 }, () => random.below(7));
 };
@@ -19,7 +19,7 @@ describe("a seeded generator (slice-022c, Design 3)", () => {
   });
 
   it("runs a check a case a seed, from DALBO_SEED or 1, and names the seed that fails", () => {
-    const seen: number[] = [];
+    const seen: unknown[] = [];
     generated(3, (random) => {
       seen.push(random.below(1000));
     });
