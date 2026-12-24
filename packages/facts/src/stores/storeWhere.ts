@@ -56,10 +56,13 @@ export const JSON_STORE_FILES = {
   pagesStale: "pages-stale.jsonl",
 } as const;
 
+/** A path as it's given, before a brand takes it. */
+type GivenPath = z.input<typeof filePathSchema>;
+
 /** Whether a path's last part is a store's name: what each path's brand checks. */
 export const isNamed =
   (name: StoreFile) =>
-  (path: string): boolean =>
+  (path: GivenPath): boolean =>
     path.split(/[\\/]/u).at(-1) === name;
 
 /**

@@ -9,17 +9,20 @@ import { isNamed, STORE_FILES } from "./storeWhere.ts";
  * `evoluRelay.ts`'s.
  */
 
+/** An address as it's given, before its brand takes it. */
+type GivenAddress = z.input<z.ZodURL>;
+
 /**
  * An address as the URL standard writes it (`ws://localhost:4499` as `ws://localhost:4499/`); one
  * that isn't a URL as it is, left to the URL's own refusal.
  */
-const writtenOf = (address: unknown): string => {
+const writtenOf = (address: unknown): GivenAddress => {
   const given = String(address);
   return URL.canParse(given) ? new URL(given).href : given;
 };
 
 /** What Evolu refuses in an address the standard writes: a user, a password, a fragment, port 0. */
-const isRelayable = (address: string): boolean => {
+const isRelayable = (address: GivenAddress): boolean => {
   if (!URL.canParse(address)) return true;
   const { username, password, hash, port } = new URL(address);
   return [username, password, hash].every((part) => part === "") && port !== "0";

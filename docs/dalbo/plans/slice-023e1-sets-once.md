@@ -24,7 +24,7 @@ slice-023e's `closed-sets-spelled-once` finds 18 lists written out more than onc
 - [x] **It finds none of the 18,** and a set written twice fails `pnpm check`.
 - [x] **It's a check as the others are:** a `DevCheckType`, a moon task, in `check` and `check:all`. The dailies have no part for it.
 - [ ] **No check is impacted:** `pnpm check:all` passes with the same checks and this one; no approved list has a row more or a count raised; every scenario passes as it was.
-- [x] **Each listed file it edits has no naked type left:** 35 of them, about 175 in all, where the plan counted 16 and 69.
+- [x] **Each listed file it edits has no naked type left:** 37 of them, about 178 in all, where the plan counted 16 and 69.
 - [ ] The docs in the same commits: the concepts' checks and the style guide's line, on `records`, and `AGENTS.md`'s list of checks.
 
 ## Design and contracts
@@ -81,7 +81,7 @@ The check took 0.4 to 1 s in slice-023e.
 
 ## What went differently from the plan, and why
 
-- **Step 1 was 33 files and about 168 types, not 16 and 69,** and two more with the sets, `recording/usage/locksUsage.ts` and `bin/run/scrubCheck.ts`: a brand on a function reaches the fakes and tests that give it words, and those are listed files too. It's one commit, not one for `backup.ts` and one a package, since the parts don't compile apart.
+- **Step 1 was 33 files and about 168 types, not 16 and 69,** and four more with the sets, `recording/usage/locksUsage.ts`, `bin/run/scrubCheck.ts`, and `relayAddress.ts` and `storeWhere.ts` of `facts`: a brand on a function reaches the fakes and tests that give it words, and those are listed files too. It's one commit, not one for `backup.ts` and one a package, since the parts don't compile apart.
 - **The home of `sqlite` and `evolu` is `dalbo-facts`, not `REBUILT_STORES`** (Design 4): `databaseStoreSchema`, every store that holds facts but `jsonl-fs`, made from `heldStoreSchema`. From `migrating/steps.ts`, `facts/layout` would have had to import from `facts/migrating`, which imports from it, and `parent-import` would have gone up. `RebuiltStore` and `Kept` are now names for it.
 - **A backup's time is any name's end,** not only a time as dalbo writes it: a folder a person renamed is listed as before, and a stricter brand would have stopped `facts migrate` there.
 - **`relayPortSchema` was in `dalbo-facts` already,** so `serveRelay`'s port takes its type from there, `RelayPort`, new.
