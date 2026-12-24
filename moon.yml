@@ -46,6 +46,21 @@ tasks:
         "/packages/brands/src/**/*",
         "/pnpm-lock.yaml",
       ]
+  # No `string` or `number` written as a type, but in the files listed when the check came in, each at a count that only
+  # goes down (slice-038b). A lint of its own, judged by limits: it reads git's list of files, tracked or not.
+  naked-types:
+    command: "node"
+    args: ["packages/limits/bin/nakedTypes.ts"]
+    inputs:
+      [
+        "/*.{ts,tsx,mts,cts}",
+        "/packages/**/*.{ts,tsx,mts,cts}",
+        "!/packages/*/coverage/**/*",
+        "/packages/limits/src/nakedTypes/oxlint.json",
+        "/naked-types.approved.json",
+        "/.gitignore",
+        "/pnpm-lock.yaml",
+      ]
   # A package's own limit looser than the style guide's has devalbo's approval, in
   # limits.approved.json; a stricter one is free (slice-017, Design 4).
   limits:
