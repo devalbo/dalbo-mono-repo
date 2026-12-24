@@ -13,6 +13,7 @@ const SOURCES = {
   "src/index.ts": "export const main = 1;\nexport const shared = 2;\n",
   "src/testing/index.ts": "export const shared = 3;\nexport const testOnly = 4;\n",
   "src/extra.ts": "export const extra = 5;\n",
+  "src/ui.css": "export const notCode = 6;\n",
 };
 
 /** What a package at `AT` publishes, its package.json saying `json`. */

@@ -21,10 +21,10 @@ each daily says how many times dalbo's code goes against each of bfg's own rules
 
 ## Done when
 
-- [ ] **The eleven are in `packages/lint`,** with their tests, every type branded, coverage at 100%.
-- [ ] **Each rule is on in the dailies' config,** at warn, with its mark, and counted by `lint-dailies` with the rest.
-- [ ] **`no-throw` is in dalbo's form:** a throw with its reason said passes, any other is counted (slice-023's plan, Design 3), a test for each case there.
-- [ ] **The first count,** each rule's, written below.
+- [x] **The eleven are in `packages/lint`,** with their tests, every type branded, coverage at 100%. _Shown by:_ `packages/lint`'s unit tests, 741 with those there before; `naked-types`.
+- [x] **Each rule is on in the dailies' config,** at warn, with its mark, and counted by `lint-dailies` with the rest. _Shown by:_ `dailiesPlugins.test.ts`, by oxlint's own reading of the config, and `dailyRules.test.ts`.
+- [x] **`no-throw` is in dalbo's form:** a throw with its reason said passes, any other is counted (slice-023's plan, Design 3), a test for each case there. _Shown by:_ `unwritablePlugin.test.ts`.
+- [x] **The first count,** each rule's, written below.
 - [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
 
 ## Design and contracts
@@ -103,6 +103,9 @@ None at all from `boundaries/no-pass-through-in-tests`, `closed-sets/no-enum-as-
 
 | Step | Commit | Verified by | Came back |
 | ---- | ------ | ----------- | --------- |
+
+| 1 to 3 | `840e20a65b1f1cab50818b7a4aa1188f3c7f1ef6` | cl-vk7 | `pnpm check` passed, 56 tasks, 11 of them cached, 8 m 11 s, with `main` at `7e2828bb` |
+| faults | the hand-off's | cl-vk7 | 12 planted in what was rewritten, one at a time: 11 caught; the one missed, a stylesheet read as code, has its case now |
 
 ## What went differently from the plan, and why
 
