@@ -1,38 +1,46 @@
-import { branchNameSchema, type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
+import { branchNameSchema, fileTextSchema, purposeSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { planTitleSchema, shortNameSchema } from "#src/commands/planFile.ts";
+import type { CommandResult } from "#src/commands/result.ts";
+import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { startSlice } from "#src/commands/sliceStart.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import {
-  allOf,
   BRANCH,
   byHand,
   byIn,
+  codeOf,
   endOf,
   FOLDER,
-  MARK,
+  goneFrom,
   PART,
-  PLAN_PATH,
   purposeByHand,
   purposeIn,
   START,
   world,
-  type World,
 } from "#tests/helpers/git/startGit/bothWays.ts";
 import { asked, id, IN_REPO, WRITE } from "#tests/helpers/sliceCommands.ts";
 import { PLAN, start } from "#tests/helpers/sliceStarting.ts";
-import { defineSlice } from "#src/commands/sliceAdd.ts";
-import { purposeSchema } from "dalbo-facts";
 
-const TOOL = toolSchema.parse("git");
-const WORD = toolArgSchema;
+/** A start by `--in` ends as one by hand does, however far an earlier try got (slice-044, START-01 and 03). */
+
 const MAIN = branchNameSchema.parse("main");
-const ok = (result: { readonly success: boolean }) => {
+const ok = <T>(result: CommandResult<T>) => {
   expect(result).toMatchObject({ success: true });
 };
-const codeOf = (result: Awaited<ReturnType<typeof byIn>>) =>
-  result.success ? result.data.is : result.error.code;
+
+/** slice-001 started, its folder taken away, and a part of it added, whose branch is made already or not. */
+const partIn = async (made: boolean) => {
+  const at = await world();
+  ok(await byIn(at));
+  const purpose = purposeSchema.parse("verification");
+  ok(await defineSlice(at.ctx, IN_REPO, WRITE, asked({ parent: id("slice-001"), purpose })));
+  at.git.checkouts.delete(FOLDER);
+  goneFrom(at);
+  const head = at.git.branches.get(BRANCH);
+  if (made && head !== undefined) at.git.branches.set(branchNameSchema.parse(PART), head);
+  return at;
+};
 
 describe("a start by hand and by --in", () => {
   it.each([
@@ -63,26 +71,8 @@ describe("a start by hand and by --in", () => {
 
   it("end the same for a part, from its parent's branch, its own made already or not", async () => {
     // Arrange
-    const part = async (made: boolean) => {
-      const at = await world();
-      ok(await byHand(at));
-      ok(
-        await defineSlice(
-          at.ctx,
-          IN_REPO,
-          WRITE,
-          asked({ parent: id("slice-001"), purpose: purposeSchema.parse("verification") }),
-        ),
-      );
-      at.git.checkouts.pop();
-      for (const file of at.files.keys()) if (file.startsWith(`${FOLDER}/`)) at.files.delete(file);
-      const head = at.git.branches.get(BRANCH);
-      if (made && head !== undefined) at.git.branches.set(branchNameSchema.parse(PART), head);
-      return at;
-    };
-
     for (const made of [false, true]) {
-      const [hand, into] = [await part(made), await part(made)];
+      const [hand, into] = [await partIn(made), await partIn(made)];
 
       // Act
       ok(await purposeByHand(hand, PART, BRANCH));
@@ -92,7 +82,9 @@ describe("a start by hand and by --in", () => {
       expect(endOf(into)).toEqual(endOf(hand));
     }
   });
+});
 
+describe("the two ways compared", () => {
   it("is seen to differ, by a step left out and by a row changed", async () => {
     // Arrange
     const [hand, into] = [await world(), await world()];
@@ -137,12 +129,14 @@ describe("a start by --in, stopped and run again as typed", () => {
       { data: { is: "stopped", at, said: "stopped here" } },
       { data: { at } },
     ]);
-    agains.forEach(ok);
+    for (const each of agains) ok(each);
     const { steps: _steps, ...end } = endOf(whole);
     expect(endOf(still)).toMatchObject(end);
     expect(endOf(moved)).toMatchObject({ ...end, branches: [expect.anything(), end.branches[1]] });
   });
+});
 
+describe("a start by --in, gone on with", () => {
   it("goes on where the plan couldn't be written, and says why", async () => {
     // Arrange
     const at = await world();

@@ -11,16 +11,19 @@ import { gitCodeByHand } from "#src/adapters/git/git.ts";
 import { startInSchema } from "#src/adapters/git/startSteps.contract.ts";
 import { type Context, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { usageSchema } from "#src/cli/words.ts";
+import type { CommandResult } from "#src/commands/result.ts";
 import { defineSlice } from "#src/commands/sliceAdd.ts";
 import { type PurposeStartAsked, startPurpose } from "#src/commands/slicePurpose.ts";
 import { updateSlice } from "#src/commands/sliceSet.ts";
-import { type StartAsked, startSlice } from "#src/commands/sliceStart.ts";
+import { type StartAsked, type Started, startSlice } from "#src/commands/sliceStart.ts";
 import { planPreparing, purposePreparing } from "#src/commands/starting/prepared.ts";
 import { startIn } from "#src/commands/starting/startIn.ts";
 import { splitWords, commandLineSchema } from "#src/recording/typed.ts";
 import { path, workspaceFiles } from "#tests/helpers/fakeContext.ts";
+import type { Word } from "./repo.ts";
 import { startGit } from "./startGit.ts";
 import { asked, id, IN_REPO, set, workspace, WRITE } from "#tests/helpers/sliceCommands.ts";
+import { plainError } from "#tests/helpers/plainError.ts";
 import { PLAN, start, TEMPLATE } from "#tests/helpers/sliceStarting.ts";
 
 /** A slice started both ways, by hand and by `--in`, each in a repo of its own that's the same (slice-044, Validation). */
@@ -34,6 +37,7 @@ export const INSTALL = startInSchema.shape.install.parse({
   words: ["install", "--offline", "--frozen-lockfile"],
   given: { CI: "true" },
 });
+const INTO = { folder: FOLDER, install: INSTALL };
 const USAGE = usageSchema.parse("usage");
 
 /** The repo's files at its first commit, by their names in it. */
@@ -73,7 +77,7 @@ export const world = async (more: Parameters<typeof workspace>[0] = {}) => {
 export type World = Awaited<ReturnType<typeof world>>;
 
 export const START = start({ planFrom: path("/drafts/new.md") });
-const install = { program: "pnpm", args: ["install", "--offline", "--frozen-lockfile"] };
+const installing = { program: "pnpm", args: ["install", "--offline", "--frozen-lockfile"] };
 
 const purposeAsked = (slice: SliceId): PurposeStartAsked => ({
   slice,
@@ -84,13 +88,30 @@ const purposeAsked = (slice: SliceId): PurposeStartAsked => ({
   short: null,
 });
 
+/** What a start by `--in` came to: how far it got, or its refusal's code. */
+export const codeOf = (result: Awaited<ReturnType<typeof byIn>>) =>
+  result.success ? result.data.is : result.error.code;
+
+/** Its refusal, in words; null, it wasn't refused. */
+export const refusal = (result: Awaited<ReturnType<typeof byIn>>) =>
+  result.success ? null : plainError(result.error);
+
+/** A folder gone from the disk, git not told. */
+export const goneFrom = ({ files }: World, folder = FOLDER): void => {
+  for (const file of files.keys()) if (file.startsWith(`${folder}/`)) files.delete(file);
+};
+
 /** By `--in`: one call. */
-export const byIn = (at: World, given: StartAsked = START, folder = FOLDER) =>
+export const byIn = (
+  at: World,
+  given: StartAsked = START,
+  { folder = FOLDER, install = INSTALL }: Partial<typeof INTO> = {},
+) =>
   startIn(
     at.ctx,
     IN_REPO,
     WRITE,
-    { slice: given.slice, folder, install: INSTALL, usage: USAGE },
+    { slice: given.slice, folder, install, usage: USAGE },
     planPreparing(at.ctx, IN_REPO, given),
   );
 
@@ -114,21 +135,21 @@ const linesOf = (printed: readonly ShownWords[]) =>
 const around = async (
   { ctx, printed }: World,
   slice: SliceId,
-  onto: unknown,
-  starting: () => Promise<{ readonly success: boolean }>,
+  onto: Word,
+  starting: () => Promise<CommandResult<Started>>,
 ) => {
-  const run = (tool: unknown, args: readonly unknown[], cwd = FOLDER) =>
+  const run = (tool: Word, args: readonly Word[], cwd = FOLDER) =>
     ctx.processes.run(
       toolSchema.parse(tool),
       args.map((word) => toolArgSchema.parse(word)),
       cwd,
     );
   await run("git", ["worktree", "add", "--detach", FOLDER, onto], path("/repo"));
-  await run(install.program, install.args);
+  await run(installing.program, installing.args);
   const before = printed.length;
   const started = await starting();
   if (!started.success) return started;
-  for (const [program, ...words] of linesOf(printed.slice(before))) await run(program, words);
+  for (const [program, ...words] of linesOf(printed.slice(before))) await run(program ?? "", words);
   return updateSlice(ctx, FOLDER, WRITE, set({ slice, state: "building" }));
 };
 
@@ -161,14 +182,14 @@ export const endOf = (at: World) => ({
     .filter(([file]) => file.startsWith(`${FOLDER}/`))
     .toSorted(([a], [b]) => a.localeCompare(b)),
   branches: [...at.git.branches],
-  folders: at.git.checkouts,
+  folders: [...at.git.checkouts.values()],
 });
 
 /** Everything there is, to see that a refusal changed nothing: but the programs run, which only looked. */
 export const allOf = (at: World) => ({
   files: [...at.files],
   branches: [...at.git.branches],
-  folders: at.git.checkouts.map((each) => ({ ...each })),
+  folders: [...at.git.checkouts.values()],
   rows: [...at.rows.sqlite.keys()],
 });
 

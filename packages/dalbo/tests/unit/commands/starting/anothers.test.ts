@@ -1,7 +1,8 @@
 import { branchNameSchema, type FilePath, filePathSchema, fileTextSchema } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
-import { toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
-import { plainError } from "#tests/helpers/plainError.ts";
+import type { ErrorCode } from "#src/commands/result.ts";
+import type { Word } from "#tests/helpers/git/startGit/repo.ts";
+import { type ProcessOutput, toolArgSchema, toolSchema } from "#src/adapters/ports.ts";
 import { path } from "#tests/helpers/fakeContext.ts";
 import {
   allOf,
@@ -10,8 +11,10 @@ import {
   FOLDER,
   MARK,
   PART,
+  goneFrom,
   PLAN_PATH,
   purposeIn,
+  refusal,
   START,
   world,
   type World,
@@ -23,36 +26,28 @@ import { startSlice } from "#src/commands/sliceStart.ts";
 import { purposeSchema } from "dalbo-facts";
 
 const TITLE = planTitleSchema.parse("Plan the start of things");
-const MAIN = branchNameSchema.parse("main");
+const TOP = path("/repo");
 const more = new Map([[path("more.md"), fileTextSchema.parse("more")]]);
-const inFolder = (name: unknown): FilePath => filePathSchema.parse(`${FOLDER}/${String(name)}`);
+const inFolder = (name: Word): FilePath => filePathSchema.parse(`${FOLDER}/${name}`);
 
 /** A checkout of the repo at `folder`, made as somebody would. */
-const checkedOut = (at: World, folder: FilePath, ...lock: readonly unknown[]) =>
+const checkedOut = (at: World, folder: FilePath, ...lock: readonly Word[]) =>
   at.git.processes.run(
     toolSchema.parse("git"),
     ["worktree", "add", ...lock, "--detach", folder, "refs/heads/main"].map((word) =>
       toolArgSchema.parse(word),
     ),
-    path("/repo"),
+    TOP,
   );
-const marked = (at: World, mark: unknown = MARK) =>
-  checkedOut(at, FOLDER, "--lock", "--reason", mark);
-const refusal = (result: Awaited<ReturnType<typeof byIn>>) =>
-  result.success ? null : plainError(result.error);
-
+const marked = (at: World, mark: Word = MARK) => checkedOut(at, FOLDER, "--lock", "--reason", mark);
 /** Each thing of another's, the refusal it gets, and how it's put there. */
-const ANOTHERS: readonly (readonly [unknown, unknown, (at: World) => Promise<void> | void])[] = [
-  [
-    "a clean folder with no mark",
-    "FOLDER_TAKEN",
-    async (at) => void (await checkedOut(at, FOLDER)),
-  ],
-  [
-    "another start's folder",
-    "FOLDER_TAKEN",
-    async (at) => void (await marked(at, "dalbo slice start slice-002")),
-  ],
+const ANOTHERS: readonly (readonly [
+  Word,
+  ErrorCode,
+  (at: World) => Promise<ProcessOutput | void> | void,
+])[] = [
+  ["a clean folder with no mark", "FOLDER_TAKEN", (at) => checkedOut(at, FOLDER)],
+  ["another start's folder", "FOLDER_TAKEN", (at) => marked(at, "dalbo slice start slice-002")],
   [
     "its folder, a file more in it",
     "FOLDER_TAKEN",
@@ -66,8 +61,9 @@ const ANOTHERS: readonly (readonly [unknown, unknown, (at: World) => Promise<voi
     "FOLDER_TAKEN",
     async (at) => {
       await marked(at);
-      const [, tree] = at.git.checkouts;
-      if (tree !== undefined) tree.head = at.git.grow(branchNameSchema.parse("off"), new Map());
+      const tree = at.git.checkouts.get(FOLDER);
+      const head = at.git.grow(branchNameSchema.parse("off"), new Map());
+      if (tree !== undefined) at.git.checkouts.set(FOLDER, { ...tree, head });
     },
   ],
   ["a folder that's no worktree", "FOLDER_TAKEN", (at) => void at.files.set(inFolder("a.md"), "a")],
@@ -98,6 +94,23 @@ const ANOTHERS: readonly (readonly [unknown, unknown, (at: World) => Promise<voi
     (at) => void at.git.grow(BRANCH, new Map([[path("package.json"), fileTextSchema.parse("{}")]])),
   ],
   [
+    "its branch, its plan's commit changing another file",
+    "BRANCH_EXISTS",
+    async (at) => {
+      const whole = await world();
+      await byIn(whole);
+      const plan = fileTextSchema.parse(whole.files.get(inFolder(PLAN_PATH)));
+      const changed = fileTextSchema.parse("{}");
+      at.git.grow(
+        BRANCH,
+        new Map([
+          [PLAN_PATH, plan],
+          [path("package.json"), changed],
+        ]),
+      );
+    },
+  ],
+  [
     "its branch, with an earlier plan",
     "BRANCH_EXISTS",
     (at) => void at.git.grow(BRANCH, new Map([[PLAN_PATH, fileTextSchema.parse("earlier")]])),
@@ -122,20 +135,24 @@ describe("a start by --in, with something of another's in its way", () => {
   it("never takes the main checkout, on this start's own branch too", async () => {
     // Arrange
     const [clean, own] = [await world(), await world()];
-    const [head, [main]] = [own.git.branches.get(MAIN), own.git.checkouts];
-    if (head !== undefined) own.git.branches.set(BRANCH, head);
-    if (main !== undefined) main.branch = BRANCH;
+    const main = own.git.checkouts.get(TOP);
+    if (main !== undefined) {
+      own.git.branches.set(BRANCH, main.head);
+      own.git.checkouts.set(TOP, { ...main, branch: BRANCH });
+    }
 
     // Act
     const results = [
-      await byIn(clean, START, path("/repo")),
-      await byIn(own, START, path("/repo")),
+      await byIn(clean, START, { folder: TOP }),
+      await byIn(own, START, { folder: TOP }),
     ];
 
     // Assert
     expect(results.map((each) => refusal(each)?.code)).toEqual(["FOLDER_TAKEN", "FOLDER_TAKEN"]);
   });
+});
 
+describe("a start by --in, not as an earlier try was", () => {
   it("names the folder its own branch is checked out in, given another the second time", async () => {
     // Arrange
     const at = await world();
@@ -143,13 +160,11 @@ describe("a start by --in, with something of another's in its way", () => {
     await byIn(at);
 
     // Act
-    const result = await byIn(at, START, path("/w/other"));
+    const result = await byIn(at, START, { folder: path("/w/other") });
 
     // Assert
-    expect(refusal(result)).toMatchObject({
-      code: "BRANCH_EXISTS",
-      message: expect.stringContaining(FOLDER),
-    });
+    expect(refusal(result)?.code).toBe("BRANCH_EXISTS");
+    expect(refusal(result)?.message).toContain(FOLDER);
   });
 
   it("refuses a plan mended between the two, its file written or committed", async () => {
@@ -186,7 +201,7 @@ describe("a start by --in, its folder gone from the disk", () => {
     // Arrange
     const at = await world();
     await (mark === null ? checkedOut(at, FOLDER) : marked(at, mark));
-    for (const file of at.files.keys()) if (file.startsWith(`${FOLDER}/`)) at.files.delete(file);
+    goneFrom(at);
 
     // Act
     const refused = refusal(await byIn(at));
@@ -233,7 +248,9 @@ describe("a start by --in, refused as one by hand is", () => {
       "BRANCH_NOT_FOUND",
     ]);
   });
+});
 
+describe("a part's start by --in", () => {
   it("is refused for a part whose parent isn't started, and one with work on its branch", async () => {
     // Arrange
     const [early, worked] = [await world(), await world()];

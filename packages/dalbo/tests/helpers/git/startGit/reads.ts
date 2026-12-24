@@ -1,5 +1,10 @@
 import { commitSchema, filePathSchema, fileTextSchema } from "dalbo-facts";
-import { type ProcessOutput, type ToolArg, toolArgSchema } from "#src/adapters/ports.ts";
+import {
+  type ProcessOutput,
+  type ToolArg,
+  toolArgSchema,
+  type ToolInput,
+} from "#src/adapters/ports.ts";
 import { gitBlobOf } from "#tests/helpers/fakeCode.ts";
 import { out } from "#tests/helpers/git/scriptedGit.ts";
 import {
@@ -11,6 +16,7 @@ import {
   lineOf,
   nul,
   type Repo,
+  type Word,
 } from "./repo.ts";
 
 /** What the git in memory answers, changing nothing. Null: words it isn't told of. */
@@ -21,7 +27,7 @@ export interface Asked {
   readonly repo: Repo;
   readonly checkout: Checkout;
   readonly words: readonly ToolArg[];
-  readonly input: unknown;
+  readonly input: ToolInput | null;
 }
 type Read = (asked: Asked) => ProcessOutput | null;
 
@@ -82,7 +88,7 @@ const catFile: Read = ({ repo, input }) => {
     : out(`${gitBlobOf(text)} blob ${String(Buffer.byteLength(text))}\n${text}\n`);
 };
 
-export const READS: ReadonlyMap<unknown, Read> = new Map<unknown, Read>([
+export const READS: ReadonlyMap<Word, Read> = new Map<Word, Read>([
   ["status", status],
   ["diff-tree", difference],
   ["rev-list", revList],

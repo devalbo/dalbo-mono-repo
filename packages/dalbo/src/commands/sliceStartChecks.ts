@@ -73,12 +73,16 @@ export interface StartGiven {
   readonly from: PlanSource | null;
 }
 
-/** A matched re-run: when it was first written, and what of it is there already. */
-export interface Again {
+/** What remakes a held start's rows as they are. */
+export interface HeldRows {
   /** The held start's time, so the rows remade are the held ones. */
   readonly at: Timestamp;
   /** Whether the start wrote `planned` too, the slice having no state before it. */
   readonly withPlanned: boolean;
+}
+
+/** A matched re-run: when it was first written, and what of it is there already. */
+export interface Again extends HeldRows {
   /** The plan file is at its path with the held hash: kept, not written. */
   readonly planKept: boolean;
   /** Its branch is made already: git's commands switch to it. */
@@ -210,7 +214,7 @@ export const sameStart = (
   root: FilePath,
   { facts, held, me }: Holding,
   given: StartGiven,
-): CommandResult<Pick<Again, "at" | "withPlanned">> => {
+): CommandResult<HeldRows> => {
   // A start held before slice-003a3 kept its plan's full path: read as a start keeps it now.
   const source = held.planDraftedIn === null ? null : sourceOf(root, held.planDraftedIn);
   const why = differs({ ...held, planDraftedIn: source }, me, given);

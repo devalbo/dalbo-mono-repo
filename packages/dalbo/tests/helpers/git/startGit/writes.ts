@@ -9,8 +9,10 @@ import {
   HEADS,
   inFolder,
   kept,
+  left,
   nul,
   type Repo,
+  type Word,
   written,
 } from "./repo.ts";
 
@@ -21,7 +23,7 @@ type Verb = (repo: Repo, checkout: Checkout, words: readonly ToolArg[]) => Proce
 /** `worktree list --porcelain -z`: a record a folder, each ended by one more NUL. */
 const listed = ({ checkouts }: Repo): ProcessOutput =>
   nul(
-    checkouts.map(({ folder, head, branch, mark }) =>
+    [...checkouts.values()].map(({ folder, head, branch, mark }) =>
       [
         `worktree ${folder}`,
         `HEAD ${head}`,
@@ -33,10 +35,10 @@ const listed = ({ checkouts }: Repo): ProcessOutput =>
     ),
   );
 
-const unlocked = ({ checkouts }: Repo, folder: ToolArg | undefined): ProcessOutput => {
-  const tree = checkouts.find((each) => each.folder === filePathSchema.parse(folder));
+const unlocked = (repo: Repo, folder: ToolArg | undefined): ProcessOutput => {
+  const tree = repo.checkouts.get(filePathSchema.parse(folder));
   if (tree === undefined || tree.mark === null) return fatal(`'${String(folder)}' is not locked`);
-  tree.mark = null;
+  left(repo, tree, { mark: null });
   return out("");
 };
 
@@ -54,7 +56,7 @@ const worktree: Verb = (repo, _checkout, [verb, ...words]) => {
     mark,
     staged: new Map(),
   };
-  repo.checkouts.push(made);
+  left(repo, made, {});
   written(repo, made, head);
   return out("");
 };
@@ -67,15 +69,16 @@ const switched: Verb = (repo, checkout, words) => {
   if (head === null || (making && there !== null)) return fatal(`can't switch to ${branch}`);
   written(repo, checkout, head);
   repo.branches.set(branch, head);
-  Object.assign(checkout, { branch, head });
+  left(repo, checkout, { branch, head });
   return out("");
 };
 
-const added: Verb = ({ held }, checkout, words) => {
+const added: Verb = (repo, checkout, words) => {
   const name = filePathSchema.parse(words[0]);
-  const text = held.get(inFolder(checkout, name));
+  const text = repo.held.get(inFolder(checkout, name));
   if (text === undefined) return fatal(`pathspec '${name}' did not match any files`);
-  checkout.staged = new Map([...checkout.staged, [name, fileTextSchema.parse(text)]]);
+  const staged = new Map([...checkout.staged, [name, fileTextSchema.parse(text)]]);
+  left(repo, checkout, { staged });
   return out("");
 };
 
@@ -84,11 +87,11 @@ const committed: Verb = (repo, checkout) => {
   const files = new Map([...filesAt(repo, checkout.head), ...checkout.staged]);
   const head = kept(repo, { parent: checkout.head, files });
   if (checkout.branch !== null) repo.branches.set(checkout.branch, head);
-  Object.assign(checkout, { head, staged: new Map() });
+  left(repo, checkout, { head, staged: new Map() });
   return out("");
 };
 
-export const WRITES: ReadonlyMap<unknown, Verb> = new Map([
+export const WRITES: ReadonlyMap<Word, Verb> = new Map([
   ["worktree", worktree],
   ["switch", switched],
   ["add", added],

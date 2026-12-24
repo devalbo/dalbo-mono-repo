@@ -8,9 +8,9 @@ import {
 } from "dalbo-facts";
 import { describe, expect, it } from "vitest";
 import { printStartsAgain } from "#src/commands/starting/startsAgain.ts";
-import type { BranchSeen, SliceView } from "../../../src/commands/sliceView.ts";
-import { type FakeCode, fakeContext } from "../../helpers/fakeContext.ts";
-import { IN_REPO, workspace } from "../../helpers/sliceCommands.ts";
+import type { BranchSeen, SliceView } from "#src/commands/sliceView.ts";
+import { type FakeCode, fakeContext } from "#tests/helpers/fakeContext.ts";
+import { IN_REPO, workspace } from "#tests/helpers/sliceCommands.ts";
 
 const MAIN_HEAD = commitSchema.parse("a".repeat(40));
 const BRANCH = branchNameSchema.parse("slice-003-start-it");
@@ -63,7 +63,7 @@ describe("the git commands again", () => {
       view(null),
       view({ kind: "not-made" }, false),
     ]);
-    const again = { slice: "slice-003", branch: BRANCH, onto: MAIN_HEAD, plan: PLAN };
+    const again = { slice: "slice-003", branch: BRANCH, onto: MAIN_HEAD, plan: PLAN, into: null };
     // Not made: made; no commit of its own: switched to (cl-rp1's finding 2).
     expect(fake.startsAsked).toEqual([
       { ...again, made: false },

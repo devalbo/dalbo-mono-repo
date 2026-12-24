@@ -64,7 +64,14 @@ describe("slice start", () => {
     ]);
     expect(fake.files.get(`/repo/${PLANNED.path}`)).toBe(FILLED);
     expect(fake.startsAsked).toEqual([
-      { slice: "slice-001", branch: BRANCH, onto: MAIN_HEAD, plan: PLANNED, made: false },
+      {
+        slice: "slice-001",
+        branch: BRANCH,
+        onto: MAIN_HEAD,
+        plan: PLANNED,
+        made: false,
+        into: null,
+      },
     ]);
   });
 });

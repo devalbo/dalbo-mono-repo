@@ -134,6 +134,12 @@ A start by `--in`, by step, beside the two blocks: slices 023d's and 045b's took
 - **The steps' folder is `src/adapters/git/`, and `git.ts` is in it.** A folder more beside `git.ts` made 13 entries, and a folder may hold 12.
 - **The folder's mark isn't in the contract's file.** It spells `slice start`, and a command's words come from the catalog alone, by a test. Step 3 makes it from there.
 - **`startSlice` is given the plan's hash beside its path,** since the step that writes the plan names it.
+- **A folder that's gone is seen on the disk, not in git's list:** git doesn't call a worktree `prunable` while it's locked, and a start's is locked till its last step.
+- **The steps' times are a `command-block` run named by its words,** `slice start slice-044`, where `dalbo cmd` has a block's id. So `dalbo usage --block` doesn't find it.
+- **By `--in`, the plan is read against the template at the commit the folder is made at,** as a person running it in that folder would have, not the main checkout's.
+- **A draft in the new folder can only be given once that folder is there,** so the first try refuses it, `PLAN_INVALID`, where by hand the folder is made first.
+- **A step that fails isn't a refusal with a code:** it's said, with the step and the program's own words, and nothing in the contract names one.
+- **A start's files are in `src/commands/starting/`,** `sliceStartAgain.ts` among them as `startsAgain.ts`, since `src/commands/` may not grow.
 
 ## Closeout
 
