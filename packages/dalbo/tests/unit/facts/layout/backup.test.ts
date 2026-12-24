@@ -10,7 +10,9 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { counted } from "dalbo-brands";
 import { z } from "zod";
 import { backUp, backupsOf } from "../../../../src/facts/layout/backup.ts";
 import {
@@ -24,11 +26,14 @@ import { FAKE_REPO } from "../../../helpers/fakeLayout.ts";
 import { configOf, VERSION_1 } from "../../../helpers/storeConfigs.ts";
 import { writingStore } from "../../../helpers/sqlite/sqliteFiles.ts";
 
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
+
 const ID = repoIdSchema.parse("0123456789ab");
 const SQLITE = { repo: "dalbo-mono-repo", id: ID, store: "sqlite" } as const;
 const EVOLU = { ...SQLITE, store: "evolu" } as const;
 const NOON = Date.UTC(2026, 11, 13, 12, 0, 0);
-const COUNTS = z.object({ refused: z.number() });
+const COUNTS = z.object({ refused: counted("rows refused", z.number()) });
 
 let place: ReturnType<typeof scratchFolder>;
 let folder: StoreFolder;
@@ -38,7 +43,7 @@ beforeEach(() => {
 });
 
 /** A SQLite file with `rows` rows in table `t`, closed, at mode 600. */
-const sqliteWith = (rows: number): string => {
+const sqliteWith = (rows: z.infer<typeof COUNTS>["refused"]) => {
   const file = join(folder, STORE_FILES.sqlite);
   const db = new DatabaseSync(file);
   db.exec("PRAGMA journal_mode = WAL; CREATE TABLE t (id INTEGER PRIMARY KEY, at, pad TEXT)");
@@ -51,7 +56,7 @@ const sqliteWith = (rows: number): string => {
   return file;
 };
 
-const rowsIn = (file: string): number => {
+const rowsIn = (file: ReturnType<typeof join>) => {
   const db = new DatabaseSync(file, { readOnly: true });
   const { n } = db.prepare("SELECT count(*) AS n FROM t").get() ?? {};
   db.close();

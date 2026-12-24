@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
 import { codeSmellsRun } from "#src/codeSmells/command.ts";
 import { docLinksRun } from "#src/repo/docLinks.ts";
 import { spelledOnceRun } from "#src/repo/spelledOnce.ts";
@@ -10,6 +11,9 @@ import { lintAt } from "../../bin/oxlintAt.ts";
  * Each fixture through the real tool and the command (slice-023a, slice-023e; cl-rp1/510#3): oxlint with its config and
  * the plugin, linkinator, and the parser. Git's list alone is stood in, since no test runs git.
  */
+
+/** Each starts its tool. */
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 describe("code-smells over its fixture", () => {
   it("counts what's there, and refuses each count that isn't its row's", () => {

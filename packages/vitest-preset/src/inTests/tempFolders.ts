@@ -21,24 +21,30 @@ export const tempPrefixSchema = defaultBranded(
 ).schema();
 export type TempPrefix = Inferred<typeof tempPrefixSchema>;
 
+/** A folder made here, whole, as the system named it. */
+const tempFolderSchema = defaultBranded("TempFolder", z.string().min(1)).schema();
+export type TempFolder = Inferred<typeof tempFolderSchema>;
+
 /** The folders made in this test file and not yet removed. */
-const made: string[] = [];
+const made: TempFolder[] = [];
 
 /** A new, empty folder under the system's temp folder, its name starting `prefix`; removed at the file's end. */
-export const tempFolder = (prefix: string): string => {
-  const folder = mkdtempSync(join(tmpdir(), tempPrefixSchema.parse(prefix)));
+export const tempFolder = (prefix: unknown): TempFolder => {
+  const folder = tempFolderSchema.parse(
+    mkdtempSync(join(tmpdir(), tempPrefixSchema.parse(prefix))),
+  );
   made.push(folder);
   return folder;
 };
 
 /** How a folder is removed; given, so a test can hold a removal that fails. */
-export type Remove = (folder: string) => void;
+export type Remove = (folder: TempFolder) => void;
 
 /** Each folder under `folder`, and it, made the owner's to change: a test may have locked one to read only. */
-const unlock = (folder: string): void => {
+const unlock = (folder: TempFolder): void => {
   chmodSync(folder, 0o700);
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
-    if (entry.isDirectory()) unlock(join(folder, entry.name));
+    if (entry.isDirectory()) unlock(tempFolderSchema.parse(join(folder, entry.name)));
   }
 };
 

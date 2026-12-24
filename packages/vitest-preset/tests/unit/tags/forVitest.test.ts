@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tagsForVitest, testRunOf } from "../../../src/tags/forVitest.ts";
 import { packageRootSchema, settingsOf, TAG_GROUPS, tagsOfFeatures } from "../../../src/index.ts";
-import { tempFolder } from "../../../src/tempFolders.ts";
+import { tempFolder } from "../../../src/inTests/tempFolders.ts";
 import { FEATURE, filesOf, parseTo } from "../../helpers/tagged.ts";
 
 /** What Vitest is told of the tags, by which run it is (slice-031f, TAG-05). */
