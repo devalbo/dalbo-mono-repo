@@ -25,14 +25,20 @@ several checks at once, in any worktrees, use most of the machine and never many
 
 ## Done when
 
-- [ ] **Every Vitest run of ours claims its workers from one pool** for the whole machine, 13 here, and gives them back as it ends, passed, failed or killed.
-- [ ] **No long suite runs on fewer than 4,** and each suite says what it got, of how many.
-- [ ] **Three checks at once pass, once:** two `pnpm check` and one `pnpm check:all`, in three worktrees with nothing cached. A failure
-      on a time limit is counted apart from any other. **No other timing is taken** (devalbo, 2026-12-24).
-- [ ] **What's cached doesn't change:** the same files give the same moon hash, whatever the pool gave.
-- [ ] **A test that starts a program has a minute at least,** and a file that starts one with less fails a test. No longer limit there is comes down.
-- [ ] **The pool's own faults fail no suite.**
-- [ ] The docs in the same commits: the README and `AGENTS.md`'s "Running things"; on `records`, `test-design.md` and the check estimates.
+- [x] **Every Vitest run of ours claims its workers from one pool** for the whole machine, 13 here, and gives them back as it ends, passed, failed or killed.
+      Shown: no slot left after the three at once, nor after two suites in two worktrees, never over 13 between them; after a whole run that
+      failed, and after a check stopped partway, the next had all it wanted.
+- [x] **No long suite runs on fewer than 4,** and each suite says what it got, of how many. Shown: in the three at once, each long suite, and each
+      with no usual time yet, had 4 to 13; the four with 1 were known to be short.
+- [x] **Three checks at once pass, once:** two `pnpm check` and one `pnpm check:all`, in three worktrees with nothing cached. A failure
+      on a time limit is counted apart from any other. **No other timing is taken** (devalbo, 2026-12-24). Shown: all three passed, 48 tasks each, no failure of any kind.
+- [x] **What's cached doesn't change:** the same files give the same moon hash, whatever the pool gave. Shown: the two `pnpm check` of the three
+      had the same 48 hashes, their suites given different numbers of workers.
+- [x] **A test that starts a program has a minute at least,** and a file that starts one with less fails a test. No longer limit there is comes down.
+      Shown: `warned.test.ts`, new from slice-040, was refused so, eight tests, till it was given the minute.
+- [x] **The pool's own faults fail no suite.** Shown: with a home that can't be written, `brands`' tests pass and say there's no pool.
+- [ ] The docs in the same commits: the README and `AGENTS.md`'s "Running things"; on `records`, `test-design.md` and the check estimates. Open: `test-design.md`'s words are cl-albo1's, held till
+      this lands. The rest is done.
 
 ## Design and contracts
 
@@ -138,6 +144,7 @@ The load is the mean of the one-minute load, read about each 13 s. The load befo
 | Step | Commit                                     | Verified by         | Came back                                                                                                               |
 | ---- | ------------------------------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | 3    | `01e585c4a94caafd2c450a47d3f74d16fe064bad` | cl-rv1, its builder | `pnpm check --force` passed with the pool and without: 460 s and 447 s, other checks beside both. The step is out since |
+| 5    | `728336684b683f83c8aacca2bfed7d08b3895bcb` | cl-rv1, its builder | Three checks at once passed: `pnpm check:all` in 1,240 s, `pnpm check` in 934 s and 1,358 s                             |
 
 ## What went differently from the plan, and why
 
@@ -154,6 +161,10 @@ The load is the mean of the one-minute load, read about each 13 s. The load befo
 - **More tests had less than the minute than Design 9 names:** 26 files, about 220 tests, most in `integration`, `seams` and the stores'.
 - **A suite with no report wants the whole pool,** and takes what's free once that's its least. bfg's wants half of what's free.
 - **A fault of slice-039's is mended here:** `ExitCode` was defined twice, so no stress case loaded, on `main` too.
+
+- **What the three at once showed, for a slice after this:** two scenario suites held 10 workers, and 3 were free for many minutes while
+  every other suite waited for 4. The small ones waited too, `brands` 13 minutes, as new worktrees have no usual times. devalbo wants
+  the heaviest suites held to fewer, so the lighter ones keep moving (cl-rv1/557).
 
 ## Closeout
 
