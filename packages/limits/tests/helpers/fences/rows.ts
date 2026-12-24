@@ -93,7 +93,9 @@ const STORE_ROWS = [
 
 const PARSER_ROWS = [
   ...rows(
-    ["limits/src/index.ts", "limits/src/planted.ts", "limits/src/packageRules/rules.ts"],
+    ["index", "planted", "lint/readonlyTypes", "packageRules/rules"].map(
+      (name) => `limits/src/${name}.ts`,
+    ),
     whole("vite", "./switchedOff/found.ts", "../switchedOff/found.ts", "#src/switchedOff/found.ts"),
     FENCE["loads the parser"],
   ),

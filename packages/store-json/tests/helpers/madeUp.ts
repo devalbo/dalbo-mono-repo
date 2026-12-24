@@ -51,7 +51,7 @@ export const ANSWER: PageRow = held(
   "cl-vk7",
 );
 export const ANSWERS_1 = pagePathSchema.parse("sliks/answers/by-cl-vk7/msg-1.md");
-const slice = (fields: Parameters<typeof rawRowOf>[1]): PageRow =>
+const slice = (fields: Readonly<Parameters<typeof rawRowOf>[1]>): PageRow =>
   held("sliceAdded", rawRowOf("sliceAdded", fields), "cl-vk7");
 
 export const SLICE_001 = slicePage("slice-001");

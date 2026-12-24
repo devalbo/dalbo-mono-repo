@@ -20,7 +20,7 @@ export const manifestSchema = z.looseObject({
   peerDependencies: listedSchema,
   devDependencies: listedSchema,
 });
-export type Manifest = z.output<typeof manifestSchema>;
+export type Manifest = Inferred<typeof manifestSchema>;
 
 /** The one range that takes a package of this repo as it is here. */
 export const HERE = "workspace:*";

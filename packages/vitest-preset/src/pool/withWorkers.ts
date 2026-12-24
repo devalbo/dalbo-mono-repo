@@ -25,10 +25,16 @@ export const RUN_HAS = "DALBO_RUN_HAS_WORKERS";
 /** Set by `pnpm tests:list`, whose runs skip every test. */
 export const ONLY_LISTS = "DALBO_ONLY_LISTS_TESTS";
 
+const HAS = z.templateLiteral([z.number().int(), " ", z.number().int()]);
+/** What `RUN_HAS` says: a process, and its workers. */
+type Had = z.output<typeof HAS>;
+
 /** This process, and the machine it's on. */
 export interface Host {
-  readonly env: NodeJS.ProcessEnv;
-  readonly argv: NodeJS.Process["argv"];
+  readonly env: Readonly<NodeJS.ProcessEnv>;
+  /** Sets `RUN_HAS` in it, for what this process starts and for its next config. */
+  readonly tell: (had: Had) => void;
+  readonly argv: Readonly<NodeJS.Process["argv"]>;
   readonly pid: PoolClaim["pid"];
   readonly home: () => SlotPath;
   readonly cores: Workers;
@@ -41,6 +47,9 @@ export interface Host {
 
 export const THIS_HOST: Host = {
   env: process.env,
+  tell: (had) => {
+    process.env[RUN_HAS] = had;
+  },
   argv: process.argv,
   pid: process.pid,
   home: homedir,
@@ -55,9 +64,7 @@ export const THIS_HOST: Host = {
   },
 };
 
-const HAD = z
-  .templateLiteral([z.number().int(), " ", z.number().int()])
-  .transform((had) => had.split(" ").map(Number));
+const HAD = HAS.transform((had) => had.split(" ").map(Number));
 
 /** What the run round this one has, or this process already: none in a run nothing of ours started. */
 const hadBy = ({ env }: Host) => {
@@ -139,7 +146,7 @@ const workersFor = (
   const its = got(root, kind, config, host);
   host.say(gotLine(its));
   const workers = its.is === "workers" ? its.workers : undefined;
-  host.env[RUN_HAS] = `${host.pid} ${workers ?? 0}`;
+  host.tell(`${host.pid} ${workers ?? 0}`);
   return workers;
 };
 

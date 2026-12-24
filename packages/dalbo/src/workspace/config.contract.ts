@@ -146,6 +146,12 @@ export const configFileFoundSchema = z.discriminatedUnion("is", [
 ]);
 export type ConfigFileFound = Inferred<typeof configFileFoundSchema>;
 
+/** JSON as the file has it, readonly all the way down: `DeepReadonly` can't be asked of a type that holds itself (slice-040a). */
+export type JsonInFile =
+  | Exclude<z.core.util.JSONType, object>
+  | readonly JsonInFile[]
+  | { readonly [name in z.input<typeof settingNameSchema>]: JsonInFile };
+
 /**
  * A section as the one list holds it, with no shape in its type: sections of different shapes don't come to one type,
  * since `comesTo` takes its own section's settings.
@@ -153,7 +159,7 @@ export type ConfigFileFound = Inferred<typeof configFileFoundSchema>;
 export interface DeclaredSection {
   readonly name: Inferred<typeof sectionNameSchema>;
   /** The settings with this section of the file over what's shipped, and what's wrong there. The shape is tried on the two together. */
-  readonly standing: (inFile: z.core.util.JSONType | undefined) => ConfigShown;
+  readonly standing: (inFile: JsonInFile | undefined) => ConfigShown;
 }
 
 /**

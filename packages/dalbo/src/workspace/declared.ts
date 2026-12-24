@@ -5,6 +5,7 @@ import {
   configProblemSchema,
   configWhyFreeTextSchema,
   type DeclareSection,
+  type JsonInFile,
   settingNameSchema,
   settingShownSchema,
   type SettingStanding,
@@ -27,8 +28,13 @@ const keysOf = <Shape extends z.ZodRawShape>(shape: Shape) => {
   return keys;
 };
 
+/** What's read here of a thing zod found wrong. */
+type Issue = Readonly<Pick<z.core.$ZodIssue, "message">> & {
+  readonly path: readonly PropertyKey[];
+};
+
 /** What zod found wrong, a line: where in the setting, when it's inside one, then what. */
-const whyWrong = ({ issues }: z.ZodError, inside: boolean) =>
+const whyWrong = (issues: readonly Issue[], inside: boolean) =>
   configWhyFreeTextSchema.parse(
     issues
       .map(({ path, message }) =>
@@ -52,10 +58,10 @@ const noneFilledIn = <Shape extends z.ZodRawShape>({ name, schema }: ConfigSecti
 /** What's wrong with a section's settings, each by itself: one that isn't declared, one that isn't what it may be. */
 const wrongAlone = <Shape extends z.ZodRawShape>(
   { name, schema }: ConfigSection<Shape>,
-  given: z.output<typeof settingsSchema>,
+  given: ReadonlyMap<z.input<typeof settingNameSchema>, JsonInFile>,
 ): ConfigShown["problems"] => {
   const shapes = new Map(Object.entries(schema.shape));
-  return Object.entries(given).flatMap(([key, value]) => {
+  return [...given].flatMap(([key, value]) => {
     const shape = shapes.get(key);
     if (shape === undefined) {
       return [configProblemSchema.parse({ is: "not-known", found: `${name}.${key}` })];
@@ -68,7 +74,7 @@ const wrongAlone = <Shape extends z.ZodRawShape>(
             is: "wrong",
             setting: `${name}.${key}`,
             shown: shownOf(value),
-            why: whyWrong(new z.ZodError(read.error.issues), true),
+            why: whyWrong(read.error.issues, true),
           }),
         ];
   });
@@ -77,15 +83,15 @@ const wrongAlone = <Shape extends z.ZodRawShape>(
 /** What's wrong with settings each right alone: held to one another, those not in the file as shipped. */
 const wrongTogether = (
   section: Extract<ConfigShown["problems"][number], { is: "not-together" }>["section"],
-  read: z.ZodSafeParseResult<object>,
+  issues: readonly Issue[],
 ): ConfigShown["problems"] =>
-  read.success
+  issues.length === 0
     ? []
     : [
         {
           is: "not-together",
           section,
-          why: whyWrong(new z.ZodError(read.error.issues), false),
+          why: whyWrong(issues, false),
         },
       ];
 
@@ -106,10 +112,10 @@ export const declared: DeclareSection = (section) => {
         [...shipped].map(([key, value]) => [key, given.has(key) ? given.get(key) : value]),
       );
       const now = schema.safeParse(settings);
-      const alone = wrongAlone(section, read.data);
+      const alone = wrongAlone(section, given);
       const problems = alone.some(({ is }) => is === "wrong")
         ? alone
-        : [...alone, ...wrongTogether(name, now)];
+        : [...alone, ...wrongTogether(name, now.error?.issues ?? [])];
       const standing = keysOf(schema.shape).map((key): SettingStanding => ({
         name: settingNameSchema.parse(`${name}.${key}`),
         about: about[key],
