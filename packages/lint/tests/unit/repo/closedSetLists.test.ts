@@ -23,6 +23,7 @@ describe("the closed sets a source spells out", () => {
   it.each([
     { what: "a string union", text: 'type Side = "second" | "first";' },
     { what: "a z.enum list", text: 'const side = z.enum(["second", "first"]);' },
+    { what: "a z.literal list", text: 'const side = z.literal(["second", "first"]);' },
     { what: "a literal list", text: 'const SIDES = ["second", "first"];' },
     { what: "a literal list with `as const`", text: 'const SIDES = ["second", "first"] as const;' },
     {
@@ -37,6 +38,7 @@ describe("the closed sets a source spells out", () => {
   it.each([
     { what: "a number union", text: "type Seats = 10 | 9;" },
     { what: "a number list", text: "const SEATS = [10, 9];" },
+    { what: "a z.literal list of numbers", text: "const seats = z.literal([10, 9]);" },
   ])("finds $what, its members sorted as numbers", ({ text }) => {
     // Act, Assert
     expect(membersIn(text)).toStrictEqual([[9, 10]]);
@@ -53,6 +55,7 @@ describe("the closed sets a source spells out", () => {
     { what: "a single string", text: 'const ONE = ["one"];' },
     { what: "an enum of something else", text: "const side = z.enum(SIDES);" },
     { what: "another call", text: 'const side = z.union(["a", "b"]);' },
+    { what: "a z.literal of one", text: 'const side = z.literal("one");' },
     { what: "an enum of nothing", text: "const side = z.enum();" },
     { what: "a computed enum", text: 'const side = z["enum"](["a", "b"]);' },
     { what: "a declarator with no value", text: "let side;" },

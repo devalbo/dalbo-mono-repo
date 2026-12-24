@@ -1,6 +1,6 @@
 /** From bfg-mono-repo's tooling/scripts/src/ratchets/codeSmells/command.ts at 7ce6e0de0. */
 import { parseArgs } from "node:util";
-import { shownWords } from "dalbo-brands";
+import { shownWords, type CheckExit } from "dalbo-brands";
 import type { ShownWords } from "dalbo-brands";
 import { fileTextSchema, folderPathSchema, readJson } from "dalbo-limits";
 import type { FileText, FolderPath, PortsAt, RepoPath } from "dalbo-limits";
@@ -23,7 +23,7 @@ export const USAGE = shownWords(
 
 /** What the command says, and its exit: 0 as it should be, 1 not, 2 when oxlint or git couldn't run. */
 export interface Answer {
-  readonly exit: 0 | 1 | 2;
+  readonly exit: CheckExit;
   readonly lines: readonly ShownWords[];
 }
 

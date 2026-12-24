@@ -7,7 +7,7 @@ import type { ArrayExpressionElement, Comment, Expression, Span, TSType } from "
 import { z } from "zod";
 
 /**
- * The closed sets a source spells out: a union of literals, a `z.enum` list or a list of literals. Each set is spelled
+ * The closed sets a source spells out: a union of literals, a `z.enum` or `z.literal` list or a list of literals. Each set is spelled
  * out once, and everything else derives from that one. Two lists with the same members are one set written twice,
  * unless one says it's a different set that happens to share them: a `distinct set:` comment, with its reason, just
  * above the statement it's in.
@@ -69,12 +69,12 @@ const unwrapped = (expression: Expression): Expression =>
     ? unwrapped(expression.expression)
     : expression;
 
-/** Whether `callee` is `….enum`, as in `z.enum([...])`. */
-const isEnumCall = (callee: Expression): boolean =>
+/** Whether `callee` is `….enum` or `….literal`, as in `z.enum([...])` and `z.literal([...])`. */
+const isListCall = (callee: Expression): boolean =>
   callee.type === "MemberExpression" &&
   !callee.computed &&
   callee.property.type === "Identifier" &&
-  callee.property.name === "enum";
+  (callee.property.name === "enum" || callee.property.name === "literal");
 
 /** The line `offset` is on in `text`. */
 const lineAt = (text: FileText, offset: Span["start"]): ListPlace["line"] =>
@@ -110,7 +110,7 @@ export const closedSetListsIn = ({ path, text }: SourceFile): readonly ClosedSet
     },
     CallExpression: (node) => {
       const [first] = node.arguments;
-      if (isEnumCall(node.callee) && first?.type === "ArrayExpression")
+      if (isListCall(node.callee) && first?.type === "ArrayExpression")
         keep(node.start, first.elements.map(valueOfElement));
     },
     VariableDeclarator: (node) => {
