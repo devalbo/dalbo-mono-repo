@@ -161,6 +161,13 @@ export const OPTIONS = [
     mark: "safe",
   },
   {
+    id: "in",
+    word: "--in",
+    kind: "a folder",
+    line: "the folder to start it in: made, installed, and each git step run there",
+    mark: "safe",
+  },
+  {
     id: "plan-from",
     word: "--plan-from",
     kind: "a file",
