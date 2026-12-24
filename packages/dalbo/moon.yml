@@ -61,6 +61,9 @@ tasks:
         "bin/**/*",
         # `pnpm tests:list`, which one of these runs (slice-031e).
         "/packages/vitest-preset/bin/testsList.ts",
+        # `pnpm dead-code`, and the settings it reads, which another runs (slice-023c).
+        "/packages/vitest-preset/bin/deadCode.ts",
+        "/knip.jsonc",
         "package.json",
         "vitest.integration.config.ts",
         "/packages/*/package.json",

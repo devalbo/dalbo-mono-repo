@@ -1,0 +1,86 @@
+import { spawnSync } from "node:child_process";
+import {
+  copyFileSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+import { tempFolder } from "dalbo-vitest-preset";
+import { describe, expect, it } from "vitest";
+
+/**
+ * `pnpm dead-code` (slice-023c) on a small repo with one of each thing knip finds, read by this repo's own knip.jsonc: so
+ * a run that reads nothing, or settings that stop finding a kind, fail here.
+ */
+
+const HERE = realpathSync(import.meta.dirname);
+const REPO = HERE.slice(0, HERE.indexOf("/packages/"));
+const DEAD_CODE = join(REPO, "packages/vitest-preset/bin/deadCode.ts");
+
+const FILES = {
+  "package.json": `{ "name": "small", "private": true, "type": "module" }`,
+  "pnpm-workspace.yaml": "packages:\n  - packages/*\n",
+  "packages/one/package.json": `{ "name": "one", "type": "module", "dependencies": { "nobody-imports": "1.0.0" } }`,
+  "packages/one/bin/run.ts": `import { used } from "../src/words.ts";\nimport "not-listed";\nused();\n`,
+  "packages/one/src/words.ts": `export const used = () => 1;
+export const onlyTested = () => 2;
+export const unused = () => 3;
+export type Unused = "unused";
+`,
+  "packages/one/src/alone.ts": "export const alone = 1;\n",
+  "packages/one/tests/unit/words.test.ts": `import { onlyTested } from "../../src/words.ts";\nonlyTested();\n`,
+} as const;
+
+const made = () => {
+  const root = realpathSync(tempFolder("dalbo-dead-code-"));
+  for (const [path, text] of Object.entries(FILES)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  copyFileSync(join(REPO, "knip.jsonc"), join(root, "knip.jsonc"));
+  symlinkSync(join(REPO, "node_modules"), join(root, "node_modules"));
+  return root;
+};
+const deadCode = (root: ReturnType<typeof made>) =>
+  spawnSync(process.execPath, [DEAD_CODE, root], { encoding: "utf8" });
+
+describe("pnpm dead-code", () => {
+  it("finds one of each, and says which only a test uses", () => {
+    const { status, stdout, stderr } = deadCode(made());
+    expect(stderr).toBe("");
+    expect(status).toBe(0);
+    const { version }: { version: unknown } = JSON.parse(
+      readFileSync(join(REPO, "node_modules/knip/package.json"), "utf8"),
+    );
+    const at = "packages/one";
+    const everything = { foundBy: "everything" };
+    expect(JSON.parse(stdout)).toEqual({
+      knipVersion: version,
+      found: [
+        { kind: "unlisted", file: `${at}/bin/run.ts`, name: "not-listed", ...everything },
+        { kind: "dependency", file: `${at}/package.json`, name: "nobody-imports", ...everything },
+        { kind: "file", file: `${at}/src/alone.ts`, name: null, ...everything },
+        {
+          kind: "export",
+          file: `${at}/src/words.ts`,
+          name: "onlyTested",
+          foundBy: "production",
+        },
+        { kind: "export", file: `${at}/src/words.ts`, name: "unused", ...everything },
+        { kind: "type", file: `${at}/src/words.ts`, name: "Unused", ...everything },
+      ],
+    });
+  });
+
+  it("exits 2, and prints nothing to keep, where knip can't run", () => {
+    const root = made();
+    writeFileSync(join(root, "knip.jsonc"), "{ not settings");
+    const { status, stdout, stderr } = deadCode(root);
+    expect(status).toBe(2);
+    expect(stdout).toBe("");
+    expect(stderr).toContain("dead-code: knip couldn't run, or be read");
+  });
+});

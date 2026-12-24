@@ -46,6 +46,9 @@ runs its property tests by the tag `property` in its `moon.yml` (`.moon/tasks/pr
 - **The daily's kinds are one list,** `DAILY_KINDS`, each with its moon task in `DAILY_TASKS` (`src/daily/kinds.ts`): a kind
   joins `pnpm daily` (`bin/daily.ts`) and `pnpm tests:list` (`bin/testsList.ts`) by a line in each, and a package's config
   whose kind isn't there fails a test.
+- **`pnpm dead-code`** (`bin/deadCode.ts`, slice-023c) is the daily's list of what nothing uses, files, exports, types and
+  dependencies, and of what only a test uses, by knip run twice. It prints one JSON object, `deadCodeDailySchema`, and exits 0 whatever it
+  found; 2, with nothing on stdout, where knip couldn't run. What knip can't see has its line in the root's `knip.jsonc`, with why.
 - **`featureTags`,** a plugin put after quickpickle's, gives a feature's scenarios their tags and their own lines, so
   `a.feature:34` runs that one. `tagsOfFeatures` is their list.
 - **`tagFaults` and `tagsReport`** are the check, run by dalbo's `test-tags` task over every package's tests: a tag not in the

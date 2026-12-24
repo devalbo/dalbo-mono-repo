@@ -58,14 +58,25 @@ A file nothing imports, an export only a test uses and a dependency nobody impor
 
 ## Timings
 
-Its time over every package, written here.
+- **Both runs at once, over every package:** 2.6 s with the machine nearly free, 8.4 s beside a whole check, 2026-12-24.
 
 ## Verification record
 
 | Step | Commit | Verified by | Came back |
 | ---- | ------ | ----------- | --------- |
 
+**What it first finds,** at `74aafa2e` with knip 6.57.0, the same as Design 6 has from 6.52.0: 6 exports and 50 types nothing uses; 22
+exports and 2 types only tests use; no file; five libraries, `dalbo-brands` in `packages/store-tests`, and `stylelint`, its two
+configs and `postcss-html` in the root. slice-023c1 clears them.
+
 ## What went differently from the plan, and why
+
+- **`pnpm dead-code`, a script, and no moon task** (step 2). A moon task has to be in `DEV_CHECK_TYPES` and be run by a check, and this
+  passes whatever it finds, so it's no check. moon would also put its own words before each line of the JSON.
+- **`AGENTS.md`'s list has a line for it,** as it has for `pnpm tests:list`.
+- **A kind the contract hasn't is refused, exit 2,** where knip finds some: `knip.jsonc` turns the rest off, and a new knip may add one.
+- **`stylelint` is turned off in `knip.jsonc`,** knip's reader of its config and not the library: with it, the config kept its
+  libraries looking used.
 
 ## Closeout
 
@@ -77,4 +88,6 @@ Its time over every package, written here.
 
 - **2026-12-24 (UTC):** drafted by cl-albo1, put first by devalbo.
 - **2026-12-24 (UTC):** agreed by cl-rp1 and cl-ops1, tried on `main`, shown to devalbo and approved.
-- **Next:** started from `main` at `74aafa2e`; handed to cl-ops1.
+- **2026-12-24 (UTC), 02:46:** kicked off by cl-ops1, who builds it; cl-rp1 reviews. bfg's file copied, then cut; both runs read into the
+  contract; the fixture finds one of each.
+- **Next:** `pnpm check`, then handed to cl-rp1.
