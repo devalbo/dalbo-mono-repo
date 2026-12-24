@@ -21,10 +21,10 @@ slice-023e's `closed-sets-spelled-once` finds 18 lists written out more than onc
 
 ## Done when
 
-- [ ] **It finds none of the 18,** and a set written twice fails `pnpm check`.
-- [ ] **It's a check as the others are:** a `DevCheckType`, a moon task, in `check` and `check:all`. The dailies have no part for it.
+- [x] **It finds none of the 18,** and a set written twice fails `pnpm check`.
+- [x] **It's a check as the others are:** a `DevCheckType`, a moon task, in `check` and `check:all`. The dailies have no part for it.
 - [ ] **No check is impacted:** `pnpm check:all` passes with the same checks and this one; no approved list has a row more or a count raised; every scenario passes as it was.
-- [ ] **Each listed file it edits has no naked type left:** 16 of them, 69 in all, `facts/layout/backup.ts` 19 of those.
+- [x] **Each listed file it edits has no naked type left:** 35 of them, about 175 in all, where the plan counted 16 and 69.
 - [ ] The docs in the same commits: the concepts' checks and the style guide's line, on `records`, and `AGENTS.md`'s list of checks.
 
 ## Design and contracts
@@ -73,10 +73,25 @@ The check took 0.4 to 1 s in slice-023e.
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step | Commit                   | Verified by                                                                                                                                                         | Came back                                          |
+| ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 1    | `287d7687`               | cl-vk7: typecheck, lint, `dalbo`'s 1,969 unit tests at 100%, `store-sqlite`'s 171, the migrate, export and backup scenarios (27)                                    | passed; seven smell counts came down, none went up |
+| 2    | `c2fe6425` to `05f6cd4e` | cl-vk7: typecheck, lint and unit tests of all eight packages, at 100%                                                                                               | passed; the check finds none, from 18              |
+| 3    | the check's commit       | cl-vk7: `moon run :closed-sets-spelled-once` on the right code, then with a set of `facts`' written again in `store-json`, then the exits written again in `limits` | passed; failed each time, naming both places       |
 
 ## What went differently from the plan, and why
+
+- **Step 1 was 33 files and about 168 types, not 16 and 69,** and two more with the sets, `recording/usage/locksUsage.ts` and `bin/run/scrubCheck.ts`: a brand on a function reaches the fakes and tests that give it words, and those are listed files too. It's one commit, not one for `backup.ts` and one a package, since the parts don't compile apart.
+- **The home of `sqlite` and `evolu` is `dalbo-facts`, not `REBUILT_STORES`** (Design 4): `databaseStoreSchema`, every store that holds facts but `jsonl-fs`, made from `heldStoreSchema`. From `migrating/steps.ts`, `facts/layout` would have had to import from `facts/migrating`, which imports from it, and `parent-import` would have gone up. `RebuiltStore` and `Kept` are now names for it.
+- **A backup's time is any name's end,** not only a time as dalbo writes it: a folder a person renamed is listed as before, and a stricter brand would have stopped `facts migrate` there.
+- **`relayPortSchema` was in `dalbo-facts` already,** so `serveRelay`'s port takes its type from there, `RelayPort`, new.
+- **The tests for `z.literal([…])` are the builder's,** four lines in the tables cl-rv1's cases are in; the reviewer may want its own.
+- **The guide's words wait for the land,** as the guide says what's on `main`; they're below, for cl-albo1.
+
+### The guide's words, for when it lands
+
+- **The style guide:** **A closed set is written once** (slice-023e1; `closed-sets-spelled-once`): two or more words or numbers, in a union, a `z.enum`, a `z.literal` or a list. Its home is where its value is made, a list, and its type comes from the list; everywhere else imports it. Some fields picked from a type are a set too: name the picked type once, beside its source. Two sets that mean different things and only happen to match say `distinct set: <why>` in a comment above one, never to quiet a find.
+- **The concepts' checks:** **closed sets, each written once** (`closed-sets-spelled-once`; slices 023e and 023e1): the same words or numbers written out in full in two places in the packages' `src/` fail `pnpm check`, naming every place, since one changed alone is a bug that compiles.
 
 ## Closeout
 
@@ -89,4 +104,5 @@ The check took 0.4 to 1 s in slice-023e.
 - **2026-12-24 (UTC):** asked for by devalbo; each of the 18 read, and drafted, by cl-albo1.
 - **2026-12-24 (UTC):** added to dalbo; read by cl-vk7, cl-ops1 and cl-rp1, each a yes, with what they found in it.
 - **2026-12-24 (UTC):** approved by devalbo.
-- **Next:** started from slice-023e's branch.
+- **2026-12-24 (UTC):** built by cl-vk7 on slice-023e's `bf96d8e3`: 18 to 0, and in `check` and `check:all`.
+- **Next:** the review, by cl-rp1; then one candidate with slice-023e, with `pnpm check:all` on it.
