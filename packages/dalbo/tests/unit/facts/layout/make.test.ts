@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { factsOver } from "../../../../src/adapters/facts.ts";
 import { configText } from "../../../../src/facts/layout/make.ts";
 import {
@@ -23,6 +24,9 @@ import { jsonRootSchema } from "dalbo-store-json";
 import { migrationNameSchema, storeConfigSchema } from "../../../../src/facts/layout/config.ts";
 import type { BackupOf } from "../../../../src/facts/layout/backup.ts";
 import { StoreLocked } from "../../../../src/facts/layout/lock.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 const AUTHOR = agentSchema.parse("cl-vk7");
 const facts = factsOver(factsGiven());

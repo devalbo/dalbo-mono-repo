@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { PROGRAM_LIMIT_MS } from "../../../../src/inTests/programLimit.ts";
 import { z } from "zod";
 import {
   BFG_CATEGORIES,
@@ -14,6 +15,9 @@ import {
   SMELLS,
 } from "../../../../src/daily/lintCounts/dailyLint.ts";
 import { DAILY_RULES } from "../../../../src/daily/lintCounts/dailyRules.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
  * The dailies' list against bfg-mono-repo's settings, `pnpm check`'s own, and the rules this oxlint has (slice-023b): so

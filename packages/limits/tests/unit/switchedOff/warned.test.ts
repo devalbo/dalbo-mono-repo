@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
+import { describe, expect, it, vi } from "vitest";
 import { linted } from "./linted.ts";
+
+// Its tests start programs (slice-031h).
+vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /** OFF-05 (slice-040), the lint's half: what would switch it off without a comment, in the repo's own config. */
 

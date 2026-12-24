@@ -41,7 +41,7 @@ const byId = <R extends { readonly id: FactId }>(rows: readonly R[]): readonly R
   rows.toSorted((a, b) => a.id.localeCompare(b.id));
 
 /** Facts as they're listed once agent A has written them. */
-const rowsByA = <F extends { readonly type: string }>(facts: readonly F[]) =>
+const rowsByA = <F extends { readonly type: unknown }>(facts: readonly F[]) =>
   facts.map((fact) => {
     const { type: _type, ...fields } = fact;
     return { ...fields, id: idOf(fact, AGENT_A), author: AGENT_A };
@@ -177,8 +177,8 @@ const sharingBetweenAuthors = (fresh: Fresh) => {
 
 /** The two places a command writes from. */
 const WHERE: readonly (readonly [
-  string,
-  (store: FactStore<DalboFacts>, write: () => Promise<unknown>) => Promise<unknown>,
+  where: unknown,
+  writing: (store: FactStore<DalboFacts>, write: () => Promise<unknown>) => Promise<unknown>,
 ])[] = [
   ["outside exclusive", (_store, write) => write()],
   ["under exclusive", (store, write) => store.exclusive(write)],
@@ -250,7 +250,8 @@ export const factStoreContract = (
     });
     // No other process can open the memory store.
     if (kind !== "memory") {
-      describe("beside another dalbo", () => {
+      // Its tests start another, and a test that starts a program has a minute at least (slice-031h).
+      describe("beside another dalbo", { timeout: 60_000 }, () => {
         withAnother(kind, fresh);
       });
     }

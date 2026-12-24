@@ -24,11 +24,34 @@ marked `only`:** `allowOnly` is false for every run.
 A file left out of coverage is listed in `coverageExclusions`, and needs devalbo's approval, with why.
 
 **A test's temp folder** is `tempFolder("<prefix>-")`: made under the system's temp folder, and removed at its file's end by
-`tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
+`inTests/tempCleanup.ts`, the setup file every kind's run takes, each folder inside made writable first; a removal that fails
 fails the file, saying which. **A run's own setup files are added to it,** never put in its place: `settingsOf` adds them, and a run with
 `projects` of its own gives each `setupFilesWith(…)` (slice-031a). The lint refuses `mkdtemp` in a package's `tests/` (slice-022a, A13). **A test's own
 timings:** `stopwatch()` times each step it's given, and `keepTimings` writes them to `.check/numbers/timings/<file>.json`,
 a file per test file, never asserted on (slice-022a, Designs 1 and 4).
+
+**Every run's workers come from one pool, the machine's** (slice-031h; `src/pool/`, from bfg-mono-repo's): `withWorkers` lays them
+over a config, in `packageConfig` and the others here, and in dalbo's scenarios' and stress's configs. A worker is a small file in
+`~/.dalbo/machine/workers-1/`, naming the process that has it, so a killed run's are free again; all of `~/.dalbo/machine/` can be
+deleted at any time. A suite asks by its usual time, its test files' times summed from its last whole run that passed, kept in
+`.check/numbers/<kind>-usual.json`; what each file takes to start isn't in it. A short one never waits, and has one worker at least. A
+long one waits a tenth of its usual time for all it wants, then for its least, however long, and each minute says who holds them. One
+with no usual time yet waits for its least alone. A run of part of a suite, a file or a `-t`, neither sets that time nor goes by it:
+it takes up to a long suite's least, and never waits. None asks for more than its files. It keeps what it starts with, and says it:
+`4 of 13 workers`. Only a run about to run its tests claims: not `pnpm tests:list`, knip, a Vitest a test starts, or one left watching, as a plain `vitest` is only in a person's terminal. `--maxWorkers=` typed is
+what Vitest goes by, and the most the run claims, as for `pnpm stress`.
+
+- **The machine's settings,** `~/.dalbo/settings.json`, `{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }`: the pool's share of the
+  cores, 95 with no file; and the most it ever holds, if it's given.
+- **The workspace's,** `check-workers.json` at the root: `longFromSeconds` and `leastForLong`, and `maxWorkersAllowed`, if it's given, the
+  most all this repo's worktrees hold at once. It's in no task's inputs, on purpose: workers change how long a suite takes, not
+  what it shows.
+- Either one wrong fails the run, naming the file. The pool's own fault, as a home that can't be written, fails none: it says why, and
+  Vitest picks its own number.
+
+**A test that starts a program has a minute at least** (slice-031h; `src/inTests/programLimit.ts`): one with less is refused as it
+starts it, by name. `vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS })` gives a file's tests the minute. A program started in a hook, or
+by `exec` through `promisify`, isn't seen, so those are for review.
 
 **Property tests' seed:** `generated(cases, check)` runs a check a case a seed, from `DALBO_SEED` or 1, and names the seed
 that fails, so `DALBO_SEED=<seed>` runs it first; `generatedAsync` for a check that waits; `seededRandom` alone. A package
