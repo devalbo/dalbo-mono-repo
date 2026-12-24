@@ -315,6 +315,13 @@ Feature: dalbo view questions
         - **Asked:** {{today}}.
         - **Blocks:** its close
         - **Answered** in part: the second.
+
+        ### cl-rp1 ask 4: these eight?
+
+        - **Kind:** decide.
+        - **Asked:** {{today}}.
+        - **Blocks:** its docs
+        - **Answer to 1, 2, 3 and 8:** taken.
         """
       When I run "pnpm dalbo view questions --author devalbo"
       Then it prints:
@@ -323,6 +330,7 @@ Feature: dalbo view questions
         cl-rp1/1  decide  2 days   its start  the name, and the order?
         cl-rp1/2  decide  1 day    its land   both lists?
         cl-rp1/3  decide  today    its close  the three proposals?
+        cl-rp1/4  decide  today    its docs   these eight?
         """
       And it exits 0
 

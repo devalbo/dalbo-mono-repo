@@ -24,9 +24,12 @@ const HEADING = /^(?<level>#{2,4}) (?:(?<asker>\S+) )?ask (?<number>\d+)\b[:.]? 
 /** Where it stands, after its question: the word set off, then nothing, or a day and whatever follows it. */
 const STANDS =
   /(?:[-–—] |\(| {2,}|\| *)(?<word>done|closed|answered|dropped|open|later)(?:\)?|[ ,]+\d{4}-\d\d-\d\d\b.*)$/iu;
-/** A line of its body that closes it; not one part's answer, whose number has one or two digits, wherever its bold ends. */
+/**
+ * A line of its body that closes it; not one part's answer: `in part` anywhere before its first colon, or right after it; or
+ * a part's number, of one or two digits, right after the word, a day, a bracket, or `to` or `for`. A number after the colon is an answer.
+ */
 const CLOSING =
-  /^(?:- )?\*{0,2}(?:Answered|Answer|Closed)\b(?![*,:( ]*in part\b|[*, ]*\d{1,2}\b)/mu;
+  /^(?:- )?\*{0,2}(?:Answered|Answer|Closed)\b(?![*,:( ]*in part\b|[^:\n]*\bin part\b|[*,( ]*(?:\d{4}-\d\d-\d\d[*,() ]*)?(?:(?:to|for) )?\(?\d{1,2}\b(?!:\d))/mu;
 /** A block set off by fences, to its closing one. An ask's heading is never in one, so a fence left open hides no ask after it. */
 const FENCED =
   /^[ \t]*(?<fence>(?<mark>[`~])\k<mark>{2,})[^\n]*\n(?:(?!#{2,4} (?:\S+ )?ask \d)[^\n]*\n)*?[ \t]*\k<fence>\k<mark>*[ \t]*$/gmu;
