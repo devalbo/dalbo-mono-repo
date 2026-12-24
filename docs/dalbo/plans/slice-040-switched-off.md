@@ -32,12 +32,12 @@ switched-off-checks ✓: 1 approved: 1 lint-rule-off; and 9 type-error-hidden in
 
 ## Done when
 
-- [ ] Each kind in Design 1 fails `pnpm check` where it isn't listed, by file and line (OFF-01, 02).
-- [ ] A row gives its kind, file, what it switches off, how many, why, and who approved it; one that matches nothing, or too many, fails (OFF-03).
-- [ ] The one lint rule turned off today is listed, with why; the nine `@ts-expect-error` in tests are counted and need no row.
-- [ ] The run's last line says how many, by kind (OFF-04), and the daily's part 8 takes it from there.
-- [ ] Its time is given, alone and in `pnpm check`.
-- [ ] The style guide, the README, `dailies.md` and `concepts.md` name it.
+- [x] Each kind in Design 1 fails `pnpm check` where it isn't listed, by file and line (OFF-01, 02). **Shown by** `found.test.ts`, `judged.test.ts`, `config.test.ts` and `warned.test.ts`, and one of each kind planted in the repo at `ae348e0c`.
+- [x] A row gives its kind, file, what it switches off, how many, why, and who approved it; one that matches nothing, or too many, fails (OFF-03). **Shown by** `judged.test.ts` and `command.test.ts`.
+- [x] The one lint rule turned off today is listed, with why; the nine `@ts-expect-error` in tests are counted and need no row. **Shown:** the row has devalbo's word; they're eleven now, not nine, and the last line counts them.
+- [ ] The run's last line says how many, by kind (OFF-04), and the daily's part 8 takes it from there. **The line is shown,** by `judged.test.ts`. **Open:** the daily reading it is cl-ops1's, as this lands.
+- [x] Its time is given, alone and in `pnpm check`. **In Timings:** alone, and in `pnpm check`; the time before it wasn't measured at the same load, and that's said there.
+- [ ] The style guide, the README, `dailies.md` and `concepts.md` name it. **Open:** both READMEs and `AGENTS.md` are in; the guide's words on `records` are cl-albo1's.
 
 ## Design and contracts
 
@@ -112,6 +112,7 @@ The check alone, and `pnpm check` before and after.
 | ---------------------------------------- | ------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1, but for the tests skipped with no tag | `8ae8295064cff271a5ac08baa1ce845b02d3b775` | cl-rv1, who builds it | `limits`' 380 tests pass, 157 of cl-vk7's 161 before the lint's config was changed and all after; the head after it, with cl-vk7's files cleared, passes `pnpm quick`                             |
 | 1, 2                                     | `ae348e0c9723a7024b4bb6ce3acf4fff82ec7849` | cl-rv1, who builds it | `pnpm check` passed, 47 tasks, 725 scenarios, 142 integration. One of each kind planted in `packages/brands`, each named, and a skipped test refused, then let by in a run by name; all taken out |
+| all                                      | `b66ae20e`                                 | cl-rv1, who builds it | `pnpm check` passed, `main` at `697e22f1` in it: 47 tasks, 34 cached, 725 scenarios, 147 integration, 8 m 6 s                                                                                     |
 
 ## What went differently from the plan, and why
 
