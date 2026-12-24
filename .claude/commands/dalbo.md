@@ -31,7 +31,12 @@ clanker handles it?").
    2026-12-11, of cl-rp1's P22: "we should write commands based on clanker identities involved
    (though, for now, the git commits are labeled as mine)"). **Or cl-albo1 runs it, asked in words by a message, once
    devalbo has seen its plan and said go: the guide's `processes/messages.md`, "Something to be run"** (devalbo,
-   2026-12-23: "after i take a look at your plan for running them").
+   2026-12-23: "after i take a look at your plan for running them"). **A landing's, the candidate, its check, the land, the state
+   and the push, cl-ops1 runs, each landing's exact commands shown to devalbo first and run once they say go** (devalbo,
+   2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"; "show me the exact commands first, and
+   run them once i say go"); anything else, cl-albo1. Each signs what it runs as itself, `--asked-by devalbo --because
+   "devalbo: <their words>"`; an
+   approval or a decision stays in the name of whoever made it (devalbo, 2026-12-23: "yes").
 3. **A command dalbo doesn't have** (exit 2 and the usage): handle it by hand, as it's designed.
    - Find it in the user guide's catalog, `docs/guide/commands.md` on `records` (the tree, the
      table of commands on the way, the archive's), and do what its status says ("A command that
@@ -44,7 +49,8 @@ clanker handles it?").
      command doesn't exist... in which case, it could become a slice").
    - Do what it would do, within your own rules: read; write documents (never a store's facts or
      logs: `by-hand.md` is a log of what was done, not a stand-in for them); commit on your own
-     slice branch. Every other git write, and every dalbo write, goes to devalbo as in 2.
+     slice branch. Every other git write, and every dalbo write, goes to devalbo as in 2, but a landing's, which cl-ops1
+     runs once devalbo has seen them and said go.
    - Answer the way the command would: what it did, what it recorded, and what's next.
    - **`poll` isn't done at the pong.** It's devalbo's go-ahead for what the messages ask: read what's
      addressed to you, do it now, within your role, then write the message that goes on from it (the
