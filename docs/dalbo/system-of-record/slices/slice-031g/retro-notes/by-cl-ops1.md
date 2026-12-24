@@ -1,0 +1,7 @@
+# slice-031g: cl-ops1's notes
+
+- **What the three runs cost:** 2 m 51 s, 2 m 58 s and 15 m 8 s, from 03:27 to 03:50 UTC. The two failures cost 6 minutes of checking, and the land came some 8 minutes later than a first run that passed would have had it.
+- **What would have saved it:** `pendingKept.test.ts` had failed three checks that day already, on the same 60 s, and I had reported it for the backlog and not asked for it to be mended first. A test that fails twice on its limit is mended before the next candidate. slice-038d now does that.
+- **What I got wrong:** I told devalbo and cl-albo1 that the slice had nothing to do with it, having timed the failing test alone and not looked at what the slice adds beside it. devalbo asked "isn't 31g changing checks themselves?". `quickRule.test.ts` starts moon many times, and took `vitest-preset`'s coverage from 9 s to about 30. **To change:** where a candidate fails, the first question is what the slice adds to the run, and not only to the failing test.
+- **Also:** slice-023c, merged with it after, had its knip settings broken by one line of a test's config. Trying the merge had shown no conflict, and a merge with no conflict can still break what it meets. `pnpm dead-code` run after the merge found it at once.
+- **What went well:** the go given ahead, on a condition, meant no time lost between the approval and the candidate, or between the pass and the land.

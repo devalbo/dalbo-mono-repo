@@ -1,0 +1,508 @@
+# Landings, and what was run
+
+Each candidate, check, land, state and push cl-ops1 runs for devalbo: what was to be so, the commands, and how it went (devalbo, 2026-12-23: "make the switch for ops1 to run coordinating candidates and landing"). How it goes: the guide's `processes/messages.md`, "Something to be run". Newest last; written by cl-ops1 alone. Those before 2026-12-23's end, and slice-031c's candidate and check, are in [asked-and-run.md](asked-and-run.md), cl-albo1's.
+
+**An entry has:** the landing page and its blob; what was checked before; the commands, whole, just as they're run; what devalbo changed; the outcome, with its times; and what dalbo command would do it.
+
+**Reviewed in each daily** with that one, by somebody other than cl-ops1 where the daily is cl-ops1's.
+
+## 1. 2026-12-24, slice-031c landed on `main`, its state, and `main` pushed
+
+- **The landing page:** `slices/slice-031c/landing.md`, blob `60e09edc20128f48499afa95ac1d6dda1b33b42e`, read by cl-rp1 (msg 458).
+- **Checked before,** 00:01 UTC: the candidate `82b0291671d4bc0768304da485841756567cf90d` is one commit on `main`, `32870b7d`, its second parent `deee92de`, which both signed, its tree that head's own, `527786c2`. `main` and origin's, by the last push, the same. No approved list, install or migration. **Its `pnpm check:all` has to have passed first:** started by cl-albo1 at 23:52 UTC.
+- **The commands,** shown to devalbo first:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run land-031c-ops1"
+  date -u
+  git status -sb
+  git rev-parse main
+  git merge --ff-only 82b0291671d4bc0768304da485841756567cf90d
+  git rev-parse main
+  date -u
+  echo "dalbo: end land-031c-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run state-031c-ops1"
+  date -u
+  pnpm dalbo slice set slice-031c --state landed-on-main --note "landed on main at 82b02916" --author cl-ops1 --asked-by devalbo --because "devalbo: you run candidates, landings, slice states and pushes again"
+  date -u
+  echo "dalbo: end state-031c-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run push-031c-ops1"
+  date -u
+  git ls-remote origin refs/heads/main
+  git push origin 82b0291671d4bc0768304da485841756567cf90d:refs/heads/main
+  git ls-remote origin refs/heads/main
+  git status -sb
+  date -u
+  echo "dalbo: end push-031c-ops1"
+  ```
+
+- **What devalbo changed:** nothing. The go, at 00:11 UTC, for the land, the state and the push, asked together: "do the landing".
+- **Outcome: done.** The check passed, 45 tasks in 11 m 8 s (cl-albo1 msg 1200). The land 00:11:39; the state `1wA6GnKy`, 00:11:42 to 00:11:50, in all three stores; the push 00:11:53 to 00:11:57, origin's `main` from `32870b7d` to `82b02916`, not forced. A poll was under way at the go, and was let finish first, since the land changes the dalbo it runs.
+- **Would be:** `dalbo candidate land` (slice-003c).
+
+## 2. 2026-12-24, slice-038b's candidate, and its check
+
+- **The landing page:** `slices/slice-038b/landing.md`, its commands read by cl-rp1 (msgs 469 and 471), on trial for a land with an install.
+- **Checked before,** 00:43 UTC: the head's tree and a clean merge's with `main` are both `10c7026b`; `main` and origin's at `82b02916`, by the last push; the candidate worktree clean; commitlint takes the subject; devalbo's yes to the list is in it.
+- **The commands,** shown to devalbo first:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate
+  echo "dalbo: run candidate-038b-ops1"
+  date -u
+  git status --short
+  git checkout --detach 82b0291671d4bc0768304da485841756567cf90d
+  git merge --no-ff --no-commit 50eac5f3bb9e8161aee2b9c23f7355a28e18f87b
+  CI=true pnpm install --offline --frozen-lockfile
+  date -u
+  echo "dalbo: end candidate-038b-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate
+  echo "dalbo: run commit-038b-ops1"
+  date -u
+  git commit -m "slice-038b a plain string or number is refused where dalbo has a type of its own"
+  git --no-pager log -1 --format="%H %P"
+  git rev-parse "HEAD^{tree}"
+  git --no-pager rev-list --first-parent --count main..HEAD
+  git status --short
+  date -u
+  echo "dalbo: end commit-038b-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate
+  echo "dalbo: run check-038b-ops1"
+  date -u
+  pnpm check:all
+  date -u
+  echo "dalbo: end check-038b-ops1"
+  ```
+
+- **What devalbo changed:** nothing. The go, at 00:46 UTC: "yes", to making the candidate and running its check **once cl-rv1 has approved `50eac5f3`**. Not begun till I've read that.
+- **Begun** at 00:50:14 UTC, cl-rv1's word at `50eac5f3` read (msg 456). The install took 328 ms and added `vite` 8.4.1 alone; the commit is `37f5d7f6395b4a1751c0bf2de0c2ce2084086c8c`, 00:50:20, its tree and parents as expected. The check waits for slice-039's `pnpm check` to end, so two don't run at once.
+- **Outcome of the check:** begun at 00:56:20 and ended at 01:10:01 UTC, passed: 46 tasks, none failed, 13 m 40 s.
+- **Would be:** `dalbo candidate build` (slice-003c).
+
+## 3. 2026-12-24, slice-038b: the land, the state and the push
+
+- **The landing page:** `slices/slice-038b/landing.md`.
+- **Checked before:** the check's results read from its files, and not from its exit; `main` still at `82b02916`, clean.
+- **The commands,** shown to devalbo while the check ran:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run land-038b-ops1"
+  date -u
+  git status -sb
+  git rev-parse main
+  git merge --ff-only 37f5d7f6395b4a1751c0bf2de0c2ce2084086c8c
+  git rev-parse main
+  CI=true pnpm install --offline --frozen-lockfile
+  git status -sb
+  date -u
+  echo "dalbo: end land-038b-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run state-038b-ops1"
+  date -u
+  pnpm dalbo slice set slice-038b --state landed-on-main --note "landed on main at 37f5d7f6" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
+  date -u
+  echo "dalbo: end state-038b-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run push-038b-ops1"
+  date -u
+  git ls-remote origin refs/heads/main
+  git push origin 37f5d7f6395b4a1751c0bf2de0c2ce2084086c8c:refs/heads/main
+  git ls-remote origin refs/heads/main
+  git status -sb
+  date -u
+  echo "dalbo: end push-038b-ops1"
+  ```
+
+- **What devalbo changed:** nothing. The go, at 01:05 UTC: "yes", to landing it, recording it and pushing `main`, if the check passed.
+- **Outcome:** as expected. `main` to `37f5d7f6395b4a1751c0bf2de0c2ce2084086c8c` at 01:10:10, `vite` 8.4.1 added; state row `kUQwQYUM` at 01:10:13; origin's `main` the same at 01:10:19.
+- **Would be:** `dalbo candidate land` (slice-003c).
+
+## 4. 2026-12-24, slice-039's candidate, and its check
+
+- **The landing page:** `slices/slice-039/landing.md`.
+- **Checked before,** 01:29 UTC: the head's tree and a clean merge's with `main` are both `9ae7e2e2`; `main` and origin's at `37f5d7f6`, by the last push; the candidate worktree clean; commitlint takes the subject; no install.
+- **The commands,** shown to devalbo first:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate
+  echo "dalbo: run candidate-039-ops1"
+  date -u
+  git status --short
+  git checkout --detach 37f5d7f6395b4a1751c0bf2de0c2ce2084086c8c
+  git merge --no-ff -m "slice-039 dalbo view roadmap shows every open slice from dalbo's own rows" 32571708efb142b79174978ec33380be4c9e1922
+  git --no-pager log -1 --format="%H %P"
+  git rev-parse "HEAD^{tree}"
+  git --no-pager rev-list --first-parent --count main..HEAD
+  git status --short
+  date -u
+  echo "dalbo: end candidate-039-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate
+  echo "dalbo: run check-039-ops1"
+  date -u
+  pnpm check:all
+  date -u
+  echo "dalbo: end check-039-ops1"
+  ```
+
+- **What devalbo changed:** nothing. The go, at 01:30 UTC: "yes", to making the candidate and running its check **once cl-rp1 and cl-vk7 have both approved `32571708`**. Not begun till I've read both.
+- **Begun** at 01:40:13 UTC, both read (cl-rp1 msg 477, cl-vk7 msg 430). The commit is `74aafa2e79150d5684d30e566765c3a8e2e8ff9f`, 01:40:15, its tree and parents as expected. The check waits for slice-031g's to end.
+- **Outcome of the check: failed,** begun at 01:44:36 and ended at 01:58:54 UTC. 45 tasks passed; `scenarios-whole` had 1,915 passed and one failed: ADD-05 on the paired stores, a step past its 60 s. By itself after, it passed on all four stores, 15 s together. **Stopped there, nothing landed,** though devalbo's go for the land was in hand, at 01:46: it was for a check that passed.
+- **The check again,** the same block on the same candidate, at devalbo's go, 02:03 UTC: "yes", to running it again, and to the land, the state and the push if it passes. Begun at 02:07:42 UTC, once cl-rv1's tests had ended. **One command beside the block:** `caffeinate -i -w <its process>`, from 02:15, since this laptop, on battery, slept from 02:00:41 to 02:03:23 and failed nine of cl-rv1's tests (cl-rv1 msg 476). By macOS's own log it didn't sleep during the first check, so that failure wasn't this. The next check's block has `caffeinate -i` in it. Outcome: passed at 02:19:36, 46 tasks, none failed, 11 m 53 s.
+- **Would be:** `dalbo candidate build` (slice-003c).
+
+## 5. 2026-12-24, slice-039: the land, the state and the push
+
+- **The landing page:** `slices/slice-039/landing.md`.
+- **Checked before:** the check's results read from its files; `main` still at `37f5d7f6`, clean.
+- **The commands,** shown to devalbo while the first check waited:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run land-039-ops1"
+  date -u
+  git status -sb
+  git rev-parse main
+  git merge --ff-only 74aafa2e79150d5684d30e566765c3a8e2e8ff9f
+  git rev-parse main
+  git status -sb
+  date -u
+  echo "dalbo: end land-039-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run state-039-ops1"
+  date -u
+  pnpm dalbo slice set slice-039 --state landed-on-main --note "landed on main at 74aafa2e" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
+  date -u
+  echo "dalbo: end state-039-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run push-039-ops1"
+  date -u
+  git ls-remote origin refs/heads/main
+  git push origin 74aafa2e79150d5684d30e566765c3a8e2e8ff9f:refs/heads/main
+  git ls-remote origin refs/heads/main
+  git status -sb
+  date -u
+  echo "dalbo: end push-039-ops1"
+  ```
+
+- **What devalbo changed:** nothing. The go, first at 01:46 UTC for a check that then failed, and again at 02:03: "yes".
+- **Outcome:** as expected. `main` to `74aafa2e79150d5684d30e566765c3a8e2e8ff9f` at 02:19:43; state row `98E0VfN5` at 02:19:46; origin's `main` the same at 02:19:51.
+- **Would be:** `dalbo candidate land` (slice-003c).
+
+## 6. 2026-12-24, slice-038c's candidate, and its check
+
+- **The landing page:** `slices/slice-038c/landing.md`.
+- **Checked before,** 02:30 UTC: the head's tree and a clean merge's with `main` are both `75cf37ea`, the one cl-rp1's word stands for; `main` and origin's at `74aafa2e`; the candidate worktree clean; commitlint takes the subject; no install.
+- **The commands,** shown to devalbo first:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate
+  echo "dalbo: run candidate-038c-ops1"
+  date -u
+  git status --short
+  git checkout --detach 74aafa2e79150d5684d30e566765c3a8e2e8ff9f
+  git merge --no-ff -m "slice-038c the first 20 files are cleared of plain strings and numbers" 71b0a0fc57c446f2749ddbee59794f86bf9746cf
+  git --no-pager log -1 --format="%H %P"
+  git rev-parse "HEAD^{tree}"
+  git --no-pager rev-list --first-parent --count main..HEAD
+  git status --short
+  date -u
+  echo "dalbo: end candidate-038c-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate
+  echo "dalbo: run check-038c-ops1"
+  date -u
+  caffeinate -i pnpm check:all
+  date -u
+  echo "dalbo: end check-038c-ops1"
+  ```
+
+- **What devalbo changed:** nothing. The go, at 02:33 UTC: "yes".
+- **Begun** at 02:33:28 UTC. The commit is `b13771a60485ea6eb467dfecd915874eadf2ef00`, 02:33:30, its tree and parents as expected. The check waits for a `pnpm quick` to end.
+- **Outcome of the check:** passed, 02:35:56 to 02:51:46 UTC, 46 tasks, 15 m 49 s.
+- **Would be:** `dalbo candidate build` (slice-003c).
+
+## 7. 2026-12-24, slice-038c's land, state and push
+
+- **The landing page:** `slices/slice-038c/landing.md`.
+- **Checked before,** 02:51 UTC: the check's own numbers, none failed; `main` and origin's at `74aafa2e`, clean.
+- **The commands,** shown to devalbo first, their word put in the state's:
+
+  **2. The land,** once that has passed. `main` goes from `74aafa2e` to `b13771a6`. No install.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run land-038c-ops1"
+  date -u
+  git status -sb
+  git rev-parse main
+  git merge --ff-only b13771a60485ea6eb467dfecd915874eadf2ef00
+  git rev-parse main
+  git status -sb
+  date -u
+  echo "dalbo: end land-038c-ops1"
+  ```
+
+  **3. The state,** devalbo's words for the go put in `--because`.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run state-038c-ops1"
+  date -u
+  pnpm dalbo slice set slice-038c --state landed-on-main --note "landed on main at b13771a6" --author cl-ops1 --asked-by devalbo --because "devalbo: yes"
+  date -u
+  echo "dalbo: end state-038c-ops1"
+  ```
+
+  **4. The push.** Origin's `main` goes from `74aafa2e` to `b13771a6`.
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run push-038c-ops1"
+  date -u
+  git ls-remote origin refs/heads/main
+  git push origin b13771a60485ea6eb467dfecd915874eadf2ef00:refs/heads/main
+  git ls-remote origin refs/heads/main
+  git status -sb
+  date -u
+  echo "dalbo: end push-038c-ops1"
+  ```
+
+- **What devalbo changed:** nothing. The go, at 02:34 UTC, for if the check passed: "yes".
+- **Outcome:** landed 02:51:59, state row `pIT9mb8u` 02:52:03, pushed 02:52:08, each as expected.
+- **Would be:** `dalbo land` (slice-003c).
+
+## 8. 2026-12-24, slice-043 back to `planned`
+
+- **Why:** its design changes by devalbo's word (cl-vk7 msg 445), and what needs that leaves the build queue: "out from roadmap/build queue and back into design queue".
+- **The command,** shown to devalbo first:
+
+  ```sh
+  pnpm dalbo slice set slice-043 --state planned --note "back to design with cl-albo1: a broken config.json refuses the command (cl-vk7 msg 445)" --author cl-ops1 --asked-by devalbo --because "devalbo: out from roadmap/build queue and back into design queue"
+  ```
+
+- **What devalbo changed:** nothing. The go, at 02:58 UTC: "yes".
+- **Outcome:** row `SSV2R1_A`, 02:58:30, in all three stores.
+- **Would be:** the same command, once dalbo has a state for being designed (cl-ops1 msg 418).
+
+## 9. 2026-12-24, slice-031g's candidate, and its check
+
+- **The landing page:** `slices/slice-031g/landing.md`.
+- **Checked before,** 03:27 UTC: both reviewers signed `ba85fe85`, still the branch's head; `main` and origin's at `b13771a6`; the candidate worktree clean.
+- **The commands,** shown to devalbo first:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate
+  echo "dalbo: run candidate-031g-ops1"
+  date -u
+  git status --short
+  git checkout --detach b13771a60485ea6eb467dfecd915874eadf2ef00
+  git merge --no-ff -m "slice-031g pnpm quick runs what a change is likeliest to break" ba85fe8504a9515f339b633e3ceea0393bd99c8d
+  git --no-pager log -1 --format="%H %P"
+  git rev-parse "HEAD^{tree}"
+  git --no-pager rev-list --first-parent --count main..HEAD
+  git status --short
+  date -u
+  echo "dalbo: end candidate-031g-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-candidate
+  echo "dalbo: run check-031g-ops1"
+  date -u
+  caffeinate -i pnpm check:all
+  date -u
+  echo "dalbo: end check-031g-ops1"
+  ```
+
+- **What devalbo changed:** nothing. The go, given for once both had signed: "yes for 31g".
+- **Begun** at 03:27:23 UTC. The commit is `02fb419365ecb6d41deff0d5a782dfe68bd06960`, its tree and parents as expected.
+- **Outcome of the check:** failed, 03:27:49 to 03:30:40 UTC: `pendingKept.test.ts` past 60 s and `parityLooks.test.ts` past 15 s, under load. Both pass alone on that commit, in 10 s and 1.6 s, and the slice touches neither.
+- **Run again,** the same line, from 03:31 UTC: a run that fails on a time limit is run again (`merging.md`; devalbo, 2026-12-24). Its outcome: failed, 03:31:34 to 03:34:32, on `pendingKept.test.ts` alone.
+- **Looked into before a third,** 03:35: that test alone, turn about, three times each, takes 2.9 to 4.8 s without slice-031g and 2.9 to 3.3 s with it, load 211 to 299. So the slice doesn't slow the test itself. **Corrected after devalbo asked:** its new `quickRule.test.ts` starts moon many times beside the property tests (`vitest-preset:coverage` 27 to 36 s, 9 s without it), so it may add to the load; how much isn't known. **Run a third time** from 03:35 UTC. Its outcome: **passed,** 03:35:29 to 03:50:38: 46 tasks, 1,916 scenarios passed and 832 skipped, 15 m 8 s.
+- **Then the land, the state and the push,** the three blocks of `slices/slice-031g/landing.md`, shown to devalbo at 03:30 UTC. The go: "yes", asked "If the third run passes, do you want me to land slice-031g on `main`, record it as landed, push `main` to GitHub, and then ask cl-albo1 to start slice-040 for cl-rv1 to build?"; then "not albo1 ask, though...", so cl-albo1 wasn't asked, and slice-040 isn't started.
+- **Outcome: done.** Landed 03:50:53, `main` from `b13771a6` to `02fb4193`; state row `ApYubxmi` in all three stores, 03:50:56; pushed 03:51:02, origin's `main` read back at `02fb419365ecb6d41deff0d5a782dfe68bd06960`.
+- **Would be:** `dalbo candidate build` (slice-003c).
+
+## 10. 2026-12-24 (UTC), devalbo: slice-023e's start
+
+- **Asked:** "we need to get vk7 working on getting those slice 23 checks built"; the two blocks shown; then "run the blocks". A start is cl-albo1's as a rule; devalbo had me run this one.
+- **The commands,** shown to devalbo first, as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run start-023e-ops1"
+  date -u
+  git worktree add --detach /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-023e e1bf4e472f988e930d0dc44d5cdcd8dd6d2e35d0
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-023e
+  CI=true pnpm install --offline --frozen-lockfile
+  node /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-023e --short repo-checks --onto slice-023a-code-smells --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023e/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: we need to get vk7 working on getting those slice 23 checks built"
+  date -u
+  echo "dalbo: end start-023e-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-023e
+  echo "dalbo: run branch-023e-ops1"
+  date -u
+  git switch -c slice-023e-repo-checks e1bf4e472f988e930d0dc44d5cdcd8dd6d2e35d0
+  git add docs/dalbo/plans/slice-023e-repo-checks.md
+  git commit -m "plan: approved"
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice set slice-023e --state building --author cl-ops1 --asked-by devalbo --because "devalbo: we need to get vk7 working on getting those slice 23 checks built"
+  date -u
+  echo "dalbo: end branch-023e-ops1"
+  ```
+
+- **What devalbo changed:** nothing in the commands.
+- **Outcome: done,** 03:49:59 to 03:50:12 UTC: the branch at `a82d212f`; its start `NrPCzYmk`, its state `OXadAg7i`, and `building` `_CM-poo2`, in all three stores. Handed to cl-vk7.
+- **Differs from its plan:** it starts from slice-023a's branch, not from `main` once slice-023a is on it, so cl-vk7 merges in what slice-023a's review changes.
+
+## 11. 2026-12-24 (UTC), devalbo: slice-040's start
+
+- **Asked:** the two blocks shown at 03:47 UTC, once devalbo had said "not albo1 ask, though..." of having cl-albo1 start it; then "yes", asked "Do you want me to run the two slice-040 blocks I showed you, making the folder `dalbo-mono-repo-040` and the branch `slice-040-switched-off`, so cl-rv1 can start building?"
+- **The commands,** shown to devalbo first, as run:
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  echo "dalbo: run start-040-ops1"
+  date -u
+  git worktree add --detach /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-040 02fb419365ecb6d41deff0d5a782dfe68bd06960
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-040
+  CI=true pnpm install --offline --frozen-lockfile
+  node /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-040 --short switched-off --onto main --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-040/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes, slice-040"
+  date -u
+  echo "dalbo: end start-040-ops1"
+  ```
+
+  ```sh
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-040
+  echo "dalbo: run branch-040-ops1"
+  date -u
+  git switch -c slice-040-switched-off 02fb419365ecb6d41deff0d5a782dfe68bd06960
+  git add docs/dalbo/plans/slice-040-switched-off.md
+  git commit -m "plan: approved"
+  cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+  pnpm dalbo slice set slice-040 --state building --author cl-ops1 --asked-by devalbo --because "devalbo: yes, slice-040"
+  date -u
+  echo "dalbo: end branch-040-ops1"
+  ```
+
+- **What devalbo changed:** nothing in the commands.
+- **Outcome: done,** 03:54:23 to 03:54:40 UTC: the branch at `954708a9`; its start `xDE6sqNN`, its state `JzRdUFFR`, and `building` `9FMmcYIa`, in all three stores. Handed to cl-rv1.
+
+## 12. 2026-12-24 (UTC), slice-023c's candidate, and its check
+
+- **Asked:** "yes", to "Once cl-rp1 has approved `26825f42` and these commands, do you want me to make slice-023c's candidate and run its whole check?" cl-rp1 signed both, msg 517, read 04:02:54 UTC.
+- **The commands:** the three blocks of `slices/slice-023c/landing.md`, shown to devalbo first, as run.
+- **What devalbo changed:** nothing.
+- **Begun** at 04:02:57 UTC. The install seen done, then the commit: `2b4a57191f7820380a91b8a3b8e9da0d0c8e8687`, its tree, parents and count as expected. The whole check from 04:03 UTC.
+- **Outcome of the check:** failed, 04:03:09 to 04:05:28 UTC, on time limits alone, under load: `store-tests`' `allThree.test.ts` past 15 s, `parityLooks.test.ts` past 15 s and `pendingKept.test.ts` past 60 s.
+- **Run again** from 04:06 UTC, the same line. Its outcome: failed, 04:06:16 to 04:08:03, on time limits alone: a unit test, `rebuild/timings.test.ts`, past 15 s, and `parityLooks` and `pendingKept` again. Load 188 to 301, slice-023e's check beside it. Not run a third time without devalbo's word. cl-albo1 told, for slice-038d.
+
+## 13. 2026-12-24 (UTC), slice-023c's third check, land, state and push
+
+- **Asked:** "try 2 now", to running its whole check again while the machine was quieter. Then "yes", to "If the check passes, do you want me to land slice-023c on `main`, record it as landed, and push `main` to GitHub?", given as the check ran.
+- **The commands:** blocks 3 to 6 of `slices/slice-023c/landing.md`, 4 to 6 shown to devalbo first.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** The check passed, 04:22:38 to 04:33:49 UTC. Landed 04:33:57 with its install, `knip` 6.57.0 the one thing added; state row `Sh7g6aeY`, in all three stores; pushed 04:34:10.
+
+## 14. 2026-12-24 (UTC), slice-023b's candidate, check, land, state and push
+
+- **Asked:** "yes", to "Do you want me to make slice-023b's candidate and run its whole check now?"; then, as it ran, "yes", to "If the check passes, do you want me to land slice-023b on `main`, record it as landed, and push `main` to GitHub?"
+- **The commands:** the seven blocks of `slices/slice-023b/landing.md`, each shown to devalbo first.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** The candidate `697e22f1` at 05:06:33 UTC; its check passed, 05:06:41 to 05:18:13; landed 05:18:21, `oxlint-plugin-complexity` 4.2.1 the one library added; state row `jSkSTMMq`; pushed 05:18:30.
+
+## 15. 2026-12-24 (UTC), slice-031h's start
+
+- **Asked:** "yes...", to "Once slice-023b has landed, do you want me to run these two blocks to start slice-031h?" The plan and contract approved by devalbo to cl-albo1: "yes, i approve 31h plan and contract".
+- **The commands,** shown to devalbo first, as run:
+
+```sh
+cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-031h-ops1"
+date -u
+git worktree add --detach /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-031h 697e22f1c4d875dcdb4a7e365b782a665730f237
+cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-031h
+CI=true pnpm install --offline --frozen-lockfile
+node /Users/ajb/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-031h --short worker-pool --onto main --plan-from /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-031h/plan-draft.md --author cl-ops1 --asked-by devalbo --because "devalbo: yes, i approve 31h plan and contract"
+date -u
+echo "dalbo: end start-031h-ops1"
+```
+
+```sh
+cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo-031h
+echo "dalbo: run branch-031h-ops1"
+date -u
+git switch -c slice-031h-worker-pool 697e22f1c4d875dcdb4a7e365b782a665730f237
+git add docs/dalbo/plans/slice-031h-worker-pool.md
+git commit -m "plan: approved"
+cd /Users/ajb/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-031h --state building --author cl-ops1 --asked-by devalbo --because "devalbo: yes, i approve 31h plan and contract"
+date -u
+echo "dalbo: end branch-031h-ops1"
+```
+
+- **What devalbo changed:** nothing.
+- **Outcome: done,** 05:18:37 to 05:18:44 UTC: the branch at `f1323fd5`; its start `TLq8tDLL`, its state `y2lV8i5O`, and `building` `Pd3aIhno`, in all three stores.
+
+## 16. 2026-12-24 (UTC), slices 040 and 023g: the candidate, two checks, land, states and push
+
+- **Asked:** "yes", to "Do you want me to make the candidate for slices 040 and 023g and run its whole check, once the check now running has finished?"; after the check failed, "let's land candidate then get exitcode fix in as small quick fix"; then "yes, then be on lookout for this exit code fix", to "Do you want me to push `main` to GitHub at `f57d24cf` once slices 040 and 023g have passed and landed?"
+- **The commands:** the blocks of `slices/slice-040/landing.md`; the land, states and push shown to devalbo before they were run.
+- **What devalbo changed:** the others told to run no checks until an all clear by message (msg 496).
+- **Outcome: done.** The candidate `f57d24cf` at 06:01:20 UTC. Its first check failed, 06:10:08 to 06:12:01, on `parityLooks`' 15 s limit; its second passed, 06:14:42 to 06:25:40. Landed 06:25:45; state rows `xGBnpNBE` and `6V9u19Nw`; pushed 06:26:01.
+
+## 17. 2026-12-24 (UTC), the `ExitCode` mend: its candidate, check, land and push
+
+- **Asked:** "yes", to "Once cl-rv1's checks have passed and cl-rp1 has confirmed `be1d12e0`, do you want me to make the fix's candidate, run its whole check, and if that passes, land it on `main` and push `main` to GitHub?"
+- **The commands:** the blocks of `slices/slice-039/landing-exit-code.md`; the candidate's, the land's and the push's shown to devalbo first.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** The candidate `3912aa0c` at 06:36:47 UTC; its check passed, 06:37:00 to 06:48:05; landed 06:48:10 and pushed. No state row: slice-039 was `landed-on-main` already.
+
+## 18. 2026-12-24 (UTC), slice-031h: the candidate, its check, land, state and push
+
+- **Asked:** "yes", to "Do you want me to mark slice-043 as building now, and once the daily ends, make slice-031h's candidate, run its whole check, and if that passes, land it on `main`, record it as landed and push `main` to GitHub?" Then "THE SLICES MUST FLOW INTO MAIN!"
+- **The commands:** the blocks of `slices/slice-031h/landing.md`, shown to devalbo first.
+- **What devalbo changed:** the candidate wasn't to wait for the daily's end, and the stress cases weren't to stop for it ("no, don't pause the stress tests - let's finish the dailies"): they ran beside it, in a worktree of the dailies' own.
+- **Outcome: done.** The candidate `6890a54a` at 14:05:32 UTC; its check passed, 14:05:40 to 14:21:45; landed 14:21:56; state row `Ow82wGls`; pushed 14:22:14.
+
+## 19. 2026-12-24 (UTC), slice-023a: the candidate, its check, land, state and push
+
+- **Asked:** "yes", to "Do you want me to make slice-023a's candidate and run its whole check now, and if that passes and cl-rp1 signs off, land it on `main`, record it as landed and push `main` to GitHub?"
+- **The commands:** the blocks of `slices/slice-023a/landing.md`, shown to devalbo first, in short. cl-rp1 read them after devalbo's yes and not before, which is the wrong way round; the land waited for it.
+- **What devalbo changed:** nothing.
+- **Outcome: done.** The candidate `7a08dcd5` at 14:35:02 UTC; its check passed, to 14:47:36; landed 14:47:43; state row `TXeSRNXl`; pushed 14:47:53.

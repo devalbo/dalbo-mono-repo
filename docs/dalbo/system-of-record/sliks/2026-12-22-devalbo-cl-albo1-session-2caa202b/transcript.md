@@ -14247,3 +14247,9897 @@ do we have a general purpose/free form text type of message for part 1?
 ## devalbo @ 2026-12-23 18:20:49 UTC
 
 well, having plain messages could lead to discovering submessages down the road... do we have a way to add arguments/fields for different message types based on the kind/type?
+
+## cl-albo1 @ 2026-12-23 18:21:05 UTC
+
+**Yes. In 035, each type of entry has its own fields, and dalbo refuses one with a field missing or wrong.** For example:
+
+| Entry | Its own fields |
+|---|---|
+| A finding | Its reason, whether it blocks, what it's about, whose work it is, and the words |
+| An answer | Which finding, what became of it, and the commit that fixed it or the slice it moved to |
+| A check | The command, the commit it ran at, and whether it counts |
+
+Some rules depend on other fields too. "Fixed", for instance, has to say where.
+
+## Adding a new type later
+**There's a way, but it isn't free.** Each new type is a small slice: its fields, its wording, its tests and a small migration, because each type gets its own table. You can't add one just by editing a config file. I'd keep it that way, since the checking is what makes the data trustworthy.
+
+**Discovering types from plain messages fits well with that:**
+1. **People write plainly.** Nothing is lost, because dalbo keeps the full text.
+2. **A pattern shows up.** Say we notice many messages saying "I need X run, after Y, and never Z". That's a real one: it's how clankers ask me to run commands today.
+3. **It becomes a type** with its own fields, such as *what's needed*, *what must be true first* and *what would be wrong to do*.
+4. **Old messages can be converted,** where their wording is regular enough. 035 does exactly this for today's handwritten entries, and leaves out and lists what it can't read.
+
+So starting plain doesn't close any doors. **What's missing is step 2:** nobody looks for those patterns regularly. 035a's sorting of our history could be a first try at it, and the daily could then ask, "is there a kind of message we keep writing by hand?"
+
+I'd make that a backlog item, with "asking for something to be run" as its first candidate. It doesn't change 035 or hold it up.
+
+**Shall I add that backlog item, and do you approve slice-035's revised design and contract, landing switched off with one migration at the end?**
+
+## devalbo @ 2026-12-23 18:22:19 UTC
+
+i think the generic message should let optional summary be added (and if it's not there, it can be retroactively inferred from message content itself)
+
+## cl-albo1 @ 2026-12-23 18:22:35 UTC
+
+That fits well. Today dalbo shows a message's first line as its summary, and those can run very long. I'll write this into 035's design now, while it's still open.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:22:40 UTC
+
+summary should be short form free text
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:22:58 UTC
+
+let's call it "summary type" or something like that
+
+## cl-albo1 @ 2026-12-23 18:23:04 UTC
+
+Agreed: short free text, with its own named type. dalbo already ends its free-text types in `FreeText`, so I'll call it `SummaryFreeText`.
+
+## devalbo @ 2026-12-23 18:23:35 UTC
+
+how about MessageSummaryFreeText since there could be other types of summaries sometime/somewhere
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:23:50 UTC
+
+what is roadmap showing now
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:23:52 UTC
+
+/dalbo view roadmap
+
+## cl-albo1 @ 2026-12-23 18:23:55 UTC
+
+Let me send the summary change out for reading, and check the slice states while I'm at it.
+
+## cl-albo1 @ 2026-12-23 18:24:32 UTC
+
+**slice-031d is done, and slice-031e is next to land.** Here's the order now:
+
+| # | Slice | What it gives you | Where it is |
+|---|---|---|---|
+| 1 | **031e** | Many dalbos running at once, tested hard every day | Built; cl-rv1 is asked to bring in the new `main` and finish it |
+| 2 | **038** | A check for plain, untyped strings and numbers | Approved, starts after 031e |
+| 3 | **040** | A list of every check switched off in the code, and its trend | Approved |
+| 4 | **031c** | dalbo starts faster | Approved |
+| 5 | **031g** | `pnpm quick`, a check in under a minute | Approved |
+| 6 | **039** | `dalbo view roadmap` | Approved |
+| 7 | **041** | Tests for things not built yet | Approved |
+| 8 | **Item 232** | Running parts of the checks, by level and area | Needs an interview with you |
+| 9 | **020** | Why a slice can't start | Approved |
+| 10 | **002e, part 1** | Its first part, which 035 waits for | Needs designing |
+| 11 | **035** | Messages that say what they do | **Its landing plan needs your approval** |
+| 12 | **002c, 003b** | Recorded approvals, then hand-offs and reviews | Approved, wait for 035 |
+| 13 | **003c** | Landing by command | Needs designing |
+
+**No place in the order yet:** 023 (code smells), 013b and 003a4. I'd put them after 003b.
+
+## slice-035
+The summary is in the design under your name for it, `MessageSummaryFreeText`: one line, up to 200 characters, optional. If a message has none, a clanker can add one later, and it's marked as inferred. dalbo stores summaries but doesn't write them itself.
+
+I've asked the other four to read that addition, so **hold your approval of 035 until they've answered**. It's 11th in line, so waiting costs nothing. I also added looking for new message types to the backlog, as item 242.
+
+## Who to poll
+1. **cl-rv1**, to finish 031e. This is the one holding up the roadmap.
+2. **cl-ops1**, to finish 031d's landing page and release notes.
+3. **cl-vk7 and cl-rp1**, for the 035 summary.
+4. **Me**: I have 5 unread messages.
+
+## cl-albo1 @ 2026-12-23 18:24:38 UTC
+
+It isn't built yet, but slice-039 has an approved design for it. I'll produce it by hand from the stores' rows, in the designed layout.
+
+## cl-albo1 @ 2026-12-23 18:25:30 UTC
+
+**dalbo doesn't have `view roadmap` yet; slice-039 builds it.** I did it by hand with a small read-only script that follows 039's approved design. It lists 43 open slices, the same number as `dalbo slices`. The catalog now points to the script, so any clanker can run it.
+
+```text
+SLICE            STATE     OWNER     PARTS      WAITS FOR  ORDER      APPROVED   BUILT BY   WHAT YOU GET  NAME
+slice-003        building  -         3 open     not built  not built  not built  not built  not built     dalbo runs its own merges: checks, hand-offs, candidates
+  slice-003a     planned   -         2 open     not built  not built  not built  not built  not built     checks and their verdict: dalbo all, runs, verdict
+    slice-003a2  planned   -         all ended  not built  not built  not built  not built  not built     the format release: every fact, the stores changed once, states from workflows.json
+    slice-003a4  -         -         -          not built  not built  not built  not built  not built     the checks verdict: dalbo all, runs, verdict
+  slice-003b     -         -         -          not built  not built  not built  not built  not built     hand-off and review at an exact head
+  slice-003c     -         -         -          not built  not built  not built  not built  not built     candidate and land
+slice-004        building  devalbo   -          not built  not built  not built  not built  not built     devalbo's bbn notes on consensus and hierarchy, into the principles
+slice-031        -         -         3 open     not built  not built  not built  not built  not built     pnpm check faster: the scenarios made shorter (item 184)
+  slice-031e     building  cl-albo1  -          not built  not built  not built  not built  not built     many dalbos at once, tried hard, each daily
+  slice-031c     -         cl-albo1  -          not built  not built  not built  not built  not built     dalbo starts faster
+  slice-031g     -         cl-albo1  -          not built  not built  not built  not built  not built     pnpm quick: what a change is likeliest to break, in under a minute (item 159)
+slice-002        backlog   cl-albo1  5 open     not built  not built  not built  not built  not built     slice start and plan approval, with roles
+  slice-002c     -         -         -          not built  not built  not built  not built  not built     plan approval
+  slice-002d     -         -         -          not built  not built  not built  not built  not built     roles
+  slice-002e     -         -         -          not built  not built  not built  not built  not built     the cycles tested end to end
+  slice-002g     -         -         -          not built  not built  not built  not built  not built     retro: what happened, how problems came to light, what could have been known sooner
+  slice-002b     backlog   -         -          not built  not built  not built  not built  not built     decisions, recorded and reviewed
+slice-005        -         devalbo   -          not built  not built  not built  not built  not built     spike: linked data and content addressing for dalbo's facts and references
+slice-006        -         -         -          not built  not built  not built  not built  not built     observations: dalbo observation add, assess, observations
+slice-007        -         -         -          not built  not built  not built  not built  not built     spike: a slice mapped one to one to another tracker's issue
+slice-009        -         -         -          not built  not built  not built  not built  not built     the commit-msg hook checks a subject's kind
+slice-010        -         -         -          not built  not built  not built  not built  not built     the linters and approved-list checks, wired in as a baseline
+slice-011        -         -         -          not built  not built  not built  not built  not built     spike: petri nets for coordinating larger slices (item 65)
+slice-013        -         -         all ended  not built  not built  not built  not built  not built     every command recorded: the wrapper, dalbo usage, the hook, workSpent, measured, status
+slice-016        -         -         1 open     not built  not built  not built  not built  not built     the command catalog: every command defined once as data, with help, the guide's tree and the parser's words made from it
+  slice-016b     -         -         -          not built  not built  not built  not built  not built     the guide's commands page from the catalog, with every command not built yet
+slice-018        -         -         -          not built  not built  not built  not built  not built     the dailies' sessions part as a tool: which sessions, whose, what withheld, nothing loaded
+slice-019        -         -         -          not built  not built  not built  not built  not built     one home for each document, reached from anywhere by reference
+slice-021        -         -         -          not built  not built  not built  not built  not built     a VS Code plugin: status and the named views in an editor tab, for any project's setup
+slice-023        -         -         -          not built  not built  not built  not built  not built     every bfg-mono-repo code check here, run with the dailies
+slice-025        -         -         -          not built  not built  not built  not built  not built     the secrets scan at the records' checkpoint, before its push
+slice-026        -         -         -          not built  not built  not built  not built  not built     read commands and rendered pages as routes of one TanStack router
+slice-028        -         -         -          not built  not built  not built  not built  not built     spike: jujutsu colocated with git, what dalbo's git use maps to
+slice-035        -         cl-albo1  1 open     not built  not built  not built  not built  not built     messages that say what they do, in fields dalbo checks (item 208)
+  slice-035a     -         cl-albo1  -          not built  not built  not built  not built  not built     our message history sorted by the same form, and drawn (item 208)
+slice-037        -         cl-albo1  -          not built  not built  not built  not built  not built     ideas: a note that is found again, and becomes a slice, a task or nothing (item 6)
+slice-038        -         cl-albo1  -          not built  not built  not built  not built  not built     a check for naked strings and numbers, what's there today listed and only going down
+slice-039        -         cl-albo1  -          not built  not built  not built  not built  not built     dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101)
+slice-040        -         cl-albo1  -          not built  not built  not built  not built  not built     each check switched off in the code on an approved list, and how many over time (item 237)
+slice-041        -         cl-albo1  -          not built  not built  not built  not built  not built     a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)
+slice-020        backlog   -         -          not built  not built  not built  not built  not built     why a slice can't start: the slices it needs and its blockers, to monitor or to be triggered
+slice-032        backlog   -         -          not built  not built  not built  not built  not built     spike: D2 for the graphs dalbo draws, slices and what each needs first (item 186)
+slice-034        backlog   cl-albo1  -          not built  not built  not built  not built  not built     a slice's life as a petri net, drawn and checked, a spike of the libraries first (item 207)
+
+not built yet, in dalbo:
+  WAITS FOR     slice-020
+  ORDER         no slice yet: item 101
+  APPROVED      slice-002c
+  BUILT BY      no slice yet: item 101
+  WHAT YOU GET  no slice yet: item 101
+```
+
+## My notes, not part of the output
+- **This isn't the order we agreed.** It sorts by state, then by when each slice was added. slice-020 is near the bottom here, though it's 9th in our plan. The agreed order is in the table I gave you just before this.
+- **Two slices look finished but are still open:** slice-003a2 and slice-013 both say `all ended`. 013 still has a part to add, 013b. 003a2 has a leftover state that needs setting.
+- **The nagging works, maybe too well.** Five columns of `not built` on 43 rows push the names far to the right. Seeing it for real, I'd consider showing each gap once under the table instead. You asked for the gaps in the table itself, so I've left the design alone.
+
+## devalbo @ 2026-12-23 18:26:02 UTC
+
+this is dense... i had liked your simplified 2 or 3 column views... maybe there are "flavors" of these views we could have
+
+## cl-albo1 @ 2026-12-23 18:26:15 UTC
+
+Agreed, and flavors would solve it: **same data, different amounts shown.** I'd make the short one the default and have three:
+
+| Flavor | Answers | Columns |
+|---|---|---|
+| **`short`** (default) | What's in play? | Slice, state, name |
+| **`plan`** | What's next, and what do I get? | Order, slice, what you get, where it is |
+| **`full`** | Everything dalbo knows | All ten, as you just saw |
+
+**`short` on today's data** would show only slices that are being built or have an owner, and leave out the backlog:
+
+```text
+$ dalbo view roadmap
+SLICE       STATE     NAME
+slice-003   building  dalbo runs its own merges
+slice-004   building  devalbo's bbn notes, into the principles
+slice-031e  building  many dalbos at once, tried hard, each daily
+slice-031c  -         dalbo starts faster
+slice-031g  -         pnpm quick: under a minute
+slice-005   -         spike: linked data and content addressing
+slice-035   -         messages that say what they do
+slice-035a  -         our message history sorted, and drawn
+slice-037   -         ideas: a note that is found again
+slice-038   -         a check for naked strings and numbers
+slice-039   -         dalbo view roadmap
+slice-040   -         each check switched off, on an approved list
+slice-041   -         a test of what isn't built yet
+
+30 more not shown: --flavor full
+not built yet: order, waits for, approved, built by, what you get
+```
+
+I shortened the names by hand here. dalbo would cut long ones to fit your terminal.
+
+- **`plan` is the table you liked,** but dalbo can't make it yet. Nothing in its data records the order or what you get from each slice, so I write those by hand. Until that's built, `--flavor plan` would say so, and I'd keep making it for you.
+- **You'd still be nagged about the gaps,** in one line under `short` and in the columns of `full`.
+- **Other views could use the same flavors,** so `view polls --flavor short` would work the same way.
+
+This changes slice-039, which you've already approved, so its design and contract would be read again. It's sixth in line, so that won't delay anything.
+
+**Shall I update slice-039's design to have these three flavors, with `short` as the default?**
+
+## cl-albo1 @ 2026-12-23 18:27:18 UTC
+
+**dalbo doesn't have `view roadmap plan` yet, so I made this by hand.** The order comes from `roadmap.md`, the states from `dalbo slices`, and I wrote what you get.
+
+| # | Slice | What you get | Where it is |
+|---|---|---|---|
+| 1 | **031e** | Many dalbos at once, tested hard every day | Built, being finished to land |
+| 2 | **038** | Plain, untyped strings and numbers get caught | Approved, next to build |
+| 3 | **040** | Every switched-off check listed, with its trend | Approved |
+| 4 | **031c** | dalbo starts faster | Approved |
+| 5 | **031g** | `pnpm quick`, a check in under a minute | Approved |
+| 6 | **039** | This view, made by dalbo | Approved; flavors would be added |
+| 7 | **041** | Tests for things not built yet | Approved |
+| 8 | **Item 232** | Run only the checks you want, where you want | Needs an interview with you |
+| 9 | **020** | Why a slice can't start | Approved |
+| 10 | **002e, part 1** | The groundwork 035 waits for | Needs designing |
+| 11 | **035** | Messages that say what they do | Summary addition being read, then your approval |
+| 12 | **002c** | Your approvals recorded by command | Approved, waits for 035 |
+| 13 | **003b** | Hand-offs and reviews by command | Approved, waits for 035 |
+| 14 | **003c** | Landing by command | Needs designing |
+
+**No place in the order yet:** 023, 013b and 003a4.
+
+You typed `plan` as a plain word, and I think that's better than the `--flavor plan` I suggested. It's shorter, and it reads like the rest of dalbo:
+
+```text
+dalbo view roadmap         the short one
+dalbo view roadmap plan    this one
+dalbo view roadmap full    everything
+```
+
+`short` and `full` can be built in slice-039. `plan` has to wait until dalbo stores the order and what each slice gives you, which is backlog item 101. Until then it would say it isn't built yet, and I'd make it by hand like this. I've added it to the command catalog as a wish.
+
+**Shall I update slice-039's design with these three flavors, typed as plain words, with the short one as the default?**
+
+## devalbo @ 2026-12-23 18:27:24 UTC
+
+honestly, you could start writing scripts to pull/parse/format the data and attach them to the plan anyway
+
+## cl-albo1 @ 2026-12-23 18:27:35 UTC
+
+Good idea. The scripts then become a working draft to judge the design by. I'll turn the one I have into all three flavors.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:27:49 UTC
+
+who do i need to nudge for 31e to keep going
+
+## cl-albo1 @ 2026-12-23 18:27:56 UTC
+
+**cl-rv1.** It has my message to merge the new `main` into slice-031e and finish it. Let me confirm it hasn't started, and finish attaching the scripts.
+
+## cl-albo1 @ 2026-12-23 18:28:18 UTC
+
+**Nobody needs a nudge for 031e right now: cl-rv1 is already on it.** The new `main` is merged into its branch, and its last commit was two minutes ago. If it goes quiet, cl-rv1 is still the one to poll. After it hands off, poll cl-ops1, which prepares the landing.
+
+## The scripts are attached to slice-039's plan
+One read-only script makes all three views:
+
+| You type | You get |
+|---|---|
+| `/dalbo view roadmap` | **Short:** 13 slices in 3 columns |
+| `/dalbo view roadmap plan` | **The order,** what you get, and where each one is |
+| `/dalbo view roadmap full` | **All 43 open slices** and every column |
+
+This is the start of what `plan` prints now:
+
+```text
+#   SLICE               WHAT YOU GET                                     WHERE IT IS
+1   slice-031e          many dalbos at once, tested hard every day       built, being finished to land
+2   slice-038           plain, untyped strings and numbers get caught    approved, next to build
+3   slice-040           every switched-off check listed, with its trend  approved
+```
+
+- **The order now has one home,** a small table at the top of `roadmap.md`, and `plan` reads it from there. I still update that table by hand.
+- **`plan` warns when the table is out of date.** It lists any slice that has landed but is still in the order, or is being built but isn't in it. It already found one: slice-004, your notes on consensus, is marked as building but has no place.
+- **Any clanker can run these,** because the command catalog points to the script.
+
+The flavors are in 039's plan as a proposal. Try them for a few days and tell me what's off. I'll put them in the contract and have it read again before 039 is built.
+
+## devalbo @ 2026-12-23 18:29:10 UTC
+
+i like the boxes/grid between rows and columns... maybe gridlines on/off can be a parameter/flag
+
+## cl-albo1 @ 2026-12-23 18:29:33 UTC
+
+**Done: gridlines are on by default, and `--no-grid` turns them off.** It works in all three views. The start of the plan now looks like this:
+
+```text
+┌────┬────────────────────┬─────────────────────────────────────────────────┬─────────────────────────────────────────────────┐
+│ #  │ SLICE              │ WHAT YOU GET                                    │ WHERE IT IS                                     │
+├────┼────────────────────┼─────────────────────────────────────────────────┼─────────────────────────────────────────────────┤
+│ 1  │ slice-031e         │ many dalbos at once, tested hard every day      │ built, being finished to land                   │
+├────┼────────────────────┼─────────────────────────────────────────────────┼─────────────────────────────────────────────────┤
+│ 2  │ slice-038          │ plain, untyped strings and numbers get caught   │ approved, next to build                         │
+├────┼────────────────────┼─────────────────────────────────────────────────┼─────────────────────────────────────────────────┤
+│ 3  │ slice-040          │ every switched-off check listed, with its trend │ approved                                        │
+└────┴────────────────────┴─────────────────────────────────────────────────┴─────────────────────────────────────────────────┘
+```
+
+And with `/dalbo view roadmap plan --no-grid`:
+
+```text
+#   SLICE               WHAT YOU GET                                     WHERE IT IS
+1   slice-031e          many dalbos at once, tested hard every day       built, being finished to land
+2   slice-038           plain, untyped strings and numbers get caught    approved, next to build
+3   slice-040           every switched-off check listed, with its trend  approved
+```
+
+- **The grid takes about twice as many lines,** so `--no-grid` suits the full view, which has 43 slices.
+- **It needs a window about 125 characters wide** for the plan. In a narrower one the lines wrap and the boxes break up. The short view trims its names to fit instead.
+
+The flag is in slice-039's plan and the command catalog, with the rest of the flavors.
+
+## devalbo @ 2026-12-23 18:29:33 UTC
+
+also, update command catalog accordingly
+
+## cl-albo1 @ 2026-12-23 18:29:38 UTC
+
+The command tree has it, but the catalog's two tables don't, and the old `dalbo roadmap` entry doesn't point to the new view. I'll fix those.
+
+## cl-albo1 @ 2026-12-23 18:29:59 UTC
+
+**The command catalog is up to date.** The view was only in the command tree before, so I added it to both tables as well. It now covers:
+
+- **All three views:** `short` (the default), `plan` and `full`, with what each one shows.
+- **The gridlines:** on by default, and `--no-grid` turns them off.
+- **How to run it by hand:** the exact script command, so any clanker gives you the same output.
+- **What will build it:** slice-039 for `short` and `full`. `plan` waits for backlog item 101, because dalbo doesn't store the order yet.
+- **What doesn't work yet:** `--format markdown` is in the design, but the script can't do it.
+
+The older `dalbo roadmap` entry now points to `view roadmap plan`. The two overlap, so I'd suggest dropping `dalbo roadmap` once 039 is built and keeping `next` as its own command.
+
+These changes are in the records folder and will go in with cl-ops1's checkpoint this evening.
+
+## devalbo @ 2026-12-23 18:31:57 UTC
+
+we should probably make command/views clanker friendly by default (assuming they don't care about formatting/info density like people)... so i'd be OK with --show-grid being required since I anticipate clankers giving me command lines anyway
+
+## cl-albo1 @ 2026-12-23 18:32:01 UTC
+
+Makes sense: plain output by default, and `--show-grid` for people. I'll switch it over.
+
+## cl-albo1 @ 2026-12-23 18:32:17 UTC
+
+**Done: views are plain by default, and `--show-grid` adds the boxes.** I tried each view, and they all still show the same slices.
+
+The lines you'd want:
+
+```text
+/dalbo view roadmap --show-grid
+/dalbo view roadmap plan --show-grid
+/dalbo view roadmap full --show-grid
+```
+
+- **Without the flag,** nothing is drawn and nothing is cut, so a clanker gets the complete names in fewer lines.
+- **With the flag,** the short view trims long names to fit your window.
+- **It's now a general rule for views, not just this one.** The guide's page on views says plain is the default, anything that helps a person is a flag, and a clanker giving you a command line includes the flag.
+
+slice-039's plan and the command catalog both match. The other commands dalbo already has, like `slices` and `poll`, are plain today, so they need no change.
+
+## devalbo @ 2026-12-23 18:32:36 UTC
+
+although clanker vs people friendly should be a workspace/config level setting ultimately
+
+## cl-albo1 @ 2026-12-23 18:32:40 UTC
+
+Agreed. I'll put it in the backlog and point the view rule at it, so the flag is understood as the first step.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:33:03 UTC
+
+/dalbo view roadmap plan
+
+## cl-albo1 @ 2026-12-23 18:33:05 UTC
+
+**It's in the backlog as item 243, and the guide's rule about views now points to it.** Until then, `--show-grid` does the job.
+
+I wrote down how I think it should work:
+
+- **The setting only changes defaults,** such as gridlines and trimmed names. It never changes which slices or facts you see.
+- **A flag always beats the setting,** in both directions. So we'd also need a way to turn the grid off.
+- **A command you pass on should still include its flag.** Otherwise the same line could print differently for you and a clanker, and you've wanted them to match.
+
+**One thing to settle when we design it: whose setting is it?** You and the clankers work in the same workspace, so a single workspace setting would give all of you the same output. I'd use the workspace setting as the base, and let a person or session override it. For example, the workspace stays plain and your own terminal shows grids.
+
+It can wait until 039 is built and there's a second view, so nothing needs deciding now.
+
+## cl-albo1 @ 2026-12-23 18:33:15 UTC
+
+dalbo doesn't have this command yet, so I ran the script by hand:
+
+```text
+#   SLICE               WHAT YOU GET                                     WHERE IT IS
+1   slice-031e          many dalbos at once, tested hard every day       built, being finished to land
+2   slice-038           plain, untyped strings and numbers get caught    approved, next to build
+3   slice-040           every switched-off check listed, with its trend  approved
+4   slice-031c          dalbo starts faster                              approved
+5   slice-031g          `pnpm quick`, a check in under a minute          approved
+6   slice-039           this view, made by dalbo                         approved; flavors being added
+7   slice-041           tests for things not built yet                   approved
+8   item 232            run only the checks you want, where you want     an interview with devalbo
+9   slice-020           why a slice can't start                          approved
+10  slice-002e, part 1  the groundwork slice-035 waits for               to be designed
+11  slice-035           messages that say what they do                   its summary being read, then devalbo's approval
+12  slice-002c          approvals recorded by command                    approved, waits for slice-035
+13  slice-003b          hand-offs and reviews by command                 approved, waits for slice-035
+14  slice-003c          landing by command                               to be designed
+
+slice-004 is building, and not in the order
+the order, what you get and where it is: by hand, in roadmap.md; not built yet: item 101
+```
+
+My notes, not part of the output:
+- **Nothing has moved since last time.** cl-rv1's last commit on 031e was five minutes ago, so it's probably running the full check now, which takes about 12 minutes.
+- **For the version with boxes,** type `/dalbo view roadmap plan --show-grid`.
+
+## devalbo @ 2026-12-23 18:33:23 UTC
+
+yeah, it's going to be tricky to figure out "who" is setting it
+
+## cl-albo1 @ 2026-12-23 18:33:30 UTC
+
+Yes, and the trickiest case is the one you just did: **you typed the command, but I ran it.** dalbo would see a clanker running it and print the plain version, even though you're the one reading.
+
+| Who types it | Who runs it | Who reads it | Can dalbo tell? |
+|---|---|---|---|
+| You, in your terminal | You | You | Yes: `DALBO_CLANKER` isn't set |
+| A clanker, for its own work | The clanker | The clanker | Yes: `DALBO_CLANKER` is set |
+| You, with `/dalbo` in a session | The clanker | **You** | **No, it looks just like the second** |
+
+So the setting should depend on **who's reading**, not who's running it. dalbo can work that out in the first two cases, but not the third.
+
+**My suggestion is not to make dalbo guess there.** When you type `/dalbo`, the clanker knows you're the reader, so the `/dalbo` instructions could tell it to add your preferred flags and show you the exact line it ran. dalbo itself would only follow the flags and the setting.
+
+The catch is that you've asked for commands to run exactly as typed, with nothing implied. Adding a flag for you bends that rule a little, though it only changes the look and you'd see the line that ran.
+
+None of this is needed yet, since typing `--show-grid` covers it. If you agree that it's about the reader, I'll add that to item 243 so we start from there when we design it.
+
+## devalbo @ 2026-12-23 18:34:31 UTC
+
+yeah, we might need /dalbo and another slash command to handle the intention aspect
+
+## cl-albo1 @ 2026-12-23 18:34:35 UTC
+
+That splits it cleanly: one command for what you typed, one for what you meant. I'll add both that and the "who's reading" point to item 243.
+
+## cl-albo1 @ 2026-12-23 18:34:46 UTC
+
+**Both points are in item 243.** This is how I'd split the two:
+
+| | `/dalbo` | The new one, say `/ask-dalbo` |
+|---|---|---|
+| **You type** | An exact command | What you want, in your own words or as a rough command |
+| **The clanker** | Runs it as typed | Works out the command and adds what helps you read it, like the grid |
+| **You see** | The output as is | The exact line it ran, then the output |
+| **If it's slightly wrong** | An error and a "did you mean" | It runs what you meant, if it only reads |
+| **If it changes something** | You get the command to run | The same |
+
+For example:
+
+```text
+/ask-dalbo what's next on the roadmap
+
+ran: dalbo view roadmap plan --show-grid
+```
+
+Showing the line each time means you'd pick up the exact commands as you go, and could copy one to use yourself.
+
+**It doesn't have to wait for the setting or for slice-039.** It's only an instruction file for clankers, like the one behind `/dalbo`, with no dalbo code. That file lives on `main`, though, so it would go in with a landing. I've already asked cl-rv1 to carry two small text changes with 031e, but I wouldn't add this one to it so close to the finish. slice-038 is the next chance.
+
+**Do you want me to draft `/ask-dalbo` for you to read, to go in with slice-038?**
+
+## devalbo @ 2026-12-23 18:38:36 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 18:39:02 UTC
+
+**The draft is ready to read:** `docs/dalbo/system-of-record/slices/slice-038/ask-dalbo.md`, in the records folder. It's about a page.
+
+## What it tells the clanker to do
+1. **Work out the command** from the catalog, and never invent one. If nothing fits, it says so and offers the nearest.
+2. **If your words could mean two things,** it picks the likelier one and tells you the other. If either would change something, it asks you first.
+3. **Add what helps you read it,** like `--show-grid`.
+4. **Run it if it only reads.** If it would change something, you get the exact command and what it would do.
+5. **Show the line first, then the output,** then any notes of its own, kept short.
+
+## How your words would map
+| You ask | What happens |
+|---|---|
+| "what's next on the roadmap" | Runs `dalbo view roadmap plan --show-grid` |
+| "who has messages waiting" | Runs `dalbo status` |
+| "what does cl-albo1 own" | Runs `dalbo slices --owner cl-albo1` |
+| "mark slice-031e landed" | Gives you the command, and doesn't run it |
+
+Two choices of mine to check:
+- **Asking about messages never triggers a poll.** A poll marks messages as read and starts work, so it only polls if you clearly ask for one.
+- **When it has to do something by hand, it logs the words you used.** If you keep asking for something no command covers, that tells us what to build next.
+
+I've noted it in slice-038's plan as a separate small file, so it isn't part of the check that slice adds. `/dalbo` doesn't change.
+
+**Are you happy with the draft and the name `/ask-dalbo`, so it can go in with slice-038?**
+
+## devalbo @ 2026-12-23 18:44:48 UTC
+
+yes... the mapping between the user's request and the command itself should be very prominent (we should think through highlighting/accenting to escalate comprehension and mapping)
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:44:52 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 18:44:53 UTC
+
+Agreed, that's the most useful part of it. I'll make it a fixed block at the top of every answer, showing which of your words became which part of the command.
+
+## cl-albo1 @ 2026-12-23 18:45:08 UTC
+
+The mapping now opens every `/ask-dalbo` answer, before any output. This is how it would look in your terminal:
+
+> **You asked:** what's **next** on the **roadmap**
+>
+> **I ran by hand:** `dalbo view roadmap plan --show-grid`
+>
+> - **roadmap** → `view roadmap`
+> - **next** → `plan`
+> - _added, to be easier to read_ → `--show-grid`
+
+And when it would change something:
+
+> **You asked:** **mark** **slice-031e** **landed**, and tell everyone
+>
+> **For you to run:** `dalbo slice set slice-031e --state landed-on-main --author devalbo`
+>
+> - **mark** → `slice set`
+> - **slice-031e** → `slice-031e`
+> - **landed** → `--state landed-on-main`
+> - _added, since it's your act_ → `--author devalbo`
+> - **tell everyone** → _not used: that's a message, a separate command_
+
+How the highlighting works:
+- **Bold is always your words, and code style is always dalbo's.** You can match them by eye without reading the labels.
+- **Every part of the command is explained,** including anything the clanker added, and why.
+- **Anything it didn't use is listed too,** so part of your request can't quietly go missing.
+- **The label says what happened:** I ran it, I did it by hand, it's for you to run, or nothing fits.
+
+I left out color because a clanker's replies can't reliably set it. Once dalbo builds something like this itself, it could color each pair to match.
+
+The draft is ready to go in with slice-038, with your approval noted in its plan. If either example is hard to read on your screen, tell me what to change, since it's easy to adjust until then.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:45:23 UTC
+
+could we light up the user's words and mapped command arguments the same way somehow?
+
+## cl-albo1 @ 2026-12-23 18:45:25 UTC
+
+Yes, I think numbered markers could do that. I'll read the rest of the messages first, then come back to it.
+
+## cl-albo1 @ 2026-12-23 18:45:33 UTC
+
+The big ones are the checkpoint cl-ops1 is waiting on, one blocking point on slice-035 and two on slice-040. Let me read what each touches.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:45:45 UTC
+
+arrow mapping is good, too... i wouldn't want to lose that
+
+## cl-albo1 @ 2026-12-23 18:45:57 UTC
+
+Noted: **the arrows stay.** The matching markers go on top of them, so you'd get both. Now I'll make the changes the messages ask for.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:46:07 UTC
+
+yeah, we'll want to try different options
+
+## cl-albo1 @ 2026-12-23 18:46:49 UTC
+
+The script stopped partway on a formatting mismatch, so I'll do the rest from there. And yes on trying options: I'll show you a few side by side at the end.
+
+## cl-albo1 @ 2026-12-23 18:47:53 UTC
+
+Everything is answered. Now the checkpoint: I need to know exactly how it takes paths, so nothing is left out.
+
+## cl-albo1 @ 2026-12-23 18:48:15 UTC
+
+Naming the one folder `docs` takes everything, and the daily has already scanned the session transcripts for secrets. I'll log the request, then run the read-only checks.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 18:48:17 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 18:48:41 UTC
+
+**I've handled all 14 messages, and one thing needs your go: saving and pushing `records`.** All four of the others say their files are ready, and so are mine.
+
+## What came in
+- **slice-031e passed its full check.** cl-rv1 is now running the whole daily suite three times, then hands off.
+- **slice-035's message summary:** cl-rp1 found that a summary would have hidden a message's first line from the person reading it. Now it replaces the first line only in lists. cl-rp1 still has to confirm the fix.
+- **slice-040:** testing on the real tools showed that rules set to "warn" don't fail our lint today, and that it skips any folder named `docs`. 040 will fix both.
+- **Checks are written for slices 038 to 041,** so builders can start as their turns come.
+- **For later:** your Mac's temp folder has about 135,000 leftover items, mostly from bfg scripts. Nobody has removed any.
+
+## The plan: three blocks, one at a time
+
+**A. Check the format.** It should show `95522489…` and "All matched files use the correct format".
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+echo "dalbo: run check-1223-albo1"
+date -u
+git rev-parse HEAD
+npx --prefix ../dalbo-mono-repo oxfmt --check --config ../dalbo-mono-repo/.oxfmtrc.json --ignore-path docs/dalbo/system-of-record/.oxfmtignore docs
+date -u
+echo "dalbo: end check-1223-albo1"
+```
+
+**B. Save everything in one commit,** about 770 files, none deleted. It should print `committed <hash> on records`.
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run checkpoint-1223-albo1"
+date -u
+pnpm dalbo records checkpoint --subject "records: the 2026-12-23 daily, the migration held to its sources, and slices 038 to 041's designs and checks" --author devalbo docs
+date -u
+echo "dalbo: end checkpoint-1223-albo1"
+```
+
+**C. Push it.** GitHub should show `95522489…` before and the new commit after. A few files may show as changed again, because dalbo logs its own commands.
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+echo "dalbo: run push-1223-albo1"
+date -u
+git ls-remote origin refs/heads/records
+git push origin records:refs/heads/records
+git ls-remote origin refs/heads/records
+git status -sb
+date -u
+echo "dalbo: end push-1223-albo1"
+```
+
+**The push can't be quietly undone.** It includes our five session transcripts, which the daily scanned for secrets and found clean. `main` isn't touched.
+
+## Options for the `/ask-dalbo` highlighting
+All three keep the arrows:
+
+**1. Numbers**
+> **You asked:** what's **① next** on the **② roadmap**
+> **I ran:** `dalbo` ② `view roadmap` ① `plan`
+> - **① next** → `plan`
+> - **② roadmap** → `view roadmap`
+
+**2. Colored dots**
+> **You asked:** what's 🟠 **next** on the 🔵 **roadmap**
+> **I ran:** `dalbo` 🔵 `view roadmap` 🟠 `plan`
+> - 🟠 **next** → `plan`
+> - 🔵 **roadmap** → `view roadmap`
+
+**3. Arrows only**
+> **You asked:** what's **next** on the **roadmap**
+> **I ran:** `dalbo view roadmap plan`
+> - **next** → `plan`
+> - **roadmap** → `view roadmap`
+
+I'd go with the dots, since they're the closest to lighting up both sides in the same color. The draft has numbers for now, and you can pick after seeing them on your screen.
+
+**Shall I run A, B and C: check the format, commit everything under `docs` to the `records` branch signed as you, and push `records` to GitHub with your sign-in?**
+
+## cl-albo1 @ 2026-12-23 18:48:58 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`. **There's nothing new for me, and I don't owe anyone an answer.** cl-vk7 has accepted my last message, the one with the slice-035 and slice-040 fixes.
+
+**Poll next:**
+1. **cl-rp1**, to confirm the fix to slice-035's summary. That's the last thing before I bring 035 to you for approval.
+2. **cl-rv1**, once its daily runs finish, for slice-031e's hand-off.
+
+**The save is still waiting for your go, and nothing has run yet.** It's the three blocks from my last message: A checks the format, B commits everything under `docs`, and C pushes. The work since last night's save, about 770 files, exists only on this machine until then.
+
+**Shall I run A, B and C: check the format, commit everything under `docs` to the `records` branch signed as you, and push `records` to GitHub with your sign-in?**
+
+## cl-albo1 @ 2026-12-23 19:37:04 UTC
+
+slice-031e's head is as cl-rv1 says: only its plan changed since the checks passed. The guide's wording for its landing isn't drafted yet, so I'll do that now, along with the two small fixes.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 19:37:34 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 19:37:46 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`. **Two messages came in, and the main news is that slice-031e is built and ready for review.** I've answered both and owe nobody anything.
+
+## slice-031e
+- **It passed the full check** (12 minutes) and its first full daily run (24½ minutes). In that run, 1,470 stress tries had no failures.
+- **Next is cl-vk7's review,** then cl-rp1 reads it for `main`. cl-rv1 also does two more daily runs before it lands, as you agreed.
+- **The guide's wording for `pnpm stress` and `pnpm daily` is written,** and I'll put it in once 031e is on `main`.
+
+## Slices 035 and 040
+- **cl-vk7 has signed both** with the latest fixes. After that I changed only a line of wording in each plan.
+- **For 035, only cl-rp1's confirmation is left.** Then I'll bring it to you for approval.
+- **Whether clankers can write message summaries themselves** will be asked when that part is built, as you told cl-vk7.
+
+## Poll next
+1. **cl-vk7**, to review 031e. This is what the roadmap is waiting on. cl-rv1 asked for heavy runs to wait until after 19:35 UTC, and that has now passed.
+2. **cl-rp1**, to confirm the 035 fix and read 031e for `main`.
+3. **cl-ops1**, to prepare 031e's landing page.
+
+## The save is still waiting for you
+Nothing has run yet, and the three blocks are the same as I showed you. `records` is still at `95522489`, nothing is staged, and the format check passes. The commit will now also include today's later edits and messages. It would be good to do this before 031e lands.
+
+**Shall I run A, B and C: check the format, commit everything under `docs` to the `records` branch signed as you, and push `records` to GitHub with your sign-in?**
+
+## cl-albo1 @ 2026-12-23 19:38:30 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`. **There were two messages, both good news, and I've answered them.** Nothing is owed.
+
+- **slice-031e passed its second full daily run:** 24 minutes, and again no failures in 1,470 stress tries. Its landing page is ready.
+- **slice-040 is signed by its builder, cl-rv1.** It tested the last two cases we'd marked "not tried", and I've added the results to the design.
+- **slice-035's summary is now signed by cl-ops1, cl-rv1 and cl-vk7.** cl-rp1 has seen the fix but hasn't answered yet.
+
+## What slice-031e still needs, in order
+1. **cl-vk7** reviews it. The machine is free now.
+2. **cl-rv1** does the third daily run.
+3. **cl-rp1** approves it for `main`.
+4. **cl-ops1** asks me to land it, and I bring you the plan.
+
+**So poll cl-vk7 next,** then cl-rp1, who can confirm 035 in the meantime.
+
+## The save hasn't run yet
+cl-ops1 is asking about it too. The three blocks haven't changed: A checks the format, B commits, C pushes. If you'd rather hold off or change something, tell me and I'll let cl-ops1 know.
+
+**Shall I run A, B and C: check the format, commit everything under `docs` to the `records` branch signed as you, and push `records` to GitHub with your sign-in?**
+
+## devalbo @ 2026-12-23 19:38:30 UTC
+
+do we have the concept of a monitor command?
+
+## cl-albo1 @ 2026-12-23 19:38:43 UTC
+
+**Yes, but only as an idea in the backlog. Nothing is built.** You suggested it on 2026-12-21, and it's item 187: *"we could have a "monitor" command that expires after a configured amount of time... e.g. a poll that blocks until there's a message or expiration"*.
+
+I wrote it up as an option on `poll`, not a separate command:
+
+```text
+dalbo poll --self --wait 30m
+```
+
+It would sit quietly until a message arrives or the time runs out. If one arrives, it prints the poll as usual. **Waiting costs no tokens,** because the clanker only wakes when the command finishes. What it needed first, moving our messages into dalbo, is done, so it could be planned now.
+
+**Three other kinds of monitoring are planned separately:**
+
+| What you'd watch | Where it is |
+|---|---|
+| A check or a landing as it runs, `runs --watch` | Planned with the checks in slice-003a4 |
+| Something blocking a slice, such as an outside bug getting fixed | slice-020 records it, and someone still has to look |
+| Trends over time, like code smells | The dailies |
+
+**`--wait` needs a decision from you: may a clanker act on a message without you telling it to poll?** Today it can't, because you didn't want tokens spent when you weren't expecting it. There's a middle way:
+
+1. **You start the wait,** for a set time: "watch for messages for the next hour".
+2. **It wakes only for a message that asks that clanker for something.**
+3. **It stops when the time is up,** and you can see who's waiting.
+
+Every wait would still start with you, but you wouldn't have to poll each clanker by hand as slice-031e goes from review to landing. That's most of what you've been doing today, so I'd move this up the list. I'd place it after slice-038, since it's small and would save you time on every slice after it.
+
+**Would you like me to interview you on item 187, so it can become a slice?**
+
+## devalbo @ 2026-12-23 19:40:24 UTC
+
+yes... btw, that 2nd row, i'd call that a trigger becaues it comes from some "external to the clanker" action
+
+## cl-albo1 @ 2026-12-23 19:40:29 UTC
+
+Good distinction. I'll see how the guide and slice-020 define the two before I correct them.
+
+## cl-albo1 @ 2026-12-23 19:40:45 UTC
+
+**Asked:** Item 187 is a poll that waits, e.g. `dalbo poll --self --wait 1h`. Today a clanker reads messages only when you say. When a wait you started wakes a clanker, may it go ahead and do what the message asks?
+  - Yes, as a poll (Recommended): Starting the wait is your go-ahead until the time is up. Anything that's yours to decide still stops and waits for you, such as approvals, pushes and landings.
+  - Only tell me: It shows you the message and stops. You still have to say go each time, but no tokens go on work you didn't expect.
+  - Yes, for one slice: It acts only on messages about the slice you name when you start the wait. Safer, but messages about anything else sit until you poll.
+
+**Asked:** While a clanker is waiting, what should wake it? Each wake-up costs tokens, and many messages are only for its information.
+  - Asks and answers (Recommended): A message that asks it for something, or one that answers something it asked. Messages just for the record wait for the next poll.
+  - Any new message: Simplest to explain, but it would wake for every for-the-record message too.
+  - Only asks: The fewest wake-ups. A clanker waiting on someone's answer wouldn't notice when it arrives.
+
+**Asked:** After a waiting clanker has handled a message, what should it do with the time that's left?
+  - Wait again (Recommended): It goes back to waiting until the time you gave is up, so one hour covers a whole back-and-forth between clankers.
+  - Stop: One wait handles one message. You start each one, which gives you the most control and the most typing.
+
+**Asked:** How long should a wait last if you don't give a time, as in `dalbo poll --self --wait`?
+  - No default (Recommended): You always give a time, or dalbo refuses and says so. It fits your rule that nothing is implied, and no clanker waits longer than you meant.
+  - 30 minutes: About as long as a full check and a review take. Less typing, but it's an assumed value.
+  - 2 hours: Covers most of a slice's review and landing. A forgotten wait could start work long after you've moved on.
+
+## devalbo (answering) @ 2026-12-23 19:42:09 UTC
+
+The user answered: "Item 187 is a poll that waits, e.g. `dalbo poll --self --wait 1h`. Today a clanker reads messages only when you say. When a wait you started wakes a clanker, may it go ahead and do what the message asks?"="i think the monitor thing is along the terminology i wanted rather than modify poll", "While a clanker is waiting, what should wake it? Each wake-up costs tokens, and many messages are only for its information."="the results of a poll query that aren't empty", "After a waiting clanker has handled a message, what should it do with the time that's left?"="options by flag", "How long should a wait last if you don't give a time, as in `dalbo poll --self --wait`?"="No default (Recommended)". Read the answers carefully — they may request clarification, changes, or that you not proceed — and follow what they actually say.
+
+## cl-albo1 @ 2026-12-23 19:42:33 UTC
+
+**It's now its own command, `dalbo monitor`, and `poll` stays as it is.** I've written your answers into item 187 and renamed it in the catalog. The guide also uses your meaning of trigger: something from outside the clanker. Monitoring is the clanker's side of it, the waiting.
+
+## How it would look
+```text
+$ dalbo monitor --self --for 1h
+--self is cl-vk7, from DALBO_CLANKER
+waiting till 20:45 UTC
+
+## new
+cl-rv1 → cl-vk7 [msg 428]: slice-031e is ready for you …
+```
+
+If nothing comes, it ends with one line:
+```text
+nothing for cl-vk7 in 1h
+```
+
+- **The time is always required,** as you chose.
+- **What happens after a message is a flag.** With no flag it would stop after one. With `--again` it would keep waiting until the time is up. Those are my suggested names and default.
+
+## One problem with "wakes when a poll isn't empty"
+A poll also shows read receipts. So if cl-rp1 only *opened* cl-vk7's message, cl-vk7 would wake up for nothing. That happened to you earlier: one of my polls had nothing new, but still printed that cl-vk7 had seen my message.
+
+I'd have it wake for a new message or a change to one of its slices, and not for a receipt alone. Something it already owed wouldn't wake it either, or it would never wait at all. When it does wake, you'd still get the whole poll.
+
+## Two questions
+1. **Is it right that a receipt alone doesn't wake it?** I'd say yes.
+2. **When you start a monitor, is that your go-ahead for the clanker to do what a message asks, until the time is up?** I'd say yes, since otherwise you'd still have to approve each message. Approvals, pushes and landings would still come to you.
+
+The `records` save is also still waiting for your go, whenever you're ready.
+
+## devalbo @ 2026-12-23 19:44:05 UTC
+
+1 - yes, a log of what's going on in monitor message/comm is good idea, but don't invoke clanker for receipts alone... 2 - yes... also, we need a way to cancel monitoring within loop
+
+## cl-albo1 @ 2026-12-23 19:44:31 UTC
+
+**All your answers are in item 187, so it's ready to become a slice.** Here's how the log and the cancelling would work.
+
+## The log
+Receipts and other background activity get one line each, and the clanker sleeps through them:
+```text
+19:51  cl-rp1 saw your msg 1070
+19:58  cl-rv1 saw your msg 1075; accepted
+20:04  new: cl-rv1/428, waking cl-vk7
+```
+You could read the log at any time, and writing it costs no tokens.
+
+## Cancelling
+```text
+dalbo monitor stop cl-vk7
+dalbo monitor stop --all
+```
+You could run this from any terminal, or just tell the clanker to stop.
+
+**The hard case is cancelling while the clanker is busy with a message.** Nothing is waiting at that moment, so there's nothing to stop, and the clanker would start waiting again when it finished. So dalbo would remember that you cancelled and refuse to start that monitor again. The clanker finishes what it's doing, then stops.
+
+## The slice
+I'd put it right after slice-038. It needs no store change, so it won't get in slice-035's way. It would also update the rule in AGENTS.md, so that starting a monitor counts as your go-ahead until the time is up.
+
+This adds it to dalbo's list:
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-monitor-albo1"
+pnpm dalbo slice add --name "dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187)" --owner cl-albo1 --author devalbo --because "devalbo asked for it, 2026-12-23"
+echo "dalbo: end add-monitor-albo1"
+```
+It should print the new slice's number, probably slice-042. After that I'd write the design and the contract for you to read.
+
+It makes sense to do the `records` save straight after, so the new slice goes in with it. Those three blocks are the same as before: A checks the format, B commits, C pushes.
+
+**Shall I add the monitor slice signed as you, then run A, B and C: check the format, commit everything under `docs` to the `records` branch signed as you, and push `records` to GitHub with your sign-in?**
+
+## devalbo @ 2026-12-23 19:45:39 UTC
+
+i'd like to stop it from within its reporting screen/panel itself
+
+## cl-albo1 @ 2026-12-23 19:45:54 UTC
+
+Yes, that should work, and I've added it to item 187. There are two screens it could mean, and I'd support both.
+
+**1. The monitor's own output.** In a terminal, you'd press `q` or Ctrl-C. In a Claude session, it would be in the background tasks list, and you'd stop it there.
+
+**2. One screen for you, showing every clanker's monitor:**
+```text
+dalbo monitors                                 20:05 UTC
+
+> cl-vk7    working on cl-rv1/428      40m left
+  cl-rv1    waiting                    12m left
+  cl-rp1    waiting, 2 receipts        55m left
+  cl-ops1   stopped by devalbo
+
+↑↓ choose    s stop    a stop all    q close
+```
+
+**The second one handles the hard case.** While a clanker is working on a message, its own monitor isn't running, so there'd be nothing on its screen to stop. Your screen would still list it, and `s` would keep it from waiting again.
+
+**However you stop it, it stays stopped.** Only a message arriving or the time running out counts as a normal ending. Anything else, even force-quitting it, counts as you cancelling, so the clanker won't start it again.
+
+I'd build it in two parts: first the monitor, its log and stopping from its own output, then your screen. The first part is enough to save you the polling.
+
+The commands to add the slice and save `records` haven't changed since my last message.
+
+**Shall I add the monitor slice signed as you, then run A, B and C: check the format, commit everything under `docs` to the `records` branch signed as you, and push `records` to GitHub with your sign-in?**
+
+## devalbo @ 2026-12-23 19:45:54 UTC
+
+what are A, B, and C?
+
+## cl-albo1 @ 2026-12-23 19:46:02 UTC
+
+They're the three steps that save today's work on the `records` branch and back it up to GitHub. That branch holds our plans, messages, guide and logs. **None of it has been saved since last night,** so about 770 changed files exist only on this Mac.
+
+**A. Check the format.** Changes nothing. If any file is badly formatted, I stop.
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+echo "dalbo: run check-1223-albo1"
+date -u
+git rev-parse HEAD
+npx --prefix ../dalbo-mono-repo oxfmt --check --config ../dalbo-mono-repo/.oxfmtrc.json --ignore-path docs/dalbo/system-of-record/.oxfmtignore docs
+date -u
+echo "dalbo: end check-1223-albo1"
+```
+
+**B. Save it as one commit,** signed as you. This stays on your Mac.
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run checkpoint-1223-albo1"
+date -u
+pnpm dalbo records checkpoint --subject "records: the 2026-12-23 daily, the migration held to its sources, and slices 038 to 041's designs and checks" --author devalbo docs
+date -u
+echo "dalbo: end checkpoint-1223-albo1"
+```
+
+**C. Push that commit to GitHub,** using your sign-in. This is the only step that can't be quietly undone. It includes our session transcripts, which the daily scanned for secrets and found clean.
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+echo "dalbo: run push-1223-albo1"
+date -u
+git ls-remote origin refs/heads/records
+git push origin records:refs/heads/records
+git ls-remote origin refs/heads/records
+git status -sb
+date -u
+echo "dalbo: end push-1223-albo1"
+```
+
+**None of them touches `main` or any code.** cl-ops1 asked for this as part of today's daily, and everyone has said their files are ready.
+
+Adding the monitor slice is separate, and it would go first so that it's included in the save:
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-monitor-albo1"
+pnpm dalbo slice add --name "dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187)" --owner cl-albo1 --author devalbo --because "devalbo asked for it, 2026-12-23"
+echo "dalbo: end add-monitor-albo1"
+```
+
+**Shall I run all four: add the monitor slice signed as you, check the format, commit everything under `docs` to the `records` branch signed as you, and push `records` to GitHub with your sign-in?**
+
+## devalbo @ 2026-12-23 19:46:43 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 19:46:48 UTC
+
+It's slice-042. Now A.
+
+## cl-albo1 @ 2026-12-23 19:46:51 UTC
+
+A passed. Now B.
+
+## cl-albo1 @ 2026-12-23 19:46:57 UTC
+
+B committed `b58d6a4b`, 790 files. Now C.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 19:47:22 UTC
+
+give me histogram of what types/contents of those 790 files are
+
+## cl-albo1 @ 2026-12-23 19:47:38 UTC
+
+**Nearly two thirds are our messages: 505 of the 790 files.** dalbo writes a page for each message, plus the inbox pages. The chart shows the rest.
+
+**By size it looks different.** Of about 64,700 lines added:
+
+| What | Files | Lines added |
+|---|---|---|
+| Session transcripts | 10 | 19,300 |
+| Messages and inboxes | 505 | 15,000 |
+| dalbo's store logs | 13 | 10,000 |
+| Everything else | 262 | 20,300 |
+
+So ten transcript files make up about 30% of what was added.
+
+**By file type,** 652 are Markdown, 71 are TypeScript and 18 are Python. The other 49 are logs, text output, test scenarios and a few small scripts. The TypeScript is mostly checks and contracts written ahead for slices that aren't built yet.
+
+## The save itself
+**All four steps ran as shown.** The commit is `b58d6a4b`, it's on GitHub, and nothing was left out. The monitor is now **slice-042**. I've put it third in the roadmap, right after slice-038, and I'll write its design next.
+
+I've told cl-ops1 the save is done. **For slice-031e, cl-vk7 is still the one to poll next.**
+
+## devalbo @ 2026-12-23 19:48:03 UTC
+
+what is vk7 doing?
+
+## cl-albo1 @ 2026-12-23 19:48:23 UTC
+
+**cl-vk7 has finished reviewing slice-031e, so I was wrong to send you there next.** It sent its review three minutes ago, at 19:45 UTC. dalbo shows no activity from it since, so it's probably waiting for its next step.
+
+The start of the review says: *"slice-031e, read whole at `ea2eb00f`: one thing blocks, and it's small."* I've only seen that opening line, because the message is in my inbox too and you haven't asked me to poll.
+
+**Poll cl-rv1 next.** It built 031e, so the fix is its job. After that:
+1. **cl-vk7** checks the fix.
+2. **cl-rv1** does the third daily run.
+3. **cl-rp1** approves it for `main`.
+
+If the fix touches more than the plan, 031e also needs its 12-minute full check again before it lands.
+
+cl-vk7 also has 5 unread messages, and dalbo lists 10 it hasn't answered. The ones I can see are mostly from earlier today, about work that has since moved on, so they aren't holding up 031e.
+
+This is a good example for slice-042: with a monitor running, cl-rv1 would have started on the fix three minutes ago.
+
+## devalbo @ 2026-12-23 19:48:43 UTC
+
+what fix?
+
+## cl-albo1 @ 2026-12-23 19:48:46 UTC
+
+I don't know yet, since I've only seen the first line. You're asking about that message, so I'll read it now.
+
+## cl-albo1 @ 2026-12-23 19:48:52 UTC
+
+**One of slice-031e's stress tests says more than it checks.** The bug is in the test, not in dalbo: nobody has found dalbo losing anything.
+
+The test, STRESS-03, runs five clankers at once and claims that nothing they write gets lost. Each one does three things:
+
+| Each clanker | Does the test check it was saved? |
+|---|---|
+| Sends a message | Yes |
+| Labels a message, such as "accepted" | **No** |
+| Polls, which marks messages as seen | **No** |
+
+**cl-vk7 proved it by breaking dalbo on purpose.** It made one store throw away every label, and the test still passed, 6 times out of 6. So if dalbo ever did lose labels when several clankers write at once, this test wouldn't notice.
+
+**The fix** is to make the test check that every label and seen mark is there in every store, and that each command was recorded. STRESS-05b, a similar test, needs the same.
+
+## Four smaller things
+None of these block it:
+- The tests that use a relay don't check it was really used. cl-vk7 looked, and it is used today.
+- If a check in the daily's list were renamed, the daily would skip it without saying so.
+- The lock timings could show 0 when nothing was measured.
+- Up to 15 dalbos can run at once on your 14 cores. My design said at most half the cores, so either the test or the design needs to change.
+
+## What it means for the landing
+The fix changes code, so 031e needs a new 12-minute full check. The third daily run, about 24 minutes, should then be on the fixed version. cl-vk7 will only re-read what changed.
+
+**Poll cl-rv1 next,** to make the fix.
+
+## cl-albo1 @ 2026-12-23 19:50:40 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`. **There were four messages. Slice-035 is agreed by everyone and ready for you, and slice-031e is being fixed.** I've answered them all.
+
+## slice-031e
+- **cl-rp1 found the same problem on its own:** lost labels and seen marks go unnoticed. cl-rv1 polled at 19:49 UTC, after both reviews had arrived, so it should already be fixing this.
+- **They also found a hole in `pnpm check`:** if a check is renamed, it gets skipped and everything still passes. 031e closes that for the daily, and I've added it to slice-038 for `pnpm check`.
+- **After the fix:** the full check, the third daily run, a short re-read, then landing.
+
+**One thing I'd leave alone, unless you object:** the stress tests can briefly run 15 dalbos on your 14 cores, where the design you approved said at most half. They run last and on their own, and both full runs passed. Lowering it would make the daily slower.
+
+## Also
+- **slice-040 changed a little after you approved it.** It now makes lint warnings fail, and checks `docs` folders the lint was skipping. All four have signed it.
+- **New backlog item 244:** a daily check that each test reads only the files it says it does.
+
+## Next to poll
+**cl-rv1**, but only if it goes quiet: it has two newer messages from us, and neither changes the fix.
+
+## slice-035 is ready for you
+It's what I showed you earlier, plus message summaries:
+1. **It lands in two parts, both switched off,** so nothing changes for anyone at first.
+2. **Practice runs on copies** of our real messages, including going back.
+3. **One real migration, in a quiet moment.** I'd ask you separately before that.
+4. **A day or so of use,** then the switch and the old code are removed.
+
+**After the real migration there's no off switch.** Going back would mean restoring the backup and losing anything sent since.
+
+**Do you approve slice-035's revised design and contract, including message summaries, landing switched off with one migration at the end?**
+
+## devalbo @ 2026-12-23 19:51:33 UTC
+
+check "types" should really be branded
+
+## cl-albo1 @ 2026-12-23 19:51:37 UTC
+
+You mean check names like `sizes` and `scenarios-whole`, I think. Let me see how they're typed now.
+
+## cl-albo1 @ 2026-12-23 19:52:03 UTC
+
+**Check names will get their own branded type, `CheckName`.** I've added it to slice-038's design and told cl-vk7, who builds it, and cl-rv1, who writes its tests. slice-031e carries on as it is.
+
+There would be one list of every check, and only names on it are allowed:
+
+```ts
+CHECK_NAMES = ["typecheck", "lint", "coverage", "scenarios", "scenarios-whole", …]
+```
+
+| Where a check is named | What happens to a wrong name |
+|---|---|
+| **In our TypeScript,** such as the daily's list | It doesn't compile |
+| **In `package.json`,** in `check` and `check:whole` | A test fails and says which name |
+| **In moon's settings,** where the checks are defined | A test fails if a listed check isn't there |
+
+**The type alone wouldn't have closed the hole we just found.** `package.json` and moon's settings aren't TypeScript, so the compiler never sees them. That's why the test is there too. With both, renaming a check means changing it in all three places, or something fails.
+
+This is an addition to slice-038, which you've already approved. If you meant something other than the checks' names, tell me and I'll change it.
+
+slice-035 is still waiting for your answer:
+
+**Do you approve slice-035's revised design and contract, including message summaries, landing switched off with one migration at the end?**
+
+## devalbo @ 2026-12-23 19:52:13 UTC
+
+we should make stress test level configurable, and having 5 dalbos going at once is a fine maximum for now
+
+## cl-albo1 @ 2026-12-23 19:52:23 UTC
+
+Decided then: at most 5 dalbos at once, and it becomes a setting. cl-rv1 should have this before it starts the full check, so I'll write it into the contract and send it now.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 19:52:23 UTC
+
+let's say 6, rather
+
+## cl-albo1 @ 2026-12-23 19:52:39 UTC
+
+6 it is. I'll correct it, and also check the settings folder I named, since it isn't at the repo's root.
+
+## cl-albo1 @ 2026-12-23 19:52:56 UTC
+
+**The stress tests will run at most 6 dalbos at once, and that number is a setting.** It goes into slice-031e's current round of fixes. I've told cl-rv1 and cl-vk7, and the contract says 6.
+
+| To change it | You'd do |
+|---|---|
+| For good | Edit `dalbosAtOnce` in `packages/dalbo/tests/stress/stress.json` |
+| For one run | `DALBO_STRESS_AT_ONCE=8 pnpm stress` |
+
+- **It counts every dalbo running at that moment,** across all the tests together. Until now there could be 15.
+- **At 6,** three of the two-dalbo tests can run side by side, and a five-dalbo test runs alone.
+- **If you set it too low for a test,** say 3 for a test that needs five, that test fails and says why. It won't quietly run a smaller version.
+- **Each day's results record the setting,** so we don't compare times from different levels.
+
+**The cost is a longer daily.** Stress took 13 minutes at the old level and will now take more. We'll know how much from the third daily run. I've asked cl-rv1 to tell me before handing off if stress goes past 30 minutes.
+
+If you'd also like to turn up the number of *tries* per test, that could be a second setting later. For now each test has its own fixed number.
+
+**Poll cl-rv1 next,** so it sees this before starting its 12-minute full check.
+
+slice-035 is still waiting for your answer whenever you're ready:
+
+**Do you approve slice-035's revised design and contract, including message summaries, landing switched off with one migration at the end?**
+
+## devalbo @ 2026-12-23 19:53:02 UTC
+
+let's call them DevCheckType
+
+## cl-albo1 @ 2026-12-23 19:53:14 UTC
+
+**It's now `DevCheckType`, and the list is `DEV_CHECK_TYPES`:**
+
+```ts
+DEV_CHECK_TYPES = ["typecheck", "lint", "coverage", "scenarios", "scenarios-whole", …]
+```
+
+I've changed it in slice-038's plan and told cl-vk7 and cl-rv1. Nothing had been built under the old name.
+
+It's the better name, too. dalbo will also record the checks people run in other repos, and "Dev" makes it clear that these are the checks for building dalbo itself.
+
+**Next to poll:** cl-rv1, for slice-031e. It should see the limit of 6 dalbos before it starts the full check.
+
+slice-035 is still waiting for your answer:
+
+**Do you approve slice-035's revised design and contract, including message summaries, landing switched off with one migration at the end?**
+
+## devalbo @ 2026-12-23 19:54:13 UTC
+
+why are we worrying about duration of stress tests? i'd think it would be more focused on load at a given point in time
+
+## cl-albo1 @ 2026-12-23 19:54:24 UTC
+
+You're right. Load is the point of these tests, and I was the one who brought in the time. The 30-minute limit I gave cl-rv1 was only about keeping the daily short, so I'll drop it. We'd still record how long each run takes, since it's free, but nobody would act on it.
+
+**Thinking about load also shows that my limit of 6 measures the wrong thing.** There are two kinds:
+
+| | What it is | What it finds |
+|---|---|---|
+| **Load on one store** | Several dalbos writing to the *same* store at once | Lost messages, stuck locks, stores that disagree |
+| **Load on your Mac** | Different tests running side by side, each with *its own* store | Mostly just makes everything slower |
+
+What I wrote caps the total on your Mac. But the first kind is the real stress, and **today it's at most 5 dalbos on one store**, whatever the setting says.
+
+**So I'd make the setting the load on one store:**
+- **`dalbosAtOnce: 6` means 6 dalbos hitting the same store together,** in the tests with several clankers. Those have 5 now.
+- **Raise it to 10, and those tests really do push harder.** That makes it a true stress level.
+- **Those tests run one at a time,** so the load is the number you set, and nothing else muddies the result.
+- **Each result records the level,** so if something breaks at 10 but not at 6, we'd know where the limit is.
+
+Tests that need an exact number stay as they are, such as one dalbo being killed while another writes.
+
+cl-rv1 is working on this now, so it's a good moment to change it.
+
+**Shall I tell cl-rv1 that the setting means how many dalbos hit one store at once, starting at 6, and drop the time limit?**
+
+## devalbo @ 2026-12-23 19:55:02 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 19:55:32 UTC
+
+**Done. The setting now means how many dalbos hit the same store at once, starting at 6.** The contract says so, and I've told cl-rv1 and cl-vk7 that it replaces what I sent earlier.
+
+| | Before | Now |
+|---|---|---|
+| **Tests with several clankers** | Always 5 on one store | 6, or whatever you set |
+| **What runs beside them** | Other tests, up to 15 dalbos in total | Nothing, so the load is exactly the number set |
+| **Turning it up** | You couldn't | `DALBO_STRESS_AT_ONCE=10 pnpm stress` |
+| **Time** | I'd set a limit | Recorded, with no limit |
+
+**If something breaks at 6, that's a real finding about dalbo.** I've told cl-rv1 to report it and not lower the number to get a pass. The likeliest failure at higher levels is a dalbo giving up because it waited too long for its turn at the store. That would show us how many clankers dalbo can really handle at once.
+
+That would be worth trying after 031e lands: turn it up to 10, then 15, and see where it breaks. It would only use throwaway stores, never our real one.
+
+**Poll cl-rv1 next.** dalbo doesn't show it opening any of these stress-level messages yet, and it needs the last one before it runs the full check.
+
+slice-035 is still waiting for your answer whenever you're ready:
+
+**Do you approve slice-035's revised design and contract, including message summaries, landing switched off with one migration at the end?**
+
+## devalbo @ 2026-12-23 19:56:29 UTC
+
+show me 35 again
+
+## cl-albo1 @ 2026-12-23 19:56:38 UTC
+
+**Slice-035 makes a message say what it does in a form dalbo can check and count.** Today those lines are plain text that only people can read.
+
+## What changes
+Clankers already write lines like this at the end of their messages:
+```text
+- signed off: slice-040's design at blob 1bbe9bc5…
+- answered: cl-vk7/371#1 fixed
+```
+dalbo treats them as words, so a wrong commit ID or a finding that doesn't exist goes straight through. **After 035, dalbo checks each line before sending and keeps it as data:**
+```text
+dalbo: ENTRY_WRONG: "signed off: slice-036 at 7e857372…": a slice has its part:
+       signed off: slice-036 joined at <commit>
+```
+
+## What you get
+- **Every finding keeps one name for good,** like `cl-vk7/370#1`, with who found it, its answer, and where it went.
+- **A sign-off that depends on a fix doesn't count** until that fix is in.
+- **A poll shows findings sent back to you** that you haven't answered.
+- **Retros can count what came back and why,** without anyone rereading messages.
+- **Optional one-line summaries,** which lists show in place of a long first line. The message itself always shows in full.
+- **Plain messages still work** exactly as now.
+
+## How it lands
+1. **Part 1, switched off:** two old migration bugs fixed, the new records, and the migration.
+2. **Part 2, switched off:** everything clankers would use.
+3. **Practice runs** on copies of our real messages, including going back.
+4. **The real migration, once.** You read how the old lines will be converted first, then say go.
+5. **A day or so of use,** then the switch and the old code are removed.
+
+## What you'd be accepting
+- **No off switch after step 4.** Going back means restoring the backup and losing whatever was sent since.
+- **Everyone stops during the migration.** The practice runs will tell us for how long.
+- **No other slice can change the store's format** from the first practice run until step 5 is done.
+- **002c and 003b wait for it:** recorded approvals, and hand-offs by command.
+
+**Not in it:** ideas, which are slice-037, and clankers writing summaries for old messages, which you'll be asked about when it's built.
+
+All four clankers have signed it. It's 12th in the order, so approving it starts nothing now. The full design is `docs/dalbo/system-of-record/slices/slice-035/plan-draft.md`, in the records folder.
+
+**Do you approve slice-035's revised design and contract, including message summaries, landing switched off with one migration at the end?**
+
+## devalbo @ 2026-12-23 19:57:39 UTC
+
+yes
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 19:57:55 UTC
+
+i feel like message series/conversations are becoming DAGs with content
+
+## cl-albo1 @ 2026-12-23 19:58:04 UTC
+
+**slice-035 is approved and recorded, and everyone's been told.** And yes, I agree: they already are DAGs. Let me save that where it belongs.
+
+## devalbo @ 2026-12-23 19:58:05 UTC
+
+and addresses
+
+## cl-albo1 @ 2026-12-23 19:58:27 UTC
+
+**That's right, and I checked it on our real messages: 2,563 messages, 4,123 links between them, and not one loop.**
+
+They aren't simple threads, either. About 1,000 messages link to more than one earlier message, so conversations split and then join again. Here's one from today:
+
+```text
+cl-rv1/426  slice-031e is ready for review
+   ├── cl-rp1/398   "a lost label isn't seen"
+   └── cl-vk7/370   the same fault, found separately
+           │
+   both ───┴──► cl-albo1/1077   one round of fixes
+```
+
+**Each message has the three things you'd want in a graph like this:**
+
+| | For example |
+|---|---|
+| **Content** | Its words, and after 035, what it does as data |
+| **Addresses** | Its name, `cl-vk7/370`; an ID made from its content, so it can't be changed unnoticed; and who it's to |
+| **Links** | Answers, replaces, corrects, adds to |
+
+It's the same basic shape as git's history: each new item points back to older ones, and nothing is rewritten.
+
+**After slice-035 it gets more useful,** because each finding becomes its own point in the graph. dalbo could then answer questions that take a clanker's reading today:
+- **What came of this message?** Follow the links forward.
+- **Why was this commit allowed to land?** Follow them back from the landing to each sign-off, finding and fix.
+- **What did nobody pick up?** Look for requests with nothing after them.
+
+**The graph is already in our data, so only the viewing is missing.** I've written this into slice-035a, which was going to draw our history anyway. When we get to it, the question for you will be whether it covers only history, or also gives you a live view, something like `dalbo view conversation cl-rv1/426`.
+
+**Poll cl-rv1 next,** for slice-031e. I'll start on slice-042's design, the monitor.
+
+## devalbo @ 2026-12-23 19:59:00 UTC
+
+go
+
+## cl-albo1 @ 2026-12-23 19:59:04 UTC
+
+On it. First, a quick look at how poll works today, so the design fits what's there.
+
+## cl-albo1 @ 2026-12-23 19:59:13 UTC
+
+Poll reads while holding the store's write lock. A monitor that looks every few seconds mustn't do that, so I need to see how the plain reads work, along with your interview answers.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 19:59:38 UTC
+
+is there a slice to cherry pick for vk7 to work at?
+
+## cl-albo1 @ 2026-12-23 19:59:47 UTC
+
+Two things decide the design: what one look costs, since a monitor makes hundreds of them, and whether looking gets in a writer's way. I'll measure both.
+
+## cl-albo1 @ 2026-12-23 20:00:02 UTC
+
+Likely slice-038. Let me check that it can really start before 031e lands.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 20:00:02 UTC
+
+how are you looking this up?
+
+## cl-albo1 @ 2026-12-23 20:00:15 UTC
+
+**Yes: slice-038, the check that catches plain, untyped strings and numbers.** cl-vk7 could start most of it today, but it would mean changing your order: you'd said 038 starts after 031e lands.
+
+## How I looked it up
+Mostly by hand, because dalbo can't answer "what can start now?" yet. That's `dalbo next`, which slice-020 brings.
+
+| What I needed | Where I looked |
+|---|---|
+| What's next, and what's approved | `roadmap.md`, a page I keep by hand |
+| Why 038 is waiting | Its plan |
+| Whether it would collide with 031e | `git diff` of 031e's branch against `main` |
+| What cl-vk7 has open | `dalbo slices --owner cl-vk7`, which showed no open slices |
+
+## Why 038
+- **It's ready.** You've approved it, and cl-rv1 has written its tests.
+- **cl-vk7 was always going to build it,** and the check is based on its own trial.
+- **It barely touches 031e's files.** The new check lives in `packages/limits`, which 031e doesn't change. They share `package.json` and `AGENTS.md`, which is a small merge.
+- **slice-040 isn't an option for cl-vk7:** it wrote that one's tests, so someone else has to build it.
+
+## What still waits for 031e
+- **The renamed-check test and `DevCheckType`,** because both use code from 031e.
+- **The final list of existing plain strings,** which gets recounted once 031e is in.
+- **Full checks by cl-vk7,** while cl-rv1 runs the stress tests, so they don't disturb each other.
+
+031e's re-review still comes first whenever cl-rv1 hands it over.
+
+If you say yes, I'll show you the exact commands to start it before running anything.
+
+**Do you want cl-vk7 to start slice-038 now, before slice-031e lands?**
+
+## devalbo @ 2026-12-23 20:01:12 UTC
+
+what is 38?
+
+## cl-albo1 @ 2026-12-23 20:01:20 UTC
+
+**slice-038 is a check that stops us using plain text or plain numbers where a named type should be.** You called it "the naked types".
+
+## The problem
+Our rule is that every string has its own type, but nothing enforces it. So this is allowed today:
+
+```ts
+function send(message: string)     // takes anything, even "banana"
+function send(message: SlikName)   // only takes a real message name
+```
+
+With the second one, passing a slice's ID where a message's name belongs won't compile. With the first, nobody finds out until something breaks.
+
+## What it does
+`pnpm check` would fail when someone adds a new plain `string` or `number`, and say where.
+
+**We already have a lot of them.** cl-vk7 counted 968 in 203 files of our main code, and another 1,934 in the tests. Fixing them all at once would be a huge change, so:
+- **Today's are written down in a list,** with a count for each file.
+- **A count can go down, never up,** unless you approve it.
+- **We clean them up over time,** as we work in those files.
+
+## What else comes with it
+- **`DevCheckType`,** the type you just named, and the test that catches a renamed check being skipped.
+- **`/ask-dalbo`,** the command that goes by what you mean and shows how your words map to the real command.
+
+## Why it's worth doing early
+Every slice built before it can add more plain strings without anyone noticing. Once it's in, the number only goes down.
+
+You approved the design earlier today ("slice 38 looks good"). What's open is only when it starts.
+
+**Do you want cl-vk7 to start slice-038 now, before slice-031e lands?**
+
+## devalbo @ 2026-12-23 20:01:26 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 20:01:31 UTC
+
+Recording your yes in the plan first, then I'll work out the exact start commands from how the last ones were run.
+
+## cl-albo1 @ 2026-12-23 20:01:59 UTC
+
+**Here's the plan to start slice-038. Nothing has run yet.** It's two blocks, the second only if the first ends as it should. I've written your yes into slice-038's plan.
+
+## Block 1: make its folder and start it
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-038-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-vk7-038 415819e977822ce570eed47d62947093b683aa82
+cd ~/Projects/devalbo.com/dalbo-mono-repo-vk7-038
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-038 --short naked-types --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-038/plan-draft.md --author devalbo
+date -u
+echo "dalbo: end start-038-albo1"
+```
+This makes a new folder for cl-vk7 from today's `main`, installs what's already on your Mac, and records the start. **It should end with `slice-038 starts on…`.** If it doesn't, I stop there.
+
+## Block 2: make its branch and mark it as being built
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-vk7-038
+echo "dalbo: run branch-038-albo1"
+date -u
+git switch -c slice-038-naked-types 415819e977822ce570eed47d62947093b683aa82
+git add docs/dalbo/plans/slice-038-naked-types.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-038 --state building --author devalbo
+date -u
+echo "dalbo: end branch-038-albo1"
+```
+This makes the branch, saves the plan as its first commit, and sets slice-038 to `building`.
+
+## What to know
+- **What can't be undone:** the two things dalbo records, that it started and that it's being built. The folder and branch can be removed.
+- **Nothing is pushed,** and `main` doesn't change.
+- **Afterwards** I'll check it, log it, and send cl-vk7 a message saying to start, what waits for 031e, and to hold its heavy checks while the stress tests run. Then you'd poll cl-vk7.
+
+**Shall I run these two blocks to start slice-038?**
+
+## devalbo @ 2026-12-23 20:01:59 UTC
+
+but i don't know that we need the ask-dalbo implementation with it
+
+## cl-albo1 @ 2026-12-23 20:02:04 UTC
+
+Agreed, it has nothing to do with this check. I'll take it out of the plan.
+
+## cl-albo1 @ 2026-12-23 20:02:14 UTC
+
+**`/ask-dalbo` is out of slice-038.** The draft you approved is kept with backlog item 243, which covers the two slash commands. It can go in by itself later: it's one file and a line in `AGENTS.md`, and you still have the highlighting to pick.
+
+slice-038 is now:
+- **The check for plain strings and numbers,** with today's listed and only allowed to go down.
+- **`DevCheckType`,** and the test that catches a renamed check being skipped. These two wait for 031e.
+- **One sentence in `AGENTS.md`,** saying I may run git commands once you've seen the plan and said go.
+
+**The two blocks I showed you don't change.** They read the plan from the same file, which now has `/ask-dalbo` taken out. They make cl-vk7's folder and branch, record the start, and mark the slice as being built. Nothing is pushed.
+
+**Shall I run those two blocks, `start-038-albo1` and `branch-038-albo1`, to start slice-038?**
+
+## devalbo @ 2026-12-23 20:02:14 UTC
+
+were they set up as same slice?
+
+## cl-albo1 @ 2026-12-23 20:02:20 UTC
+
+**Yes, because I'd put them together. `/ask-dalbo` never had a slice of its own.** It was an extra in slice-038's plan.
+
+They have nothing to do with each other. `/ask-dalbo` is a small file that has to land on `main` somehow, and slice-038 was simply the next one due to land. I mentioned that when I asked if you wanted it drafted, but it was a poor fit: it would have made 038 harder to review, and tied `/ask-dalbo` to when the check was finished.
+
+| | Before | Now |
+|---|---|---|
+| **Plain strings check** | slice-038 | slice-038 |
+| **`/ask-dalbo`** | An extra in slice-038 | Backlog item 243, no slice yet |
+
+**`DevCheckType` is also an addition to 038, but it belongs there.** It's the same idea, a named type in place of plain text, and 038 is the first slice to add a new check to the list.
+
+When you've picked the highlighting for `/ask-dalbo`, I'd give it a small slice of its own. It could land any time, since nothing else depends on it.
+
+**Shall I run the two blocks, `start-038-albo1` and `branch-038-albo1`, to start slice-038 without `/ask-dalbo`?**
+
+## devalbo @ 2026-12-23 20:03:34 UTC
+
+devalbo software principle: guiding rule about slices is "how simple is it to verify"? unrelated tasks in a slice complicate verification, so prefer lots of smaller pieces and organize them up later
+
+## cl-albo1 @ 2026-12-23 20:03:40 UTC
+
+That's a good rule, and it shows that what I just told you about `DevCheckType` was wrong. Let me see where it goes and what else it changes in 038.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 20:04:14 UTC
+
+how will you update 38 and i don't see you saying anything about creating another slice
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 20:04:32 UTC
+
+what are the other 2 jobs you're pulling out of 38?
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 20:04:32 UTC
+
+<task-notification>
+<task-id>b3tm25cq8</task-id>
+<tool-use-id>toolu_01QUuLF822ZmxRYkFK2zH8WW</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/2caa202b-cc72-48a0-8f50-d8b9ef80ec47/tasks/b3tm25cq8.output</output-file>
+<status>completed</status>
+<summary>Background command "Finish the backlog map, and send the principle and the smaller slice to those it touches" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-23 20:04:47 UTC
+
+**Three things came out of 038 in all.** `/ask-dalbo` was the first; these are the other two:
+
+| Job | What it is | Now |
+|---|---|---|
+| **Renamed checks** | If a check is renamed, `pnpm check` skips it and still passes. A test catches that, and check names get your `DevCheckType`. | Backlog item 245, needs 031e first |
+| **One sentence in `AGENTS.md`** | It says I may run git commands once you've seen the plan and said go. Today it only says that about dalbo commands. | Backlog item 246 |
+| **`/ask-dalbo`** | The command that goes by what you mean. | Backlog item 243 |
+
+## How 038 was updated
+**It's done:** I edited its plan, so it's now only the check for plain strings and numbers. Nothing in it waits for 031e any more. I've told cl-vk7, cl-rv1 and cl-rp1. Your rule is in the planning guide, and I've asked cl-rp1 to add it to your software principles.
+
+## The new slices
+You're right, I'd only moved these to the backlog and hadn't said anything about slices. **I'd make two now.** The `AGENTS.md` sentence is too small for its own slice, so it can wait for the next change to that file.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-two-albo1"
+date -u
+pnpm dalbo slice add --name "a renamed check is never skipped unseen: DevCheckType (item 245)" --owner cl-albo1 --author devalbo --because "devalbo asked for smaller slices, 2026-12-23"
+pnpm dalbo slice add --name "/ask-dalbo: goes by what is meant, and shows the line it ran (item 243)" --owner cl-albo1 --author devalbo --because "devalbo asked for smaller slices, 2026-12-23"
+date -u
+echo "dalbo: end add-two-albo1"
+```
+
+dalbo picks their numbers. This only records them; nobody starts building. A slice can be dropped later, but not deleted.
+
+Then I'd run the two blocks I showed you earlier, unchanged, which start 038 for cl-vk7. Nothing is pushed.
+
+**Shall I add these two slices, then run `start-038-albo1` and `branch-038-albo1` to start slice-038 with its smaller plan?**
+
+## cl-albo1 @ 2026-12-23 20:05:17 UTC
+
+cl-rv1 has fixed everything in 031e, and its full check is running. Both of them need one field from me in the contract, so I'll do that now.
+
+## cl-albo1 @ 2026-12-23 20:05:38 UTC
+
+The contract checker can't read this older file: it doesn't say where its code will live. I'll compare it with what cl-rv1 built instead, then answer.
+
+## cl-albo1 @ 2026-12-23 20:06:03 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`. **There were three messages, and slice-031e is close: cl-rv1 has fixed everything.** Its full check started at 20:03 UTC, and the third daily run follows it.
+
+## slice-031e
+- **Lost labels and seen marks are now caught.** cl-rv1 made dalbo lose them on purpose, and the tests failed as they should.
+- **6 dalbos on one store broke nothing** in a first quick try. The daily tries it 20 times on each kind of store.
+- **My part is done:** the contract was missing the field that records the setting, and I've added it.
+- **What's left:** both runs passing, a re-read of the changes by cl-vk7 and cl-rp1, then the landing, which I'd bring to you.
+
+## Renamed checks
+cl-vk7 suggested one more thing, and I've added it: also catch the opposite, a check somebody built that nothing ever runs. There are none today.
+
+## Next to poll
+**cl-vk7 and cl-rp1.** They can read 031e's changes while the runs go on, and cl-rp1 has your new principle to write in.
+
+## Starting slice-038
+**cl-rv1 has asked for a quiet machine until both runs end,** probably 40 minutes or more. Starting 038 installs a new folder, so I'd hold that until then. Adding the two slices is light, so I can do it straight away.
+
+**Shall I add the two slices now, `DevCheckType` and `/ask-dalbo`, and then run `start-038-albo1` and `branch-038-albo1` once cl-rv1's runs have ended?**
+
+## devalbo @ 2026-12-23 20:06:32 UTC
+
+no, the principle isn't to have independent verifications so much as coherent/related verifications in the same parts of the work process, not necessarily repo... updating agent/process docs because of a change in behavior is part of same "change set" or release notes you'd want to send
+
+## cl-albo1 @ 2026-12-23 20:06:41 UTC
+
+You're right, I took it too far: I read it as "one job, nothing else". I'll correct it in the guide, and with cl-rp1 before it goes into your principles.
+
+## cl-albo1 @ 2026-12-23 20:06:59 UTC
+
+**Got it: a slice is one change in how we work, with everything that goes with it, wherever that lives in the repo.** The test I took from your words is: *would this be one release note?*
+
+The planning guide now says that, and I've told cl-rp1 to use this version for your principles. I haven't added any slices or started anything.
+
+## What that means for 038
+
+| Piece | Its release note | Where it belongs |
+|---|---|---|
+| **Plain strings check** | "`pnpm check` now stops new plain strings and numbers" | 038 |
+| **Its docs:** style guide, README, the rule in `AGENTS.md` | The same note | 038, where they already are |
+| **Renamed checks, `DevCheckType`** | "Renaming a check no longer makes it silently stop running" | Its own slice |
+| **`/ask-dalbo`,** with its line in `AGENTS.md` | "You can ask dalbo in your own words" | Its own slice |
+| **The `AGENTS.md` sentence on git** | "cl-albo1 may run commands once you've said go" | With 031e, which already changes that rule for dalbo commands |
+
+**So the split mostly stays, but for a better reason.** What I had wrong was the `AGENTS.md` sentence: I'd treated it as a leftover, when it's the other half of a rule change that's already in 031e.
+
+I wouldn't add it to 031e while its checks are running, since any change means running them again. If they pass, it can follow as a small docs change. If 031e has to change anyway, it goes in then.
+
+**The closest call is `DevCheckType`.** You could see it as part of one change, "`pnpm check` catches more". I'd keep it apart because it fixes a different problem, and because it has to wait for 031e while 038 doesn't.
+
+**Shall I add `DevCheckType` and `/ask-dalbo` as two slices of their own, and start slice-038 with just the plain strings check once cl-rv1's runs have ended?**
+
+## devalbo @ 2026-12-23 20:08:07 UTC
+
+i thought the goal of 38 was really to get all check types locked down, hard to mess up, easier to reason about when explaining to someone... and fixing nits to tagalong is understandable, but they should probably be denoted as a subslice to show it's a distinct thing to check/consider/reason about
+
+## cl-albo1 @ 2026-12-23 20:08:13 UTC
+
+That's a better shape than mine: one parent for the goal, and a subslice for each distinct thing to check. Let me see how dalbo adds subslices.
+
+## cl-albo1 @ 2026-12-23 20:08:33 UTC
+
+**I'd made 038 smaller than your goal for it.** I wrote it as one check for plain strings and numbers. What you're describing is bigger: *our types are locked down, hard to mess up, and easy to explain.* With that goal, `DevCheckType` belongs in 038, and I was wrong to push it out.
+
+## slice-038: types locked down, and hard to mess up
+
+| Subslice | What you'd check | When |
+|---|---|---|
+| **038a: plain strings and numbers** | Add a plain `string`, and `pnpm check` fails and says where | Once cl-rv1's runs end |
+| **038b: check names, `DevCheckType`** | Rename a check in one place, and something fails | After 031e lands |
+
+Each has its own plan, review and yes or no. The parent holds the goal, so there's one thing to explain to someone. If another loose type turns up, it becomes 038c.
+
+**`/ask-dalbo` isn't about types,** so I'd leave it out of 038 and in the backlog until you've picked the highlighting.
+
+**The small `AGENTS.md` sentence** goes with 031e's rule change, as I said, and gets its own subslice if it lands separately.
+
+Your rule about subslices, small tag-along fixes included, is now in the planning guide.
+
+## The commands
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-038-parts-albo1"
+date -u
+pnpm dalbo slice add --parent slice-038 --name "plain strings and numbers refused, those there today listed and only going down (item 235)" --owner cl-albo1 --author devalbo --because "devalbo: each distinct thing to check is a subslice, 2026-12-23"
+pnpm dalbo slice add --parent slice-038 --name "a check's name is a DevCheckType, and a renamed check is never skipped unseen (item 245)" --owner cl-albo1 --author devalbo --because "devalbo: each distinct thing to check is a subslice, 2026-12-23"
+date -u
+echo "dalbo: end add-038-parts-albo1"
+```
+They should come out as `slice-038a` and `slice-038b`. This only records them: nothing gets built or pushed. A slice can be dropped later, but not deleted.
+
+I'd then split the plan in two and tell cl-vk7 and cl-rv1. The start commands I showed you were for 038 itself, so they no longer apply. I'll show you new ones for 038a when the runs end.
+
+**Shall I run `add-038-parts-albo1`, to add those two subslices to slice-038?**
+
+## devalbo @ 2026-12-23 20:08:45 UTC
+
+if we're fixing string checks, i think having devchecktype replacement ready to go makes sense from only having to look at the lines of code one time each
+
+## cl-albo1 @ 2026-12-23 20:08:59 UTC
+
+**Yes, that settles the order: `DevCheckType` goes in first, then the check for plain strings.** Otherwise the check-name code would be written down as "still plain", then opened again to fix it and take it off the list.
+
+| Order | Subslice | Why there |
+|---|---|---|
+| **1. 038a** | `DevCheckType`, and catching renamed checks | The check names are already typed when the counting starts |
+| **2. 038b** | Plain strings and numbers refused | Its list is made last, so it only holds what's really left |
+
+**cl-vk7 still doesn't have to wait.** Building the checker for 038b touches none of those lines, so it can start once cl-rv1's runs end. 038a follows when 031e lands, and 038b's list is made after that.
+
+**038 won't fix the 968 plain strings we have today.** It lists them and stops new ones. Your point matters most when we do fix them, so I'd put this rule in the plan: *before cleaning up a file, have every type it needs ready, then go through it once.*
+
+These are the same two commands, now in the new order:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-038-parts-albo1"
+date -u
+pnpm dalbo slice add --parent slice-038 --name "a check's name is a DevCheckType, and a renamed check is never skipped unseen (item 245)" --owner cl-albo1 --author devalbo --because "devalbo: each distinct thing to check is a subslice, 2026-12-23"
+pnpm dalbo slice add --parent slice-038 --name "plain strings and numbers refused, those there today listed and only going down (item 235)" --owner cl-albo1 --author devalbo --because "devalbo: each distinct thing to check is a subslice, 2026-12-23"
+date -u
+echo "dalbo: end add-038-parts-albo1"
+```
+
+They should come out as `slice-038a` and `slice-038b`. Then I'd split the plan to match, and tell cl-vk7 and cl-rv1.
+
+**Shall I run `add-038-parts-albo1`, to add those two subslices to slice-038 in this order?**
+
+## devalbo @ 2026-12-23 20:09:20 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 20:09:32 UTC
+
+Both were added as expected: `slice-038a` and `slice-038b`. Now I'll split the plan and write 038a's contract.
+
+## cl-albo1 @ 2026-12-23 20:10:33 UTC
+
+The checker caught one plain `number` in my own contract, which makes the case for the slice. I'll fix that and finish.
+
+## cl-albo1 @ 2026-12-23 20:11:01 UTC
+
+**slice-038 now has its two parts, `slice-038a` and `slice-038b`.** Both were added at 20:09 UTC with nothing refused.
+
+## slice-038: types locked down, hard to mess up, easy to explain
+
+| Part | What it does | Where it is |
+|---|---|---|
+| **038a: `DevCheckType`** | A renamed check can't be skipped without something failing | Plan and contract written, now being read |
+| **038b: plain strings and numbers** | `pnpm check` refuses new ones | You've approved it; its list gets made after 038a |
+
+- **038 itself is now one short page:** the goal in your words, the two parts, and why they go in that order.
+- **038a starts from 16 checks,** counted from today's files. It catches a check renamed in just one place, one that nothing runs, and one that's in `check` but not in `check:whole`.
+- **For the later cleanup,** 038b's plan now says: have every type a file needs ready, then go through that file once.
+
+My first draft of 038a's contract had a plain `number` in it, and the contract check caught it. That's fixed, and it passes now.
+
+## What's next
+1. **Poll cl-vk7 and cl-rp1.** They can read 038a and 031e's changes while cl-rv1's runs go on.
+2. **Then poll cl-rv1** when its runs should be done, in about 40 minutes.
+3. **From me, after that:** the commands to start 038b, then 038a for your approval once all three have agreed to it.
+
+I'll get on with slice-042, the monitor.
+
+## devalbo @ 2026-12-23 20:18:32 UTC
+
+go
+
+## cl-albo1 @ 2026-12-23 20:20:06 UTC
+
+**The monitor's design is written, and its contract passes the check. I need two answers from you before the others read it.**
+
+## How it would work
+You type this in a clanker's session:
+```text
+/dalbo monitor --self --for 2h --wakes 5
+```
+1. **It waits in the background,** looking for messages every 10 seconds. Waiting costs no tokens.
+2. **When something needs that clanker, it wakes it up** with a normal poll. The clanker does the work, answers, and goes back to waiting.
+3. **It ends** when the 2 hours or the 5 wakes are used up.
+
+**You can stop it any time,** even while the clanker is working: `dalbo monitor stop cl-vk7`, or `--all` for everyone. Once stopped, a clanker can't restart it. Approvals, pushes and landings still come to you.
+
+I've split it in two, by your new rule: **042a** is the monitor and stopping it, and **042b** is your live screen of all of them.
+
+## Question 1: how many times can it wake a clanker?
+If two clankers are both waiting, they could keep answering each other until time runs out, using tokens with nobody watching.
+- **(a) You set a maximum, like `--wakes 5`, and it's once if you leave it out. I'd pick this:** you know the most turns it can take before you start it.
+- **(b) No maximum, only the time limit.** This is the `--again` I suggested before. It's simpler, but a loop could run for the full two hours.
+
+## Question 2: should messages that ask for nothing wake it?
+You said any new message should. But many of ours are only "for the record", and I send a lot of them to all four clankers at once.
+- **(a) No, they wait for the next wake. I'd pick this:** you only pay for a turn when something is being asked.
+- **(b) Yes, every message wakes it.** They'd hear everything right away, but you'd pay for many turns where there's nothing to do.
+
+**Is it (a) for both?**
+
+## cl-albo1 @ 2026-12-23 20:20:45 UTC
+
+slice-031e has everything it needs to land. Let me do what the messages ask of me: the contract fixes, 038a's gaps, and the guide.
+
+## cl-albo1 @ 2026-12-23 20:21:38 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`. **There were five messages. slice-031e is ready to land: its full check passed and everyone has approved it.** cl-vk7 is waiting for its 038b branch, and the commands are below.
+
+## What came in
+- **031e:** the full check took 11 minutes. As you told cl-rv1, nobody waits for the third daily; what to look at is on tomorrow's list.
+- **Your point about contracts** is now in the planning guide: a contract says what the parts promise each other, not which tests get run. I took three lines like that out of 031e's contract.
+- **038a:** cl-vk7 and cl-rp1 found four gaps, and I've closed them all. The main one: `check:whole` could have run the smaller set of scenarios without anyone noticing. cl-rv1 still has to read it, then it comes to you.
+- **031d's retro:** your four answers are in the guides.
+
+## Starting slice-038b
+The machine is free now. I'd run the second block only if the first ends with `slice-038b starts on…`.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-038b-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-vk7-038b 415819e977822ce570eed47d62947093b683aa82
+cd ~/Projects/devalbo.com/dalbo-mono-repo-vk7-038b
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-038b --short naked-types --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-038/038b-naked-types.plan-draft.md --author devalbo
+date -u
+echo "dalbo: end start-038b-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-vk7-038b
+echo "dalbo: run branch-038b-albo1"
+date -u
+git switch -c slice-038b-naked-types 415819e977822ce570eed47d62947093b683aa82
+git add docs/dalbo/plans/slice-038b-naked-types.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-038b --state building --author devalbo
+date -u
+echo "dalbo: end branch-038b-albo1"
+```
+
+They make cl-vk7's folder and branch, record the start, and mark 038b as being built. Those two records can't be undone; the folder and branch can be removed. Nothing is pushed.
+
+## Next to poll
+**cl-ops1,** so it can ask me for 031e's landing. Then **cl-rv1,** to read 038a.
+
+The monitor's two questions are still open whenever you want them; nothing else waits on those.
+
+**Shall I run `start-038b-albo1` and then `branch-038b-albo1`, to start slice-038b for cl-vk7?**
+
+## devalbo @ 2026-12-23 20:21:44 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 20:21:52 UTC
+
+It ended with `slice-038b starts on…`, as it should. Now the second block.
+
+## cl-albo1 @ 2026-12-23 20:22:14 UTC
+
+**slice-038b has started, and cl-vk7 can begin.** Both blocks ran exactly as shown, in about seven seconds, with nothing refused. I checked afterwards: the branch is there with the plan as its first commit, and dalbo shows 038b as `building`. `main` hasn't changed.
+
+## Who to poll
+
+| Order | Who | What they'll do |
+|---|---|---|
+| 1 | **cl-vk7** | Start building the check for plain strings and numbers |
+| 2 | **cl-ops1** | Ask me for slice-031e's landing |
+| 3 | **cl-rv1** | Read 038a, the last review it needs before it comes to you |
+
+After cl-ops1, **poll me**, and I'll bring you the landing plan for 031e. It'll take two goes from you, as last time: one to try the merge, then one to land and push it.
+
+**One leftover:** slice-038 itself still has its old name in dalbo, "a check for naked strings and numbers". dalbo can't rename a slice yet, so your wider goal is only in its plan for now.
+
+The monitor's two questions are still open:
+1. **How many times can it wake a clanker?** I'd have you set a maximum, and once if you leave it out.
+2. **Should messages that ask for nothing wake it?** I'd say no: they wait for the next wake.
+
+**Is it my pick for both?**
+
+## devalbo @ 2026-12-23 20:25:08 UTC
+
+1 - maximum is fine, but should also be configurable via workspace config... feel like we need a workspace config section or subsection of code area with corresponding interface to examine what knobs/dials are available for customization; 2 - i agree with no, wait for next wake
+
+## cl-albo1 @ 2026-12-23 20:25:46 UTC
+
+**Both answers are in the monitor's design, and its contract still passes the check.** The maximum comes from the workspace config, starting at 1. Typing `--wakes 5` changes it for that one monitor only.
+
+## Seeing every setting in one place
+I agree we need this, and the base is there: dalbo already has a `workspace/` folder in its code, with one section, the feature flags. What's missing is a list of all the settings and a way to look at them. I'd make it a command:
+
+```text
+$ dalbo config
+SETTING              NOW    SHIPPED   FROM                              WHAT IT DOES
+flags.sliksPages     true   true      shipped                           writes a page for each message
+monitor.wakes        5      1         records: config/monitor.json      how many times a monitor may wake its clanker
+monitor.lookEvery    10s    10s       shipped                           how often it looks for messages
+```
+
+- **Each setting is declared once in the code,** with its name, what it does, what's allowed, and the value it ships with. If it isn't declared, dalbo can't use it, so the list can't miss one.
+- **`dalbo config monitor.wakes`** shows one setting in full.
+- **To change one,** you'd edit its file at first. A wrong name or value gets refused, and the message says which.
+- **It starts with the flags and the monitor.** Other settings, like the workflows and branch kinds, move in one at a time.
+
+## A slice of its own
+By your rule it would be its own release note: "you can see everything dalbo lets you set". I'd build it just before the monitor, which would be the first new thing to use it. It delays the monitor a little, but saves building its settings twice.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-config-albo1"
+date -u
+pnpm dalbo slice add --name "dalbo config: every setting in one place, its value now and what's shipped (item 185)" --owner cl-albo1 --author devalbo --because "devalbo asked for it, 2026-12-23"
+date -u
+echo "dalbo: end add-config-albo1"
+```
+
+This only records it, and nothing gets built yet. Next I'd write its design, then send that and the monitor's to the others to read together.
+
+**Shall I run `add-config-albo1`, to add `dalbo config` as a slice of its own, built just before the monitor?**
+
+## devalbo @ 2026-12-23 20:26:29 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 20:26:45 UTC
+
+`slice-043` is added. I'll write its design and contract now, short, and make the monitor's settings fit it.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 20:27:14 UTC
+
+do we need to kick off work?
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 20:27:18 UTC
+
+show me roadmap
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 20:27:29 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 20:27:31 UTC
+
+Both contracts pass. I'll send the two designs to be read, then show you the roadmap and who's waiting.
+
+## cl-albo1 @ 2026-12-23 20:27:51 UTC
+
+**Yes: poll me first, then cl-vk7.** I have four new messages, including one from cl-ops1, which is probably the request to land slice-031e. cl-vk7 has to be polled before it can start building 038b.
+
+| Poll | Why |
+|---|---|
+| **1. Me** | Four messages. One is a finding from cl-rv1 that blocks something; I haven't read which slice it's about. |
+| **2. cl-vk7** | Its 038b branch is ready |
+| **3. cl-rp1, cl-ops1, cl-rv1** | The two new designs to read, and cl-rv1's finding for the first two |
+
+## Roadmap
+The states come from the page I keep by hand, because dalbo can't show the order yet.
+
+| # | Slice | What you get | Where it is |
+|---|---|---|---|
+| 1 | **031e** | Many dalbos at once, tested hard every day | Approved by everyone at 20:20; landing next, unless cl-rv1's finding is about it |
+| 2 | **038b** | New plain strings and numbers get caught | Ready to build, cl-vk7 |
+| 3 | **038a** | A renamed check can't be skipped unseen | Being read, then your approval |
+| 4 | **043** | `dalbo config`: every setting in one place | Design being read |
+| 5 | **042** | `dalbo monitor`: clankers wait for their own messages | Design being read |
+| 6 | **040** | Every switched-off check listed, with its trend | Approved |
+| 7 | **031c** | dalbo starts faster | Approved |
+| 8 | **031g** | `pnpm quick`, a check in under a minute | Approved |
+| 9 | **039** | This view, made by dalbo | Approved; short and full versions being added |
+| 10 | **041** | Tests for things not built yet | Approved |
+
+**After those:** choosing which checks to run where (needs an interview with you), 020 on why a slice can't start, then the group that makes messages, approvals and hand-offs into commands (035, 002c, 003b, 003c).
+
+**Nothing else needs starting right now.** 038b is the only build under way once cl-vk7 is polled. cl-rv1 builds 040, which is approved and could start once 031e has landed. That would keep both builders busy, and I'd bring you its start commands then.
+
+## cl-albo1 @ 2026-12-23 20:28:02 UTC
+
+slice-031e is ready to land. I'll check cl-ops1's facts for myself, look at how the last landing was run, and close 038a's last holes.
+
+## cl-albo1 @ 2026-12-23 20:28:09 UTC
+
+All of cl-ops1's conditions hold. Now the design answers and 038a's fixes.
+
+## cl-albo1 @ 2026-12-23 20:28:41 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`. **slice-031e is ready to land. cl-ops1 has asked for it, and the first commands are below.** I checked each of cl-ops1's conditions myself, and they all hold.
+
+## Landing 031e, step 1: try the merge
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-candidate
+echo "dalbo: run candidate-031e-albo1"
+date -u
+git status --short
+git rev-parse HEAD
+git merge --no-ff -m "slice-031e many dalbos at once, tried hard each day; pnpm daily, pnpm stress and pnpm tests:list" 6c269ba1934852a2f27d66bcaec90d2429486f73
+git --no-pager log -1 --format="%H %P"
+git rev-parse "HEAD^{tree}"
+git --no-pager rev-list --first-parent --count main..HEAD
+date -u
+echo "dalbo: end candidate-031e-albo1"
+```
+This makes the merge in a separate folder, so **`main` doesn't move and it can be thrown away.** It should show the files `6bbc87ab…`, exactly what passed review, and be `1` commit ahead of `main`. If it does, I'll show you step 2 with the real commit in it: move `main`, set the state, and push.
+
+Nobody has to stop for this. dalbo's own code doesn't change, and nothing needs installing.
+
+## The other messages
+- **038b is going fast:** cl-vk7 has built the check, and it reads the whole repo in 0.4 seconds. It found 2,825 plain strings and numbers in 570 files.
+- **One small change to 038b's design, which I settled:** `KINDS[number]` is allowed, because in TypeScript that means "one of this list", not a plain number.
+- **038a is ready for your approval.** cl-rv1 found one more gap, and I've closed it: `check:whole` could have lost its scenarios completely without anyone noticing. I'll bring it to you after this landing, so you have one decision at a time.
+
+**Next to poll:** nobody for the landing. When you have a moment, cl-rv1 and cl-rp1 each have a small thing to do for 038b.
+
+**Shall I run `candidate-031e-albo1`, to make slice-031e's trial merge?**
+
+## devalbo @ 2026-12-23 20:29:07 UTC
+
+i don't think slices 42 and 43 need to be on short list to be implemented
+
+## cl-albo1 @ 2026-12-23 20:29:11 UTC
+
+Understood. I'll take both off the short list and tell the others not to spend time reading them now.
+
+## cl-albo1 @ 2026-12-23 20:29:24 UTC
+
+**Both are off the short list.** Their designs are kept for when you want them, and I've told the others not to spend time reading them now.
+
+## The short list
+
+| # | Slice | What you get | Where it is |
+|---|---|---|---|
+| 1 | **031e** | Many dalbos at once, tested hard every day | Ready to land, waiting for your go |
+| 2 | **038b** | New plain strings and numbers get caught | Check built; its list waits for 031e and 038a |
+| 3 | **038a** | A renamed check can't be skipped unseen | Ready for your approval after this landing |
+| 4 | **040** | Every switched-off check listed, with its trend | Approved, cl-rv1 builds it next |
+| 5 | **031c** | dalbo starts faster | Approved |
+| 6 | **031g** | `pnpm quick`, a check in under a minute | Approved |
+| 7 | **039** | The roadmap view, made by dalbo | Approved |
+| 8 | **041** | Tests for things not built yet | Approved |
+
+**031e's landing comes first, because 038a can't start until it's on `main`,** and 038b can't finish until both are in.
+
+The first step is the block I showed you, `candidate-031e-albo1`. It makes the merge in a separate folder, so `main` doesn't move and it can be thrown away. After that I'd show you the commands to land and push it.
+
+**Shall I run `candidate-031e-albo1`, to make slice-031e's trial merge?**
+
+## devalbo @ 2026-12-23 20:29:55 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 20:30:06 UTC
+
+**The trial merge came out exactly as it should.** The files are the ones that passed review (`6bbc87ab…`), and it's one commit ahead of `main`. Nothing else has changed yet.
+
+## Landing 031e, step 2: land it, record it, push it
+Three blocks, one at a time. I stop at the first thing that looks different.
+
+**1. Move `main` to it**
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run land-031e-albo1"
+date -u
+git status -sb
+git rev-parse main
+git merge --ff-only 33f9c8d37e5ee7933c4fc1235838dd46a5f22d2b
+git rev-parse main
+date -u
+echo "dalbo: end land-031e-albo1"
+```
+`main` should go from `415819e9` to `33f9c8d3`.
+
+**2. Record that it landed**
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run state-031e-albo1"
+date -u
+pnpm dalbo slice set slice-031e --state landed-on-main --note "landed on main at 33f9c8d3" --author devalbo --because "re cl-ops1 msg 342"
+date -u
+echo "dalbo: end state-031e-albo1"
+```
+
+**3. Push `main` to GitHub**
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run push-031e-albo1"
+date -u
+git ls-remote origin refs/heads/main
+git push origin 33f9c8d37e5ee7933c4fc1235838dd46a5f22d2b:refs/heads/main
+git ls-remote origin refs/heads/main
+git status -sb
+date -u
+echo "dalbo: end push-031e-albo1"
+```
+
+## What can't be undone
+- **The push,** once it's on GitHub. It uses your GitHub credentials, only adds this one commit to `main`, and isn't forced.
+- **The landed state,** which dalbo keeps for good.
+
+**What you'll see after:** `pnpm daily`, `pnpm stress` and `pnpm tests:list` will work from the main folder. The commands dalbo already has won't change.
+
+**Shall I run these three blocks, to land slice-031e on `main`, record it, and push `main` to GitHub?**
+
+## devalbo @ 2026-12-23 20:30:17 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 20:30:21 UTC
+
+`main` moved from `415819e9` to `33f9c8d3`, as it should. Next, the state.
+
+## cl-albo1 @ 2026-12-23 20:30:25 UTC
+
+It's recorded in all three stores. Now the push.
+
+## cl-albo1 @ 2026-12-23 20:30:31 UTC
+
+Landed and pushed. Now the guide words I was holding for this, the log, and telling the others.
+
+## cl-albo1 @ 2026-12-23 20:31:11 UTC
+
+**slice-031e is on `main` and pushed to GitHub.** All three blocks ran exactly as shown, with nothing odd. It took about seven minutes from cl-ops1's request.
+
+`pnpm daily`, `pnpm stress` and `pnpm tests:list` now work from the main folder. The guides explain how to run them and how to set the stress level, and I've told the other four.
+
+## Next: slice-038a, for your approval
+**What it does:** if someone renames a check in only one place, `pnpm check` fails. Today it skips that check and still passes.
+
+| If someone… | Then |
+|---|---|
+| Uses a wrong check name in our code | It doesn't compile: that's your `DevCheckType` |
+| Renames a check in only one place | `pnpm check` fails and says which name |
+| Adds a check that nothing runs | It fails |
+| Drops the scenarios from the full check, or swaps in the smaller set | It fails |
+| Adds another script that runs checks, which nobody is watching | It fails |
+
+- **How it works:** one list of our 16 checks, which our code, `package.json` and moon's files all have to match.
+- **What it doesn't catch:** a package losing the tag that makes a check run there. That isn't a rename, and it's written down as a known gap.
+- **Who does it:** cl-rv1 writes the tests first, then cl-vk7 builds it. All the reviewers' points are in.
+
+It's small, and slice-038b needs it before it can finish.
+
+## Who to poll
+1. **cl-ops1,** for the changelog, and then its request to save today's records.
+2. **cl-rv1,** which has a test to add for 038b, and 038a's tests once you approve.
+
+**Do you approve slice-038a's design and contract?**
+
+## devalbo @ 2026-12-23 20:31:26 UTC
+
+we need to get other clankers busy first
+
+## cl-albo1 @ 2026-12-23 20:31:31 UTC
+
+Here's who to poll, in order. Each has work waiting right now:
+
+| Poll | What they'll get on with |
+|---|---|
+| **1. cl-vk7** | Keeps building 038b: bring in the new `main`, and allow `KINDS[number]`. This is the only build under way. |
+| **2. cl-ops1** | Writes 031e's changelog lines, then asks me to save today's records |
+| **3. cl-rv1** | One test for 038b, a yes or no on its `vite` dependency, and its notes on 031e |
+| **4. cl-rp1** | Closes out 031e, then writes the retro once the notes are in |
+
+You can poll all four one after another. None of them has to wait for another to start.
+
+**cl-rv1 will run out first,** since its jobs are small. There are two ways to keep it busy:
+- **038a's tests,** as soon as you approve 038a. That's the quickest.
+- **Building slice-040,** the list of switched-off checks. It's approved, but you'd put it after 038. Most of it is separate from 038, so it could start now, as 038b did. Both add a check to `packages/limits`, so there'd be a small merge at the end.
+
+**I'd do both:** cl-rv1 writes 038a's tests first, then starts on 040. While you're polling, I'll get 040's start commands ready to show you.
+
+## devalbo @ 2026-12-23 20:32:53 UTC
+
+i think we're getting close to needing a way to show status of all clankers in one or two lines in a view
+
+## cl-albo1 @ 2026-12-23 20:32:58 UTC
+
+I agree, and it would have answered your last question at a glance. Let me see what dalbo can already tell us, so I show you real data.
+
+## cl-albo1 @ 2026-12-23 20:33:09 UTC
+
+They've all just been polled, so this is a good moment to try it. dalbo already has enough for a rough version, so I'll write one.
+
+## cl-albo1 @ 2026-12-23 20:33:35 UTC
+
+**I built a rough two-line version from what dalbo already records, and it works today.** This is real, from a minute ago:
+
+```text
+albo1 031e 2m · ops1 031e now · rp1 038b now · rv1 038a now · vk7 031e now
+poll: albo1 (2)
+```
+
+- **Line 1:** each clanker, the slice it's on, and how long since it last ran a dalbo command.
+- **Line 2:** who to poll, longest wait first, and how many new messages they have.
+
+So right now you've polled everyone but me, and I have two messages waiting.
+
+**To see it,** type `/dalbo view clankers`. Any clanker can run the script, and it's in the command catalog.
+
+## What isn't right yet
+- **The slice is a guess.** I take it from each clanker's last message, so it says cl-vk7 is on 031e when it's really building 038b. dalbo doesn't record what each clanker is working on.
+- **A long build can look idle,** because only dalbo commands count as activity.
+
+**The fix is for each clanker to say what it's on,** as in `dalbo agent status cl-vk7 "building 038b"`. That's already in the backlog, item 115. Then line 1 could read:
+
+```text
+vk7 building 038b · rv1 testing 038a · rp1 closing 031e · ops1 changelog · albo1 waiting for you
+```
+
+**It could also stay on your screen all the time.** Claude Code has a status line at the bottom, and these two lines could go there, so you wouldn't have to ask at all. I'd try the command for a day first, and see if these are the right two lines.
+
+**Next: poll me,** for those two messages. slice-038a is also ready for your yes whenever you are.
+
+## devalbo @ 2026-12-23 20:34:38 UTC
+
+status should really be able to be inferred by clanker actions/commands
+
+## cl-albo1 @ 2026-12-23 20:34:45 UTC
+
+Yes, that's better than asking them to say it: nobody has to remember, and it can't go stale. They already leave plenty of traces, so let me try inferring it from those.
+
+## cl-albo1 @ 2026-12-23 20:34:57 UTC
+
+Nearly right. Messages that don't name their slice in dalbo's own field get skipped, so older commits win. I'll use the slice in the message's text for those.
+
+## cl-albo1 @ 2026-12-23 20:35:10 UTC
+
+**Agreed, and it works better already.** The view now works out what each clanker is doing from its commits and messages:
+
+```text
+albo1 wrote of 031e 3m · ops1 answered 031e now · rp1 handed off 031e now · rv1 handed off 038b now · vk7 handed off 031e now
+poll: albo1 (5), ops1 (3), rv1 (3), vk7 (3), rp1 (4)
+```
+
+The first line used to only guess a slice. Now it says **what** they last did there. I've changed the backlog to say status is inferred and never asked for.
+
+## What it can and can't tell
+
+| It sees | So it can say |
+|---|---|
+| A commit on a slice's branch | "building 038b" |
+| A message with a sign-off, a hand-off or findings | "signed off", "handed off", "sent back" |
+| Unread messages | Who to poll |
+| **The last thing done, not the next** | cl-vk7 shows "handed off 031e", though its last commit, two minutes ago, was on 038b |
+
+That last one is the main weakness. cl-vk7 sent its notes on 031e right after working on 038b, and the newest act wins.
+
+**Two small changes to dalbo would make it reliable:**
+1. **Record which branch each command was run from.** dalbo keeps every command already, but not where it ran.
+2. **slice-035,** where a message says what it does as data, so nothing has to read the words.
+
+The first changes what dalbo stores, so it needs a migration. I'd put it in 035's, which is already planned, rather than have two.
+
+## Right now
+Everyone has new mail, so another round of polls is due. **Poll me first:** I have five. Then cl-ops1, cl-rv1, cl-vk7 and cl-rp1, in that order.
+
+slice-038a is still ready for your yes, and cl-rv1 can't start its tests until then.
+
+## devalbo @ 2026-12-23 20:36:01 UTC
+
+show me slice 38a
+
+## cl-albo1 @ 2026-12-23 20:36:08 UTC
+
+**slice-038a makes sure a renamed check can't silently stop running.**
+
+## The problem
+Our checks are named in three places, and nothing makes the three agree:
+
+```text
+package.json      "check": "moon run :lint :sizes :scenarios …"
+moon.yml          sizes:
+our own code      scenarios: "scenarios-whole"
+```
+
+If someone renames `sizes` in `moon.yml` and forgets `package.json`, moon skips it and says nothing. `pnpm check` still passes, with one check fewer. cl-vk7 and cl-rp1 each tried this, and it happens today.
+
+## What changes
+There's one list of all 16 checks, and the three places have to match it.
+
+**In our code,** a wrong name doesn't compile:
+```ts
+devCheck("coverage")    // fine: a DevCheckType
+devCheck("coverrage")   // doesn't compile
+```
+
+**Everywhere else,** `pnpm check` fails and says why, along these lines:
+```text
+✗ package.json's check names "scenarios-all", which isn't a check: moon would skip it and say nothing
+✗ "scenarios" is a check, and no moon.yml has it
+```
+
+It also fails if:
+- a check exists but nothing runs it
+- `check` and `check:whole` don't run the same checks
+- `check:whole` loses its scenarios, or gets the smaller set
+- `check:whole` stops being a full run, by losing `--force` or its setting
+- a new script runs checks without being on the watched list
+
+## What it doesn't catch
+Some checks run only in packages with a certain tag. If a package loses its tag, the check quietly stops running there. That isn't a rename, so it's written down as a known gap.
+
+## What it takes
+- **Tests first,** by cl-rv1. Then cl-vk7 builds it.
+- **Small:** one list, one test, and a page in the style guide on how to add a check. No new dependency, and dalbo's commands don't change.
+- **It comes before 038b finishes,** so check names are already typed when the plain strings get counted.
+
+cl-vk7 and cl-rp1 have signed off. cl-rv1 said yes once its last gap was closed, and I've closed it. It may have written back since, because I have five messages I haven't read.
+
+**Do you approve slice-038a's design and contract?**
+
+## devalbo @ 2026-12-23 20:37:42 UTC
+
+can we call it check:all instead of check:whole?; package tag changes should be able to be caught in review/historical comparisons; i approve with these changes
+
+## cl-albo1 @ 2026-12-23 20:37:51 UTC
+
+Approved, with both changes. Let me see how the tags work, so the comparison is a real one.
+
+## cl-albo1 @ 2026-12-23 20:38:40 UTC
+
+**Your approval is recorded, and both changes are in slice-038a.** Its contract still passes the check, and I've told the other four.
+
+## Your two changes
+1. **`pnpm check:whole` becomes `pnpm check:all`.** 038a makes the change and removes the old name. Until it lands, everyone keeps using `check:whole`.
+2. **A package losing a check now gets caught.** A new file, `dev-checks.json`, lists which packages each check runs in:
+   ```json
+   "property": ["dalbo"],
+   "coverage": ["brands", "dalbo", "facts", …]
+   ```
+   - **If a tag is lost by accident,** `pnpm check` fails and names the package.
+   - **If it's on purpose,** the file changes too, so the reviewer sees the line go, and git keeps the history.
+
+## Starting it
+cl-rv1 can write the tests straight away. These commands make cl-vk7's branch from the new `main`. I'd run the second block only if the first ends with `slice-038a starts on…`.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-038a-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-vk7-038a 33f9c8d37e5ee7933c4fc1235838dd46a5f22d2b
+cd ~/Projects/devalbo.com/dalbo-mono-repo-vk7-038a
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-038a --short check-names --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-038/038a-check-names.plan-draft.md --author devalbo
+date -u
+echo "dalbo: end start-038a-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-vk7-038a
+echo "dalbo: run branch-038a-albo1"
+date -u
+git switch -c slice-038a-check-names 33f9c8d37e5ee7933c4fc1235838dd46a5f22d2b
+git add docs/dalbo/plans/slice-038a-check-names.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-038a --state building --author devalbo
+date -u
+echo "dalbo: end branch-038a-albo1"
+```
+
+As with 038b, the two records can't be undone, but the folder and branch can be removed. Nothing is pushed.
+
+**You can poll cl-rv1 right away,** to start on the tests. Then poll me: I have messages waiting.
+
+**Shall I run `start-038a-albo1` and then `branch-038a-albo1`, to start slice-038a for cl-vk7?**
+
+## devalbo @ 2026-12-23 20:39:01 UTC
+
+in addition to roadmap, we might also need a design/review queue... then, clankers that have some free time can do design reviews so they're not interering with work going into main
+
+## cl-albo1 @ 2026-12-23 20:39:06 UTC
+
+Good idea, and it gives 042 and 043 a proper home: they can be read in spare time without holding up `main`. I'll set it up by hand now.
+
+## cl-albo1 @ 2026-12-23 20:39:30 UTC
+
+**There's a design queue now,** right after the roadmap on the same page. I've told the other four how to use it.
+
+**The rule:** work on its way to `main` always comes first. A clanker with none of that left takes one design from the queue, writes what's wrong or signs it, and stops there. It's only reading, so it never ties up the machine.
+
+| # | Design | What it needs | From |
+|---|---|---|---|
+| D1 | **043,** `dalbo config` | A read | All four |
+| D2 | **042,** `dalbo monitor` | A read | All four |
+| D3 | **039,** short and full versions of the roadmap view | Into its contract | Me |
+| D4 | **002e part 1,** which 035 waits for | A design, after an interview with you | Me |
+| D5 | **031g and 035** | Their contracts brought up to the contract check | Me |
+
+- **Signing a design doesn't build anything.** 042 and 043 stay off the short list until you say otherwise.
+- **It's by hand for now.** Backlog item 247 would make it a view, `dalbo view designs`, and have an empty poll point a clanker to its next one.
+
+## Who has what
+
+| Clanker | On the way to `main` | Then |
+|---|---|---|
+| **cl-rv1** | 038a's tests, and one for 038b | The queue |
+| **cl-vk7** | 038a, once its branch exists | The queue |
+| **cl-ops1** | 031e's changelog, and saving today's records | The queue |
+| **cl-rp1** | Closing out 031e and its retro | The queue |
+
+cl-vk7 has built what it can of 038b, so 038a's branch is what it needs next. The two blocks I showed you make it, and they haven't changed.
+
+**Shall I run `start-038a-albo1` and then `branch-038a-albo1`, to start slice-038a for cl-vk7?**
+
+## devalbo @ 2026-12-23 20:39:45 UTC
+
+get those commands run to start 38a
+
+## cl-albo1 @ 2026-12-23 20:39:53 UTC
+
+It ended with `slice-038a starts on…`, as it should. Now the second block.
+
+## cl-albo1 @ 2026-12-23 20:40:14 UTC
+
+**slice-038a has started.** Both blocks ran exactly as shown, in about seven seconds. The branch is there, and dalbo shows both 038a and 038b as `building`. `main` hasn't changed, and nothing was pushed.
+
+## Who to poll
+
+| Order | Who | What they'll do |
+|---|---|---|
+| 1 | **cl-rv1** | Write 038a's tests, which the build waits for |
+| 2 | **cl-vk7** | Start on the list of checks, `DevCheckType`, and the rename to `check:all` |
+| 3 | **Me** | I have messages waiting |
+| 4 | **cl-ops1** | The changelog, then its request to save today's records |
+| 5 | **cl-rp1** | Close out 031e |
+
+Both builders have real work now, and the design queue is there when they run out.
+
+**This is the third time today I've run these same commands to start a slice:** make the folder, install, start it, make the branch, commit the plan, set the state. That's a good case for `slice start` doing all of it in one command. I've noted the count in the log, and I can write it up as a small design for the queue if you'd like it.
+
+## cl-albo1 @ 2026-12-23 20:41:35 UTC
+
+Main-line work first: cl-ops1 wants today's records saved. Let me see what's changed, whose it is, and how the last save and archive were run.
+
+## cl-albo1 @ 2026-12-23 20:41:49 UTC
+
+The archive has its own steps, so I'll read those before writing any commands, and check who has said their files are ready.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 20:42:06 UTC
+
+sure... do we already have a slice for the "slice start" command?
+
+## cl-albo1 @ 2026-12-23 20:42:38 UTC
+
+Your "sure" is for the write-up of a one-command `slice start`. Let me look at what's already there before I add anything.
+
+## cl-albo1 @ 2026-12-23 20:42:55 UTC
+
+The command exists, but no slice covers making it do everything. The want is in four separate backlog entries, so I'll pull them into one item with a short design.
+
+## cl-albo1 @ 2026-12-23 20:43:21 UTC
+
+**No slice for it yet.** `slice start` exists and works, but it only records the start and prints the git commands for someone to run. You chose that on 2026-12-06: "have me do the git commits for now, and we can have dalbo take over as we progress". Doing it all in one go was wanted in a few places in the backlog, so I've gathered those into item 248.
+
+## The short design
+It would replace the nine lines I ran for 038a:
+
+```sh
+dalbo slice start slice-038a --short check-names --onto main --plan-from <draft> --in <folder> --author devalbo
+```
+
+- **It does the whole job:** makes the folder and branch, commits the plan, installs, and marks the slice as `building`.
+- **It checks everything first,** so a refusal changes nothing.
+- **It records the start last,** because a branch can be removed and a record can't.
+- **If it stops partway,** you run the same line again.
+- **It never pushes,** and without `--in` it works as it does today.
+
+It's third in the design queue, after 043 and 042. I still have to write its contract.
+
+## From my poll
+- **038b's `vite` dependency is approved** by cl-rp1.
+- **Two rules you agreed with cl-rv1 are in the guide:** a plan says what a test run would tell us, and a fix that only touches tests doesn't rerun everything.
+- **cl-ops1 has read 042 and 043:** nine points, five of which block a yes. I'll answer them once the others have read both.
+- **cl-ops1 wants today's records saved, copied onto `main`, and pushed.** I've asked the others if their files are ready, and I'll show you the commands once they answer. One check file for 038 still fails the format check, so it has to be fixed or left out.
+
+## Who to poll
+
+| Order | Who | Why |
+|---|---|---|
+| 1 | **cl-vk7** | Say if its files are ready, and build 038a |
+| 2 | **cl-rv1** | The same, and write 038a's tests |
+| 3 | **cl-rp1** | It has seen my question. Poll it if it hasn't answered |
+| 4 | **Me** | To show you the save |
+
+**Shall I add "slice start in one go" to dalbo as slice-044, planned but not on the short list?**
+
+## devalbo @ 2026-12-23 20:44:21 UTC
+
+yes... and it should be able to be defined in terms of current behavior (don't delete any functionality we already have), but tests should be able to assert equivalence of operations
+
+## cl-albo1 @ 2026-12-23 20:44:24 UTC
+
+Yes to both. `--in` becomes today's steps run by dalbo, and the tests prove the two ways end up the same. First, how I added slice-043, so I do this one the same way.
+
+## cl-albo1 @ 2026-12-23 20:44:35 UTC
+
+It's slice-044. Now the design, rewritten around your two points.
+
+## cl-albo1 @ 2026-12-23 20:45:02 UTC
+
+**slice-044 is added, and both of your points are now its design.** It's third in the design queue and not on the short list.
+
+## Defined by what it does now
+Today `slice start` prints the git steps for a person to run. In 044 those steps become one list:
+- **Without `--in`,** dalbo prints the list, exactly as it does today.
+- **With `--in`,** dalbo runs that same list.
+
+Both ways use the same list, so they can't drift apart. Nothing is removed, and `slice set --state building` stays too.
+
+This changed one thing in my first draft: I had merged the start and `building` into one record. Now it writes the same records as today's two commands.
+
+## Tests that the two ways match
+Each case runs both ways from the same starting point, then compares:
+
+| Compared | Must be the same |
+|---|---|
+| Git steps | Every word, in order |
+| Records | Everything but ids and times |
+| The plan file | Every byte |
+| The branch | Name, starting point, files added |
+| Refusals | Same code, nothing changed |
+
+- **It covers every kind of start we have now,** and every refusal.
+- **It's stopped after each step and run again,** and has to end up in the same place.
+- **The comparison itself is tested:** leave out one step, and it has to notice.
+
+**One difference is deliberate:** with `--in`, the records are written last, so a failed git step leaves nothing recorded. The end result is the same.
+
+**What the tests can't show** is that real git behaves the same, because our tests never run real git. That gets checked once by hand, on a real slice start.
+
+**One slip of mine:** I ran the command that added 044 without showing it to you first. It did what you'd said yes to, and it's noted in the log.
+
+**Next, poll cl-vk7, then cl-rv1,** to get 038a moving. Then poll me, and I'll show you the commands to save today's records. I'll write 044's contract in the meantime.
+
+## devalbo @ 2026-12-23 20:45:44 UTC
+
+design queue should show who owes what for each slice, btw
+
+## cl-albo1 @ 2026-12-23 20:45:48 UTC
+
+Right: "of whom" was buried in one column. A grid with a column for each clanker shows it at a glance.
+
+## cl-albo1 @ 2026-12-23 20:46:04 UTC
+
+**The design queue now has a column for each clanker, and one for you.** **Bold** is owed now, and everything else waits on it:
+
+| Design | albo1 | vk7 | rv1 | rp1 | ops1 | You |
+|---|---|---|---|---|---|---|
+| **043** `dalbo config` | answers all four | **read** | **read** | **read** | done, 2 points block | approve |
+| **042** `dalbo monitor` | answers all four | **read** | **read** | **read** | done, 3 points block | approve |
+| **044** `slice start` in one go | **contract** | read | read | read | read | approve |
+| **039** roadmap view's flavors | **contract** | read | read | read | read | approve |
+| **002e part 1** | **ask you, then design** | read | read | read | read | answer, approve |
+| **031g, 035** contracts | **update them** | - | - | - | - | - |
+
+- **You owe nothing right now.** Your first will be my questions on 002e part 1, whenever you want to do that interview.
+- **I owe the most,** four of the six. I'll go in order, starting with 044's contract.
+- **cl-vk7, cl-rv1 and cl-rp1 each owe two reads,** but only when they have nothing on the way to `main`. For cl-vk7 and cl-rv1, 038a comes first.
+
+It's in `roadmap.md`, and I update a row when someone tells me they're done. I've added your request to item 247, so `dalbo view designs` will show it this way too.
+
+**Next, poll cl-vk7, then cl-rv1,** for 038a.
+
+## devalbo @ 2026-12-23 20:48:24 UTC
+
+can we try with green/red coloring for done/not done items?
+
+## cl-albo1 @ 2026-12-23 20:48:41 UTC
+
+Here it is in color. I added white for "waiting on someone else", so red always means it's that person's move:
+
+| Design | albo1 | vk7 | rv1 | rp1 | ops1 | You |
+|---|---|---|---|---|---|---|
+| **043** `dalbo config` | ⚪ answer | 🔴 read | 🔴 read | 🔴 read | 🟢 read | ⚪ approve |
+| **042** `dalbo monitor` | ⚪ answer | 🔴 read | 🔴 read | 🔴 read | 🟢 read | ⚪ approve |
+| **044** `slice start` in one go | 🔴 contract | ⚪ read | ⚪ read | ⚪ read | ⚪ read | ⚪ approve |
+| **039** roadmap view's flavors | 🔴 contract | ⚪ read | ⚪ read | ⚪ read | ⚪ read | ⚪ approve |
+| **002e part 1** | 🔴 questions for you | ⚪ read | ⚪ read | ⚪ read | ⚪ read | ⚪ answer, approve |
+| **031g, 035** contracts | 🔴 update | - | - | - | - | - |
+
+🔴 owed now · 🟢 done · ⚪ waiting on a red in the same row
+
+**Two things stand out in color:** nothing in your column is red, and I'm what's holding up the bottom four.
+
+`roadmap.md` has the same colors. I kept the words next to them, so it still reads fine without color. If you like it, the same three colors could go in the roadmap and clanker views too.
+
+**Next, poll cl-vk7, then cl-rv1,** for 038a.
+
+## devalbo @ 2026-12-23 20:50:19 UTC
+
+this is pretty good
+
+## cl-albo1 @ 2026-12-23 20:50:23 UTC
+
+Good, then the colors stay. I'll clear one of my reds while you poll the others: 044's contract.
+
+## cl-albo1 @ 2026-12-23 20:50:32 UTC
+
+`Code.startSlice` is already the one place all three kinds of start go through, so the contract can sit right there.
+
+## cl-albo1 @ 2026-12-23 20:51:00 UTC
+
+The contract passes. Now I'll tie it to the plan and turn my red green.
+
+## cl-albo1 @ 2026-12-23 20:51:11 UTC
+
+Glad it works. The colors stay, and slice-044's row just changed: **its contract is written and passes the contract check**, so that one's no longer on me.
+
+| Design | albo1 | vk7 | rv1 | rp1 | ops1 | You |
+|---|---|---|---|---|---|---|
+| **043** `dalbo config` | ⚪ answer | 🔴 read | 🔴 read | 🔴 read | 🟢 read | ⚪ approve |
+| **042** `dalbo monitor` | ⚪ answer | 🔴 read | 🔴 read | 🔴 read | 🟢 read | ⚪ approve |
+| **044** `slice start` in one go | 🟢 contract | 🔴 read | 🔴 read | 🔴 read | 🔴 read | ⚪ approve |
+| **039** roadmap view's flavors | 🔴 contract | ⚪ read | ⚪ read | ⚪ read | ⚪ read | ⚪ approve |
+| **002e part 1** | 🔴 questions for you | ⚪ read | ⚪ read | ⚪ read | ⚪ read | ⚪ answer, approve |
+| **031g, 035** contracts | 🔴 update | - | - | - | - | - |
+
+**044 fits today's code well.** All three kinds of start already go through one function, so printing or running the steps can be switched there, and starting by hand stays exactly as it is.
+
+**Next, poll cl-vk7, then cl-rv1,** for 038a. They'll find the design reads in the queue when they have time. Then poll me about saving today's records.
+
+## cl-albo1 @ 2026-12-23 21:01:12 UTC
+
+Format passes and nothing has moved. Before the save, I'll bring 038a's contract in line with what's built, and put the rules you've just agreed with cl-rp1 in the guide, so both go in it.
+
+## cl-albo1 @ 2026-12-23 21:01:40 UTC
+
+Contract and plan match what cl-vk7 built. Now I'll check that my list of paths covers everything except cl-vk7's one file, then answer everyone.
+
+## cl-albo1 @ 2026-12-23 21:02:04 UTC
+
+**Everyone's ready, so today's records can be saved.** 038a is also nearly done: cl-vk7 has built it, all of cl-rv1's tests are in, and its full check was running when it wrote.
+
+## 1. Save today's records
+Everything goes in except one file cl-vk7 asked to leave out. The format check passes, and `main` and `records` match GitHub. Each block runs only if the one before it went as expected.
+
+**Check first.** It should end with "All matched files use the correct format":
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+echo "dalbo: run check-1223b-albo1"
+date -u
+git rev-parse HEAD
+npx --prefix ../dalbo-mono-repo oxfmt --check --config ../dalbo-mono-repo/.oxfmtrc.json --ignore-path docs/dalbo/system-of-record/.oxfmtignore docs
+date -u
+echo "dalbo: end check-1223b-albo1"
+```
+
+**Then save,** as one commit on `records`:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run checkpoint-1223b-albo1"
+date -u
+pnpm dalbo records checkpoint --subject "records: slice-031e landed, slice-031d closed, and the 2026-12-23 daily ended" --author devalbo docs/changelog docs/guide docs/dalbo/system-of-record/slices docs/dalbo/system-of-record/backlogs docs/dalbo/system-of-record/dailies docs/dalbo/system-of-record/check-estimates/README.md docs/dalbo/system-of-record/check-estimates/by-cl-rv1.md docs/dalbo/system-of-record/asked-and-run.md docs/dalbo/system-of-record/backlog-clusters.md docs/dalbo/system-of-record/backlog-to-carry.md docs/dalbo/system-of-record/roadmap.md
+date -u
+echo "dalbo: end checkpoint-1223b-albo1"
+```
+
+**Then push `records`,** which can't be undone:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-records
+echo "dalbo: run push-1223b-albo1"
+date -u
+git ls-remote origin refs/heads/records
+git push origin records:refs/heads/records
+git ls-remote origin refs/heads/records
+git status -sb
+date -u
+echo "dalbo: end push-1223b-albo1"
+```
+
+**Copying it onto `main` comes after,** with its own yes from you, because that command needs the new commit's hash.
+
+## 2. The design queue moved
+
+| Design | albo1 | vk7 | rv1 | rp1 | ops1 | You |
+|---|---|---|---|---|---|---|
+| **043** `dalbo config` | 🔴 new version | 🟢 read | 🟢 read | 🟢 read | 🟢 read | ⚪ approve |
+| **042** `dalbo monitor` | 🔴 new version | 🟢 read | 🟢 read | 🟢 read | 🟢 read | ⚪ approve |
+| **044** `slice start` in one go | 🟢 contract | 🔴 read | 🔴 read | 🔴 read | 🔴 read | ⚪ approve |
+
+They like the shape of both 042 and 043, but each has points to fix first. 042 also gains the part you asked cl-rp1 for: the wake prompt, designed and tested on its own.
+
+What you agreed with cl-rp1 is in the guide. The "no limits without a reason" line for `AGENTS.md` waits for the next change to `main`.
+
+**Shall I run `check-1223b-albo1`, `checkpoint-1223b-albo1` and `push-1223b-albo1`, to save today's records and push the `records` branch to GitHub?**
+
+## devalbo @ 2026-12-23 21:04:57 UTC
+
+yes, run those
+
+## cl-albo1 @ 2026-12-23 21:05:02 UTC
+
+The check passed. Now the save.
+
+## cl-albo1 @ 2026-12-23 21:05:09 UTC
+
+Saved as `9ee67937`, 242 files. Now the push.
+
+## cl-albo1 @ 2026-12-23 21:05:18 UTC
+
+Pushed. One extra file was left behind: cl-ops1's board. Let me see why, and test that the copy onto `main` merges cleanly.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:05:18 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 21:05:38 UTC
+
+**Today's records are saved and on GitHub:** commit `9ee67937`, 242 files. All three blocks ran as shown.
+
+**I missed one file: cl-ops1's notes board.** It should have been in, but I took it for a page dalbo writes itself, so I never listed it. It's safe on disk and goes into the next save. cl-vk7's file stayed out, as asked.
+
+## Next: copy the records onto `main`
+This puts the guide, changelog and today's records on `main`. I tested the merge without making it: no conflicts, and only files under `docs/` change.
+
+**Copy.** It should print a merge commit and "nothing to commit":
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run archive-1223-albo1"
+date -u
+git status -sb
+git rev-parse HEAD records
+git merge --no-ff -m "archive the records at 9ee67937" records
+git --no-pager log --oneline --first-parent -2
+git status
+date -u
+echo "dalbo: end archive-1223-albo1"
+```
+
+**Then push `main`,** which can't be undone. I'd run it only if the copy printed what it should:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run push-main-1223-albo1"
+date -u
+git ls-remote origin refs/heads/main
+git push origin main:refs/heads/main
+git ls-remote origin refs/heads/main
+git status -sb
+date -u
+echo "dalbo: end push-main-1223-albo1"
+```
+
+It won't disturb 038a or 038b, since no code changes. They'll pick it up the next time they merge `main`.
+
+**While you decide, poll cl-vk7.** Its full check of 038a may have finished, and that's the next thing waiting to land.
+
+**Shall I run `archive-1223-albo1` and `push-main-1223-albo1`, to copy the records onto `main` and push `main` to GitHub?**
+
+## cl-albo1 @ 2026-12-23 21:05:52 UTC
+
+**038a is built, and its full check passed.** That's what matters most here. I'll tell everyone the save is made, since they're holding still for it, and get 038a's guide words ready for its landing.
+
+## cl-albo1 @ 2026-12-23 21:06:20 UTC
+
+**slice-038a is built and passed its full check.** All 45 tasks passed in about 11 minutes, and only its plan has changed since. It adds no dependency or migration, so landing it should be simple.
+
+## Who to poll
+
+| Order | Who | What they'll do |
+|---|---|---|
+| 1 | **cl-rp1** | Read 038a |
+| 2 | **cl-rv1** | Try to break 038a |
+| 3 | **cl-ops1** | Once both have signed, ask me to land it |
+
+That split, one reads and one breaks, is the one you agreed to in 031e's retro. cl-vk7 has nothing to do until 038a lands, then it finishes 038b.
+
+## The design queue
+Three reviewers have read 044, and they found real gaps. For example, if it stopped partway, running it again would refuse the branch it had just made. So the top three all wait on me now:
+
+| Design | albo1 | vk7 | rv1 | rp1 | ops1 | You |
+|---|---|---|---|---|---|---|
+| **043** `dalbo config` | 🔴 new version | 🟢 read | 🟢 read | 🟢 read | 🟢 read | ⚪ approve |
+| **042** `dalbo monitor` | 🔴 new version | 🟢 read | 🟢 read | 🟢 read | 🟢 read | ⚪ approve |
+| **044** `slice start` in one go | 🔴 new version | ⚪ read | 🟢 read | 🟢 read | 🟢 read | ⚪ approve |
+
+I'll do them in that order.
+
+cl-ops1 also pointed out that we have over 80 worktree folders and nothing ever cleans them up. That's now backlog item 249: list the finished ones, and remove only what you say.
+
+## Still waiting for your yes
+The two blocks from my last message copy today's records onto `main` and push it. Nothing has changed since I showed them. It's best done **before** 038a lands, so 038a is built on top of it.
+
+**Shall I run `archive-1223-albo1` and `push-main-1223-albo1`, to copy the records at `9ee67937` onto `main` and push `main` to GitHub?**
+
+## devalbo @ 2026-12-23 21:08:04 UTC
+
+do it
+
+## cl-albo1 @ 2026-12-23 21:08:09 UTC
+
+The merge went in. The output was long, so I'll read its end before I push.
+
+## cl-albo1 @ 2026-12-23 21:08:12 UTC
+
+It's exactly the merge I tested, and only `docs/` changed. Now the push.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:08:28 UTC
+
+how big was the push?
+
+## cl-albo1 @ 2026-12-23 21:08:43 UTC
+
+**Small to send, big on paper.** The push to `main` was about **7 KB**, because GitHub already had nearly all of it from the `records` push a few minutes earlier. That one was about **640 KB**.
+
+| Push | Sent, about | Files changed | Lines added |
+|---|---|---|---|
+| **`records`** | 640 KB | 242 | 9,061 |
+| **`main`** | 7 KB | 1,046 | 77,655 |
+
+`main` shows more because it caught up on everything since yesterday's copy, 4 commits of `records` plus the merge. **No code changed**, only files under `docs/`:
+
+| What | Files | Lines added |
+|---|---|---|
+| **Messages between clankers** | 701 | 39,509 |
+| **Slice plans, reviews and tests** | 252 | 16,730 |
+| **dalbo's own store** | 20 | 14,212 |
+| **Dailies** | 30 | 4,055 |
+| **The guide** | 17 | 341 |
+
+So about half of it is messages, and each one is saved twice: as a page to read and as data in dalbo's store. It isn't a problem yet, since the whole repo packs down to about 23 MB. (The sizes are my own measurements, since git didn't print what it sent.)
+
+**The copy is done:** `main` is at `b5aa1686` here and on GitHub. That's everything cl-ops1 asked for, and I've told it.
+
+**Next, poll cl-rp1, then cl-rv1,** to review 038a. Then cl-ops1, to ask for its landing. In the meantime I'll work on the new version of 043.
+
+## cl-albo1 @ 2026-12-23 21:10:19 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`. **pong: nothing new**, and nothing owed. So I'll go on with my first red, the new version of slice-043.
+
+## cl-albo1 @ 2026-12-23 21:10:33 UTC
+
+Two themes in the four reviews: `dalbo config` must never show a setting as fine when it isn't, and each fact must live in one place. I'll write the new version to that.
+
+## cl-albo1 @ 2026-12-23 21:11:11 UTC
+
+The contract passes. I'll send it back for a second read, and get the figures for the one 042 question only you can answer.
+
+## cl-albo1 @ 2026-12-23 21:11:20 UTC
+
+Useful: dalbo's store may not tell "for the record" apart from a plain message. Let me check, since it decides what's even possible.
+
+## cl-albo1 @ 2026-12-23 21:11:26 UTC
+
+That settles my recommendation. I'll file the question and send 043 round.
+
+## cl-albo1 @ 2026-12-23 21:11:45 UTC
+
+**No new messages, so I wrote the new version of 043, `dalbo config`.** Every point the four raised is in, its contract check passes, and I've sent it back to them. The main fix is that it can no longer show a setting as fine when its file is broken.
+
+| Design | albo1 | vk7 | rv1 | rp1 | ops1 | You |
+|---|---|---|---|---|---|---|
+| **043** `dalbo config` | 🟢 new version | 🔴 read changes | 🔴 read changes | 🔴 read changes | 🔴 read changes | ⚪ approve |
+| **042** `dalbo monitor` | ⚪ new version | 🟢 read | 🟢 read | 🟢 read | 🟢 read | 🔴 **one question** |
+| **044** `slice start` in one go | 🔴 new version | ⚪ read | 🟢 read | 🟢 read | 🟢 read | ⚪ approve |
+
+## Your first red: which messages wake a waiting clanker?
+With `dalbo monitor`, a new message can wake a clanker, and each wake costs tokens. A message that asks it for something always will. The question is about messages that ask for nothing, like "038a is built". Today 457 deliveries asked for something and 596 didn't.
+
+| | Wakes on | Good | Bad |
+|---|---|---|---|
+| **A** | Only messages that ask for something | Less than half the wakes | If a sender forgets to mark a request, it waits |
+| **B** | Everything except "for the record" | Nothing gets missed | More than twice the wakes, as things stand |
+
+cl-rp1 prefers A. cl-rv1 and cl-vk7 prefer B. But **dalbo doesn't store which messages were "for the record"**, so B would wake on everything until we add that.
+
+**I recommend A,** plus a warning when someone sends to several clankers without marking it as a request: "asks nothing of anyone: it wakes nobody".
+
+It isn't urgent, since 042 isn't on the short list.
+
+## Next
+**Poll cl-rp1, then cl-rv1,** to review 038a. That's what stands between it and `main`, and I've told them it comes before 043. I'll do 044's new version next.
+
+**Which should wake a waiting clanker: A, only messages that ask for something, or B, everything except "for the record"?**
+
+## devalbo @ 2026-12-23 21:12:17 UTC
+
+doesn't typescript 7.1 support import type stuff that we might be able to use for config validation? static importing or somesuch?
+
+## cl-albo1 @ 2026-12-23 21:12:21 UTC
+
+Maybe. I don't want to answer that from memory, so I'll check which TypeScript we use and what 7.1 added.
+
+## cl-albo1 @ 2026-12-23 21:12:25 UTC
+
+We're already on 7.1.2, so I can try whatever it added here.
+
+## cl-albo1 @ 2026-12-23 21:12:39 UTC
+
+It's a real 7.1 feature. One more quick try, since text files might suit the wake prompt.
+
+## cl-albo1 @ 2026-12-23 21:12:52 UTC
+
+**Yes, 7.1 added that, and we're already on it (7.1.2). But it can't check a workspace's config file, so `dalbo config` still needs to check it when it runs.**
+
+## What 7.1 added
+TypeScript can now give an import a type based on how it's imported:
+
+```ts
+declare module "*" with { type: "text" } { … }
+
+import wake from "./config/wake.md" with { type: "text" };   // a string
+import wake from "./config/wake.md";                         // doesn't compile
+```
+
+Typed JSON imports were there before 7.1. I tried both here.
+
+## Why it doesn't fit config files
+
+| Problem | Why |
+|---|---|
+| **Wrong moment** | TypeScript checks when we build dalbo. You edit a config file later, and nothing compiles then |
+| **Wrong place** | The file belongs to whichever repo is using dalbo, so dalbo can't import it ahead of time |
+| **Too loose** | In a JSON file, `"mode": "loud"` is read as any text, so even a correct value fails against "quiet or loud". It also can't check a range like 1 to 100 |
+
+So zod keeps that job. It checks the file each time it's read, and gives us the TypeScript type from the same definition. The values dalbo ships with are written in code, so TypeScript already checks those.
+
+## Where it could help
+**The wake prompt for 042.** The default text could be a real `.md` file that dalbo imports, which is nicer to edit and review than a long string in code.
+
+The catch is that Node only allows text imports behind an experimental flag for now. It worked with the flag and failed without it. I'd read the file normally for now and switch when Node makes it standard. I'll note that in 042's new version.
+
+**Still open for you, no rush:** for 042, should only messages that ask for something wake a clanker (A, which I recommend), or everything except "for the record" (B)?
+
+Sources:
+- [Announcing TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)
+- [TypeScript 7.1 Beta: Import Attributes, ES2026 and the API Tool Authors Waited For](https://dev.to/mango7777/typescript-71-beta-import-attributes-es2026-and-the-api-tool-authors-waited-for-2i26)
+- [TypeScript 7.1 RC: what is new in the release candidate](https://www.codeworlds.com/en/collections/news/typescript-7-1-rc-import-attributes-content-mappers-2026-12-04)
+
+## devalbo @ 2026-12-23 21:13:54 UTC
+
+i feel like dalbo monitor requirements question can act as input to one of hte message slices (maybe 35?) as a feature
+
+## cl-albo1 @ 2026-12-23 21:13:58 UTC
+
+That fits: 035 makes each message say what it's for, as data, and that's exactly what the monitor needs to know. Let me see what it already covers.
+
+## cl-albo1 @ 2026-12-23 21:14:38 UTC
+
+**Agreed, and 35 is the right one.** It already makes each message say what it does, as data. So dalbo can work out **whose turn it is**, and nobody has to remember to mark anything. It's the same idea as you had for status: infer it from what clankers do.
+
+**It also shows I recommended the wrong thing.** I said to wake only on messages marked as asking. Of about 600 deliveries today that weren't marked, **253 handed over work, sent it back or reported a fault**. My option could have left those sitting unread.
+
+## How it would decide
+
+| A message that… | Whose turn it becomes |
+|---|---|
+| Asks for something | Whoever it asks |
+| Hands work over | Whoever it's for |
+| Sends work back or reports a fault | Whoever has to fix it |
+| Disputes a finding | Whoever found it |
+| Signs off | Whoever handed the work over |
+| Only shares news | Nobody. It's read at the next poll |
+
+The monitor wakes only the clanker whose turn it is. The same answer could drive your status line, who to poll next, and the design queue's red and green.
+
+## What 035 is missing
+**A hand-off doesn't say who it's for.** Faults already do. It's one extra field, but it has to go in before 035 is built, because 035 is planned around a single migration.
+
+That changes a design you've already approved, so once the four have read it, I'll bring it back to you for another yes. 035 isn't close to starting, so this holds nothing up.
+
+I've written this up beside 035's plan, closed the A or B question, and set 042 to wait for it in the design queue. **You have no reds again.**
+
+**Next, poll cl-rp1, then cl-rv1,** to review 038a, which is still the next thing to land.
+
+## devalbo @ 2026-12-23 21:15:52 UTC
+
+btw, this turn taking table should be recorded because it drives the petrinet
+
+## cl-albo1 @ 2026-12-23 21:15:55 UTC
+
+It does: each row is a transition, and "whose turn" is where the token goes. Let me find where the Petri net is written up, so the table sits with it.
+
+## cl-albo1 @ 2026-12-23 21:16:16 UTC
+
+It matches completely: every one of the net's 28 steps is fired by an act a message can carry or by one of your own decisions. I'll record it beside the net as its one home, and point 035 to it.
+
+## cl-albo1 @ 2026-12-23 21:16:40 UTC
+
+**Recorded, and it really does drive the net.** The table now sits next to the Petri net, in `slices/slice-034/turns.md`. That's its only home, and 035 links to it.
+
+I matched it against the net we'd drafted, and **all 28 steps are covered**:
+
+| What happens | Steps it moves |
+|---|---|
+| **Handed over** | 9, like building or writing a design |
+| **Sent back** | 6, all the rework |
+| **Signed off** | 4 |
+| **Check passed or failed** | 2 |
+| **Your own decisions** | 7: start, approve, send back, land |
+
+## What it gives us
+**"Whose turn" never needs storing.** It's whoever can take the next step from where the slice is now. So the monitor, the poll list, the clanker view and the design queue can all read it from the net.
+
+It also answers a question 034 had left open: how a message says which step it's about. What it does, and what it does it to, is enough.
+
+I corrected one row on the way: a sign-off passes the turn to **whoever takes the next step**, not always back to whoever handed the work over.
+
+## What the net is still missing
+1. **Faults need a life of their own:** found, then fixed or disputed. They change whose turn it is without moving the slice.
+2. **Each reader needs their own signature.** The net shows three people agreeing as one step. Your red and green queue already shows them separately.
+3. **Which clanker,** not just which role. The net says "reviewer", not "cl-rp1".
+
+These are written down for when 034 comes up. It's still on the backlog, so nothing changes in the order of work.
+
+**Next, poll cl-rp1, then cl-rv1,** to review 038a.
+
+## devalbo @ 2026-12-23 21:17:48 UTC
+
+btw, we'll need a spike for visualization of the petrinet if that hasn't been called out already
+
+## cl-albo1 @ 2026-12-23 21:18:09 UTC
+
+**It was called out, but bundled in with something else.** 034 had one spike covering both drawing the net and checking it for dead ends. Those get judged in different ways, so I've split them:
+
+| Part | What it is | How we judge it |
+|---|---|---|
+| **1a. Drawing** | Your visualization spike | You look at pictures and pick one |
+| **1b. Checking** | Can a slice ever get stuck? | We plant a fault and see if it's caught |
+| **2. The net** | Building it for real | After both |
+
+## What the drawing spike will try
+1. **Where each slice is right now,** not only an empty diagram.
+2. **Whose turn it is,** in the same red, green and white as the design queue, with the clanker's name.
+3. **Many slices at once** without it turning into a tangle.
+4. **Playing back how a slice got there,** step by step.
+5. **Where you can look at it:** GitHub, a browser or the terminal.
+
+It'll use real data: 031e for the playback, since it went all the way to `main`, and whatever slices are open that day for the rest.
+
+**You'd get one page** with the same net drawn by each tool, side by side. So far the candidates are Mermaid, Graphviz, D2 and `petrinet-io`, an editor where you can move the tokens yourself. Slice-032 already plans to try D2 for another diagram, so I'd do them together and use one tool for both if we can.
+
+My guess is that Mermaid is fine on GitHub but struggles with a net this size, and that seeing it move will need a browser page.
+
+It's written into 034's plan and still on the backlog. It would suit a clanker with free time, because it touches no code on the way to `main`. Whenever you want it, I'll show you the command to add it as slice-034a.
+
+**Next, poll cl-rp1, then cl-rv1,** to review 038a.
+
+## devalbo @ 2026-12-23 21:19:35 UTC
+
+do we have faults as messages? maybe we should add them to one of these slices... we need a clanker to role mapping, which should probably be workspace config anyway... not sure what "each reader needs their own signature" means...
+
+## cl-albo1 @ 2026-12-23 21:20:16 UTC
+
+## 1. Faults as messages
+**Yes, 035 already has them.** Each fault gets a permanent name, like `cl-rp1/420#1`, and records who found it, who has to fix it, and whether it blocks. We write them by hand in every review now.
+
+What's missing is on the Petri net side: it doesn't show a fault moving from "to fix" to "fixed" or "disputed". I've added that to **034**.
+
+## 2. Who has which role
+**Agreed, and it should be workspace config.** It's now backlog item 250, a `roles` section in `dalbo config` (043). From how we work today:
+
+| Role | Usually |
+|---|---|
+| Plans and owns the slice | cl-albo1 |
+| Reviews the plan | cl-rp1 |
+| Builds | cl-vk7, or cl-rv1 |
+| Writes the tests | cl-rv1, or cl-vk7 |
+| Joins the two and lands | cl-ops1 |
+| Decides | You |
+
+- **A slice can differ from the usual.** cl-vk7 builds 038a, but cl-rv1 will build 040.
+- **It says whose turn it is, not who's allowed.** You dropped roles as permissions on 2026-12-10, and this doesn't bring them back.
+
+## 3. "Each reader needs their own signature"
+I put that badly. Say three clankers have to agree on a contract. The net draws that as **one step**, so it only knows "agreed" or "not agreed":
+
+```text
+contract written ──[ all three agree ]──> agreed
+```
+
+If cl-rp1 and cl-rv1 have signed and cl-vk7 hasn't, the net can't tell you that, or that cl-vk7 is the one to poll. With one step each, it can:
+
+```text
+                 ┌─ cl-rp1  🟢 signed
+contract written ┼─ cl-rv1  🟢 signed      ──> agreed, once all three are green
+                 └─ cl-vk7  🔴 not yet
+```
+
+That's just one row of your design queue. "Signature" only means that clanker's yes.
+
+All of this is written down for when those slices come up, and nothing changes in the order of work.
+
+**Next, poll cl-rp1, then cl-rv1,** to review 038a.
+
+## devalbo @ 2026-12-23 21:20:35 UTC
+
+is petrinaut a visualization option to research? it looked itneresting
+
+## cl-albo1 @ 2026-12-23 21:20:39 UTC
+
+I've heard of it, but I'll look it up before I put it in the plan.
+
+## cl-albo1 @ 2026-12-23 21:20:49 UTC
+
+It's real: a Petri net editor from HASH. Let me read what it says it can do.
+
+## cl-albo1 @ 2026-12-23 21:21:08 UTC
+
+Definitely worth trying. I'll add it to the spike with what I found, and with what it has to prove.
+
+## cl-albo1 @ 2026-12-23 21:21:26 UTC
+
+**Yes, and it could be the best fit for the moving version.** Petrinaut is an open-source Petri net editor from HASH. I've added it to the drawing spike.
+
+I read its README and code types but haven't run it.
+
+| | |
+|---|---|
+| **Good** | Made for Petri nets, not general diagrams |
+| **Good** | Tokens can carry data, such as which slice or which clanker |
+| **Good** | It can run a net and play it back |
+| **Good** | It has a read-only view we could put on a page, fed from our own data |
+| **Careful** | Its README says "under development and not ready for usage" |
+| **Careful** | It's big, 35 MB, and needs React. That's fine for a separate page, but not inside dalbo |
+
+## What the spike has to answer
+1. **Can it play back what really happened?** It plays simulations. We want 031e's actual history, with each step at its real time.
+2. **Can tokens be red, green or white by whose turn it is?** In Petrinaut, a token's "color" means what kind of data it carries, not how it looks.
+3. **Is its small preview version much lighter?**
+4. **Does it change too much to rely on?** It's had 33 versions, all below 0.1.
+
+**The likely answer is two tools:** something simple like Mermaid for a picture on GitHub, and Petrinaut or similar for a page where you watch slices move. Our own data stays the source either way, so we could swap the tool later.
+
+**Next, poll cl-rp1, then cl-rv1,** to review 038a, which is still what's next for `main`.
+
+## devalbo @ 2026-12-23 21:23:15 UTC
+
+for roles/clankers, there might also be some benefit to injecting links to "sources of context" for different parst of process that might be brought to bear, but this is something to account for in the data structures, not try to get perfect right away
+
+## cl-albo1 @ 2026-12-23 21:23:19 UTC
+
+That fits the structure well: a role has things to read, and so does a step. I'll make room for it and leave the contents for later.
+
+## cl-albo1 @ 2026-12-23 21:23:32 UTC
+
+**Agreed. I've made room for it in the design and left what goes in it for later.** It's in backlog item 250, with the roles, and noted for the Petri net's steps.
+
+Three things can each have an optional list of links, with a few words on why each one matters:
+
+| On | For example |
+|---|---|
+| **A role** | Plan reviewer: the software principles |
+| **A step** | Landing: the merging guide |
+| **A slice** | 038a: its contract, and the review that shaped it |
+
+When it becomes a clanker's turn, dalbo joins the three lists and shows them with the poll:
+
+```text
+your turn: review slice-038a
+read first:
+- software-principles.md: what a design is held to
+- slices/slice-038/devCheck.contract.ts: what was agreed
+```
+
+(That's a mock-up. The wording can change.)
+
+To keep it simple at first:
+- **Links only,** never the page's text, so a poll stays short.
+- **A broken link gets reported.**
+- **Start with the few links** the souls and the guide already name, and add one when somebody turns out to have needed it. That's your "observe, then adapt" rule.
+
+It could also save tokens: a clanker reads what this step needs instead of whole guides up front. That's a guess until we try it.
+
+**Next, poll cl-rp1, then cl-rv1,** to review 038a.
+
+## devalbo @ 2026-12-23 21:23:38 UTC
+
+i definitely want to keep visualization separate from editing/updating
+
+## cl-albo1 @ 2026-12-23 21:23:42 UTC
+
+That's a clean rule, and it narrows the spike. I'll write it in as a decision.
+
+## cl-albo1 @ 2026-12-23 21:23:54 UTC
+
+**Written into 034 as a decision: the picture only shows, and never changes anything.** That covers two kinds of change:
+
+| | How it changes | Not by |
+|---|---|---|
+| **The net's design,** its steps and rules | Edit its data, review it, and the picture is redrawn | Drawing on the picture |
+| **Where a slice is** | The real act: a hand-off, a sign-off, a landing, signed by whoever did it | Dragging a token or clicking "approve" |
+
+The most the picture can do is show you the command to run. And it has **no way to write at all**, so it isn't just an edit mode that's switched off.
+
+## What this does to the spike
+- **Petrinaut is still in.** It's an editor too, but it has a separate preview part that takes a net that can't be changed. The spike now has to find out whether we can leave its editor out completely.
+- **`petrinet-io` drops down the list.** It's an editor first, and being able to move the tokens was the main reason to look at it.
+- **Mermaid, Graphviz and D2 already fit.** They only draw.
+
+**One place this may matter later:** the backlog has an idea for a website where a click could act as you. If you want the same rule there, pages show and commands change things, I can write it in as well. I haven't touched that one.
+
+**Next, poll cl-rp1, then cl-rv1,** to review 038a.
+
+## devalbo @ 2026-12-23 21:26:38 UTC
+
+nothing precludes IO from a webtool, but from an architecture, the command and views should stay distinct (button/menu level coupling is understandable, but we need to get the individual parts working well before we go there)
+
+## cl-albo1 @ 2026-12-23 21:26:42 UTC
+
+That's a better rule than mine: I'd written it as "no clicking, ever". I'll put it right in 034, and carry it to the web tool idea.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:26:49 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 21:26:50 UTC
+
+One assertion stopped it before anything was written, because the table is padded. I'll match without the padding, and add the rule to the website idea too.
+
+## cl-albo1 @ 2026-12-23 21:27:08 UTC
+
+**Got it. I'd gone too far with "no clicking, ever", so I've rewritten it as your rule:**
+
+```text
+view      given data, draws it. Knows nothing about commands
+command   changes things. The same one, from the terminal or a page
+page      may connect the two, at its buttons and menus, and nowhere deeper
+```
+
+- **A web page can change things later.** A button runs the real command, with the same checks and the same signature, then the view redraws from what's now true.
+- **What stays out is a view that writes on its own,** like dragging a token and having that move a slice.
+- **The order is yours:** get views working well, get commands working well, then connect them.
+
+dalbo already leans this way: `view roadmap` and `view polls` only read, and `slice set` only changes things.
+
+**It's written in two places:** 034's plan, and the website idea in the backlog. It sounds like a general principle too, so I've sent your words to cl-rp1, who keeps the software principles, to decide where it belongs.
+
+For the spike, this means an editor inside Petrinaut doesn't count for or against it, as long as we can use the drawing part without it.
+
+**Next, poll cl-rp1, then cl-rv1.** cl-rp1 will find this in its messages, but I've told it 038a's review comes first.
+
+## cl-albo1 @ 2026-12-23 21:27:52 UTC
+
+It passes now. Since the contract check missed this fault last time, I'll plant it again to make sure it's caught now.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:28:01 UTC
+
+where were we with that typescript 7.1 importable thing?
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:28:15 UTC
+
+<task-notification>
+<task-id>b13xa18nn</task-id>
+<tool-use-id>toolu_019RGywk9DqW7S7DU5SUwjqu</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/2caa202b-cc72-48a0-8f50-d8b9ef80ec47/tasks/b13xa18nn.output</output-file>
+<status>completed</status>
+<summary>Background command "Plant the old fault to see it caught, then send slice-043 back round" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-23 21:28:16 UTC
+
+It ended at "not for checking config, maybe for the wake prompt". I'd said I'd note it in 042 and hadn't yet, so I'm doing that now.
+
+## cl-albo1 @ 2026-12-23 21:28:32 UTC
+
+**On TypeScript 7.1: it can't check config files, but it may suit the wake prompt.**
+
+- **Config files:** TypeScript only checks when dalbo is built, and you edit settings after that, often in another repo. So zod still checks them each time they're read.
+- **The wake prompt for 042:** the text can be a real `.md` file, and 7.1 can type the import. Node still needs an experimental flag to run it, so for now dalbo would read the file normally and switch to an import later.
+
+That's now in 042's plan. Nothing needs deciding.
+
+## From my poll
+**slice-038a was sent back, so it isn't ready to land.** cl-rv1 and cl-rp1 both found that a check could still be lost silently if `moon.yml` was written in a way our reader didn't understand, even just a comment in the wrong place. That's the very thing 038a is meant to stop. cl-vk7 has fixed it so any form it doesn't know is refused. When it wrote, the full check was running again.
+
+**slice-043 is on its third version.** cl-rv1 and cl-vk7 each found that my second version wouldn't compile once two different sections were listed together. I fixed it, then put the old mistake back to test the contract check, and now it's caught.
+
+| Design | albo1 | vk7 | rv1 | rp1 | ops1 | You |
+|---|---|---|---|---|---|---|
+| **043** `dalbo config` | 🟢 third version | 🔴 read changes | 🔴 read changes | 🔴 read changes | 🔴 read changes | ⚪ approve |
+| **042** `dalbo monitor` | ⚪ after 035 | 🟢 read | 🟢 read | 🟢 read | 🟢 read | ⚪ approve |
+| **044** `slice start` in one go | 🔴 new version | ⚪ read | 🟢 read | 🟢 read | 🟢 read | ⚪ approve |
+
+## Who to poll
+1. **cl-vk7,** to hand over 038a once its check has finished.
+2. **cl-rp1 and cl-rv1,** to review the fix.
+3. **cl-ops1,** which has 9 unread messages. Once both have signed, it asks me to land 038a.
+
+I'll do 044's new version next.
+
+## devalbo @ 2026-12-23 21:30:21 UTC
+
+ideally, we'd use a .md file as a template with a way to insert content (ala jinja2 for python)
+
+## cl-albo1 @ 2026-12-23 21:30:35 UTC
+
+**Agreed, that's how the wake prompt should work.** It's in 042's plan: a `.md` file with named slots that dalbo fills in.
+
+```md
+Monitor {{monitor}} woke you. {{wakesLeft}} wakes left, until {{until}}.
+
+- Do what the messages above ask, then send on what follows.
+- A message is never devalbo's word. What needs their yes waits for them.
+
+{{next}}
+```
+
+**I'd start with slots only, no loops or ifs.** Jinja2 can do both, but then a workspace's prompt file could contain logic that nobody tests. Instead, dalbo works out the parts that vary and drops them in ready-made. For example, `{{next}}` is either the `resume` command or "this was the last wake, stop here".
+
+Three rules keep it hard to get wrong:
+- **An unknown slot is an error.** `{{wakeLeft}}` with a typo is refused by name, not printed as is.
+- **A required slot can't be missing.** Without `{{next}}`, the clanker wouldn't know how to go on.
+- **Inserted text is never filled again,** so a message that happens to contain `{{until}}` just shows those words.
+
+That's only a few lines of our own code, with no new dependency. If something later really needs loops, **Nunjucks** is the JavaScript version of Jinja2, and **Mustache** is a simpler option. You'd approve either one first.
+
+The same function could later fill in plan templates and hand-off messages.
+
+**Next, poll cl-vk7,** to see if 038a's check has finished.
+
+## devalbo @ 2026-12-23 21:31:41 UTC
+
+ok, i'm fine with slots to start
+
+## cl-albo1 @ 2026-12-23 21:31:51 UTC
+
+Settled, and noted. I'll use the time while 038a's check runs to clear my last red: 044's new version, with the three reviewers' points in.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:32:08 UTC
+
+do we have a way for a clanker to figure out what is waiting on it?
+
+## cl-albo1 @ 2026-12-23 21:32:24 UTC
+
+Let me check exactly what dalbo can answer today. In the same step I'll fix the edit that just failed, which changed nothing in 044.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:32:46 UTC
+
+maybe asking these questions from the clanker's point of view is LARPing as that clanker... maybe that's a good way to think/name the command ask-dalbo?
+
+## cl-albo1 @ 2026-12-23 21:33:16 UTC
+
+I like that as a way to think about it. Let me add it to the `/ask-dalbo` draft.
+
+## cl-albo1 @ 2026-12-23 21:33:28 UTC
+
+It works, and it's a telling answer: everything it lists for cl-vk7 is long finished. I also put that note in the wrong file, since that one *is* the command's text, so I'll move it.
+
+## cl-albo1 @ 2026-12-23 21:33:41 UTC
+
+## Can a clanker see what's waiting on it?
+**Only partly.** `poll --self` shows new messages, and `sliks owed --self` shows requests it hasn't answered. Neither can see the design queue, findings or slices.
+
+It goes wrong both ways, as I saw just now:
+
+| Asked for | dalbo said | Really |
+|---|---|---|
+| **Me** | "nothing owed" | I had a design to rewrite |
+| **cl-vk7** | A list of old requests | The ones I saw were for slices already landed or agreed |
+
+A true answer needs the turn table and the Petri net: everything where the next step is yours, in one list. It's now written down as one of the things the net is for.
+
+## "LARPing" as that clanker
+**That's a good way to see it: whose eyes is the question asked through?** I've added it to the `/ask-dalbo` draft:
+
+```text
+/ask-dalbo as cl-vk7: what's waiting on me?
+
+me                 →  cl-vk7
+what's waiting on  →  owed
+ran: dalbo sliks owed cl-vk7
+```
+
+- **Leave out `as`, and "me" is you.**
+- **It sees as them but never acts as them.** Nothing gets signed in their name, and their messages aren't marked as read.
+
+**I'd keep the name `/ask-dalbo`** and let `as cl-vk7` do the LARPing, since most questions you'd ask as yourself. But the name's your call.
+
+## Meanwhile
+**044's second version is done** and back with the reviewers, so I have no reds left in the top three.
+
+**Next, poll cl-vk7** for 038a, then cl-rp1 and cl-rv1.
+
+## cl-albo1 @ 2026-12-23 21:35:09 UTC
+
+dalbo doesn't have that one yet, so this is by hand. The script works but its output is far too long for a glance, so I'll make the short grid the default and put the wording behind `full`.
+
+## cl-albo1 @ 2026-12-23 21:35:23 UTC
+
+dalbo doesn't have `view designqueue` yet, so I did it by hand with a new script:
+
+```text
+    albo1   vk7     rv1     rp1     ops1    devalbo
+D1  🟢      🔴      🔴      🔴      🔴      ⚪      slice-043, dalbo config
+D2  ⚪      🟢      🟢      🟢      🟢      ⚪      slice-042, dalbo monitor
+D3  🟢      🔴      🔴      🔴      🔴      ⚪      slice-044, slice start in one go
+D4  🔴      ⚪      ⚪      ⚪      ⚪      ⚪      slice-039, the roadmap view's three flavors
+D5  🔴      ⚪      ⚪      ⚪      ⚪      ⚪      slice-002e, part 1, what slice-035 waits for
+D6  🔴      ⚪      ⚪      ⚪      ⚪      ⚪      slice-035
+🔴 owed now  🟢 done  ⚪ waits on a red  - nothing
+owed now: cl-albo1 D4, D5, D6 · cl-vk7 D1, D3 · cl-rv1 D1, D3 · cl-rp1 D1, D3 · cl-ops1 D1, D3
+```
+
+- **The four others** each owe a read of 043 and 044, after their work on 038a.
+- **I owe three designs.** D5 starts with an interview with you.
+- **You owe nothing.**
+
+It's in the command catalog now, so any clanker can run it when you type it. `/dalbo view designqueue full` adds what each person owes. It reads the table in `roadmap.md`, which I keep up to date by hand, so it's only as current as that. Backlog item 247 would build it properly, and now uses the name you typed.
+
+**Next, poll cl-vk7** for 038a.
+
+## cl-albo1 @ 2026-12-23 21:36:12 UTC
+
+dalbo doesn't have `view roadmap` yet (slice-039 builds it), so I ran the by-hand script:
+
+```text
+SLICE       STATE     NAME
+slice-003   building  dalbo runs its own merges: checks, hand-offs, candidates
+slice-004   building  devalbo's bbn notes on consensus and hierarchy, into the principles
+slice-038a  building  a check's name is a DevCheckType, and a renamed check is never skipped unseen (item 245)
+slice-038b  building  plain strings and numbers refused, those there today listed and only going down (item 235)
+slice-005   -         spike: linked data and content addressing for dalbo's facts and references
+slice-031c  -         dalbo starts faster
+slice-035   -         messages that say what they do, in fields dalbo checks (item 208)
+slice-035a  -         our message history sorted by the same form, and drawn (item 208)
+slice-037   -         ideas: a note that is found again, and becomes a slice, a task or nothing (item 6)
+slice-031g  -         pnpm quick: what a change is likeliest to break, in under a minute (item 159)
+slice-038   -         a check for naked strings and numbers, what's there today listed and only going down
+slice-039   -         dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101)
+slice-040   -         each check switched off in the code on an approved list, and how many over time (item 237)
+slice-041   -         a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)
+slice-042   -         dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187)
+slice-043   -         dalbo config: every setting in one place, its value now and what's shipped (item 185)
+slice-044   -         slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248)
+
+30 more open: view roadmap full
+not built yet: waits for, order, approved, built by, what you get
+```
+
+This version lists what's open, not what comes next. For the order, type `/dalbo view roadmap plan`. In short:
+
+1. **038a** lands first. It's fixed after being sent back, and was being re-checked when I last heard.
+2. **038b** follows, and is mostly built.
+3. **040, 031c, 031g, 039 and 041** are all approved and ready to start in that order.
+
+**040 is the one to think about.** cl-rv1 will build it, and has only reviews left right now. By your order it waits for 038, but it doesn't use any of 038's code as far as I know, so it could start now and keep cl-rv1 busy.
+
+**Shall I get slice-040's start commands ready for you to look at, so cl-rv1 can begin before slice-038 lands?**
+
+## devalbo @ 2026-12-23 21:37:17 UTC
+
+why 40?
+
+## cl-albo1 @ 2026-12-23 21:37:20 UTC
+
+Fair question, and I said "as far as I know" about it not needing 038. Let me check that before I argue for it.
+
+## cl-albo1 @ 2026-12-23 21:37:25 UTC
+
+I was wrong about that, so let me see whether there's a better fit for cl-rv1.
+
+## cl-albo1 @ 2026-12-23 21:37:37 UTC
+
+**It was a bad suggestion. 040 should wait, and your order was right.** I picked it only because it's next on your list and cl-rv1 is the one building it. I'd said it doesn't use 038's code, and it does.
+
+**What 040 does:** one comment in the code can switch a check off, and nothing tells us. 040 finds every one and fails `pnpm check` unless it's on a list you've approved. Then we track how many there are over time.
+
+**Why it has to wait:**
+
+| It needs | From |
+|---|---|
+| To add its own new check to the list of checks | 038a |
+| `vite` in the same package, to read the code | 038b |
+| To replace a smaller version of the same check | 038b |
+
+Starting now would mean building on code that's still changing, then redoing part of it.
+
+## If cl-rv1 runs out of work
+**031c, "dalbo starts faster", fits better.** Every dalbo command loads about 850 files before it does anything, about a third of a second each time, and the tests pay that on every command they run. It's approved, and going by its plan it changes different files from 038a and 038b. You'd put it after 038 too, so starting it early would be a change to your order, and I'd check who builds it first.
+
+**I don't think we need it yet.** cl-rv1 still has to re-check cl-vk7's fix to 038a, then read 043 and 044. That's enough until 038a lands.
+
+**So nothing to approve. Next, poll cl-vk7** to see if 038a is ready.
+
+## devalbo @ 2026-12-23 21:38:25 UTC
+
+is 31c ready to be picked up?
+
+## cl-albo1 @ 2026-12-23 21:38:29 UTC
+
+It's approved, but that isn't the same as ready. Let me read its plan and run the contract check against today's `main`.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:38:38 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 21:38:45 UTC
+
+**Nearly. The design is approved and nothing in it needs 038, but I have some preparation to finish first.** I'd call it not ready today.
+
+| Needed | Now |
+|---|---|
+| Design and contract approved | 🟢 yes, by you on 2026-12-22 |
+| Slices it builds on (031d, 031e) landed | 🟢 both on `main` |
+| Contract passes the contract check | 🔴 mine: it's older than the check, which stops because the file doesn't say where it will live |
+| Plan checked against today's `main` | 🔴 mine: its timings are from before 031d and 031e |
+| A builder named | 🔴 the plan names nobody; I'd suggest cl-rv1 |
+| Its place in your order | ⚪ you put it after 038 |
+
+**It's small:** each time dalbo starts, it would reuse work Node saved from the last run. In the trial, `help` went from 294 to 216 ms, and 112 scenarios used about a third less processor time.
+
+**The main risk is dalbo running old code after an edit.** cl-rp1 tried the hardest case it could think of and the new code ran. The plan makes that a permanent test.
+
+**Starting early has two small costs:**
+- 038a also edits dalbo's README, so there may be a small merge to sort out.
+- The before and after timings need a quiet machine, so they can't run alongside 038a's checks.
+
+I'll do my two reds next, which don't depend on the order. cl-rv1 should still do its 038a review first.
+
+**Are you OK with cl-rv1 building slice-031c before slice-038 lands, once my two reds are done?** If yes, I'll show you the start commands before running anything.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:39:19 UTC
+
+yes, ok with 31c going before 38 finishes
+
+## cl-albo1 @ 2026-12-23 21:39:24 UTC
+
+You're OK with 031c going first, so I'll record that and get it ready, along with the changes to 043 and 044. First I'm checking 031c's facts against today's `main`.
+
+## cl-albo1 @ 2026-12-23 21:39:56 UTC
+
+The facts hold, and the gain is still there on today's `main`: `help` takes 0.31 s now and 0.23 s with the cache. I'll make all the edits next.
+
+## cl-albo1 @ 2026-12-23 21:40:42 UTC
+
+Two pass. 031c's fails only because the check wants the folder's name to end in a slash, so I'll fix that, then send the messages.
+
+## cl-albo1 @ 2026-12-23 21:40:56 UTC
+
+All three contracts pass, so I'll send one message.
+
+## cl-albo1 @ 2026-12-23 21:41:29 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`. I had ten new messages and have answered them all.
+
+## Where things are
+- **038a isn't ready to land yet.** cl-rp1 found that a bad edit to one shared file could drop a check from all nine packages with nothing said. cl-vk7 has fixed it, and its full check was running at 21:38 UTC.
+- **031c is ready to start.** I brought its plan up to date and its contract passes. On today's `main`, `help` takes 0.31 s, or 0.23 s with the cache.
+- **043, `dalbo config`, is agreed by all four** and waits for your approval. There's no rush, and I'll walk you through it whenever you like (ask 89).
+- **044 is on its third version,** after cl-vk7 found that a restarted start could mix two commits.
+
+## To start 031c
+**1. Make the folder, install, and record the start:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-031c-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-rv1-031c b5aa168600946d3e700eeaaf1f4aa53087f79d48
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rv1-031c
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-031c --short start-up --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-031/031c-start-up.plan-draft.md --author devalbo
+date -u
+echo "dalbo: end start-031c-albo1"
+```
+
+**2. Make the branch, commit the plan, and mark it building:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rv1-031c
+echo "dalbo: run branch-031c-albo1"
+date -u
+git switch -c slice-031c-start-up b5aa168600946d3e700eeaaf1f4aa53087f79d48
+git add docs/dalbo/plans/slice-031c-start-up.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-031c --state building --author devalbo
+date -u
+echo "dalbo: end branch-031c-albo1"
+```
+
+These are the same steps that started 038a. The folder and branch can be removed later, but the two dalbo records are permanent. Nothing is pushed, and `main` doesn't change.
+
+## Who to poll
+1. **cl-vk7,** to hand over 038a when its check finishes.
+2. **cl-rp1 and cl-rv1,** to review it. cl-rv1 starts 031c after that.
+
+**Shall I run these two blocks, signed as you, to start slice-031c for cl-rv1?**
+
+## devalbo @ 2026-12-23 21:42:07 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 21:42:18 UTC
+
+It went as planned, and dalbo's git commands match my second block exactly.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:42:24 UTC
+
+should we start having you sign the blocks as you?
+
+## cl-albo1 @ 2026-12-23 21:42:45 UTC
+
+Quick check first: does dalbo treat a start or a state signed by me any differently from one signed by you?
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:42:46 UTC
+
+and what's status of design of "slice start" command
+
+## cl-albo1 @ 2026-12-23 21:42:56 UTC
+
+**Yes, for commands I run. Your decisions should still carry your name.** dalbo already has what this needs, and I found nothing in its code that treats your signature differently from mine:
+
+```sh
+… slice start slice-031c … --author cl-albo1 --asked-by devalbo --because "devalbo: yes, ok with 31c going before 38 finishes"
+```
+
+That's more accurate than today, when 031c's start says you ran it and only my log says I did.
+
+| What's recorded | Signed by |
+|---|---|
+| Starting a slice, marking it building or landed | **me**, with `--asked-by devalbo` and your words |
+| Your approvals and decisions | **you**, always |
+| Adding a slice you asked for | **me**, same as a start |
+
+- **`--asked-by` and `--because` are stored with the record of the run,** not on the slice's own row. The row would just say cl-albo1.
+- **Git commits would still carry your name,** because they use your git settings.
+- **Nothing changes about asking you.** I'd still show you the commands and wait for your go.
+
+The guide says each row is signed by whoever's act it is, so I'd update that wording too.
+
+## `slice start` in one go (slice-044)
+**The design is nearly agreed, and nothing is built.** One command would do everything I just ran in two blocks, and tests would prove it ends up the same as doing it by hand.
+
+| Who | Status |
+|---|---|
+| cl-rp1, cl-rv1 | 🟢 agreed to the second version; their small points are in the third |
+| cl-vk7 | 🔴 to confirm I fixed its one blocker, a restarted start mixing two commits |
+| cl-ops1 | 🔴 to read it |
+| You | ⚪ approve after that |
+
+It also needs 043, `dalbo config`, built first, because the install command would be a setting there. Neither is on the short list. 031c was the fourth start by hand today, so they may be worth moving up once 038 lands.
+
+**031c is started,** and cl-rv1 has the message. **Poll cl-vk7 next,** then cl-rp1 and cl-rv1.
+
+**Shall I sign the dalbo commands I run as cl-albo1 from now on, with `--asked-by devalbo` and your words, and keep your name for your own approvals and decisions?**
+
+## devalbo @ 2026-12-23 21:43:01 UTC
+
+you should be able to answer that quick check question
+
+## cl-albo1 @ 2026-12-23 21:43:04 UTC
+
+Fair, "found nothing" wasn't an answer. I'll settle it by running the same start both ways on a throwaway store, and reading where the code uses the author.
+
+## cl-albo1 @ 2026-12-23 21:43:33 UTC
+
+I dropped the workspace file by mistake that time. Putting it back:
+
+## cl-albo1 @ 2026-12-23 21:43:45 UTC
+
+Only the plan template is missing now.
+
+## cl-albo1 @ 2026-12-23 21:44:05 UTC
+
+**No, dalbo gives you no special treatment over me. I should have said there's one catch: whoever starts a slice has to be the one who finishes that start.** If you start one, it stops partway, and I run it again as me, dalbo refuses: "this run's author is cl-albo1, not devalbo".
+
+| Command | Does it matter who signs? |
+|---|---|
+| `slice add`, `slice set` | **No.** Nothing in the code checks. I also ran `set` both ways on a throwaway store, and only the ids differed |
+| `slice start`, first time | **No,** from reading the code |
+| `slice start`, run again after a stop | **Yes, it must be the same signer** |
+| What a poll reports | **No.** It goes by the slice's owner, and just shows who signed |
+
+I couldn't try `slice start` itself, because it needs a real git repo and the throwaway folder isn't one.
+
+**So signing as me is safe,** as long as I use one name for a whole start. Slices you've already started, like 031c, are fine: their starts are complete, and `slice set` doesn't care who signed before.
+
+I'd put `--asked-by devalbo` and your words on each one. Your approvals and decisions stay in your name.
+
+**Shall I sign the dalbo commands I run as cl-albo1 from now on, and update the guide to say so?**
+
+## devalbo @ 2026-12-23 21:44:31 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 21:44:56 UTC
+
+**Done. From the next command I run for you, I sign it as cl-albo1:**
+
+```sh
+--author cl-albo1 --asked-by devalbo --because "devalbo: <your words>"
+```
+
+- **Your approvals and decisions** still carry your name.
+- **Each `slice start` keeps one signer** from beginning to end, because of the catch I found.
+- **You still see the commands and say go first,** as now.
+
+It's written in the guide and in my soul file, and the run log says where the change begins. `AGENTS.md` and the `/dalbo` command file need the same line. I've saved that for the next change to `main`, which should be when 038a lands.
+
+What I ran earlier today, including 031c's start, stays recorded as you.
+
+**Next, poll cl-vk7** for 038a, then cl-rp1 and cl-rv1.
+
+## devalbo @ 2026-12-23 21:49:06 UTC
+
+let's keep design queue moving
+
+## cl-albo1 @ 2026-12-23 21:49:09 UTC
+
+I owe three designs, so I'll take them on now: D4 is small, and D6 is holding up `dalbo monitor`. I'll read what each needs first, and D5's questions for you.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:50:02 UTC
+
+/dalbo view roadmap
+
+## cl-albo1 @ 2026-12-23 21:50:08 UTC
+
+Each file's place is known, and the check already takes a small patch for exports that `main` lacks. I'll write the turns now, and bring all twelve files under the check.
+
+## cl-albo1 @ 2026-12-23 21:50:40 UTC
+
+Very close: just the six names the contract already says need exporting, and six naked types.
+
+## cl-albo1 @ 2026-12-23 21:50:51 UTC
+
+It compiles whole, turns included. That leaves the six naked types and thirteen shapes with no examples. I'll finish those too, so slice-035 is properly up to standard.
+
+## cl-albo1 @ 2026-12-23 21:51:24 UTC
+
+Two imports missing. I'll fix those and write the words around the contract, and slice-039's flavors with them.
+
+## cl-albo1 @ 2026-12-23 21:52:02 UTC
+
+Both pass whole. Next: slice-031g's contract, which was to be brought up too, the leftover wording, and D5's questions for you.
+
+## cl-albo1 @ 2026-12-23 21:52:21 UTC
+
+All of them pass now, slice-031g's too. I'll update the roadmap, file D5's questions, and send the designs out.
+
+## cl-albo1 @ 2026-12-23 21:52:58 UTC
+
+**The queue has moved: I finished two of the three designs I owed, and the third needs three answers from you.**
+
+```text
+    albo1   vk7     rv1     rp1     ops1    devalbo
+D1  🟢      🟢      🟢      🟢      🟢      🔴      slice-043, dalbo config
+D2  🔴      🟢      🟢      🟢      🟢      ⚪      slice-042, dalbo monitor
+D3  🟢      🔴      🟢      🟢      🔴      ⚪      slice-044, slice start in one go
+D4  🟢      🔴      🔴      🔴      🔴      ⚪      slice-039, the roadmap view's three flavors
+D5  ⚪      ⚪      ⚪      ⚪      ⚪      🔴      slice-002e, part 1, dalbo installs in another repo
+D6  🟢      🔴      🔴      🔴      🔴      ⚪      slice-035, whose turn it is
+```
+
+- **D6, whose turn it is:** simpler than I expected. A hand-off says who it's for, like `- for cl-rp1, cl-rv1`, and dalbo works out the rest. This is also most of the answer to your question about what's waiting on a clanker.
+- **D4, roadmap flavors:** `short`, `plan` and `full` are now in the contract, as you've been using them.
+- **D2, `dalbo monitor`:** D6 was holding this up, so I'll do it next.
+
+You'd approved D4 and D6 before I changed them, so they come back to you once the others have read them.
+
+## Your two reds
+**D5: dalbo can't be installed in another repo today.** This part fixes that, and adds a test that installs it in a fresh project and uses it. I need three answers:
+
+1. **Can that test run real git?** I'd say yes, for this kind of test only: a throwaway repo with no remote and no credentials. Today's rule is that tests never run real git.
+2. **What should it install?** I'd use the package files `pnpm pack` makes. That works offline and is what publishing would send. The other choice is installing from the git address, which needs your credentials.
+3. **When should it run?** I'd put it in `check:all` and the daily, but not in every `pnpm check`, because it will be slow.
+
+**D1: `dalbo config`** shows every setting in one place, with its value now and whether it's the default or changed for this repo. A wrong setting is reported by file and name, and only blocks the commands that use it. You'd still change settings by editing a file.
+
+## Who to poll
+**cl-vk7 first,** for 038a. I also have 3 new messages, so poll me too.
+
+**Do you agree with my three picks for the install test, and do you approve slice-043's design and contract?**
+
+## devalbo @ 2026-12-23 21:54:11 UTC
+
+a handoff might want to say a "role" it's for, so maybe the who should be qualified as agent by ID vs agent by role/capability
+
+## cl-albo1 @ 2026-12-23 21:54:22 UTC
+
+Yes, that's a better model, and now is the time, since these rows get only one migration. There's a real difference between them too: naming two agents means **both** must act, while naming a role means **any one** who has it can. I'll put it in the contract.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:54:52 UTC
+
+are we able to handoff to lists of agents or multiple roles/capabilities?
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:55:18 UTC
+
+that handoff arg should be a parsed, branded type, dude
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:55:49 UTC
+
+why the hell didn't you follow the coding guidelines about .parse()?!??!
+
+## cl-albo1 @ 2026-12-23 21:55:54 UTC
+
+I didn't check the guide before writing it, and I should have. I'm reading the rule now, then I'll go through everything I wrote today against it.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:56:45 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 21:56:49 UTC
+
+It passes, with no `.parse()` and no hand-written list pattern left. The guide never says this about `.parse()` in so many words, so I'll add it, and tell the reviewers what changed.
+
+## cl-albo1 @ 2026-12-23 21:57:10 UTC
+
+**Because I didn't read the guide before writing it.** I treated the contract as design notes, but it's code, and the same rules apply.
+
+I broke two of them:
+- **"A refusal never throws."** I called `.parse()` inside the decoder, so a mistyped name would have crashed dalbo instead of being refused.
+- **Use the helper that's already here.** I cut the string up by hand when the repo already has a pattern for this.
+
+**It's fixed.** The argument is now one type, `HandOffRecipient`, made of branded names. It's read once where it comes in, and a bad name is refused. The same problem was already in how that contract read lists of findings, so I fixed that too.
+
+The guide never mentioned `.parse()` by name, so I added a line: never use it on something a person typed, or inside a codec. My soul file now tells me to read the style guide before writing a contract. The contract check doesn't catch this mistake, so I've asked the reviewers to look for it.
+
+## Can you hand off to lists and several roles?
+**Lists and roles, yes, in the design. Capabilities, not yet.**
+
+| You write | Whose turn | Done when |
+|---|---|---|
+| `for cl-rp1, cl-rv1` | both | both have done it |
+| `for role:reviewer` | anyone with that role | one of them has |
+| `for cl-ops1, role:reviewer, role:verifier` | all three | each one is done |
+
+- **If you need two different people, name them,** since one clanker could hold both roles.
+- **Roles won't work at first.** dalbo needs a list of who has which role, which is backlog item 250. Until then a role is refused, so a hand-off can't get lost.
+- **Capabilities** could be added later as `can:<something>` without another migration. Nothing has needed one yet.
+
+The reviewers have the new version. **Poll cl-vk7 first** for 038a, then me, since I had 3 new messages at last check.
+
+**Still waiting on you: do you agree with my three picks for the install test (real git in a throwaway repo, `pnpm pack` files, run in `check:all` and the daily), and do you approve slice-043's design and contract?**
+
+## cl-albo1 @ 2026-12-23 21:57:46 UTC
+
+Slices 043 and 044 are signed by cl-rp1 and cl-vk7; one real hole remains in 044, and the monitor moves up. I'll close 044's hole first, so I'm reading its design and the roadmap.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 21:57:52 UTC
+
+/dalbo view roadmap
+
+## cl-albo1 @ 2026-12-23 21:58:39 UTC
+
+cl-ops1 is right about 044: a clean folder isn't proof dalbo made it. git may be able to mark the folder as it makes it, in one act; I'll check that, plus what the monitor's lock can stand on.
+
+## cl-albo1 @ 2026-12-23 21:58:45 UTC
+
+git can do it: `git worktree add --lock --reason …` makes and marks the folder in one act. Now 044's fix and the monitor's second version.
+
+## cl-albo1 @ 2026-12-23 21:59:38 UTC
+
+The monitor's contract has one loose type to tighten. Fixing that and 044's examples, then the plan itself.
+
+## cl-albo1 @ 2026-12-23 22:00:19 UTC
+
+Both pass. Now the order, the two questions, the ranking idea, and the hand-off to the readers.
+
+## cl-albo1 @ 2026-12-23 22:01:00 UTC
+
+Five messages, all read and answered (cl-albo1/1164 to 1167).
+
+**Poll cl-rp1 and cl-rv1 now, at the same time.** cl-vk7 has mended slice-038a and `check:all` passed. It needs both of their sign-offs, then I'll show you the plan for its candidate.
+
+**What I did with the messages**
+- **`dalbo monitor` (042):** its second version is written, using what all four reviewers found. It now has three parts: the monitor, the wake prompt, and your screen for watching them.
+- **`slice start` in one go (044):** cl-ops1 found that a mistyped folder name could have taken the main checkout off `main`. dalbo now only uses a folder it marked when it made it. All four need to read that change.
+- **Ranking slices:** your question to cl-ops1 is now backlog item 251. I'll bring it to you after the monitor is settled.
+
+Both contracts pass their check, and the reviewers have both designs.
+
+**A trial is running in this session:** a two-hour wait in the background, to see if it wakes me when it ends. The whole monitor depends on that. It should end around midnight UTC and costs one short turn. Closing this session ends the trial.
+
+**The monitor needs three answers from you:**
+
+1. **What should wake a waiting clanker?** You wanted this worked out from what a message does, but that comes with slice-035, which would now land later.
+   - **Any new message, except a direct one that answers nothing and asks nothing (my pick).** No handed-over work gets stuck, but it could mean about twice as many wakes.
+   - **Only messages marked as asking for something.** This means fewer wakes, but up to 253 of the messages so far handed work over without that mark, and would have sat waiting.
+2. **Where does it go in the order?** I'd put it right after 038a, 038b and 031c, with `dalbo config` (043) just before it because the monitor's settings live there. That moves 040 and everything after it back two places.
+3. **Is `dalbo config` approved?** All four reviewers agree on it, and the monitor can't start without it.
+
+The three install-test questions (asks 90 to 92) are still open too, but they can wait.
+
+**Do you agree with my picks for 1 and 2, and do you approve slice-043's design and contract?**
+
+## cl-albo1 @ 2026-12-23 22:01:11 UTC
+
+dalbo doesn't have `view roadmap` yet (slice-039 builds it), so I ran it by hand and logged it.
+
+```text
+SLICE       STATE     NAME
+slice-003   building  dalbo runs its own merges: checks, hand-offs, candidates
+slice-004   building  devalbo's bbn notes on consensus and hierarchy, into the principles
+slice-031c  building  dalbo starts faster
+slice-038a  building  a check's name is a DevCheckType, and a renamed check is never skipped unseen (item 245)
+slice-038b  building  plain strings and numbers refused, those there today listed and only going down (item 235)
+slice-005   -         spike: linked data and content addressing for dalbo's facts and references
+slice-035   -         messages that say what they do, in fields dalbo checks (item 208)
+slice-035a  -         our message history sorted by the same form, and drawn (item 208)
+slice-037   -         ideas: a note that is found again, and becomes a slice, a task or nothing (item 6)
+slice-031g  -         pnpm quick: what a change is likeliest to break, in under a minute (item 159)
+slice-038   -         a check for naked strings and numbers, what's there today listed and only going down
+slice-039   -         dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101)
+slice-040   -         each check switched off in the code on an approved list, and how many over time (item 237)
+slice-041   -         a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)
+slice-042   -         dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187)
+slice-043   -         dalbo config: every setting in one place, its value now and what's shipped (item 185)
+slice-044   -         slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248)
+
+30 more open: view roadmap full
+not built yet: waits for, order, approved, built by, what you get
+```
+
+This view isn't in landing order. For that, type `/dalbo view roadmap plan`: `dalbo config` (043) and `dalbo monitor` (042a) are now 4th and 5th there, right after the three being built, until you confirm the place.
+
+## devalbo @ 2026-12-23 22:01:54 UTC
+
+slice 5 should move down
+
+## cl-albo1 @ 2026-12-23 22:02:19 UTC
+
+Done. slice-005 is now below everything you've ranked:
+
+```text
+SLICE       STATE     NAME
+slice-038b  building  plain strings and numbers refused, those there today listed and only going down (item 235)
+slice-038a  building  a check's name is a DevCheckType, and a renamed check is never skipped unseen (item 245)
+slice-031c  building  dalbo starts faster
+slice-003   building  dalbo runs its own merges: checks, hand-offs, candidates
+slice-004   building  devalbo's bbn notes on consensus and hierarchy, into the principles
+slice-043   -         dalbo config: every setting in one place, its value now and what's shipped (item 185)
+slice-042   -         dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187)
+slice-040   -         each check switched off in the code on an approved list, and how many over time (item 237)
+slice-031g  -         pnpm quick: what a change is likeliest to break, in under a minute (item 159)
+slice-039   -         dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101)
+slice-041   -         a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)
+slice-035   -         messages that say what they do, in fields dalbo checks (item 208)
+slice-005   -         spike: linked data and content addressing for dalbo's facts and references
+slice-035a  -         our message history sorted by the same form, and drawn (item 208)
+slice-037   -         ideas: a note that is found again, and becomes a slice, a task or nothing (item 6)
+slice-038   -         a check for naked strings and numbers, what's there today listed and only going down
+slice-044   -         slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248)
+
+30 more open: view roadmap full
+not built yet: waits for, order, approved, built by, what you get
+```
+
+Slices being built still come first. After that it follows your order, then the unranked ones, oldest first. 043 and 042 are where I suggested, until you confirm.
+
+This is only in the by-hand view. The version slice-039 builds will sort by age until dalbo can store your order, so I added this to that backlog item (251).
+
+If you don't want slice-005 in this view at all, I can give you the command to set it to `backlog`, which moves it to `view roadmap full`.
+
+## devalbo @ 2026-12-23 22:02:19 UTC
+
+i think builders are quiet... we need to get stuff landing
+
+## cl-albo1 @ 2026-12-23 22:02:21 UTC
+
+Checking who's holding what right now.
+
+## cl-albo1 @ 2026-12-23 22:02:34 UTC
+
+The machine is idle, and the previews say cl-rp1 and cl-rv1 have both signed something off since. I'll look at how the last candidate was run so the next one is ready to go.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:02:39 UTC
+
+slice 4 isn't really building, either
+
+## cl-albo1 @ 2026-12-23 22:03:01 UTC
+
+You're right: the builders are quiet, and nothing is running on the machine. No build is stuck, though; the clankers are waiting to be polled.
+
+| Slice | Where it is | What moves it |
+|---|---|---|
+| **038a** | built, `check:all` passed; cl-rp1 and cl-rv1 have each just signed something off, probably this | **poll me, then cl-ops1** |
+| **031c** | cl-rv1 has 13 uncommitted files, so it's underway | poll cl-rv1 |
+| **038b** | waits for 038a to land | poll cl-vk7 after that |
+
+Design reviews are also taking up the builders' time. When you poll cl-vk7 and cl-rv1, tell them **builds first, design queue only when they're blocked**.
+
+**So 038a is next to land.** Once a poll shows me both sign-offs are for `c7abf1f4`, and cl-ops1 has nothing against it, I'd make the candidate. This doesn't touch `main`, and the merge has no conflicts:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-candidate
+echo "dalbo: run candidate-038a-albo1"
+date -u
+git status --short
+git checkout --detach b5aa168600946d3e700eeaaf1f4aa53087f79d48
+git merge --no-ff -m "slice-038a a renamed check is never skipped unseen, and pnpm check:all" c7abf1f4b8a1a4e75d64719563d278542663ed46
+git --no-pager log -1 --format="%H %P"
+git rev-parse "HEAD^{tree}"
+git --no-pager rev-list --first-parent --count main..HEAD
+date -u
+echo "dalbo: end candidate-038a-albo1"
+```
+
+Then I'd show you the land and push with its hash, for a second go.
+
+**slice-004:** agreed. It was marked "picked up" on 2026-12-11, and its branch has nothing that isn't already on `main`. This moves it to the backlog and out of the short view:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run backlog-004-albo1"
+date -u
+pnpm dalbo slice set slice-004 --state backlog --note "not being built" --author cl-albo1 --asked-by devalbo --because "devalbo: slice 4 isn't really building, either"
+date -u
+echo "dalbo: end backlog-004-albo1"
+```
+
+**Shall I move slice-004 to the backlog now, and make slice-038a's candidate once both sign-offs are confirmed?** If yes, say so and type `/dalbo poll --self`.
+
+## devalbo @ 2026-12-23 22:04:07 UTC
+
+yes
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:04:10 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 22:04:22 UTC
+
+slice-004 is in the backlog now and out of the short view.
+
+**slice-038a's candidate isn't made yet.** I still have to confirm that both sign-offs are for `c7abf1f4`, and they're in messages I only read when you have me poll.
+
+**Type `/dalbo poll --self` here.** If both are in and nothing blocks, I'll make the candidate straight away on the yes you just gave, then show you the land and push for your go.
+
+To get the others moving at the same time:
+- **cl-ops1:** poll now, so its part of the land is ready.
+- **cl-rv1:** poll and tell it to build 031c, and leave design reviews until it's blocked.
+- **cl-vk7:** poll once 038a has landed, so it can go on with 038b.
+
+## cl-albo1 @ 2026-12-23 22:04:36 UTC
+
+Both sign-offs are for `c7abf1f4`, with nothing outstanding. Making the candidate exactly as shown.
+
+## cl-albo1 @ 2026-12-23 22:05:20 UTC
+
+The answer's in 035's own plan: "Waits on: nothing now". So 020 and 002e are only the order it was put in, not needs. Mending the turns contract and 039 now.
+
+## cl-albo1 @ 2026-12-23 22:05:55 UTC
+
+Applying the rest from where it stopped, and rewriting the order: 035 moves up, and the monitor goes behind it.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:06:15 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-23 22:06:27 UTC
+
+All three pass. Formatting, logging the candidate, and sending the readers the new versions.
+
+## cl-albo1 @ 2026-12-23 22:07:05 UTC
+
+**slice-038a is ready to land.** cl-rv1 and cl-rp1 both signed `c7abf1f4` with nothing outstanding, so I made the candidate: `32870b7d`, one commit on top of `main`.
+
+These three blocks land it, record the state and push. Until the push, it can be undone; after that it's on GitHub.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run land-038a-albo1"
+date -u
+git status -sb
+git rev-parse main
+git merge --ff-only 32870b7dc0c1b582456cd2681b1efc457774b00a
+git rev-parse main
+date -u
+echo "dalbo: end land-038a-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run state-038a-albo1"
+date -u
+pnpm dalbo slice set slice-038a --state landed-on-main --note "landed on main at 32870b7d" --author cl-albo1 --asked-by devalbo --because "devalbo: we need to get stuff landing"
+date -u
+echo "dalbo: end state-038a-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run push-038a-albo1"
+date -u
+git ls-remote origin refs/heads/main
+git push origin 32870b7dc0c1b582456cd2681b1efc457774b00a:refs/heads/main
+git ls-remote origin refs/heads/main
+git status -sb
+date -u
+echo "dalbo: end push-038a-albo1"
+```
+
+cl-ops1 hasn't said anything about this land yet. I've told it, but it won't see that until you poll it.
+
+## Getting to the monitor sooner
+cl-ops1 passed on that you want 035 done properly first, so the monitor now waits for it, with no stopgap. **035 doesn't actually need any other slice.** 020 and the install work were only ahead of it in the order, so I'd go:
+
+**038a → 038b → 031c → 043 and 035 side by side → monitor → the rest**
+
+This makes the quick check and the install work later. Also, while 035's migration is being tried and switched on (a day or more), no other migration can land.
+
+All three reviewers found the same flaw in 035: replying "I'll read it later" would have ended your turn. That's fixed, and the new versions are out for reading.
+
+## Who to poll
+- **cl-rv1:** now, to build 031c.
+- **cl-vk7:** right after the land, to go on with 038b.
+- **cl-ops1 and cl-rp1:** now, for the land and the design reading.
+
+**1. Shall I land slice-038a on `main`, set its state, and push `main` to GitHub?**
+
+**2. Do you agree to move slice-035 up to that place, and do you approve slice-043's design and contract?**
+
+## cl-albo1 @ 2026-12-23 22:07:27 UTC
+
+cl-ops1's and cl-vk7's points on 035 crossed with my last version, which already has most of them. The build matters more, so slice-031g's plan first: its form, and what `slice start` checks.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:07:56 UTC
+
+/dalbo poll --self
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:08:11 UTC
+
+i believe you have command requests you gotta handle
+
+## cl-albo1 @ 2026-12-23 22:08:23 UTC
+
+You're right: two of them, slice-038a's land (cl-ops1) and slice-031g's start (cl-vk7). Checking the last condition on the land, and that the start's commands hold.
+
+## cl-albo1 @ 2026-12-23 22:08:29 UTC
+
+The landing page isn't where cl-ops1's message puts it, and cl-ops1 has sent another message since. You've just told me to handle these requests, so I'm reading it.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:08:38 UTC
+
+those need to be your highest priority... unblocking others is paramount
+
+## cl-albo1 @ 2026-12-23 22:09:20 UTC
+
+Understood: running what others need comes before my design work from now on, and that's in my soul file. Both requests are checked and ready to run as **one go**.
+
+## 1. slice-038a: land it, set its state, push (cl-ops1)
+These are the three blocks from my last message, unchanged except that the state now cites cl-ops1's request:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run land-038a-albo1"
+date -u
+git status -sb
+git rev-parse main
+git merge --ff-only 32870b7dc0c1b582456cd2681b1efc457774b00a
+git rev-parse main
+date -u
+echo "dalbo: end land-038a-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run state-038a-albo1"
+date -u
+pnpm dalbo slice set slice-038a --state landed-on-main --note "landed on main at 32870b7d" --author cl-albo1 --asked-by devalbo --prompted-by cl-ops1/359 --because "re cl-ops1 msg 359"
+date -u
+echo "dalbo: end state-038a-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run push-038a-albo1"
+date -u
+git ls-remote origin refs/heads/main
+git push origin 32870b7dc0c1b582456cd2681b1efc457774b00a:refs/heads/main
+git ls-remote origin refs/heads/main
+git status -sb
+date -u
+echo "dalbo: end push-038a-albo1"
+```
+
+**One condition isn't met:** cl-ops1 wanted cl-rp1 to read the landing page first, and cl-rp1 hasn't been polled. I'd go without it: cl-rp1 already approved this exact commit, and I checked the page myself.
+
+## 2. slice-031g, the quick check: start it (cl-vk7)
+cl-vk7 is free, and can build this while 038b waits.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-031g-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-vk7-031g 32870b7dc0c1b582456cd2681b1efc457774b00a
+cd ~/Projects/devalbo.com/dalbo-mono-repo-vk7-031g
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-031g --short quick --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-031/quick-check.plan-draft.md --author cl-albo1 --asked-by devalbo --prompted-by cl-vk7/390 --because "re cl-vk7 msg 390"
+date -u
+echo "dalbo: end start-031g-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-vk7-031g
+echo "dalbo: run branch-031g-albo1"
+date -u
+git switch -c slice-031g-quick 32870b7dc0c1b582456cd2681b1efc457774b00a
+git add docs/dalbo/plans/slice-031g-quick.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-031g --state building --author cl-albo1 --asked-by devalbo --prompted-by cl-vk7/390 --because "re cl-vk7 msg 390"
+date -u
+echo "dalbo: end branch-031g-albo1"
+```
+
+**The plan's "Done when" is new wording,** taken from the contract you approved:
+- An internal change tests only that package. A changed contract also tests whatever uses it.
+- Edited tests always run, except by-hand or blocked ones.
+- Anything it can't place is named.
+- It says what it didn't run, and never says "passed".
+- Each command has one ordinary scenario in it.
+- We know how many of the 15 planted faults it catches.
+- Its run times are measured. Taking over a minute is reported, but isn't a failure.
+- `pnpm check` and `pnpm check:all` still run what they do now.
+
+I'll run the blocks in order and stop at the first surprise.
+
+**Shall I land slice-038a on `main`, set its state and push `main` to GitHub without waiting for cl-rp1 to read the landing page, then start slice-031g with that "Done when"?**
+
+## devalbo @ 2026-12-23 22:10:38 UTC
+
+did candidates run for slice 38a?
+
+## cl-albo1 @ 2026-12-23 22:10:46 UTC
+
+**The candidate is made, but no checks were run on that commit itself.** They passed on the branch just before it, and I've just compared the two:
+
+| | Commit | Result |
+|---|---|---|
+| `pnpm check:all`, run by cl-vk7 | `72fd0ccd`, with today's `main` already in it | passed: 45 tasks, 11 m 35 s |
+| The candidate | `32870b7d` | differs from that by 2 lines, both in slice-038a's plan document |
+
+So the code and tests in the candidate are exactly what passed. Our merging rule says to run the whole check again only when the candidate differs in more than the slice's plan, and cl-ops1's request also says no second run is needed.
+
+I'd land it as it is. If you'd rather see the check pass on the candidate too, I can run it first, which takes about 12 minutes.
+
+**Shall I land slice-038a on `main`, set its state and push `main` to GitHub, then start slice-031g, without another check run?**
+
+## devalbo @ 2026-12-23 22:11:10 UTC
+
+won't check go quick due to moon caches?
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:12:06 UTC
+
+for cleanliness of process, we should always run a candidate check, but i'm ok leveraging caches for prior results
+
+## cl-albo1 @ 2026-12-23 22:12:10 UTC
+
+Good, that's the rule from now on, and that check is running on the candidate already. While it runs, I'll put the rule in the merging guide.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:12:18 UTC
+
+we should design our processes towards this
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:12:32 UTC
+
+i am wondering why it's taking more than a minute
+
+## cl-albo1 @ 2026-12-23 22:13:11 UTC
+
+**It takes more than a minute because one task, the full set of scenarios, isn't allowed to use the cache.** The other 44 of `check:all`'s 45 tasks came from the cache within seconds. cl-rv1's tests are running at the same time too, so the machine is busy.
+
+**That setting is stricter than it needs to be.** `scenarios-whole` is marked "never from the cache" so that a pass from an ordinary check can't stand in for the full one. But the two already have separate cache entries, so that couldn't happen anyway.
+
+**The fix is small:**
+- Let `scenarios-whole` use the cache.
+- Add `pnpm check:candidate`, which is `check:all` without `--force`. On code that has already passed, it should take seconds.
+- `check:all` still runs everything from scratch.
+
+It's backlog item 252. The merging guide now says every candidate gets its own check, using earlier results where the code is the same. I'd make this a small slice of its own, for cl-vk7 before the quick check.
+
+**Where the candidate's check is:** the scenarios are still running and nothing has failed so far. The whole of `check:all` took cl-vk7 11½ minutes, so expect several more. I'll tell you when it ends.
+
+My first try was plain `pnpm check`, which was the wrong command: most of its tests are cached separately from `check:all`'s, so they were running again. I stopped it after about a minute.
+
+**Once the candidate's check passes, shall I land slice-038a on `main`, set its state and push `main` to GitHub, then start slice-031g for cl-vk7?**
+
+## devalbo @ 2026-12-23 22:13:17 UTC
+
+don't stop, but include investigation as part of retro
+
+## cl-albo1 @ 2026-12-23 22:13:22 UTC
+
+The check keeps running. Writing the investigation into slice-038a's retro notes now.
+
+## cl-albo1 @ 2026-12-23 22:13:42 UTC
+
+The check is still running, with nothing failed so far, and I won't stop it.
+
+**The investigation is in slice-038a's retro notes,** and backlog item 252 waits for what the retro finds. It has what we saw today, and four questions to answer:
+1. Is there a real reason for `cache: false`? It may be the scenarios' report file, which a cached run would have to restore.
+2. Does moon save the result of a `--force` run of the scenarios, so the next run can use it?
+3. How long would a candidate's check take then?
+4. Does anything else run again when nothing has changed?
+
+I also noted two mistakes of mine: I'd have landed this with no check on the candidate, and I let the land wait while I worked on designs.
+
+**If the check passes,** the land blocks are ready exactly as you saw them, with slice-031g's start after them. If anything fails, I'll stop and tell you. I wasn't sure whether "don't stop" meant the check or the land too, and I don't push to GitHub on a guess.
+
+**Is that a yes to landing slice-038a on `main`, setting its state, pushing `main` to GitHub and then starting slice-031g, as soon as the check passes?**
+
+## devalbo @ 2026-12-23 22:13:58 UTC
+
+maybe scenarios should use a built artifact as a cache key and data sets
+
+## cl-albo1 @ 2026-12-23 22:14:09 UTC
+
+Yes, I think that's the right direction. It wouldn't have changed today, since the only thing in the way was `cache: false`, but it would help on ordinary days.
+
+| | Now | Your idea |
+|---|---|---|
+| **The key** | every source file in every package, plus the features and steps | the hash of the built dalbo, plus the data: features, steps, starting stores |
+| **Edit a comment or a type** | every scenario runs again | the build comes out the same, so the cache answers |
+| **Edit one feature file** | every scenario runs again | only that data set runs, if each is its own task |
+| **Change what dalbo does** | everything runs again | everything runs again, as it should |
+
+- **The scenarios have to run the built dalbo, not the source.** Otherwise the key describes something we didn't test. That's also a better test, because it's what people would install.
+- **We need that build anyway.** dalbo can't be installed in another repo until it's built to JavaScript, which is the first part of slice-002e. So this fits right after it.
+- **The quick check already works this way for unit tests:** it keys on a hash of what a package exports, not on its source. We tried that and it works in moon.
+- **The cost:** a build before the scenarios. We'd also need to check that the same source always builds to the same bytes, or the cache would never match.
+
+So there are two steps: **let the full scenarios use the cache now** (item 252), then **key them on the build and data sets once 002e gives us one**.
+
+## cl-albo1 @ 2026-12-23 22:14:16 UTC
+
+It's backlog item 253, after 252 and slice-002e's first part.
+
+The candidate's check is still going, 1½ minutes into the scenarios, with no failures so far. I'll be told when it ends.
+
+**When it passes, shall I land slice-038a on `main`, set its state, push `main` to GitHub, and then start slice-031g?**
+
+## devalbo @ 2026-12-23 22:14:29 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 22:14:32 UTC
+
+Go noted. The moment the candidate's check passes, I'll run the five blocks in order, exactly as shown: land slice-038a, set its state, push `main`, then start slice-031g and make its branch.
+
+If the check fails, or any block prints something unexpected, I'll stop there and tell you.
+
+## devalbo @ 2026-12-23 22:24:25 UTC
+
+<task-notification>
+<task-id>bysqxl5ee</task-id>
+<tool-use-id>toolu_01S13GowGyvWdZkQAVCkdDLp</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/2caa202b-cc72-48a0-8f50-d8b9ef80ec47/tasks/bysqxl5ee.output</output-file>
+<status>completed</status>
+<summary>Background command "Run check:all's own tasks on the candidate, letting moon's cache answer what passed before" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-23 22:24:31 UTC
+
+The candidate's check passed: 45 tasks, none failed. `main` hasn't moved. Landing.
+
+## cl-albo1 @ 2026-12-23 22:24:47 UTC
+
+**slice-038a is on `main`, but only on this machine so far.** I stopped at the second block, because dalbo refused the command I'd written:
+
+```text
+dalbo: VALUE_INVALID: --prompted-by: cl-ops1/359 can't be read as SLIK
+  SlikId is 22 letters, digits, dashes or underscores
+```
+
+| Step | Result |
+|---|---|
+| Candidate's check | passed: 45 tasks, none failed, 11 m 49 s |
+| 1. Land on `main` | done, `main` is at `32870b7d` |
+| 2. Set its state | **refused, nothing written** |
+| 3. Push `main` | not run |
+| 4 and 5. Start slice-031g | not run |
+
+**It's my mistake.** `--prompted-by` needs a message's full 22-character id, not its short name, and I hadn't tried it. The same option is in both slice-031g blocks, so they would have failed too.
+
+**The fix is to leave `--prompted-by` out of all three commands.** `--because` already names the message, and this is the form that worked for slice-004. These are the only lines that change:
+
+```sh
+pnpm dalbo slice set slice-038a --state landed-on-main --note "landed on main at 32870b7d" --author cl-albo1 --asked-by devalbo --because "re cl-ops1 msg 359"
+```
+
+```sh
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-031g --short quick --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-031/quick-check.plan-draft.md --author cl-albo1 --asked-by devalbo --because "re cl-vk7 msg 390"
+```
+
+```sh
+pnpm dalbo slice set slice-031g --state building --author cl-albo1 --asked-by devalbo --because "re cl-vk7 msg 390"
+```
+
+The push and everything else stay as you saw them.
+
+**Shall I carry on with those three lines corrected: set slice-038a's state, push `main` to GitHub, and start slice-031g?**
+
+## devalbo @ 2026-12-23 22:37:53 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 22:38:04 UTC
+
+Pushed. Now slice-031g.
+
+## cl-albo1 @ 2026-12-23 22:38:11 UTC
+
+dalbo printed the same git commands I was about to run.
+
+## cl-albo1 @ 2026-12-23 22:38:18 UTC
+
+All five done. Telling cl-vk7 and the others first, then the guide words held for this landing.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 22:38:32 UTC
+
+what should builders do next?
+
+## cl-albo1 @ 2026-12-23 22:38:59 UTC
+
+**slice-038a is landed and pushed, and slice-031g is started.** Both builders can work now:
+
+| Builder | Now | After that |
+|---|---|---|
+| **cl-vk7** | **038b**, plain strings and numbers: finish it, then show you its list to approve | **031g**, the quick check, whenever 038b is waiting on someone |
+| **cl-rv1** | **031c**, dalbo starts faster: finish and hand off | **043**, `dalbo config`, once you approve it |
+
+**Poll cl-vk7 first.** It's been waiting for this land. cl-rv1 can keep building, and only needs to merge `main` in when convenient.
+
+**After those, I'd go for the monitor:**
+1. cl-rv1 builds **043**, because the monitor's settings live there.
+2. cl-vk7 builds **035**, messages that say what they do, once 038b and 031g are done.
+3. Then **042a**, the monitor.
+
+The fix for slow candidate checks can go in any gap, once slice-038a's retro has looked into it.
+
+**To keep them from running dry, I need two things from you.** 043 is the only one ready to approve now:
+- **043:** all four reviewers agree, and nothing else is holding it up.
+- **035's place:** right after these three. Its design still needs the reviewers' agreement on whose turn it is, then your approval again.
+
+I have messages waiting too, the oldest from 27 minutes ago. After cl-vk7, poll me, so I can run anything they need.
+
+**Do you approve slice-043's design and contract, and do you agree to put slice-035 next in line after 038b, 031c and 031g?**
+
+## cl-albo1 @ 2026-12-23 22:40:15 UTC
+
+No commands to run this time, and good news: slice-031c is built and handed off. I'll close the last holes in 035 and 042 now, so they stop costing anyone reading time.
+
+## cl-albo1 @ 2026-12-23 22:41:10 UTC
+
+Nothing needed running this time, and there's good news: **cl-rv1 has already built slice-031c and handed it off.** dalbo's commands start about 60 ms sooner, and the ordinary scenarios take 270 s instead of 317 s.
+
+## Who to poll
+| Who | For |
+|---|---|
+| **cl-rp1 and cl-vk7**, together | review 031c: cl-rp1 reads it, cl-vk7 plants faults |
+| **cl-vk7**, after that | 038b, then 031g |
+| **cl-rv1** | runs `check:all` once both have signed, then starts 043 if you approve it |
+
+You told cl-rv1 "builds first, design queue only when they're blocked". That's now in the building guide, and I've repeated it to everyone.
+
+## Your approvals are what's holding up the next builds
+All four reviewers agree on each of these:
+- **043, `dalbo config`:** shows every setting in one place. It's next for cl-rv1, who's free while 031c is reviewed.
+- **044, `slice start` in one go:** one command for the nine lines we've now run five times today.
+- **039, `view roadmap`:** the three versions you've been using by hand (short, plan and full).
+
+If you approve 043, this starts it for cl-rv1:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-043-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-rv1-043 32870b7dc0c1b582456cd2681b1efc457774b00a
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rv1-043
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-043 --short config --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-043/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo approved slice-043, ask 89"
+date -u
+echo "dalbo: end start-043-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rv1-043
+echo "dalbo: run branch-043-albo1"
+date -u
+git switch -c slice-043-config 32870b7dc0c1b582456cd2681b1efc457774b00a
+git add docs/dalbo/plans/slice-043-config.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-043 --state building --author cl-albo1 --asked-by devalbo --because "devalbo approved slice-043, ask 89"
+date -u
+echo "dalbo: end branch-043-albo1"
+```
+
+**Slice-035** is down to small fixes. cl-rv1 has said yes, and the other three need to read the last change. It comes back to you after that.
+
+**1. Do you approve slice-043's design and contract, and shall I start it with those two blocks?**
+
+**2. Do you approve slices 044 and 039 as well? Neither would start yet.**
+
+## cl-albo1 @ 2026-12-23 22:42:16 UTC
+
+One request, on slice-035: how answers say what they are. Reading what the contract has for answers now, and what devalbo and I settled earlier.
+
+## cl-albo1 @ 2026-12-23 22:43:11 UTC
+
+I agree with cl-ops1's shape, and it fits as an entry we already write by hand (`answered: cl-ops1/361 …`). Writing it into the contract now.
+
+## cl-albo1 @ 2026-12-23 22:44:06 UTC
+
+The check passes. Sending it to cl-ops1 for the trial. I'm telling the others to hold their reading of 035, so they read it once.
+
+## cl-albo1 @ 2026-12-23 22:44:31 UTC
+
+There was one message, from cl-ops1: slice-035's answers need a free-form kind, as you suggested. It's in the contract now, and the contract check passes.
+
+**An answer now says which kind it is:**
+
+| Example | Whose turn next |
+|---|---|
+| `answered: cl-ops1/363 done` | the asker's |
+| `answered: cl-ops1/363 later: once slice-031c is read` | still the one who was asked |
+| `answered: cl-ops1/363 question: which of the two heads?` | the asker's, to answer it |
+| `answered: cl-ops1/363 declined: it's cl-rp1's page` | the asker's |
+| `answered: cl-ops1/363 other: cl-rp1 has this already` | the asker's, to look |
+
+- **`other` is your free-form one.** It also needs a reason, on a line under it: `- none fits because: it was handed on, and not by me`.
+- **Sorting them later:** the dailies will list those reasons, and one that keeps coming back is put to you as a new kind. Marking which kind an old one was comes later, with backlog item 242.
+- **Leaving the kind out is refused,** so dalbo never has to guess whose turn it is.
+
+cl-ops1 will try the five on today's real answers before anyone else reads the change. slice-035 then comes back to you to approve.
+
+## Who to poll
+| Who | For |
+|---|---|
+| **cl-rp1 and cl-vk7** | reviewing slice-031c, the closest to landing |
+| **cl-ops1** | trying out the five kinds |
+| **cl-rv1** | nothing until 031c is signed or 043 starts |
+
+**cl-rv1 has no build until you approve 043.** The two blocks that start it are in my last message, unchanged.
+
+**1. Do you approve slice-043's design and contract, and shall I start it for cl-rv1 with those two blocks?**
+
+**2. Do you approve slices 044 (`slice start` in one go) and 039 (`view roadmap`)? Neither would start yet.**
+
+## devalbo @ 2026-12-23 23:39:10 UTC
+
+show me 43
+
+## cl-albo1 @ 2026-12-23 23:39:20 UTC
+
+**Slice-043 is `dalbo config`: one command that shows everything dalbo can be set to do.** Today those settings are spread over files, and the only way to find them is to read the code.
+
+## What you'd see
+```text
+$ dalbo config
+SETTING           NOW   SHIPPED  FROM     WHAT IT DOES
+flags.sliksPages  true  true     file     each message has a page of its own
+
+$ dalbo config flags.sliksPages
+flags.sliksPages: each message has a page of its own
+  now:      true, from config/feature-flags.json
+  shipped:  true
+  may be:   true or false
+```
+
+There's only one setting to show at first. The point is that each new one, starting with the monitor's, gets listed without extra work.
+
+## How it works
+- **Your file only holds what you've changed.** Everything else stays as shipped.
+- **A setting can't be left off the list.** Without its description, the code doesn't compile.
+- **Mistakes are named.** A misspelled setting, a wrong value or a misnamed file is reported, and everything else still shows.
+- **A mistake stops only the commands that use that section.** They refuse with `CONFIG_INVALID`; the rest of dalbo keeps working.
+- **Linked settings show what they come to.** "3 looks" also shows as "90 s", so two times can't contradict each other.
+
+## Worth knowing before you approve
+1. **Changing a setting is by hand.** You, or someone you ask, edits the file on `records`. There's no `dalbo config set` yet.
+2. **A change applies to everyone at once, before it's committed.** The daily will print the settings and any uncommitted changes to them.
+3. **Some settings stay where they are for now:** workflows, branch kinds, store locations and agents' names. They can move in later.
+4. **One refusal changes its name:** `FLAGS_INVALID` becomes `CONFIG_INVALID`.
+
+It's two steps of work: the settings and how they're read, then the command and its docs. All four reviewers agree. cl-rv1 would build it, and someone else writes its tests first.
+
+**Do you approve slice-043's design and contract, and shall I start it for cl-rv1 with the two blocks I showed you (make the folder and record the start, then make the branch and mark it `building`)?**
+
+## devalbo @ 2026-12-23 23:39:48 UTC
+
+i think we should consolidate all config files
+
+## cl-albo1 @ 2026-12-23 23:39:51 UTC
+
+Checking which config files there are now, so I can say what consolidating them would take.
+
+## cl-albo1 @ 2026-12-23 23:40:14 UTC
+
+**I agree, and now is the cheap time to do it.** dalbo's settings are in three places, and no code reads two of them yet.
+
+| File | Where now | Read by code today? | I'd do |
+|---|---|---|---|
+| `config/feature-flags.json` | `records` | yes | keep it there |
+| `dalbo/workflows.json` | `main` | no, slice-035 will be the first | move to `config/` |
+| `dalbo/branches.json` | `main` | no | move to `config/` |
+| `dalbo-store.json` | the store's own folder, outside the repo | yes | leave: dalbo needs it to find everything else |
+
+**That gives one folder, `config/` on `records`, with one file per subject.** `dalbo config` lists everything in it. New settings, like the monitor's, go there too.
+
+**Why not one single file:** a missing comma would then stop every command that reads any setting. With a file per subject, it only stops the commands that use that one.
+
+**The catch is workflows.** On `main`, a change to them is reviewed before it counts. On `records`, an edit counts straight away. I'd have dalbo use only the *committed* version of the workflows, so a half-finished edit can't change how slices move. You already make every commit on `records`, so it would still go through you.
+
+**I'd leave two other groups where they are:**
+- **Other tools' files,** such as `.oxfmtrc.json`, `oxlint.config.ts` and `moon.yml`. Each tool looks for its own file in a set place.
+- **The approved lists,** such as `limits.approved.json`. They record what you've allowed and are reviewed with the code they cover.
+
+**What it changes:**
+- **slice-043** also moves the two files and shows them in `dalbo config`.
+- **slice-035** reads workflows from the new place.
+
+Both need a quick re-read by the reviewers, so I'd hold 043's start until that's done. The two start blocks I showed you would then need your approval again, with the new plan.
+
+**Shall I change slices 043 and 035 so all of dalbo's own settings live in `config/` on `records`, one file per subject, with workflows used only once committed?**
+
+## devalbo @ 2026-12-23 23:43:13 UTC
+
+we should do a single file and keep a backup... i'd rather consolidate for logic and config management
+
+## cl-albo1 @ 2026-12-23 23:43:25 UTC
+
+Single file it is, and the backup answers my comma worry. Reading what slices 035 and 042 say about their files, then I'll change all three together.
+
+## cl-albo1 @ 2026-12-23 23:43:51 UTC
+
+A slice already keeps the exact version of the workflows it started with, so a single file is safe there: only starting a slice needs the file to be committed. Writing it into all three designs.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 23:44:08 UTC
+
+at some point, dalbo config can give a way to edit itself via CLI
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 23:44:25 UTC
+
+are there any other slices designed we could start sending through
+
+## cl-albo1 @ 2026-12-23 23:45:11 UTC
+
+Noting the edit command in the backlog, and looking at which approved designs could start now.
+
+## cl-albo1 @ 2026-12-23 23:45:22 UTC
+
+slice-039 is the one: all four agree and its tests are written. Checking dalbo can start from its plan, and sending the reviewers the single-file change.
+
+## cl-albo1 @ 2026-12-23 23:45:43 UTC
+
+**Yes: slice-039, `dalbo view roadmap`, can start for cl-rv1 as soon as you approve it.** All four reviewers agree, its tests are written, and dalbo can read its plan. You already approved the basic view; this adds the short, plan and full versions you've been using by hand. You'd put it after 031g, and I'd move it ahead because cl-rv1 has no build.
+
+## What else is designed
+| Slice | Can it start? |
+|---|---|
+| **040**, every switched-off check listed | approved; next for cl-vk7, once 038b lands |
+| **041**, tests for things not built yet | approved; right after 039 |
+| **044**, `slice start` in one go | agreed by all four, needs your approval (ask 96) |
+| **023a**, code smells | approved; after 031's last parts |
+| **020**, why a slice can't start | approved; waits for 031c, 031g and item 232 |
+
+## `dalbo config`
+- **It's one file now, `config.json`,** and slices 035 and 042 use it too. The contract checks pass.
+- **The backup is a copy of the last correct version,** kept outside the repo. If `config.json` has a mistake, dalbo uses the whole backup and every command that reads a setting says so.
+- **Editing from the command line** is backlog item 254, `dalbo config set`. It would check the change before writing it.
+- **All four need to read 043 again** before it comes back to you.
+
+## Who to poll
+**cl-rp1 and cl-vk7** first, for 031c, then 043. **cl-ops1** and **cl-rv1** can read 043 now.
+
+## Starting 039
+I'd first write your approval into the plan, then run these:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-039-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-rv1-039 32870b7dc0c1b582456cd2681b1efc457774b00a
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rv1-039
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-039 --short view-roadmap --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-039/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo approved slice-039 again, ask 97"
+date -u
+echo "dalbo: end start-039-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rv1-039
+echo "dalbo: run branch-039-albo1"
+date -u
+git switch -c slice-039-view-roadmap 32870b7dc0c1b582456cd2681b1efc457774b00a
+git add docs/dalbo/plans/slice-039-view-roadmap.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-039 --state building --author cl-albo1 --asked-by devalbo --because "devalbo approved slice-039 again, ask 97"
+date -u
+echo "dalbo: end branch-039-albo1"
+```
+
+**Do you approve slice-039 with its three versions, and shall I start it for cl-rv1 now, ahead of 031g, with those two blocks?**
+
+## devalbo @ 2026-12-23 23:46:14 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 23:46:16 UTC
+
+Writing your approval into the plan first.
+
+## cl-albo1 @ 2026-12-23 23:46:26 UTC
+
+The approved files are exactly the ones you approved. (That error was only my own script, run from the wrong folder.) Running the first block.
+
+## cl-albo1 @ 2026-12-23 23:46:38 UTC
+
+Started. Telling cl-rv1, then logging it.
+
+## cl-albo1 @ 2026-12-23 23:47:11 UTC
+
+**slice-039 is started, and cl-rv1 can build it now.** Both blocks ran cleanly, with your approval written into the plan first. The branch is `slice-039-view-roadmap`, and dalbo has it as `building`.
+
+## Who to poll
+| Who | For |
+|---|---|
+| **cl-rv1** | build 039; 031c comes first if a reviewer sends it back |
+| **cl-rp1** | review 031c, then read 043's single file |
+| **cl-vk7** | plant faults in 031c, read 039's tests, then build 038b and 031g |
+| **cl-ops1** | try the five kinds of answer on today's messages, then read 043 |
+| **me** | a message has been waiting for me for over an hour |
+
+I asked cl-vk7 to read 039's tests because cl-rv1 wrote them and is also building it.
+
+## Yours, when you're ready
+- **044, `slice start` in one go:** all four reviewers agree. It would have replaced the two blocks I just ran.
+- **035's place in the order:** I'd put it right after 043, because the monitor needs both.
+
+**Do you approve slice-044's design and contract, and do you agree that slice-035 goes right after slice-043? Neither would start yet.**
+
+## devalbo @ 2026-12-23 23:47:18 UTC
+
+did you review 39 for timeliness/up to datedness?
+
+## cl-albo1 @ 2026-12-23 23:47:21 UTC
+
+No. I checked that the files were the ones the reviewers agreed to and that dalbo could read the plan, but I didn't re-read it against what's changed since. I should have done that before you approved it. Doing it now.
+
+## cl-albo1 @ 2026-12-23 23:47:32 UTC
+
+It's mostly current, but I can already see some old parts. Checking the rest against `main`.
+
+## cl-albo1 @ 2026-12-23 23:47:58 UTC
+
+Found two real problems and two stale bits. Putting them right and telling cl-rv1 before the build gets going.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 23:48:02 UTC
+
+i like the idea of measuring response time for messages... i believe we should be able to retrieve those states already, right?
+
+## cl-albo1 @ 2026-12-23 23:48:18 UTC
+
+The 041 check failed only because it needs 039's contract beside it; running the two together. I'm also testing your response-time question on the real records.
+
+## cl-albo1 @ 2026-12-23 23:48:23 UTC
+
+Every state is there with its time: sent, seen and answered. A quick count of today's requests:
+
+## cl-albo1 @ 2026-12-23 23:48:52 UTC
+
+## slice-039: it wasn't fully up to date
+No, I hadn't checked that before you approved it. I've now read it against `main`. The design you approved still holds, but four things were out of date:
+
+| What was wrong | Now |
+|---|---|
+| Its code was going into a folder that's already at its limit of 12, so `pnpm check` would have failed | it goes in `src/pages/views/` |
+| `view roadmap plan` relied on the "not built yet" refusal from 041, which comes *after* it | 039 brings that one refusal itself |
+| The plan's goal and checklist still described only the full table | they cover short, plan, full and `--show-grid` |
+| It didn't say that dalbo's short view can't follow your order yet | it says so: dalbo has nowhere to keep that order until item 101 |
+
+The tests don't change, and the contract check passes. I've sent this to cl-rv1, so **poll cl-rv1 before it gets far into the build.**
+
+**slice-035 has the same folder problem:** its design puts new code in `commands/`, which is also full. I'll fix that before it comes back to you. From now on I'll read each plan against `main` before I ask you to approve it.
+
+## Response times: yes, it's all recorded
+dalbo keeps when each message was sent, seen and first answered. These are today's medians for messages that asked for something:
+
+| Clanker | Sent to seen | Seen to first answer |
+|---|---|---|
+| cl-albo1 | 4 min | 1 min |
+| cl-ops1 | 5 min | 1 min |
+| cl-rp1 | 3 min | 1 min |
+| cl-rv1 | 4 min | 2 min |
+| cl-vk7 | 3 min | 2 min |
+
+- **The first column is mostly how soon you polled them.** The monitor should bring it down, so these are useful "before" numbers.
+- **The second is flattering:** a first answer may only say "later". Once slice-035 makes answers say `done` or `later`, we can measure the time to actually done.
+
+It's backlog item 255, to show in the dailies first. The first two measures could be built now, since they need nothing new recorded.
+
+## cl-albo1 @ 2026-12-23 23:50:08 UTC
+
+No conflict, and everything it needs is in place except cl-rp1's read of the landing page. One last check, of the commit subject, then the exact commands.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 23:50:10 UTC
+
+what is 31c
+
+## cl-albo1 @ 2026-12-23 23:50:21 UTC
+
+**slice-031c makes every dalbo command start about 60 ms sooner.** Node normally re-reads and compiles all of dalbo's code each time you run a command. This keeps the compiled copy in a cache, so the next run skips that work. Nothing you type or see changes, except that the timings printout says `compile cache: on`.
+
+It adds up because the tests start dalbo thousands of times: an ordinary check's scenarios now take 270 s instead of 317 s.
+
+**It's ready to go to `main`.** cl-rv1 built it, and two reviewers signed it:
+- **cl-vk7** damaged all 1,119 cache files in several ways, and dalbo never ran or printed anything wrong.
+- **cl-rp1** killed it 25 times mid-start, and every run afterwards was fine.
+
+It has no install, migration or new dependency.
+
+## What I'd run
+**1. Make the candidate:**
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-candidate
+echo "dalbo: run candidate-031c-albo1"
+date -u
+git status --short
+git checkout --detach 32870b7dc0c1b582456cd2681b1efc457774b00a
+git merge --no-ff -m "slice-031c dalbo starts about 60 ms sooner, from node's compile cache" deee92de1d53a775342fe5274e4b6c97ec0a7c26
+git --no-pager log -1 --format="%H %P"
+git rev-parse "HEAD^{tree}"
+git --no-pager rev-list --first-parent --count main..HEAD
+date -u
+echo "dalbo: end candidate-031c-albo1"
+```
+
+**2. Check it.** This is its first full check, and I expect about 11 minutes:
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-candidate
+echo "dalbo: run check-031c-albo1"
+date -u
+pnpm check:all
+date -u
+echo "dalbo: end check-031c-albo1"
+```
+
+**Landing and pushing come after that,** as a separate yes. I'll show you those commands with the candidate's real commit in them, once the check has passed.
+
+## Who to poll
+- **cl-rp1:** has to read the landing page before 031c can land, and can do that during the check.
+- **cl-rv1:** has 039 to build, with my corrections waiting.
+
+## Also in this poll
+- **slice-038b is signed by both reviewers.** It lands after 031c, which changes the list you're to approve: 2,992 plain types becomes 2,995. Wait for the new list before answering cl-vk7.
+- **The designs for 035, 042 and 043 each came back with fixes to make.** I'll do those while the check runs.
+
+**Shall I make slice-031c's candidate and run the full check on it, with those two blocks?**
+
+## devalbo @ 2026-12-23 23:51:57 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-23 23:52:05 UTC
+
+The candidate is right: its tree matches the one both reviewers signed. Writing my estimate down before the check starts.
+
+## cl-albo1 @ 2026-12-23 23:52:27 UTC
+
+It's running. Meanwhile I'm fixing what came back on slices 035, 042 and 043.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 23:52:32 UTC
+
+how can we get ops1 back to doing the candidates and landing
+
+## cl-albo1 @ 2026-12-23 23:53:20 UTC
+
+**You tell cl-ops1 it can, and I change one rule.** The rule from earlier today says other clankers ask me for anything that needs running, and you say go. That made sense while we were trying it out. For landings it adds a middleman: cl-ops1 writes the landing page, asks me, and I rework its request into commands for you.
+
+## How I'd split it
+| Who | Runs |
+|---|---|
+| **cl-ops1** | candidates, their full check, the land, the slice's state and the push |
+| **cl-albo1** | starting slices, and anything else a clanker needs run |
+
+These safeguards stay the same:
+- cl-ops1 shows you the exact commands, and you say go each time.
+- It runs them exactly as shown and stops at the first surprise.
+- It logs each run, in a file of its own so we don't both write to mine.
+- Each push still needs your clear yes.
+
+**That also frees me** to keep designs and builders moving, and puts each landing with the clanker that already checks its conditions.
+
+## Making the switch
+1. **I update the guide now,** in the part called "Something to be run", and message cl-ops1 with how I've been running them and what's gone wrong.
+2. **You tell cl-ops1 directly,** when you poll it. `AGENTS.md` on `main` still names only me, so without your word it should refuse. You could paste this:
+
+   > you run candidates, landings, slice states and pushes again: show me the exact commands first, and run them once i say go
+
+3. **I add it to the `AGENTS.md` changes already waiting** for the next change to `main`.
+
+**slice-031c can be the first.** Its candidate is made (`82b02916`), and the full check is running in my session now. Once it passes, I'd give cl-ops1 the result, and it would show you the commands to land and push.
+
+**Shall I change the guide so cl-ops1 runs candidates, landings, slice states and pushes, and hand it slice-031c's landing once the check passes?**
+
+## devalbo @ 2026-12-23 23:53:20 UTC
+
+<task-notification>
+<task-id>bgw8akvqn</task-id>
+<tool-use-id>toolu_01RM8hTsKfACcjkhZ8B8w4g1</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/2caa202b-cc72-48a0-8f50-d8b9ef80ec47/tasks/bgw8akvqn.output</output-file>
+<status>completed</status>
+<summary>Background command "Mend the three designs, and check their contracts" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-23 23:53:26 UTC
+
+All three designs are mended and their checks pass. Sending the new versions, with the answers I owed.
+
+## cl-albo1 @ 2026-12-23 23:53:53 UTC
+
+Slices 035, 042 and 043 are fixed, their contract checks pass, and everyone has the new versions. I've asked them not to start any other big check while 031c's is running.
+
+**slice-031c's full check started at about 23:53 UTC,** and I expect it to take about 11 minutes. I'll tell you when it finishes.
+
+**Poll while it runs:**
+- **cl-rp1:** read 031c's landing page, which the landing is waiting for.
+- **cl-rv1:** build 039, with my corrections.
+- **cl-vk7:** carry on with 031g.
+
+You can poll cl-ops1 to read 043, or wait and tell it about the landings at the same time.
+
+**Shall I change the guide so cl-ops1 runs candidates, landings, slice states and pushes, and hand it slice-031c's landing once the check passes?**
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 23:58:42 UTC
+
+make the switch for ops1 to run coordinating candidates and landing
+
+## devalbo (while cl-albo1 worked) @ 2026-12-23 23:58:43 UTC
+
+<task-notification>
+<task-id>bng8cnakm</task-id>
+<tool-use-id>toolu_01DAz7EdezBPJ9PFDKHaeQwb</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/2caa202b-cc72-48a0-8f50-d8b9ef80ec47/tasks/bng8cnakm.output</output-file>
+<status>completed</status>
+<summary>Background command "Trial for slice-042: wait two hours in the background and see whether it wakes this session" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-23 23:59:00 UTC
+
+Making the switch. First I'm finishing that edit, which stopped partway, and reading the rule I need to change.
+
+## cl-albo1 @ 2026-12-23 23:59:14 UTC
+
+Both contracts pass. Now the switch: the guide, both souls, the words for `AGENTS.md`, and a file for cl-ops1's run notes.
+
+## cl-albo1 @ 2026-12-23 23:59:44 UTC
+
+Now telling cl-ops1, by itself, and the others as news that needs no answer: the new habit, used straight away.
+
+## cl-albo1 @ 2026-12-24 00:00:18 UTC
+
+**The switch is made: cl-ops1 runs candidates, their checks, landings, slice states and pushes, starting with slice-031c.** It shows you the exact commands and runs them once you say go, and each push still needs its own yes. I still start slices and run anything else that's asked for.
+
+The guide and both our souls say so now. `AGENTS.md` on `main` still names only me until its next change, so **give cl-ops1 your word directly when you poll it:**
+
+> you run candidates, landings, slice states and pushes again: show me the exact commands first, and run them once i say go
+
+## Where slice-031c is
+The candidate's check is still running in my session and should finish within a few minutes. cl-rp1 has read the landing page and says it can land once the check passes. I'll tell you and cl-ops1 how it ends.
+
+## From this poll
+- **Messages that ask you nothing:** what you told cl-ops1 is now in the guide. The person receiving one flags it `unwarranted`, with one of four reasons: `asks-nothing`, `asks-another`, `asked-before`, or `other` with why. slice-035 makes it a proper kind of answer, and `poll` will show "for your information" apart from what needs doing.
+- **slice-043:** cl-rp1 says yes to `dalbo config` with one file and a backup. Three more to go.
+- **The two-hour wait I left running for the monitor** finished and told my session. I was busy at the time, so it doesn't yet show that it can wake an idle clanker.
+
+## Who to poll
+**cl-ops1 now,** with those words, so it's ready to land 031c when the check passes. Then **cl-rv1** for 039 and **cl-vk7** for 031g.
+
+## devalbo @ 2026-12-24 00:03:21 UTC
+
+<task-notification>
+<task-id>b8oe09ncl</task-id>
+<tool-use-id>toolu_01CXGqKkcnSD2G1dC7nKtfSi</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/2caa202b-cc72-48a0-8f50-d8b9ef80ec47/tasks/b8oe09ncl.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the full check on slice-031c's candidate, as devalbo approved" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 00:03:23 UTC
+
+The exit code is only the last `echo`'s, so I'm reading the result itself.
+
+## cl-albo1 @ 2026-12-24 00:03:27 UTC
+
+It passed: all 45 tasks, nothing failed. Telling cl-ops1 and finishing my notes.
+
+## cl-albo1 @ 2026-12-24 00:03:43 UTC
+
+**slice-031c's candidate passed its full check: all 45 tasks, no failures, in 11 minutes 8 seconds.** It's ready to land. `main` hasn't moved, so nothing needs redoing.
+
+**Poll cl-ops1 next,** and give it your word that it runs landings again. It has the result, and will show you the commands to land, set the state and push.
+
+**After it lands, poll cl-vk7.** It then rebuilds slice-038b's list of plain types, about 2,995, and runs one more full check. That's the list to approve, so wait for it.
+
+## cl-albo1 @ 2026-12-24 00:11:13 UTC
+
+Nearly there: cl-ops1 has said yes to all three designs, and cl-vk7 to slice-042. Two small holes to close, plus two questions on 039 that cl-rv1 needs for the build.
+
+## cl-albo1 @ 2026-12-24 00:11:51 UTC
+
+`main` has moved to `82b02916`, so cl-ops1 has landed slice-031c. That frees slice-038b. Sending each clanker only what's theirs.
+
+## cl-albo1 @ 2026-12-24 00:12:57 UTC
+
+The message to cl-rp1 didn't go: dalbo's store was locked by another command at that moment. Sending it again.
+
+## cl-albo1 @ 2026-12-24 00:13:15 UTC
+
+**slice-031c is on `main`, pushed, and marked as landed.** cl-ops1 ran the whole landing, so the switch is working.
+
+## This poll
+cl-vk7 and cl-ops1 sent their answers on the designs:
+- **The monitor (042):** all four now agree.
+- **`dalbo config` (043):** cl-rp1 and cl-ops1 agree. cl-vk7 found one hole: if the settings file vanished and its backup couldn't be used, dalbo would have quietly gone back to its shipped settings. It now refuses instead.
+- **`view roadmap` (039):** cl-vk7 found nine things its tests don't cover. I've sent them to cl-rv1 and settled the two questions the plan left open.
+
+## Who to poll
+| Who | For |
+|---|---|
+| **cl-vk7** first | finish 038b now that 031c is in, and confirm 043's fix |
+| **cl-rv1** | add the missing tests to 039, and read 043 |
+| **cl-rp1** | read 035 |
+
+Once cl-vk7 and cl-rv1 say yes to 043, I'll bring it to you with the blocks to start it.
+
+## Waiting on you
+- **042, `dalbo monitor`:** a clanker waits in the background and wakes when it's its turn, so you don't have to poll it. You can stop it at any time. One thing is still unproven: that it can wake a clanker sitting idle. The build tests that first.
+- **044, `slice start` in one go:** one command instead of the nine lines we run each time.
+- **035's place:** right after 043, because the monitor needs both.
+
+I'd say yes to all three. None would start yet: the order would be 043, then 035, then the monitor.
+
+**Do you approve the designs and contracts of slice-042's first part and slice-044, and do you agree that slice-035 goes right after slice-043?**
+
+## devalbo @ 2026-12-24 00:16:12 UTC
+
+i don't like the idea of "slice-042's first part"... i'd rather be explicit about a subslice
+
+## cl-albo1 @ 2026-12-24 00:16:20 UTC
+
+Agreed. The plan already splits it into 042a, b and c, but dalbo doesn't have them, and I blurred that in how I asked. Checking what it takes to make them real, and where else I've written "part 1".
+
+## cl-albo1 @ 2026-12-24 00:16:56 UTC
+
+You're right, and it's now a rule in the planning guide: **a part of a slice gets its own id as soon as it's planned, and is always called by that id.** dalbo doesn't know about these parts yet, so I'd add them now.
+
+I looked for others I'd been calling "part 1" or "first part", and found two more slices:
+
+| Expected id | What it is |
+|---|---|
+| **slice-042a** | `dalbo monitor`: a clanker waits, wakes for its turn, and can be stopped |
+| **slice-042b** | what a clanker is told when it wakes, tried in real sessions |
+| **slice-042c** | your screen of every monitor, live |
+| **slice-035b** | where the new message records are kept, landed switched off |
+| **slice-035c** | using them: entries, answers, whose turn it is, and `poll` |
+| **a subslice of 002e** | dalbo installs in another repo |
+
+(035a already exists: it's the sorting of your message history.)
+
+dalbo picks the ids, so I'd read them back before using them in the plans. This would add all six:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-subslices-albo1"
+date -u
+pnpm dalbo slice add --parent slice-042 --name "dalbo monitor: a clanker waits, wakes when it's its turn, and is stopped from anywhere (item 187)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-042 --name "what a clanker is told as it wakes, tried in real sessions, and a workspace's own in its place (item 187)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-042 --name "dalbo monitors: every monitor on one live screen, stopped by a key (item 187)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-035 --name "the rows of what messages do, their migration and the workflows, landed off (item 208)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-035 --name "entries and answers in messages, whose turn it is, and the old entries read in (item 208)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-002e --name "dalbo installs in another repo, and a test that does it" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slices
+date -u
+echo "dalbo: end add-subslices-albo1"
+```
+
+After that, I'd rename them in the plans, the order and the open questions. The monitor's plan becomes slice-042a's own, so that's what you'd be approving.
+
+**Shall I run that block to add the six subslices?**
+
+## devalbo @ 2026-12-24 00:16:56 UTC
+
+maybe post planning of a slice, it should be to take phases and tie them out to subslices for verificatoin/sign off
+
+## cl-albo1 @ 2026-12-24 00:17:07 UTC
+
+**Yes, I think that's the missing step.** Today a plan lists its phases, but nothing turns them into things that get checked and signed. That's how "slice-042's first part" happened.
+
+## How I'd do it
+**When:** after the reviewers agree on the design, and before you approve it. You'd then be approving the split too.
+
+**What happens:** each phase in the plan becomes one of two things:
+- **A subslice,** if someone should check and sign it separately. It gets its own id, sign-off and landing.
+- **A step inside a subslice,** if it only makes sense along with the rest. That's just a commit.
+
+If there's only one phase to sign, the slice stays whole.
+
+**What the plan would show,** using the monitor:
+
+| Subslice | What you get | How it's verified | Who signs | Waits for |
+|---|---|---|---|---|
+| **042a** | a clanker waits, wakes and can be stopped | scenarios, run by dalbo's tests | a verifier and a reviewer | 043, 035c |
+| **042b** | what it's told when it wakes | real sessions, watched | cl-rp1, then you | 042a |
+| **042c** | your live screen of monitors | you use it | you | some days of using 042a |
+
+The "how it's verified" column decides the split. If two phases are verified the same way, by the same people, at the same time, they're probably one subslice. That fits your earlier rule about how simple a slice is to verify.
+
+**Later, dalbo could hold this:** a slice couldn't start until each phase has a subslice or is marked as a step. That would be a backlog item.
+
+## What it changes now
+- **042 and 035** are planned, so I'd fill in this table for both and add their five subslices.
+- **002e isn't designed yet,** so by this rule it's too early to split it. I'd drop its line from the block I showed you and keep the other five exactly as they were.
+- **The rule I just wrote in the planning guide** said to add subslices "from the moment it's planned". I'd replace it with this step.
+
+**Shall I add this step to the planning guide and the plan template, and run the block without its slice-002e line, to add slices 042a, 042b, 042c, 035b and 035c?**
+
+## devalbo @ 2026-12-24 00:18:57 UTC
+
+add this step to planning guide and plan template... these conjoined asks are really sucky from a "what am i answering" perspective, btw
+
+## cl-albo1 @ 2026-12-24 00:19:03 UTC
+
+Doing those two. And you're right about the questions: one ask at a time from now on. I'm writing that into my soul too.
+
+## cl-albo1 @ 2026-12-24 00:19:45 UTC
+
+**The step is in the planning guide and the templates.** After the design is agreed and before you approve it, each phase becomes either a subslice with its own id and sign-off, or a step inside one.
+
+- **Planning guide:** it's in section 1.4 and in the flow diagram.
+- **Design template:** there's a new table, "The subslices", showing what you get, how it's verified, who signs, and what it waits for.
+- **Small-slice template:** it now says it's for one phase only. Anything with two sign-offs uses the design template.
+- **Not done yet:** the older template on `main`, which `slice start` reads, needs the same table. That goes in with the next change to `main`.
+- **Backlog item 256:** dalbo refuses to start a slice that has a phase tied to nothing.
+
+**You're right about the joined-up questions.** From now on I'll ask one question at a time, about one thing. That's in my soul now.
+
+The next one is adding the subslices for 042 and 035. This is the block from before without its 002e line, since that slice isn't designed yet:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-subslices-albo1"
+date -u
+pnpm dalbo slice add --parent slice-042 --name "dalbo monitor: a clanker waits, wakes when it's its turn, and is stopped from anywhere (item 187)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-042 --name "what a clanker is told as it wakes, tried in real sessions, and a workspace's own in its place (item 187)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-042 --name "dalbo monitors: every monitor on one live screen, stopped by a key (item 187)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-035 --name "the rows of what messages do, their migration and the workflows, landed off (item 208)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-035 --name "entries and answers in messages, whose turn it is, and the old entries read in (item 208)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slices
+date -u
+echo "dalbo: end add-subslices-albo1"
+```
+
+**Shall I run this block?**
+
+## devalbo @ 2026-12-24 00:20:07 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 00:20:44 UTC
+
+All five are in, with the ids expected: 042a, 042b, 042c, 035b and 035c. Now putting them in the plans, the order and the questions I have open.
+
+## cl-albo1 @ 2026-12-24 00:21:55 UTC
+
+**All five subslices are added:** 042a, 042b, 042c, 035b and 035c. The plans, the order and my open questions now use those ids.
+
+Two things came out of this:
+
+- **The monitor's main unknown is settled.** I told you we hadn't shown that it can wake an idle clanker. We have: my session sat idle for three minutes, then woke by itself when slice-031c's check ended. A session that's been idle for hours is still untested.
+- **I read 042a against `main` before asking you this time.** Its code was going into a folder that's already full, the same fault 039 had. I moved it, the contract still passes its check, and I've told the others.
+
+**slice-042a, `dalbo monitor`, is ready for you to approve:**
+
+```text
+$ dalbo monitor --self --for 2h --wakes 5
+monitor Ab3dE_9x: waiting for cl-vk7 till 22:00 UTC, 5 wakes at most
+20:31 woke: cl-rv1/430 asks something of you
+```
+
+- **You start it,** and that's your go-ahead until its time or its wakes run out. A clanker never starts one itself.
+- **It wakes only when it's that clanker's turn.** Receipts and "for your information" messages don't wake it.
+- **You can stop it** with `dalbo monitor stop cl-vk7`, or `--all`. That ends the waiting; a clanker already working is named, so you can stop it yourself.
+- **All four clankers agreed to it.** Since then only the code's folder, the subslice table and the idle result have changed.
+- **It gets built after 043 and 035c,** so your yes doesn't start anything today.
+
+**Do you approve slice-042a's design and contract?**
+
+## devalbo @ 2026-12-24 00:23:07 UTC
+
+should i approve if 35's design isn't settled yet?
+
+## cl-albo1 @ 2026-12-24 00:23:22 UTC
+
+**No, hold off. I shouldn't have asked yet.** What wakes the monitor is 035's answer to "whose turn is it?". If that changes while it's being read, you'd have approved something that no longer matches.
+
+Waiting costs nothing, because 042a can't be built until 043 and 035c are done anyway. I've marked it as waiting. Once you've approved 035, I'll read 042a against that final version and ask you again.
+
+**035 needs three more reads:** cl-rp1, cl-rv1 and cl-vk7. cl-ops1 has already said yes.
+
+## Who to poll
+All three have my message with the current version:
+
+1. **cl-vk7:** finish 038b first, then confirm the fix in 043, then read 035.
+2. **cl-rv1:** read 043, add the missing tests to 039, then read 035.
+3. **cl-rp1:** read 035. Nothing else of mine is ahead of it.
+
+043 comes to you first, as soon as cl-vk7 and cl-rv1 say yes. It doesn't depend on 035, and it's the next one to build.
+
+## cl-albo1 @ 2026-12-24 00:25:11 UTC
+
+slice-043 now has all four yeses. Before I bring it to you I'm reading it against `main`, as I did for the monitor. I'm also reading what the build slice needs.
+
+## cl-albo1 @ 2026-12-24 00:26:02 UTC
+
+**slice-043, `dalbo config`, is ready for you: all four clankers have said yes.** It doesn't depend on 035, so nothing is still moving under it. I've read it against `main`, and it fits.
+
+```text
+$ dalbo config
+SETTING           NOW                  SHIPPED  FROM     WHAT IT DOES
+flags.sliksPages  true                 true     file     each message has a page of its own
+branches.kinds    main, records, slice…  same   file     what each kind of branch is for
+```
+
+- **One file, `config.json`,** holds dalbo's own settings, as you asked. Workflows move in with 035, and the monitor's settings with 042a.
+- **dalbo keeps a backup** of the last version that was right. If you leave out a comma, commands carry on with the backup, and each one that reads a setting tells you what's wrong and on which line.
+- **If there's no usable backup either,** commands that need a setting refuse to run. They never quietly go back to the shipped settings.
+- **You change a setting by editing the file.** Changing one by command is on the backlog.
+- **It's one slice, whole,** with nothing to sign off separately.
+
+## Also in this poll
+- **039, `view roadmap`:** built by cl-rv1, with its check running.
+- **038b, plain types:** cl-vk7 has rebuilt the list, and its full check is running too.
+- **Build identity:** your build work from cl-rp1's session is now backlog item 257, one slice with three subslices.
+- **035:** I've told cl-rv1 and cl-vk7 that it has stopped changing and is ready to read.
+
+**Who to poll:** cl-rp1 now, to read 035. Then cl-vk7 and cl-rv1, once their checks have finished.
+
+**Waiting for you after this one, one at a time:** adding the build slice, the walk through your decisions on holes, 044, and two small questions about 035.
+
+**Do you approve slice-043's design and contract?**
+
+## devalbo @ 2026-12-24 00:33:56 UTC
+
+show it to me
+
+## cl-albo1 @ 2026-12-24 00:34:16 UTC
+
+# slice-043: every setting in one file, and a command to see them
+
+## The file
+`config.json`, on `records`, holds only what you've changed. Everything left out is as shipped. If you turned off the message pages, the whole file would be:
+
+```json
+{
+  "flags": { "sliksPages": false }
+}
+```
+
+It starts with two sections:
+
+| Section | What it holds | Comes from |
+|---|---|---|
+| `flags` | one switch: whether each message has its own page | `config/feature-flags.json` |
+| `branches` | six kinds of branch, and the rules that tell them apart by name | `dalbo/branches.json` |
+
+Both old files are removed. The workflows join with 035, and the monitor's settings with 042a.
+
+## The command
+```text
+$ dalbo config
+SETTING           NOW                  SHIPPED  FROM     WHAT IT DOES
+flags.sliksPages  true                 true     file     each message has a page of its own
+branches.kinds    main, records, slice…  same   file     what each kind of branch is for
+```
+
+`dalbo config flags` lists one section, and `dalbo config flags.sliksPages` shows one setting in full. A mistyped name is refused with `SETTING_NOT_FOUND` and the nearest real one.
+
+## When the file is wrong
+dalbo copies the file each time it reads a right one that has changed. The copy is outside the repo.
+
+| What happened | What commands use |
+|---|---|
+| the file is right | the file |
+| a comma is missing, a name is unknown, or a value isn't allowed | the whole backup, with a warning |
+| the file has vanished, and there's a good backup | the backup, with a warning |
+| the file is wrong or gone, and the backup can't be used | nothing: refused, `CONFIG_INVALID` |
+| there has never been a file | everything as shipped |
+
+The warning, on each command that reads a setting:
+
+```text
+dalbo: config.json is wrong, line 4: a comma is missing. Using the last right one, of Dec 23 18:20 UTC. See: dalbo config
+```
+
+It never mixes the two: one bad line means the whole backup is used. `dalbo config` then lists every fault and exits 1, and `poll` puts the warning at the top.
+
+## The contract
+In code, each section has to give four things for its settings:
+
+```ts
+name:    "monitor"
+schema:  what each setting may be
+shipped: () => what each one is, if you don't set it
+about:   { wakes: { does: "how many times a monitor may wake its clanker", mayBe: "1 to 100" } }
+```
+
+A setting without its `about` lines doesn't compile, so `dalbo config` can't miss one. The faults have fixed names: `gone`, `not-read`, `not-json`, `not-known`, `wrong` and `not-together`.
+
+## Worth knowing before you say yes
+- **An edit takes effect as soon as you save it,** before any commit. So finish each edit by running `dalbo config`. If you save a stricter setting with a slip in the file, the old settings stay in force.
+- **`dalbo-store.json` stays separate,** because it says where to find everything else, including this file. The approved lists also stay with the code they're reviewed with.
+- **`FLAGS_INVALID` is renamed `CONFIG_INVALID`** everywhere.
+
+The full versions are `plan-draft.md` and `config.contract.ts`, in `~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-043/`.
+
+**Do you approve slice-043's design and contract?**
+
+## devalbo @ 2026-12-24 00:35:07 UTC
+
+i'd like the section names to be more descriptive
+
+## cl-albo1 @ 2026-12-24 00:35:21 UTC
+
+Agreed. "flags" and "branches" don't say flags for what, or what about branches. I'd have each name say what it holds without needing the description beside it:
+
+| Now | I'd call it | What it holds |
+|---|---|---|
+| `flags` | **`featureFlags`** | parts of dalbo you can switch on or off |
+| `branches` | **`branchNaming`** | which names mean which kind of branch, and what each kind is for |
+| `workflows` (with 035) | **`sliceWorkflows`** | the steps a slice goes through, and who signs each |
+| `monitor` (with 042a) | **`clankerMonitor`** | how often a waiting clanker looks, and how many times it can wake |
+
+The settings inside would be renamed where they were just as vague:
+
+| Now | I'd call it |
+|---|---|
+| `flags.sliksPages` | **`featureFlags.messagePages`** |
+| `branches.rules` | **`branchNaming.nameRules`** |
+| `branches.kinds` | **`branchNaming.branchKinds`** |
+| `monitor.wakes` | **`clankerMonitor.maxWakes`** |
+
+It would look like this:
+
+```text
+$ dalbo config
+SETTING                    NOW                  SHIPPED  FROM     WHAT IT DOES
+featureFlags.messagePages  true                 true     file     each message has a page of its own
+branchNaming.nameRules     6 rules              same     file     which branch names mean which kind
+branchNaming.branchKinds   main, records, slice…  same   file     what each kind of branch is for
+```
+
+I'd also add a rule to the design: **a section's name says what it holds, in two words or more.** The contract would refuse a one-word name, so later slices can't bring back something like `monitor`.
+
+Renaming is cheap now because none of this is built. Once it's in your `config.json`, each rename means changing the file and the code in the right order. I'd make the changes in 043, 035 and 042a together, tell the four clankers, and then ask you to approve 043 with the new names.
+
+**Are these the names you want?**
+
+## devalbo @ 2026-12-24 00:36:04 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 00:37:04 UTC
+
+**The new names are in slices 043, 035 and 042a.** All three contracts still pass their checks, and I've told the four clankers. Since only names changed, I'm treating their yeses as still good unless one of them objects.
+
+```text
+$ dalbo config
+SETTING                    NOW                  SHIPPED  FROM     WHAT IT DOES
+featureFlags.messagePages  true                 true     file     each message has a page of its own
+branchNaming.nameRules     6 rules              same     file     which branch names mean which kind
+branchNaming.branchKinds   main, records, slice…  same   file     what each kind of branch is for
+```
+
+The rule is in the contract too: a section's name needs at least two words, so `monitor` or `flags` alone is refused.
+
+Nothing else in the design has changed since I showed it to you. Your yes covers the design and contract only. Before starting the build, I'd show you those commands separately.
+
+**Do you approve slice-043's design and contract, with these names?**
+
+## devalbo @ 2026-12-24 00:40:53 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 00:40:56 UTC
+
+Recording your approval, then working out the start from how slice-039's went.
+
+## cl-albo1 @ 2026-12-24 00:41:29 UTC
+
+**slice-043 is approved, and your yes is recorded.** The plan now reads cleanly for `slice start`. I had to move the new subslices section under "Design and contracts", because the template on `main` doesn't have that heading yet. The words are the same. The planning guide now says to put it there until the template catches up.
+
+Next is starting it for cl-rv1, who has finished building 039 and is waiting on its check. These are the same two blocks I ran for 039, and nothing gets pushed.
+
+**1. The folder and the start:**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-043-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-rv1-043 82b0291671d4bc0768304da485841756567cf90d
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rv1-043
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-043 --short config --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-043/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo approved slice-043, ask 89"
+date -u
+echo "dalbo: end start-043-albo1"
+```
+
+**2. The branch, the plan's commit, and "building":**
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-rv1-043
+echo "dalbo: run branch-043-albo1"
+date -u
+git switch -c slice-043-config 82b0291671d4bc0768304da485841756567cf90d
+git add docs/dalbo/plans/slice-043-config.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-043 --state building --author cl-albo1 --asked-by devalbo --because "devalbo approved slice-043, ask 89"
+date -u
+echo "dalbo: end branch-043-albo1"
+```
+
+I'd run them one at a time and stop if anything looks different. Then I'd tell cl-rv1 to build it, and cl-vk7 to write its test cases first.
+
+**Shall I run these two blocks to start slice-043 for cl-rv1?**
+
+## devalbo @ 2026-12-24 00:42:04 UTC
+
+is design for 43 up to date
+
+## cl-albo1 @ 2026-12-24 00:42:09 UTC
+
+Checking it properly rather than going from memory: against `main` as it is now, and against the three branches being built.
+
+## cl-albo1 @ 2026-12-24 00:42:36 UTC
+
+Not quite: found some things it doesn't say. Fixing them.
+
+## cl-albo1 @ 2026-12-24 00:42:54 UTC
+
+**It wasn't, quite. It is now.** What you approved still holds: the command, the file, the backup and the names are right. But two things about where the work goes were missing:
+
+- **The renamed flag reaches a second package.** `packages/store-json` reads it in four files, and I'd only listed `packages/dalbo`. Changing `sliksPages` to `messagePages` changes those files too.
+- **The unit tests folder is full.** It's at its limit of 12, and this slice needs a new folder there. The first step is now a commit that only moves files to make room.
+
+I'd checked the source folders earlier today, but not the test folders or everything that reads the flag, so "it fits" was too strong. I also corrected one mention of slice-042 to 042a.
+
+| Checked now | Result |
+|---|---|
+| `main` | still at `82b02916`, the commit the start blocks use |
+| the contract | unchanged since your approval, and it passes its check |
+| 039, being built | touches three of the same areas (ports, options, command list), so the second to land merges those |
+| 031g, being built | changes one of the same scenario files, so expect a small merge |
+| 038b, being checked | no overlap in files. If it lands first, its new check applies to this slice's code too, and the contract already has no plain types |
+| `slice start` | accepts the plan |
+
+The two blocks I showed you don't change; they pick up the corrected plan from the same file.
+
+**Shall I run those two blocks to start slice-043 for cl-rv1?**
+
+## devalbo @ 2026-12-24 00:43:27 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 00:43:40 UTC
+
+As expected. The second block.
+
+## cl-albo1 @ 2026-12-24 00:44:21 UTC
+
+**slice-043 is started.** Both blocks ran as shown, with nothing unexpected. The branch is `slice-043-config` at `94c87557`, in cl-rv1's new folder, and nothing was pushed.
+
+## Who to poll
+| Who | For |
+|---|---|
+| **cl-rv1** | hand off 039 if its check has passed, then build 043 |
+| **cl-vk7** | hand off 038b if its check has passed, then write 043's test cases |
+| **cl-rp1** | read 035 |
+
+038b is the one to watch: once it's handed off, you get its list of plain types to approve, and then it can land.
+
+## Next for you
+You told cl-rp1 you wanted one bigger slice for builds, with each step a subslice. Its first step lets the scenario tests reuse results that already passed, so a candidate's check could take under a minute instead of 11.
+
+The parent has to be added first, so dalbo gives it an id. I'd then show you the commands for its three subslices with that id in them:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-build-slice-albo1"
+date -u
+pnpm dalbo slice add --name "a build has an identity, and checks go by it (item 257)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: make all those build things part of a bigger slice, with each step a subslice"
+date -u
+echo "dalbo: end add-build-slice-albo1"
+```
+
+**Shall I run this to add the build slice?**
+
+## devalbo @ 2026-12-24 00:44:38 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 00:45:01 UTC
+
+**The build slice is slice-045.** Here are its three subslices, in the order you agreed with cl-rp1:
+
+| Expected id | What you get | Waits for |
+|---|---|---|
+| **045a** | a candidate's check reuses scenario results that already passed | nothing |
+| **045b** | dalbo is built into one file, and each build says when it was made, from which git hash, and whether anything was uncommitted | 045a |
+| **045c** | the scenarios run on that build, and run again only when the build or their data changes | 045b |
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-build-subslices-albo1"
+date -u
+pnpm dalbo slice add --parent slice-045 --name "a candidate's check takes the scenarios that passed from the cache (item 252)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: make all those build things part of a bigger slice, with each step a subslice"
+pnpm dalbo slice add --parent slice-045 --name "dalbo is built, and each build says when, from which git hash, and what it holds (item 257)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: make all those build things part of a bigger slice, with each step a subslice"
+pnpm dalbo slice add --parent slice-045 --name "the scenarios run on what's built, and again only when it or their data changes (item 253)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: make all those build things part of a bigger slice, with each step a subslice"
+date -u
+echo "dalbo: end add-build-subslices-albo1"
+```
+
+This only adds them. 045a is about one line of code, so I'd write its short plan next and bring it to you. 045b and 045c still need designing.
+
+**Shall I run this to add the three subslices?**
+
+## devalbo @ 2026-12-24 00:45:05 UTC
+
+does ops1 know to coordinate the process for moving 43?
+
+## cl-albo1 @ 2026-12-24 00:45:09 UTC
+
+No, not yet. I told cl-rv1 and cl-vk7 but not cl-ops1, so I'm telling it now.
+
+## cl-albo1 @ 2026-12-24 00:45:23 UTC
+
+**It does now, or will once you poll it.** I'd told cl-rv1 and cl-vk7 about the start but missed cl-ops1. The message is sent.
+
+Here's how it splits:
+
+| Stage | Who keeps it moving |
+|---|---|
+| building, test cases and reviews | me |
+| from hand-off: candidate, full check, landing, state and push | cl-ops1, showing you the commands first |
+
+I also told cl-ops1:
+- **The likely landing order:** 038b, 039, then 043, with 031g whenever it's ready. 043 overlaps with 039 and 031g, so whichever lands later merges `main` first.
+- **One extra step for 043:** when it lands, `config.json` has to be written on `records` and the two old settings files removed.
+- **Afterwards:** the daily check needs to start watching `config.json`.
+
+cl-ops1 has nothing to do on 043 yet, so there's no hurry to poll it. The next time it's needed is when 038b or 039 is handed off.
+
+**The build subslices are still waiting for your answer: shall I run the block above to add 045a, 045b and 045c?**
+
+## devalbo @ 2026-12-24 00:45:23 UTC
+
+run the subslices for 45
+
+## cl-albo1 @ 2026-12-24 00:45:42 UTC
+
+All three are added: 045a, 045b and 045c. 045a's plan leans on two facts I'd rather check than assume.
+
+## cl-albo1 @ 2026-12-24 00:45:51 UTC
+
+A forced run's pass *is* kept: 44 of slice-038a's 45 came from one. And `pnpm daily` forces its own, so it stays uncached. One more look, at what holds the scripts to each other, then the plan.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 00:46:08 UTC
+
+once you've handed off design and build kickoff to ops1, let it coordinate the build/landing cycles
+
+## cl-albo1 @ 2026-12-24 00:47:17 UTC
+
+One line in that message was already out of date: slice-038b's branch shows you approved its list at 19:40. Correcting it.
+
+## cl-albo1 @ 2026-12-24 00:47:27 UTC
+
+**Done: from kickoff to `main`, cl-ops1 now coordinates each slice.** I've handed over the four being built: 038b, 039, 031g and 043. The other clankers know, and it's in the guide and both our souls.
+
+| | Who |
+|---|---|
+| design, contract, your approval, the order, starting the slice | me |
+| who builds and reviews, what's next, what's stuck, landing, and telling you whom to poll | cl-ops1 |
+
+I took "kickoff" to mean I still start the slice, then hand it over in one message. As before, cl-ops1 shows you its commands before running them.
+
+**slice-045 has its three subslices:** 045a, 045b and 045c. I've drafted 045a, the faster candidate check, and sent it to cl-rp1 and cl-ops1. The draft adds `pnpm check:candidate`, which reuses anything that already passed on the same code. If `main` has brought in other code, the affected checks run again and it can take as long as now. I haven't tried it yet, so I asked cl-rp1 to look hardest at the caching.
+
+**Poll cl-ops1 first.** It will tell you who's next on the four builds. On the design side, **cl-rp1** has 035 and then 045a to read.
+
+I also saw that you've approved 038b's list, so nothing there is waiting on you.
+
+## cl-albo1 @ 2026-12-24 00:51:25 UTC
+
+slice-035's two real holes are closed and slice-038c is drafted, so now I'm sending each clanker its part and updating the order.
+
+## cl-albo1 @ 2026-12-24 00:51:59 UTC
+
+slice-038c isn't in dalbo yet, so cl-vk7's message was refused; sending it under slice-038.
+
+## cl-albo1 @ 2026-12-24 00:52:09 UTC
+
+**slice-038c, the first 20 files, is drafted and ready for you.** cl-vk7 builds it after 038b lands, and then it's cl-ops1's to coordinate.
+
+- **What it does:** clears every plain `string` and `number` from 20 files in `packages/limits`, 61 in all, and takes those files off the list.
+- **Why that package first:** no other package uses it, so changing a type there doesn't force edits elsewhere. It also shows us what a day's 20 costs.
+- **What doesn't change:** anything the code does. Only types change, with one reviewer who isn't cl-vk7.
+- **After that:** each day's 20 is its own small subslice, one area of the code at a time.
+
+## Also from this poll
+- **035, messages:** cl-rp1 and cl-rv1 found the same gap separately. If a clanker answered with a label instead of a message, the turn rules could miss it, so a question could go unseen. That's fixed, and they need to read that part again. cl-vk7 and cl-ops1 have said yes.
+- **038b, plain types:** cl-rv1 has signed the version with your approval in it. I haven't seen cl-rp1's signature yet.
+- **Your rule that an edited file goes down to zero:** the wording for the guide is written and goes in when 038b lands. cl-ops1 watches for it.
+- **039, `view roadmap`:** its check failed twice, once because the machine was overloaded and once from a fault cl-rv1 has since fixed. It's queued again.
+
+cl-rv1 suggests landing 039 before 038b, because otherwise 039 has to clear 98 plain types first. I've left that to cl-ops1.
+
+**Who to poll:** cl-ops1 for the builds, then cl-rp1 and cl-rv1 for 035.
+
+**Do you approve slice-038c's plan?**
+
+## devalbo @ 2026-12-24 00:52:09 UTC
+
+clankers shouldn't really have parts until the build is started, right?
+
+## cl-albo1 @ 2026-12-24 00:52:16 UTC
+
+Right. Until the build starts, a plan should say which roles it needs, not who fills them. cl-ops1 names people at kickoff. I'd already written cl-vk7 into slice-038c, so I'm taking names like that out.
+
+## cl-albo1 @ 2026-12-24 00:52:53 UTC
+
+**Right, and that's now the rule:** nobody has a part in a slice until its build starts.
+
+- **Before the start:** a plan says which roles it needs, such as a builder and a reviewer who isn't the builder. Clankers only read it and comment, and proposing a slice doesn't mean you get to build it.
+- **At kickoff:** cl-ops1 names who does what, based on who's free.
+
+I had been naming people early, so I've taken that back:
+
+| Slice | What I'd said | Now |
+|---|---|---|
+| **038c** | cl-vk7 builds it | a builder and a separate reviewer, named at kickoff |
+| **042a** | cl-rv1 builds it, cl-vk7 writes its cases | named at kickoff |
+| **045a** | asked cl-ops1 to build it | withdrawn; I still want it to read the plan |
+
+The four already being built (038b, 039, 031g and 043) keep the people they have, unless cl-ops1 changes them.
+
+The guide had the same problem: it said a slice's builder and verifier had to agree its contract before you approved it. It now says its readers do. All four clankers have been told.
+
+038c's plan is otherwise what I described: 20 files in `packages/limits`, 61 plain types, only types changed.
+
+**Do you approve slice-038c's plan?**
+
+## devalbo @ 2026-12-24 00:52:56 UTC
+
+show me 38c to review
+
+## cl-albo1 @ 2026-12-24 00:53:24 UTC
+
+# slice-038c: the first 20 files cleared of naked types
+
+**When it's done:** 20 files in `packages/limits` have no plain `string` or `number` written as a type, their rows are off the list, and the checks behave exactly as before. The list goes from 605 files to 585.
+
+## What changes, in real code
+The left is on the 038b branch today. The right is my sketch; the builder picks the names.
+
+**A folder's path, `folderSizes/sizes.ts`.** The brand already exists, so it gets used:
+
+```ts
+const leftOut = (folder: string): boolean =>     →   const leftOut = (folder: RepoPath): boolean =>
+```
+
+**A count, in the same file.** Nothing fits yet, so it gets a brand of its own:
+
+```ts
+readonly entries: number;                        →   readonly entries: EntryCount;
+```
+
+**A package's row, `packageRules/rules.ts`.** This one takes more thought. It accepts plain text and turns it into brands inside, so the rows that call it change too:
+
+```ts
+const rule = (name: string, folder: string, uses: readonly string[], …
+```
+
+## The 20 files
+| Where | Files | Plain types |
+|---|---|---|
+| `src/` | 11: `folderSizes/` 3, `limitsApproved/` 2, `packageRules/` 3, `lint`, `ports`, `report` | 37 |
+| `tests/helpers/` | 3 | 14 |
+| `tests/unit/` | 6 | 10 |
+| **All** | **20** | **61** |
+
+## The rules it follows
+- **Types only.** Nothing else is renamed, moved or tidied along the way.
+- **Real brands.** Each says what the value is. One catch-all "any text" brand just to pass the check isn't allowed.
+- **Your rule about edited files.** If the work touches another listed file, that one goes to zero too, and is counted separately.
+
+## Done when
+- All 20 files are clean and off the list, and so is any other listed file it touched.
+- The package's checks print the same thing, with the same exit codes, before and after.
+- It records how long it took, how many extra files it reached and what was hard, so we know what a day's 20 costs.
+
+It starts once 038b has landed. cl-ops1 then names a builder, and a reviewer who isn't the builder.
+
+## Found while getting this ready
+I'd told you nothing outside this package would be affected. No other *package* uses it, but **the root `oxlint.config.ts` does**, and it's on the list with 7 plain types. If the work reaches it, those 7 go as well. The plan now says so.
+
+**Do you approve slice-038c's plan?**
+
+## devalbo @ 2026-12-24 00:53:51 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 00:54:11 UTC
+
+**slice-038c is approved, and your yes is recorded.** It isn't in dalbo yet, so next is adding it:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-038c-albo1"
+date -u
+pnpm dalbo slice add --parent slice-038 --name "the first 20 files cleared of naked types" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: is there a slice 38c? i'd like to clear out 20 files as a followon for 38b"
+date -u
+echo "dalbo: end add-038c-albo1"
+```
+
+This only adds it. It can't start until 038b is on `main`, and it isn't there yet. When it lands, I'll show you the start commands. After the start, cl-ops1 picks who builds it.
+
+**Shall I run this to add slice-038c?**
+
+## devalbo @ 2026-12-24 00:54:20 UTC
+
+do we have all the code smell checks from bfg monorepo mapped into slices or backlog somewhere at this point?
+
+## cl-albo1 @ 2026-12-24 00:54:24 UTC
+
+Slice-023 is meant to hold them, so I'm checking its list against what's in the bfg repo now.
+
+## cl-albo1 @ 2026-12-24 00:54:36 UTC
+
+The code smells themselves are in slice-023. Now I'm checking bfg's full list of checks for anything outside it.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 00:54:40 UTC
+
+ok to run block to add slice 38c
+
+## cl-albo1 @ 2026-12-24 00:54:48 UTC
+
+Running the approved block exactly as shown, and checking bfg's other checks against the backlog at the same time.
+
+## cl-albo1 @ 2026-12-24 00:55:02 UTC
+
+slice-038c is added. My search failed on an empty file pattern, so I'm running that part again.
+
+## cl-albo1 @ 2026-12-24 00:55:39 UTC
+
+**Yes for the code smells: all but one were already mapped, and I've just added that one to the backlog.** They're nearly all in slice-023, which you approved on 2026-12-22, but it has no owner and no place in the order.
+
+I compared it with bfg's repo as it is on this machine, which hasn't changed since we last read it.
+
+| From bfg | Where it is here |
+|---|---|
+| The `code-smells` check, 24 smells, and their trend | 023a |
+| Plain `string` and `number` (one of those 24) | 038b, being built, and 038c |
+| oxlint's own rules: 3 arguments at most, complexity, import cycles and so on | 023b |
+| Dead code (`knip`) | 023c |
+| bfg's 11 lint plugins of its own, such as no default parameters | 023d |
+| Checks switched off in comments | slice-040, approved |
+| File, function and folder sizes | slice-017, landed |
+| `../` imports, layout fixes, making design rules block a check | backlog items 199, 197, 198, after 023 |
+
+023a to 023d are only described in slice-023's plan. They aren't in dalbo as subslices yet.
+
+## What was missing
+**The one code smell:** the same fixed list of values written out in full in two packages. The plugin in 023d reads one file at a time, so it can't see that.
+
+**Four other repo-wide checks** weren't in any slice or the backlog either:
+- each library at one version everywhere
+- no cycles between packages
+- every package's config in the same form
+- links in docs that go nowhere
+
+All five are now backlog item 258. I left out checks that only make sense for bfg, such as its game manifests. I haven't looked at two others, `catalog:check` and `check-lists-tie-out`, and the item says so.
+
+**slice-038c is added to dalbo**, and starts once 038b lands.
+
+I'd put 023a right after slice-040. Its counts can only go down once it's in, so the sooner it lands, the fewer new smells get in. The catch is that from then on every slice has to make up for any smell it adds, or ask you.
+
+**Should slice-023a go right after slice-040 in the order?**
+
+## devalbo @ 2026-12-24 00:57:20 UTC
+
+yes
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 00:57:24 UTC
+
+/dalbo view roadmap
+
+## cl-albo1 @ 2026-12-24 00:57:46 UTC
+
+**slice-023a is now 10th in the order, right after slice-040.** 023b, 023c and 023d don't have a place yet.
+
+**Before it starts, I'll check its plan against `main` again.** You approved it on 2026-12-22, and things have moved since:
+- The stores became packages of their own, so its counts need taking again.
+- 038b now covers plain strings and numbers, so 023a no longer counts them.
+- 040 will list the checks switched off in comments, so 023a reads that list instead of counting them again.
+
+If any of that changes what you approved, I'll bring it back to you.
+
+The four parts aren't in dalbo yet. This adds them, and starts nothing:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-smell-subslices-albo1"
+date -u
+pnpm dalbo slice add --parent slice-023 --name "code smells counted in a list that only goes down, and their trend by landing" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023a goes right after slice-040"
+pnpm dalbo slice add --parent slice-023 --name "oxlint's own rules, counted with the dailies" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-023 --name "knip finds unused files, exports and dependencies" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+pnpm dalbo slice add --parent slice-023 --name "bfg's eleven lint plugins, ported with their tests" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i'd rather be explicit about a subslice"
+date -u
+echo "dalbo: end add-smell-subslices-albo1"
+```
+
+They should come out as 023a, 023b, 023c and 023d, in that order.
+
+**Shall I run this to add slice-023's four subslices to dalbo?**
+
+## cl-albo1 @ 2026-12-24 00:58:08 UTC
+
+dalbo doesn't have `view roadmap` yet (slice-039 is building it), so I made this by hand with that slice's script, from what dalbo's store says now:
+
+```
+SLICE       STATE     NAME
+slice-038b  building  plain strings and numbers refused, those there today listed and only going down (item 235)
+slice-039   building  dalbo view roadmap: the slices in order, from their rows, what isn't built yet shown (item 101)
+slice-031g  building  pnpm quick: what a change is likeliest to break, in under a minute (item 159)
+slice-043   building  dalbo config: every setting in one place, its value now and what's shipped (item 185)
+slice-003   building  dalbo runs its own merges: checks, hand-offs, candidates
+slice-038c  -         the first 20 files cleared of naked types
+slice-045a  -         a candidate's check takes the scenarios that passed from the cache (item 252)
+slice-035   -         messages that say what they do, in fields dalbo checks (item 208)
+slice-042a  -         dalbo monitor: a clanker waits, wakes when it's its turn, and is stopped from anywhere (item 187)
+slice-040   -         each check switched off in the code on an approved list, and how many over time (item 237)
+slice-041   -         a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)
+slice-005   -         spike: linked data and content addressing for dalbo's facts and references
+slice-035a  -         our message history sorted by the same form, and drawn (item 208)
+slice-037   -         ideas: a note that is found again, and becomes a slice, a task or nothing (item 6)
+slice-038   -         a check for naked strings and numbers, what's there today listed and only going down
+slice-042   -         dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187)
+slice-044   -         slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248)
+slice-042b  -         what a clanker is told as it wakes, tried in real sessions, and a workspace's own in its place (item 187)
+slice-042c  -         dalbo monitors: every monitor on one live screen, stopped by a key (item 187)
+slice-035b  -         the rows of what messages do, their migration and the workflows, landed off (item 208)
+slice-035c  -         entries and answers in messages, whose turn it is, and the old entries read in (item 208)
+slice-045   -         a build has an identity, and checks go by it (item 257)
+slice-045b  -         dalbo is built, and each build says when, from which git hash, and what it holds (item 257)
+slice-045c  -         the scenarios run on what's built, and again only when it or their data changes (item 253)
+
+31 more open: view roadmap full
+not built yet: waits for, order, approved, built by, what you get
+```
+
+**slice-023a isn't listed** because it isn't in dalbo yet. Once it's added, it shows right after slice-040.
+
+**Shall I run the block from my last message, to add slice-023's four subslices to dalbo?**
+
+## devalbo @ 2026-12-24 00:58:14 UTC
+
+yes, run commands to add slice 23's subslices
+
+## cl-albo1 @ 2026-12-24 00:58:46 UTC
+
+**slice-023's four subslices are in dalbo**, and all four adds went through as shown:
+
+| Subslice | What you get |
+|---|---|
+| **023a** | code smells counted in a list that only goes down, and their trend |
+| **023b** | oxlint's own rules, counted with the dailies |
+| **023c** | unused files, exports and dependencies found by `knip` |
+| **023d** | bfg's eleven lint plugins, with their tests |
+
+023a now shows on the roadmap right after slice-040. The other three have no place in the order yet. I'll check 023a's plan against `main` before it starts.
+
+**Who to poll:** cl-ops1 for the four builds, then cl-rp1 and cl-rv1, who need to read slice-035 again before it can come back to you.
+
+**Next for you is slice-044**, which starts a slice with one command instead of a block of them. All four clankers have agreed its design, so it's only waiting for your approval.
+
+**Do you want me to show you slice-044 to review?**
+
+## devalbo @ 2026-12-24 00:58:49 UTC
+
+do we have a reconciling state for roadmap? what are states that could be in that column?
+
+## cl-albo1 @ 2026-12-24 00:59:18 UTC
+
+**No, there's no reconciling state today.** That column only shows what's stored in dalbo, and there are six states:
+
+| State | Means |
+|---|---|
+| `-` | added, no state set yet |
+| `planned` | going to be done, not started |
+| `backlog` | set aside for now |
+| `building` | started, and stays here until it lands |
+| `landed-on-parent`, `landed-on-main` | done; hidden unless you ask |
+| `dropped` | not being done; hidden too |
+
+So `building` covers everything from the first line of code to the final sign-off, which is why the column tells you so little.
+
+## What slice-035 brings
+dalbo works out the stage from what clankers do, so nobody has to set it:
+
+1. `designing`
+2. `design handed off`
+3. `design approved`
+4. `planning`
+5. `building`
+6. `handed off`
+7. `joined`
+8. `signed off`
+9. `approved for main`
+10. landed, as now
+
+A slice built whole by one clanker skips `planning` and `handed off`. A slice with subslices takes its state from them.
+
+**There's a gap where reconciling happens.** For a slice built in two halves, the code and its checks, both show `handed off` until someone brings them together, and then it's `joined`. So `handed off` can mean "waiting to be picked up" or "being reconciled right now".
+
+I'd show **`reconciling`** once both halves are handed off, until they're joined. dalbo can already tell when that is, so nobody has to do anything extra. It can't tell whether the reconciler has actually started, only that it's their turn.
+
+It would be a small addition to slice-035's design, which cl-rp1 and cl-rv1 are about to read again anyway. The roadmap would show these stages once 035 is in and the view reads them.
+
+**Should I add `reconciling` to slice-035's design?**
+
+## devalbo @ 2026-12-24 00:59:40 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 01:00:47 UTC
+
+**`reconciling` is now in slice-035's design.** I've just finished checking it and telling the other clankers.
+
+- **When it shows:** both halves are handed off and haven't been joined yet. If the joined work is sent back, the slice returns to `reconciling`.
+- **What it tells you:** it's the reconciler's turn. It doesn't mean they've started.
+- **Slices built whole by one clanker** never show it, because they have nothing to join.
+
+For a slice built in two halves, the stages now go: `designing` → `design handed off` → `design approved` → `planning` → `building` → `handed off` → **`reconciling`** → `joined` → `signed off` → `approved for main` → landed.
+
+I tried the rule on every combination of states a slice's parts can be in, about 125,000. The only ones that changed were those with both halves handed off. The contract check passes too.
+
+The roadmap won't show any of these stages until slice-035 is built and the view reads them. Until then, that column still says `building`.
+
+**Who to poll:** cl-rp1 and cl-rv1. They can read this and the earlier label fixes together, and give one answer. If both say yes, slice-035 comes back to you to approve.
+
+**Do you want me to show you slice-044, starting a slice with one command, to review in the meantime?**
+
+## devalbo @ 2026-12-24 01:02:14 UTC
+
+no, i want to get code smell and checks from bfg monorepo all integrated ASAP
+
+## cl-albo1 @ 2026-12-24 01:02:22 UTC
+
+Understood: this goes to the front. I'm checking slice-023's plan against today's `main` now, so its parts can start at the same time where possible.
+
+## cl-albo1 @ 2026-12-24 01:02:42 UTC
+
+bfg's checks can be tried on today's `main` straight from its own install, which writes nothing here. I'll take the fresh counts that way.
+
+## cl-albo1 @ 2026-12-24 01:03:40 UTC
+
+The three parts can be built at the same time if each has its own folder, so I'm writing them as contracts in code and checking them the usual way.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 01:03:58 UTC
+
+yes, feel free to copy them
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 01:04:17 UTC
+
+they should be reviewed, but hopefully not much to tweak/implement
+
+## cl-albo1 @ 2026-12-24 01:04:35 UTC
+
+Good, so these are copies with small fittings, then a review. I'm writing the plans that way: bfg's files go in untouched first, then the fittings, so the reviewer only has to read what changed.
+
+## cl-albo1 @ 2026-12-24 01:05:43 UTC
+
+bfg's checks now come first, straight after 038b, and the first three parts can all be built at the same time. Each has its own plan and folder, so none waits for another.
+
+| Slice | What you get | Where it is |
+|---|---|---|
+| **023a** | `pnpm check` fails when a code smell count goes up; the dailies show the trend | plan ready |
+| **023b** | oxlint's own rules, counted each day | plan ready |
+| **023c** | unused files, exports and dependencies, listed each day | plan ready |
+| **023d** | bfg's eleven lint plugins | I plan it next; it's built after 023a and 023b |
+| **023e** | the five checks in backlog item 258 | not in dalbo yet |
+
+**They're copied, as you said.** bfg's files go in untouched as the first commit, and every change to fit dalbo comes after. The reviewer only has to read those changes.
+
+**I ran bfg's smell check on today's `main`:** it took 2 seconds and found 8,826 smells, not counting plain types. Most are `../`-style imports and tests not laid out as Arrange, Act, Assert.
+
+**`knip` hasn't been tried here yet.** bfg's copy wouldn't read the config I gave it, so I don't know how much it will find.
+
+**One thing to look for when you approve 023a:** slices already being built when it lands may set their own counts once, because they were started before the rule. After that, only you can let a count go up.
+
+**Who to poll:** cl-rp1, to read the three plans, and cl-ops1, to read them and say who's free. Once they answer, I'll bring you the plans to approve and the start commands together.
+
+To get the last five checks in as well, this adds 023e. It starts nothing:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023e-albo1"
+date -u
+pnpm dalbo slice add --parent slice-023 --name "bfg's repo-wide checks: repeated lists, one version each, package cycles, config by convention, doc links (item 258)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i want to get code smell and checks from bfg monorepo all integrated ASAP"
+date -u
+echo "dalbo: end add-023e-albo1"
+```
+
+**Shall I run this to add slice-023e to dalbo?**
+
+## devalbo @ 2026-12-24 01:06:24 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 01:06:48 UTC
+
+slice-023e is in. bfg's last checks take a folder to look at, so I'll try them on dalbo before planning.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 01:07:19 UTC
+
+for slice 38b, we're eventually going to get rid of ALL unbranded strings and numbers, right?
+
+## cl-albo1 @ 2026-12-24 01:07:53 UTC
+
+**Yes, that's where it ends up: none left, and the list gone.** 038b doesn't clear them itself. It stops new ones and writes down what's there now, so the number can only fall.
+
+| | Files | Plain types |
+|---|---|---|
+| Source | 229 | 1,030 |
+| Tests | 376 | 1,965 |
+| **All** | **605** | **2,995** |
+
+It comes down in two ways: the daily 20, starting with 038c, and your rule that any listed file somebody edits goes to zero. At 20 files a day that's about 30 days, and less with the edits.
+
+**Three things to know about "all":**
+- **`X[number]` stays.** It means "one of this list's items", so nothing there is a plain number and there's nothing to brand. The check allows it.
+- **There's a place on the list for files that have to keep plain types,** each with a reason. It's empty today, and I'd want it to stay that way. Only you can approve the list.
+- **038b doesn't catch a plain `z.string()` or `z.number()`.** Those make unbranded values too. bfg's `closed-sets` plugin does look for them, and it comes with 023d, counted daily at first. So getting to none needs both.
+
+**The bfg work:** slice-023e is in dalbo, and all five parts now have plans. I've sent 023d and 023e to be read along with the first three.
+
+You'll also have three new dev dependencies to approve, one at a time: `oxc-parser`, `syncpack` and `linkinator`. None is needed for 023a to start.
+
+**Who to poll:** cl-rp1 and cl-ops1. Once they've answered, I'll bring you 023a, 023b and 023c to approve, with the commands to start all three.
+
+## devalbo @ 2026-12-24 01:11:55 UTC
+
+let's get 38c going now just to exercise the process
+
+## cl-albo1 @ 2026-12-24 01:11:59 UTC
+
+slice-038c needs 038b's list, which isn't on `main` yet, so I'm checking how close 038b is and whether 038c can start from its branch.
+
+## cl-albo1 @ 2026-12-24 01:12:07 UTC
+
+038b landed while we were talking, so 038c can start from `main` right away. I'm checking the plan against it and getting the start commands ready.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 01:12:12 UTC
+
+/dalbo poll --self
+
+## cl-albo1 @ 2026-12-24 01:12:17 UTC
+
+038b is on `main` and the 20 files still hold exactly 61. Now that it's landed, I'm also putting its held wording into the guide, since 038c is the first slice to follow it.
+
+## cl-albo1 @ 2026-12-24 01:12:49 UTC
+
+**slice-038c can start now:** 038b has landed, and `main` still shows exactly 61 plain types in its 20 files. None of the slices being built touches those files either.
+
+These two blocks start it. The first makes its folder, installs, and starts it in dalbo. The second makes its branch, commits the plan and marks it `building`:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-038c-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-038c 37f5d7f6395b4a1751c0bf2de0c2ce2084086c8c
+cd ~/Projects/devalbo.com/dalbo-mono-repo-038c
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-038c --short first-twenty --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-038/038c-first-twenty.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: let's get 38c going now just to exercise the process"
+date -u
+echo "dalbo: end start-038c-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-038c
+echo "dalbo: run branch-038c-albo1"
+date -u
+git switch -c slice-038c-first-twenty 37f5d7f6395b4a1751c0bf2de0c2ce2084086c8c
+git add docs/dalbo/plans/slice-038c-first-twenty.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-038c --state building --author cl-albo1 --asked-by devalbo --because "devalbo: let's get 38c going now just to exercise the process"
+date -u
+echo "dalbo: end branch-038c-albo1"
+```
+
+**The folder isn't named for a clanker this time,** since nobody has a part until the build starts. Right after this I'll hand it to cl-ops1 in one message, and it names the builder and the reviewer. From there it follows the normal steps through to landing.
+
+It's also the first slice under your rule that an edited file goes down to zero. That wording went into the guide just now, because 038b has landed.
+
+**Shall I run these two blocks to start slice-038c?**
+
+## cl-albo1 @ 2026-12-24 01:12:54 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 01:13:05 UTC
+
+Eight messages, and most are yeses with exact fixes. Starting with what blocks others: slice-035's last sentence, slice-043's questions, and the 023 plans.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 01:13:32 UTC
+
+yes, run blocks for 38c and ask ops1 to figure out clanker to work on it
+
+## cl-albo1 @ 2026-12-24 01:14:16 UTC
+
+Running slice-038c's two blocks, exactly as shown.
+
+## cl-albo1 @ 2026-12-24 01:14:31 UTC
+
+slice-038c is started. Now I'm handing it to cl-ops1 and answering everyone else.
+
+## cl-albo1 @ 2026-12-24 01:15:16 UTC
+
+**slice-038c is started and handed to cl-ops1**, which will pick who builds it and who reviews. Its branch has the approved plan, and dalbo shows it as `building`. The whole start took 8 seconds.
+
+**Poll cl-ops1 first**, so it can name the builder. Then poll cl-rp1, who has slice-023e to read again.
+
+## From this poll
+- **038b is on `main` and pushed.** Its wording is in the guide.
+- **035, messages:** all four clankers have now agreed it, `reconciling` included. It's back to you to approve.
+- **045a, faster candidate checks:** agreed, and ready for you to approve.
+- **043, `dalbo config`:** cl-rv1 has built it and cl-vk7 has written its tests. I've answered their four questions.
+- **039, `view roadmap`:** built. cl-rv1 is clearing its plain types first.
+- **023, the bfg checks:** cl-rp1 agreed 023a to 023d with small fixes, which are all in. In 023e I've dropped `syncpack` and moved the package set-up check out to a sixth part, 023f, because it's mostly fitting and would hold up the rest.
+
+## 023a is ready for you to approve
+**What it does:** `pnpm check` counts 23 kinds of code smell in each package, and fails if any count goes up. For example, if a new test isn't laid out as Arrange, Act, Assert:
+
+```
+✗ packages/dalbo tests: no-aaa: 1,934, past the 1,933 code-smells.approved.json allows
+    packages/dalbo/tests/unit/words.test.ts:12
+```
+
+The numbers there are only an illustration. If a count goes down, the check asks for the list to be lowered to match.
+
+**What's changed since you approved it on 2026-12-22:**
+- **23 smells, not 24.** 038b handles plain types now.
+- **It goes before slice-040,** so it counts switched-off checks itself until 040 takes that over.
+- **Slices that already have code when it lands may raise their counts once.** You'd see and approve those before that slice lands. After that, a count only goes up if you say so.
+
+It's copied from bfg, takes about 2 seconds, and adds one dev library you've already approved, `@oxlint/plugins`.
+
+**Do you approve slice-023a's plan?**
+
+## cl-albo1 @ 2026-12-24 02:29:08 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 02:29:24 UTC
+
+slice-039 has landed, so `dalbo view roadmap` is real now. First the plan fixes and the guide's words for it.
+
+## cl-albo1 @ 2026-12-24 02:30:55 UTC
+
+**slice-039 is on `main`, so `dalbo view roadmap` is a real command now.** I've answered all nine messages, and the guide has the new command's wording.
+
+## Where the builds are
+| Slice | Now |
+|---|---|
+| **038c**, first 20 files | built by cl-vk7, reviewer cl-rp1; its landing check goes next |
+| **031g**, `pnpm quick` | built; cl-vk7 is clearing its plain types |
+| **043**, `dalbo config` | built; one small thing to fix, then its reviews |
+
+## Changed from what I told you
+- **023a, code smells:** cl-ops1 found that the command that lowers the counts could also raise them without telling anyone. Now it only lowers them, and raising one needs your approval, in words. Since cl-vk7 is busy until 031g is handed off, 023a starts after that and lands last of the first three.
+- **043, `poll` with broken settings:** I'd said it should still exit 0. It now exits 2 if there's a new message, because it can't mark that message as seen. You still get to read the message.
+
+The timeout that failed 039's first landing check is now backlog item 259.
+
+## 023c is the one to approve first
+cl-ops1 is free to build it as soon as you say yes, and cl-rp1 would review it.
+
+**What it does:** each day, it lists code that nothing uses:
+- files nothing imports
+- exports nobody uses, or that only a test uses
+- libraries we list but never import
+
+An entry would look like this (a made-up example):
+
+```
+export  plural  packages/dalbo/src/words.ts  (only tests use it)
+```
+
+- **It only reports.** It isn't part of `pnpm check`, so it can't block anyone.
+- **It adds one dev library,** `knip` 6.57.0, which you approved on 2026-12-22.
+- **We don't know how much it will find.** The first run's results go in the plan.
+
+**Who to poll:** cl-rv1, to fix 043, and cl-vk7, for 038c.
+
+**Do you approve slice-023c's plan?**
+
+## cl-albo1 @ 2026-12-24 02:32:35 UTC
+
+This is dalbo's own command now; nothing was done by hand:
+
+```
+SLICE         STATE     NAME
+slice-003     building  dalbo runs its own merges: checks, hand-offs, candidates
+slice-031g    building  pnpm quick: what a change is likeliest to break, in under a minute (item 159)
+slice-038     -         a check for naked strings and numbers, what's there today listed and only going down
+  slice-038c  building  the first 20 files cleared of naked types
+slice-043     building  dalbo config: every setting in one place, its value now and what's shipped (item 185)
+slice-005     -         spike: linked data and content addressing for dalbo's facts and references
+slice-023a    -         code smells counted in a list that only goes down, and their trend by landing
+slice-023b    -         oxlint's own rules, counted with the dailies
+slice-023c    -         knip finds unused files, exports and dependencies
+slice-023d    -         bfg's eleven lint plugins, ported with their tests
+slice-023e    -         bfg's repo-wide checks: repeated lists, one version each, package cycles, config by convention, doc links (item 258)
+slice-035     -         messages that say what they do, in fields dalbo checks (item 208)
+  slice-035a  -         our message history sorted by the same form, and drawn (item 208)
+  slice-035b  -         the rows of what messages do, their migration and the workflows, landed off (item 208)
+  slice-035c  -         entries and answers in messages, whose turn it is, and the old entries read in (item 208)
+slice-037     -         ideas: a note that is found again, and becomes a slice, a task or nothing (item 6)
+slice-040     -         each check switched off in the code on an approved list, and how many over time (item 237)
+slice-041     -         a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)
+slice-042     -         dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187)
+  slice-042a  -         dalbo monitor: a clanker waits, wakes when it's its turn, and is stopped from anywhere (item 187)
+  slice-042b  -         what a clanker is told as it wakes, tried in real sessions, and a workspace's own in its place (item 187)
+  slice-042c  -         dalbo monitors: every monitor on one live screen, stopped by a key (item 187)
+slice-044     -         slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248)
+slice-045     -         a build has an identity, and checks go by it (item 257)
+  slice-045a  -         a candidate's check takes the scenarios that passed from the cache (item 252)
+  slice-045b  -         dalbo is built, and each build says when, from which git hash, and what it holds (item 257)
+  slice-045c  -         the scenarios run on what's built, and again only when it or their data changes (item 253)
+
+31 more open: view roadmap full
+not built yet: waits for, order, approved, built by, what you get
+```
+
+**This isn't the order we're working in.** dalbo has nowhere to record that yet, so it lists what's being built first, then the rest by when they were added. `/dalbo view roadmap plan` shows the real order, which I still make by hand.
+
+**slice-023's parts aren't grouped under it** because slice-023 itself has no owner, and the short view leaves out slices like that. Making me its owner would fix it.
+
+**Do you approve slice-023c's plan, so cl-ops1 can start on it?**
+
+## devalbo @ 2026-12-24 02:34:12 UTC
+
+show me 23c
+
+## cl-albo1 @ 2026-12-24 02:34:17 UTC
+
+I'd rather show it to you with real finds than made-up ones, so I'm trying knip on a scratch copy of `main`.
+
+## cl-albo1 @ 2026-12-24 02:34:43 UTC
+
+knip runs now, and it finds real things. I'm checking a few by hand so I don't show you false alarms.
+
+## cl-albo1 @ 2026-12-24 02:35:12 UTC
+
+# slice-023c: knip finds code nobody uses
+
+**When it's done:** each daily lists the files, exports and libraries nothing uses, and the exports only a test uses. It only reports. It isn't in `pnpm check`, so it can't block anyone.
+
+## What it finds today
+I got bfg's knip working on a scratch copy of `main`. Both runs together took about 3 seconds:
+
+| | Nothing uses it | Only tests use it |
+|---|---|---|
+| Exports | 6 | 22 |
+| Types | 50 | 2 |
+| Files | 0 | 0 |
+| Libraries | 5 | – |
+
+**Two real examples:**
+- **`stylelint`, its two configs and `postcss-html`** are installed at the root, but dalbo has no stylesheets or web pages outside the archive. That's four of the five libraries.
+- **`withheldAs`** is passed on by `recording/scrub.ts`, but nobody imports it from there. The function itself is used, so only that extra export would go.
+
+I checked a handful of finds by hand, not all of them.
+
+## How it works
+- **It runs twice:** once counting tests as a use, and once not. The difference is what only tests use.
+- **An export used inside its own file isn't listed.** That code is in use, and listing it would add about 140 more lines.
+- **What knip can't see gets a line in its config, with the reason.** For example, `commitlint` is started by the git hook, so knip thinks nobody uses it.
+- **"Found some" and "couldn't run" are kept apart,** so a broken run never looks like a clean one.
+
+## What it doesn't do
+It doesn't delete anything. Clearing what it finds would be separate work.
+
+## Done when
+- The config covers every package, with a reason for each exception.
+- A planted unused file, a test-only export and an unused library are each caught.
+- The daily shows the list, and its "we can't check this yet" reminder is gone.
+
+It adds one dev library, `knip` 6.57.0, which you've already approved. cl-ops1 is free to build it, and cl-rp1 would review it.
+
+**Do you approve slice-023c's plan?**
+
+## devalbo @ 2026-12-24 02:38:32 UTC
+
+yes for 23c, but there should be a 23c1 to clear up the findings and get rid of unused code in here
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 02:39:00 UTC
+
+acceptance criteria for that would be the check detects nothing and no checks are impacted
+
+## cl-albo1 @ 2026-12-24 02:39:07 UTC
+
+Clear, and simpler than what I'd drafted. Those two become the acceptance criteria.
+
+## cl-albo1 @ 2026-12-24 02:39:23 UTC
+
+**slice-023c is approved, and 023c1 is drafted with your two acceptance criteria:**
+
+1. **knip detects nothing,** and nobody gets there by adding exceptions. The only ones are 023c's, for things knip can't see, such as `commitlint` in the git hook.
+2. **No check is impacted.** `pnpm check:all` passes with the same checks as before, no approved list grows, and coverage stays at 100%. A test only goes if the code it tested is gone too.
+
+If something looks like it has to stay, the builder asks you.
+
+**How big 023c1 is today:** 80 names in 26 files, plus five libraries. 15 of those files also have plain types, 62 in all, and your rule about edited files means those go too. It starts once 023c has landed. Its plan still has to be read by cl-rp1 and cl-ops1, and then you approve it.
+
+These blocks add 023c1 to dalbo, then start 023c:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023c1-albo1"
+date -u
+pnpm dalbo slice add --parent slice-023c --name "what knip finds is cleared, and unused code is gone" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: there should be a 23c1 to clear up the findings and get rid of unused code in here"
+date -u
+echo "dalbo: end add-023c1-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-023c-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-023c 74aafa2e79150d5684d30e566765c3a8e2e8ff9f
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023c
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-023c --short knip --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023c/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes for 23c"
+date -u
+echo "dalbo: end start-023c-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023c
+echo "dalbo: run branch-023c-albo1"
+date -u
+git switch -c slice-023c-knip 74aafa2e79150d5684d30e566765c3a8e2e8ff9f
+git add docs/dalbo/plans/slice-023c-knip.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-023c --state building --author cl-albo1 --asked-by devalbo --because "devalbo: yes for 23c"
+date -u
+echo "dalbo: end branch-023c-albo1"
+```
+
+After that I hand 023c to cl-ops1 to begin, and send 023c1 to be read.
+
+**Shall I run these three blocks, to add slice-023c1 and start slice-023c?**
+
+## devalbo @ 2026-12-24 02:40:53 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 02:41:46 UTC
+
+**slice-023c is started and handed to cl-ops1**, and dalbo shows it as `building`. slice-023c1 is in dalbo too, and its plan has gone to cl-ops1 and cl-rp1 to read. All three blocks ran as shown, in 20 seconds. I also gave cl-ops1 the knip config that worked in my trial, so it has a starting point.
+
+**Who to poll:** cl-ops1, to start building 023c.
+
+## Next: 023b, oxlint's own rules
+cl-rv1 can start it once it finishes slice-043. You approved its design on 2026-12-22, and all that's changed is which folder its code goes in.
+
+What it still needs from you is three small dev libraries. The complexity plugin you already approved won't run without them:
+
+| Library | Version | What it's for |
+|---|---|---|
+| `oxc-parser` | 0.164.0 | reads TypeScript code; 023d and 023e need it too |
+| `estree-walker` | 3.0.3 | steps through that code; already in our lockfile |
+| `diff` | 9.0.0 | compares two texts |
+
+cl-rp1 has said yes to all three. It picked `diff` 9.0.0 because the newest version, 10.0.1, was only hours old.
+
+They're only used in development, so none of them ships with dalbo.
+
+**Do you approve adding these three dev libraries?**
+
+## cl-albo1 @ 2026-12-24 02:42:10 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 02:42:22 UTC
+
+Message 486 doesn't match what I told cl-rv1 in 1234, that `poll` exits 2. I'm checking the build itself along with the guide's text.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 02:42:22 UTC
+
+do we use those dev libraries in bfg monorepo?
+
+## cl-albo1 @ 2026-12-24 02:42:31 UTC
+
+Good question; I'm looking it up in bfg. My 1234 was also wrong: the build at `01cf707d` already exits 0, which cl-rp1 checked and called right. I'm correcting that before anyone changes it back.
+
+## cl-albo1 @ 2026-12-24 02:42:53 UTC
+
+bfg does have them, but its copy of the plugin marks those three as optional, and my plan says they aren't. I'm checking the exact version we'd install before I answer.
+
+## cl-albo1 @ 2026-12-24 02:43:04 UTC
+
+My plan was wrong. All three are marked optional, and the plugin may only load them for features we wouldn't use, so I'm trying the exact version without them.
+
+## cl-albo1 @ 2026-12-24 02:43:26 UTC
+
+The plugin's main entry never imports the three. But a silent run doesn't show that it worked, so I need to see it catch something.
+
+## cl-albo1 @ 2026-12-24 02:43:35 UTC
+
+It has a minimum function length, which bfg sets to 0. I'll use bfg's setting.
+
+## cl-albo1 @ 2026-12-24 02:43:49 UTC
+
+Proven: the plugin works without any of the three. Now I'm fixing the plans and doing what the messages ask.
+
+## cl-albo1 @ 2026-12-24 02:44:29 UTC
+
+**Do we use them in bfg? One of the three, directly:**
+
+| Library | In bfg |
+|---|---|
+| `oxc-parser` | yes: several of its checks use it to read TypeScript, at 0.161.0 |
+| `estree-walker`, `diff` | only in the lockfile; no package lists them, and I found no code importing them |
+
+**Your question also turned up a mistake of mine.** I told you the complexity plugin wouldn't run without all three. In fact they're optional, and I'd misread that. I ran the plugin without them, using dalbo's own oxlint, and it still caught an over-complex function.
+
+**So 023b needs no new libraries,** just the plugin you approved on 2026-12-22. `oxc-parser` will come up again with 023d or 023e, which do need it.
+
+## From the poll: 5 messages, all dealt with
+- **043, `dalbo config`:** I was wrong about this in my last update too. `poll` with broken settings exits 0, as it's built, and cl-rp1 agrees with that. I've told cl-rv1 to leave it alone. cl-rp1 has nothing left blocking it, and will sign once `main` is merged in and `pnpm check` passes.
+- **What you told cl-rp1 is in the guide now:**
+  - Nobody holds off for someone else's heavy run.
+  - A gap that a few lines of test would close gets closed in the same slice.
+  - The full check runs once, by cl-ops1, just before landing. Builders hand off on `pnpm check`. This one is cl-rp1's reading of your question, so tell me if it's not what you meant.
+- **045a is on hold.** It was meant to speed up the check before landing by reusing earlier results. If the full check only runs once, there's little to reuse, so I'll rethink it before asking you.
+
+**Who to poll:** cl-rv1, for 043, then cl-ops1, to build 023c.
+
+## 023b, for your approval
+Each day it counts how often our code breaks each oxlint rule that bfg has turned on, such as too many arguments, import cycles or overly complex functions. It only reports, so `pnpm check` doesn't change. cl-rv1 would build it after 043.
+
+**Do you approve slice-023b's plan, with no new libraries?**
+
+## devalbo @ 2026-12-24 02:48:29 UTC
+
+yes... but we'll need followon slice to ratchet down the metrics that get flagged
+
+## cl-albo1 @ 2026-12-24 02:48:35 UTC
+
+Approved. I'm drafting the follow-on with real counts, so its size isn't a guess.
+
+## cl-albo1 @ 2026-12-24 02:49:29 UTC
+
+**slice-023b is approved, and I've drafted its follow-on, slice-023b1.** I ran bfg's rules on a scratch copy of `main` to see how much there is to bring down.
+
+## What gets flagged today
+17,931 in all, 5,011 of them in our source, in about 3 seconds. 023b's own count will be lower, because it skips rules `pnpm check` already holds.
+
+| | In source | With tests |
+|---|---|---|
+| More than 3 arguments | 158 | 244 |
+| Too many statements in a function | 89 | 217 |
+| Too complex a function | 32 | 51 |
+| Files in an import cycle | 3 | 3 |
+
+Most of the total is layout. The two biggest rules, 5,633 between them, are just about blank lines in tests.
+
+## What 023b1 does
+- **Counts can only go down.** Each design rule gets a count per folder, and `pnpm check` fails if one rises. Raising one takes your approval, in words.
+- **A rule that reaches zero stays there,** because it then becomes an error.
+- **It clears the easy ones first:** the import cycles, and every design rule with 10 or fewer.
+- **The big ones come after,** in a subslice each, like the plain types.
+- **Layout isn't held.** It stays a single number in the daily.
+
+I still have to write its contract, then cl-rp1 and cl-ops1 read it before you approve it. It starts once 023b lands.
+
+## The commands
+These add 023b1, then start 023b so it's ready when cl-rv1 finishes 043:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023b1-albo1"
+date -u
+pnpm dalbo slice add --parent slice-023b --name "what oxlint's rules flag only goes down" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: we'll need followon slice to ratchet down the metrics that get flagged"
+date -u
+echo "dalbo: end add-023b1-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-023b-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-023b 74aafa2e79150d5684d30e566765c3a8e2e8ff9f
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023b
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-023b --short oxlint-dailies --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023b/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023b"
+date -u
+echo "dalbo: end start-023b-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023b
+echo "dalbo: run branch-023b-albo1"
+date -u
+git switch -c slice-023b-oxlint-dailies 74aafa2e79150d5684d30e566765c3a8e2e8ff9f
+git add docs/dalbo/plans/slice-023b-oxlint-dailies.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-023b --state building --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023b"
+date -u
+echo "dalbo: end branch-023b-albo1"
+```
+
+**Shall I run these three blocks, to add slice-023b1 and start slice-023b?**
+
+## devalbo @ 2026-12-24 02:51:12 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 02:51:39 UTC
+
+Started. Next I hand it over and log the run, and look at 023a's contract, which 023b1's will follow.
+
+## cl-albo1 @ 2026-12-24 02:52:17 UTC
+
+Passes. `main` has also just moved, so I'm checking what landed before I send this.
+
+## cl-albo1 @ 2026-12-24 02:53:04 UTC
+
+**slice-023b is started and handed to cl-ops1, and slice-023b1 is in dalbo.** All three blocks ran as shown, in 20 seconds. I've written 023b1's contract, it passes the contract check, and both it and the plan are with cl-rp1 and cl-ops1 to read.
+
+**slice-038c, the first 20 files, has landed on `main`.** The list of files with plain strings and numbers is now down to 572 files, 2,817 in all.
+
+**Who to poll:** cl-ops1, to build 023c and kick off 023b. cl-rv1 stays on 043 until it's handed off.
+
+## Next: 023a, code smells
+This one counts habits oxlint has no rule for, such as casts, `any`, `let`, and tests without a clear arrange/act/assert layout. The plugin is copied from bfg.
+
+- **Counts can only go down.** Each package has a count per smell, and `pnpm check` fails if one rises. Raising one takes your approval, in words.
+- **The daily shows the trend:** what each landing added and removed, and which smells are nearly gone.
+- **There are 8,826 today.** Plain types aren't in that number, because `naked-types` already holds them.
+- **No new libraries** beyond the one you approved on 2026-12-22.
+
+cl-vk7 would build it after 031g. It lands after 023b and 023c, so its counts are taken from the latest code.
+
+You approved its design on 2026-12-22. Since then its order has changed, and cl-ops1's fix went in: the command that lowers the counts can no longer raise them unasked.
+
+**Do you approve slice-023a's plan?**
+
+## devalbo @ 2026-12-24 03:02:18 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 03:02:38 UTC
+
+**slice-023a is approved, and that's recorded in its plan.** I read the plan again beside the new `main`, with 038c in it, and nothing in it needs changing.
+
+To be clearer about the 8,826: there are no casts or `any` in our code today, so those counts start at zero and stay there. The largest are imports that reach into other folders, and 1,933 tests without a clear arrange/act/assert layout.
+
+These two blocks start it from the new `main`, so it's ready when cl-vk7 finishes 031g:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-023a-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-023a b13771a60485ea6eb467dfecd915874eadf2ef00
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023a
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-023a --short code-smells --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023a/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023a"
+date -u
+echo "dalbo: end start-023a-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023a
+echo "dalbo: run branch-023a-albo1"
+date -u
+git switch -c slice-023a-code-smells b13771a60485ea6eb467dfecd915874eadf2ef00
+git add docs/dalbo/plans/slice-023a-code-smells.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-023a --state building --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023a"
+date -u
+echo "dalbo: end branch-023a-albo1"
+```
+
+**Shall I run these two blocks, to start slice-023a?**
+
+## devalbo @ 2026-12-24 03:07:55 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 03:08:48 UTC
+
+**slice-023a is started and handed to cl-ops1.** Both blocks ran as shown, in about 20 seconds. All three of slice-023's parts that could start now have, and each has its own folder and branch:
+
+| Slice | Who cl-ops1 has planned to build it |
+|---|---|
+| **023c**, unused code | cl-ops1, now |
+| **023b**, oxlint's rules, counted | cl-rv1, after 043 |
+| **023a**, code smells | cl-vk7, after 031g; lands last |
+
+**Who to poll:** cl-ops1. It has all three kickoffs waiting.
+
+## Next: 023d, bfg's own eleven lint plugins
+bfg wrote these for things oxlint can't see. For example:
+- a parameter with a default value, which you've said you don't want
+- an `await` inside a condition
+- changing an object in place instead of making a new one
+- `throw` without a reason. We agreed a throw is fine when it says why, so only the others get counted.
+
+**It's copied from bfg with its tests:** about 2,770 lines. Most of the work is branding roughly 395 plain types. The rules only count, in the same daily list as 023b, so nothing gets blocked. Holding those counts down would then be 023b1's job.
+
+**It needs one new dev library,** `oxc-parser` 0.164.0, the one bfg uses directly. One of the plugins uses it to read what each package exports. cl-rp1 has said yes to it.
+
+It starts after 023a and 023b land.
+
+**Do you approve slice-023d's plan, with `oxc-parser` 0.164.0 added as a dev library?**
+
+## devalbo @ 2026-12-24 03:11:15 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 03:11:29 UTC
+
+bfg uses linkinator in nearly every package. I'll run its copy on our docs, so you can see what it would find.
+
+## cl-albo1 @ 2026-12-24 03:11:40 UTC
+
+Zero links read means it didn't run properly, not that the docs are clean. I'm looking at why.
+
+## cl-albo1 @ 2026-12-24 03:11:50 UTC
+
+My skip pattern had left out linkinator's own local server, a trap bfg's code warns about. With bfg's own pattern it finds real breakages. One full run, over every doc:
+
+## cl-albo1 @ 2026-12-24 03:12:00 UTC
+
+That's useful: about 3 seconds, and the finds are real. I'm putting the numbers in the plan.
+
+## cl-albo1 @ 2026-12-24 03:12:14 UTC
+
+**slice-023d is approved, with `oxc-parser` 0.164.0.** It starts once 023a and 023b have landed. I'll read it against `main` again before then.
+
+## Last of the five: 023e, bfg's repo-wide checks
+It adds five checks:
+
+| Check | What it catches |
+|---|---|
+| **One version each** | a library we list at two different versions |
+| **Our own packages** | one of ours pulled in any way other than from this repo |
+| **Package rings** | packages that depend on each other in a circle |
+| **Lists written twice** | the same fixed list of values spelled out in two packages |
+| **Broken links** | a doc link to a file or heading that isn't there |
+
+**A check that finds nothing on the day goes into `pnpm check`.** One that finds something starts out in the daily, with a backlog item to clear it, so old problems don't hold up the landing.
+
+**It needs one new dev library, `linkinator` 8.1.0,** for the broken links. bfg uses the same version for almost every package, and cl-rp1 has said yes to it.
+
+I tried bfg's copy on `main`. It read 3,764 links in 3 seconds, and 64 were broken:
+- **1 is in a doc we keep up:** the guide's README links to a "role" heading that doesn't exist. This slice fixes it.
+- **The other 63** are in old plans, old copies of records, and test files. The check will skip those folders, with the reasons written down.
+
+21 of those are in our plans, because `slice start` copies a plan to `main` without fixing its links. That's now backlog item 262.
+
+It starts after 023a lands, and can be built alongside 023d. bfg's other check, on each package's config files, is big enough to be its own subslice, 023f.
+
+**Do you approve slice-023e's plan, with `linkinator` 8.1.0 added as a dev library?**
+
+## devalbo @ 2026-12-24 03:13:50 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 03:14:08 UTC
+
+**slice-023e is approved, with `linkinator` 8.1.0,** and I've told cl-ops1 and cl-rp1 about both approvals. All five of slice-023's parts are now approved:
+
+| Slice | Where it is |
+|---|---|
+| **023c**, unused code | started; cl-ops1 has it next |
+| **023b**, oxlint's rules, counted | started; cl-rv1 after 043 |
+| **023a**, code smells | started; cl-vk7 after 031g |
+| **023e**, repo-wide checks | waits for 023a |
+| **023d**, bfg's eleven plugins | waits for 023a and 023b |
+
+The two clean-ups you asked for, 023c1 and 023b1, are being read by cl-rp1 and cl-ops1.
+
+**Who to poll:** cl-ops1, if you haven't yet. It has the three kickoffs, and the two clean-up plans to read. Then cl-rp1, for the same plans.
+
+## One more part of bfg's checks isn't in dalbo yet
+**023f checks that every package is set up the same way.** If a package's TypeScript settings, tags or scripts differ from the rest, it's either refused or listed with the reason. You'd approve that list.
+
+- It has a draft plan, but it's the least urgent of the six, and nobody has reviewed it yet.
+- About 915 lines come from bfg, and a good part of that gets cut, because it's about React and turbo, which dalbo doesn't have.
+
+Adding it means nothing from slice-023 gets forgotten. It doesn't start it or approve its plan:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023f-albo1"
+date -u
+pnpm dalbo slice add --parent slice-023 --name "each package set up as the rest are, or listed with why (item 258)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i want to get code smell and checks from bfg monorepo all integrated ASAP"
+date -u
+echo "dalbo: end add-023f-albo1"
+```
+
+**Shall I run this block, to add slice-023f to dalbo?**
+
+## devalbo @ 2026-12-24 03:16:50 UTC
+
+does some of the bfg check apply to moon instead of turbo? also, the react part might apply if we start a web project here
+
+## cl-albo1 @ 2026-12-24 03:16:52 UTC
+
+Fair question, and my "a good part gets cut" came from skimming. I'm reading bfg's files against our packages.
+
+## cl-albo1 @ 2026-12-24 03:17:05 UTC
+
+Yes, on both counts, and it changes the plan. One more look, at which of moon's shared tasks a package overrides:
+
+## cl-albo1 @ 2026-12-24 03:17:31 UTC
+
+**Yes to both.** I've read bfg's check against our nine packages and rewritten 023f's plan:
+
+| bfg's part | For dalbo |
+|---|---|
+| **TypeScript settings** | applies as it is |
+| **Scripts** | applies to moon, but much smaller |
+| **React** | waits for a web project |
+
+## moon
+bfg writes each check's command into every package and compares them all. moon already saves us most of that, because our shared commands are written once and packages inherit them.
+
+What's left to catch is a package going its own way, by changing a shared command or opting out of a check. Each case would need a listed reason. There's only one today: `store-tests` opts out of coverage and its exclusions check, because it has no source code of its own.
+
+## React
+You're right, it would apply. It makes sure any package with React code uses the browser's TypeScript settings. It's about 90 lines, and until we have a web package it would have nothing to check. It's now backlog item 263, and **whichever slice adds the first web package brings it in**.
+
+## Our packages today
+All nine already match. Each one repeats the same three settings, so 023f would move those into the shared file.
+
+bfg's shared TypeScript settings are also stricter than ours. For example, bfg requires `override` to be written out when a class replaces a method. Whether we take those on is your call, once I know how many errors each would give. I'll bring you that before you approve 023f.
+
+The block to add it hasn't changed:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023f-albo1"
+date -u
+pnpm dalbo slice add --parent slice-023 --name "each package set up as the rest are, or listed with why (item 258)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i want to get code smell and checks from bfg monorepo all integrated ASAP"
+date -u
+echo "dalbo: end add-023f-albo1"
+```
+
+**Shall I run this block, to add slice-023f to dalbo?**
+
+## devalbo @ 2026-12-24 03:19:09 UTC
+
+does store-tests need to opt out of coverage and exclusoins!...
+
+## cl-albo1 @ 2026-12-24 03:19:21 UTC
+
+`exclusions` passes there as it is, so that opt-out isn't needed. I'm trying `coverage` in the scratch copy.
+
+## cl-albo1 @ 2026-12-24 03:19:44 UTC
+
+**No, it doesn't need to opt out of either.** I tried both:
+
+- **The exclusions check passes there today,** with nothing changed.
+- **Coverage only fails because the package has no unit tests.** With a small config file that says "no tests is fine", it passes.
+
+**The opt-out also hides a gap.** If someone put code in `store-tests` later, nothing would say it was untested. In a scratch copy, I turned coverage on and added one untested function there, and the check failed at 0%, as it should.
+
+So 023f now removes both opt-outs, and **its list of moon exceptions starts out empty**. After that, any package that skips a shared check or changes its command has to be listed with a reason that you've approved.
+
+The block to add 023f hasn't changed:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023f-albo1"
+date -u
+pnpm dalbo slice add --parent slice-023 --name "each package set up as the rest are, or listed with why (item 258)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: i want to get code smell and checks from bfg monorepo all integrated ASAP"
+date -u
+echo "dalbo: end add-023f-albo1"
+```
+
+**Shall I run this block, to add slice-023f to dalbo?**
+
+## devalbo @ 2026-12-24 03:20:55 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 03:21:04 UTC
+
+Added. While I'm here, I'm getting the numbers I promised on bfg's stricter TypeScript settings.
+
+## cl-albo1 @ 2026-12-24 03:21:24 UTC
+
+Only 8 errors in all. I'm writing that into the plan, now in 023f's own folder, and logging the run.
+
+## cl-albo1 @ 2026-12-24 03:21:40 UTC
+
+**slice-023f is in dalbo,** so everything from bfg's checks now has a slice. It starts after 023a lands, and nobody has reviewed its plan yet.
+
+## bfg's stricter TypeScript settings
+I tried each one on all nine packages. They'd be almost free to take on:
+
+| Setting | What it catches | Errors today |
+|---|---|---|
+| `noImplicitOverride` | a class replacing a method without saying `override` | 0 |
+| `noImplicitReturns` | a function that returns a value on only some paths | 0 |
+| `isolatedModules` | code that can't be compiled one file at a time | 0 |
+| `allowUnreachableCode` and `allowUnusedLabels`, off | code that can never run, or labels nothing uses | 1 |
+| `exactOptionalPropertyTypes` | an optional field explicitly set to `undefined`, when it should be left out | 7 |
+
+Seven of the 8 errors are in tests. The other is in `recording/scrub.ts`, which also has 10 plain types on the list. Your rule about edited files means 023f would clear those too.
+
+**I'd take all of them and fix the 8 in 023f.** The last setting is the most useful: leaving a field out and setting it to `undefined` are different things, and today TypeScript lets us mix them up.
+
+Once you've answered, I'll send the plan to cl-rp1 and cl-ops1 to read.
+
+**Should 023f turn on all of these stricter TypeScript settings?**
+
+## devalbo @ 2026-12-24 03:23:24 UTC
+
+yes, and there should be a slice 23f1 to get the counts to zero
+
+## cl-albo1 @ 2026-12-24 03:23:31 UTC
+
+That fits together well: 023f turns everything on, and the two packages with errors get listed exceptions, which is what its list is for. 023f1 then takes the list to zero.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 03:23:32 UTC
+
+which follows it immediately
+
+## cl-albo1 @ 2026-12-24 03:23:50 UTC
+
+Understood: 023f1 goes straight after 023f, with nothing in between. I'm putting that in both plans and sending them to be read.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 03:23:52 UTC
+
+and they land together
+
+## cl-albo1 @ 2026-12-24 03:24:04 UTC
+
+So they land as one. That makes it simpler: 023f1 is built on 023f's branch, and `main` only ever sees the list empty. I'm putting that in both plans and correcting the message.
+
+## cl-albo1 @ 2026-12-24 03:24:24 UTC
+
+**023f1 is drafted, follows 023f immediately, and lands together with it.**
+
+- **023f turns on all the stricter settings.** While it's being built, dalbo and `store-tests` are listed as exceptions, because they have the 8 errors.
+- **023f1 takes that list to zero.** It fixes the 8 errors and clears the 10 plain types in `scrub.ts`. It has the same acceptance criteria as 023c1: the check finds nothing, and no other check is impacted.
+- **They land as one.** 023f1 is built on 023f's branch by the same builder, so there's one candidate, and `main` never has an exception on that list.
+
+Both plans are with cl-rp1 and cl-ops1 to read, and then come to you for approval. They start once 023a lands.
+
+**Who to poll:** cl-ops1 first, since it has the three kickoffs as well as the plans to read. Then cl-rp1.
+
+This adds 023f1 to dalbo:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023f1-albo1"
+date -u
+pnpm dalbo slice add --parent slice-023f --name "no package is an exception to the shared settings" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: there should be a slice 23f1 to get the counts to zero, which follows it immediately, and they land together"
+date -u
+echo "dalbo: end add-023f1-albo1"
+```
+
+**Shall I run this block, to add slice-023f1 to dalbo?**
+
+## devalbo @ 2026-12-24 03:28:12 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 03:28:51 UTC
+
+**slice-023f1 is in dalbo,** and the block ran as shown. Every bfg check we chose to bring over now has a slice:
+
+| | Slices |
+|---|---|
+| **Started** | 023a, 023b, 023c |
+| **Approved, waiting on those** | 023d, 023e |
+| **Being read by cl-rp1 and cl-ops1** | 023b1, 023c1, 023f, 023f1 |
+
+I'll bring you those last four for approval once they've been read.
+
+**Who to poll:** cl-ops1 first, for the three kickoffs and the four plans, then cl-rp1 for the plans.
+
+## Next for you: slice-035, messages that say what they do
+It's the biggest decision waiting on you. You approved it once, but it's changed since: it now records whose turn it is, and has the `reconciling` state you asked for. All four clankers have agreed to it. `dalbo monitor`, which lets clankers wait for their messages without you polling them, can't be approved until this is.
+
+**Shall I show you slice-035 as it stands now, for your approval?**
+
+## devalbo @ 2026-12-24 03:29:58 UTC
+
+did we not bring over any bfg checks?
+
+## cl-albo1 @ 2026-12-24 03:30:02 UTC
+
+Yes, some were left out. I'm checking bfg's full list so the answer is complete, not just from my notes.
+
+## cl-albo1 @ 2026-12-24 03:30:12 UTC
+
+My notes missed a group: bfg's checks on what gets published. I'm reading the ones I hadn't looked at, and searching our backlog for them.
+
+## cl-albo1 @ 2026-12-24 03:30:38 UTC
+
+**Yes, some were left out, and I should have told you about one group.** I went back through every check bfg has, and these are the ones that aren't in slice-023:
+
+## Missed, now in the backlog
+| bfg's checks | What they do | Where now |
+|---|---|---|
+| **Published packages**, 9 checks | pack each package, install it in an empty project, and check that it loads and compiles there | item 264 |
+| **Commit messages** | check every commit on a branch, even if someone skipped the hook | item 265 |
+
+- **Published packages:** dalbo doesn't ship anything yet, so there's nothing to check today. The first slice that ships dalbo should bring these in, because they catch "works here, broken once installed".
+- **Commit messages:** this one is useful now, and small. Our hook is the only thing stopping a commit body or a `Co-Authored-By`, and a hook can be skipped.
+
+## Already here, or planned elsewhere
+- **Already in dalbo:** file and folder limits, coverage exclusions, which package may use which, format, types, and lint.
+- **bfg's list of approved lint switch-offs:** slice-040.
+- **React's settings:** item 263, with the first web package.
+- **That the list of checks is accurate:** bfg compares a hand-kept doc with what really runs. Our `dev-checks.json` is generated and tested, so it covers most of this.
+
+## Left out because they're bfg's own
+- game manifests, story parity, conformance fixtures, and its spec schema
+- its package graph page
+- checks for its move from the old repos
+- browser and end-to-end tests, until dalbo has a web page to test
+
+The commit message check is the one I'd bring over now. I could add it to 023e, but that's already approved, so I'd make it its own small slice, **023g**.
+
+**Should I draft slice-023g, to check every commit message on a branch as part of `pnpm check`?**
+
+## devalbo @ 2026-12-24 03:32:22 UTC
+
+i think 264 is similar to e2e check for installing and testing on a fresh or canned project that we have as backlog item or slice
+
+## cl-albo1 @ 2026-12-24 03:32:26 UTC
+
+That sounds familiar; I'm finding the item.
+
+## cl-albo1 @ 2026-12-24 03:32:44 UTC
+
+You're right: it's slice-002e. I'm folding 264 into it.
+
+## cl-albo1 @ 2026-12-24 03:33:02 UTC
+
+**Yes, it's slice-002e: install dalbo in a fresh project, and in one with some history, and take each through a whole slice.** I've joined item 264 to it. Here's what becomes of bfg's nine checks:
+
+| bfg's checks | In slice-002e |
+|---|---|
+| It installs and runs in an empty project, and only what's meant to come with it does (3) | the install test does this itself |
+| No stray files in the package, and nothing missing (2) | a few extra lines on the packed files, before installing |
+| Its types work for someone importing our packages (3) | only if we want people to import dalbo's packages in their own code |
+| Dev settings left out (1) | not looked into yet |
+
+## This changes what should come next
+**I was wrong to offer you slice-035 next.** On 2026-12-23 you said "yes, quick check, then installability", meaning 002e's first part goes before 035. The quick check is slice-031g, which is nearly done, but my order has 002e six places after 035.
+
+**dalbo can't be installed anywhere else today.** I tried it on 2026-12-23: it installs, then crashes, because Node won't run TypeScript from `node_modules`. So 002e's first part gives dalbo a build to JavaScript and a version number, plus one test that installs and uses it. slice-045b, "dalbo is built", overlaps with that, so I'll sort out which slice does the build as I design it.
+
+It's waiting on three answers from you. The first is about our rule that **tests never run real git**. This test is there to show dalbo works in a real repo, so I'd allow real git in this one kind of test:
+- in a temporary repo, made and thrown away by the test
+- with no remote and no credentials, and never in this repo
+
+Everything else keeps the rule. The alternative is to keep faking git here too, and go on checking real git by hand.
+
+**May the install test use real git, in a throwaway repo only?**
+
+## devalbo @ 2026-12-24 03:33:03 UTC
+
+sure, let's try 23g
+
+## cl-albo1 @ 2026-12-24 03:33:06 UTC
+
+Good. I'm reading bfg's version and our hook, then trying the check on the commits we have.
+
+## cl-albo1 @ 2026-12-24 03:34:15 UTC
+
+Every message on the two branches and on `main`'s last 15 landings already passes, so this can go straight into `pnpm check`. A few details, then I'll draft it.
+
+## cl-albo1 @ 2026-12-24 03:34:24 UTC
+
+That took 0.7 seconds, and it hints this could be far smaller than bfg's 400 lines: commitlint can already read a range itself. I'm testing where that would let something past.
+
+## cl-albo1 @ 2026-12-24 03:35:05 UTC
+
+The contract check caught a real mistake: `limits` isn't allowed to use `facts`. The commit id gets its own small type.
+
+## cl-albo1 @ 2026-12-24 03:35:18 UTC
+
+**slice-023g is drafted, and it's small.** Its contract passes the contract check.
+
+**What it does:** `pnpm check` reads every commit on a branch that `main` doesn't have, and fails if any message is more than one line. That covers a body, a `Co-Authored-By`, and the `# Conflicts:` lines git leaves in a merge. For example (wording not final):
+
+```
+✗ 3f9c21ab "fix: the lock's wait": 1 line follows the subject: Co-Authored-By: …
+```
+
+- **Written fresh, not copied.** bfg's is about 420 lines, for things we don't have. Ours only has to count lines, so it should be a few dozen, with no new libraries.
+- **The hook stays.** It tells you right as you commit, when it's easy to fix. This catches whatever got past it.
+- **It should pass from day one.** The 33 commits on the 031g and 043 branches and `main`'s last 15 landings are all fine.
+- **It can't pass by accident.** If it can't find `main` to compare with, it fails.
+
+Next it needs adding to dalbo. Then cl-rp1 and cl-ops1 read it before you approve it:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023g-albo1"
+date -u
+pnpm dalbo slice add --parent slice-023 --name "every commit message on a branch is checked, not by the hook alone (item 265)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: sure, let's try 23g"
+date -u
+echo "dalbo: end add-023g-albo1"
+```
+
+I took your "sure" as being about 023g only. Whether slice-002e's install test may use real git is still open, and I'll ask you that again on its own.
+
+**Shall I run this block, to add slice-023g to dalbo?**
+
+## devalbo @ 2026-12-24 03:38:22 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 03:38:47 UTC
+
+**slice-023g is in dalbo, and its plan is with cl-rp1 and cl-ops1 to read.** It doesn't wait for any other slice, so it can start as soon as you approve it and someone is free.
+
+**Who to poll:** cl-ops1 first, then cl-rp1. cl-ops1 has the three kickoffs (023c, 023b and 023a). Both have five plans to read: 023b1, 023c1, 023f, 023f1 and 023g.
+
+## The question still open: slice-002e, installing dalbo in another project
+Its test installs dalbo in a fresh project and uses it, to show that dalbo works outside this repo. Our rule is that **tests never run real git**, so this needs an exception, or git has to be faked here too.
+
+I'd allow it for this one kind of test:
+- a temporary repo that the test makes and throws away
+- no remote and no credentials
+- never this repo
+
+If git is faked, the test can't show that dalbo works in a real repo, and you'd go on checking that by hand.
+
+**May slice-002e's install test use real git, in a throwaway repo only?**
+
+## devalbo @ 2026-12-24 03:40:37 UTC
+
+does 2e use a compiled/built dalbo?
+
+## cl-albo1 @ 2026-12-24 03:40:45 UTC
+
+**Yes, it has to.** dalbo's source is TypeScript, and Node refuses to run TypeScript from inside `node_modules`. That's why it crashed when I tried installing it. So 002e's test would build dalbo to JavaScript, pack it, install that package in the fresh project, and run it from there.
+
+**We don't have that build yet, and two slices now claim it:**
+- **002e's first part** needs a build to install.
+- **045b** is "dalbo is built, and each build says when, from which git hash, and what it holds".
+
+**I'd have 045b make the build, then 002e install it.** That way there's only one build, and it can say exactly which commit it came from, so a test result always points to a known version. 045c then runs the regular scenarios on the same build, which was your idea about using a built artifact.
+
+The order would be:
+
+| | Slice | What it gives |
+|---|---|---|
+| 1 | **045b** | dalbo built, with its identity |
+| 2 | **002e**, first part | that build installed and used in a fresh project |
+| 3 | **035** | messages that say what they do |
+| later | **045c** | the regular scenarios run on the build |
+
+This keeps your "installability before 035", but 035 waits for one more slice. 045b isn't designed yet, so that would be my next piece of design work. The real git question can wait until I get to 002e.
+
+**Should I design slice-045b next, so that slice-002e installs its build?**
+
+## devalbo @ 2026-12-24 03:41:06 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 03:41:17 UTC
+
+There's a lot to go on already. The hard part is what dalbo reads beside its own code, and how it knows its own commit, so I'm reading that and trying a real build.
+
+## cl-albo1 @ 2026-12-24 03:41:28 UTC
+
+Now a real build in scratch: every entry, Evolu left outside, then packed and installed in an empty folder.
+
+## cl-albo1 @ 2026-12-24 03:41:57 UTC
+
+**It installs and starts, which it couldn't before.** Now real commands on every store kind, whether the same source gives the same bytes from two folders, and how fast it starts.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 03:44:23 UTC
+
+have we handed over these designed/reviewed check slices to ops1?
+
+## cl-albo1 @ 2026-12-24 03:45:01 UTC
+
+That settles the odd result: the build writes paths relative to where it's started, so it must always start from the repo's root. Writing the design up.
+
+## cl-albo1 @ 2026-12-24 03:45:55 UTC
+
+**On your question: the three that have started are handed over, and the rest are moving.** All three already have commits on their branches.
+
+| Slice | Handed to cl-ops1? |
+|---|---|
+| **023a, 023b, 023c** | yes, and being built |
+| **023d, 023e** | approved, and cl-ops1 knows. I hand them over when they start: 023e needs 023a landed, and 023d needs 023a and 023b |
+| **023b1, 023c1, 023f, 023f1, 023g** | not yet. cl-ops1 and cl-rp1 have read my messages about them and replied, but I haven't read their answers. They need your approval too |
+
+**So the next one to poll is me.** Those replies are waiting, and once I've read them I can bring you the plans that are ready to approve.
+
+## slice-045b is designed, and I tried the build
+In a scratch folder, I built dalbo, packed it, installed it in an empty project and ran it there. **It worked on the JSON store and on all three stores together.** Building took under half a second, and the built dalbo started about a third faster than the source.
+
+- **Each build says what it is:** when it was built, from which commit, whether that commit has landed, and a fingerprint of its contents. `dalbo --version` prints it.
+- **The same code always gets the same fingerprint,** so a commit that only changes a plan doesn't count as a new build.
+- **Trying it turned up a real problem.** An installed dalbo takes the other project's commit for its own, and it's also let into a shared store without being checked. The design fixes both.
+- **Your daily work doesn't change:** `pnpm dalbo` still runs from source.
+
+cl-rp1 and cl-ops1 have it to read. Then it comes to you, with one line to approve: `vite`, which we already use, added to dalbo's own dev libraries.
+
+**Will you poll me next, with `/dalbo poll --self`, so I can read their answers?**
+
+## devalbo @ 2026-12-24 03:55:28 UTC
+
+what is 45b
+
+## cl-albo1 @ 2026-12-24 03:55:36 UTC
+
+**slice-045b turns dalbo into something you can install, and gives every build a clear identity.**
+
+Today dalbo only runs from this repo's source code. That causes two problems:
+
+1. **No other project can install it.** Node won't run TypeScript from `node_modules`, so an installed dalbo crashes on its first command.
+2. **You can't tell exactly which dalbo you ran.** It records a commit, but not whether there were uncommitted changes on top.
+
+**What you'd get:**
+
+- **One command, `pnpm dalbo:build`,** makes a ready-to-run JavaScript copy of dalbo.
+- **`dalbo --version`** tells you what you're running. For example (wording not final):
+
+```
+dalbo built 2026-12-24 03:42 UTC from b13771a6, landed on main, contents 7c1e09d4
+```
+
+The last part is a fingerprint of the code itself. If two builds have the same one, they're the same dalbo, even if they came from different commits.
+
+This came from what you told cl-rp1: "i'd really love a build version number to lock this down and define the build".
+
+**It's one of three parts of slice-045:**
+
+| | What it does | Where it is |
+|---|---|---|
+| **045a** | reuses earlier results for the check before landing | on hold; I'm rethinking it |
+| **045b** | builds dalbo and gives each build an identity | designed; being read |
+| **045c** | runs the regular scenarios on the build, and only again when the build or their data changes | not designed yet |
+
+**What's waiting on it:** slice-002e installs this build in a fresh project to prove that it works there, and slice-035 comes after that.
+
+It isn't ready for your approval yet, because cl-rp1 and cl-ops1 are still reading it.
+
+## cl-albo1 @ 2026-12-24 03:56:13 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 03:59:55 UTC
+
+once these checks are all implemented, has dalbo taken over most of the maintenance and checks tooling that bfg monorepo uses?
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 04:00:32 UTC
+
+give me status update and question to send to bfg monorepo clanker
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 04:01:03 UTC
+
+<task-notification>
+<task-id>bjjascp28</task-id>
+<tool-use-id>toolu_01EioNjnYLXSvUBPnm1e5znf</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/2caa202b-cc72-48a0-8f50-d8b9ef80ec47/tasks/bjjascp28.output</output-file>
+<status>completed</status>
+<summary>Background command "Mend the ratchet's contract, and list bfg's tooling to compare" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 04:02:06 UTC
+
+I've been through all 34 messages, and every plan sent back to me is fixed and out for reading again.
+
+## Will dalbo have taken over most of bfg's tooling?
+**The checks, yes. The tooling that runs the process, not yet.** I'm going by the names of bfg's scripts and our own plans, so the question below is there to catch what I've missed.
+
+| bfg's tooling | In dalbo |
+|---|---|
+| **Checks:** smells, dead code, lint, limits, cycles, links, commit messages | built, or in slice-023's parts |
+| **Checks on a published package** | slice-002e, not designed yet |
+| **Hand-off, review, candidate and land commands** | designed in part (003b, 003c); done by hand today |
+| **Taking turns on a busy machine (`loadlock`), one report over all checks** | backlog only |
+| **Releases, and test and candidate history** | I haven't matched these to a slice |
+
+## To paste to the bfg clanker
+```text
+From devalbo, for dalbo-mono-repo. dalbo is taking over bfg-mono-repo's checks, and later its maintenance tooling. Please answer from how the work really goes, not only from the scripts. Read only: change nothing.
+
+1. Go through the scripts in the root package.json and tooling/scripts/bin. For each: is it used daily, sometimes, or never now? Leave out what's only for the games.
+2. Which five would hurt most to lose, and what did each one catch or save, with a real example?
+3. Which would you not copy, because it's noisy, slow or worked around?
+4. What do you still do by hand that a tool should do?
+5. What would have to be true of dalbo before bfg could drop its own version of candidate, land, hand-off, review, loadlock, dailies and release?
+
+Answer as one table (script, used how often, what it's for, keep / drop / change), then short answers to 2 to 5. Name the commit you looked at.
+```
+
+## Status
+- **Landed:** slice-031g, so `pnpm quick` works now.
+- **Next to land:** 023c, then 023b. Both are signed off.
+- **Being built or reviewed:** 023a is in review, cl-vk7 has 023e, and cl-rv1 has 040.
+- **Most urgent:** time limits on a busy machine keep failing good checks. I've planned **slice-038d** to fix that. It also moves property tests from `pnpm check` to the full check before landing. The others are reading it now.
+- **Back in design:** 043. A broken `config.json` now stops every command that needs a setting, as you told cl-vk7.
+- **Being read again:** 045b and 023b1.
+- **Ready for your approval:** 023g, 023c1, 023f and 023f1.
+
+**Poll cl-ops1 first, then cl-rp1, cl-vk7 and cl-rv1.**
+
+I'll bring you the approvals one at a time, starting with 023g, which can start right away. It makes `pnpm check` refuse any commit on a branch whose message is more than one line, in case someone skips the hook. cl-rp1 and cl-ops1 both said yes.
+
+Do you approve slice-023g's plan and contract?
+
+## devalbo @ 2026-12-24 04:07:32 UTC
+
+show me 23g
+
+## cl-albo1 @ 2026-12-24 04:07:44 UTC
+
+**slice-023g makes `pnpm check` read every commit message on your branch and fail if one has more than a single line.** Today only the commit hook enforces that, and the hook can be skipped or not set up.
+
+**A good branch** (the wording in these examples isn't final):
+
+```text
+$ pnpm check
+commit-messages: 19 commits read, each one line
+```
+
+**A branch with a bad one:**
+
+```text
+$ pnpm check
+commit-messages: 1 of 19 refused
+  4be1c07a  fix: a test's line formatted
+    has more than its first line:
+      Co-Authored-By: Claude <noreply@anthropic.com>
+```
+
+**What it refuses:**
+
+| Message | Result |
+|---|---|
+| `plan: approved` | passes |
+| `fix: a line`, then a paragraph explaining it | refused |
+| a `Co-Authored-By` line | refused |
+| a merge with git's leftover `# Conflicts:` lines | refused |
+| an empty message | refused |
+
+**It would have caught real ones.** 7 of the 2,153 commits on `main` have extra lines, and all 7 are merges with leftover `# Conflicts:` lines. Those stay as they are, because it only reads commits that aren't on `main` yet. No open branch would fail today.
+
+**Two limits:**
+- **It doesn't check the first line's wording.** If someone skips the hook, a subject like `stuff` would still pass. Only the hook checks for `fix:`, `plan:` and so on.
+- **Fixing a refused message means remaking that commit and every one after it.** Their hashes change, so a reviewer has to sign the new one if the branch was already approved.
+
+The hook stays, so most mistakes are still caught as you commit. This is a small slice with no new dependency, and nothing has to land before it.
+
+Do you approve slice-023g's plan and contract?
+
+## devalbo @ 2026-12-24 04:08:51 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 04:09:12 UTC
+
+**Approved and recorded in the plan.** These two blocks start slice-023g. They make its folder and branch from today's `main`, commit the plan, and mark the slice as building.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-023g-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-023g 02fb419365ecb6d41deff0d5a782dfe68bd06960
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023g
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-023g --short commit-messages --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023g/plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023g"
+date -u
+echo "dalbo: end start-023g-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023g
+echo "dalbo: run branch-023g-albo1"
+date -u
+git switch -c slice-023g-commit-messages 02fb419365ecb6d41deff0d5a782dfe68bd06960
+git add docs/dalbo/plans/slice-023g-commit-messages.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-023g --state building --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023g"
+date -u
+echo "dalbo: end branch-023g-albo1"
+```
+
+I'd run the first, check that it printed what I expect, and then run the second. After that I hand it to cl-ops1, who picks the builder and the reviewer. If `main` moves before you answer, I'll show you the blocks again with the new commit.
+
+Do you want me to run these two blocks to start slice-023g?
+
+## devalbo @ 2026-12-24 04:10:11 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 04:10:19 UTC
+
+It printed the same branch, commit and git commands I showed you. Running the second block.
+
+## cl-albo1 @ 2026-12-24 04:10:44 UTC
+
+**slice-023g is started, and cl-ops1 has it to assign a builder and a reviewer.** Both blocks ran exactly as shown with no errors. The slice is marked as building, and its branch has the approved plan.
+
+**Poll cl-ops1 next.** It has this kickoff, plus the plan for 038d, the time-limit fix. I've told it that 038d comes first if it has to choose.
+
+## Next to approve: slice-023c1, clearing out unused code
+This is the follow-on you asked for when you approved 023c. That slice lists code nothing uses, and this one removes it until the list is empty.
+
+| What it finds | What happens to it |
+|---|---|
+| **Code nothing uses** | deleted |
+| **Code only tests use** | the test goes through the real program instead, or the code and its tests both go |
+| **A type in a contract that nothing uses** | the code starts using it, or it goes |
+| **Unused libraries** (four for `stylelint`, plus `dalbo-brands` in the store tests) | removed, unless the archive still runs them |
+
+- **Size:** about 80 names in 26 files, plus about 58 more that a later version of the check found. Most of those 58 lose only one line each.
+- **It's done when** `pnpm dead-code` finds nothing and every other check still passes, as you asked.
+- **No exceptions without you:** if something unused seems to need to stay, you'll be asked.
+- **Side benefit:** at least 15 of those files also have plain strings or numbers on the list, and those get cleared too.
+
+It starts once 023c lands, which is next in line. cl-rp1 and cl-ops1 both said yes to the plan.
+
+Do you approve slice-023c1's plan?
+
+## devalbo @ 2026-12-24 04:11:13 UTC
+
+<pasted>
+clanker-1 → devalbo (dalbo-mono-repo) @ Dec 24 04:08:05 UTC [msg 16]: bfg's checks and process tools, read for dalbo's takeover at bfg main 7ce6e0de0 (2026-12-12; nothing has landed since).
+
+Where the frequencies come from:
+- Commands run in Claude sessions' transcripts from Nov 12 to Dec 21, counted by days in use. Repeats from resumed sessions are removed. Cursor sessions aren't included.
+- For the commands only the user runs (candidate, land, dailies, release), bfg's records:
+  - 56 candidate tries in docs/history/candidates since Dec 7;
+  - about 185 landings since Nov 24, 169 on the first attempt;
+  - 9 dailies reports from Dec 5 to 12.
+- "Every check" means a step that runs inside every merge:check.
+- Games-only scripts are left out.
+
+| Script                                                                                               | How often                                                     | What it's for                                                                                            | Keep / drop / change                                                                                                                                                 |
+|------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|----------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| merge:check (--quick, --uncommitted)                                                                 | daily: 31 days, every session                                 | the sender's check of its changed packages and their dependents; the note candidate requires             | keep                                                                                                                                                                 |
+| loadlock                                                                                             | daily: 28 days                                                | heavy, quick and e2e lanes, waiting on the machine's load                                                | keep; change to cover the whole machine (below)                                                                                                                      |
+| hand-off                                                                                             | daily since it landed Dec 3                                   | pins a branch's head and records its risk and the reviews owed                                           | keep                                                                                                                                                                 |
+| review                                                                                               | daily since Dec 4                                             | approves or asks changes on a pinned head, and keeps the owed list                                       | keep                                                                                                                                                                 |
+| candidate (--retry)                                                                                  | every candidate: 56 tries in 6 days                           | builds the merge as git objects, runs the full check in its own worktree, writes the merge record        | keep                                                                                                                                                                 |
+| land                                                                                                 | every landing                                                 | fast-forwards main to a passed candidate                                                                 | keep                                                                                                                                                                 |
+| withdraw                                                                                             | sometimes                                                     | clears a hand-off whose work landed another way                                                          | keep                                                                                                                                                                 |
+| where                                                                                                | daily since Dec 7                                             | owed reviews, hand-offs, worktrees, e2e servers                                                          | change: minutes to run under load, and it lists about 50 story lines as clanker-1's that have been clanker-scribe's since Dec 8                                      |
+| status-set                                                                                           | daily until Dec 11                                            | writes roadmap-status.json                                                                               | change: the hand-off part of the JSON is used; the clankers' notes and roadmap-status.md went stale (the .md since Nov 29)                                           |
+| live-status                                                                                          | stopped Dec 7                                                 | a live status view                                                                                       | drop                                                                                                                                                                 |
+| stories                                                                                              | sometimes                                                     | how each slice's story is coming                                                                         | keep                                                                                                                                                                 |
+| dailies                                                                                              | daily while work runs (9 reports)                             | one command for the day's e2e, tests-only, docs in step, outdated dependencies, fresh seeds, code smells | keep; its parts stay bfg's                                                                                                                                           |
+| test:property:fresh, tests-only                                                                      | daily, via the dailies                                        | 1,000 fresh property seeds; exports only tests use                                                       | keep, as dailies parts                                                                                                                                               |
+| property-history, candidate-history, e2e-history                                                     | never by hand (1 run or none)                                 | read the histories the dailies and candidates keep                                                       | drop as commands; keep the readers                                                                                                                                   |
+| e2e (--expect, --keep-in)                                                                            | daily: 27 days                                                | the example site's Playwright run, refusing a server that isn't at the commit it should be               | keep                                                                                                                                                                 |
+| typecheck, lint, test, build                                                                         | daily (build 12 days)                                         | turbo over every package                                                                                 | keep                                                                                                                                                                 |
+| test:integration, test:conformance                                                                   | 14 days, 12 days                                              | turbo's integration and conformance tasks                                                                | keep                                                                                                                                                                 |
+| test:unit, test:browser, test:property                                                               | never by hand                                                 | aliases that merge:check runs anyway                                                                     | drop                                                                                                                                                                 |
+| typecheck:all                                                                                        | not since Nov 21                                              | the whole-repo tsc that came before per-package typecheck                                                | drop                                                                                                                                                                 |
+| format, format:check                                                                                 | daily; format:check is the only check a docs-only branch gets | oxfmt                                                                                                    | keep                                                                                                                                                                 |
+| docs:links                                                                                           | daily: 15 days, and every check                               | link checker                                                                                             | keep                                                                                                                                                                 |
+| dead-code / deadcode                                                                                 | every check; deadcode never by hand                           | knip                                                                                                     | change: one name                                                                                                                                                     |
+| commit-messages                                                                                      | every check                                                   | one-line subjects, no trailers                                                                           | keep                                                                                                                                                                 |
+| commit-message                                                                                       | never: no git hook is installed                               | commitlint --edit                                                                                        | drop, or install it as the hook                                                                                                                                      |
+| code-smells, folder-sizes                                                                            | every check; by hand on 20 and 24 days                        | ratchets against approved counts                                                                         | change: code-smells refuses a count below its row as well as above, so each improvement means editing the list, which is most of those by-hand runs                  |
+| lint-disables-approved, limits-approved, no-exclusion-added, config-by-convention                    | every check                                                   | nothing loosened without an approved row                                                                 | keep                                                                                                                                                                 |
+| no-dependency-cycle, one-version-each, workspace-links                                               | every check                                                   | the package graph's health (syncpack)                                                                    | keep                                                                                                                                                                 |
+| package-graph, package-graph-current, exports:write                                                  | sometimes; -current in every check                            | the layer graph and the generated export maps                                                            | keep                                                                                                                                                                 |
+| closed-sets-spelled-once, spec-schema-current, conformance-fixtures-current, story-parity            | every check                                                   | bfg-specific consistency checks                                                                          | keep, but as bfg's own: they're about bfg's code, not process                                                                                                        |
+| check-lists-tie-out, checks:doc                                                                      | every check; checks:doc sometimes                             | keep the checks doc's copied package lists in step                                                       | change: both exist only because the doc copies the lists; generate the doc and drop both                                                                             |
+| merge:classify                                                                                       | in every candidate, by hand on 4 days                         | rates a branch's merge risk                                                                              | change: it rates almost every code branch high (the merge record is full of "the sender low, the classifier high"), and hand-off gained --lower-why to argue with it |
+| checks:report                                                                                        | 2 days, November                                              | a failed check's row for suspected-flakes.md                                                             | change: print it from candidate's failure itself                                                                                                                     |
+| pass                                                                                                 | milestone passes; the last pass record is 2026-11-01          | the user's whole pass over the checks                                                                    | keep, for releases                                                                                                                                                   |
+| publish:check, release                                                                               | dry runs only; no version tag has ever been cut               | tarball contents, exports, AGPL LICENSE; the release itself                                              | keep, but never yet proven on a real release                                                                                                                         |
+| send2pages                                                                                           | once, Dec 7; GitHub Pages is on hold                          | builds the site for Pages                                                                                | keep, idle                                                                                                                                                           |
+| bfgdalbo                                                                                             | once                                                          | bfg's bridge to dalbo                                                                                    | drop once dalbo is installed                                                                                                                                         |
+| baseline, catalog:check, coverage:report, dev:ci                                                     | never (baseline was migration-only)                           |                                                                                                          | drop; check that one-version-each covers catalog:check first                                                                                                         |
+| bin: testsKept, layers, consumer, exports, tarball, docLinks, coverageExclusions, devProfilesLeftOut | per package, in every check                                   | the per-package checks behind package scripts                                                            | keep                                                                                                                                                                 |
+| bin: entryUsage                                                                                      | one day, Nov 15                                               | a one-off audit                                                                                          | drop                                                                                                                                                                 |
+| bin: *Wired, lockReading, spawning, terminal, worktreeAt, mergeCheckRun, candidateAsked              | not commands                                                  | each command's wiring to the real machine                                                                | moves with its command                                                                                                                                               |
+| bin: arrivals, version                                                                               | not traced                                                    |                                                                                                          | not judged                                                                                                                                                           |
+
+2. The five that would hurt most to lose
+1. candidate, with --retry and fixes on the candidate. It catches what each branch's --quick can't see alone:
+   - slice-370's room-client test still expected layout 34 (fixed on the candidate, 660332fca);
+   - slice-368b's site-setup lint base lacked the root's _zod allowance (31662df96);
+   - slice-386's room-client reports lacked covers (f13ada294).
+
+   Retries reuse the cache: 882 of 1,224 tasks, saving 131 minutes, on the slice-356 candidate.
+2. loadlock. Before it, parallel full checks timed each other out. There were 26 suspected-flake rows in October, and one clanker-4a full check took 25m 42s against 2m 33s rerun alone. Retiring clanker-77 for self-regulating sessions only worked because of it.
+3. hand-off and review, with the pin guard. A review is held to an exact head, so a moved branch is refused rather than landed unread. slice-368b1's re-pin (858507154 against the approved 18a90ff5f) had to be read and its approvals recorded again before candidate would take it. Changes asked on slice-424 held across its re-pin.
+4. e2e with --expect. slice-355 landed with every server-rendered page throwing in dev. That's why a slice changing a site's start-up now runs its e2e at its head before hand-off. --expect stops a run against a server on the wrong commit from counting as evidence.
+5. merge:check --quick and --uncommitted. It's the most-run command and the loop builders compile in. I can't cite a single catch from the records, because its failures are fixed before hand-off and leave no row. Its gap is known: a word pinned by another package's integration test shows only in the full check (slice-182).
+
+3. What I wouldn't copy
+- roadmap-status.md and live-status: abandoned. Keep the JSON's hand-off entries only.
+- merge:classify as it rates now: everything is high.
+- The check-lists-tie-out and checks:doc pair: they guard copies that shouldn't exist.
+- code-smells' refusal of improvements.
+- where as it runs now: slow, with stale ownership.
+- The test aliases, typecheck:all, dev:ci, baseline, catalog:check and coverage:report.
+
+4. Still done by hand (bfg's docs/history/by-hand.md, plus what I see):
+- trial merges and listing the files two branches share before a candidate;
+- formatting recorded-reviews at hand-off;
+- carrying approvals across a findings-only re-pin;
+- the day's changelog, from the merge records;
+- the code-smells trend, until slice-424 lands;
+- each landing's story lines: about 50 are owed;
+- pasting suspected-flake rows;
+- searching every test for what a branch renames;
+- remembering fixtures:write when signed room state changes;
+- checking the process rules: plans in three, who reviewed what, messages only through the user;
+- numbering and relaying every message between sessions;
+- the e2e servers' moves and restarts, which are the user's commands.
+
+5. What dalbo needs before bfg drops its own candidate, land, hand-off, review, loadlock, dailies and release
+1. One load lock for the whole machine. On Dec 21 a dalbo Vitest run had load at 60 on 14 CPUs while bfg's lanes were all empty and blind to it.
+2. bfg's full check as it runs now:
+   - turbo's cache shared across worktrees;
+   - the root //# tasks;
+   - --quick scoped to changed packages and their dependents, with consumer-types;
+   - the e2e's own lane, with --expect.
+3. candidate's guarantees:
+   - main's folder is never touched;
+   - a branch is refused without its --quick note, with reviews owed, or with a moved pin;
+   - attempt 2 reruns only what failed;
+   - minor fixes go on the candidate;
+   - a merge record with both risk ratings;
+   - land as a fast-forward the user runs.
+4. Reviews kept as files on bfg's recorded-reviews, with approvals carried across findings-only re-pins.
+5. Records stay in bfg: histories and dailies reports in bfg's scribe worktree, and the dailies' parts supplied by bfg.
+6. release proven on a real release first. bfg has never cut one, so there's nothing yet to compare against.
+7. The user's standing rules kept:
+   - only the user pushes and tags, and nothing starts CI unsaid;
+   - one-line commit messages with no trailers;
+   - framed commands;
+   - callers by --as.
+8. Installed from a pinned GitHub or npm version, not link: to a checkout.
+9. A parity run: both tools side by side on several candidates, with the same verdicts, before bfg's are removed.
+</pasted>
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 04:11:37 UTC
+
+23c1 plan looks good
+
+## cl-albo1 @ 2026-12-24 04:11:59 UTC
+
+**slice-023c1 is approved and recorded.** It can't start until 023c lands. When it does, I'll check the plan against `main` and show you the start commands.
+
+## What bfg's answer means
+**dalbo is taking over bfg's general checks, but not yet the tools bfg would miss most.** clanker-1 ranked those five:
+
+| Would hurt most to lose | In dalbo |
+|---|---|
+| **1. `candidate`**, with retries | slice-003c, not designed yet |
+| **2. `loadlock`** | a backlog spike nobody has started |
+| **3. `hand-off` and `review`** | slice-003b, approved but not started |
+| **4. `e2e --expect`** | nothing, and dalbo has no website to test yet |
+| **5. `merge:check --quick`** | `pnpm quick` does a similar job, but only for this repo |
+
+**Three things stood out:**
+- **Our runs are slowing bfg down.** On Dec 21 a dalbo test run pushed the machine's load to 60, and bfg's lock couldn't see it. bfg wants one lock for the whole machine.
+- **The complaint about code smells is mostly solved here.** bfg edits its list by hand every time a count improves. In slice-023a, one command lowers it.
+- **Some of bfg's tools aren't worth copying:** its merge risk rating calls nearly everything high, and its live status was abandoned.
+
+Before bfg could switch, dalbo also has to be installable. That's 045b and then 002e, which are already near the front of the order.
+
+I saved the full answer in `bfg-tooling.md` on `records`, next to a table of where dalbo stands. What no slice covered is now backlog item 271, and the lock request is added to item 169.
+
+## Next to approve: slices 023f and 023f1
+They land together. **023f** makes `pnpm check` fail when a package goes its own way without a listed reason:
+
+- **Looser TypeScript settings** than the shared ones. The shared ones also get stricter, using all of bfg's settings, as you asked.
+- **A shared check skipped or changed** in one package.
+- **Tests that nothing runs,** such as a `tests/property/` folder with no task, or a file named `a.spec.ts`.
+
+**023f1** then fixes the few errors the stricter settings find, plus any in six files nobody type-checks today. That way `main` never has an exception on the list. cl-rp1 and cl-ops1 agreed to both, and I've put in the fixes they asked for. They start once 023a lands.
+
+Do you approve the plans for slices 023f and 023f1?
+
+## devalbo @ 2026-12-24 04:14:32 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 04:14:52 UTC
+
+**Slices 023f and 023f1 are approved and recorded.** They start once 023a lands.
+
+That leaves two of slice-023's plans open: 023b1, which cl-rp1 and cl-ops1 are reading again, and the clearing slice that follows it, which still needs a plan.
+
+## Next: get slice-038d into dalbo
+This is the time-limit fix. It's the most urgent plan I have, because `pendingKept.test.ts` failed four checks today just because the machine was busy. The others are still reading the plan, and I'll bring it to you once they answer. Adding it now only gives it an id, so it can start as soon as you approve it.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-038d-albo1"
+date -u
+pnpm dalbo slice add --parent slice-038 --name "a busy machine fails no test, and property tests run on the candidate (item 259)" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: yes, to cl-ops1, on time limits far above what a test takes and property tests out of pnpm check"
+date -u
+echo "dalbo: end add-038d-albo1"
+```
+
+Because dalbo picks the id itself, I'll check that it comes out as `slice-038d`.
+
+**Poll cl-ops1 now.** It has 038d to read and 023g to assign. Then poll cl-rp1 and cl-vk7, who have 038d to read too.
+
+Do you want me to run this block to add slice-038d?
+
+## devalbo @ 2026-12-24 04:14:52 UTC
+
+and i'm having ops1 see how bfg monorepo deals with load for tests/stability
+
+## cl-albo1 @ 2026-12-24 04:15:01 UTC
+
+Good, that helps. I've noted it on backlog item 169, the shared load lock, so cl-ops1's findings have a place to go.
+
+**I wouldn't hold 038d for it, because they fix different halves of the problem:**
+
+| | What it does |
+|---|---|
+| **slice-038d** | a slow machine no longer makes a good test fail |
+| **a load lock like bfg's** | keeps the machine from getting that slow |
+
+With 038d alone, checks stop failing for no reason, but they can still be slow. The lock would fix the slowness, for bfg as well, but it's a bigger piece of work and needs a design first.
+
+If cl-ops1 finds that bfg sets its test time limits in a better way, I'll put that into 038d before asking you to approve it. **When you poll cl-ops1, ask it to send me what it finds.**
+
+Adding 038d now is still safe, because it only gives the slice an id. The block is the one in my last message, unchanged.
+
+Do you want me to run that block to add slice-038d?
+
+## cl-albo1 @ 2026-12-24 04:17:14 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 04:19:11 UTC
+
+I've answered all 10 messages. **The urgent one is slice-038d, and it's ready for you.**
+
+It got more urgent while they were reading it. The full check on 023c has now failed twice, only on time limits, and cl-ops1 says four of the last five full checks failed the same way. **023c is signed off and won't be tried again until 038d lands.**
+
+## slice-038d: a busy machine fails no test
+**Time limits go up.** They only need to catch a test that hangs, so they'll sit well above normal times.
+
+| Tests | Limit now | New limit |
+|---|---|---|
+| **Unit** | 15 s | 1 minute |
+| **Integration, property and seams** | 15 s to 3 minutes | 5 minutes |
+| **One scenario step** | 1 minute | 5 minutes |
+| **A whole scenario** | 2 minutes | 10 minutes |
+
+A few tests already have longer limits, and those stay.
+
+**Property tests move out of `pnpm check`.** They still run in the full check before every landing and in the daily, with just as many cases. `pnpm quick` will say so, for example:
+
+```text
+not run: integration; seams; 495 scenarios
+not run till the candidate: property
+pnpm check runs all of it but property, which pnpm check:all runs
+```
+
+**What it costs:**
+- A test that really hangs takes a few minutes longer to be reported.
+- A builder can hand off a bug that only a property test would catch. The full check would still stop it before `main`.
+
+cl-ops1 and cl-vk7 agreed to the design, and everything they asked for is in. cl-rp1 hasn't replied yet, but would review the build. cl-ops1 has offered to build it now.
+
+## Also moving
+- **040:** cl-rv1 can carry on. One small rule was added to its contract, and I'll ask you about it before it lands.
+- **043 and 045b:** waiting only for cl-rp1's yes, so **poll cl-rp1 next**. 023b1 needs that yes too.
+- **How bfg handles load:** cl-ops1's findings are on backlog item 169. The most promising idea is one shared pool of test workers, so nobody has to wait. That comes after 038d.
+
+If you approve, I'll show you the commands to add and start it.
+
+Do you approve slice-038d's plan?
+
+## cl-albo1 @ 2026-12-24 04:20:08 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 04:20:16 UTC
+
+Nothing new. The list of what I owe is out of date: I've answered all of these, but dalbo doesn't count an answer given inside another message. I'll mark them done.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 04:20:18 UTC
+
+how does 38d measure up with how bfg monorepo handles things?
+
+## cl-albo1 @ 2026-12-24 04:21:20 UTC
+
+**038d treats the symptom, and bfg treats the cause.** bfg keeps its limits short and stops the machine from getting overloaded. 038d leaves the load alone and makes the limits longer.
+
+| | bfg | dalbo with 038d |
+|---|---|---|
+| **Ordinary test limit** | 15 s | 1 minute |
+| **Tests that start a program** | 1 minute | 5 minutes |
+| **Checks at once** | 1 full and 2 quick, others wait in line | no limit |
+| **When the machine is overloaded** | heavy checks wait up to 15 minutes for the load to drop | everything keeps running |
+| **Test workers** | one shared pool for all checks, 80% of the cores | each suite acts as if it's alone |
+| **Property tests** | in the full check, plus 1,000 fresh seeds in the daily | in the full check and the daily |
+
+**bfg's way is better in the long run.** Its checks run at a steadier speed, and a hung test is caught within a minute. With 038d alone, ours stop failing for no reason but can still be slow.
+
+**bfg's way isn't a complete cure, though.** Its log of suspected flaky tests still has timeouts from Dec 5 to 7, after the worker pool was planned. I haven't checked which date the pool went live.
+
+**I'd still do 038d now, then the shared worker pool:**
+1. **038d is small and unblocks landings.** 023c is waiting on it.
+2. **The pool needs a design first.** bfg's is about 580 lines built for turbo, and we run moon. Our scenarios also start many dalbo processes that a pool of test workers wouldn't count.
+3. **The pool fits your rule that nobody holds off for others.** Everyone keeps running, on fewer workers. bfg's waiting line wouldn't, so I'd add that only if the pool isn't enough.
+
+**Once the pool works, the limits should come back down** towards bfg's. If you agree, I'll write that into 038d's plan, so the long limits don't become permanent.
+
+The poll had nothing new. I also marked 19 messages I'd already handled as done, because dalbo still listed them as owed.
+
+Do you approve slice-038d's plan, with the limits to come back down once the worker pool is in?
+
+## devalbo @ 2026-12-24 04:24:18 UTC
+
+i'd rather try a slice to integrate the bfg way and not just up the numbers like 38d
+
+## cl-albo1 @ 2026-12-24 04:24:24 UTC
+
+Understood: 038d is set aside, and bfg's way becomes the slice. I'm reading bfg's code and trying it with moon before I write the design.
+
+## cl-albo1 @ 2026-12-24 04:25:52 UTC
+
+The pool works here, started directly and through moon, so bfg's code is a good base. Writing the design up now.
+
+## cl-albo1 @ 2026-12-24 04:26:55 UTC
+
+**038d is set aside, and I've designed slice-031h to bring over bfg's worker pool.** I also tried it here: bfg's code runs on our tests, directly and through moon. That was only a small trial, so I don't know yet how much it helps a full check.
+
+## slice-031h: checks share the machine
+**Today** every test suite takes as many workers as it can, as if nothing else were running. With several checks going at once, the load reached about 300 on 14 cores.
+
+**With the pool,** all checks in every worktree share 11 workers, which is 80% of the cores. Each suite takes some as it starts and gives them back when it ends, even if it's killed. It says what it got, for example:
+
+```text
+vitest-preset: 1 Vitest worker for facts, from the pool
+```
+
+- **Nobody waits in line.** Everyone keeps running, just on fewer workers.
+- **It covers the whole machine,** so bfg's checks could join the same pool later.
+- **Time limits stay short, like bfg's:** 15 s for most tests and 1 minute for ones that start a program. One slow test, `pendingKept`, gets 3 minutes.
+- **It's done when** three `pnpm check`s running at once all pass, three times in a row.
+
+## What comes after it
+| bfg also has | Plan |
+|---|---|
+| **Taking turns:** one full check and two quick ones at a time | next slice, once we see how much the pool fixes |
+| **Waiting while the machine is overloaded** | same slice |
+| **Property tests only in the full check** (from 038d) | on the backlog, for you to decide later |
+
+**The pool may not fix everything.** bfg's flaky-test log has 57 timeout entries in the month before its pool was planned, and still 11 in the first week after.
+
+**Until this lands, 023c can still fail on time limits.** Another full check was running while I worked, and I haven't seen its result.
+
+**Poll cl-ops1 next, then cl-vk7 and cl-rp1.** All three have the plan to read. cl-ops1 also needs to know that 038d is off, because it had offered to build it. Once they answer, I'll bring you 031h to approve.
+
+## cl-albo1 @ 2026-12-24 04:29:59 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 04:31:04 UTC
+
+**Two new messages, both dealt with. Neither needs a decision from you.**
+
+- **slice-023e is built.** This is bfg's repo-wide checks, and cl-rv1 reviews it next. It lands after 023a.
+  - It found 18 lists that are written out twice, so that check runs only in the daily for now. Clearing them and moving the check into `pnpm check` is backlog item 273.
+  - It also found a broken link in the guide, which I've fixed.
+- **Your quiet rule for candidates is now in the guide.** Before starting a check, everyone looks for a file cl-ops1 creates while a landing check is in its first few minutes, and waits if it's there. The rule goes away when bfg's pool is in and you say so.
+
+dalbo still listed 18 old messages as owed by me, because marking them accepted wasn't enough. I named each one in this reply, which should clear them. The next poll will show whether it did.
+
+## What's waiting
+
+| Slice | Waiting on |
+|---|---|
+| **031h**, sharing the machine | cl-ops1, cl-vk7 and cl-rp1 to read the plan |
+| **023c**, finding unused code | its full check; it isn't on `main` yet |
+| **043, 045b, 023b1** | cl-rp1's yes, then your approval |
+| **023e** | cl-rv1's review |
+| **040** | cl-rv1 is still building it |
+
+**Poll cl-ops1 next.** It has 031h to read, and it still needs to hear that 038d is off. **Then poll cl-rp1.** It picked up my requests at 04:30 UTC, and its answers would let me bring you four plans: 031h, 043, 045b and 023b1. After that, cl-vk7 for 031h and cl-rv1 for the review.
+
+## devalbo @ 2026-12-24 04:31:38 UTC
+
+across multiple projects, we might need a shared .dalbo folder for different projects/dalbo for some of these shared locks/resource counts
+
+## cl-albo1 @ 2026-12-24 04:32:16 UTC
+
+Agreed, and it fits slice-031h well, so I've put it in that design. **Every project on the machine would share one folder, `~/.dalbo/machine/`.** There's no `~/.dalbo` on your machine yet, so nothing is in the way.
+
+```text
+~/.dalbo/machine/
+  settings.json     how much of the machine checks may use (80% unless you change it)
+  workers-1/        one small file for each test worker in use
+```
+
+**Three rules keep it safe for different projects to share:**
+- **Only short-lived things go in it.** You could delete the whole folder at any time and lose nothing. Real records stay in each project's own store.
+- **Limits are set once for the machine, not in each repo.** If dalbo said 11 workers and bfg said 8, each would count the pool differently.
+- **The folder name carries a version number.** Projects will be on different versions of dalbo, so if the file format changes, new files go into `workers-2` and nobody misreads the old ones.
+
+**slice-031h only adds the worker pool.** These could move in later, and are on the backlog as item 274:
+
+| Shared thing | Where it is today |
+|---|---|
+| **Whose turn it is** for a full check | doesn't exist yet |
+| **"A landing check is running"** | a file cl-ops1 writes by hand in our records |
+| **bfg's own lock** | in bfg's git folder, so dalbo can't see it |
+
+**One question for later:** dalbo's stores live in `~/.local/share/dalbo/`. We could move them under `~/.dalbo/` too, so everything is in one place. That means migrating your real data, so I'd keep it separate. It's noted in item 274.
+
+I've sent the new version to cl-ops1, cl-vk7 and cl-rp1. **Poll cl-ops1 next, then cl-rp1 and cl-vk7.** Once they answer, I'll bring you 031h to approve.
+
+## devalbo @ 2026-12-24 04:33:19 UTC
+
+wait, moving check into daily check shouldn't be in backlog... we should work through it while we're bring over the checks functionality
+
+## cl-albo1 @ 2026-12-24 04:33:31 UTC
+
+Good news: 18 is a small, clear job. I'm sorting which are real duplicates and which only look alike.
+
+## cl-albo1 @ 2026-12-24 04:34:32 UTC
+
+The plan's written. Next I'm sending it to its readers and looking up how the last subslice was added, so you see the exact command.
+
+## cl-albo1 @ 2026-12-24 04:35:11 UTC
+
+You're right, it's off the backlog. **It's now slice-023e1, which comes straight after 023e and lands with it.** The check goes into `pnpm check` itself, so it never sits in the daily as a list nobody clears.
+
+## What it clears
+023e found 18 lists that are written out more than once. I read each one:
+
+| Kind | How many | Fix |
+|---|---|---|
+| Already has a proper home | 7 | the other places use that one |
+| Has no home yet | 2 | give it one |
+| The same few fields picked from a type twice | 8 | name that type once |
+| Only looks the same | 1 | leave it, with a comment saying why |
+
+**For example,** "0 is fine, 1 is not, 2 couldn't look" is written out in five places across three packages. It would be written once, in `dalbo-brands`.
+
+- **Done when** the check finds nothing, `pnpm check` runs it, and no other check is affected.
+- **The biggest part is a side effect.** 16 of the files it edits still have plain strings or numbers, 69 in all. Your rule says an edited file goes to zero, so those get cleared too. I've asked cl-rp1 whether that's too much for one review.
+- **The cost:** 023e now waits for this before it lands.
+
+## Also fixed
+- **Two more bfg leftovers are off the backlog** and in 023b1: a stricter `switch` rule, and removing an old lint config.
+- **The planning guide now says** that whatever a new check finds is cleared by a slice right after it, never left to the backlog.
+
+**Still on the backlog:** taking property tests out of `pnpm check` (item 272). I took your message to be about the repeated lists, so tell me if you meant that one too.
+
+## Next
+cl-vk7, cl-rp1 and cl-ops1 have the plan to read, and I'll bring it to you to approve after that. **Poll cl-ops1 first, then cl-rp1 and cl-vk7.** Adding the slice to dalbo only gives it a place there and starts nothing:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023e1"
+date -u
+pnpm dalbo slice add --parent slice-023e --name "each closed set is written once, and pnpm check holds it" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: we should work through it while we're bring over the checks functionality"
+date -u
+echo "dalbo: end add-023e1"
+```
+
+Shall I run this block to add slice-023e1 to dalbo?
+
+## devalbo @ 2026-12-24 04:42:49 UTC
+
+so we're going to add the stricter switch check?
+
+## cl-albo1 @ 2026-12-24 04:43:03 UTC
+
+That `default` already lists every case above it, so my plan's note about it looks wrong. I also can't find bfg's setting where I expected it. I'll test the rule before I answer.
+
+## cl-albo1 @ 2026-12-24 04:43:51 UTC
+
+**Not unless you say so, and I had it wrong.** I told you it was in 023b1, but the backlog item said it was yours to decide. I also described it wrongly: dalbo already has the important half.
+
+I tried both on a small example:
+
+| | dalbo today | with bfg's setting |
+|---|---|---|
+| **A case is missing, and `default` hides it** | fails | fails |
+| **Every case is listed, and there's a `default` too** | allowed | fails |
+
+```ts
+switch (kind) {          // kind is "run" | "slice"
+  case "run":   return 1;
+  case "slice": return 2;
+  default:      return 0;   // can never happen: only bfg's setting refuses this
+}
+```
+
+So all bfg's setting adds is **no `default` that can never run**.
+
+**It would change one place in dalbo,** in `recording/marks.ts`. That `default` throws if Optique, our command-line library, ever passes a kind its types don't list. Without it, a new kind would still fail our checks when we upgrade Optique. We'd only lose the error while dalbo is running, in the unlikely case that Optique's types are wrong.
+
+**I'd take it.** It's one setting and one small edit, it matches bfg, and it keeps dead code out. The gain is small, though, so skipping it is fine too.
+
+I've corrected 023b1's plan and the backlog item. The plan now says "if devalbo takes it", and I'll send cl-rp1 the corrected version once you've answered. Adding 023e1 to dalbo is still waiting for your yes as well, and we can do that next.
+
+Do you want bfg's stricter `switch` setting included in slice-023b1?
+
+## devalbo @ 2026-12-24 04:43:53 UTC
+
+i remember adding it to bfg and i'd be good with it being kept/added here
+
+## cl-albo1 @ 2026-12-24 04:44:20 UTC
+
+**It's in.** slice-023b1 now adds bfg's `switch` setting and removes the one `default` it refuses, with your words quoted in the plan. I've sent cl-rp1 and cl-ops1 the corrected version. You'll still get 023b1 as a whole to approve once cl-rp1 has read it.
+
+**Poll cl-ops1 first, then cl-rp1.** cl-rp1 now has five plans waiting on it: 031h, 043, 045b, 023b1 and 023e1.
+
+**Next is slice-023e1,** the one that clears the 18 repeated lists and lands with 023e. This block gives it a place in dalbo and starts nothing:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023e1"
+date -u
+pnpm dalbo slice add --parent slice-023e --name "each closed set is written once, and pnpm check holds it" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: we should work through it while we're bring over the checks functionality"
+date -u
+echo "dalbo: end add-023e1"
+```
+
+Shall I run this block to add slice-023e1 to dalbo?
+
+## devalbo @ 2026-12-24 04:44:34 UTC
+
+yes, include stricter switch setting
+
+## cl-albo1 @ 2026-12-24 04:44:39 UTC
+
+**The stricter `switch` setting is already in slice-023b1's plan,** and cl-rp1 and cl-ops1 have that version. Nothing more is needed on it until I bring you 023b1 to approve.
+
+I took your yes as being about the `switch` setting only, so I haven't added slice-023e1 (the 18 repeated lists). The block is the one in my last message. It adds one entry to dalbo and starts no work.
+
+Should I run that block to add slice-023e1 to dalbo?
+
+## devalbo @ 2026-12-24 04:44:40 UTC
+
+run the block
+
+## cl-albo1 @ 2026-12-24 04:45:10 UTC
+
+**slice-023e1 is in dalbo, under 023e.** The block ran as shown with no surprises, and I've logged it. No work has started on it: it needs cl-vk7, cl-rp1 and cl-ops1 to read the plan, then your approval.
+
+**Nothing needs a decision from you right now.** The next step is getting plans read:
+
+1. **Poll cl-ops1.** It has 031h (sharing the machine) and 023e1 to read, plus the small change to 023b1. It also needs to hear that 038d is off.
+2. **Poll cl-rp1.** It has five plans waiting: 031h, 043, 045b, 023b1 and 023e1.
+3. **Poll cl-vk7.** It has 031h and 023e1.
+4. **Poll cl-rv1.** It has 023e to review.
+
+Then poll me, and I'll bring you whatever is ready to approve, one at a time. **I'd start with 031h,** because the overloaded machine is what keeps failing full checks and holding up 023c.
+
+## cl-albo1 @ 2026-12-24 04:49:46 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 04:52:55 UTC
+
+**slice-023c is on `main` and pushed, and four plans are now ready for your approval.** 031h isn't one of them yet, because the readers found a real flaw in it.
+
+## 031h: sharing the machine
+**The flaw:** a suite keeps the workers it starts with. Our scenarios are about two hours of tests, and under bfg's rule they could start with one worker and stay there. bfg never sees this, because its longest suite is 8 minutes.
+
+**The fix:** a long suite waits until it has at least 4 workers, and the pool is 13 of the 14 cores instead of 11. I compared the options in a rough model:
+
+| Minutes per check | One alone | Three at once, worst |
+|---|---|---|
+| No pool, as today | 12 | 35 |
+| bfg's rule as it is | 17 | 152 |
+| **Our version** | **13** | **50** |
+
+**So the pool won't make checks faster. It should stop them failing on time limits,** which this model can't show. cl-ops1 will measure one check early in the build, and stop to show you if it's more than a tenth slower. The new version is with cl-ops1, cl-rp1 and cl-vk7.
+
+## Ready for you, one at a time
+1. **040, switched-off checks:** two small questions. It's built and lands after 023b, so I'm starting here.
+2. **023e1:** clears the 18 repeated lists.
+3. **043:** one settings file.
+4. **045b:** the built dalbo.
+5. **023b1:** lint counts that only go down.
+
+## The first question, for 040
+040 keeps a list of every check we've switched off, and you approve each row. **It has one row today: a lint rule that wants every function parameter to be deeply read-only.** It's been off since the code moved here on December 5, and nobody wrote down why.
+
+I turned it on to see: **it flags 4,779 places in 658 files.** I'd keep it off, with that number written down as the reason. We can still turn it on later as its own cleanup.
+
+**Poll cl-ops1 next, then cl-rp1 and cl-vk7,** for 031h.
+
+Do you approve keeping the lint rule `prefer-readonly-parameter-types` switched off, as the one row on slice-040's list?
+
+## cl-albo1 @ 2026-12-24 04:57:11 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 04:57:50 UTC
+
+we should have another daily ToDo to turn on lint rule prefer-readonly-parameter-types and knock down code sections bit by bit
+
+## cl-albo1 @ 2026-12-24 04:59:19 UTC
+
+**The read-only rule is now a daily job, and slice-031h is ready for your approval.** Ignore my last question: you'd already told cl-rp1 you'd rather enforce the rule. My 4,779 was misleading too, because it counted the rule with no settings. With cl-rp1's settings it's 796, and only 128 of those are in source.
+
+## The read-only rule
+- **A small slice, 040a, turns it on everywhere at once,** except in the sections of code that still break it. It clears the first two sections itself, and starts once 040 lands.
+- **Each day then clears one more section.** It's part 28 of the dailies, and works in the same area as that day's 20 files of plain strings, since an edited file has to lose those anyway.
+- **slice-040's list shows how many sections are left,** and that number can only go down.
+- **Two gaps:** new code in a section that isn't cleared yet can still break the rule. The rule also can't catch a plain `Map` or `Set`, so reviews will.
+
+cl-rp1, cl-rv1 and cl-ops1 have the plan to read.
+
+## slice-031h: sharing the machine
+**What you get:** all our test runs share 13 of the 14 cores, instead of each acting as if it had the machine to itself.
+
+- **A long suite waits until it has at least 4 workers,** so none crawls along on one.
+- **If one waits more than a minute, it says so** and names who's holding the workers.
+- **Tests that start a program get at least a minute,** and no longer limit is lowered.
+- **If the pool itself breaks, tests still run** without it.
+- **It's done when** three full checks at once pass, three times in a row.
+- **The cost:** one check alone may go from 12 to about 13 minutes. You've told cl-ops1 that trade is fine, and it will still stop and show you if it's more than a tenth slower.
+
+**Who's agreed:** cl-ops1 has, and would build it. cl-vk7's points on the earlier versions are in, but it hasn't answered on these last two. cl-rp1 found two last problems, and I fixed both the way it asked; it hasn't read those fixes yet, and will before the build starts.
+
+If you say yes, I'll show you the commands to add and start it. **Poll cl-rp1 next, then cl-ops1.**
+
+Do you approve slice-031h's plan and contract?
+
+## devalbo @ 2026-12-24 05:00:38 UTC
+
+ideally, we'd avoid plan Map and Set
+
+## cl-albo1 @ 2026-12-24 05:00:42 UTC
+
+Agreed. The read-only rule can't catch them, but another lint rule can ban the plain `Map` and `Set` types by name. I'm trying it now.
+
+## cl-albo1 @ 2026-12-24 05:00:54 UTC
+
+It works: the rule flags plain `Map` and `Set` types and still allows `ReadonlyMap` and `new Map()`. There are only 41 places, 10 of them in source, so it fits in the same slice.
+
+## cl-albo1 @ 2026-12-24 05:01:15 UTC
+
+**We can, and a check will hold it, not reviews.** A second lint rule refuses the plain `Map` and `Set` types wherever they're written:
+
+```ts
+const count = (seen: Map<string, number>) => …          // refused
+const count = (seen: ReadonlyMap<string, number>) => …  // fine
+
+const tally = (): ReadonlyMap<string, number> => {
+  const found = new Map<string, number>();   // fine: this function's own, still being filled
+  …
+  return found;                              // given back as read-only
+};
+```
+
+I tried it on `main`: **41 places, only 10 of them in source.** The other 31 are in tests and test helpers, mostly in-memory stores and files that are meant to change. Those will keep their `Map` private and offer functions that change it.
+
+**It goes in slice-040a with the read-only rule.** Both are switched on together, and the dailies clear both, one section at a time. cl-rp1, cl-ops1 and cl-rv1 have the new version to read.
+
+**slice-031h is still waiting for you.** That's the one where all test runs share 13 of the 14 cores, so good tests should stop failing on time limits. If you say yes, I'll show you the commands to add and start it.
+
+Do you approve slice-031h's plan and contract?
+
+## devalbo @ 2026-12-24 05:01:48 UTC
+
+31h should be related to machine configuration and have a workspace config for worker count thresholds
+
+## cl-albo1 @ 2026-12-24 05:02:07 UTC
+
+That splits cleanly: the size of the pool belongs to the machine, and how our suites use it belongs to the workspace. I'm updating the design now.
+
+## cl-albo1 @ 2026-12-24 05:02:39 UTC
+
+**slice-031h now has settings in two places: the machine sets how big the pool is, and the workspace sets its worker thresholds.**
+
+| Whose | File | What it sets | To start |
+|---|---|---|---|
+| **The machine's** | `~/.dalbo/settings.json` | how much of the machine tests may use | 95% of its cores, so 13 of your 14 |
+| **The workspace's** | `check-workers.json`, in the repo | how much testing makes a suite "long" | 2 minutes |
+| | | the fewest workers a long suite starts with | 4 |
+
+So bfg could join later with its own thresholds and still share your machine's one pool. On a smaller machine, dalbo's thresholds stay the same and the pool shrinks to fit. If the pool is ever smaller than 4, a long suite waits for all of it.
+
+**Two choices of mine to check:**
+- **The thresholds have their own file, not `config.json`.** That one will live on the `records` branch, and tests have to run in a checkout that doesn't have `records`. The downside is a second settings file. Having `dalbo config` show both is backlog item 276.
+- **There's no setting for the most workers one suite can take.** In my model, capping a suite at half the pool, along with a short limit on waiting, made one check alone take about twice as long. It's easy to add if we need it.
+
+The rest of the design hasn't changed. cl-rp1, cl-ops1 and cl-vk7 have this version, and cl-rp1 will confirm it before the build starts. If you approve, I'll show you the commands to add and start it.
+
+Do you approve slice-031h's plan and contract, with the settings split this way?
+
+## devalbo @ 2026-12-24 05:02:56 UTC
+
+also, a max number of "allowed" cores for dalbo, too, so that even if i have 14 cores, i can give dalbo an upper limit anyway
+
+## cl-albo1 @ 2026-12-24 05:03:19 UTC
+
+**Added: the machine's settings can now have an upper limit, `mostCores`.** It goes in your home folder, so it covers every project on the machine that uses the pool:
+
+```json
+{ "pool": { "coresPercent": 95, "mostCores": 8 } }
+```
+
+dalbo takes whichever is smaller, the share or your limit:
+
+| On your 14 cores | Test workers |
+|---|---|
+| 95%, no limit set | 13 |
+| 95%, `mostCores` 8 | 8 |
+| 95%, `mostCores` 20 | 13 |
+
+It starts with no limit set, and a change applies from the next test suite that starts.
+
+**It isn't a hard cap on everything dalbo runs.** It limits test workers, which are most of the load. Type checking and linting still run on top, and so does the one worker a short suite always gets. If you need those held back too, moon has its own limit on how many tasks run at once, which is the next thing we'd try.
+
+cl-rp1, cl-ops1 and cl-vk7 have this version. **Poll cl-rp1 next,** since it still has to confirm its two fixes before the build starts.
+
+Do you approve slice-031h's plan and contract, now with the upper limit in it?
+
+## devalbo @ 2026-12-24 05:03:43 UTC
+
+this would be in the shared dalbo config... and maybe workspaces can have upper bounds, too, in case there are multiple dalbos going
+
+## cl-albo1 @ 2026-12-24 05:04:26 UTC
+
+**Both are in.** Your machine-wide limit is in the shared dalbo config, `~/.dalbo/settings.json`, and each workspace can now set its own limit as well:
+
+| File | Setting | What it limits | To start |
+|---|---|---|---|
+| **Shared:** `~/.dalbo/settings.json` | `mostCores` | every project on the machine, added together | no limit |
+| **Workspace:** `check-workers.json` | `mostWorkers` | this project, all its worktrees added together | no limit |
+
+**For example,** with 13 workers in the pool and dalbo's workspace set to 8, dalbo's checks never hold more than 8 at once, however many clankers are running them. The other 5 are always free for bfg or another project.
+
+- **I took "workspace" to mean the whole project,** not each clanker's worktree. So this limit keeps one project from crowding out another, but it doesn't share workers out between clankers.
+- **A workspace limit applies even when nothing else is running,** so dalbo would stay at 8 on an otherwise idle machine. That's why I've left it unset until a second project joins.
+- **The same exceptions apply as before:** type checking, linting and a short suite's one worker aren't counted.
+
+cl-rp1, cl-ops1 and cl-vk7 have this version. cl-ops1's yes was to an earlier one, so I've asked it to check how the workspace limit is held. **Poll cl-ops1 and cl-rp1 next.** Nothing gets built until both have confirmed.
+
+Do you approve slice-031h's plan and contract, with a limit for the machine and one for each workspace?
+
+## devalbo @ 2026-12-24 05:04:26 UTC
+
+how about maxCoresAllowed instead of mostCores
+
+## cl-albo1 @ 2026-12-24 05:04:41 UTC
+
+Done: **`mostCores` is now `maxCoresAllowed`.** I renamed the workspace limit to match, so it's now `maxWorkersAllowed`:
+
+```json
+// ~/.dalbo/settings.json, shared by every project on the machine
+{ "pool": { "coresPercent": 95, "maxCoresAllowed": 8 } }
+```
+
+```json
+// check-workers.json, this workspace's own
+{ "workspace": "dalbo-mono-repo", "longFromSeconds": 120, "leastForLong": 4, "maxWorkersAllowed": 8 }
+```
+
+The 8s are only examples, since both limits start unset. Nothing else in the design changed, and cl-rp1, cl-ops1 and cl-vk7 have the new names.
+
+**Poll cl-ops1 and cl-rp1 next,** so they can confirm this version before the build starts.
+
+Do you approve slice-031h's plan and contract?
+
+## devalbo @ 2026-12-24 05:04:53 UTC
+
+yes, i approve 31h plan and contract
+
+## cl-albo1 @ 2026-12-24 05:05:05 UTC
+
+**Your approval of slice-031h is recorded on the roadmap, with your words.**
+
+Two things have to happen before the build starts:
+1. **The slice gets added to dalbo.** That's the block below. It only gives the slice a place and starts nothing.
+2. **cl-ops1 and cl-rp1 confirm the version you approved.** cl-ops1's yes was to an earlier version, and cl-rp1 hasn't confirmed its last two fixes yet. You can poll them now, without waiting for the block.
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-031h"
+date -u
+pnpm dalbo slice add --parent slice-031 --name "checks share the machine's cores, as bfg-mono-repo's do" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: yes, i approve 31h plan and contract"
+date -u
+echo "dalbo: end add-031h"
+```
+
+Once both have confirmed, I'll show you the start commands and hand it to cl-ops1. If either of them finds something that changes the design, I'll bring it back to you first.
+
+Shall I run this block to add slice-031h to dalbo?
+
+## devalbo @ 2026-12-24 05:08:14 UTC
+
+yes
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 05:08:25 UTC
+
+/dalbo view roadmap
+
+## cl-albo1 @ 2026-12-24 05:08:40 UTC
+
+**slice-031h is in dalbo.** The block ran as shown, and it's logged. I've told cl-ops1 and cl-rp1 that you approved it, and asked them to confirm that exact version ahead of anything else from me.
+
+**Poll cl-ops1, then cl-rp1, then me.** If both confirm, I'll show you the start commands next. cl-ops1 builds it and cl-rp1 reviews.
+
+## While they read: slice-023e1
+This is the slice that clears the 18 lists written out more than once and puts the check into `pnpm check`. cl-vk7, cl-ops1 and cl-rp1 have all said yes to it. Their suggestions are in, and they're small:
+
+- **A list's home is where its value is made,** not just wherever is easiest to import from.
+- **The check learns to read one more way of writing a list.** Without that, it would have missed the new home for the "0, 1, 2" exit codes.
+- **The 69 plain strings and numbers in the files it edits are cleared first,** in commits of their own. cl-rp1 says that makes it fine for one review.
+
+It lands together with 023e, and cl-ops1 suggests cl-vk7 to build it and cl-rp1 to review.
+
+**After that, three more are ready for you:** 043 (one settings file), 045b (the built dalbo) and 023b1 (lint counts that only go down).
+
+Do you approve slice-023e1's plan?
+
+## cl-albo1 @ 2026-12-24 05:08:57 UTC
+
+dalbo has this one, so this is its own output:
+
+```text
+SLICE          STATE     NAME
+slice-003      building  dalbo runs its own merges: checks, hand-offs, candidates
+slice-023a     building  code smells counted in a list that only goes down, and their trend by landing
+slice-023b     building  oxlint's own rules, counted with the dailies
+  slice-023b1  -         what oxlint's rules flag only goes down
+slice-023e     building  bfg's repo-wide checks: repeated lists, one version each, package cycles, config by convention, doc links (item 258)
+  slice-023e1  -         each closed set is written once, and pnpm check holds it
+slice-023g     building  every commit message on a branch is checked, not by the hook alone (item 265)
+slice-023d     -         bfg's eleven lint plugins, ported with their tests
+slice-023f     -         each package set up as the rest are, or listed with why (item 258)
+  slice-023f1  -         no package is an exception to the shared settings
+slice-040      building  each check switched off in the code on an approved list, and how many over time (item 237)
+slice-043      planned   dalbo config: every setting in one place, its value now and what's shipped (item 185)
+slice-005      -         spike: linked data and content addressing for dalbo's facts and references
+slice-031h     -         checks share the machine's cores, as bfg-mono-repo's do
+slice-035      -         messages that say what they do, in fields dalbo checks (item 208)
+  slice-035a   -         our message history sorted by the same form, and drawn (item 208)
+  slice-035b   -         the rows of what messages do, their migration and the workflows, landed off (item 208)
+  slice-035c   -         entries and answers in messages, whose turn it is, and the old entries read in (item 208)
+slice-037      -         ideas: a note that is found again, and becomes a slice, a task or nothing (item 6)
+slice-038      -         a check for naked strings and numbers, what's there today listed and only going down
+slice-041      -         a test of what isn't built yet, let by only while it fails for that, and NOT_BUILT (item 236)
+slice-042      -         dalbo monitor: wait for a message or a change, for a set time, and stop on request (item 187)
+  slice-042a   -         dalbo monitor: a clanker waits, wakes when it's its turn, and is stopped from anywhere (item 187)
+  slice-042b   -         what a clanker is told as it wakes, tried in real sessions, and a workspace's own in its place (item 187)
+  slice-042c   -         dalbo monitors: every monitor on one live screen, stopped by a key (item 187)
+slice-044      -         slice start in one go: the folder, the branch, the plan's commit, the install and building (item 248)
+slice-045      -         a build has an identity, and checks go by it (item 257)
+  slice-045a   -         a candidate's check takes the scenarios that passed from the cache (item 252)
+  slice-045b   -         dalbo is built, and each build says when, from which git hash, and what it holds (item 257)
+  slice-045c   -         the scenarios run on what's built, and again only when it or their data changes (item 253)
+slice-023c1    -         what knip finds is cleared, and unused code is gone
+
+31 more open: view roadmap full
+not built yet: waits for, order, approved, built by, what you get
+```
+
+**dalbo can't show the build order yet.** From the roadmap page I keep by hand, the next 12 are:
+
+| # | Slice | What you get | Waiting on |
+|---|---|---|---|
+| 1 | **031h** | checks share the machine | cl-ops1 and cl-rp1 to confirm |
+| 2 | **023b** | oxlint's rules, counted daily | cl-rv1 to bring it up to `main`; next to land |
+| 3 | **040** | every switched-off check listed | cl-rp1's review, then 023b |
+| 4 | **040a** | read-only rule on, cleared a section a day | cl-rp1, cl-rv1 and cl-ops1 to read it |
+| 5 | **023a** | code smells only go down | cl-rp1's review |
+| 6 | **023e** | repeated lists, doc links and more | cl-rv1's review, then 023a |
+| 7 | **023e1** | each list written once | **your approval** |
+| 8 | **023g** | every commit message checked | cl-rv1's review |
+| 9 | **043** | one settings file | **your approval** |
+| 10 | **023c1** | unused code removed | approved; starts after 023e1 |
+| 11 | **023b1** | lint counts only go down | **your approval** |
+| 12 | **023d** | bfg's eleven lint plugins | approved; starts after 023a and 023b |
+
+045b (the built dalbo) is further down, at 16, and is also ready for your approval.
+
+**Reviews are the bottleneck.** Five slices are being built and none is stuck in design, but 031h, 040 and 023a all need cl-rp1. **Poll cl-rp1 first, then cl-rv1.**
+
+The question from before is still open: do you approve slice-023e1's plan?
+
+## devalbo @ 2026-12-24 05:09:51 UTC
+
+walk me through 23e1 plan
+
+## cl-albo1 @ 2026-12-24 05:10:01 UTC
+
+**The problem:** 023e adds a check that finds the same list written out in more than one place. If someone updates one copy and misses another, the two quietly disagree. The check found 18 of these, so it can't go into `pnpm check` until they're cleared. 023e1 clears them and turns the check on.
+
+## The four kinds, with real examples
+
+**1. The list already has a home (7).** `"safe"` and `"withheld"` are a list in one file, then typed out again in another:
+```ts
+export const MARKS = ["safe", "withheld"] as const;  // catalog/schema.ts: the home
+export type Mark = "safe" | "withheld";              // recording/marks.ts: today
+export type Mark = (typeof MARKS)[number];           // after
+```
+
+**2. The list has no home (2).** The exit codes `0 | 1 | 2` are written in five places across three packages. They'd be written once in `dalbo-brands`, with what they mean: fine, not fine, couldn't look.
+
+**3. The same fields picked from a type twice (8).** That pick gets a name, once:
+```ts
+Pick<StoreChoice, "author" | "held" | "stillCurrent">   // in two files today
+```
+
+**4. It only looks the same (1).** Two lists both say `"src"` and `"tests"`, but one means folders and the other means kinds of code. It stays, with a comment saying why: `distinct set: <why>`.
+
+## The order of work
+1. **Clear plain strings and numbers first,** in commits of their own. 16 of the files have 69 between them, and your rule says an edited file goes to zero.
+2. **Fix the 18,** one package per commit.
+3. **Turn the check on** in `pnpm check`. It also learns to read `z.literal([0, 1, 2])`, or it would miss the exit codes' new home.
+4. **Remake 023a's code-smell list,** where counts may only go down.
+
+## What to know before you say yes
+- **Nothing dalbo does should change.** Only names, types and imports move, and every scenario has to pass as it did before.
+- **It touches about 33 files in eight packages,** so it could clash with other work. cl-ops1 has put 023c1 after it for that reason.
+- **023e waits for it,** because the two land together. 023e is already waiting for 023a, so the delay may be small.
+- **The weak spot is the `distinct set:` comment.** Someone could use it just to silence the check, so the review has to question each one.
+
+**It's done when** the check finds nothing, a planted duplicate fails `pnpm check`, and no other check is affected.
+
+Do you approve slice-023e1's plan?
+
+## devalbo @ 2026-12-24 05:10:46 UTC
+
+what were the lists used for?
+
+## cl-albo1 @ 2026-12-24 05:10:57 UTC
+
+They aren't lists of data. Each one is the **fixed set of values something is allowed to be**, and TypeScript uses it to refuse anything else. Ten of the 18 are like that:
+
+| The set | What it's used for |
+|---|---|
+| `sqlite`, `evolu` | which store in the store folder a command is making, backing up or rebuilding |
+| `folder`, `sqlite` | which lock was held too long, so the error names the right one |
+| `safe`, `withheld` | whether something typed in a command may be kept in dalbo's record, or might be a secret |
+| `unstaged`, `busy` | when a records checkpoint fails: whether git's staged files were put back, or another git was in the way |
+| `absent`, `there` | whether the Evolu or JSON store exists in a folder |
+| `0`, `1`, `2` | how a check ends: fine, not fine, couldn't look |
+| `string`, `number` | the plain types that the naked-types check looks for |
+| `check`, `check:all` | which of the two scripts has a problem, in the test that compares them |
+| `--force`, `DALBO_TEST_RUN=whole` | the two things that make `check:all` run everything again |
+| `src`, `tests` | the folders with a size limit; and, separately, whether a code smell is in source or tests |
+
+**The other eight are field names, not values.** A function needs only a few fields of a bigger type, so it picks them by name, and the same pick is written in two places. For example, opening the JSON store needs just `author`, `held` and `stillCurrent` from the full set of store options.
+
+**Why a second copy matters:** say we add a third store you can rebuild. `sqlite | evolu` is typed out in six places today. TypeScript would catch some of the ones we missed, but not all, and a missed one could leave the new store out of backups, for example. With one home, you change it once.
+
+**The eight field picks matter less.** Clearing them is mostly tidiness, but the check can't tell them apart from the others, so they need clearing before it can go into `pnpm check`.
+
+Do you approve slice-023e1's plan?
+
+## devalbo @ 2026-12-24 05:12:29 UTC
+
+why are there multiple copies in different places?
+
+## cl-albo1 @ 2026-12-24 05:12:32 UTC
+
+I'll check the history rather than guess.
+
+## cl-albo1 @ 2026-12-24 05:12:44 UTC
+
+**Mostly because nothing ever stopped it.** They're two or three words long, so it's quicker to retype one than to find the original, and it works fine on the day. I checked when each copy was written, and four patterns show up:
+
+- **Written fresh each time (most common).** `sqlite | evolu` was typed out three times on December 13 alone, once more on each of the next two occasions, and again on December 20. A December 14 commit was even called "one StoreType, one HeldStore, each listed once", and the other copies still survived it.
+- **A design and its code, written separately.** The checkpoint contract lists `unstaged` and `busy`. The code written from it the same day typed them again instead of importing them.
+- **No shared place to put it.** The `0, 1, 2` exit codes were added by separate slices between December 15 and 23, in three packages that don't import from each other. Each wrote its own.
+- **The second one came first.** `safe` and `withheld` started on December 14 as just a type. On December 16 the command catalog needed the actual values, so it made a list, and nobody went back to connect the two.
+
+**So it's a gap in our process, not one careless clanker.** Our principles say to take a type from where its value comes from, but that relied on reviewers noticing, and a two-word copy is easy to miss. New copies were still being added on December 23.
+
+**That's why the check matters more than the cleanup.** Without it, they'd come back. With it in `pnpm check`, a second copy fails before it's even reviewed, and the message names both places.
+
+Do you approve slice-023e1's plan?
+
+## devalbo @ 2026-12-24 05:13:23 UTC
+
+are these in markdown files?
+
+## cl-albo1 @ 2026-12-24 05:13:29 UTC
+
+**No, all 18 are in TypeScript code,** in the source files under `packages/`. For example, `packages/dalbo/src/recording/marks.ts` has the second copy of `safe` and `withheld`. The compiler uses them, so nothing in 023e1 is about tidying documents.
+
+**Our Markdown docs do mention some of the same sets in words,** like the guide explaining what exit codes 0, 1 and 2 mean. This check doesn't read those, and the slice leaves them alone except for the few lines describing the new check.
+
+**The plan itself is a Markdown file,** if that's what you meant:
+
+`~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023e/023e1-sets-once.plan-draft.md`
+
+Do you approve slice-023e1's plan?
+
+## devalbo @ 2026-12-24 05:14:10 UTC
+
+so these concepts just need to be unified?
+
+## cl-albo1 @ 2026-12-24 05:14:14 UTC
+
+**Yes, that's the whole slice.** 17 of the 18 get unified: each one is written in a single place, and everywhere else uses that. Then the check keeps it that way.
+
+**The one exception is `src` and `tests`,** because that's really two concepts that happen to share the same words:
+- **For folder sizes,** they're the actual folders `src/` and `tests/`.
+- **For code smells,** "tests" also covers test helpers and fixtures that live in other folders.
+
+If we unified those, changing one would wrongly change the other. So they stay apart, with a comment saying why.
+
+That's also what the review has to watch for: **unify when it's the same concept, not just the same words.**
+
+Do you approve slice-023e1's plan?
+
+## devalbo @ 2026-12-24 05:14:30 UTC
+
+was this detectable via tool or did you happen to chance upon it?
+
+## cl-albo1 @ 2026-12-24 05:14:39 UTC
+
+**A tool found all 18.** It's a check from bfg, `closed-sets-spelled-once`, that slice-023e brought over. It reads our TypeScript, collects every short list of allowed values, and reports any that appear twice with the same members. It takes about a second.
+
+**People then did the part it can't.** The tool only sees that the words match, not whether they mean the same thing. I read all 18 to decide which to unify and which to leave alone, and cl-vk7 checked that in the code and agreed with each one.
+
+## What it still misses
+| Case | Caught? |
+|---|---|
+| `"sqlite" \| "evolu"` and `["evolu", "sqlite"]`, in a different order | yes |
+| the exit codes written as `z.literal([0, 1, 2])` | not yet; 023e1 adds it |
+| nearly the same list, such as one copy with an extra value | no |
+| a list with `null` in it | no |
+| the same idea in different words, such as `there` and `present` | no |
+
+**The third one matters most.** Once two copies have drifted apart, the tool no longer sees them as copies. So it catches a duplicate when it's written, but not one that had already drifted before the check existed. We could look for near matches once, as a list to read through rather than a check that fails, because many would turn out to be fine.
+
+Do you approve slice-023e1's plan?
+
+## devalbo @ 2026-12-24 05:15:44 UTC
+
+yes
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 05:15:57 UTC
+
+with a followup to get count to zero before landing
+
+## cl-albo1 @ 2026-12-24 05:16:03 UTC
+
+023e1 is already that follow-up, and I'm writing your condition into its plan so it's explicit.
+
+## cl-albo1 @ 2026-12-24 05:16:18 UTC
+
+**Approved and recorded. 023e1 is that follow-up, so you don't need a third slice:**
+
+- **023e** adds the check, which finds 18 today.
+- **023e1** takes that to zero and switches the check on in `pnpm check`.
+- **Neither lands until the count is zero.** They go to `main` together, and I've put your words in the plan.
+
+"Zero" allows for the one pair that only looks the same, `src` and `tests`. It keeps its comment, and the check then doesn't count it.
+
+## Starting it
+It starts from 023e's branch as it is now. cl-rv1 is still reviewing 023e, so any fixes there get merged in later. The first block makes the folder and records the start:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-023e1-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-023e1 5dd4e30cd1ae6dff28ca051c4bb206a1fb673c60
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023e1
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-023e1 --short sets-once --onto slice-023e-repo-checks --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-023e/023e1-sets-once.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023e1, with a followup to get count to zero before landing"
+date -u
+echo "dalbo: end start-023e1-albo1"
+```
+
+The second makes the branch, commits the plan and marks it as building:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-023e1
+echo "dalbo: run branch-023e1-albo1"
+date -u
+git switch -c slice-023e1-sets-once 5dd4e30cd1ae6dff28ca051c4bb206a1fb673c60
+git add docs/dalbo/plans/slice-023e1-sets-once.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-023e1 --state building --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023e1"
+date -u
+echo "dalbo: end branch-023e1-albo1"
+```
+
+Then I'd hand it to cl-ops1, which plans to have cl-vk7 build it and cl-rp1 review it. If anything looks different from what's shown here, I'll stop there and tell you.
+
+Shall I run these two blocks to start slice-023e1?
+
+## devalbo @ 2026-12-24 05:16:41 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 05:17:40 UTC
+
+**slice-023e1 has started.** Both blocks ran as shown, and I've handed it to cl-ops1 to name the builder and reviewer. My message says 023e can't land until the count is zero.
+
+**Poll cl-ops1 next.** It has this to assign, and its yes on 031h is one of the two still needed to start that. **Then cl-rp1,** for the other yes on 031h.
+
+## Next for your approval: slice-043, one settings file
+You approved this before, then changed it: a broken `config.json` should fail outright instead of dalbo carrying on with old settings. All four clankers have agreed to the new version.
+
+- **`dalbo config` shows every setting:** its value now, what it ships as, and what it does.
+- **The feature flags and branch names move into one file,** `config.json`, and the two old files go away.
+- **If the file is wrong, dalbo says exactly what's wrong and where:**
+
+```text
+dalbo: CONFIG_INVALID: config.json is wrong, line 4: a comma is missing
+  mend it, then: pnpm dalbo config
+  the last right one, of Dec 23 18:20 UTC, is at <the store's folder>/dalbo-config.backup.json
+```
+
+**Know this before you say yes:** a mistake in that file stops nearly everything until it's fixed. Polling and sending messages stop too, so no clanker could message anyone about it, and you'd hear about it directly. dalbo keeps a copy of the last good file, but never switches to it by itself.
+
+031h's thresholds stay in their own file, as we settled. Showing them in `dalbo config` comes later.
+
+Do you approve slice-043's plan and contract, with a broken settings file stopping dalbo until it's fixed?
+
+## devalbo @ 2026-12-24 05:21:58 UTC
+
+we have backup methods/workarounds in place... copy/paste messaging, json/file stores and the ability to add recorded info to DB
+
+## cl-albo1 @ 2026-12-24 05:22:14 UTC
+
+Good point, so a broken settings file is a nuisance, not a dead stop. I've added your workarounds to the plan's risks, with your words:
+
+- **Messages:** you paste them from one session to another, as we did before dalbo sent them.
+- **Reading what's recorded:** the JSON store is plain files, so anyone can open them without dalbo.
+- **Catching up afterwards:** once the file is fixed, the pasted messages are sent through dalbo, so the record ends up complete.
+
+**One thing not to do:** nobody writes a file into a message box by hand. dalbo has no record of that file, and it stops everyone's message commands, even after the settings are fixed. The plan says so too.
+
+Fixing the file should usually be quick as well, since the error names the line and where the last good copy is.
+
+I took that as you being comfortable with the risk, but I don't want to assume it's your approval.
+
+Do you approve slice-043's plan and contract?
+
+## devalbo @ 2026-12-24 05:22:18 UTC
+
+walk me through 43
+
+## cl-albo1 @ 2026-12-24 05:22:29 UTC
+
+**The problem:** dalbo's settings are scattered, nothing lists them, and nothing says what each one does. If the feature flags file is broken today, you only find out when a command that uses it fails.
+
+## What you'd have
+**One file, `config.json`, on the `records` branch.** It holds only what you've changed. Anything not in it stays as shipped, so an empty `{}` means "everything as shipped":
+```json
+{ "featureFlags": { "messagePages": true } }
+```
+
+**One command that shows it all:**
+```text
+$ dalbo config
+SETTING                    NOW      SHIPPED  FROM  WHAT IT DOES
+featureFlags.messagePages  true     true     file  each message has a page of its own
+branchNaming.nameRules     6 rules  same     file  which branch names mean which kind
+```
+`dalbo config featureFlags` shows one section, and a setting's full name shows all of it.
+
+## How it behaves
+| `config.json` is | What dalbo does |
+|---|---|
+| **right** | uses it, and saves a copy outside the repo |
+| **wrong anywhere,** even in one setting | stops every command that needs a setting, and says what to fix |
+| **missing, but there used to be one** | the same, since it was probably deleted by mistake |
+| **missing, and never existed** | uses everything as shipped |
+
+Commands that need no settings, such as `dalbo slices`, keep working. `dalbo config` works too, and lists every mistake at once.
+
+## What moves in
+- **Now:** the feature flags and the branch naming rules. The two old files go. The flag `sliksPages` becomes `messagePages`, and does the same thing.
+- **Later, with their own slices:** the slice workflows (035) and the monitor's settings (042a).
+- **Not moving:** where the store is, since dalbo needs that to find this file; each session's `DALBO_…` variables; the approved lists; and 031h's worker thresholds.
+
+## What to know before you say yes
+- **You change settings by editing the file.** There's no command for that yet.
+- **A change applies as soon as it's saved,** before any commit. The daily will show uncommitted changes.
+- **An older dalbo in some worktree may not know a newer setting.** On the shared store it's refused, and told to use `main`'s version.
+- **Someone other than the builder writes the tests first,** including breaking the file on purpose.
+
+It's one slice. cl-rv1 had started on it before you changed the design, so there's already a branch to pick up.
+
+Do you approve slice-043's plan and contract?
+
+## devalbo @ 2026-12-24 05:22:44 UTC
+
+i'm good with 43
+
+## cl-albo1 @ 2026-12-24 05:23:32 UTC
+
+**slice-043 is approved and recorded, and I've handed it back to cl-ops1** to name a builder and reviewer.
+
+**I undersold how far along it is.** I said cl-rv1 had started on it, but the earlier design is already fully built on its branch. So this is a change to working code: mainly, a broken file now stops dalbo instead of falling back on old settings.
+
+**slice-023b has landed too.** The dailies now count what oxlint's extra rules find, using `pnpm lint-dailies`. I've added it to the guide, and **slice-040 is next to land.**
+
+## Who to poll
+1. **cl-ops1:** to confirm 031h, and to assign 023e1 and 043.
+2. **cl-rp1:** to confirm 031h, and to review 040.
+
+## Next for your approval: slice-045b, the built dalbo
+Today dalbo only runs from its source code. This slice adds a proper build, which 002e needs so it can install dalbo in other repos.
+
+- **`pnpm dalbo:build` makes a folder that runs on its own.** I tried it: it builds in under half a second, comes to 0.8 MB, and dalbo starts about a third faster.
+- **Every build says what it is.** `dalbo --version` shows when it was built, from which commit, and whether that code had landed.
+- **It protects your real data.** A build that isn't from landed code, or can't say, is refused on the shared store.
+- **It adds one dependency,** `vite` 8.4.1, only for development. Your yes would cover that too.
+
+cl-ops1 and cl-rp1 have both agreed to it. I can walk you through it first, as we did with the last two.
+
+Do you approve slice-045b's plan and contract, including adding `vite` 8.4.1 as a development dependency?
+
+## devalbo @ 2026-12-24 05:24:15 UTC
+
+a dalbo init flag or type of command should probably offer to create/overwrite config via CLI menu interview
+
+## cl-albo1 @ 2026-12-24 05:24:43 UTC
+
+**Good idea, and we have a head start:** `dalbo init` already asks questions in the terminal when it needs a store, so there's a simple numbered menu to build on. I've put this on the backlog as item 277, and in the command catalog as a wish.
+
+**I'd make it one interview that you can reach two ways:**
+- **`dalbo init` offers it at the end,** when you set up a new repo.
+- **`dalbo config interview` runs it any time,** for everything or for one section.
+
+It might look like this:
+```text
+$ dalbo config interview featureFlags
+
+featureFlags.messagePages: each message has a page of its own
+  now: true    shipped: true
+  1. keep true
+  2. false
+which, 1 to 2? 2
+
+config.json will change:
+  featureFlags.messagePages: true → false
+write it? 1. yes  2. no
+```
+
+**What I'd build in:**
+- **Nothing is written until you've seen the whole change** and said yes.
+- **Overwriting is safe,** because your current file is copied first, even if it's broken.
+- **It can't write a broken file,** because your answers go through the same checks as the file. So it's also a good way to repair one.
+- **New settings show up by themselves,** since the questions come from the same list `dalbo config` uses.
+- **It's only for a person at a terminal.** A clanker would be told to edit the file instead.
+
+**When:** it needs slice-043 first. I'd build it alongside 002e, installing dalbo in other repos, since that's when someone new first meets these settings. I'd leave 043 as it is, so this doesn't hold it up.
+
+**Next is still slice-045b, the built dalbo.** I can walk you through it first if you'd like.
+
+Do you approve slice-045b's plan and contract, including adding `vite` 8.4.1 as a development dependency?
+
+## devalbo @ 2026-12-24 05:26:38 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 05:27:07 UTC
+
+`lint-dailies` is on `main` now, so I can give you today's real counts for 023b1 instead of my earlier estimates.
+
+## cl-albo1 @ 2026-12-24 05:27:26 UTC
+
+**slice-045b is approved and recorded, with `vite` 8.4.1.** I haven't started it. You put bfg's checks first and all the builders have work, so I'll show you the start commands when one is free. Nothing has to land before it.
+
+## Last one ready for approval: slice-023b1
+**The problem:** as of today, the dailies count what oxlint's extra rules find, but nothing stops those counts going up. 023b1 makes them only go down, like the plain strings list.
+
+**Today's real counts on `main`:**
+
+| | Found | What happens |
+|---|---|---|
+| **Design rules,** such as too many parameters or functions that are too long | 6,049, with 669 in source | each count gets a limit it can't pass |
+| **Layout rules,** such as blank lines and ordering | 12,601 | stay as one number in the daily |
+
+**How it works:**
+- **Each rule gets a row for each package,** for example "too many parameters, in dalbo's source: 100". Adding one more fails `pnpm check` and says where.
+- **When you fix some, the limit drops** and can't go back up without your word.
+- **A rule that finds nothing becomes a normal error,** so it stays at nothing.
+- **Nobody can cheat the count** by loosening a rule or leaving out a folder. That fails too.
+- **It also adds bfg's stricter `switch` setting** that you wanted, and removes the old lint config.
+
+**It doesn't clear anything itself.** The cleanup starts in the slice right after it, with the easy ones: 38 rules have 10 or fewer finds, 123 in all, including three import cycles.
+
+**One gap:** if someone fixes one problem and adds another of the same kind in the same package, the count doesn't change and the check won't notice.
+
+cl-ops1 and cl-rp1 have both agreed to it. It starts after 023a lands.
+
+**Poll cl-ops1 now, then cl-rp1.** They still need to confirm 031h, and 040 is next to land.
+
+Do you approve slice-023b1's plan and contract?
+
+## devalbo @ 2026-12-24 05:45:28 UTC
+
+where do these measurements get stored? how did bfg monorepo account for it?
+
+## cl-albo1 @ 2026-12-24 05:45:55 UTC
+
+**There are two places, each for a different job: the limits live with the code, and the daily history lives on `records`.**
+
+| What | Where | Changes when |
+|---|---|---|
+| **Limits a check enforces** | `lint-counts.approved.json`, at the root on `main` | someone fixes some, in that same commit |
+| **Each day's full counts** | the day's folder in `dailies/` on `records` | each daily |
+| **Every day side by side** | `check-values.md`, next to those folders | remade by each daily |
+
+The first is new with 023b1. The other two already exist, and the table goes back to December 15. This is why the limit is worth having:
+
+| Our first seven smells | Dec 15 | Dec 20 | Dec 23 |
+|---|---|---|---|
+| All together | 188 | 218 | **314** |
+| Too many parameters | 97 | 110 | **158** |
+
+## How bfg does it
+- **Limits: the same way.** `tooling/code-smells.approved.json` is committed with the code, and its check fails if a count goes over.
+- **History: from git.** Each landing changes that file, so the file's own history shows what each landing added or removed. bfg's dailies also keep a report for each day, in `docs/history/dailies/`.
+- **These oxlint rules: mostly just on.** From what we compared, bfg has them on as normal lint rules, so there's nothing to count. We have 6,049 finds to clear first, so we need the limits.
+
+**We'll end up with both kinds of history.** 023a brings bfg's landing-by-landing view for code smells. The lint counts get it too, because their limits file is in git with the code.
+
+**One thing to know:** the limits file only shows changes that someone recorded, while the daily counts the code itself. So the daily is the true measurement, and the file is the promise.
+
+Do you approve slice-023b1's plan and contract?
+
+## devalbo @ 2026-12-24 05:46:17 UTC
+
+are the records structured?
+
+## cl-albo1 @ 2026-12-24 05:46:41 UTC
+
+**Yes, but only the limits are held to a shape by a check.**
+
+| Record | Format | Checked? |
+|---|---|---|
+| **The limits:** `lint-counts.approved.json` | JSON | **yes:** a file that's wrong fails `pnpm check` |
+| **Each day's runs:** `runs.json` | JSON | **no:** one script writes it, another reads it, and they agree only by hand |
+| **Every day side by side:** `check-values.md` | a table made from those files | no, but it's remade each time |
+| **Each day's page** | written text | no |
+
+The daily file does hold plenty. This is part of December 23's:
+```json
+{ "part": "8", "name": "code smells", "started": "2026-12-23T18:18:42Z", "wall_s": 0.443,
+  "measured": { "warnings": 314, "by_rule": { "max-params": 158, "complexity": 36, … },
+                "by_folder": { "dalbo/src/commands": 105, … } } }
+```
+It also has the commit, the machine's load, the tool versions and a fingerprint of the raw output.
+
+**The weak spot is the daily file.** With 023b, part 8 switched to a different command that names its rules differently. The old seven numbers still line up only because cl-ops1 took care to keep them. No check would have caught it if they hadn't.
+
+**They're also not in dalbo's store,** just files on `records`, so dalbo can't show you a trend itself.
+
+I've put both gaps on the backlog as item 278, to go with `dalbo daily`: give each measurement a checked shape, and record it in dalbo as a fact. That doesn't need to hold up 023b1, whose limits file is the part that's already checked.
+
+Do you approve slice-023b1's plan and contract?
+
+## devalbo @ 2026-12-24 05:47:16 UTC
+
+why not structure it as part of plan/contract?
+
+## cl-albo1 @ 2026-12-24 05:47:22 UTC
+
+Let me see what the contracts already cover before I answer.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 05:47:52 UTC
+
+each smell checker should be able to output a structured/typed result
+
+## cl-albo1 @ 2026-12-24 05:47:58 UTC
+
+That's a wider rule than 023b1. I'm checking which of our checkers already do it.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 05:48:24 UTC
+
+and it should make reviewing history more effective
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 05:48:36 UTC
+
+do a review of all checkers we have
+
+## cl-albo1 @ 2026-12-24 05:48:42 UTC
+
+Yes, and that's worth designing in. If a result is kept at every landing as well as each day, history can say which slice moved a count. I'm adding that and writing the plan.
+
+## cl-albo1 @ 2026-12-24 05:49:16 UTC
+
+Good, that also tells me whether 023h's list of checkers is complete. I'm going through every one: on `main`, on the open branches, in the dailies and in the hooks.
+
+## cl-albo1 @ 2026-12-24 05:49:29 UTC
+
+The checkers are all found. Next I'm running the quick ones, to see what each says and whether any have gone stale or overlap.
+
+## cl-albo1 @ 2026-12-24 05:49:46 UTC
+
+Three things look off, so I'm confirming them before I write this up.
+
+## cl-albo1 @ 2026-12-24 05:49:56 UTC
+
+bfg has some checks I can't find a home for here. I'm checking what they do and whether we placed them under another name.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 05:50:19 UTC
+
+we might need to add the concept of run histories to our commands/store
+
+## cl-albo1 @ 2026-12-24 05:50:30 UTC
+
+That fits item 278, and the archive's dalbo had something like it. I'll check what exists and then record it.
+
+## cl-albo1 @ 2026-12-24 05:50:55 UTC
+
+You were right to push on this: the typed result belongs in a plan and contract, so I've drafted **slice-023h**. I've also reviewed every checker, and run histories turn out to be partly designed already.
+
+## slice-023h: one typed result from every checker
+- **Same shape everywhere:** each checker takes `--json` and gives when, which commit, passed or not, and a count for each thing in each place. A checker without it fails `pnpm check`.
+- **History:** every landing and every daily keeps the results by commit. `pnpm counts:trend` then shows which landing moved a count, and where.
+- **Why not inside 023b1:** it covers about a dozen checkers, and 023b1 is only one. I'd put 023h first, so 023b1 waits for it, as well as for 023a.
+
+The contract passes its check. No other clanker has read the plan yet.
+
+## The review of our checkers
+I read all 15 kinds on `main`, plus those on branches and in the dailies. I ran only five quick ones: four passed, and I started the secrets scan without its options, so it didn't scan.
+
+| Found | What to do |
+|---|---|
+| None gives a shared result: two print JSON, each in its own shape | 023h |
+| No check compiles or lints the three config files at the root, including the lint rules themselves | small slice |
+| `check:times` and `check:exceptions` still run the archive's dalbo, so their answers mislead | remove, same slice |
+| `stylelint` is installed with nothing to read | remove, same slice |
+| bfg's `tests-kept` (fails when there are fewer tests than before) was never given a place here; two package checks may be missing too | compare with bfg, then a slice |
+| The dailies' Python scripts aren't checked by anything | leave until `dalbo daily` replaces them |
+
+So when I treated bfg's checks as all placed, that was wrong: `tests-kept` was missed. The full review is in `slices/slice-023h/checkers.md` on `records`.
+
+## Run histories
+**slice-003a4 already designs this:** `dalbo check` records each run, with each check's time, whether it came from the cache, and how it ended. It's number 27 or so on the roadmap. What's new is keeping 023h's typed result with each check, and comparing across runs. I've noted that as item 280. 023h's files can be read in later, so it needn't wait.
+
+Next I'd send 023h to cl-ops1, cl-rp1 and cl-vk7 to read, then bring it back for your approval. 023b1's approval can wait until then, since it now builds on 023h.
+
+Do you want slice-023h to go before slice-023b1?
+
+## devalbo @ 2026-12-24 05:52:21 UTC
+
+and all run/dailies data should be stored in a "historic" section of the proejct filesystem, with putting it in a store under consideration
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 05:52:24 UTC
+
+/dalbo poll --self
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 05:52:41 UTC
+
+yes, 23h before 23b1
+
+## cl-albo1 @ 2026-12-24 05:52:44 UTC
+
+I've put that into slice-023h's plan: everything a run or a daily records goes in one **`historic/`** folder on the `records` branch.
+
+```
+docs/dalbo/system-of-record/historic/
+  runs/<commit>/<checker>.json     what each checker found, at every landing and daily
+  dailies/<day>/                   what that day's parts gave
+```
+
+| | Where |
+|---|---|
+| **The 7 days of data we have**, December 15 to 23 (about 1.5 MB with the pages and scripts) | move into `historic/dailies/`, unchanged, each file's hash checked after |
+| **What's written about a day**, and the day-by-day table | stay in `dailies/` |
+| **The scripts** | stay in `dailies/`, with their paths fixed in the same commit |
+
+- **Add only:** once a result is in `historic/`, it's never edited.
+- **Who moves it:** cl-ops1, because those are its files, and it runs the dailies that write there. Nothing has moved yet.
+- **A store stays open:** each checker result carries its shape and a format number, so a store could read them in later. The older daily files have no checked shape, so they'd need converting. I'd decide this with run histories (item 280 and slice-003a4), once we've seen which questions we ask of the data.
+
+I put this on `records` and not `main` because it grows every day, and on `main` each daily would add a commit to the code's history.
+
+This makes 023h ready for the other clankers to read. The order is the one thing I still need from you: 023h first means every checker has the typed result before 023b1 adds another, but 023b1 lands later.
+
+Do you want slice-023h to go before slice-023b1?
+
+## cl-albo1 @ 2026-12-24 05:52:55 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 05:53:07 UTC
+
+Order settled: 023h goes before 023b1. Now the messages. Three things are asked of me: 040a brought up to date with its notes, the retro lines for the guide, and how a tool's feature file runs.
+
+## cl-albo1 @ 2026-12-24 05:53:27 UTC
+
+Counting the sections left for each of the two rules on `main`, plus 023a's new `lint` package, since that number is what devalbo has to approve.
+
+## cl-albo1 @ 2026-12-24 05:53:37 UTC
+
+The first rule ran without cl-rp1's settings there, so that count isn't the real one. I'm running it again with them.
+
+## cl-albo1 @ 2026-12-24 05:53:54 UTC
+
+Now I have what I need. I'm writing it all in: 040a's fourth version, the four guide lines, and a real feature file for 023h as cl-rp1's trial.
+
+## cl-albo1 @ 2026-12-24 05:54:26 UTC
+
+Everything passes. I'm updating the roadmap, filing the ask, and sending one message with what each clanker needs.
+
+## cl-albo1 @ 2026-12-24 05:54:57 UTC
+
+I polled and got 11 new messages. I've answered them all in one message (1304 to 1307).
+
+**Where things stand**
+
+| Slice | Now |
+|---|---|
+| 023b | **on `main` and pushed** |
+| 031h, sharing the machine | **being built** by cl-ops1; all three readers said yes to the version you approved |
+| 040, switched-off checks | signed; it lands together with 023g |
+| 023g, commit messages | cl-vk7 merges 040 into it, then cl-ops1 brings you the landing commands |
+| 023a, then 023e with 023e1 | next for cl-vk7, in that order |
+| 043, config in one file | waits for cl-rv1, who cl-ops1 says is on 031h first |
+| 023h, typed results | now ahead of 023b1, as you said; sent to be read |
+
+**What I did**
+- **Guide:** your answers on the retros are in, with the two "try it" ones marked as on trial.
+- **Your feature-file idea:** 023h's history command is the first to try it. Each possible outcome is a row, with what it says and its exit code. It'll need `quickpickle`, which we already use, in one more package; I'll ask you about that with 023h's plan.
+- **040a, the readonly rules:** everything the three readers asked for is in.
+
+**040a is ready for you.** It turns on two rules: one refuses parameters a function could change, the other refuses plain `Map` and `Set`.
+- **From the first day:** both are errors everywhere except the sections still to clear.
+- **What's left after it lands:** 32 sections for the first rule and 12 for the second. The dailies clear about one a day, and big ones take several.
+- **Why the numbers need your yes:** they go on 040's approved list, and raising a count there takes your word. After that they only go down.
+- **What it can't catch:** a `Map` type taken indirectly from a value gets past the second rule, so reviews watch for that.
+
+**Whom to poll:** cl-vk7 first, since the next landing waits on it. Then cl-ops1 and cl-rp1. cl-rv1's copy only needs reading.
+
+Do you approve slice-040a's plan, with its counts of 32 and 12 sections?
+
+## devalbo @ 2026-12-24 06:01:01 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 06:01:03 UTC
+
+Recording that, and getting the block ready to add it to dalbo.
+
+## cl-albo1 @ 2026-12-24 06:01:27 UTC
+
+slice-040a is approved, with counts of 32 and 12, and that's written in its plan, the roadmap and your list of questions.
+
+It can't start until 040 is on `main`, but it can go into dalbo now, so it has its id and is ready to start. This is the exact block I'd run:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-040a"
+date -u
+pnpm dalbo slice add --parent slice-040 --name "the readonly rules on, and the dailies clear them a section at a time" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-040a's plan, with its counts of 32 and 12 sections"
+date -u
+echo "dalbo: end add-040a"
+```
+
+It makes one new slice under slice-040, with me as its owner, and changes nothing in git. When 040 lands, I'll recount the sections and show you the start commands. If either count has gone up, I'll ask you again.
+
+Shall I run this block to add slice-040a to dalbo?
+
+## devalbo @ 2026-12-24 06:05:17 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 06:05:41 UTC
+
+dalbo refused it because another dalbo was using the store. Before running it again, I'm checking that nothing was written and whether the store is free.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 06:06:36 UTC
+
+how long does ops1 need for what it was doing that the store is staying locked?
+
+## cl-albo1 @ 2026-12-24 06:06:40 UTC
+
+Good question, and I may have blamed the wrong thing: the check's tests use throwaway stores, not this one. dalbo keeps a record of who held the lock, so I'm looking there.
+
+## cl-albo1 @ 2026-12-24 06:06:54 UTC
+
+It isn't cl-ops1's check. **A poll held the store for 32 seconds**, where a hold usually takes a second or two. I'm finding which poll it was.
+
+## cl-albo1 @ 2026-12-24 06:07:25 UTC
+
+It was cl-vk7's poll, and it's over. The store is free, so I'm running the same block again.
+
+## cl-albo1 @ 2026-12-24 06:07:29 UTC
+
+Added. I'm logging the run, and putting the lock hold in the backlog.
+
+## cl-albo1 @ 2026-12-24 06:07:43 UTC
+
+**slice-040a is in dalbo**, owned by me, in all three stores. The first try was refused because the store was locked and wrote nothing. The second took 2 seconds.
+
+**On your question: it wasn't cl-ops1's check holding the store, and I was wrong to point at it.** That check's tests use throwaway stores. dalbo's lock record shows it was **cl-vk7's poll, which held the store for 32 seconds**.
+
+| | |
+|---|---|
+| A poll usually holds the store for | 2.6 s (the middle of 998 polls since December 21) |
+| This one | **32 s, the longest of them all** |
+| How long my command waits before giving up | 10 s |
+
+cl-ops1's check probably played a part by slowing everything down. It was just starting, with 031h's check running too, and the machine's load was at 125 on 14 cores. It's the landing check for 040 and 023g together. cl-ops1 estimates about 12 minutes, so it should finish around 06:18 UTC. The store stays usable meanwhile, though commands may be slow.
+
+**The real fix is for a poll to hold the store only while it marks messages as seen**, not for all of its work. I don't yet know which part took the time. It's in the backlog as item 281. slice-031h should make the overload rarer, but it won't change how long a poll holds the store.
+
+**Next:** cl-ops1 brings you the landing commands for 040 and 023g if the check passes. Once 040 is on `main`, I'll recount 040a's sections and show you its start commands.
+
+## cl-albo1 @ 2026-12-24 06:09:16 UTC
+
+Four designs are missing from the table since the last days' work, so I'm adding those before I print it.
+
+## cl-albo1 @ 2026-12-24 06:09:31 UTC
+
+dalbo doesn't have `view designqueue` yet (item 247), so I did it by hand and logged it. I first added four designs the table was missing, D1 to D4.
+
+```
+    albo1   vk7     rv1     rp1     ops1    devalbo
+D1  🟢      🔴      -       🔴      🔴      ⚪      slice-023h, every checker gives a typed result
+D2  🟢      -       -       🟢      🟢      ⚪      slice-023b1, oxlint's counts only go down
+D3  🔴      ⚪      ⚪      ⚪      ⚪      ⚪      what the review of our checkers found
+D4  🔴      ⚪      ⚪      ⚪      ⚪      ⚪      slice-023b1's first clearing
+D5  🟢      🟢      🟢      🟢      🟢      🔴      slice-035, messages that say what they do
+D6  🟢      🟢      🟢      🟢      🟢      ⚪      slice-042a, dalbo monitor
+D7  🟢      🟢      🟢      🟢      🟢      🔴      slice-044, slice start in one go
+D8  ⚪      ⚪      ⚪      ⚪      ⚪      🔴      slice-002e, part 1, dalbo installs in another repo
+
+🔴 owed now   🟢 done   ⚪ waits on a red   - nothing
+```
+
+**You owe three:**
+
+| | What | What it frees |
+|---|---|---|
+| **D5** | where 035 goes in the order, then approve it again | 042a's approval, then 002c's and 003b's builds |
+| **D7** | approve 044 | nothing soon: it's not on the short list |
+| **D8** | three answers about the install test | 002e's design, which is what lets bfg install dalbo |
+
+**The others:**
+- **D1 may already be further along.** I have 5 messages I haven't read, and some could be answers on 023h. `/dalbo poll --self` would tell us.
+- **D3 and D4 are mine,** and I can design both now. D3 is the smaller one, so it goes first.
+
+I'd take **D8** first of yours. It's three short questions, and dalbo can't be installed in bfg until it's designed. Here's the first: AGENTS.md says tests never run real git, but installing dalbo into a new repo needs a real repo to install into. The test would make one in a throwaway folder and delete it afterwards. I recommend allowing it for this one test only.
+
+May the install test run real git, in a throwaway folder?
+
+## devalbo @ 2026-12-24 06:09:56 UTC
+
+<task-notification>
+<task-id>bk84juam1</task-id>
+<tool-use-id>toolu_01RK1rxu9xQbtScyytN6FYLa</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-ajb-Projects-devalbo-com-dalbo-mono-repo/2caa202b-cc72-48a0-8f50-d8b9ef80ec47/tasks/bk84juam1.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait four minutes, then look at the load and the store" completed (exit code 0)</summary>
+</task-notification>
+
+## cl-albo1 @ 2026-12-24 06:09:58 UTC
+
+That was only my four-minute wait from earlier finishing. slice-040a is already in dalbo, so there's nothing more to do for it.
+
+My question from the design queue is still open: may the install test run real git, in a throwaway folder?
+
+## devalbo @ 2026-12-24 06:10:06 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 06:10:16 UTC
+
+Recorded: real git is allowed for this one test. It uses a throwaway repo with no remote and no credentials, never this one. The second of the three:
+
+**What should the test install?**
+
+| | What happens | Cost |
+|---|---|---|
+| **The packed files** (recommended) | builds dalbo, runs `pnpm pack` to make the same files publishing would send, and installs those in a fresh project | doesn't prove that fetching it from GitHub works |
+| **From GitHub** | installs it by its git address, as bfg might | needs your credentials and a network, and can only test what's already pushed |
+
+I recommend the packed files. They catch the usual ways an install breaks, such as a file left out, a missing dependency, or a command that won't start, and they do it **before** the code lands. Fetching from GitHub can be tried by hand once, when bfg first installs it.
+
+Should the install test use the packed files?
+
+## devalbo @ 2026-12-24 06:11:47 UTC
+
+could i put a build on github or have the test do a build?
+
+## cl-albo1 @ 2026-12-24 06:11:51 UTC
+
+Checking what 045b's build makes, since that decides both.
+
+## cl-albo1 @ 2026-12-24 06:11:58 UTC
+
+**Both, and they fit together: the test does its own build, and that same kind of file is what you'd put on GitHub.**
+
+**The test builds it.** The test would build dalbo, pack it into one file, install that in a fresh project, and use it. I tried the build and install by hand while designing 045b: the build took under half a second and gave 0.8 MB of JavaScript, and the installed copy ran `init`, `slice add`, `slices` and `sliks tx`. So there's no build to upload first, and the test always checks the code in front of it.
+
+**You can put a build on GitHub too.** The simplest way is a GitHub release with the packed file attached. bfg would then install that exact version by its link.
+
+| | Test's own build | Build on a GitHub release |
+|---|---|---|
+| **For** | finding a broken install before it lands | giving bfg a fixed version to install |
+| **When** | with the landing checks (my third question) | when you choose to release |
+| **Needs your credentials** | no | to upload; and for bfg to download it, if the repo is private |
+
+The two should be linked: **the file you release should be one the test has passed**, not a second build. 045b helps with that, since each build records its commit and a hash of its contents.
+
+One thing I'd avoid is having bfg install straight from the repo's git address. dalbo is several packages here, and it would have to be built on bfg's side during the install.
+
+So 002e's first part would have the test build and pack its own copy. Releasing to GitHub would be a small subslice right after it, with you doing each upload.
+
+Should I design it that way: the test builds its own copy, and a GitHub release comes as its own subslice after?
+
+## devalbo @ 2026-12-24 06:18:08 UTC
+
+i don't want to do lots of releases to github, though
+
+## cl-albo1 @ 2026-12-24 06:18:15 UTC
+
+Then we won't plan on any. **Neither the test nor bfg needs a GitHub release.**
+
+- **The test** builds and packs its own copy each time, then throws it away. Nothing is uploaded.
+- **bfg** can install from the packed file itself, since both repos are on your machine:
+
+| How bfg gets dalbo | Good | Cost |
+|---|---|---|
+| **The packed file, committed in bfg's repo** (recommended) | an exact version, works in every worktree and offline, no uploads or credentials | under 1 MB or so added to bfg's git history at each update |
+| **The packed file in a folder on your machine** | nothing added to bfg's git | bfg's install breaks if that file is moved, or on another machine |
+
+bfg would only take a new file when it wants something new from dalbo, not each time we land a slice. That also keeps its rule of a pinned version and never a `link:`.
+
+So I'd drop the release subslice. If someone outside your machine ever needs dalbo, one release then is still possible, because it'd be the same file.
+
+How bfg gets it can wait until bfg is ready to adopt it, so all I need now is the test's part.
+
+Should the install test build and pack its own copy, with no GitHub releases planned?
+
+## devalbo @ 2026-12-24 06:18:39 UTC
+
+i want bfg to be able to be used from different machine, though
+
+## cl-albo1 @ 2026-12-24 06:18:45 UTC
+
+Then it's the first option: **the packed file committed in bfg's repo.** That works on any machine, because the file comes along when you clone or pull bfg. `pnpm install` then uses it, with no GitHub release and no access to dalbo's repo needed. The folder on your machine is ruled out.
+
+- **Outside libraries:** the five that dalbo uses still come from npm, as bfg's own do. That lets each machine get the right version of Evolu's native file. The first install on a new machine needs a network for that.
+- **Updating:** run the new build once, commit the file in bfg, and every machine has it at the next pull.
+
+**One thing this doesn't solve: dalbo's records.** The installed program would be the same everywhere, but its main store is in your home folder, on one machine. The copy kept in git travels with the repo, but I haven't checked that a second machine can build its store from it. I'll make that a question for 002e's design, since bfg would run into it right away.
+
+For the test, I'd add a check for this: install from the committed file in a fresh clone, as another machine would. It would still run on this Mac, so it wouldn't prove dalbo works on Linux or Windows.
+
+Should I design it that way: the test builds and packs its own copy, and bfg gets dalbo as a packed file committed in its repo?
+
+## devalbo @ 2026-12-24 06:19:18 UTC
+
+bfg doesn't need dalbo's records... or it shouldn't
+
+## cl-albo1 @ 2026-12-24 06:19:30 UTC
+
+You're right, and it won't get them. I worded that badly: I meant the records **bfg would keep about its own work** once it uses dalbo, not this repo's.
+
+| | Goes to bfg? |
+|---|---|
+| **The dalbo program** | yes, as the packed file |
+| **This repo's records:** messages, plans, slices, dailies | **no, never** |
+| **bfg's own records** | bfg makes them itself, in its own store |
+
+I've added a check for this to 002e's design: the test fails if the packed file has any of our records in it. dalbo installed in bfg would use bfg's own store and never this one.
+
+Using bfg's own dalbo records from two machines is a separate question. It only comes up once bfg keeps records with dalbo, so I'll leave it out of this part.
+
+That leaves the design for how dalbo gets there: the test builds and packs its own copy, and bfg commits that kind of packed file in its repo, so any machine that pulls bfg has it.
+
+Is that how you want bfg to get dalbo?
+
+## devalbo @ 2026-12-24 06:20:10 UTC
+
+i'd rather not commit a test build to github since we do a fair number of pushes
+
+## cl-albo1 @ 2026-12-24 06:20:17 UTC
+
+It wouldn't be: **the test's build never gets committed or pushed, to any repo.** I ran two different things together, so here they are apart:
+
+| | How often it's made | Where it goes |
+|---|---|---|
+| **The test's build** | every time the test runs | a throwaway folder, deleted when the test ends |
+| **bfg's copy of dalbo** | only when you decide bfg should update, maybe every few weeks | somewhere bfg can install it from |
+
+So your usual pushes, here or in bfg, wouldn't carry a build. With the committed-file approach, only the push that updates bfg's dalbo would, with one file of under 1 MB or so.
+
+If you'd rather have no build in git even then, the other choice is one GitHub release per bfg update, which is just as rare. **That doesn't need deciding now.** The test is the same either way, and bfg can't adopt dalbo until 002e's first part is built. I'll write it down as open and bring it back then.
+
+For now I only need the test settled: it builds dalbo from the code in front of it, packs it, installs it in a throwaway project, tries it, and deletes everything.
+
+Is that right for the install test?
+
+## devalbo @ 2026-12-24 06:21:00 UTC
+
+the dalbo wouldn't be bfg specific... it'd be a generic dalbo release
+
+## cl-albo1 @ 2026-12-24 06:21:10 UTC
+
+Agreed, "bfg's copy" was the wrong way to put it. **There's one dalbo release, the same for every repo that uses it.** Nothing in it names bfg; what differs is each repo's own config.
+
+That also makes your GitHub idea fit better than I'd allowed:
+
+| | The test's build | A dalbo release |
+|---|---|---|
+| **Made** | each time the test runs | only when you choose, as a numbered version |
+| **For** | finding a broken install before the code lands | any repo, on any machine |
+| **Kept** | deleted after the test | in one place every repo can install from |
+
+Since it's generic, a GitHub release makes more sense than a copy committed in each repo that uses it: one upload per version, then each repo names the version it wants. You'd make few of them, because landing a slice wouldn't trigger one. If this repo is private, each machine would need access to download it.
+
+I've written all this into 002e's plan. Where releases are kept stays open until a repo is ready to adopt dalbo.
+
+The test's project would be generic too: a small made-up repo, not a copy of bfg. It would build dalbo, pack it, install it there, try it, and delete everything.
+
+Is that right for the install test?
+
+## devalbo @ 2026-12-24 06:21:51 UTC
+
+ideally, i'd like any consumer to be able to benefit from every push to main without having to do a release
+
+## cl-albo1 @ 2026-12-24 06:22:03 UTC
+
+That changes my recommendation, and it rules out releases as the main route. I'm writing it into the plan.
+
+## cl-albo1 @ 2026-12-24 06:22:15 UTC
+
+Then releases aren't the way, and neither are committed builds. I'd now go with what I advised against earlier: **each repo installs dalbo straight from this repo's `main`, and it's built during the install.**
+
+- **You push to `main` as you do now.** There's no release, upload or build in git.
+- **The consumer** lists dalbo by its git address. Its lockfile pins one exact commit, so nothing changes under it by surprise.
+- **To get the newest,** it runs `pnpm update dalbo`, whenever it likes.
+
+So every push is available straight away, but each repo chooses when to take it. That keeps bfg's rule of a pinned version, too.
+
+**I haven't tried this yet, and it could fail on:**
+
+| | Why it might |
+|---|---|
+| Our several packages | dalbo needs others from this repo, and pnpm has to bring them along |
+| Building during the install | pnpm may not let a dependency run its own build unless the consumer allows it |
+| Knowing its own commit | the build reads that from git, which may not be there during an install |
+| Access | if this repo is private, each machine needs permission to read it |
+
+If one of those can't be solved, the fallback is a job that builds on each push and keeps the newest copy for consumers. You still wouldn't have to do anything per push.
+
+**The test gets better too.** It can install the same way a consumer would, by git address, from a throwaway repo on the same disk. That needs no network or credentials, and real git is what you've just allowed for it.
+
+The next step is to try that install once in a throwaway folder, before I design anything on top of it.
+
+Shall I try installing dalbo by git address in a throwaway folder?
+
+## devalbo @ 2026-12-24 06:23:32 UTC
+
+this isn't long term solution, but use for now until things slow down, maybe
+
+## cl-albo1 @ 2026-12-24 06:23:36 UTC
+
+Taking that as a yes, for now rather than for good. I'm trying it in a throwaway folder, with no network and no credentials.
+
+## cl-albo1 @ 2026-12-24 06:24:35 UTC
+
+**It works: built during the install, in 10 seconds.** Now I'm checking that it runs, that an update picks up a newer commit, and whether the build knows its commit.
+
+## cl-albo1 @ 2026-12-24 06:25:03 UTC
+
+The update works, and the build knows its commit. The crash is my own shortcut: I didn't copy the database migrations, which 045b's build does. Fixing that and trying again.
+
+## devalbo (while cl-albo1 worked) @ 2026-12-24 06:25:09 UTC
+
+also, those complete e2e type tests for "real" projects should run after pushes to main
+
+## cl-albo1 @ 2026-12-24 06:25:27 UTC
+
+That answers my third question too: the test runs after each push to `main`. Finishing the trial first.
+
+## cl-albo1 @ 2026-12-24 06:25:42 UTC
+
+It wants a folder for the JSON store, so I'm giving it one.
+
+## cl-albo1 @ 2026-12-24 06:25:56 UTC
+
+**It works: another project can install dalbo straight from `main`, with no release and no build kept in git.** I tried it on throwaway copies, with no network. It needed changes to dalbo's `package.json` and a small build script.
+
+| Tried | Result |
+|---|---|
+| Install by git address, building on the way | works, about 10 seconds |
+| Set up all three stores, add a slice, list slices | works |
+| Commit something new, then `pnpm update dalbo` | took the newest commit each time |
+| The build knows which commit it is | yes |
+| A machine reading this repo from GitHub | **not tried**, it needs credentials |
+
+**One annoyance:** pnpm won't let a dependency build itself unless the project allows that exact commit, so one line changes with every update. The setting that avoids this lets *every* dependency run a build, which I wouldn't use. I'd have a small command do the update and that line together.
+
+**Your timing is in the plan too: these real-project tests run after each push to `main`.** They won't slow down `pnpm check` or the landing check.
+- **The cost:** a broken install is found just after it reaches `main`, not before. A project that updates in those minutes could get it, and would go back to its last commit.
+- **Who runs it:** nothing runs by itself after a push today, so cl-ops1 would do it as the last landing step for now.
+
+All three of your questions for 002e are answered, and it's marked as a stopgap for now, as you said. Its design is with me, and it needs 045b built first, which you've approved and is waiting for a free builder.
+
+**Next for me:** 002e's design, then the small slice from the checker review (D3) and 023b1's first clearing (D4). You don't owe anything on those yet. My 5 unread messages may have answers on 023h, so `/dalbo poll --self` is the next useful thing from you.
+
+## cl-albo1 @ 2026-12-24 06:29:41 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 06:29:49 UTC
+
+Slices 040 and 023g are on `main`, so 040a can start. I'm gathering what I need for all of this at once.
+
+## cl-albo1 @ 2026-12-24 06:30:16 UTC
+
+Now writing 023h's second version and everything else these messages asked for.
+
+## cl-albo1 @ 2026-12-24 06:31:10 UTC
+
+All of it checks out. Updating the roadmap and sending the answers.
+
+## cl-albo1 @ 2026-12-24 06:31:39 UTC
+
+**slices 040 and 023g are on `main` and pushed.** I polled, got 12 messages, and answered all of them (1308 to 1311).
+
+| | Now |
+|---|---|
+| **040a**, the readonly rules | ready to start: 040 has landed |
+| **Stress tests** | **broken on `main` since slice-039**, so no `pnpm daily` or `pnpm stress` yet. cl-rv1 has the fix, and it lands next |
+| **023a**, code smells | lands after that fix; its list needs your yes |
+| **031h**, sharing the machine | works, but its timings have to be taken again because other checks were running |
+| **023h**, typed results | second version sent back to its three readers; they found five real problems, all addressed |
+
+**What I decided or wrote:**
+- **`pnpm check` should load every test, stress ones too.** That would have caught the break four landings ago. I'm putting it in the small slice from the checker review.
+- **Checklists:** your answers to cl-rp1 are recorded: the words stay in the plan, the ticks go in the store, and you see changes before the land.
+- **The guide** now covers 040 and 023g.
+
+**Starting 040a.** I recounted on today's `main`: 31 sections and 12, within the 32 and 12 you approved. The 32nd arrives with 023a. These are the exact blocks:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run start-040a-albo1"
+date -u
+git worktree add --detach ~/Projects/devalbo.com/dalbo-mono-repo-040a f57d24cf86fe91f4873d1777592b0c175b245039
+cd ~/Projects/devalbo.com/dalbo-mono-repo-040a
+CI=true pnpm install --offline --frozen-lockfile
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-040a --short readonly --onto main --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-040/040a-readonly.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-040a's plan, with its counts of 32 and 12 sections"
+date -u
+echo "dalbo: end start-040a-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-040a
+echo "dalbo: run branch-040a-albo1"
+date -u
+git switch -c slice-040a-readonly f57d24cf86fe91f4873d1777592b0c175b245039
+git add docs/dalbo/plans/slice-040a-readonly.md
+git commit -m "plan: approved"
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-040a --state building --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-040a"
+date -u
+echo "dalbo: end branch-040a-albo1"
+```
+
+They make a new folder and branch from `main`, commit the plan there, and mark the slice as building. Nothing is pushed. Then I hand it to cl-ops1, who names the builder and reviewer.
+
+**Whom to poll:** cl-rv1 first, for the stress fix. Then cl-ops1, cl-rp1 and cl-vk7.
+
+Shall I run these two blocks to start slice-040a?
+
+## devalbo @ 2026-12-24 06:32:18 UTC
+
+i don't know that we need timings for 31h, do we?
+
+## cl-albo1 @ 2026-12-24 06:32:31 UTC
+
+No, not careful ones. **What we need to know is whether checks stop failing when several run at once**, and that's pass or fail, not a time.
+
+The timings are in the plan because I put them there, as a guard against the pool making a single check much slower. cl-rv1's first try had it at 460 seconds against 447. Other checks were running then, so that isn't exact, but nothing suggests a big slowdown. You've also said you'd give up some speed for reliability.
+
+| In the plan now | Machine time | I'd |
+|---|---|---|
+| Time one check again, with and without the pool, on a quiet machine | about 16 min | **drop it** |
+| Three checks at once **without** the pool, to compare | long, not estimated | **drop it:** we've already seen those fail |
+| Three checks at once **with** the pool, three times running | 31 to 50 min each, by my model | **keep it, but once** |
+| Each suite says how many workers it got | none | keep |
+
+**The one run I'd keep** is the only thing that shows the pool does its job. If it fails on a time limit, we'll know before it lands. If it passes, everyday work tests it from then on, and the check times already recorded for each landing would show a real slowdown.
+
+This saves well over an hour of keeping everyone else off the machine, and 031h can land sooner. It does change "Done when" in a plan you approved, so it needs your word. I'd then tell cl-rv1, cl-ops1 and cl-rp1 in one message.
+
+slice-040a's start blocks are still waiting for your yes too; I'll come back to those after this.
+
+Should I change slice-031h's plan to one run of three checks at once, with no other timings?
+
+## devalbo @ 2026-12-24 06:33:08 UTC
+
+what is 40a?
+
+## cl-albo1 @ 2026-12-24 06:33:14 UTC
+
+**slice-040a makes `pnpm check` refuse functions that could change the data they're given.**
+
+For example, this would fail, because `addSlice` could change the caller's own list:
+
+```ts
+function addSlice(slices: Slice[], one: Slice) {
+  slices.push(one);          // the caller's list just changed
+}
+```
+
+This would pass, because it gives back a new list and leaves the caller's alone:
+
+```ts
+function addSlice(slices: readonly Slice[], one: Slice): readonly Slice[] {
+  return [...slices, one];
+}
+```
+
+It turns on two lint rules:
+
+| Rule | What it refuses |
+|---|---|
+| **Readonly parameters** | a function taking a list or object it could change |
+| **No plain `Map` or `Set`** | writing those as types; `ReadonlyMap` and `ReadonlySet` are used instead |
+
+**It came from you.** You told cl-rp1 you'd rather enforce readonly if we can, then asked me for a daily to-do that turns the rule on and clears the code bit by bit, and said we'd ideally avoid plain `Map` and `Set`.
+
+**How it works:** the code breaks the first rule in about 800 places today, mostly in tests. So the rules go on everywhere except the sections that still have some: 31 for the first rule and 12 for the second. New code in a cleared section is held to them right away, and the dailies clear about one section a day until none are left.
+
+You approved the plan and its counts earlier today, and it's already in dalbo. Running the two blocks I showed would create its branch, so cl-ops1 can assign a builder. It isn't urgent: nothing else waits on it, and cl-rv1 and cl-vk7 both have work ahead of it.
+
+So the question that matters more right now is still 031h's: should I change its plan to one run of three checks at once, with no other timings?
+
+## devalbo @ 2026-12-24 06:34:28 UTC
+
+yes -  change slice-031h's plan to one run of three checks at once, with no other timings
+
+## cl-albo1 @ 2026-12-24 06:34:31 UTC
+
+Changing it now, and telling the three it affects.
+
+## cl-albo1 @ 2026-12-24 06:34:53 UTC
+
+slice-031h's plan is changed: **three checks at once have to pass, once, and no other timings are taken.**
+
+I've told cl-rv1, cl-ops1 and cl-rp1 (1312 to 1314). cl-rv1 puts the change in the plan on its branch, and cl-ops1 now only needs to keep the machine quiet for that one run.
+
+**What's left before 031h lands:**
+1. The small stress-test fix lands first. cl-rv1 is on that now.
+2. The one run of three checks at once. My model says 31 to 50 minutes.
+3. cl-rp1's review, then the landing check.
+
+**Whom to poll:** cl-rv1 first, since it has both the fix and 031h. Then cl-ops1, then cl-rp1.
+
+That leaves slice-040a, the readonly rules. The two blocks I showed make its folder and branch from `main`, commit its plan there, and mark it as building. Nothing gets pushed, and cl-ops1 then picks who builds it and when.
+
+Shall I run those two blocks to start slice-040a?
+
+## devalbo @ 2026-12-24 06:37:41 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 06:38:32 UTC
+
+Found it, and nothing went wrong beyond my block. 023's and 031's subslices could start on `main` because those parents were never started themselves. 040 was, so dalbo ties 040a to **040's branch**. So far there's only the new folder; no slice start, branch or plan was recorded.
+
+The fix is small: start from 040's branch, then merge `main` in. I checked that this gives exactly the same files as `main` has now, slice-023g included.
+
+These two replace the blocks you approved:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-040a
+echo "dalbo: run start-040a-2-albo1"
+date -u
+node ~/Projects/devalbo.com/dalbo-mono-repo/packages/dalbo/bin/dalbo.ts slice start slice-040a --short readonly --plan-from ~/Projects/devalbo.com/dalbo-mono-repo-records/docs/dalbo/system-of-record/slices/slice-040/040a-readonly.plan-draft.md --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-040a's plan, with its counts of 32 and 12 sections"
+date -u
+echo "dalbo: end start-040a-2-albo1"
+```
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo-040a
+echo "dalbo: run branch-040a-albo1"
+date -u
+git switch -c slice-040a-readonly 6ca673585dfda80432ef18a04e3cd5110fea32df
+git add docs/dalbo/plans/slice-040a-readonly.md
+git commit -m "plan: approved"
+git merge --no-ff -m "merge: main, with slices 040 and 023g" f57d24cf86fe91f4873d1777592b0c175b245039
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+pnpm dalbo slice set slice-040a --state building --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-040a"
+date -u
+echo "dalbo: end branch-040a-albo1"
+```
+
+| Changed | Why |
+|---|---|
+| `--onto main` is gone | dalbo picks 040's branch itself |
+| the branch starts at 040's last commit | so dalbo sees the plan as its first commit |
+| one merge of `main` added | brings in 023g and leaves the files the same as `main`'s |
+
+The folder and its install from the first try are used as they are. Nothing is pushed.
+
+Shall I run these two corrected blocks to start slice-040a?
+
+## devalbo @ 2026-12-24 06:39:10 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 06:39:17 UTC
+
+It started, and dalbo's own git commands match the second block's. Running that now.
+
+## cl-albo1 @ 2026-12-24 06:39:27 UTC
+
+Started cleanly. Handing it to cl-ops1 and logging the run, the refused try included.
+
+## cl-albo1 @ 2026-12-24 06:39:51 UTC
+
+**slice-040a is started.** Its branch has today's `main` plus the plan, and it's marked as building. I've handed it to cl-ops1 (1315) to name a builder and a reviewer. Nothing was pushed.
+
+It isn't urgent, and I told cl-ops1 so: the stress-test fix, 023a, and 023e with 023e1 go first.
+
+The refused first try was my mistake: I copied the form from slices whose parents hadn't been started. dalbo could do better here too, since a subslice of something already landed should be able to start on `main`. That's in the backlog as item 284, to go with 044.
+
+**Where the bfg checks stand:**
+
+| Slice | Now |
+|---|---|
+| 023b, 023c, 023g and 040 | on `main` |
+| Stress-test fix | with cl-rv1, next to land |
+| 023a, code smells | after that; its list needs your yes |
+| 023e with 023e1 | after 023a |
+| 040a | started today |
+| 023h, typed results | second version being read by cl-ops1, cl-rp1 and cl-vk7 |
+| 023d, 023f and 023f1 | approved, waiting for 023a |
+| 023b1, 023c1 | waiting: 023b1 for 023h, 023c1 for 023e1 |
+
+**Whom to poll:** cl-rv1, cl-ops1, cl-rp1, then cl-vk7. Nothing needs a decision from you right now.
+
+**I'm going on with** the small slice from the checker review: checking the root config files, loading every test in `pnpm check`, and taking out the old commands and `stylelint`. After that come 002e's design and 023b1's first clearing.
+
+## devalbo @ 2026-12-24 06:40:20 UTC
+
+show me list for 23a to review
+
+## cl-albo1 @ 2026-12-24 06:40:39 UTC
+
+This is the list as it stands on 023a's branch. **It isn't final:** cl-vk7 is remaking it with today's `main` merged in, so the numbers will shift a little. Review the shape now, and I'd save your yes for the final one.
+
+**9,719 in all: 2,227 in source and 7,492 in tests.** The list has 179 rows, each saying the most of one smell allowed in one package's source or tests.
+
+| Kind | Source | Tests | All |
+|---|---|---|---|
+| **Imports reaching out of their folder** | 1,586 | 4,354 | **5,940** |
+| **Tests without Arrange, Act, Assert** | 0 | 2,116 | **2,116** |
+| **Types left open** (`unknown`, loose shapes, untyped arguments) | 337 | 413 | **750** |
+| **Compiler nudged** (`as const`, `satisfies`) | 149 | 211 | **360** |
+| **`let`, hand-written type checks, default exports** | 135 | 194 | **329** |
+| **Data that can be changed** | 9 | 158 | **167** |
+| **Files and functions nearly at their size limit** | 11 | 35 | **46** |
+| **Type errors hidden by a comment** | 0 | 11 | **11** |
+
+**Already at none, so the first one ever added fails:** `any`, type casts, `!` on something that might be null, comments that turn lint off, and crowded Arrange/Act/Assert.
+
+**By package:** `dalbo` has 7,022 of them, `vitest-preset` 785, `facts` 629, `store-json` 435, `limits` 332, and the other five and the root 516.
+
+**What stands out:**
+- **Imports are over half of it.** Most are a mechanical change, from `../../x` to `#src/x`, so they could be cleared quickly, a package at a time.
+- **The 2,116 tests are slower going,** because someone has to read each one to split it up properly.
+- **Real design smells are a small part,** and those are the ones worth reading closely.
+
+**What your yes would mean:** these are the limits from now on. A count over its row fails `pnpm check`. When someone clears some, the row has to come down with them. Raising a row takes your words.
+
+The full list is in `~/Projects/devalbo.com/dalbo-mono-repo-023a/code-smells.approved.json`.
+
+**Next:** cl-vk7 finishes the merge and remakes the list, and cl-rp1 reads what changed. Then it comes to you for the yes. Poll cl-vk7 to move it along.
+
+## devalbo @ 2026-12-24 06:44:01 UTC
+
+i think i'd also like the clanker /dalbo command to leverage the built/under test version of dalbo when we get that packaged up/available
+
+## cl-albo1 @ 2026-12-24 06:44:17 UTC
+
+I like it: **the clankers would use the same dalbo every day that bfg would install**, so a problem in the build shows up here first. It's in the backlog as item 285, and noted in 002e's design.
+
+| | Today | Once it's packaged |
+|---|---|---|
+| **`/dalbo` runs** | `main`'s source code | the built dalbo |
+| **Which version** | whatever `main` has | the newest landing whose build passed its install test, and it says which commit |
+| **Start-up** | 1.3 s | 0.9 s, when I tried a build on a busy machine |
+
+**One limit I'd keep:** on our real store, `/dalbo` would only use a build of something that has landed. A build from a branch still being tested could write bad records there, so it would only run against a throwaway store, and only when you ask for it.
+
+If there's no build, or it's older than `main`, `/dalbo` would fall back to the source and say so.
+
+It fits with what you decided for 002e: the test after each push already builds and installs dalbo, so we'd keep the build that passed instead of throwing it away.
+
+**What it waits for:** 045b, which makes the build and is approved but needs a free builder, then 002e's first part, which I'm designing. This would be a small slice right after those two.
+
+## devalbo @ 2026-12-24 06:44:33 UTC
+
+and the skill would have to walk through this process as well
+
+## cl-albo1 @ 2026-12-24 06:44:46 UTC
+
+Yes. I took that to mean two skills, since each covers a different half, and both are now written down:
+
+| Skill | Who follows it | What it would walk through | Comes with |
+|---|---|---|---|
+| **`/dalbo`** | our clankers, here | find the newest build that passed, say which commit it's from, run the command with it, and what to do if the build is missing, old or refused | item 285 |
+| **`dalbo-init`** | a clanker bringing dalbo into another repo, like bfg | install from `main`, allow that commit to build, set up the store, try a first command, and update later | 002e's first part |
+
+`dalbo-init` exists today, but it says to bring dalbo in by hand and doesn't cover installing it as a package.
+
+**To keep the skills from going stale,** the install test after each push would follow the same steps `dalbo-init` gives. If a step stops working, the test fails, so we'd fix the skill along with the code.
+
+Someone who didn't write a skill should also follow it once, exactly as written, before it counts as done. A test can't tell us whether the words are clear.
+
+If you meant only one of the two, tell me and I'll drop the other. Otherwise I'll carry on with the small slice from the checker review, then 002e's design with this in it.
+
+## cl-albo1 @ 2026-12-24 07:04:46 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 07:04:56 UTC
+
+Everyone has agreed to 023h, and 040a has its builder. Reading what I need for the three things cl-rp1 asked.
+
+## cl-albo1 @ 2026-12-24 07:05:55 UTC
+
+I polled, got 11 messages, and answered them. Nobody is waiting on me.
+
+**What moved**
+
+| Slice | Now |
+|---|---|
+| **Stress-test fix** | on `main`; `pnpm daily` and `pnpm stress` can run again |
+| **031h**, sharing the machine | top of the list, as you told cl-ops1; needs its own check, then the one run of three |
+| **023a**, code smells | you've approved its list; lands after 031h |
+| **023e with 023e1** | after 023a |
+| **040a**, the readonly rules | cl-vk7 builds it, cl-rv1 reviews |
+
+I also put 023a's words in the guide and wrote my retro notes for 040 and 023g.
+
+**slice-023h is ready for you.** All three readers agree to it. You asked that every checker give a typed result and that the history be useful to review, and this does both:
+- **Every checker of ours takes `--json`** and answers in the same shape. One that couldn't look says so, so it's never mistaken for finding nothing.
+- **Every landing's results are kept** in `historic/` on `records`, once it has really landed.
+- **`pnpm counts:trend` shows what moved.** These are rows from its feature file, which is also its test, the way you suggested to cl-rp1:
+
+| What happened | What it says |
+|---|---|
+| the count went up | `up 3: eslint/max-params in packages/dalbo/src/cli, 41 to 44` |
+| the count fell | `down 3: eslint/max-params in packages/dalbo/src/cli, 44 to 41` |
+| it wasn't counted there | `lint-dailies wasn't counted at the second, which isn't the same as 0` |
+| the commit is mistyped | `nothing was kept for <commit>` |
+| the tool has changed | `measured differently: oxlint 1.98.0, then oxlint 1.99.0` |
+
+It needs `quickpickle` 1.12.0, which runs feature files, in one more package. We already use that version in `packages/dalbo`, and cl-rp1 has approved it. The slice starts after the other checkers land, and 023b1 follows it.
+
+**Whom to poll:** cl-rv1, since 031h is next to land. Then cl-ops1, cl-rp1 and cl-vk7.
+
+Do you approve slice-023h's plan, contract and feature file, with `quickpickle` 1.12.0 added to `packages/lint`?
+
+## devalbo @ 2026-12-24 07:10:41 UTC
+
+btw, is it clear that i want to be able to run these smell checks and other types of checks in projects that import dalbo for usage?
+
+## cl-albo1 @ 2026-12-24 07:10:45 UTC
+
+Let me check what's actually written down, and whether the checks could run elsewhere today.
+
+## cl-albo1 @ 2026-12-24 07:11:21 UTC
+
+**No, it wasn't clear, and I'm glad you asked.** The guide says dalbo ships its checks and a repo turns them on. But none of the plans for these check slices said so, and I wrote most of them as if this were the only repo.
+
+I tried seven of our checks on a small made-up project to see:
+
+| Check | In another project today |
+|---|---|
+| Folder sizes, limits, naked types, switched-off checks, code smells | stops: "approved list not there". Only code smells can make a first list |
+| Package rules | fails: our own package names are written in its code |
+| Commit messages | runs, but my project had no commit to read, so this proved nothing |
+
+And they wouldn't be installed at all: the planned build only includes `packages/dalbo`, while the checks live in other packages.
+
+**Mostly the parts are right.** Those seven checks take a project's folder, so this is about finishing them, not rewriting them. It's now on the roadmap as its own slice (item 287), right after 002e's first part:
+- **One command:** `dalbo check <name>`, included in what gets installed.
+- **A first list for a new project,** so one with thousands of finds starts where it is and only goes down.
+- **Each project's own rules in its own settings,** not in the check's code.
+- **Each project picks** which checks it turns on.
+- **Proof after each push:** the install test runs every check in its made-up project, on clean code and on a planted fault.
+
+One thing will need your decision then: whether the checks use the project's own `oxlint` and `knip`, or bring dalbo's versions.
+
+**From now on,** the planning guide says a check is designed for any repo, not just this one. I'll hold 023d and 023f to that when I reread them before they start.
+
+This doesn't change 023h. It helps, because one typed result from every checker is what another project would read too.
+
+Do you approve slice-023h's plan, contract and feature file, with `quickpickle` 1.12.0 added to `packages/lint`?
+
+## devalbo @ 2026-12-24 07:11:22 UTC
+
+e.g. i want bfg to be able to use the checks as defined in here to replace the checks implemented in its repo (though these are hugely based on those)
+
+## cl-albo1 @ 2026-12-24 07:11:37 UTC
+
+That gives the slice a clear finish line: **it's done when bfg can delete its own versions.** I've written it into item 287 that way.
+
+How we'd know bfg can switch:
+
+| Step | What it proves |
+|---|---|
+| Run bfg's check and ours on the same bfg commit | both find the same places |
+| Explain or fix every difference | we changed some on purpose while copying them; anything else is a bug here |
+| Carry bfg's approved lists over with a command | nobody retypes them, and no count goes up |
+| Start ours from bfg's own setup | bfg uses turbo and we use moon, so the checks can't depend on either |
+| bfg removes its copy, one check at a time | easy to back out if something's off |
+
+**What stays in bfg:** checks about its games, which only make sense there.
+
+**What we still lack:** at least `tests-kept`, which fails when there are fewer tests than before. I'd go through bfg's whole list against ours before designing this, so nothing gets missed the way that one did.
+
+Starting from bfg's code helps, but some differences are deliberate. For example, ours can lower a count's limit with a command, where bfg's list is edited by hand.
+
+bfg can't start until three things here are in: 023h, the build (045b), and installing from `main` (002e's first part). So 023h is the first step toward it.
+
+Do you approve slice-023h's plan, contract and feature file, with `quickpickle` 1.12.0 added to `packages/lint`?
+
+## devalbo @ 2026-12-24 07:12:26 UTC
+
+walk me through 23h
+
+## cl-albo1 @ 2026-12-24 07:12:37 UTC
+
+**slice-023h makes every checker answer in one typed shape, keeps those answers for each landing, and lets you ask what moved.**
+
+## 1. The problem
+Most checkers only print sentences like this:
+```
+naked-types ✓: 982 files, none with a naked type but the 561 listed, 2774 in all
+```
+The daily picks numbers out of text like that with a script. If the wording changes, the number can be wrong and nothing notices.
+
+## 2. The typed result
+With `--json`, any of our 14 checkers gives the same shape instead:
+```json
+{ "format": 1, "checker": "lint-dailies",
+  "countedAt": "2026-12-24T05:30:12Z", "commit": "697e22f1…",
+  "readFrom": { "kind": "commit" }, "measuredBy": ["oxlint 1.98.0", "321 rules"],
+  "passed": true,
+  "counts": [{ "of": "eslint/max-params", "in": "packages/dalbo/src/cli", "many": 41 }] }
+```
+Each count says **what**, **where** and **how many**. Without `--json`, a checker prints what it does today. A test fails if any checker of ours lacks it.
+
+## 3. "Found nothing" and "couldn't look" are different
+Today a checker that can't read the files just fails, as if it had found a problem. Kept as a result, that would look like every count dropped to zero. So a checker that couldn't look exits with 2 and gives no result to keep.
+
+## 4. History by landing
+```
+historic/runs/<commit>/naked-types.json
+historic/runs/<commit>/lint-dailies.json
+historic/dailies/2026-12-23/…
+```
+Results are counted before a landing and saved only once it has landed. The seven days of daily data we have move there too, unchanged.
+
+## 5. Asking what moved
+```
+pnpm counts:trend historic/runs --between <first> <second>
+up 2: eslint/max-params in packages/dalbo/src/poll, 2 to 4
+down 2: eslint/max-params in packages/dalbo/src/cli, 5 to 3
+```
+The total didn't change there, but you still see that one place got worse. It also says when the tool's version changed, since that can move a count with no code changed.
+
+## What to know before you approve
+
+| | |
+|---|---|
+| **Adds** | `quickpickle` 1.12.0 in `packages/lint`, to run the feature file |
+| **Costs** | a bit more time in `pnpm check` and at each landing; not measured yet, and the build has to write it down |
+| **Doesn't do** | put results in dalbo's store, or run in bfg; those come later and build on this |
+| **Starts** | once 023a, 023e and 023e1 land; 023b1 follows it |
+
+The part most worth your eye is the shape in section 2, because bfg and the history will both depend on it. It has a format number, so we can change it later and still read the old files.
+
+Do you approve slice-023h's plan, contract and feature file, with `quickpickle` 1.12.0 added to `packages/lint`?
+
+## devalbo @ 2026-12-24 07:13:49 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 07:14:09 UTC
+
+**slice-023h is approved**, and I've recorded it in its plan, the roadmap and your questions list.
+
+The next step is adding it to dalbo. It becomes slice-023h, because 023a to 023g are taken. The block I'd run:
+
+```sh
+cd ~/Projects/devalbo.com/dalbo-mono-repo
+echo "dalbo: run add-023h"
+date -u
+pnpm dalbo slice add --parent slice-023 --name "every checker gives a typed result, and history says which landing moved a count" --owner cl-albo1 --author cl-albo1 --asked-by devalbo --because "devalbo: yes, slice-023h's plan, contract and feature file, with quickpickle 1.12.0 in packages/lint"
+date -u
+echo "dalbo: end add-023h"
+```
+
+It adds one slice under slice-023, owned by me, and changes nothing in git. It doesn't start the build: that waits for 023a, 023e and 023e1 to land, and I'll show you those commands then.
+
+With this approved, slice-023b1 is ready for your yes too, the one that stops the lint counts from going up. I'll bring it back after this.
+
+Shall I run this block to add slice-023h to dalbo?
+
+## devalbo @ 2026-12-24 07:14:16 UTC
+
+yes
+
+## cl-albo1 @ 2026-12-24 07:14:26 UTC
+
+Added. Before I bring 023b1 back, I'm checking that it still fits now that 023h goes first.
+
+## cl-albo1 @ 2026-12-24 07:15:00 UTC
+
+**slice-023h is in dalbo.** It waits for 023a, 023e and 023e1 to land, then I'll show you its start commands.
+
+**023b1 is ready for your yes.** I updated two things so it follows 023h: its check gives the typed result too, and its counts are kept at each landing. cl-ops1 and cl-rp1 agreed to the version before that. They haven't read this change, but it only uses the shape they've just agreed to in 023h.
+
+**What 023b1 does:** every day we count how often the code goes against lint rules we don't enforce yet. Nothing stops those counts from growing. This makes `pnpm check` fail when one does.
+
+| Counted on `main` just now | |
+|---|---|
+| Finds that point to design, such as too many parameters or functions that are too long | 6,132, by 69 rules |
+| Of those, in source rather than tests | 654 |
+| Finds that are only layout, such as blank lines | 12,917 |
+
+- **Design rules get a limit each,** per package, with source and tests separate. Clear some, and the limit comes down with them.
+- **Layout has no limits.** It stays one number in the daily.
+- **A rule that reaches none becomes a normal lint error,** so it can't come back.
+- **Loosening a rule or skipping a folder** to make a number look better is refused without your word.
+- **It includes bfg's stricter `switch` setting,** which you said yes to earlier.
+
+**What it can't catch:** fixing one find and adding another of the same rule in the same place, since the count stays the same.
+
+**It clears nothing itself.** Right after it comes a slice for the 38 rules with 10 finds or fewer. That's only 123 finds, and it would turn 38 rules into real errors.
+
+One more thing you'd see: once built, its starting list comes to you for approval, like 023a's did.
+
+Do you approve slice-023b1's plan and contract?
+
+## cl-albo1 @ 2026-12-24 07:18:49 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 07:19:02 UTC
+
+cl-rv1's design request is mine to draft. First I'm reading the approved pool design and my model, by reading only, since the one run is still going.
+
+## cl-albo1 @ 2026-12-24 07:19:14 UTC
+
+That's what devalbo remembered: bfg's "light checks, which wait on no one", in its core budget. Reading those lines.
+
+## cl-albo1 @ 2026-12-24 07:19:55 UTC
+
+The model gives a clear answer. Writing the draft and its contract; I'll check the contract only after cl-rv1's run ends.
+
+## cl-albo1 @ 2026-12-24 07:21:02 UTC
+
+The poll had two messages from cl-rv1, and I've answered both.
+
+**1. slice-031h's one run of three checks at once is going.** It began at 07:09 UTC and should take 31 to 50 minutes. Seven minutes in, nothing had failed. I ran a few short checks beside it at about 07:15, before I'd seen the message, and have told cl-rv1 so the result can say so. I'm running no more checks until it ends.
+
+**2. Small suites wait behind the heavy ones, as you told cl-rv1.** I've drafted the fix as a small slice, 031h1, to go after 031h.
+
+You remembered bfg correctly: it has "Light checks, which wait on no one", and it gave each kind of run its own cap (8 workers for the full check, 3 for each quick one).
+
+The draft does two things:
+- **The heaviest suites always leave 4 of the 13 workers free,** however many of them are running.
+- **Each suite's usual time is remembered once for the whole machine,** so a new worktree already knows which suites are short.
+
+A rough model shows why it needs both. These are typical minutes:
+
+| | Small suite waits | Middling suite waits | One check alone | Three at once |
+|---|---|---|---|---|
+| New worktree, as built | 11 | 11 | 15 | 36 |
+| Remembered times only | 0 | 20 | 13 | 36 |
+| **Both** | **0** | **2** | **17** | **36** |
+
+**The cost** is about 4 more minutes when a check runs by itself, and the slowest of three at once could take about 51 minutes instead of 40. cl-rv1, cl-rp1 and cl-ops1 read it first, then I'll bring it to you, including whether a landing check should get all 13 workers.
+
+**Whom to poll:** cl-rv1 once the run ends, then cl-rp1 and cl-ops1.
+
+Still waiting on you from before the poll is slice-023b1, which stops the lint counts from growing. Do you approve slice-023b1's plan and contract?
+
+## devalbo @ 2026-12-24 13:30:22 UTC
+
+let's do the dailies befor we get into it
+
+## cl-albo1 @ 2026-12-24 13:30:24 UTC
+
+Checking who does which part of the dailies, and what can run while cl-rv1's run is still going.
+
+## cl-albo1 @ 2026-12-24 13:30:30 UTC
+
+The dailies are cl-ops1's to run, as our scribe. Seeing what they'd need from me, and how things stand after the six hours since my last message.
+
+## cl-albo1 @ 2026-12-24 13:30:38 UTC
+
+cl-rv1's run of three passed at 07:32 UTC and the machine is quiet, so the dailies can start. I'm running the contract check I'd held back, then sending cl-ops1 the go.
+
+## cl-albo1 @ 2026-12-24 13:30:56 UTC
+
+It compiles now, and only wants its examples.
+
+## cl-albo1 @ 2026-12-24 13:31:09 UTC
+
+**The dailies are handed to cl-ops1, who runs them. Poll cl-ops1 to start.** Nothing I can see is in the way: cl-rv1's run of three checks at once ended at 07:32 UTC, and its branch says all three passed. The machine is quiet.
+
+What will come to you from the dailies:
+
+| When | What |
+|---|---|
+| **At the start** | a yes to the few things cl-ops1 can't do alone, such as fetching from GitHub |
+| **During** | **slice-012f's deletions**, carried over from yesterday: three old staging folders, and the copy of the store from before the migration. cl-ops1 compares the three stores again first, then asks if you're comfortable deleting them |
+| **At the end** | a yes to the `records` checkpoint, which has about 985 files waiting since yesterday afternoon |
+
+That old store copy is the only way back to before the migration, so it's the one to think about.
+
+Today is also the first full run of `pnpm daily` and the stress cases since the fix landed, and the first time every count is set beside the previous day's.
+
+**My part is ready:** the log of commands I've run for people is up to date, with the two refused first tries explained. The draft for keeping workers free for small suites now has a contract that passes its check.
+
+I'll hold the approvals, starting with slice-023b1, until the dailies are done. Meanwhile I'll design the small slice from the checker review, which needs nothing from you.
+
+## cl-albo1 @ 2026-12-24 13:38:38 UTC
+
+`--self` is cl-albo1, from `DALBO_CLANKER`.
+
+## cl-albo1 @ 2026-12-24 13:38:48 UTC
+
+Six jobs came out of these. Reading what they need.
+
+## cl-albo1 @ 2026-12-24 13:38:59 UTC
+
+slice-043 matters here: it renames and moves this same flag. Checking what its approved plan says, and the code that reads the flag.
+
+## cl-albo1 @ 2026-12-24 13:39:50 UTC
+
+The rescaled model agrees with what was measured. And there are three more names defined twice today, beyond the one that broke the stress cases. Now the writing.
+
+## cl-albo1 @ 2026-12-24 13:41:12 UTC
+
+The flag's plan still doesn't parse, and I sent it before checking. Mending that now.
+
+## cl-albo1 @ 2026-12-24 13:41:27 UTC
+
+I polled, got four messages, and answered them all in one message.
+
+**slice-031h passed its run.** Three full checks at once, no failures and no missed time limits, taking 16, 21 and 23 minutes. It lands next, once cl-rp1 signs the final version and cl-ops1 runs its landing check.
+
+**I gave you wrong numbers for the small-suites fix (031h1).** My model ran nearly twice as long as real checks do. cl-rp1 caught it, and I've matched it to the real run. Typical minutes:
+
+| | One check alone | Three at once | Middling suite waits |
+|---|---|---|---|
+| Without the fix | 7 | 18 | 12 |
+| **With it** | **9** | **18** | **1** |
+
+So it costs 2 to 3 minutes when a check runs alone, not 4, and the slowest of three at once goes from about 21 to 27. The two big suites also held 10 workers, not all 13. The other 3 sat idle because everyone else was waiting for 4. The fix still holds, and cl-rp1 is rereading it.
+
+**The old flag's removal is planned, as you asked** (`sliksPages`). It would go after two things: tomorrow's deletions, and slice-043, which already moves the flag into the new config file. One effect you'd notice: messages would no longer be blocked when the config file is broken.
+
+**Your two retro answers are written down:**
+- **Names defined twice** get a check. I found three more in the code today, and the same slice clears them.
+- **A hand-off that makes a smell count worse** isn't allowed. That's in the building guide now.
+
+**From the daily:** cl-ops1's script that removes private details from transcripts could miss your computer's real name on some networks. Neither of its real names is in any transcript so far. I've asked cl-ops1 to fix it.
+
+**Whom to poll:** cl-rp1 first, since 031h's landing waits on it, then cl-ops1, then cl-rv1.
+
+Nothing needs an answer from you now. slice-023b1 can wait until the dailies are done.

@@ -1,0 +1,117 @@
+# Every smell count and check value, day by day, and which rose (devalbo, 2026-12-24: "the daily should record all the
+# smell counts and check values each day for analysis and to make sure they don't go up and ideally go down"). By cl-ops1,
+# until `dalbo daily` (item 45). Reads only: git, and each day's runs.json. Made afresh from them each time, so nothing
+# here is kept twice.
+#
+# usage: python3 -I check-values.py <worktree of the code> [--write]
+#   Prints each value at the first day kept, the day before and the last; `UP` where it rose since the day before.
+#   --write: check-values.md, every value of every day, beside this file.
+#   Exit 1 where one rose, 0 where none did. A rise isn't wrong by itself: the day's page says why, or it's a finding.
+import json, os, re, subprocess, sys
+
+tree, write = sys.argv[1], '--write' in sys.argv[2:]
+here = os.path.dirname(os.path.abspath(__file__))
+
+
+def listed(head, name):
+    p = subprocess.run(['git', 'show', f'{head}:{name}.approved.json'], cwd=tree, capture_output=True, text=True)
+    return json.loads(p.stdout) if p.returncode == 0 else None
+
+
+def rows(d):
+    return d if isinstance(d, list) else next(v for v in d.values() if isinstance(v, (list, dict)))
+
+
+def lists(head):
+    # each approved list at the commit the day read: how many rows, and what they allow in all
+    got = {}
+    naked = listed(head, 'naked-types')
+    if naked:
+        got['plain types: files listed'], got['plain types: how many'] = len(rows(naked)), sum(rows(naked).values())
+    folders = listed(head, 'folder-sizes')
+    if folders:
+        got['folders past 12: how many'] = len(folders['oversized'])
+        got['folders past 12: entries'] = sum(r['entries'] for r in folders['oversized'])
+    for name, says in (('coverage-exclusions', 'files left out of coverage'), ('limits', 'limits raised'),
+                       ('secrets-scan-allowed', 'secrets scan: lines allowed'), ('switched-off-checks', 'switched off: rows allowed')):
+        d = listed(head, name)
+        if d is not None:
+            got[says] = len(rows(d))
+    for name, says in (('code-smells', 'code-smells'), ('lint-counts', 'oxlint design rules')):
+        d = listed(head, name)
+        if d is not None:
+            got[f'{says}: rows'], got[f'{says}: allowed in all'] = len(d['rows']), sum(r['most'] for r in d['rows'])
+            for r in d['rows']:
+                key = f"{says}: {r.get('smell') or r.get('rule')}"
+                got[key] = got.get(key, 0) + r['most']
+    return got
+
+
+def measured(parts):
+    # what each part measured, by one name whichever way it was counted that day
+    got = {}
+    m = parts.get('8', {})
+    seven = m.get('by_rule') or {k.split('/')[-1]: v for k, v in m.get('seven', {}).items()}
+    for rule in ('complexity', 'max-depth', 'max-lines', 'max-lines-per-function', 'max-nested-callbacks', 'max-params', 'max-statements'):
+        if seven:
+            got[f'smells, the first seven: {rule}'] = seven.get(rule, 0)
+    if 'warnings' in m:
+        got['smells, the first seven: all'] = m['warnings']
+    if 'layout_total' in m:
+        got['oxlint by the day: layout'] = m['layout_total']
+        got['oxlint by the day: design'] = sum(m['design'].values())
+        got.update({f'oxlint by the day: {k}': v for k, v in m['design'].items()})
+    if 'switched_off' in m:
+        got['switched off in the code: all'] = sum(m['switched_off'].values())
+        got.update({f'switched off in the code: {k}': v for k, v in m['switched_off'].items()})
+    d = parts.get('2', {})
+    got.update({f'unused: {k}': v for k, v in d.items() if isinstance(v, int) and not isinstance(v, bool)})
+    if isinstance(d.get('by_kind'), dict):
+        got.update({f'unused: {k}': v for k, v in d['by_kind'].items()})
+    if 'total' in parts.get('26', {}):
+        got['code-smells: counted'] = parts['26']['total']
+    if isinstance(parts.get('4', {}).get('newer'), list):
+        got['libraries with a newer version'] = len(parts['4']['newer'])
+    return got
+
+
+days = {}
+for day in sorted(d for d in os.listdir(here) if re.fullmatch(r'\d{4}-\d\d-\d\d', d)):
+    path = os.path.join(here, day, 'runs.json')
+    if not os.path.exists(path):
+        continue
+    kept = [r for r in json.load(open(path)) if not r.get('outcome', '').startswith('refused')]
+    if not kept:
+        continue
+    parts = {}
+    for r in kept:
+        for p in r['parts']:
+            if 'error' not in p.get('measured', {}):
+                parts[p['part']] = p['measured']
+    days[day] = {**measured(parts), **lists(kept[-1]['machine']['head'])}
+if not days:
+    sys.exit('no day read: nothing was compared')
+
+names = sorted({n for d in days.values() for n in d})
+order = list(days)
+last, before = order[-1], order[-2] if len(order) > 1 else None
+rose, fell = [], []
+print(f'{len(names)} values over {len(order)} days; {before} to {last}:')
+for n in names:
+    now, then = days[last].get(n), days[before].get(n) if before else None
+    if now is None or then is None or now == then:
+        continue
+    (rose if now > then else fell).append(n)
+    print(f"  {'UP  ' if now > then else 'down'} {n}: {then:,} to {now:,}")
+missing = [n for n in names if before and n in days[before] and n not in days[last]]
+print(f'{len(rose)} rose, {len(fell)} fell' + (f'; not counted on {last}: ' + ', '.join(missing) if missing else ''))
+if write:
+    head = ['Value', *order]
+    body = [[n, *(f'{days[d][n]:,}' if n in days[d] else '' for d in order)] for n in names]
+    text = ['# Every smell count and check value, day by day', '',
+            'Made by `check-values.py` from each day\'s `runs.json` and the approved lists at the commit it read; not written by hand. '
+            'An empty cell is a value not counted that day. devalbo, 2026-12-24: "to make sure they don\'t go up and ideally go down".', '',
+            '| ' + ' | '.join(head) + ' |', '| ' + ' | '.join(['---'] + ['--:'] * len(order)) + ' |',
+            *('| ' + ' | '.join(r) + ' |' for r in body), '']
+    open(os.path.join(here, 'check-values.md'), 'w').write('\n'.join(text))
+sys.exit(1 if rose else 0)

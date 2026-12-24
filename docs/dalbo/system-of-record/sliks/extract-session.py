@@ -2,9 +2,24 @@
 # Kept: devalbo's prompts (and those sent while the agent was working), the agent's questions and
 # devalbo's answers to them, and the agent's replies. Left out: tool calls and their output,
 # system context, thinking. Personal details replaced. Not cleaned up or formatted.
-import json, sys, re, socket
+import json, sys, re, subprocess
 
 src, out = sys.argv[1], sys.argv[2]
+
+def machine_names():
+    # The machine's real names, by scutil. `hostname` gives the network's word for it, which may be just "Mac" (2026-12-24).
+    # With no real name read, nothing is written: a transcript could have it in.
+    names = set()
+    for key in ('ComputerName', 'LocalHostName'):
+        try:
+            name = subprocess.run(['scutil', '--get', key], capture_output=True, text=True).stdout.strip()
+        except OSError:
+            name = ''
+        if name.lower() in ('', 'mac', 'localhost'):
+            sys.exit(f"extract-session: the machine's {key} can't be read, so no transcript is written")
+        names.add(name)
+    return sorted(names, key=len, reverse=True)
+
 RED = [
     (re.compile(r'ajboehmler@gmail\.com'), '<email withheld>'),
     (re.compile(r'Albert Boehmler'), 'devalbo'),
@@ -13,7 +28,7 @@ RED = [
     # A pasted shell prompt, `user@machine folder %` (or `$`, `#`): user and machine withheld (cl-ops1 msg 159).
     (re.compile(r'\b[A-Za-z0-9._-]+@[A-Za-z0-9._-]+(?= \S+ [%$#](?:\s|$))'), '<user>@<host>'),
     # The machine's own name wherever else it shows, read from the machine, never written here.
-    (re.compile(r'\b' + re.escape(socket.gethostname().split('.')[0]) + r'(?:\.local)?\b'), '<host>'),
+    *((re.compile(r'(?<!\w)' + re.escape(n) + r'(?:\.local)?(?!\w)', re.I), '<host>') for n in machine_names()),
 ]
 
 def red(t):

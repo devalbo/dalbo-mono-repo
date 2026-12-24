@@ -24,6 +24,7 @@ folder: its tests call its functions directly, so counted as unit); **integratio
 | 2026-12-21 | `197d35f` | 1829 | 425         | 28  | 58       | 2340 |
 | 2026-12-22 | `c7c8363` | 2451 | 724         | 28  | 85       | 3288 |
 | 2026-12-23 | `415819e` | 2800 | 962         | 28  | 85       | 3875 |
+| 2026-12-24 | `3912aa0` | 3633 | 1011        | 28  | 89       | 4761 |
 
 Unit: dalbo 299, brands 55. Integration: `bin.test.ts` 7, scenarios 86. The first count, so every
 test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tests on `main` then).
@@ -44,11 +45,13 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 2026-12-23: unit dalbo 1783, brands 61, facts 176, limits 81, store-evolu 85, store-json 227, store-sqlite 171, vitest-preset 216; integration 339 tests under `tests/integration/` (dalbo 130, store-tests 209) and 623 scenarios, 238 new by name: 199 are the one shared test every store is held to, on each set of stores (slice-031a, 031b), and 13 are scenarios. None gone, property and e2e with none new. **Counted from a listing,** `dailies/list-tests.py`, each config run with every body skipped, at `415819e9`; names compared without their tags, which slice-031f rewrote. 2,620 scenario runs, each store set counted. **Not in the table: 104 seam tests,** as on the 22nd.
 
-## Integration, by name (962)
+2026-12-24: unit dalbo 1969, vitest-preset 526, limits 418, store-json 227, facts 176, store-sqlite 171, store-evolu 85, brands 61; integration 356 tests under `tests/integration/`, 655 scenarios; not in the table, 104 seam tests; counted from `pnpm daily`'s reports at `3912aa0c`, `main`'s head, by `dailies/count-tests.py`. New since the last daily: 49 integration, 32 of them `view.feature`'s (slice-039), 10 `compileCache.test.ts`'s (slice-031c), 4 property, no e2e; none gone.
+
+## Integration, by name (1011)
 
 **`docs/dalbo/features/cmd.feature`**
 
-- Rule: A block run, a line at a time > Scenario: every line run, each a command of the block (@command:cmd @slice:013a @test-id:CMD-01 @store-setup:each)
+- Rule: A block run, a line at a time > Scenario: every line run, each a command of the block (@command:cmd @slice:013a @test-id:CMD-01 @store-setup:each @test-phase:quick+)
 - Rule: A push is never run > Scenario: a push refused at its line, no line run (@command:cmd @slice:013a @test-id:CMD-02)
 - Rule: A push is never run > Scenario Outline: a line it won't run, refused: sh -c git push (@command:cmd)
 - Rule: A push is never run > Scenario Outline: a line it won't run, refused: git -C . push (@command:cmd)
@@ -59,7 +62,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/commit-msg.feature`**
 
-- Rule: A merge's message is its subject alone > Scenario: a merge with its subject alone (@command:commit-msg @slice:029 @test-id:MSG-01 @store-setup:none)
+- Rule: A merge's message is its subject alone > Scenario: a merge with its subject alone (@command:commit-msg @slice:029 @test-id:MSG-01 @store-setup:none @test-phase:quick+)
 - Rule: A merge's message is its subject alone > Scenario: a conflicted merge committed with --no-edit, git's conflict lines kept (@command:commit-msg @slice:029 @test-id:MSG-02 @store-setup:none)
 - Rule: A merge's message is its subject alone > Scenario: a merge with a body of words (@command:commit-msg @slice:029 @test-id:MSG-03 @store-setup:none)
 - Rule: A merge's message is its subject alone > Scenario: a conflicted cherry-pick committed with --no-edit, git's conflict lines kept (@command:commit-msg @slice:029 @test-id:MSG-06 @store-setup:none)
@@ -70,7 +73,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 **`docs/dalbo/features/common.feature`**
 
 - Rule: Help > Scenario: help on an older Node (@slice:002a @test-id:ALL-05)
-- Rule: Help > Scenario: help (@slice:002a @test-id:ALL-06)
+- Rule: Help > Scenario: help (@command:help @slice:002a @test-id:ALL-06 @test-phase:quick+)
 - Rule: Help > Scenario: a command's help (@slice:016a @test-id:ALL-30)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: DALBO_AUTHOR names who writes (@slice:002a @test-id:ALL-02a)
 - Rule: The author, from --author or DALBO_AUTHOR > Scenario: DALBO_AUTHOR names who reads (@slice:002a @test-id:ALL-02b)
@@ -135,7 +138,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: sqlite (@command:facts-copy @slice:002a @test-id:COPY-06 @store-setup:sqlite-and-evolu)
 - Rule: Copied, each fact as its own author > Scenario Outline: after a copy, every store lists the same: evolu (@command:facts-copy @slice:002a @test-id:COPY-06 @store-setup:sqlite-and-evolu)
 - Rule: A store lost, filled from the other > Scenario: SQLite's file lost, filled (@command:facts-copy @test-id:COPY-08 @store-setup:sqlite-and-evolu)
-- Rule: Three stores, each filled from the others > Scenario: a fact in SQLite alone, copied to the other two (@command:facts-copy @slice:003a3 @test-id:COPY-09 @store-setup:all-together)
+- Rule: Three stores, each filled from the others > Scenario: a fact in SQLite alone, copied to the other two (@command:facts-copy @slice:003a3 @test-id:COPY-09 @store-setup:all-together @test-phase:quick+)
 - Rule: Three stores, each filled from the others > Scenario: the JSON store added by hand, then filled (@command:facts-copy @slice:003a3 @test-id:COPY-10 @store-setup:sqlite-and-evolu)
 - Rule: Nothing to copy > Scenario: the stores agree (@command:facts-copy @slice:002a @test-id:COPY-01 @store-setup:sqlite-and-evolu)
 - Rule: Left for whoever can copy it, nothing written > Scenario: another author's fact in SQLite alone (@command:facts-copy @slice:002a @test-id:COPY-04 @store-setup:sqlite-and-evolu)
@@ -144,12 +147,12 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/facts-export.feature`**
 
-- Rule: Every row, out to one zip > Scenario: the store's slices, exported (@command:facts-export @slice:003a2d @test-id:EXPORT-01 @store-setup:each)
+- Rule: Every row, out to one zip > Scenario: the store's slices, exported (@command:facts-export @slice:003a2d @test-id:EXPORT-01 @store-setup:each @test-phase:quick+)
 - Rule: Refused, nothing written > Scenario: a file already there (@command:facts-export @slice:003a2d @test-id:EXPORT-02)
 
 **`docs/dalbo/features/facts-import.feature`**
 
-- Rule: A new store, from a zip, checked > Scenario: the store exported, then built again from its zip (@command:facts-import @slice:003a2d @test-id:IMPORT-01 @store-setup:each)
+- Rule: A new store, from a zip, checked > Scenario: the store exported, then built again from its zip (@command:facts-import @slice:003a2d @test-id:IMPORT-01 @store-setup:each @test-phase:quick+)
 - Rule: An export from the version before slice-012c's, its old rows rewritten > Scenario: an older dalbo's messages, rewritten on import (@command:facts-import @slice:012c @test-id:IMPORT-04)
 - Rule: A JSON store, at its root > Scenario: the JSON store built from a zip at the root, its pages written (@command:facts-import @slice:012c @test-id:IMPORT-05 @store-setup:with-json)
 - Rule: A JSON store, at its root > Scenario: a JSON store with no root, and no terminal to ask in (@command:facts-import @slice:012c @test-id:IMPORT-06)
@@ -167,7 +170,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/facts-migrate.feature`**
 
-- Rule: Refused, nothing written > Scenario: a store not set up (@command:facts-migrate @test-id:MIGRATE-01 @store-setup:each)
+- Rule: Refused, nothing written > Scenario: a store not set up (@command:facts-migrate @test-id:MIGRATE-01 @store-setup:each @test-phase:quick+)
 - Rule: Refused, nothing written > Scenario: a store from a dalbo this one doesn't know (@command:facts-migrate @test-id:MIGRATE-02 @store-setup:sqlite-and-evolu)
 - Rule: Refused, nothing written > Scenario: the trio, refused, naming a run for each of its three stores (@command:facts-migrate @slice:030 @test-id:MIGRATE-13 @store-setup:all-together)
 - Rule: Refused, nothing written > Scenario: no author (@command:facts-migrate @test-id:MIGRATE-04)
@@ -189,7 +192,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/inbox.feature`**
 
-- Rule: A line each agent with unseen messages, by name > Scenario: three agents, each its count and its oldest, in byte order (@command:inbox @slice:012e @test-id:INBOX-01 @store-setup:each)
+- Rule: A line each agent with unseen messages, by name > Scenario: three agents, each its count and its oldest, in byte order (@command:inbox @slice:012e @test-id:INBOX-01 @store-setup:each @test-phase:quick+)
 - Rule: A line each agent with unseen messages, by name > Scenario: an agent that has seen its messages has no line; the others keep theirs (@command:inbox @slice:012e @test-id:INBOX-01b)
 - Rule: A line each agent with unseen messages, by name > Scenario: seen by all: nothing unseen (@command:inbox @slice:012e @test-id:INBOX-01c)
 - Rule: A line each agent with unseen messages, by name > Scenario: a new message counted, the oldest unmoved (@command:inbox @slice:012e @test-id:INBOX-01d)
@@ -199,7 +202,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/init.feature`**
 
-- Scenario: a new store, set up and used (@command:init @test-id:INIT-01 @store-setup:each)
+- Scenario: a new store, set up and used (@command:init @test-id:INIT-01 @store-setup:each @test-phase:quick+)
 - Scenario: a store version 1 made, set up (@command:init @test-id:INIT-02)
 - Scenario: not in a terminal, no store named (@command:init @test-id:INIT-03)
 - Scenario: a JSON store, made at the root given, and used (@command:init @slice:003a3 @test-id:INIT-04 @store-setup:sqlite-and-evolu)
@@ -221,7 +224,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/label.feature`**
 
-- Rule: A response by an agent the message is to > Scenario: accepted (@command:label @slice:012c @test-id:LABEL-01 @store-setup:each)
+- Rule: A response by an agent the message is to > Scenario: accepted (@command:label @slice:012c @test-id:LABEL-01 @store-setup:each @test-phase:quick+)
 - Rule: A response by an agent the message is to > Scenario: accepted, with the run's reason (@command:label @slice:012c @test-id:LABEL-01b)
 - Rule: A response by an agent the message is to > Scenario: declined, with why (@command:label @slice:012c @test-id:LABEL-02)
 - Rule: A response by an agent the message is to > Scenario Outline: questioned, with why (@command:label @slice:012c @test-id:LABEL-03)
@@ -248,7 +251,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 **`docs/dalbo/features/pages-render.feature`**
 
 - Rule: Every page rendered again from the rows > Scenario: every page current, after the writes that made them (@command:pages-render @slice:012c @test-id:PAGES-RENDER-01 @store-setup:with-json)
-- Rule: Every page rendered again from the rows > Scenario: a page gone, written again (@command:pages-render @slice:012c @test-id:PAGES-RENDER-02 @store-setup:with-json)
+- Rule: Every page rendered again from the rows > Scenario: a page gone, written again (@command:pages-render @slice:012c @test-id:PAGES-RENDER-02 @store-setup:with-json @test-phase:quick+)
 - Rule: Every page rendered again from the rows > Scenario: a page an older template wrote, written as this one writes it (@command:pages-render @slice:012c @test-id:PAGES-RENDER-03 @store-setup:with-json)
 - Rule: Every page rendered again from the rows > Scenario: a page kept by hand, left as it is (@command:pages-render @slice:012c @test-id:PAGES-RENDER-04 @store-setup:with-json)
 - Rule: Every page rendered again from the rows > Scenario: the boxes kept by hand beside a store with no slik rows, left alone (@command:pages-render @slice:012c @test-id:PAGES-RENDER-05 @store-setup:with-json)
@@ -277,7 +280,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/poll.feature`**
 
-- Rule: The four parts, in order, then the seen marks > Scenario: --self, the four parts under their headings (@command:poll @slice:012d @test-id:POLL-01 @store-setup:each)
+- Rule: The four parts, in order, then the seen marks > Scenario: --self, the four parts under their headings (@command:poll @slice:012d @test-id:POLL-01 @store-setup:each @test-phase:quick+)
 - Rule: The four parts, in order, then the seen marks > Scenario: the layout: a blank line between blocks, the --self line one, each part its heading then its lines (@command:poll @slice:012d @test-id:POLL-01b)
 - Rule: Who it's for: --self, or the runner's own name > Scenario: by its own name: no --self line (@command:poll @slice:012d @test-id:POLL-02)
 - Rule: Who it's for: --self, or the runner's own name > Scenario Outline: refused, AGENT_REQUIRED: neither given (@command:poll @slice:012d @test-id:POLL-02b)
@@ -337,7 +340,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/records-checkpoint.feature`**
 
-- Rule: One commit, with the store whole and what was asked for > Scenario: a document named, and another that isn't (@command:records-checkpoint @slice:033 @test-id:CHECK-09 @store-setup:with-json)
+- Rule: One commit, with the store whole and what was asked for > Scenario: a document named, and another that isn't (@command:records-checkpoint @slice:033 @test-id:CHECK-09 @store-setup:with-json @test-phase:quick+)
 - Rule: One commit, with the store whole and what was asked for > Scenario: a page an older template wrote, rendered, then committed (@command:records-checkpoint @slice:033 @test-id:CHECK-10 @store-setup:with-json)
 - Rule: One commit, with the store whole and what was asked for > Scenario: a document removed since it was committed (@command:records-checkpoint @slice:033 @test-id:CHECK-23a @store-setup:with-json)
 - Rule: One commit, with the store whole and what was asked for > Scenario Outline: a name git would read as more than a name: a space in it (@command:records-checkpoint @slice:033 @test-id:CHECK-23b @store-setup:with-json)
@@ -368,7 +371,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 - Rule: Its port, read as digits > Scenario Outline: refused: a port in hex (@command:relay @slice:012b @test-id:RELAY-01)
 - Rule: Its port, read as digits > Scenario Outline: refused: a port as a power (@command:relay @slice:012b @test-id:RELAY-01)
-- Rule: Its port, read as digits > Scenario: refused: a port with spaces (@command:relay @slice:012b @test-id:RELAY-01c)
+- Rule: Its port, read as digits > Scenario: refused: a port with spaces (@command:relay @slice:012b @test-id:RELAY-01c @test-phase:quick+)
 
 **`docs/dalbo/features/secrets-scan-repo.feature`**
 
@@ -397,7 +400,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/secrets-scan.feature`**
 
-- Rule: It reads every file git tracks or would add, but the two archives > Scenario: a stop in each file read, by its file, line and kind (@command:secrets-scan @store-setup:none @slice:024 @test-id:SCAN-01)
+- Rule: It reads every file git tracks or would add, but the two archives > Scenario: a stop in each file read, by its file, line and kind (@command:secrets-scan @store-setup:none @slice:024 @test-id:SCAN-01 @test-phase:quick+)
 - Rule: It reads every file git tracks or would add, but the two archives > Scenario: neither archive, nor a file git ignores (@command:secrets-scan @store-setup:none @slice:024 @test-id:SCAN-02)
 - Rule: It reads every file git tracks or would add, but the two archives > Scenario Outline: a name git would quote is read: an accent (@command:secrets-scan @store-setup:none @slice:024 @test-id:SCAN-03)
 - Rule: It reads every file git tracks or would add, but the two archives > Scenario Outline: a name git would quote is read: its own quotes (@command:secrets-scan @store-setup:none @slice:024 @test-id:SCAN-03)
@@ -474,7 +477,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused, nothing written > Scenario Outline: refused: no author (ALL-01) (@command:slice-add)
 - Rule: Refused, nothing written > Scenario: with a plan's path (@command:slice-add @slice:002a @test-id:ADD-07)
 - Rule: Refused, nothing written > Scenario: under a slice with every child id taken (@command:slice-add @slice:002a @test-id:ADD-05)
-- Rule: Added and assigned in one write (slice-012c, item 160) > Scenario: a slice and its owner (@command:slice-add @slice:012c @test-id:ADD-18)
+- Rule: Added and assigned in one write (slice-012c, item 160) > Scenario: a slice and its owner (@command:slice-add @slice:012c @test-id:ADD-18 @test-phase:quick+)
 - Rule: Added and assigned in one write (slice-012c, item 160) > Scenario: an owner that isn't an agent, refused, and no slice added (@command:slice-add @slice:012c @test-id:ADD-19)
 - Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario: named from its parent (@command:slice-add @slice:003a2 @test-id:ADD-08)
 - Rule: A purpose subslice (slice-003a2a, Design 6) > Scenario: given a name (@command:slice-add @slice:003a2 @test-id:ADD-09)
@@ -490,14 +493,14 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 **`docs/dalbo/features/slice-assign.feature`**
 
 - Rule: Assigned > Scenario: the agent after the slice (@command:slice-assign @slice:002a @test-id:ASSIGN-01)
-- Rule: Assigned > Scenario: the agent as --owner, with a note (@command:slice-assign @slice:002a @test-id:ASSIGN-02 @store-setup:each)
+- Rule: Assigned > Scenario: the agent as --owner, with a note (@command:slice-assign @slice:002a @test-id:ASSIGN-02 @store-setup:each @test-phase:quick+)
 - Rule: Refused, nothing written > Scenario Outline: refused: no agent (@command:slice-assign)
 - Rule: Refused, nothing written > Scenario Outline: refused: the agent both ways (@command:slice-assign)
 - Rule: Refused, nothing written > Scenario Outline: refused: a slice not added (@command:slice-assign)
 
 **`docs/dalbo/features/slice-set.feature`**
 
-- Rule: Set > Scenario: a move the lifecycle allows (@command:slice-set @slice:002a @test-id:SET-01 @store-setup:each)
+- Rule: Set > Scenario: a move the lifecycle allows (@command:slice-set @slice:002a @test-id:SET-01 @store-setup:each @test-phase:quick+)
 - Rule: Set > Scenario: the owner alone (@command:slice-set @slice:002a @test-id:SET-02a)
 - Rule: Set > Scenario: a state and an owner together (@command:slice-set @slice:003a2 @test-id:SET-02c)
 - Rule: Set > Scenario: back to planned from building (@command:slice-set @slice:002a @test-id:SET-04a)
@@ -517,7 +520,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Refused, nothing written > Scenario Outline: refused: --plan-from a file that isn't there (@command:slice-start)
 - Rule: Refused, nothing written > Scenario Outline: refused: a title with no letters or digits, no -… (@command:slice-start)
 - Rule: Refused, nothing written > Scenario: a slice not added (@command:slice-start @slice:002a @test-id:START-10)
-- Rule: Refused, nothing written > Scenario: a slice past planned (@command:slice-start @slice:002a @test-id:START-12)
+- Rule: Refused, nothing written > Scenario: a slice past planned (@command:slice-start @slice:002a @test-id:START-12 @test-phase:quick+)
 - Rule: Refused, nothing written > Scenario: a part whose parent has no start, no --onto (@command:slice-start @slice:002a @test-id:START-13)
 - Rule: Refused, nothing written > Scenario: the template itself, its title unfilled (@command:slice-start @slice:002a @test-id:START-19)
 - Rule: Refused, nothing written > Scenario: a heading renamed (@command:slice-start @slice:002a @test-id:START-20)
@@ -551,7 +554,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 **`docs/dalbo/features/slices.feature`**
 
 - Rule: Listed > Scenario: no slices (@command:slices @slice:002a @test-id:SLICES-01)
-- Rule: Listed > Scenario: slices, some parts (@command:slices @slice:002a @test-id:SLICES-02)
+- Rule: Listed > Scenario: slices, some parts (@command:slices @slice:002a @test-id:SLICES-02 @test-phase:quick+)
 - Rule: Listed > Scenario: of a state (@command:slices @slice:002a @test-id:SLICES-03a @store-setup:each)
 - Rule: Listed > Scenario: of an owner (@command:slices @slice:002a @test-id:SLICES-03b)
 - Rule: Listed > Scenario: a slice landed or dropped (@command:slices @slice:002a @test-id:SLICES-13)
@@ -559,7 +562,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/sliks-owed.feature`**
 
-- Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: a request seen and not answered is owed (@command:sliks-owed @slice:012d @test-id:OWED-01 @store-setup:each)
+- Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: a request seen and not answered is owed (@command:sliks-owed @slice:012d @test-id:OWED-01 @store-setup:each @test-phase:quick+)
 - Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: answered by the reader, owed no more (@command:sliks-owed @slice:012d @test-id:OWED-01b)
 - Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: declined, owed no more (@command:sliks-owed @slice:012d @test-id:OWED-01c)
 - Rule: A request seen, and not answered, declined or superseded, is owed > Scenario: two owed, oldest first, the first line alone (@command:sliks-owed @slice:012d @test-id:OWED-01d)
@@ -581,7 +584,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Each reader's seen, response and answer, on the writer's messages > Scenario Outline: seen, questioned (@command:sliks-receipts @slice:012d @test-id:REC-01)
 - Rule: Each reader's seen, response and answer, on the writer's messages > Scenario Outline: seen, answered (@command:sliks-receipts @slice:012d @test-id:REC-01)
 - Rule: Each reader's seen, response and answer, on the writer's messages > Scenario: a reader who answered without seeing: hasn't seen, answered (answer 28) (@command:sliks-receipts @slice:012d @test-id:REC-04)
-- Rule: Each reader's seen, response and answer, on the writer's messages > Scenario: seen alone (@command:sliks-receipts @slice:012d @test-id:REC-01b @store-setup:each)
+- Rule: Each reader's seen, response and answer, on the writer's messages > Scenario: seen alone (@command:sliks-receipts @slice:012d @test-id:REC-01b @store-setup:each @test-phase:quick+)
 - Rule: Each reader's seen, response and answer, on the writer's messages > Scenario: nothing yet (@command:sliks-receipts @slice:012d @test-id:REC-01c)
 - Rule: Each shown once: a look that counts moves it on, one that doesn't leaves it > Scenario: run twice, a look kept between: nothing repeats (@command:sliks-receipts @slice:012d @test-id:REC-02)
 - Rule: Each shown once: a look that counts moves it on, one that doesn't leaves it > Scenario: news after the last look is shown (@command:sliks-receipts @slice:012d @test-id:REC-02b)
@@ -593,7 +596,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/sliks-rx.feature`**
 
-- Rule: New messages whole, oldest first, then marked seen > Scenario: two new messages, printed whole, then each marked seen (@command:sliks-rx @slice:012d @test-id:RX-01 @store-setup:each)
+- Rule: New messages whole, oldest first, then marked seen > Scenario: two new messages, printed whole, then each marked seen (@command:sliks-rx @slice:012d @test-id:RX-01 @store-setup:each @test-phase:quick+)
 - Rule: New messages whole, oldest first, then marked seen > Scenario: by its own name, the same (@command:sliks-rx @slice:012d @test-id:RX-01b)
 - Rule: New messages whole, oldest first, then marked seen > Scenario: only what's new: a message seen before isn't printed again (@command:sliks-rx @slice:012d @test-id:RX-01c)
 - Rule: Under each request still owed, how to respond > Scenario: a request's respond line, and none under a message that isn't one (@command:sliks-rx @slice:012d @test-id:RX-02)
@@ -609,7 +612,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 **`docs/dalbo/features/sliks-tx.feature`**
 
 - Rule: A message is written, numbered next, and says where it went > Scenario: a message to one agent, where no page is kept (@command:sliks-tx @slice:012d @test-id:TX-01 @store-setup:without-json)
-- Rule: A message is written, numbered next, and says where it went > Scenario: a message to one agent, its page written and named (@command:sliks-tx @slice:012d @test-id:TX-01b @store-setup:with-json)
+- Rule: A message is written, numbered next, and says where it went > Scenario: a message to one agent, its page written and named (@command:sliks-tx @slice:012d @test-id:TX-01b @store-setup:with-json @test-phase:quick+)
 - Rule: A message is written, numbered next, and says where it went > Scenario: a writer's first message is numbered 1 (@command:sliks-tx @slice:012d @test-id:TX-01c)
 - Rule: A message is written, numbered next, and says where it went > Scenario: to two agents, a poll line each (@command:sliks-tx @slice:012d @test-id:TX-02 @store-setup:each)
 - Rule: A message is written, numbered next, and says where it went > Scenario: to nobody, no poll line (@command:sliks-tx @slice:012d @test-id:TX-02b)
@@ -658,7 +661,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/sliks.feature`**
 
-- Rule: Every message, oldest first, a line each agent it's to > Scenario: three messages: imported, a request, and one to nobody (@command:sliks @slice:012e @test-id:SLIKS-01 @store-setup:each)
+- Rule: Every message, oldest first, a line each agent it's to > Scenario: three messages: imported, a request, and one to nobody (@command:sliks @slice:012e @test-id:SLIKS-01 @store-setup:each @test-phase:quick+)
 - Rule: Every message, oldest first, a line each agent it's to > Scenario: to two, a line each, in the header's order (@command:sliks @slice:012e @test-id:SLIKS-01b)
 - Rule: An addressee's line: seen, its response, and what answered it > Scenario: seen (@command:sliks @slice:012e @test-id:SLIKS-02)
 - Rule: An addressee's line: seen, its response, and what answered it > Scenario Outline: seen, then accepted (@command:sliks @slice:012e @test-id:SLIKS-02b)
@@ -691,7 +694,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/status.feature`**
 
-- Rule: A line each agent the rows name, its message part counted, its slices part the stub > Scenario: writers and addressees, each counted, names of two lengths unpadded (@command:status @slice:012e @test-id:STATUS-01 @store-setup:each)
+- Rule: A line each agent the rows name, its message part counted, its slices part the stub > Scenario: writers and addressees, each counted, names of two lengths unpadded (@command:status @slice:012e @test-id:STATUS-01 @store-setup:each @test-phase:quick+)
 - Rule: A line each agent the rows name, its message part counted, its slices part the stub > Scenario: a message to nobody names its writer alone (@command:status @slice:012e @test-id:STATUS-01b)
 - Rule: An owner with no messages, one agent, and none > Scenario: a slice's owner with no messages has its line (@command:status @slice:012e @test-id:STATUS-02)
 - Rule: An owner with no messages, one agent, and none > Scenario: --agent: that one line (@command:status @slice:012e @test-id:STATUS-02b)
@@ -749,7 +752,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 
 **`docs/dalbo/features/usage.feature`**
 
-- Rule: What's been run, by command > Scenario: each command run, named with its runs (@command:usage @slice:013a @test-id:USAGE-01 @store-setup:each)
+- Rule: What's been run, by command > Scenario: each command run, named with its runs (@command:usage @slice:013a @test-id:USAGE-01 @store-setup:each @test-phase:quick+)
 - Rule: What's been run, by command > Scenario: one command, by --command (@command:usage @slice:013a @test-id:USAGE-02)
 - Rule: By whom, and since when > Scenario: one agent's, by --agent (@command:usage @slice:013a @test-id:USAGE-03 @store-setup:sqlite-and-evolu)
 - Rule: By whom, and since when > Scenario: nothing since a time to come (@command:usage @slice:013a @test-id:USAGE-04)
@@ -771,7 +774,42 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: the same, of the folder's lock (@command:usage @slice:033 @test-id:LOCKS-09b @store-setup:folder-lock)
 - Rule: Each lock's waits and holds, kept with the run that had them (slice-033a) > Scenario: a store from before, migrated, keeps every row and takes the measures (@command:usage @slice:033 @test-id:LOCKS-10 @store-setup:sqlite-only)
 
-**`packages/dalbo/tests/integration/bin.test.ts`**
+**`docs/dalbo/features/view.feature`**
+
+- Rule: The open slices, in an order to read in > Scenario: each with its state, its owner, its open parts and its name (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01a)
+- Rule: The open slices, in an order to read in > Scenario: one that has ended isn't there, and a slice says when all its parts have (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01b)
+- Rule: The open slices, in an order to read in > Scenario: --all: those that have ended too, after the open ones (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01c)
+- Rule: The open slices, in an order to read in > Scenario: built in halves: the slice is there, and its halves aren't counted (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01d)
+- Rule: The open slices, in an order to read in > Scenario: built in halves, with --all: they're there too, and still aren't counted (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01l)
+- Rule: The open slices, in an order to read in > Scenario: no slices (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01e)
+- Rule: The open slices, in an order to read in > Scenario: none open (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01f)
+- Rule: Fewer of them, asked last, of the rows there'd be > Scenario: of an owner: a part whose parent isn't theirs is at the left (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01g)
+- Rule: Fewer of them, asked last, of the rows there'd be > Scenario: of an owner: a slice still says how many parts are open, though none is theirs (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01h)
+- Rule: Fewer of them, asked last, of the rows there'd be > Scenario: of a state (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01i)
+- Rule: Fewer of them, asked last, of the rows there'd be > Scenario: of a state that has ended, with no --all (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01j)
+- Rule: Fewer of them, asked last, of the rows there'd be > Scenario: of an owner who has none (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-01k)
+- Rule: What dalbo can't fill is said, in the table and under it > Scenario: not built in every row, and what brings each column; a dash for no state and no owner (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-03)
+- Rule: The same rows and columns, for a page > Scenario: --format markdown, a part set in and a bar in a name escaped (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-05)
+- Rule: The same rows and columns, for a page > Scenario: short as markdown (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-05c)
+- Rule: The same rows and columns, for a page > Scenario: --format table is what there is when it's left out (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-05b)
+- Rule: Which views there are > Scenario: dalbo view alone lists them, a line each (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-06)
+- Rule: Which views there are > Scenario: a view nobody has planned (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-06b)
+- Rule: How much of it is shown, a word after its name > Scenario: with no flavor: what's being built, and what has an owner outside the backlog (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07a @test-phase:quick+)
+- Rule: How much of it is shown, a word after its name > Scenario: short, given, is the same (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07b)
+- Rule: How much of it is shown, a word after its name > Scenario: every open slice in the backlog, or with no owner: how many, and never that nothing is open (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07c)
+- Rule: How much of it is shown, a word after its name > Scenario: short of the backlog alone: how many of those (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07d)
+- Rule: How much of it is shown, a word after its name > Scenario: short of one owner: how many more of theirs, and nobody else's (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07e)
+- Rule: How much of it is shown, a word after its name > Scenario: nothing open at all, and then it says so (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07f)
+- Rule: How much of it is shown, a word after its name > Scenario: short of a state that has ended: those with an owner (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07h)
+- Rule: How much of it is shown, a word after its name > Scenario: short with parts: at the left where its parent isn't shown, under it where it is, and more open counts them (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07i)
+- Rule: How much of it is shown, a word after its name > Scenario: short of an owner who has none at all (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07j)
+- Rule: How much of it is shown, a word after its name > Scenario: --all goes with full alone (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-07g)
+- Rule: How much of it is shown, a word after its name > Scenario: --show-grid draws lines, for a person (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-08c)
+- Rule: How much of it is shown, a word after its name > Scenario: --show-grid is for a table, and not for markdown (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-08d)
+- Rule: How much of it is shown, a word after its name > Scenario: plan isn't built, and says what brings it (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-08a)
+- Rule: How much of it is shown, a word after its name > Scenario: a flavor there isn't (@command:view @command:view-roadmap @slice:039 @test-id:ROAD-08b)
+
+**`packages/dalbo/tests/integration/bins/bin.test.ts`**
 
 - bin/dalbo.ts > prints its usage for help and exits 0; exits 2 for a command it doesn't know
 - bin/dalbo.ts > keeps stderr clean when the shell running the tests sets FORCE_COLOR
@@ -780,6 +818,30 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - bin/dalbo.ts: refusals > refuses what validation expects it to, on stdout, with exit code 2
 - bin/dalbo.ts: stores that differ (slice-002a2, Design 1) > refuses every command once a fact is in SQLite alone, naming it and facts copy
 - bin/dalbo.ts: facts copy (slice-002a2, Design 5) > copies what each store is missing, another author's Evolu fact too, and parity holds
+
+**`packages/dalbo/tests/integration/bins/compileCache.test.ts`**
+
+- dalbo with Node's compile cache > prints the same from an empty cache, and from a full one
+- dalbo with Node's compile cache > prints the same with every file of it damaged
+- a compile cache that can't be used, or that eight fill at once > goes on without one it can't write, or can't make
+- a compile cache that can't be used, or that eight fill at once > prints the same from eight at once, the cache empty
+- what's run and said with a compile cache > runs a file as edited, its length and its time the same
+- what's run and said with a compile cache > is said with the timings, on or off
+- what's run and said with a compile cache > is kept in the package's own node_modules
+- dalbo's other bins, with a compile cache > commitMsg.ts keeps one in the same place, and says the same with it
+- dalbo's other bins, with a compile cache > scrubCheck.ts keeps one in the same place, and says the same with it
+- dalbo's other bins, with a compile cache > pollHook.ts keeps one in the same place, and says the same with it
+
+**`packages/dalbo/tests/integration/bins/deadCode.test.ts`**
+
+- pnpm dead-code > finds one of each, and says which only a test uses
+- pnpm dead-code > exits 2, and prints nothing to keep, where knip can't run
+
+**`packages/dalbo/tests/integration/bins/lintDailies.test.ts`**
+
+- pnpm lint-dailies > counts each sort of rule in every folder, the smells not in tests
+- pnpm lint-dailies > exits 2, and prints nothing to keep, where its settings can't be read
+- pnpm lint-dailies > exits 2, and prints nothing to keep, where a rule is off that the list has
 
 **`packages/dalbo/tests/integration/commandsReadLate.test.ts`**
 
@@ -938,6 +1000,11 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - a filter > lists what's skipped, but for a shared test's, which a run can't tell apart: test-phase:daily+ || test-phase:by-hand || blocked-by:*
 - a run > leaves out what's daily, by hand, stress or blocked, in a check, a shared test's too
 - a run > leaves out what's by hand or blocked, in a daily
+
+**`packages/dalbo/tests/integration/steps/tags/testsListed.test.ts`**
+
+- pnpm tests:list > says each test a real run has, a row of an Outline or an each its own, and runs none
+- pnpm tests:list > lists nothing and fails where a file doesn't load, naming it
 
 **`packages/dalbo/tests/integration/storeNothingLost.test.ts`**
 
@@ -1248,7 +1315,7 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - Rule: Started, its branch read from git > Scenario: the branch it started on is gone (@command:slices @slice:002a @test-id:SLICES-12 @blocked-by:slice-002e)
 - Rule: Started, its branch read from git > Scenario: two starts of one slice (@command:slices @slice:002a @test-id:SLICES-14 @blocked-by:slice-002e)
 
-## Property, by name (85)
+## Property, by name (89)
 
 **`packages/dalbo/tests/property/classifierAccounts.test.ts`**
 
@@ -1311,6 +1378,8 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - the reader follows Optique (slice-012b, Design 1) > sliks: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > inbox: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > status: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > view roadmap: each word's part is the trace's, and both readings read back
+- the reader follows Optique (slice-012b, Design 1) > view: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > poll: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > init: each word's part is the trace's, and both readings read back
 - the reader follows Optique (slice-012b, Design 1) > relay: each word's part is the trace's, and both readings read back
@@ -1371,6 +1440,8 @@ test is new since the last daily (2026-12-12 counted no kinds; dalbo had 142 tes
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > sliks: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > inbox: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > status: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > view roadmap: no option's value keeps a secret
+- slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > view: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > poll: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > init: no option's value keeps a secret
 - slice-012a, V2's place: a secret as any option's value, in a command not read (A5) > relay: no option's value keeps a secret

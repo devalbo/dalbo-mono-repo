@@ -19,7 +19,9 @@ def run(*cmd):
 words = [w for w in re.split(r'\s+', run('git', 'config', 'user.name')) if len(w) > 2]
 email = run('git', 'config', 'user.email')
 home = os.path.expanduser('~')
-hosts = {h for h in (run('scutil', '--get', 'ComputerName'), run('hostname'), run('hostname', '-s')) if h}
+# On some networks a Mac calls itself `Mac`, which is in every "machine" and names nobody: left out (2026-12-24).
+hosts = {h for h in (run('scutil', '--get', 'ComputerName'), run('scutil', '--get', 'LocalHostName'), run('hostname'), run('hostname', '-s'))
+         if h and h.lower() not in ('mac', 'localhost')}
 patterns = {
     'name': [re.compile(re.escape(w), re.I) for w in words],
     'email': [re.compile(re.escape(email), re.I)] if email else [],

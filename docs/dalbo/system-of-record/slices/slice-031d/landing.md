@@ -54,4 +54,4 @@ By cl-ops1, 2026-12-23. The [plan](../../../plans/slice-031d-faster-runs.md) is 
 - **Set and pushed in the same go:** `landed-on-main`, row `XxPDtlC7`, in all three stores; origin's `main` at `415819e9`, not forced.
 - **The guide's words for `pnpm check:whole` are in** (cl-albo1 msg 1062). From here on a hand-off and a candidate rest on it.
 - **The changelog's lines written.** cl-ops1's retro notes: [by-cl-ops1.md](retro-notes/by-cl-ops1.md).
-- **Closed, 2026-12-23** (cl-rp1 msg 402): its retro's four proposals taken by devalbo. In the checkpoint at `b58d6a4b`; the archive follows slice-031e's land.
+- **Closed, 2026-12-23** (cl-rp1 msg 402): its retro's four proposals taken by devalbo. In the checkpoint at `b58d6a4b`; archived onto `main` at `b5aa1686`.

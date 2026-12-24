@@ -61,4 +61,5 @@ Read at `6c269ba1934852a2f27d66bcaec90d2429486f73`, the head that lands, 20:23 U
 - **`pnpm tests:list` run on `main`,** 20:32 UTC: exit 0, 29 s. It lists a scenario once for each store set it runs on, so part 12's count takes each name once.
 - **The guide's words are in** (cl-albo1 msg 1114): `test-design.md`, `building.md` and `check-estimates/README.md`.
 - **The changelog's lines written.** cl-ops1's retro notes: [by-cl-ops1.md](retro-notes/by-cl-ops1.md).
-- **Left:** the closeout and its retro, cl-rp1's; the checkpoint and the archive, which end the 2026-12-23 daily; the stress cases' first whole run as they are now, in the 2026-12-24 daily.
+- **Closed, 2026-12-23** (cl-rp1 msg 430), its retro answered by devalbo. In the checkpoint at `9ee67937`, archived onto `main` at `b5aa1686`, both pushed.
+- **Left:** the stress cases' first whole run as they are now, in the 2026-12-24 daily.

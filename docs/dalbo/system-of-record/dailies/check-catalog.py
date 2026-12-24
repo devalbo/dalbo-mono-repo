@@ -25,7 +25,8 @@ for line in tree.splitlines():
     words = m.group(2).strip()
     if words[0] in '-<([':
         continue  # an option or an argument, not a command
-    first = re.split(r'[ ,]', words)[0]
+    # Every plain word up to an option, an argument or a comma, so `roadmap plan` isn't taken for `roadmap`.
+    first = re.match(r'[^\s,]+(?: [a-z][a-z0-9-]*(?=[\s,]|$))*', words).group(0)
     stack[depth:] = [first]
     status = re.split(r'\s{2,}', m.group(3))[-1].strip()
     name = ' '.join(stack)

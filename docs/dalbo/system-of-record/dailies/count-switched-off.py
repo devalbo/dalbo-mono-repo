@@ -14,7 +14,8 @@ KINDS = {
 tree = sys.argv[1]
 files = subprocess.run(['git', 'ls-files', '*.ts', '*.tsx', '*.js', '*.mjs', '*.cjs'], cwd=tree, capture_output=True,
                        text=True, check=True).stdout.split('\n')
-files = [f for f in files if f and not f.startswith('archive/')]
+# docs/ has drafts of the reviewers' tests, whose words are there to be found and switch nothing off (2026-12-24).
+files = [f for f in files if f and not f.startswith(('archive/', 'docs/'))]
 if not files:
     sys.exit('no files read: nothing was counted')
 found = {k: [] for k in KINDS}

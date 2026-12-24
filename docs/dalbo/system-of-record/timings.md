@@ -41,6 +41,7 @@ before today.
 | `candidate-ops1-40`     | slice-031b, `main`                   | 2026-12-23        | 64.20          | 116.13    | 655.19    | 127.01      | 10 m 59 s | 44 of 44        |
 | cl-vk7's, at the head   | slice-031f, `main`                   | 2026-12-23        | not kept       | not kept  | not kept  | not kept    | 11 m 8 s  | whole           |
 | `check:whole`, cl-vk7's | slice-031d, `main`                   | 2026-12-23        | not kept       | not kept  | not kept  | not kept    | 11 m 21 s | 45 of 45        |
+| slice-039's mend        | `main`, `3912aa0c`                   | 2026-12-24 06:37  | 73.99          | 114.41    | 661.28    | 124.44      | 11 m 5 s  | 48 of 48        |
 
 The slices for 9 to 12 are from their `landing.md` files, which name each candidate; the times are the logs' own.
 **Where the two differ, a log may be a later run's:** `landing.md` has 11 taking 2 m 35 s, where its log is a cached
@@ -60,6 +61,8 @@ went 152 s to 223 s from 27 to 30c, as slice-012c added 90 scenarios by name (`t
 **31 to 37** (the 2026-12-22 daily): the wholes from each slice's `landing.md`, whose loads are there; the kinds only where a log is still in the scratch folder, `f125945f`'s and 37's, and 35's scenarios as its `landing.md` says. 33 and 34 failed and have no row. 37 ran with `--force`, nothing cached, at load 5 rising to 50, its own; it has a seams run too, 27.21 s. **Scenarios went 223 s to 612 s from 30c to 37,** from 807 passing to 1,759: 0.28 s each, then 0.35.
 
 **38 to 42** (the 2026-12-23 daily): 38's and 40's kinds from their logs, the rest their wholes alone, from each slice's `landing.md`. 40 has the stores' own tasks besides: store-evolu 27 s, store-sqlite 25, store-json 9, facts 6, store-tests' integration 56, seams 37. **From slice-031d on there are two checks:** `pnpm check:whole`, in this table, and the ordinary `pnpm check`, 6 m 34 s with nothing cached.
+
+**Slice-039's mend** (the 2026-12-24 daily) is `main`'s head's own candidate, by moon's times for each task, begun at a load of 8. The other whole checks between it and slice-031d's are in each slice's `landing.md` and `check-estimates/by-cl-ops1.md`: 10 m 58 s to 15 m 49 s where they passed. Its other tasks over 5 s: dalbo's seams 44.1 s; store-tests' integration 61.0; the unit tests of vitest-preset 33.7, limits 32.4, store-evolu 32.3, store-sqlite 28.0, store-json 9.5 and facts 6.6; `test-tags` 6.4; the secrets scan 5.6. **limits' unit tests and vitest-preset's are new among the long ones.** The scenarios are still nearly all of it: every other task was done inside 2 m 5 s of its own.
 
 ## Every task, the last run
 

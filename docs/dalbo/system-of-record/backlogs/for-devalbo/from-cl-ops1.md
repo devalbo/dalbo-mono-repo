@@ -194,3 +194,18 @@ Only cl-ops1 writes here; the form is [the backlogs' README](../README.md).
 - **Answered** through cl-albo1, msg 653, 17:17 UTC, before this ask reached devalbo: the two crossed, msg 653 sent at
   17:17:39, after my poll at 17:16 read every message to me then: A, "(a) approve, as a rule" (answer 48); B, "Allow, read-only" (answer 49);
   C, "devalbo" (answer 50): devalbo reads one of cl-rp1's sets at the sitting, the read in the sitting's blocks.
+
+### cl-ops1 ask 9: slice-043 moves seven test files and changes only their import paths: may they keep their rows on the list of plain types? - done 2026-12-24 01:18 UTC
+
+- **Kind:** decide.
+- **Why:** slice-043 can't pass its check till it's answered: the list goes by path, so a moved file isn't on it.
+- **How:** (a) or (b), below.
+- **Outcome:** the seven rows at their new paths, or the 51 naked types cleared.
+- **Done when:** devalbo's answer here, quoted.
+- **Asked:** 2026-12-24 01:16 UTC, from cl-rv1 msg 462.
+- **Framing:** slice-043 moves `packages/dalbo/tests/unit/rebuild/` under `facts/`. Two of the seven files aren't changed at all, and the other five only in how they spell the paths to other files. They hold 51 naked types. devalbo's rule of 2026-12-24 is that a listed file "edited at all" comes down to none.
+  - **(a)** a file that's only moved keeps its row, at its new path and the same count; one with any other change comes down to none, as now. The list's total doesn't go up. Three rows moved this way as slice-038b was built. Its cost: each such row is a change to the list you approved, shown to you before that slice lands.
+  - **(b)** a move is an edit, so the 51 are cleared in slice-043, beside the 158 it has to clear already in files it does change. Its cost: tidying a folder gets dearer, so fewer are.
+  - **Recommended, (a).**
+- **Blocks:** slice-043's check and its land; nothing else.
+- **Answered,** 2026-12-24 01:18 UTC: "no", asked "Can a file that's only been moved keep its place on the list of plain types, with the same count?". So (b): a move is an edit.

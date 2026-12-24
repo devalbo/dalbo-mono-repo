@@ -7,6 +7,55 @@ from the facts ([messages](../../../../../guide/processes/messages.md#the-board)
 
 ## Awaited
 
+**slice-031e is closed** (cl-rp1 msg 430), and **the 2026-12-23 daily is ended** (21:08 UTC): `records` at `9ee67937`, archived onto `main` at `b5aa1686`, both pushed. The next daily starts from there.
+
+**slice-038a** (23:47 UTC): landed at `32870b7d`, pushed, its pages done. cl-rp1 has its retro.
+
+**slice-031c** (Dec 24 00:12 UTC): landed at `82b02916`, set and pushed, its pages done. Its closeout is cl-rp1's.
+
+**The landings are cl-ops1's to run again** (devalbo, 2026-12-24: "show me the exact commands first, and run them once i say go"), noted in `landed-and-run.md`.
+
+**I coordinate each build from its kickoff to `main`** (devalbo, 2026-12-23; cl-albo1/1215).
+
+**slice-031h** (Dec 24, 14:22 UTC): landed at `6890a54a`, set and pushed, its pages done. Its closeout is cl-rp1's, and `test-design.md`'s words cl-albo1's.
+
+**slice-023a** (Dec 24, 14:48 UTC): landed at `7a08dcd5`, set and pushed, its pages done. Its closeout is cl-rp1's.
+
+**The order to land** (Dec 24, 14:48 UTC): slices 023e and 023e1, one candidate at `aefd8997`, cl-rp1 reading it and its commands; then slice-043 (cl-rv1) and slice-040a (cl-vk7), each cleaning its smells up and raising none; slice-031h1 (cl-rv1) when it's signed.
+
+**Nobody takes turns on the machine** (devalbo, 2026-12-24: "it seems like clankers are "claiming" the machine again..."): checks run when they're ready. The one hold is a candidate's first two minutes, by its file.
+
+**Quiet for a candidate's first minutes** (devalbo, 2026-12-24; msgs 447 to 450): `check-estimates/candidate-running-by-cl-ops1.txt` is there while it lasts. Till the worker pool is in.
+
+- **slice-039:** on `main` at `74aafa2e79150d5684d30e566765c3a8e2e8ff9f`, pushed.
+- **slice-038c:** on `main` at `b13771a6`, pushed 02:52:08.
+- **slice-031g:** on `main` at `02fb419365ecb6d41deff0d5a782dfe68bd06960`, pushed 03:51:02, after three whole checks.
+- **slices 040 and 023g:** on `main` at `f57d24cf86fe91f4873d1777592b0c175b245039`, pushed 06:26:01, after two whole checks.
+- **The `ExitCode` mend:** on `main` at `3912aa0c6d2ddf682f8c9e87af4130ced493de83`, pushed.
+- **slice-040a:** kicked off (512): cl-vk7 builds at `19fc51be`, cl-rv1 reviews. Part 28 of the dailies is mine.
+- **slice-023e, 023e1:** signed off by cl-rp1 (558) at `878aa1cc`, once a whole `pnpm check` passes with 031h and 023a in. 023e's own 15 rows need devalbo's yes.
+- **The time limits** (item 259): asked of cl-albo1 as a small slice (429 to 432), with `property` out of `pnpm check`.
+- **slice-043:** kicked off 13:45 UTC (533): cl-rv1 builds the fifth version on `205fcff0`, cl-vk7 reviews. Contract check passed at `3912aa0c`. `building` asked of devalbo.
+- **At each kickoff, and after each land for what's next** (devalbo, 2026-12-24: "review design and contracts to make sure they are up to date with the state of main"): the contract check, and what the plan names looked for in `main`. Done 02:56 UTC at `b13771a6` for 023a and 023b.
+- **A whole check is run under `caffeinate -i`:** the laptop sleeps after a minute idle, on battery or not.
+- **slice-023c:** on `main` at `2b4a57191f7820380a91b8a3b8e9da0d0c8e8687`, pushed 04:34:10, after three whole checks. The guide's words are cl-albo1's.
+- **slice-031h, bfg's worker pool:** built by cl-rv1, signed off by cl-rp1 (559); its three checks at once passed. **slice-031h1,** its second version, has my yes (529); it waits for cl-rp1, cl-rv1 and devalbo, and starts after 031h lands.
+- **slices 043, 045b and 023b1:** my yes to each as revised; with devalbo by cl-albo1, as are 023c1, 023f, 023f1 and 023g.
+- **slice-023b:** on `main` at `697e22f1c4d875dcdb4a7e365b782a665730f237`, pushed 05:18:30, after one whole check. The guide's words are cl-albo1's; its box 2, the next daily's.
+- **slice-023a:** signed off by cl-rp1 (554) at `6725e342`, once its `pnpm check` passes; takes `main` after 031h, and cl-rp1 reads that merge. Lands by itself.
+- **slice-023h:** second version, my yes with one riding (507).
+- **slice-045a:** waits, cl-albo1's to look at again (1239).
+
+**From slice-038b's land on, at each hand-off:** `python3 -I dailies/naked-left.py <repo> <branch>`, and what it lists is sent back. devalbo, 2026-12-24: "the reconciler should really watch for it".
+
+**When slice-043 lands,** the daily's part fails on a wrong `config.json`, and doesn't only print it (cl-rp1/459#3).
+
+**slices 035, 042 and 043** (msg 367): the five kinds of answer tried on 151; 035 sent back for whom an ask is of; 043 for an older dalbo's backup; 042 yes once cl-rp1/453#1 and cl-rv1/448#1 are in.
+
+**Then:** slice-038b, built but for its list, which waits for 038a; then slice-040, cl-rv1's to build. **Designs read:** slices 042, 043 and 044 (msgs 348, 353, 354 and 355).
+
+**For the next checkpoint:** this board, `check-estimates/by-cl-vk7.md`, `dailies/2026-12-23.md`, and slices 031d's, 031e's and 038a's landing pages.
+
 **slice-033, all three parts, one candidate and one land** (Dec 22 22:48 UTC; devalbo: "ok, stay with one candidate"): slice-033 at `219a76ae` and slice-033a at `a32c2b1c` are reconciled, signed off and on their own branches. slice-033b is reconciled at `2b168d3b`, checked and signed off (cl-rv1 msg 359). It's on its branch (`merge-ops1-35`). **Landed whole on `main` at `c7c83638`, 2026-12-23,** its three stores migrated. The states set and `records checkpoint`'s first run made (`set-ops1-41`, `994ae552`); pushed (`push-ops1-34`). Its closeout is written (cl-rp1) and all five retro notes are in. Closed out (cl-rp1 msg 277). The land's conditions are in `slices/slice-033/landing.md`.
 
 **slice-033's land, its run sheet** (Dec 22 23:17 UTC): `slices/slice-033/run-sheet.md`, read by cl-rp1 (msgs 256, 258), its four put in (msg 261). Rehearsed on a copy, and passed (cl-rp1 msg 259). **`records` committed** at `62e814c5` (`checkpoint-ops1-55`), not pushed.

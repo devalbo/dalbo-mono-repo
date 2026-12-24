@@ -4,7 +4,7 @@
 # during each daily run (additions, deletions, and transitions into underway)"). Reads only: no git write, no store write, no network but part 4's: the registry, and nodejs.org's index for the Node moon pins.
 #
 # usage: python3 -I run-parts.py <date> <worktree at main's head> [part …]
-#   parts: 3 4 5 6 8 9 10 11 13 14 17 19 20 22 (all, by default); 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
+#   parts: 2 3 4 5 6 8 9 10 11 13 14 17 19 20 22 26 (all, by default); 3, 10, 13, 14, 19, 20 and 22 by this folder's check-*.py (2026-12-16); 17, the backlog's size, numbered for now, the guide's numbering cl-albo1's
 #
 # Writes, beside this file, in <date>/:
 #   runs.json   the run: the machine, the tools, and for each part its command, start and end (UTC), wall seconds,
@@ -13,7 +13,7 @@
 import hashlib, json, os, platform, random, re, subprocess, sys, time
 
 date, tree = sys.argv[1], os.path.abspath(sys.argv[2])
-wanted = sys.argv[3:] or ['3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22']
+wanted = sys.argv[3:] or ['2', '3', '4', '5', '6', '8', '9', '10', '11', '13', '14', '17', '19', '20', '22', '26']
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, date)
 os.makedirs(out, exist_ok=True)
@@ -36,6 +36,34 @@ def sh(cmd, cwd=tree, env=None):
 
 def first(cmd):
     return sh(cmd)[1].strip().splitlines()[0] if sh(cmd)[1].strip() else ''
+
+
+# A daily is over `main`'s head and nothing else, so an older folder, or one with changes in it, stops before any part
+# (devalbo, 2026-12-24: "moving dailies folder to main is important... dailies log which version they run against, right?").
+PATH = os.path.join(out, 'runs.json')
+OLD = json.load(open(PATH)) if os.path.exists(PATH) else []
+
+
+def keep(entry):
+    # Written as each part begins and ends, and moved into place whole, so a run that's stopped or breaks is kept too
+    # (devalbo, 2026-12-24: "we should be logging dailies results and outcomes, even if they don't go well").
+    with open(PATH + '.new', 'w') as new:
+        json.dump(OLD + [entry], new, indent=1)
+    os.replace(PATH + '.new', PATH)
+
+
+def refuse(why):
+    keep({'machine': {'started': utc(), 'head': first('git rev-parse HEAD'), 'main': first('git rev-parse main')},
+          'outcome': f'refused: {redact(why)}', 'parts': []})
+    sys.exit(f'not run: {why}')
+
+
+def outcome_of(rec):
+    if 'error' in rec['measured']:
+        return 'no reading'
+    return 'passed' if not any(rec['exit_codes']) else 'ended, not all at exit 0'
+
+
 
 
 def redact(text):
@@ -95,17 +123,20 @@ def timings(text, codes):
 
 
 def smells(text, codes):
-    rules = {}
-    folders = {}
-    for line in text.splitlines():
-        m = re.match(r'(packages/[^:]+):\d+:\d+: warning eslint\(([\w-]+)\)', line)
-        if not m:
-            continue
-        rules[m.group(2)] = rules.get(m.group(2), 0) + 1
-        f = re.sub(r'^packages/([^/]+)/src/([^/:]+)(/.*)?$', r'\1/src/\2', m.group(1))
-        folders[f] = folders.get(f, 0) + 1
-    off = {k: int(n) for k, n in re.findall(r'^  (\S.*): (\d+)$', text.split('switched off: ', 1)[1], re.M)}
-    return {'warnings': sum(rules.values()), 'by_rule': rules, 'by_folder': folders, 'switched_off': off}
+    # `pnpm lint-dailies` (slice-023b), one JSON object, then count-switched-off.py's lines. The seven are the rules
+    # .oxlintrc.smells.json had till then, their numbers unbroken; exit 2, no JSON, is said as the measure's error.
+    counts, end = json.JSONDecoder().raw_decode(text)
+    seven = ['eslint/max-params', 'eslint/complexity', 'eslint/max-depth', 'eslint/max-lines-per-function',
+             'eslint/max-lines', 'eslint/max-statements', 'eslint/max-nested-callbacks']
+    of = lambda rule: sum(counts['design'].get(rule, {}).values())
+# slice-040's own check, whose last line says how many, by kind: it reads comments, where count-switched-off.py, till
+    # 2026-12-23, looked for the words and counted the check's own tests.
+    said = re.search(r'switched-off-checks (.): (\d+) approved(?:: (.*?))?; and (\d+) @ts-expect-error', text[end:])
+    off = {'@ts-expect-error': int(said.group(4)), 'approved rows': int(said.group(2)),
+           'not approved': 0 if said.group(1) == '✓' else text[end:].count('✗')}
+    return {'oxlint': counts['oxlintVersion'], 'rules_run': counts['rulesRun'],
+            'design': {rule: of(rule) for rule in counts['design']}, 'layout_total': counts['layoutTotal'],
+            'seven': {rule: of(rule) for rule in seven}, 'warnings': sum(map(of, seven)), 'switched_off': off}
 
 
 def branches(text, codes):
@@ -179,6 +210,10 @@ BRANCHES = ("for b in $(git for-each-ref --format='%(refname:short)' refs/heads/
             "x=$(git rev-list --count $b..origin/$b); else o=none; x=none; fi; "
             "echo $b $(git rev-list --count $b..main) $(git rev-list --count main..$b) $m $o $x; done")
 
+if first('git rev-parse HEAD') != first('git rev-parse main'):
+    refuse(f"{tree} is at {first('git rev-parse HEAD')}, and main is at {first('git rev-parse main')}")
+if first('git status --short'):
+    refuse(f'{tree} has changes that are not committed')
 machine = {'started': utc(), 'load': load(), 'cpus': os.cpu_count(), 'platform': platform.platform(),
            'head': first('git rev-parse HEAD'), 'main': first('git rev-parse main'),
            'node': first('node --version'), 'pnpm': first('pnpm --version'),
@@ -200,12 +235,26 @@ parts = {
                      property_) | {'seed': seed},
     '6': lambda: run('6', 'a timing', ['/usr/bin/time -p node packages/dalbo/bin/dalbo.ts slices >/dev/null'] * 3,
                      timings, env={'DALBO_TIMINGS': '1'}),
-    '8': lambda: run('8', 'code smells', ['npx oxlint -c .oxlintrc.smells.json packages', f'python3 -I {os.path.join(here, "count-switched-off.py")} {tree}'], smells),
+    '8': lambda: run('8', 'code smells', ['pnpm -s lint-dailies', 'node packages/limits/bin/switchedOff.ts'], smells),
     '9': lambda: run('9', 'branches', [BRANCHES], branches),
     '17': lambda: run('17', 'the backlog', ['echo "=== slices"; node packages/dalbo/bin/dalbo.ts slices'], backlog),
 }
 RECORDS = os.path.abspath(os.path.join(here, '..', '..', '..', '..'))
 TOOL = lambda name: f'python3 -I {os.path.join(here, name)}'
+
+
+def dead_code(text, codes):
+    # exits 0 whatever it finds, 2 where knip couldn't run: then the output is no JSON, and that's said as the measure's error
+    d = json.loads(text)
+    counts = {}
+    for f in d['found']:
+        k = f"{f['kind']}, {'only tests use' if f['foundBy'] == 'production' else 'nothing uses'}"
+        counts[k] = counts.get(k, 0) + 1
+    return {'knip': d['knipVersion'], 'found': len(d['found']), 'by_kind': counts}
+
+
+# knip's two runs (slice-023c), its list kept whole in 2.txt.
+parts['2'] = lambda: run('2', "what nothing uses, and what only tests do", ['pnpm --silent dead-code'], dead_code)
 
 
 def lines_first(text, codes):
@@ -234,16 +283,51 @@ if '24' in wanted:
     SEED = str(random.randrange(1, 100000))
     parts['24'] = lambda: run('24', f'every kind of test, seed {SEED}',
                               ['pnpm daily', f'{TOOL("stress-rows.py")} {date} {tree} {utc()}'], daily, env={'DALBO_SEED': SEED})
+def smells_kept(text, codes):
+    # one JSON object (slice-023a); exit 2, the list or git not read, prints no JSON and is said as the measure's error
+    d = json.loads(text)
+    return {**{k: d[k] for k in ('line', 'commit', 'since', 'total', 'raised', 'opportunities')},
+            'rows': len(d['rows']), 'landings': len(d['landings'])}
+
+
+def smells_read_last():
+    # the commit the last part 26 read, by the day's name and then its place in runs.json; none the first time
+    days = sorted(d for d in os.listdir(here) if re.fullmatch(r'\d{4}-\d\d-\d\d', d) and d <= date)
+    kept = [q['measured']['commit'] for d in days if os.path.exists(os.path.join(here, d, 'runs.json'))
+            for r in json.load(open(os.path.join(here, d, 'runs.json'))) for q in r['parts']
+            if q['part'] == '26' and 'commit' in q['measured']]
+    return kept[-1] if kept else None
+
+
+# The code smells and their trend by landing: in the list above since slice-023a landed, 2026-12-24.
+if '26' in wanted:
+    LAST = smells_read_last()
+    parts['26'] = lambda: run('26', 'code smells by landing',
+                              ['node packages/lint/bin/codeSmellsDaily.ts' + (f' --since {LAST}' if LAST else '')], smells_kept)
 parts['11'] = parts['9']
 runs = []
+entry = {'machine': machine, 'outcome': 'begun, and not ended', 'parts': runs}
 for p in wanted:
     if p == '11' and '9' in wanted:
         continue
-    runs.append(parts[p]())
+    # What's kept if nothing after this line happens: a part begun, with no reading.
+    runs.append({'part': p, 'started': utc(), 'outcome': 'begun, and not ended', 'measured': {'error': 'begun, and not ended'}})
+    keep(entry)
+    try:
+        rec = parts[p]()
+        runs[-1] = rec | {'outcome': outcome_of(rec)}
+    except Exception as broke:  # one part's fault stops no other, and is kept
+        runs[-1] |= {'ended': utc(), 'outcome': 'broke', 'measured': {'error': repr(broke)}}
+        print(f'part {p} broke: {broke!r}')
+    keep(entry)
 machine['ended'] = utc()
-path = os.path.join(out, 'runs.json')
-old = json.load(open(path)) if os.path.exists(path) else []
-json.dump(old + [{'machine': machine, 'parts': runs}], open(path, 'w'), indent=1)
+entry['outcome'] = 'ended'
+keep(entry)
+path, old = PATH, OLD
 # formatted as the records' check wants, by the tree's own oxfmt
 sh([os.path.join(tree, 'node_modules/.bin/oxfmt'), '--config', os.path.join(tree, '.oxfmtrc.json'), path])
 print(f'kept: {date}/runs.json, run {len(old) + 1}')
+# last of all, since it reads the day just kept: every smell count and check value beside the day before's (devalbo,
+# 2026-12-24: "record all the smell counts and check values each day"), and the whole table written again
+print(sh(['python3', '-I', os.path.join(here, 'check-values.py'), tree, '--write'])[1], end='')
+sh([os.path.join(tree, 'node_modules/.bin/oxfmt'), '--config', os.path.join(tree, '.oxfmtrc.json'), os.path.join(here, 'check-values.md')])

@@ -1,0 +1,875 @@
+{
+  "knipVersion": "6.57.0",
+  "found": [
+    {
+      "kind": "dependency",
+      "file": "package.json",
+      "name": "postcss-html",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "dependency",
+      "file": "package.json",
+      "name": "stylelint",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "dependency",
+      "file": "package.json",
+      "name": "stylelint-config-html",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "dependency",
+      "file": "package.json",
+      "name": "stylelint-config-standard",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/brands/src/brand.ts",
+      "name": "BrandOf",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/brands/src/index.ts",
+      "name": "NFC_TEXT",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/brands/src/index.ts",
+      "name": "isBrandName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/brands/src/index.ts",
+      "name": "shownWordsSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/brands/src/index.ts",
+      "name": "uncheckedBrand",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/brands/src/index.ts",
+      "name": "BrandName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/brands/src/index.ts",
+      "name": "BrandOf",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/brands/src/index.ts",
+      "name": "BrandedSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/brands/src/index.ts",
+      "name": "Immutable",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/brands/src/index.ts",
+      "name": "Sentence",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/brands/src/index.ts",
+      "name": "Word",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/catalog/schema.ts",
+      "name": "CatalogInput",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/catalog/schema.ts",
+      "name": "CatalogLine",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/catalog/schema.ts",
+      "name": "GroupId",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/catalog/schema.ts",
+      "name": "OptionId",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/catalog/schema.ts",
+      "name": "OptionWord",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/commands/store/judged.ts",
+      "name": "refusalFor",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/commits/checkpointWords.contract.ts",
+      "name": "CHECKPOINT_SENTENCES",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/commits/checkpointWords.contract.ts",
+      "name": "ShortCommit",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/facts/layout/config.ts",
+      "name": "CONFIG_FILE",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/facts/layout/config.ts",
+      "name": "withStoreAdded",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/layout/config.ts",
+      "name": "MigrationHash",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/facts/layout/lock.ts",
+      "name": "StoreLocked",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/storeHolding.contract.ts",
+      "name": "EvoluOpening",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/storeHolding.contract.ts",
+      "name": "FactsOver",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/storeHolding.contract.ts",
+      "name": "HoldLock",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/storeHolding.contract.ts",
+      "name": "HoldingFolderLock",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/storeHolding.contract.ts",
+      "name": "HoldingSqlite",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/storeHolding.contract.ts",
+      "name": "MakeSqliteStore",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/storeHolding.contract.ts",
+      "name": "OpenSqliteStore",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/storeHolding.contract.ts",
+      "name": "ReadMigrations",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/v1/schemas.ts",
+      "name": "Slice",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/v1/schemas.ts",
+      "name": "SliceStarted",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/facts/v1/schemas.ts",
+      "name": "SliceUpdate",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/pages/kinds.ts",
+      "name": "pageText",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/pages/marks.ts",
+      "name": "AgentIcon",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/pages/pagesMade.ts",
+      "name": "pagesMade",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/pages/views/view.contract.ts",
+      "name": "ViewListed",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/pages/views/view.contract.ts",
+      "name": "ViewName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/recording/scrub.ts",
+      "name": "withheldAs",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/src/recording/usage/lockTimings.contract.ts",
+      "name": "PendingLine",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/recording/usage/lockWords.contract.ts",
+      "name": "LOCK_SENTENCES",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/sliks/queries/views.ts",
+      "name": "agentsSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/sliks/queries/views.ts",
+      "name": "listedSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/sliks/queries/views.ts",
+      "name": "standingSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/src/sliks/queries/views.ts",
+      "name": "unreadSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/tests/helpers/fakeLayout.ts",
+      "name": "asked",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/tests/helpers/heldStores.ts",
+      "name": "evoluFacts",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/tests/helpers/heldStores.ts",
+      "name": "migrate",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/tests/helpers/heldStores.ts",
+      "name": "olderPair",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/dalbo/tests/helpers/heldStores.ts",
+      "name": "only",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/tests/stress/judging/daily.contract.ts",
+      "name": "AfterKill",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/tests/stress/judging/daily.contract.ts",
+      "name": "FailedTries",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/dalbo/tests/stress/judging/daily.contract.ts",
+      "name": "StressId",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "AgentName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "BlockId",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "CacheIgnored",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "CandidateId",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "ErrorFreeText",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "LabelledAtEntry",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "MergeMessageFreeText",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "MergeRequestId",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "ModelName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "RefusalCode",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "RepoName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "SlikFreeText",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "SlikId",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "SlikName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "StillOpenFreeText",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "TargetsFreeText",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "TokenCount",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "WorkflowName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/kinds/brands.ts",
+      "name": "WorktreeName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "SLICE_ID",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "blobSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "branchNameSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "commitSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "planSourceSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "purposeSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "sliceNameSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "Blob",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "BranchName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "Commit",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "FactTime",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "PlanSource",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/facts/src/sliceSchema.ts",
+      "name": "SliceName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/limits/src/index.ts",
+      "name": "LIMITS",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/limits/src/index.ts",
+      "name": "LIMIT_NAMES",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/limits/src/index.ts",
+      "name": "limitNameSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/limits/src/index.ts",
+      "name": "limitRules",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/limits/src/index.ts",
+      "name": "limitsWith",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/limits/src/index.ts",
+      "name": "mostSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/limits/src/index.ts",
+      "name": "overridesSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/limits/src/index.ts",
+      "name": "LimitName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/limits/src/index.ts",
+      "name": "LimitOverride",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/limits/src/index.ts",
+      "name": "LimitRules",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/limits/src/index.ts",
+      "name": "Limits",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/limits/src/index.ts",
+      "name": "Most",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/limits/src/index.ts",
+      "name": "Overrides",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/limits/src/index.ts",
+      "name": "PackageFolder",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/limits/src/switchedOff/switchedOff.contract.ts",
+      "name": "CoverageComment",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/store-evolu/src/evoluReader.ts",
+      "name": "evoluFileOf",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/store-evolu/src/evoluReader.ts",
+      "name": "evoluFileSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/store-evolu/src/evoluReader.ts",
+      "name": "EvoluFile",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/store-evolu/src/evoluStore.ts",
+      "name": "evoluFolderSchema",
+      "foundBy": "production"
+    },
+    {
+      "kind": "type",
+      "file": "packages/store-evolu/src/evoluTables.ts",
+      "name": "FactRowId",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/store-json/src/given.ts",
+      "name": "JsonPortsShared",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/store-json/src/pages/pagesShared.ts",
+      "name": "nextOfTurn",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/store-json/src/pages/pagesShared.ts",
+      "name": "staleSettled",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/store-json/src/pages/pagesWritten.ts",
+      "name": "staleIn",
+      "foundBy": "production"
+    },
+    {
+      "kind": "dependency",
+      "file": "packages/store-tests/package.json",
+      "name": "dalbo-brands",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/daily/devChecks.ts",
+      "name": "devCheckProblems",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/daily/lintCounts/bfgBase.ts",
+      "name": "BFG_CATEGORIES",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/daily/lintCounts/bfgBase.ts",
+      "name": "BFG_OFF",
+      "foundBy": "production"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "DAILY_KINDS",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "DAILY_TASKS",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "TIMINGS_FOLDER",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "configFileSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "coverageMinimumSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "kindOfConfig",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "removeTempFolders",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "tagOf",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "export",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "tempPrefixSchema",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "CoverageMinimum",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "ExclusionsReport",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "OwnKind",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "Remove",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "StepName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "Stopwatch",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "TempPrefix",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "TestKind",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "TestTag",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "Timing",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "Timings",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/index.ts",
+      "name": "WorkspacePackageName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/preset.ts",
+      "name": "CoverageMinimum",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/preset.ts",
+      "name": "WorkspacePackageName",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/quick/quick.contract.ts",
+      "name": "QuickPorts",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/tags/tags.contract.ts",
+      "name": "StoreSetup",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/tags/tags.contract.ts",
+      "name": "TestPhase",
+      "foundBy": "everything"
+    },
+    {
+      "kind": "type",
+      "file": "packages/vitest-preset/src/tempFolders.ts",
+      "name": "TempPrefix",
+      "foundBy": "everything"
+    }
+  ]
+}
