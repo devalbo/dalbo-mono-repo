@@ -82,7 +82,7 @@ const FENCES = {
       "a package is imported by its name, through its entry, never by its folder (slice-031b)",
   },
   ownTests: {
-    regex: String.raw`^(?:\.\./)+(?:shared-test|tests)/`,
+    regex: String.raw`^(?:#tests|(?:\.\./)+(?:shared-test|tests))/`,
     message:
       "a package's tests, and what they share, are never for its own src/ or bin/ (slice-031f)",
   },
@@ -156,7 +156,7 @@ const testsIn = (folder: TestsFolder, ...fences: readonly Fence[]) =>
   [null, ...TEST_KINDS].map((own) => ({
     files: [own === null ? `${folder}/**/*.ts` : `${folder}/${own}/**/*.ts`],
     rules: inTests(...fences, {
-      regex: String.raw`^\.{1,2}/(?:\.\./)*(?:tests/)?(?:${TEST_KINDS.filter((kind) => kind !== own).join("|")})/`,
+      regex: String.raw`^(?:#tests/|\.{1,2}/(?:\.\./)*(?:tests/)?)(?:${TEST_KINDS.filter((kind) => kind !== own).join("|")})/`,
       message:
         "a kind of test takes nothing from another kind's folder: what they share is in tests/helpers/ (slice-031d)",
     }),

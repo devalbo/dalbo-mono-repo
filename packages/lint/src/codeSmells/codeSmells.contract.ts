@@ -1,0 +1,145 @@
+import {
+  counted,
+  defaultBranded,
+  type Inferred,
+  nonEmptyFreeText,
+  type ShownWords,
+} from "dalbo-brands";
+import { commitSchema } from "dalbo-facts";
+import { packageFolderSchema } from "dalbo-limits";
+import { z } from "zod";
+
+/**
+ * slice-023a: code smells, counted in a list that only goes down, and their trend. By cl-albo1, 2026-12-24, from the
+ * plan devalbo approved 2026-12-22, and bfg-mono-repo's `ratchets/codeSmells/` at 7ce6e0de0. In
+ * `packages/lint/src/codeSmells/`, the package this slice makes.
+ */
+
+/** Every smell counted, each the plugin's rule of the same name: bfg's 24 but `raw-type`, which `naked-types` holds. */
+export const smellSchema = z.enum([
+  "unknown",
+  "any",
+  "satisfies",
+  "cast",
+  "as-const",
+  "non-null",
+  "ts-suppression",
+  "lint-disable",
+  "loose-shape",
+  "mutable",
+  "untyped-argument",
+  "deep-import",
+  "folder-reach",
+  "parent-import",
+  "subfolder-import",
+  "stray-re-export",
+  "default-export",
+  "let",
+  "hand-narrowing",
+  "aaa-crowded",
+  "no-aaa",
+  "near-file-cap",
+  "near-function-cap",
+]);
+export type Smell = Inferred<typeof smellSchema>;
+/** A test's file is in `tests`: under `tests/`, `shared-test/` or `fixtures/`, or named `*.test.*`. Everything else is `src`. */
+export const smellPartSchema = z.enum(["src", "tests"]);
+/** One of the packages, or `.`, the root, for a file in none. */
+export const smellPackageSchema = z.union([packageFolderSchema, z.literal(".")]);
+export const siteFileSchema = defaultBranded("SiteFile", z.string().min(1)).schema();
+
+const some = counted("how many of a smell, one or more", z.number().int().positive());
+const total = counted("how many smells", z.number().int().nonnegative());
+
+export const smellRowSchema = z.strictObject({
+  package: smellPackageSchema,
+  part: smellPartSchema,
+  smell: smellSchema,
+  /** At none, the row goes. */
+  most: some,
+  /** On a row raised since the list was made: devalbo's words, the day, and the slice where it was being built as this landed. */
+  approvedBy: nonEmptyFreeText("who approved it, when, in their words").optional(),
+});
+export type SmellRow = Inferred<typeof smellRowSchema>;
+/** `code-smells.approved.json`, at the root. Rows by package, then part, then smell, in byte order. */
+export const codeSmellsListSchema = z.strictObject({
+  approvedBy: nonEmptyFreeText("who approved the list, when, in their words"),
+  rows: z.array(smellRowSchema),
+});
+export type CodeSmellsList = Inferred<typeof codeSmellsListSchema>;
+
+/** One smell, where it is. */
+export const smellSiteSchema = z.strictObject({
+  package: smellPackageSchema,
+  part: smellPartSchema,
+  smell: smellSchema,
+  file: siteFileSchema,
+  line: counted("the line a site starts on", z.number().int().positive()),
+});
+export type SmellSite = Inferred<typeof smellSiteSchema>;
+
+/**
+ * Today's sites against the list. Passes when each count is its row's. Refused: a count past its row, naming each site;
+ * one under it, saying what to lower it to, or to take it out; a row listed twice.
+ */
+export type SmellsJudged = (
+  sites: readonly SmellSite[],
+  list: CodeSmellsList,
+) => { readonly passed: boolean; readonly lines: readonly ShownWords[] };
+/**
+ * The list brought to today's counts, and each row that would have to rise, which is never done unasked (cl-ops1/391#1).
+ *
+ * - **`--today`** lowers rows and takes out those at none. Where any would rise it changes nothing, names each, and exits 1.
+ * - **`--today --raise --approved-by "<words>"`** raises those too, each with the words as its `approvedBy`.
+ * - **No list there yet:** `--today --approved-by "<words>"` makes it, every row at today's count.
+ */
+export type ListToday = (
+  sites: readonly SmellSite[],
+  list: CodeSmellsList | null,
+) => { readonly lowered: CodeSmellsList | null; readonly wouldRise: readonly SmellRow[] };
+
+/** What a land on `main` did to the counts; the words are bfg's, and what each covers is in the plan, Design 1. */
+export const landingKindSchema = z.enum(["code", "classification", "mixed", "unreadable"]);
+const landingWithCountsSchema = z.strictObject({
+  commit: commitSchema,
+  kind: landingKindSchema.exclude(["unreadable"]),
+  /** Summed over the rows that rose, and those that fell: never one taken from the other. */
+  added: total,
+  removed: total,
+});
+export const landingSmellsSchema = z.discriminatedUnion("kind", [
+  landingWithCountsSchema,
+  z.strictObject({
+    commit: commitSchema,
+    kind: z.literal("unreadable"),
+    why: nonEmptyFreeText("why its list couldn't be read"),
+  }),
+]);
+/** What the dailies' part prints, one JSON object, kept in the day's file. */
+export const codeSmellsDailySchema = z.strictObject({
+  commit: commitSchema,
+  total,
+  rows: z.array(smellRowSchema),
+  /** The commit the last daily read, or null at the first. */
+  since: commitSchema.nullable(),
+  /** Oldest first, each counted once. */
+  landings: z.array(landingSmellsSchema),
+  raised: z.array(z.strictObject({ row: smellRowSchema, from: total, commit: commitSchema })),
+  opportunities: z.strictObject({
+    /** The rows at 1 or 2. */
+    nearlyGone: z.array(smellRowSchema),
+    /** The ten largest. */
+    largest: z.array(smellRowSchema),
+    /** Each package with over half of a smell. */
+    concentrated: z.array(
+      z.strictObject({
+        smell: smellSchema,
+        package: smellPackageSchema,
+        percent: counted("its share of the smell, of 100", z.number().int().min(51).max(100)),
+      }),
+    ),
+  }),
+  line: nonEmptyFreeText("the dailies' last line for the smells"),
+});
+export type CodeSmellsDaily = Inferred<typeof codeSmellsDailySchema>;
+/** Exits: the check, 0 within the list, 1 not, 2 when oxlint or git couldn't run; the daily's part, 0 with the object, else 2. */
