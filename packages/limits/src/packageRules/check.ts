@@ -1,5 +1,5 @@
-import { defaultBranded } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { defaultBranded, shownWords } from "dalbo-brands";
+import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { packageNameSchema } from "../limitsApproved/check.ts";
 import type { PackageName } from "../limitsApproved/check.ts";
@@ -40,7 +40,7 @@ const LOCAL = /^(?:workspace|link|file|portal):/u;
 
 /** The packages of this repo in `listed`: by name, or by a range that reaches one. */
 const localIn = (
-  listed: Readonly<Record<string, DependencyRange>>,
+  listed: Readonly<Record<PackageName, DependencyRange>>,
   names: readonly PackageName[],
 ): readonly PackageName[] =>
   Object.entries(listed)
@@ -51,7 +51,7 @@ const differing = (
   { folder, manifest }: PackageAsIs,
   rule: PackageRule,
   names: readonly PackageName[],
-): readonly string[] => {
+): readonly ShownWords[] => {
   const { dependencies, optionalDependencies, peerDependencies, devDependencies } = manifest;
   const used = localIn({ ...dependencies, ...optionalDependencies, ...peerDependencies }, names);
   return [
@@ -67,7 +67,7 @@ const differing = (
     ...localIn(devDependencies, names)
       .filter((name) => name !== TESTS_ONLY)
       .map((name) => `✗ ${folder} has ${name} in devDependencies: only ${TESTS_ONLY} may be there`),
-  ];
+  ].map((line) => shownWords(line));
 };
 
 /** Every package against its row, and every row against a package. */
@@ -82,14 +82,18 @@ export const packageRulesReport = (
     ...packages.flatMap((each) => {
       const rule = rules.find(({ name }) => name === each.manifest.name);
       return rule === undefined
-        ? [`✗ ${each.folder} (${each.manifest.name}) has no row in PACKAGE_RULES`]
+        ? [shownWords(`✗ ${each.folder} (${each.manifest.name}) has no row in PACKAGE_RULES`)]
         : differing(each, rule, names);
     }),
     ...rules
       .filter(({ name }) => !packages.some((each) => each.manifest.name === name))
-      .map(({ name, folder }) => `✗ PACKAGE_RULES has ${name}, and no package is in ${folder}`),
+      .map(({ name, folder }) =>
+        shownWords(`✗ PACKAGE_RULES has ${name}, and no package is in ${folder}`),
+      ),
   ];
   return lines.length === 0
-    ? passing(`package-rules ✓: ${String(packages.length)} packages, each as its row says`)
-    : failing([...lines, `package-rules ✗: ${String(lines.length)} refused`]);
+    ? passing(
+        shownWords(`package-rules ✓: ${String(packages.length)} packages, each as its row says`),
+      )
+    : failing([...lines, shownWords(`package-rules ✗: ${String(lines.length)} refused`)]);
 };

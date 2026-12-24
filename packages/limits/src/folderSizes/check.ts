@@ -1,11 +1,11 @@
-import { counted, freeText } from "dalbo-brands";
-import type { Inferred } from "dalbo-brands";
+import { counted, freeText, shownWords } from "dalbo-brands";
+import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 import { LIMITS } from "../limits.ts";
 import type { Most } from "../limits.ts";
 import { failing, passing, repoPathSchema } from "../report.ts";
-import type { CheckReport } from "../report.ts";
-import type { FolderSize } from "./sizes.ts";
+import type { CheckReport, RepoPath } from "../report.ts";
+import type { Entries, FolderSize } from "./sizes.ts";
 
 /**
  * folder-sizes' list (slice-017, Design 3), from bfg-mono-repo's tooling folderSizes/check.ts at
@@ -34,7 +34,7 @@ export type OversizedRow = Inferred<typeof rowSchema>;
  * whole, naming the folder and both counts, before any folder is counted.
  */
 const listedOnce = (rows: readonly OversizedRow[], context: z.RefinementCtx): void => {
-  const first = new Map<string, OversizedRow>();
+  const first = new Map<RepoPath, OversizedRow>();
   for (const [at, row] of rows.entries()) {
     const was = first.get(row.folder);
     if (was === undefined) {
@@ -57,15 +57,15 @@ export const listSchema = z.strictObject({
 /** Each folder past the limit, measured against its row, and the rows left over. */
 interface Measured {
   readonly unlisted: readonly FolderSize[];
-  readonly grown: readonly (FolderSize & { readonly listed: number })[];
-  readonly shrunk: readonly (FolderSize & { readonly listed: number })[];
-  readonly stale: readonly (OversizedRow & { readonly now: number; readonly limit: Most })[];
+  readonly grown: readonly (FolderSize & { readonly listed: Entries })[];
+  readonly shrunk: readonly (FolderSize & { readonly listed: Entries })[];
+  readonly stale: readonly (OversizedRow & { readonly now: Entries; readonly limit: Most })[];
 }
 
 /** The folders past the limit against `rows`. */
 const measured = (sizes: readonly FolderSize[], rows: readonly OversizedRow[]): Measured => {
-  const now = new Map<string, FolderSize>(sizes.map((size) => [size.folder, size]));
-  const listed = new Map<string, number>(rows.map(({ folder, entries }) => [folder, entries]));
+  const now = new Map<RepoPath, FolderSize>(sizes.map((size) => [size.folder, size]));
+  const listed = new Map<RepoPath, Entries>(rows.map(({ folder, entries }) => [folder, entries]));
   const over = sizes.filter(({ entries, limit }) => entries > limit);
   return {
     unlisted: over.filter(({ folder }) => !listed.has(folder)),
@@ -86,24 +86,25 @@ const measured = (sizes: readonly FolderSize[], rows: readonly OversizedRow[]): 
 };
 
 /** What the check says of each folder it refuses. */
-const refusalLines = ({ unlisted, grown, shrunk, stale }: Measured): readonly string[] => [
-  ...unlisted.map(
-    ({ folder, entries, limit }) =>
-      `✗ ${folder}: ${String(entries)} entries, past ${String(limit)}: group it by subject (${RULE})`,
-  ),
-  ...grown.map(
-    ({ folder, entries, listed }) =>
-      `✗ ${folder}: ${String(entries)} entries, grown from the ${String(listed)} ${LIST_FILE} lists: a listed folder may only shrink`,
-  ),
-  ...shrunk.map(
-    ({ folder, entries, listed }) =>
-      `✗ ${folder}: ${String(entries)} entries, below the ${String(listed)} ${LIST_FILE} lists: lower its row to ${String(entries)}, so the shrink is kept`,
-  ),
-  ...stale.map(
-    ({ folder, entries, now, limit }) =>
-      `✗ ${LIST_FILE} lists ${folder} at ${String(entries)}, now ${String(now)}: within ${String(limit)}, so remove its row`,
-  ),
-];
+const refusalLines = ({ unlisted, grown, shrunk, stale }: Measured): readonly ShownWords[] =>
+  [
+    ...unlisted.map(
+      ({ folder, entries, limit }) =>
+        `✗ ${folder}: ${String(entries)} entries, past ${String(limit)}: group it by subject (${RULE})`,
+    ),
+    ...grown.map(
+      ({ folder, entries, listed }) =>
+        `✗ ${folder}: ${String(entries)} entries, grown from the ${String(listed)} ${LIST_FILE} lists: a listed folder may only shrink`,
+    ),
+    ...shrunk.map(
+      ({ folder, entries, listed }) =>
+        `✗ ${folder}: ${String(entries)} entries, below the ${String(listed)} ${LIST_FILE} lists: lower its row to ${String(entries)}, so the shrink is kept`,
+    ),
+    ...stale.map(
+      ({ folder, entries, now, limit }) =>
+        `✗ ${LIST_FILE} lists ${folder} at ${String(entries)}, now ${String(now)}: within ${String(limit)}, so remove its row`,
+    ),
+  ].map((line) => shownWords(line));
 
 /** Every held folder's size against the list. */
 export const sizesReport = (
@@ -115,10 +116,14 @@ export const sizesReport = (
   const count = `${String(sizes.length)} folder${sizes.length === 1 ? "" : "s"}`;
   return lines.length === 0
     ? passing(
-        `folder-sizes ✓: ${count}, none past its package's limit but the ${String(rows.length)} listed`,
+        shownWords(
+          `folder-sizes ✓: ${count}, none past its package's limit but the ${String(rows.length)} listed`,
+        ),
       )
     : failing([
         ...lines,
-        `folder-sizes ✗: ${String(found.unlisted.length)} unlisted, ${String(found.grown.length)} grown, ${String(found.shrunk.length)} shrunk, ${String(found.stale.length)} stale, of ${count}`,
+        shownWords(
+          `folder-sizes ✗: ${String(found.unlisted.length)} unlisted, ${String(found.grown.length)} grown, ${String(found.shrunk.length)} shrunk, ${String(found.stale.length)} stale, of ${count}`,
+        ),
       ]);
 };

@@ -1,4 +1,4 @@
-import { defaultBranded, shownWords } from "dalbo-brands";
+import { defaultBranded } from "dalbo-brands";
 import type { Inferred, ShownWords } from "dalbo-brands";
 import { z } from "zod";
 
@@ -22,10 +22,7 @@ export interface CheckReport {
 }
 
 /** A report that passed, saying `line`. */
-export const passing = (line: string): CheckReport => ({ passed: true, lines: [shownWords(line)] });
+export const passing = (line: ShownWords): CheckReport => ({ passed: true, lines: [line] });
 
 /** A report that failed, saying each of `lines`. */
-export const failing = (lines: readonly string[]): CheckReport => ({
-  passed: false,
-  lines: lines.map((line) => shownWords(line)),
-});
+export const failing = (lines: readonly ShownWords[]): CheckReport => ({ passed: false, lines });

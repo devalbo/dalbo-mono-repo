@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gitListSchema, pathsIn } from "../src/gitList.ts";
+import { fileTextSchema } from "../src/ports.ts";
 import type { PortsAt } from "../src/ports.ts";
 
 /**
@@ -14,7 +15,7 @@ export const nodePortsAt: PortsAt = (given) => {
   return {
     readText: (path) => {
       const at = join(root, path);
-      return existsSync(at) ? readFileSync(at, "utf8") : null;
+      return existsSync(at) ? fileTextSchema.parse(readFileSync(at, "utf8")) : null;
     },
     listPaths: () => {
       const listed = spawnSync(
