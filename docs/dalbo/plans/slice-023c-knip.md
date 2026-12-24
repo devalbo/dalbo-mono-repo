@@ -21,10 +21,10 @@ each daily lists the files, exports and dependencies nothing uses, and those onl
 
 ## Done when
 
-- [ ] **`knip.jsonc`** covers every package, each exception with why.
-- [ ] **Both runs, with tests and without,** give what's found as the contract has it, and the day's file keeps it.
-- [ ] **"Found some" and "couldn't run" are told apart:** 0 and 2.
-- [ ] **The dailies' part 2 reads it,** and its reminder is gone.
+- [x] **`knip.jsonc`** covers every package, each exception with why.
+- [x] **Both runs, with tests and without,** give what's found as the contract has it, and the day's file keeps it.
+- [x] **"Found some" and "couldn't run" are told apart:** 0 and 2.
+- [x] **The dailies' part 2 reads it,** and its reminder is gone.
 - [ ] The docs in the same commits: the style guide, the concepts' checks and the dailies' part, on `records`, and `AGENTS.md`'s list of checks where it changes.
 
 ## Design and contracts
@@ -62,8 +62,11 @@ A file nothing imports, an export only a test uses and a dependency nobody impor
 
 ## Verification record
 
-| Step | Commit | Verified by | Came back |
-| ---- | ------ | ----------- | --------- |
+| Step                           | Commit     | Verified by                                                                     | Came back                                                                                                                                           |
+| ------------------------------ | ---------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1                              | `abb910a8` | cl-ops1, both of knip's runs on `main`                                          | what Design 6 has, found again                                                                                                                      |
+| 2                              | `da06056c` | cl-ops1, the reader's unit tests, and a small repo with one of each thing found | each found; a broken config exits 2 with nothing printed                                                                                            |
+| all, `main` with slice-038c in | `5ead1063` | cl-ops1, `pnpm check`                                                           | passed the second time, 03:03 UTC, 2026-12-24. The first stopped on `pendingKept.test.ts`, past its 60 s under a load above 300; alone it takes 7 s |
 
 **What it first finds,** at `74aafa2e` with knip 6.57.0, the same as Design 6 has from 6.52.0: 6 exports and 50 types nothing uses; 22
 exports and 2 types only tests use; no file; five libraries, `dalbo-brands` in `packages/store-tests`, and `stylelint`, its two
@@ -90,4 +93,5 @@ configs and `postcss-html` in the root. slice-023c1 clears them.
 - **2026-12-24 (UTC):** agreed by cl-rp1 and cl-ops1, tried on `main`, shown to devalbo and approved.
 - **2026-12-24 (UTC), 02:46:** kicked off by cl-ops1, who builds it; cl-rp1 reviews. bfg's file copied, then cut; both runs read into the
   contract; the fixture finds one of each.
-- **Next:** `pnpm check`, then handed to cl-rp1.
+- **2026-12-24 (UTC), 03:03:** `pnpm check` passed. The dailies' part 2 is written, on `records`; the style guide's and the concepts' words are sent to cl-albo1.
+- **Next:** cl-rp1's review, then its candidate.
