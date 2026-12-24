@@ -1,13 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { shownWords } from "dalbo-brands";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type CollectedFile,
   markedToFail,
   refusedByExit,
   refusingExpectedFailures,
-} from "../../../src/expectedFailures.ts";
+} from "../../../src/expected/expectedFailures.ts";
 import { PROGRAM_LIMIT_MS } from "../../../src/inTests/programLimit.ts";
 import { tempFolder } from "../../../src/inTests/tempFolders.ts";
 
@@ -54,7 +55,7 @@ it("three", { fails: true }, throwing);
 it("four", kept, throwing);
 it.concurrent.fails("five", throwing);
 describe("six", { fails: true }, () => { it("inherits it", throwing); });
-it.skip("seven", { fails: true }, throwing);
+it.skip("seven", { fails: true, tags: ["test-phase:by-hand"] }, throwing);
 it("isn't one: a plain object with fails in it", () => { expect(kept.fails).toBe(true); });
 `;
 
@@ -116,7 +117,7 @@ describe("the refusal", () => {
 
   it("is said on stderr, the run's exit 1", () => {
     const said = vi.spyOn(process.stderr, "write").mockReturnValue(true);
-    refusedByExit("why");
+    refusedByExit(shownWords("why"));
     expect([said.mock.calls, process.exitCode]).toEqual([[["why\n"]], 1]);
   });
 });

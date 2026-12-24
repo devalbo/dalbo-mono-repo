@@ -1,0 +1,108 @@
+import { shownWords } from "dalbo-brands";
+import { parseSync } from "vite";
+import { failing } from "../report.ts";
+import {
+  type HeldSource,
+  lintRuleSchema,
+  type SwitchedOffFound,
+  type SwitchedOffIn,
+  switchedOffFoundSchema,
+} from "./switchedOff.contract.ts";
+
+/**
+ * What a file's comments switch off (slice-040, Design 2 and 9). Each tool's comment is read as that tool reads it, tried on
+ * oxlint 1.98.0, oxfmt 0.83.0, TypeScript 7.1.2 and ast-v8-to-istanbul 1.0.8: they don't agree. Never imported by what the
+ * lint's config loads, since this has the parser: a fence in oxlint.config.ts holds it.
+ */
+
+type Comment = ReturnType<typeof parseSync>["comments"][number];
+type What = SwitchedOffFound["what"];
+/** What one comment switches off, by one tool's reading of it. */
+type Reading = (comment: Comment) => readonly What[];
+
+/** The rules it names, by commas or spaces; what follows `--` is its why. One that names none hides every rule. */
+const LINT = /^\s*(?:ox|es)lint-disable(?:-next-line|-line)?(?:\s(?<named>.*))?$/su;
+const hiddenFromLint: Reading = ({ value }) => {
+  const said = LINT.exec(value);
+  if (said === null) return [];
+  const [named = ""] = (said.groups?.["named"] ?? "").split("--");
+  const rules = named.split(/[\s,]+/u).filter((rule) => rule !== "");
+  return rules.length === 0
+    ? ["every-lint-rule"]
+    : rules.map((rule) => ({ kind: "lint-rule-hidden", rule: lintRuleSchema.parse(rule) }));
+};
+
+/** TypeScript reads a block's last line alone, and no further than the word. */
+const lastLineOf = ({ value }: Comment) => value.slice(value.lastIndexOf("\n") + 1);
+const TYPES = {
+  Line: /^\/*\s*@ts-(?<word>expect-error|ignore)/u,
+  Block: /^[\s/*]*@ts-(?<word>expect-error|ignore)/u,
+} as const;
+/** In a line's comment alone, in capitals too. */
+const NOCHECK = /^\/?\s*@ts-nocheck(?:[\s:]|$)/iu;
+const hiddenFromTypes: Reading = (comment) => {
+  if (comment.type === "Line" && NOCHECK.test(comment.value)) return ["@ts-nocheck"];
+  const word = TYPES[comment.type].exec(lastLineOf(comment))?.groups?.["word"];
+  if (word === undefined) return [];
+  return word === "ignore"
+    ? ["@ts-ignore"]
+    : [{ kind: "type-error-hidden", comment: "@ts-expect-error" }];
+};
+
+/** A block's second star is no part of what coverage reads. */
+const COVERAGE =
+  /^\s*(?:istanbul|[cv]8|node:coverage)\s+ignore\s+(?:(?<next>next)|(?<if>if)|(?<else>else)|(?<file>file))(?=\W|$)/u;
+const hiddenFromCoverage: Reading = ({ type, value }) => {
+  const groups = COVERAGE.exec(type === "Block" ? value.replace(/^\*/u, "") : value)?.groups ?? {};
+  return (["next", "if", "else", "file"] as const)
+    .filter((hides) => groups[hides] !== undefined)
+    .map((hides) => ({ kind: "coverage-hidden", hides }));
+};
+
+/** The word alone: with anything after it, a why too, the formatter takes no notice. */
+const hiddenFromFormat: Reading = ({ value }) =>
+  (["oxfmt", "prettier"] as const)
+    .filter((tool) => value.trim() === `${tool}-ignore`)
+    .map((tool) => ({ kind: "format-hidden", tool }));
+
+const READINGS = [hiddenFromLint, hiddenFromTypes, hiddenFromCoverage, hiddenFromFormat];
+
+/** Coverage reads each line of the text for these, whatever it's in, and the first on it. The pattern doesn't match itself. */
+const START_OR_STOP = /(?:istanbul|[cv]8|node:coverage)\s+ignore\s+(?<word>start|stop)(?=\W|$)/u;
+const startsIn = (text: HeldSource["text"]) =>
+  text
+    .split(/\r?\n/u)
+    .flatMap((line, before) =>
+      START_OR_STOP.exec(line)?.groups?.["word"] === "start" ? [before + 1] : [],
+    );
+
+export const switchedOffIn: SwitchedOffIn = ({ file, text }) => {
+  const { comments, errors } = parseSync(file, text);
+  // Read first: a file with an error gives no comments, and doesn't throw.
+  const [error] = errors;
+  if (error !== undefined)
+    return {
+      is: "not-parsed",
+      report: failing([
+        shownWords(
+          `✗ ${file}: it doesn't parse, so what it switches off isn't known: ${error.message}`,
+        ),
+      ]),
+    };
+  const found = (what: What, line: unknown) =>
+    switchedOffFoundSchema.parse({
+      is: typeof what === "object" ? "listable" : "never-allowed",
+      file,
+      line,
+      what,
+    });
+  const inComments = comments.flatMap((comment) =>
+    READINGS.flatMap((read) => read(comment)).map((what) =>
+      found(what, text.slice(0, comment.start).split("\n").length),
+    ),
+  );
+  const starts = startsIn(text).map((line) =>
+    found({ kind: "coverage-hidden", hides: "start" }, line),
+  );
+  return { is: "read", found: [...inComments, ...starts] };
+};

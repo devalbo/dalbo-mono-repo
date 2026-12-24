@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { branchCommitSchema } from "../../../src/commitMessages/commitMessages.contract.ts";
+import { messagesJudged } from "../../../src/commitMessages/judge.ts";
+
+/** commit-messages' judging (slice-023g): a message is one line. */
+
+const of = (...messages: readonly unknown[]) =>
+  messagesJudged(
+    messages.map((message, index) =>
+      branchCommitSchema.parse({ commit: String(index + 1).repeat(40), message }),
+    ),
+  );
+
+describe("messagesJudged, passing", () => {
+  it("passes messages of one line, whatever blank lines follow, and says how many it read", () => {
+    expect(of("plan: approved\n", "fix: a\n\n\n", "step 1: b")).toStrictEqual({
+      passed: true,
+      lines: ["commit-messages ✓: 3 read, each one line"],
+    });
+  });
+
+  it("passes with none to read, and says so", () => {
+    expect(of()).toStrictEqual({
+      passed: true,
+      lines: [
+        "commit-messages ✓: none to read: HEAD has no commit that main hasn't, or on main, origin/main",
+      ],
+    });
+  });
+});
+
+const refused = [
+  ["a body", "fix: a\n\nand why\n", ["    and why"]],
+  ["a line straight after the subject", "fix: a\nand why\n", ["    and why"]],
+  ["a trailer", "fix: a\n\nReviewed-by: b\n", ["    Reviewed-by: b"]],
+  ["a merge's conflicts", "fix: a\n\n# Conflicts:\n#\tb.ts\n", ["    # Conflicts:", "    #\tb.ts"]],
+  ["a body after a lone carriage return", "fix: a\r\rand why", ["    and why"]],
+] as const;
+
+describe("messagesJudged, refusing", () => {
+  it.each(refused)("refuses %s, naming the commit, its subject and what follows", (...row) => {
+    const [, message, follows] = row;
+    expect(of("plan: approved", message)).toStrictEqual({
+      passed: false,
+      lines: [
+        '✗ 22222222 "fix: a" has more than its subject:',
+        ...follows,
+        "commit-messages ✗: 1 refused of 2 read: a message is one line, with no body and no trailer",
+      ],
+    });
+  });
+
+  it.each(["", "\n", " \n\t\n"])("refuses an empty message, %j", (message) => {
+    expect(of(message)).toStrictEqual({
+      passed: false,
+      lines: [
+        "✗ 11111111 has an empty message",
+        "commit-messages ✗: 1 refused of 1 read: a message is one line, with no body and no trailer",
+      ],
+    });
+  });
+});

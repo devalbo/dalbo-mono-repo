@@ -1,7 +1,6 @@
 {
   "approval": "devalbo, 2026-12-24, asked \"Do you approve slice-038b's list of 2,995 existing plain types in 605 files?\": \"yes\". Made from main at 82b02916.",
   "files": {
-    "oxlint.config.ts": 7,
     "packages/brands/src/brand.ts": 9,
     "packages/brands/src/brandRegistry.ts": 2,
     "packages/brands/src/declaredLeaves.ts": 7,
@@ -329,7 +328,6 @@
     "packages/dalbo/tests/unit/docs/featureWords.test.ts": 1,
     "packages/dalbo/tests/unit/docs/stress/eachTry.test.ts": 7,
     "packages/dalbo/tests/unit/docs/stress/judged.test.ts": 7,
-    "packages/dalbo/tests/unit/docs/stress/rowsKept.test.ts": 4,
     "packages/dalbo/tests/unit/docs/stress/setting.test.ts": 7,
     "packages/dalbo/tests/unit/docs/stress/stressApart.test.ts": 8,
     "packages/dalbo/tests/unit/docs/stress/stressCases.test.ts": 1,
@@ -519,7 +517,6 @@
     "packages/vitest-preset/src/daily/kinds.ts": 1,
     "packages/vitest-preset/src/daily/testsListed.ts": 6,
     "packages/vitest-preset/src/exclusions.ts": 3,
-    "packages/vitest-preset/src/expectedFailures.ts": 3,
     "packages/vitest-preset/src/tags/calls.ts": 12,
     "packages/vitest-preset/src/tags/faults.ts": 1,
     "packages/vitest-preset/src/tags/forVitest.ts": 4,

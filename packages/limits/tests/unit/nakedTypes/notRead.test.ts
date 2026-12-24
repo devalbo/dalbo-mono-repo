@@ -9,8 +9,8 @@ import { nakedIn } from "../../../src/nakedTypes/found.ts";
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
 
 /**
- * NAKED-04 (slice-038): the lint not run, or not as it should be, fails the check, and never reads as none found. With
- * the two ways cl-vk7/352 and cl-rp1/351 found it goes quiet: a comment that turns it off, and a file that doesn't parse.
+ * NAKED-04 (slice-038): the lint not run, or not as it should be, fails the check, and never reads as none found. With a
+ * file that doesn't parse (cl-rp1/351); a comment that turns the lint off is switched-off-checks' (slice-040).
  */
 
 const A = "packages/a/src/a.ts";
@@ -69,36 +69,5 @@ describe("a file the lint can't read", () => {
     });
     expect(said.is).toBe("not-read");
     expect(JSON.stringify(said)).toContain("packages/a/src/broken.ts");
-  });
-});
-
-describe("a comment that turns the lint off", () => {
-  it.each([
-    ["the next line", "// oxlint-disable-next-line\nexport type A = string;", 1],
-    [
-      "by the rule's name",
-      "// oxlint-disable-next-line brands/no-naked-types\nexport type A = string;",
-      1,
-    ],
-    ["its own line", "export type A = string; // eslint-disable-line", 1],
-    ["a whole file", "/* oxlint-disable */\nexport type A = string;", 1],
-    ["the older name", "/* eslint-disable */\nexport type A = string;", 1],
-    [
-      "further down",
-      "export const a = 1;\n\n/* eslint-disable brands/no-naked-types -- why */\n",
-      3,
-    ],
-  ])("fails, by its file and line: %s", (_name, text, line) => {
-    const said = linted({ [A]: `${text}\n` });
-    expect(said.is).toBe("not-read");
-    expect(JSON.stringify(said)).toContain(`${A}:${line}`);
-  });
-
-  it.each([
-    ["a text that names it", `export const a = "oxlint-disable-next-line";`],
-    ["a text that holds one, as this file's do", `export const a = "// oxlint-disable-next-line";`],
-    ["a comment that speaks of it", "// we never write oxlint-disable here\nexport const a = 1;"],
-  ])("isn't one: %s", (_name, text) => {
-    expect(linted({ [A]: `${text}\n` })).toEqual({ is: "read", found: [] });
   });
 });

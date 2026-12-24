@@ -3,7 +3,8 @@ import { PROGRAM_LIMIT_MS } from "dalbo-vitest-preset";
 import { z } from "zod";
 import config from "../../../../oxlint.config.ts";
 import { type Linted, linting } from "../helpers/fences/linted.ts";
-import { FENCE_ROWS, fenceSchema } from "../helpers/fences/rows.ts";
+import { fenceSchema } from "../helpers/fences/planted.ts";
+import { FENCE_ROWS } from "../helpers/fences/rows.ts";
 
 // Its tests start programs (slice-031h).
 vi.setConfig({ testTimeout: PROGRAM_LIMIT_MS });
