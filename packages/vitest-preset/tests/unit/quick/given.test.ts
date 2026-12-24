@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { devCheckPlacesSchema } from "../../../src/daily/devCheck.contract.ts";
 import { changedIn } from "../../../src/quick/changed.ts";
-import { taskSchema } from "../../../src/quick/quick.contract.ts";
-import { tasksRan } from "../../../src/quick/ran.ts";
+import { changedPathSchema, taskSchema } from "../../../src/quick/quick.contract.ts";
+import { coverageSeen, tasksRan } from "../../../src/quick/ran.ts";
 import { tasksToRun, testsLeftOut } from "../../../src/quick/tasks.ts";
 
 /** What a quick run is given: git's words, moon's report, and which tasks there are (slice-031g). */
@@ -100,5 +100,39 @@ describe("the tasks", () => {
 
   it("left out are check's tests, so a kind added to it is said (QUICK-05)", () => {
     expect(testsLeftOut(CHECK, places)).toEqual(["dalbo:seams", "dalbo:scenarios"]);
+  });
+});
+
+/** A file's four measures, `short` of them covered less than all. */
+const measured = (total: string | number, short = 0) => {
+  const whole = { total: Number(total), covered: Number(total) };
+  return {
+    lines: whole,
+    functions: whole,
+    statements: whole,
+    branches: { ...whole, covered: whole.covered - short },
+  };
+};
+
+const seen = (...summaries: readonly unknown[]) =>
+  coverageSeen(summaries, changedPathSchema.parse("/repo"));
+
+describe("what the unit tests that ran cover", () => {
+  it("is the lowest of the four measures over every package, never rounded up, each short file named", () => {
+    const facts = { total: measured(0), "/repo/packages/facts/src/a.ts": measured(1000) };
+    const json = {
+      total: measured(0),
+      "/repo/packages/store-json/src/b.ts": measured(1000, 1),
+      "/repo/packages/store-json/src/c.ts": measured(0),
+    };
+    expect(seen(facts, json)).toEqual({
+      percent: 99.9,
+      shortIn: ["packages/store-json/src/b.ts"],
+    });
+    expect(seen(facts)).toEqual({ percent: 100, shortIn: [] });
+  });
+
+  it("is nothing where none ran to its end", () => {
+    expect(seen()).toBeNull();
   });
 });

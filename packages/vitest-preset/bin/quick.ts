@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { editedTests } from "../src/quick/edited.ts";
 import { noTestKnown } from "../src/quick/owner.ts";
-import { quickRunSchema } from "../src/quick/quick.contract.ts";
+import { changedPathSchema, quickRunSchema } from "../src/quick/quick.contract.ts";
+import { coverageSeen } from "../src/quick/ran.ts";
 import { reachWith } from "../src/quick/reach.ts";
 import {
   contractSumSchema,
@@ -107,7 +108,13 @@ if (files.length === 0 && asked.length === 0) {
     edited,
     notLookedAt: files.map(({ path }) => path).filter((path) => reachOf(path) === "not-looked-at"),
     noTestFor,
-    coverage: null,
+    coverage: coverageSeen(
+      byMoon
+        .filter(({ task, how }) => task.endsWith(":quick-unit") && how === "passed")
+        .map(({ task }) => `packages/${task.split(":", 1)[0]}/.check/coverage-quick`)
+        .map((folder): unknown => JSON.parse(textOf(`${folder}/coverage-summary.json`))),
+      changedPathSchema.parse(ROOT),
+    ),
     notRun: testsLeftOut(names.scripts.check, names.placesNow).map((task) => ({
       task,
       tests: task === "dalbo:scenarios" ? all - scenarios : null,

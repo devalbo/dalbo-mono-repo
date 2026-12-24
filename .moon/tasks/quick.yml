@@ -24,8 +24,8 @@ tasks:
     outputs: [".check/contract.sum"]
   # Its inputs are coverage's, but of what it uses: that by its contract, so an internal change there leaves it be.
   quick-unit:
-    command: "vitest"
-    args: ["run"]
+    # Coverage is told and holds nothing back: `coverage` does that, in `pnpm check`.
+    script: "vitest run --coverage --coverage.reporter=json-summary --coverage.reportsDirectory=.check/coverage-quick --coverage.thresholds.lines=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.statements=0"
     env: { DALBO_TEST_RUN: "quick" }
     deps: [{ target: "^:contract", cacheStrategy: "outputs" }]
     inputs:

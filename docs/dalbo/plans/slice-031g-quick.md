@@ -60,13 +60,13 @@ pnpm check runs all of it
 
 ## Done when
 
-- [ ] An internal change to a package runs its own unit tests, and not those of what uses it; a changed contract runs both: QUICK-01, 01c.
-- [ ] A test that was edited runs, whatever its phase but `by-hand`, and never one that's `blocked-by`: QUICK-02.
-- [ ] What a change can't be placed by is named, and never passed over: QUICK-03.
-- [ ] It says what it didn't run, worked out from the kinds there are, and never says "passed": QUICK-04, 05.
-- [ ] Each command in the catalog has one ordinary scenario in it, and one that writes reads back what it wrote: QUICK-06.
-- [ ] How many of slice-031a's 15 planted faults it catches is known, each listed: QUICK-07.
-- [ ] Five runs of each of three changes are timed. Over a minute is said, with what took it, and doesn't fail this: QUICK-08.
+- [x] An internal change to a package runs its own unit tests, and not those of what uses it; a changed contract runs both: QUICK-01, 01c.
+- [x] A test that was edited runs, whatever its phase but `by-hand`, and never one that's `blocked-by`: QUICK-02.
+- [x] What a change can't be placed by is named, and never passed over: QUICK-03.
+- [x] It says what it didn't run, worked out from the kinds there are, and never says "passed": QUICK-04, 05.
+- [x] Each command in the catalog has one ordinary scenario in it, and one that writes reads back what it wrote: QUICK-06.
+- [x] How many of slice-031a's 15 planted faults it catches is known, each listed: QUICK-07.
+- [x] Five runs of each of three changes are timed. Over a minute is said, with what took it, and doesn't fail this: QUICK-08.
 - [ ] `pnpm check` and `pnpm check:all` run what they ran before.
 
 ## Design and contracts
@@ -176,6 +176,8 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
 - **"No test found" is worked out by the bins,** since the unit tests cover every line of `src/`: a bin that no test names, or code in a package
   with no unit tests.
 - **From the cache, a check of three packages or more says how many,** and not which: named, it was the longest line there.
+- **It says coverage, of the packages whose unit tests ran,** and fails nothing for it. With it `dalbo`'s took 36.3 and 37.3 s, without it 31.1 and 34.2 s,
+  at a load over 90. A file short is what `pnpm check` would stop on, so it's worth the 3 to 5 s.
 - **QUICK-01's helper drops moon's own variables.** Run by moon, as a check runs it, the moon within took the outer one's workspace and ran
   nothing; and its three slips passed for that alone, so they now hold that the first run was right.
 
@@ -202,3 +204,13 @@ Changed 2026-12-23 after cl-rv1's and cl-vk7's feedback (cl-rv1/360, cl-vk7/317)
 - **Next:** its branch, once slice-038a is on `main` and devalbo has seen the commands.
 - **2026-12-24:** steps 1 to 3 built, and `pnpm quick` run for the first time, on this branch: 75 s with every package's tests to run and 27 edited scenarios on every store, a load of 27 as it began. It caught a file not formatted. Left of step 4: the command's file split, its coverage line measured, and a run of each kind of change. Then step 5.
 - **2026-12-24:** the command split, `bin/quick.ts` and `bin/quick/`, its logic in `src/quick/` under unit tests; the README and `AGENTS.md`. Left: the coverage line, a run of each kind of change, `main` with slice-031c merged in, QUICK-07 and 08, and the whole check.
+- **2026-12-24, QUICK-07:** all 15 of slice-031a's planted faults are caught, and slice-031d's two more, each by a unit test that failed for it, never by lint or types alone. By `dalbo-facts`' tests: `all-big-write-cut`. By `store-evolu`'s: `evolu-exclusive-no-lock`, `evolu-keep-no-lock`, `evolu-list-stale`, `evolu-new-author-unseen`, `evolu-write-no-lock`. By `store-json`'s: `json-exclusive-no-lock`, `json-list-stale`, and with `dalbo`'s `json-rewrites-nothing`. By `dalbo`'s: `look-left-open`, `parity-exclusive-no-lock`, `parity-one-look`, and with its quick scenarios `parity-gap-ignored`. By `store-sqlite`'s: `sqlite-list-stale`, and with `dalbo`'s `sqlite-exclusive-no-lock`, `sqlite-refusal-not-undone`, `sqlite-unwritable-opened`. Each run 19 to 38 s.
+- **2026-12-24, QUICK-08:** five runs of each, before coverage was said, at a load of 76 to 186 from others' runs. None over a minute.
+
+  | A change                | Its five runs, in seconds    | Middle |
+  | ----------------------- | ---------------------------- | ------ |
+  | inside `dalbo-facts`    | 54.8, 44.5, 43.5, 38.8, 34.2 | 43.5   |
+  | `dalbo-facts`' contract | 49.2, 51.2, 47.3, 38.0, 37.5 | 47.3   |
+  | inside `dalbo`          | 43.9, 45.4, 43.8, 34.2, 34.6 | 43.8   |
+
+  **The first of those inside `dalbo-facts` counted as a contract's change,** there being no right run before it to compare with. **An internal change there saved little:** `dalbo`'s own tests ran again beside it, since the change before each had been in `dalbo` or taken out of it, so these runs don't show the rule's gain.
