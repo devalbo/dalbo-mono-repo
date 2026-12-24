@@ -137,6 +137,7 @@ Whoever isn't its builder writes them first.
 | 2, 3 | `main` at `74aafa2e` | cl-rv1              | slice-039 merged in; its four cases and cl-vk7's three of `poll` in, `dalbo`'s README put right; 34 rows off the list of plain types; 2,084 unit tests, coverage 100%                                                                                         |
 | all  | `6239eef4`           | cl-rv1              | `pnpm check` passed, `main` at `74aafa2e` in it: 46 tasks, 743 scenarios, 142 integration, 91 property. The third try: the first stopped at a lint error in `flags.test.ts`, mended; the second at `pendingKept.test.ts`'s 60 s, the load at 348 (12 s alone) |
 | 5th  | `205fcff0` on        | cl-rv1              | the fifth version: 2,093 unit tests, coverage 100%; `config.feature`'s 23 scenarios; the quick checks. `pnpm check` comes after slice-031h's land is merged in                                                                                                |
+| 5th  | `5c6edf13` on        | cl-rv1              | cl-vk7/487's four mended, each with its case: 2,098 unit tests, coverage 100%; `config`, `facts import` and `sliks rx`'s scenarios                                                                                                                            |
 
 ## What went differently from the plan, and why
 
@@ -148,7 +149,8 @@ Whoever isn't its builder writes them first.
 - **The rows above `205fcff0` are the fourth version's,** where the copy stood in for a wrong file and `poll` went on. The fifth takes that out.
 - **The fifth's cases are cl-rv1's,** the builder's, written over cl-vk7's of the fourth, which are still on `records` as they were.
 - **Where the copy can't be read as sections,** cut short say, the refusal says there's none, as for one that can't be read at all.
-- **`poll` asks for the message pages' flag before anything else,** for its refusal alone: with nothing new it would need no setting.
+- **`poll` and `sliks rx` ask for the message pages' flag before anything else,** for the refusal alone: with nothing new they'd need no setting. `rx` first showed its messages and then refused (cl-vk7/487#1).
+- **`facts import` asks for it before anything's built.** It read it last, for its pages, so it said it was refused with the store made (cl-vk7/487#2).
 - **CONFIG-05's scenarios are `05a` to `05j`:** `05d` now puts the copy back by hand, and `05j`, new, is `slices` going on.
 - **`packages/facts` holds each file in a store's folder to a name of `dalbo-db` or `dalbo-store`,** and its test failed on `dalbo-config.backup.json`, the plan's name, from step 2 till `329afa32`: cl-rv1 hadn't run that package's tests before the hand-off. The test takes `dalbo-config` now.
 - **A count in a test helper is `counted`,** never a type borrowed for being a number (cl-vk7/439#2).

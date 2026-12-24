@@ -8,6 +8,7 @@ import { author, relay, writeOf } from "../cli/sliceCli.ts";
 import { messageLines } from "../pages/templates/sliks.ts";
 import { recorded } from "../recording/recorded.ts";
 import { WHY } from "../recording/why.ts";
+import { FEATURE_FLAGS } from "../workspace/sections/featureFlags.ts";
 import { agentAsked, whoWords } from "./agentAsked.ts";
 import type { NewSliks } from "./queries/sliks.ts";
 import { takeSliks } from "./rx.ts";
@@ -38,12 +39,16 @@ export const shownOf = (taken: NewSliks): string => {
 
 const rxWords = object({ who: whoWords("sliks rx"), author, relay });
 
-/** `dalbo sliks rx <agent>|--self`: `--self` said back first, then the messages, then marked seen. */
+/**
+ * `dalbo sliks rx <agent>|--self`: `--self` said back first, then the messages, then marked seen. Refused before any is
+ * shown where `config.json` is wrong, as `poll` is (slice-043).
+ */
 export const RX = recorded(nameOf("sliks rx"), merge(rxWords, WHY), async (ctx, asked, cwd) => {
   const who = agentAsked(ctx, "sliks rx", asked.who);
   if (!who.success) return refuse(ctx, who.error);
   const { agent, said } = who.data;
   if (said !== null) ctx.print(shownWords(said));
+  await ctx.workspaceConfig.read(FEATURE_FLAGS);
   const show = (taken: NewSliks): void => {
     ctx.print(shownWords(said === null ? shownOf(taken) : `\n${shownOf(taken)}`));
   };

@@ -1,5 +1,5 @@
-import { copyFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { defaultBranded } from "dalbo-brands";
 import { STORE_FILES } from "dalbo-facts";
 import { type DocString, Given, Then } from "quickpickle";
@@ -14,6 +14,7 @@ const wordsSchema = defaultBranded("SaidWords", z.string().min(1)).schema();
 const configOf = (world: Scenario) => join(rootOf(world.folder), "config.json");
 
 Given("config.json is edited to be:", async (world: Scenario, text: DocString) => {
+  await mkdir(dirname(configOf(world)), { recursive: true });
   await writeFile(configOf(world), `${text.toString()}\n`);
 });
 

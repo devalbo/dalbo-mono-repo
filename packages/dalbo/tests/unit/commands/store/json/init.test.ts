@@ -176,6 +176,19 @@ describe("facts import into a JSON store, at --root (slice-012c, item 166; msg 5
     expect(fake.layout).toMatchObject({ imported: [], written: [] });
   });
 
+  it.each(["jsonl-fs", "trio"])(
+    "is refused, CONFIG_INVALID, at a root whose config.json is wrong, no %s built (slice-043)",
+    async (store) => {
+      const fake = await importOn(store);
+      fake.json.files.set(jsonPathSchema.parse(`${ROOT}/config.json`), "{");
+      const before = [...fake.json.files];
+      const { code, printed } = await cli(fake, "facts", "import", "facts.zip", "--root", ROOT);
+      expect([code, printed[0]?.split(":")[1]?.trim()]).toEqual([2, "CONFIG_INVALID"]);
+      expect(fake.layout).toMatchObject({ imported: [], written: [] });
+      expect([...fake.json.files]).toEqual(before);
+    },
+  );
+
   it.each([
     ["jsonl-fs", [], "ROOT_REQUIRED"],
     ["sqlite", ["--root", ROOT], "VALUE_INVALID"],

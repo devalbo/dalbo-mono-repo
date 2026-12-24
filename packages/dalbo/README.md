@@ -140,7 +140,7 @@ From the repo's root: `pnpm dalbo <command>`.
   `SETTING_NOT_FOUND`, with the nearest. It opens no store and needs no author.
   One is changed by editing `config.json`, in force at once; what's left out is as shipped, and `{}` is everything as shipped.
   While the file is wrong in any part, or gone where there was one, every command that needs a setting is refused,
-  `CONFIG_INVALID`: `poll` too, with something new or not, `poll --check`, and nearly every write, since those read a flag for the
+  `CONFIG_INVALID`: `poll` and `sliks rx` too, with something new or not, `poll --check`, `facts import`, and nearly every write, since those read a flag for the
   messages' pages. Nothing is shown, marked or half written. One that needs none goes on, as `slices`, and `dalbo config` says
   each fault and exits 1. `CONFIG_INVALID` takes the place of `FLAGS_INVALID`.
   dalbo keeps a copy of the last right one, `dalbo-config.backup.json`, in the store's folder. It's there to put back by hand, and

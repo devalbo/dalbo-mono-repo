@@ -26,6 +26,7 @@ import { type Building, differing, kindFilesOf } from "./export.ts";
 import { olderRowsOf, rowsOf, type RowsRead, type ZipRows } from "./importRows.ts";
 import { rewriterOf } from "./migrate.ts";
 import { REWRITES } from "../../facts/migrating/steps.ts";
+import { FEATURE_FLAGS } from "../../workspace/sections/featureFlags.ts";
 import { slowRefused } from "./refusals.ts";
 
 /**
@@ -196,6 +197,10 @@ const importUnderLock = async (
   const [json = null] = config.stores.flatMap((entry) =>
     entry.type === JSONL_FS ? [{ root: entry.config.root, version: entry.version }] : [],
   );
+  // its pages read this flag last, so a wrong config.json at the root is refused before anything's built (slice-043)
+  if (json !== null) {
+    await ctx.facts.configAt({ root: json.root, folder: place.folder }).read(FEATURE_FLAGS);
+  }
   const importing = await ctx.facts.importing(place.folder, json);
   let changed;
   try {

@@ -11,7 +11,8 @@ import type { ConfigJudged } from "../../../src/workspace/configPorts.ts";
 import { faultsSaid, settingsTable, settingWhole } from "../../../src/workspace/configShown.ts";
 import { configInvalidError, copySaid } from "../../../src/workspace/configWords.ts";
 import { judge } from "../../../src/workspace/judge.ts";
-import { configOver } from "../../../src/workspace/workspaceConfig.ts";
+import { FEATURE_FLAGS } from "../../../src/workspace/sections/featureFlags.ts";
+import { ConfigInvalid, configOver } from "../../../src/workspace/workspaceConfig.ts";
 import { ABSENT, holding, NOT_READ, SECTIONS } from "./given.ts";
 import { SECTIONS as DALBOS } from "../../../src/workspace/sections/every.ts";
 
@@ -62,11 +63,12 @@ describe("what a command refused by the file says", () => {
       ],
     ],
     [
-      "two names it doesn't know, each said",
-      holding('{ "a": 1, "b": 2 }'),
+      "three names it doesn't know, each said",
+      holding('{ "a": 1, "b": 2, "c": 3 }'),
       [
         "config.json is wrong, a isn't a section or a setting here",
         "and b isn't a section or a setting here",
+        "and c isn't a section or a setting here",
         `this dalbo may be older than the file: use main's, or put the name right, ${THEN}`,
       ],
     ],
@@ -147,6 +149,16 @@ describe("a right file whose copy can't be written", () => {
     expect(said).toEqual([
       "dalbo: config.json is right, and its copy, dalbo-config.backup.json, can't be written: EACCES. After a slip in it there'd be no right one to put back",
     ]);
+  });
+});
+
+describe("a setting read from a file that's there and can't be read", () => {
+  it.each([
+    ["no copy", ABSENT],
+    ["a right copy", holding("{}")],
+  ])("is refused, with %s: never what's shipped", async (_case, copy) => {
+    const read = over(NOT_READ, copy).config.read(FEATURE_FLAGS);
+    await expect(read).rejects.toBeInstanceOf(ConfigInvalid);
   });
 });
 

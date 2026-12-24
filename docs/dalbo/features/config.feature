@@ -110,7 +110,7 @@ Feature: dalbo config
       And it names dalbo-config.backup.json
 
     @slice:043 @test-id:CONFIG-05c @store-setup:with-json
-    Scenario Outline: poll, with something new: refused, and nothing marked seen: <command>
+    Scenario Outline: poll and sliks rx, with something new: refused, no message shown, and nothing marked seen: <command>
       Given cl-rv1 has run "pnpm dalbo sliks tx "is the head right?" --to cl-vk7"
       And config.json is edited to be:
         """
@@ -118,12 +118,14 @@ Feature: dalbo config
         """
       When cl-vk7 runs "<command>"
       Then it refuses, CONFIG_INVALID, naming featureFlags.messagePages
+      And it doesn't say "is the head right?"
       And the stores hold 0 slikSeen facts
 
       Examples:
         | command                        |
         | pnpm dalbo poll cl-vk7         |
         | pnpm dalbo poll cl-vk7 --check |
+        | pnpm dalbo sliks rx cl-vk7     |
 
     @slice:043 @test-id:CONFIG-05i @store-setup:with-json
     Scenario Outline: poll, with nothing new: refused the same: <command>
@@ -148,6 +150,28 @@ Feature: dalbo config
       When cl-vk7 runs "pnpm dalbo slices"
       Then it exits 0
       And stderr says nothing of config.json
+
+    @slice:043 @test-id:CONFIG-05k @store-setup:with-json
+    Scenario: facts import, to a root whose config.json is wrong: refused, and no store made till it's mended
+      Given these slices have been added:
+        | slice     | name |
+        | slice-001 | one  |
+      And the store has been exported to facts.zip
+      And the store hasn't been set up
+      And config.json is edited to be:
+        """
+        { "featureFlags": { "messagePages": "maybe" } }
+        """
+      When facts.zip is imported into the set's store
+      Then it refuses, CONFIG_INVALID, naming featureFlags.messagePages
+      When cl-vk7 runs "pnpm dalbo slices"
+      Then it refuses, STORE_NOT_SET_UP
+      Given config.json is edited to be:
+        """
+        {}
+        """
+      When facts.zip is imported into the set's store
+      Then it exits 0
 
     @slice:043 @test-id:CONFIG-05d @store-setup:with-json
     Scenario: the copy put back by hand: all is as it was

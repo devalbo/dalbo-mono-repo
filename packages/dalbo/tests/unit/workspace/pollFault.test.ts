@@ -40,6 +40,17 @@ describe("poll, of a config that isn't right", () => {
   });
 });
 
+describe("sliks rx, of a config that isn't right", () => {
+  it("is refused before a message is shown, and marks none", async () => {
+    const fake = await txWorld("trio");
+    await cli(fake, "sliks", "tx", "is it right?", "--to", "cl-vk7", "--author", "cl-rv1");
+    fake.json.files.set(FILE, "{");
+    const { code, printed } = await cli(fake, "sliks", "rx", "cl-vk7");
+    expect([code, printed]).toEqual([2, [expect.stringContaining("CONFIG_INVALID")]]);
+    expect([...fake.json.files.values()].join("\n")).not.toMatch(SEEN);
+  });
+});
+
 describe("a slip's line", () => {
   it("is said once, the parser's own place left out", () => {
     const { problems } = judge(SECTIONS, holding('{\n  "a": 1,\n}'), ABSENT).shown;
